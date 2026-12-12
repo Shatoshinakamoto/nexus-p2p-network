@@ -1,0 +1,11 @@
+id: 2026-12-12_195554Z_merge-check_848eb73
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1738
+failed: 0
+skipped: 19
+count_unit: tests
+exit_code: 0
+duration_s: 198.1
+commit: 848eb73080db2478c306a6dd084d81e82ae6b1cd
+machine: cloud

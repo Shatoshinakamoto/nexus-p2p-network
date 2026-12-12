@@ -2075,3 +2075,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_193955Z_desktop_bd833cc,2026-12-12T19:39:55Z,desktop,bd833cc,PR 725,cloud container,pass,63,0,0,Desktop app: tsc --noEmit and unit tests after the LocalBoards checkbox fix
 2026-12-12_195103Z_lab-require-approval_881746c,2026-12-12T19:51:03Z,lab-require-approval,881746c,PR 725,cloud container,pass,96,0,5,"Lab: operator-required per-run approval (nodes: lab selector, runner, attestation, replica)"
 2026-12-12_195116Z_gateway_881746c,2026-12-12T19:51:16Z,gateway,881746c,PR 725,cloud container,pass,1642,0,14,Gateway package after GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL
+2026-12-12_195554Z_merge-check_848eb73,2026-12-12T19:55:54Z,merge-check,848eb73,PR 725,cloud container,pass,1738,0,19,"After merging main 5db63ea6 (incl. PR 727): nodes lab packages, gateway package, desktop check+tests"
