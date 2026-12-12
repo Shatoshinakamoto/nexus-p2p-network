@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7e35b28fd389068c4f03df69b24f63b1e746d3ba348fbcb2d23db48bc73156ca",
+   "size": 1545
+  },
+  "command.txt": {
+   "sha256": "94bd6ce01d9304069ee9ea9bc55ed4b9a573b8c6229dc661f3d16b79c7eaacd2",
+   "size": 85
+  },
+  "environment.md": {
+   "sha256": "57081f6fd9ae442d06f43167bbf5fdfe09203a99f79877657a98421acb751c49",
+   "size": 204
+  },
+  "logs/output.log": {
+   "sha256": "a711f61f11539fc48408f19198592dcd6756b8dd10a31384f04a858401b54a08",
+   "size": 6938
+  },
+  "results/summary.txt": {
+   "sha256": "78ee549fddafbc86d65edc0f7df0d7263e6d532fe64b332bacf084baf77d511f",
+   "size": 258
+  }
+ },
+ "previous": {
+  "manifest_sha256": "62db16b3c36f63037571a8d48f1a4a638cb220f75d0d85484d629e066afc3960",
+  "run_id": "2026-12-12_190238Z_gateway_4c6370c"
+ },
+ "run": {
+  "area": "embodied-trust",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "202a04072bd014b2fbef729511df1e1b76de2f9a",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T19:07:51Z",
+  "dirty": true,
+  "duration_s": 201.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_190751Z_embodied-trust_202a040",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 105,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-13/5/15 trust signals: gateway full suite + node packages",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

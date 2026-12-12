@@ -122,4 +122,4 @@ modules were added, so there are no new CVEs to check (2026-12-12).
 
 ## 8. Test evidence
 
-- See the HistoryTest run listed in the plan's evidence section for ENW-5/13/15.
+- [HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf](../../HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf/RUN.md): gateway full suite + node packages (pass).

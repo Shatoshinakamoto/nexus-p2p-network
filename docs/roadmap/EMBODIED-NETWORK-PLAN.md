@@ -127,6 +127,7 @@ flowchart LR
 
 ## 7. Evidence
 
+- [HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf](../../HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf/RUN.md): ENW-13/5/15 (gateway full suite, node packages; pass). The 190751Z run before it is marked invalid (taken during a rebase).
 - [HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae](../../HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae/RUN.md): full gateway suite + `embodiedpack`, `embodiedscope`, `receiptlog` (pass).
 - [HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae](../../HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae/RUN.md): Rust `nexus-embodb pack-verify` accepts the Go subset (pass).
 - [HistoryTest/runs/2026-12-12_182616Z_embodied-hands_b823fc3](../../HistoryTest/runs/2026-12-12_182616Z_embodied-hands_b823fc3/RUN.md): full gateway suite + 11 `TestHands*` relay/e2e tests + `embodiedhands`, `embodiedpack`, `embodiedscope` (incl. master revocation vector), `receiptlog` (pass).
