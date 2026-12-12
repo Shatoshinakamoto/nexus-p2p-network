@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 ## 2026-12-12 - Token-cap estimate counts chat-template tokens; p2p.py checks rootless Podman first (PC findings)
 
 ### Changed
@@ -7,7 +6,6 @@
 
 ### Fixed
 - `scripts/e2e_check.py` "monthly token cap enforced -> 429" passes when either of the two capped requests is refused; the PC run 182647Z_gateway_72e270e had the first one refused and read only the second.
-=======
 ## 2026-12-12 - Embodied remote hands relay, body directory and provider helper (EMB-43, ENW-2, ENW-6, EMB-47)
 
 ### Added
@@ -16,7 +14,6 @@
 
 ### Changed
 - `embodiedscope` revocation list wire format is now `{list, sig}` with sorted keys so it matches the P2P-AI-Private master (`GET /v1/embodied/revocations`); a vector from the master is checked by `TestMasterVector`.
->>>>>>> origin/main
 
 ## 2026-12-12 - DCO sign-off for contributions (PRC-G-09, PRC-G-10, R-017)
 
