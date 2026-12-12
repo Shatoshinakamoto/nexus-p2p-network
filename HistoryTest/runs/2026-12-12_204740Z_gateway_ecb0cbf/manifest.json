@@ -1,0 +1,54 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5d000de82a717c86b6256ccf6c02d422150b064e9f204af95d86bda76cc89446",
+   "size": 2226
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "efb1a34ad3bc405c5652ee73c01c99d63a98bc5ce7c70958ebef2fa9c090f5b0",
+   "size": 128
+  },
+  "results/summary.txt": {
+   "sha256": "c36eb4bdbc1250e972699b057e0ad83863787b6266adc13bc5c69bd59db3a2ea",
+   "size": 228
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8e1aaa88aedf6cf7ddd9c8b5aeba38ca8aa15f88b951ed376eefd2a2b211e293",
+  "run_id": "2026-12-12_204307Z_gateway_ecb0cbf"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-12T20:47:40Z",
+  "commit": "ecb0cbfe",
+  "count_unit": "",
+  "date_utc": "2026-12-12T20:47:40Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_204740Z_gateway_ecb0cbf",
+  "kind": "manual",
+  "machine": "pc",
+  "passed": 19,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "PC pass session (relayed by the coordinator)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PC-RS-3 at ecb0cbfe: shared VRAM reservations and relay trace joining across two replicas (mock model server)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

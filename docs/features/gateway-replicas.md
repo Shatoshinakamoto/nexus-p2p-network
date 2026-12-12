@@ -113,7 +113,7 @@ nodes).
 With the switch on, a relayed job's forward request carries the caller's W3C `traceparent` (its `node.attempt`
 span) inside the HMAC. The home replica starts a `relay.serve` SERVER span as its child and records `node.ack_wait`,
 `node.generate` and the `backend.*` spans under it, so one trace shows the whole path. The caller's sampling decision
-is kept. Client `traceparent` headers never reach this path. See [request-tracing.md](request-tracing.md).
+is kept. Client `traceparent` headers never reach this path. See [request-tracing.md](request-tracing.md). Checked live on the PC (PC-RS-3, [record](../../HistoryTest/runs/2026-12-12_204740Z_gateway_ecb0cbf/RUN.md)): one trace per relayed job in Jaeger 2.23.0, no orphan spans, no prompt or key in any span. Jaeger 2.x answers 404 on the old `/api/services`; query `/api/v3/services` and `/api/v3/traces` instead.
 
 ### 3.5 Option C step 2 as built: failover (2026-12-12, `GATEWAY_NODE_SESSIONS=failover`, PRC-B-01a)
 

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f9bd88e551bd766f090e532a5fca3e83f967e9cff92fc878ee6aa8ecb6c28aa7",
+   "size": 1617
+  },
+  "command.txt": {
+   "sha256": "0414951c3ceb13b69870b2e38d9971e6e3969a45823c55e67dd88f7adbd2f795",
+   "size": 180
+  },
+  "environment.md": {
+   "sha256": "d47f4437fbbf882b9fd69f9ccc0617409ff979cee6d7c55f8fca5f5a0b819db5",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "1ce71ee00da1dc5476d462409d3552de6e7d1f1ee0c941addf8e35a7e222d87b",
+   "size": 2053
+  },
+  "results/summary.txt": {
+   "sha256": "fd594f04436c594c40f87e136d30778406cfecc7809f988bd4c0509c10fecab5",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "68520f1852206d2ac85d6612b506eb461cb1805556d849aea221c6f5874caca9",
+  "run_id": "2026-12-12_201247Z_enw10-small-model_5970811"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "af32330e3299b78a5aeee322cb408452012660d2",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T20:39:57Z",
+  "dirty": false,
+  "duration_s": 181.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_203957Z_gateway_af32330",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 22,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Shared uploads short renewed writer lease (PC-RS-1 finding): race run of internal/uploads + whole gateway module",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

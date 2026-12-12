@@ -1,3 +1,17 @@
+## 2026-12-12 - PC-RS-3 passed: shared VRAM and relay trace joining across replicas
+
+### Changed
+- PC-RS-3 ticked (19/19 on the owner's PC, mock model server, [record](../HistoryTest/runs/2026-12-12_204740Z_gateway_ecb0cbf/RUN.md)); the real-GPU part is PC-RS-3a. [gateway-replicas.md](features/gateway-replicas.md) section 3.4 notes Jaeger 2.x's `/api/v3` query paths.
+
+## 2026-12-12 - docker-p2p smoke: unknown-model check matches the gateway; --no-pull finds Ollama 0.40 manifests (PC findings, Docker Desktop)
+
+### Fixed
+- `deploy/smoke.py` expected `404 model_not_found` for an unknown model, but a gateway without a model catalog answers a retryable `503 no_capacity` by design: it cannot tell a model that never existed from one whose only node is briefly gone (federation member out of quota, node backend restarting). The check now accepts exactly 404 `model_not_found` (with a catalog) or 503 `no_capacity` (without), so `--e2e-check` is no longer skipped. The gateway is unchanged.
+- `scripts/p2p.py docker-p2p --no-pull` looked only under `manifests/registry.ollama.ai`; Ollama 0.40.22 on Windows writes `manifests-v2/ollama.com`. Both layouts are searched now (error lists every path tried) and the copy is written in the layout the stack's Ollama reads. [p2p-docker-smoke](commands/p2p-docker-smoke.md)
+
+## Fixed
+- Gateway: a chat for a model that no registered node at the request's trust level lists answered `503 no_capacity` (retryable) when no model catalog was set; it now answers `404 model_not_found`, as with a catalog and as the docker-p2p smoke expects. A model that a busy, draining, quarantined or offline node lists stays 503 (`internal/gateway/model_known.go`, tests `TestKnowsModelTrustAndState`, `TestUnknownModelIs404WithoutCatalog`). [gateway-scheduler](features/gateway-scheduler.md)
+- `scripts/p2p.py docker-p2p --no-pull` looked only under `manifests/registry.ollama.ai`; Ollama 0.40.22 on Windows writes `manifests-v2/ollama.com`. Both layouts are searched now and the copy is written in the layout the stack's Ollama reads. [p2p-docker-smoke](commands/p2p-docker-smoke.md)
 ## 2026-12-12 - Gateway conformance: capped-key case follows the new cap estimate
 
 ### Fixed
@@ -5,6 +19,14 @@
   counts chat-template tokens (one message = prompt + 4 + 3 + 1), a one-word request is estimated at 9 tokens and a
   cap of 5 refused it before dispatch, so `quota.first-request` and `usage.own` failed on every machine (PC run on
   main 5db63ea6). The cases still check one admitted request that overshoots (10 used, 2 left) and a 429 after it.
+## 2026-12-12 - Fix: a replica killed mid-part no longer blocks upload completion for 15 minutes
+
+### Fixed
+- Shared uploads (`GATEWAY_UPLOAD_SHARED`): a part write held one 15-minute writer lease, so after a replica died mid-part the other replicas answered 409 busy on completion for 15 minutes (PC-RS-1, completed at 903 s). The lease is now 90 s and the writing replica renews it every 30 s while the body streams; a dead writer's lease lapses within 90 s. Test `TestSharedUploadWriterLeaseRenewsAndLapsesSoon`; [run](../HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md).
+
+### Changed
+- PC-RS-1 ticked for one host (17/17, [record](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md)); the two-host NFS/SMB run is PC-RS-1a.
+- Documented: a refused POST declared larger than `GATEWAY_MAX_BODY_BYTES` is not read, so Windows clients may see a reset instead of the 413 (PC: 298/300 at 4.1 MiB; 0 resets up to 3.9 MiB).
 
 ## 2026-12-12 - ENW-10 measured: commons skills for small models
 
