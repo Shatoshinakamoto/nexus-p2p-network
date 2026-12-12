@@ -29,13 +29,13 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 ### Streaming/generate/cancel in the Docker test (MASTER-TODO line 107)
 
-- [ ] PRC-B-03 (PC) Real-model Docker smoke run for streaming, `/api/generate` and cancellation (`commands/p2p-docker-smoke.md`).
+- [x] PRC-B-03 (PC) Real-model Docker smoke run for streaming, `/api/generate` and cancellation (`commands/p2p-docker-smoke.md`). **Passed on the PC 2026-12-12**, run `2026-12-12_222645Z_docker_089816a` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): docker-p2p on Docker Desktop, real Qwen2.5 0.5B: SSE + NDJSON streaming on all four routes, `/api/generate` (stream and not), 6 abandoned streams freed their slots within 8 s and a normal request completed after them; 35/35 smoke, e2e_check 18/18.
 
 ### Multi-node Docker test (MASTER-TODO line 112)
 
 - [x] PRC-B-04 (BUILD) Add an overload phase (node at its in-flight limit) and a three-or-more-node phase to `scripts/p2p.py docker-multi`.
   Built 2026-12-12: deploy/smoke_multi.py phases `overload` (node B held at its limit by one slow stream; second model B request must be 503 `no_capacity`, model A still served, model B served again after the stream is dropped) and `three-nodes` (node C, model C only on node C, model A spread over three Ollamas); deploy/compose.multi.yml (GATEWAY_NODE_MAX_INFLIGHT=1 on the gateway, node-c and mock-ollama-c under profile multi3); scripts/p2p.py docker_multi (new phases, node C started late, teardown covers multi3); scripts/test_p2p_runner.py updated. `python3 -m unittest scripts.test_p2p_runner` PASS (56 tests, runner logic with faked docker). The live Docker run was NOT done.
-- [ ] PRC-B-04b (PC) Live `python scripts/p2p.py docker-multi` run on the PC covering the overload and three-nodes phases (also confirm GATEWAY_NODE_MAX_INFLIGHT=1 does not disturb the earlier phases).
+- [x] PRC-B-04b (PC) Live `python scripts/p2p.py docker-multi` run on the PC covering the overload and three-nodes phases (also confirm GATEWAY_NODE_MAX_INFLIGHT=1 does not disturb the earlier phases). **Passed on the PC 2026-12-12**, run `2026-12-12_222635Z_docker_ecb0cbf` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): docker-multi 42 PASS incl. the overload phase (model A still served while node B is overloaded) and the three-nodes phase (8 requests answered by the three nodes together); earlier phases also passed.
 
 ### Fuzzing of decoders (C++ runtime, Go gateway) (MASTER-TODO line 115)
 
@@ -89,7 +89,7 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 ### Head-side stage driver (MASTER-TODO line 220)
 
-- [ ] PRC-B-19 (PC) First run of `scripts/p2p.py docker-sharded` with the real model on the maintainer's PC.
+- [x] PRC-B-19 (PC) First run of `scripts/p2p.py docker-sharded` with the real model on the maintainer's PC. **Passed on the PC 2026-12-12**, run `2026-12-12_222636Z_docker_ecb0cbf-2` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): docker-sharded 20 PASS with a real 0.5B model split across 2 containers on one host (the two-machine run stays PRC-A-07).
 - [ ] PRC-B-20 (HW) Real-model run on two machines.
 - [x] PRC-B-21 (BUILD) Gateway starting the head driver for the distributed tier.
   Built 2026-12-12: `internal/gateway/head_driver.go`, `head_driver_test.go` (fake head-driver helper process), edits in `config.go`, `server.go`; feature page `features/gateway-head-driver.md`. `go test ./internal/gateway -run 'TestHeadDriver|TestHeadHelper'` PASS (7 tests: success, crash/restart cap, crash at start, ERR answer, tampered/unsigned/expired plans, trust mismatch, config); full `go test ./...` in P2P-AI-Gateways/Go PASS. Real two-stage run still open: PRC-C-11b.
@@ -121,7 +121,7 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 ### Federation Hub (MASTER-TODO line 244)
 
-- [ ] PRC-B-30 (PC) PC run of the hub-site Compose stack with images built from the Dockerfiles.
+- [x] PRC-B-30 (PC) PC run of the hub-site Compose stack with images built from the Dockerfiles. **Passed on the PC 2026-12-12**, run `2026-12-12_234004Z_docker_db8810a` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): docker-hub-site with images rebuilt, 68 PASS / 0 FAIL after the directory fix db8810a3 (earlier run 2026-12-12_222637Z_docker_089816a failed 3: advert refused at connect time, fixed by DGW_DISCOVERY_PRIVATE_ALLOW).
 
 ### Malicious-output and Sybil defences (MASTER-TODO line 252)
 

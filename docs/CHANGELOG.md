@@ -1,3 +1,11 @@
+## 2026-12-12 - Head driver: context overflow answers 400 naming the limit; PC results ticked
+
+### Changed
+- A request over the distributed head's context (`--n-ctx`, default 512) answered a plain 502 `head_driver_error`; it now answers 400 `context_length_exceeded` with the limit from `GATEWAY_HEAD_DRIVER_ARGS`, and the head keeps running (`internal/gateway/head_driver.go`, test `TestHeadDriverContextFullIs400`). [gateway-head-driver](features/gateway-head-driver.md)
+
+### Verified
+- PC pass 2026-12-12 (archive `pc-pass-runs-2026-12-12e.zip`): PRC-C-11b head driver 19/19, PRC-B-30 docker-hub-site 68/0, PRC-B-19 docker-sharded, PRC-B-04b docker-multi, PRC-B-03 / PRC-A-15 / PRC-A-16 docker-p2p streaming and cancellation ticked on the roadmap pages.
+
 ## 2026-12-12 - Full PC pass on main recorded
 
 ### Changed
