@@ -102,6 +102,7 @@ type Gateway struct {
 	acct            acctLive         // the hub-announced home and revocations (accounts_accept.go, phase A2b)
 	rv              *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
 	commons         *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
+	hands           *embodiedHands   // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
 	toolShares      *shareStore      // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
 	shares          *settingsShares  // /v1/settings-shares/* (settings_shares.go); nil unless GATEWAY_SETTINGS_SHARES is open or keys
 	audit           auditLog         // admin changes and refused admin requests (admin_observe.go)
@@ -584,6 +585,11 @@ func New(cfg Config) *Gateway {
 			g.commons = c
 			log.Printf("embodied commons on (GATEWAY_EMBODIED_COMMONS=on)")
 		}
+	}
+	if cfg.Fabric.embodiedHandsOn() {
+		// EMB-43/ENW-2 remote hands relay + body directory (embodied_hands.go). Memory only, by design.
+		g.hands = newEmbodiedHands()
+		log.Printf("embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)")
 	}
 	if cfg.Fabric.toolSharesOn() {
 		// N6 tool shares: a signed-in desktop lends its own MCP tools to agent runs in its projects (tool_share.go).
@@ -1454,6 +1460,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.handleSelfTrain(w, r, ip)
 	case isEmbodiedRoute(p):
 		return g.handleEmbodied(w, r, ip)
+	case isEmbodiedHandsRoute(p):
+		return g.handleEmbodiedHands(w, r, ip) // EMB-43/ENW-2 remote hands (embodied_hands.go)
 	case isToolShareRoute(p):
 		return g.handleToolShares(w, r, ip)
 	case isContributorRoute(p):

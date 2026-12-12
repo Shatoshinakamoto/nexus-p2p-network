@@ -1,3 +1,12 @@
+## 2026-12-12 - Embodied remote hands relay, body directory and provider helper (EMB-43, ENW-2, ENW-6, EMB-47)
+
+### Added
+- Gateway `embodied_hands.go` (`GATEWAY_EMBODIED_HANDS=on`, off by default): provider adverts, `GET /v1/embodied/bodies` directory, signed-scope task submit, provider long poll, requester heartbeat/cancel, provider final report. Page: [features/embodied-hands.md](features/embodied-hands.md).
+- Node library `P2P-AI-Nodes/Go/embodiedhands`: provider that re-verifies scopes, admits by the owner's policy and the master revocation list, and gates every executor step (lease from heartbeats, cancel, expiry, revocation).
+
+### Changed
+- `embodiedscope` revocation list wire format is now `{list, sig}` with sorted keys so it matches the P2P-AI-Private master (`GET /v1/embodied/revocations`); a vector from the master is checked by `TestMasterVector`.
+
 ## 2026-12-12 - Scheduler replay EV-2 to EV-4 (PRC-G-29a/b/c)
 
 ### Added

@@ -106,6 +106,9 @@ type FabricConfig struct {
 	EmbodiedCommons    string
 	EmbodiedCommonsDir string
 	EmbodiedWarnK      int
+	// EmbodiedHands (off|on, default off; GATEWAY_EMBODIED_HANDS): EMB-43/ENW-2 remote hands relay and body
+	// directory, /v1/embodied/hands*, /v1/embodied/bodies (embodied_hands.go). Off: the routes answer 404.
+	EmbodiedHands string
 	// NexusCouncil (off|on, default off; GATEWAY_NEXUS_COUNCIL): ADR-038 E9c network councils, POST /v1/nexus/council
 	// (nexus_council.go). Off: the route answers 404.
 	NexusCouncil string
@@ -192,6 +195,7 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.EmbodiedCommons = strings.ToLower(strings.TrimSpace(g("EMBODIED_COMMONS", "off")))
 	f.EmbodiedCommonsDir = strings.TrimSpace(g("EMBODIED_COMMONS_DIR", ""))
 	f.EmbodiedWarnK = intv("EMBODIED_WARN_K", 5)
+	f.EmbodiedHands = strings.ToLower(strings.TrimSpace(g("EMBODIED_HANDS", "off")))
 	f.NexusCouncil = strings.ToLower(strings.TrimSpace(g("NEXUS_COUNCIL", "off")))
 	f.NexusSwarm = strings.ToLower(strings.TrimSpace(g("NEXUS_SWARM", "off")))
 	f.NexusTrainingGrants = strings.ToLower(strings.TrimSpace(g("NEXUS_TRAINING_GRANTS", "off")))
@@ -300,6 +304,12 @@ func (f FabricConfig) validate() error {
 	// SECURITY: a warning below 3 reporters could single one out (k-anonymity, CWE-359).
 	if f.EmbodiedCommons == "on" && (f.EmbodiedWarnK < 3 || f.EmbodiedWarnK > 1000) {
 		return errors.New("GATEWAY_EMBODIED_WARN_K must be 3-1000")
+	}
+	switch f.EmbodiedHands {
+	case "", "off", "on":
+	default:
+		// SECURITY: fail closed at start on an unknown word (CWE-20).
+		return errors.New("GATEWAY_EMBODIED_HANDS must be off or on")
 	}
 	switch f.NxmPlans {
 	case "", "off", "on":

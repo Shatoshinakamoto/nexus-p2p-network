@@ -1,0 +1,332 @@
+// Package embodiedhands is the provider side of remote hands on the embodied P2P-AI network (rows EMB-43 and ENW-6
+// of docs/roadmap/EMBODIED-NETWORK-PLAN.md; feature page docs/features/embodied-hands.md).
+//
+// A provider runs on the body owner's machine. It dials OUT to a gateway with GATEWAY_EMBODIED_HANDS=on, advertises
+// what the body offers, long-polls for tasks, and for each task:
+//
+//  1. verifies the signed scope again itself (embodiedscope.Parse; the gateway is not trusted to have done it);
+//  2. asks the owner's local Policy and the master's revocation list (embodiedscope.Admit), and reports "refused"
+//     with a fixed error word when either says no;
+//  3. hands the executor a step gate: before every step the gate reads the task from the gateway, stops at once on
+//     cancel or expiry, renews the lease from the requester's last heartbeat (dead-man, ENW-6), then checks the
+//     step (embodiedscope.Session.Check: intent, app, reversibility, budget, handles);
+//  4. reports done/failed/stopped/refused with the receipt digest and the number of steps taken.
+//
+// The executor (a NEXUS desktop UI Automation executor, a test fake, ...) is the only part that touches the screen
+// or a device; it must call the gate before every effect and stop when the gate returns an error.
+//
+// Trust boundaries: tasks and task status come from the gateway (untrusted); the scope is the requester's signed
+// claim (verified here); Policy and revocation keys are the owner's local configuration (trusted).
+//
+// Security controls: deny by default (NIST AC-3, AC-6, OWASP LLM06); re-verification of every scope (CWE-347);
+// fail closed when the gateway cannot be reached for the per-step status read (CWE-636): no status = no step;
+// fixed error words in reports, never error text (CWE-117, CWE-209); bounded responses (1 MiB, CWE-400); only
+// https gateways unless AllowHTTP is set for local tests (SC-8); the API key travels only in the Authorization
+// header and is never logged (CWE-532).
+//
+// Dependencies: Go standard library and the sibling embodiedscope package.
+package embodiedhands
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope"
+)
+
+const maxResponse = 1 << 20
+
+var (
+	providerIDRe = regexp.MustCompile(`^hp_[0-9a-f]{16}$`)
+	taskIDRe     = regexp.MustCompile(`^ht_[0-9a-f]{16}$`)
+	hex64Re      = regexp.MustCompile(`^[0-9a-f]{64}$`)
+)
+
+// ErrStopped is returned by the gate when the requester cancelled, the scope expired or the provider is gone.
+var ErrStopped = errors.New("stopped")
+
+// ErrGateway is returned by the gate when the task status cannot be read: no status, no step (fail closed).
+var ErrGateway = errors.New("gateway_unreachable")
+
+// Advert is what the body offers. Every value must come from the embodiedscope menus or the gateway's grammars.
+type Advert struct {
+	NodeKey      string   `json:"node_key"`
+	OS           string   `json:"os"`
+	Capabilities []string `json:"capabilities"`
+	Apps         []string `json:"apps"`
+	Sandboxes    []string `json:"sandboxes"`
+	Devices      []string `json:"devices"`
+	TTLSeconds   int      `json:"ttl_s,omitempty"`
+}
+
+// Task is one admitted task handed to the executor.
+type Task struct {
+	ID    string
+	Scope embodiedscope.Scope
+}
+
+// Gate admits one step. The executor must call it before every effect and stop on any error.
+type Gate func(embodiedscope.Step) error
+
+// Executor runs one admitted task. It returns the digest (64 hex) of the receipt it wrote, or "".
+type Executor interface {
+	Run(ctx context.Context, t Task, gate Gate) (receiptDigest string, err error)
+}
+
+// Provider connects one body to one gateway.
+type Provider struct {
+	// Gateway is the gateway base URL, e.g. https://gw.example.org. http is refused unless AllowHTTP is set.
+	Gateway string
+	// Key is the gateway API key of the body owner. It is sent only as a bearer token.
+	Key string
+	// AllowHTTP permits a plain-http gateway. SECURITY-WARNING: for local tests only.
+	AllowHTTP bool
+	Advert    Advert
+	Policy    embodiedscope.Policy
+	// Revocations returns the newest verified revocation list, or nil. Called for every task.
+	Revocations func() *embodiedscope.Revocations
+	Executor    Executor
+	// HTTP is the client to use; nil = a client with a 40 s timeout.
+	HTTP *http.Client
+	// Now is the clock; nil = time.Now.
+	Now func() time.Time
+
+	id string
+}
+
+// ID returns the provider id the gateway gave at registration ("" before Register).
+func (p *Provider) ID() string { return p.id }
+
+func (p *Provider) now() time.Time {
+	if p.Now != nil {
+		return p.Now()
+	}
+	return time.Now()
+}
+
+func (p *Provider) client() *http.Client {
+	if p.HTTP != nil {
+		return p.HTTP
+	}
+	return &http.Client{Timeout: 40 * time.Second}
+}
+
+// call does one JSON request and decodes a JSON answer into out (may be nil). Non-2xx answers return an error that
+// carries only the status code (CWE-209).
+func (p *Provider) call(ctx context.Context, method, path string, body, out any) (int, error) {
+	u, err := url.Parse(p.Gateway)
+	// SECURITY: TLS to the gateway unless the owner explicitly allows http for a local test (NIST SC-8).
+	if err != nil || u.Host == "" || (u.Scheme != "https" && !(u.Scheme == "http" && p.AllowHTTP)) {
+		return 0, errors.New("gateway must be an https URL")
+	}
+	var rd io.Reader
+	if body != nil {
+		b, err := json.Marshal(body)
+		if err != nil {
+			return 0, err
+		}
+		rd = bytes.NewReader(b)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, strings.TrimRight(p.Gateway, "/")+path, rd)
+	if err != nil {
+		return 0, err
+	}
+	req.Header.Set("Authorization", "Bearer "+p.Key)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := p.client().Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+	// SECURITY: bounded read (CWE-400).
+	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxResponse+1))
+	if err != nil || len(raw) > maxResponse {
+		return resp.StatusCode, errors.New("bad gateway answer")
+	}
+	if resp.StatusCode/100 != 2 {
+		return resp.StatusCode, fmt.Errorf("gateway answered %d", resp.StatusCode)
+	}
+	if out != nil {
+		if err := json.Unmarshal(raw, out); err != nil {
+			return resp.StatusCode, errors.New("bad gateway answer")
+		}
+	}
+	return resp.StatusCode, nil
+}
+
+// Register advertises the body. It must be called before Poll.
+func (p *Provider) Register(ctx context.Context) error {
+	if p.Advert.NodeKey != p.Policy.Node {
+		return errors.New("advert node_key must equal the policy's node key")
+	}
+	var out struct {
+		ID string `json:"id"`
+	}
+	if _, err := p.call(ctx, http.MethodPost, "/v1/embodied/hands", p.Advert, &out); err != nil {
+		return err
+	}
+	if !providerIDRe.MatchString(out.ID) {
+		return errors.New("bad provider id from gateway")
+	}
+	p.id = out.ID
+	return nil
+}
+
+// Stop removes the registration.
+func (p *Provider) Stop(ctx context.Context) error {
+	if p.id == "" {
+		return nil
+	}
+	_, err := p.call(ctx, http.MethodDelete, "/v1/embodied/hands/"+p.id, nil, nil)
+	return err
+}
+
+type wireTask struct {
+	ID     string          `json:"id"`
+	Status string          `json:"status"`
+	Scope  json.RawMessage `json:"scope"`
+	Beat   int64           `json:"last_beat_ms"`
+	Steps  int             `json:"steps"`
+}
+
+// PollOnce waits up to waitS seconds for tasks and handles each one in turn. It returns how many tasks it handled.
+func (p *Provider) PollOnce(ctx context.Context, waitS int) (int, error) {
+	if p.id == "" {
+		return 0, errors.New("not registered")
+	}
+	var out struct {
+		Data []wireTask `json:"data"`
+	}
+	if _, err := p.call(ctx, http.MethodGet, fmt.Sprintf("/v1/embodied/hands/%s/tasks?wait_s=%d", p.id, waitS), nil, &out); err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, t := range out.Data {
+		if !taskIDRe.MatchString(t.ID) {
+			continue
+		}
+		p.handle(ctx, t)
+		n++
+	}
+	return n, nil
+}
+
+// Serve polls until ctx ends, then stops the registration.
+func (p *Provider) Serve(ctx context.Context) error {
+	defer func() { _ = p.Stop(context.Background()) }()
+	for ctx.Err() == nil {
+		if _, err := p.PollOnce(ctx, 25); err != nil && ctx.Err() == nil {
+			// Back off briefly; the gateway drops a provider after 90 s without a poll.
+			select {
+			case <-ctx.Done():
+			case <-time.After(5 * time.Second):
+			}
+		}
+	}
+	return ctx.Err()
+}
+
+func (p *Provider) report(ctx context.Context, tid, status, word, digest string, steps int) {
+	body := map[string]any{"status": status, "steps": steps}
+	if word != "" {
+		body["error"] = word
+	}
+	if hex64Re.MatchString(digest) {
+		body["receipt_digest"] = digest
+	}
+	_, _ = p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+p.id+"/tasks/"+tid, body, nil)
+}
+
+// word maps an error to a fixed report word: embodiedscope errors are already fixed words; anything else is
+// "executor_error" so executor text never leaves the machine (CWE-209).
+func word(err error) string {
+	for _, e := range []error{embodiedscope.ErrBad, embodiedscope.ErrSignature, embodiedscope.ErrNotForThisNode,
+		embodiedscope.ErrNotOffered, embodiedscope.ErrAppNotAllowed, embodiedscope.ErrSandbox, embodiedscope.ErrRequester,
+		embodiedscope.ErrNotYet, embodiedscope.ErrExpired, embodiedscope.ErrRevoked, embodiedscope.ErrRevocations,
+		embodiedscope.ErrLease, embodiedscope.ErrIntent, embodiedscope.ErrIrreversible, embodiedscope.ErrReversibility,
+		embodiedscope.ErrBudget, embodiedscope.ErrHandle, ErrStopped, ErrGateway} {
+		if errors.Is(err, e) {
+			return e.Error()
+		}
+	}
+	return "executor_error"
+}
+
+// handle admits and runs one task.
+func (p *Provider) handle(ctx context.Context, wt wireTask) {
+	// SECURITY: verify the requester's signature here; the gateway's check is not trusted (CWE-347).
+	s, err := embodiedscope.Parse(wt.Scope)
+	if err != nil {
+		p.report(ctx, wt.ID, "refused", word(err), "", 0)
+		return
+	}
+	var rev *embodiedscope.Revocations
+	if p.Revocations != nil {
+		rev = p.Revocations()
+	}
+	sess, err := embodiedscope.Admit(s, p.Policy, rev, p.now())
+	if err != nil || p.Executor == nil {
+		if err == nil {
+			err = embodiedscope.ErrNotOffered
+		}
+		p.report(ctx, wt.ID, "refused", word(err), "", 0)
+		return
+	}
+	steps, lastBeat := 0, wt.Beat
+	var stopErr error
+	gate := func(st embodiedscope.Step) error {
+		if stopErr != nil {
+			return stopErr
+		}
+		// SECURITY: read the task before every step; no answer = no step (fail closed, CWE-636).
+		var cur wireTask
+		if _, err := p.call(ctx, http.MethodGet, "/v1/embodied/hands/tasks/"+wt.ID, nil, &cur); err != nil {
+			stopErr = ErrGateway
+			return stopErr
+		}
+		if cur.Status != "running" {
+			stopErr = ErrStopped
+			return stopErr
+		}
+		// Dead-man (ENW-6): the lease runs from the requester's newest heartbeat; without one it lapses.
+		if cur.Beat > lastBeat {
+			lastBeat = cur.Beat
+			_ = sess.Renew(time.UnixMilli(cur.Beat))
+		}
+		// A newer revocation list stops a live session at once (EMB-47).
+		if p.Revocations != nil {
+			if sess.Revoke(p.Revocations()); sess.Stopped() {
+				stopErr = embodiedscope.ErrRevoked
+				return stopErr
+			}
+		}
+		if err := sess.Check(st, p.now()); err != nil {
+			if sess.Stopped() {
+				stopErr = err
+			}
+			return err
+		}
+		steps++
+		return nil
+	}
+	digest, err := p.Executor.Run(ctx, Task{ID: wt.ID, Scope: sess.Scope()}, gate)
+	switch {
+	case stopErr != nil:
+		p.report(ctx, wt.ID, "stopped", word(stopErr), digest, steps)
+	case err != nil:
+		p.report(ctx, wt.ID, "failed", word(err), digest, steps)
+	default:
+		p.report(ctx, wt.ID, "done", "", digest, steps)
+	}
+}

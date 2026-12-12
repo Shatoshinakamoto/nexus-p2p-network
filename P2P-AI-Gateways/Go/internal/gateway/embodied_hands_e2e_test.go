@@ -1,0 +1,213 @@
+// embodied_hands_e2e_test.go — end-to-end test of remote hands: the real gateway relay (embodied_hands.go) and the
+// provider helper P2P-AI-Nodes/Go/embodiedhands with a fake executor (EMB-43, ENW-6, ENW-12, EMB-47).
+//
+// Covers: a task admitted by the owner's policy runs, every step passes the gate, and the requester sees "done" with
+// the receipt digest and step count; a capability the owner did not switch on is refused at the provider even
+// though the gateway relayed it (deny by default, NIST AC-3); an irreversible step is refused by the gate whatever
+// the scope says (ENW-12); a requester that stops sending heartbeats is stopped at the next step when the lease
+// lapses (dead-man, ENW-6); a requester's cancel stops the executor at its next step; a scope revoked by the master
+// list mid-run stops at once (EMB-47).
+package gateway
+
+import (
+	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/hex"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope"
+)
+
+// fakeExec runs a fixed list of steps through the gate; before step i it calls hook(i) if set.
+type fakeExec struct {
+	steps []embodiedscope.Step
+	hook  func(i int)
+	done  int
+}
+
+func (f *fakeExec) Run(_ context.Context, _ embodiedhands.Task, gate embodiedhands.Gate) (string, error) {
+	for i, st := range f.steps {
+		if f.hook != nil {
+			f.hook(i)
+		}
+		if err := gate(st); err != nil {
+			return "", err
+		}
+		f.done++
+	}
+	return strings.Repeat("cd", 32), nil
+}
+
+func step(intent, rev string) embodiedscope.Step {
+	return embodiedscope.Step{Intent: intent, App: "notepad", Reversibility: rev}
+}
+
+type handsRig struct {
+	e        *env
+	req      string
+	node     string
+	p        *embodiedhands.Provider
+	revoked  *embodiedscope.Revocations
+	clockOff time.Duration
+}
+
+func newHandsRig(t *testing.T, ex embodiedhands.Executor) *handsRig {
+	t.Helper()
+	e := handsEnv(t)
+	pub, _, _ := ed25519.GenerateKey(rand.Reader)
+	node := hex.EncodeToString(pub)
+	rig := &handsRig{e: e, req: e.userKey(-1), node: node}
+	rig.p = &embodiedhands.Provider{Gateway: e.srv.URL, Key: e.userKey(-1), AllowHTTP: true,
+		Advert: embodiedhands.Advert{NodeKey: node, OS: "windows:11", Capabilities: []string{"desktop.app", "browser.page"},
+			Apps: []string{"notepad"}, Sandboxes: []string{"vm"}},
+		// The owner switched on desktop.app only; browser.page is advertised but not in the local policy.
+		Policy: embodiedscope.Policy{Node: node, Offers: map[string]embodiedscope.Offer{
+			"desktop.app": {Apps: []string{"notepad"}, Sandboxes: []string{"vm"}}}},
+		Revocations: func() *embodiedscope.Revocations { return rig.revoked },
+		Executor:    ex, Now: func() time.Time { return time.Now().Add(rig.clockOff) }}
+	if err := rig.p.Register(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	return rig
+}
+
+func (r *handsRig) submit(t *testing.T, n int, mod func(*embodiedscope.Scope)) string {
+	t.Helper()
+	got := r.e.call("POST", "/v1/embodied/hands/"+r.p.ID()+"/tasks", r.req, Map{"scope": handsScope(t, r.node, n, mod)})
+	if got.status != 201 {
+		t.Fatalf("submit: %d %s", got.status, got.text)
+	}
+	return got.json["id"].(string)
+}
+
+func (r *handsRig) runOnce(t *testing.T) {
+	t.Helper()
+	if n, err := r.p.PollOnce(context.Background(), 0); err != nil || n != 1 {
+		t.Fatalf("poll: n=%d err=%v", n, err)
+	}
+}
+
+func (r *handsRig) task(id string) Map {
+	return r.e.call("GET", "/v1/embodied/hands/tasks/"+id, r.req, nil).json
+}
+
+func TestHandsE2EDone(t *testing.T) {
+	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable"), step("click", "undoable"), step("edit_document", "compensable")}}
+	r := newHandsRig(t, ex)
+	id := r.submit(t, 1, nil)
+	r.runOnce(t)
+	got := r.task(id)
+	if got["status"] != "done" || got["steps"].(float64) != 3 || got["receipt_digest"] != strings.Repeat("cd", 32) {
+		t.Fatalf("done: %v", got)
+	}
+}
+
+func TestHandsE2EPolicyRefuses(t *testing.T) {
+	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable")}}
+	r := newHandsRig(t, ex)
+	id := r.submit(t, 2, func(s *embodiedscope.Scope) { s.Capability = "browser.page"; s.Intents = []string{"navigate"} })
+	r.runOnce(t)
+	got := r.task(id)
+	if got["status"] != "refused" || got["error"] != "capability_not_offered" || ex.done != 0 {
+		t.Fatalf("policy refusal: %v (steps run %d)", got, ex.done)
+	}
+}
+
+func TestHandsE2EIrreversibleRefused(t *testing.T) {
+	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable"), step("click", "irreversible")}}
+	r := newHandsRig(t, ex)
+	id := r.submit(t, 3, nil)
+	r.runOnce(t)
+	got := r.task(id)
+	if got["status"] != "failed" || got["error"] != "irreversible_refused" || ex.done != 1 {
+		t.Fatalf("irreversible: %v (steps run %d)", got, ex.done)
+	}
+}
+
+func TestHandsE2EDeadManStop(t *testing.T) {
+	var r *handsRig
+	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable"), step("click", "undoable"), step("click", "undoable")}}
+	ex.hook = func(i int) {
+		if i == 1 {
+			// The requester went silent: the provider's clock passes the 60 s lease with no new heartbeat.
+			r.clockOff = 61 * time.Second
+		}
+	}
+	r = newHandsRig(t, ex)
+	id := r.submit(t, 4, nil)
+	r.runOnce(t)
+	got := r.task(id)
+	if got["status"] != "stopped" || got["error"] != "lease_lapsed" || ex.done != 1 {
+		t.Fatalf("dead-man: %v (steps run %d)", got, ex.done)
+	}
+}
+
+func TestHandsE2EHeartbeatKeepsLease(t *testing.T) {
+	var r *handsRig
+	var id string
+	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable"), step("click", "undoable")}}
+	ex.hook = func(i int) {
+		if i == 1 {
+			// 50 s pass, the requester beats, then 50 s more: 100 s total but never 60 s without a beat.
+			r.clockOff = 50 * time.Second
+			h := r.e.gw.hands
+			h.mu.Lock()
+			h.tasks[id].LastBeat = time.Now().Add(50 * time.Second)
+			h.mu.Unlock()
+			r.clockOff = 100 * time.Second
+		}
+	}
+	r = newHandsRig(t, ex)
+	id = r.submit(t, 5, nil)
+	r.runOnce(t)
+	if got := r.task(id); got["status"] != "done" {
+		t.Fatalf("heartbeat must keep the lease: %v", got)
+	}
+}
+
+func TestHandsE2ECancelAndRevoke(t *testing.T) {
+	var r *handsRig
+	var id string
+	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable"), step("click", "undoable")}}
+	ex.hook = func(i int) {
+		if i == 1 {
+			r.e.call("DELETE", "/v1/embodied/hands/tasks/"+id, r.req, nil)
+		}
+	}
+	r = newHandsRig(t, ex)
+	id = r.submit(t, 6, nil)
+	r.runOnce(t)
+	if got := r.task(id); got["status"] != "cancelled" || ex.done != 1 {
+		t.Fatalf("cancel: %v (steps run %d)", got, ex.done)
+	}
+
+	// Revocation mid-run: the master lists the scope id after the first step.
+	mpub, mpriv, _ := ed25519.GenerateKey(rand.Reader)
+	ex2 := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable"), step("click", "undoable")}}
+	r2 := newHandsRig(t, ex2)
+	sid := "sc_" + strings.Repeat("0", 31) + "7"
+	ex2.hook = func(i int) {
+		if i == 1 {
+			raw, err := embodiedscope.SignRevocations(time.Now(), []string{sid}, nil, mpriv)
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			rev, err := embodiedscope.ParseRevocations(raw, []string{hex.EncodeToString(mpub)}, time.Now())
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			r2.revoked = rev
+		}
+	}
+	id2 := r2.submit(t, 7, nil)
+	r2.runOnce(t)
+	if got := r2.task(id2); got["status"] != "stopped" || got["error"] != "revoked" || ex2.done != 1 {
+		t.Fatalf("revoke: %v (steps run %d)", got, ex2.done)
+	}
+}
