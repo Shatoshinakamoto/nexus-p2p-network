@@ -1,3 +1,12 @@
+## 2026-12-12 - Gap reports are k-anonymous counts (ENW-7, ENW-8)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-20, CWE-359, CWE-294, CWE-770
+- **Severity:** new feature under the existing opt-in commons switch; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_gaps.go`, `embodied_commons.go` (route), `server.go`
+- **What changed:** reports hold menu words and bounded counts only; rows appear only at k distinct reporters; one entry per key per row; medians; daily and total caps.
+- **Why it is secure now:** no single node's report is visible and no free text can travel. Not a compliance claim.
+- **Verification:** `go test ./internal/gateway -run 'TestEmbodiedGaps|TestCommons'` pass.
+
 ## 2026-12-12 - Commons refuses skills that target irreversible actions (ENW-12)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-20, CWE-636; OWASP LLM06 (excessive agency)

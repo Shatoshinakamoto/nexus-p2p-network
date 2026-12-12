@@ -1,3 +1,11 @@
+## 2026-12-12 - Embodied gap reports and bounty board (ENW-7, ENW-8)
+
+### Added
+- `embodied_gaps.go`: `POST/GET /v1/embodied/gaps` with kinds `cannot_do` (app, version, intent) and `a11y` (control counts), listed only at k distinct reporters with medians. Page: [features/embodied-commons.md](features/embodied-commons.md) section 10.
+
+### Changed
+- Plan: EMB-44 and ENW-4 network sides marked done (remote hands with `rehearsal.vm`; scopes carry handles only); ENW-16 done in P2P-AI-Private.
+
 ## 2026-12-12 - Commons refuses skills with irreversible steps (ENW-12)
 
 ### Added

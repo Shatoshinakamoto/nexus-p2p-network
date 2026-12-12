@@ -93,7 +93,7 @@ func (f FabricConfig) embodiedCommonsOn() bool { return f.EmbodiedCommons == "on
 
 // isEmbodiedRoute reports whether p is a commons route.
 func isEmbodiedRoute(p string) bool {
-	return p == "/v1/embodied/packs" || p == "/v1/embodied/warnings" || strings.HasPrefix(p, "/v1/embodied/packs/")
+	return p == "/v1/embodied/packs" || p == "/v1/embodied/warnings" || p == "/v1/embodied/gaps" || strings.HasPrefix(p, "/v1/embodied/packs/")
 }
 
 // commonsPack is one stored pack. Uploader is a key id: shown only to that key and to admins.
@@ -396,6 +396,10 @@ func (g *Gateway) handleEmbodied(w http.ResponseWriter, r *http.Request, ip stri
 		return g.commonsList(w, r, k)
 	case p == "/v1/embodied/warnings" && m == http.MethodGet:
 		return g.commonsWarnings(w, r)
+	case p == "/v1/embodied/gaps" && m == http.MethodPost && g.gaps != nil:
+		return g.gapsReport(w, r, k) // ENW-7/ENW-8 (embodied_gaps.go)
+	case p == "/v1/embodied/gaps" && m == http.MethodGet && g.gaps != nil:
+		return g.gapsList(w, r)
 	}
 	sm := commonsPathRe.FindStringSubmatch(p)
 	if sm == nil {

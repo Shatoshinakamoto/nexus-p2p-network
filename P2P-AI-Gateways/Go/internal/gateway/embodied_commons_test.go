@@ -28,6 +28,7 @@ func commonsEnv(t *testing.T, dir string) *env {
 		c.Fabric.EmbodiedCommons = "on"
 		c.Fabric.EmbodiedWarnK = 5
 		c.Fabric.EmbodiedCommonsDir = dir
+		c.KeyRateRPS, c.KeyRateBurst = 1000, 1000 // per-feature caps are tested; the generic key limit has its own tests
 	})
 }
 

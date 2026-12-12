@@ -136,3 +136,18 @@ root and digests) with `embodiedpack.Parse` and still trusts by publisher key on
 
 Evidence: `embodied_federation_test.go` (end to end through a real hub with three members, hub and receiver
 refusals, caps, relay-off handling); run folder in the plan's evidence section.
+
+## 10. Gap reports and bounty board (ENW-7, ENW-8)
+
+`POST /v1/embodied/gaps` (any key, part of the commons switch):
+
+- `{"kind": "cannot_do", "app": "excel", "app_version": "16.89", "intent": "edit_document"}`: my agent cannot do this
+  yet (ENW-8). `intent` comes from the remote-hands intent menu.
+- `{"kind": "a11y", "app": "notepad", "app_version": "11.2", "controls": 140, "unlabeled": 12, "unreachable": 3}`:
+  counts a node computed from its own atlas (ENW-7).
+
+`GET /v1/embodied/gaps?kind=&app=` lists rows with at least `GATEWAY_EMBODIED_WARN_K` distinct reporters
+(`reporters`, `intent` or the medians `median_controls`, `median_unlabeled_share`, `median_unreachable_share`),
+most reported first. One entry per key per row (a newer report replaces), 200 reports per key per day, 20,000
+entries per gateway, 90 days, memory only. No text fields and no reporter ids anywhere (CWE-20, CWE-359, CWE-294,
+CWE-770). Code: `embodied_gaps.go`, tests `embodied_gaps_test.go`.
