@@ -341,6 +341,13 @@ function mock(optionsText) {
         case "account_change_password": window.__acct.mustChange = false; return null;
         case "account_gateway_value": return `https://accounts.example.org|${"A".repeat(43)}`;
         case "account_check_gateway": return { gateway_id: "gw-home-1", accepted: true, status: 200, message: "Your gateway accepts this account." };
+        // Contributor screen (core/src/contributor.rs): a built-in node at gw-home-1; the node name carries markup.
+        case "account_contributor_info": return { gateway_id: "gw-home-1", program_ready: true };
+        case "account_contributor_begin": window.__contribAction = args.action; return { url: `${args.home}/authorize?response_type=code&client_id=p2p-desktop&scope=contribute`, opened: true };
+        case "account_contributor_wait": return window.__contribAction === "unbind"
+          ? { ok: false, action: "unbind", peer_id: "a".repeat(40), gateway_id: "gw-home-1", message: "a quarantined node cannot be unbound by its owner", status: 409, nodes: [], max_nodes: 0, combined: null, quarantined_nodes: 0 }
+          : { ok: true, action: window.__contribAction, peer_id: "a".repeat(40), gateway_id: "gw-home-1", message: "1 node(s) bound to your account at this gateway.", status: 0,
+              nodes: [{ peer_id: "a".repeat(40), node: "<i>pc</i>", approved: true, quarantined: false, this_node: true }], max_nodes: 8, combined: 0.42, quarantined_nodes: 0 };
         default: throw new Error(`unknown command ${cmd}`);
       }
     },
@@ -1097,12 +1104,22 @@ for (const scheme of ["light", "dark"]) {
     await page.getByText(/Setup's "Account sign-in" option now names accounts\.example\.org/).waitFor();
     await page.getByRole("button", { name: "Check my gateway" }).click();
     await page.getByText("Your gateway accepts this account.", { exact: false }).waitFor();
+    // Contributor screen: opt-in buttons, results as text, unbind asks first and shows the gateway's refusal.
+    await page.getByRole("heading", { name: "Contribute this computer" }).waitFor();
+    await page.getByRole("button", { name: "Show my nodes and score" }).click();
+    await page.getByText("0.42", { exact: false }).waitFor();
+    await page.getByText("<i>pc</i>", { exact: false }).waitFor(); // SECURITY: markup stays text (CWE-79)
+    assert.equal(await page.locator("main i").count(), 0);
+    await page.getByRole("button", { name: "Unbind this node" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Unbind" }).click();
+    await page.getByText("a quarantined node cannot be unbound by its owner", { exact: false }).first().waitFor();
     await page.getByRole("button", { name: "Sign out" }).first().click();
     await page.getByRole("dialog").getByRole("button", { name: "Sign out" }).click();
     await page.getByRole("heading", { name: "Sign in with a P2P-AI account" }).waitFor();
     const sent = (await calls()).filter((c) => c.cmd.startsWith("account_"));
     assert.ok(sent.some((c) => c.cmd === "account_change_password" && c.args.new === "a long new passphrase"));
     assert.ok(!JSON.stringify(sent).includes("refresh"), "no token crosses the IPC");
+    assert.ok(sent.some((c) => c.cmd === "account_contributor_begin" && c.args.action === "status" && c.args.home === "https://accounts.example.org"));
   });
   await check(`${scheme}: Home and Settings render (no planned pages are left)`, async () => {
     await page.getByRole("button", { name: "Home" }).click();

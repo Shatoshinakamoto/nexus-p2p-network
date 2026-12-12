@@ -1,0 +1,11 @@
+id: 2026-12-12_134635Z_p2p-runner_64d722e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 62
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 0.5
+commit: 64d722efc36dad10cf36b3cd3f220354c48bff89
+machine: cloud

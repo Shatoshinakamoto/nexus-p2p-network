@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "938632c3eb2c6e89b312a58186eed2c0d9174438cf2efe38ce7152265fc7d338",
+   "size": 1534
+  },
+  "command.txt": {
+   "sha256": "e04ab7aba2be0d9d5064bcbc725a9eb6fa57c84c1a6bf1719de0c5432d5bed90",
+   "size": 104
+  },
+  "environment.md": {
+   "sha256": "b9427dc65dfc3cd82d0b3472d7cde4af992cee3fefa2b3173ff2946aeb2218de",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "5684d13977a1f6829bcd5f644c72b35ab6f8d42951d571a5f230c4cc35a359f3",
+   "size": 107
+  },
+  "results/summary.txt": {
+   "sha256": "354210062b952d6dee22e230f8454448896cdcf77440527b4a4d353594875ff9",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "aa3bc7a5373b38505fbdf87ee07fbf93e0c26a4d7fa0184091ae4e5bd5913050",
+  "run_id": "2026-12-12_134939Z_deploy_9fc1930"
+ },
+ "run": {
+  "area": "status-schema",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "965473537bedf5e32c190d4fa87a1a2c0729160b",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:55:12Z",
+  "dirty": true,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_135512Z_status-schema_9654735",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 9,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "PRC items E-09,E-10",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Cross-node status schema static test (PRC-E-10)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -123,6 +123,14 @@ void Node::register_node() {
              {"identity", {{"peer_id", ident->peer_id}, {"public_key_hex", hex_encode(ident->pub)}, {"key_algorithm", "ed25519"}}}};
   json hello = gw_->call("POST", "/v1/node/hello", &hb, enroll_);
   if (st(hello, "gateway_id") != cfg.gateway_id) throw std::runtime_error("gateway identity mismatch");  // SECURITY: CWE-345
+  // PRC-F-32: the node announced protocol_min..protocol_max (1..1 above, NODE-SPEC 1.1); the gateway picks the
+  // version. SECURITY: a node refuses an answer outside its own range (no downgrade or invented version, CWE-757).
+  // A gateway that predates negotiation sends no protocol_version, which is v1 and accepted.
+  if (hello.contains("protocol_version")) {
+    const auto& pv = hello["protocol_version"];
+    if (!pv.is_number_integer() || pv.get<int64_t>() < 1 || pv.get<int64_t>() > 1)
+      throw std::runtime_error("gateway chose a protocol version this node does not speak");
+  }
   std::vector<uint8_t> sn;
   if (!hex_decode(st(hello, "server_nonce_hex"), sn)) throw std::runtime_error("bad server nonce");
   auto sig = ident->sign(auth_bytes(cn, sn, cfg.gateway_id));

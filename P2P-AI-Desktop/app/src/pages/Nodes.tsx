@@ -25,6 +25,7 @@ import { Badge, Button, Checkbox, Field, Panel, Select, TextInput } from "../com
 import { useConfirm } from "../components/ui/confirm.tsx";
 import { SlotBoardPanel } from "../components/SlotBoard.tsx";
 import { BoardsPanel } from "../components/Boards.tsx";
+import { LocalBoardsPanel } from "../components/LocalBoards.tsx";
 
 const TRUST_HINT = "private: your own machines; trusted: people you know; public: anyone. Empty uses the gateway's default.";
 
@@ -151,6 +152,8 @@ export function NodesPage() {
       {orch && <SlotBoardPanel dir={dir} fail={app.fail} />}
 
       <BoardsPanel dir={dir} fail={app.fail} />
+
+      <LocalBoardsPanel />
 
       <Panel title="Nodes" note="A new node gets no work until you approve it. Approving lets it receive your users' prompts, with the hardware it claims now as its limits. Revoke stops it at once.">
         <div className="flex flex-wrap items-end gap-2">

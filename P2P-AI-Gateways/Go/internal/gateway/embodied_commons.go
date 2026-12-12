@@ -93,7 +93,7 @@ func (f FabricConfig) embodiedCommonsOn() bool { return f.EmbodiedCommons == "on
 
 // isEmbodiedRoute reports whether p is a commons route.
 func isEmbodiedRoute(p string) bool {
-	return p == "/v1/embodied/packs" || p == "/v1/embodied/warnings" || strings.HasPrefix(p, "/v1/embodied/packs/")
+	return p == "/v1/embodied/packs" || p == "/v1/embodied/warnings" || p == "/v1/embodied/gaps" || strings.HasPrefix(p, "/v1/embodied/packs/")
 }
 
 // commonsPack is one stored pack. Uploader is a key id: shown only to that key and to admins.
@@ -396,6 +396,10 @@ func (g *Gateway) handleEmbodied(w http.ResponseWriter, r *http.Request, ip stri
 		return g.commonsList(w, r, k)
 	case p == "/v1/embodied/warnings" && m == http.MethodGet:
 		return g.commonsWarnings(w, r)
+	case p == "/v1/embodied/gaps" && m == http.MethodPost && g.gaps != nil:
+		return g.gapsReport(w, r, k) // ENW-7/ENW-8 (embodied_gaps.go)
+	case p == "/v1/embodied/gaps" && m == http.MethodGet && g.gaps != nil:
+		return g.gapsList(w, r)
 	}
 	sm := commonsPathRe.FindStringSubmatch(p)
 	if sm == nil {
@@ -450,6 +454,17 @@ func (g *Gateway) commonsPublish(w http.ResponseWriter, r *http.Request, k *APIK
 	sort.Strings(names)
 	if len(names) == 0 {
 		return newErr(400, "a published pack must carry at least one segment", "bad_pack")
+	}
+	// SECURITY: ENW-12, a commons skill is replayed automatically by others, so no step may target an irreversible
+	// action (send, pay, delete, credentials). Unreadable skills fail closed (CWE-20, OWASP LLM06).
+	if seg, has := v.Pack.Segments["skills"]; has {
+		bad, err := embodiedpack.IrreversibleSkills(seg)
+		if err != nil {
+			return newErr(400, "the skills segment is not readable", "bad_pack")
+		}
+		if len(bad) > 0 {
+			return newErr(400, "a skill has a step that targets an irreversible action (send, pay, delete, credentials); remove it from the pack", "irreversible_step")
+		}
 	}
 	raw, err := v.Subset(names...)
 	if err != nil {

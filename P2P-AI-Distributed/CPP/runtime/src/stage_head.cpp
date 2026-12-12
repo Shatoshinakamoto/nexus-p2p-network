@@ -9,6 +9,7 @@
 
 #include <sodium.h>
 
+#include <algorithm>
 #include <iostream>
 #include <memory>
 
@@ -127,6 +128,20 @@ Result<StageHeadOptions> parse_stage_head_args(const std::vector<std::string>& a
     } else if (flag == "--send-timeout-ms") {
       if (!parse_uint(v, 100, 600000, n)) return bad(flag, "must be 100-600000");
       o.send_timeout_ms = static_cast<int>(n);
+    } else if (flag == "--protocol-range") {
+      // MIN:MAX, decimal, 1 <= MIN <= MAX <= 1000 (kStageVersionFloor..kStageVersionCeiling).
+      const auto colon = v.find(':');
+      uint64_t lo = 0, hi = 0;
+      if (colon == std::string::npos || !parse_uint(v.substr(0, colon), kStageVersionFloor, kStageVersionCeiling, lo) ||
+          !parse_uint(v.substr(colon + 1), kStageVersionFloor, kStageVersionCeiling, hi) || lo > hi)
+        return bad(flag, "expected MIN:MAX with 1 <= MIN <= MAX <= 1000");
+      o.negotiate_version = true;
+      o.protocol_min = static_cast<uint16_t>(lo);
+      o.protocol_max = static_cast<uint16_t>(hi);
+    } else if (flag == "--stream") {
+      if (v == "on") o.stream = true;
+      else if (v == "off") o.stream = false;
+      else return bad(flag, "must be on or off");
     } else if (flag == "--mode") {
       if (v == "once") o.serve = false;
       else if (v == "serve") o.serve = true;
@@ -168,6 +183,8 @@ Result<StageHeadOptions> parse_stage_head_args(const std::vector<std::string>& a
     if (o.prompt_path.empty()) return bad("--prompt-file", "is required");
     if (o.serve_preload) return bad("--layers", "is only used with --mode serve");
   }
+  // --stream is for one-request mode; resident mode streams per request (RUNS), so a flag there would be ignored.
+  if (o.serve && o.stream) return bad("--stream", "is not used with --mode serve (use the RUNS request)");
   return o;
 }
 
@@ -294,7 +311,10 @@ std::string sanitize_model_output(const std::string& s) {
 Result<ServeRequest> parse_serve_request(const std::string& line) {
   auto bad = [] { return Err(ErrorCode::InvalidArgument, "malformed serve request line"); };
   if (line.size() > kMaxServeLineBytes) return bad();
-  const std::string prefix = "P2PHEAD1 RUN ";
+  // "RUN " = the whole text in the OK answer; "RUNS " = per-token TOKEN frames first (PRC-F-10).
+  bool stream = false;
+  std::string prefix = "P2PHEAD1 RUN ";
+  if (line.rfind("P2PHEAD1 RUNS ", 0) == 0) { prefix = "P2PHEAD1 RUNS "; stream = true; }
   if (line.rfind(prefix, 0) != 0) return bad();
   // Exactly three decimal fields separated by single spaces. SECURITY: strict format, no signs, no leading zeros
   // and bounded values before any byte of the payload is read (CWE-20, CWE-770).
@@ -315,10 +335,32 @@ Result<ServeRequest> parse_serve_request(const std::string& line) {
       !parse_uint(f[2], 1, 4096, max_new))
     return bad();
   ServeRequest r;
+  r.stream = stream;
   r.plan_bytes = static_cast<size_t>(plan);
   r.prompt_bytes = static_cast<size_t>(prompt);
   r.max_new_tokens = static_cast<uint32_t>(max_new);
   return r;
+}
+
+bool is_serve_cancel_line(const std::string& line) { return line == "P2PHEAD1 CANCEL"; }
+
+std::string serve_token_line(size_t text_bytes) { return "P2PHEAD1 TOKEN " + std::to_string(text_bytes) + "\n"; }
+
+std::string serve_cancelled_line(size_t text_bytes, size_t tokens, size_t prompt_tokens) {
+  return "P2PHEAD1 CANCELLED " + std::to_string(text_bytes) + " " + std::to_string(tokens) + " " +
+         std::to_string(prompt_tokens) + "\n";
+}
+
+std::string serve_token_frames(const std::string& piece) {
+  // SECURITY: every frame's length is bounded (CWE-770) so a model with a huge vocabulary entry cannot make one
+  // unbounded write; the caller applies kMaxStreamTotalBytes across the whole request.
+  std::string out;
+  for (size_t off = 0; off < piece.size(); off += kMaxStreamPieceBytes) {
+    const size_t n = std::min(kMaxStreamPieceBytes, piece.size() - off);
+    out += serve_token_line(n);
+    out.append(piece, off, n);
+  }
+  return out;
 }
 
 std::string serve_ready_line(uint32_t layer_begin, uint32_t layer_end) {
@@ -339,7 +381,8 @@ std::string serve_err_message(int code, const std::string& detail) {
 Result<StageGeneration> run_stage_head_session(const StageHeadOptions& o, const ExecutionPlan& plan,
                                                const NodeIdentity& identity, const Ed25519Verifier& verifier,
                                                StageCompute* compute, const std::vector<int32_t>& prompt,
-                                               const std::function<bool(int32_t)>& is_eos) {
+                                               const std::function<bool(int32_t)>& is_eos,
+                                               const StageHeadHooks* hooks) {
   if (plan.stages.size() != 2) return Err(ErrorCode::NotAssigned, "only two-stage plans are supported");
   MtlsTransport::Config tls;
   tls.ca_cert_path = o.ca_path;
@@ -364,6 +407,13 @@ Result<StageGeneration> run_stage_head_session(const StageHeadOptions& o, const 
   hcfg.allow_plaintext_dev_only = false;  // SECURITY: never (CWE-319)
   hcfg.recv_timeout_ms = o.recv_timeout_ms;
   hcfg.send_timeout_ms = o.send_timeout_ms;
+  hcfg.negotiate_version = o.negotiate_version;  // PRC-F-09 (opt-in)
+  hcfg.protocol_min = o.protocol_min;
+  hcfg.protocol_max = o.protocol_max;
+  if (hooks) {
+    hcfg.cancel_requested = hooks->cancel_requested;  // PRC-E-16 / PRC-F-11
+    hcfg.on_token = hooks->on_token;                  // PRC-F-10
+  }
   Channel ch(std::move(t), plan.session_id, stage_max_payload(hcfg.limits));
   StageHead head(hcfg);
   return head.generate(ch, prompt, o.max_new_tokens, is_eos);

@@ -1,0 +1,31 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	0.042s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	(cached)
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	0.038s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	10.589s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	0.039s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	0.377s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	0.050s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	0.755s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	0.011s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	54.137s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	12.725s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	10.030s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	3.378s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	(cached)
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	(cached)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	(cached)

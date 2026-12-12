@@ -50,3 +50,14 @@ limit is fixed.
 - `disk_quota_unset`: set `max_model_disk_gb`.
 - `disk_quota_exceeded`: raise it or remove models in Ollama.
 - `pull failed` after a long quiet phase: check Ollama's log; the node waits 30 minutes for data.
+
+## Pull on assignment (`pull_on_assign`, PRC-G-02, 2026-12-12)
+
+Opt-in (default false; needs `allow_pull` and a `max_model_disk_gb` quota; config load fails without `allow_pull`).
+A signed `run_inference` that carries `model_name` and `model_digest` for a model the node does not hold makes the node
+pull it itself on the model worker (`internal/node/assign_pull.go`): the model must be in `allowed_models` (or the
+built-in catalog), the same LOAD_MODEL policy check runs, the pull uses the disk quota above, and the digest after the
+pull must equal the assigned one. On a mismatch the pulled model is deleted and the job fails with `invalid_argument` /
+`digest mismatch`. Tests with a fake Ollama: `internal/node/assign_pull_test.go` ([run](../../HistoryTest/runs/2026-12-12_140358Z_node-go_9654735)).
+The Go gateway does not yet send `model_name` in `run_inference` (it routes only to nodes that report the model loaded),
+so today this serves other signed senders and the load_model path stays the gateway's own route.

@@ -47,7 +47,7 @@ const (
 	maxSharedCreditRecordBytes = 256 << 10
 )
 
-func (s *SharedState) creditKeysSet() string           { return s.prefix + ":credits:keys" }
+func (s *SharedState) creditKeysSet() string            { return s.prefix + ":credits:keys" }
 func (s *SharedState) creditRecKey(key string) string   { return s.name("credits:rec", key) }
 func (s *SharedState) creditNodeKey(node string) string { return s.name("credits:node", node) }
 

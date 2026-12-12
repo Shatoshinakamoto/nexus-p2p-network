@@ -10,6 +10,8 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec"
 )
 
 var ErrCompression = errors.New("compression error")
@@ -35,6 +37,19 @@ func DecompressB64(s string, limit int) ([]byte, error) {
 	}
 	out, err := io.ReadAll(io.LimitReader(r, int64(limit)+1))
 	if err != nil || len(out) > limit {
+		return nil, ErrCompression
+	}
+	return out, nil
+}
+
+// decodeB64Z decodes base64 then decompresses with alg, capped at limit (CWE-409). Used for zstd (PRC-G-12).
+func decodeB64Z(alg, s string, limit int) ([]byte, error) {
+	raw, err := base64.StdEncoding.Strict().DecodeString(s)
+	if err != nil {
+		return nil, ErrCompression
+	}
+	out, err := zcodec.Decompress(alg, raw, limit)
+	if err != nil {
 		return nil, ErrCompression
 	}
 	return out, nil

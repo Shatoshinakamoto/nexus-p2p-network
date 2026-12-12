@@ -4,6 +4,7 @@ package node
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,6 +13,8 @@ import (
 	"sync"
 	"time"
 	"unicode/utf8"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec"
 )
 
 type RateLimiter struct {
@@ -45,8 +48,21 @@ func (r *RateLimiter) Allow() bool {
 
 // PreparePrompt decompresses prompt and files (hash-verified, size-capped) into one prompt string.
 func PreparePrompt(body map[string]any, maxDecompressed, maxPrompt int) (string, error) {
+	return PreparePromptZ(body, maxDecompressed, maxPrompt, false)
+}
+
+// PreparePromptZ is PreparePrompt that also reads prompt_zstd_b64 and files[].zstd_b64 when zstdOn (PRC-G-12).
+// SECURITY: zstd input is refused unless the operator turned compress_zstd on (default off); the same cap and
+// hash checks apply (CWE-409, CWE-345).
+func PreparePromptZ(body map[string]any, maxDecompressed, maxPrompt int, zstdOn bool) (string, error) {
 	prompt := str(body, "prompt")
-	if z := str(body, "prompt_gzip_b64"); z != "" {
+	if z := str(body, "prompt_zstd_b64"); z != "" && zstdOn {
+		b, err := decodeB64Z(zcodec.Zstd, z, maxDecompressed)
+		if err != nil || !utf8.Valid(b) {
+			return "", errors.New("bad compressed prompt")
+		}
+		prompt = string(b)
+	} else if z := str(body, "prompt_gzip_b64"); z != "" {
 		b, err := DecompressB64(z, maxDecompressed)
 		if err != nil || !utf8.Valid(b) {
 			return "", errors.New("bad compressed prompt")
@@ -81,7 +97,13 @@ func PreparePrompt(body map[string]any, maxDecompressed, maxPrompt int) (string,
 	}
 	for _, f := range files {
 		fm, _ := f.(map[string]any)
-		data, err := DecompressB64(str(fm, "gzip_b64"), maxDecompressed)
+		var data []byte
+		var err error
+		if zz := str(fm, "zstd_b64"); zz != "" && zstdOn {
+			data, err = decodeB64Z(zcodec.Zstd, zz, maxDecompressed)
+		} else {
+			data, err = DecompressB64(str(fm, "gzip_b64"), maxDecompressed)
+		}
 		if err != nil {
 			return "", errors.New("bad compressed file")
 		}
@@ -469,7 +491,7 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 		e.fail(id, "invalid_argument", err.Error())
 		return
 	}
-	prompt, err := PreparePrompt(body, e.cfg.MaxDecompressedBytes, e.cfg.MaxPromptBytes)
+	prompt, err := PreparePromptZ(body, e.cfg.MaxDecompressedBytes, e.cfg.MaxPromptBytes, e.cfg.CompressZstd)
 	if err != nil {
 		e.fail(id, "invalid_argument", err.Error())
 		return
@@ -577,7 +599,15 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 	// ADR-048 A6: with result_copy "on_request" the copy goes only to a gateway that asked for it (non-streamed jobs);
 	// a streamed answer is already out, so its copy was wasted upload.
 	if e.cfg.CompressResults && len(raw) >= e.cfg.CompressMinBytes && wantsResultCopy(e.cfg.ResultCopy, body) {
-		ev["result_gzip_b64"] = CompressB64(raw)
+		if zcodec.Has(body["accept_compression"], zcodec.Zstd) && e.cfg.CompressZstd {
+			// PRC-G-12: zstd only when this node opted in AND the gateway's signed command listed it (per-peer negotiation).
+			if z, err := zcodec.Compress(zcodec.Zstd, raw); err == nil {
+				ev["result_zstd_b64"] = base64.StdEncoding.EncodeToString(z)
+			}
+		}
+		if _, done := ev["result_zstd_b64"]; !done {
+			ev["result_gzip_b64"] = CompressB64(raw)
+		}
 	}
 	e.send(id, ev)
 	e.count("jobs_ok")

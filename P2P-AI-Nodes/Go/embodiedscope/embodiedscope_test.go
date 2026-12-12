@@ -15,6 +15,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -258,5 +259,34 @@ func TestRevocations(t *testing.T) {
 	future, _ := SignRevocations(t0.Add(time.Hour), nil, nil, mpriv)
 	if _, err := ParseRevocations(future, master, t0); !errors.Is(err, ErrBad) {
 		t.Fatalf("future list: %v", err)
+	}
+}
+
+// TestMasterVector checks the list the P2P-AI-Private master signs (testdata/embodied-revocations-vector.json, written
+// by master/registry/tests/embodied_revocations.test.ts) byte for byte.
+func TestMasterVector(t *testing.T) {
+	b, err := os.ReadFile("testdata/embodied-revocations-vector.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct {
+		PublicKey    string          `json:"public_key"`
+		NowMS        int64           `json:"now_ms"`
+		ScopeRevoked string          `json:"scope_revoked"`
+		KeyRevoked   string          `json:"key_revoked"`
+		Doc          json.RawMessage `json:"doc"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		t.Fatal(err)
+	}
+	r, err := ParseRevocations(v.Doc, []string{v.PublicKey}, time.UnixMilli(v.NowMS))
+	if err != nil {
+		t.Fatalf("master vector refused: %v", err)
+	}
+	if !r.scopes[v.ScopeRevoked] || !r.keys[v.KeyRevoked] || r.IssuedAt.UnixMilli() != v.NowMS {
+		t.Fatalf("master vector content: %+v", r)
+	}
+	if _, err := ParseRevocations(v.Doc, []string{strings.Repeat("00", 32)}, time.UnixMilli(v.NowMS)); err == nil {
+		t.Fatal("unpinned master key must be refused")
 	}
 }

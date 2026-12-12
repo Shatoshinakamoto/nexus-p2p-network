@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Gateways/Go && go vet ./internal/sched/... ./cmd/sched-replay/ && go test ./internal/sched/... ./cmd/sched-replay/ 2>&1 && go test ./internal/gateway -run TestImportBoundaries 2>&1

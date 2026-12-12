@@ -936,6 +936,236 @@ int main() {
     }
   }
 
+  // --- PRC-E-16 / PRC-F-11: caller-initiated cancel, checked between steps, sealed Cancel to the tail ---
+  // Mock stages, loopback plaintext (INSECURE -- DEV ONLY transport); the mTLS variant is in test_mtls.cpp.
+  {
+    const auto expect = local_reference(prompt, 50);
+    MockStage tail(2, 4), head(0, 2);
+    const uint64_t id = 9100;
+    auto plan = r.plan(9100, id, 4, 2, Rig::digest());
+    ServerThread srv(r.server_cfg(&tail, id));
+    auto hcfg = r.head_cfg(&head, plan);
+    std::atomic<int> seen{0};
+    std::vector<int32_t> streamed;
+    hcfg.on_token = [&](int32_t t) { streamed.push_back(t); ++seen; };      // PRC-F-10: one callback per token
+    hcfg.cancel_requested = [&]() { return seen.load() >= 4; };             // the caller cancels after 4 tokens
+    auto ch = make_channel(dial(srv.port), id, hcfg.limits);
+    StageHead sh(hcfg);
+    auto g = sh.generate(ch, prompt, 50, [](int32_t) { return false; });
+    srv.join();
+    CHECK(g.ok());
+    if (g.ok()) {
+      CHECK(g.value().cancelled && !g.value().hit_eos);
+      CHECK(g.value().tokens.size() == 4);                                  // stopped, not run to max_new
+      CHECK(std::equal(g.value().tokens.begin(), g.value().tokens.end(), expect.begin()));
+      CHECK(streamed == g.value().tokens);                                  // streamed == returned, in order
+    }
+    CHECK(srv.result.ok());                                                 // the tail saw a verified Cancel
+    CHECK(srv.steps == 4);                                                  // and did no work past it
+    CHECK(tail.pos == 0);                                                   // KV state and slot released
+    // The slot is usable again: a new session on the same stage objects runs to completion.
+    auto plan2 = r.plan(9101, 9101, 4, 2, Rig::digest());
+    MockStage head2(0, 2);
+    ServerThread srv2(r.server_cfg(&tail, 9101));
+    auto g2 = run_head(r, srv2.port, plan2, &head2, prompt, 6);
+    srv2.join();
+    CHECK(g2.ok() && g2.value().tokens == local_reference(prompt, 6) && !g2.value().cancelled);
+  }
+  {  // cancel requested before the first step: nothing is computed on the tail
+    MockStage tail(2, 4), head(0, 2);
+    const uint64_t id = 9110;
+    auto plan = r.plan(9110, id, 4, 2, Rig::digest());
+    ServerThread srv(r.server_cfg(&tail, id));
+    auto hcfg = r.head_cfg(&head, plan);
+    hcfg.cancel_requested = []() { return true; };
+    auto ch = make_channel(dial(srv.port), id, hcfg.limits);
+    StageHead sh(hcfg);
+    auto g = sh.generate(ch, prompt, 10, [](int32_t) { return false; });
+    srv.join();
+    CHECK(g.ok() && g.value().cancelled && g.value().tokens.empty());
+    CHECK(srv.result.ok() && srv.steps == 0 && tail.pos == 0);
+  }
+  {  // a forged Cancel (signed by the wrong key) does not end a session as a normal cancel
+    MockStage tail(2, 4), head(0, 2);
+    const uint64_t id = 9120;
+    auto plan = r.plan(9120, id, 4, 2, Rig::digest());
+    ServerThread srv(r.server_cfg(&tail, id));
+    auto hcfg = r.head_cfg(&head, plan);
+    auto ch = make_channel(dial(srv.port), id, hcfg.limits);
+    StageHead sh(hcfg);
+    CHECK(sh.open(ch).ok());
+    CHECK(ch.send_frame(MsgType::Cancel, 1,
+                        seal_message(r.rogue, StageDir::HeadToTail, MsgType::Cancel, id, 1, plan_hash(plan), {})).ok());
+    srv.join();
+    CHECK(!srv.result.ok() && err_is(srv.result.error(), ErrorCode::BadSignature));
+    CHECK(tail.pos == 0);
+  }
+  // Either peer dropping the connection: cleanup is bounded by the receive deadline and releases the slot.
+  {  // head vanishes right after the Open: the tail returns an error at once and resets
+    MockStage tail(2, 4), head(0, 2);
+    const uint64_t id = 9130;
+    auto plan = r.plan(9130, id, 4, 2, Rig::digest());
+    ServerThread srv(r.server_cfg(&tail, id));
+    {
+      auto hcfg = r.head_cfg(&head, plan);
+      auto ch = make_channel(dial(srv.port), id, hcfg.limits);
+      StageHead sh(hcfg);
+      CHECK(sh.open(ch).ok());
+    }  // channel destroyed: the socket closes without any Cancel
+    const auto t0 = std::chrono::steady_clock::now();
+    srv.join();
+    CHECK(!srv.result.ok() && tail.pos == 0);
+    CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::seconds(2));
+  }
+  {  // head stalls (connected, silent): the tail gives up after its receive deadline, not never (CWE-400)
+    MockStage tail(2, 4), head(0, 2);
+    const uint64_t id = 9131;
+    auto plan = r.plan(9131, id, 4, 2, Rig::digest());
+    auto scfg = r.server_cfg(&tail, id);
+    scfg.recv_timeout_ms = 400;
+    ServerThread srv(scfg);
+    auto hcfg = r.head_cfg(&head, plan);
+    auto ch = make_channel(dial(srv.port), id, hcfg.limits);
+    StageHead sh(hcfg);
+    CHECK(sh.open(ch).ok());
+    const auto t0 = std::chrono::steady_clock::now();
+    srv.join();
+    const auto dt = std::chrono::steady_clock::now() - t0;
+    CHECK(!srv.result.ok() && tail.pos == 0);
+    CHECK(dt < std::chrono::seconds(3));
+  }
+  {  // tail drops after the Ack: the head gets an error, never hangs
+    MockStage tail(2, 4), head(0, 2);
+    const uint64_t id = 9132;
+    auto plan = r.plan(9132, id, 4, 2, Rig::digest());
+    PlainTcpListener l;
+    const uint16_t port = l.listen("127.0.0.1", 0).value();
+    std::thread th([&]() { auto c = l.accept(5000); (void)c; });  // accepts, then drops the socket on scope exit
+    auto hcfg = r.head_cfg(&head, plan);
+    hcfg.recv_timeout_ms = 400;
+    auto ch = make_channel(dial(port), id, hcfg.limits);
+    StageHead sh(hcfg);
+    const auto t0 = std::chrono::steady_clock::now();
+    auto g = sh.generate(ch, prompt, 5, [](int32_t) { return false; });
+    th.join();
+    CHECK(!g.ok());
+    CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::seconds(3));
+  }
+
+  // --- PRC-F-09: version negotiation in the stage Open (signed range, signed answer, legacy interop) ---
+  {
+    struct Case { bool negotiate; uint16_t hmin, hmax, tmin, tmax; bool ok; uint16_t version; };
+    const Case cases[] = {
+        {true, 1, 2, 1, 2, true, 2},    // highest common version
+        {true, 1, 1, 1, 1, true, 1},    // today's builds
+        {true, 1, 3, 2, 5, true, 3},    // partial overlap
+        {false, 1, 1, 1, 2, true, 1},   // legacy head, new tail: legacy Open and Ack
+    };
+    uint64_t n = 0;
+    for (const auto& c : cases) {
+      MockStage tail(2, 4), head(0, 2);
+      const uint64_t id = 9200 + n++;
+      auto plan = r.plan(id, id, 4, 2, Rig::digest());
+      auto scfg = r.server_cfg(&tail, id);
+      scfg.protocol_min = c.tmin; scfg.protocol_max = c.tmax;
+      ServerThread srv(scfg);
+      auto hcfg = r.head_cfg(&head, plan);
+      hcfg.negotiate_version = c.negotiate; hcfg.protocol_min = c.hmin; hcfg.protocol_max = c.hmax;
+      auto ch = make_channel(dial(srv.port), id, hcfg.limits);
+      StageHead sh(hcfg);
+      auto g = sh.generate(ch, prompt, 6, [](int32_t) { return false; });
+      srv.join();
+      CHECK(g.ok() == c.ok);
+      CHECK(g.ok() && g.value().tokens == local_reference(prompt, 6));
+      CHECK(sh.negotiated_version() == c.version);
+      CHECK(srv.result.ok());
+    }
+  }
+  {  // legacy tail config defaults (1..1) with a negotiating head 1..1 and compression announced together
+    MockStage tail(2, 4), head(0, 2);
+    const uint64_t id = 9210;
+    auto plan = r.plan(9210, id, 4, 2, Rig::digest());
+    auto scfg = r.server_cfg(&tail, id);
+    scfg.accept_activation_compression = true;
+    ServerThread srv(scfg);
+    auto hcfg = r.head_cfg(&head, plan);
+    hcfg.negotiate_version = true;
+    hcfg.activation_compression = CompressionAlgorithm::ZSTD;
+    hcfg.activation_compression_min_bytes = 1;
+    auto ch = make_channel(dial(srv.port), id, hcfg.limits);
+    StageHead sh(hcfg);
+    auto g = sh.generate(ch, prompt, 6, [](int32_t) { return false; });
+    srv.join();
+    CHECK(g.ok() && g.value().tokens == local_reference(prompt, 6) && sh.compression_negotiated());
+  }
+  {  // no common version: both sides refuse with UnsupportedVersion, and the plan is NOT consumed
+    MockStage tail(2, 4), head(0, 2);
+    const uint64_t id = 9220;
+    auto plan = r.plan(9220, id, 4, 2, Rig::digest());
+    auto scfg = r.server_cfg(&tail, id);
+    scfg.protocol_min = 1; scfg.protocol_max = 1;
+    ServerThread srv(scfg);
+    auto hcfg = r.head_cfg(&head, plan);
+    hcfg.negotiate_version = true; hcfg.protocol_min = 2; hcfg.protocol_max = 3;
+    auto ch = make_channel(dial(srv.port), id, hcfg.limits);
+    StageHead sh(hcfg);
+    auto g = sh.generate(ch, prompt, 6, [](int32_t) { return false; });
+    srv.join();
+    CHECK(!g.ok() && err_is(g.error(), ErrorCode::UnsupportedVersion));  // signed refusal, reason is believed
+    CHECK(!srv.result.ok() && err_is(srv.result.error(), ErrorCode::UnsupportedVersion));
+    CHECK(tail.pos == 0);
+    // The same plan still works for a legacy Open on a fresh tail connection: no burned plan.
+    MockStage head2(0, 2);
+    auto scfg2 = r.server_cfg(&tail, id);
+    ServerThread srv2(scfg2);
+    // (a new StageServer has an empty replay cache; the point is that the refusal happened before the ledger)
+    auto g2 = run_head(r, srv2.port, plan, &head2, prompt, 4);
+    srv2.join();
+    CHECK(g2.ok());
+  }
+  {  // a bad head range is refused locally before anything is sent; an out-of-range tail answer is refused
+    MockStage tail(2, 4), head(0, 2);
+    const uint64_t id = 9230;
+    auto plan = r.plan(9230, id, 4, 2, Rig::digest());
+    auto hcfg = r.head_cfg(&head, plan);
+    hcfg.negotiate_version = true; hcfg.protocol_min = 3; hcfg.protocol_max = 2;
+    PlainTcpListener l;
+    const uint16_t port = l.listen("127.0.0.1", 0).value();
+    std::thread th([&]() { auto c = l.accept(1500); (void)c; });
+    auto ch = make_channel(dial(port), id, hcfg.limits);
+    StageHead sh(hcfg);
+    auto s = sh.open(ch);
+    th.join();
+    CHECK(!s.ok() && err_is(s.error(), ErrorCode::InvalidArgument));
+    hcfg.protocol_min = 0; hcfg.protocol_max = 1;   // 0 is below the floor
+    StageHead sh0(hcfg);
+    CHECK(!sh0.open(ch).ok());
+    hcfg.protocol_min = 1; hcfg.protocol_max = 1001;  // above the ceiling
+    StageHead sh1(hcfg);
+    CHECK(!sh1.open(ch).ok());
+  }
+  {  // downgrade by stripping the range from the Open in transit: the head's signature no longer verifies
+    MockStage tail(2, 4), head(0, 2);
+    const uint64_t id = 9240;
+    auto plan = r.plan(9240, id, 4, 2, Rig::digest());
+    auto scfg = r.server_cfg(&tail, id);
+    scfg.protocol_min = 1; scfg.protocol_max = 2;
+    ServerThread srv(scfg);
+    Mitm mitm(srv.port, id, [](bool to_tail, size_t idx, Frame f) {
+      if (to_tail && idx == 0 && f.payload.size() > 72)
+        f.payload.erase(f.payload.end() - 72, f.payload.end() - 64);  // remove "P2SV"|min|max, keep the signature
+      return std::vector<Frame>{f};
+    });
+    auto hcfg = r.head_cfg(&head, plan);
+    hcfg.negotiate_version = true; hcfg.protocol_min = 1; hcfg.protocol_max = 2;
+    auto ch = make_channel(dial(mitm.port), id, hcfg.limits);
+    StageHead sh(hcfg);
+    auto g = sh.generate(ch, prompt, 4, [](int32_t) { return false; });
+    srv.join();
+    CHECK(!g.ok());
+    CHECK(!srv.result.ok());
+  }
+
   std::printf("test_sharded: %d passed, %d failed\n", g_pass, g_fail);
   return g_fail ? 1 : 0;
 }

@@ -85,7 +85,12 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 
 ## 6. Limitations & known risks
 
-- Federation relay between gateways (ENW-1) is not built: each gateway's commons is local.
+- ENW-12 skill check: a pack whose skills segment has a step targeting an irreversible label (send, pay, purchase,
+  delete, publish, password, ...; list `embodiedpack.IrreversibleWords`) is refused with `irreversible_step`. It reads
+  English labels only; icon-only or translated buttons pass this check, which is why executors still classify every
+  step from the saga journal and remote hands refuse irreversible steps whatever a skill says.
+
+- Federation (ENW-1, section 9) shares heads only; fetching a body from another gateway needs a key there.
 - `app_version` is the uploader's label, not signed in the pack; ENW-11 moves a version fingerprint into the head
   (format change agreed with the nexus thread first).
 - Votes are per gateway key; a gateway that hands out keys freely makes votes cheap. Keep key issuance controlled.
@@ -108,3 +113,41 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
   caps, votes, warnings at k, delete, persistence, tamper) and `embodiedpack` tests.
 - [HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae](../../HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae/RUN.md):
   the Rust `nexus-embodb pack-verify` accepts the Go-made skills-only subset.
+
+## 9. Commons federation (ENW-1)
+
+Members of one federation learn which packs exist on the other gateways. Only pack **heads** travel (publisher
+signature, apps, segment digests, Merkle root, optional public source URL); bodies stay on the publishing gateway.
+Code: `P2P-AI-Gateways/Go/internal/gateway/embodied_federation.go`.
+
+| Party | Switch | What it does |
+|---|---|---|
+| sender (member) | `GATEWAY_EMBODIED_FEDERATION=share` or `both` (needs `GATEWAY_EMBODIED_COMMONS=on`) | every 10 min after a heartbeat, `POST /v1/member/embodied {accept, heads[]}` with up to 32 of its own packs' heads (rotating); `source` = `GATEWAY_DISCOVERY_PUBLIC_URL` when that is an https URL |
+| hub | `GATEWAY_EMBODIED_FEDERATION_HUB=on` | verifies each head (`embodiedpack.Parse`), stamps `from` (`m-` + 12 hex of the member id) and `from_trust` from its member file, relays as signed command `fed_embodied_heads` to accepting members (fan-out 64, 8 queued max), stores nothing |
+| receiver (member) | `GATEWAY_EMBODIED_FEDERATION=accept` or `both` | verifies each head again, stores it in memory apart from its own packs (512 per origin, 4,096 total, oldest first), never passes it on; `GET /v1/embodied/federated?app=&publisher=` lists them with a `fetch` link when the origin gave a source |
+
+Security: three opt-ins, all off (NIST CM-7); signatures checked at hub and receiver (CWE-347); provenance from the
+hub's member file, not the sender (CWE-807); never re-shared (ENW-R5, no loops or amplification); the source URL is
+shown, never fetched by the gateway (no SSRF, CWE-918) and must be a plain https base URL; one call per member per
+minute, 32 heads a call, 16 KiB a head (CWE-400, CWE-770); counts-only audit lines (CWE-532).
+
+Fetching a body needs a key on the origin gateway; the node verifies the body against the head (same id, Merkle
+root and digests) with `embodiedpack.Parse` and still trusts by publisher key only.
+
+Evidence: `embodied_federation_test.go` (end to end through a real hub with three members, hub and receiver
+refusals, caps, relay-off handling); run folder in the plan's evidence section.
+
+## 10. Gap reports and bounty board (ENW-7, ENW-8)
+
+`POST /v1/embodied/gaps` (any key, part of the commons switch):
+
+- `{"kind": "cannot_do", "app": "excel", "app_version": "16.89", "intent": "edit_document"}`: my agent cannot do this
+  yet (ENW-8). `intent` comes from the remote-hands intent menu.
+- `{"kind": "a11y", "app": "notepad", "app_version": "11.2", "controls": 140, "unlabeled": 12, "unreachable": 3}`:
+  counts a node computed from its own atlas (ENW-7).
+
+`GET /v1/embodied/gaps?kind=&app=` lists rows with at least `GATEWAY_EMBODIED_WARN_K` distinct reporters
+(`reporters`, `intent` or the medians `median_controls`, `median_unlabeled_share`, `median_unreachable_share`),
+most reported first. One entry per key per row (a newer report replaces), 200 reports per key per day, 20,000
+entries per gateway, 90 days, memory only. No text fields and no reporter ids anywhere (CWE-20, CWE-359, CWE-294,
+CWE-770). Code: `embodied_gaps.go`, tests `embodied_gaps_test.go`.

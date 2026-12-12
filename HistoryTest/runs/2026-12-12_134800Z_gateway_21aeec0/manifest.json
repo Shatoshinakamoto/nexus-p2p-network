@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9661fab4c25da42f2d4557483f8e7e98704144434332d39022d217eb9f2897f9",
+   "size": 1449
+  },
+  "command.txt": {
+   "sha256": "8d08fda79c587ac07025cdfd91ca33343c33c96489004f104f91a381604d0b40",
+   "size": 127
+  },
+  "environment.md": {
+   "sha256": "cc37b38eab2a421676fe91234015446ebdde61f51fee941eefabb1a28edc3fa8",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "4f6d8c9305566f5679303ef338dd31430af9e1b6accca8694c0ae169b255e1f6",
+   "size": 1260
+  },
+  "results/summary.txt": {
+   "sha256": "d88939bad13ab36987d7d355c25a03c254f230775b91584b106724c7c9bbf89f",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "926b994e9121410e9f45307dbb0c7440eb5c317c720cffb146aee43856675c7a",
+  "run_id": "2026-12-12_134438Z_gateway-race_7497182"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "21aeec0da87d78ba9c7e2acbd35a6518ba917f7b",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:48:00Z",
+  "dirty": false,
+  "duration_s": 177.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_134800Z_gateway_21aeec0",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-B-39 after merging main: gateway module vet and full tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

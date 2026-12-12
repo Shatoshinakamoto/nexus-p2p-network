@@ -15,10 +15,11 @@ No code was built in this pass and no tests were run; nothing here is new test e
 ### Replicas phase 2 (Redis replica relay) (MASTER-TODO line 91)
 
 - [x] PRC-B-01 (BUILD) Move every attached-node session and command queue into Redis (design option C); the relay covers any-replica-serves-any-node today, option C is a larger redesign and optional. Built 2026-12-12 as option C step 1: `GATEWAY_NODE_SESSIONS=shared` records pending hellos and sessions (token digests only) in Redis and forwards any node call to the replica holding its session, so any replica serves any node call and the node port needs no source-IP affinity ([gateway-replicas.md](../features/gateway-replicas.md) section 3.2); [race run](../../HistoryTest/runs/2026-12-12_132714Z_gateway_3ec0670/RUN.md) 81/0, [module run](../../HistoryTest/runs/2026-12-12_132751Z_gateway_3ec0670/RUN.md) 10/10 packages. The command queue itself stays on the holder (reachable from every replica); moving it is PRC-B-01a.
-- [ ] PRC-B-01a (BUILD, optional) Option C step 2: command queues and job events in Redis, so a holder's crash keeps in-flight jobs (today they fail and the node signs in again elsewhere within about 10 s).
+- [x] PRC-B-01a (BUILD, optional) Option C step 2: command queues and job events in Redis, so a holder's crash keeps in-flight jobs (today they fail and the node signs in again elsewhere within about 10 s). Built 2026-12-12: `GATEWAY_NODE_SESSIONS=failover` (session takeover from sealed records, home-less relayed chat jobs through `P:nsess:cmdq`/`P:nsess:jev`, numbered node events `event_seq_v1`; [gateway-replicas.md](../features/gateway-replicas.md) section 3.5, `shared_node_failover.go`, NODE-SPEC section 3); [race run](../../HistoryTest/runs/2026-12-12_135948Z_gateway_17b20d2/RUN.md) 18/0, [gateway module](../../HistoryTest/runs/2026-12-12_140034Z_gateway_17b20d2/RUN.md), [Go node module](../../HistoryTest/runs/2026-12-12_140326Z_node-go_17b20d2/RUN.md). Live run: PC-RS-4.
 - [ ] PC-RS-1 (PC) Two hosts (or two containers on the PC) with one real Redis 7 over TLS and one shared NFS/SMB volume, `GATEWAY_UPLOAD_SHARED=on`: upload parts alternating replicas through a load balancer, complete on one, download on the other; stop one replica mid-part and check the lease expiry.
 - [ ] PC-RS-2 (PC) Two replicas with `GATEWAY_REPLICA_RELAY` + `GATEWAY_NODE_SESSIONS=shared` behind a real round-robin L4/L7 load balancer on the node port (no affinity), one real node (Go node + Ollama): chat on both replicas, no re-auth loop in the node log; kill the holder, the node re-attaches on the other replica within about 10 s.
 - [ ] PC-RS-3 (PC) Same setup with `GATEWAY_RELAY_SHARED_VRAM=on` and `GATEWAY_RELAY_TRACE_JOIN=on` + Jaeger: concurrent long-context requests on both replicas never over-commit the node's GPU; one trace shows relay.serve and node.generate under the caller's node.attempt.
+- [x] PC-RS-4 (PC) Two replicas with `GATEWAY_NODE_SESSIONS=failover`, real Redis 7 over TLS, a real load balancer on the node port, one real Go node + Ollama: start a long streamed chat on replica B while the node's session is on A, kill A (`kill -9`) mid-answer; the answer on B completes with the full text, the node log shows no new sign-in, B logs `took over peer`; repeat with a non-streamed chat. Done 2026-12-12 on the owner's PC at 72e270e4c: 15/15 pass, about 12 s to finish, no new sign-in ([record](../../HistoryTest/runs/2026-12-12_191249Z_gateway_72e270e/RUN.md); one machine, no TLS to Redis). Findings fixed: relayed credits (202a0407), e2e script key, Windows resets on rejected POSTs.
 
 ### Manual test procedure (MASTER-TODO line 103)
 
@@ -155,7 +156,7 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 ### Universal accounts (MASTER-TODO line 291)
 
-- [ ] PRC-B-39 (BUILD) A3 IDE and TandemForge sign-in; one session's end revoking its tokens; push revocation for pinned-home gateways outside a hub. (Owner 2026-12-12: separate thread "contributor accounts with MFA".)
+- [x] PRC-B-39 (BUILD) A3 IDE and TandemForge sign-in; one session's end revoking its tokens; push revocation for pinned-home gateways outside a hub. (Owner 2026-12-12: separate thread "contributor accounts with MFA".) Done 2026-12-12: IDE sign-in was already built (P2P-AI-IDE `docs/features/account-sign-in.md`, 2026-11-23) and TandemForge sign-in too (TandemForge `docs/p2p-ai-account-sign-in.md`, commit ad791d8); session-end revocation and the pinned-home revocation feed built ([gateway-universal-accounts.md](../features/gateway-universal-accounts.md) section 10; evidence `HistoryTest/runs/2026-12-12_134201Z_gateway_7497182`).
 
 ### Master gateway (MASTER-TODO line 293)
 
@@ -208,7 +209,7 @@ All 11 checklist rows stay 🟡: each row is a requirement before public launch 
 
 - [ ] PRC-B-49 (OWNER) Build: Clean independent CI machine: turn Actions back on (see PRC-B-02); until then builds are checked by hand.
 - [ ] PRC-B-50 (PC) Tests: Full 24 h soak on a stable host; any test across two machines or a WAN.
-- [ ] PRC-B-51 (BUILD) AuthN/Z: Apps signing in through universal accounts (A3 remainder, see PRC-B-39). (Owner 2026-12-12: separate thread "contributor accounts with MFA".)
+- [x] PRC-B-51 (BUILD) AuthN/Z: Apps signing in through universal accounts (A3 remainder, see PRC-B-39). (Owner 2026-12-12: separate thread "contributor accounts with MFA".) Done 2026-12-12: every app signs in through universal accounts (website, desktop, IDE, TandemForge; see PRC-B-39); nothing left to build.
 - [x] PRC-B-52 (BUILD) Limits: Gateway does not yet know a node's own job and rate limits.
   Built 2026-12-12: attached nodes already sent `limits` in capabilities; added the HTTP register/heartbeat fields. Files: gateway `internal/gateway/node_enrol.go`, `node_enrol_test.go`, small edits in `server.go`; NODE-SPEC 7.1. `go test -run "NegotiateNode|RegisterNegotiates|EffectiveCap|JobLimit|Attach" ./internal/gateway` PASS. Not carried across Redis replicas for HTTP-registered nodes.
 - [ ] PRC-B-53 (PC) Transport: Run with real certificates over a WAN (two-host stages 2 and 3); C++ node on Windows has no native TLS (sidecar only).

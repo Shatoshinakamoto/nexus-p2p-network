@@ -52,6 +52,7 @@ pub mod boards;
 pub mod builtin;
 pub mod bundle;
 pub mod connectivity;
+pub mod contributor;
 pub mod control;
 pub mod current;
 pub mod engine;

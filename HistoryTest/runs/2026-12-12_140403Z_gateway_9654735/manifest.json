@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "eab45d572d8c95e73f77568156474e17dbccc7af728d82d5bd5a9f5188ebd1b5",
+   "size": 1462
+  },
+  "command.txt": {
+   "sha256": "7355d96d392c11bf2c19ce937d67b7e4da3060f8522fc84bd28ffd79918f16d7",
+   "size": 136
+  },
+  "environment.md": {
+   "sha256": "2d73fbcfae80d7fda2be1f33db0724c76ffeac66683b94fdd92e299ef83c718e",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "1bc09bff38e144bc6a0194d2eb7932733c2f6f56c0cea070631e75b2ee1dfa32",
+   "size": 214
+  },
+  "results/summary.txt": {
+   "sha256": "a48c0b69f8dc0545ebc37529f4357ad811cde523b26371445bf69e8a3e010fda",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "242d092907748abe3c00281cfcb18cd6c28181a206cf892ee71e94c4f8fdc9e8",
+  "run_id": "2026-12-12_140358Z_node-go_9654735"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "965473537bedf5e32c190d4fa87a1a2c0729160b",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T14:04:03Z",
+  "dirty": true,
+  "duration_s": 1.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_140403Z_gateway_9654735",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-G-12 gateway zstd negotiation and bounded decode",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

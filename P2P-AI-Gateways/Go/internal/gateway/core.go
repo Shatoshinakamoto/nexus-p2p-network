@@ -29,10 +29,12 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
 )
 
 // Clock returns seconds (monotonic-ish); injectable for tests.
-type Clock func() float64
+type Clock = api.Clock
 
 var start = time.Now()
 
@@ -64,167 +66,26 @@ func EstimateTokens(s string) int { return (len(s) + 3) / 4 }
 // MonthKey is the UTC YYYY-MM period.
 func MonthKey() string { return time.Now().UTC().Format("2006-01") }
 
-// ---- token bucket / limiter
+// ---- token bucket / limiter: moved to internal/api (ADR-051 R-3 step 5, PRC-F-28c); aliases keep callers unchanged.
 
-// TokenBucket is a classic refilling bucket.
-type TokenBucket struct {
-	rate, burst, tokens, last float64
-	clock                     Clock
-}
+type (
+	TokenBucket     = api.TokenBucket
+	RateLimiter     = api.RateLimiter
+	AuthFailTracker = api.AuthFailTracker
+)
 
 func NewBucket(rate, burst float64, clock Clock) *TokenBucket {
-	return &TokenBucket{rate: rate, burst: burst, tokens: burst, last: clock(), clock: clock}
+	return api.NewBucket(rate, burst, clock)
 }
-
-// Allow takes one token; returns retry-after seconds when denied.
-func (b *TokenBucket) Allow() (bool, float64) {
-	now := b.clock()
-	b.tokens = math.Min(b.burst, b.tokens+(now-b.last)*b.rate)
-	b.last = now
-	if b.tokens >= 1 {
-		b.tokens--
-		return true, 0
-	}
-	if b.rate > 0 {
-		return false, (1 - b.tokens) / b.rate
-	}
-	return false, 3600
-}
-
-// RateLimiter holds keyed buckets with bounded memory (CWE-400).
-type RateLimiter struct {
-	mu          sync.Mutex
-	rate, burst float64
-	clock       Clock
-	maxKeys     int
-	buckets     map[string]*TokenBucket
-}
-
 func NewRateLimiter(rate, burst float64, clock Clock, maxKeys int) *RateLimiter {
-	return &RateLimiter{rate: rate, burst: burst, clock: clock, maxKeys: maxKeys, buckets: map[string]*TokenBucket{}}
+	return api.NewRateLimiter(rate, burst, clock, maxKeys)
 }
-
-// Allow checks key; rate/burst <=0 mean defaults.
-func (r *RateLimiter) Allow(key string, rate, burst float64) (bool, float64) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	b := r.buckets[key]
-	if b == nil {
-		if len(r.buckets) >= r.maxKeys {
-			now := r.clock()
-			for k, v := range r.buckets {
-				if v.tokens+(now-v.last)*v.rate >= v.burst {
-					delete(r.buckets, k)
-				}
-			}
-			if len(r.buckets) >= r.maxKeys {
-				// SECURITY (ADR-053, CWE-770, NIST SC-5): evict the least recently used buckets, never clear them
-				// all; a clear let one client spraying fresh keys reset every other client's limit at once.
-				evictOldest(r.buckets, func(b *TokenBucket) float64 { return b.last })
-			}
-		}
-		if rate <= 0 {
-			rate, burst = r.rate, r.burst
-		}
-		b = NewBucket(rate, burst, r.clock)
-		r.buckets[key] = b
-	}
-	return b.Allow()
-}
-
-// Size reports tracked keys.
-func (r *RateLimiter) Size() int { r.mu.Lock(); defer r.mu.Unlock(); return len(r.buckets) }
-
-// AuthFailTracker locks an IP out after repeated auth failures (CWE-307).
-type AuthFailTracker struct {
-	mu              sync.Mutex
-	limit           int
-	window, lockout float64
-	clock           Clock
-	fails           map[string][]float64
-	locked          map[string]float64
-}
-
 func NewAuthFailTracker(limit int, window, lockout float64, clock Clock) *AuthFailTracker {
-	return &AuthFailTracker{limit: limit, window: window, lockout: lockout, clock: clock, fails: map[string][]float64{}, locked: map[string]float64{}}
+	return api.NewAuthFailTracker(limit, window, lockout, clock)
 }
 
-// maxAuthFailKeys bounds each AuthFailTracker map (failure windows and lockouts) (CWE-770).
-const maxAuthFailKeys = 50000
-
-// LockedFor returns the seconds ip is still locked out, or 0.
-// ip: a client address; it is counted by rateKey (an IPv6 /64 is one source, ADR-053 rule 2).
-func (a *AuthFailTracker) LockedFor(ip string) float64 {
-	ip = rateKey(ip) // SECURITY: one /64 cannot dodge a lockout by changing its low 64 bits (NIST AC-7)
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	now := a.clock()
-	if u, ok := a.locked[ip]; ok {
-		if u > now {
-			return u - now
-		}
-		delete(a.locked, ip)
-	}
-	return 0
-}
-
-// Failure counts one failed authentication from ip and locks it out after limit failures inside window.
-// ip: a client address, counted by rateKey.
-// Security: CWE-307 / NIST AC-7 lockout. Both maps are bounded (CWE-770) by evicting stale entries first and then
-// the least recently used ones (ADR-053); they are never cleared, so a flood of fresh addresses cannot wipe the
-// failure counts or lockouts of an address that is guessing keys.
-func (a *AuthFailTracker) Failure(ip string) {
-	ip = rateKey(ip)
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	now := a.clock()
-	if _, known := a.fails[ip]; !known && len(a.fails) >= maxAuthFailKeys {
-		for k, ts := range a.fails { // windows that ended no longer matter
-			if len(ts) == 0 || now-ts[len(ts)-1] >= a.window {
-				delete(a.fails, k)
-			}
-		}
-		if len(a.fails) >= maxAuthFailKeys {
-			evictOldest(a.fails, func(ts []float64) float64 {
-				if len(ts) == 0 {
-					return math.Inf(-1)
-				}
-				return ts[len(ts)-1]
-			})
-		}
-	}
-	var keep []float64
-	for _, t := range a.fails[ip] {
-		if now-t < a.window {
-			keep = append(keep, t)
-		}
-	}
-	keep = append(keep, now)
-	a.fails[ip] = keep
-	if len(keep) >= a.limit {
-		if _, known := a.locked[ip]; !known && len(a.locked) >= maxAuthFailKeys {
-			for k, until := range a.locked { // expired lockouts first
-				if until <= now {
-					delete(a.locked, k)
-				}
-			}
-			if len(a.locked) >= maxAuthFailKeys {
-				// SECURITY (ADR-053): the lockouts that end soonest go first; the rest stay in force.
-				evictOldest(a.locked, func(until float64) float64 { return until })
-			}
-		}
-		a.locked[ip] = now + a.lockout
-		delete(a.fails, ip)
-	}
-}
-
-// Success forgets ip's failure count after a good authentication (counted by rateKey). Lockouts stay.
-func (a *AuthFailTracker) Success(ip string) {
-	ip = rateKey(ip)
-	a.mu.Lock()
-	delete(a.fails, ip)
-	a.mu.Unlock()
-}
+// maxAuthFailKeys mirrors api.MaxAuthFailKeys for the flood test.
+const maxAuthFailKeys = api.MaxAuthFailKeys
 
 // ---- keys & metering
 
@@ -243,6 +104,11 @@ type APIKey struct {
 	// Issuer is the id of the key_issuer key that created this user key, or empty (created by an
 	// admin). A key_issuer key may delete only keys whose Issuer is its own id (key_issuer.go).
 	Issuer string `json:"Issuer,omitempty"`
+	// MonthlyRequests, ProjectTokens and ProjectRequests are opt-in caps (nil = off; caps.go, PRC-F-35): requests per
+	// UTC month for the key, and tokens / requests per UTC month for each X-P2P-Project of the key.
+	MonthlyRequests *int64 `json:"MonthlyRequests,omitempty"`
+	ProjectTokens   *int64 `json:"ProjectTokens,omitempty"`
+	ProjectRequests *int64 `json:"ProjectRequests,omitempty"`
 }
 
 type Usage struct {
@@ -705,6 +571,7 @@ func (k *KeyStore) Public(key *APIKey) Map {
 		m["models"] = append([]string{}, key.Models...)
 	}
 	m["min_trust"] = k.TrustOf(key).String() // the level in force, after defaulting
+	capsPublic(key, m)                       // opt-in request and project caps (caps.go)
 	if key.Issuer != "" {
 		m["issuer"] = key.Issuer // the key_issuer key that created it
 	}

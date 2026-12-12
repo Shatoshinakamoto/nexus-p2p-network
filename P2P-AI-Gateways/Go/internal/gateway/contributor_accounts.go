@@ -475,6 +475,14 @@ func isContributorRoute(p string) bool {
 		p == "/v1/contributor/score" || p == "/v1/admin/contributors" || contribAdminNodeRe.MatchString(p)
 }
 
+// isContributorSelfRoute reports a contributor's own route (challenge, nodes, one node, score), never an admin one.
+// The node attachment listener serves only these (node_attach.go), so `p2pnode --contributor` works with the
+// gateway_url a node already has.
+func isContributorSelfRoute(p string) bool {
+	return p == "/v1/contributor/challenge" || p == "/v1/contributor/nodes" || contribNodePathRe.MatchString(p) ||
+		p == "/v1/contributor/score"
+}
+
 // handleContributor serves the contributor routes.
 func (g *Gateway) handleContributor(w http.ResponseWriter, r *http.Request, ip string) *apiErr {
 	if g.contrib == nil {

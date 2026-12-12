@@ -1,0 +1,11 @@
+id: 2026-12-12_141236Z_gateway-caps_9654735
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 11
+failed: 0
+skipped: 6
+count_unit: packages
+exit_code: 0
+duration_s: 158.2
+commit: 965473537bedf5e32c190d4fa87a1a2c0729160b
+machine: cloud

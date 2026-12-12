@@ -28,7 +28,7 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import activity, crypto, embed, file_history, joblog, hardware, lifecycle, model_info, policy as pol, pull_quota, reach, sandbox, selftrain, selftrain_eval, toolhost, workspace
+from . import activity, crypto, embed, file_history, joblog, logjson, hardware, lifecycle, model_info, policy as pol, pull_quota, reach, sandbox, selftrain, selftrain_eval, toolhost, workspace
 from .config import HARD_MAX_MODELS, VERSION, parse_dial, read_enroll_token, read_platform
 from .executor import Executor
 from .httpx import AbortableStream, Http, HttpError
@@ -148,6 +148,7 @@ class Node:
         self.token = auth["session_token"]
         self.gw.json("POST", "/v1/node/capabilities", self.capabilities(), self._auth_headers())
         self.registered = True
+        logjson.set_peer_id(self.ident.peer_id)  # PRC-E-11: peer_id field of the JSON job logs
         log.info("registered as %s", self.ident.peer_id)
 
     def _authed(self, path, obj):

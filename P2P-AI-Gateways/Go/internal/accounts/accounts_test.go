@@ -339,7 +339,7 @@ func TestFullFlowAndRotation(t *testing.T) {
 	}
 	gwTok, rt2 := out["access_token"].(string), out["refresh_token"].(string)
 	c, err := Verify(gwTok, f.h.S.Keys.PublicKeys(), "http://accounts.test", "gw-one", f.now)
-	if err != nil || c.Sub == id || c.Scope != "chat" || c.Sid != "" {
+	if err != nil || c.Sub == id || c.Scope != "chat" || !strings.HasPrefix(c.Sid, "s_") { // PRC-B-39: pairwise sid, never the real session id
 		t.Fatalf("gateway token: %+v %v", c, err)
 	}
 	if resp, _ := f.do("GET", "/v1/me", gwTok, "", ""); resp.StatusCode != 401 {

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "98658e1fefcd86f2c29a0019efa33d5ea2991ac4dae5c693639fe7569b95b1c2",
+   "size": 1467
+  },
+  "command.txt": {
+   "sha256": "0541f5f90caff42e3ff6777d13b19e7d4965e412be3a68ebb17c459c99fa12f2",
+   "size": 161
+  },
+  "environment.md": {
+   "sha256": "d53d88f7c219a4c9115820218320225b97e346ea049b6ea6ebee282b1008eaa3",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "2b567958b05fd5f30846429943476cbea393810dfe97f2619caa5bf2042ababa",
+   "size": 35491
+  },
+  "results/summary.txt": {
+   "sha256": "fe3fac561ec1dce6534d028b7b86f8c4e73f959ebf668164347b7399042a7f3a",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a0a8213a66a5c5c1c5d5ee9d0796d44146c37c0c5ad79d69f788f0d7eafb65ae",
+  "run_id": "2026-12-12_141343Z_contributor-e2e_aa93421"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "aa934210b70cfb4604a1ad4a8169eeee77667429",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T14:14:00Z",
+  "dirty": false,
+  "duration_s": 49.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141400Z_gateway_aa93421",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 24,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway contributor tests incl. node-port routes",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -66,6 +66,36 @@ func run() error {
 		}
 		handler.EnableHub(hubKey)
 	}
+	if cfg.FeedKeysFile != "" {
+		// PRC-B-39: revocation feed for gateways that pin this service without a hub (internal/accounts/feed.go).
+		// SECURITY: a bad, shared or world-readable key file stops start-up (fail closed, CWE-636).
+		hubKey := ""
+		if cfg.HubKeyFile != "" {
+			hubKey, _ = accounts.LoadHubKey(cfg.HubKeyFile, adminKey)
+		}
+		fk, err := accounts.LoadFeedKeys(cfg.FeedKeysFile, cfg.Issuer, adminKey, hubKey)
+		if err != nil {
+			return fmt.Errorf("ACCOUNTS_GATEWAY_FEED_KEYS_FILE: %w", err)
+		}
+		handler.EnableFeed(fk)
+	}
+	if cfg.EmailVerify != "off" {
+		// Email verification (internal/accounts/email.go): one transport, validated by ConfigFromEnv.
+		var m accounts.Mailer
+		if cfg.MailDir != "" {
+			m = &accounts.DirMailer{Dir: cfg.MailDir, From: cfg.MailFrom, Now: time.Now}
+		} else {
+			pw := ""
+			if cfg.SMTPPasswordFile != "" {
+				// SECURITY: owner-only password file, never an environment value (CWE-256, CWE-732).
+				if pw, err = accounts.LoadSMTPPassword(cfg.SMTPPasswordFile); err != nil {
+					return fmt.Errorf("ACCOUNTS_SMTP_PASSWORD_FILE: %w", err)
+				}
+			}
+			m = accounts.NewSMTPMailer(cfg.SMTPAddr, cfg.SMTPUser, pw, cfg.MailFrom, nil)
+		}
+		svc.EnableEmail(m)
+	}
 	srv := &http.Server{
 		Addr:              cfg.Listen,
 		Handler:           handler,
@@ -79,7 +109,7 @@ func run() error {
 		TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12},
 	}
 	audit.Info("service_started", "event", "service_started", "issuer", cfg.Issuer, "listen", cfg.Listen, "key_id", keys.KeyID,
-		"signup", map[bool]string{true: "open", false: "closed"}[cfg.SignupOpen], "accounts", st.Count(), "hub_api", cfg.HubKeyFile != "", "audiences", map[bool]string{true: "hub", false: "any"}[cfg.AudiencesHub])
+		"signup", map[bool]string{true: "open", false: "closed"}[cfg.SignupOpen], "accounts", st.Count(), "hub_api", cfg.HubKeyFile != "", "audiences", map[bool]string{true: "hub", false: "any"}[cfg.AudiencesHub], "email_verify", cfg.EmailVerify)
 	done := make(chan struct{})
 	go func() {
 		c := make(chan os.Signal, 1)

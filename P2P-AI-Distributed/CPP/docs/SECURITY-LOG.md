@@ -1,4 +1,13 @@
 # Security Log
+
+## 2026-12-12 -- UBSan finding: signed overflow in plan lifetime check; sanitizer build added (PRC-F-39)
+- **Type:** patch + hardening
+- **CVE / CWE / advisory:** none assigned. CWE-190 (integer overflow), CWE-754.
+- **Severity:** not scored. A plan is signature-checked later in `authorize_plan`, but the lifetime check runs first on attacker-influenced timestamps; effect was undefined behaviour in a comparison that already refused such a plan in practice. Low.
+- **Affected:** `runtime/include/p2pgpu/execution_plan.hpp` `authorize_plan`.
+- **What changed:** `expires_at_s - issued_at_s` uses `__builtin_sub_overflow`; an unrepresentable span is `PlanTtlTooLong`. New CMake option `P2PGPU_SANITIZE` (ASan + UBSan, no recovery).
+- **Why it is secure now:** no undefined arithmetic on peer-supplied values (NIST SI-10, SSDF PW.8; CWE-190). The whole ctest suite runs clean under ASan + UBSan with leak detection.
+- **Verification:** `ctest` under sanitizers 21/21, `HistoryTest/runs/2026-12-12_141052Z_cpp-distributed-sanitizers_0000000`. Before the fix `runtime_unit` failed with `signed integer overflow: 1794700600 - -9223372035060075808`.
 ## 2026-12-12 -- Model TOCTOU closed (same open file), compressed activations negotiated and bounded
 - **Type:** hardening
 - **CVE / CWE / advisory:** none. CWE-367 (TOCTOU), CWE-409 / CWE-770 (decompression bomb, resource limits), CWE-345.

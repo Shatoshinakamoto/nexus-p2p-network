@@ -311,22 +311,30 @@ type Revocations struct {
 	keys     map[string]bool
 }
 
-// revocationWire is the signed list. Field order is canonical.
+// revocationWire is the signed list. Fields are in sorted key order, so the canonical form equals the P2P-AI-Private
+// master's canonicalize() (sorted keys, no spaces) and both sides sign the same bytes.
 type revocationWire struct {
-	V        int      `json:"v"`
 	IssuedAt int64    `json:"issued_at"`
-	Scopes   []string `json:"scopes"`
 	Keys     []string `json:"keys"`
+	Scopes   []string `json:"scopes"`
+	V        int      `json:"v"`
+}
+
+// signedList is a revocation list on the wire: canonical list text and an Ed25519 signature (hex) over
+// RevocationsPrefix + text.
+type signedList struct {
+	List string `json:"list"`
+	Sig  string `json:"sig"`
 }
 
 // SignRevocations makes a signed revocation list (the master's side; used by tests and tools).
 func SignRevocations(issued time.Time, scopes, keys []string, priv ed25519.PrivateKey) ([]byte, error) {
-	w := revocationWire{V: 1, IssuedAt: issued.UnixMilli(), Scopes: nonNil(scopes), Keys: nonNil(keys)}
+	w := revocationWire{IssuedAt: issued.UnixMilli(), Keys: nonNil(keys), Scopes: nonNil(scopes), V: 1}
 	t, err := canonical(&w)
 	if err != nil {
 		return nil, ErrBad
 	}
-	return json.Marshal(Signed{Scope: t, Sig: hex.EncodeToString(ed25519.Sign(priv, []byte(RevocationsPrefix+t)))})
+	return json.Marshal(signedList{List: t, Sig: hex.EncodeToString(ed25519.Sign(priv, []byte(RevocationsPrefix+t)))})
 }
 
 func nonNil(l []string) []string {
@@ -341,19 +349,19 @@ func ParseRevocations(raw []byte, masterKeys []string, now time.Time) (*Revocati
 	if len(raw) == 0 || len(raw) > MaxRevocationBytes {
 		return nil, ErrBad
 	}
-	var s Signed
+	var s signedList
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&s); err != nil {
 		return nil, ErrBad
 	}
 	var w revocationWire
-	d2 := json.NewDecoder(strings.NewReader(s.Scope))
+	d2 := json.NewDecoder(strings.NewReader(s.List))
 	d2.DisallowUnknownFields()
 	if err := d2.Decode(&w); err != nil || w.V != 1 {
 		return nil, ErrBad
 	}
-	if c, err := canonical(&w); err != nil || c != s.Scope {
+	if c, err := canonical(&w); err != nil || c != s.List {
 		return nil, ErrBad
 	}
 	sig, err := hex.DecodeString(s.Sig)
@@ -363,7 +371,7 @@ func ParseRevocations(raw []byte, masterKeys []string, now time.Time) (*Revocati
 	good := false
 	for _, k := range masterKeys {
 		pk, err := hex.DecodeString(strings.ToLower(strings.TrimSpace(k)))
-		if err == nil && len(pk) == ed25519.PublicKeySize && ed25519.Verify(pk, []byte(RevocationsPrefix+s.Scope), sig) {
+		if err == nil && len(pk) == ed25519.PublicKeySize && ed25519.Verify(pk, []byte(RevocationsPrefix+s.List), sig) {
 			good = true
 			break
 		}

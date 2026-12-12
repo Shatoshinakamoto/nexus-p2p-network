@@ -20,6 +20,22 @@ option(P2PGPU_FETCH_DEPS "Fetch zstd/lz4/libsodium from pinned upstream sources"
 option(P2PGPU_WERROR "Treat warnings in project code as errors" ON)
 option(P2PGPU_ENABLE_MTLS "Build the OpenSSL mTLS transport when OpenSSL is found" ON)
 
+# PRC-F-39: AddressSanitizer + UndefinedBehaviorSanitizer for the WHOLE build (our code and the fetched/system
+# libraries are compiled by the same toolchain, so they are instrumented as far as they are built here). Use
+# -DCMAKE_BUILD_TYPE=RelWithDebInfo so the stack protector, FORTIFY_SOURCE and the other hardening flags below stay
+# on (they need optimisation) and reports carry line numbers. A finding fails the test: UBSan recovery is off.
+# SECURITY: dynamic detection of CWE-119/CWE-125/CWE-416/CWE-190/CWE-476 in every test (NIST SSDF PW.8, SA-11).
+# DEV/CI ONLY: sanitized binaries are slower and larger and are never shipped. GCC/Clang only (MSVC: use /fsanitize=address).
+option(P2PGPU_SANITIZE "Build with AddressSanitizer + UndefinedBehaviorSanitizer (GCC/Clang, dev/CI only)" OFF)
+if(P2PGPU_SANITIZE)
+  if(MSVC)
+    message(FATAL_ERROR "P2PGPU_SANITIZE=ON needs GCC or Clang (MSVC: configure with /fsanitize=address yourself)")
+  endif()
+  add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer -g)
+  add_link_options(-fsanitize=address,undefined)
+  message(STATUS "P2PGPU_SANITIZE=ON: ASan + UBSan (dev/CI only; never ship these binaries)")
+endif()
+
 option(P2PGPU_ENABLE_VULKAN "Detect Vulkan devices if the Vulkan SDK/loader is found" ON)
 option(P2PGPU_ENABLE_CUDA "Detect NVIDIA devices if the CUDA Toolkit is found" ON)
 option(P2PGPU_ENABLE_HIP "Detect AMD devices if HIP/ROCm is found" ON)
@@ -286,6 +302,14 @@ function(p2pgpu_harden target)
   if(P2PGPU_WERROR AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(${target} PRIVATE -Wno-error=free-nonheap-object -Wno-error=stringop-overflow)
   endif()
+  # SECURITY-WARNING: with -fsanitize GCC's optimiser reports -Warray-bounds / -Wmaybe-uninitialized from inside
+  # libstdc++ (std::vector assignment, std::function in <regex>) in correct code. Under P2PGPU_SANITIZE only, those
+  # two stay visible warnings; the sanitizers themselves (which abort on a real out-of-bounds access or use of
+  # uninitialised memory at run time) are the control that matters for them. Non-sanitizer builds keep -Werror.
+  # TODO(security): drop once the CI GCC stops emitting them under ASan.
+  if(P2PGPU_SANITIZE AND P2PGPU_WERROR AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(${target} PRIVATE -Wno-error=array-bounds -Wno-error=maybe-uninitialized)
+  endif()
   check_cxx_compiler_flag(-fstack-protector-strong HAS_SSP)
   if(HAS_SSP)
     target_compile_options(${target} PRIVATE -fstack-protector-strong)
@@ -394,7 +418,8 @@ if(P2PGPU_MTLS)
   # p2p_stage_head: head-side driver that runs stage 0 with a gateway-signed plan (docs/commands/p2p-stage-head.md).
   # Real compute needs -DP2PGPU_WITH_LLAMA=ON; without it the binary exits 1 at model load with a clear error.
   add_executable(p2p_stage_head runtime/src/stage_head_main.cpp)
-  target_link_libraries(p2p_stage_head PRIVATE p2pgpu_runtime)
+  # Threads: the resident mode's stdin watcher for caller-initiated cancel (stage_head_main.cpp, PRC-F-11).
+  target_link_libraries(p2p_stage_head PRIVATE p2pgpu_runtime Threads::Threads)
   p2pgpu_harden(p2p_stage_head)
   # Invalid arguments are rejected before any network or file access, and a prompt on argv is refused (CWE-214).
   add_test(NAME stage_head_usage COMMAND p2p_stage_head --connect 127.0.0.1:0)

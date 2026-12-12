@@ -1,0 +1,11 @@
+id: 2026-12-12_135031Z_gateway_8768397
+verdict: pass
+verdict_reason: All checks passed.
+passed: 13
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 8768397fd
+machine: pc

@@ -270,7 +270,7 @@ Two parts of this line of work do transfer:
 | **Interchangeable parts** | One descriptor per model (UMD in 02), so any engine on any node can take the job | proposed |
 | **Kanban / pull** | Nodes *pull* work: they call out and get jobs in the heartbeat answer (architecture since ADR-001) | existing |
 | **WIP limits** | ADR-039 slot caps; `JobLimit`; per-node rate | Done: existing (closed 2026-12-12; remaining work: PRC-C-17) |
-| **Jidoka: stop the line on a defect** | Verifier fails, so stop streaming, retry or escalate (08). The S5 split session's "no silent switch after the first token" rule. | partly existing |
+| **Jidoka: stop the line on a defect** | Verifier fails, so stop streaming, retry or escalate (08). The S5 split session's "no silent switch after the first token" rule. | Done: existing (closed 2026-12-12: C++ ladder verifier and the Go gateway tier check `GATEWAY_TIER_PROMPT_CHECK` stop the line; remaining work: PRC-H-05) |
 | **Andon cord** | Any node can raise "busy" without penalty: `Outcome.Busy` is not a fault (`scheduler.go` comment, load test 2026-11-12) | existing |
 
 **Line balancing on the maintainer's PC** (calculations.md section 7; Qwen2.5-32B Q4_K_M split across the RX 7900 XT

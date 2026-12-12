@@ -82,6 +82,9 @@
 #   P2P_NODE_MCP_READ_ONLY        optional, "1" allows only the read-only tools (default 0)
 #   P2P_NODE_SERVE_PUBLIC_NETWORK optional, Go node only (ADR-037 P4): 0 (default) or 1, run requests that came from
 #                                 the public network (serve_public_network); with 0 the node refuses them
+#   P2P_NODE_CONCURRENCY_FROM_OLLAMA optional, Go node only (ADR-048 A7): 0 (default) or 1, take max_concurrent_jobs
+#                                 from the OLLAMA_NUM_PARALLEL variable of the node's own environment
+#                                 (concurrency_from_ollama); an unset variable keeps the node's default
 #   P2P_NODE_SERVE_MASTER         optional, 0 or 1 (default 0 since ADR-037, opt in): run work from the P2P-AI master gateway
 #                                 (serve_master, ADR-032); 0 makes the node refuse origin "master"
 #   P2P_NODE_SELF_TRAINING        optional, "1" opts the node in to idle-time evaluation jobs (default 0;
@@ -609,6 +612,14 @@ case "${P2P_NODE_SERVE_PUBLIC_NETWORK:-0}" in
     *) die "P2P_NODE_SERVE_PUBLIC_NETWORK must be 0 or 1" ;;
 esac
 
+# ADR-048 A7: concurrency_from_ollama, strict 0/1 (CWE-20); default 0. Go node only (the other nodes do not know the
+# key, so a 1 is refused instead of ignored, fail closed). The node itself validates OLLAMA_NUM_PARALLEL (1..64).
+case "${P2P_NODE_CONCURRENCY_FROM_OLLAMA:-0}" in
+    1) [ "$lang" = go ] || die "P2P_NODE_CONCURRENCY_FROM_OLLAMA is only supported by the Go node"; conc_ollama=true ;;
+    0) conc_ollama=false ;;
+    *) die "P2P_NODE_CONCURRENCY_FROM_OLLAMA must be 0 or 1" ;;
+esac
+
 cfg=/tmp/node.json
 # SECURITY: owner-only config file (it holds no secret, but nothing else needs to read it).
 umask 077
@@ -653,6 +664,7 @@ umask 077
     # Fixed word from the allow-list above; written for the Go node only (other nodes do not know the key).
     if [ "$lang" = go ]; then printf '  "role": "%s",\n' "$role"; fi
     if [ "$lang" = go ]; then printf '  "serve_public_network": %s,\n' "$serve_public"; fi
+    if [ "$lang" = go ] && [ "$conc_ollama" = true ]; then printf '  "concurrency_from_ollama": true,\n'; fi
     # SECURITY: the status server stays on loopback inside the container (CWE-668).
     # Last key, so it carries no trailing comma whichever optional lines were written.
     printf '  "status_listen": "127.0.0.1:8081"\n'

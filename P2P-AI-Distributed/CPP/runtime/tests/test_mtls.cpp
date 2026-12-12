@@ -1066,6 +1066,7 @@ int main() {
       CHECK(!plus({"--mode", "serve", "--layers", "46"}).ok());
       CHECK(!plus({"--mode", "serve", "--layers", "-1:4"}).ok());
       CHECK(!plus({"--mode", "resident"}).ok());
+      CHECK(!plus({"--mode", "serve", "--stream", "on"}).ok());       // serve streams per request (RUNS)
       CHECK(!plus({}).ok());                                           // once mode still needs --plan
       CHECK(!with({"--layers", "0:46"}).ok());                         // --layers only with --mode serve
       CHECK(with({"--mode", "once"}).ok());
@@ -1089,6 +1090,34 @@ int main() {
       CHECK(!parse_serve_request(std::string(200, '1')).ok());
       CHECK(serve_ready_line(0, 46) == "P2PHEAD1 READY 0 46\n");
       CHECK(serve_ok_line(5, 7, true, 30) == "P2PHEAD1 OK 5 7 1 30\n");
+      // PRC-F-10 streaming request and frames, PRC-F-11 cancel line (strict, bounded)
+      auto rs = parse_serve_request("P2PHEAD1 RUNS 1200 340 64");
+      CHECK(rs.ok() && rs.value().stream && rs.value().plan_bytes == 1200 && rs.value().max_new_tokens == 64);
+      CHECK(r.ok() && !r.value().stream);
+      CHECK(!parse_serve_request("P2PHEAD1 RUNS 1 1 4097").ok());
+      CHECK(!parse_serve_request("P2PHEAD1 RUNSS 1 1 1").ok());
+      CHECK(!parse_serve_request("P2PHEAD1 RUNS1 1 1").ok());
+      CHECK(is_serve_cancel_line("P2PHEAD1 CANCEL"));
+      CHECK(!is_serve_cancel_line("P2PHEAD1 CANCEL ") && !is_serve_cancel_line("P2PHEAD1 CANCEL\r") &&
+            !is_serve_cancel_line("p2phead1 cancel") && !is_serve_cancel_line(""));
+      CHECK(serve_token_line(3) == "P2PHEAD1 TOKEN 3\n");
+      CHECK(serve_token_frames("abc") == "P2PHEAD1 TOKEN 3\nabc");
+      CHECK(serve_token_frames("").empty());
+      const std::string big(kMaxStreamPieceBytes * 2 + 5, 'z');  // a long piece is split into bounded frames
+      const std::string frames = serve_token_frames(big);
+      CHECK(frames == serve_token_line(kMaxStreamPieceBytes) + std::string(kMaxStreamPieceBytes, 'z') +
+                      serve_token_line(kMaxStreamPieceBytes) + std::string(kMaxStreamPieceBytes, 'z') +
+                      serve_token_line(5) + std::string(5, 'z'));
+      CHECK(serve_cancelled_line(0, 3, 12) == "P2PHEAD1 CANCELLED 0 3 12\n");
+      // flags: --protocol-range and --stream
+      auto pr = with({"--protocol-range", "1:2"});
+      CHECK(pr.ok() && pr.value().negotiate_version && pr.value().protocol_min == 1 && pr.value().protocol_max == 2);
+      CHECK(good.ok() && !good.value().negotiate_version && !good.value().stream);
+      CHECK(!with({"--protocol-range", "2:1"}).ok() && !with({"--protocol-range", "0:1"}).ok() &&
+            !with({"--protocol-range", "1:1001"}).ok() && !with({"--protocol-range", "1"}).ok() &&
+            !with({"--protocol-range", "a:b"}).ok());
+      CHECK(with({"--stream", "on"}).ok() && with({"--stream", "on"}).value().stream && !with({"--stream", "yes"}).ok());
+
       CHECK(serve_err_message(2, "bad\nplan") == "P2PHEAD1 ERR 2 8\nbad?plan");  // controls never reach the stream
       CHECK(serve_err_message(7, "x") == "P2PHEAD1 ERR 2 1\nx");
       CHECK(serve_err_message(1, std::string(400, 'y')).size() == std::string("P2PHEAD1 ERR 1 300\n").size() + 300);
@@ -1263,6 +1292,69 @@ int main() {
     stop = true;
     worker.join();
     CHECK(stats.ok() && stats.value().sessions_ok == 1 && stats.value().steps == 6);
+  }
+
+  {  // 25b. caller cancel, token streaming and version negotiation end to end over mTLS (PRC-E-16/F-09/F-10/F-11)
+    using namespace p2pgpu_test;
+    Rig r;
+    MockStage tail(2, 4);
+    auto scfg = r.server_cfg(&tail, 0);
+    scfg.allow_plaintext_dev_only = false;
+    scfg.recv_timeout_ms = 1500;
+    scfg.protocol_min = 1; scfg.protocol_max = 2;
+    scfg.ledger_path = p.dir + "/head-cancel-ledger";
+    MtlsListener l;
+    CHECK(l.listen(cfg(p.ca, p.server, ""), "127.0.0.1", 0).ok());
+    std::atomic<bool> stop{false};
+    Result<StageWorkerStats> stats = Err(ErrorCode::InvalidArgument, "not run");
+    std::thread worker([&] { stats = run_stage_worker(l, scfg, 0, 200, stop, nullptr); });
+    StageHeadOptions ho;
+    ho.connect_host = "127.0.0.1";
+    ho.connect_port = l.port();
+    ho.ca_path = p.ca;
+    ho.cert_path = p.client.cert;
+    ho.key_path = p.client.key;
+    ho.peer_id = "node-a";
+    ho.trusted_gateways = {"gateway-1"};
+    ho.model_sha256 = Rig::digest();
+    ho.max_new_tokens = 40;
+    ho.connect_timeout_ms = 3000;
+    ho.recv_timeout_ms = 3000;
+    {  // cancel after 3 streamed tokens: the tail gets a sealed Cancel over TLS and ends the session cleanly
+      MockStage head(0, 2);
+      std::vector<int32_t> streamed;
+      StageHeadHooks hooks;
+      hooks.on_token = [&](int32_t t) { streamed.push_back(t); };
+      hooks.cancel_requested = [&] { return streamed.size() >= 3; };
+      auto g = run_stage_head_session(ho, r.plan(740, 9740, 4, 2, Rig::digest()), r.a, r.ver, &head, {5, 9, 2},
+                                      [](int32_t) { return false; }, &hooks);
+      CHECK(g.ok() && g.value().cancelled && g.value().tokens.size() == 3 && streamed == g.value().tokens);
+      if (g.ok()) CHECK(g.value().tokens == std::vector<int32_t>(local_reference({5, 9, 2}, 3)));
+    }
+    {  // negotiated version 2 (head 1..2, tail 1..2), streaming without a cancel
+      MockStage head(0, 2);
+      StageHeadOptions v = ho;
+      v.negotiate_version = true; v.protocol_min = 1; v.protocol_max = 2;
+      v.max_new_tokens = 5;
+      std::vector<int32_t> streamed;
+      StageHeadHooks hooks;
+      hooks.on_token = [&](int32_t t) { streamed.push_back(t); };
+      auto g = run_stage_head_session(v, r.plan(741, 9741, 4, 2, Rig::digest()), r.a, r.ver, &head, {5, 9, 2},
+                                      [](int32_t) { return false; }, &hooks);
+      CHECK(g.ok() && !g.value().cancelled && g.value().tokens == local_reference({5, 9, 2}, 5) && streamed == g.value().tokens);
+    }
+    {  // no common version: the signed refusal reaches the head as UnsupportedVersion
+      MockStage head(0, 2);
+      StageHeadOptions v = ho;
+      v.negotiate_version = true; v.protocol_min = 3; v.protocol_max = 4;
+      auto g = run_stage_head_session(v, r.plan(742, 9742, 4, 2, Rig::digest()), r.a, r.ver, &head, {5, 9, 2},
+                                      [](int32_t) { return false; });
+      CHECK(!g.ok() && g.error().code == ErrorCode::UnsupportedVersion);
+    }
+    stop = true;
+    worker.join();
+    CHECK(stats.ok() && stats.value().sessions_ok == 2);
+    CHECK(tail.pos == 0);  // every slot was released
   }
 
   {  // 26. SPIFFE ID parser (spiffe_id.hpp): accepted and refused forms, without a handshake

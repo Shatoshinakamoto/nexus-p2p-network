@@ -1,0 +1,14 @@
+# deploy/compose.chaos-disk.yml -- TEST ONLY overlay for `scripts/load-soak.sh --chaos disk --allow-disk-fill`.
+#
+# Purpose: makes node-b's /data a size-bounded tmpfs so the chaos step can fill it to ENOSPC without ever touching
+# the host's root filesystem or an unbounded volume. Added by load-soak.sh only for that mode (PRC-E-17).
+# Inputs: LOAD_CHAOS_DISK_MB from the generated env file (whole number, 8..1024, validated by the script).
+# Security: size-bounded (NIST SC-5, CWE-400); nosuid,nodev; mode 0700 and the node's uid 10001, as the image's /data.
+# SECURITY-WARNING: tmpfs is lost with the container; node-b's identity is regenerated each run. Never use in production.
+volumes:
+  node_b_data:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=${LOAD_CHAOS_DISK_MB:-64}m,uid=10001,gid=10001,mode=0700,nosuid,nodev"

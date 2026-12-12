@@ -127,6 +127,7 @@ None new: Go standard library only.
 
 ## 6. Limitations and known risks
 
+* Relayed jobs (fixed 2026-12-12 after PC check PC-RS-4): a chat that enters at a replica which does not hold the node (`GATEWAY_REPLICA_RELAY`, or home-less with `GATEWAY_NODE_SESSIONS=failover`) earns the node's contributor on that replica, exactly once: the node's own replica runs a relayed job without booking it. Before the fix such chats earned nothing, so behind a round-robin balancer contributors lost about half their credits. Test: `credits_relay_test.go`, [run](../../HistoryTest/runs/2026-12-12_190238Z_gateway_4c6370c/RUN.md).
 * Replicas: since 2026-12-12 (PRC-B-32) the ledger is shared in Redis with `GATEWAY_REDIS_URL`; `GATEWAY_CREDITS_FILE`
   is then refused. An existing file ledger is not moved into Redis automatically.
 * Token counts are bounded, not proven: within the bounds a node can claim more tokens than it really produced. The

@@ -188,7 +188,7 @@ func TestRecommendLicenseGateSkipAndCount(t *testing.T) {
 }
 
 func TestRecommendEmptyCatalog(t *testing.T) {
-	cat := &ModelCatalog{byKey: map[string]CatalogModel{}}
+	cat := &ModelCatalog{} // zero value: no entries (byKey moved to internal/registry)
 	r := cat.Recommend(RecommendInputs{UsableMemoryGB: 32})
 	if r.Sentence == "" || len(r.Picks) != 0 {
 		t.Fatalf("empty catalog: %+v", r)

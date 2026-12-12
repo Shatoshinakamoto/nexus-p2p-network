@@ -118,8 +118,9 @@ ledger, and writes back in MULTI/EXEC; a conflict retries up to 8 times.
 | Guessing proofs | a bad signature counts toward the per-IP lockout | CWE-307, NIST AC-7 |
 | Audit | bind/unbind log key id and peer id (allow-listed formats); the home audits `contribute_needs_mfa` | NIST AU-2, CWE-117 |
 
-These are implemented controls, not a compliance assessment. Email verification of the account is not checked by the
-gateway (the Go account service has no email verification step yet); MFA is.
+These are implemented controls, not a compliance assessment. Email verification is enforced by the account
+service, not the gateway: with `ACCOUNTS_EMAIL_VERIFY=require` the `contribute` scope is granted only to a confirmed
+address (account-service.md, "Email verification"); MFA is always required.
 
 ## 4. How to use it
 
@@ -162,6 +163,40 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/
 curl -s -H "Authorization: Bearer $TOKEN" https://gw.example.org/v1/contributor/score
 ```
 
+### 4.1 Desktop app and `p2pnode --contributor` (added 2026-12-12)
+
+The desktop app's **Account** page has a **Contribute this computer** panel (signed-in view; nothing happens until
+the person presses a button). It binds the desktop's built-in Go node (`<setup>/builtin/node.json`) to the account:
+
+1. The panel opens the account home's sign-in page asking for `contribute` (passkey or password + authenticator code).
+   That session lives in memory only and is signed out right after the action (never written to disk).
+2. The app gets a 5-minute gateway token with scope `contribute` for the `gateway_id` in `node.json`.
+3. It runs `<setup>/native-bin/p2pnode --config <setup>/builtin/node.json --contributor bind|status|unbind` with the
+   token on **standard input** (never argv or environment, CWE-214), and shows the one JSON line it prints.
+
+The node does the gateway call with its own TLS settings (CA or pin, mTLS, relays) and its existing identity key, so
+the desktop never reads the node key. The gateway serves the contributor's own routes (`challenge`, `nodes`,
+`nodes/{peer}`, `score`) on the **node attachment port** too, because that is the `gateway_url` a node knows; the
+admin contributor routes and every other API route stay off that port.
+
+```bash
+# by hand, same as the desktop does it (TOKEN = a gateway token with scope contribute)
+printf '%s\n' "$TOKEN" | p2pnode --config node.json --contributor bind
+printf '%s\n' "$TOKEN" | p2pnode --config node.json --contributor status
+printf '%s\n' "$TOKEN" | p2pnode --config node.json --contributor unbind [--contributor-peer PEER]
+```
+
+| Flag | Type | Default | Allowed | Effect |
+|---|---|---|---|---|
+| `--contributor` | enum | empty | `bind`, `status`, `unbind` | Needs `--config`. Reads the token from stdin (one line, 20..4096 of `A-Z a-z 0-9 . _ ~ + / = -`). |
+| `--contributor-peer` | hex | this node | 40 lowercase hex | Only with `unbind`: the peer id to unbind (one of the account's own). |
+
+Output: one JSON object; `{"ok":true,"action":...,"peer_id":...,"gateway_id":...}` plus `answer` (bind/unbind) or
+`summary` (status: the `/v1/contributor/score` answer). Exit codes: `0` done, `1` refused (the JSON has `status`,
+`code`, `message` from the gateway), `2` bad input (no or malformed token, unknown action). The identity key file
+must already exist; the command never creates one. The node also checks that the challenge's `gateway_id` equals
+`gateway_id` in `node.json`, so a token or challenge for another gateway is refused.
+
 Admin: approve as usual (`POST /v1/admin/nodes/approve {"peer_id": ..., "trust": "public"}`); the answer's
 `contributor_key` is the account's key. `GET /v1/admin/contributors` lists accounts and scores.
 
@@ -173,8 +208,11 @@ no new CVE surface; `go.mod` is unchanged.
 
 ## 6. Limitations and known risks
 
-* The desktop app and p2pai CLI have no "contributor" screen yet: today the token is used with curl (follow-up).
-* Email verification is not part of the account service yet, so "verified email" from design 5 is not enforced; MFA is.
+* The desktop panel binds only the built-in Go node of that computer; other nodes are bound with
+  `p2pnode --contributor` or curl. The p2pai CLI has no contributor command.
+* The desktop panel needs the built-in node to have started once (its identity key must exist).
+* "Verified email" from design 5 is enforced only when the account service runs with `ACCOUNTS_EMAIL_VERIFY=require`
+  (off by default; it needs a mail relay or pickup folder). MFA is always enforced.
 * A session that was granted `contribute` keeps it until it ends, even if the person later removes their TOTP.
 * Only the Go node has `--contributor-proof`; Rust/Python/TypeScript/C++ nodes are deprecated (ADR-034) and lack it.
 * The combined score is a report; it does not change routing or caps.
@@ -206,5 +244,21 @@ no new CVE surface; `go.mod` is unchanged.
   Go node `cmd/p2pnode` + `internal/node` incl. `TestContributorProof`: pass.
 * [HistoryTest/runs/2026-12-12_132224Z_gateway_bf3bc4f](../../HistoryTest/runs/2026-12-12_132224Z_gateway_bf3bc4f/RUN.md):
   the same gateway module suite after merging main (reach mode switch and others): pass.
+* [HistoryTest/runs/2026-12-12_141343Z_contributor-e2e_aa93421](../../HistoryTest/runs/2026-12-12_141343Z_contributor-e2e_aa93421/RUN.md):
+  `scripts/contributor_desktop_e2e.py` with real binaries (account service, gateway with node port, `p2pnode`): TOTP
+  sign-in with `contribute`, bind/status/unbind over the node port, refusals (password-only, no `contribute`, bad
+  token, missing key, other gateway id), no token/TOTP secret/password in either log: 23 PASS, 0 FAIL. Before the
+  node-port fix this path answered 404 (found by this script).
+* [HistoryTest/runs/2026-12-12_141400Z_gateway_aa93421](../../HistoryTest/runs/2026-12-12_141400Z_gateway_aa93421/RUN.md):
+  race detector on `TestContributor*` incl. `TestContributorRoutesOnNodePort` and `TestNodeAttach*`: pass.
+* [HistoryTest/runs/2026-12-12_141454Z_node-go_aa93421](../../HistoryTest/runs/2026-12-12_141454Z_node-go_aa93421/RUN.md):
+  `go vet` + `TestContributorAction`, `TestReadContributorToken` (race): pass.
+* [HistoryTest/runs/2026-12-12_141504Z_desktop-core_aa93421](../../HistoryTest/runs/2026-12-12_141504Z_desktop-core_aa93421/RUN.md):
+  desktop core `contributor.rs` tests: 5 pass.
+* [HistoryTest/runs/2026-12-12_141511Z_desktop-ui-smoke_aa93421](../../HistoryTest/runs/2026-12-12_141511Z_desktop-ui-smoke_aa93421/RUN.md):
+  desktop UI smoke (mocked IPC) incl. the contributor panel: 80 passed, 0 failed.
+* [HistoryTest/runs/2026-12-12_141551Z_desktop-tauri_aa93421](../../HistoryTest/runs/2026-12-12_141551Z_desktop-tauri_aa93421/RUN.md):
+  Tauri shell `cargo check` with the three new commands: pass.
 * PC / live checks (not done here, listed in the single PC pass): a real passkey and TOTP sign-in on the desktop
-  asking for `contribute`; a real two-replica gateway pair on Redis serving one contributor's capped key.
+  asking for `contribute`; a real two-replica gateway pair on Redis serving one contributor's capped key; the desktop
+  **Contribute this computer** panel in a real window on Windows with the built-in node (bind, status, unbind).

@@ -74,9 +74,7 @@ func TestAuthFailLockoutSurvivesFlood(t *testing.T) {
 			a.LockedFor("198.51.100.10") // reads do not refresh; keep the count recent by failing below
 		}
 	}
-	a.mu.Lock()
-	nf, nl := len(a.fails), len(a.locked)
-	a.mu.Unlock()
+	nf, nl := a.Sizes()
 	if nf > maxAuthFailKeys || nl > maxAuthFailKeys {
 		t.Fatalf("unbounded: fails=%d locked=%d", nf, nl)
 	}

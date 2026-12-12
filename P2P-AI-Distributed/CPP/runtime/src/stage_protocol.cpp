@@ -339,8 +339,27 @@ Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* 
   if (f0.header.type != MsgType::Hello || f0.header.sequence != 0 || f0.header.session_id != sid)
     return fail(Err(ErrorCode::InvalidTransition, "expected Open"));
   if (f0.payload.size() <= kSig) return fail(Err(ErrorCode::Truncated, "open"));
-  const std::vector<uint8_t> plan_bytes(f0.payload.begin(), f0.payload.end() - static_cast<std::ptrdiff_t>(kSig));
-  auto plan = decode_plan(plan_bytes);
+  if (cfg_.protocol_min < kStageVersionFloor || cfg_.protocol_min > cfg_.protocol_max ||
+      cfg_.protocol_max > kStageVersionCeiling)
+    return fail(Err(ErrorCode::InvalidArgument, "config"));
+  const std::vector<uint8_t> open_body(f0.payload.begin(), f0.payload.end() - static_cast<std::ptrdiff_t>(kSig));
+  // The legacy form is tried first: a plain plan decodes only when nothing trails it. Otherwise a trailer
+  // "P2SV" | min | max (PRC-F-09) may follow the plan; the plan is then decoded without it. SECURITY: both forms
+  // are canonical and exact-length (CWE-20), and the trailer is inside the head's signed body, so it cannot be
+  // added, removed or changed in transit (CWE-345); the signature is verified below before it is believed.
+  bool head_sent_range = false;
+  uint16_t head_min = 1, head_max = 1;
+  auto plan = decode_plan(open_body);
+  if (!plan.ok() && open_body.size() > kStageVersionTrailerBytes) {
+    const auto* t = open_body.data() + open_body.size() - kStageVersionTrailerBytes;
+    if (std::memcmp(t, "P2SV", 4) == 0) {
+      head_min = get_u16(t + 4);
+      head_max = get_u16(t + 6);
+      head_sent_range = true;
+      plan = decode_plan(std::vector<uint8_t>(open_body.begin(), open_body.end() -
+                                              static_cast<std::ptrdiff_t>(kStageVersionTrailerBytes)));
+    }
+  }
   if (!plan.ok()) return fail(plan.error());
   const ExecutionPlan& P = plan.value();
   if (auto s = validate_structure(P); !s.ok()) return fail(s.error());
@@ -355,6 +374,16 @@ Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* 
   head_authenticated = true;
   err_sid = sid;
   err_phash = plan_hash(P);
+  // PRC-F-09: version negotiation, after the head's signature (so nobody unauthenticated can probe it) and
+  // BEFORE the plan is consumed (a refused version does not burn the plan). The range is signed by the head.
+  uint16_t selected_version = 1;
+  if (head_sent_range) {
+    if (head_min < kStageVersionFloor || head_min > head_max || head_max > kStageVersionCeiling)
+      return fail(Err(ErrorCode::InvalidArgument, "version range"));
+    auto v = negotiate_version(cfg_.protocol_min, cfg_.protocol_max, head_min, head_max);  // CWE-757: no downgrade
+    if (!v.ok()) return fail(v.error());
+    selected_version = v.value();
+  }
   {
     // SECURITY: replay check, authorization and the ledger record are one step under the lock, so two sessions
     // opening the same plan at the same time cannot both be accepted (CWE-362, CWE-294).
@@ -383,7 +412,14 @@ Status StageServer::serve_session(Channel& ch, StageCompute* compute, uint64_t* 
   // PRC-D-03: negotiation. Ninth byte = 1 announces "I accept CompressedActivation frames this session". Absent
   // (legacy 8-byte Ack) when disabled. The Ack is signed by the tail, so the head can trust the announcement.
   const bool compression_on = cfg_.accept_activation_compression;
-  if (compression_on) ack_body.push_back(1);
+  if (head_sent_range) {
+    // Versioned Ack: 8-byte session | capability byte (0/1, always present) | selected version u16. Only sent to
+    // a head that announced a range, so a legacy head never sees this length.
+    ack_body.push_back(compression_on ? 1 : 0);
+    put_u16(ack_body, selected_version);
+  } else if (compression_on) {
+    ack_body.push_back(1);
+  }
   if (auto s = ch.send_frame(MsgType::Ack, 0,
                              seal_message(*cfg_.identity, StageDir::TailToHead, MsgType::Ack, sid, 0, phash, ack_body),
                              cfg_.send_timeout_ms);
@@ -475,6 +511,9 @@ Status StageHead::check_config(const Channel& ch) const {
       c.compute->n_layer() != c.plan.model.layer_count)
     return Err(ErrorCode::NotAssigned, "compute does not match plan");
   if (c.plan.session_id != ch.session_id()) return Err(ErrorCode::InvalidArgument, "session binding");
+  if (c.negotiate_version && (c.protocol_min < kStageVersionFloor || c.protocol_min > c.protocol_max ||
+                              c.protocol_max > kStageVersionCeiling))
+    return Err(ErrorCode::InvalidArgument, "protocol version range");
   if (auto s = check_transport_peer(ch, c.plan.stages[1].peer_id); !s.ok()) return s;
   if (!c.verifier->verify(canonical_bytes(c.plan), c.plan.signature, c.plan.gateway_id))
     return Err(ErrorCode::BadSignature, "plan");
@@ -487,9 +526,17 @@ Status StageHead::open(Channel& ch) {
   if (auto s = cfg_.compute->reset(); !s.ok()) return s;
   seq_ = 0; n_past_ = 0; remote_steps_ = 0;
   const uint64_t sid = cfg_.plan.session_id;
+  auto open_body = encode_plan(cfg_.plan);
+  negotiated_version_ = 1;
+  if (cfg_.negotiate_version) {
+    // PRC-F-09: announce the range inside the signed Open body, after the plan ("P2SV" | min | max).
+    open_body.insert(open_body.end(), {'P', '2', 'S', 'V'});
+    put_u16(open_body, cfg_.protocol_min);
+    put_u16(open_body, cfg_.protocol_max);
+  }
   if (auto s = ch.send_frame(MsgType::Hello, 0,
                              seal_message(*cfg_.identity, StageDir::HeadToTail, MsgType::Hello, sid, 0, kZeroHash,
-                                          encode_plan(cfg_.plan)),
+                                          open_body),
                              cfg_.send_timeout_ms);
       !s.ok()) return s;
   auto r = ch.recv_frame(cfg_.recv_timeout_ms);
@@ -501,11 +548,22 @@ Status StageHead::open(Channel& ch) {
   auto b = open_message(*cfg_.verifier, cfg_.plan.stages[1].peer_id, StageDir::TailToHead, MsgType::Ack, sid, 0,
                         phash_, f.payload);
   if (!b.ok()) return b.error();
-  // 8 bytes (legacy) or 9: the ninth byte announces compressed-activation support and must be exactly 1.
-  if ((b.value().size() != 8 && b.value().size() != 9) || get_u64(b.value().data()) != sid)
+  // Legacy: 8 bytes, or 9 where the ninth announces compressed-activation support and must be exactly 1.
+  // Versioned (PRC-F-09, only when this head announced a range): exactly 11 = session | capability 0/1 | version.
+  const size_t ack_n = b.value().size();
+  if (ack_n < 8 || get_u64(b.value().data()) != sid ||
+      (cfg_.negotiate_version ? ack_n != 11 : (ack_n != 8 && ack_n != 9)))
     return Err(ErrorCode::InvalidArgument, "ack body");
   tail_accepts_compression_ = false;
-  if (b.value().size() == 9) {
+  if (cfg_.negotiate_version) {
+    const uint8_t cap = b.value()[8];
+    const uint16_t ver = get_u16(b.value().data() + 9);
+    if (cap > 1) return Err(ErrorCode::InvalidArgument, "ack capability byte");
+    // SECURITY: the answer must lie in our own range, or a peer could pick a version we never offered (CWE-757).
+    if (ver < cfg_.protocol_min || ver > cfg_.protocol_max) return Err(ErrorCode::UnsupportedVersion, "selected version");
+    tail_accepts_compression_ = cap == 1;
+    negotiated_version_ = ver;
+  } else if (ack_n == 9) {
     if (b.value()[8] != 1) return Err(ErrorCode::InvalidArgument, "ack capability byte");
     tail_accepts_compression_ = true;
   }
@@ -575,8 +633,18 @@ Result<StageGeneration> StageHead::generate(Channel& ch, const std::vector<int32
   if (prompt.size() > cap || max_new > cap - prompt.size()) return Err(ErrorCode::ResourceExhausted, "context");
   if (auto s = open(ch); !s.ok()) return s.error();
   StageGeneration g;
+  // PRC-E-16: checked BEFORE every step, never inside one, so a frame is never half sent. On cancel the sealed
+  // Cancel goes to the tail (it frees its slot and resets its KV state) and what was produced so far is returned.
+  auto cancelled = [&]() {
+    if (!cfg_.cancel_requested || !cfg_.cancel_requested()) return false;
+    (void)close(ch);  // best effort: the tail's own receive timeout bounds cleanup if this send fails
+    g.cancelled = true;
+    g.remote_steps = remote_steps_;
+    return true;
+  };
   int32_t tok = -1;
   for (size_t off = 0; off < prompt.size();) {
+    if (cancelled()) return g;
     const size_t n = std::min<size_t>(cfg_.limits.max_tokens_per_frame, prompt.size() - off);
     StageInput in;
     in.n_past = n_past_;
@@ -590,7 +658,10 @@ Result<StageGeneration> StageHead::generate(Channel& ch, const std::vector<int32
   for (;;) {
     if (is_eos && is_eos(tok)) { g.hit_eos = true; break; }
     g.tokens.push_back(tok);
+    // PRC-F-10: one callback per accepted token, at most max_new of them (the loop below ends at max_new).
+    if (cfg_.on_token) cfg_.on_token(tok);
     if (g.tokens.size() >= max_new) break;
+    if (cancelled()) return g;
     StageInput in;
     in.n_past = n_past_; in.tokens = {tok}; in.n_tokens = 1;
     auto t = step(ch, in);

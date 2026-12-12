@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "61fd62e80edf9842cb407c0fd03bebd5caccc5f32f5328f15126fc521d23bd66",
+   "size": 1469
+  },
+  "command.txt": {
+   "sha256": "1cc06413e4fd97a3d9fea13ff8731444c7f2a6a9db71360fdacbd985b3eaeaaa",
+   "size": 121
+  },
+  "environment.md": {
+   "sha256": "fedf5c80dda57a036017e0ad14cc81ff411810692e36a53cee70eab810549d3e",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "f1ec0991d60d5357186c11814b30aac31c261826e7879faabbcb3e1a92152f1b",
+   "size": 1260
+  },
+  "results/summary.txt": {
+   "sha256": "cbd6b3a08365bd16935d4dcc0fd4586fa5080f284d1b535754fb7ce111208ac9",
+   "size": 258
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f90fa33ebd7a9388bf8efac1dc69d37f4dfc2ca7502905f4e02da967e04e931a",
+  "run_id": "2026-12-12_141129Z_node-cpp_0000000"
+ },
+ "run": {
+  "area": "gateway-caps",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "965473537bedf5e32c190d4fa87a1a2c0729160b",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:12:36Z",
+  "dirty": true,
+  "duration_s": 158.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141236Z_gateway-caps_9654735",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "agent",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway caps, tier prompt check, ETA (PRC-F-35, F-38, G-06, G-08)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

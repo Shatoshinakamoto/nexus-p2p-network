@@ -58,7 +58,7 @@ sequenceDiagram
 |---|---|---|
 | `GET /.well-known/oauth-authorization-server` | anyone | RFC 8414 metadata |
 | `GET /v1/keys` | anyone | public signing key (JWK, `OKP`/`Ed25519`, `kid`) |
-| `GET /v1/config` | anyone | `{signup, issuer}` |
+| `GET /v1/config` | anyone | `{signup, issuer, email_verify}` (`email_verify` is `off`, `on` or `require`) |
 | `GET /authorize`, `POST /authorize` | browser | sign-in page and form; `response_type=code`, `code_challenge_method=S256` required; a `passkey` field signs in with a passkey instead of email and password, and `add_passkey=1` offers to add one after a password sign-in |
 | `POST /authorize/passkey/options {csrf}` | the sign-in page | a 2-minute single-use challenge for a passkey sign-in, bound to the page's CSRF cookie |
 | `POST /authorize/passkey/register {reg, id, client_data, attestation_object}`, `POST /authorize/passkey/skip` (form `reg`) | the "Add a passkey" page | add the passkey (or not), then go on to the app with a code |
@@ -70,9 +70,13 @@ sequenceDiagram
 | `POST /v1/me/password` | account token | `{current, new}`; ends every other session |
 | `POST /v1/me/totp/setup`, `/v1/me/totp/enable {code}`, `/v1/me/totp/disable {password, code}` | account token | two-step sign-in |
 | `GET /v1/me/sessions`, `DELETE /v1/me/sessions/{id}` | account token | signed-in app installs; sign one out |
+| `POST /v1/me/email/verify` | account token | mail a confirmation link to the account's address (3 per hour; 409 when already confirmed; 404 `email_verify_off`) |
+| `GET /verify-email?t=…`, `POST /verify-email` (form `t`) | browser | the mailed link: GET shows a button and changes nothing, POST confirms once (Origin checked) |
 | `GET /v1/me/passkeys`, `DELETE /v1/me/passkeys/{id}` | account token | `{passkeys: [{id, name, created, last_used, synced}]}` (no key material); remove one |
 | `GET /v1/admin/accounts`, `POST /v1/admin/accounts {email, name?}` | admin key | list; create with a one-time password (shown once) |
 | `POST /v1/admin/accounts/{id}/disable`, `/enable`, `DELETE /v1/admin/accounts/{id}` | admin key | disable (ends all sessions), enable, delete |
+| `POST` / `DELETE /v1/admin/accounts/{id}/email-verified` | admin key | mark the address confirmed (for example after checking it another way) or clear the mark |
+| `GET /v1/revocations?since=<unix>` | gateway feed key (`ACCOUNTS_GATEWAY_FEED_KEYS_FILE`) | PRC-B-39: `{now, aud, more, revocations: [{aud, sub, sid?, at}]}` for that gateway only ([gateway-universal-accounts.md](gateway-universal-accounts.md) section 10) |
 | `GET /v1/admin/revocations?since=<unix>` | admin key | accounts whose sessions ended in the last 24 h |
 | `PUT /v1/hub/audiences {audiences: [...]}` | hub key (`ACCOUNTS_HUB_KEY_FILE`) | A2b: the gateways the hub lists (at most 256); with `ACCOUNTS_AUDIENCES=hub` only these get tokens |
 | `GET /v1/hub/revocations?since=<unix>` | hub key | A2b: `{now, more, revocations: [{aud, sub, at}]}`, one pairwise subject per listed gateway, never the account id ([gateway-universal-accounts.md](gateway-universal-accounts.md) section 9) |
@@ -80,6 +84,46 @@ sequenceDiagram
 
 An "account token" is an access token whose audience is the service's own `ACCOUNTS_ISSUER` and whose scope includes
 `account`. The app gets one by refreshing with `resource=<issuer>`.
+
+### Email verification (opt-in, 2026-12-12)
+
+Off by default. `ACCOUNTS_EMAIL_VERIFY=on` mails a confirmation link at sign-up and whenever the person asks
+(`POST /v1/me/email/verify`); `require` also grants the `operate` and `contribute` scopes (the ones that act in public
+under the person's name; public-network design 5 "verified email") only to accounts with a confirmed address. A refused
+sign-in shows "This permission needs a confirmed email address" and is audited as `operate_needs_verified_email` /
+`contribute_needs_verified_email`. Code: `internal/accounts/email.go`.
+
+```mermaid
+sequenceDiagram
+  participant P as Person (app or account page)
+  participant S as Account service
+  participant M as Mail relay / folder
+  P->>S: POST /v1/me/email/verify (account token)
+  S->>S: 3 per hour? token ev1_… (32 random bytes), keep SHA-256 for 24 h, bound to account + address
+  S->>M: mail with https://issuer/verify-email?t=ev1_…
+  P->>S: GET /verify-email?t=… (shows a button only)
+  P->>S: POST /verify-email t=… (same Origin)
+  S->>S: live, unused, same address? set email_verified; forget the token
+```
+
+Transport, exactly one: `ACCOUNTS_SMTP_ADDR` (port 465 = implicit TLS, otherwise STARTTLS is required unless the
+relay is on loopback; TLS 1.2+ with certificate checks; optional `ACCOUNTS_SMTP_USER` + `ACCOUNTS_SMTP_PASSWORD_FILE`)
+or `ACCOUNTS_MAIL_DIR` (an owner-only folder of `.eml` files for a local mail system's pickup folder, or for
+development). `ACCOUNTS_MAIL_FROM` is one plain address.
+
+| Threat (STRIDE) | Control | Reference |
+|---|---|---|
+| Someone confirms an address they do not read (Spoofing) | 256-bit single-use link, 24 h, bound to account and address; only its SHA-256 kept, in memory; uniform "not valid or expired" answers | CWE-330, CWE-640, NIST SP 800-63B 5.1.1.2 |
+| A mail scanner uses the link up | GET never changes state; only the button's POST does | RFC 9110 9.2.1 (safe methods) |
+| Cross-site POST (Tampering) | Origin must be this service; CSP `form-action 'self'`, no script | CWE-352, CWE-79 |
+| Mail bombing through the service (Denial of service) | 3 mails per account per hour, per-IP limiter, bounded tables, 20 s relay timeout | CWE-770, CWE-799, CWE-400 |
+| Header injection | Recipient is a validated stored address; CR/LF anywhere in From/To/Subject refuses the mail; `ACCOUNTS_MAIL_FROM` must be one plain address | CWE-93 |
+| Link or SMTP password sniffed | TLS 1.2+ to the relay, STARTTLS required off loopback, credentials only over TLS; password from a 0600 file; mail folder 0700 and files 0600 | NIST SC-8, CWE-319, CWE-256, CWE-732 |
+| Token in logs | Audit events `email_verify_sent`, `email_verified`, `email_verify_refused`, `email_verify_mail_failed` never carry the token; relay errors are cut to one line | CWE-532, CWE-117 |
+
+Limits: open links live in memory, so a restart makes them invalid (the person asks again). There is no way yet to
+change an account's address, so no "re-verify after change" flow is needed; a link refuses if the address it was sent
+to is no longer the account's. Password reset by mail is still not offered.
 
 ### Passkeys (WebAuthn)
 
@@ -120,7 +164,10 @@ sequenceDiagram
 ### Access tokens
 
 A JWT access token (RFC 9068 profile) signed with Ed25519: header `{"alg":"EdDSA","typ":"at+jwt","kid"}`, claims
-`iss`, `sub`, `aud`, `iat`, `exp`, `jti`, `scope`, `client_id`, and `sid` (only for the account API). `sub` at a
+`iss`, `sub`, `aud`, `iat`, `exp`, `jti`, `scope`, `client_id`, and `sid` (the real session id for the account API; at a
+gateway a pairwise `s_` id, PRC-B-39). Every session end records a session revocation that gateways get through their hub
+or through `GET /v1/revocations` with a per-gateway feed key (`ACCOUNTS_GATEWAY_FEED_KEYS_FILE`,
+[gateway-universal-accounts.md](gateway-universal-accounts.md) section 10). `sub` at a
 gateway is `u_` + 26 characters of HMAC-SHA-256(pairwise key, account id, gateway id). Scopes: `chat`,
 `projects:read`, `projects:write`, `missions`, and `account` (never at a gateway). `accounts.Verify` in the package is
 the checker gateways will call in A2.
@@ -200,7 +247,7 @@ Build this program with Go 1.27.4 or newer (or Go 1.26.11 or newer). See the [se
   then fail within 5 minutes. A2 will publish an old and a new key side by side.
 * **Single process.** State is one file and in-memory tables (codes, lockouts, rate limits); run one instance. Lockouts and
   rate limits reset on restart.
-* **Lost password**: no email reset yet (there is no mail sender); an operator can delete and recreate the account.
+* **Lost password**: no email reset yet (mail is only used to confirm addresses); an operator can delete and recreate the account.
 * **TOTP secret is stored as is** in the 0600 state file; protect the data folder like a password database.
 * **Passkeys are tied to the issuer's host name.** Changing `ACCOUNTS_ISSUER` to another host strands them; people then
   sign in with the password and add new ones.
@@ -237,3 +284,6 @@ Build this program with Go 1.27.4 or newer (or Go 1.26.11 or newer). See the [se
   smoke test again, 25 of 25 ([run](../../HistoryTest/runs/2026-11-17_194223Z_accounts_76ed3dd/RUN.md)).
 * `govulncheck` with Go 1.27.4, no vulnerabilities: [run](../../HistoryTest/runs/2026-11-17_090215Z_accounts_b09f584/RUN.md). With Go 1.26.0, 31 standard library findings:
   [run](../../HistoryTest/runs/2026-11-17_090229Z_accounts_b09f584/RUN.md).
+* Email verification (2026-12-12): `internal/accounts` with the race detector, 39 tests pass
+  ([run](../../HistoryTest/runs/2026-12-12_135611Z_accounts_d41c19c/RUN.md)); the real binary smoke, 35 of 35, including
+  the email section ([run](../../HistoryTest/runs/2026-12-12_135703Z_accounts_94afe16/RUN.md)).

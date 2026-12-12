@@ -28,6 +28,7 @@ func commonsEnv(t *testing.T, dir string) *env {
 		c.Fabric.EmbodiedCommons = "on"
 		c.Fabric.EmbodiedWarnK = 5
 		c.Fabric.EmbodiedCommonsDir = dir
+		c.KeyRateRPS, c.KeyRateBurst = 1000, 1000 // per-feature caps are tested; the generic key limit has its own tests
 	})
 }
 
@@ -248,5 +249,27 @@ func TestCommonsDeleteAndPersistence(t *testing.T) {
 	}
 	if _, err := os.Stat(p); !os.IsNotExist(err) {
 		t.Fatal("pack file must be removed")
+	}
+}
+
+// TestCommonsRefusesIrreversibleSkill checks ENW-12: a skill step that targets "Send" is refused at publish.
+func TestCommonsRefusesIrreversibleSkill(t *testing.T) {
+	e := commonsEnv(t, "")
+	k := e.userKey(-1)
+	_, priv, _ := ed25519.GenerateKey(rand.Reader)
+	mk := func(target string) json.RawMessage {
+		skills := `{"skills":[{"skill":{"name":"s1","steps":[{"action":{"kind":"click","target":"` + target + `"}}]},"sha256":"x"}]}`
+		b, err := embodiedpack.Sign(priv, time.Now().Add(-time.Minute).UnixMilli(), []string{"mail"}, map[string]string{"skills": skills})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	r := e.call("POST", "/v1/embodied/packs", k, Map{"pack": mk("pane:Compose/button:Send"), "app_version": "1.0"})
+	if r.status != 400 || !strings.Contains(r.text, "irreversible_step") {
+		t.Fatalf("send step: want 400 irreversible_step, got %d %s", r.status, r.text)
+	}
+	if r := e.call("POST", "/v1/embodied/packs", k, Map{"pack": mk("pane:Compose/button:Save draft"), "app_version": "1.0"}); r.status != 201 {
+		t.Fatalf("harmless step: %d %s", r.status, r.text)
 	}
 }

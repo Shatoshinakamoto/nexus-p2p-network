@@ -98,6 +98,9 @@ type Config struct {
 	MaxLoadedModels   int      `json:"max_loaded_models"`
 	AllowedModels     []string `json:"allowed_models"`
 	AllowPull         bool     `json:"allow_pull"`
+	// PullOnAssign (PRC-G-02, opt-in, default false; needs allow_pull and max_model_disk_gb): a run_inference that
+	// names a missing model_name/model_digest makes the node pull it itself and refuse a digest mismatch (assign_pull.go).
+	PullOnAssign bool `json:"pull_on_assign"`
 	// MaxModelDiskGB bounds the disk the installed models may use when allow_pull downloads one (NODE-SPEC 4.1).
 	// 0 (default) = no quota, so every pull is refused.
 	MaxModelDiskGB float64 `json:"max_model_disk_gb"`
@@ -114,6 +117,9 @@ type Config struct {
 	MaxConcurrentJobs    int     `json:"max_concurrent_jobs"`
 	CompressMinBytes     int     `json:"compress_min_bytes"`
 	CompressResults      bool    `json:"compress_results"`
+	// CompressZstd (PRC-G-12, default false): advertise zstd in capabilities, accept zstd prompts/files and send zstd
+	// result copies to a gateway whose command lists it. gzip is unchanged.
+	CompressZstd         bool    `json:"compress_zstd"`
 	// ResultCopy (ADR-048 A6): "always" (default) sends the gzip copy of every answer of at least compress_min_bytes;
 	// "on_request" only when the gateway's command sets result_copy true (it does for non-streamed jobs).
 	ResultCopy string `json:"result_copy"`
@@ -505,6 +511,9 @@ func ParseConfig(data []byte) (Config, error) {
 	// refuses negatives and typos far above any disk. 0 = no quota, so pulls are refused (deny by default).
 	if !(c.MaxModelDiskGB >= 0 && c.MaxModelDiskGB <= MaxModelDiskGB) {
 		return c, cfgErr("max_model_disk_gb must be a number from 0 to %d", MaxModelDiskGB)
+	}
+	if c.PullOnAssign && !c.AllowPull {
+		return c, cfgErr("pull_on_assign needs allow_pull") // SECURITY: opt-in chain, never an implicit download (CWE-1188)
 	}
 	// SECURITY: one of three fixed words (CWE-20); empty means both, as before P3.
 	switch c.Role {

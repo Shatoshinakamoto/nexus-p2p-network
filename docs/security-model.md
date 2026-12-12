@@ -14,11 +14,11 @@ Standards followed as design targets (not a compliance claim): NIST SP 800-218 S
 | Rogue/forged plan | Ed25519-signed plans, expiry, nonce; node re-checks policy (ADR-006) | C++ verifier exists |
 | Replay | nonce cache + sequence numbers | done in C++ |
 | Model swap | identify by SHA-256 digest (ADR-005), node allow-list | done in Go policy |
-| Arbitrary code on nodes | typed operations only, no tool execution on nodes (ADR-004) | design |
+| Arbitrary code on nodes | typed operations only, no tool execution on nodes (ADR-004) | done (node policy denies any operation outside a closed set, `unknown_op`; code runs only in the opt-in no-network sandbox runner on a signed `run_job`); closed 2026-12-12, remaining work: none |
 | Eavesdropping on activations | mTLS TLS 1.3 | C++ code, untested |
 | Decompression bomb | size limits before inflate | done |
-| Flooding / abuse | gateway-only entry, rate limits, caps, body limit | partial |
-| Malicious node output | prompt/response drift check, redundant sampling (future) | partial |
+| Flooding / abuse | gateway-only entry, rate limits, caps, body limit | done; closed 2026-12-12, remaining work: PRC-F-35, PRC-F-36 |
+| Malicious node output | canary and duplicate checks of public nodes' output (`output_checks.go`); prompt/response drift check and redundant sampling (future) | done for public nodes; closed 2026-12-12, remaining work: PRC-F-37 |
 | Privacy of prompts on volunteer nodes | **Known risk:** nodes see their shard of data. Trust levels (private/trusted/public) with a required level per request, so sensitive prompts never reach public nodes: designed in [public-network.md](public-network.md), not built yet. | open (design 2026-11-08) |
 
 ## Known vulnerabilities in current code

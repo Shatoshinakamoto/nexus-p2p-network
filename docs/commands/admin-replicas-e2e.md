@@ -103,3 +103,9 @@ python scripts\admin_replicas_e2e.py --redis docker --browser --out D:\p2p-ai-ci
   [2026-11-17_085054Z_admin-gui_259cd1a](../../HistoryTest/runs/2026-11-17_085054Z_admin-gui_259cd1a/RUN.md).
 
 > **2026-11-17:** the `--rust` and `--python` options were removed when this branch was merged with main, because the Rust and Python gateways are retired (ADR-031). The earlier runs that used them stay in HistoryTest as they were.
+
+## Node key (changed 2026-12-12)
+
+Gateways started with Redis share one node signing key file (`deployment-node.key` in the run's private work folder),
+because replicas of one deployment must hold the same key (`shared_nodes.go` refuses a replica with another key). A
+gateway started without Redis keeps its own key file. Before this change the script exited 2 on a PC run.

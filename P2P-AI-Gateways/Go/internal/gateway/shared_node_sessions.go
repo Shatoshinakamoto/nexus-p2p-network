@@ -18,8 +18,9 @@
 // A replica that stops (crash, rollout) stops refreshing P:nsess:live:<id>; within relayAdvertTTL the other replicas
 // stop forwarding to it and answer the node's next call with 401, so the node signs in again on whichever replica it
 // reaches, which becomes its new home. Jobs that were running on the stopped replica fail, as before (the design's
-// "in-flight jobs on that replica fail and can be retried"). Moving the command queues and job events themselves into
-// Redis (option C step 2, a home-less node) is not built; see the design page.
+// "in-flight jobs on that replica fail and can be retried"). With GATEWAY_NODE_SESSIONS=failover (option C step 2,
+// PRC-B-01a, shared_node_failover.go) the next replica the node reaches takes the session over from a sealed record
+// instead, and relayed chat jobs use a command queue and event stream in Redis, so they survive the holder.
 //
 // Redis layout (P = GATEWAY_REDIS_PREFIX; replica ids 16 hex, peer ids 40 hex, digests 64 hex, all checked before they
 // become part of a key name, CWE-74):
@@ -164,6 +165,11 @@ type nodeSessions struct {
 	mu      sync.Mutex
 	touched map[string]time.Time // digest -> last refresh of its Redis record (bounded by the peers cap)
 	started bool
+
+	// failover is GATEWAY_NODE_SESSIONS=failover (PRC-B-01a, shared_node_failover.go). Set once before start.
+	failover bool
+	// jobs are the home-less chat jobs this replica dispatched (job id -> job), read by jevLoop. Guarded by mu.
+	jobs map[string]*remoteJob
 }
 
 func (s *SharedState) nsHelloKey(peer string) string { return s.prefix + ":nsess:hello:" + peer }
@@ -173,7 +179,7 @@ func (s *SharedState) nsQueueKey(rep string) string  { return s.prefix + ":nsess
 func (s *SharedState) nsSeenKey(job string) string   { return s.prefix + ":nsess:seen:" + job }
 
 func newNodeSessions(rl *replicaRelay, a *nodeAttach) *nodeSessions {
-	return &nodeSessions{rl: rl, s: rl.s, a: a, touched: map[string]time.Time{}}
+	return &nodeSessions{rl: rl, s: rl.s, a: a, touched: map[string]time.Time{}, jobs: map[string]*remoteJob{}}
 }
 
 // start runs the liveness and queue loops. Safe to call more than once.
@@ -188,6 +194,11 @@ func (ns *nodeSessions) start() {
 	ns.markLive()
 	go ns.liveLoop()
 	go ns.queueLoop()
+	if ns.failover {
+		ns.startFailover() // shared_node_failover.go
+		log.Printf("node sessions: shared through Redis with failover (replica %s)", ns.rl.id)
+		return
+	}
 	log.Printf("node sessions: shared through Redis (replica %s)", ns.rl.id)
 }
 
@@ -219,7 +230,7 @@ func (ns *nodeSessions) noteSession(digest, oldDigest, peer string) {
 	pipe.Set(ctx, ns.s.nsTokKey(digest), ns.rl.id+"."+peer, nodeSessionTTL)
 	pipe.Del(ctx, ns.s.nsHelloKey(peer))
 	if grantTokenRe.MatchString(oldDigest) && oldDigest != digest {
-		pipe.Del(ctx, ns.s.nsTokKey(oldDigest))
+		pipe.Del(ctx, ns.s.nsTokKey(oldDigest), ns.s.nsSnapKey(oldDigest))
 	}
 	if _, err := pipe.Exec(ctx); err != nil {
 		ns.rl.logOnce("nssess", "node sessions: recording a session failed (%s)", sanitizeRedisErr(err))
@@ -250,6 +261,9 @@ func (ns *nodeSessions) touch(digest string) {
 		ctx, cancel := ns.s.ctx()
 		defer cancel()
 		_ = ns.s.c.PExpire(ctx, ns.s.nsTokKey(digest), nodeSessionTTL).Err()
+		if ns.failover {
+			_ = ns.s.c.PExpire(ctx, ns.s.nsSnapKey(digest), nodeSessionTTL).Err()
+		}
 	}()
 }
 
@@ -259,7 +273,7 @@ func (ns *nodeSessions) forget(digests ...string) {
 	ns.mu.Lock()
 	for _, d := range digests {
 		if grantTokenRe.MatchString(d) {
-			keys = append(keys, ns.s.nsTokKey(d))
+			keys = append(keys, ns.s.nsTokKey(d), ns.s.nsSnapKey(d))
 			delete(ns.touched, d)
 		}
 	}
@@ -277,6 +291,13 @@ func (ns *nodeSessions) forget(digests ...string) {
 func (ns *nodeSessions) markLive() {
 	ctx, cancel := ns.s.ctx()
 	defer cancel()
+	if ns.failover {
+		// PRC-B-01a: a replica that was silent long enough to count as stopped may have lost sessions to a
+		// takeover; it drops those before it serves them again (shared_node_failover.go dropTakenOver).
+		if ttl, err := ns.s.c.PTTL(ctx, ns.s.nsLiveKey(ns.rl.id)).Result(); err == nil && ttl <= relayAdvertTTL-failoverSilence {
+			ns.dropTakenOver()
+		}
+	}
 	if err := ns.s.c.Set(ctx, ns.s.nsLiveKey(ns.rl.id), "1", relayAdvertTTL).Err(); err != nil {
 		ns.rl.logOnce("nslive", "node sessions: liveness mark failed (%s)", sanitizeRedisErr(err))
 	}
@@ -317,11 +338,27 @@ func (ns *nodeSessions) holder(key string, withPeer bool) string {
 	if !relayReplicaRe.MatchString(rep) || rep == ns.rl.id {
 		return ""
 	}
-	if n, err := ns.s.c.Exists(ctx, ns.s.nsLiveKey(rep)).Result(); err != nil || n != 1 {
+	if !ns.holderLive(ctx, rep) {
 		return "" // SECURITY: a stopped holder: answer locally (401), so the node signs in again here (CWE-636)
 	}
 	return rep
 }
+
+// holderLive reports whether replica rep is alive. With failover (PRC-B-01a) a replica whose mark was not refreshed
+// for failoverSilence also counts as stopped: its mark would only expire relayAdvertTTL after its last refresh, and a
+// node whose holder crashed should not wait that long. The bound is three missed refreshes, so a replica that is only
+// slow (one late refresh) keeps its sessions.
+func (ns *nodeSessions) holderLive(ctx context.Context, rep string) bool {
+	if !ns.failover {
+		n, err := ns.s.c.Exists(ctx, ns.s.nsLiveKey(rep)).Result()
+		return err == nil && n == 1
+	}
+	ttl, err := ns.s.c.PTTL(ctx, ns.s.nsLiveKey(rep)).Result()
+	return err == nil && ttl > relayAdvertTTL-failoverSilence
+}
+
+// failoverSilence is how long a replica may miss its liveness refresh before failover treats it as stopped.
+const failoverSilence = 3 * relaySyncInterval
 
 // ---------------------------------------------------------------------------------------------------------------
 // Receiving replica: decide, forward, relay the answer.
@@ -370,6 +407,14 @@ func (ns *nodeSessions) maybeForward(w http.ResponseWriter, r *http.Request, ip 
 			return false
 		}
 		home = ns.holder(ns.s.nsTokKey(session), true)
+		if home == "" && ns.failover {
+			// PRC-B-01a: the holder stopped; take the session over here from its sealed record, so the node goes on
+			// without signing in again (shared_node_failover.go). Another replica may win the race: then forward.
+			if ns.adopt(session, ip) {
+				return false
+			}
+			home = ns.holder(ns.s.nsTokKey(session), true)
+		}
 		if g, ok := grantDigest(r); ok {
 			grant = g
 		}

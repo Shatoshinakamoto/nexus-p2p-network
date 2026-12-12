@@ -63,6 +63,8 @@ type Server struct {
 	// hubSum and hubOn: the hub API key digest (hub.go); off unless EnableHub was called.
 	hubSum [32]byte
 	hubOn  bool
+	// feedKeys are the per-gateway revocation feed key digests (feed.go, PRC-B-39); nil = feed off.
+	feedKeys []FeedKey
 	// Passkeys (passkeys.go): sign-in challenges by CSRF cookie digest, pending additions by token digest.
 	signInChallenges *ttlMap[[]byte]
 	pendingAdds      *ttlMap[*pendingAdd]
@@ -117,6 +119,12 @@ func NewServer(s *Service, adminKey string) *Server {
 	m.HandleFunc("DELETE /v1/me/sessions/{id}", h.withAccount(h.endSession))
 	m.HandleFunc("GET /v1/me/passkeys", h.withAccount(h.listPasskeys))
 	m.HandleFunc("DELETE /v1/me/passkeys/{id}", h.withAccount(h.deletePasskey))
+	// Email verification (email.go); answer 404 email_verify_off unless ACCOUNTS_EMAIL_VERIFY is on or require.
+	m.HandleFunc("POST /v1/me/email/verify", h.withAccount(h.emailVerifySend))
+	m.HandleFunc("GET /verify-email", h.verifyEmailPage)
+	m.HandleFunc("POST /verify-email", h.verifyEmailSubmit)
+	m.HandleFunc("POST /v1/admin/accounts/{id}/email-verified", h.withAdmin(h.adminEmailVerified(true)))
+	m.HandleFunc("DELETE /v1/admin/accounts/{id}/email-verified", h.withAdmin(h.adminEmailVerified(false)))
 	m.HandleFunc("GET /v1/admin/accounts", h.withAdmin(h.adminList))
 	m.HandleFunc("POST /v1/admin/accounts", h.withAdmin(h.adminCreate))
 	m.HandleFunc("POST /v1/admin/accounts/{id}/disable", h.withAdmin(h.adminDisable(true)))
@@ -218,7 +226,8 @@ func (h *Server) keys(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Server) config(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, 200, map[string]any{"signup": map[bool]string{true: "open", false: "closed"}[h.S.Cfg.SignupOpen], "issuer": h.S.Cfg.Issuer})
+	writeJSON(w, 200, map[string]any{"signup": map[bool]string{true: "open", false: "closed"}[h.S.Cfg.SignupOpen], "issuer": h.S.Cfg.Issuer,
+		"email_verify": h.S.EmailVerifyMode()})
 }
 
 // ---- authorization request validation ----
@@ -457,6 +466,17 @@ func (h *Server) authorizeSubmit(w http.ResponseWriter, r *http.Request) {
 	}
 	// SECURITY (PRC-B-31, docs/public-network.md section 5): "contribute" binds node keys to this account, and credits
 	// and reputation follow the binding, so it needs the same multi-factor sign-in (SP 800-63B AAL2, IA-2(1)).
+	// SECURITY (public-network design 5, "verified email"): with ACCOUNTS_EMAIL_VERIFY=require the scopes that act in
+	// public under the person's name need a confirmed address too (email.go; NIST IA-12(4) style address check).
+	if h.S.EmailVerifyMode() == "require" && !h.S.EmailVerified(acct.ID) {
+		for _, sc := range a.scopes {
+			if MFAOnlyScope(sc) {
+				h.S.audit(sc+"_needs_verified_email", "account", acct.ID, "ip", ip)
+				h.renderPage(w, r, 403, pageData{Err: "This permission needs a confirmed email address. Confirm it from your account page, then sign in again.", Email: email, Device: device}, a)
+				return
+			}
+		}
+	}
 	if contains(a.scopes, ContributeScope) && !usedPasskey && acct.TOTP == "" {
 		h.S.audit("contribute_needs_mfa", "account", acct.ID, "ip", ip)
 		h.renderPage(w, r, 403, pageData{Err: "Contributing nodes needs a passkey or an authenticator code. Add one to your account, then sign in again.", Email: email, Device: device}, a)
@@ -619,6 +639,11 @@ func (h *Server) register(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeErr(w, err)
 		return
+	}
+	if h.S.email != nil {
+		// Best effort: a failed mail does not undo the sign-up; the person can ask again from the account page
+		// (the failure is audited in SendEmailVerification).
+		_ = h.S.SendEmailVerification(a.ID, ip)
 	}
 	writeJSON(w, 201, View(a))
 }

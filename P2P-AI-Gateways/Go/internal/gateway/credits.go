@@ -349,9 +349,17 @@ func (g *Gateway) creditServed(n *Node, body, res Map, isCheck bool) {
 }
 
 // contributorOf is the contributor key named in model node n's approval, or "" when credits are off or n earns none
-// (not attached, relayed from another gateway, or no contributor in its approval).
+// (not attached, or no contributor in its approval).
+//
+// A relayed node (n.relayHome set: attached to another replica of THIS deployment, shared_relay.go) earns too, booked
+// here, on the replica that holds the user request (PC-RS-4 finding 2026-12-12: behind a round-robin balancer about
+// half the credits were lost). It is booked exactly once: the home replica runs a relayed job straight through
+// dispatchOrigin (shared_relay.go serve) and never reaches creditServed, and the home-less dispatch
+// (shared_node_failover.go) books only on the dispatching replica the same way. The relay needs Redis, so the ledger
+// is the shared one (credits_shared.go, PRC-B-32) and the approval read here is the shared approval. Nodes of a
+// foreign gateway (federation members) are not Attached and still earn nothing here.
 func (g *Gateway) contributorOf(n *Node) string {
-	if g.credits == nil || n == nil || g.attach == nil || g.attach.approvals == nil || !n.Attached || n.relayHome != "" {
+	if g.credits == nil || n == nil || g.attach == nil || g.attach.approvals == nil || !n.Attached {
 		return ""
 	}
 	appr, ok := g.attach.approvalOf(n.attachPeer)

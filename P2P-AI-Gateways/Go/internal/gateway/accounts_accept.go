@@ -41,6 +41,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -160,13 +161,29 @@ func (g *Gateway) revokeAccount(issuer, sub string, at int64, now time.Time) {
 	g.acct.revoked[k] = at
 }
 
-// accountRevoked reports whether a token of issuer's sub issued at iat is revoked.
-func (g *Gateway) accountRevoked(issuer, sub string, iat int64) bool {
+// accountRevoked reports whether a token of issuer's sub issued at iat is revoked: the whole account, or (PRC-B-39)
+// the one session sid it came from (pairwise session id; "" for tokens of older homes, which carry none).
+func (g *Gateway) accountRevoked(issuer, sub, sid string, iat int64) bool {
 	g.acct.mu.RLock()
-	at, ok := g.acct.revoked[issuer+"\x00"+sub]
-	g.acct.mu.RUnlock()
+	defer g.acct.mu.RUnlock()
+	if at, ok := g.acct.revoked[issuer+"\x00"+sub]; ok && iat <= at {
+		return true
+	}
+	if sid == "" {
+		return false
+	}
+	at, ok := g.acct.revoked[issuer+"\x00"+sub+"\x00"+sid]
 	return ok && iat <= at
 }
+
+// revokeSession remembers that tokens of one session (pairwise sid of subject sub) issued at or before at are refused
+// (PRC-B-39: signing out of one app ends that app's gateway tokens at once, CWE-613). Same bounded table as accounts.
+func (g *Gateway) revokeSession(issuer, sub, sid string, at int64, now time.Time) {
+	g.revokeAccount(issuer, sub+"\x00"+sid, at, now)
+}
+
+// acctSidRe is a pairwise session id (accounts.Keys.PairwiseSession).
+var acctSidRe = regexp.MustCompile(`^s_[a-z2-7]{26}$`)
 
 // parseAccountHomes reads GATEWAY_ACCOUNTS_HOMES entries "issuer|key".
 func parseAccountHomes(list []string) ([]acctHome, error) {
@@ -211,6 +228,9 @@ func parseAccountHomes(list []string) ([]acctHome, error) {
 func validAccountsConfig(c *Config) error {
 	switch c.AccountsAccept {
 	case "off":
+		if c.AccountsFeedKey != "" { // PRC-B-39: a feed key with nothing to protect is a mistake, not a no-op
+			return errors.New("GATEWAY_ACCOUNTS_FEED_KEY needs GATEWAY_ACCOUNTS_ACCEPT=on")
+		}
 		return nil
 	case "on":
 	default:
@@ -236,6 +256,23 @@ func validAccountsConfig(c *Config) error {
 		return errors.New("GATEWAY_ACCOUNTS_ACCEPT=on needs a unique GATEWAY_ID (not the default)")
 	case !accounts.ValidAudience(c.GatewayID, ""):
 		return errors.New("GATEWAY_ID must be 3-128 characters of a-z, 0-9, '.', '_', ':' and '-' to accept account tokens")
+	}
+	// PRC-B-39 revocation feed (accounts_feed.go).
+	switch {
+	case c.AccountsFeedPollSec < 5 || c.AccountsFeedPollSec > 600:
+		return errors.New("GATEWAY_ACCOUNTS_FEED_POLL_SEC must be 5..600")
+	case c.AccountsFeedMaxStaleSec != 0 && (c.AccountsFeedMaxStaleSec < 60 || c.AccountsFeedMaxStaleSec > 86400):
+		return errors.New("GATEWAY_ACCOUNTS_FEED_MAX_STALE_SEC must be 0 or 60..86400")
+	case c.AccountsFeedKey == "":
+	case len(homes) == 0:
+		return errors.New("GATEWAY_ACCOUNTS_FEED_KEY needs at least one home in GATEWAY_ACCOUNTS_HOMES")
+	case len(c.AccountsFeedKey) < 32:
+		return errors.New("GATEWAY_ACCOUNTS_FEED_KEY must be at least 32 characters")
+	// SECURITY: one secret, one purpose (NIST SP 800-57, CWE-321).
+	case SafeEqual(c.AccountsFeedKey, c.AdminKey) || SafeEqual(c.AccountsFeedKey, c.AccountsKey) ||
+		(c.EnrollToken != "" && SafeEqual(c.AccountsFeedKey, c.EnrollToken)) ||
+		(c.FederationHubAccountsKey != "" && SafeEqual(c.AccountsFeedKey, c.FederationHubAccountsKey)):
+		return errors.New("GATEWAY_ACCOUNTS_FEED_KEY must differ from the admin key, the enrollment token and the other account keys")
 	}
 	return nil
 }
@@ -298,9 +335,16 @@ func (g *Gateway) accountAuth(tok string, r *http.Request) (key *APIKey, e *apiE
 	if claims == nil {
 		return nil, newErr(401, "invalid or expired account token", "unauthenticated"), true
 	}
+	// SECURITY (PRC-B-39): with the revocation feed on, a home whose feed is stale cannot vouch for its tokens: we
+	// might have missed a revocation, so deny until it answers again (fail closed, CWE-636).
+	if g.acctFeedStale(home, now) {
+		ae := newErr(503, "account sign-ins from this account service are paused: its revocation list is out of date", "accounts_unavailable")
+		ae.retry = 30
+		return nil, ae, true
+	}
 	// SECURITY: a revoked account (disabled, deleted, password changed) is refused at once, not when
 	// its token expires (phase A2b, NIST AC-2(3), CWE-613). Answered like any bad token.
-	if g.accountRevoked(home, claims.Sub, claims.Iat) {
+	if g.accountRevoked(home, claims.Sub, claims.Sid, claims.Iat) {
 		return nil, newErr(401, "invalid or expired account token", "unauthenticated"), true
 	}
 	need := accountRouteScope(r.Method, r.URL.Path)

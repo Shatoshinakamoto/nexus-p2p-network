@@ -1,0 +1,25 @@
+   Compiling p2p-desktop-core v0.1.0 (/home/user/P2P-AI/P2P-AI-Desktop/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.70s
+     Running unittests src/lib.rs (target/debug/deps/p2p_desktop_core-1aeb23b68e16522f)
+
+running 5 tests
+test contributor::tests::actions_are_allow_listed ... ok
+test contributor::tests::parse_status_output ... ok
+test contributor::tests::parse_refusals_and_junk ... ok
+test contributor::tests::contribute_scope_is_allowed_alone ... ok
+test contributor::tests::target_reads_node_json ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 117 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/deps/p2p_desktop_core-1aeb23b68e16522f)
+
+running 5 tests
+test account::tests::errors_name_no_secrets ... ok
+test account::tests::home_url_allow_list ... ok
+test account::tests::env_prefill ... ok
+test account::tests::callback_parsing ... ok
+test account::tests::pkce_and_tokens ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 117 filtered out; finished in 0.00s
+

@@ -85,6 +85,8 @@ import (
 	"sync"
 	"time"
 	"unicode/utf8"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation"
 )
 
 const (
@@ -131,9 +133,9 @@ var (
 	// uses P2PNODE-*): neither can be replayed as the other.
 	fedAuthTag = []byte("P2PFED-AUTH-V1")
 	fedCmdTag  = []byte("P2PFED-CMD-V1")
-	// fedIDRe is the pattern of the hub id, command ids, request ids and user pseudonyms. It keeps
-	// hub-supplied values short and printable before they reach a log (CWE-117).
-	fedIDRe = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,64}$`)
+	// fedIDRe is the pattern of the hub id, command ids, request ids and user pseudonyms (CWE-117). It now lives in
+	// internal/federation (ADR-051 R-3); this name forwards to it.
+	fedIDRe = federation.IDRe
 	// fedTokenRe is a bearer token as it may appear in an Authorization header (CWE-113).
 	fedTokenRe = regexp.MustCompile(`^[\x21-\x7e]{16,512}$`)
 )
@@ -794,8 +796,9 @@ func (m *fedMember) heartbeat(ctx context.Context) error {
 	m.lastHeartbeat, m.lastCapacity = m.now(), rec
 	m.mu.Unlock()
 	m.inventoryAnswer(data, invRoot)
-	m.shareExperience(ctx, tok) // opt-in; at most one small call every ten minutes (experience_share.go)
-	m.syncBoards(ctx, tok)      // NR-11 shared boards, opt-in, at most every 15 s (federation_boards.go)
+	m.shareExperience(ctx, tok)    // opt-in; at most one small call every ten minutes (experience_share.go)
+	m.shareEmbodiedHeads(ctx, tok) // ENW-1 pack heads, opt-in, at most every 10 min (embodied_federation.go)
+	m.syncBoards(ctx, tok)         // NR-11 shared boards, opt-in, at most every 15 s (federation_boards.go)
 	for i, raw := range hb.Commands {
 		if i >= fedCommandsPerHeartbeat {
 			// SECURITY: bounded work per heartbeat (CWE-770); the rest are not run.
@@ -856,8 +859,12 @@ func (m *fedMember) handle(raw []byte, hubID string) {
 		m.acceptExperience(cid, body)
 	case "fed_accounts":
 		m.acceptAccounts(cid, body)
+	case "fed_acct_sessions":
+		m.acceptAccountSessions(cid, body)
+	case "fed_embodied_heads":
+		m.acceptEmbodiedHeads(cid, body) // ENW-1, stores checked heads apart (embodied_federation.go)
 	default:
-		m.refuse(cid, "", "unsupported_command", "this member runs only fed_infer, fed_cancel, fed_experience and fed_accounts")
+		m.refuse(cid, "", "unsupported_command", "this member runs only fed_infer, fed_cancel, fed_experience, fed_accounts, fed_acct_sessions and fed_embodied_heads")
 	}
 }
 
@@ -1091,7 +1098,7 @@ func (m *fedMember) runInfer(ctx context.Context, cid string, req *fedInferReq, 
 	}
 	// Slice 7g: when this gateway is also a hub, its dispatch to its own members appends its id to
 	// the path and keeps the upstream user one pseudonymous user.
-	ctx = withFedChain(ctx, fedChain{path: req.hubPath, user: req.user})
+	ctx = withFedChain(ctx, fedChain{Path: req.hubPath, User: req.user})
 	res, jobID, p, k, e := m.g.completeOnce(ctx, m.key, need, req.model, req.msgs, nil, req.opts, false)
 	m.mu.Lock()
 	cancelled := j.cancelled
@@ -1533,5 +1540,52 @@ func (m *fedMember) acceptAccounts(cid string, body any) {
 	}
 	if len(ok) > 0 {
 		m.audit("accounts_revoked", cid, "", Map{"count": len(ok)})
+	}
+}
+
+// acceptAccountSessions takes a fed_acct_sessions command (PRC-B-39): session revocations for this gateway's subjects,
+// from the home the hub announced in fed_accounts.
+//
+// SECURITY: refused unless GATEWAY_ACCOUNTS_ACCEPT=on; the envelope is verified against the pinned hub key (CWE-345);
+// the body is exactly {issuer, revoked}, the issuer must be a home this gateway accepts (pinned or hub-announced),
+// at most 256 entries, each exactly a pairwise subject, a pairwise session id and a time (CWE-20, CWE-770).
+func (m *fedMember) acceptAccountSessions(cid string, body any) {
+	if m.g.Cfg.AccountsAccept != "on" {
+		m.refuse(cid, "", "accounts_off", "this member does not accept account sign-ins")
+		return
+	}
+	b, _ := body.(Map)
+	iss, _ := b["issuer"].(string)
+	revs, okR := b["revoked"].([]any)
+	known := false
+	for _, h := range m.g.accountHomes() {
+		known = known || h.issuer == iss
+	}
+	if len(b) != 2 || !okR || len(revs) > hubAcctPerCommand || !known {
+		m.refuse(cid, "", "invalid_request", "invalid fed_acct_sessions body")
+		return
+	}
+	type rv struct {
+		sub, sid string
+		at       int64
+	}
+	ok := make([]rv, 0, len(revs))
+	now := m.now()
+	for _, x := range revs {
+		r, _ := x.(Map)
+		sub, _ := r["sub"].(string)
+		sid, _ := r["sid"].(string)
+		at, okAt := r["at"].(float64)
+		if len(r) != 3 || !acctSubRe.MatchString(sub) || !acctSidRe.MatchString(sid) || !okAt || at != math.Trunc(at) || at < 0 || at > float64(now.Add(time.Minute).Unix()) {
+			m.refuse(cid, "", "invalid_request", "invalid revocation in fed_acct_sessions")
+			return
+		}
+		ok = append(ok, rv{sub, sid, int64(at)})
+	}
+	for _, r := range ok {
+		m.g.revokeSession(iss, r.sub, r.sid, r.at, now)
+	}
+	if len(ok) > 0 {
+		m.audit("account_sessions_revoked", cid, "", Map{"count": len(ok)})
 	}
 }

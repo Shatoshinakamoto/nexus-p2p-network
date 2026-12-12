@@ -70,3 +70,23 @@ signed by the tail (no signing oracle). Error frames carry no text, so nothing i
 
 Compatibility: an older head treats any Error frame as terminal and ignores its body, so it works with a newer
 tail. A newer head that gets the old 1-byte form after its Open reports `InvalidTransition`, as before.
+
+## 8. Stage Open: version negotiation (added 2026-12-12, PRC-F-09)
+
+Backward compatible and opt-in on the head. The stage protocol has its own version range, separate from the frame header version (section 1, still 1..1): `1..1000`, this build speaks 1.
+
+| Message | Legacy (unchanged) | Negotiating |
+|---|---|---|
+| Open (Hello, seq 0), signed body | `encode_plan(plan)` | `encode_plan(plan) \| "P2SV" \| min u16 \| max u16` (8 trailer bytes) |
+| Ack (seq 0), signed body | 8 bytes (session) or 9 (session, capability byte 1 = compressed activations accepted) | exactly 11: `session u64 \| capability u8 (0 or 1) \| selected_version u16` |
+
+* A tail takes the plan from the body with the legacy decoder first; only when that fails and the last 8 bytes start with `P2SV` does it strip the trailer and decode the plan. Both forms are canonical and exact-length. A legacy Open therefore gets the legacy Ack, so old heads and new tails interoperate.
+* The range is inside the head's signed body: removing or changing it breaks the signature (BadSignature, tested by stripping the trailer in a man-in-the-middle). The tail verifies the signature before it looks at the range, and negotiates before the plan is recorded in the ledger, so a refused version does not burn the plan.
+* The tail selects `negotiate_version(local_min, local_max, head_min, head_max)`: the highest version in both ranges, never below either side's minimum (CWE-757). No overlap: a signed `UnsupportedVersion` Error (section 7), which the head reports as `UnsupportedVersion`. A range outside 1..1000 or with min > max is `InvalidArgument`.
+* The head checks the selected version lies in its own announced range, else `UnsupportedVersion`; a negotiating head accepts only the 11-byte Ack and a legacy head only the 8 or 9 byte forms.
+* Compatibility: a tail built before this section refuses a negotiating Open (it does not accept trailing bytes after the plan, reported as `tail rejected session`); a head must not announce a range to such a tail. Defaults: head off, tail `1:1`. No behaviour depends on a version above 1 yet; a feature that needs version 2 will gate on `StageHead::negotiated_version()`.
+
+## 9. Caller cancel and token streaming (added 2026-12-12, PRC-E-16, PRC-F-10, PRC-F-11)
+
+* **Cancel on the wire is unchanged:** type 2 Cancel, sealed head-to-tail with the next sequence number and the plan hash. What is new is the trigger: `StageHeadConfig::cancel_requested` is polled before every step (never inside one); when it fires the head sends the sealed Cancel, `generate()` returns the tokens produced so far with `cancelled = true`, and the tail returns from the session (`Ok`), resetting its KV state and freeing the slot. A Cancel with a bad signature is `BadSignature` and ends the session as a failure. If the head vanishes or stalls instead, the tail's receive deadline ends the session and resets the slot (tested). The send of the Cancel is best effort; a lost one falls back to the same deadline.
+* **Streaming:** `StageHeadConfig::on_token` is called once per accepted token, in order, at most `max_new` (4096) times. Nothing new is on the head-to-tail wire (tokens already arrive one per TokenEvent, section 7 of the stage protocol). The leg to the caller is the head's stdout: the serve protocol lines `RUNS` / `TOKEN` / `CANCEL` / `CANCELLED` in [../../../docs/commands/p2p-stage-head.md](../../../docs/commands/p2p-stage-head.md), each frame and the total bounded (256 bytes per frame, 1 MiB per request).

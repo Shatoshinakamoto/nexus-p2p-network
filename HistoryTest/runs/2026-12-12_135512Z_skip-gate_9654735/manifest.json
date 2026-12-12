@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6dfd88014ecc9002a9f41cdc8a5df2bbd1eacdd9078b520ef8e6a532f89fe867",
+   "size": 1469
+  },
+  "command.txt": {
+   "sha256": "411eb45147a2ef92940a162cd47b5a1f161f80f5434b4d90762f3a4ee53a672c",
+   "size": 111
+  },
+  "environment.md": {
+   "sha256": "787b295662f2cce6748cf9f529a15b6c7808d142a5cd889979949b2c1c838126",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "2bcf54be6002940ad74de0149c13d44c5b94d8cbf04245bea59fb91737cd6b4c",
+   "size": 1459
+  },
+  "results/summary.txt": {
+   "sha256": "0aed5469e095400adb6a597a8b3065649e4f6503e64355aab9afaf48f39b712c",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "91052c25f6f33033633e7a37a2e9f3e87062209148956b90f944ff1f93508c15",
+  "run_id": "2026-12-12_135512Z_status-schema_9654735"
+ },
+ "run": {
+  "area": "skip-gate",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "965473537bedf5e32c190d4fa87a1a2c0729160b",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:55:12Z",
+  "dirty": true,
+  "duration_s": 0.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_135512Z_skip-gate_9654735",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 24,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "PRC items E-09,E-10",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Skip gate script tests (PRC-E-09)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

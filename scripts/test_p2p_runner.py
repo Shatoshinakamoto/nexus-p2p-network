@@ -13,6 +13,8 @@ What is tested and why (security focus):
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import importlib.util
 import json
 import os
@@ -638,6 +640,56 @@ class DockerRestartTests(unittest.TestCase):
 
 
 
+class RootlessPodmanLimitsTests(unittest.TestCase):
+    """Rootless Podman without delegated cgroup controllers stops before any build (PC finding 2026-12-12)."""
+
+    @staticmethod
+    def fake_info(rootless: str, controllers: str | None):
+        def fake(args, **_kwargs):
+            fmt = args[-1]
+            if "Rootless" in fmt:
+                return rootless
+            if "CgroupControllers" in fmt:
+                return controllers
+            return None
+        return fake
+
+    def check(self, flavor: str, rootless: str, controllers: str | None):
+        with mock.patch.object(P2P, "tool_output", self.fake_info(rootless, controllers)), \
+                mock.patch.object(P2P.container_engine, "flavor", return_value=flavor):
+            return P2P.rootless_podman_limits_problem("podman")
+
+    def test_wsl_machine_without_controllers_is_refused(self):
+        problem = self.check("podman", "true", "")
+        self.assertIsNotNone(problem)
+        self.assertIn("memory, pids, cpu", problem)
+        self.assertIn("Docker Desktop", problem)
+
+    def test_partial_delegation_names_only_the_missing_ones(self):
+        problem = self.check("podman", "true", "cpuset cpu io")
+        self.assertIn("memory, pids", problem)
+        self.assertNotIn("cpu not", problem)
+
+    def test_full_delegation_rootful_and_docker_pass(self):
+        self.assertIsNone(self.check("podman", "true", "cpuset cpu io memory hugetlb pids"))
+        self.assertIsNone(self.check("podman", "false", ""))
+        self.assertIsNone(self.check("docker", "true", ""))
+
+    def test_unreadable_info_leaves_the_error_to_the_normal_steps(self):
+        self.assertIsNone(self.check("podman", "true", None))
+
+    def test_docker_command_stops_with_exit_3_before_building(self):
+        called = []
+        a = argparse.Namespace(command="docker-node", keep=False, report=None, logs=None)
+        err = io.StringIO()
+        with mock.patch.object(P2P, "rootless_podman_limits_problem", return_value="no controllers"), \
+                mock.patch.object(P2P, "docker_node", lambda *x, **k: called.append(1) or 0), \
+                contextlib.redirect_stderr(err):
+            self.assertEqual(P2P.docker_command(a), 3)
+        self.assertEqual(called, [])
+        self.assertIn("Cannot run docker-node: no controllers", err.getvalue())
+
+
 class LatencyBaselineTests(unittest.TestCase):
     """docker-p2p --latency-baseline (docs/commands/latency-baseline.md)."""
 
@@ -678,6 +730,83 @@ class LatencyBaselineTests(unittest.TestCase):
             self.assertEqual(seen["mode"], 0o600)
         self.assertEqual(fact, {"schema": 1, "gateway": [{"family": "x", "count": 3}]})
         self.assertFalse(Path(seen["args"][seen["args"].index("--out") + 1]).exists(), "temporary file left behind")
+
+
+class GpuBackendTests(unittest.TestCase):
+    """docker-p2p --backend gpu (PRC-A-14, docs/features/docker-gpu-backend.md). Docker is faked: no GPU is touched."""
+
+    def run_p2p(self, **kw):
+        seen = {"calls": [], "override": None, "envs": []}
+
+        def fake_run(args, *, env=None, cwd=None):
+            args = list(map(str, args))
+            seen["calls"].append(args)
+            seen["envs"].append(env)
+            if "-f" in args and seen["override"] is None:
+                files = [args[i + 1] for i, a in enumerate(args) if a == "-f"]
+                if len(files) == 2:
+                    seen["override_path"] = Path(files[1])
+                    seen["override"] = Path(files[1]).read_text(encoding="ascii")
+            # Fail the first real command so the function stops right after `config --quiet`.
+            return 1
+
+        err = io.StringIO()
+        with mock.patch.object(P2P, "run", fake_run), mock.patch.object(P2P, "ctr", return_value="docker"), \
+                mock.patch.object(P2P, "save_logs"), contextlib.redirect_stderr(err):
+            code = P2P.docker_p2p("llama3.2:1b", False, "python", None, 0, **kw)
+        return code, seen, err.getvalue()
+
+    def test_override_reserves_gpu_devices_and_bounds_jobs(self):
+        text = P2P.gpu_compose_override(1)
+        self.assertIn("devices:", text)
+        self.assertIn("count: 1\n", text)
+        self.assertIn("capabilities: [gpu]", text)
+        self.assertIn("reservations:", text)
+        self.assertIn('OLLAMA_NUM_PARALLEL: "1"', text)
+        self.assertIn('OLLAMA_MAX_LOADED_MODELS: "1"', text)
+        self.assertIn("OLLAMA_LOAD_TIMEOUT: 2m", text)
+        self.assertIn("OLLAMA_KEEP_ALIVE: 5m", text)
+        self.assertIn("count: 2\n", P2P.gpu_compose_override(2))
+        self.assertEqual(P2P.gpu_stack_env()["GATEWAY_NODE_MAX_INFLIGHT"], "1")
+
+    def test_bad_counts_are_refused(self):
+        for bad in (0, -1, P2P.GPU_MAX_COUNT + 1, True, "1", 1.5, None):
+            with self.assertRaises(ValueError):
+                P2P.gpu_compose_override(bad)
+
+    def test_cpu_is_the_default_and_adds_nothing(self):
+        code, seen, err = self.run_p2p()
+        self.assertEqual(code, 1)
+        self.assertIsNone(seen["override"])
+        self.assertNotIn("GPU", err)
+        for env in seen["envs"]:
+            self.assertNotIn("GATEWAY_NODE_MAX_INFLIGHT", env)
+        for args in seen["calls"]:
+            self.assertEqual(args.count("-f"), 1)
+
+    def test_gpu_backend_warns_adds_override_and_cleans_up(self):
+        code, seen, err = self.run_p2p(backend="gpu", gpu_count=1)
+        self.assertEqual(code, 1)
+        self.assertIn("may also draw your screen", err)
+        self.assertIn("count: 1\n", seen["override"])
+        self.assertIn("capabilities: [gpu]", seen["override"])
+        self.assertEqual(seen["envs"][0]["GATEWAY_NODE_MAX_INFLIGHT"], "1")
+        self.assertEqual(seen["envs"][0]["GATEWAY_DEFAULT_CONTEXT_TOKENS"], str(P2P.GPU_CONTEXT_TOKENS))
+        self.assertFalse(seen["override_path"].exists(), "temporary override left behind")
+
+    def test_refusals_run_nothing(self):
+        for kw in ({"backend": "tpu"}, {"backend": "gpu", "gpu_count": 0},
+                   {"backend": "gpu", "gpu_count": P2P.GPU_MAX_COUNT + 1}, {"backend": "cpu", "gpu_count": 2}):
+            code, seen, _ = self.run_p2p(**kw)
+            self.assertEqual(code, 2, kw)
+            self.assertEqual(seen["calls"], [], kw)
+
+    def test_parser_defaults_to_cpu(self):
+        with mock.patch.object(sys, "argv", ["p2p.py", "docker-p2p", "--help"]), \
+                contextlib.redirect_stdout(io.StringIO()) as out, self.assertRaises(SystemExit):
+            P2P.main()
+        self.assertIn("--backend", out.getvalue())
+        self.assertIn("--gpu-count", out.getvalue())
 
 
 class NoPullSeedTests(unittest.TestCase):
@@ -828,6 +957,178 @@ class E2EAndBrowserStageTests(unittest.TestCase):
         self.assertNotIn("11434/api/tags,http://localhost", seen["env"]["E2E_OLLAMA_PROBES"])
         self.assertNotIn("127.0.0.1:11434", seen["env"]["E2E_OLLAMA_PROBES"])
         self.assertIn("http://p2p-ollama:11434/api/tags", seen["env"]["E2E_OLLAMA_PROBES"])
+
+
+class DevStackTests(unittest.TestCase):
+    """dev up|down|status (PRC-G-26): the generated plan and the commands, with docker faked."""
+
+    def test_plan_is_hardened_and_shares_one_store(self):
+        doc = P2P.dev_compose_plan()
+        store = P2P.DEV_STORE_VOLUME
+        self.assertEqual(list(k for k in doc["volumes"] if k == store), [store])
+        for name, svc in doc["services"].items():
+            self.assertIs(svc["privileged"], False, name)
+            self.assertEqual(svc["cap_drop"], ["ALL"], name)
+            self.assertIn("no-new-privileges:true", svc["security_opt"], name)
+            self.assertTrue(svc["read_only"], name)
+            self.assertTrue(any(v.startswith(store + ":") and v.endswith(":rw") for v in svc["volumes"]), name)
+            for port in svc.get("ports", []):
+                self.assertTrue(port.startswith("127.0.0.1:"), port)
+            if name != "projects-init":
+                self.assertEqual(svc["user"], P2P.DEV_UID_GID, name)
+        self.assertEqual(doc["services"]["projects-init"]["network_mode"], "none")
+        self.assertNotIn("/var/run/docker.sock", json.dumps(doc))
+
+    def test_no_secret_values_in_plan(self):
+        text = json.dumps(P2P.dev_compose_plan())
+        self.assertIn("${GATEWAY_ADMIN_KEY:?", text)
+        self.assertNotIn("0.0.0.0:8080:", text)
+
+    def test_bad_port_and_lang_rejected(self):
+        for kw in ({"port": 80}, {"port": 70000}, {"node_lang": "x;rm"}):
+            with self.assertRaises(ValueError):
+                P2P.dev_compose_plan(**kw)
+
+    def _args(self, action, **kw):
+        base = dict(dev_action=action, dry_run=False, port=8080, node_lang="python", env_file=None, purge=False,
+                    service=None, argv=[], launch_file=None, force=False, debug_port=None)
+        base.update(kw)
+        return argparse.Namespace(**base)
+
+    def test_dry_run_starts_nothing(self):
+        out = io.StringIO()
+        with mock.patch.object(P2P, "run") as run, contextlib.redirect_stdout(out):
+            self.assertEqual(P2P.dev_command(self._args("up", dry_run=True)), 0)
+        run.assert_not_called()
+        self.assertIn("p2p-ai-dev", out.getvalue())
+
+    def test_up_down_status_call_compose(self):
+        calls = []
+        def fake(args, **_kw):
+            calls.append(list(args))
+            return 0
+        with mock.patch.object(P2P, "run", fake), mock.patch.object(P2P, "ctr", lambda: "docker"), \
+                mock.patch.object(P2P.container_engine, "compose", lambda _c=None: ["docker", "compose"]):
+            for action, purge in (("up", False), ("down", False), ("down", True), ("status", False)):
+                self.assertEqual(P2P.dev_command(self._args(action, purge=purge)), 0)
+        self.assertIn("--wait", calls[0])
+        self.assertNotIn("--volumes", calls[1])
+        self.assertIn("--volumes", calls[2])
+        self.assertEqual(calls[3][-1], "ps")
+        self.assertTrue(all("p2p-ai-dev" in c for c in calls))
+
+    def test_missing_env_file_is_refused(self):
+        self.assertEqual(P2P.dev_command(self._args("up", env_file=Path("/nonexistent/x.env"))), 2)
+
+    # --- dev debug / dev exec (PRC-H-11) ---
+    def _fake_engine(self, calls):
+        def fake(args, **_kw):
+            calls.append(list(args))
+            return 0
+        return (mock.patch.object(P2P, "run", fake), mock.patch.object(P2P, "ctr", lambda: "docker"),
+                mock.patch.object(P2P.container_engine, "compose", lambda _c=None: ["docker", "compose"]),
+                contextlib.redirect_stderr(io.StringIO()))
+
+    def test_normal_plan_has_no_debugger(self):
+        text = json.dumps(P2P.dev_compose_plan())
+        for word in ("dlv", "debugpy", "2345", "5678", "SYS_PTRACE", "dev-debug"):
+            self.assertNotIn(word, text)
+
+    def test_debug_overlay_is_loopback_only_and_pinned(self):
+        for svc, port in (("gateway", 2345), ("tools-node", 5678)):
+            doc = P2P.dev_debug_overlay(P2P.dev_compose_plan(), svc, port + 1)
+            s = doc["services"][svc]
+            self.assertIn(f"127.0.0.1:{port + 1}:{port}", s["ports"])
+            for pr in s["ports"]:
+                self.assertTrue(pr.startswith("127.0.0.1:"), pr)
+            self.assertIs(s["privileged"], False)
+            self.assertEqual(s["cap_drop"], ["ALL"])
+            self.assertTrue(s["read_only"])
+            self.assertTrue(s["image"].endswith("dev-debug"))
+            self.assertTrue(set(s["build"]["args"].values()) <= {P2P.DEBUG_DELVE_VERSION, P2P.DEBUG_DEBUGPY_VERSION})
+        self.assertEqual(P2P.dev_debug_overlay(P2P.dev_compose_plan(), "gateway", 2345)["services"]["gateway"]["cap_add"],
+                         ["SYS_PTRACE"])
+        self.assertNotIn("cap_add", P2P.dev_debug_overlay(P2P.dev_compose_plan(), "tools-node", 5678)["services"]["tools-node"])
+
+    def test_debug_overlay_rejects_bad_input(self):
+        with self.assertRaises(ValueError):
+            P2P.dev_debug_overlay(P2P.dev_compose_plan(), "ide", 2345)
+        with self.assertRaises(ValueError):
+            P2P.dev_debug_overlay(P2P.dev_compose_plan(), "gateway", 80)
+        with self.assertRaises(ValueError):
+            P2P.dev_debug_overlay(P2P.dev_compose_plan(node_lang="go"), "tools-node", 5678)
+
+    def test_launch_config(self):
+        go = P2P.dev_launch_config("gateway", 2345)["configurations"][0]
+        self.assertEqual((go["request"], go["host"], go["port"]), ("attach", "127.0.0.1", 2345))
+        py = P2P.dev_launch_config("tools-node", 5678)["configurations"][0]
+        self.assertEqual(py["connect"], {"host": "127.0.0.1", "port": 5678})
+
+    def test_debug_writes_launch_file_and_refuses_overwrite(self):
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "launch.json"
+            calls = []
+            m1, m2, m3, m4 = self._fake_engine(calls)
+            with m1, m2, m3, m4:
+                self.assertEqual(P2P.dev_command(self._args("debug", service="gateway", launch_file=str(target))), 0)
+                self.assertEqual(json.loads(target.read_text())["configurations"][0]["port"], 2345)
+                self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+                n = len(calls)
+                target.write_text("keep")
+                self.assertEqual(P2P.dev_command(self._args("debug", service="gateway", launch_file=str(target))), 2)
+                self.assertEqual(target.read_text(), "keep")
+                self.assertEqual(len(calls), n)          # nothing started when the path is refused
+                self.assertEqual(P2P.dev_command(self._args("debug", service="gateway", launch_file=str(target),
+                                                            force=True)), 0)
+                self.assertIn("configurations", target.read_text())
+            self.assertIn("up", calls[0])
+            self.assertEqual(calls[0][-1], "gateway")
+
+    def test_debug_refuses_symlink_and_missing_args(self):
+        with tempfile.TemporaryDirectory() as d:
+            real = Path(d) / "real"
+            real.write_text("keep")
+            link = Path(d) / "link.json"
+            link.symlink_to(real)
+            with mock.patch.object(P2P, "run") as run, contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(P2P.dev_command(self._args("debug", service="gateway", launch_file=str(link),
+                                                            force=True)), 2)
+                self.assertEqual(P2P.dev_command(self._args("debug", service="gateway")), 2)
+                self.assertEqual(P2P.dev_command(self._args("debug", service="ide", launch_file=str(real))), 2)
+            run.assert_not_called()
+            self.assertEqual(real.read_text(), "keep")
+
+    def test_debug_python_builds_base_image_first_and_warns(self):
+        with tempfile.TemporaryDirectory() as d:
+            calls = []
+            m1, m2, m3, _ = self._fake_engine(calls)
+            err = io.StringIO()
+            with m1, m2, m3, contextlib.redirect_stderr(err):
+                self.assertEqual(P2P.dev_command(self._args("debug", service="tools-node",
+                                                            launch_file=str(Path(d) / "l.json"))), 0)
+            self.assertEqual(calls[0][:2], ["docker", "build"])
+            self.assertIn("CODE EXECUTION", err.getvalue())
+
+    def test_exec_passes_argv_list_without_shell(self):
+        calls = []
+        m1, m2, m3, m4 = self._fake_engine(calls)
+        with m1, m2, m3, m4:
+            self.assertEqual(P2P.dev_command(self._args("exec", service="gateway",
+                                                        argv=["--", "ls", "-l", "a; rm -rf /"])), 0)
+            self.assertEqual(P2P.dev_command(self._args("exec", service="projects-init", argv=["ls"])), 2)
+            self.assertEqual(P2P.dev_command(self._args("exec", service="gateway", argv=["--"])), 2)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][calls[0].index("gateway"):], ["gateway", "ls", "-l", "a; rm -rf /"])
+        self.assertNotIn("--privileged", calls[0])
+        self.assertNotIn("sh", calls[0][calls[0].index("gateway"):])
+
+    def test_cli_parses_exec_remainder(self):
+        with mock.patch.object(P2P, "dev_command", lambda a: print(a.service, a.argv) or 0), \
+                mock.patch.object(sys, "argv", ["p2p.py", "dev", "exec", "gateway", "--", "ls", "-l"]), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(P2P.main(), 0)
+        self.assertIn("gateway", out.getvalue())
+        self.assertIn("'ls', '-l'", out.getvalue())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1e409d34c53e0e83ccc2adea50bd2931275b534485963682f9ad9b850ced3d86",
+   "size": 1668
+  },
+  "command.txt": {
+   "sha256": "8d08fda79c587ac07025cdfd91ca33343c33c96489004f104f91a381604d0b40",
+   "size": 127
+  },
+  "environment.md": {
+   "sha256": "ecd967d413f69fbd61ed9f13e3cfd34ae79eb98a618544518eb00bfc272708c2",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "fd49362776fb399339751e6527a27dfee157f6b46fe4315685e52d106297ca15",
+   "size": 1304
+  },
+  "results/summary.txt": {
+   "sha256": "3456cc4e527513e612027b419da762cda9463e7487f3124c0b77aa1418364ca3",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "383e8651f9332816b1fec07b32592ecee65ad747457a35c3427bf6066deff52f",
+  "run_id": "2026-12-12_132224Z_gateway_bf3bc4f"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c6873cf0b9b0e50ed72aafb7f630a8f62a05ea10",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:38:47Z",
+  "dirty": true,
+  "duration_s": 173.5,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_133847Z_gateway_c6873cf",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-B-39 session revocation + revocation feed: gateway module vet and full tests",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

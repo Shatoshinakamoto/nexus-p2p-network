@@ -223,6 +223,8 @@ struct MockGateway : Srv {
   std::string token = "tok-1";
   std::vector<uint8_t> node_pub;
   std::atomic<int> hellos{0}, heartbeats{0};
+  json last_hello;                  // the last hello body (PRC-F-32); read only after the cycle that sent it returned
+  json hello_version = nullptr;     // when not null: sent back as protocol_version (a gateway's negotiated answer)
   std::atomic<bool> bad_gid{false}, reject_next{false};
   // Instant pickup (NODE-SPEC 4): with hold set, a heartbeat that asks for wait_ms is answered with held: true after
   // hold_ms, without holding `mu`; the wait ends early when the mock is destroyed (closing).
@@ -247,9 +249,12 @@ struct MockGateway : Srv {
       json b = json::parse(q.body);
       hex_decode(b["identity"]["public_key_hex"], node_pub);
       hex_decode(b["client_nonce_hex"], cn_);
+      last_hello = b;
       hellos++;
       sn_ = std::vector<uint8_t>(32, 9);
-      r.set_content(json{{"gateway_id", bad_gid ? "evil" : gid}, {"server_nonce_hex", hex_encode(sn_)}}.dump(), "application/json");
+      json ans = {{"gateway_id", bad_gid ? "evil" : gid}, {"server_nonce_hex", hex_encode(sn_)}};
+      if (!hello_version.is_null()) ans["protocol_version"] = hello_version;
+      r.set_content(ans.dump(), "application/json");
     });
     s.Post("/v1/node/auth", [this](const httplib::Request& q, httplib::Response& r) {
       json b = json::parse(q.body);
@@ -821,6 +826,33 @@ TEST(auto_load_off_by_default_never_pulls_needs_slot) {
   try { parse_config(R"({"node_name":"t","gateway_url":"http://g","gateway_id":"g","gateway_public_key_hex":")" + g.pubhex() + R"(","auto_load":"yes"})"); }
   catch (...) { threw = true; }
   CHECK(threw);
+}
+
+// PRC-F-32 / NODE-SPEC 1.1: the hello carries protocol_min/max (1..1), and the node refuses a gateway answer outside it.
+TEST(hello_announces_protocol_range_and_checks_the_answer) {
+  {
+    MockGateway g; MockOllama o;
+    Node n(make_cfg(g, o));
+    n.cycle();
+    CHECK(g.last_hello["protocol_min"] == 1 && g.last_hello["protocol_max"] == 1 && g.last_hello["protocol_version"] == 1);
+    CHECK(n.registered());
+  }
+  {  // a gateway that answers protocol_version 1 (negotiated) is accepted
+    MockGateway g; MockOllama o;
+    g.hello_version = 1;
+    Node n(make_cfg(g, o));
+    n.cycle();
+    CHECK(n.registered());
+  }
+  for (json bad : {json(2), json(0), json("1"), json(1.5)}) {  // outside the announced range, or not a whole number
+    MockGateway g; MockOllama o;
+    g.hello_version = bad;
+    Node n(make_cfg(g, o));
+    bool threw = false;
+    try { n.cycle(); } catch (const std::exception&) { threw = true; }
+    CHECK(threw);
+    CHECK(!n.registered());
+  }
 }
 
 TEST(reregister_after_401) {

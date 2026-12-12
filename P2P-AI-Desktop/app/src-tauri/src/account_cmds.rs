@@ -17,6 +17,7 @@
 use p2p_desktop_core::account::{
     self, AccountError, GatewayCheck, Pending, Profile, SessionRow, Signed, TokenStore,
 };
+use p2p_desktop_core::contributor;
 use p2p_desktop_core::operator;
 use serde::Serialize;
 use std::process::Command;
@@ -69,6 +70,9 @@ pub struct AccountState {
     /// NR-18: the gateway operator's sign-in waiting for the browser (its own slot, so it never replaces or is
     /// taken as the app's own account sign-in). Its refresh token goes to the gateway, never to the keychain.
     op_pending: Mutex<Option<Pending>>,
+    /// Contributor screen: the contribute sign-in waiting for the browser and the action it is for (its own slot).
+    /// Its session is ended right after the one action (p2p_desktop_core::contributor::run).
+    contrib_pending: Mutex<Option<(Pending, contributor::Action)>>,
 }
 
 /// What the Account page shows. Never a token.
@@ -459,4 +463,78 @@ pub async fn account_operator_sign_out(dir: String) -> Result<operator::Operator
     })
     .await
     .map_err(|_| "the sign-out stopped unexpectedly".to_string())?
+}
+
+// ---- Contributor screen (p2p_desktop_core::contributor; P2P-AI docs/features/contributor-accounts.md) -------------
+// SECURITY: the contribute token never reaches the webview, the keychain or a log: contributor::run asks for it in
+// memory, gives it to the node program on stdin, and ends the contribute session at the account service (CWE-522).
+
+/// The built-in node this setup folder runs (gateway id, program present), or None.
+#[tauri::command]
+pub fn account_contributor_info(dir: String) -> Result<Option<contributor::Target>, String> {
+    let d = crate::setup_dir(&dir)?;
+    Ok(contributor::target(&d))
+}
+
+/// Step 1: opens the browser at `home` with scope `contribute` only, for one `action` (bind, status or unbind).
+#[tauri::command]
+pub fn account_contributor_begin(
+    state: tauri::State<'_, AccountState>,
+    dir: String,
+    home: String,
+    action: String,
+) -> Result<Begun, String> {
+    let d = crate::setup_dir(&dir)?;
+    let act = contributor::Action::parse(&action).ok_or("unknown contributor action")?;
+    if contributor::target(&d).is_none() {
+        return Err(
+            "this computer runs no node with the built-in engine yet; set it up and start it first"
+                .into(),
+        );
+    }
+    let p = contributor::begin(&home).map_err(|e| e.to_string())?;
+    let url = p.url.clone();
+    if let Ok(c) = state.cancel.lock() {
+        c.store(true, Ordering::SeqCst);
+    }
+    *state
+        .cancel
+        .lock()
+        .map_err(|_| "the account state is unusable; restart the app")? =
+        Arc::new(AtomicBool::new(false));
+    *state
+        .contrib_pending
+        .lock()
+        .map_err(|_| "the account state is unusable; restart the app")? = Some((p, act));
+    let opened = open_browser(&url);
+    Ok(Begun { url, opened })
+}
+
+/// Step 2: waits for the browser, runs the action through the node program and ends the contribute session.
+#[tauri::command]
+pub async fn account_contributor_wait(
+    app: tauri::AppHandle,
+    dir: String,
+) -> Result<contributor::Outcome, String> {
+    let d = crate::setup_dir(&dir)?;
+    let state = app.state::<AccountState>();
+    let (p, act) = state
+        .contrib_pending
+        .lock()
+        .map_err(|_| "the account state is unusable; restart the app")?
+        .take()
+        .ok_or("no contributor sign-in is waiting; press the button again")?;
+    let cancel = state
+        .cancel
+        .lock()
+        .map_err(|_| "the account state is unusable; restart the app")?
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let signed = p
+            .finish(&cancel, account::SIGN_IN_WAIT)
+            .map_err(|e| e.to_string())?;
+        contributor::run(&d, signed, act).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "the contributor action stopped unexpectedly".to_string())?
 }

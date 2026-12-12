@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Gateways/Go`, as an argument list (no shell)
+bash -c go test -race -count=1 ./internal/accounts/ && go test -race -count=1 ./internal/gateway/ -run 'AccountsFeed|FedAcctSessions|HubAccounts|MemberFedAccounts|Accounts|Contributor'

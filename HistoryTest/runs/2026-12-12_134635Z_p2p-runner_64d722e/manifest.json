@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2e6b267547ae160d954e5de465b20b8f71e09babfb16329fc3a83293f622cf7b",
+   "size": 1559
+  },
+  "command.txt": {
+   "sha256": "e2379b70551bab11a72217a5c4d7136e850ca71136372b390a20134cad320d11",
+   "size": 107
+  },
+  "environment.md": {
+   "sha256": "43167ef50bb3841b4a53430c5a593c5bac439c6bf531fae3af74e6b9daeeb2a5",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "435c8d4c836310691986d0bc69ee5b7994b401e8dd8c747fa32fc8f3ec8413f5",
+   "size": 4329
+  },
+  "results/summary.txt": {
+   "sha256": "0258f50f63a5f8ae5980f1a561eac986f4976e0c8ce41c5af5cca1fb9658b7c1",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9f86bca346521a0b93e54723ef285d77bf39060a15a9d8d1e0139e5a711d6ec0",
+  "run_id": "2026-12-12_134105Z_node-go_e7ca9e2"
+ },
+ "run": {
+  "area": "p2p-runner",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "64d722efc36dad10cf36b3cd3f220354c48bff89",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:46:35Z",
+  "dirty": true,
+  "duration_s": 0.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_134635Z_p2p-runner_64d722e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 62,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "p2p.py --backend gpu compose override (docker faked), PRC-A-14",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

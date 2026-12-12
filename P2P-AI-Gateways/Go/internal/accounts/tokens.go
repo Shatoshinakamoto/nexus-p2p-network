@@ -124,6 +124,19 @@ func (k *Keys) PairwiseSubject(accountID, audience string) string {
 	return "u_" + strings.ToLower(b32.EncodeToString(m.Sum(nil))[:26])
 }
 
+// PairwiseSession is the session id an audience sees for one session (PRC-B-39): like PairwiseSubject, a different
+// value per audience, so gateways cannot link one sign-in across each other (CWE-359), yet the home can name the
+// session when it ends, and a gateway can refuse that session's tokens at once.
+func (k *Keys) PairwiseSession(sessionID, audience string) string {
+	m := hmac.New(sha256.New, k.Pairwise)
+	m.Write([]byte("session"))
+	m.Write([]byte{0})
+	m.Write([]byte(sessionID))
+	m.Write([]byte{0})
+	m.Write([]byte(audience))
+	return "s_" + strings.ToLower(b32.EncodeToString(m.Sum(nil))[:26])
+}
+
 // Claims are the closed set of claims in an access token.
 type Claims struct {
 	Iss      string `json:"iss"`
@@ -134,7 +147,8 @@ type Claims struct {
 	Jti      string `json:"jti"`
 	Scope    string `json:"scope"`
 	ClientID string `json:"client_id"`
-	// Sid is the session id; only in tokens for this service's own API (audience = issuer).
+	// Sid is the session id. For this service's own API (audience = issuer) the real id; for other audiences the
+	// pairwise session id (PairwiseSession, PRC-B-39), so the session's end revokes its tokens there too.
 	Sid string `json:"sid,omitempty"`
 }
 

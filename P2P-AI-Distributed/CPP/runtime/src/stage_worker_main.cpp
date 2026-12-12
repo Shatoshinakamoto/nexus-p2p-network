@@ -35,7 +35,7 @@ void usage() {
                "         --peer-id ID --identity-seed SEED.hex --trust TRUST.txt --trusted-gateway ID...\n"
                "         --model MODEL.gguf --model-sha256 HEX --layers BEGIN:END --ledger PATH\n"
                "         [--allow-digest HEX] [--n-ctx N] [--max-model-bytes N] [--threads N] [--backend cpu|vulkan|rocm|cuda|metal] [--gpu-device N] [--sessions 1-16] [--max-sessions N]\n"
-               "         [--recv-timeout-ms N] [--send-timeout-ms N] [--accept-timeout-ms N]\n"
+               "         [--recv-timeout-ms N] [--send-timeout-ms N] [--accept-timeout-ms N] [--protocol-range MIN:MAX]\n"
                "See docs/commands/p2p-stage-worker.md.\n");
 }
 }  // namespace
@@ -122,6 +122,8 @@ int main(int argc, char** argv) {
   scfg.allow_plaintext_dev_only = false;  // SECURITY: never (CWE-319)
   scfg.recv_timeout_ms = o.recv_timeout_ms;
   scfg.send_timeout_ms = o.send_timeout_ms;
+  scfg.protocol_min = o.protocol_min;  // PRC-F-09
+  scfg.protocol_max = o.protocol_max;
 
   MtlsTransport::Config tls;
   tls.ca_cert_path = o.ca_path;

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1be0e28b06936b5b2b7f45a0a410cd53bf9c090bad0471917650b1d53886e80d",
+   "size": 1630
+  },
+  "command.txt": {
+   "sha256": "19042579126ff315ba900c64733f9fb613780d0db84666f7594cf51db7bf5867",
+   "size": 550
+  },
+  "environment.md": {
+   "sha256": "e358996a84e0c5adf5c6ef10d9140d35cfb2bd22494859382a30522257837e72",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "b35a4a7823e617db1e1c0ce5b63fc732dfd1a1c686b87d78bc58faa2457a81de",
+   "size": 2164
+  },
+  "results/summary.txt": {
+   "sha256": "f8b5785cd188581704a2be027efcda3cbf3f26fe179771bb5fcd51e71e661457",
+   "size": 226
+  }
+ },
+ "previous": {
+  "manifest_sha256": "606c42b76755a5db94d2d2fdf392347c1c551cc179950b745c0f3ba521babb0b",
+  "run_id": "2026-12-12_184032Z_embodied-network_f1c003b"
+ },
+ "run": {
+  "area": "embodied-network",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "71f013d",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T18:44:16Z",
+  "dirty": false,
+  "duration_s": 170.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_184416Z_embodied-network_71f013d",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 45,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Embodied network final cloud run (clean tree): EMB-43/44/47, ENW-1/2/4/6/7/8/12",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

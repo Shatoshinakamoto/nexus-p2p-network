@@ -71,6 +71,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry"
 )
 
 // explainModelRe is the allow-list for model names on the admin explain route: Ollama tags such
@@ -236,7 +238,7 @@ func (n *Node) devices() []float64 {
 
 // modelKey normalises a model tag for name matching ("llama3:latest" == "llama3"), the same
 // equivalence the old CanServe and the attached-node digest lookup use. Case is kept.
-func modelKey(name string) string { return strings.TrimSuffix(name, ":latest") }
+func modelKey(name string) string { return registry.ModelKey(name) }
 
 // CanServe reports whether n lists model and has one device big enough for need GB. It is a
 // capacity check only (no reservations, no state): routing uses Candidates and Acquire, and

@@ -1,3 +1,282 @@
+## 2026-12-12 - Fix: rejected POSTs no longer end in a reset on Windows; replica e2e script shares one node key
+
+### Fixed
+- Error answers (`sendErr`) first read up to 64 KiB of an unread request body, with a 1 s read deadline, so net/http keeps the connection instead of closing it with unread data (Windows turned that into a TCP reset: 23 of 1,200 rejected POSTs in the PC pass). Not for 413, not for bodies declared larger than 64 KiB. Test `reject_drain_test.go`; [run](../HistoryTest/runs/2026-12-12_190915Z_gateway_1a77907/RUN.md).
+- `scripts/admin_replicas_e2e.py` gave each gateway its own node key, which replicas sharing Redis now refuse (exit 2 on the PC); Redis-backed replicas share one key file. [Run](../HistoryTest/runs/2026-12-12_191214Z_gateway_1a77907/RUN.md): 24 passed.
+
+## 2026-12-12 - Fix: relayed jobs earn contributor credits (PC-RS-4 finding)
+
+### Fixed
+- A chat that entered at a gateway replica without the node (replica relay, or failover home-less dispatch) earned the node's contributor nothing; `contributorOf` skipped relayed nodes and the node's own replica never books relayed jobs. It is now booked once, on the replica with the user request, in the shared ledger. Test `credits_relay_test.go` (never zero, never twice; local, relayed and streamed relayed chats); [run](../HistoryTest/runs/2026-12-12_190238Z_gateway_4c6370c/RUN.md). Docs: [contributor-credits.md](features/contributor-credits.md).
+
+## 2026-12-12 - Remote-hands trust: reputation, witnesses, rehearsal (ENW-13, ENW-5, ENW-15)
+
+### Added
+- Gateway `embodied_trust.go`: receipt-log inclusion proofs per task, requester disputes, independent witness asks and signed verdicts, `GET /v1/embodied/reputation/{node}` (also in the body directory). Setting `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS`.
+- Physical `done` reports (`robot.move`) need a passing simulator rehearsal `{sim, run, result}`.
+- Node packages: `embodiedwitness` (statement signing, criteria, rehearsal), `embodiedhands` `Rehearser`, `Witness`, `WitnessOnce`, SSRF-guarded `HTTPSChecker`. Page: [features/embodied-trust.md](features/embodied-trust.md).
+
+## 2026-12-12 - p2phands command and skill task references for remote hands (EMB-43, ENW-6)
+
+### Added
+- `P2P-AI-Nodes/Go/cmd/p2phands` (`keygen`, `serve` with `dry` or `exec` executor and a line protocol for NEXUS's executor, `request` with heartbeats and a dead-man test switch). Page: [commands/p2phands.md](commands/p2phands.md). Smoke script `scripts/embodied_hands_smoke.sh`.
+- Remote-hands submit takes an optional `task: {pack, skill}` (commons skill reference, never free text), relayed to the provider's executor.
+
+## 2026-12-12 - Embodied gap reports and bounty board (ENW-7, ENW-8)
+
+### Added
+- `embodied_gaps.go`: `POST/GET /v1/embodied/gaps` with kinds `cannot_do` (app, version, intent) and `a11y` (control counts), listed only at k distinct reporters with medians. Page: [features/embodied-commons.md](features/embodied-commons.md) section 10.
+
+### Changed
+- Plan: EMB-44 and ENW-4 network sides marked done (remote hands with `rehearsal.vm`; scopes carry handles only); ENW-16 done in P2P-AI-Private.
+
+## 2026-12-12 - Commons refuses skills with irreversible steps (ENW-12)
+
+### Added
+- `embodiedpack.IrreversibleSkills` (P2P-AI-Nodes/Go/embodiedpack/irreversible.go): finds skills whose steps target send/pay/delete/publish/credential labels. The gateway commons refuses such packs at publish (`irreversible_step`).
+
+## 2026-12-12 - Embodied commons federation: pack heads through the hub (ENW-1)
+
+### Added
+- `embodied_federation.go`: `GATEWAY_EMBODIED_FEDERATION=off|share|accept|both` (member) and `GATEWAY_EMBODIED_FEDERATION_HUB=off|on` (hub). Members send their own pack heads (`POST /v1/member/embodied`), the hub verifies and relays them as `fed_embodied_heads`, accepting members store them apart and list them at `GET /v1/embodied/federated` with a fetch link. Bodies stay on the publishing gateway. Page: [features/embodied-commons.md](features/embodied-commons.md) section 9.
+
+## 2026-12-12 - Token-cap estimate counts chat-template tokens; p2p.py checks rootless Podman first (PC findings)
+
+### Changed
+- The gateway's token-cap pre-check estimate now adds 4 tokens per message, 3 reply-prime tokens and at least 1 output token (`promptEstimate` in `internal/gateway/caps.go`), so a tiny cap refuses a one-word request up front instead of letting it overshoot. Measured counts still reconcile after completion; the request after an overshoot is refused (tests `TestTinyCapRefusesOneWordRequest`, `TestRequestAfterOvershootIsRefused`). [request-and-project-caps](features/request-and-project-caps.md)
+- `scripts/p2p.py` `docker-*` commands and `stack-up` stop with exit 3 before building when rootless Podman lacks the memory, pids or cpu cgroup controllers (as `deploy/volunteer/setup.sh` already did). [container-engines](features/container-engines.md)
+
+### Fixed
+- `scripts/e2e_check.py` "monthly token cap enforced -> 429" passes when either of the two capped requests is refused; the PC run 182647Z_gateway_72e270e had the first one refused and read only the second.
+## 2026-12-12 - Embodied remote hands relay, body directory and provider helper (EMB-43, ENW-2, ENW-6, EMB-47)
+
+### Added
+- Gateway `embodied_hands.go` (`GATEWAY_EMBODIED_HANDS=on`, off by default): provider adverts, `GET /v1/embodied/bodies` directory, signed-scope task submit, provider long poll, requester heartbeat/cancel, provider final report. Page: [features/embodied-hands.md](features/embodied-hands.md).
+- Node library `P2P-AI-Nodes/Go/embodiedhands`: provider that re-verifies scopes, admits by the owner's policy and the master revocation list, and gates every executor step (lease from heartbeats, cancel, expiry, revocation).
+
+### Changed
+- `embodiedscope` revocation list wire format is now `{list, sig}` with sorted keys so it matches the P2P-AI-Private master (`GET /v1/embodied/revocations`); a vector from the master is checked by `TestMasterVector`.
+
+## 2026-12-12 - DCO sign-off for contributions (PRC-G-09, PRC-G-10, R-017)
+
+### Added
+- The maintainer chose the Developer Certificate of Origin over a CLA. `scripts/check_dco.py` fails on any non-merge commit from 2026-12-13 on without a `Signed-off-by:` matching its author; it runs in the local CI "scripts" check. CONTRIBUTING.md explains `git commit -s`.
+
+## 2026-12-12 - Go node logs why it refuses the gateway certificate (PC finding, PRC-C-01/C-04)
+
+### Fixed
+- The Go node wrote nothing when it refused the gateway's TLS certificate (wrong CA, no CA file, wrong pin), so an operator could not tell why it stayed offline; only the gateway logged `tls: bad certificate`. It now logs one line `tls: refused gateway certificate host=... reason=... served_leaf_sha256=... hint="..."` per gateway and reason, at most every 5 minutes, with no pins, paths or keys (`P2P-AI-Nodes/Go/internal/node/tls_reject_log.go`, tests in `tls_reject_log_test.go`; [node-gateway-tls](features/node-gateway-tls.md#7-troubleshooting)).
+
+## 2026-12-12 - Scheduler replay EV-2 to EV-4 (PRC-G-29a/b/c)
+
+### Added
+- EV-2: `replay.ESSearcher`/`replay.Search` (seeded (1+lambda)-ES, accept only on a held-out tail); `sched-replay search`.
+- EV-3: `internal/sched/costmodel` (least-squares latency model, JSON, held-out error, `Predictor` stub, not wired); `sched-replay costmodel`.
+- EV-4: `Reloads` metric in the replay harness; `internal/sched/evict` (LRU vs Belady vs learned); `sched-replay evict`.
+- Nothing is applied to the live gateway; a measured PC trial is PRC-G-29d.
+
+## 2026-12-12 - Traceability references and local CI gate (PRC-H-07, PRC-H-08)
+
+### Added
+- `scripts/audit_traceability.py`: `path::TestName` references (the test must be in the cited file); `test_audit_traceability.py` now 14 tests.
+- Local CI: the P2P-AI `scripts` check runs `audit_traceability.py --check` (and its tests); `test_local_ci.py` checks the wiring.
+- Matrix: references for R-004, R-022, R-023, R-035, R-052, R-060, R-062, R-064, R-065, R-067 (R-023 has no implementation and stays design only). Audit report regenerated: 54 rows, 138 references, 0 broken.
+
+## 2026-12-12 - `p2p.py dev debug` and `dev exec` (PRC-H-11, G-08)
+
+### Added
+- `dev debug gateway|tools-node --launch-file PATH [--force] [--debug-port N]`: opt-in delve (v1.27.2) / debugpy (1.8.22) variant of one dev service, port on host `127.0.0.1` only, VS Code attach config written without overwriting unless `--force`. `dev exec SERVICE -- ARGV` (no shell). New `deploy/Dockerfile.debug.gateway`, `deploy/Dockerfile.debug.node-python`. Page: [commands/p2p-dev.md](commands/p2p-dev.md). 9 new tests in `DevStackTests`.
+
+## 2026-12-12 - Traceability audit script and destructive chaos modes (PRC-E-25, PRC-E-17)
+
+### Added
+- `scripts/audit_traceability.py` (+ `test_audit_traceability.py`, 11 tests): checks every path, symbol, test and HistoryTest run cited in `docs/REQUIREMENTS_TRACEABILITY.md`; generated report `docs/audits/traceability-audit-2026-12-12.md`. [Command page](commands/audit-traceability.md).
+- `scripts/load-soak.sh --chaos daemon|disk|memory` with `--allow-daemon-restart`, `--allow-disk-fill`, `--allow-memory-stress`, `--chaos-disk-mb`, `--chaos-mem-limit-mb`, `--chaos-stress-mb` and `--dry-run`; `deploy/compose.chaos-disk.yml` (node-b `/data` as a bounded tmpfs); `scripts/test_load_soak_chaos.py` (11 tests, docker faked). [Command page](commands/load-test.md#destructive-chaos-modes).
+
+### Changed
+- `load-soak.sh` cleanup no longer runs `compose down -v` when a destructive-mode safety check refused the run.
+- Matrix: R-002, R-009, R-021 mark removed Python/Rust gateway references as history; audit-log pass 4.
+
+## 2026-12-12 - EV-1 scheduler weight replay harness (PRC-G-29)
+
+### Added
+- `internal/sched/replay` (deterministic offline simulator, strict bounded parsers, EV-2 `Searcher` stub) and `cmd/sched-replay` (`--trace`, `--weights`, `--fleet`, `--baseline`, `--json`). Docs: [feature](features/sched-replay.md), [command](commands/sched-replay.md). No gateway file changed.
+
+## 2026-12-12 - `scripts/p2p.py dev up|down|status` (NX-5, PRC-G-26)
+
+### Added
+- `dev up|down|status` generates a Compose project with one named project-store volume (`p2p-projects`) mounted read-write only into the gateway, tools node and IDE containers; non-root, no privileged, loopback-only port, `--dry-run` prints the plan. Page: [commands/p2p-dev.md](commands/p2p-dev.md). `DevStackTests` in `scripts/test_p2p_runner.py`.
+
+## 2026-12-12 - Desktop: editable "My boards" goal, task and roadmap boards (PRC-G-28, G-17)
+
+### Added
+- `P2P-AI-Desktop/app/src/localBoards.ts`, `src/components/LocalBoards.tsx`, `tests/local-boards.test.ts`: local boards with opt-in edit mode, schema-versioned, size-capped, validated on load; shown under the Task boards panel in `pages/Nodes.tsx`. See [desktop-local-boards](features/desktop-local-boards.md). `npm test` now includes the new test file.
+
+## 2026-12-12 - `internal/agent` leaf slice: tool-argument checks and helpers (ADR-051 R-3, PRC-F-28d1)
+
+### Changed
+- Moved `workspaceTool` (now `agent.WorkspaceTool`), `agent_args.go`, `agent_repair.go`, `agent_environment.go`, `agent_runs_texttools.go`, the tool-example table and the name allow-list/`safeField`/`capUTF8` helpers to `internal/agent`. `agent_forward.go` in package gateway keeps the old names. No behaviour change. Constants `agentMaxCallsPerStep` and `maxToolArgBytes` now take their value from `agent` (one definition).
+- `import_boundary_test.go`: `agent` imports nothing of the gateway.
+
+## 2026-12-12 - `internal/api` leaf slice: rate limits and lockout (ADR-051 R-3, PRC-F-28c1)
+
+### Changed
+- Moved `TokenBucket`, `RateLimiter`, `AuthFailTracker` and the ADR-053 helpers `evictOldest`/`rateKey` from package gateway to `internal/api/ratelimit.go`; aliases and forwarders stay behind. No behaviour change. New `AuthFailTracker.Sizes()` replaces a test's access to unexported maps.
+
+## 2026-12-12 - `internal/registry` leaf slice: model catalog, UMD, recommender (ADR-051 R-3, PRC-F-28a1)
+
+### Changed
+- Moved the model catalog (load, validation, `Lookup`, `PinnedDigest`, `List`), the UMD block and the recommendation engine from package gateway to `internal/registry` (`catalog.go`, `umd.go`, `recommend.go`). Package gateway keeps type aliases and forwarding funcs; no behaviour change. New exported accessors `Entries()`/`Sources()` replace cross-package reads of unexported fields.
+- `import_boundary_test.go`: `registry` may import only the leaf `licence`.
+- `Node`/`Registry` stay in gateway (see PRC-F-28a residual in [page F](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md)).
+
+## 2026-12-12 - Gateway package split begins: `sched`, `federation`, `master` leaf packages (ADR-051 R-3, PRC-F-28)
+
+### Added
+- `internal/sched` (until-solved-index ladder maths), `internal/federation` (nested-hub rules) and `internal/master` (signed opt-in, released-profile verifier, master origin constants), each with its own tests.
+- `internal/gateway/import_boundary_test.go`: parses sub-package imports and fails if a lower-trust package (`api`, `attach`) imports `master`/`federation`, a leaf imports anything of the gateway, or any sub-package imports package `gateway`.
+
+### Changed
+- Pure moves with `git mv`; package gateway keeps forwarding aliases (`sched_forward.go`, `federation_forward.go`, wrappers in `master_owner.go`). No behaviour change; the gateway suite passes unchanged.
+- Test evidence: [HistoryTest run](../HistoryTest/runs/2026-12-12_151848Z_gateway_c701fbb), gateway suite pass.
+- Docs: [architecture.md](architecture.md) "Gateway package seams", ADR-051 status note, [page F](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md) PRC-F-28a..d (`registry`, `attach`, `api`, `agent` not built).
+
+## 2026-12-12 - Failover of a running job to another node, opt-in (PRC-E-26, PRC-F-06)
+
+### Added (off by default)
+- `GATEWAY_JOB_FAILOVER=on` (`job_failover.go`): a job whose attached node is lost while it runs (heartbeat expiry, session drop, optional stall after `GATEWAY_JOB_FAILOVER_STALL_SEC`) is re-run from scratch on another eligible node, at most `GATEWAY_JOB_FAILOVER_MAX_MOVES` times (default 1, max 2). A stream that already sent text is not resumed: it ends with the stable code `job_moved_restart_required` (NDJSON `code`, SSE `error.type`). Targets need the same or higher trust level and the same model digest. Moves are counted in the job record (`moves`) and `p2p_gateway_job_moves_total{outcome}`. Docs: [features/job-failover.md](features/job-failover.md), [configuration/gateway-job-failover.md](configuration/gateway-job-failover.md).
+- Cross-node recovery test for the file-to-artifact workflow (`job_failover_artifacts_test.go`): the model node dies mid-step, the run finishes on the other node, the artifact is registered once. Test evidence: [HistoryTest/runs/2026-12-12_144829Z_gateway_07e2b10](../HistoryTest/runs/2026-12-12_144829Z_gateway_07e2b10/RUN.md).
+
+### Changed
+- Nothing with the switch off (the legacy plan walk is unchanged).
+
+## 2026-12-12 - Desktop "Contribute this computer" and `p2pnode --contributor` (PRC-B-31 follow-up)
+
+### Added
+- Desktop app Account page: opt-in **Contribute this computer** panel (bind, show nodes and score, unbind) for the
+  built-in Go node; sign-in with scope `contribute` held in memory only and signed out after each action.
+- `p2pnode --config F --contributor bind|status|unbind [--contributor-peer PEER]` (token on stdin, one JSON line out).
+- `scripts/contributor_desktop_e2e.py`: real account service + gateway + `p2pnode` (23 checks).
+
+### Fixed
+- The gateway's node attachment port now serves the contributor's own routes (`/v1/contributor/challenge|nodes|score`,
+  never the admin ones) through the main API pipeline; a node's `gateway_url` is that port, so before this a node
+  could not reach them (404, found by the new e2e script).
+- Docs: [features/contributor-accounts.md](features/contributor-accounts.md) 4.1, [features/desktop-account-sign-in.md](features/desktop-account-sign-in.md).
+
+## 2026-12-12 - Gateway replicas: node sessions and relayed jobs survive a replica crash (PRC-B-01a)
+
+### Added (off by default)
+- `GATEWAY_NODE_SESSIONS=failover` (`shared_node_failover.go`): option C step 2. Another replica takes a stopped replica's node sessions over from HMAC-sealed records in Redis (compare-and-set; capabilities replayed through the normal checks), so nodes keep their tokens; relayed chat jobs are dispatched home-less through a command queue (`P:nsess:cmdq:<peer>`) and an event stream per dispatching replica (`P:nsess:jev:<replica>`), so they survive the crash of the node's replica. A replica silent for three liveness refreshes counts as stopped; one coming back drops the sessions taken from it. Docs: [gateway-replicas.md](features/gateway-replicas.md) section 3.5.
+- Numbered job events (`event_seq_v1`, NODE-SPEC section 3): the gateway lists the feature in the auth answer and drops event copies by number; the Go node numbers its events and, with the feature only, sends a lost event again after a network error or 5xx (0.5/1/2/4 s).
+
+### Changed
+- `nodeAttach.dispatchOrigin` split into `buildRun`, `promptTokensOf`, `awaitJob` and `answer` (shared with the home-less dispatch); `capabilities` split into `applyCaps` (replayed on takeover). No behaviour change with the switch off.
+
+## 2026-12-12 - Account service email verification (opt-in)
+
+### Added
+- `ACCOUNTS_EMAIL_VERIFY=off|on|require` (off by default) with `ACCOUNTS_MAIL_DIR` or `ACCOUNTS_SMTP_ADDR`
+  (+ `ACCOUNTS_SMTP_USER`, `ACCOUNTS_SMTP_PASSWORD_FILE`) and `ACCOUNTS_MAIL_FROM`; `POST /v1/me/email/verify`,
+  `GET|POST /verify-email`, `POST|DELETE /v1/admin/accounts/{id}/email-verified`; `email_verified` in account views and
+  `email_verify` in `/v1/config`. `require` grants `operate` and `contribute` only to confirmed addresses.
+- `scripts/account_service_smoke.py` checks email verification with the real binary.
+- Docs: [features/account-service.md](features/account-service.md) "Email verification", [commands/p2p-accounts.md](commands/p2p-accounts.md).
+
+## 2026-12-12 - Session-end revocation and a revocation feed for gateways without a hub (PRC-B-39)
+
+### Added
+- Account service: gateway tokens carry a pairwise session id `sid` (`s_` + 26 base32). Every session end (sign-out,
+  ending it on the account page, refresh reuse, session cap) records a session revocation. `GET /v1/revocations?since=`
+  with a per-gateway feed key (`ACCOUNTS_GATEWAY_FEED_KEYS_FILE`, SHA-256 digests, owner-only file).
+- Gateway: `GATEWAY_ACCOUNTS_FEED_KEY` (+ `_FILE`), `GATEWAY_ACCOUNTS_FEED_POLL_SEC` (30), `GATEWAY_ACCOUNTS_FEED_MAX_STALE_SEC`
+  (600, fail closed; 0 = off) poll pinned homes; `GET /v1/admin/accounts/feed`. Hubs carry session revocations in the
+  new hub-signed command `fed_acct_sessions`.
+- Docs: [features/gateway-universal-accounts.md](features/gateway-universal-accounts.md) section 10.
+
+### Changed
+- Gateway tokens now include `sid` (before: only account-API tokens). Verifiers that allow-list claims already allow it.
+## 2026-12-12 - Gateway request and project caps, pre-dispatch cap check, tier prompt check, measured ETA (PRC-F-35, F-38, G-06, G-08)
+
+### Added
+- Go gateway `caps.go`: opt-in `monthly_request_cap`, `project_monthly_token_cap`, `project_monthly_request_cap` on user keys (admin `PATCH /v1/admin/keys/{id}`, shown in the key record); project named by `X-P2P-Project`, counters saved in `GATEWAY_STATE_FILE`. Docs: [features/request-and-project-caps.md](features/request-and-project-caps.md).
+- `capPrecheck` in `infer`: a request whose token estimate (prompt + requested output) cannot fit the key or project cap is refused with 429 before dispatch; usage is reconciled with measured counts afterwards.
+- `prompt_check.go` and `GATEWAY_TIER_PROMPT_CHECK` (default on): tier notes are checked against the original prompt and the climb stops on drift. Docs: [features/tier-prompt-check.md](features/tier-prompt-check.md).
+- `eta.go`: `: p2p` SSE status carries `eta_s` from measured tokens/s and prompt size, with `eta_basis` and `tokens_per_s` ([features/gateway-metrics.md](features/gateway-metrics.md)).
+
+### Changed
+- Token cap now also refuses when used + estimate is above the cap (was: only when used was at or above it). `attachments_test.go` uses a 1000-token cap instead of 1. `mockNode` got a `reply` field.
+
+Test evidence: [HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735](../HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md) (`go test ./...` in P2P-AI-Gateways/Go: 11 packages passed, 0 failed).
+
+## 2026-12-12 - C++ stage cancel, streaming, version negotiation, sanitizer build, C++ node hello check (PRC-E-16, PRC-F-09, PRC-F-10, PRC-F-11, PRC-F-32, PRC-F-39)
+
+### Added
+- `P2P-AI-Distributed/CPP`: caller-initiated cancel on `StageHead` (checked between steps, sealed Cancel, loopback and mTLS tests incl. slot release and a dropped peer), per-token streaming (`on_token`, serve `RUNS`/`TOKEN`, `--stream on`), stage Open version negotiation (opt-in, `--protocol-range`), cancel from the caller (SIGINT/SIGTERM, `P2PHEAD1 CANCEL`). Docs: [commands/p2p-stage-head.md](commands/p2p-stage-head.md), [commands/p2p-stage-worker.md](commands/p2p-stage-worker.md), `P2P-AI-Distributed/CPP/protocol/protocol-v0.2.md` sections 8-9, `P2P-AI-Distributed/CPP/docs/features/sharded-inference.md`.
+- CMake option `P2PGPU_SANITIZE` (ASan + UBSan for the whole C++ build; `P2P-AI-Distributed/CPP/BUILD.md`).
+- `P2P-AI-Nodes/CPP`: the node refuses a gateway `protocol_version` outside its announced 1..1 (the hello already sent `protocol_min/max`); new test `hello_announces_protocol_range_and_checks_the_answer`.
+
+### Fixed
+- `execution_plan.hpp` `authorize_plan`: signed integer overflow on a hostile plan lifetime (found by UBSan), see [SECURITY-LOG.md](SECURITY-LOG.md).
+
+### Not done
+- PRC-F-37 stays open, split into F-37a (drift check, needs a judge) and F-37b (redundant sampling, needs a second tail); see [roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md).
+- Test evidence: [cpp-distributed Release](../HistoryTest/runs/2026-12-12_141005Z_cpp-distributed_0000000) 21/21, [sanitizers](../HistoryTest/runs/2026-12-12_141052Z_cpp-distributed-sanitizers_0000000) 21/21, [node-cpp](../HistoryTest/runs/2026-12-12_141129Z_node-cpp_0000000) 181/181. Both distributed runs: C++ built without llama.cpp, so the head binary's watcher and signal paths ran only through the library tests.
+
+## 2026-12-12 - zstd negotiation, pull on assignment, structured job log fields (PRC-G-12, G-02, E-11)
+
+### Added
+- `P2P-AI-Nodes/Go/zcodec/` (+ tests): bounded gzip/zstd codec shared by the Go node and gateway; dependency `github.com/klauspost/compress` v1.20.5 (OSV checked 2026-12-12). Opt-in zstd: node config `compress_zstd`, gateway `GATEWAY_COMPRESS_ZSTD`, negotiated per peer through capabilities `compression` and the signed command's `accept_compression`; `result_zstd_b64`, `prompt_zstd_b64`, `files[].zstd_b64`. [features/compression.md](features/compression.md). lz4 not built.
+- `P2P-AI-Nodes/Go/internal/node/assign_pull.go` (+ test with a fake Ollama): config `pull_on_assign` (default false, needs `allow_pull`): a run for a missing model is pulled, digest-checked, mismatch deleted and refused. [features/node-model-disk-quota.md](features/node-model-disk-quota.md).
+- JSON job logs (`--log-json`) of the Go node and Python node carry `event_id`, `peer_id`, `job_id`, `stage_id`, `model_digest`, `gateway_request_id` and timings (`duration_ms`, `*_duration_ns`, `tokens`); plain text mode unchanged. Rust and TypeScript not done.
+- `P2P-AI-Gateways/Go/internal/gateway/compress_zstd.go` (+ test); small edits in `node_attach.go` (`decodeResult`, `accept_compression`).
+
+### Changed
+- `node.go` capabilities `compression` is now `["gzip"]` or `["gzip","zstd"]`; go.mod/go.sum of both Go modules gain klauspost/compress.
+- Test evidence: [node-go](../HistoryTest/runs/2026-12-12_140358Z_node-go_9654735), [gateway](../HistoryTest/runs/2026-12-12_140403Z_gateway_9654735), [node-python](../HistoryTest/runs/2026-12-12_140405Z_node-python_9654735).
+
+## 2026-12-12 - Skip gate, status-schema test, release workflow, licence and stale-row fixes (PRC-E-09, E-10, E-19, G-03, G-11, G-15)
+
+### Added
+- `scripts/check_required_tests.py` and `scripts/test_check_required_tests.py` (24 tests): skip gate; [commands/check-required-tests.md](commands/check-required-tests.md). Not wired into CI (PRC-A-25).
+- `scripts/test_status_schema.py` (9 tests): static check of the same `/status`, `/healthz` and gateway `/health` fields in all five nodes and the Go gateway; [commands/test-status-schema.md](commands/test-status-schema.md). Source-level only, not a live run.
+- `.github/workflows/release.yml`: on a `v*` tag, multi-arch (amd64, arm64) images of gateway, node-go, egress and web to GHCR with BuildKit SBOM and provenance, then SLSA L3 provenance through `slsa-framework/slsa-github-generator` v2.1.0 (referenced by tag, as the generator requires; every other action pinned by SHA). Never run: first run is PRC-E-18 / PRC-A-25.
+
+### Changed
+- `deploy/desktop-commander/package.json` + `package-lock.json`: override `exceljs.unzipper` 0.11.6 (MIT) removes `binary`, `buffers` 0.1.1 (no licence) and `chainsaw`; the lockfile loses 84 packages and changes nothing else. Documented in `docs/files/desktop-commander-pin.md` and `docs/files/licence-policy.md`; `dependency-licences.md` not regenerated yet. Not run against a real `.xlsx` (PRC-G-11).
+- `STATUS.md`: the `p2p-ai-model-network/worker` and `/gateway` rows now say the folder was removed on 2026-11-08 (PRC-G-15).
+
+### Removed
+- `P2P-AI-Nodes/Python/gui/worker_gui.py` and its README: the never-launched Tkinter prototype; nothing in code referenced it and the Node Manager replaces it (PRC-G-03). Mentions updated in `docs/gui-roadmap.md`, `docs/REQUIREMENTS_TRACEABILITY.md`, `STATUS.md`, `P2P-AI-Nodes/Python/README.md`.
+
+Test evidence: [status-schema](../HistoryTest/runs/2026-12-12_135512Z_status-schema_9654735/RUN.md) (9 passed), [skip-gate](../HistoryTest/runs/2026-12-12_135512Z_skip-gate_9654735/RUN.md) (24 passed). Skipped: PRC-G-10 (needs the owner's CLA or DCO choice, PRC-G-09).
+
+## 2026-12-12 - A7 setup switch and second closure pass over MASTER-TODO, production-readiness and the architecture/security pages (PRC-F-00 to PRC-F-39)
+
+### Added
+- `P2P_NODE_CONCURRENCY_FROM_OLLAMA` (0|1, default 0, Go node only) in `deploy/node-native-entrypoint.sh`: writes `concurrency_from_ollama` so the node takes `max_concurrent_jobs` from `OLLAMA_NUM_PARALLEL`. `deploy/volunteer/compose.yml` passes it with `OLLAMA_NUM_PARALLEL`; `deploy/volunteer/setup.sh` writes it as 1 with the bundled Ollama and a hardware-profile value (ADR-048 A7). Docs: `commands/node-entrypoint.md`, `configuration/volunteer-compose.md`.
+- [roadmap page F](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md): tagged items PRC-F-00 to PRC-F-39.
+
+### Changed
+- `MASTER-TODO.md`: 9 `[~]` rows closed with remaining ids (3 stay `[~]`). `production-readiness.md`: API, Supply chain and Containers closed, Limits/Enrolment/Ops text updated, 8 rows stay 🟡. `features/tool-capability-plan.md` item 9 built. `universal-architecture.md` (3), `security-model.md` (3), `protocol-and-api.md` (2), `SECURITY.md` (1) partial rows closed with remaining ids.
+
+Test evidence (not archived in HistoryTest yet): `python3 -I scripts/test_node_entrypoint.py` 35 OK; `python3 -I scripts/test_volunteer_hardware.py` 13 OK; `go test -run TestPickAssistByScore ./internal/gateway` ok.
+
+## 2026-12-12 - Opt-in GPU backend for docker-p2p and closure of 14 partial rows (PRC-A-14, page E)
+
+### Added
+- `scripts/p2p.py docker-p2p --backend cpu|gpu` (default `cpu`) and `--gpu-count N` (1-8, default 1): `gpu` writes an
+  owner-only Compose override with `deploy.resources.reservations.devices` (`capabilities: [gpu]`) for `p2p-ollama`, sets
+  one-job-at-a-time and size/time bounds (Ollama and gateway settings), and prints a warning that the GPU may also draw
+  the display. Docs: [features/docker-gpu-backend.md](features/docker-gpu-backend.md),
+  [commands/p2p-docker-smoke.md](commands/p2p-docker-smoke.md). No live GPU run yet (PRC-E-01).
+- [roadmap page E](roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-E.md): 26 new tagged items (PRC-E-01 to PRC-E-26).
+
+### Changed
+- `NEXT_TODO.md`: 14 `[~]` rows closed with their remaining ids, 10 stay `[~]` with the reason. C++ `TODO.md` Cancellation stays `[~]`.
+
+Test evidence: [HistoryTest/runs/2026-12-12_134635Z_p2p-runner_64d722e](../HistoryTest/runs/2026-12-12_134635Z_p2p-runner_64d722e/RUN.md) (`scripts.test_p2p_runner`, docker faked: 62 passed, 0 failed).
+
 ## 2026-12-12 - Gateway replicas: shared upload storage, shared node sessions, shared attached-node VRAM, relayed trace join (PRC-A-02, PRC-A-06, PRC-B-01, PRC-B-09, PRC-B-16, PRC-B-41)
 
 ### Added (all off by default)

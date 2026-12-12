@@ -12,10 +12,43 @@ Dependencies: standard library only.
 import json
 import logging
 import os
+import re
 import sys
 import time
+import uuid
 
 _LEVELS = {"DEBUG": "debug", "INFO": "info", "WARNING": "warn", "ERROR": "error", "CRITICAL": "error"}
+
+
+# PRC-E-11: structured job fields. A record may carry ``extra={"fields": {...}}``; only these keys are written and every
+# value is allow-list checked, so a peer-influenced id cannot add a key or break the line (CWE-117, CWE-532).
+PEER_ID = ""  # set once by the node after registration (set_peer_id)
+_ID_RE = re.compile(r"[A-Za-z0-9._:-]{1,64}")
+_DIGEST_RE = re.compile(r"[0-9a-f]{64}")
+_FIELD_CHECKS = {"job_id": _ID_RE, "stage_id": _ID_RE, "model_digest": _DIGEST_RE, "gateway_request_id": _ID_RE}
+_NUM_FIELDS = ("duration_ms", "load_duration_ns", "prompt_eval_duration_ns", "eval_duration_ns", "tokens")
+
+
+def set_peer_id(peer_id):
+    """Record this node's peer id for the ``peer_id`` field of job records."""
+    global PEER_ID
+    PEER_ID = peer_id if isinstance(peer_id, str) and _ID_RE.fullmatch(peer_id) else ""
+
+
+def _fields(record):
+    f = getattr(record, "fields", None)
+    if not isinstance(f, dict):
+        return {}
+    out = {"event_id": "evt-" + uuid.uuid4().hex[:16], "peer_id": PEER_ID}
+    for k, rx in _FIELD_CHECKS.items():
+        v = f.get(k)
+        if isinstance(v, str) and rx.fullmatch(v):
+            out[k] = v
+    for k in _NUM_FIELDS:
+        v = f.get(k)
+        if isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 2**53 - 1:
+            out[k] = v
+    return out
 
 
 class JsonFormatter(logging.Formatter):
@@ -24,8 +57,10 @@ class JsonFormatter(logging.Formatter):
     def format(self, record):
         # SECURITY: getMessage() only; exc_info/stack_info are dropped on purpose (CWE-532: may hold secrets).
         t = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(record.created)) + ".%03dZ" % (record.msecs % 1000)
+        rec = {"ts": t, "level": _LEVELS.get(record.levelname, "info"), "msg": record.getMessage()}
+        rec.update(_fields(record))
         return json.dumps(
-            {"ts": t, "level": _LEVELS.get(record.levelname, "info"), "msg": record.getMessage()},
+            rec,
             ensure_ascii=True,  # SECURITY: escapes control chars and non-ASCII line separators (CWE-117)
             separators=(",", ":"),
         )

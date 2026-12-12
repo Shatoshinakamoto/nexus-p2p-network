@@ -11,12 +11,15 @@
 package gateway
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"io"
 	"log/slog"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -424,5 +427,53 @@ func TestCreditLedgerShared(t *testing.T) {
 	b.served("k2", "node-a", 10)
 	if b.cover("k2", 1) {
 		t.Fatal("cover with Redis down")
+	}
+}
+
+// TestContributorRoutesOnNodePort: `p2pnode --contributor` (desktop contributor screen) calls the gateway_url in
+// node.json, which is the attachment port. The contributor's own routes work there with the same token checks; the
+// admin contributor routes and every other API route stay off that port.
+func TestContributorRoutesOnNodePort(t *testing.T) {
+	ce := setupContrib(t, nil)
+	alice := ce.token("alice-np@example.org", accounts.ContributeScope)
+	do := func(method, path, cred string, body any) (int, string) {
+		var rd io.Reader
+		if body != nil {
+			b, _ := json.Marshal(body)
+			rd = bytes.NewReader(b)
+		}
+		req, _ := http.NewRequest(method, ce.node.URL+path, rd)
+		if cred != "" {
+			req.Header.Set("Authorization", "Bearer "+cred)
+		}
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b)
+	}
+	st, body := do("GET", "/v1/contributor/score", alice, nil)
+	eq(t, st, 200, "score on the node port: "+body)
+	st, body = do("POST", "/v1/contributor/challenge", alice, Map{})
+	eq(t, st, 200, "challenge on the node port: "+body)
+	var ch struct{ Challenge string }
+	_ = json.Unmarshal([]byte(body), &ch)
+	_, priv, _ := ed25519.GenerateKey(rand.Reader)
+	st, body = do("POST", "/v1/contributor/nodes", alice, contribProof(priv, acctGW, ch.Challenge))
+	eq(t, st, 200, "bind on the node port: "+body)
+	// SECURITY: no token, or a token without contribute, is refused there too (NIST IA-2, AC-3).
+	st, _ = do("GET", "/v1/contributor/score", "", nil)
+	eq(t, st, 401, "no token on the node port")
+	st, _ = do("GET", "/v1/contributor/score", ce.token("nocontrib-np@example.org"), nil)
+	eq(t, st, 403, "token without contribute on the node port")
+	ce.gw.fails.Success("127.0.0.1")
+	// SECURITY: admin contributor routes and other API routes are not served on the node port (AC-6).
+	for _, p := range []string{"/v1/admin/contributors", "/v1/models"} {
+		if st, _ := do("GET", p, adminKey, nil); st == 200 {
+			t.Fatalf("%s served on the node port", p)
+		}
 	}
 }

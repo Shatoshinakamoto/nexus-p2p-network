@@ -9,7 +9,7 @@
 - [x] Signed-plan verification (interface + policy; Ed25519 via libsodium, linked in the CMake build). The Go gateway signs plans in this format; shared vector `protocol/examples/plan-v1.txt` is verified in `test_runtime` (2026-11-08)
 - [x] ExecutionSession state machine
 - [x] Sequence/replay rules (CRC is accidental-corruption only)
-- [~] Cancellation (in-process Cancel frame handled; no network path yet)
+- [x] Cancellation: caller-initiated cancel on `StageHead` (`StageHeadConfig::cancel_requested`, checked between steps, sealed Cancel to the tail) and from the head binary (SIGINT/SIGTERM, `P2PHEAD1 CANCEL` on stdin), built 2026-12-12 (PRC-E-16, PRC-F-11); loopback and mTLS tests incl. slot release and either peer dropping. (Earlier note, now closed:) Left partial 2026-12-12: `StageHead::close` sends a sealed Cancel and the tail handles it, but no caller-initiated mid-generation cancel API or network test exists; PRC-E-16 (BUILD).
 - [x] Error taxonomy and Error frames on the wire (2026-11-08): u16 code, signed by the tail after the head's Open verified, unsigned 1-byte form before; see protocol/protocol-v0.2.md section 7
 - [ ] Token streaming event schema, resource-policy schema, more protocol examples
 
@@ -28,7 +28,7 @@
       response drift check as messages climb the ladder Closed 2026-12-12; called per rung by `climb_ladder` (`cluster_runtime.hpp`, blocks drifted responses, test `cluster_runtime`) since 2026-12-12. Remaining: no network transport between clusters exists yet, so the rungs are callbacks.
 - [ ] Control channel to gateway (Protobuf/gRPC)
 - [x] Local KV-cache ownership per stage (done 2026-11-23 via session slots, `p2p_stage_worker --sessions 1-16`, weights loaded once and one isolated KV cache per slot per stage; verified on RX 7900 XT Vulkan in `HistoryTest/runs/2026-11-23_110642Z_sharded_c685296`, `test_sharded` 156/156 + `test_mtls` 378/378, tail KV 18,874,368 bytes for 2 interleaved slots)
-- [ ] Token streaming, cancellation over network
+- [x] Token streaming, cancellation over network: per-token `on_token` hook, serve protocol `RUNS`/`TOKEN`, `--stream on`, cancel over the mTLS session (PRC-F-10, PRC-F-11, 2026-12-12). The gateway-to-caller HTTP leg for sharded sessions is not built.
 - [x] Tail-stage worker binary `p2p_stage_worker` (StageServer behind MtlsListener, 2026-11-02)
 - [x] Head-side binary or gateway integration that issues plans and drives `StageHead`: plan issuing done in the Go gateway (`POST /v1/admin/plans`) and the head binary `p2p_stage_head` (2026-11-08, tested with mock stages over loopback mTLS). Gateway integration done 2026-11-23: the gateway signs a plan per request for split models and the `p2pshard` node runs the head (docs/features/split-sessions.md). Long-running head done 2026-11-23 (`p2p_stage_head --mode serve`, p2pshard `head.mode` resident by default). Open: a real-model run on two machines Closed 2026-12-12; remaining work: PRC-D-01.
 - [x] Several concurrent sessions per worker: session slots, `p2p_stage_worker --sessions 1-16`, weights loaded once, one KV cache per slot (2026-11-23, features/sharded-inference.md "Session slots"). Open: batching several sessions into one graph.

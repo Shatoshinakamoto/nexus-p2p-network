@@ -1,0 +1,11 @@
+id: 2026-12-12_133847Z_gateway_c6873cf
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 1
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 173.5
+commit: c6873cf0b9b0e50ed72aafb7f630a8f62a05ea10
+machine: cloud

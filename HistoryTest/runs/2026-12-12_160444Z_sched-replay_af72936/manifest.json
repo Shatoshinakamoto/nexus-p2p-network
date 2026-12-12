@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "be39232dd24ca70adca296a238050f4c451ffa695d5d01665e16ce069a7cf9f3",
+   "size": 1341
+  },
+  "command.txt": {
+   "sha256": "12cadc4d69656eb40be57f8b836d59eb806457e15cbe7322391daaac060e8bed",
+   "size": 262
+  },
+  "environment.md": {
+   "sha256": "04ba2010ca238fad5d5bfa3266085c1ce59c775851f9dfc484e52fb5b4fe699f",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "18964968a96033455f4751fbed6b32c0b6313dd3ac9b7432fab2c1555e9dcec0",
+   "size": 291
+  },
+  "results/summary.txt": {
+   "sha256": "83d53b95eaae2c34c099bc28106a05d3d48224d1efc708215a4213bbc0feb552",
+   "size": 255
+  }
+ },
+ "previous": {
+  "manifest_sha256": "caaa7de48fa64e0f1c619da76a493dc32850e44a2af644ce3a4f1143e8e63aef",
+  "run_id": "2026-12-12_160443Z_scripts_af72936"
+ },
+ "run": {
+  "area": "sched-replay",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "af729368ac0d9061b6216c27ab3dbc6b1ae51c29",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T16:04:44Z",
+  "dirty": false,
+  "duration_s": 1.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_160444Z_sched-replay_af72936",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "sched-replay EV-1 + import boundaries",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

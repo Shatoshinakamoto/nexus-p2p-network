@@ -46,6 +46,8 @@ const (
 type HubRevocation struct {
 	Aud string `json:"aud"`
 	Sub string `json:"sub"`
+	// Sid, when set, is the pairwise session id: only that session's tokens are revoked (PRC-B-39).
+	Sid string `json:"sid,omitempty"`
 	At  int64  `json:"at"`
 }
 
@@ -119,7 +121,11 @@ func (s *Service) HubRevocations(since int64) ([]HubRevocation, bool) {
 				return out, true
 			}
 			// SECURITY: the pairwise subject, never the account id (CWE-359).
-			out = append(out, HubRevocation{Aud: a, Sub: s.Keys.PairwiseSubject(r.AccountID, a), At: r.At})
+			hr := HubRevocation{Aud: a, Sub: s.Keys.PairwiseSubject(r.AccountID, a), At: r.At}
+			if r.SessionID != "" {
+				hr.Sid = s.Keys.PairwiseSession(r.SessionID, a)
+			}
+			out = append(out, hr)
 		}
 	}
 	return out, false

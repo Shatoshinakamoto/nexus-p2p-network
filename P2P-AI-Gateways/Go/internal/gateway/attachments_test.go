@@ -137,7 +137,7 @@ func TestAttachmentLimits(t *testing.T) {
 }
 func TestChatWithAttachmentResolves(t *testing.T) {
 	e := setup(t, func(c *Config) { c.AttachmentDir = t.TempDir(); c.MaxAttachmentBytes = 1 << 20 })
-	key := e.userKey(1)
+	key := e.userKey(1000) // 1000 not 1: the pre-dispatch cap check (caps.go) refuses a request whose estimate cannot fit
 	content := []byte("attachment report")
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)

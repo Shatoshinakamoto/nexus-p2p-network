@@ -1,17 +1,17 @@
 P2P-AI UNIVERSAL ROADMAP - NUMERICAL CENSUS
 Index: docs/roadmap/UNIVERSAL-ROADMAP.md; generator: scripts/universal_roadmap_inventory.py
-Source documents: 36; problems: 0
+Source documents: 40; problems: 0
 
-ENTRIES_TOTAL = 1074
-DONE = 669
-PARTIAL = 106
-OPEN = 257
-DEFERRED = 5
-UNMARKED = 37
-NOT_DONE = 405
-DONE_PERCENT_OF_ENTRIES = 62.3
-CHECKBOX_ENTRIES = 715
-TABLE_STATUS_ROWS = 359
+ENTRIES_TOTAL = 1212
+DONE = 819
+PARTIAL = 18
+OPEN = 331
+DEFERRED = 6
+UNMARKED = 38
+NOT_DONE = 393
+DONE_PERCENT_OF_ENTRIES = 67.6
+CHECKBOX_ENTRIES = 845
+TABLE_STATUS_ROWS = 367
 
 These numbers count source entries, NOT distinct engineering work.
 Entries can overlap across documents, be nested, recurring or blocked on hardware.
@@ -19,32 +19,32 @@ Entries can overlap across documents, be nested, recurring or blocked on hardwar
 Regenerate with: python3 scripts/universal_roadmap_inventory.py
 
 BY CATEGORY
-Brainstorm and experiments: total=54; done=12; partial=2; open=29; deferred=0; unmarked=11
-Contributor template: total=33; done=14; partial=1; open=18; deferred=0; unmarked=0
-Design status: total=18; done=10; partial=5; open=0; deferred=1; unmarked=2
-Distributed (sharded) runtime: total=43; done=35; partial=1; open=7; deferred=0; unmarked=0
-Embodied network: total=26; done=5; partial=16; open=3; deferred=0; unmarked=2
-Feature designs: total=70; done=58; partial=1; open=2; deferred=0; unmarked=9
+Brainstorm and experiments: total=54; done=13; partial=1; open=29; deferred=0; unmarked=11
+Contributor template: total=33; done=15; partial=0; open=18; deferred=0; unmarked=0
+Design status: total=25; done=21; partial=0; open=1; deferred=1; unmarked=2
+Distributed (sharded) runtime: total=43; done=37; partial=0; open=6; deferred=0; unmarked=0
+Embodied network: total=27; done=18; partial=5; open=1; deferred=0; unmarked=3
+Feature designs: total=70; done=59; partial=0; open=2; deferred=0; unmarked=9
 Historical: total=10; done=3; partial=0; open=7; deferred=0; unmarked=0
-Master to-do: total=227; done=167; partial=12; open=47; deferred=1; unmarked=0
-Owner goals 2026-12-05: total=30; done=8; partial=15; open=6; deferred=1; unmarked=0
-Partial-row closure: total=124; done=36; partial=0; open=87; deferred=1; unmarked=0
-Release: total=25; done=13; partial=11; open=0; deferred=0; unmarked=1
-Requirements: total=54; done=39; partial=12; open=1; deferred=0; unmarked=2
-Restructure: total=35; done=26; partial=3; open=1; deferred=0; unmarked=5
-Security: total=62; done=47; partial=3; open=9; deferred=0; unmarked=3
-Test ladder and release gates: total=260; done=195; partial=24; open=40; deferred=1; unmarked=0
+Master to-do: total=227; done=178; partial=1; open=47; deferred=1; unmarked=0
+Owner goals 2026-12-05: total=30; done=20; partial=3; open=6; deferred=1; unmarked=0
+Partial-row closure: total=254; done=90; partial=0; open=163; deferred=1; unmarked=0
+Release: total=25; done=19; partial=5; open=0; deferred=0; unmarked=1
+Requirements: total=54; done=50; partial=1; open=1; deferred=0; unmarked=2
+Restructure: total=35; done=28; partial=0; open=1; deferred=1; unmarked=5
+Security: total=62; done=50; partial=0; open=9; deferred=0; unmarked=3
+Test ladder and release gates: total=260; done=217; partial=2; open=40; deferred=1; unmarked=0
 Test plans: total=3; done=1; partial=0; open=0; deferred=0; unmarked=2
 
 BY SOURCE DOCUMENT
-NEXT_TODO.md: total=260; done=195; partial=24; open=40; deferred=1; unmarked=0
+NEXT_TODO.md: total=260; done=217; partial=2; open=40; deferred=1; unmarked=0
 P2P-AI-Distributed/CPP/docs/THREAT-MODEL.md: total=16; done=16; partial=0; open=0; deferred=0; unmarked=0
-P2P-AI-Distributed/CPP/docs/TODO.md: total=43; done=35; partial=1; open=7; deferred=0; unmarked=0
-docs/MASTER-TODO.md: total=227; done=167; partial=12; open=47; deferred=1; unmarked=0
-docs/REQUIREMENTS_TRACEABILITY.md: total=54; done=39; partial=12; open=1; deferred=0; unmarked=2
-docs/SECURITY.md: total=33; done=14; partial=1; open=18; deferred=0; unmarked=0
-docs/architecture.md: total=3; done=1; partial=0; open=0; deferred=0; unmarked=2
-docs/brainstorm/01-runtime-math-and-throughput.md: total=9; done=1; partial=1; open=3; deferred=0; unmarked=4
+P2P-AI-Distributed/CPP/docs/TODO.md: total=43; done=37; partial=0; open=6; deferred=0; unmarked=0
+docs/MASTER-TODO.md: total=227; done=178; partial=1; open=47; deferred=1; unmarked=0
+docs/REQUIREMENTS_TRACEABILITY.md: total=54; done=50; partial=1; open=1; deferred=0; unmarked=2
+docs/SECURITY.md: total=33; done=15; partial=0; open=18; deferred=0; unmarked=0
+docs/architecture.md: total=10; done=7; partial=0; open=1; deferred=0; unmarked=2
+docs/brainstorm/01-runtime-math-and-throughput.md: total=9; done=2; partial=0; open=3; deferred=0; unmarked=4
 docs/brainstorm/04-nexus-integration-and-engine-routing.md: total=4; done=0; partial=1; open=1; deferred=0; unmarked=2
 docs/brainstorm/07-tool-only-nodes-and-sync.md: total=6; done=3; partial=0; open=0; deferred=0; unmarked=3
 docs/brainstorm/13-barebone-sandboxed-node.md: total=9; done=6; partial=0; open=2; deferred=0; unmarked=1
@@ -54,22 +54,26 @@ docs/features/files-workspaces-agents-mcp-design.md: total=15; done=15; partial=
 docs/features/git-commit-tool.md: total=3; done=2; partial=0; open=1; deferred=0; unmarked=0
 docs/features/master-gateway-design.md: total=6; done=4; partial=0; open=0; deferred=0; unmarked=2
 docs/features/node-net-compose-desktop-design.md: total=6; done=5; partial=0; open=0; deferred=0; unmarked=1
-docs/features/tool-capability-plan.md: total=16; done=13; partial=1; open=1; deferred=0; unmarked=1
+docs/features/tool-capability-plan.md: total=16; done=14; partial=0; open=1; deferred=0; unmarked=1
 docs/features/universal-accounts-design.md: total=3; done=0; partial=0; open=0; deferred=0; unmarked=3
 docs/files/mcp-toolkits.md: total=20; done=19; partial=0; open=0; deferred=0; unmarked=1
 docs/history/p2p-ai-model-network/TODO.md: total=10; done=3; partial=0; open=7; deferred=0; unmarked=0
-docs/production-readiness.md: total=12; done=1; partial=11; open=0; deferred=0; unmarked=0
-docs/protocol-and-api.md: total=11; done=9; partial=2; open=0; deferred=0; unmarked=0
+docs/production-readiness.md: total=12; done=7; partial=5; open=0; deferred=0; unmarked=0
+docs/protocol-and-api.md: total=11; done=11; partial=0; open=0; deferred=0; unmarked=0
 docs/release-variants.md: total=13; done=12; partial=0; open=0; deferred=0; unmarked=1
-docs/restructure/NEXUS-NODES-RESTRUCTURE.md: total=35; done=26; partial=3; open=1; deferred=0; unmarked=5
-docs/roadmap/EMBODIED-NETWORK-PLAN.md: total=26; done=5; partial=16; open=3; deferred=0; unmarked=2
-docs/roadmap/OWNER-GOALS-2026-12-05.md: total=30; done=8; partial=15; open=6; deferred=1; unmarked=0
+docs/restructure/NEXUS-NODES-RESTRUCTURE.md: total=35; done=28; partial=0; open=1; deferred=1; unmarked=5
+docs/roadmap/EMBODIED-NETWORK-PLAN.md: total=27; done=18; partial=5; open=1; deferred=0; unmarked=3
+docs/roadmap/OWNER-GOALS-2026-12-05.md: total=30; done=20; partial=3; open=6; deferred=1; unmarked=0
 docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md: total=26; done=4; partial=0; open=22; deferred=0; unmarked=0
-docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md: total=69; done=23; partial=0; open=45; deferred=1; unmarked=0
-docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md: total=19; done=4; partial=0; open=15; deferred=0; unmarked=0
+docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md: total=70; done=27; partial=0; open=42; deferred=1; unmarked=0
+docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md: total=19; done=7; partial=0; open=12; deferred=0; unmarked=0
 docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-D.md: total=10; done=5; partial=0; open=5; deferred=0; unmarked=0
-docs/security-model.md: total=10; done=3; partial=3; open=1; deferred=0; unmarked=3
+docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-E.md: total=27; done=8; partial=0; open=19; deferred=0; unmarked=0
+docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md: total=49; done=20; partial=0; open=29; deferred=0; unmarked=0
+docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md: total=37; done=15; partial=0; open=22; deferred=0; unmarked=0
+docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md: total=16; done=4; partial=0; open=12; deferred=0; unmarked=0
+docs/security-model.md: total=10; done=6; partial=0; open=1; deferred=0; unmarked=3
 docs/security/audit-2026-12-05.md: total=26; done=19; partial=0; open=7; deferred=0; unmarked=0
 docs/security/history-scan-2026-12-05.md: total=10; done=9; partial=0; open=1; deferred=0; unmarked=0
 docs/testing/two-host-tls-test-plan.md: total=3; done=1; partial=0; open=0; deferred=0; unmarked=2
-docs/universal-architecture.md: total=4; done=0; partial=3; open=0; deferred=1; unmarked=0
+docs/universal-architecture.md: total=4; done=3; partial=0; open=0; deferred=1; unmarked=0

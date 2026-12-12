@@ -359,6 +359,10 @@ services:
       # ADR-037 P3 (setup.sh --node-role): both (default), models (inference only) or tools (sandbox and copies only;
       # it never asks Ollama). The node enforces it itself and reports it to the gateway.
       P2P_NODE_ROLE: ${P2P_NODE_ROLE:-both}
+      # ADR-048 A7 (setup.sh writes both with the bundled Ollama): max_concurrent_jobs follows the Ollama answer slots
+      # (OLLAMA_NUM_PARALLEL, 1 to 64, checked by the node). Empty/0 = off. No security effect: it only sizes a queue.
+      P2P_NODE_CONCURRENCY_FROM_OLLAMA: ${P2P_NODE_CONCURRENCY_FROM_OLLAMA:-0}
+      OLLAMA_NUM_PARALLEL: ${P2P_OLLAMA_NUM_PARALLEL:-}
       # ADR-037 P4 (setup.sh --serve-public-network): 1 runs requests from the public network; 0 (default) refuses them.
       P2P_NODE_SERVE_PUBLIC_NETWORK: ${P2P_NODE_SERVE_PUBLIC_NETWORK:-0}
       # Own gateway: /gateway/ca.pem (the local CA's public certificate). Remote: the operator's CA, if any.

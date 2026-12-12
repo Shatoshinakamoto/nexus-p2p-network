@@ -255,10 +255,13 @@ type replicaRelay struct {
 	key []byte // HMAC key (relayKey)
 
 	// syncMu serializes syncOnce (the loop and tests), so two refreshes never build the same entry twice.
-	syncMu    sync.Mutex
-	mu        sync.Mutex
-	calls     map[string]*relayCall // job -> call (caller side)
-	remote    map[string]*remoteNode
+	syncMu sync.Mutex
+	mu     sync.Mutex
+	calls  map[string]*relayCall // job -> call (caller side)
+	remote map[string]*remoteNode
+	// digests is each relayed peer's advertised loaded models (name -> digest), for the home-less dispatch
+	// (shared_node_failover.go, PRC-B-01a), which pins the digest itself. Replaced whole on each apply.
+	digests   map[string]map[string]string
 	published map[string]bool   // peers this replica advertised on the last tick
 	serving   map[string]func() // job -> cancel (home side)
 	lastRead  time.Time         // last successful advert read
@@ -655,12 +658,18 @@ func (rl *replicaRelay) apply(ads map[string]*relayAdvert) {
 	}
 	rl.mu.Unlock()
 	next := map[string]*remoteNode{}
+	digests := map[string]map[string]string{}
 	for peer, ad := range want {
 		sig := advertSig(ad)
 		loaded := make([]LoadedModel, 0, len(ad.Loaded))
+		dg := map[string]string{}
 		for _, m := range ad.Loaded {
 			loaded = append(loaded, LoadedModel{Name: m.Name, Digest: m.Digest, GB: m.GB})
+			if m.Digest != "" {
+				dg[m.Name] = m.Digest
+			}
 		}
+		digests[peer] = dg
 		if old := cur[peer]; old != nil {
 			present := rl.g.Reg.Present(old.n)
 			if present && old.sig == sig && old.replica == ad.Replica && old.homeID == ad.ID {
@@ -699,7 +708,29 @@ func (rl *replicaRelay) apply(ads map[string]*relayAdvert) {
 	}
 	rl.mu.Lock()
 	rl.remote = next
+	rl.digests = digests
 	rl.mu.Unlock()
+}
+
+// remoteDigest returns the digest a relayed peer advertised for model ("" when it has none), with the same name
+// aliases as digestFor.
+func (rl *replicaRelay) remoteDigest(peer, model string) string {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+	dg := rl.digests[peer]
+	for _, c := range []string{model, model + ":latest", strings.TrimSuffix(model, ":latest")} {
+		if d := dg[c]; d != "" {
+			return d
+		}
+	}
+	return ""
+}
+
+// remotePresent reports whether peer is routed here as a relayed node (a fresh advert from its holder).
+func (rl *replicaRelay) remotePresent(peer string) bool {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+	return rl.remote[peer] != nil
 }
 
 // ---------------------------------------------------------------------------------------------------------------
