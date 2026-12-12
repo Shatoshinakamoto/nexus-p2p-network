@@ -1,3 +1,13 @@
+## 2026-12-12 - docker-p2p smoke: unknown-model check matches the gateway; --no-pull finds Ollama 0.40 manifests (PC findings, Docker Desktop)
+
+### Fixed
+- `deploy/smoke.py` expected `404 model_not_found` for an unknown model, but a gateway without a model catalog answers a retryable `503 no_capacity` by design: it cannot tell a model that never existed from one whose only node is briefly gone (federation member out of quota, node backend restarting). The check now accepts exactly 404 `model_not_found` (with a catalog) or 503 `no_capacity` (without), so `--e2e-check` is no longer skipped. The gateway is unchanged.
+- `scripts/p2p.py docker-p2p --no-pull` looked only under `manifests/registry.ollama.ai`; Ollama 0.40.22 on Windows writes `manifests-v2/ollama.com`. Both layouts are searched now (error lists every path tried) and the copy is written in the layout the stack's Ollama reads. [p2p-docker-smoke](commands/p2p-docker-smoke.md)
+
+## Fixed
+- Gateway: a chat for a model that no registered node at the request's trust level lists answered `503 no_capacity` (retryable) when no model catalog was set; it now answers `404 model_not_found`, as with a catalog and as the docker-p2p smoke expects. A model that a busy, draining, quarantined or offline node lists stays 503 (`internal/gateway/model_known.go`, tests `TestKnowsModelTrustAndState`, `TestUnknownModelIs404WithoutCatalog`). [gateway-scheduler](features/gateway-scheduler.md)
+- `scripts/p2p.py docker-p2p --no-pull` looked only under `manifests/registry.ollama.ai`; Ollama 0.40.22 on Windows writes `manifests-v2/ollama.com`. Both layouts are searched now and the copy is written in the layout the stack's Ollama reads. [p2p-docker-smoke](commands/p2p-docker-smoke.md)
+
 ## 2026-12-12 - ENW-10 measured: commons skills for small models
 
 ### Added

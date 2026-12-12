@@ -813,9 +813,9 @@ class NoPullSeedTests(unittest.TestCase):
     """docker-p2p --no-pull (copy the model from a local Ollama models folder; docs/commands/p2p-docker-smoke.md)."""
 
     def make_models(self, root: Path, name=("registry.ollama.ai", "library", "granite4"), tag="3b",
-                    digests=None) -> Path:
+                    digests=None, manifests_root="manifests") -> Path:
         digests = digests or ["sha256:" + "a" * 64, "sha256:" + "b" * 64]
-        manifest = root / "manifests" / Path(*name) / tag
+        manifest = root / manifests_root / Path(*name) / tag
         manifest.parent.mkdir(parents=True)
         manifest.write_text(json.dumps({"config": {"digest": digests[0]},
                                         "layers": [{"digest": d} for d in digests[1:]]}), encoding="utf-8")
@@ -829,7 +829,26 @@ class NoPullSeedTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_models(Path(tmp))
             self.assertEqual(P2P.model_manifest_files(root, "granite4:3b"),
-                             ("registry.ollama.ai/library/granite4", "3b", ["sha256-" + "a" * 64, "sha256-" + "b" * 64]))
+                             ("registry.ollama.ai/library/granite4", "3b", ["sha256-" + "a" * 64, "sha256-" + "b" * 64],
+                              "manifests/registry.ollama.ai/library/granite4/3b"))
+
+    def test_ollama_040_manifests_v2_layout_is_found(self):
+        # PC run 2026-12-12: Ollama 0.40.22 on Windows writes manifests-v2/ollama.com/...; the copy still
+        # lands in the registry.ollama.ai layout the stack's Ollama reads.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_models(Path(tmp), name=("ollama.com", "library", "qwen2.5"), tag="0.5b",
+                                    manifests_root="manifests-v2")
+            self.assertEqual(P2P.model_manifest_files(root, "qwen2.5:0.5b"),
+                             ("registry.ollama.ai/library/qwen2.5", "0.5b", ["sha256-" + "a" * 64, "sha256-" + "b" * 64],
+                              "manifests-v2/ollama.com/library/qwen2.5/0.5b"))
+
+    def test_missing_model_error_names_every_layout_tried(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_models(Path(tmp))
+            with self.assertRaises(ValueError) as cm:
+                P2P.model_manifest_files(root, "other:1b")
+            for rel in ("manifests-v2/ollama.com/library/other/1b", "manifests/registry.ollama.ai/library/other/1b"):
+                self.assertIn(rel, str(cm.exception))
 
     def test_namespaced_and_default_tag(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -895,6 +914,7 @@ class NoPullSeedTests(unittest.TestCase):
         # The script is the fixed text; the paths come after it as separate arguments.
         i = copy.index(P2P.SEED_SCRIPT)
         self.assertEqual(copy[i + 1:], ["sh", "registry.ollama.ai/library/granite4", "3b",
+                                        "manifests/registry.ollama.ai/library/granite4/3b",
                                         "sha256-" + "a" * 64, "sha256-" + "b" * 64])
         self.assertIn("sha256sum -c", P2P.SEED_SCRIPT)
         self.assertEqual(calls[1][-4:], ["ollama", "run", "granite4:3b", "Reply with exactly: ready"])

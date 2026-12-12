@@ -1,3 +1,12 @@
+## 2026-12-12 - --no-pull manifest lookup in the Ollama 0.40 layout
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-22, CWE-59, CWE-78
+- **Severity:** low (functional fix; no exposure)
+- **Affected:** scripts/p2p.py (`model_manifest_files`, `SEED_SCRIPT`, `seed_model`)
+- **What changed:** two fixed manifest folders and hosts (constants, never input) are searched; the found relative path reaches the copy container as a separate argument, never through a shell string; all name parts stay allow-listed.
+- **Why it is secure now:** path parts allow-listed (CWE-22), symlinked manifests/blobs refused (CWE-59), argv only (CWE-78), blob digests still checked inside the container (NIST SI-7).
+- **Verification:** `python3 -I scripts/test_p2p_runner.py` 84 OK; HistoryTest run in the follow-up commit.
+
 ## 2026-12-12 — Refused-body drain bound raised to the listener's body cap
 - **Type:** hardening (availability)
 - **CVE / CWE / advisory:** none; CWE-400 / CWE-770 bounds kept
