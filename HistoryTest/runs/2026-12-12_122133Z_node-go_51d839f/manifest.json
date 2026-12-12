@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "26b269ec8c62afbcb937787d94122dbe60ab1aba9f58b9830fbe2c65bce0829a",
+   "size": 1623
+  },
+  "command.txt": {
+   "sha256": "6063e00dbe3f36d784d28c69105a8a07819cbba04a5276aefe8251782bc9a5a3",
+   "size": 213
+  },
+  "environment.md": {
+   "sha256": "912d171d10ebe05647e676de5515ea3f06fc39b6c58351bf1c2f1ddb4b46f901",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "e7b4728a8a69ec3042932367eaba5ff35b13b8a72d84aa7db3183973cccfd629",
+   "size": 46
+  },
+  "results/summary.txt": {
+   "sha256": "ea3d603e8e236eb3677d3646d571cb593a9c10e04bd08c40f4437ac10d8aefd9",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1dc228e864be888101d693a75cfa757980de85e9d4583f1a01ab540f6045b95e",
+  "run_id": "2026-12-12_122111Z_labartex_51d839f"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/artex-engine-179707757131193",
+  "collected_utc": "",
+  "commit": "51d839fae5a985c95a080ec58aaeb6abb0e27a98",
+  "count_unit": "",
+  "date_utc": "2026-12-12T12:21:33Z",
+  "dirty": false,
+  "duration_s": 7.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_122133Z_node-go_51d839f",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "offline-security-lab thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Nodes cross-OS build after ARTEX engine increment 1",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

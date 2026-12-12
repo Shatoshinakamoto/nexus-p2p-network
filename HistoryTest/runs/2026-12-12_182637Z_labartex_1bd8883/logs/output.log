@@ -1,0 +1,50 @@
+2026/12/12 18:26:40 stand-in broker ready, model qwen2.5:3b
+
+2026/12/12 18:26:43 p2plab-artex: inference bridge on 127.0.0.1:45371 (mode static)
+The files belonging to this database system will be owned by user "p2psandbox".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+fixing permissions on existing directory /work/pgdata ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /work/pgdata -l logfile start
+
+waiting for server to start....2026-12-12 18:26:44.238 UTC [25] LOG:  starting PostgreSQL 15.19 (Debian 15.19-0+deb12u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+2026-12-12 18:26:44.238 UTC [25] LOG:  listening on Unix socket "/work/artex-pg/.s.PGSQL.5432"
+2026-12-12 18:26:44.240 UTC [28] LOG:  database system was shut down at 2026-12-12 18:26:44 UTC
+2026-12-12 18:26:44.243 UTC [25] LOG:  database system is ready to accept connections
+ done
+server started
+2026/12/12 18:26:44 [artex] 2026/12/12 18:26:44 INFO [config] snapshot {"version":"dev","config_file":"/config.json","config_file_found":false,"pg_dsn":"postgres://%2A%2A%2A%2A@/artex?host=/work/artex-pg\u0026sslmode=disable","pg_dsn_source":"environment variable ARTEX_PG_DSN","data_dir":"/work/artex-data","skill_dir":"/work/artex-state/skills","key_dir":"/work/artex-state/keys","addr":"127.0.0.1:8787","proxy":"","noise_profile":"off","untrusted_boundary":true,"trusted_proxies":[]}
+2026/12/12 18:26:44 [artex] 2026/12/12 18:26:44 [exec] same-uid isolation unavailable: the server is not root, so it cannot start agent processes as another user; agent processes run with the server's identity
+2026/12/12 18:26:44 [artex] 2026/12/12 18:26:44 ERROR [config] enforce isolation failed err="agent isolation self-test failed: agent processes run with the server's identity: the privilege drop is off (the server is not root, or -exec-uid is negative). Startup is fail-closed: fix the isolation error above, or set ARTEX_ALLOW_UNISOLATED=1 (or pass -dev-insecure-no-isolation) for explicit development-only opt-out"
+p2plab-artex: start artex: ARTEX exited or closed its log before printing a setup token (see its [artex] lines)
+== p2plab exit code 1
+ls: cannot access '/work/out': No such file or directory
+/work:
+total 0
+drwxrwxrwx.  6 root       root 120 Dec 12 18:26 .
+drwxr-xr-x.  1 root       root  17 Dec 12 18:26 ..
+drwxr-xr-x.  4 p2psandbox p2p   80 Dec 12 18:26 artex-data
+drwxr-xr-x.  2 p2psandbox p2p   80 Dec 12 18:26 artex-pg
+drwxr-xr-x.  4 p2psandbox p2p   80 Dec 12 18:26 artex-state
+drwx------. 19 p2psandbox p2p  520 Dec 12 18:26 pgdata
+== broker log
+2026/12/12 18:26:40 stand-in broker ready, model qwen2.5:3b
+

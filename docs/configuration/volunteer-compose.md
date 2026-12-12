@@ -273,13 +273,31 @@ Two services:
 - `p2p-node-lab`: a second node of this volunteer (name `<P2P_NODE_NAME>-lab`, its own identity key in the volume
   `node_lab_data`), the same image and hardening as `p2p-node`, connected to the runner through the volume
   `lab_sandbox_sock`. It also serves the chat-only model broker on `lab_infer_sock` (so a lab engine can use a local
-  model with no network of its own) and reaches Ollama (network `backend`) for it; the lab runner never does.
+  model with no network of its own) and reaches Ollama (network `backend`) for it; the lab runner never does. In
+  profiles `[offline-lab, offline-lab-artex]`, so it serves whichever runner is up.
+
+**ARTEX runner (profile `offline-lab-artex`, ADR-063 §8.3.3).** An alternative runner `lab-sandbox-artex`, built from
+`deploy/Dockerfile.sandbox.lab-artex-debian12`, runs the arm's-length ARTEX engine. Enable **either** `offline-lab`
+**or** `offline-lab-artex`, never both (they share the job socket). It keeps the same no-network seal and canaries,
+but ARTEX must run as root to isolate its own agents, so this runner is **container-root under a user namespace**
+(run it under rootless Podman): `cap_drop: ALL` then only `SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL`
+added, `no-new-privileges` kept on, `network_mode: none`, read-only root with a tmpfs `/work`. The driver drops
+PostgreSQL to the non-root `postgres` user and lets ARTEX drop its agents (mode A). Mode B
+(`P2P_LAB_ARTEX_ALLOW_UNISOLATED`) is a developer-only local switch and is **not** set here. It passes the
+compose-hardening check ([commands/compose-hardening-check.md](../commands/compose-hardening-check.md)).
+
+Its own variables (besides the shared `P2P_LAB_*` below): `P2P_LAB_ARTEX_IMAGE` (default
+`p2p-ai/sandbox:lab-artex-debian12`), `P2P_LAB_ARTEX_IMAGE_DIGEST`, `P2P_LAB_ARTEX_MEM_GB` (default `4`),
+`P2P_LAB_ARTEX_CPUS` (default `2`), `P2P_LAB_ARTEX_WORK_MB` (default `6144`), `P2P_LAB_ARTEX_MAX_WALL_S` (default
+`1800`). ARTEX needs a model, so set `P2P_LAB_INFER_SOCKET` (the broker). There is **no** compose variable for mode B:
+a developer who needs it sets `P2P_LAB_ARTEX_ALLOW_UNISOLATED=1` on the runner by hand on their own machine.
 
 | Key | Type | Default | Allowed | Required | Description | Security |
 |---|---|---|---|---|---|---|
 | `P2P_LAB_IMAGE` | image | `p2p-ai/sandbox:lab-debian12` | an image name, best with `@sha256:` | no | the lab runner's image | pin by digest in production (CIS Docker 4.2) |
 | `P2P_LAB_IMAGE_DIGEST` | digest | empty | `sha256:` and 64 hex | no | the digest the runner reports | lets the gateway check the tool claims (CWE-345) |
 | `P2P_LAB_ENGINES` | list | `native` | `native`, `artex` (comma list) | no | engines this runner may use; the gateway's own allow-list caps it | ARTEX opt-in, arm's-length |
+| `P2P_LAB_ARTEX_MODE` | enum | `dynamic` | `dynamic`, `static` | no | run mode for the `artex` engine (rejected unless `artex` is in `P2P_LAB_ENGINES`); `dynamic` runs ARTEX + your app on loopback, `static` reviews source only | mode is attested, never chosen by a job; both run only inside the no-egress envelope (ADR-063 §8.3.2) |
 | `P2P_LAB_INFER_MODEL` | model tag | first of `P2P_NODE_MODELS` | one model tag, no comma, no `//` | no | the model the broker answers with | a single local model only (CWE-20) |
 | `P2P_LAB_INFER_SOCKET` | path | `/run/p2p-lab-infer/infer.sock` | absolute path ≤ 100 bytes | no | the broker socket (runner connects, node serves); empty disables model triage | chat only (CWE-918) |
 | `P2P_LAB_CANARY_PORTS` | list | `11434,8080,8000,7400,3000` | comma list of ports 1–65535 | no | host-loopback ports the egress canaries must find closed | fails the job if any is reachable (NIST SI-6) |

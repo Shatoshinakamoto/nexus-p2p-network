@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "78414fa88569efb0123745cda55e68b4426c2e0eac5edc7a4e49609cf869fd65",
+   "size": 1986
+  },
+  "artifacts/main.go": {
+   "sha256": "331d71bc90eb02bafa2f440e41220740f0c76b4f8de5f1e978e9a4db834c8b7a",
+   "size": 5546
+  },
+  "artifacts/smoke_inc5.py": {
+   "sha256": "68932798d2acf8901bb6d571031ab86dbe3f431eff2bc6bb343acc33082ddaa3",
+   "size": 6920
+  },
+  "command.txt": {
+   "sha256": "153f78c8f141e5f2cfc5a893ae23ce7c0332ca3677e33a6c4ae5d55888559b7a",
+   "size": 313
+  },
+  "environment.md": {
+   "sha256": "9837eacc18cc1a4d731cf133029ca2a33749e6d9d053633b32b62aefa13ad5a6",
+   "size": 208
+  },
+  "logs/output.log": {
+   "sha256": "46500665d015655aed132c09e05656d52e925ac401040932c3df04b7f5d46fbd",
+   "size": 226380
+  },
+  "results/summary.txt": {
+   "sha256": "edf642030c21cdc611f2f6905a9fbe880e7323e55bc27be3c90fd4a6cd7f629f",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e8f436506c7ec48b2a67fc0c55864d1f7473e49686e3b990b5c678ea95408a6d",
+  "run_id": "2026-12-12_201512Z_labartex_761e338"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "720",
+  "collected_utc": "",
+  "commit": "761e338debc843e52f2f963d7d6c0b5eab8ffffb",
+  "count_unit": "",
+  "date_utc": "2026-12-12T20:16:48Z",
+  "dirty": false,
+  "duration_s": 306.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_201648Z_labartex_761e338",
+  "kind": "e2e",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "password": 1
+   }
+  },
+  "requested_by": "ADR-063 increment 5 PC validation",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Mode A, unchanged increment 5 image, static, qwen2.5-coder:7b, 300 s, second run",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

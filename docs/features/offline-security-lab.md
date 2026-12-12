@@ -71,7 +71,7 @@ flowchart LR
 | Model broker used as a network side-channel | Broker accepts chat messages only (allow-list: `messages`, `max_tokens`; roles `system`/`user`/`assistant`; no tools, URLs or file refs), rate-limited, one at a time; the runner has no route to Ollama | OWASP LLM01/LLM05, CWE-770 |
 | Secrets / source leaked in the report or to the model | Report redacts secret-like strings (CWE-532) and escapes markup (CWE-79); model triage sends rule ids and counts only, never source | CWE-532, CWE-200, CWE-79 |
 | Resource exhaustion | Per-lab wall-clock cap, per-key per-day cap, memory/CPU/pids/disk limits | CWE-400, CWE-770, CIS Docker 5.10/5.11/5.28 |
-| ARTEX (AGPL) license contamination | ARTEX is never vendored; it is an arm's-length separate image behind an opt-in engine flag; the shared verify code is the small public `labattest` package | license hygiene, SLSA |
+| ARTEX (AGPL-3.0) license contamination | The public ARTEX (`BaaRai/ARTEX`, continuation of `Autumn-27/ARTEX`) is **AGPL-3.0** (verified 2026-12-09). It is never vendored or linked; it runs as an arm's-length, digest-pinned separate image behind an opt-in engine flag, with source/licence/notices shipped and modifications published — see design [§8.3.1](offline-security-lab-design.md#831-artex-license-compliance-agpl-30). The shared verify code is the small public `labattest` package | AGPL-3.0, license hygiene, SLSA |
 
 Standards applied overall: NIST SSDF (PS, PW, RV), NIST SP 800-53 (AC-4, AC-6, AU-10, CM-7, SC-7, SC-12, SI-6),
 OWASP ASVS V1/V5/V13, OWASP API Security (unrestricted resource consumption, SSRF), CWE Top 25
@@ -151,7 +151,46 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
 - The lab model broker needs the lab node to reach Ollama; with `--node-role tools` (no Ollama) there is no model
   triage step. Labs still run and report.
 - The built-in scanner is a pattern scanner (RE2), not a full SAST engine; `gosec` covers Go; `semgrep`/`bandit`
-  cover more when layered in. ARTEX (autonomous) is a planned follow-up (design section 8), opt-in and arm's-length.
+  cover more when layered in. ARTEX (autonomous, the public AGPL-3.0 `BaaRai/ARTEX`, now forked to
+  `Shatoshinakamoto/ARTEX`) is being built as an opt-in, arm's-length engine with three capabilities as a setting —
+  `dynamic` (default: ARTEX + your app on loopback), `static` (source review), and native-only (no ARTEX) — see design
+  [§8.3.2](offline-security-lab-design.md#832-artex-run-modes-all-three-as-settings-dynamic-is-the-default). **What is
+  built so far (code, cloud-unit-tested):** the run-mode settings/attestation plumbing, the loopback broker→OpenAI
+  bridge, the ARTEX API client/finding-converter/driver and env hardening (`internal/labartex`), the `p2plab-artex`
+  image entry ([command page](../commands/p2plab-artex.md)), and the ARTEX lab image Dockerfile
+  (`deploy/Dockerfile.sandbox.lab-artex-debian12`, fork pinned by commit, AGPL source/licence shipped). The PC image
+  smoke found ARTEX refuses to start unless it can isolate its own agents as root, so (increment 3, Pheonix's choice)
+  it now runs as **mode A** by default — container-root under a user namespace with only setuid-drop capabilities,
+  `no-new-privileges` kept on, no network, PostgreSQL dropped to a non-root user — with **mode B**
+  (`P2P_LAB_ARTEX_ALLOW_UNISOLATED=1`, ARTEX's isolation off) a **developer local-test only** switch, never a job
+  field or a public-network feature. The bridge also now carries ARTEX's tool calls (best-effort prompted
+  tool-calling; the broker stays chat-only), and `static`/`dynamic` modes tell agents to read the source via the
+  shell tool. The image and compose profile pass the Dockerfile-pin and compose-hardening checks. A first PC run
+  (increment 4) found and fixed the remaining mode-A blocker: ARTEX's isolation self-test needs the database to be
+  unreachable by an unprivileged agent, so the PostgreSQL socket/data dirs are now forced to `0700` and the DB uses
+  **scram-sha-256 password auth** (not trust) with a UTF-8 locale. Reports are now **fail-closed**: an errored,
+  failed or timed-out run is written but marked `incomplete` (warning banner in `report.md`, SARIF
+  `executionSuccessful=false`) and exits non-zero, so a failed scan can never read as clean. **PC-verified
+  (increments 4–5):** under mode A ARTEX passes its isolation self-test on the password DB, starts, authenticates,
+  and its agents drive a task through the JSON tool-calling bridge — `qwen2.5-coder:7b` read a sample app via the
+  shell tool and recorded a real high-severity SQL-injection, and partial findings export to `findings.json` + SARIF
+  + `report.md` at the time limit. ARTEX is therefore runnable as a lab engine, and still off by default. **Still
+  not verified by a full PC run:** the end-to-end gateway→node→lab-runner container path with canaries, and a task
+  that ends by itself before the time limit.
+  Its AGPL-3.0 compliance and the no-network/no-Docker-socket (degraded `ARTEX_SANDBOX=off`) hardening are in design
+  [§8.3 / §8.3.1 / §8.3.3](offline-security-lab-design.md#83-artex-engine-l1-allowed-build-in-progress).
+- ARTEX `dynamic` mode **runs your app** inside the sealed container (the native engine never runs your code); it is
+  contained by the no-egress seal and the pre/post canaries, an accepted trade recorded in the security log. The lab
+  broker is **chat-only**, so an engine that relies on native tool-calling may degrade over it.
+- **Model quality drives ARTEX's results.** The bridge carries tool calls as prompted JSON over the chat-only broker,
+  so a small local model can stall — in PC increment 5 `qwen2.5-coder:7b` repeated a `wait` call ARTEX rejects
+  instead of reporting, and did not reproduce the SQL-injection a scripted driver did. For useful ARTEX findings,
+  point the lab broker at a stronger tool-calling model (`P2P_LAB_ARTEX_INFER_MODEL`); a weak model does not make a
+  target "clean" — a run that reports nothing is still the empty report, not a clean assessment.
+- **Report verdict vs. exit code.** A run that hits the lab budget **with** findings is written, marked `incomplete`,
+  and exits `0` so the partial report is kept, not discarded; a budget hit with **no** findings, an ARTEX failure, or
+  an unreadable findings list exits non-zero. Always read the `incomplete` flag / banner, not just the exit code:
+  `incomplete` means the target was not fully assessed regardless of the exit status.
 - Remote-gateway labs are a follow-up; `--offline-lab` requires your own gateway today.
 - Writing code to these standards does not make the system "compliant"; formal compliance requires assessment.
 
@@ -178,5 +217,35 @@ Runs that verified this feature (2026-12-09, commit `730613a`):
 - [runs/2026-12-09_015704Z_gateway_730613a](../../HistoryTest/runs/2026-12-09_015704Z_gateway_730613a) — gateway
   unit tests `internal/gateway` (labs.go intake + attestation verify + settings, config-schema match). **pass**.
 
-The full gateway→node→lab-runner container path (with a real no-network container and live egress canaries) is a
-PC/cloud container run, tracked as a follow-up.
+ARTEX engine increment 1 (2026-12-12, commit `51d839f`):
+
+- [runs/2026-12-12_122111Z_labartex_51d839f](../../HistoryTest/runs/2026-12-12_122111Z_labartex_51d839f) — unit
+  tests `internal/labartex` (broker→OpenAI bridge: translation, token/content clamps, role coercion, streaming
+  rejected, auth gate, loopback-only bind) + `internal/sandbox` (artex-mode advert and job-env injection). **pass**.
+- [runs/2026-12-12_122133Z_node-go_51d839f](../../HistoryTest/runs/2026-12-12_122133Z_node-go_51d839f) — nodes
+  `go build ./...` for GOOS linux/windows/darwin. **pass**.
+
+ARTEX engine increment 2 (2026-12-12, commit `0b0d196`):
+
+- [runs/2026-12-12_124859Z_labartex_0b0d196](../../HistoryTest/runs/2026-12-12_124859Z_labartex_0b0d196) — unit
+  tests `internal/labartex` (ARTEX API client, finding converter, orchestration driver, env hardening, setup-token
+  parser) + `internal/lab` + `internal/sandbox`, with `go vet`, cross-OS `go build` (linux/windows/darwin) and
+  `check-dockerfile-pins.py` (clean) logs attached. **pass**.
+
+The full gateway→node→lab-runner container path (with a real no-network container and live egress canaries), and the
+ARTEX image build and bring-up smoke on the PC (2026-12-12, commits `c69b129` and `1bd8883`):
+
+- [runs/2026-12-12_181317Z_labartex_c69b129](../../HistoryTest/runs/2026-12-12_181317Z_labartex_c69b129) and
+  [runs/2026-12-12_182522Z_labartex_1bd8883](../../HistoryTest/runs/2026-12-12_182522Z_labartex_1bd8883) — image
+  builds before and after the fixes. **pass**.
+- [runs/2026-12-12_182326Z_labartex_c69b129](../../HistoryTest/runs/2026-12-12_182326Z_labartex_c69b129) — smoke
+  before the fixes: `initdb` not found. **fail**.
+- [runs/2026-12-12_182637Z_labartex_1bd8883](../../HistoryTest/runs/2026-12-12_182637Z_labartex_1bd8883) — smoke
+  after the fixes: PostgreSQL and the bridge start; ARTEX's isolation self-test stops it. **fail**, no report.
+- [runs/2026-12-12_182515Z_labartex_1bd8883](../../HistoryTest/runs/2026-12-12_182515Z_labartex_1bd8883) — unit
+  tests on Windows: `internal/labartex` passes; `internal/lab` `TestRunWritesReport` fails in temp-folder cleanup
+  (package not changed here). **fail**.
+
+ARTEX **server orchestration + live end-to-end** (ARTEX coming up in degraded mode, answering the
+driver, a real target app under `dynamic`, findings exporting), are PC / heavy-image-build runs tracked as
+follow-ups. ARTEX end-to-end is **not** verified yet and ARTEX is not claimed runnable.

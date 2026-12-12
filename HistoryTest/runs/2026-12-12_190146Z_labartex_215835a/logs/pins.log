@@ -1,0 +1,3 @@
+PASS deploy/Dockerfile.web
+PASS deploy/Dockerfile.windows-vm
+check-dockerfile-pins: 42 Dockerfile(s), 0 violation(s); APT snapshot(s): 20261109T000000Z

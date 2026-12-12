@@ -44,6 +44,7 @@
 //	P2P_SANDBOX_LAB_KEY_FILE         lab: file with the runner's Ed25519 lab key seed, 64 hex, mode 0600 (required with on;
 //	                                 create it with `p2psandbox --lab-keygen FILE`)
 //	P2P_SANDBOX_LAB_ENGINES          lab: engines this image carries, ',' list of native|artex (default native)
+//	P2P_SANDBOX_LAB_ARTEX_MODE       lab: run mode for the artex engine, dynamic|static (default dynamic; only with artex)
 //	P2P_SANDBOX_LAB_INFER_SOCKET     lab: absolute path of the node's chat-only model broker socket inside this container
 //	                                 (default none: engines run without a model)
 //	P2P_SANDBOX_LAB_CANARY_PORTS     lab: host-loopback ports that must be closed, ',' list (default 11434,8080,8000,7400,3000)
@@ -433,6 +434,28 @@ func setupLab(native, allowNet bool, kind string, runner *sandbox.Runner) (*sand
 			engines = append(engines, strings.TrimSpace(e))
 		}
 	}
+	// The artex engine's run mode (ADR-063 section 8.3.2). It is only meaningful when the image
+	// carries the artex engine; it rides in the lab capability record and is attested.
+	artexMode := ""
+	carriesArtex := false
+	for _, e := range engines {
+		carriesArtex = carriesArtex || e == "artex"
+	}
+	if carriesArtex {
+		artexMode = sandbox.DefaultLabArtexMode
+		if v := strings.TrimSpace(os.Getenv("P2P_SANDBOX_LAB_ARTEX_MODE")); v != "" {
+			ok := false
+			for _, m := range sandbox.LabArtexModes {
+				ok = ok || v == m
+			}
+			if !ok {
+				return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_MODE must be dynamic or static"}
+			}
+			artexMode = v
+		}
+	} else if strings.TrimSpace(os.Getenv("P2P_SANDBOX_LAB_ARTEX_MODE")) != "" {
+		return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_MODE is set but this image does not carry the artex engine (add it to P2P_SANDBOX_LAB_ENGINES)"}
+	}
 	infer := os.Getenv("P2P_SANDBOX_LAB_INFER_SOCKET")
 	if infer != "" && (!strings.HasPrefix(infer, "/") || len(infer) > 100) {
 		return nil, cfgError{"P2P_SANDBOX_LAB_INFER_SOCKET must be an absolute path of at most 100 bytes"}
@@ -451,7 +474,7 @@ func setupLab(native, allowNet bool, kind string, runner *sandbox.Runner) (*sand
 	if !imageDigestRe.MatchString(digest) {
 		digest = ""
 	}
-	l := &sandbox.Lab{Key: key, Engines: engines, InferSocket: infer, CanaryPorts: ports, ImageDigest: digest,
+	l := &sandbox.Lab{Key: key, Engines: engines, ArtexMode: artexMode, InferSocket: infer, CanaryPorts: ports, ImageDigest: digest,
 		Profile: sandbox.LabProfile(map[string]any{"backend": "container", "network": "none", "confinement": runner.Confinement(),
 			"landlock_abi": runner.ConfineABI, "sessions": false, "max_wall_s": runner.Limits.MaxWallS, "infer": infer != ""})}
 	if r := l.Check(); !r.OK {
@@ -462,7 +485,11 @@ func setupLab(native, allowNet bool, kind string, runner *sandbox.Runner) (*sand
 		}
 		return nil, errors.New("an egress canary failed at start; this container is not offline (use network_mode: none, cap_drop: ALL)")
 	}
-	log.Printf("p2psandbox: offline lab mode on (engines %s, model broker %v)", strings.Join(engines, ","), infer != "")
+	if artexMode != "" {
+		log.Printf("p2psandbox: offline lab mode on (engines %s, artex mode %s, model broker %v)", strings.Join(engines, ","), artexMode, infer != "")
+	} else {
+		log.Printf("p2psandbox: offline lab mode on (engines %s, model broker %v)", strings.Join(engines, ","), infer != "")
+	}
 	return l, nil
 }
 

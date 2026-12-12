@@ -72,6 +72,40 @@ func TestReportRedactsAndEscapes(t *testing.T) {
 	}
 }
 
+// TestIncompleteReportNeverReadsClean checks the fail-closed rendering (CWE-754): an incomplete run
+// with zero findings must warn the reader and must set SARIF executionSuccessful=false, so it cannot
+// be mistaken for a clean pass. A complete run with zero findings must NOT warn.
+func TestIncompleteReportNeverReadsClean(t *testing.T) {
+	inc := &Report{Engine: "artex (dynamic)", Target: "http://127.0.0.1:8080", Tools: []string{"artex"}, Incomplete: true}
+	md := markdown(inc)
+	if !strings.Contains(md, "did NOT complete") || !strings.Contains(md, "not assessed") {
+		t.Fatalf("incomplete report must warn the reader:\n%s", md)
+	}
+	if strings.Contains(md, "No findings from the configured checks.") {
+		t.Fatal("incomplete report must not use the clean 'no findings' wording")
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(mustJSON(t, sarif(inc)), &doc); err != nil {
+		t.Fatalf("sarif: %v", err)
+	}
+	run0 := doc["runs"].([]any)[0].(map[string]any)
+	inv := run0["invocations"].([]any)[0].(map[string]any)
+	if inv["executionSuccessful"] != false {
+		t.Fatalf("incomplete run must set executionSuccessful=false: %v", inv)
+	}
+
+	ok := &Report{Engine: "native", Target: ".", Tools: []string{}}
+	if md := markdown(ok); !strings.Contains(md, "No findings from the configured checks.") {
+		t.Fatalf("complete clean run should read as clean:\n%s", md)
+	}
+	var doc2 map[string]any
+	_ = json.Unmarshal(mustJSON(t, sarif(ok)), &doc2)
+	inv2 := doc2["runs"].([]any)[0].(map[string]any)["invocations"].([]any)[0].(map[string]any)
+	if inv2["executionSuccessful"] != true {
+		t.Fatalf("complete run must set executionSuccessful=true: %v", inv2)
+	}
+}
+
 func mustJSON(t *testing.T, v any) []byte {
 	b, err := json.Marshal(v)
 	if err != nil {

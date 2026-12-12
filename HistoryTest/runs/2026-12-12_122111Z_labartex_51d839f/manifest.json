@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8f187acc19c3a50df8537eb0a074354ad3635af7dbb7170c571cd62dd1de90dd",
+   "size": 1754
+  },
+  "command.txt": {
+   "sha256": "4fa483d83d24bb8c0412c790cbf722dcbee09febd8e8b376f8c7a570bc931a45",
+   "size": 143
+  },
+  "environment.md": {
+   "sha256": "29dc315ab1352e5752f6b60c243ddea254985d9fdd8591d189e584d1b6b01436",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "7d972732dbb43bff5800d0bf10eb9debc4e158625433ff7e87fc621f901db31f",
+   "size": 150
+  },
+  "results/summary.txt": {
+   "sha256": "8f91f75d35bbe73c64d569636dd34fc23e4770915703fc7078bb5b52ae8995a8",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9f5b92bfa4bdfd188357f516c4eb3f350f557379155471b79c8431ead380a1ea",
+  "run_id": "2026-12-09_015704Z_gateway_730613a"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "claude/artex-engine-179707757131193",
+  "collected_utc": "",
+  "commit": "51d839fae5a985c95a080ec58aaeb6abb0e27a98",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T12:21:11Z",
+  "dirty": false,
+  "duration_s": 13.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_122111Z_labartex_51d839f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "offline-security-lab thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX engine increment 1: labartex bridge + sandbox mode plumbing",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

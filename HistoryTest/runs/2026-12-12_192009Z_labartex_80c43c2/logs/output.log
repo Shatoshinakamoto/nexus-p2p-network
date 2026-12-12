@@ -1,0 +1,59 @@
+2026/12/12 19:20:11 stand-in broker ready, model qwen2.5:3b
+
+== id: uid=0(root) gid=0(root) groups=0(root); no_new_privs/caps:
+CapEff:	00000000000001eb
+CapBnd:	00000000000001eb
+NoNewPrivs:	1
+== uid_map:
+         0       1000          1
+         1     100000    1000000
+2026/12/12 19:20:15 p2plab-artex: inference bridge on 127.0.0.1:44933 (mode static)
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default database encoding has accordingly been set to "SQL_ASCII".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+fixing permissions on existing directory /work/pgdata ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /work/pgdata -l logfile start
+
+waiting for server to start....2026-12-12 19:20:15.987 UTC [35] LOG:  starting PostgreSQL 15.19 (Debian 15.19-0+deb12u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+2026-12-12 19:20:15.987 UTC [35] LOG:  listening on Unix socket "/work/artex-pg/.s.PGSQL.5432"
+2026-12-12 19:20:15.989 UTC [38] LOG:  database system was shut down at 2026-12-12 19:20:15 UTC
+2026-12-12 19:20:15.992 UTC [35] LOG:  database system is ready to accept connections
+ done
+server started
+2026/12/12 19:20:16 [artex] 2026/12/12 19:20:16 INFO [config] snapshot {"version":"dev","config_file":"/config.json","config_file_found":false,"pg_dsn":"postgres://%2A%2A%2A%2A@/artex?host=/work/artex-pg\u0026sslmode=disable","pg_dsn_source":"environment variable ARTEX_PG_DSN","data_dir":"/work/artex-data","skill_dir":"/work/artex-state/skills","key_dir":"/work/artex-state/keys","addr":"127.0.0.1:8787","proxy":"","noise_profile":"off","untrusted_boundary":true,"trusted_proxies":[]}
+2026/12/12 19:20:16 [artex] 2026/12/12 19:20:16 [exec] permission migration cache unavailable: data directory is not root-owned and write-protected; using full walk
+2026/12/12 19:20:16 [artex] 2026/12/12 19:20:16 [exec] agent processes run as uid 10001 gid 10001; the run directories under /work/artex-data/tasks are shared with that group
+2026/12/12 19:20:16 [artex] 2026/12/12 19:20:16 ERROR [config] enforce isolation failed err="agent isolation self-test failed: Bash opened a database session as \"artex\" on /work/artex-pg:5432 without the server's password. Startup is fail-closed: fix the isolation error above, or set ARTEX_ALLOW_UNISOLATED=1 (or pass -dev-insecure-no-isolation) for explicit development-only opt-out"
+p2plab-artex: start artex: ARTEX exited or closed its log before printing a setup token (see its [artex] lines)
+== p2plab exit code 1
+ls: cannot access '/work/out': No such file or directory
+/work:
+total 0
+drwxr-xr-x.  7 root     root     140 Dec 12 19:20 .
+drwxr-xr-x.  1 root     root      17 Dec 12 19:20 ..
+drwxrwxr-x.  8 root     root     160 Dec 12 19:20 artex-data
+drwxrwxr-x.  2 postgres postgres  80 Dec 12 19:20 artex-pg
+drwxrwxr-x.  4 root     root      80 Dec 12 19:20 artex-state
+drwx------. 19 postgres postgres 520 Dec 12 19:20 pgdata
+drwxr-xr-x.  2 root     root      60 Dec 12 19:20 target
+== broker log
+2026/12/12 19:20:11 stand-in broker ready, model qwen2.5:3b
+

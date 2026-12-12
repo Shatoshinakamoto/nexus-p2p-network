@@ -101,6 +101,79 @@ services:
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------------------------
+  # The ARTEX lab runner (profile offline-lab-artex, ADR-063 section 8.3.3, mode A "keep guards").
+  # Same no-network seal and canaries as lab-sandbox, but ARTEX insists on starting as root to isolate
+  # its OWN agents, so this runner is container-root and the driver drops PostgreSQL to `postgres` and
+  # lets ARTEX drop its agents (docs/features/offline-security-lab-design.md section 8.3.3).
+  #
+  # SECURITY: run this ONLY under rootless Podman (a user namespace), so container-root maps to an
+  # unprivileged host UID. network_mode none + the egress canaries keep the core no-network seal; the
+  # only capabilities added back are the ones ARTEX needs to setuid-drop and own its agent files; this
+  # container holds no node identity key (that lives in p2p-node-lab), so running as root here does not
+  # expose one. Enable EITHER offline-lab OR offline-lab-artex, never both (they share the job socket).
+  # Mode B (P2P_LAB_ARTEX_ALLOW_UNISOLATED) is a developer-only local flag and is intentionally absent
+  # here — it is never shipped as a public-network feature.
+  lab-sandbox-artex:
+    image: ${P2P_LAB_ARTEX_IMAGE:-p2p-ai/sandbox:lab-artex-debian12}
+    build:
+      context: ../..
+      dockerfile: deploy/Dockerfile.sandbox.lab-artex-debian12
+    profiles: [offline-lab-artex]
+    depends_on:
+      gateway: { condition: service_healthy, required: false }
+      p2p-node-lab: { condition: service_started, required: false }
+    # SECURITY: no network at all; the runner re-checks loopback-only at start and runs egress canaries.
+    network_mode: none
+    # SECURITY: drop everything, then add back ONLY what ARTEX's root->agent isolation drop needs
+    # (setuid/setgid), plus ownership of the files it hands those agents (chown/fowner/dac_override) and
+    # setpcap/kill to manage them. No NET_* or SYS_* capabilities.
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, CHOWN, DAC_OVERRIDE, FOWNER, SETPCAP, KILL]
+    # SECURITY: no-new-privileges stays ON. It blocks privilege GAIN through execve (suid bits, file
+    # caps); it does NOT block a privileged process DROPPING with setuid()/setgid(), which is all ARTEX
+    # (and `runuser` for Postgres) do here, since they hold CAP_SETUID/SETGID. So the guard is kept
+    # (CIS Docker 5.25, CWE-269). If a future ARTEX genuinely needs it off, that is a documented change.
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    # Container-root (userns-mapped to an unprivileged host UID). See the Dockerfile PRIVILEGE MODEL note.
+    user: "0:0"
+    init: false
+    pids_limit: 1024
+    # ARTEX (a Go server + Postgres + in-process agents) needs more room than the native scanner.
+    mem_limit: ${P2P_LAB_ARTEX_MEM_GB:-4}g
+    memswap_limit: ${P2P_LAB_ARTEX_MEM_GB:-4}g
+    cpus: ${P2P_LAB_ARTEX_CPUS:-2}
+    ulimits: { core: 0 }
+    tmpfs:
+      # Root-owned (uid=0) so the driver can create and then chown per-run subdirs to the postgres and
+      # ARTEX agent users; world-traversable (0755) so those dropped users can reach them. Thrown away.
+      - /work:rw,exec,nosuid,nodev,size=${P2P_LAB_ARTEX_WORK_MB:-6144}m,uid=0,gid=0,mode=0755
+      - /tmp:rw,nosuid,nodev,noexec,size=128m,uid=0,gid=0,mode=0755
+    environment:
+      P2P_SANDBOX_GATEWAY_ID: ${P2P_GATEWAY_ID:?Set P2P_GATEWAY_ID in .env}
+      P2P_SANDBOX_GATEWAY_PUBKEY_FILE: ${P2P_GATEWAY_PUBKEY_PATH:-/keys/gateway_public_key_hex}
+      P2P_SANDBOX_OFFLINE_LAB: "on"
+      # Only the artex engine in this image.
+      P2P_SANDBOX_LAB_ENGINES: artex
+      # A (default) | static; dynamic also runs the person's own app on loopback.
+      P2P_SANDBOX_LAB_ARTEX_MODE: ${P2P_LAB_ARTEX_MODE:-dynamic}
+      P2P_SANDBOX_LAB_INFER_SOCKET: ${P2P_LAB_INFER_SOCKET:-/run/p2p-lab-infer/infer.sock}
+      P2P_SANDBOX_LAB_CANARY_PORTS: ${P2P_LAB_CANARY_PORTS:-11434,8080,8000,7400,3000}
+      P2P_SANDBOX_MAX_WALL_S: ${P2P_LAB_ARTEX_MAX_WALL_S:-1800}
+      P2P_SANDBOX_IMAGE_DIGEST: ${P2P_LAB_ARTEX_IMAGE_DIGEST:-}
+    volumes:
+      - ./gateway:/gateway:ro
+      - gateway_pub:/keys:ro
+      - lab_sandbox_sock:/run/p2p-sandbox:z
+      - lab_infer_sock:/run/p2p-lab-infer:ro,z
+    healthcheck:
+      test: ["CMD", "python3", "-c", "(s:=__import__('socket')).socket(s.AF_UNIX).connect('/run/p2p-sandbox/sandbox.sock')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------------------------
   # The lab node: the same image and hardening as p2p-node, its own identity, its runner the one above. It also
   # serves the chat-only model broker on lab_infer_sock. It reaches Ollama (backend) for the broker; the lab
   # runner never does.
@@ -109,7 +182,8 @@ services:
     build:
       context: ../..
       dockerfile: deploy/Dockerfile.node.go
-    profiles: [offline-lab]
+    # Serves both lab profiles (native and ARTEX); enable only one runner profile at a time.
+    profiles: [offline-lab, offline-lab-artex]
     depends_on:
       gateway: { condition: service_healthy, required: false }
     environment:

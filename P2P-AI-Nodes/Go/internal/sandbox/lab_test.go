@@ -115,6 +115,44 @@ func TestRunLabCanaryFailure(t *testing.T) {
 	}
 }
 
+func TestLabInfoArtexMode(t *testing.T) {
+	// No artex engine: no artex_mode in the advert.
+	l := testLab(t, true)
+	if _, ok := l.Info()["artex_mode"]; ok {
+		t.Fatal("artex_mode reported without the artex engine")
+	}
+	// With the artex engine and a mode: the mode is advertised (so it is attestable and visible).
+	l.Engines = []string{"native", "artex"}
+	l.ArtexMode = "static"
+	if l.Info()["artex_mode"] != "static" {
+		t.Fatalf("artex_mode not advertised: %v", l.Info()["artex_mode"])
+	}
+}
+
+func TestRunLabSetsArtexModeFromRunner(t *testing.T) {
+	// The runner's mode is written into the job env for the artex engine, and never for another.
+	l := testLab(t, true)
+	l.Engines = []string{"native", "artex"}
+	l.ArtexMode = "dynamic"
+	s := &Server{Lab: l}
+	// artex job: the runner's mode is injected.
+	job := &Job{JobID: "j", Lab: &LabSpec{Engine: "artex"}, Env: map[string]string{"P2P_LAB_ARTEX_MODE": "static"}}
+	if _, _, code, err := s.runLab(job, func() (*Evidence, error) { return &Evidence{Status: "succeeded"}, nil }); err != nil || code != "" {
+		t.Fatalf("runLab artex: %v %s", err, code)
+	}
+	if job.Env["P2P_LAB_ARTEX_MODE"] != "dynamic" {
+		t.Fatalf("runner mode did not override the job: %q", job.Env["P2P_LAB_ARTEX_MODE"])
+	}
+	// native job: any job-set mode is cleared (the name is not reserved for other engines).
+	njob := &Job{JobID: "j2", Lab: &LabSpec{Engine: "native"}, Env: map[string]string{"P2P_LAB_ARTEX_MODE": "static"}}
+	if _, _, _, err := s.runLab(njob, func() (*Evidence, error) { return &Evidence{Status: "succeeded"}, nil }); err != nil {
+		t.Fatalf("runLab native: %v", err)
+	}
+	if _, set := njob.Env["P2P_LAB_ARTEX_MODE"]; set {
+		t.Fatal("artex mode kept on a native job")
+	}
+}
+
 func TestParseCanaryPorts(t *testing.T) {
 	if p, err := ParseCanaryPorts("11434, 8080"); err != nil || len(p) != 2 {
 		t.Fatalf("%v %v", p, err)

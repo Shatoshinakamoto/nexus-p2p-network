@@ -1,0 +1,11 @@
+id: 2026-12-12_182522Z_labartex_1bd8883
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 71.4
+commit: 1bd88838c7805c096c18ed5bf1cd79a623cdf77c
+machine: pc

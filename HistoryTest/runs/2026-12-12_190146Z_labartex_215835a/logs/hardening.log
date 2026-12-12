@@ -1,0 +1,46 @@
+PASS lab-sandbox-artex: cap_drop: [ALL]
+PASS lab-sandbox-artex: no cap_add outside the allow-list
+PASS lab-sandbox-artex: devices only from the allow-list
+PASS lab-sandbox-artex: no-new-privileges:true
+PASS lab-sandbox-artex: default seccomp/AppArmor/SELinux kept
+PASS lab-sandbox-artex: not privileged
+PASS lab-sandbox-artex: no host network_mode
+PASS lab-sandbox-artex: no host pid
+PASS lab-sandbox-artex: no host ipc
+PASS lab-sandbox-artex: no host uts
+PASS lab-sandbox-artex: no docker.sock mount
+PASS lab-sandbox-artex: read_only root filesystem
+PASS lab-sandbox-artex: mem_limit set
+PASS lab-sandbox-artex: pids_limit set
+PASS lab-sandbox-artex: published ports bind loopback only
+PASS p2p-node: cap_drop: [ALL]
+PASS p2p-node: no cap_add outside the allow-list
+PASS p2p-node: devices only from the allow-list
+PASS p2p-node: no-new-privileges:true
+PASS p2p-node: default seccomp/AppArmor/SELinux kept
+PASS p2p-node: not privileged
+PASS p2p-node: no host network_mode
+PASS p2p-node: no host pid
+PASS p2p-node: no host ipc
+PASS p2p-node: no host uts
+PASS p2p-node: no docker.sock mount
+PASS p2p-node: read_only root filesystem
+PASS p2p-node: mem_limit set
+PASS p2p-node: pids_limit set
+PASS p2p-node: published ports bind loopback only
+PASS p2p-node-lab: cap_drop: [ALL]
+PASS p2p-node-lab: no cap_add outside the allow-list
+PASS p2p-node-lab: devices only from the allow-list
+PASS p2p-node-lab: no-new-privileges:true
+PASS p2p-node-lab: default seccomp/AppArmor/SELinux kept
+PASS p2p-node-lab: not privileged
+PASS p2p-node-lab: no host network_mode
+PASS p2p-node-lab: no host pid
+PASS p2p-node-lab: no host ipc
+PASS p2p-node-lab: no host uts
+PASS p2p-node-lab: no docker.sock mount
+PASS p2p-node-lab: read_only root filesystem
+PASS p2p-node-lab: mem_limit set
+PASS p2p-node-lab: pids_limit set
+PASS p2p-node-lab: published ports bind loopback only
+compose-hardening-check: 45 passed, 0 failed

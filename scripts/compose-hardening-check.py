@@ -83,6 +83,13 @@ SERVICE_CAP_ALLOWLIST: dict[str, frozenset[str]] = {
     # docs/SECURITY-LOG.md "Windows VM container"): dockur's passt and dnsmasq change to unprivileged users.
     "windows": frozenset({"SETUID", "SETGID"}),
     "windows-prepare": frozenset({"SETUID", "SETGID"}),
+    # Added 2026-12-12 (ADR-063 ARTEX lab engine, mode A; docs/SECURITY-LOG.md, docs/commands/compose-hardening-check.md).
+    # The ARTEX lab runner runs as container-root (under a user namespace) so ARTEX can isolate its own
+    # agents by dropping them to an unprivileged user, and so the driver can drop PostgreSQL to `postgres`
+    # (Postgres refuses to run as root). These are the capabilities those setuid-drops and the per-run
+    # file ownership need; no NET_* or SYS_* capability is added, the container has no network at all, and
+    # no-new-privileges stays on. The native lab runner (lab-sandbox) keeps cap_drop ALL with none added.
+    "lab-sandbox-artex": frozenset({"SETUID", "SETGID", "CHOWN", "DAC_OVERRIDE", "FOWNER", "SETPCAP", "KILL"}),
 }
 
 # SECURITY: host devices a service may have, and why (CIS Docker 5.17: no host devices unless needed). /dev/kvm is

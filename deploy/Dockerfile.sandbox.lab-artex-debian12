@@ -1,0 +1,168 @@
+# Offline security lab ARTEX-engine image (ADR-063 sections 8.3/8.3.2/8.3.3;
+# docs/features/offline-security-lab.md). This is the `engine: artex` variant of the lab runner
+# image (cf. Dockerfile.sandbox.lab-debian12, the native engine).
+#
+# It runs ONE gateway-signed `lab` job whose engine is `artex`, inside a container with NO network at
+# all. The lab driver (cmd/p2plab-artex, installed here AS `p2plab`) brings up, on loopback only:
+#   - a local PostgreSQL on a unix socket (no TCP) for ARTEX's graph stores,
+#   - the broker->OpenAI inference bridge (internal/labartex) so ARTEX has a model with no network,
+#   - ARTEX itself in its degraded single-process mode (ARTEX_SANDBOX=off): no artex-runner, no
+#     Docker socket, no per-task worker container, no recording MITM proxy, no DNS enrichment, no
+#     update check — all turned off by internal/labartex.ArtexEnv and the -proxy "" flag.
+# It then drives one ARTEX task (scope pinned to 127.0.0.1) and writes the standard lab report
+# (findings.json + SARIF 2.1.0 + redacted report.md), exactly like the native engine.
+#
+# SECURITY: ARTEX's degraded mode is normally its insecure option; it is safe HERE only because the
+# whole container has no egress and the runner's pre/post egress canaries fail the job if anything
+# tries to leave (docs/features/offline-security-lab-design.md section 8.3). Start this image exactly
+# as deploy/volunteer/compose.lab.yml starts the lab runner: network_mode none, cap_drop ALL,
+# no-new-privileges, pids/mem/cpu limits, tmpfs /work. P2P_SANDBOX_OFFLINE_LAB=on makes it a lab
+# runner (lab jobs only); it fails closed if the only interface is not loopback.
+#
+# AGPL-3.0 (design section 8.3.1): ARTEX (Shatoshinakamoto/ARTEX, a fork of BaaRai/ARTEX) is AGPL-3.0.
+# It is built here from a PINNED commit of that public fork and run as a SEPARATE program — no ARTEX
+# code is linked into our Go binaries. This image ships ARTEX's LICENSE and a source pointer
+# (/usr/share/doc/artex/) so the corresponding source stays available to anyone the image reaches.
+#
+# NOTE: this image is large (ARTEX = Go + an embedded Next.js UI, plus PostgreSQL) and is NOT built
+# or run in cloud CI; it is verified by the image build + end-to-end run on the maintainer's PC /a
+# heavy builder (ADR-063 increment 2b). Cloud CI covers only the Go pieces in internal/labartex.
+
+# Pinned public fork of ARTEX to build from (AGPL-3.0). Bump deliberately and record it in the docs.
+ARG ARTEX_REPO=https://github.com/Shatoshinakamoto/ARTEX
+ARG ARTEX_REF=76f8125601451e5b5d2f74dfe63107075ef455ad
+
+# SECURITY: APT packages come from the Debian archive snapshot of this date, so every build upgrades
+# to the same versions (deploy/apt-install-pinned.sh, docs/files/os-package-pinning.md; NIST CM-2,
+# SLSA). Bump it at every release (scripts/check-dockerfile-pins.py --bump-snapshot).
+ARG APT_SNAPSHOT=20261109T000000Z
+
+# The snapshot installer as a build stage, bind-mounted into RUN steps (never left in a layer).
+# SECURITY: scratch stage holds only this one script (mirrors Dockerfile.sandbox.lab-debian12).
+FROM scratch AS apt-installer
+COPY deploy/apt-install-pinned.sh /apt-install-pinned.sh
+
+# --- Stage: fetch the pinned ARTEX source -----------------------------------------------------
+# SECURITY: a fixed commit, not a moving tag, so every build is the same source (NIST CM-2, SLSA).
+# The clone runs in the same digest-pinned Go/bookworm image used to build the server (it ships git),
+# so no extra, separately-pinned base is needed (scripts/check-dockerfile-pins.py D1/D9).
+FROM docker.io/library/golang:1.26.11-bookworm@sha256:ea47ee45f1284d60f9cc09cb2c3bb4f508c256b640bd8bb30342ff13d1adcb52 AS artexsrc
+ARG ARTEX_REPO
+ARG ARTEX_REF
+WORKDIR /src
+RUN git clone "$ARTEX_REPO" artex \
+    && cd artex \
+    && git checkout "$ARTEX_REF" \
+    && git rev-parse HEAD > /src/ARTEX_COMMIT \
+    && rm -rf .git
+
+# --- Stage: build the ARTEX Next.js UI (mirrors the fork's own Dockerfile) ---------------------
+FROM docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS artexweb
+WORKDIR /src/web
+COPY --from=artexsrc /src/artex/web/package.json /src/artex/web/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts
+COPY --from=artexsrc /src/artex/web/ ./
+RUN --mount=type=cache,target=/src/web/.next/cache npm run build:static
+
+# --- Stage: build the ARTEX server binary ------------------------------------------------------
+FROM docker.io/library/golang:1.26.11-bookworm@sha256:ea47ee45f1284d60f9cc09cb2c3bb4f508c256b640bd8bb30342ff13d1adcb52 AS artexbuild
+WORKDIR /src
+COPY --from=artexsrc /src/artex/ ./
+# the static web export is embedded into the Go binary via go:embed, same as the fork's Dockerfile.
+COPY --from=artexweb /src/web/out ./server/webui/dist
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/artex ./cmd/artex
+
+# --- Stage: build our runner + ARTEX lab driver ------------------------------------------------
+# SECURITY: CGO off = static binaries; -trimpath keeps build paths out. p2plab-artex is installed as
+# `p2plab` in the runtime because a lab job may only run the `p2plab` entry (internal/sandbox LabEntry).
+FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS labtools
+WORKDIR /src
+COPY P2P-AI-Nodes/Go/ ./
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2psandbox ./cmd/p2psandbox \
+    && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2plab ./cmd/p2plab-artex
+
+# --- Runtime -----------------------------------------------------------------------------------
+# Debian bookworm slim with PostgreSQL. (The native lab image uses a python slim base; the ARTEX
+# engine needs PostgreSQL, so this image is necessarily larger.)
+FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+ARG APT_SNAPSHOT
+# SECURITY: PostgreSQL only; no network tools. Packages come from the dated Debian snapshot, so every
+# build installs the same versions and the base image's own packages are upgraded to the same date's
+# security fixes (deploy/apt-install-pinned.sh; NIST SI-2, CM-2; apt verifies signatures, CWE-494).
+# postgresql + postgresql-client give initdb/pg_ctl/createdb for the unix-socket store. The installer
+# script is bind-mounted, never left in a layer.
+RUN --mount=type=bind,from=apt-installer,source=/apt-install-pinned.sh,target=/tmp/apt-install-pinned.sh \
+    APT_SNAPSHOT="$APT_SNAPSHOT" sh /tmp/apt-install-pinned.sh postgresql postgresql-client ca-certificates
+
+# Debian keeps initdb and pg_ctl in /usr/lib/postgresql/<version>/bin, outside PATH. Link the two the
+# driver runs into /usr/local/bin (they resolve the link to find the rest of their version's files).
+# SECURITY: root-owned links in a root-owned folder, so a job cannot redirect them (NIST CM-5,
+# CWE-426). The build fails here if the package did not install exactly one version.
+RUN set -eu; \
+    set -- /usr/lib/postgresql/*/bin; \
+    [ "$#" -eq 1 ] && [ -x "$1/initdb" ] && [ -x "$1/pg_ctl" ]; \
+    ln -s "$1/initdb" "$1/pg_ctl" /usr/local/bin/
+
+# PRIVILEGE MODEL (ADR-063 section 8.3.3, mode A "keep guards"): unlike the native lab image, this
+# image runs the runner as container-root. ARTEX insists on starting as root so it can drop its own
+# agents to a separate unprivileged user (its fail-closed isolation check); running it unprivileged
+# makes it refuse to start. So the lab driver (p2plab-artex) runs as root, starts PostgreSQL dropped
+# to the unprivileged `postgres` user (Postgres refuses to run as root), and starts ARTEX as root so
+# ARTEX can isolate its agents.
+# SECURITY: this is safe ONLY because the artex lab container is started under a USER NAMESPACE (rootless
+# Podman maps container-root to an unprivileged host UID), with no network at all (network_mode none +
+# the runner's pre/post egress canaries), and — unlike the native image — it holds NO node identity key
+# (the node/broker is a separate container), so the 10002-vs-10001 key split does not apply here. The
+# container must be started as deploy/volunteer/compose.lab.yml's `offline-lab-artex` profile does it
+# (userns, network none, cap_add SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL only,
+# no-new-privileges stays ON — it blocks privilege GAIN via execve, not the setuid() DROP ARTEX and
+# runuser do with CAP_SETUID — read-only root with a tmpfs /work, pid/mem/cpu caps).
+# NIST SC-7 (no network), AC-6 (ARTEX drops to least privilege), CM-5 (binaries root-owned, read-only).
+RUN groupadd --system --gid 10001 p2p \
+    && useradd --system --uid 10002 --gid 10001 --no-create-home --shell /usr/sbin/nologin p2psandbox \
+    && mkdir -p /work /run/p2p-sandbox /work/artex-data /work/artex-pg /work/pgdata /work/artex-state /work/target \
+    && chown -R 10002:10001 /run/p2p-sandbox \
+    && chmod 0750 /run/p2p-sandbox \
+    && chmod 0755 /work \
+    && chmod 0775 /work/artex-data /work/artex-state /work/target \
+    && chmod 0700 /work/artex-pg /work/pgdata
+# SECURITY: /work is root-owned and world-traversable (0755) so the dropped `postgres` and ARTEX agent
+# users can reach the subdirs the driver chowns to them at runtime. The DB directories (artex-pg socket
+# dir, pgdata) are 0700 so no other local user — including ARTEX's dropped agents — can reach the DB
+# socket (CWE-732, CWE-276); the driver re-asserts 0700 + re-owns them per run because a tmpfs /work
+# starts empty. The other subdirs are 0775 and re-owned per run. No secrets live under /work (CWE-532).
+
+# SECURITY: root-owned, read-only to the runner: a job cannot replace a binary (NIST CM-5).
+COPY --from=labtools /out/p2psandbox /usr/local/bin/p2psandbox
+COPY --from=labtools /out/p2plab /usr/local/bin/p2plab
+COPY --from=artexbuild /out/artex /usr/local/bin/artex
+COPY deploy/probe-platform.sh /app/probe-platform.sh
+
+# AGPL-3.0 compliance (design 8.3.1): ship ARTEX's LICENSE + the pinned-source pointer.
+COPY --from=artexsrc /src/artex/LICENSE /usr/share/doc/artex/LICENSE
+COPY --from=artexsrc /src/ARTEX_COMMIT /usr/share/doc/artex/ARTEX_COMMIT
+RUN printf '%s\n' \
+    'ARTEX is AGPL-3.0. Corresponding source for the ARTEX in this image is the public fork' \
+    'https://github.com/Shatoshinakamoto/ARTEX at the commit in ARTEX_COMMIT (built unmodified in' \
+    'the artexbuild stage of this Dockerfile). LICENSE is beside this file. ARTEX runs here as a' \
+    'separate program; no ARTEX code is linked into the P2P-AI binaries.' \
+    > /usr/share/doc/artex/README.source
+
+ENV P2P_SANDBOX_SOCKET=/run/p2p-sandbox/sandbox.sock \
+    P2P_SANDBOX_WORK_DIR=/work \
+    P2P_SANDBOX_PLATFORM=auto \
+    P2P_SANDBOX_IMAGE_TAG=lab-artex-debian12 \
+    P2P_SANDBOX_OFFLINE_LAB=on \
+    P2P_SANDBOX_LAB_ENGINES=artex \
+    P2P_SANDBOX_LAB_ARTEX_MODE=dynamic \
+    P2P_LAB_ARTEX_BIN=/usr/local/bin/artex
+# Run as container-root (see the PRIVILEGE MODEL note above): mode A needs the driver to be root so
+# ARTEX can drop its own agents, and Postgres is dropped to `postgres` by the driver. SECURITY: this
+# is container-root only — under the required user namespace it is an unprivileged host UID, the
+# container has no network and no node key, and ARTEX re-drops to an unprivileged user. Do NOT run this
+# image without the userns + no-network profile in compose.lab.yml (`offline-lab-artex`).
+USER 0:0
+# SECURITY: exec form so the runner is PID 1 and can reap every leftover job process after each job
+# (it refuses to start otherwise). No init wrapper.
+ENTRYPOINT ["/usr/local/bin/p2psandbox"]

@@ -153,28 +153,53 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-12 20:40:56 | scripts | `50b1e7e` | pass | [p2p.py --no-pull manifests-v2 lookup + smoke unknown-model check](runs/2026-12-12_204056Z_scripts_50b1e7e/RUN.md) |
+| 2026-12-12 20:37:57 | labartex | `7db2e65` | pass | [labartex](runs/2026-12-12_203757Z_labartex_7db2e65/RUN.md) |
 | 2026-12-12 20:35:12 | gateway-conformance | `030b86c` | pass | [Gateway conformance (Go profile) after the capped-key case update](runs/2026-12-12_203512Z_gateway-conformance_030b86c/RUN.md) |
+| 2026-12-12 20:21:58 | labartex | `761e338` | fail | [Mode A, unchanged increment 5 image, DYNAMIC, qwen2.5-coder:7b, 300 s](runs/2026-12-12_202158Z_labartex_761e338/RUN.md) |
+| 2026-12-12 20:16:48 | labartex | `761e338` | pass | [Mode A, unchanged increment 5 image, static, qwen2.5-coder:7b, 300 s, second run](runs/2026-12-12_201648Z_labartex_761e338/RUN.md) |
+| 2026-12-12 20:15:12 | labartex | `761e338` | pass | [Mode A, unchanged increment 5 image, SCRIPTED finding: is it exported after the time limit](runs/2026-12-12_201512Z_labartex_761e338/RUN.md) |
 | 2026-12-12 20:12:47 | enw10-small-model | `5970811` | pass | [ENW-10 hybrid: replay commons skills, model only for steps an app update removed (Qwen2.5 1.5B, 3B)](runs/2026-12-12_201247Z_enw10-small-model_5970811/RUN.md) |
+| 2026-12-12 20:09:49 | labartex | `761e338` | fail | [Mode A, unchanged increment 5 image, static, qwen2.5-coder:7b, 300 s](runs/2026-12-12_200949Z_labartex_761e338/RUN.md) |
+| 2026-12-12 20:09:03 | labartex | `761e338` | pass | [ARTEX lab image build, increment 5](runs/2026-12-12_200903Z_labartex_761e338/RUN.md) |
+| 2026-12-12 20:06:19 | labartex | `82c353e` | pass | [ARTEX lab engine increment 5: cloud checks (process-grace, broker-gate, fail-closed startup)](runs/2026-12-12_200619Z_labartex_82c353e/RUN.md) |
+| 2026-12-12 19:52:16 | labartex | `23cfb08` | fail | [Mode A, increment 4 plus password file fix, qwen2.5:3b](runs/2026-12-12_195216Z_labartex_23cfb08/RUN.md) |
 | 2026-12-12 19:45:40 | enw10-small-model | `93958c4` | pass | [ENW-10: Qwen2.5 1.5B and 3B (Q4_K_M) on the native NEXUS runtime, alone vs commons skills, 24 simulated app tasks](runs/2026-12-12_194540Z_enw10-small-model_93958c4/RUN.md) |
+| 2026-12-12 19:44:46 | labartex | `23cfb08` | fail | [Mode A, increment 4 plus password file fix, qwen2.5-coder:7b](runs/2026-12-12_194446Z_labartex_23cfb08/RUN.md) |
+| 2026-12-12 19:44:11 | labartex | `23cfb08` | pass | [ARTEX lab image build, increment 4 plus password file fix (candidate)](runs/2026-12-12_194411Z_labartex_23cfb08/RUN.md) |
+| 2026-12-12 19:43:22 | labartex | `5c60400` | fail | [Mode A, unchanged increment 4 image, qwen2.5-coder:7b](runs/2026-12-12_194322Z_labartex_5c60400/RUN.md) |
+| 2026-12-12 19:42:40 | labartex | `5c60400` | pass | [ARTEX lab image build, increment 4](runs/2026-12-12_194240Z_labartex_5c60400/RUN.md) |
+| 2026-12-12 19:39:43 | labartex | `1cefc4f` | pass | [ARTEX lab engine increment 4: cloud checks (fail-closed reports + mode-A DB hardening)](runs/2026-12-12_193943Z_labartex_1cefc4f/RUN.md) |
 | 2026-12-12 19:32:50 | gateway | `8928ae0` | pass | [Gateway Go + desktop core/app checks after Windows local-ci fixes](runs/2026-12-12_193250Z_gateway_8928ae0/RUN.md) |
 | 2026-12-12 19:29:43 | gateway | `785f745` | partial | [PC pass at 785f7454: rejected POSTs, relayed credits, shared-credit spend, replica e2e, PC-RS-2](runs/2026-12-12_192943Z_gateway_785f745/RUN.md) |
 | 2026-12-12 19:27:53 | embodied-v2-consensus-body | `213e3e1` | pass | [Pack v2 reader + commons checks, consensus (ENW-3/EMB-45), owner bodies (ENW-9); full gateway suite](runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1/RUN.md) |
 | 2026-12-12 19:26:38 | gateway | `d0a64ea` | pass | [Refused bodies drained up to the listener cap: whole gateway module](runs/2026-12-12_192638Z_gateway_d0a64ea/RUN.md) |
+| 2026-12-12 19:21:59 | labartex | `80c43c2` | partial | [DIAGNOSTIC mode A with scripted answers: tool loop past goal setting, and budget expiry](runs/2026-12-12_192159Z_labartex_80c43c2/RUN.md) |
+| 2026-12-12 19:21:20 | labartex | `80c43c2` | partial | [DIAGNOSTIC mode A, socket folder 0700 and UTF-8 locale, qwen2.5-coder:7b](runs/2026-12-12_192120Z_labartex_80c43c2/RUN.md) |
+| 2026-12-12 19:20:32 | labartex | `80c43c2` | pass | [DIAGNOSTIC mode A with PostgreSQL socket folder tightened to 0700, qwen2.5:3b](runs/2026-12-12_192032Z_labartex_80c43c2/RUN.md) |
+| 2026-12-12 19:20:09 | labartex | `80c43c2` | fail | [Mode A bring-up, local model qwen2.5:3b](runs/2026-12-12_192009Z_labartex_80c43c2/RUN.md) |
+| 2026-12-12 19:19:22 | labartex | `80c43c2` | pass | [ARTEX lab image build, increment 3 (mode A)](runs/2026-12-12_191922Z_labartex_80c43c2/RUN.md) |
 | 2026-12-12 19:12:49 | gateway | `72e270e` | pass | [PC-RS-4: replica crash mid-chat with GATEWAY_NODE_SESSIONS=failover (owner's PC)](runs/2026-12-12_191249Z_gateway_72e270e/RUN.md) |
 | 2026-12-12 19:12:14 | gateway | `1a77907` | pass | [admin_replicas_e2e.py with one shared node key per deployment](runs/2026-12-12_191214Z_gateway_1a77907/RUN.md) |
 | 2026-12-12 19:11:58 | embodied-trust | `fcbc1cf` | pass | [ENW-13/5/15 trust signals: gateway full suite + node packages](runs/2026-12-12_191158Z_embodied-trust_fcbc1cf/RUN.md) |
 | 2026-12-12 19:09:15 | gateway | `1a77907` | pass | [Rejected POSTs keep their connection + relayed credits: whole gateway module](runs/2026-12-12_190915Z_gateway_1a77907/RUN.md) |
 | 2026-12-12 19:07:51 | embodied-trust | `202a040` | invalid | [INVALID (Ran during an unfinished git rebase: the tree held the ENW-13/5/15 changes on top of 202a040, so the commit in the folder name does not match the code tested. Re-run on the committed code fol](runs/2026-12-12_190751Z_embodied-trust_202a040/RUN.md) |
 | 2026-12-12 19:02:38 | gateway | `4c6370c` | pass | [Relayed jobs earn contributor credits exactly once (PC-RS-4 finding): whole gateway module](runs/2026-12-12_190238Z_gateway_4c6370c/RUN.md) |
+| 2026-12-12 19:01:46 | labartex | `215835a` | pass | [ARTEX lab engine increment 3: cloud checks (vet/test/cross-OS build/pins/hardening)](runs/2026-12-12_190146Z_labartex_215835a/RUN.md) |
 | 2026-12-12 18:55:50 | embodied-hands-smoke | `dbce501` | pass | [Remote hands real-process smoke: local gateway + p2phands dry run to done, exec run stopped by the dead-man lease](runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501/RUN.md) |
 | 2026-12-12 18:44:16 | embodied-network | `71f013d` | pass | [Embodied network final cloud run (clean tree): EMB-43/44/47, ENW-1/2/4/6/7/8/12](runs/2026-12-12_184416Z_embodied-network_71f013d/RUN.md) |
 | 2026-12-12 18:40:32 | embodied-network | `f1c003b` | pass | [Embodied network final cloud run: ENW-1, ENW-2, ENW-6, ENW-12, EMB-43, EMB-47 (gateway + node packages)](runs/2026-12-12_184032Z_embodied-network_f1c003b/RUN.md) |
 | 2026-12-12 18:36:12 | embodied-federation | `0d39593` | pass | [ENW-1 commons federation: full gateway suite + embodied node packages](runs/2026-12-12_183612Z_embodied-federation_0d39593/RUN.md) |
 | 2026-12-12 18:34:22 | gateway | `45796d6` | pass | [Gateway go test ./... after cap estimate template overhead](runs/2026-12-12_183422Z_gateway_45796d6/RUN.md) |
 | 2026-12-12 18:34:20 | scripts | `45796d6` | pass | [p2p.py rootless Podman cgroup pre-check + e2e_check syntax](runs/2026-12-12_183420Z_scripts_45796d6/RUN.md) |
+| 2026-12-12 18:26:37 | labartex | `1bd8883` | fail | [ARTEX lab bring-up smoke, static mode, with the bring-up fixes](runs/2026-12-12_182637Z_labartex_1bd8883/RUN.md) |
 | 2026-12-12 18:26:16 | embodied-hands | `b823fc3` | pass | [Remote hands relay + provider helper (EMB-43, ENW-2, ENW-6, EMB-47): full gateway suite + node packages](runs/2026-12-12_182616Z_embodied-hands_b823fc3/RUN.md) |
+| 2026-12-12 18:25:22 | labartex | `1bd8883` | pass | [Rebuild the ARTEX lab image with the bring-up fixes (Podman, rootless, cached)](runs/2026-12-12_182522Z_labartex_1bd8883/RUN.md) |
+| 2026-12-12 18:25:15 | labartex | `1bd8883` | fail | [labartex, lab and sandbox unit tests after the bring-up fixes (Windows)](runs/2026-12-12_182515Z_labartex_1bd8883/RUN.md) |
+| 2026-12-12 18:23:26 | labartex | `c69b129` | fail | [ARTEX lab bring-up smoke, static mode, unmodified image (baseline)](runs/2026-12-12_182326Z_labartex_c69b129/RUN.md) |
+| 2026-12-12 18:23:10 | labartex | `c69b129` | invalid | [INVALID (Test harness fault: the stand-in broker binary lost its executable bit when copied from Windows; the lab image was never started.): ARTEX lab bring-up smoke, static mode, unmodified image (ba](runs/2026-12-12_182310Z_labartex_c69b129/RUN.md) |
 | 2026-12-12 18:18:15 | scripts | `6ae68ec` | pass | [DCO check tests + local CI config tests + traceability --check](runs/2026-12-12_181815Z_scripts_6ae68ec/RUN.md) |
 | 2026-12-12 18:15:04 | node-go | `8d253de` | pass | [Go node suite incl. TLS refusal log lines (PC finding)](runs/2026-12-12_181504Z_node-go_8d253de/RUN.md) |
+| 2026-12-12 18:13:17 | labartex | `c69b129` | pass | [Build the ARTEX lab engine image (Podman, rootless)](runs/2026-12-12_181317Z_labartex_c69b129/RUN.md) |
 | 2026-12-12 16:10:21 | sched-replay | `68a752d` | pass | [sched-replay EV-1..EV-4 + import boundaries](runs/2026-12-12_161021Z_sched-replay_68a752d/RUN.md) |
 | 2026-12-12 16:10:19 | scripts | `68a752d` | pass | [audit_traceability tests + --check, p2p runner incl. dev debug/exec](runs/2026-12-12_161019Z_scripts_68a752d/RUN.md) |
 | 2026-12-12 16:04:46 | desktop | `af72936` | pass | [desktop app npm test (local boards logic)](runs/2026-12-12_160446Z_desktop_af72936/RUN.md) |
@@ -269,6 +294,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-12 12:50:15 | gateway | `6a2a3f4` | pass | [Gateway Go suite after Windows test fixes](runs/2026-12-12_125015Z_gateway_6a2a3f4/RUN.md) |
 | 2026-12-12 12:50:15 | codexbox-linux | `0aac111` | pass | [Installed Codex CLI 0.177.3 as the codex-linux stage, non-root e2e](runs/2026-12-12_125015Z_codexbox-linux_0aac111/RUN.md) |
 | 2026-12-12 12:50:14 | codexbox-linux | `0aac111` | pass | [p2p-codexbox-linux unit tests + clippy with --codex-cli](runs/2026-12-12_125014Z_codexbox-linux_0aac111/RUN.md) |
+| 2026-12-12 12:48:59 | labartex | `0b0d196` | pass | [ARTEX engine increment 2: driver/client/converter/env unit tests](runs/2026-12-12_124859Z_labartex_0b0d196/RUN.md) |
 | 2026-12-12 12:45:08 | distributed-cpp | `b74b3d0` | pass | [C++ runtime ctest (rerun with lz4/sodium CMake config shims for Debian packages)](runs/2026-12-12_124508Z_distributed-cpp_b74b3d0/RUN.md) |
 | 2026-12-12 12:43:56 | node | `b2e46d6` | fail | [PC: rerun of the two failed Go node tests, 5 times each](runs/2026-12-12_124356Z_node_b2e46d6/RUN.md) |
 | 2026-12-12 12:43:44 | docs | `b2e46d6` | fail | [PC: API docs check](runs/2026-12-12_124344Z_docs_b2e46d6/RUN.md) |
@@ -281,6 +307,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-12 12:38:38 | gateway | `b2e46d6` | pass | [PC: go vet, Go gateway](runs/2026-12-12_123838Z_gateway_b2e46d6/RUN.md) |
 | 2026-12-12 12:38:00 | node-go | `b74b3d0` | pass | [Go node: fuzz seeds, JSON logs](runs/2026-12-12_123800Z_node-go_b74b3d0/RUN.md) |
 | 2026-12-12 12:36:35 | gateway | `1735f04` | pass | [Gateway Go package after Windows-only test fixes](runs/2026-12-12_123635Z_gateway_1735f04/RUN.md) |
+| 2026-12-12 12:21:33 | node-go | `51d839f` | pass | [Nodes cross-OS build after ARTEX engine increment 1](runs/2026-12-12_122133Z_node-go_51d839f/RUN.md) |
+| 2026-12-12 12:21:11 | labartex | `51d839f` | pass | [ARTEX engine increment 1: labartex bridge + sandbox mode plumbing](runs/2026-12-12_122111Z_labartex_51d839f/RUN.md) |
 | 2026-12-12 12:07:17 | embodied-interop | `48189ae` | pass | [Rust nexus-embodb pack-verify accepts the Go commons' skills-only subset](runs/2026-12-12_120717Z_embodied-interop_48189ae/RUN.md) |
 | 2026-12-12 12:04:05 | gateway | `48189ae` | pass | [Embodied network: gateway full suite + node embodied packages](runs/2026-12-12_120405Z_gateway_48189ae/RUN.md) |
 | 2026-12-09 01:57:04 | gateway | `730613a` | pass | [Offline lab: gateway /v1/labs + config schema](runs/2026-12-09_015704Z_gateway_730613a/RUN.md) |

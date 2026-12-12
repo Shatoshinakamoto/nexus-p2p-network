@@ -1918,6 +1918,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-09_015704Z_gateway_730613a,2026-12-09T01:57:04Z,gateway,730613a,claude/project-thread-j7pi3z,cloud container,pass,1,0,0,Offline lab: gateway /v1/labs + config schema
 2026-12-12_120405Z_gateway_48189ae,2026-12-12T12:04:05Z,gateway,48189ae,,cloud container,pass,13,0,0,Embodied network: gateway full suite + node embodied packages
 2026-12-12_120717Z_embodied-interop_48189ae,2026-12-12T12:07:17Z,embodied-interop,48189ae,,cloud container,pass,,,,Rust nexus-embodb pack-verify accepts the Go commons' skills-only subset
+2026-12-12_122111Z_labartex_51d839f,2026-12-12T12:21:11Z,labartex,51d839f,claude/artex-engine-179707757131193,cloud container,pass,2,0,0,ARTEX engine increment 1: labartex bridge + sandbox mode plumbing
+2026-12-12_122133Z_node-go_51d839f,2026-12-12T12:21:33Z,node-go,51d839f,claude/artex-engine-179707757131193,cloud container,pass,,,,Nodes cross-OS build after ARTEX engine increment 1
 2026-12-12_123635Z_gateway_1735f04,2026-12-12T12:36:35Z,gateway,1735f04,,cloud container,pass,10,0,4,Gateway Go package after Windows-only test fixes
 2026-12-12_123800Z_node-go_b74b3d0,2026-12-12T12:38:00Z,node-go,b74b3d0,,cloud container,pass,23,0,7,"Go node: fuzz seeds, JSON logs"
 2026-12-12_123838Z_gateway_b2e46d6,2026-12-12T12:38:38Z,gateway,b2e46d6,claude/project-thread-3srx2a,user PC (Windows),pass,,,,"PC: go vet, Go gateway"
@@ -1930,6 +1932,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_124344Z_docs_b2e46d6,2026-12-12T12:43:44Z,docs,b2e46d6,claude/project-thread-3srx2a,user PC (Windows),fail,,,,PC: API docs check
 2026-12-12_124356Z_node_b2e46d6,2026-12-12T12:43:56Z,node,b2e46d6,claude/project-thread-3srx2a,user PC (Windows),fail,5,5,0,"PC: rerun of the two failed Go node tests, 5 times each"
 2026-12-12_124508Z_distributed-cpp_b74b3d0,2026-12-12T12:45:08Z,distributed-cpp,b74b3d0,,cloud container,pass,,,,C++ runtime ctest (rerun with lz4/sodium CMake config shims for Debian packages)
+2026-12-12_124859Z_labartex_0b0d196,2026-12-12T12:48:59Z,labartex,0b0d196,claude/artex-engine-179707757131193,cloud container,pass,3,0,0,ARTEX engine increment 2: driver/client/converter/env unit tests
 2026-12-12_125014Z_codexbox-linux_0aac111,2026-12-12T12:50:14Z,codexbox-linux,0aac111,,cloud container,pass,,,,p2p-codexbox-linux unit tests + clippy with --codex-cli
 2026-12-12_125015Z_codexbox-linux_0aac111,2026-12-12T12:50:15Z,codexbox-linux,0aac111,,cloud container,pass,,,,"Installed Codex CLI 0.177.3 as the codex-linux stage, non-root e2e"
 2026-12-12_125015Z_gateway_6a2a3f4,2026-12-12T12:50:15Z,gateway,6a2a3f4,claude/project-thread-3srx2a,cloud container,pass,10,0,4,Gateway Go suite after Windows test fixes
@@ -2024,26 +2027,51 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_160446Z_desktop_af72936,2026-12-12T16:04:46Z,desktop,af72936,,cloud container,pass,,,,desktop app npm test (local boards logic)
 2026-12-12_161019Z_scripts_68a752d,2026-12-12T16:10:19Z,scripts,68a752d,,cloud container,pass,77,0,0,"audit_traceability tests + --check, p2p runner incl. dev debug/exec"
 2026-12-12_161021Z_sched-replay_68a752d,2026-12-12T16:10:21Z,sched-replay,68a752d,,cloud container,pass,6,0,0,sched-replay EV-1..EV-4 + import boundaries
+2026-12-12_181317Z_labartex_c69b129,2026-12-12T18:13:17Z,labartex,c69b129,claude/artex-engine-179707757131193,user PC (Windows),pass,,,,"Build the ARTEX lab engine image (Podman, rootless)"
 2026-12-12_181504Z_node-go_8d253de,2026-12-12T18:15:04Z,node-go,8d253de,,cloud container,pass,24,0,7,Go node suite incl. TLS refusal log lines (PC finding)
 2026-12-12_181815Z_scripts_6ae68ec,2026-12-12T18:18:15Z,scripts,6ae68ec,,cloud container,pass,27,0,0,DCO check tests + local CI config tests + traceability --check
+2026-12-12_182310Z_labartex_c69b129,2026-12-12T18:23:10Z,labartex,c69b129,claude/artex-engine-179707757131193,user PC (Windows),invalid,,,,"INVALID (Test harness fault: the stand-in broker binary lost its executable bit when copied from Windows; the lab image was never started.): ARTEX lab bring-up smoke, static mode, unmodified image (ba"
+2026-12-12_182326Z_labartex_c69b129,2026-12-12T18:23:26Z,labartex,c69b129,claude/artex-engine-179707757131193,user PC (Windows),fail,,,,"ARTEX lab bring-up smoke, static mode, unmodified image (baseline)"
+2026-12-12_182515Z_labartex_1bd8883,2026-12-12T18:25:15Z,labartex,1bd8883,claude/artex-engine-179707757131193,user PC (Windows),fail,0,3,0,"labartex, lab and sandbox unit tests after the bring-up fixes (Windows)"
+2026-12-12_182522Z_labartex_1bd8883,2026-12-12T18:25:22Z,labartex,1bd8883,claude/artex-engine-179707757131193,user PC (Windows),pass,,,,"Rebuild the ARTEX lab image with the bring-up fixes (Podman, rootless, cached)"
 2026-12-12_182616Z_embodied-hands_b823fc3,2026-12-12T18:26:16Z,embodied-hands,b823fc3,,cloud container,pass,32,0,0,"Remote hands relay + provider helper (EMB-43, ENW-2, ENW-6, EMB-47): full gateway suite + node packages"
+2026-12-12_182637Z_labartex_1bd8883,2026-12-12T18:26:37Z,labartex,1bd8883,claude/artex-engine-179707757131193,user PC (Windows),fail,,,,"ARTEX lab bring-up smoke, static mode, with the bring-up fixes"
 2026-12-12_183420Z_scripts_45796d6,2026-12-12T18:34:20Z,scripts,45796d6,,cloud container,pass,82,0,0,p2p.py rootless Podman cgroup pre-check + e2e_check syntax
 2026-12-12_183422Z_gateway_45796d6,2026-12-12T18:34:22Z,gateway,45796d6,,cloud container,pass,21,0,6,Gateway go test ./... after cap estimate template overhead
 2026-12-12_183612Z_embodied-federation_0d39593,2026-12-12T18:36:12Z,embodied-federation,0d39593,,cloud container,pass,22,0,0,ENW-1 commons federation: full gateway suite + embodied node packages
 2026-12-12_184032Z_embodied-network_f1c003b,2026-12-12T18:40:32Z,embodied-network,f1c003b,,cloud container,pass,44,0,0,"Embodied network final cloud run: ENW-1, ENW-2, ENW-6, ENW-12, EMB-43, EMB-47 (gateway + node packages)"
 2026-12-12_184416Z_embodied-network_71f013d,2026-12-12T18:44:16Z,embodied-network,71f013d,,cloud container,pass,45,0,0,"Embodied network final cloud run (clean tree): EMB-43/44/47, ENW-1/2/4/6/7/8/12"
 2026-12-12_185550Z_embodied-hands-smoke_dbce501,2026-12-12T18:55:50Z,embodied-hands-smoke,dbce501,,cloud container,pass,12,0,0,"Remote hands real-process smoke: local gateway + p2phands dry run to done, exec run stopped by the dead-man lease"
+2026-12-12_190146Z_labartex_215835a,2026-12-12T19:01:46Z,labartex,215835a,720,cloud container,pass,48,0,0,ARTEX lab engine increment 3: cloud checks (vet/test/cross-OS build/pins/hardening)
 2026-12-12_190238Z_gateway_4c6370c,2026-12-12T19:02:38Z,gateway,4c6370c,,cloud container,pass,21,0,6,Relayed jobs earn contributor credits exactly once (PC-RS-4 finding): whole gateway module
 2026-12-12_190751Z_embodied-trust_202a040,2026-12-12T19:07:51Z,embodied-trust,202a040,,cloud container,invalid,105,0,0,"INVALID (Ran during an unfinished git rebase: the tree held the ENW-13/5/15 changes on top of 202a040, so the commit in the folder name does not match the code tested. Re-run on the committed code fol"
 2026-12-12_190915Z_gateway_1a77907,2026-12-12T19:09:15Z,gateway,1a77907,,cloud container,pass,21,0,6,Rejected POSTs keep their connection + relayed credits: whole gateway module
 2026-12-12_191158Z_embodied-trust_fcbc1cf,2026-12-12T19:11:58Z,embodied-trust,fcbc1cf,,cloud container,pass,105,0,0,ENW-13/5/15 trust signals: gateway full suite + node packages
 2026-12-12_191214Z_gateway_1a77907,2026-12-12T19:12:14Z,gateway,1a77907,,cloud container,pass,,,,admin_replicas_e2e.py with one shared node key per deployment
 2026-12-12_191249Z_gateway_72e270e,2026-12-12T19:12:49Z,gateway,72e270e,,user PC (Windows),pass,15,0,,PC-RS-4: replica crash mid-chat with GATEWAY_NODE_SESSIONS=failover (owner's PC)
+2026-12-12_191922Z_labartex_80c43c2,2026-12-12T19:19:22Z,labartex,80c43c2,720,user PC (Windows),pass,,,,"ARTEX lab image build, increment 3 (mode A)"
+2026-12-12_192009Z_labartex_80c43c2,2026-12-12T19:20:09Z,labartex,80c43c2,720,user PC (Windows),fail,,,,"Mode A bring-up, local model qwen2.5:3b"
+2026-12-12_192032Z_labartex_80c43c2,2026-12-12T19:20:32Z,labartex,80c43c2,720,user PC (Windows),pass,,,,"DIAGNOSTIC mode A with PostgreSQL socket folder tightened to 0700, qwen2.5:3b"
+2026-12-12_192120Z_labartex_80c43c2,2026-12-12T19:21:20Z,labartex,80c43c2,720,user PC (Windows),partial,,,,"DIAGNOSTIC mode A, socket folder 0700 and UTF-8 locale, qwen2.5-coder:7b"
+2026-12-12_192159Z_labartex_80c43c2,2026-12-12T19:21:59Z,labartex,80c43c2,720,user PC (Windows),partial,,,,"DIAGNOSTIC mode A with scripted answers: tool loop past goal setting, and budget expiry"
 2026-12-12_192638Z_gateway_d0a64ea,2026-12-12T19:26:38Z,gateway,d0a64ea,,cloud container,pass,21,0,6,Refused bodies drained up to the listener cap: whole gateway module
 2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1,2026-12-12T19:27:53Z,embodied-v2-consensus-body,213e3e1,,cloud container,pass,118,0,0,"Pack v2 reader + commons checks, consensus (ENW-3/EMB-45), owner bodies (ENW-9); full gateway suite"
 2026-12-12_192943Z_gateway_785f745,2026-12-12T19:29:43Z,gateway,785f745,,user PC (Windows),partial,,,,"PC pass at 785f7454: rejected POSTs, relayed credits, shared-credit spend, replica e2e, PC-RS-2"
 2026-12-12_193250Z_gateway_8928ae0,2026-12-12T19:32:50Z,gateway,8928ae0,,cloud container,pass,73,0,6,Gateway Go + desktop core/app checks after Windows local-ci fixes
+2026-12-12_193943Z_labartex_1cefc4f,2026-12-12T19:39:43Z,labartex,1cefc4f,720,cloud container,pass,48,0,0,ARTEX lab engine increment 4: cloud checks (fail-closed reports + mode-A DB hardening)
+2026-12-12_194240Z_labartex_5c60400,2026-12-12T19:42:40Z,labartex,5c60400,720,user PC (Windows),pass,,,,"ARTEX lab image build, increment 4"
+2026-12-12_194322Z_labartex_5c60400,2026-12-12T19:43:22Z,labartex,5c60400,720,user PC (Windows),fail,,,,"Mode A, unchanged increment 4 image, qwen2.5-coder:7b"
+2026-12-12_194411Z_labartex_23cfb08,2026-12-12T19:44:11Z,labartex,23cfb08,720,user PC (Windows),pass,,,,"ARTEX lab image build, increment 4 plus password file fix (candidate)"
+2026-12-12_194446Z_labartex_23cfb08,2026-12-12T19:44:46Z,labartex,23cfb08,720,user PC (Windows),fail,,,,"Mode A, increment 4 plus password file fix, qwen2.5-coder:7b"
 2026-12-12_194540Z_enw10-small-model_93958c4,2026-12-12T19:45:40Z,enw10-small-model,93958c4,,cloud container,pass,,,,"ENW-10: Qwen2.5 1.5B and 3B (Q4_K_M) on the native NEXUS runtime, alone vs commons skills, 24 simulated app tasks"
+2026-12-12_195216Z_labartex_23cfb08,2026-12-12T19:52:16Z,labartex,23cfb08,720,user PC (Windows),fail,,,,"Mode A, increment 4 plus password file fix, qwen2.5:3b"
+2026-12-12_200619Z_labartex_82c353e,2026-12-12T20:06:19Z,labartex,82c353e,720,cloud container,pass,52,0,0,"ARTEX lab engine increment 5: cloud checks (process-grace, broker-gate, fail-closed startup)"
+2026-12-12_200903Z_labartex_761e338,2026-12-12T20:09:03Z,labartex,761e338,720,user PC (Windows),pass,,,,"ARTEX lab image build, increment 5"
+2026-12-12_200949Z_labartex_761e338,2026-12-12T20:09:49Z,labartex,761e338,720,user PC (Windows),fail,,,,"Mode A, unchanged increment 5 image, static, qwen2.5-coder:7b, 300 s"
 2026-12-12_201247Z_enw10-small-model_5970811,2026-12-12T20:12:47Z,enw10-small-model,5970811,,cloud container,pass,,,,"ENW-10 hybrid: replay commons skills, model only for steps an app update removed (Qwen2.5 1.5B, 3B)"
+2026-12-12_201512Z_labartex_761e338,2026-12-12T20:15:12Z,labartex,761e338,720,user PC (Windows),pass,,,,"Mode A, unchanged increment 5 image, SCRIPTED finding: is it exported after the time limit"
+2026-12-12_201648Z_labartex_761e338,2026-12-12T20:16:48Z,labartex,761e338,720,user PC (Windows),pass,,,,"Mode A, unchanged increment 5 image, static, qwen2.5-coder:7b, 300 s, second run"
+2026-12-12_202158Z_labartex_761e338,2026-12-12T20:21:58Z,labartex,761e338,720,user PC (Windows),fail,,,,"Mode A, unchanged increment 5 image, DYNAMIC, qwen2.5-coder:7b, 300 s"
 2026-12-12_203512Z_gateway-conformance_030b86c,2026-12-12T20:35:12Z,gateway-conformance,030b86c,,cloud container,pass,10,0,0,Gateway conformance (Go profile) after the capped-key case update
+2026-12-12_203757Z_labartex_7db2e65,2026-12-12T20:37:57Z,labartex,7db2e65,,cloud container,pass,3,0,0,labartex
 2026-12-12_204056Z_scripts_50b1e7e,2026-12-12T20:40:56Z,scripts,50b1e7e,,cloud container,pass,87,0,0,p2p.py --no-pull manifests-v2 lookup + smoke unknown-model check

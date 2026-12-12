@@ -16,6 +16,12 @@ import (
 	"strings"
 )
 
+// WriteReport writes findings.json, findings.sarif (SARIF 2.1.0) and report.md for rep into the
+// out folder, the same format every lab engine produces. The ARTEX engine driver (internal/labartex)
+// uses it so an ARTEX run and a native run yield identical report shapes. SECURITY: the Markdown is
+// escaped and secret evidence redacted exactly as for the native engine (CWE-79/CWE-532).
+func WriteReport(out string, rep *Report) error { return writeReport(out, rep) }
+
 func writeReport(out string, rep *Report) error {
 	if err := writeJSONFile(filepath.Join(out, "findings.json"), rep); err != nil {
 		return err
@@ -48,8 +54,8 @@ func sarif(rep *Report) map[string]any {
 			msg += " (" + f.CWE + ")"
 		}
 		results = append(results, map[string]any{
-			"ruleId": f.Source + "/" + f.RuleID,
-			"level":  level,
+			"ruleId":  f.Source + "/" + f.RuleID,
+			"level":   level,
 			"message": map[string]any{"text": msg},
 			"locations": []any{map[string]any{"physicalLocation": map[string]any{
 				"artifactLocation": map[string]any{"uri": f.File},
@@ -66,7 +72,11 @@ func sarif(rep *Report) map[string]any {
 				"informationUri": "https://github.com/Shatoshinakamoto/nexus-p2p-network",
 				"rules":          []any{},
 			}},
-			"results": results,
+			// SECURITY (fail-closed, CWE-754): tell SARIF consumers whether the scan actually
+			// completed. executionSuccessful=false means the result set is partial/untrusted, so
+			// gating "0 results == pass" is unsafe for an incomplete run.
+			"invocations": []any{map[string]any{"executionSuccessful": !rep.Incomplete}},
+			"results":     results,
 		}},
 	}
 }
@@ -76,6 +86,13 @@ func sarif(rep *Report) map[string]any {
 func markdown(rep *Report) string {
 	var b strings.Builder
 	b.WriteString("# Offline security lab report\n\n")
+	// SECURITY (fail-closed, CWE-754): a run that did not complete must not look clean. Lead with a
+	// clear banner so a reader never mistakes an interrupted/failed scan for an all-clear.
+	if rep.Incomplete {
+		b.WriteString("> ⚠️ **This run did NOT complete.** The engine errored, the task failed, or the time budget was hit.\n")
+		b.WriteString("> Any findings below are partial, and **zero findings here does NOT mean the target is clean** — it means the\n")
+		b.WriteString("> assessment is incomplete. Re-run before relying on this result.\n\n")
+	}
 	fmt.Fprintf(&b, "- Engine: `%s`\n", mdCode(rep.Engine))
 	fmt.Fprintf(&b, "- Target: `%s`\n", mdCode(rep.Target))
 	fmt.Fprintf(&b, "- Files scanned: %d\n", rep.Files)
@@ -104,7 +121,12 @@ func markdown(rep *Report) string {
 	}
 
 	if len(rep.Findings) == 0 {
-		b.WriteString("No findings from the configured checks.\n")
+		if rep.Incomplete {
+			// SECURITY (fail-closed, CWE-754): never imply "clean" for an incomplete run.
+			b.WriteString("No findings were recorded, but this run did not complete — treat the target as **not assessed**, not clean.\n")
+		} else {
+			b.WriteString("No findings from the configured checks.\n")
+		}
 		return b.String()
 	}
 	b.WriteString("## Findings\n\n")
