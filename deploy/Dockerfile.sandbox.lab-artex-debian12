@@ -125,10 +125,13 @@ RUN groupadd --system --gid 10001 p2p \
     && chown -R 10002:10001 /run/p2p-sandbox \
     && chmod 0750 /run/p2p-sandbox \
     && chmod 0755 /work \
-    && chmod 0775 /work/artex-data /work/artex-pg /work/pgdata /work/artex-state /work/target
+    && chmod 0775 /work/artex-data /work/artex-state /work/target \
+    && chmod 0700 /work/artex-pg /work/pgdata
 # SECURITY: /work is root-owned and world-traversable (0755) so the dropped `postgres` and ARTEX agent
-# users can reach the subdirs the driver chowns to them at runtime; the subdirs themselves are 0775 and
-# re-owned per run. No secrets live under /work (CWE-732).
+# users can reach the subdirs the driver chowns to them at runtime. The DB directories (artex-pg socket
+# dir, pgdata) are 0700 so no other local user — including ARTEX's dropped agents — can reach the DB
+# socket (CWE-732, CWE-276); the driver re-asserts 0700 + re-owns them per run because a tmpfs /work
+# starts empty. The other subdirs are 0775 and re-owned per run. No secrets live under /work (CWE-532).
 
 # SECURITY: root-owned, read-only to the runner: a job cannot replace a binary (NIST CM-5).
 COPY --from=labtools /out/p2psandbox /usr/local/bin/p2psandbox

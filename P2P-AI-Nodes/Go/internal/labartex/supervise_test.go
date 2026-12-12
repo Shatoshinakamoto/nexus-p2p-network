@@ -49,6 +49,19 @@ func TestArtexEnvHardening(t *testing.T) {
 	}
 }
 
+func TestArtexEnvPasswordInDSN(t *testing.T) {
+	// SECURITY: with a password set (scram-sha-256 role, CWE-306), the DSN carries it in userinfo so
+	// ARTEX can authenticate; it must still be a unix-socket DSN (no TCP) and percent-encoded.
+	env := ArtexEnv(ArtexEnvInput{
+		Addr: "127.0.0.1:8787", BridgeURL: "http://127.0.0.1:1/v1", BridgeToken: "t", Model: "m",
+		PGSocketDir: "/run/artex-pg", PGDBName: "artex", PGUser: "artex", PGPassword: "s3cr3t", StateDir: "/work/s",
+	})
+	j := strings.Join(env, "\n")
+	if !strings.Contains(j, "ARTEX_PG_DSN=postgres://artex:s3cr3t@/artex?host=/run/artex-pg") {
+		t.Fatalf("pg dsn missing password userinfo: %s", j)
+	}
+}
+
 func TestArtexEnvUnisolatedOptIn(t *testing.T) {
 	// Default A: the flag is absent (asserted in TestArtexEnvHardening). Mode B: it is present, and
 	// only then. SECURITY: dev-only opt-out, never on by default.

@@ -1,3 +1,27 @@
+## 2026-12-12 — Offline lab ARTEX engine, increment 4: mode A passes its isolation check; fail-closed reports
+- **Type:** hardening + fail-closed correctness fix (opt-in engine, off by default)
+- **CVE / CWE / advisory:** none (CWE-306 missing authentication, CWE-732/CWE-276 permissions, CWE-214 argv secret,
+  CWE-754 improper check of unusual conditions addressed; NIST AC-6, IA-5, SI-11)
+- **Severity:** n/a (artex engine opt-in; off by default). Fixes a correctness/safety fault where a failed scan could
+  read as clean.
+- **Affected:** `P2P-AI-Nodes/Go/internal/lab/lab.go`, `internal/lab/report.go`, `internal/labartex/driver.go`,
+  `internal/labartex/supervise.go`, `cmd/p2plab-artex/main.go`, `deploy/Dockerfile.sandbox.lab-artex-debian12`
+- **What changed:** (1) ARTEX's database is no longer trust-authed: PostgreSQL is initialised with scram-sha-256 and a
+  per-run CSPRNG password (0600 pwfile, removed after initdb, never on the argv), and the socket/data dirs are forced
+  to 0700 at runtime and shipped 0700 in the image. This is what lets ARTEX's own isolation self-test pass in mode A
+  without the dev-only `ARTEX_ALLOW_UNISOLATED` opt-out. (2) Reports carry an `incomplete` flag; an errored, failed or
+  timed-out run is marked incomplete in `report.md` (warning banner, no "clean" wording) and SARIF
+  (`executionSuccessful=false`), and the driver always writes a report then exits non-zero — a failed scan can no
+  longer look clean. (3) UTF-8 database so ARTEX can seed its tools.
+- **Why it is secure now:** least privilege and authentication on the DB (AC-6, IA-5) replace trust auth; the no-network
+  seal, egress canaries and `ARTEX_SANDBOX=off` trade are unchanged; fail-closed reporting (SI-11, CWE-754) means an
+  incomplete security assessment is never presented as a pass. No guard was disabled; mode B stays dev-only and unset.
+- **Verification:** `go test ./internal/labartex ./internal/lab ./internal/sandbox` pass (new tests cover fail-closed
+  reports, the password DSN, the JSON tool-call history and the shell source goal); cross-OS build, dockerfile-pins and
+  `compose-hardening-check --profile offline-lab-artex` (45/0) pass in the cloud. Live mode-A bring-up (ARTEX self-test
+  passing, authenticating and driving a task) is verified separately on the PC — see that HistoryTest run; not claimed
+  from cloud evidence.
+
 ## 2026-12-12 — Offline lab ARTEX engine: bring-up fixes; ARTEX's isolation check kept fail-closed
 - **Type:** patch
 - **CVE / CWE / advisory:** none (CWE-250, CWE-426, CWE-552 considered; NIST AC-4, CM-5)

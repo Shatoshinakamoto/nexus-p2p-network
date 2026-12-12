@@ -323,8 +323,13 @@ func TestAssistantToolCallsAndToolResultRendered(t *testing.T) {
 	if len(msgs) != 4 {
 		t.Fatalf("expected instruction + 3 turns, got %d: %+v", len(msgs), msgs)
 	}
-	if !strings.Contains(msgs[2].Content, "called tool read_file") {
-		t.Fatalf("assistant tool_calls not rendered: %q", msgs[2].Content)
+	// The prior assistant tool call is re-rendered in the SAME JSON protocol the model is asked to
+	// emit, so the few-shot history stays consistent (PC e2e fault 3).
+	if !strings.Contains(msgs[2].Content, `"tool": "read_file"`) || !strings.Contains(msgs[2].Content, `"path":"a"`) {
+		t.Fatalf("assistant tool_calls not rendered as JSON protocol: %q", msgs[2].Content)
+	}
+	if strings.Contains(msgs[2].Content, "called tool") {
+		t.Fatalf("assistant tool_calls still rendered in the old prose form: %q", msgs[2].Content)
 	}
 	if msgs[3].Role != "user" || !strings.Contains(msgs[3].Content, "result of tool read_file") ||
 		!strings.Contains(msgs[3].Content, "file body") {

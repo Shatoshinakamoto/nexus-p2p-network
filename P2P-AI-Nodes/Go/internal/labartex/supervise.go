@@ -9,6 +9,7 @@
 package labartex
 
 import (
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -39,6 +40,7 @@ type ArtexEnvInput struct {
 	PGSocketDir string // directory of the local PostgreSQL unix socket (no TCP)
 	PGDBName    string // database name
 	PGUser      string // database role, the superuser initdb created (not the OS user)
+	PGPassword  string // password for PGUser (scram-sha-256); empty only for a legacy trust setup
 	StateDir    string // writable folder for ARTEX's key and skill folders, outside its data folder
 	// AllowUnisolated, when true, sets ARTEX_ALLOW_UNISOLATED=1 so ARTEX runs without its own
 	// root-based agent isolation (mode "B"). SECURITY-WARNING: this is a DEVELOPER-ONLY local-test
@@ -57,7 +59,15 @@ func ArtexEnv(in ArtexEnvInput) []string {
 	// A libpq DSN over the unix socket only (host=<dir>): no TCP, so ARTEX's DB never touches the
 	// network even on loopback.
 	// The role is named explicitly: without it the client uses the OS user, which has no role here.
-	dsn := "postgres://" + in.PGUser + "@/" + in.PGDBName + "?host=" + in.PGSocketDir + "&sslmode=disable"
+	// SECURITY: the password is carried in the DSN userinfo. It authenticates to a scram-sha-256 role
+	// (CWE-306); because the socket is unix-only and the DSN stays in ARTEX's own env, it is not
+	// exposed on the network or the argv. userinfo is percent-encoded so a password byte cannot break
+	// the DSN grammar (CWE-88). The whole DSN (including the secret) is never logged by the driver.
+	dsn := "postgres://" + url.PathEscape(in.PGUser)
+	if in.PGPassword != "" {
+		dsn += ":" + url.PathEscape(in.PGPassword)
+	}
+	dsn += "@/" + in.PGDBName + "?host=" + in.PGSocketDir + "&sslmode=disable"
 	env := []string{
 		// Degraded single-process mode: no artex-runner, so no per-task worker container and no
 		// Docker socket. Safe ONLY because the lab container has no egress + the canaries (section 8.3).

@@ -39,6 +39,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -328,17 +329,23 @@ func renderContent(m openAIMessage) string {
 		return "[result of tool " + name + "]\n" + text
 	case "assistant":
 		if len(m.ToolCalls) > 0 {
+			// Render a prior tool call in the SAME JSON protocol toolInstruction asks the model to
+			// emit ({"tool":...,"arguments":...}). PC e2e fault: when the history used a prose form
+			// like "[called tool X with ...]", models copied THAT text instead of the JSON, so their
+			// next call could not be parsed. Echoing the protocol form keeps the few-shot consistent.
 			var b strings.Builder
 			if text != "" {
 				b.WriteString(text)
 				b.WriteByte('\n')
 			}
 			for _, tc := range m.ToolCalls {
-				b.WriteString("[called tool ")
-				b.WriteString(tc.Function.Name)
-				b.WriteString(" with ")
-				b.WriteString(tc.Function.Arguments)
-				b.WriteString("]\n")
+				args := strings.TrimSpace(tc.Function.Arguments)
+				if args == "" || !json.Valid([]byte(args)) {
+					args = "{}"
+				}
+				obj := `{"tool": ` + strconv.Quote(tc.Function.Name) + `, "arguments": ` + args + "}"
+				b.WriteString(obj)
+				b.WriteByte('\n')
 			}
 			return strings.TrimRight(b.String(), "\n")
 		}

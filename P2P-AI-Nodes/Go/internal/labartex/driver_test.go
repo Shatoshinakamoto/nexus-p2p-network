@@ -18,6 +18,7 @@ type fakeAPI struct {
 	createdDesc string
 	scope       []string
 	findings    []ArtexFinding
+	findingsErr error
 	waitErr     error
 	status      string
 	loginErr    error
@@ -43,7 +44,7 @@ func (f *fakeAPI) WaitForTask(ctx context.Context, id string, iv time.Duration) 
 	return &TaskStatus{ID: id, Status: f.status}, f.waitErr
 }
 func (f *fakeAPI) ListFindings(ctx context.Context, id string) ([]ArtexFinding, error) {
-	return f.findings, nil
+	return f.findings, f.findingsErr
 }
 
 func TestDriveDynamicHappyPath(t *testing.T) {
@@ -92,17 +93,82 @@ func TestDriveBudgetStillReports(t *testing.T) {
 	if len(rep.Findings) != 1 || !strings.Contains(rep.ModelNote, "budget") {
 		t.Fatalf("budget note/findings: %+v", rep)
 	}
+	// Partial, so fail-closed marks it incomplete even though it is not a hard error.
+	if !rep.Incomplete {
+		t.Fatal("budget-hit report must be marked incomplete")
+	}
+}
+
+// A budget hit with NO findings assessed nothing, so it is a hard error AND an incomplete report.
+func TestDriveBudgetNoFindingsIsError(t *testing.T) {
+	f := &fakeAPI{status: "running", waitErr: context.DeadlineExceeded}
+	rep, err := Drive(context.Background(), f, DriveConfig{Mode: "dynamic", Password: "p", TargetURL: "http://127.0.0.1:9"})
+	if err == nil {
+		t.Fatal("budget hit with no findings must be an error")
+	}
+	if rep == nil || !rep.Incomplete {
+		t.Fatalf("must still return an incomplete report: %+v", rep)
+	}
+}
+
+// A task that finished without success must be an error and an incomplete report, so an empty result
+// can never read as a clean pass (fail-closed, CWE-754).
+func TestDriveFailedTaskIsIncomplete(t *testing.T) {
+	f := &fakeAPI{status: "failed"}
+	rep, err := Drive(context.Background(), f, DriveConfig{Mode: "static", Password: "p", TargetDesc: "proj"})
+	if err == nil {
+		t.Fatal("failed task must return an error")
+	}
+	if rep == nil || !rep.Incomplete {
+		t.Fatalf("failed task must yield an incomplete report, got %+v", rep)
+	}
+}
+
+// Even when findings cannot be read at all, a non-nil incomplete report is returned (never nil), so
+// the caller always has something to write.
+func TestDriveFindingsUnreadableStillReports(t *testing.T) {
+	f := &fakeAPI{status: "done", findingsErr: errors.New("boom")}
+	rep, err := Drive(context.Background(), f, DriveConfig{Mode: "static", Password: "p", TargetDesc: "proj"})
+	if err == nil {
+		t.Fatal("unreadable findings must return an error")
+	}
+	if rep == nil || !rep.Incomplete {
+		t.Fatalf("must still return an incomplete report: %+v", rep)
+	}
 }
 
 func TestDriveRejectsBadMode(t *testing.T) {
-	if _, err := Drive(context.Background(), &fakeAPI{}, DriveConfig{Mode: "nmap"}); err == nil {
+	rep, err := Drive(context.Background(), &fakeAPI{}, DriveConfig{Mode: "nmap"})
+	if err == nil {
 		t.Fatal("bad mode accepted")
+	}
+	if rep == nil || !rep.Incomplete {
+		t.Fatalf("bad mode must still return an incomplete report: %+v", rep)
 	}
 }
 
 func TestDriveLoginFailureFatal(t *testing.T) {
 	f := &fakeAPI{loginErr: errors.New("nope")}
-	if _, err := Drive(context.Background(), f, DriveConfig{Mode: "dynamic", Password: "p"}); err == nil {
+	rep, err := Drive(context.Background(), f, DriveConfig{Mode: "dynamic", Password: "p"})
+	if err == nil {
 		t.Fatal("login failure should be fatal")
+	}
+	// Fail-closed: even a setup failure returns a non-nil report the caller can write, marked incomplete.
+	if rep == nil || !rep.Incomplete {
+		t.Fatalf("login failure must still return an incomplete report: %+v", rep)
+	}
+}
+
+// The static-mode goal tells agents to read the source via the shell (ARTEX's file-read tool refuses
+// paths outside its task workspace; the shell can read the mounted source — PC e2e fault 5).
+func TestStaticGoalReadsSourceViaShell(t *testing.T) {
+	f := &fakeAPI{status: "done"}
+	_, err := Drive(context.Background(), f, DriveConfig{Mode: "static", Password: "p", TargetDesc: "proj", TargetPath: "/work/target"})
+	if err != nil {
+		t.Fatalf("drive: %v", err)
+	}
+	g := strings.ToLower(f.createdGoal)
+	if !strings.Contains(f.createdGoal, "/work/target") || !strings.Contains(g, "shell") {
+		t.Fatalf("static goal should point at the source path via the shell: %q", f.createdGoal)
 	}
 }

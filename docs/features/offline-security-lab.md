@@ -164,11 +164,17 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
   `no-new-privileges` kept on, no network, PostgreSQL dropped to a non-root user — with **mode B**
   (`P2P_LAB_ARTEX_ALLOW_UNISOLATED=1`, ARTEX's isolation off) a **developer local-test only** switch, never a job
   field or a public-network feature. The bridge also now carries ARTEX's tool calls (best-effort prompted
-  tool-calling; the broker stays chat-only), and `static` mode passes the source path. The image and compose profile
-  pass the Dockerfile-pin and compose-hardening checks. **What is NOT yet verified (needs the Windows PC / a real
-  image build):** ARTEX actually starting under mode A and answering the driver through the tool-calling bridge, a
-  real target app under `dynamic`, findings exporting, and the full gateway→node→lab e2e. Until that evidence exists
-  ARTEX is **not runnable** as a lab engine and stays off by default.
+  tool-calling; the broker stays chat-only), and `static`/`dynamic` modes tell agents to read the source via the
+  shell tool. The image and compose profile pass the Dockerfile-pin and compose-hardening checks. A first PC run
+  (increment 4) found and fixed the remaining mode-A blocker: ARTEX's isolation self-test needs the database to be
+  unreachable by an unprivileged agent, so the PostgreSQL socket/data dirs are now forced to `0700` and the DB uses
+  **scram-sha-256 password auth** (not trust) with a UTF-8 locale. Reports are now **fail-closed**: an errored,
+  failed or timed-out run is written but marked `incomplete` (warning banner in `report.md`, SARIF
+  `executionSuccessful=false`) and exits non-zero, so a failed scan can never read as clean. **What is NOT yet
+  verified by a full PC run of these fixes (next step):** ARTEX starting under mode A with the password DB, passing
+  its self-test, authenticating and driving a task through the tool-calling bridge, a real target app under
+  `dynamic`, findings exporting, and the full gateway→node→lab e2e. Until that evidence exists ARTEX is **not
+  claimed runnable** as a lab engine and stays off by default.
   Its AGPL-3.0 compliance and the no-network/no-Docker-socket (degraded `ARTEX_SANDBOX=off`) hardening are in design
   [§8.3 / §8.3.1 / §8.3.3](offline-security-lab-design.md#83-artex-engine-l1-allowed-build-in-progress).
 - ARTEX `dynamic` mode **runs your app** inside the sealed container (the native engine never runs your code); it is

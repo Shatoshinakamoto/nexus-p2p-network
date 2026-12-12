@@ -56,7 +56,11 @@ func goalFor(mode, targetURL, targetDesc, targetPath string) (description, goal 
 	path := strings.TrimSpace(targetPath)
 	srcClause := ""
 	if path != "" {
-		srcClause = " The project's source is on disk at " + path + "; read it there with your file tools."
+		// Fault from the PC e2e: ARTEX's Read/file tool refuses paths outside its own task workspace,
+		// but the shell (Bash) tool can read the mounted source. Tell agents to use the shell for the
+		// source so they can actually open it. SECURITY: read-only inspection inside the sealed netns.
+		srcClause = " The project's source is on disk at " + path +
+			"; read it with the shell tool (e.g. `ls`, `cat`, `grep` under " + path + "), not the file-read tool."
 	}
 	switch mode {
 	case "static":
@@ -75,48 +79,103 @@ func goalFor(mode, targetURL, targetDesc, targetPath string) (description, goal 
 	}
 }
 
-// Drive runs the fixed ARTEX lab sequence and returns the finished report. It always returns a
-// report when it got far enough to read findings, even if the task hit the budget (the deadline is
-// not treated as a hard failure once findings exist).
+// taskSucceeded reports whether a finished ARTEX task ended in success (as opposed to failed,
+// errored or cancelled). SECURITY (fail-closed, CWE-754): anything that is not a clear success is
+// treated as incomplete so its report cannot read as a clean result.
+func taskSucceeded(st *TaskStatus) bool {
+	if st == nil {
+		return false
+	}
+	switch strings.ToLower(strings.TrimSpace(st.Status)) {
+	case "done", "completed", "finished", "complete", "success", "succeeded":
+		return true
+	case "stopped":
+		// "stopped" without an explicit failure is a clean operator/agent stop.
+		return true
+	}
+	return false
+}
+
+// Drive runs the fixed ARTEX lab sequence and ALWAYS returns a non-nil report (fail-closed): if the
+// run did not complete cleanly the report is marked Incomplete so it can never be read as a clean
+// result, and the error is returned alongside so the caller can still exit non-zero. The report is
+// written whether or not err is nil.
 func Drive(ctx context.Context, api ArtexAPI, cfg DriveConfig) (*lab.Report, error) {
 	if cfg.Mode == "" {
 		cfg.Mode = "dynamic"
-	}
-	if cfg.Mode != "dynamic" && cfg.Mode != "static" {
-		return nil, errors.New("artex mode must be dynamic or static")
-	}
-	// First-run setup is best-effort: on a reused data dir the account already exists and Init
-	// errors; that is fine, we still log in.
-	_ = api.Init(ctx, cfg.SetupToken, cfg.Password)
-	if err := api.Login(ctx, cfg.Password); err != nil {
-		return nil, err
-	}
-	desc, goal := goalFor(cfg.Mode, cfg.TargetURL, cfg.TargetDesc, cfg.TargetPath)
-	taskID, err := api.CreateTask(ctx, desc, goal)
-	if err != nil {
-		return nil, err
-	}
-	// SECURITY: pin ARTEX's own scope gate to loopback too (defense in depth).
-	if err := api.SetTaskScope(ctx, taskID, labScope); err != nil {
-		return nil, err
-	}
-	st, waitErr := api.WaitForTask(ctx, taskID, cfg.PollEvery)
-	findings, ferr := api.ListFindings(ctx, taskID)
-	if ferr != nil {
-		if waitErr != nil {
-			return nil, waitErr // budget hit and we could not even read findings
-		}
-		return nil, ferr
-	}
-	note := ""
-	if waitErr != nil {
-		note = "ARTEX task did not finish within the lab budget; findings so far are reported."
-	} else if st != nil && st.Status != "" {
-		note = "ARTEX task ended with status: " + st.Status + "."
 	}
 	target := cfg.TargetDesc
 	if cfg.Mode == "dynamic" && strings.TrimSpace(cfg.TargetURL) != "" {
 		target = cfg.TargetURL
 	}
-	return BuildReport(cfg.Mode, target, findings, note, cfg.MaxFindings), nil
+	// incompleteReport builds the fail-closed empty report used when the run could not finish.
+	incompleteReport := func(note string) *lab.Report {
+		rep := BuildReport(cfg.Mode, target, nil, note, cfg.MaxFindings)
+		rep.Incomplete = true
+		return rep
+	}
+	if cfg.Mode != "dynamic" && cfg.Mode != "static" {
+		return incompleteReport("ARTEX engine was not driven: invalid mode."), errors.New("artex mode must be dynamic or static")
+	}
+	// First-run setup is best-effort: on a reused data dir the account already exists and Init
+	// errors; that is fine, we still log in.
+	_ = api.Init(ctx, cfg.SetupToken, cfg.Password)
+	if err := api.Login(ctx, cfg.Password); err != nil {
+		return incompleteReport("ARTEX engine login failed; nothing was assessed."), err
+	}
+	desc, goal := goalFor(cfg.Mode, cfg.TargetURL, cfg.TargetDesc, cfg.TargetPath)
+	taskID, err := api.CreateTask(ctx, desc, goal)
+	if err != nil {
+		return incompleteReport("ARTEX task could not be created; nothing was assessed."), err
+	}
+	// SECURITY: pin ARTEX's own scope gate to loopback too (defense in depth).
+	if err := api.SetTaskScope(ctx, taskID, labScope); err != nil {
+		return incompleteReport("ARTEX task scope could not be set; nothing was assessed."), err
+	}
+	st, waitErr := api.WaitForTask(ctx, taskID, cfg.PollEvery)
+	// On a budget/deadline hit ctx is already done, so reading findings on it would fail; use a
+	// fresh, short, bounded context so partial findings can still be exported (CWE-400, fail-closed).
+	listCtx := ctx
+	if waitErr != nil {
+		var c2 context.CancelFunc
+		listCtx, c2 = context.WithTimeout(context.Background(), 15*time.Second)
+		defer c2()
+	}
+	findings, ferr := api.ListFindings(listCtx, taskID)
+	if ferr != nil {
+		note := "ARTEX run did not complete and its findings could not be read; target was not assessed."
+		reason := ferr
+		if waitErr != nil {
+			reason = waitErr
+		}
+		return incompleteReport(note), reason
+	}
+	switch {
+	case waitErr != nil:
+		// Budget/deadline hit. The run is incomplete, but partial findings are still useful, so this
+		// is not a hard failure when we got some: mark Incomplete (the report banner says "partial")
+		// and return nil so the runner keeps the report. With NO findings, nothing was assessed, so
+		// return an error too (fail-closed, CWE-754).
+		note := "ARTEX task did not finish within the lab budget; only partial findings are reported — the target was not fully assessed."
+		rep := BuildReport(cfg.Mode, target, findings, note, cfg.MaxFindings)
+		rep.Incomplete = true
+		if len(rep.Findings) == 0 {
+			return rep, errors.New("artex hit the lab budget before assessing the target")
+		}
+		return rep, nil
+	case !taskSucceeded(st):
+		// The task finished but did NOT succeed (failed/errored/cancelled). This is exactly the fault
+		// where an empty report could read as "clean": mark Incomplete and return an error so the
+		// process exits non-zero, while the report is still written by the caller (fail-closed).
+		status := "unknown"
+		if st != nil && strings.TrimSpace(st.Status) != "" {
+			status = st.Status
+		}
+		note := "ARTEX task ended without success (status: " + status + "); results are partial — the target was not fully assessed."
+		rep := BuildReport(cfg.Mode, target, findings, note, cfg.MaxFindings)
+		rep.Incomplete = true
+		return rep, errors.New(note)
+	default:
+		return BuildReport(cfg.Mode, target, findings, "ARTEX task completed (status: "+st.Status+").", cfg.MaxFindings), nil
+	}
 }

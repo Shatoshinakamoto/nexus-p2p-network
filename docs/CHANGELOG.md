@@ -1,3 +1,29 @@
+## 2026-12-12 - Offline security lab: ARTEX engine, increment 4 (mode A runs; fail-closed reports)
+
+### Fixed
+- **Mode-A blocker — ARTEX's isolation self-test now passes.** The PC run showed ARTEX refusing to start because an
+  unprivileged agent could open its database. `cmd/p2plab-artex` now forces the PostgreSQL socket and data
+  directories to `0700` at runtime (a `tmpfs /work` or an image dir can hand them over group/world-readable, and
+  `MkdirAll` does not tighten an existing directory), and initialises PostgreSQL with **scram-sha-256 password auth**
+  (a per-run CSPRNG password passed via a `0600` pwfile that is deleted immediately, never on the argv) instead of
+  `--auth=trust`. `deploy/Dockerfile.sandbox.lab-artex-debian12` ships the two DB dirs as `0700`.
+- **UTF-8 database.** `initdb` now uses `--encoding=UTF8 --locale=C.UTF-8`; the previous SQL_ASCII default broke
+  ARTEX's `record_fact` tool.
+- **Tool-calling history format.** The loopback bridge re-renders a prior assistant tool call in the same JSON
+  protocol it asks the model to emit (`{"tool":…,"arguments":…}`), instead of a prose `[called tool …]` line the
+  models were copying verbatim (so their next call could not be parsed). [internal/labartex/bridge.go]
+- **Source reachable.** The static/dynamic task goal now tells agents to read `/work/target` with the shell tool;
+  ARTEX's file-read tool refuses paths outside its own task workspace, but the shell can read the mounted source.
+
+### Changed
+- **Fail-closed reports (CWE-754).** A lab report now carries an `incomplete` flag. A run that errors, whose task
+  fails, or that hits the wall-clock budget is marked incomplete: `report.md` leads with a warning and never prints
+  the clean "no findings" wording, and the SARIF sets `invocations[0].executionSuccessful=false`. `cmd/p2plab-artex`
+  always writes a report (even on failure) and then exits non-zero, so a failed or timed-out ARTEX run can no longer
+  exit 0 with an empty report that reads as clean. A budget hit that still produced partial findings stays non-fatal
+  (exit 0) but is marked incomplete. [internal/lab/lab.go, internal/lab/report.go, internal/labartex/driver.go,
+  cmd/p2plab-artex/main.go]
+
 ## 2026-12-12 - Offline security lab: ARTEX engine, PC image build and bring-up fixes
 
 ### Fixed

@@ -23,8 +23,8 @@ import (
 )
 
 const (
-	maxFileBytes  = 2 << 20 // a source file larger than this is noted, not scanned
-	maxScanFiles  = 20000
+	maxFileBytes   = 2 << 20 // a source file larger than this is noted, not scanned
+	maxScanFiles   = 20000
 	defMaxFindings = 2000
 )
 
@@ -44,12 +44,19 @@ type Finding struct {
 
 // Report is the whole result of one lab run.
 type Report struct {
-	Engine   string    `json:"engine"`
-	Target   string    `json:"target"`
-	Files    int       `json:"files_scanned"`
-	Tools    []string  `json:"tools"`
-	Findings []Finding `json:"findings"`
-	ModelNote string   `json:"model_note,omitempty"`
+	Engine    string    `json:"engine"`
+	Target    string    `json:"target"`
+	Files     int       `json:"files_scanned"`
+	Tools     []string  `json:"tools"`
+	Findings  []Finding `json:"findings"`
+	ModelNote string    `json:"model_note,omitempty"`
+	// Incomplete is true when the run did NOT finish cleanly: the engine errored, the driven task
+	// failed, or the wall-clock budget was hit before it ended. SECURITY (fail-closed, CWE-754): a
+	// security scan that did not complete must never read as a clean result, so an empty Findings
+	// list with Incomplete=true means "unknown / not assessed", not "safe". The report writer surfaces
+	// this prominently in report.md and as SARIF invocation.executionSuccessful=false. The native
+	// scanner always completes, so it leaves this false.
+	Incomplete bool `json:"incomplete,omitempty"`
 }
 
 // Run performs the lab for mode (only "scan" today) and writes the report.

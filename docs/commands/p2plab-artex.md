@@ -35,7 +35,11 @@ the environment the lab runner sets.
 1. Starts the **broker→OpenAI bridge** (`internal/labartex`) on a free loopback port, so ARTEX has a model. The
    bridge opens no network socket (it only dials the broker Unix socket), binds `127.0.0.1` only, requires a
    per-run bearer token, and clamps to the broker's limits.
-2. Starts a local **PostgreSQL** on a Unix socket only (`-h ''` disables TCP), for ARTEX's graph stores.
+2. Starts a local **PostgreSQL** on a Unix socket only (`-h ''` disables TCP), for ARTEX's graph stores. The socket
+   and data directories are forced to `0700` and the database is initialised with **scram-sha-256 password auth**
+   (per-run CSPRNG password, via a `0600` pwfile removed immediately — never on the argv, CWE-214) and a **UTF-8**
+   encoding/locale. The password-auth DB and the `0700` socket are what let ARTEX's own isolation self-test pass in
+   mode A: an unprivileged agent can neither reach the socket nor open the DB without the credential.
 3. In `dynamic` mode, optionally starts the person's **own** app on loopback (`P2P_LAB_TARGET_CMD`) and waits for
    it to listen.
 4. Starts **ARTEX** in the sealed degraded config (`ARTEX_SANDBOX=off`, recording proxy / update check off, LLM
@@ -83,8 +87,14 @@ ARTEX's agents can act even though the broker itself does no function-calling.
 - `report.md` — a human report. Secret-like strings are redacted (CWE-532) and all finding text is escaped
   (CWE-79), because ARTEX output and any model answer are untrusted.
 
-Exit codes: `0` the task completed and the report was written; `1` a runtime failure (message on stderr, no
-secrets, password, setup token or source in it — CWE-532).
+**Fail-closed reporting (CWE-754):** a report is **always** written, even when the run did not finish. A report from
+an errored, failed or timed-out run carries `"incomplete": true`; `report.md` then leads with a warning and never
+prints the clean "no findings" wording, and the SARIF sets `invocations[0].executionSuccessful=false`. So an
+incomplete security assessment can never be mistaken for a clean pass.
+
+Exit codes: `0` the task completed (or hit the budget but still produced partial findings) and the report was
+written; `1` the run did not complete — a report is still written and marked incomplete; the stderr message carries
+no secrets, password, setup token or source (CWE-532).
 
 ## Examples
 

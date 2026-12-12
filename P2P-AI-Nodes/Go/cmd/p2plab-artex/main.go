@@ -115,6 +115,14 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	// Separate credential for the local PostgreSQL role. SECURITY: ARTEX's own isolation self-test
+	// refuses to start if an unprivileged agent can open its database, so the DB must NOT be
+	// trust-authed (CWE-306). Password auth (scram-sha-256) plus the 0700 socket dir are the two
+	// controls that let ARTEX's self-test pass in mode A. CSPRNG, never logged (NIST SC-13, CWE-532).
+	dbPassword, err := randHex(24)
+	if err != nil {
+		return err
+	}
 
 	// (1) the broker->OpenAI bridge on a free loopback port.
 	bridge, err := labartex.New(broker, model, bridgeToken)
@@ -133,7 +141,7 @@ func run() error {
 	// (2) local PostgreSQL on a unix socket only. The helper is image-specific; a failure here is a
 	// hard error (ARTEX cannot run without its store).
 	pgSockDir := "/work/artex-pg"
-	if err := startPostgres(ctx, pgSockDir, "artex"); err != nil {
+	if err := startPostgres(ctx, pgSockDir, "artex", dbPassword); err != nil {
 		return fmt.Errorf("postgres: %w", err)
 	}
 
@@ -153,6 +161,7 @@ func run() error {
 		PGSocketDir:     pgSockDir,
 		PGDBName:        "artex",
 		PGUser:          "artex", // the superuser startPostgres gives initdb
+		PGPassword:      dbPassword,
 		StateDir:        "/work/artex-state",
 		AllowUnisolated: allowUnisolated, // mode B, dev-only; default false keeps ARTEX's isolation
 	}))
@@ -165,7 +174,7 @@ func run() error {
 	if err := client.WaitReady(ctx, 60*time.Second); err != nil {
 		return err
 	}
-	rep, err := labartex.Drive(ctx, client, labartex.DriveConfig{
+	rep, driveErr := labartex.Drive(ctx, client, labartex.DriveConfig{
 		Mode:        mode,
 		SetupToken:  setupToken,
 		Password:    password,
@@ -175,8 +184,12 @@ func run() error {
 		MaxFindings: maxFindings,
 		PollEvery:   5 * time.Second,
 	})
-	if err != nil {
-		return err
+	// SECURITY (fail-closed, CWE-754): Drive always returns a non-nil report. Write it even when the
+	// run did not complete — the report is marked Incomplete so it cannot be mistaken for a clean
+	// result — and only then surface the error so the process exits non-zero.
+	if rep == nil {
+		rep = &lab.Report{Engine: "artex (" + mode + ")", Target: targetDesc, Tools: []string{"artex"},
+			Incomplete: true, ModelNote: "ARTEX engine produced no report; the target was not assessed."}
 	}
 	if err := os.MkdirAll(out, 0o700); err != nil {
 		return err
@@ -184,7 +197,14 @@ func run() error {
 	if err := lab.WriteReport(out, rep); err != nil {
 		return err
 	}
-	fmt.Printf("p2plab-artex: %d findings; report in %s\n", len(rep.Findings), out)
+	status := "completed"
+	if rep.Incomplete {
+		status = "INCOMPLETE (target not fully assessed)"
+	}
+	fmt.Printf("p2plab-artex: %s — %d findings; report in %s\n", status, len(rep.Findings), out)
+	if driveErr != nil {
+		return fmt.Errorf("artex run incomplete: %w", driveErr)
+	}
 	return nil
 }
 
@@ -247,13 +267,22 @@ const pgRunUser = "postgres"
 // root; the pg tools are dropped to pgRunUser with `runuser` and the data/socket dirs are chowned to
 // it. When the driver is already non-root (mode B, or a local non-root run) the tools run as-is. The
 // `runuser` wrapper is used instead of a syscall credential so this file still cross-compiles.
-func startPostgres(ctx context.Context, sockDir, db string) error {
+func startPostgres(ctx context.Context, sockDir, db, dbPassword string) error {
 	dataDir := "/work/pgdata"
 	if err := os.MkdirAll(sockDir, 0o700); err != nil {
 		return err
 	}
 	if err := os.MkdirAll(dataDir, 0o700); err != nil {
 		return err
+	}
+	// SECURITY (CWE-732, CWE-276): MkdirAll does NOT tighten an existing directory, and the image /
+	// tmpfs may hand us these as group/world-accessible (0775). Force them to 0700 so no other local
+	// user — including ARTEX's dropped, unprivileged agents — can reach the DB socket. This 0700 is
+	// one of the two controls (with password auth below) that lets ARTEX's isolation self-test pass.
+	for _, d := range []string{sockDir, dataDir} {
+		if err := os.Chmod(d, 0o700); err != nil {
+			return fmt.Errorf("tighten %s to 0700: %w", d, err)
+		}
 	}
 	asRoot := os.Geteuid() == 0 // -1 on platforms without euid (e.g. Windows): never "root"
 	if asRoot {
@@ -270,9 +299,21 @@ func startPostgres(ctx context.Context, sockDir, db string) error {
 		return args
 	}
 	if _, err := os.Stat(dataDir + "/PG_VERSION"); errors.Is(err, os.ErrNotExist) {
-		a := pgArgv("initdb", "-D", dataDir, "-U", "artex", "--auth=trust")
-		if err := runCmd(ctx, a[0], a[1:]...); err != nil {
+		// SECURITY: initialise with password auth (scram-sha-256), NOT trust — ARTEX refuses to start
+		// if an unprivileged agent could open its DB without a credential (CWE-306). The superuser
+		// password is supplied through a 0600 pwfile that is removed immediately, never on the argv
+		// (so it cannot leak via the process list, CWE-214). UTF-8 encoding+locale so ARTEX can seed
+		// its record_fact tool (SQL_ASCII, the initdb default in a C-locale image, breaks it).
+		pwPath, err := writePwFile(dataDir, dbPassword, asRoot)
+		if err != nil {
 			return err
+		}
+		a := pgArgv("initdb", "-D", dataDir, "-U", "artex", "--auth=scram-sha-256",
+			"--pwfile="+pwPath, "--encoding=UTF8", "--locale=C.UTF-8")
+		runErr := runCmd(ctx, a[0], a[1:]...)
+		_ = os.Remove(pwPath) // SECURITY: drop the plaintext password file as soon as initdb read it.
+		if runErr != nil {
+			return runErr
 		}
 	}
 	// -h '' disables TCP; -k sets the unix socket directory.
@@ -280,10 +321,29 @@ func startPostgres(ctx context.Context, sockDir, db string) error {
 	if err := runCmd(ctx, a[0], a[1:]...); err != nil {
 		return err
 	}
-	// Create the database (ignore "already exists").
+	// Create the database (ignore "already exists"). PGPASSWORD lets the dropped tool authenticate.
 	a = pgArgv("createdb", "-h", sockDir, "-U", "artex", db)
-	_ = runCmd(ctx, a[0], a[1:]...)
+	_ = runCmdEnv(ctx, []string{"PGPASSWORD=" + dbPassword}, a[0], a[1:]...)
 	return nil
+}
+
+// writePwFile writes the PostgreSQL superuser password to a 0600 file for initdb --pwfile, so it is
+// never passed on the command line (CWE-214). When running as root it is placed in dataDir and
+// chowned to the pg user (initdb runs as that user via runuser and must be able to read it).
+func writePwFile(dataDir, password string, asRoot bool) (string, error) {
+	p := dataDir + "/.pwfile"
+	if err := os.WriteFile(p, []byte(password+"\n"), 0o600); err != nil {
+		return "", err
+	}
+	if asRoot {
+		cmd := exec.Command("chown", pgRunUser+":"+pgRunUser, p)
+		cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
+		if err := cmd.Run(); err != nil {
+			_ = os.Remove(p)
+			return "", fmt.Errorf("chown pwfile: %w", err)
+		}
+	}
+	return p, nil
 }
 
 // startTargetApp launches the person's own app in the background (dynamic mode). It runs under the
@@ -331,9 +391,19 @@ func labartexHostPort(url string) string {
 }
 
 func runCmd(ctx context.Context, name string, args ...string) error {
+	return runCmdEnv(ctx, nil, name, args...)
+}
+
+// runCmdEnv runs a command with extra environment entries appended to the parent environment.
+// SECURITY: used to pass PGPASSWORD to pg tools via the environment rather than the argv, so the
+// secret never appears in the process list (CWE-214). Output goes to the operator log, not the report.
+func runCmdEnv(ctx context.Context, extraEnv []string, name string, args ...string) error {
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
+	if len(extraEnv) > 0 {
+		cmd.Env = append(os.Environ(), extraEnv...)
+	}
 	return cmd.Run()
 }
 

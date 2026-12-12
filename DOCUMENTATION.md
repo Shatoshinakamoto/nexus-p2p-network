@@ -38785,7 +38785,7 @@ entry the lab job runs — the native Go `p2plab` stays native-only) that, insid
 5. drives ARTEX's API under the guardrail budgets to completion, then exports findings into the lab's standard
    `findings.json` + SARIF 2.1.0 + redacted `report.md` (reusing `internal/lab/report.go`'s shape), and stops.
 
-**Build status (be precise).** This PR covers increments 1 and 2.
+**Build status (be precise).** This PR covers increments 1–4.
 
 *Increment 1* builds and tests the parts that do not need the heavy image: the run-mode settings and
 capability/attestation plumbing (runner + `info`), and the `internal/labartex` broker→OpenAI bridge (unit-tested
@@ -38827,11 +38827,32 @@ path. Pheonix decided these (2026-12-12): **mode A** (give ARTEX what it needs i
 - **Tool calls:** prompted tool-calling in `internal/labartex/bridge.go` (broker unchanged).
 - **Source path:** `P2P_LAB_TARGET_PATH` threaded into the task goal (`driver.go`, `cmd/p2plab-artex`).
 
-What is **still unverified and needs the PC**: the rebuilt image, ARTEX actually starting under mode A and answering
-the driver through the tool-calling bridge, a real target app under `dynamic`, findings exporting, and the full
-gateway→node→lab e2e. Nothing in that list is claimed working until its HistoryTest evidence exists. Until then the
-`artex` engine is **not runnable** and stays off by default (`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must opt
-it in).
+**PC verification (2026-12-12, increment 3 → faults for increment 4).** A first PC run of mode A got further: the
+image builds, and with the socket directory tightened ARTEX's self-test passed, it started, and the driver logged in,
+created a task and set scope; with scripted answers the tool loop ran (goal/intent/worker/Bash, Bash as an
+unprivileged user). It surfaced the remaining faults: ARTEX's self-test needs the DB unreachable by an unprivileged
+agent (the image shipped the socket dir group-writable and used trust auth); `initdb`'s SQL_ASCII default broke
+ARTEX's `record_fact`; the bridge's prose tool-call history was copied by models instead of the JSON protocol; a
+failed task still exited 0 with an empty report that could read as clean; a budget hit wrote no report; and ARTEX's
+file-read tool refuses `/work/target` (the shell can read it).
+
+*Increment 4* fixes those (cloud-unit-tested; the live mode-A run is PC-verified separately):
+
+- **DB hardening (the mode-A blocker):** `cmd/p2plab-artex` forces the PostgreSQL socket/data dirs to `0700` at
+  runtime and initialises the DB with scram-sha-256 password auth (per-run CSPRNG password via a `0600` pwfile,
+  removed after `initdb`, never on the argv) and a UTF-8 encoding/locale; the image ships the two DB dirs `0700`.
+  Together these let ARTEX's isolation self-test pass in mode A without the dev-only opt-out.
+- **Fail-closed reports (CWE-754):** `internal/lab` reports carry an `incomplete` flag; an errored, failed or
+  timed-out run is written but marked incomplete (`report.md` banner, SARIF `executionSuccessful=false`), and
+  `cmd/p2plab-artex` always writes a report then exits non-zero. A failed scan can no longer read as clean.
+- **Tool-call history** is re-rendered in the JSON protocol in `bridge.go`; the **source goal** points agents at the
+  shell for `/work/target`.
+
+What is **still unverified and needs a PC run of increment 4**: the rebuilt image, ARTEX starting under mode A with
+the password DB and passing its self-test, authenticating and driving a task through the tool-calling bridge, a real
+target app under `dynamic`, findings exporting, and the full gateway→node→lab e2e. Nothing in that list is claimed
+working until its HistoryTest evidence exists. Until then the `artex` engine is **not claimed runnable** and stays off
+by default (`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must opt it in).
 
 #### 8.4 Model privacy
 
@@ -39131,11 +39152,17 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
   `no-new-privileges` kept on, no network, PostgreSQL dropped to a non-root user — with **mode B**
   (`P2P_LAB_ARTEX_ALLOW_UNISOLATED=1`, ARTEX's isolation off) a **developer local-test only** switch, never a job
   field or a public-network feature. The bridge also now carries ARTEX's tool calls (best-effort prompted
-  tool-calling; the broker stays chat-only), and `static` mode passes the source path. The image and compose profile
-  pass the Dockerfile-pin and compose-hardening checks. **What is NOT yet verified (needs the Windows PC / a real
-  image build):** ARTEX actually starting under mode A and answering the driver through the tool-calling bridge, a
-  real target app under `dynamic`, findings exporting, and the full gateway→node→lab e2e. Until that evidence exists
-  ARTEX is **not runnable** as a lab engine and stays off by default.
+  tool-calling; the broker stays chat-only), and `static`/`dynamic` modes tell agents to read the source via the
+  shell tool. The image and compose profile pass the Dockerfile-pin and compose-hardening checks. A first PC run
+  (increment 4) found and fixed the remaining mode-A blocker: ARTEX's isolation self-test needs the database to be
+  unreachable by an unprivileged agent, so the PostgreSQL socket/data dirs are now forced to `0700` and the DB uses
+  **scram-sha-256 password auth** (not trust) with a UTF-8 locale. Reports are now **fail-closed**: an errored,
+  failed or timed-out run is written but marked `incomplete` (warning banner in `report.md`, SARIF
+  `executionSuccessful=false`) and exits non-zero, so a failed scan can never read as clean. **What is NOT yet
+  verified by a full PC run of these fixes (next step):** ARTEX starting under mode A with the password DB, passing
+  its self-test, authenticating and driving a task through the tool-calling bridge, a real target app under
+  `dynamic`, findings exporting, and the full gateway→node→lab e2e. Until that evidence exists ARTEX is **not
+  claimed runnable** as a lab engine and stays off by default.
   Its AGPL-3.0 compliance and the no-network/no-Docker-socket (degraded `ARTEX_SANDBOX=off`) hardening are in design
   [§8.3 / §8.3.1 / §8.3.3](docs/features/offline-security-lab-design.md#83-artex-engine-l1-allowed-build-in-progress).
 - ARTEX `dynamic` mode **runs your app** inside the sealed container (the native engine never runs your code); it is
@@ -57644,7 +57671,11 @@ the environment the lab runner sets.
 1. Starts the **broker→OpenAI bridge** (`internal/labartex`) on a free loopback port, so ARTEX has a model. The
    bridge opens no network socket (it only dials the broker Unix socket), binds `127.0.0.1` only, requires a
    per-run bearer token, and clamps to the broker's limits.
-2. Starts a local **PostgreSQL** on a Unix socket only (`-h ''` disables TCP), for ARTEX's graph stores.
+2. Starts a local **PostgreSQL** on a Unix socket only (`-h ''` disables TCP), for ARTEX's graph stores. The socket
+   and data directories are forced to `0700` and the database is initialised with **scram-sha-256 password auth**
+   (per-run CSPRNG password, via a `0600` pwfile removed immediately — never on the argv, CWE-214) and a **UTF-8**
+   encoding/locale. The password-auth DB and the `0700` socket are what let ARTEX's own isolation self-test pass in
+   mode A: an unprivileged agent can neither reach the socket nor open the DB without the credential.
 3. In `dynamic` mode, optionally starts the person's **own** app on loopback (`P2P_LAB_TARGET_CMD`) and waits for
    it to listen.
 4. Starts **ARTEX** in the sealed degraded config (`ARTEX_SANDBOX=off`, recording proxy / update check off, LLM
@@ -57692,8 +57723,14 @@ ARTEX's agents can act even though the broker itself does no function-calling.
 - `report.md` — a human report. Secret-like strings are redacted (CWE-532) and all finding text is escaped
   (CWE-79), because ARTEX output and any model answer are untrusted.
 
-Exit codes: `0` the task completed and the report was written; `1` a runtime failure (message on stderr, no
-secrets, password, setup token or source in it — CWE-532).
+**Fail-closed reporting (CWE-754):** a report is **always** written, even when the run did not finish. A report from
+an errored, failed or timed-out run carries `"incomplete": true`; `report.md` then leads with a warning and never
+prints the clean "no findings" wording, and the SARIF sets `invocations[0].executionSuccessful=false`. So an
+incomplete security assessment can never be mistaken for a clean pass.
+
+Exit codes: `0` the task completed (or hit the budget but still produced partial findings) and the report was
+written; `1` the run did not complete — a report is still written and marked incomplete; the stderr message carries
+no secrets, password, setup token or source (CWE-532).
 
 ### Examples
 

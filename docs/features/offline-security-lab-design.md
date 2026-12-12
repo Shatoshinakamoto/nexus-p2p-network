@@ -424,7 +424,7 @@ entry the lab job runs — the native Go `p2plab` stays native-only) that, insid
 5. drives ARTEX's API under the guardrail budgets to completion, then exports findings into the lab's standard
    `findings.json` + SARIF 2.1.0 + redacted `report.md` (reusing `internal/lab/report.go`'s shape), and stops.
 
-**Build status (be precise).** This PR covers increments 1 and 2.
+**Build status (be precise).** This PR covers increments 1–4.
 
 *Increment 1* builds and tests the parts that do not need the heavy image: the run-mode settings and
 capability/attestation plumbing (runner + `info`), and the `internal/labartex` broker→OpenAI bridge (unit-tested
@@ -466,11 +466,32 @@ path. Pheonix decided these (2026-12-12): **mode A** (give ARTEX what it needs i
 - **Tool calls:** prompted tool-calling in `internal/labartex/bridge.go` (broker unchanged).
 - **Source path:** `P2P_LAB_TARGET_PATH` threaded into the task goal (`driver.go`, `cmd/p2plab-artex`).
 
-What is **still unverified and needs the PC**: the rebuilt image, ARTEX actually starting under mode A and answering
-the driver through the tool-calling bridge, a real target app under `dynamic`, findings exporting, and the full
-gateway→node→lab e2e. Nothing in that list is claimed working until its HistoryTest evidence exists. Until then the
-`artex` engine is **not runnable** and stays off by default (`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must opt
-it in).
+**PC verification (2026-12-12, increment 3 → faults for increment 4).** A first PC run of mode A got further: the
+image builds, and with the socket directory tightened ARTEX's self-test passed, it started, and the driver logged in,
+created a task and set scope; with scripted answers the tool loop ran (goal/intent/worker/Bash, Bash as an
+unprivileged user). It surfaced the remaining faults: ARTEX's self-test needs the DB unreachable by an unprivileged
+agent (the image shipped the socket dir group-writable and used trust auth); `initdb`'s SQL_ASCII default broke
+ARTEX's `record_fact`; the bridge's prose tool-call history was copied by models instead of the JSON protocol; a
+failed task still exited 0 with an empty report that could read as clean; a budget hit wrote no report; and ARTEX's
+file-read tool refuses `/work/target` (the shell can read it).
+
+*Increment 4* fixes those (cloud-unit-tested; the live mode-A run is PC-verified separately):
+
+- **DB hardening (the mode-A blocker):** `cmd/p2plab-artex` forces the PostgreSQL socket/data dirs to `0700` at
+  runtime and initialises the DB with scram-sha-256 password auth (per-run CSPRNG password via a `0600` pwfile,
+  removed after `initdb`, never on the argv) and a UTF-8 encoding/locale; the image ships the two DB dirs `0700`.
+  Together these let ARTEX's isolation self-test pass in mode A without the dev-only opt-out.
+- **Fail-closed reports (CWE-754):** `internal/lab` reports carry an `incomplete` flag; an errored, failed or
+  timed-out run is written but marked incomplete (`report.md` banner, SARIF `executionSuccessful=false`), and
+  `cmd/p2plab-artex` always writes a report then exits non-zero. A failed scan can no longer read as clean.
+- **Tool-call history** is re-rendered in the JSON protocol in `bridge.go`; the **source goal** points agents at the
+  shell for `/work/target`.
+
+What is **still unverified and needs a PC run of increment 4**: the rebuilt image, ARTEX starting under mode A with
+the password DB and passing its self-test, authenticating and driving a task through the tool-calling bridge, a real
+target app under `dynamic`, findings exporting, and the full gateway→node→lab e2e. Nothing in that list is claimed
+working until its HistoryTest evidence exists. Until then the `artex` engine is **not claimed runnable** and stays off
+by default (`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must opt it in).
 
 ### 8.4 Model privacy
 
