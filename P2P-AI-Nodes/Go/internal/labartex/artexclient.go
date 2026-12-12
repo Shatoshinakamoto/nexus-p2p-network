@@ -9,7 +9,7 @@
 //
 // The endpoints and payload shapes here were read from the ARTEX fork (Shatoshinakamoto/ARTEX,
 // AGPL-3.0): POST /api/auth/init {password,setup_token}, POST /api/auth/login {username,password} ->
-// {token}, POST /api/tasks {description,goal} -> {id}, POST /api/tasks/{id}/scope, GET
+// {token}, POST /api/tasks {description,goal} -> {id}, POST /api/tasks/{id}/scope {kind,value,reason}, GET
 // /api/tasks/{id}, GET /api/exploration/findings?task={id}. They are exercised here only against a
 // fake server (artexclient_test.go); the live path is verified in the image/e2e increment.
 //
@@ -26,6 +26,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -108,6 +109,25 @@ func (c *ArtexClient) do(ctx context.Context, method, path string, body, out any
 	return nil
 }
 
+// WaitReady polls the public GET /api/auth/status until ARTEX answers or limit passes. ARTEX prints
+// its setup token before it opens its listener, so the first real call could otherwise be refused.
+// SECURITY: bounded by limit and ctx (CWE-400).
+func (c *ArtexClient) WaitReady(ctx context.Context, limit time.Duration) error {
+	ctx, cancel := context.WithTimeout(ctx, limit)
+	defer cancel()
+	for {
+		err := c.do(ctx, http.MethodGet, "/api/auth/status", nil, nil)
+		if err == nil {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return fmt.Errorf("artex did not become ready: %w", err)
+		case <-time.After(200 * time.Millisecond):
+		}
+	}
+}
+
 // Init sets the admin password on first run using the setup token (POST /api/auth/init). It is a
 // no-op error-wise if ARTEX reports the account already exists; callers can ignore that and log in.
 func (c *ArtexClient) Init(ctx context.Context, setupToken, password string) error {
@@ -146,12 +166,23 @@ func (c *ArtexClient) CreateTask(ctx context.Context, description, goal string) 
 	return out.ID, nil
 }
 
-// SetTaskScope adds an allowed-target scope entry to a task (POST /api/tasks/{id}/scope).
+// SetTaskScope adds allowed-target scope entries to a task, one POST /api/tasks/{id}/scope
+// {kind,value,reason} per entry: kind "ip" for an IP address, "subdomain" for a host name. It stops
+// at the first refused entry.
 // SECURITY: in the lab this is only ever 127.0.0.1 / the loopback target; the netns blocks anything
 // else regardless, but ARTEX's own scope gate is set to match (defense in depth, NIST AC-4).
 func (c *ArtexClient) SetTaskScope(ctx context.Context, taskID string, scope []string) error {
-	return c.do(ctx, http.MethodPost, "/api/tasks/"+url.PathEscape(taskID)+"/scope",
-		map[string]any{"scope": scope}, nil)
+	for _, v := range scope {
+		kind := "subdomain"
+		if net.ParseIP(v) != nil {
+			kind = "ip"
+		}
+		if err := c.do(ctx, http.MethodPost, "/api/tasks/"+url.PathEscape(taskID)+"/scope",
+			map[string]string{"kind": kind, "value": v, "reason": "offline lab: loopback only"}, nil); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // TaskStatus is the subset of GET /api/tasks/{id} this driver needs.

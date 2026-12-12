@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -55,10 +56,16 @@ func (f *fakeArtex) handler() http.Handler {
 	})
 	mux.HandleFunc("/api/tasks/t1/scope", func(w http.ResponseWriter, r *http.Request) {
 		var b struct {
-			Scope []string `json:"scope"`
+			Kind  string `json:"kind"`
+			Value string `json:"value"`
 		}
 		_ = json.NewDecoder(r.Body).Decode(&b)
-		f.scopeSet = b.Scope
+		// Real ARTEX refuses an empty value or unknown kind with 400 (db/task_scope.go).
+		if b.Value == "" || (b.Kind != "ip" && b.Kind != "subdomain") {
+			http.Error(w, "bad scope", http.StatusBadRequest)
+			return
+		}
+		f.scopeSet = append(f.scopeSet, b.Kind+"="+b.Value)
 		w.WriteHeader(http.StatusOK)
 	})
 	mux.HandleFunc("/api/tasks/t1", func(w http.ResponseWriter, r *http.Request) {
@@ -98,10 +105,10 @@ func TestArtexClientFlow(t *testing.T) {
 	if err != nil || id != "t1" {
 		t.Fatalf("createTask: %v %q", err, id)
 	}
-	if err := c.SetTaskScope(ctx, id, []string{"127.0.0.1"}); err != nil {
+	if err := c.SetTaskScope(ctx, id, labScope); err != nil {
 		t.Fatalf("scope: %v", err)
 	}
-	if len(f.scopeSet) != 1 || f.scopeSet[0] != "127.0.0.1" {
+	if strings.Join(f.scopeSet, ",") != "ip=127.0.0.1,subdomain=localhost" {
 		t.Fatalf("scope not set: %v", f.scopeSet)
 	}
 	st, err := c.WaitForTask(ctx, id, 10*time.Millisecond)
@@ -200,5 +207,22 @@ func TestBuildReportCapsFindings(t *testing.T) {
 	rep := BuildReport("static", "src", findings, "", 10)
 	if len(rep.Findings) != 10 {
 		t.Fatalf("not capped: %d", len(rep.Findings))
+	}
+}
+
+// WaitReady must ride out refused/failed calls while ARTEX opens its listener, and give up in time.
+func TestWaitReady(t *testing.T) {
+	var n atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/auth/status" || n.Add(1) < 3 {
+			w.WriteHeader(http.StatusServiceUnavailable)
+		}
+	}))
+	if err := NewArtexClient(srv.URL).WaitReady(context.Background(), 5*time.Second); err != nil {
+		t.Fatalf("not ready: %v", err)
+	}
+	srv.Close()
+	if err := NewArtexClient(srv.URL).WaitReady(context.Background(), 300*time.Millisecond); err == nil {
+		t.Fatal("reported a closed server as ready")
 	}
 }

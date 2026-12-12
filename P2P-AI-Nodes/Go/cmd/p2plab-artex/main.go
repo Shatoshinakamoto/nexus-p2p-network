@@ -137,6 +137,8 @@ func run() error {
 		Model:       model,
 		PGSocketDir: pgSockDir,
 		PGDBName:    "artex",
+		PGUser:      "artex", // the superuser startPostgres gives initdb
+		StateDir:    "/work/artex-state",
 	}))
 	if err != nil {
 		return fmt.Errorf("start artex: %w", err)
@@ -144,6 +146,9 @@ func run() error {
 
 	// (5) drive one task and write the report.
 	client := labartex.NewArtexClient("http://" + artexAddr)
+	if err := client.WaitReady(ctx, 60*time.Second); err != nil {
+		return err
+	}
 	rep, err := labartex.Drive(ctx, client, labartex.DriveConfig{
 		Mode:        mode,
 		SetupToken:  setupToken,
@@ -202,7 +207,7 @@ func startArtex(ctx context.Context, bin, addr string, env []string) (string, er
 	select {
 	case t, ok := <-tokCh:
 		if !ok || t == "" {
-			return "", errors.New("ARTEX did not print a setup token (already initialized?)")
+			return "", errors.New("ARTEX exited or closed its log before printing a setup token (see its [artex] lines)")
 		}
 		return t, nil
 	case <-time.After(90 * time.Second):

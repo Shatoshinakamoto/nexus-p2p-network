@@ -38,6 +38,8 @@ type ArtexEnvInput struct {
 	Model       string // model label to report to ARTEX
 	PGSocketDir string // directory of the local PostgreSQL unix socket (no TCP)
 	PGDBName    string // database name
+	PGUser      string // database role, the superuser initdb created (not the OS user)
+	StateDir    string // writable folder for ARTEX's key and skill folders, outside its data folder
 }
 
 // ArtexEnv returns the environment variables for the ARTEX process in the lab. SECURITY: this is the
@@ -47,7 +49,8 @@ type ArtexEnvInput struct {
 func ArtexEnv(in ArtexEnvInput) []string {
 	// A libpq DSN over the unix socket only (host=<dir>): no TCP, so ARTEX's DB never touches the
 	// network even on loopback.
-	dsn := "postgres:///" + in.PGDBName + "?host=" + in.PGSocketDir + "&sslmode=disable"
+	// The role is named explicitly: without it the client uses the OS user, which has no role here.
+	dsn := "postgres://" + in.PGUser + "@/" + in.PGDBName + "?host=" + in.PGSocketDir + "&sslmode=disable"
 	env := []string{
 		// Degraded single-process mode: no artex-runner, so no per-task worker container and no
 		// Docker socket. Safe ONLY because the lab container has no egress + the canaries (section 8.3).
@@ -55,7 +58,9 @@ func ArtexEnv(in ArtexEnvInput) []string {
 		// Inference goes only to the loopback bridge, as an OpenAI-compatible endpoint.
 		"ARTEX_LLM_PROVIDER=openai",
 		"ARTEX_LLM_BASE_URL=" + in.BridgeURL,
-		"ARTEX_LLM_API_KEY=" + in.BridgeToken,
+		// ARTEX's openai provider reads its key from OPENAI_API_KEY only (agent/provider.go FromEnv);
+		// with no key it starts without any model. This is the per-run bridge token, not a real key.
+		"OPENAI_API_KEY=" + in.BridgeToken,
 		"ARTEX_LLM_MODEL=" + in.Model,
 		// Allow the private loopback endpoint explicitly (ARTEX blocks private/loopback by default).
 		"ARTEX_LLM_PRIVATE_ENDPOINTS=" + loopbackHostPort(in.BridgeURL),
@@ -65,6 +70,10 @@ func ArtexEnv(in ArtexEnvInput) []string {
 		"ARTEX_UPDATE_CHECK=0",
 		// Local, socketed PostgreSQL only.
 		"ARTEX_PG_DSN=" + dsn,
+		// These default to the folder of the ARTEX binary, which is root-owned and read-only here.
+		// SECURITY: the signing keys stay outside ARTEX's browsable data folder (CWE-552).
+		"ARTEX_JWT_KEY_DIR=" + in.StateDir + "/keys",
+		"ARTEX_SKILL_DIR=" + in.StateDir + "/skills",
 		// Loopback HTTP listener; the traffic-recording proxy is disabled by the driver's -proxy "".
 		"ARTEX_ADDR=" + in.Addr,
 	}

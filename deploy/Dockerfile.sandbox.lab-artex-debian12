@@ -95,6 +95,15 @@ ARG APT_SNAPSHOT
 RUN --mount=type=bind,from=apt-installer,source=/apt-install-pinned.sh,target=/tmp/apt-install-pinned.sh \
     APT_SNAPSHOT="$APT_SNAPSHOT" sh /tmp/apt-install-pinned.sh postgresql postgresql-client ca-certificates
 
+# Debian keeps initdb and pg_ctl in /usr/lib/postgresql/<version>/bin, outside PATH. Link the two the
+# driver runs into /usr/local/bin (they resolve the link to find the rest of their version's files).
+# SECURITY: root-owned links in a root-owned folder, so a job cannot redirect them (NIST CM-5,
+# CWE-426). The build fails here if the package did not install exactly one version.
+RUN set -eu; \
+    set -- /usr/lib/postgresql/*/bin; \
+    [ "$#" -eq 1 ] && [ -x "$1/initdb" ] && [ -x "$1/pg_ctl" ]; \
+    ln -s "$1/initdb" "$1/pg_ctl" /usr/local/bin/
+
 # SECURITY: the runner and its job run as UID 10002, a different user from the node (10001), so a job
 # cannot read the node's identity key; the shared group (10001) only lets the node reach the 0660
 # sockets (CWE-250). PostgreSQL here runs as this same unprivileged user against a data dir under /work.
