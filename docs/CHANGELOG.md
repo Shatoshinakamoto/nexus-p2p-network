@@ -1,3 +1,8 @@
+## 2026-12-12 - DCO sign-off for contributions (PRC-G-09, PRC-G-10, R-017)
+
+### Added
+- The maintainer chose the Developer Certificate of Origin over a CLA. `scripts/check_dco.py` fails on any non-merge commit from 2026-12-13 on without a `Signed-off-by:` matching its author; it runs in the local CI "scripts" check. CONTRIBUTING.md explains `git commit -s`.
+
 ## 2026-12-12 - Go node logs why it refuses the gateway certificate (PC finding, PRC-C-01/C-04)
 
 ### Fixed
