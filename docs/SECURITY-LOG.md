@@ -210,6 +210,15 @@
 - **Why it is secure now:** explicit double opt-in and a blast radius limited to the throwaway project. Not a compliance claim.
 - **Verification:** `python3 -I scripts/test_load_soak_chaos.py` (11 tests, docker faked, OK). The first version of the test found that the EXIT trap would `down -v` a refused project; fixed with `stack_ok`. Live run not done (PRC-H-09).
 
+## 2026-12-12 — Go node: audit log line for refused gateway certificates
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-778 insufficient logging; CWE-532 and CWE-117 controls in the fix)
+- **Severity:** none scored (operability/audit gap found in the PC run of PRC-C-01/C-04)
+- **Affected:** `P2P-AI-Nodes/Go/internal/node/httpc.go`, new `tls_reject_log.go`
+- **What changed:** a refused handshake to the gateway is classified (no CA file, unknown CA, host name, validity, issuer, key usage, pin mismatch) and logged once per gateway and reason per 5 minutes, with the served leaf's public SHA-256 and a fixed hint.
+- **Why it is secure now:** security-relevant connection failures are recorded on the node (NIST AU-2, AU-3, AU-12); log fields are fixed strings or sanitized ASCII (CWE-117); no pins, CA paths, PEM or keys are logged (CWE-532); a bounded rate-limit map prevents log flooding (CWE-400).
+- **Verification:** `go test ./internal/node -run 'TestTLSReject|TestSafeASCII'` and the full Go node suite; HistoryTest run linked in the changelog commit.
+
 ## 2026-12-12 - Import-boundary test for the gateway sub-packages (ADR-051 R-3)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none. CWE-1057 (data access outside the intended layer); NIST AC-6, SC-3

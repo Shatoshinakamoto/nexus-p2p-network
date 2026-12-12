@@ -8301,7 +8301,7 @@ Evidence key: **T-GW** = gateway unit tests (`scripts\test-all.ps1`: Python 25+1
 | R-014 | Model selection by peer GPU/CPU power | W/A | ✅ | `P2P-AI-Web/TypeScript/src/lib/scoring.ts` (vitest); node model selection vectors (`P2P-AI-Nodes/spec/vectors.json` `select`, T-ND, same results in 5 languages). |
 | R-015 | Progress, ETA, stage status, comments | W/B | ✅ | Gateways emit `: p2p` SSE status comments; web engine stage events. Python gateway omits lower-tier pre-stage progress. No ETA accuracy validation. **Closed 2026-12-12; remaining work: PRC-G-06, PRC-G-07** ([PARTIAL-ROW-CLOSURE-2026-12-12-G](docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md)). |
 | R-016 | Simple latency improvements now | A/B | ✅ | gzip between tiers, streaming, keep-alive in gateways. Stage 0 measurement in the Go gateway (2026-11-09): time to first token, dispatch wait, node first chunk, node-reported load, prompt evaluation and tokens/s on `/metrics` ([features/gateway-metrics.md](docs/features/gateway-metrics.md)). No baseline recorded yet. See [latency-roadmap.md](docs/latency-roadmap.md). **Closed 2026-12-12; remaining work: PRC-C-05** ([PARTIAL-ROW-CLOSURE-2026-12-12-C](docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md)). |
-| R-017 | Open-source ready | D | ✅ | Apache-2.0 `LICENSE` + `NOTICE` (owner decision 2026-11-02, copyright Johnathan Edward Brown); manifests declare `Apache-2.0`. Per-dependency licence review done 2026-11-17 (`scripts/licence_review.py`, [files/dependency-licences.md](docs/files/dependency-licences.md)); still to do: a CLA/DCO policy for contributions and the `buffers` finding. **Closed 2026-12-12; remaining work: PRC-G-09, PRC-G-10, PRC-G-11** ([PARTIAL-ROW-CLOSURE-2026-12-12-G](docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md)). |
+| R-017 | Open-source ready | D | ✅ | Apache-2.0 `LICENSE` + `NOTICE` (owner decision 2026-11-02, copyright Johnathan Edward Brown); manifests declare `Apache-2.0`. Per-dependency licence review done 2026-11-17 (`scripts/licence_review.py`, [files/dependency-licences.md](docs/files/dependency-licences.md)); still to do: a CLA/DCO policy for contributions and the `buffers` finding. **Closed 2026-12-12; remaining work: PRC-G-09, PRC-G-10, PRC-G-11** ([PARTIAL-ROW-CLOSURE-2026-12-12-G](docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md)). 2026-12-12: DCO chosen by the owner (PRC-G-09); `scripts/check_dco.py` + `scripts/test_check_dco.py::DCOTests` in local CI (PRC-G-10). |
 | R-018 | Compress prompts/files/inter-cluster messages | A/B | ✅ | gzip between tiers in all gateways and nodes (`compression.{py,ts,rs}`, vectors `compression`, T-ND/T-GW; E2E-T). zstd/lz4 only in the C++ runtime, behind `-DHAVE_ZSTD/-DHAVE_LZ4`. No per-peer negotiation (R-042). The compression layer is on the C++ activation path (PRC-D-03) and chat attachments travel compressed and hash-protected. **Closed 2026-12-12; remaining work: PRC-G-12** ([PARTIAL-ROW-CLOSURE-2026-12-12-G](docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md)). |
 
 ### 2. Agentic surface
@@ -36632,6 +36632,7 @@ Keep `client_key_file` readable only by the account that runs the node (`chmod 6
 | `tls.pin_sha256 holds at most 4 pins` | Remove retired pins; keep the current certificate and at most three backups. |
 | `SSL server verification failed` at register (C++), or `invalid peer certificate: UnknownIssuer` / `certificate not valid for name` (Rust) | The CA does not issue the gateway certificate, the host name or IP is not in its SAN, or the certificate has expired. |
 | `certificate pin mismatch` (Rust) | The gateway certificate changed. Update the pin together with the new certificate. |
+| Go node: `tls: refused gateway certificate host=... reason=<reason> served_leaf_sha256=... hint="..."` | Added 2026-12-12 after the PC run found the Go node silent on a refused certificate. Reasons: `unknown_ca_no_ca_file` (no `tls.ca_file`, only system roots trusted: set it), `unknown_ca` (the file's CA did not sign the gateway certificate), `host_name_mismatch`, `expired_or_not_yet_valid`, `bad_issuer`, `wrong_key_usage`, `pin_mismatch` (compare `served_leaf_sha256` with your `tls.pin_sha256`). Logged at most once per gateway and reason every 5 minutes; no pins, file paths or keys are logged (CWE-532, CWE-117). Code: `P2P-AI-Nodes/Go/internal/node/tls_reject_log.go`. |
 | `received fatal alert: CertificateRequired` or `UnknownCA` (Rust) | The gateway requires mTLS. Set `client_cert_file` to a certificate from the client CA the gateway trusts. |
 
 ### 8. Test evidence
@@ -80323,6 +80324,21 @@ Comment on the issue to claim it before starting work.
 
 ---
 
+
+### Developer Certificate of Origin (DCO)
+
+Decided by the maintainer on 2026-12-12 (roadmap PRC-G-09, requirement R-017): every commit must be signed off
+under the [Developer Certificate of Origin 1.1](https://developercertificate.org/). Signing off states that you
+wrote the change or otherwise have the right to submit it under the project's licence.
+
+- Add the line with `git commit -s` (or `git commit --amend -s` for the last commit,
+  `git rebase --signoff <base>` for several). It reads `Signed-off-by: Your Name <you@example.org>`
+  and must use the same email as the commit author.
+- The local CI runs `python3 -I scripts/check_dco.py`, which fails on any non-merge commit made on or after
+  2026-12-13 without a matching sign-off. Check a branch before pushing with
+  `python3 -I scripts/check_dco.py --range origin/main..HEAD`.
+- There is no separate CLA to sign.
+
 ### Development Workflow
 
 #### For Project A (C++20)
@@ -91755,10 +91771,10 @@ the code and tests already in the repo.
 
 ### REQUIREMENTS_TRACEABILITY.md (closed rows)
 
-- [ ] PRC-C-01 (PC) R-002: run the Go gateway with native TLS (`certreload.go`, TLS >= 1.2) in a recorded end-to-end run. (The Rust gateway gap is moot: gateway removed by ADR-031.)
+- [x] PRC-C-01 (PC) R-002: run the Go gateway with native TLS (`certreload.go`, TLS >= 1.2) in a recorded end-to-end run. (The Rust gateway gap is moot: gateway removed by ADR-031.) Passed on the owner's PC 2026-12-12: 13/13 at 8768397fd, run HistoryTest/runs/2026-12-12_135031Z_gateway_8768397 (mock model, loopback, one machine; two-machine/WAN stays PRC-A-12/PRC-B-53). Finding fixed: the Go node now logs why it refuses a gateway certificate (tls_reject_log.go).
 - [ ] PRC-C-02 (HW) R-005: exercise `GATEWAY_APEX_CLUSTER_MIN_VRAM_GB` (config.go `APEX_MIN_VRAM_GB`) with a real fleet of 64 GB or more.
 - [ ] PRC-C-03 (BUILD) R-006: dedicated CPU inference backend (today CPU peers run Ollama on CPU; not required by the row).
-- [ ] PRC-C-04 (PC) R-010: recorded run of a node against a TLS gateway with the pin / CA file on the owner's PC.
+- [x] PRC-C-04 (PC) R-010: recorded run of a node against a TLS gateway with the pin / CA file on the owner's PC. Passed on the owner's PC 2026-12-12: 13/13 at 8768397fd, run HistoryTest/runs/2026-12-12_135031Z_gateway_8768397 (mock model, loopback, one machine; two-machine/WAN stays PRC-A-12/PRC-B-53). Finding fixed: the Go node now logs why it refuses a gateway certificate (tls_reject_log.go).
 - [ ] PRC-C-05 (PC) R-016: record a latency baseline from the Stage 0 metrics (`/metrics`, [gateway-metrics](docs/features/gateway-metrics.md)) on real hardware.
 - [ ] PRC-C-06 (OWNER) R-036: the reference demo site was unreadable; owner to confirm the `/support` page is acceptable or supply the reference.
 - [x] PRC-C-07 (BUILD) R-050: route a plan-signed (`POST /v1/admin/plans`) job through routing, not only the head driver test path (ties to R-007).
@@ -92114,8 +92130,8 @@ there (nexus-engine `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12.md` = "engine P
 - [ ] PRC-G-07 (PC) R-015: check ETA error against real runs on the owner's PC and record the result.
 - [x] PRC-G-08 (BUILD) R-012 and brainstorm/01 "Jidoka": call a prompt check against the original prompt in the Go gateway's tier synthesis and stop or retry when it fails (the C++ ladder does this since PRC-D-04; the gateway does not).
   Built 2026-12-12: `prompt_check.go`, hook in `preStages`, `GATEWAY_TIER_PROMPT_CHECK` (config.go, admin_ui.go), tests `TestCheckNote*`, `TestTierPromptCheckStopsClimb`; `go test ./...` in P2P-AI-Gateways/Go ok (HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735). Stops the climb, no retry; keyword heuristic as in the C++ verifier.
-- [ ] PRC-G-09 (OWNER) R-017: choose CLA or DCO for contributions.
-- [ ] PRC-G-10 (BUILD) R-017: after PRC-G-09, add the sign-off check to CI and `CONTRIBUTING.md`. Skipped 2026-12-12: PRC-G-09 (the CLA or DCO choice) is still open and owner-only, so the check cannot be written yet.
+- [x] PRC-G-09 (OWNER) R-017: choose CLA or DCO for contributions. Decided 2026-12-12 by the owner on the decision card in this thread: DCO sign-off.
+- [x] PRC-G-10 (BUILD) R-017: after PRC-G-09, add the sign-off check to CI and `CONTRIBUTING.md`. Built 2026-12-12: `scripts/check_dco.py` + `scripts/test_check_dco.py` (7 OK), wired into `scripts/local-ci.json` ("scripts" check, test in `test_local_ci.py`), CONTRIBUTING.md DCO section; enforced for commits from 2026-12-13.
 - [x] PRC-G-11 (BUILD) R-017: the `buffers` 0.1.1 npm package in `deploy/desktop-commander-image` has no licence found ([dependency-licences](docs/files/dependency-licences.md)); replace it or record the licence from upstream. Built 2026-12-12: `deploy/desktop-commander/package.json` override `exceljs.unzipper` 0.11.6 (MIT, no `binary`/`buffers`) and regenerated `package-lock.json` with `npm install --package-lock-only` (only removals of 84 packages plus the unzipper bump; `python3 -I deploy/desktop-commander/test_desktop_commander_call.py` 6 OK). Docs: desktop-commander-pin.md, licence-policy.md. Left: rerun `scripts/licence_review.py` to regenerate dependency-licences.md; no real `.xlsx` read test of exceljs with unzipper 0.11.
 - [x] PRC-G-12 (BUILD) R-018, R-040: zstd (and lz4) in the Go gateway and Go node, negotiated per peer; carries the open row R-042 (designed in [compression](docs/features/compression.md)). Built 2026-12-12: `P2P-AI-Nodes/Go/zcodec/`, `internal/node/{compression,executor,node}.go`, gateway `compress_zstd.go` + `node_attach.go`, docs/features/compression.md; `go test ./...` node ok, gateway zstd tests ok (runs 2026-12-12_140358Z_node-go, _140403Z_gateway). zstd only (lz4 not built, so row stays partly open for lz4); default off.
 - [ ] PRC-G-13 (PC) R-053: two-host run where gateway and node announce different `protocol_min/max` ranges and the negotiated version is recorded (NODE-SPEC 1.1).

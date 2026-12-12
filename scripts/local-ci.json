@@ -73,7 +73,9 @@
           "steps": [
             {"run": ["{python}", "-I", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_local_ci.py"], "if_file": "scripts/test_local_ci.py"},
             {"run": ["{python}", "-I", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_audit_traceability.py"], "if_file": "scripts/test_audit_traceability.py"},
-            {"run": ["{python}", "-I", "scripts/audit_traceability.py", "--check"], "if_file": "scripts/audit_traceability.py"}
+            {"run": ["{python}", "-I", "scripts/audit_traceability.py", "--check"], "if_file": "scripts/audit_traceability.py"},
+            {"run": ["{python}", "-I", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_check_dco.py"], "if_file": "scripts/test_check_dco.py"},
+            {"run": ["{python}", "-I", "scripts/check_dco.py"], "if_file": "scripts/check_dco.py"}
           ]
         }
       ]

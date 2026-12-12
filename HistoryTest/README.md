@@ -154,6 +154,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2026-12-12 18:22:59 | gateway-race | `2f15e83` | pass | [Credits tests under the race detector (NEXUS-saved opt-in)](runs/2026-12-12_182259Z_gateway-race_2f15e83/RUN.md) |
 | 2026-12-12 18:19:52 | gateway | `2f15e83` | pass | [Gateway package after NEXUS-saved credits opt-in](runs/2026-12-12_181952Z_gateway_2f15e83/RUN.md) |
+| 2026-12-12 18:18:15 | scripts | `6ae68ec` | pass | [DCO check tests + local CI config tests + traceability --check](runs/2026-12-12_181815Z_scripts_6ae68ec/RUN.md) |
+| 2026-12-12 18:15:04 | node-go | `8d253de` | pass | [Go node suite incl. TLS refusal log lines (PC finding)](runs/2026-12-12_181504Z_node-go_8d253de/RUN.md) |
 | 2026-12-12 16:10:21 | sched-replay | `68a752d` | pass | [sched-replay EV-1..EV-4 + import boundaries](runs/2026-12-12_161021Z_sched-replay_68a752d/RUN.md) |
 | 2026-12-12 16:10:19 | scripts | `68a752d` | pass | [audit_traceability tests + --check, p2p runner incl. dev debug/exec](runs/2026-12-12_161019Z_scripts_68a752d/RUN.md) |
 | 2026-12-12 16:04:46 | desktop | `af72936` | pass | [desktop app npm test (local boards logic)](runs/2026-12-12_160446Z_desktop_af72936/RUN.md) |
@@ -206,6 +208,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-12 13:56:11 | accounts | `d41c19c` | pass | [Email verification: accounts package vet, tests and race detector](runs/2026-12-12_135611Z_accounts_d41c19c/RUN.md) |
 | 2026-12-12 13:55:12 | status-schema | `9654735` | invalid | [INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Cross-node status schema static test (PRC-E-10)](runs/2026-12-12_135512Z_status-schema_9654735/RUN.md) |
 | 2026-12-12 13:55:12 | skip-gate | `9654735` | invalid | [INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Skip gate script tests (PRC-E-09)](runs/2026-12-12_135512Z_skip-gate_9654735/RUN.md) |
+| 2026-12-12 13:50:31 | gateway | `8768397` | pass | [PRC-C-01 and PRC-C-04: native TLS end to end on Windows](runs/2026-12-12_135031Z_gateway_8768397/RUN.md) |
 | 2026-12-12 13:49:39 | deploy | `9fc1930` | pass | [node entrypoint + volunteer hardware (concurrency from Ollama)](runs/2026-12-12_134939Z_deploy_9fc1930/RUN.md) |
 | 2026-12-12 13:49:38 | p2p-runner | `9fc1930` | pass | [p2p.py runner incl. --backend gpu (docker faked)](runs/2026-12-12_134938Z_p2p-runner_9fc1930/RUN.md) |
 | 2026-12-12 13:48:50 | lab-toolbox-scan | `25eb672` | fail | [toolbox dependency scans after the rardecode fix: pip-audit (Python lock) and govulncheck (gosec, gitleaks)](runs/2026-12-12_134850Z_lab-toolbox-scan_25eb672/RUN.md) |

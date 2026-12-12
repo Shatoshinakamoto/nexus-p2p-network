@@ -1992,6 +1992,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_134850Z_lab-toolbox-scan_25eb672,2026-12-12T13:48:50Z,lab-toolbox-scan,25eb672,claude/project-thread-iq0mie,cloud container,fail,,,,"toolbox dependency scans after the rardecode fix: pip-audit (Python lock) and govulncheck (gosec, gitleaks)"
 2026-12-12_134938Z_p2p-runner_9fc1930,2026-12-12T13:49:38Z,p2p-runner,9fc1930,,cloud container,pass,62,0,0,p2p.py runner incl. --backend gpu (docker faked)
 2026-12-12_134939Z_deploy_9fc1930,2026-12-12T13:49:39Z,deploy,9fc1930,,cloud container,pass,48,0,0,node entrypoint + volunteer hardware (concurrency from Ollama)
+2026-12-12_135031Z_gateway_8768397,2026-12-12T13:50:31Z,gateway,8768397,,user PC (Windows),pass,13,0,0,PRC-C-01 and PRC-C-04: native TLS end to end on Windows
 2026-12-12_135512Z_skip-gate_9654735,2026-12-12T13:55:12Z,skip-gate,9654735,,cloud container,invalid,24,0,0,INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Skip gate script tests (PRC-E-09)
 2026-12-12_135512Z_status-schema_9654735,2026-12-12T13:55:12Z,status-schema,9654735,,cloud container,invalid,9,0,0,INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Cross-node status schema static test (PRC-E-10)
 2026-12-12_135611Z_accounts_d41c19c,2026-12-12T13:56:11Z,accounts,d41c19c,,cloud container,pass,39,0,0,"Email verification: accounts package vet, tests and race detector"
@@ -2044,5 +2045,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_160446Z_desktop_af72936,2026-12-12T16:04:46Z,desktop,af72936,,cloud container,pass,,,,desktop app npm test (local boards logic)
 2026-12-12_161019Z_scripts_68a752d,2026-12-12T16:10:19Z,scripts,68a752d,,cloud container,pass,77,0,0,"audit_traceability tests + --check, p2p runner incl. dev debug/exec"
 2026-12-12_161021Z_sched-replay_68a752d,2026-12-12T16:10:21Z,sched-replay,68a752d,,cloud container,pass,6,0,0,sched-replay EV-1..EV-4 + import boundaries
+2026-12-12_181504Z_node-go_8d253de,2026-12-12T18:15:04Z,node-go,8d253de,,cloud container,pass,24,0,7,Go node suite incl. TLS refusal log lines (PC finding)
+2026-12-12_181815Z_scripts_6ae68ec,2026-12-12T18:18:15Z,scripts,6ae68ec,,cloud container,pass,27,0,0,DCO check tests + local CI config tests + traceability --check
 2026-12-12_181952Z_gateway_2f15e83,2026-12-12T18:19:52Z,gateway,2f15e83,PR 725,cloud container,pass,21,0,0,Gateway package after NEXUS-saved credits opt-in
 2026-12-12_182259Z_gateway-race_2f15e83,2026-12-12T18:22:59Z,gateway-race,2f15e83,PR 725,cloud container,pass,20,0,0,Credits tests under the race detector (NEXUS-saved opt-in)

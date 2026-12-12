@@ -950,6 +950,8 @@
 644 P2P-AI-Nodes/Go/internal/node/sys_windows.go
 644 P2P-AI-Nodes/Go/internal/node/testdata/fit/nexus-fit-qwen2.5-0.5b.json
 644 P2P-AI-Nodes/Go/internal/node/testdata/verified-list-vector.json
+644 P2P-AI-Nodes/Go/internal/node/tls_reject_log.go
+644 P2P-AI-Nodes/Go/internal/node/tls_reject_log_test.go
 644 P2P-AI-Nodes/Go/internal/node/toolhost.go
 644 P2P-AI-Nodes/Go/internal/node/toolhost_documents_test.go
 644 P2P-AI-Nodes/Go/internal/node/toolhost_linux.go

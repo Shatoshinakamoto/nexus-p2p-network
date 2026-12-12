@@ -41,6 +41,9 @@ type Client struct {
 	// breaker, set on the provider-Ollama clients only (backend_breaker.go), makes every request fail at once while
 	// the backend is unreachable.
 	breaker *backendBreaker
+	// trust says how this client checks the gateway's certificate (CA file, pins, pin-only), so a refused
+	// handshake can be logged with its reason (tls_reject_log.go). Zero value for plain-http clients.
+	trust tlsTrust
 }
 
 func NewClient(base string, t TLSConfig, timeout time.Duration) (*Client, error) {
@@ -173,7 +176,8 @@ func newClient(base string, t TLSConfig, timeout time.Duration, control func(str
 		}
 		tr.TLSClientConfig = cfg
 	}
-	return &Client{base: strings.TrimRight(base, "/"), hc: &http.Client{Transport: tr, Timeout: timeout, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+	trust := tlsTrust{https: strings.HasPrefix(base, "https://"), caFile: t.CAFile != "", pinned: t.PinSHA256 != "", pinOnly: t.PinOnly}
+	return &Client{base: strings.TrimRight(base, "/"), trust: trust, hc: &http.Client{Transport: tr, Timeout: timeout, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 
 // leafPinCheck returns a VerifyPeerCertificate hook that accepts only a leaf whose SHA-256 (DER) is one of pins.
@@ -190,9 +194,19 @@ func leafPinCheck(pins []string) func([][]byte, [][]*x509.Certificate) error {
 				return nil
 			}
 		}
-		return errors.New("certificate pin mismatch")
+		return &pinMismatchError{leafSHA: got}
 	}
 }
+
+// errPinMismatch is the refusal of a served leaf whose SHA-256 is not pinned; tls_reject_log.go reports it.
+var errPinMismatch = errors.New("certificate pin mismatch")
+
+// pinMismatchError carries the served leaf's SHA-256 (public, computed from the certificate the server sent) so the
+// refusal can be logged with it; errors.Is(err, errPinMismatch) still matches.
+type pinMismatchError struct{ leafSHA string }
+
+func (e *pinMismatchError) Error() string        { return errPinMismatch.Error() }
+func (e *pinMismatchError) Is(target error) bool { return target == errPinMismatch }
 
 // pinOnlyTLS is the TLS client config of pin-only trust (ADR-037 P4): the served leaf must match one of pins, and no
 // chain or host name is checked. pins must not be empty (callers check; an empty list would refuse every server).
@@ -236,7 +250,11 @@ func (c *Client) doCtx(ctx context.Context, method, path string, body any, heade
 		req.Header.Set(k, v)
 	}
 	if c.breaker == nil {
-		return c.hc.Do(req)
+		res, err := c.hc.Do(req)
+		if err != nil {
+			c.trust.logReject(c.base, err) // PC finding 2026-12-12: say why the gateway's certificate was refused
+		}
+		return res, err
 	}
 	if c.breaker.open() {
 		return nil, errBackendDown
