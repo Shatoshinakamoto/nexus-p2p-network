@@ -6,6 +6,14 @@
 - **What changed:** the cap estimate adds per-message template tokens, a reply prime and a 1-token output minimum (saturating arithmetic); p2p.py refuses to start test stacks on a rootless Podman that cannot enforce memory/pids/cpu limits.
 - **Why it is secure now:** quota admission is conservative (fail closed before dispatch, OWASP API4 resource consumption), and a stack never runs without its resource limits (fail closed, CWE-400).
 - **Verification:** gateway `go test ./...` all ok; `python3 -I scripts/test_p2p_runner.py` 82 OK; HistoryTest runs listed in the CHANGELOG entry's commit.
+## 2026-12-12 - Remote hands: deny-by-default relay and gated provider (EMB-43, ENW-6, EMB-47)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-347, CWE-294, CWE-636, CWE-639, CWE-359, CWE-20, CWE-117, CWE-400, CWE-770; NIST AC-3, AC-6, SC-8, AU-3; OWASP LLM06
+- **Severity:** new opt-in feature, not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_hands.go`, `nexus_fabric_config.go`, `server.go`; `P2P-AI-Nodes/Go/embodiedhands`, `P2P-AI-Nodes/Go/embodiedscope`
+- **What changed:** remote-hands tasks relay only signed scopes naming the provider's node and offered capability/app/sandbox, once per scope id; the provider re-verifies, admits by the owner's local policy and revocation list, and reads task status before every step (no status = no step); leases renew only from newer requester heartbeats; reports are fixed words and digests; tasks visible only to requester and provider owner; all lists and queues bounded. The revocation list format was aligned with the master's canonical form.
+- **Why it is secure now:** deny by default with per-task consent, dead-man stop and fail-closed reads. Not a compliance claim.
+- **Verification:** `go test ./internal/gateway/ -run 'TestHands|TestCommons'` and `go test ./embodiedhands/ ./embodiedscope/` pass; run folder in the plan's evidence section.
 
 ## 2026-12-12 - Opt-in and bounded destructive chaos modes in load-soak.sh (PRC-E-17)
 - **Type:** hardening

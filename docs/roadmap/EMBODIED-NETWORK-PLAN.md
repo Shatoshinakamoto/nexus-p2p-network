@@ -38,11 +38,11 @@ Status words: `done` (code + test + archived run), `partial`, `open`, `pc` (need
 | EMB-40 | **Skill and atlas commons**: gateways hold signed `nexus-embodb-pack-v1` packs per app (and app version label); anyone with a key can publish a pack signed by its publisher key and fetch packs; consumers still import only from keys they trust. Gateway checks signature, Merkle root, segment digests and caps before storing. | gateway `embodied_commons.go`, `GATEWAY_EMBODIED_COMMONS=on` | done (local commons, 2026-12-12); federation relay = ENW-1 |
 | EMB-41 | **Reputation by replay**: nodes report how many times a pack's skills replayed and failed; one vote per reporter key per pack (latest replaces), publisher keys cannot vote on their own packs, score = Wilson lower bound of success votes. | `embodied_commons.go` | done (2026-12-12) |
 | EMB-42 | **App-update early warning**: replay reports name the app version; when at least k distinct reporters (default 5) see a pack fail on a version where it worked before, the commons lists a warning so nodes switch to fallbacks before failing. | `embodied_commons.go` `GET /v1/embodied/warnings` | done (2026-12-12) |
-| EMB-43 | **Remote hands**: nodes advertise embodied capabilities (OS + apps, phone, robot arm, printer) and run scoped tasks for others in a sandbox, returning signed action receipts. | scope grammar `P2P-AI-Nodes/Go/embodiedscope` (done); node executor + gateway dispatch (open) | partial |
+| EMB-43 | **Remote hands**: nodes advertise embodied capabilities (OS + apps, phone, robot arm, printer) and run scoped tasks for others in a sandbox, returning signed action receipts. | scope grammar `P2P-AI-Nodes/Go/embodiedscope`; gateway relay `embodied_hands.go` (`GATEWAY_EMBODIED_HANDS=on`); provider helper `P2P-AI-Nodes/Go/embodiedhands` (re-verifies, admits by owner policy, gates every step); the real desktop executor is NEXUS's UI Automation executor (nexus EMB-PC-1), checked in ENW-PC-3 | done 2026-12-12 (network side) |
 | EMB-44 | **Rehearsal service**: a node with spare capacity runs EMB-21 dry runs in throwaway VMs/overlays for weaker nodes; inputs carry vault handles only. | reuses EMB-43 scope with `sandbox: vm` and the offline-lab runner pattern (ADR-063) | design |
 | EMB-45 | **Errand recipe commons**: step lists for common errands (renew, file a claim) with required documents and checkpoints, published only above k distinct contributors, no values. | a third pack segment `recipes` (needs nexus format change, agreed first) | design |
 | EMB-46 | **Receipt transparency log**: an append-only RFC 6962 Merkle log of hashed action receipts on the Private master, signed tree heads, inclusion and consistency proofs, so a person can prove what their agent did and did not do. | Private `master/registry/src/receipt_log.ts` (`MASTER_RECEIPT_LOG=on`); public verifier `P2P-AI-Nodes/Go/receiptlog` | done (2026-12-12) |
-| EMB-47 | **Consent and identity across the network**: voice consents, vault policies and remote-hands scopes signed with the P2P-AI identity, revocable everywhere through a signed revocation list from the master. | scope ids + revocation check in `P2P-AI-Nodes/Go/embodiedscope` (done); master revocation list (open) | partial |
+| EMB-47 | **Consent and identity across the network**: voice consents, vault policies and remote-hands scopes signed with the P2P-AI identity, revocable everywhere through a signed revocation list from the master. | scope ids + revocation check in `P2P-AI-Nodes/Go/embodiedscope`; master-signed list `GET /v1/embodied/revocations` in Private `master/registry/src/embodied_revocations.ts` (`MASTER_EMBODIED_REVOCATIONS=on`), vector shared with the Go reader | done 2026-12-12 |
 
 ### 2.2 New rows (this page, 2026-12-09)
 
@@ -53,11 +53,11 @@ breaking things before you hit it, lend a body you don't have, and prove afterwa
 | Id | Idea | Why it was not possible before | Status |
 |---|---|---|---|
 | ENW-1 | **Commons federation**: members send pack heads (not bodies) to the hub, which relays them to other members; bodies are fetched on demand from the publishing gateway. Same three opt-ins as experience sharing. | packs did not exist as signed, verifiable, structure-only units | open |
-| ENW-2 | **Body directory**: a node advertises a coarse body schema (EMB-29): OS family, apps + version labels, devices (camera, printer, arm, phone), sandbox kind; menus only, no device names. "Who can open a `.dwg` in AutoCAD 2026 in a VM?" becomes a query. | no common vocabulary for what a machine can physically do | design |
+| ENW-2 | **Body directory**: a node advertises a coarse body schema (EMB-29): OS family, apps + version labels, devices (camera, printer, arm, phone), sandbox kind; menus only, no device names. "Who can open a `.dwg` in AutoCAD 2026 in a VM?" becomes a query. | `GET /v1/embodied/bodies?capability=&app=&os=` in `embodied_hands.go`: menus, app ids and device kinds only, no owners | done 2026-12-12 |
 | ENW-3 | **Consensus skills**: when k publishers' skills for the same app version agree step by step, the commons offers the agreed steps as one skill with a combined score; disagreeing steps are marked. | skills were private scripts with no comparable structure | design |
 | ENW-4 | **Split-knowledge errands**: a remote node gets one step and vault *handles*, never the whole errand or the values; the person's own node resolves handles at the last moment. No helper ever sees the full picture. | agents shipped the whole context to whoever did the work | design |
 | ENW-5 | **Witnessed done**: a second, independent node checks a remote-hands result against the task's done-criterion (EMB-32), e.g. a file hash or a page state, and co-signs the receipt. | "I did it" had no second opinion | design |
-| ENW-6 | **Lease and dead-man stop**: remote hands run under a lease (default 120 s, renewed by heartbeat); a lapsed lease stops the executor at the next step boundary. Physical nodes (arms, IoT) also carry owner-signed envelopes (speed, force, zones). | remote control had no fail-safe tied to the network | partial (lease fields in scope) |
+| ENW-6 | **Lease and dead-man stop**: remote hands run under a lease (default 120 s, renewed by heartbeat); a lapsed lease stops the executor at the next step boundary. Physical nodes (arms, IoT) also carry owner-signed envelopes (speed, force, zones). | lease in the scope; requester heartbeats `POST /v1/embodied/hands/tasks/{id}/heartbeat`; the provider gate renews only from a newer heartbeat and stops at the next step when the lease lapses, on cancel, expiry or revocation (`embodiedhands`, e2e tests) | done 2026-12-12 |
 | ENW-7 | **Accessibility gap reports**: from atlas structure only, count unlabeled or unreachable controls per app version and publish the counts (k-anon) so app makers and screen-reader users see where apps fail. | nobody had per-version structural maps of apps at scale | design |
 | ENW-8 | **Exploration bounty board**: nodes publish "can't do yet" gaps (app + version + intent, counts only); nodes with sandboxes map those apps (EMB-31 curiosity) and publish packs. | exploration was per machine and wasted | design |
 | ENW-9 | **One owner, one body**: the same person's nodes (PC, laptop, phone, home server) form a private body: triggers on one fire actions on another ("when the build finishes on the PC, tell me on the phone"). Owner-scoped, never public. | devices were separate assistants | design |
@@ -113,14 +113,15 @@ flowchart LR
 | Id | Check | Status |
 |---|---|---|
 | ENW-PC-1 | Export a real Notepad pack on the PC (after EMB-PC-1), publish it to a local gateway with `GATEWAY_EMBODIED_COMMONS=on`, fetch it from a cloud node, import with `--trust`, replay, report the replay; check the score moves. | pc |
+| ENW-PC-3 | Remote hands with a real body: on the PC run a gateway with `GATEWAY_EMBODIED_HANDS=on`, an `embodiedhands` provider whose executor is NEXUS's UI Automation executor (after EMB-PC-1) offering `desktop.app` for `notepad` in a VM/overlay; from a cloud box submit a signed scope, beat, watch the steps; then stop the beats and check the executor stops within one step after the lease. | pc |
 | ENW-PC-2 | Run the Private master with `MASTER_RECEIPT_LOG=on` on the owner's Linux server behind the Cloudflare tunnel; append receipts from the PC and verify inclusion from a cloud box. | pc |
 
 ## 6. Build order
 
 1. EMB-40/41/42 commons, votes, warnings in the gateway (done 2026-12-12).
 2. EMB-46 log on the master + public verifier (done 2026-12-12).
-3. EMB-43/47/ENW-6/12 scope grammar + revocation check (done 2026-12-12); then the node executor and gateway
-   dispatch (needs the nexus EMB-18 saga journal and EMB-23 receipts).
+3. EMB-43/47/ENW-2/6/12 scope grammar, revocation list, gateway relay, body directory and provider helper (done
+   2026-12-12). The real executor is the nexus desktop's (ENW-PC-3).
 4. ENW-1 commons federation, ENW-16 master view, ENW-10 measurement.
 5. Design rows as the one-machine faculties they depend on land in nexus-engine.
 
@@ -128,6 +129,8 @@ flowchart LR
 
 - [HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae](../../HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae/RUN.md): full gateway suite + `embodiedpack`, `embodiedscope`, `receiptlog` (pass).
 - [HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae](../../HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae/RUN.md): Rust `nexus-embodb pack-verify` accepts the Go subset (pass).
+- [HistoryTest/runs/2026-12-12_182616Z_embodied-hands_b823fc3](../../HistoryTest/runs/2026-12-12_182616Z_embodied-hands_b823fc3/RUN.md): full gateway suite + 11 `TestHands*` relay/e2e tests + `embodiedhands`, `embodiedpack`, `embodiedscope` (incl. master revocation vector), `receiptlog` (pass).
+- P2P-AI-Private [HistoryTest/runs/2026-12-12_182850Z_registry_8ae3fd1]: master registry suite with the EMB-47 revocation list, 96/96 (pass).
 - P2P-AI-Private `HistoryTest/runs/2026-12-12_120615Z_registry_dd6c67b`: registry 91/91 incl. the receipt log (pass).
 
 Feature pages: [embodied-commons](../features/embodied-commons.md), [remote-hands scope](../features/embodied-remote-hands-scope.md),

@@ -154,6 +154,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2026-12-12 18:34:22 | gateway | `45796d6` | pass | [Gateway go test ./... after cap estimate template overhead](runs/2026-12-12_183422Z_gateway_45796d6/RUN.md) |
 | 2026-12-12 18:34:20 | scripts | `45796d6` | pass | [p2p.py rootless Podman cgroup pre-check + e2e_check syntax](runs/2026-12-12_183420Z_scripts_45796d6/RUN.md) |
+| 2026-12-12 18:26:16 | embodied-hands | `b823fc3` | pass | [Remote hands relay + provider helper (EMB-43, ENW-2, ENW-6, EMB-47): full gateway suite + node packages](runs/2026-12-12_182616Z_embodied-hands_b823fc3/RUN.md) |
 | 2026-12-12 18:18:15 | scripts | `6ae68ec` | pass | [DCO check tests + local CI config tests + traceability --check](runs/2026-12-12_181815Z_scripts_6ae68ec/RUN.md) |
 | 2026-12-12 18:15:04 | node-go | `8d253de` | pass | [Go node suite incl. TLS refusal log lines (PC finding)](runs/2026-12-12_181504Z_node-go_8d253de/RUN.md) |
 | 2026-12-12 16:10:21 | sched-replay | `68a752d` | pass | [sched-replay EV-1..EV-4 + import boundaries](runs/2026-12-12_161021Z_sched-replay_68a752d/RUN.md) |
