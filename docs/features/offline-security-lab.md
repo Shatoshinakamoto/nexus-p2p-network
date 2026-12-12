@@ -80,13 +80,20 @@ flowchart LR
   [files/pentest-tools-catalog.md](../files/pentest-tools-catalog.md)): kind (SAST, SCA, secrets, IaC, binary, DAST,
   network, crypto, ...), phase (static, binary, dynamic), what it applies to (GitHub Linguist languages, OSV
   ecosystems, IaC types, IANA protocols, built binaries), what it detects (CWE and OWASP Top 10 2021 ids), cost,
-  licence, approval and, for runnable tools, the fixed argv and output parser. 8 tools are runnable today, 21 are
-  listed as planned (they show "would apply" in the plan but never run).
-- **Profiler** (`profile.go`): counts files per language, finds package manifests and IaC files, and finds ELF
-  binaries (also inside `target/`, `dist/`, `build/`); symlinks are never followed; everything is capped.
+  licence, approval and, for runnable tools, the fixed argv and output parser. 12 tools are runnable today (since B5
+  part 2: the built-in passive web checks, Hadolint, REA's release audit and, with approval, WhatWeb), 18 are listed
+  as planned (they show "would apply" in the plan but never run).
+- **Profiler** (`profile.go`): counts files per language, finds package manifests and IaC files, finds ELF
+  binaries (also inside `target/`, `dist/`, `build/`) and, since B5 part 2, HAR recordings (`.har`, at most 4,
+  each within the replica's size cap); symlinks are never followed; everything is capped.
 - **Selector** (`select.go`): gates in order — status, phase possible now, match, executable present, helper commands
-  present (`requires`), offline data present, cost budget (`P2P_LAB_MAX_COST`), approval. Deny by default: there is
-  no approval channel yet, so `per-run` tools (every dynamic, destructive and password-audit tool) never run.
+  present (`requires`), offline data present, cost budget (`P2P_LAB_MAX_COST`), approval. Deny by default: a
+  `per-run` tool (every dynamic, destructive and password-audit tool) runs only when the owner approved it for this
+  lab (section 2.2).
+- **HAR recordings** (B5 part 2, [recorded-capture-replica.md](recorded-capture-replica.md)): the built-in
+  `p2plab-web` checks read the recorded responses (headers, cookie flags, CORS, verbose errors, credentials in URLs,
+  mixed content, files that should not be public), and the first recording is served by the replica on
+  `127.0.0.1:<free port>` for the scan, as the `{url}` target of approved dynamic tools (today WhatWeb).
 - **Runner** (`external.go`): fresh minimal environment per tool, private 0700 HOME/TMPDIR removed afterwards, fixed
   offline flags, and a health check of every result. Empty or unreadable output, a timeout, or the tool's own report
   of an incomplete run is a **tool error** in the report, never "no findings".
@@ -97,6 +104,33 @@ flowchart LR
   (`deploy/Dockerfile.sandbox.lab-toolbox-debian13`, set `P2P_LAB_DOCKERFILE` and `P2P_LAB_IMAGE`) carries semgrep
   with the project's own rule pack, bandit, gosec with Go 1.27.5, gitleaks, flawfinder, shellcheck and checksec, all
   hash- or snapshot-pinned ([files/lab-toolbox-requirements.md](../files/lab-toolbox-requirements.md)).
+
+### 2.2 Per-run tool approvals (B5 part 2, 2026-12-12)
+
+```mermaid
+sequenceDiagram
+  participant O as Owner (API key)
+  participant G as Gateway
+  participant R as Lab runner (no network)
+  participant L as p2plab
+  O->>G: POST /v1/labs {inputs, approve_tools:["whatweb"]}
+  G->>G: each id allowed by GATEWAY_OFFLINE_LAB_APPROVABLE? (else 403)
+  G->>R: signed run_job {lab:{engine, approve_tools}}
+  R->>R: validate list (≤16 plain ids), set P2P_LAB_APPROVED_TOOLS itself
+  R->>L: p2plab scan
+  L->>L: per-run tool selected only if approved; plan says so
+  R->>G: result + attestation (signed approved_tools)
+  G->>G: attested list == requested list? (else 422)
+  G->>O: report + approved_tools + attestation
+```
+
+- The approval is a list of catalogue ids for **this lab only**. An approval does not lift any other gate: the tool
+  must still match the target, be installed, fit the cost budget, and (for a dynamic tool) have a loopback target.
+- The operator decides which tools callers may approve at all: `GATEWAY_OFFLINE_LAB_APPROVABLE` (empty by default,
+  so nothing gated can run; `all`, or a comma list such as `whatweb`).
+- The runner overrides any `P2P_LAB_APPROVED_TOOLS` a job tries to set, and the attestation's `approved_tools` is
+  signed with the runner's lab key, so neither the node nor the job can widen the list unseen.
+- Planned tools never run, approved or not.
 
 Two problems this found in the first lab version (fixed 2026-12-12, [SECURITY-LOG](../SECURITY-LOG.md)):
 `semgrep --config auto` needs the Semgrep Registry (no network in the lab, so it could never work), and gosec without
@@ -116,9 +150,12 @@ built-in secret rules' matching line, bandit's quoted password); all three repor
 | Model broker used as a network side-channel | Broker accepts chat messages only (allow-list: `messages`, `max_tokens`; roles `system`/`user`/`assistant`; no tools, URLs or file refs), rate-limited, one at a time; the runner has no route to Ollama | OWASP LLM01/LLM05, CWE-770 |
 | Secrets / source leaked in the report or to the model | All three report files are redacted (`redact.go`, since 2026-12-12: credential findings keep their location only, token-shaped values and machine paths are removed everywhere) and markup is escaped (CWE-79); model triage sends rule ids, counts and the tool plan only, never source | CWE-532, CWE-200, CWE-79 |
 | A tool fails and the report reads "no findings" | Every tool result is checked (empty, unreadable, over the cap, timed out, or the tool's own "incomplete" signal) and reported as a tool error; tools missing a helper (`requires`) or offline data are skipped with a reason in the tool plan | NIST SI-11, AU-3 |
-| A catalogue entry asks for the network, a shell, or autonomy it should not have | Strict catalogue validation at every start (no `needs_network`, dynamic = loopback only, `per-run` approval forced for dynamic/destructive/password-audit tools, bare executable names, allow-listed placeholders and env profiles); `per-run` tools never run (no approval channel yet) | NIST AC-6, CM-7, SC-7; CWE-78, CWE-88; OWASP LLM06 |
+| A catalogue entry asks for the network, a shell, or autonomy it should not have | Strict catalogue validation at every start (no `needs_network`, dynamic = loopback only, `per-run` approval forced for dynamic/destructive/password-audit tools, `{url}` for dynamic tools only, built-ins only from the engine's own list, bare executable names, allow-listed placeholders and env profiles) | NIST AC-6, CM-7, SC-7; CWE-78, CWE-88; OWASP LLM06 |
+| A gated tool runs without the owner's say-so, or the approval is widened in transit | Deny by default at three points: the operator allow-list (`GATEWAY_OFFLINE_LAB_APPROVABLE`), the runner's own validation (it sets `P2P_LAB_APPROVED_TOOLS`, never the job), and the selector; the approved list is signed into the attestation and the gateway refuses a report whose list differs; the gateway logs who approved what | NIST AC-6, AU-2, AU-10; OWASP LLM06 |
+| A dynamic tool reaches beyond the lab | Its only target is `{url}`, which exists only while the replica serves on `127.0.0.1` (Listen refuses other addresses); the lab has no network; WhatWeb runs at aggression 1, one thread, no redirects | NIST SC-7; CWE-918 |
+| A HAR recording leaks the owner's session into the report | The hardened replica loader never decodes request headers or cookies and redacts `Set-Cookie` values; the passive checks report names, paths and flags only, never values or body text; third-party origins are dropped | CWE-522, CWE-532, CWE-200 |
 | A tool reads the driver's secrets or another tool's state | Each tool gets a fresh environment (PATH only inherited) and a private 0700 HOME/TMPDIR removed afterwards | CWE-526, NIST AC-6 |
-| Supply chain of the toolbox tools | pip `--require-hashes --no-deps --only-binary`, Go tools from a go.sum-pinned module with `-mod=readonly` and GOSUMDB, Debian packages from a dated signed snapshot, digest-pinned base images; pip-audit and govulncheck results recorded | CWE-494, SLSA, NIST SP 800-161 |
+| Supply chain of the toolbox tools | pip `--require-hashes --no-deps --only-binary`, Go tools from a go.sum-pinned module with `-mod=readonly` and GOSUMDB, Debian packages from a dated signed snapshot, digest-pinned base images (Hadolint from its upstream image by index digest), REA by `npm ci --ignore-scripts --omit=optional` from a reviewed lock; pip-audit, govulncheck and npm audit results recorded | CWE-494, CWE-829, SLSA, NIST SP 800-161 |
 | Resource exhaustion | Per-lab wall-clock cap, per-key per-day cap, memory/CPU/pids/disk limits | CWE-400, CWE-770, CIS Docker 5.10/5.11/5.28 |
 | ARTEX (AGPL) license contamination | ARTEX is never vendored; it is an arm's-length separate image behind an opt-in engine flag; the shared verify code is the small public `labattest` package | license hygiene, SLSA |
 
@@ -189,6 +226,10 @@ report to `P2P_LAB_OUT` (default `/work/out`). It makes no network calls. See [c
 | Go standard library (`crypto/ed25519`, `regexp` RE2) | Go 1.27.4 | attestation, broker, scanner rules (no catastrophic backtracking) | n/a (stdlib) |
 | gosec | v2.30.0 | Go source security scanner in the lab images (built from source, GOSUMDB-verified; the toolbox builds it from `deploy/lab/gotools` with go.sum pins) | OSV.dev 2026-12-09: no advisories for v2.30.0; govulncheck 2026-12-12 on the toolbox build (Go 1.27.5): none |
 | Toolbox tools: semgrep 1.189.0, bandit 1.9.4, gitleaks v8.30.1, Go 1.27.5, flawfinder / shellcheck / checksec (Debian 13) | pinned | the catalogue's runnable static tools, in `Dockerfile.sandbox.lab-toolbox-debian13` | 2026-12-12: pip-audit (two semgrep dependencies have advisories, accepted risk: [files/lab-toolbox-requirements.md](../files/lab-toolbox-requirements.md)), govulncheck on gosec and gitleaks: none |
+| whatweb | Debian 13 package (0.5.5 in the snapshot) | WhatWeb fingerprinting of the loopback replica | 2026-12-12: OSV.dev (Debian and Debian:13) none; Debian security tracker lists no open issue for trixie 0.5.5-1. It is a client; its only target is the lab's own replica |
+| Hadolint | v2.16.1 (`docker.io/hadolint/hadolint:v2.16.1@sha256:e34c5043…`) | Dockerfile lint | 2026-12-12: OSV.dev (Hackage `hadolint`) none; it reads files only |
+| REA (`rea-agents`) | 7.1.0, 132 packages installed (optional packages omitted) | release exposure audit of built outputs | 2026-12-12: `npm audit --omit=dev --omit=optional` 0 findings; OSV.dev `rea-agents@7.1.0` none. 7.0.0 was rejected: it bundles cross-spawn 7.0.x (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f, critical, Windows-only); 7.1.0's optional Frida tree carries minimatch GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 (moderate) and is not installed ([files/lab-rea-lockfile.md](../files/lab-rea-lockfile.md)) |
+| Node.js | 22.23.5 (`node:22-trixie-slim@sha256:f0960f8d…`) | runs REA | the same pinned image the repo's other Node Dockerfiles use |
 | trivy | optional, in no image yet | dependency CVEs from an offline database | its database changes daily and must be pinned before it ships |
 
 No new third-party Go modules are added to the gateway or node; the gateway/runner share the small public
@@ -202,8 +243,12 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
   triage step. Labs still run and report.
 - The built-in scanner is a pattern scanner (RE2), not a full SAST engine. The toolbox image adds semgrep (with the
   project's own 14 rules, not the Semgrep Registry), bandit, gosec, gitleaks, flawfinder, shellcheck and checksec.
-  Dynamic tools (nmap, ZAP, sqlmap, ...) are catalogued but planned: they need the app running in the lab and a
-  per-run approval. ARTEX (autonomous) is a separate follow-up (design section 8), opt-in and arm's-length.
+  Since B5 part 2 it also runs Hadolint, REA's release audit and the passive web checks of HAR recordings, and,
+  with a per-run approval, WhatWeb against the replica. Other dynamic tools (nmap, ZAP, sqlmap, ...) stay planned:
+  a replica answers only what was recorded, so they need the real app running in the lab (ARTEX's target-app
+  runner). ARTEX (autonomous) is a separate follow-up (design section 8), opt-in and arm's-length.
+- Only the first HAR recording (by name) is replayed for dynamic tools; the passive checks read all of them (at
+  most 4).
 - gosec type-checks with Go 1.27.5 and no network: a project whose dependencies are not vendored, or whose `go.mod`
   needs a newer Go, gets a tool error ("could not fully load N packages") with partial results.
 - Redaction removes well-known token formats and credential findings' values; an unusual secret format inside an
@@ -216,7 +261,12 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
 | Symptom | Cause | Fix |
 |---|---|---|
 | `POST /v1/labs` returns 404 | `GATEWAY_OFFLINE_LAB` off or `GATEWAY_EXEC` off | set up with `--offline-lab` (it sets both), or set the env and restart the gateway |
-| `lab_field_not_allowed` | the request body has a field outside the allow-list (e.g. a URL) | send only `engine`, `inputs`, `wall_s`, `authorization`, `max_findings`; targets are `file_id` or `project_id`+`path` |
+| `lab_field_not_allowed` | the request body has a field outside the allow-list (e.g. a URL) | send only `engine`, `inputs`, `wall_s`, `authorization`, `max_findings`, `approve_tools`; targets are `file_id` or `project_id`+`path` |
+| 403 `lab_tool_not_approvable` | `approve_tools` names a tool the operator did not allow | add it to `GATEWAY_OFFLINE_LAB_APPROVABLE` (or leave it out of the request) |
+| whatweb: "needs a per-run approval from the owner" in the tool plan | no `approve_tools` in the request | send `"approve_tools": ["whatweb"]` with a `.har` input |
+| whatweb: "dynamic phase: needs the app running on loopback" | no `.har` recording among the inputs, or the replica could not start (see `tool_errors`) | upload a HAR saved "with content" from your own app |
+| 422 `lab_attestation_invalid` after approving tools | the runner's signed approval list differs from the request (tampering, or a runner fault) | do not trust that report; rebuild the lab runner image from this release |
+| lab job refused as an invalid lab spec when `approve_tools` is sent | the lab runner image is older than B5 part 2 and does not know `approve_tools` (it refuses unknown keys) | rebuild the lab runner image |
 | run fails `lab_egress_detected` | an egress canary found possible connectivity | the runner is not actually offline — confirm `network_mode: none`, `cap_drop: ALL`; do not add networks to `lab-sandbox` |
 | runner refuses to start | not a no-network container, not PID 1, running as root, or Landlock off | run it exactly as `compose.lab.yml` does (see [configuration/volunteer-compose.md](../configuration/volunteer-compose.md)) |
 | no model-triage section in the report | no broker socket, or the lab node has no Ollama | set `P2P_LAB_INFER_MODEL` and give the lab node a reachable Ollama, or ignore (triage is optional) |
@@ -255,6 +305,20 @@ Runs for the tool catalogue and toolbox (B1, 2026-12-12, commit `25eb672`):
   are accepted risk (docs/SECURITY-LOG.md). Recorded verdict **fail** by exit code; read as partial (see its note).
   The earlier scan [runs/2026-12-12_134251Z_lab-toolbox-scan_ca484ba](../../HistoryTest/runs/2026-12-12_134251Z_lab-toolbox-scan_ca484ba)
   found GO-2025-4020 in gitleaks, fixed by the rardecode bump.
+
+Runs for per-run approvals, HAR recordings, WhatWeb, REA and Hadolint (B5 part 2, 2026-12-12):
+
+- [runs/2026-12-12_192358Z_lab-b5_4dcc5c6](../../HistoryTest/runs/2026-12-12_192358Z_lab-b5_4dcc5c6) and, after a REA
+  reader fix, [runs/2026-12-12_192734Z_lab-b5_b0ab465](../../HistoryTest/runs/2026-12-12_192734Z_lab-b5_b0ab465) —
+  `go test` for `internal/lab`, `internal/labreplica`, `internal/sandbox`, `labattest` with the real WhatWeb 0.5.5,
+  Hadolint v2.16.1 and REA 7.1.0 on PATH: passive checks with no recorded value in any finding, approval gates, an
+  end-to-end `p2plab scan` of a HAR target with an approved tool fetching the replica, runner approval parsing and
+  signing. **pass** (92 passed, 5 platform skips).
+- [runs/2026-12-12_192420Z_gateway_4dcc5c6](../../HistoryTest/runs/2026-12-12_192420Z_gateway_4dcc5c6) — the gateway
+  package: `approve_tools` intake, `GATEWAY_OFFLINE_LAB_APPROVABLE`, attested-approval check. **pass** (1600).
+- [runs/2026-12-12_192807Z_lab-toolbox-scan_b0ab465](../../HistoryTest/runs/2026-12-12_192807Z_lab-toolbox-scan_b0ab465)
+  — Dockerfile pins, the REA lock installed as the image does it with `npm audit` (0), the npm licence review, and
+  builds for linux, windows and darwin. **pass**.
 
 The toolbox image itself (`deploy/Dockerfile.sandbox.lab-toolbox-debian13`) has not been built yet: Docker Hub
 rate-limited the cloud container, so the image build and an in-image e2e are PC steps.

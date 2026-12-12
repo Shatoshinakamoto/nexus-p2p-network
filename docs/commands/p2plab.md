@@ -59,16 +59,19 @@ Messages on stderr are fixed text and never quote the capture (CWE-209).
 | `P2P_LAB_MAX_FINDINGS` | integer 1–10000 | 2000 | Cap on findings kept (all tools together). | Bounds memory/output (CWE-400, CWE-770) |
 | `P2P_LAB_MAX_COST` | `low` \| `medium` \| `high` | `high` | Most expensive catalogue cost class allowed in this run; dearer tools are skipped with a reason. | Bounds run time (CWE-400) |
 | `P2P_LAB_SEMGREP_RULES` | absolute, clean path | `/opt/p2p-lab/semgrep-rules` | Folder of semgrep rules ([files/lab-semgrep-rules.md](../files/lab-semgrep-rules.md)). Missing = semgrep skipped with a reason. | Relative or unclean paths are ignored (CWE-22); semgrep never uses the Registry |
+| `P2P_LAB_APPROVED_TOOLS` | comma list of catalogue ids (at most 16 read) | empty | The tools the owner approved for this lab (`approve_tools` in `POST /v1/labs`). Only `per-run` tools need it. Added 2026-12-12. | The runner sets it from the gateway-signed job and overrides any value a job sets; it signs the same list into the attestation (NIST AC-6, AU-10). Malformed ids are ignored |
 | `P2P_LAB_TRIVY_CACHE` | absolute, clean path containing `db/trivy.db` | `/opt/p2p-lab/trivy-cache` | trivy's offline database. Missing = trivy skipped with a reason. | Same path rules; trivy runs with `--skip-db-update --offline-scan` |
 | `TMPDIR` | path | system default | Base for the tools' scratch folder when it is outside the target. | Each tool gets a private 0700 folder inside it, removed after the tool ends |
 
 ## How tools are chosen and run
 
 The tool list is the embedded catalogue, not whatever happens to be on `PATH`. For each entry the selector applies, in
-order: status (`planned` entries are listed, never run) → phase (dynamic tools need a running app, which this engine
-does not start; binary tools need built binaries) → match against the target profile → executable on `PATH` → helper
-commands (`requires`, e.g. gosec needs `go`) → offline data sets → cost budget → approval (`per-run` tools never run:
-there is no approval channel yet). The first gate that fails is the reason shown in the plan.
+order: status (`planned` entries are listed, never run) → phase (dynamic tools need a running target on loopback:
+since 2026-12-12 the recorded-capture replica of a `.har` input, which `scan` starts on `127.0.0.1:<free port>` for
+the length of the scan; binary tools need built binaries) → match against the target profile → executable on `PATH`
+→ helper commands (`requires`, e.g. gosec needs `go`) → offline data sets → cost budget → approval (`per-run` tools
+run only when `P2P_LAB_APPROVED_TOOLS` names them). The first gate that fails is the reason shown in the plan. `plan`
+starts no replica; it reports what would run against it.
 
 Each selected tool then runs:
 
@@ -77,7 +80,9 @@ Each selected tool then runs:
 - with a **fresh environment**: only `PATH` is inherited; `HOME`, `TMPDIR`, `XDG_CACHE_HOME`, `XDG_CONFIG_HOME` point
   into a private 0700 folder deleted afterwards; `LANG=C.UTF-8`, `NO_COLOR=1`; plus the entry's fixed env profile
   (`go-offline`: `GOPROXY=off`, `GOSUMDB=off`, `GOTOOLCHAIN=local`, Go caches in the private folder, `GOFLAGS`
-  unset so `go.mod` is never rewritten). Driver variables such as the broker socket are not passed (CWE-526);
+  unset so `go.mod` is never rewritten; `node-offline`: `NO_UPDATE_NOTIFIER=1`, `CI=1`,
+  `npm_config_update_notifier=false`, `npm_config_offline=true`). Driver variables such as the broker socket are not
+  passed (CWE-526);
 - and its result is checked: empty or unreadable output, output over the cap, a timeout, or the tool's own report of
   an incomplete run (gosec "Golang errors", bandit `errors`, SARIF `executionSuccessful: false` or error
   notifications) becomes a **tool error** in the report. A broken tool is never read as "no findings". Tool errors
@@ -94,15 +99,23 @@ Each selected tool then runs:
 | `shellcheck` | shell scripts | `shellcheck -f json1 <each shell file>` |
 | `trivy-fs` | package manifests and an offline DB | `trivy fs --quiet --skip-db-update --skip-java-db-update --offline-scan --cache-dir <db> --scanners vuln --format json <target>` |
 | `checksec` | built ELF binaries (≤ 50) | `checksec --output=json --file=<binary>` per binary |
+| `p2plab-web` | `.har` recordings among the inputs | built in: passive header, cookie, CORS, error-page and URL checks over the recorded responses ([features/recorded-capture-replica.md](../features/recorded-capture-replica.md) section 2.1) |
+| `hadolint` | Dockerfiles or Containerfiles | `hadolint -f json --no-fail --no-color <each Dockerfile>` |
+| `rea` | built ELF binaries and `node` on PATH | `rea audit-release-exposure <target> --json` (REA's read-only release audit; env `node-offline`) |
+| `whatweb` | a `.har` input (the replica is running) **and** the owner's approval | `whatweb --color=never --no-errors --aggression=1 --follow-redirect=never --max-threads=1 --log-json=<private>/report.out http://127.0.0.1:<port>/` |
 
 Third-party tool manuals: [semgrep CLI](https://semgrep.dev/docs/cli-reference),
 [bandit](https://bandit.readthedocs.io/en/latest/start.html), [gosec](https://github.com/securego/gosec#usage),
 [gitleaks](https://github.com/gitleaks/gitleaks#usage), [flawfinder](https://dwheeler.com/flawfinder/),
 [shellcheck](https://github.com/koalaman/shellcheck/blob/master/shellcheck.1.md),
-[checksec](https://github.com/slimm609/checksec), [trivy fs](https://trivy.dev/latest/docs/references/configuration/cli/trivy_filesystem/).
+[checksec](https://github.com/slimm609/checksec), [trivy fs](https://trivy.dev/latest/docs/references/configuration/cli/trivy_filesystem/),
+[hadolint](https://github.com/hadolint/hadolint#cli), [WhatWeb](https://github.com/urbanadventurer/WhatWeb/wiki/Usage),
+[REA](https://github.com/morluto/rea).
 Flags to avoid adding: semgrep `--config auto` or `--config p/...` (needs the Registry), gitleaks without
 `--redact` (secret values in the report), gosec `-quiet` (hides failures), trivy without `--skip-db-update`
-(tries to download).
+(tries to download), WhatWeb `--aggression` above 1 or `--follow-redirect` other than `never` (sends more and
+active requests), any REA command other than `audit-release-exposure` (its other commands start capture, agents or
+instrumentation).
 
 ## Output
 
@@ -141,6 +154,9 @@ P2P_LAB_INFER_SOCKET=/run/p2p-lab-infer/infer.sock P2P_LAB_OUT=/work/out p2plab 
 # Reproduce a lab scan locally with no network (Linux), using the repo's rule pack and only cheap tools:
 P2P_LAB_OUT=$PWD/lab-out P2P_LAB_SEMGREP_RULES=$PWD/deploy/lab/semgrep-rules P2P_LAB_MAX_COST=low \
   unshare -rn p2plab scan && cat lab-out/report.md
+
+# A lab over a HAR recording of my own app, with WhatWeb approved (the replica starts on loopback by itself):
+P2P_LAB_OUT=$PWD/lab-out P2P_LAB_APPROVED_TOOLS=whatweb p2plab scan   # in a folder holding app.har
 
 # What does a recorded capture of my app cover? (no server)
 p2plab replica --har ./my-app.har --summary | jq -r '.endpoints[] | "\(.method) \(.path) \(.statuses)"'

@@ -1,3 +1,39 @@
+## 2026-12-12 - Offline lab B5 part 2: per-run tool approvals, HAR recordings in labs, WhatWeb, REA and Hadolint
+
+### Added
+- `POST /v1/labs` takes `approve_tools`: up to 16 lab catalogue tool ids the caller approves for this lab only. The
+  operator decides which tools may be approved at all with `GATEWAY_OFFLINE_LAB_APPROVABLE` (empty by default = none;
+  `all` or a comma list). The runner validates the list, sets `P2P_LAB_APPROVED_TOOLS` itself and signs the list into
+  the attestation (`approved_tools`); the gateway refuses a report whose signed list differs (422) and returns
+  `approved_tools` with the report ([features/offline-security-lab.md](features/offline-security-lab.md) section 2.2,
+  [api/gateway.md](api/gateway.md)).
+- Lab scans take `.har` recordings: the built-in `p2plab-web` passive checks (19 rules: CSP, clickjacking, HSTS,
+  nosniff, Referrer-Policy, version headers, cookie Secure/HttpOnly/SameSite, CORS, verbose 5xx errors, credentials
+  in URL parameters, mixed content, directory listings, sensitive files), and the recorded-capture replica started on
+  `127.0.0.1:<free port>` for the scan as the `{url}` target of approved dynamic tools
+  ([features/recorded-capture-replica.md](features/recorded-capture-replica.md)).
+- Runnable catalogue tools: WhatWeb (dynamic, per-run approval, aggression 1, against the replica only), REA's
+  read-only `audit-release-exposure` (binary phase, `node-offline` environment) and Hadolint (Dockerfiles), with
+  parsers tested on real output. New catalogue vocabulary: universality `capture`, placeholder `{url}` (dynamic tools
+  only), env `node-offline`, parsers `whatweb`, `rea-exposure`, `hadolint`; the catalogue now has 30 entries
+  ([files/pentest-tools-catalog.md](files/pentest-tools-catalog.md)).
+- Toolbox image: whatweb (Debian snapshot), Hadolint v2.16.1 (static binary from the upstream image, pinned by index
+  digest), REA 7.1.0 on Node 22.23.5 from the hash-locked `deploy/lab/rea` lock
+  ([files/lab-rea-lockfile.md](files/lab-rea-lockfile.md)); `deploy/lab/NOTICE.md` lists them.
+
+### Changed
+- The catalogue's `rea` entry is no longer a planned per-run reverse-engineering entry: it is a runnable binary-phase
+  entry that runs only REA's read-only release audit (like `checksec`), so it needs no per-run approval (owner's OK
+  requested with PR 725).
+- `scripts/licence_review.py`: reviews `deploy/lab/rea/package-lock.json` (component `sandbox-lab-rea`, optional
+  packages skipped because the image installs with `--omit=optional`); deprecated SPDX `+` ids map to `-or-later`.
+  `commander` 2.0.0 (inside REA, MIT per its Readme) added to the licence exceptions. `dependency-licences.md`
+  regenerated (2395 packages, 0 need review).
+
+### Fixed
+- The REA output reader reports a check whose id does not fit the rule-id pattern as `rea-unnamed-check` instead of
+  dropping it.
+
 ## 2026-12-12 - Opt-in contributor credits for NEXUS-saved tokens; licence exceptions accepted
 
 ### Added

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "545bafc3534f5bf3fd62236bd8e667a63e48bee095483263d23496e4119c1f5c",
+   "size": 2536
+  },
+  "command.txt": {
+   "sha256": "efd92e1b60b5e1ea174ea071e209a043b15b5214a5047078f2ca2561f46bb180",
+   "size": 169
+  },
+  "environment.md": {
+   "sha256": "f60482765aa86daa776149c993cae60c8cf47867ad5aec0786b45317e70e7816",
+   "size": 196
+  },
+  "logs/output.log": {
+   "sha256": "5fb4c08bf1b766f8289ed092d5c63473af75125825eea2d43dd7a58791b46746",
+   "size": 12410
+  },
+  "results/summary.txt": {
+   "sha256": "aefa89ecadba43891ab5ecd0bb4ea195505bfe7a6a7b3469070dcdfa4081291e",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "995ed31f3177f34415da32d7d880c4d30d8f8b39795b73ef7877ee92eabea1e3",
+  "run_id": "2026-12-12_182259Z_gateway-race_2f15e83"
+ },
+ "run": {
+  "area": "lab-b5",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "4dcc5c6cc7473a84793c1e0147f6eb7fbe6cf75e",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T19:23:58Z",
+  "dirty": false,
+  "duration_s": 13.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_192358Z_lab-b5_4dcc5c6",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 92,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, B5 part 2",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Lab B5 part 2: approvals, HAR passive checks, replica target, WhatWeb/REA/Hadolint (unit + real tools)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

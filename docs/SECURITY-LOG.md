@@ -1,3 +1,57 @@
+## 2026-12-12 — Per-run lab tool approvals and HAR recordings in lab scans (B5, part 2)
+- **Type:** hardening (a new capability built with its controls)
+- **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-200, CWE-345, CWE-522, CWE-532, CWE-770, CWE-918;
+  NIST SP 800-53 AC-6, AU-2, AU-10, CM-7, SC-7; OWASP LLM06 (excessive agency).
+- **Severity:** not applicable (no vulnerability fixed); KEV listed: no.
+- **Affected:** gateway `internal/gateway/labs.go`, `config.go`, `runs.go`, `admin_ui.go`
+  (`GATEWAY_OFFLINE_LAB_APPROVABLE`); nodes `labattest/labattest.go` (`approved_tools`), `internal/sandbox/lab.go`
+  (`lab.approve_tools`), `internal/lab/` (`select.go`, `lab.go`, `replica_run.go`, `webpassive.go`, `external.go`,
+  `parsers_b5.go`, `catalog.go`, the catalogue JSON); `deploy/volunteer/compose.yml`.
+- **What changed:** an owner can approve named approval-gated lab tools for one lab; lab scans read `.har`
+  recordings (built-in passive checks) and serve the first one on loopback as the target of approved dynamic tools.
+  WhatWeb is the first dynamic tool that can run.
+- **Why it is secure now:** deny by default at three points: the operator's allow-list (empty by default), the
+  runner (validates the list, sets `P2P_LAB_APPROVED_TOOLS` itself and overrides any job value) and the selector
+  (an approval opens only the tool it names; every other gate still applies; planned tools never run) (NIST AC-6,
+  CM-7). The approved list is signed into the runner's attestation and the gateway refuses a report whose list
+  differs, and logs which key approved which tools before the job starts (AU-2, AU-10, CWE-345). Dynamic tools
+  reach only `{url}`, which exists only while the replica listens on `127.0.0.1`; static tools may not use it; the
+  lab has no network (SC-7, CWE-918). WhatWeb runs at aggression 1, one thread, no redirects. The passive checks and
+  the WhatWeb reader keep names, versions, paths and flags, never query values, cookie values, page text or the
+  recording's request credentials, which the loader never decodes (CWE-200, CWE-522, CWE-532). Lists and outputs
+  are bounded (CWE-770).
+- **Verification:** `go test ./internal/lab/ ./internal/labreplica/ ./internal/sandbox/ ./labattest/` with the real
+  WhatWeb, Hadolint and REA on PATH, including an end-to-end `p2plab scan` of a HAR target with an approved tool that
+  fetches the replica and a check that no recorded value reaches any report file:
+  `HistoryTest/runs/2026-12-12_192358Z_lab-b5_4dcc5c6` and `2026-12-12_192734Z_lab-b5_b0ab465` (pass, 92/92 run,
+  5 platform skips). Gateway package: `2026-12-12_192420Z_gateway_4dcc5c6` (pass, 1600 tests).
+
+## 2026-12-12 — Lab toolbox additions: WhatWeb, Hadolint, REA 7.1.0 (B5, part 2)
+- **Type:** hardening (supply chain of new image contents)
+- **CVE / CWE / advisory:** REA 7.0.0 was rejected before it shipped: it bundles cross-spawn 7.0.x with
+  GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (npm audit: critical; Windows command and argument
+  injection). 7.1.0 bundles cross-spawn 7.1.2. Its optional Frida tree carries minimatch GHSA-g3hv-75wg-m249 and
+  GHSA-c859-jr93-m5j4 (npm audit: moderate) and is not installed. CWE-494, CWE-829.
+- **Severity:** the rejected advisories are rated critical/moderate by npm audit; CVSS vectors, EPSS and the KEV
+  catalogue were not looked up, because neither affected version ships (the cross-spawn issues also affect Windows
+  only, and the image is Linux).
+- **Affected:** `deploy/Dockerfile.sandbox.lab-toolbox-debian13`, `deploy/lab/rea/` (new), `deploy/lab/NOTICE.md`,
+  `scripts/licence_review.py`, `docs/files/licence-exceptions.txt`.
+- **What changed:** the toolbox image gains whatweb from the dated Debian snapshot, Hadolint v2.16.1 copied from the
+  upstream image pinned by its multi-arch index digest (the release publishes no checksum file), and REA 7.1.0 on
+  Node 22.23.5 installed by `npm ci --ignore-scripts --omit=dev --omit=optional` from a reviewed lock.
+- **Why it is secure now:** every new byte is pinned by a digest or hash (CWE-494, SLSA): the apt snapshot, the
+  Hadolint and Node image digests, and the lock's `sha512` (the `rea-agents` tarball hash covers its bundled
+  packages). No install script runs at build time (CWE-829). Optional packages (Frida instrumentation with a native
+  download) are left out (NIST CM-7). REA runs only its read-only release audit with no update check
+  (`node-offline`). The licence review covers the new lock (0 need review).
+- **Verification:** `HistoryTest/runs/2026-12-12_192807Z_lab-toolbox-scan_b0ab465` (pass): check-dockerfile-pins on
+  the toolbox Dockerfile (0 violations), a clean `npm ci` of the lock as the image does it with `npm audit` (0) and
+  `rea --version` (7.1.0, frida absent), the npm licence review (REA: 130 allowed, 1 conditional, 1 accepted), and
+  vet/builds for linux, windows and darwin. OSV.dev queries for whatweb (Debian), hadolint (Hackage), rea-agents
+  7.1.0 and openpgp 6.3.3 returned no advisories (2026-12-12). The image build itself is a PC step (Docker Hub rate
+  limit in the cloud container).
+
 ## 2026-12-12 — Opt-in credits for NEXUS-saved prompt tokens (bounded)
 - **Type:** hardening (a new opt-in option built with its controls)
 - **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-345, CWE-400.

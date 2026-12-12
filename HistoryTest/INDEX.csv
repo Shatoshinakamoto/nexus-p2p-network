@@ -2049,3 +2049,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_181815Z_scripts_6ae68ec,2026-12-12T18:18:15Z,scripts,6ae68ec,,cloud container,pass,27,0,0,DCO check tests + local CI config tests + traceability --check
 2026-12-12_181952Z_gateway_2f15e83,2026-12-12T18:19:52Z,gateway,2f15e83,PR 725,cloud container,pass,21,0,0,Gateway package after NEXUS-saved credits opt-in
 2026-12-12_182259Z_gateway-race_2f15e83,2026-12-12T18:22:59Z,gateway-race,2f15e83,PR 725,cloud container,pass,20,0,0,Credits tests under the race detector (NEXUS-saved opt-in)
+2026-12-12_192358Z_lab-b5_4dcc5c6,2026-12-12T19:23:58Z,lab-b5,4dcc5c6,PR 725,cloud container,pass,92,0,5,"Lab B5 part 2: approvals, HAR passive checks, replica target, WhatWeb/REA/Hadolint (unit + real tools)"
+2026-12-12_192420Z_gateway_4dcc5c6,2026-12-12T19:24:20Z,gateway,4dcc5c6,PR 725,cloud container,pass,1600,0,14,"Gateway: /v1/labs approve_tools, GATEWAY_OFFLINE_LAB_APPROVABLE, attested approvals (whole package)"
+2026-12-12_192734Z_lab-b5_b0ab465,2026-12-12T19:27:34Z,lab-b5,b0ab465,PR 725,cloud container,pass,92,0,5,Lab B5 part 2 after the REA rule-id fix (unit + real WhatWeb/Hadolint/REA)
+2026-12-12_192807Z_lab-toolbox-scan_b0ab465,2026-12-12T19:28:07Z,lab-toolbox-scan,b0ab465,PR 725,cloud container,pass,,,,"Toolbox additions: Dockerfile pins, REA lock install + npm audit, licence review (npm), cross-OS builds"

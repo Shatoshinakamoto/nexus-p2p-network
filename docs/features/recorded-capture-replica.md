@@ -1,4 +1,4 @@
-# Recorded-capture replica (offline lab, B5)
+# Recorded-capture replica and passive web checks (offline lab, B5)
 
 Added 2026-12-12 as the first part of batch B5 of the tool-integrations plan. The idea of a "practice environment
 from a recorded web app" comes from REA (morluto/rea, MIT). No REA code is used; this is our own Go implementation.
@@ -24,10 +24,12 @@ What is built now:
 - `p2plab replica`: serve or summarise a capture ([commands/p2plab.md](../commands/p2plab.md)).
 - `scripts/lab_replica_e2e.py`: records a live app with a real browser, then replays it with no network.
 
-What comes with B5b, after the ARTEX engine PR merges:
+Built with B5 part 2 (2026-12-12, PR 725; it did not need to wait for the ARTEX engine PR):
 
-- The lab starts the replica by itself when the inputs hold a `.har` file.
-- The replica becomes the target of the dynamic catalogue tools, which keep their per-run approval.
+- A lab scan profiles `.har` inputs. The built-in **passive web checks** (`p2plab-web`, section 2.1) read every
+  recording, and the lab starts the replica by itself on `127.0.0.1:<free port>` for the first recording.
+- The replica is the `{url}` target of the dynamic catalogue tools, which keep their per-run approval
+  (`approve_tools`, [offline-security-lab.md](offline-security-lab.md) section 2.2). Today that is WhatWeb.
 
 ## 2. How it works
 
@@ -75,7 +77,43 @@ flowchart LR
 
 **Summary** (`Summary`, `p2plab replica --summary`): origins, entry count, and one row per method and path with
 statuses, content type and query parameter names. It also lists what was dropped and why, and how many cookies were
-redacted. This is what the lab's tool plan and the model will see in B5b.
+redacted.
+
+**In a lab scan** (`internal/lab/replica_run.go`, `lab.go`): the profiler finds up to 4 `.har` files (each within the
+loader's size cap). The first by name is loaded and served on `127.0.0.1:0` in the `p2plab` process for the whole
+scan and stopped before the report is written. The tool plan says "runs against the recorded-capture replica of
+app.har on loopback (http://127.0.0.1:PORT/)". If the replica cannot start, the reason is a tool error and dynamic
+tools stay off.
+
+### 2.1 Passive web checks (`p2plab-web`)
+
+Pure functions over the loaded recording (`internal/lab/webpassive.go`): nothing is sent and nothing runs, so they
+need no approval and run in the static phase. Each rule becomes one finding with up to 5 example locations and a
+count. Evidence holds methods, paths, header names, cookie names, flags and host names only.
+
+| Rule | Severity | CWE | What it flags |
+|---|---|---|---|
+| `web-no-csp` | warning | CWE-693 | HTML page without Content-Security-Policy |
+| `web-csp-unsafe-inline` | warning | CWE-693 | script-src (or default-src) allows `'unsafe-inline'` without a nonce or hash |
+| `web-csp-unsafe-eval` | note | CWE-693 | CSP allows `'unsafe-eval'` |
+| `web-csp-wildcard-script` | warning | CWE-693 | scripts from `*`, `http:`, `https:` or `data:` |
+| `web-no-clickjacking-protection` | warning | CWE-1021 | HTML page with neither X-Frame-Options nor CSP frame-ancestors |
+| `web-no-referrer-policy` | note | CWE-200 | HTML page without Referrer-Policy |
+| `web-no-hsts` | warning | CWE-319 | HTTPS page without Strict-Transport-Security |
+| `web-mixed-content` | warning | CWE-319 | HTTPS page referencing a plain-http resource (loopback hosts ignored) |
+| `web-directory-listing` | warning | CWE-548 | an "Index of /" page |
+| `web-no-nosniff` | note | CWE-693 | HTML, JavaScript or JSON without `X-Content-Type-Options: nosniff` |
+| `web-version-disclosure` | note | CWE-200 | `Server` or `X-Powered-By` with a version number |
+| `web-cookie-no-secure` | warning | CWE-614 | cookie set over HTTPS without Secure |
+| `web-cookie-no-httponly` | warning | CWE-1004 | cookie without HttpOnly |
+| `web-cookie-samesite` | note | CWE-1275 | cookie without SameSite=Lax/Strict (or None without Secure) |
+| `web-cors-wildcard-credentials` | error | CWE-942 | `Access-Control-Allow-Origin: *` with credentials |
+| `web-cors-null-origin` | warning | CWE-942 | `Access-Control-Allow-Origin: null` |
+| `web-verbose-error` | warning | CWE-209 | a 5xx body with a stack trace or SQL error (the kind is reported, never the text) |
+| `web-credential-in-url` | warning | CWE-598 | a credential-like query parameter name (token, api_key, password, ...); never its value |
+| `web-sensitive-file` | warning | CWE-538 | `.git`, `.env`, `.htpasswd`, backups, database files, `phpinfo.php`, `server-status` and similar served with 2xx/3xx |
+
+Expressions are RE2 (linear time); bodies are read up to 64 KiB per response.
 
 ## 3. How it is secure
 
@@ -89,7 +127,9 @@ redacted. This is what the lab's tool plan and the model will see in B5b.
 | A symlink in the workspace points the replica at another file | `--har` must be a regular file (`Lstat`). | CWE-59 |
 | Tools send hostile requests to the replica | The replica only looks requests up in memory. It never forwards, fetches or runs anything. Request bodies are read up to 1 MiB for hashing. The server has header, read, write and idle timeouts. | CWE-918, CWE-400 |
 | Summaries leak data to the model | Parameter names only; no values, no bodies. | CWE-200 |
-| A runaway replica | `--max-wall-s` (default 1 hour, at most 24 hours), and SIGINT/SIGTERM stop it. | CWE-400 |
+| A runaway replica | `--max-wall-s` (default 1 hour, at most 24 hours), and SIGINT/SIGTERM stop it. In a lab scan it lives only as long as the scan. | CWE-400 |
+| The passive checks put recorded values in the report | Evidence is built from names, paths and flags only; query values, cookie values and body text never reach a finding. A test checks that the fake values of the test recording appear in no finding or report file. | CWE-532, CWE-200 |
+| A dynamic tool is pointed elsewhere | `{url}` is only ever the replica's `http://127.0.0.1:PORT/`; a static tool may not use `{url}`; dynamic tools need the owner's per-run approval. | NIST SC-7, AC-6 |
 
 The replica serves recorded response bodies to tools inside the lab. A body can contain data the person recorded,
 such as an access token in a JSON answer. That stays inside the lab, and the lab's reports go through the existing
@@ -109,7 +149,15 @@ redaction (`internal/lab/redact.go`). Record a test account, not a real one (sec
    # first line: {"listening":"http://127.0.0.1:18080","origins":["app.example:8443"],"entries":42}
    curl -si http://127.0.0.1:18080/ | head
    ```
-4. Until B5b, a lab job does not start the replica by itself.
+4. In a lab, upload the `.har` as an input (`file_id`). The passive checks run by themselves. To also fingerprint
+   the replica with WhatWeb, add `"approve_tools": ["whatweb"]` to `POST /v1/labs` (the gateway operator must allow
+   it with `GATEWAY_OFFLINE_LAB_APPROVABLE=whatweb`):
+   ```sh
+   curl -s https://gateway.example/v1/labs -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+     -d '{"inputs":[{"name":"app.har","file_id":"file-..."}],"approve_tools":["whatweb"],
+          "authorization":{"statement":"own_code","note":"recorded with a test account"}}'
+   ```
+   `p2plab plan` in a folder holding the `.har` shows what would run and why, without starting anything.
 
 ## 5. Dependencies
 
@@ -125,7 +173,10 @@ Playwright with Chromium (test only, not shipped). No new dependency was added, 
   sequences replay in order.
 - **Response bodies are replayed as recorded** and may hold data from the recording session. Use a test account.
 - **WebSockets, server-sent events and HTTP/2 push** are not replayed.
-- **Not wired into lab jobs yet** (B5b).
+- **One replica per lab:** only the first recording (by name) is served to dynamic tools; the passive checks read
+  up to 4 recordings.
+- **Passive checks see only what was recorded:** a header that the app sets on a page you did not visit is not
+  checked. Missing headers on API responses (JSON) are only checked for `nosniff`.
 
 ## 7. Troubleshooting
 
@@ -149,6 +200,12 @@ Playwright with Chromium (test only, not shipped). No new dependency was added, 
   - an unknown path gets the replica's 404;
   - an outside address is unreachable;
   - the random cookie value appears nowhere.
+- B5 part 2 (lab wiring, passive checks, WhatWeb against the replica): `internal/lab/b5_test.go`, including an
+  end-to-end `p2plab scan` of a HAR target with an approved fake WhatWeb that fetches the replica, and the real
+  WhatWeb 0.5.5 against the replica. Runs:
+  [2026-12-12_192358Z_lab-b5_4dcc5c6](../../HistoryTest/runs/2026-12-12_192358Z_lab-b5_4dcc5c6/RUN.md) and, after a
+  REA parser fix, [2026-12-12_192734Z_lab-b5_b0ab465](../../HistoryTest/runs/2026-12-12_192734Z_lab-b5_b0ab465/RUN.md)
+  (pass: 92 passed, 0 failed, 5 skipped, the pre-existing platform skips).
 - HistoryTest runs (commit 5ca5db5f, cloud):
 
 | Run | What | Result |

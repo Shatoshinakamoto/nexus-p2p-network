@@ -309,6 +309,7 @@
 644 P2P-AI-Gateways/Go/internal/gateway/key_issuer_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/kv_cache_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/labs.go
+644 P2P-AI-Gateways/Go/internal/gateway/labs_approvals_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/labs_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/ladder_index_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/licence_attest.go
@@ -767,17 +768,24 @@
 644 P2P-AI-Nodes/Go/internal/guardrail/copy_test.go
 644 P2P-AI-Nodes/Go/internal/guardrail/guardrail.go
 644 P2P-AI-Nodes/Go/internal/guardrail/guardrail_test.go
+644 P2P-AI-Nodes/Go/internal/lab/b5_test.go
 644 P2P-AI-Nodes/Go/internal/lab/catalog.go
 644 P2P-AI-Nodes/Go/internal/lab/catalog/pentest-tools.catalog.json
 644 P2P-AI-Nodes/Go/internal/lab/catalog_test.go
 644 P2P-AI-Nodes/Go/internal/lab/external.go
 644 P2P-AI-Nodes/Go/internal/lab/lab.go
 644 P2P-AI-Nodes/Go/internal/lab/lab_test.go
+644 P2P-AI-Nodes/Go/internal/lab/parsers_b5.go
 644 P2P-AI-Nodes/Go/internal/lab/profile.go
 644 P2P-AI-Nodes/Go/internal/lab/redact.go
+644 P2P-AI-Nodes/Go/internal/lab/replica_run.go
 644 P2P-AI-Nodes/Go/internal/lab/report.go
 644 P2P-AI-Nodes/Go/internal/lab/scan.go
 644 P2P-AI-Nodes/Go/internal/lab/select.go
+644 P2P-AI-Nodes/Go/internal/lab/testdata/b5/app.har
+644 P2P-AI-Nodes/Go/internal/lab/testdata/b5/hadolint.json
+644 P2P-AI-Nodes/Go/internal/lab/testdata/b5/rea-exposure.json
+644 P2P-AI-Nodes/Go/internal/lab/testdata/b5/whatweb.json
 644 P2P-AI-Nodes/Go/internal/lab/testdata/outputs/bandit.json
 644 P2P-AI-Nodes/Go/internal/lab/testdata/outputs/checksec.json
 644 P2P-AI-Nodes/Go/internal/lab/testdata/outputs/flawfinder.sarif
@@ -791,6 +799,7 @@
 644 P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/good.js
 644 P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/good.py
 644 P2P-AI-Nodes/Go/internal/lab/triage.go
+644 P2P-AI-Nodes/Go/internal/lab/webpassive.go
 644 P2P-AI-Nodes/Go/internal/labreplica/har.go
 644 P2P-AI-Nodes/Go/internal/labreplica/labreplica_test.go
 644 P2P-AI-Nodes/Go/internal/labreplica/serve.go
@@ -1037,6 +1046,7 @@
 644 P2P-AI-Nodes/Go/internal/sandbox/confine_test.go
 644 P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go
 644 P2P-AI-Nodes/Go/internal/sandbox/lab.go
+644 P2P-AI-Nodes/Go/internal/sandbox/lab_approvals_test.go
 644 P2P-AI-Nodes/Go/internal/sandbox/lab_linux.go
 644 P2P-AI-Nodes/Go/internal/sandbox/lab_linux_test.go
 644 P2P-AI-Nodes/Go/internal/sandbox/lab_other.go
@@ -1306,6 +1316,8 @@
 644 deploy/lab/NOTICE.md
 644 deploy/lab/gotools/go.mod
 644 deploy/lab/gotools/go.sum
+644 deploy/lab/rea/package-lock.json
+644 deploy/lab/rea/package.json
 644 deploy/lab/semgrep-rules/p2p-lab.yml
 644 deploy/node-native-entrypoint.sh
 644 deploy/ollama_guard.py

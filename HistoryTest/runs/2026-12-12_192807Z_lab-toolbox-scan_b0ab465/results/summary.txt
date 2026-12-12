@@ -1,0 +1,11 @@
+id: 2026-12-12_192807Z_lab-toolbox-scan_b0ab465
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 24.2
+commit: b0ab46546fd9d81067b8b996d1fad835b487e553
+machine: cloud

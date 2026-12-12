@@ -1,0 +1,8 @@
+# run in repository folder `.`, as an argument list (no shell)
+sh -c set -eu
+python3 scripts/check-dockerfile-pins.py deploy/Dockerfile.sandbox.lab-toolbox-debian13
+d=$(mktemp -d); cp deploy/lab/rea/package.json deploy/lab/rea/package-lock.json "$d"/
+(cd "$d" && npm ci --ignore-scripts --omit=dev --omit=optional --no-fund && npm audit --omit=dev --omit=optional && NO_UPDATE_NOTIFIER=1 CI=1 node node_modules/rea-agents/scripts/rea.mjs --version && test ! -e node_modules/rea-agents/node_modules/frida && echo "frida not installed" && ls node_modules/rea-agents/node_modules | wc -l)
+rm -rf "$d"
+t=$(mktemp -d); python3 scripts/licence_review.py --only npm --out "$t/dl.md" --json "$t/dl.json"; python3 -c "import json,sys,collections;d=json.load(open(sys.argv[1]));r=[p for p in d if p[\"component\"]==\"sandbox-lab-rea\"];print(\"sandbox-lab-rea packages:\",len(r),dict(collections.Counter(p[\"verdict\"] for p in r)))" "$t/dl.json"; rm -rf "$t"
+for os in linux windows darwin; do (cd P2P-AI-Nodes/Go && GOOS=$os go build ./... && GOOS=$os go vet ./internal/lab/ ./internal/labreplica/ ./internal/sandbox/ ./labattest/) && (cd P2P-AI-Gateways/Go && GOOS=$os go build ./...) && echo "build+vet $os ok"; done
