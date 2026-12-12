@@ -3,13 +3,13 @@ Index: docs/roadmap/UNIVERSAL-ROADMAP.md; generator: scripts/universal_roadmap_i
 Source documents: 40; problems: 0
 
 ENTRIES_TOTAL = 1211
-DONE = 804
+DONE = 805
 PARTIAL = 29
-OPEN = 335
+OPEN = 334
 DEFERRED = 6
 UNMARKED = 37
-NOT_DONE = 407
-DONE_PERCENT_OF_ENTRIES = 66.4
+NOT_DONE = 406
+DONE_PERCENT_OF_ENTRIES = 66.5
 CHECKBOX_ENTRIES = 845
 TABLE_STATUS_ROWS = 366
 
@@ -28,7 +28,7 @@ Feature designs: total=70; done=59; partial=0; open=2; deferred=0; unmarked=9
 Historical: total=10; done=3; partial=0; open=7; deferred=0; unmarked=0
 Master to-do: total=227; done=178; partial=1; open=47; deferred=1; unmarked=0
 Owner goals 2026-12-05: total=30; done=20; partial=3; open=6; deferred=1; unmarked=0
-Partial-row closure: total=254; done=88; partial=0; open=165; deferred=1; unmarked=0
+Partial-row closure: total=254; done=89; partial=0; open=164; deferred=1; unmarked=0
 Release: total=25; done=19; partial=5; open=0; deferred=0; unmarked=1
 Requirements: total=54; done=50; partial=1; open=1; deferred=0; unmarked=2
 Restructure: total=35; done=28; partial=0; open=1; deferred=1; unmarked=5
@@ -66,7 +66,7 @@ docs/roadmap/EMBODIED-NETWORK-PLAN.md: total=26; done=5; partial=16; open=3; def
 docs/roadmap/OWNER-GOALS-2026-12-05.md: total=30; done=20; partial=3; open=6; deferred=1; unmarked=0
 docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-A.md: total=26; done=4; partial=0; open=22; deferred=0; unmarked=0
 docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md: total=70; done=26; partial=0; open=43; deferred=1; unmarked=0
-docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md: total=19; done=6; partial=0; open=13; deferred=0; unmarked=0
+docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md: total=19; done=7; partial=0; open=12; deferred=0; unmarked=0
 docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-D.md: total=10; done=5; partial=0; open=5; deferred=0; unmarked=0
 docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-E.md: total=27; done=8; partial=0; open=19; deferred=0; unmarked=0
 docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md: total=49; done=20; partial=0; open=29; deferred=0; unmarked=0
