@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c python3 -I scripts/test_audit_traceability.py 2>&1|tail -n 3; python3 -I scripts/test_load_soak_chaos.py 2>&1|tail -n 3; python3 -I scripts/test_p2p_runner.py 2>&1|tail -n 3; python3 -I scripts/audit_traceability.py 2>&1 | tail -n 3

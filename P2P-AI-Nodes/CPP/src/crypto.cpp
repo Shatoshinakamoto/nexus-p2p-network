@@ -281,7 +281,7 @@ Identity Identity::load_or_create(const std::string& path) {
         throw std::runtime_error("identity key file is accessible by group or others and owned by another user (chmod 600 it)");
       if (::fchmod(fd, S_IRUSR | S_IWUSR) != 0)
         throw std::runtime_error("cannot restrict identity key file permissions (chmod 600 it)");
-      std::fprintf(stderr,
+      log_printf(
                    "warning: identity key file %s was accessible by group or others; permissions set to 0600. "
                    "If other users could read it, rotate the key (this changes the node's peer id).\n",
                    path.c_str());
@@ -372,7 +372,7 @@ Identity Identity::load_or_create(const std::string& path) {
           SetSecurityInfo(h, SE_FILE_OBJECT, DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION, nullptr, nullptr,
                           new_dacl, nullptr) != ERROR_SUCCESS)
         throw std::runtime_error("cannot restrict identity key file permissions (set an owner-only ACL)");
-      std::fprintf(stderr,
+      log_printf(
                    "warning: identity key file %s was readable by other accounts; its ACL is now owner-only. "
                    "If other users could read it, rotate the key (this changes the node's peer id).\n",
                    path.c_str());

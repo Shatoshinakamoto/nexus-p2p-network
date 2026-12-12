@@ -12,8 +12,14 @@ runner backend next to `container` and `linux-native` (ADR-057). The helper `p2p
 `codex-linux-sandbox` crate at the pinned tag `rust-v0.172.0` (Apache-2.0) and speaks the same command line as
 `p2p-nativebox`, so the Go runner needed only a backend switch.
 
-Not built here: **codex-macos** (needs a Mac to build and test, M8/M11 macOS part), and the opt-in "installed Codex CLI"
-source of choice O10 (the pinned helper is the default and the only source for now).
+**Installed Codex CLI (opt-in, choice O10 option B, built 2026-12-12).** The owner may point the helper at a Codex CLI
+they installed themselves (`P2P_SANDBOX_CODEX_CLI=/abs/path/codex`). The helper still does every check, the bubblewrap
+choice, the limits and the restricted profile; only the program that runs Codex's sandbox stage changes (the installed
+`codex` started as `codex-linux-sandbox`). It is labelled "your Codex install (not pinned)", checked on every step
+(owner, permissions, `codex --version` inside the tested range, no bundled bubblewrap beside it), and when any check
+fails the pinned helper runs the stage instead. See §4a.
+
+Not built here: **codex-macos** (needs a Mac to build and test, M8/M11 macOS part).
 
 ## 2. How it works
 
@@ -80,6 +86,23 @@ sequenceDiagram
 5. On the gateway, `GATEWAY_ACCEPT_HOST_RUNNERS` must allow host-os runners, and `GATEWAY_FLOW_LINUX_BACKENDS` must keep
    `codex-linux` (it does by default).
 
+## 4a. Using an installed Codex CLI (opt-in)
+
+1. Install the Codex CLI (for example `npm install -g @openai/codex@0.177.3`) so the `codex` program file is owned by
+   root or by the runner's user and is not writable by group or others. Use the real program file, for example
+   `<npm prefix>/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex`,
+   not the Node.js wrapper script (`--version` must print `codex-cli X.Y.Z` with no Node.js in between).
+2. **Remove Codex's own bubblewrap** beside it: `rm <that folder>/../codex-resources/bwrap`. npm ships it, and the
+   helper refuses any bundled bubblewrap (CVE-2026-87766); the system bubblewrap is used instead.
+3. Check it: `p2p-codexbox-linux probe --codex-cli /abs/path/codex --work /var/lib/p2p/work`. The report's
+   `confinement.stage` says `"source": "installed"` with the version, or `"source": "helper"` and
+   `installed_cli_refused` with the reason.
+4. Start the runner with `P2P_SANDBOX_CODEX_CLI=/abs/path/codex` next to the settings in §4. The runner logs a warning
+   when the CLI was refused at start-up.
+
+Tested range: **codex-cli 0.177.x** (`TESTED_MIN`/`TESTED_MAX` in `src/cli.rs`; end-to-end script `P2P-AI-Nodes/codexbox-linux/scripts/e2e-installed-cli.sh`). Codex changes every week; a newer
+release is refused (pinned helper used) until someone re-runs the end-to-end test and widens the range.
+
 ## 5. Dependencies
 
 | Name | Version | Purpose | CVE check (2026-12-07, OSV.dev) |
@@ -88,6 +111,7 @@ sequenceDiagram
 | `libc` | 0.2.x (lock) | `setrlimit`, `execv` | none |
 | `serde`, `serde_json` | 1.x (lock) | Profile and probe JSON | none |
 | System `bubblewrap` | ≥ 0.12.0 (or a patched distribution package) | Sandbox construction | CVE-2026-87766 below 0.12.0 |
+| Installed Codex CLI (opt-in only) | `@openai/codex` 0.177.x, owner-installed, not shipped | Alternative sandbox stage | Not scanned by us (the owner's install); its bundled bubblewrap must be removed |
 
 `Cargo.lock` starts from Codex's own lock at the tag; semver-compatible updates were applied for advisories
 (tokio, rustix, zstd/zstd-safe, serde_with, cookie, event-listener, block-buffer, url 2.5.9, heapless 0.9.4).
@@ -106,7 +130,11 @@ Re-check with: `python3 osv_lock.py P2P-AI-Nodes/codexbox-linux/Cargo.lock` (in 
 
 ## 6. Limitations and known risks
 
-* Linux only; codex-macos waits for a Mac. The installed-Codex-CLI source (O10 opt-in) is not built.
+* Linux only; codex-macos waits for a Mac.
+* Installed CLI opt-in: the stage program is the owner's own install, which we neither build nor scan; its stage
+  interface (`codex-linux-sandbox --sandbox-policy-cwd ... --permission-profile JSON`) is internal to Codex and can
+  change in any release, hence the narrow tested range and the fall-back to the pinned helper. Inside the sandbox
+  the job can read (not change) that `codex` file, like the helper's own file.
 * The release helper is about 10 MB and pulls Codex's large dependency graph (about 580 crates on Linux).
 * Ubuntu 24.04's bubblewrap is 0.9.0; Ubuntu listed 24.04 as vulnerable to CVE-2026-87766 when this was written, so
   such hosts should install 0.12.0+ rather than use the opt-in.
@@ -124,9 +152,20 @@ Re-check with: `python3 osv_lock.py P2P-AI-Nodes/codexbox-linux/Cargo.lock` (in 
 | `the sandboxed probe did not answer` | User namespaces are blocked (for example `kernel.apparmor_restrict_unprivileged_userns=1` without a profile for bwrap) |
 | `bwrap: Can't create file at ...` | A `--read` root is a symlink inside another root; drop it (roots under the platform defaults are dropped automatically) |
 | Runner exits 2 with `P2P_SANDBOX_CODEXBOX` | Path not absolute, wrong file name, or writable by group/others |
+| Runner exits 2 with `P2P_SANDBOX_CODEX_CLI` | Not an absolute, clean path of a file named `codex` |
+| `installed_cli_refused: ... outside the tested range` | Install a tested release (0.177.x) or keep the pinned helper |
+| `installed_cli_refused: ... bundled bwrap` (stage `helper`) | Remove `codex-resources/bwrap` beside the installed CLI (§4a step 2) |
+| `installed_cli_refused: ... owned by root or this user` | The file is writable by group/others or owned by another user; fix ownership/mode |
 
 ## 8. Test evidence
 
+* Installed Codex CLI opt-in (2026-12-12, codex-cli 0.177.3): helper unit tests 15/15 + clippy
+  [2026-12-12_125014Z_codexbox-linux_0aac111](../../HistoryTest/runs/2026-12-12_125014Z_codexbox-linux_0aac111/RUN.md); non-root e2e 7/7
+  (probe 9/9 through the installed stage, confined exec, fall-back for bundled bwrap / untested version /
+  group-writable CLI) [2026-12-12_125015Z_codexbox-linux_0aac111](../../HistoryTest/runs/2026-12-12_125015Z_codexbox-linux_0aac111/RUN.md);
+  Go node module + real-helper codex-linux tests [2026-12-12_125028Z_node-go_0aac111](../../HistoryTest/runs/2026-12-12_125028Z_node-go_0aac111/RUN.md).
+  Note: the probe's `read_home_blocked` check fails when `--work` is under `/home` (the workspace's parent folders are
+  visible); use a work folder outside `/home`, as §4 does.
 * Helper unit tests + clippy: `HistoryTest/runs/2026-12-07_080852Z_codexbox-linux_47549fc` (12 pass, no warnings).
 * End to end as a non-root user (probe 9/9, refusal without opt-in, Go tests with the real helper):
   `HistoryTest/runs/2026-12-07_080857Z_codexbox-linux_47549fc` and, after the lock updates,

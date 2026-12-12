@@ -153,33 +153,163 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-12 20:37:57 | labartex | `7db2e65` | pass | [labartex](runs/2026-12-12_203757Z_labartex_7db2e65/RUN.md) |
+| 2026-12-12 20:35:12 | gateway-conformance | `030b86c` | pass | [Gateway conformance (Go profile) after the capped-key case update](runs/2026-12-12_203512Z_gateway-conformance_030b86c/RUN.md) |
 | 2026-12-12 20:21:58 | labartex | `761e338` | fail | [Mode A, unchanged increment 5 image, DYNAMIC, qwen2.5-coder:7b, 300 s](runs/2026-12-12_202158Z_labartex_761e338/RUN.md) |
 | 2026-12-12 20:16:48 | labartex | `761e338` | pass | [Mode A, unchanged increment 5 image, static, qwen2.5-coder:7b, 300 s, second run](runs/2026-12-12_201648Z_labartex_761e338/RUN.md) |
 | 2026-12-12 20:15:12 | labartex | `761e338` | pass | [Mode A, unchanged increment 5 image, SCRIPTED finding: is it exported after the time limit](runs/2026-12-12_201512Z_labartex_761e338/RUN.md) |
+| 2026-12-12 20:12:47 | enw10-small-model | `5970811` | pass | [ENW-10 hybrid: replay commons skills, model only for steps an app update removed (Qwen2.5 1.5B, 3B)](runs/2026-12-12_201247Z_enw10-small-model_5970811/RUN.md) |
 | 2026-12-12 20:09:49 | labartex | `761e338` | fail | [Mode A, unchanged increment 5 image, static, qwen2.5-coder:7b, 300 s](runs/2026-12-12_200949Z_labartex_761e338/RUN.md) |
 | 2026-12-12 20:09:03 | labartex | `761e338` | pass | [ARTEX lab image build, increment 5](runs/2026-12-12_200903Z_labartex_761e338/RUN.md) |
 | 2026-12-12 20:06:19 | labartex | `82c353e` | pass | [ARTEX lab engine increment 5: cloud checks (process-grace, broker-gate, fail-closed startup)](runs/2026-12-12_200619Z_labartex_82c353e/RUN.md) |
 | 2026-12-12 19:52:16 | labartex | `23cfb08` | fail | [Mode A, increment 4 plus password file fix, qwen2.5:3b](runs/2026-12-12_195216Z_labartex_23cfb08/RUN.md) |
+| 2026-12-12 19:45:40 | enw10-small-model | `93958c4` | pass | [ENW-10: Qwen2.5 1.5B and 3B (Q4_K_M) on the native NEXUS runtime, alone vs commons skills, 24 simulated app tasks](runs/2026-12-12_194540Z_enw10-small-model_93958c4/RUN.md) |
 | 2026-12-12 19:44:46 | labartex | `23cfb08` | fail | [Mode A, increment 4 plus password file fix, qwen2.5-coder:7b](runs/2026-12-12_194446Z_labartex_23cfb08/RUN.md) |
 | 2026-12-12 19:44:11 | labartex | `23cfb08` | pass | [ARTEX lab image build, increment 4 plus password file fix (candidate)](runs/2026-12-12_194411Z_labartex_23cfb08/RUN.md) |
 | 2026-12-12 19:43:22 | labartex | `5c60400` | fail | [Mode A, unchanged increment 4 image, qwen2.5-coder:7b](runs/2026-12-12_194322Z_labartex_5c60400/RUN.md) |
 | 2026-12-12 19:42:40 | labartex | `5c60400` | pass | [ARTEX lab image build, increment 4](runs/2026-12-12_194240Z_labartex_5c60400/RUN.md) |
 | 2026-12-12 19:39:43 | labartex | `1cefc4f` | pass | [ARTEX lab engine increment 4: cloud checks (fail-closed reports + mode-A DB hardening)](runs/2026-12-12_193943Z_labartex_1cefc4f/RUN.md) |
+| 2026-12-12 19:32:50 | gateway | `8928ae0` | pass | [Gateway Go + desktop core/app checks after Windows local-ci fixes](runs/2026-12-12_193250Z_gateway_8928ae0/RUN.md) |
+| 2026-12-12 19:29:43 | gateway | `785f745` | partial | [PC pass at 785f7454: rejected POSTs, relayed credits, shared-credit spend, replica e2e, PC-RS-2](runs/2026-12-12_192943Z_gateway_785f745/RUN.md) |
+| 2026-12-12 19:27:53 | embodied-v2-consensus-body | `213e3e1` | pass | [Pack v2 reader + commons checks, consensus (ENW-3/EMB-45), owner bodies (ENW-9); full gateway suite](runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1/RUN.md) |
+| 2026-12-12 19:26:38 | gateway | `d0a64ea` | pass | [Refused bodies drained up to the listener cap: whole gateway module](runs/2026-12-12_192638Z_gateway_d0a64ea/RUN.md) |
 | 2026-12-12 19:21:59 | labartex | `80c43c2` | partial | [DIAGNOSTIC mode A with scripted answers: tool loop past goal setting, and budget expiry](runs/2026-12-12_192159Z_labartex_80c43c2/RUN.md) |
 | 2026-12-12 19:21:20 | labartex | `80c43c2` | partial | [DIAGNOSTIC mode A, socket folder 0700 and UTF-8 locale, qwen2.5-coder:7b](runs/2026-12-12_192120Z_labartex_80c43c2/RUN.md) |
 | 2026-12-12 19:20:32 | labartex | `80c43c2` | pass | [DIAGNOSTIC mode A with PostgreSQL socket folder tightened to 0700, qwen2.5:3b](runs/2026-12-12_192032Z_labartex_80c43c2/RUN.md) |
 | 2026-12-12 19:20:09 | labartex | `80c43c2` | fail | [Mode A bring-up, local model qwen2.5:3b](runs/2026-12-12_192009Z_labartex_80c43c2/RUN.md) |
 | 2026-12-12 19:19:22 | labartex | `80c43c2` | pass | [ARTEX lab image build, increment 3 (mode A)](runs/2026-12-12_191922Z_labartex_80c43c2/RUN.md) |
+| 2026-12-12 19:12:49 | gateway | `72e270e` | pass | [PC-RS-4: replica crash mid-chat with GATEWAY_NODE_SESSIONS=failover (owner's PC)](runs/2026-12-12_191249Z_gateway_72e270e/RUN.md) |
+| 2026-12-12 19:12:14 | gateway | `1a77907` | pass | [admin_replicas_e2e.py with one shared node key per deployment](runs/2026-12-12_191214Z_gateway_1a77907/RUN.md) |
+| 2026-12-12 19:11:58 | embodied-trust | `fcbc1cf` | pass | [ENW-13/5/15 trust signals: gateway full suite + node packages](runs/2026-12-12_191158Z_embodied-trust_fcbc1cf/RUN.md) |
+| 2026-12-12 19:09:15 | gateway | `1a77907` | pass | [Rejected POSTs keep their connection + relayed credits: whole gateway module](runs/2026-12-12_190915Z_gateway_1a77907/RUN.md) |
+| 2026-12-12 19:07:51 | embodied-trust | `202a040` | invalid | [INVALID (Ran during an unfinished git rebase: the tree held the ENW-13/5/15 changes on top of 202a040, so the commit in the folder name does not match the code tested. Re-run on the committed code fol](runs/2026-12-12_190751Z_embodied-trust_202a040/RUN.md) |
+| 2026-12-12 19:02:38 | gateway | `4c6370c` | pass | [Relayed jobs earn contributor credits exactly once (PC-RS-4 finding): whole gateway module](runs/2026-12-12_190238Z_gateway_4c6370c/RUN.md) |
 | 2026-12-12 19:01:46 | labartex | `215835a` | pass | [ARTEX lab engine increment 3: cloud checks (vet/test/cross-OS build/pins/hardening)](runs/2026-12-12_190146Z_labartex_215835a/RUN.md) |
+| 2026-12-12 18:55:50 | embodied-hands-smoke | `dbce501` | pass | [Remote hands real-process smoke: local gateway + p2phands dry run to done, exec run stopped by the dead-man lease](runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501/RUN.md) |
+| 2026-12-12 18:44:16 | embodied-network | `71f013d` | pass | [Embodied network final cloud run (clean tree): EMB-43/44/47, ENW-1/2/4/6/7/8/12](runs/2026-12-12_184416Z_embodied-network_71f013d/RUN.md) |
+| 2026-12-12 18:40:32 | embodied-network | `f1c003b` | pass | [Embodied network final cloud run: ENW-1, ENW-2, ENW-6, ENW-12, EMB-43, EMB-47 (gateway + node packages)](runs/2026-12-12_184032Z_embodied-network_f1c003b/RUN.md) |
+| 2026-12-12 18:36:12 | embodied-federation | `0d39593` | pass | [ENW-1 commons federation: full gateway suite + embodied node packages](runs/2026-12-12_183612Z_embodied-federation_0d39593/RUN.md) |
+| 2026-12-12 18:34:22 | gateway | `45796d6` | pass | [Gateway go test ./... after cap estimate template overhead](runs/2026-12-12_183422Z_gateway_45796d6/RUN.md) |
+| 2026-12-12 18:34:20 | scripts | `45796d6` | pass | [p2p.py rootless Podman cgroup pre-check + e2e_check syntax](runs/2026-12-12_183420Z_scripts_45796d6/RUN.md) |
 | 2026-12-12 18:26:37 | labartex | `1bd8883` | fail | [ARTEX lab bring-up smoke, static mode, with the bring-up fixes](runs/2026-12-12_182637Z_labartex_1bd8883/RUN.md) |
+| 2026-12-12 18:26:16 | embodied-hands | `b823fc3` | pass | [Remote hands relay + provider helper (EMB-43, ENW-2, ENW-6, EMB-47): full gateway suite + node packages](runs/2026-12-12_182616Z_embodied-hands_b823fc3/RUN.md) |
 | 2026-12-12 18:25:22 | labartex | `1bd8883` | pass | [Rebuild the ARTEX lab image with the bring-up fixes (Podman, rootless, cached)](runs/2026-12-12_182522Z_labartex_1bd8883/RUN.md) |
 | 2026-12-12 18:25:15 | labartex | `1bd8883` | fail | [labartex, lab and sandbox unit tests after the bring-up fixes (Windows)](runs/2026-12-12_182515Z_labartex_1bd8883/RUN.md) |
 | 2026-12-12 18:23:26 | labartex | `c69b129` | fail | [ARTEX lab bring-up smoke, static mode, unmodified image (baseline)](runs/2026-12-12_182326Z_labartex_c69b129/RUN.md) |
 | 2026-12-12 18:23:10 | labartex | `c69b129` | invalid | [INVALID (Test harness fault: the stand-in broker binary lost its executable bit when copied from Windows; the lab image was never started.): ARTEX lab bring-up smoke, static mode, unmodified image (ba](runs/2026-12-12_182310Z_labartex_c69b129/RUN.md) |
+| 2026-12-12 18:18:15 | scripts | `6ae68ec` | pass | [DCO check tests + local CI config tests + traceability --check](runs/2026-12-12_181815Z_scripts_6ae68ec/RUN.md) |
+| 2026-12-12 18:15:04 | node-go | `8d253de` | pass | [Go node suite incl. TLS refusal log lines (PC finding)](runs/2026-12-12_181504Z_node-go_8d253de/RUN.md) |
 | 2026-12-12 18:13:17 | labartex | `c69b129` | pass | [Build the ARTEX lab engine image (Podman, rootless)](runs/2026-12-12_181317Z_labartex_c69b129/RUN.md) |
+| 2026-12-12 16:10:21 | sched-replay | `68a752d` | pass | [sched-replay EV-1..EV-4 + import boundaries](runs/2026-12-12_161021Z_sched-replay_68a752d/RUN.md) |
+| 2026-12-12 16:10:19 | scripts | `68a752d` | pass | [audit_traceability tests + --check, p2p runner incl. dev debug/exec](runs/2026-12-12_161019Z_scripts_68a752d/RUN.md) |
+| 2026-12-12 16:04:46 | desktop | `af72936` | pass | [desktop app npm test (local boards logic)](runs/2026-12-12_160446Z_desktop_af72936/RUN.md) |
+| 2026-12-12 16:04:44 | sched-replay | `af72936` | pass | [sched-replay EV-1 + import boundaries](runs/2026-12-12_160444Z_sched-replay_af72936/RUN.md) |
+| 2026-12-12 16:04:43 | scripts | `af72936` | pass | [traceability audit, load-soak chaos (docker faked), p2p runner incl. dev stack](runs/2026-12-12_160443Z_scripts_af72936/RUN.md) |
+| 2026-12-12 16:03:16 | traceability-chaos | `2ac4c7e` | invalid | [INVALID (Recorded on uncommitted changes; re-recorded at the commit that adds the code.): audit_traceability and load-soak chaos tests](runs/2026-12-12_160316Z_traceability-chaos_2ac4c7e/RUN.md) |
+| 2026-12-12 15:57:31 | gateway | `7104787` | pass | [gateway split: registry, api and agent leaf slices (R-3 steps 4-6)](runs/2026-12-12_155731Z_gateway_7104787/RUN.md) |
+| 2026-12-12 15:18:48 | gateway | `c701fbb` | pass | [Gateway suite after R-3 steps 1-3 (sched, federation, master leaf packages, import-boundary test)](runs/2026-12-12_151848Z_gateway_c701fbb/RUN.md) |
+| 2026-12-12 14:48:29 | gateway | `07e2b10` | pass | [Gateway running-job failover (PRC-E-26/F-06): full go test ./...](runs/2026-12-12_144829Z_gateway_07e2b10/RUN.md) |
+| 2026-12-12 14:27:58 | gateway | `fc02f96` | pass | [Go gateway full suite after merging main into batch 4](runs/2026-12-12_142758Z_gateway_fc02f96/RUN.md) |
+| 2026-12-12 14:22:20 | distributed-cpp-sanitizers | `a0e1f03` | pass | [C++ runtime ASan+UBSan ctest](runs/2026-12-12_142220Z_distributed-cpp-sanitizers_a0e1f03/RUN.md) |
+| 2026-12-12 14:20:50 | scripts | `a0e1f03` | pass | [skip gate + status schema tests](runs/2026-12-12_142050Z_scripts_a0e1f03/RUN.md) |
+| 2026-12-12 14:20:50 | distributed-cpp | `a0e1f03` | pass | [C++ runtime Release ctest (shim configs, see run 124508Z)](runs/2026-12-12_142050Z_distributed-cpp_a0e1f03/RUN.md) |
+| 2026-12-12 14:20:49 | node-python | `a0e1f03` | pass | [Python node tests](runs/2026-12-12_142049Z_node-python_a0e1f03/RUN.md) |
+| 2026-12-12 14:19:53 | node-go | `a0e1f03` | pass | [Go node suite: zcodec, pull_on_assign, job-log fields](runs/2026-12-12_141953Z_node-go_a0e1f03/RUN.md) |
+| 2026-12-12 14:18:17 | gateway | `08d93c5` | pass | [Post-merge gateway contributor + node attach tests](runs/2026-12-12_141817Z_gateway_08d93c5/RUN.md) |
+| 2026-12-12 14:17:14 | gateway | `3994464` | pass | [Go gateway suite: caps, ETA, tier prompt check, zstd](runs/2026-12-12_141714Z_gateway_3994464/RUN.md) |
+| 2026-12-12 14:15:51 | desktop-tauri | `aa93421` | pass | [Tauri shell cargo check with contributor commands](runs/2026-12-12_141551Z_desktop-tauri_aa93421/RUN.md) |
+| 2026-12-12 14:15:11 | desktop-ui-smoke | `aa93421` | pass | [Desktop UI smoke with contributor panel](runs/2026-12-12_141511Z_desktop-ui-smoke_aa93421/RUN.md) |
+| 2026-12-12 14:15:04 | desktop-core | `aa93421` | pass | [Desktop core contributor module tests](runs/2026-12-12_141504Z_desktop-core_aa93421/RUN.md) |
+| 2026-12-12 14:14:54 | node-go | `aa93421` | pass | [Go node contributor action tests](runs/2026-12-12_141454Z_node-go_aa93421/RUN.md) |
+| 2026-12-12 14:14:00 | gateway | `aa93421` | pass | [Gateway contributor tests incl. node-port routes](runs/2026-12-12_141400Z_gateway_aa93421/RUN.md) |
+| 2026-12-12 14:13:43 | contributor-e2e | `aa93421` | pass | [Desktop contributor path with real account service, gateway and p2pnode](runs/2026-12-12_141343Z_contributor-e2e_aa93421/RUN.md) |
+| 2026-12-12 14:12:36 | gateway-caps | `9654735` | invalid | [INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Gateway caps, tier prompt check, ETA (PRC-F-35, F-38, G-06, G-08)](runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md) |
+| 2026-12-12 14:11:29 | node-cpp | `0000000` | invalid | [INVALID (Recorded without a commit id on uncommitted changes; re-recorded at 3994464.): P2P-AI-Nodes/CPP p2pnode_tests (hello protocol range and answer check)](runs/2026-12-12_141129Z_node-cpp_0000000/RUN.md) |
+| 2026-12-12 14:10:52 | cpp-distributed-sanitizers | `0000000` | invalid | [INVALID (Recorded without a commit id on uncommitted changes; re-recorded at 3994464.): P2P-AI-Distributed/CPP ctest under ASan + UBSan (P2PGPU_SANITIZE=ON)](runs/2026-12-12_141052Z_cpp-distributed-sanitizers_0000000/RUN.md) |
+| 2026-12-12 14:10:05 | cpp-distributed | `0000000` | invalid | [INVALID (Recorded without a commit id on uncommitted changes; re-recorded at 3994464.): P2P-AI-Distributed/CPP ctest, Release (cancel, streaming, version negotiation)](runs/2026-12-12_141005Z_cpp-distributed_0000000/RUN.md) |
+| 2026-12-12 14:06:48 | gateway | `5b612d4` | pass | [PRC-B-01a after merging main: whole gateway module](runs/2026-12-12_140648Z_gateway_5b612d4/RUN.md) |
+| 2026-12-12 14:04:05 | node-python | `9654735` | invalid | [INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): PRC-E-11 Python JSON job log fields](runs/2026-12-12_140405Z_node-python_9654735/RUN.md) |
+| 2026-12-12 14:04:03 | gateway | `9654735` | invalid | [INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): PRC-G-12 gateway zstd negotiation and bounded decode](runs/2026-12-12_140403Z_gateway_9654735/RUN.md) |
+| 2026-12-12 14:03:58 | node-go | `9654735` | invalid | [INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): PRC-G-12 zstd codec, PRC-G-02 pull_on_assign, PRC-E-11 job-log fields (Go node)](runs/2026-12-12_140358Z_node-go_9654735/RUN.md) |
+| 2026-12-12 14:03:26 | node-go | `17b20d2` | pass | [PRC-B-01a: Go node module with numbered job events (event_seq_v1)](runs/2026-12-12_140326Z_node-go_17b20d2/RUN.md) |
+| 2026-12-12 14:00:34 | gateway | `17b20d2` | pass | [PRC-B-01a: whole gateway module after failover node sessions](runs/2026-12-12_140034Z_gateway_17b20d2/RUN.md) |
+| 2026-12-12 13:59:48 | gateway | `17b20d2` | pass | [PRC-B-01a failover node sessions: race run of replica-scaling tests](runs/2026-12-12_135948Z_gateway_17b20d2/RUN.md) |
+| 2026-12-12 13:57:03 | accounts | `94afe16` | pass | [Account service smoke with real binary, now with email verification](runs/2026-12-12_135703Z_accounts_94afe16/RUN.md) |
+| 2026-12-12 13:56:11 | accounts | `d41c19c` | pass | [Email verification: accounts package vet, tests and race detector](runs/2026-12-12_135611Z_accounts_d41c19c/RUN.md) |
+| 2026-12-12 13:55:12 | status-schema | `9654735` | invalid | [INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Cross-node status schema static test (PRC-E-10)](runs/2026-12-12_135512Z_status-schema_9654735/RUN.md) |
+| 2026-12-12 13:55:12 | skip-gate | `9654735` | invalid | [INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Skip gate script tests (PRC-E-09)](runs/2026-12-12_135512Z_skip-gate_9654735/RUN.md) |
+| 2026-12-12 13:50:31 | gateway | `8768397` | pass | [PRC-C-01 and PRC-C-04: native TLS end to end on Windows](runs/2026-12-12_135031Z_gateway_8768397/RUN.md) |
+| 2026-12-12 13:49:39 | deploy | `9fc1930` | pass | [node entrypoint + volunteer hardware (concurrency from Ollama)](runs/2026-12-12_134939Z_deploy_9fc1930/RUN.md) |
+| 2026-12-12 13:49:38 | p2p-runner | `9fc1930` | pass | [p2p.py runner incl. --backend gpu (docker faked)](runs/2026-12-12_134938Z_p2p-runner_9fc1930/RUN.md) |
+| 2026-12-12 13:48:00 | gateway | `21aeec0` | pass | [PRC-B-39 after merging main: gateway module vet and full tests](runs/2026-12-12_134800Z_gateway_21aeec0/RUN.md) |
+| 2026-12-12 13:46:35 | p2p-runner | `64d722e` | invalid | [INVALID (Ran on uncommitted working-tree changes (commit 64d722e lacks the tested --backend code); re-recorded at the commit that adds it.): p2p.py --backend gpu compose override (docker faked), PRC-A](runs/2026-12-12_134635Z_p2p-runner_64d722e/RUN.md) |
+| 2026-12-12 13:44:38 | gateway-race | `7497182` | pass | [PRC-B-39 race detector on accounts + feed/session tests](runs/2026-12-12_134438Z_gateway-race_7497182/RUN.md) |
+| 2026-12-12 13:42:01 | gateway | `7497182` | pass | [PRC-B-39 rerun after the sid test fix: gateway module vet and full tests](runs/2026-12-12_134201Z_gateway_7497182/RUN.md) |
+| 2026-12-12 13:41:05 | node-go | `e7ca9e2` | pass | [Go node suite: G3 readings in /status](runs/2026-12-12_134105Z_node-go_e7ca9e2/RUN.md) |
+| 2026-12-12 13:38:47 | gateway | `c6873cf` | fail | [PRC-B-39 session revocation + revocation feed: gateway module vet and full tests](runs/2026-12-12_133847Z_gateway_c6873cf/RUN.md) |
+| 2026-12-12 13:38:29 | gateway | `e7ca9e2` | pass | [Go gateway suite: G5 workspace versions](runs/2026-12-12_133829Z_gateway_e7ca9e2/RUN.md) |
+| 2026-12-12 13:33:49 | gateway | `cb9204d` | pass | [Go gateway module after merging main into replica scaling work](runs/2026-12-12_133349Z_gateway_cb9204d/RUN.md) |
+| 2026-12-12 13:28:12 | gateway | `8f3a91e` | pass | [Go gateway full suite after merging main into batch-3 work](runs/2026-12-12_132812Z_gateway_8f3a91e/RUN.md) |
+| 2026-12-12 13:27:51 | gateway | `3ec0670` | pass | [Go gateway module full test run after the replica-scaling switches](runs/2026-12-12_132751Z_gateway_3ec0670/RUN.md) |
+| 2026-12-12 13:27:14 | gateway | `3ec0670` | pass | [Gateway replicas: shared uploads, shared node sessions, shared attached VRAM, relayed trace join (race)](runs/2026-12-12_132714Z_gateway_3ec0670/RUN.md) |
+| 2026-12-12 13:25:05 | gateway | `d5e4940` | pass | [Gateway Go suite after the heartbeat allowance change](runs/2026-12-12_132505Z_gateway_d5e4940/RUN.md) |
+| 2026-12-12 13:25:00 | gateway | `bd38f02` | pass | [Go gateway full suite after PRC-B-11 run-output artifacts](runs/2026-12-12_132500Z_gateway_bd38f02/RUN.md) |
+| 2026-12-12 13:22:24 | gateway | `bf3bc4f` | pass | [Gateway module suite after merging main into the contributor-accounts work](runs/2026-12-12_132224Z_gateway_bf3bc4f/RUN.md) |
+| 2026-12-12 13:18:28 | node-go | `d65d36d` | pass | [Go node unit tests incl. contributor proof](runs/2026-12-12_131828Z_node-go_d65d36d/RUN.md) |
+| 2026-12-12 13:17:44 | gateway-race | `d65d36d` | pass | [Race detector on contributor accounts, shared ledger and credits tests](runs/2026-12-12_131744Z_gateway-race_d65d36d/RUN.md) |
+| 2026-12-12 13:17:12 | gateway | `9bfb8b0` | pass | [PC: go test, Go gateway, second full run after PR 723](runs/2026-12-12_131712Z_gateway_9bfb8b0/RUN.md) |
+| 2026-12-12 13:15:47 | gateway | `9bfb8b0` | pass | [PC: TestWorkspaceToolsNodeAnswers 20 times, TestPlacementFiltersByTrust 20 times](runs/2026-12-12_131547Z_gateway_9bfb8b0/RUN.md) |
+| 2026-12-12 13:14:49 | toolkits | `4eb6be7` | pass | [Jazzer.js coverage-guided fuzz, 5 toolkit parsers, 60 s each](runs/2026-12-12_131449Z_toolkits_4eb6be7/RUN.md) |
+| 2026-12-12 13:14:48 | backup | `4eb6be7` | pass | [Backup -> seal -> open -> restore -> verify runbook test](runs/2026-12-12_131448Z_backup_4eb6be7/RUN.md) |
+| 2026-12-12 13:14:41 | node-cpp | `4eb6be7` | pass | [C++ node logjson standalone (protocol edit not built: full CMake needs GitHub)](runs/2026-12-12_131441Z_node-cpp_4eb6be7/RUN.md) |
+| 2026-12-12 13:14:25 | node-ts | `4eb6be7` | pass | [TS node npm test](runs/2026-12-12_131425Z_node-ts_4eb6be7/RUN.md) |
+| 2026-12-12 13:14:24 | node-python | `4eb6be7` | pass | [Python node unit tests](runs/2026-12-12_131424Z_node-python_4eb6be7/RUN.md) |
+| 2026-12-12 13:14:04 | node-rust | `4eb6be7` | pass | [Rust node cargo test: protocol range](runs/2026-12-12_131404Z_node-rust_4eb6be7/RUN.md) |
+| 2026-12-12 13:13:48 | gateway | `d65d36d` | pass | [Go gateway + account service full unit suite with contributor accounts and shared ledger](runs/2026-12-12_131348Z_gateway_d65d36d/RUN.md) |
+| 2026-12-12 13:13:06 | node-go | `4eb6be7` | pass | [Go node full suite: protocol range](runs/2026-12-12_131306Z_node-go_4eb6be7/RUN.md) |
+| 2026-12-12 13:11:19 | gateway | `9bfb8b0` | fail | [PC: go test, Go gateway, after PR 723](runs/2026-12-12_131119Z_gateway_9bfb8b0/RUN.md) |
+| 2026-12-12 13:10:34 | gateway | `4eb6be7` | pass | [Go gateway full suite: head driver, node enrol/limits, job artifacts, backupcrypt](runs/2026-12-12_131034Z_gateway_4eb6be7/RUN.md) |
+| 2026-12-12 13:09:42 | desktop | `c7c4fd1` | pass | [Desktop ui-smoke: Connectivity LAN badge and reach mode row (PRC-B-38)](runs/2026-12-12_130942Z_desktop_c7c4fd1/RUN.md) |
+| 2026-12-12 13:09:37 | desktop | `c7c4fd1` | pass | [Desktop core cargo tests: connectivity LAN links and reach_ops reach mode (PRC-B-38)](runs/2026-12-12_130937Z_desktop_c7c4fd1/RUN.md) |
+| 2026-12-12 13:09:16 | gateway | `0ca2516` | invalid | [INVALID (Ran on uncommitted working-tree changes (recorded commit 0ca2516 lacks the tested code); re-recorded at the commit that adds it.): Slice D job outputs, backupcrypt, backup runbook](runs/2026-12-12_130916Z_gateway_0ca2516/RUN.md) |
+| 2026-12-12 13:08:12 | gateway | `993c35e` | pass | [Gateway Go suite after plan journal close fix](runs/2026-12-12_130812Z_gateway_993c35e/RUN.md) |
+| 2026-12-12 13:07:31 | node-go | `c7c4fd1` | pass | [Go node, reach dialer and p2preach suites with reach_mode and net=lan\|wan (PRC-B-38)](runs/2026-12-12_130731Z_node-go_c7c4fd1/RUN.md) |
+| 2026-12-12 13:07:31 | gateway | `c7c4fd1` | pass | [Gateway full unit suite with GATEWAY_REACH_MODE (PRC-B-38)](runs/2026-12-12_130731Z_gateway_c7c4fd1/RUN.md) |
+| 2026-12-12 13:04:29 | gateway | `032ccd4` | fail | [PC: TestPlacementFiltersByTrust, 20 times](runs/2026-12-12_130429Z_gateway_032ccd4/RUN.md) |
+| 2026-12-12 13:04:13 | docs | `032ccd4` | pass | [PC: API docs check, after PR 722](runs/2026-12-12_130413Z_docs_032ccd4/RUN.md) |
+| 2026-12-12 13:02:29 | node | `032ccd4` | pass | [PC: go test, Go node, after PR 722](runs/2026-12-12_130229Z_node_032ccd4/RUN.md) |
+| 2026-12-12 12:58:51 | gateway | `032ccd4` | fail | [PC: go test, Go gateway, after PR 721](runs/2026-12-12_125851Z_gateway_032ccd4/RUN.md) |
+| 2026-12-12 12:55:15 | node-ts | `bb5f4e8` | pass | [TS node: npm test (tsc + node --test, all suites incl. logjson)](runs/2026-12-12_125515Z_node-ts_bb5f4e8/RUN.md) |
+| 2026-12-12 12:54:52 | toolkits | `0a7055b` | pass | [Toolkit property fuzz (fixed seed, not coverage-guided)](runs/2026-12-12_125452Z_toolkits_0a7055b/RUN.md) |
+| 2026-12-12 12:54:28 | web | `0a7055b` | pass | [Web: vitest + tsc incl. structured log](runs/2026-12-12_125428Z_web_0a7055b/RUN.md) |
+| 2026-12-12 12:54:25 | node-ts | `0a7055b` | invalid | [INVALID (Wrong command: 'node --test dist/test/' passed a directory, which node reports as one failing test; no node tests ran. Re-recorded with the package's own npm test.): TS node: tsc + node --tes](runs/2026-12-12_125425Z_node-ts_0a7055b/RUN.md) |
+| 2026-12-12 12:54:24 | node-python | `0a7055b` | pass | [Python node unit tests incl. logjson](runs/2026-12-12_125424Z_node-python_0a7055b/RUN.md) |
+| 2026-12-12 12:54:05 | node-rust | `0a7055b` | pass | [Rust node: full cargo test incl. logjson](runs/2026-12-12_125405Z_node-rust_0a7055b/RUN.md) |
+| 2026-12-12 12:54:00 | node-cpp | `0a7055b` | pass | [C++ node logjson tests (standalone g++ build, hardening flags)](runs/2026-12-12_125400Z_node-cpp_0a7055b/RUN.md) |
+| 2026-12-12 12:53:51 | docs | `6a2a3f4` | pass | [API docs check after documenting 7 routes](runs/2026-12-12_125351Z_docs_6a2a3f4/RUN.md) |
+| 2026-12-12 12:53:37 | node-cpp | `7cad817` | invalid | [INVALID (Ran on uncommitted working-tree changes, so the recorded commit 7cad817 does not contain the tested code; re-recorded at the commit that adds it.): C++ node logjson tests (standalone g++ buil](runs/2026-12-12_125337Z_node-cpp_7cad817/RUN.md) |
+| 2026-12-12 12:53:04 | gateway | `7de44d2` | pass | [Gateway + node Go after merging main into the Windows-fix branch](runs/2026-12-12_125304Z_gateway_7de44d2/RUN.md) |
+| 2026-12-12 12:52:50 | node | `6a2a3f4` | pass | [Node Go suite after lab t.Chdir fix](runs/2026-12-12_125250Z_node_6a2a3f4/RUN.md) |
+| 2026-12-12 12:50:28 | node-go | `0aac111` | pass | [Go node module + real codex-linux helper tests after the installed-CLI opt-in](runs/2026-12-12_125028Z_node-go_0aac111/RUN.md) |
+| 2026-12-12 12:50:15 | gateway | `6a2a3f4` | pass | [Gateway Go suite after Windows test fixes](runs/2026-12-12_125015Z_gateway_6a2a3f4/RUN.md) |
+| 2026-12-12 12:50:15 | codexbox-linux | `0aac111` | pass | [Installed Codex CLI 0.177.3 as the codex-linux stage, non-root e2e](runs/2026-12-12_125015Z_codexbox-linux_0aac111/RUN.md) |
+| 2026-12-12 12:50:14 | codexbox-linux | `0aac111` | pass | [p2p-codexbox-linux unit tests + clippy with --codex-cli](runs/2026-12-12_125014Z_codexbox-linux_0aac111/RUN.md) |
 | 2026-12-12 12:48:59 | labartex | `0b0d196` | pass | [ARTEX engine increment 2: driver/client/converter/env unit tests](runs/2026-12-12_124859Z_labartex_0b0d196/RUN.md) |
+| 2026-12-12 12:45:08 | distributed-cpp | `b74b3d0` | pass | [C++ runtime ctest (rerun with lz4/sodium CMake config shims for Debian packages)](runs/2026-12-12_124508Z_distributed-cpp_b74b3d0/RUN.md) |
+| 2026-12-12 12:43:56 | node | `b2e46d6` | fail | [PC: rerun of the two failed Go node tests, 5 times each](runs/2026-12-12_124356Z_node_b2e46d6/RUN.md) |
+| 2026-12-12 12:43:44 | docs | `b2e46d6` | fail | [PC: API docs check](runs/2026-12-12_124344Z_docs_b2e46d6/RUN.md) |
+| 2026-12-12 12:42:27 | node | `b2e46d6` | fail | [PC: go test, Go node](runs/2026-12-12_124227Z_node_b2e46d6/RUN.md) |
+| 2026-12-12 12:42:20 | node | `b2e46d6` | pass | [PC: go vet, Go node](runs/2026-12-12_124220Z_node_b2e46d6/RUN.md) |
+| 2026-12-12 12:41:45 | scripts | `b74b3d0` | pass | [p2p runner + setup image presets](runs/2026-12-12_124145Z_scripts_b74b3d0/RUN.md) |
+| 2026-12-12 12:41:45 | distributed-cpp | `b74b3d0` | fail | [C++ runtime: verified_model TOCTOU, cluster_runtime, compression](runs/2026-12-12_124145Z_distributed-cpp_b74b3d0/RUN.md) |
+| 2026-12-12 12:38:59 | gateway | `b74b3d0` | pass | [Go gateway: trust-level stages, plan re-place, fuzz seeds, assist-by-score](runs/2026-12-12_123859Z_gateway_b74b3d0/RUN.md) |
+| 2026-12-12 12:38:59 | gateway | `b2e46d6` | fail | [PC: go test, Go gateway](runs/2026-12-12_123859Z_gateway_b2e46d6/RUN.md) |
+| 2026-12-12 12:38:38 | gateway | `b2e46d6` | pass | [PC: go vet, Go gateway](runs/2026-12-12_123838Z_gateway_b2e46d6/RUN.md) |
+| 2026-12-12 12:38:00 | node-go | `b74b3d0` | pass | [Go node: fuzz seeds, JSON logs](runs/2026-12-12_123800Z_node-go_b74b3d0/RUN.md) |
+| 2026-12-12 12:36:35 | gateway | `1735f04` | pass | [Gateway Go package after Windows-only test fixes](runs/2026-12-12_123635Z_gateway_1735f04/RUN.md) |
 | 2026-12-12 12:21:33 | node-go | `51d839f` | pass | [Nodes cross-OS build after ARTEX engine increment 1](runs/2026-12-12_122133Z_node-go_51d839f/RUN.md) |
 | 2026-12-12 12:21:11 | labartex | `51d839f` | pass | [ARTEX engine increment 1: labartex bridge + sandbox mode plumbing](runs/2026-12-12_122111Z_labartex_51d839f/RUN.md) |
+| 2026-12-12 12:07:17 | embodied-interop | `48189ae` | pass | [Rust nexus-embodb pack-verify accepts the Go commons' skills-only subset](runs/2026-12-12_120717Z_embodied-interop_48189ae/RUN.md) |
+| 2026-12-12 12:04:05 | gateway | `48189ae` | pass | [Embodied network: gateway full suite + node embodied packages](runs/2026-12-12_120405Z_gateway_48189ae/RUN.md) |
 | 2026-12-09 01:57:04 | gateway | `730613a` | pass | [Offline lab: gateway /v1/labs + config schema](runs/2026-12-09_015704Z_gateway_730613a/RUN.md) |
 | 2026-12-09 01:56:04 | node-go | `730613a` | pass | [Offline lab: nodes sandbox/node/lab packages](runs/2026-12-09_015604Z_node-go_730613a/RUN.md) |
 | 2026-12-09 01:55:51 | offline-lab | `730613a` | pass | [Offline security lab (ADR-063): native engine + fail-closed guard](runs/2026-12-09_015551Z_offline-lab_730613a/RUN.md) |

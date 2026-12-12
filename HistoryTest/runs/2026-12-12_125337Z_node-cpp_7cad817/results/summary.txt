@@ -1,0 +1,11 @@
+id: 2026-12-12_125337Z_node-cpp_7cad817
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 5.4
+commit: 7cad81710cdea4f94f5675f08846581ffd3c2fe2
+machine: cloud

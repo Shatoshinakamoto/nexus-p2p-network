@@ -5,7 +5,7 @@ Purpose
     Makes installers for the two Tauri desktop apps without GitHub Actions minutes, on the release
     operator's own machine, with the same trust model as scripts/release.py:
       * desktop  the P2P-AI desktop app (Node and Gateway views), P2P-AI-Desktop/app in this repo,
-                 released on github.com/Shatoshinakamoto/P2P-AI under the tag desktop-<version>;
+                 released on github.com/Shatoshinakamoto/nexus-p2p-network under the tag desktop-<version>;
       * ide      the P2P-AI IDE, the separate P2P-AI-IDE repository (--repo), released there under
                  the tag <version>.
     Subcommands:
@@ -73,9 +73,9 @@ ReleaseError = release.ReleaseError
 
 # The two apps. "repo" None means this repository; otherwise --repo must point at a checkout.
 APPS = {
-    "desktop": {"app_dir": "P2P-AI-Desktop/app", "slug": "p2p-ai-desktop", "gh_repo": "Shatoshinakamoto/P2P-AI",
+    "desktop": {"app_dir": "P2P-AI-Desktop/app", "slug": "p2p-ai-desktop", "gh_repo": "Shatoshinakamoto/nexus-p2p-network",
                 "tag_prefix": "desktop-", "own_repo": True, "title": "P2P-AI desktop app"},
-    "ide": {"app_dir": "app", "slug": "p2p-ai-ide", "gh_repo": "Shatoshinakamoto/P2P-AI-IDE",
+    "ide": {"app_dir": "app", "slug": "p2p-ai-ide", "gh_repo": "Shatoshinakamoto/nexus-p2p-ide",
             "tag_prefix": "", "own_repo": False, "title": "P2P-AI IDE"},
 }
 PLATFORMS = ("windows", "linux")

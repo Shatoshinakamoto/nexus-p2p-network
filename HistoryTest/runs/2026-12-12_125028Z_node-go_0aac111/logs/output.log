@@ -1,0 +1,39 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	0.061s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	0.161s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	10.246s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	0.024s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	0.305s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	0.007s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	0.010s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	0.046s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	0.748s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	0.005s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	0.011s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	54.539s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	0.026s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	21.738s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	12.594s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	10.051s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	0.087s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	0.015s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	3.368s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	0.906s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	0.004s
+=== RUN   TestCodexLinuxProbePasses
+--- PASS: TestCodexLinuxProbePasses (0.13s)
+=== RUN   TestCodexLinuxProbeRefusesOldBwrapWithoutOptIn
+--- PASS: TestCodexLinuxProbeRefusesOldBwrapWithoutOptIn (0.03s)
+=== RUN   TestCodexLinuxJobIsConfined
+--- PASS: TestCodexLinuxJobIsConfined (0.31s)
+=== RUN   TestCodexLinuxArgv
+--- PASS: TestCodexLinuxArgv (0.00s)
+PASS

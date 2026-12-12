@@ -264,6 +264,7 @@ type hubLink struct {
 	// announcement, and the revocations waiting for its next heartbeat.
 	acctSent bool
 	acctRevs []acctRev
+	acctSess []acctRev // PRC-B-39 session revocations waiting for this member (fed_acct_sessions)
 	// NR-11 (federation_inventory.go): the inventory accepted with its digest in this session.
 	inv *hubInventory
 }
@@ -561,6 +562,8 @@ func (h *fedHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		e = h.commandResult(w, r, ip)
 	case m == "POST" && p == "/v1/member/experience":
 		e = h.experience(w, r, ip)
+	case m == "POST" && p == "/v1/member/embodied":
+		e = h.embodiedHeads(w, r, ip) // ENW-1 embodied pack heads (embodied_federation.go)
 	case m == "POST" && p == "/v1/member/boards":
 		e = h.boards(w, r, ip) // NR-11 shared boards (federation_boards.go)
 	case m == "POST" && p == "/v1/member/coord":
@@ -1356,14 +1359,14 @@ func (h *fedHub) dispatch(ctx context.Context, n *Node, body Map, j *job) (*http
 	// hub's user pseudonym. SECURITY: refuse before queueing when forwarding would loop or pass
 	// four hubs (CWE-835).
 	chain := fedChainFrom(ctx)
-	if loops(chain.path, h.hubID) {
+	if loops(chain.Path, h.hubID) {
 		return errResponse(503, "request would loop between federation hubs"), nil
 	}
-	path := append(slices.Clone(chain.path), h.hubID)
+	path := append(slices.Clone(chain.Path), h.hubID)
 	user := h.pseudonym(j.Owner)
-	if chain.user != "" {
+	if chain.User != "" {
 		// One upstream user stays one user here (per-user slot limits), still pseudonymous.
-		user = h.pseudonym("fed\x00" + chain.user)
+		user = h.pseudonym("fed\x00" + chain.User)
 	}
 	reqID := j.ID + "." + randHex(4)
 	infer := Map{"request_id": reqID, "model": model, "messages": msgs, "min_trust": lvl.String(), "stream": false,
@@ -1723,7 +1726,7 @@ func (h *fedHub) approveMember(b Map, by string) (Map, *apiErr) {
 	// Phase A2b: an approval is the operator's consent for the member's next account audience.
 	rec.Audience = ""
 	if l := h.links[mid]; l != nil {
-		l.acctSent, l.acctRevs = false, nil
+		l.acctSent, l.acctRevs, l.acctSess = false, nil, nil
 	}
 	if hasLabel {
 		rec.Label = label

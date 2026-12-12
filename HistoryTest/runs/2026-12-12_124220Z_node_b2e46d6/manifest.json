@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "00bfa4e5ec3611b5371c943413b4d9e13b0aa3d800f29e959a37d02224bd0860",
+   "size": 1398
+  },
+  "command.txt": {
+   "sha256": "935305805ea67ea876f4fdc1517b801c4040ed3cbe9c41e0abd5855d07ff5cc5",
+   "size": 90
+  },
+  "environment.md": {
+   "sha256": "d0d4c746234e10a5fc6ef7985f67584e7b55c4f2215a7fb76a32b95738d1367e",
+   "size": 165
+  },
+  "logs/output.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "results/summary.txt": {
+   "sha256": "f4c2ee8c71ba7045eabc7de7653048a5790dc1cab06deb3c54d48dad4792b57b",
+   "size": 281
+  }
+ },
+ "previous": {
+  "manifest_sha256": "59d7621400284e57e3f69c57ca219005533978ebbdd9c13625b8e3796a91a7e3",
+  "run_id": "2026-12-12_123859Z_gateway_b2e46d6"
+ },
+ "run": {
+  "area": "node",
+  "branch_or_pr": "claude/project-thread-3srx2a",
+  "collected_utc": "",
+  "commit": "b2e46d62e282cdd8910283c94bd2b7192a3e3bc1",
+  "count_unit": "",
+  "date_utc": "2026-12-12T12:42:20Z",
+  "dirty": false,
+  "duration_s": 5.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_124220Z_node_b2e46d6",
+  "kind": "build",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PC: go vet, Go node",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

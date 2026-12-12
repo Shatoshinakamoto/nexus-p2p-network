@@ -9,6 +9,7 @@ import { safeEqual } from "./crypto";
 import { rateLimit } from "./ratelimit";
 import { mfaEnabled } from "./mfa";
 import type { Role } from "./types";
+import { logError } from "./log";
 
 export function json(data: unknown, status = 200, headers: Record<string, string | string[]> = {}) {
   const h = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store" });
@@ -21,7 +22,7 @@ export function errorResponse(e: unknown): Response {
   if (e instanceof z.ZodError) {
     return json({ error: { message: "Invalid request", code: "invalid_request", issues: e.issues.map((i) => ({ path: i.path.join("."), message: i.message })) } }, 400);
   }
-  console.error("[api] unhandled error", e instanceof Error ? e.message : e);
+  logError("[api] unhandled error", e instanceof Error ? e.message : e);
   return json({ error: { message: "Internal server error", code: "internal" } }, 500);
 }
 

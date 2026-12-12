@@ -20,6 +20,10 @@ services:
   gateway:
     # SECURITY: no host port; the smoke runs inside the compose network (CIS Docker 5.13).
     ports: !reset []
+    environment:
+      # PRC-B-04 (overload phase): one job at a time per node, so one slow stream holds a node at its in-flight limit.
+      # Test stack only; the smoke's own requests are sequential, so the other phases are not affected.
+      GATEWAY_NODE_MAX_INFLIGHT: "1"
 
   mock-ollama-b:
     extends: { file: compose.yml, service: mock-ollama }
@@ -41,6 +45,26 @@ services:
     # restart, which the smoke checks).
     volumes: !override [gateway_pub:/keys:ro, node_b_data:/data]
 
+  # PRC-B-04 (three-nodes phase): a third node with its own mock, only under the multi3 profile so the
+  # default two-node phases still see exactly two nodes. scripts/p2p.py starts it for the last phase.
+  mock-ollama-c:
+    extends: { file: compose.yml, service: mock-ollama }
+    profiles: [multi3]
+    environment:
+      MOCK_OLLAMA_MODELS: "${P2P_MODEL:-mock-model:1b},${P2P_MODEL_C:-mock-model-c:1b}"
+
+  node-c:
+    extends: { file: compose.yml, service: node }
+    profiles: [multi3]
+    depends_on: !override
+      gateway: { condition: service_healthy }
+      mock-ollama-c: { condition: service_healthy }
+    environment:
+      P2P_NODE_NAME: compose-node-c
+      P2P_NODE_OLLAMA_URL: http://mock-ollama-c:11434
+      P2P_NODE_MODELS: "${P2P_MODEL:-mock-model:1b},${P2P_MODEL_C:-mock-model-c:1b}"
+    volumes: !override [gateway_pub:/keys:ro, node_c_data:/data]
+
   smoke-multi:
     extends: { file: compose.yml, service: smoke }
     # !override: only the multi-node profile, so `--profile test` never starts this service.
@@ -55,7 +79,12 @@ services:
       # The two mocks' counters, on the private compose network only.
       SMOKE_MOCK_A_URL: http://mock-ollama:11434
       SMOKE_MOCK_B_URL: http://mock-ollama-b:11434
+      # The third node's names (three-nodes phase only).
+      SMOKE_MODEL_C: ${P2P_MODEL_C:-mock-model-c:1b}
+      SMOKE_NODE_NAME_C: compose-node-c
+      SMOKE_MOCK_C_URL: http://mock-ollama-c:11434
       # The runner sets SMOKE_PHASE (and SMOKE_PEER_B for the last phase) with `run -e`.
 
 volumes:
   node_b_data: {}
+  node_c_data: {}

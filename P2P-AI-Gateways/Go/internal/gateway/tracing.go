@@ -454,6 +454,26 @@ func (t *tracer) startLinked(ctx context.Context, name string, link spanContext)
 	return context.WithValue(ctx, spanKey{}, carrier), carrier.s
 }
 
+// startContinued starts the SERVER span of work another replica of the same deployment sent through the replica
+// relay (GATEWAY_RELAY_TRACE_JOIN, PRC-B-41, shared_relay.go serve) as a child of parent, so the home replica's spans
+// (node.ack_wait, node.generate, backend.*) join the caller's trace. The parent's sampling decision is kept: the
+// caller already made it. With tracing off, an invalid parent or an unsampled one it returns ctx and nil.
+//
+// SECURITY: only called with a parent read from an HMAC-checked forward request (CWE-345): a party without the
+// deployment's node key cannot choose trace ids or force sampling here. Clients' traceparent headers never reach
+// this path (they stay governed by GATEWAY_TRACING_TRUST_PARENT in startRequest).
+func (t *tracer) startContinued(ctx context.Context, name string, parent spanContext) (context.Context, *span) {
+	if t == nil || !parent.valid() {
+		return ctx, nil
+	}
+	sc := spanContext{trace: parent.trace, span: newSpanID(), sampled: parent.sampled}
+	carrier := spanCarrier{sc: sc}
+	if sc.sampled {
+		carrier.s = &span{t: t, sc: sc, parent: parent.span, name: name, kind: spanKindServer, start: time.Now()}
+	}
+	return context.WithValue(ctx, spanKey{}, carrier), carrier.s
+}
+
 // cutMethod keeps standard method names and maps anything else to "_OTHER" (the semantic
 // convention), so a client cannot put arbitrary text into the span.
 func cutMethod(m string) string {

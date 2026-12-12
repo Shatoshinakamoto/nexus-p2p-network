@@ -94,6 +94,12 @@ file or a non-regular file (a FIFO cannot block start-up). A bad file stops star
 - `GET /v1/admin/models/catalog` has the Go shape, with `auto_provision: false` and
   `provisioning: []`.
 - An entry's `vram_gb` sizes the model unless `GATEWAY_MODEL_VRAM_GB` already sizes that name.
+- An optional per-entry `umd` block adds declared priors (`params_b`, KV shape, `weights_gb`,
+  `quality`, `decode_tps`, `slots`). It does not change routing: a catalog model is routed to a
+  node that proves the pinned digest with or without the block. The block feeds
+  `ModelCatalog.Recommend` (`internal/gateway/models_umd.go`), the pure Auto-mode ranking behind
+  `GET /v1/admin/recommend` (brainstorm 02 / page 15; implemented 2026-12-05, first slice: declared-prior ranking + licence gate, no measured bench yet). A malformed `umd` block is a load error like
+  any other malformed entry; unknown or non-finite numbers are refused, not defaulted.
 - `GATEWAY_MODEL_AUTO_PROVISION=true` stops start-up: provisioning needs attached nodes, which only
   the Go gateway has. It is refused rather than ignored, so an operator does not believe it is on.
 - There is no explain route in these gateways. The reason a node is left out is

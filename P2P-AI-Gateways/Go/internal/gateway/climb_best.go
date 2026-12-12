@@ -81,7 +81,7 @@ func climbBestPosterior(class string, ladder []string) []float64 {
 	defer climbBestMu.Unlock()
 	tiers := climbBestStats[class]
 	for r, tier := range ladder {
-		mean0 := indexPriorEasy*pri.easy[r] + (1-indexPriorEasy)*pri.hard[r]
+		mean0 := indexPriorEasy*pri.Easy[r] + (1-indexPriorEasy)*pri.Hard[r]
 		pass, fail := 0.0, 0.0
 		if c := tiers[tier]; c != nil {
 			pass, fail = c.pass, c.fail
@@ -117,7 +117,7 @@ func climbBestStart(class string, ladder []string) int {
 	if len(ladder) == 0 {
 		return 0
 	}
-	return bestStartRung(climbBestPosterior(class, ladder), defaultLadderPriors(len(ladder)).cost, indexOverhead)
+	return bestStartRung(climbBestPosterior(class, ladder), defaultLadderPriors(len(ladder)).Cost, indexOverhead)
 }
 
 // noteClimbBestOutcome counts one gateway-validated result for (class, tier).

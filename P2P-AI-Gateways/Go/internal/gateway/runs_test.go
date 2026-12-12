@@ -963,3 +963,99 @@ func TestRunsInputsFromProject(t *testing.T) {
 	// A mixed request is refused before anything is looked up.
 	eq(t, run(owner, Map{"project_id": pid, "path": "src/main.py"}, Map{"name": "y", "file_id": secret}).status, 400, "mixed")
 }
+
+// TestRunsOutputsAsArtifacts is the slice D end-to-end check (docs/features/job-artifacts.md): a run whose
+// fake node returns several output files gets one artifact per file in the run answer, listed under the job,
+// downloadable by the owner only; refused names, types and sizes are skipped with fixed codes.
+func TestRunsOutputsAsArtifacts(t *testing.T) {
+	ae := setupAttach(t, func(c *Config) {
+		c.Exec, c.MaxBodyBytes, c.AttachmentDir = "all", 64<<10, t.TempDir()
+		c.KeyRateRPS, c.KeyRateBurst = 1000, 1000
+		c.RunProbe = "off"
+	})
+	f := newFakeNode(t, ae)
+	f.attach(enroll)
+	f.run()
+	defer f.shutdown()
+	k := ae.userKey(-1)
+	f.sendCapsWith(Map{"sandbox": sandboxRecord("none"), "mode": "PUBLIC"})
+
+	files := map[string]string{
+		"out/a.txt":  "alpha\n",
+		"b.txt":      "beta\n",
+		"out__a.txt": "collides with out/a.txt after flattening\n",
+		"page.html":  "<html>x</html>",
+	}
+	arc := zipOf(t, files)
+	f.setRunJob(func(b Map) Map { return evidenceFor(b, arc, "") })
+	r := ae.call("POST", "/v1/runs", k, sandboxRunBody(nil))
+	eq(t, r.status, 200, r.text)
+	jobID := r.json["id"].(string)
+	outs, _ := r.json["outputs"].(Map)
+	arts, _ := outs["artifacts"].([]any)
+	skipped, _ := outs["artifacts_skipped"].([]any)
+	if len(arts) != 2 {
+		t.Fatalf("outputs = %s", r.text)
+	}
+	codes := map[string]int{}
+	for _, s := range skipped {
+		codes[s.(Map)["code"].(string)]++
+	}
+	if codes["type_not_allowed"] != 1 || codes["invalid_name"] != 1 {
+		t.Fatalf("skipped = %v", skipped)
+	}
+	for _, a := range arts {
+		m := a.(Map)
+		id, name := m["id"].(string), m["filename"].(string)
+		if name != "b.txt" && name != "out__a.txt" {
+			t.Fatalf("filename %q", name)
+		}
+		// out__a.txt is either the nested file or the literal one (archive order decides); never both.
+		content := files["b.txt"]
+		if name == "out__a.txt" {
+			content = files["out/a.txt"]
+			if m["sha256"] == sha256Hex([]byte(files["out__a.txt"])) {
+				content = files["out__a.txt"]
+			}
+		}
+		if m["download_url"] != "/v1/artifacts/"+id+"/download" || m["sha256"] != sha256Hex([]byte(content)) || m["bytes"] != float64(len(content)) {
+			t.Fatalf("artifact record = %v", m)
+		}
+		dl := ae.call("GET", m["download_url"].(string), k, nil)
+		eq(t, dl.status, 200, "owner download")
+		eq(t, dl.text, content, "artifact bytes")
+		// Another tenant cannot download it.
+		eq(t, ae.call("GET", m["download_url"].(string), ae.userKey(-1), nil).status, 404, "foreign download")
+		eq(t, ae.call("GET", m["download_url"].(string), "", nil).status, 401, "no key")
+	}
+	l := ae.call("GET", "/v1/jobs/"+jobID+"/files", k, nil)
+	eq(t, l.status, 200, l.text)
+	if !strings.Contains(l.text, "b.txt") || !strings.Contains(l.text, "out__a.txt") {
+		t.Fatalf("job files = %s", l.text)
+	}
+	if o := ae.call("GET", "/v1/jobs/"+jobID+"/files", ae.userKey(-1), nil); o.status != 200 || strings.Contains(o.text, "b.txt") {
+		t.Fatalf("foreign job files = %s", o.text)
+	}
+}
+
+// TestRunOutputsFromZipRefusals covers hostile and oversize members at the helper level.
+func TestRunOutputsFromZipRefusals(t *testing.T) {
+	e, key := uploadTestEnv(t, func(c *Config) { c.UploadMaxFileBytes = 1 << 10 })
+	owner := e.gw.Keys.Authenticate(key).ID
+	arc := zipOf(t, map[string]string{"a/b": "x", "a__b": "y", "big.txt": strings.Repeat("z", 2<<10), "ok.txt": "fine"})
+	res, err := e.gw.registerJobOutputs(owner, "run-d2", "", "", "", runOutputsFromZip(arc))
+	if err != nil {
+		t.Fatal(err)
+	}
+	codes := map[string]int{}
+	for _, s := range res.Skipped {
+		codes[s["code"].(string)]++
+	}
+	// a/b and a__b flatten to the same name: exactly one is kept (a type check may refuse both, they have no extension).
+	if len(res.Artifacts)+len(res.Skipped) != 4 || codes["too_large"] != 1 {
+		t.Fatalf("artifacts=%v skipped=%v", res.Artifacts, res.Skipped)
+	}
+	if runOutputsFromZip([]byte("not a zip")) != nil {
+		t.Fatal("garbage archive produced outputs")
+	}
+}

@@ -1,0 +1,11 @@
+id: 2026-12-12_130229Z_node_032ccd4
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 21
+failed: 0
+skipped: 6
+count_unit: packages
+exit_code: 0
+duration_s: 99.9
+commit: 032ccd464c69b4b447aa27680e3afe8d55eaa31a
+machine: pc

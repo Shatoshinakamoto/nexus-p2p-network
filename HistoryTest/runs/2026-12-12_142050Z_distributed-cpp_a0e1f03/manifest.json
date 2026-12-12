@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ea60551a63b660e26d4221957b5af784642c0443bea0642fca06845b947583a5",
+   "size": 1392
+  },
+  "command.txt": {
+   "sha256": "e2485f5ad70c6819eab4ca4a6a596ec8db25c9383ff8b99ec9709f35378ab42d",
+   "size": 354
+  },
+  "environment.md": {
+   "sha256": "95454cfa81a13e2bd05e16be860a9de0b602fe15d1b3f19e317be8e739fd0732",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "0b4ea7663a0709fa386e56528aae8d4fe5fa1a35ebfda7930ae32863ed2090f3",
+   "size": 1263
+  },
+  "results/summary.txt": {
+   "sha256": "1e2af116642b62886dd11ff4b5b1b32e996b5ca4abf8705635d926dcc2efd67c",
+   "size": 296
+  }
+ },
+ "previous": {
+  "manifest_sha256": "598e66b7395566988e380bf24ccd0ca6a97f5cd91ff8956a85b186ca09bc8af6",
+  "run_id": "2026-12-12_142050Z_scripts_a0e1f03"
+ },
+ "run": {
+  "area": "distributed-cpp",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "a0e1f032405ace7bcf04c254b995e9f071f7881a",
+  "count_unit": "",
+  "date_utc": "2026-12-12T14:20:50Z",
+  "dirty": false,
+  "duration_s": 89.6,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_142050Z_distributed-cpp_a0e1f03",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "C++ runtime Release ctest (shim configs, see run 124508Z)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

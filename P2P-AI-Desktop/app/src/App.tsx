@@ -104,7 +104,7 @@ function Shell() {
         <div className="flex items-center gap-2.5 px-2 py-1">
           <Logo />
           <div className="flex flex-col">
-            <span className="text-[15px] font-bold">P2P-AI</span>
+            <span className="text-[15px] font-bold">NEXUS P2P</span>
             <span className="text-xs text-muted">Desktop</span>
           </div>
         </div>

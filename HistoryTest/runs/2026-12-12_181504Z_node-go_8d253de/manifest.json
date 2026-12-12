@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "25f4af692b98004a5037307d2375cab77b17adc766c99b60637e0d22a5d51e99",
+   "size": 1346
+  },
+  "command.txt": {
+   "sha256": "17009eb99f36271c0bedb3dfb74c1e34f030ef3b4716d9f7b3551835326697c0",
+   "size": 128
+  },
+  "environment.md": {
+   "sha256": "6f6412bc5a1ded7800279a22222e574ef8d6a4d0a598dafade491fbdfc3bd3a7",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "7b925f21366a8d4933a65a79d2e6d9786ce6ed5de05425a4bf958862b1a67c72",
+   "size": 2268
+  },
+  "results/summary.txt": {
+   "sha256": "87b61c1e5f90cfb8ef0b328a65684adb6468a743cf6119a54fb45a43e308b042",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "fa1514dd94dc1caf817b5a50a442b580b11a9109fccbf15ff753c60b417e5e96",
+  "run_id": "2026-12-12_161021Z_sched-replay_68a752d"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8d253dee80ffc06f3e200b51bd7dd5b45dffb5bb",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T18:15:04Z",
+  "dirty": false,
+  "duration_s": 76.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_181504Z_node-go_8d253de",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 24,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 7,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go node suite incl. TLS refusal log lines (PC finding)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

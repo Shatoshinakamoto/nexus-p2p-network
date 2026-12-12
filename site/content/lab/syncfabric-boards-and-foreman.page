@@ -1,0 +1,15 @@
+---
+title: SyncFabric Boards & Foreman State
+description: Dual-engine 3D simulation of distributed task boards, single-writer foreman epoch fencing, and fail-closed stale lease rejection.
+group: NEXUS Engine & Security
+order: 20
+scene: syncfabric-boards-and-foreman
+---
+# SyncFabric Boards &amp; Foreman State
+
+```lab syncfabric-boards-and-foreman
+```
+
+:::plain In plain English
+SyncFabric coordinates shared engineering boards across participating peers using monotonic foreman epoch tokens so stale writers after a handoff are rejected fail-closed.
+:::

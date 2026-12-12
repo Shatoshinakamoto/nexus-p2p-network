@@ -1,0 +1,11 @@
+id: 2026-12-12_190751Z_embodied-trust_202a040
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 105
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 201.3
+commit: 202a04072bd014b2fbef729511df1e1b76de2f9a
+machine: cloud

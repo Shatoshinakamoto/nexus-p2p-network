@@ -1,0 +1,18 @@
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	0.103s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	0.010s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	[no test files]
+--- FAIL: TestFullFlowAndRotation (0.02s)
+    accounts_test.go:343: gateway token: &{Iss:http://accounts.test Sub:u_vk3hcli55kzl6vvgqmp2vlxhjc Aud:gw-one Exp:1800000300 Iat:1800000000 Jti:dttfzrd7dirfpd2m Scope:chat ClientID:p2p-ai-ide Sid:s_lepn2ipwqk4u7dwjbgkj4fepnm} <nil>
+FAIL
+FAIL	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	0.969s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	0.193s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	0.020s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	147.428s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	0.004s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	0.006s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	0.628s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	0.074s
+FAIL

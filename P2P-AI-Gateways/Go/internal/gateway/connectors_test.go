@@ -71,8 +71,9 @@ func TestConnectorConfig(t *testing.T) {
 
 func TestConnectorCatalog(t *testing.T) {
 	secret := writeTemp(t, "secret", []byte("s3cret\n"))
+	// Forward slashes keep a Windows temp path (C:\Users\...) valid inside the JSON string; Go opens both forms.
 	ok := `{"connectors":[{"id":"github","name":"GitHub","mcp_url":"https://api.githubcopilot.com/mcp/","client_id":"Iv1.abc",
-	  "client_secret_file":"` + secret + `","scopes":["repo"],"tools":["get_issue","create_issue"],"read_tools":["get_issue"]}]}`
+	  "client_secret_file":"` + filepath.ToSlash(secret) + `","scopes":["repo"],"tools":["get_issue","create_issue"],"read_tools":["get_issue"]}]}`
 	cat, err := loadConnectorCatalog(writeTemp(t, "c.json", []byte(ok)), false)
 	if err != nil {
 		t.Fatal(err)
@@ -128,7 +129,7 @@ func TestConnectorKeyAndStore(t *testing.T) {
 	if bytes.Contains(disk, []byte("AT-secret")) || bytes.Contains(disk, []byte("RT-secret")) {
 		t.Fatal("tokens in clear on disk")
 	}
-	if fi, _ := os.Stat(file); fi.Mode().Perm() != 0o600 {
+	if fi, _ := os.Stat(file); !isWindows() && fi.Mode().Perm() != 0o600 { // no Unix mode bits on Windows
 		t.Fatalf("store file mode %v", fi.Mode().Perm())
 	}
 	// SECURITY: a record moved to another key does not open (additional data binds it).

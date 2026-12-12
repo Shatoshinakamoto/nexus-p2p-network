@@ -33,6 +33,7 @@ import { config } from "./config";
 import { ApiError } from "./errors";
 import { dataKey, open, seal } from "./secretbox";
 import { getLimits } from "./usage";
+import { logError } from "./log";
 
 type CredRow = { user_id: string; key_id: string; secret_enc: string; cap_at_issue: number | null; created_at: number };
 type Revocation = { key_id: string; user_id: string | null; queued_at: number; attempts: number; last_attempt_at: number | null };
@@ -56,7 +57,7 @@ export function perUserKeysEnabled(): boolean {
   const ready = issuingKey() !== "" && dataKey() !== null;
   if (mode === "true" && !ready) {
     // SECURITY: generic message to the client; the operator sees the reason in the log (no secrets).
-    console.error("[gateway-credentials] GATEWAY_PER_USER_KEYS=true needs GATEWAY_KEY_ISSUER_KEY (or GATEWAY_ADMIN_KEY) and a valid WEB_DATA_KEY / WEB_DATA_KEY_FILE");
+    logError("[gateway-credentials] GATEWAY_PER_USER_KEYS=true needs GATEWAY_KEY_ISSUER_KEY (or GATEWAY_ADMIN_KEY) and a valid WEB_DATA_KEY / WEB_DATA_KEY_FILE");
     throw new ApiError(503, "Gateway credentials are not configured", "gateway_credentials_unconfigured");
   }
   return ready;
@@ -100,7 +101,7 @@ async function issueKey(userId: string, cap: number | null): Promise<{ id: strin
   const r = await adminCall("POST", "/v1/admin/keys", body);
   const j = r.json as { id?: unknown; key?: unknown } | null;
   if (r.status !== 201 || typeof j?.id !== "string" || typeof j?.key !== "string" || !/^[\w-]{1,64}$/.test(j.id)) {
-    console.error(`[gateway-credentials] key issue failed with status ${r.status}`);
+    logError(`[gateway-credentials] key issue failed with status ${r.status}`);
     throw new ApiError(502, "Gateway could not issue a credential", "gateway_credential_failed");
   }
   return { id: j.id, secret: j.key };
@@ -211,7 +212,7 @@ export function processRevocations(force = false): Promise<void> {
       }
     }
   })().catch((e) => {
-    console.error("[gateway-credentials] revocation sweep failed", e instanceof Error ? e.message : "");
+    logError("[gateway-credentials] revocation sweep failed", e instanceof Error ? e.message : "");
   }).finally(() => { sweeping = null; });
   return sweeping;
 }

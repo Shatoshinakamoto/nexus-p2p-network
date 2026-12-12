@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheduled prompts and shared ratings for the chat app (design, ADR-059) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Scheduled prompts and shared ratings for the chat app (design, ADR-059)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">201</span></summary><ul><li><a href="../../reference/features/index.html">Features: overview</a></li><li><a href="../../reference/features/account-service.html">Account service</a></li><li><a href="../../reference/features/decentralized-accounts.html">Accounts on the decentralized gateway (DGWACCOUNTS)</a></li><li><a href="../../reference/features/agent-guardrail.html">Agent guardrail for agent runs and foreman loops (opt-in)</a></li><li><a href="../../reference/features/agent-runs.html">Agent runs (Go gateway)</a></li><li><a href="../../reference/features/volunteer-all-in-one.html">All-in-one volunteer stack (deploy/volunteer/)</a></li><li><a href="../../reference/features/approval-window-run-trees.html">Approval window, run trees and helper agents (ADR-060)</a></li><li><a href="../../reference/features/artifacts-and-exports.html">Artifacts and ZIP exports (Go gateway)</a></li><li><a href="../../reference/features/bounded-security-state.html">Bounded security state</a></li><li><a href="../../reference/features/branding.html">Branding: one logo, one badge per app</a></li><li><a href="../../reference/features/native-sandbox.html">Built-in native sandbox (p2p-nativebox, no Docker, no VM)</a></li><li><a href="../../reference/features/bundled-setup.html">Bundled setup: the desktop app carries its own setup files</a></li><li><a href="../../reference/features/chat-answer-options.html">Chat answer options</a></li><li><a href="../../reference/features/chat-channels.html">Chat channels: Telegram, Slack and Discord (PRV-23m H3)</a></li><li><a href="../../reference/features/ci-security-scanning.html">CI security scanning and pinned build inputs</a></li><li><a href="../../reference/features/cluster-architecture.html">Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a></li><li><a href="../../reference/features/codex-linux-sandbox.html">Codex Linux sandbox backend (codex-linux, ADR-039 M11)</a></li><li><a href="../../reference/features/codex-windows-sandbox.html">Codex Windows sandbox backend (p2p-winbox-codex)</a></li><li><a href="../../reference/features/compression.html">Compression — Eco-Friendly Bandwidth Reduction</a></li><li><a href="../../reference/features/container-engines.html">Container engines: Docker or Podman</a></li><li><a href="../../reference/features/context-pool.html">Context pool</a></li><li><a href="../../reference/features/contributor-credits.html">Contributor credits (no money) and the contributor terms version</a></li><li><a href="../../reference/features/coordinator-queues.html">Coordinator queues</a></li><li><a href="../../reference/features/cpu-speedups.html">CPU speed-ups for Autopilot eval rounds (measurements and plan)</a></li><li><a href="../../reference/features/decentralized-network-design.html">decentralized discovery, public network access and the decentra…</a></li><li><a href="../../reference/features/decentralized-gateway.html">Decentralized main gateway (decentralized/gateway)</a></li><li><a href="../../reference/features/decentralized-protocol.html">Decentralized protocol library (decentralized/protocol)</a></li><li><a href="../../reference/features/files-workspaces-agents-mcp-design.html">Design record</a></li><li><a href="../../reference/features/desktop-account-sign-in.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app-core.html">Desktop app core: options list to setup command</a></li><li><a href="../../reference/features/desktop-config-gateway-sandbox.html">Desktop app setup</a></li><li><a href="../../reference/features/desktop-commander-upstream.html">Desktop Commander upstream, opt-in</a></li><li><a href="../../reference/features/desktop-installers.html">Desktop installers</a></li><li><a href="../../reference/features/desktop-boards-page.html">Desktop: task boards panel (NR-11)</a></li><li><a href="../../reference/features/dev-orchestrator.html">Dev-Orchestrator mode of the Go gateway</a></li><li><a href="../../reference/features/dev-images.html">Developer sandbox images (dev-core)</a></li><li><a href="../../reference/features/discovery-advertise.html">Discovery advertising in the Go gateway — phase 1c</a></li><li><a href="../../reference/features/decentralized-directory.html">Discovery directory (decentralized/directory) — phase 1b</a></li><li><a href="../../reference/features/dual-engine-slot-split.html">Dual-engine memory ledger and slot split (NR-7)</a></li><li><a href="../../reference/features/embedding-retrieval.html">Embedding retrieval for Autopilot and large codebases</a></li><li><a href="../../reference/features/engine-routing-and-auto-clusters.html">Engine lanes, engine routing, routing modes and automatic clusters</a></li><li><a href="../../reference/features/engine-routing-shadow-and-replay.html">Engine routing shadow mode and offline replay (NR-14)</a></li><li><a href="../../reference/features/autopilot-and-auto-improve.html">Experimental</a></li><li><a href="../../reference/features/federation-hub.html">Federation hub (Go gateway)</a></li><li><a href="../../reference/features/federation-member.html">Federation member (Go gateway)</a></li><li><a href="../../reference/features/federation-design.html">federation v1 (gateway of gateways)</a></li><li><a href="../../reference/features/file-attachments-and-agentic-workspaces.html">File Input / Output and Agentic Workspace System (Go Gateway + …</a></li><li><a href="../../reference/features/fit-card-routing.html">Fit-card routing (NR-15)</a></li><li><a href="../../reference/features/foreman-run-grants.html">Foreman run grants for tools nodes (NR-10)</a></li><li><a href="../../reference/features/fuzz-testing.html">Fuzz testing</a></li><li><a href="../../reference/features/gateway-admin-gui.html">Gateway admin GUI (Go gateway)</a></li><li><a href="../../reference/features/gateway-conformance.html">Gateway API conformance suite</a></li><li><a href="../../reference/features/gateway-extensions.html">Gateway extensions (ADR-051 RS-1) and the registry restructure …</a></li><li><a href="../../reference/features/gateway-metrics.html">Gateway metrics (GET /metrics)</a></li><li><a href="../../reference/features/nxm-auto-plans.html">Gateway plans that dispatch .nxm slices (NR-21, opt-in)</a></li><li><a href="../../reference/features/gateway-presets.html">Gateway presets and language gateway images</a></li><li><a href="../../reference/features/gateway-routing-setup.html">Gateway routing setup</a></li><li><a href="../../reference/features/gateway-scheduler.html">Gateway scheduler</a></li><li><a href="../../reference/features/gateway-shared-state.html">Gateway shared state (Redis)</a></li><li><a href="../../reference/features/gateway-structured-logs.html">Gateway structured logs and request ids (all four gateways)</a></li><li><a href="../../reference/features/nexus-tool-loop.html">Gateway Tool Loops on NEXUS Nodes (ADR-038 Phase E2)</a></li><li><a href="../../reference/features/gateway-trust-levels.html">Gateway trust levels (private, trusted, public)</a></li><li><a href="../../reference/features/gateway-plan-signing.html">Gateway-signed execution plans (Go gateway)</a></li><li><a href="../../reference/features/git-commit-tool.html">gitcommit: save an agent's work as a checkpoint, a patch or a c…</a></li><li><a href="../../reference/features/client-sdk-go.html">Go client library and CLI (p2pai)</a></li><li><a href="../../reference/features/nexus-model-engine.html">Go node model engine</a></li><li><a href="../../reference/features/multi-upstream-nodes.html">Go node serving several gateways or Dev-Orchestrators</a></li><li><a href="../../reference/features/gpu-speedups.html">GPU speed-ups for Autopilot eval rounds and hardware profiles</a></li><li><a href="../../reference/features/host-ollama.html">Host Ollama behind the ollama-guard proxy (AMD GPU on Windows a…</a></li><li><a href="../../reference/features/network-self-training.html">idle-time network self-training (opt-in)</a></li><li><a href="../../reference/features/desktop-ollama-install.html">Installing Ollama on this computer from the desktop app</a></li><li><a href="../../reference/features/node-net-compose-desktop-design.html">Internet tools, compose testing and desktop-style toolkits on v…</a></li><li><a href="../../reference/features/lan-discovery.html">LAN discovery</a></li><li><a href="../../reference/features/latency-optimization.html">Latency Optimization — Simple Improvements</a></li><li><a href="../../reference/features/licence-routing.html">Licence selection, detection and routing</a></li><li><a href="../../reference/features/node-linux-package.html">Linux package for the P2P-AI Node</a></li><li><a href="../../reference/features/discovery-client-access.html">Listing a gateway for users (clientaccess)</a></li><li><a href="../../reference/features/local-ci.html">Local checks without GitHub Actions (local-ci)</a></li><li><a href="../../reference/features/node-macos-package.html">macOS app for the P2P-AI Node</a></li><li><a href="../../reference/features/master-gateway-design.html">Master gateway, P2P-AI-Stuns and the opt-out (design)</a></li><li><a href="../../reference/features/master-scope-grants.html">Master scope grants (NR-13, RS-2b)</a></li><li><a href="../../reference/features/chat-media-jobs-design.html">Media generation jobs and safeguards for the chat app (design, …</a></li><li><a href="../../reference/features/media-jobs.html">Media jobs</a></li><li><a href="../../reference/features/model-catalog.html">Model catalog</a></li><li><a href="../../reference/features/gateway-api-routes.html">Model catalog, completions, embeddings, show, ps and pull (all …</a></li><li><a href="../../reference/features/nat-traversal-design.html">NAT traversal</a></li><li><a href="../../reference/features/nexus-native-lane.html">Native NEXUS lane in the Go node (NR-8)</a></li><li><a href="../../reference/features/native-reach.html">Native reach</a></li><li><a href="../../reference/features/nexus-councils.html">Network councils (ADR-038 E9c)</a></li><li><a href="../../reference/features/network-map.html">Network map</a></li><li><a href="../../reference/features/nexus-sweep-jobs.html">Network sweep jobs (ADR-038 E9a)</a></li><li><a href="../../reference/features/nexus-receipts-chat-memory.html">NEXUS answer receipts, token savings and the chat memory store …</a></li><li><a href="../../reference/features/nexus-network-runtime-plan.html">Nexus Engine as the network's runtime (plan)</a></li><li><a href="../../reference/features/nexus-engine-integration-design.html">Nexus Engine models in P2P-AI (design)</a></li><li><a href="../../reference/features/nexus-parity-gate.html">NEXUS Engine parity gate and pass list (ADR-038 E3)</a></li><li><a href="../../reference/features/nexus-swarm-grants.html">NEXUS swarm grants (ADR-038 E10, with E9d) — specification</a></li><li><a href="../../reference/features/node-approval.html">Node approval and approved hardware limits (Go gateway)</a></li><li><a href="../../reference/features/node-discovery.html">Node discovery (suggest mode) and servepublicnetwork</a></li><li><a href="../../reference/features/node-manager.html">Node Manager</a></li><li><a href="../../reference/features/node-model-disk-quota.html">Node model disk quota (maxmodeldiskgb)</a></li><li><a href="../../reference/features/node-ollama-url-policy.html">Node ollamaurl policy (SSRF defence)</a></li><li><a href="../../reference/features/node-reputation.html">Node reputation, slow start and quarantine (public nodes)</a></li><li><a href="../../reference/features/node-gateway-tls.html">Node to gateway TLS (C++ and Rust nodes)</a></li><li><a href="../../reference/features/node-workspace-sync.html">Node workspace sync (Go gateway; Go and Python nodes)</a></li><li><a href="../../reference/features/node-workspace-tools.html">Node workspace tools (Go and Python nodes, MCP host)</a></li><li><a href="../../reference/features/node-windows-hardening.html">Nodes on Windows</a></li><li><a href="../../reference/features/multi-upstream-dev-orchestrators-plan.html">Nodes serving several gateways, and Dev-Orchestrators (plan)</a></li><li><a href="../../reference/features/node-output-token-cap.html">Nodes: output-token cap (maxoutputtokens)</a></li><li><a href="../../reference/features/node-key-file.html">Nodes: owner-only identity key file (NODE-SPEC 2.1)</a></li><li><a href="../../reference/features/node-resource-admission.html">Nodes: resource admission (refuse gateway overcommit)</a></li><li><a href="../../reference/features/node-lifecycle.html">Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></li><li><a href="../../reference/features/node-command-envelopes.html">Nodes: signed command envelopes, parsed the same way in every n…</a></li><li><a href="../../reference/features/offline-security-lab-design.html">Offline security lab</a></li><li><a href="../../reference/features/offline-security-lab.html">Offline security lab</a></li><li><a href="../../reference/features/open-enrollment.html">Open enrollment (gateway side)</a></li><li><a href="../../reference/features/operator-identity-and-limits.html">Operator identity on gateway adverts, per-person caps and the r…</a></li><li><a href="../../reference/features/turn-relay.html">Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a></li><li><a href="../../reference/features/runtime-routing.html">Opt-in runtime routing</a></li><li><a href="../../reference/features/node-output-checks.html">Output checks of public nodes</a></li><li><a href="../../reference/features/p2p-ai-stuns.html">P2P-AI-Stuns: the project's own public STUN servers</a></li><li><a href="../../reference/features/p2p-web-decentralized-network.html">P2P-Web: Decentralized network admin page</a></li><li><a href="../../reference/features/peer-capabilities.html">Peer capability records and requirements routing</a></li><li><a href="../../reference/features/phase-routing.html">Phase routing</a></li><li><a href="../../reference/features/sandbox-sessions.html">Process sessions in the sandbox runner (shell-session, runner h…</a></li><li><a href="../../reference/features/project-drafts.html">Project drafts</a></li><li><a href="../../reference/features/project-memory-snapshot.html">Project memory snapshot</a></li><li><a href="../../reference/features/projects-and-workspaces.html">Projects and workspaces (Go gateway)</a></li><li><a href="../../reference/features/tool-capability-plan.html">Proposal: more public MCP tools, and getting more out of small …</a></li><li><a href="../../reference/features/public-consume.html">Public network, consume side</a></li><li><a href="../../reference/features/public-offer-auto.html">Public network, offer side</a></li><li><a href="../../reference/features/public-offer.html">Public network, offer side: joining an open hub</a></li><li><a href="../../reference/features/client-sdk-python.html">Python client library (p2pai)</a></li><li><a href="../../reference/features/python-node-reach.html">Python node</a></li><li><a href="../../reference/features/reach-rendezvous.html">Reach rendezvous</a></li><li><a href="../../reference/features/release-process.html">Release process: manual test gates and signed releases</a></li><li><a href="../../reference/features/release-products.html">Release products: the peer-node and peer-gateway archives</a></li><li><a href="../../reference/features/chat-connectors.html">Remote connectors</a></li><li><a href="../../reference/features/chat-connectors-design.html">Remote connectors and GitHub for chats and agent runs (design, …</a></li><li><a href="../../reference/features/remote-mcp-endpoint.html">Remote MCP endpoint (Go gateway)</a></li><li><a href="../../reference/features/request-tracing.html">Request tracing (OpenTelemetry, opt-in)</a></li><li><a href="../../reference/features/web-results.html">Results page</a></li><li><a href="../../reference/features/upload-sessions.html">Resumable upload sessions, quarantine and downloads (Go gateway)</a></li><li><a href="../../reference/features/retention-and-data-deletion.html">Retention and data deletion (Go gateway)</a></li><li><a href="../../reference/features/reach-portmap.html">Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a></li><li><a href="../../reference/features/routing-presets-endpoint.html">Routing presets on the gateway (NR-13, RS-2d)</a></li><li><a href="../../reference/features/sandbox-runner.html">Sandbox runner and POST /v1/runs</a></li><li><a href="../../reference/features/sandbox-workspace-tools.html">Sandbox workspace tools (exec-sandbox and git)</a></li><li><a href="../../reference/features/chat-schedules-feedback.html">Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a></li><li><a href="../../reference/features/chat-schedules-feedback-design.html" aria-current="page">Scheduled prompts and shared ratings for the chat app (design, …</a></li><li><a href="../../reference/features/admin-scopes.html">Scoped admin keys: observe and propose (NR-13, RS-2a)</a></li><li><a href="../../reference/features/settings-shares-relay.html">Settings-share relay (/v1/settings-shares)</a></li><li><a href="../../reference/features/hardware-gating.html">Setup options gated by hardware (desktop app)</a></li><li><a href="../../reference/features/gateway-replicas.html">several Go gateway replicas with attached nodes</a></li><li><a href="../../reference/features/shell-session-tools.html">Shell-session toolkit (process, sessionclose)</a></li><li><a href="../../reference/features/toolchain-manifests.html">Signed toolchain manifests</a></li><li><a href="../../reference/features/split-sessions.html">Split sessions started by the gateway</a></li><li><a href="../../reference/features/sync-fabric.html">Sync fabric building blocks (internal/syncfabric)</a></li><li><a href="../../reference/features/tandemforge-interop.html">TandemForge as a P2P-AI node (design, phase 0)</a></li><li><a href="../../reference/features/task-board.html">Task board toolkit (task-board)</a></li><li><a href="../../reference/features/test-matrix.html">testmatrix: the project's tests on every Linux environment</a></li><li><a href="../../reference/features/text-extraction-and-search.html">Text extraction and search (fs-workspace 1.1.0)</a></li><li><a href="../../reference/features/everything-bundle.html">The "everything" bundle</a></li><li><a href="../../reference/features/code-nav.html">The code-nav toolkit: finddefinition for small models</a></li><li><a href="../../reference/features/compose-broker.html">The compose broker</a></li><li><a href="../../reference/features/compose-lab.html">The compose-lab toolkit</a></li><li><a href="../../reference/features/edit-toolkit.html">The edit toolkit</a></li><li><a href="../../reference/features/egress-proxy.html">The egress proxy</a></li><li><a href="../../reference/features/offline-docs.html">The offline-docs toolkit: lookupdocs for small models</a></li><li><a href="../../reference/features/quality-toolkit.html">The quality toolkit</a></li><li><a href="../../reference/features/chat-bypass-subagents-design.html">Time-boxed approval window and run trees for the chat app (desi…</a></li><li><a href="../../reference/features/tool-bundles.html">Tool bundles for agent runs (bundle)</a></li><li><a href="../../reference/features/tool-shares.html">Tool shares</a></li><li><a href="../../reference/features/tool-score-gate.html">Tool-call scorecard as an admission gate (tool-capability item 12)</a></li><li><a href="../../reference/features/toolchain-packs.html">Toolchain packs for the built-in native sandbox (ADR-057 NB5)</a></li><li><a href="../../reference/features/probe-jobs.html">Toolchain probe jobs</a></li><li><a href="../../reference/features/toolkit-orchestration.html">Toolkit orchestration (experimental additions to the toolkit re…</a></li><li><a href="../../reference/features/chat-nexus-inspector-design.html">Turn inspector, token savings, memory and add-to-answer for the…</a></li><li><a href="../../reference/features/client-sdk-typescript.html">TypeScript client library (p2pai-client)</a></li><li><a href="../../reference/features/gateway-universal-accounts.html">Universal account sign-in at the Go gateway (ADR-030 phase A2a)</a></li><li><a href="../../reference/features/universal-accounts-design.html">Universal accounts on the gateway of gateways (design, ADR-030)</a></li><li><a href="../../reference/features/universal-sandbox-and-flows-design.html">Universal sandbox, per-OS copies and the project flow file (des…</a></li><li><a href="../../reference/features/volunteer-relay.html">Volunteer relays</a></li><li><a href="../../reference/features/decentralized-web.html">Web app (decentralized/web)</a></li><li><a href="../../reference/features/content-security-policy.html">Web app: Content-Security-Policy with per-request nonces</a></li><li><a href="../../reference/features/onboarding.html">Web app: Getting started page (guided onboarding)</a></li><li><a href="../../reference/features/health-endpoints.html">Web app: liveness and inference readiness</a></li><li><a href="../../reference/features/password-hashing.html">Web app: password hashing (Argon2id evaluation and migration)</a></li><li><a href="../../reference/features/per-user-gateway-keys.html">Web app: per-user gateway keys</a></li><li><a href="../../reference/features/project-instructions.html">Web app: project instructions on the OpenAI- and Ollama-compati…</a></li><li><a href="../../reference/features/support-page.html">Web app: public "Support the network" page</a></li><li><a href="../../reference/features/mfa.html">Web app: two-factor authentication (authenticator app, passkeys…</a></li><li><a href="../../reference/features/web-browse.html">Web browse on a volunteer node</a></li><li><a href="../../reference/features/web-fetch.html">Web fetch on a volunteer node</a></li><li><a href="../../reference/features/web-search.html">Web search and documentation lookup (websearch, docslookup)</a></li><li><a href="../../reference/features/native-web-tools.html">Web tools on native nodes (ADR-057 NB7)</a></li><li><a href="../../reference/features/web-account-sign-in.html">Website: sign in with a P2P-AI account (ADR-030 phase A3, web)</a></li><li><a href="../../reference/features/network-capabilities-brainstorm.html">What else the P2P-AI network could do (brainstorm)</a></li><li><a href="../../reference/features/node-windows-installer.html">Windows installer for the P2P-AI Node</a></li><li><a href="../../reference/features/volunteer-windows-vm.html">Windows VM for the all-in-one volunteer stack (setup.sh --windows)</a></li><li><a href="../../reference/features/workspace-snapshots.html">Workspace snapshots</a></li></ul></details>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>Scheduled prompts and shared ratings for the chat app (design, ADR-059)</span></p>
+<article class="content prose">
+<h1 id="scheduled-prompts-and-shared-ratings-for-the-chat-app-design-adr-059">Scheduled prompts and shared ratings for the chat app (design, ADR-059)</h1>
+<p>Status: <strong>accepted</strong> (2026-12-07; S1-S5 answered by the maintainer). Gateway phases SF1 and SF2 are <strong>built</strong>
+(2026-12-07): see the guide <a href="chat-schedules-feedback.html">chat-schedules-feedback.md</a>. SF3 (chat app) follows. It is the gateway part of the P2P-AI-Private chat
+frontend phase PRV-23l (plan items H1 &quot;scheduled prompts and recurring tasks with results in a chat&quot; and C8 &quot;share
+thumbs ratings, opt-in&quot;). Building starts after the maintainer approves this page and <a href="../project/decisions.html">ADR-059</a> and
+answers the choices in section 9. Until then the recommended answer is shown as the planned behaviour.</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>Two things the chat app cannot do without the gateway:</p>
+<ul>
+<li><strong>Scheduled prompts (H1).</strong> &quot;Every weekday at 08:00, summarize the open issues&quot;, &quot;every Monday, draft a status
+note&quot;. The browser is not running when the time comes, so the gateway must hold the prompt, run it at the time and
+keep the answer until the person opens the app. Chats themselves stay in the browser's encrypted vault (PRV-23a);
+the gateway never gets chat history.</li>
+<li><strong>Shared ratings (C8).</strong> Thumbs up or down under an answer stay on the device today. An operator who wants to know
+which models answer well needs the ratings, but only from people who opted in, and without their text.</li>
+</ul>
+<p>What it solves: recurring work without keeping a tab open, and model-quality signals for operators, with the same
+privacy rules as the rest of the chat (text stays out of logs, nothing reaches volunteers unasked).</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/f43b14892fb20ec3-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/f43b14892fb20ec3-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/f43b14892fb20ec3-light.svg" title="Open the diagram at full size"><img src="../../diagrams/f43b14892fb20ec3-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<h3 id="21-schedules-h1">2.1 Schedules (H1)</h3>
+<ul>
+<li><strong>Off by default:</strong> <code>GATEWAY_SCHEDULES=on</code> plus <code>GATEWAY_SCHEDULE_KEY_FILE</code> (32-byte AES-256-GCM key, its own file:
+not the connector or node key, NIST SP 800-57 key separation). Without the key file the gateway refuses to start
+with schedules on (fail closed).</li>
+<li><strong>What runs (S1, answered):</strong> by default one Ask prompt: the stored prompt, optional instructions, model and the
+chat's run settings (the same checked fields as <code>/v1/chat/completions</code>), no tools, no files. Two opt-in kinds:
+<ul>
+<li><code>plan</code>: a read-only agent run on a project (the key needs a role there); writes are refused, not asked.</li>
+<li><code>auto</code>: an agent run that may change project files unattended. SECURITY-WARNING (OWASP LLM06): needs
+<code>GATEWAY_SCHEDULE_AUTO=on</code>, the project owner's per-project opt-in, and every write passes the Autopilot guard
+(<code>missions_approve_guard.go</code>: CI files, VCS internals, keys, <code>.env</code>, credential-like content go to a person
+and the run waits); <code>net</code> and connector calls are never approved unattended; every change is logged and shown
+in the schedule's inbox with the run's checkpoint, so it can be reviewed and rolled back.</li>
+</ul>
+</li>
+<li><strong>Repeat (S3):</strong> <code>hourly</code> (minute), <code>daily</code> (HH:MM), <code>weekdays</code> (HH:MM), <code>weekly</code> (days + HH:MM), in an IANA time
+zone the browser reports (Go <code>time/tzdata</code> embedded so every zone resolves the same way). Minimum gap 1 hour.
+<code>once_at</code> for a single future run. S3 (answered): also <code>cron</code>, a standard 5-field expression (minute, hour,
+day of month, month, day of week; numbers, <code>*</code>, <code>,</code>, <code>-</code>, <code>/</code> and three-letter names only, at most 120
+characters, no seconds field, no <code>@</code> macros), parsed by the gateway's own small parser (no third-party code);
+the next 24 run times are computed when it is saved and any two closer than 1 hour refuse it (CWE-20, CWE-770).</li>
+<li><strong>Caps (fail closed, CWE-770):</strong> 20 schedules per key, 1,000 per gateway, prompt + instructions 16 KiB, answer
+<code>num_predict</code> at most 4,096, inbox 50 answers or 2 MiB per schedule (oldest dropped first), answers kept 30 days,
+the key's monthly token cap applies, and a daily token cap per key for scheduled runs
+(<code>GATEWAY_SCHEDULE_TOKENS_PER_DAY</code>, default 200,000).</li>
+<li><strong>Every run re-checks</strong> the key (revoked or expired key pauses the schedule), its model list and the switch
+(NIST AC-2, CWE-613). An admin kill switch pauses every schedule.</li>
+<li><strong>Missed runs:</strong> after downtime a schedule runs at most once for all the times it missed, marked <code>late</code>; it never
+bursts. A run that fails is retried once after 5 minutes, then recorded as <code>failed</code> in the inbox.</li>
+<li><strong>Where it runs (S4):</strong> unattended prompts go to trusted or private nodes by default (<code>trust: &quot;trusted&quot;</code>); the
+person can choose <code>own</code> (private nodes only), <code>key</code> (the key's normal trust level; S4 answered) or, after a
+warning in the app, <code>any</code>.</li>
+<li><strong>Storage (S2, answered):</strong> one owner-only file per key under <code>GATEWAY_WORKSPACE_DIR/schedules/</code> (0600, atomic writes).
+Prompt, instructions and answers are sealed with AES-256-GCM, a random 96-bit nonce per seal and additional data =
+key id + schedule id + field name, so a sealed field cannot be moved to another key or schedule (CWE-311, CWE-354).
+Times, model name, repeat rule and counters are clear text for the scheduler. Operator option
+<code>GATEWAY_SCHEDULE_PLAIN=on</code> (SECURITY-WARNING: prompts and answers readable on disk and in backups, CWE-312) skips
+the key file; the gateway logs a warning at every start.</li>
+</ul>
+<h3 id="22-routes">2.2 Routes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Who</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/schedules</code></td>
+<td>key holder</td>
+<td>create; answers the schedule with <code>next_run</code></td>
+</tr>
+<tr>
+<td><code>GET /v1/schedules</code></td>
+<td>key holder</td>
+<td>own schedules (prompt included, unsealed for the owner)</td>
+</tr>
+<tr>
+<td><code>GET/PATCH/DELETE /v1/schedules/{id}</code></td>
+<td>owner</td>
+<td>read, pause/resume/change, delete (also deletes the inbox)</td>
+</tr>
+<tr>
+<td><code>POST /v1/schedules/{id}/run</code></td>
+<td>owner</td>
+<td>run now (counts toward the caps)</td>
+</tr>
+<tr>
+<td><code>GET /v1/schedules/{id}/results</code></td>
+<td>owner</td>
+<td>the inbox, newest first, <code>?after=</code> for paging</td>
+</tr>
+<tr>
+<td><code>DELETE /v1/schedules/{id}/results/{rid}</code></td>
+<td>owner</td>
+<td>remove one answer after the app saved it</td>
+</tr>
+<tr>
+<td><code>GET /v1/admin/schedules/stats</code></td>
+<td>admin</td>
+<td>counts and states only, never prompt or answer text</td>
+</tr>
+<tr>
+<td><code>POST /v1/admin/schedules/pause-all</code></td>
+<td>admin</td>
+<td>kill switch</td>
+</tr>
+</tbody>
+</table></div>
+<p>Another key's schedule answers 404 (not 403), so ids cannot be probed (CWE-639).</p>
+<h3 id="23-ratings-c8">2.3 Ratings (C8)</h3>
+<ul>
+<li><strong>Off by default:</strong> <code>GATEWAY_FEEDBACK=on</code>; the app sends nothing until the person turns on &quot;Share my ratings&quot; in
+Environment (opt-in per browser, plan rule C8).</li>
+<li><code>POST /v1/feedback {job, rating: &quot;up&quot;|&quot;down&quot;, reason?}</code>: <code>job</code> must be a job of this key that finished in the last
+7 days (the gateway's job record, so ratings cannot be made up for other people's answers). <code>reason</code> is one of a
+closed list: <code>wrong</code>, <code>unhelpful</code>, <code>unsafe</code>, <code>slow</code>, <code>formatting</code>, <code>other</code>. One rating per job;
+a second one replaces the first.</li>
+<li>Stored: job id, model, engine, node trust level, rating, reason, UTC day. Not stored: prompt, answer, key id (a
+salted hash per key is kept only to de-duplicate), node id. Kept 90 days.</li>
+<li><code>GET /v1/admin/feedback/stats?model=&amp;days=</code>: per model and engine: up, down, reasons, over days. By default
+ratings never change node reputation or routing.</li>
+<li>S5 (answered) opt-in comment: <code>GATEWAY_FEEDBACK_COMMENTS=on</code> and the person ticks &quot;include a comment&quot;: at most 280
+characters, control characters stripped, key, e-mail, IP and URL-query shapes redacted before storing (CWE-532,
+CWE-359), kept 90 days like the rating.</li>
+<li>S5 (answered) opt-in reputation feed: <code>GATEWAY_FEEDBACK_REPUTATION=on</code>: a <code>down</code> with reason <code>wrong</code> or <code>unsafe</code>
+is a small bad mark (weight 1, a third of a failure) against the public node that served the job, at most once per
+key and node per day, and only once 3 different keys did so within 7 days; never against trusted or private nodes;
+<code>up</code> never raises a level (reputation.go rules). With the feed on, the serving node's id is kept with the rating for 7 days
+for this count only, then removed; it is never shown in stats.</li>
+</ul>
+<h3 id="24-chat-app-p2p-ai-private-after-the-gateway">2.4 Chat app (P2P-AI-Private, after the gateway)</h3>
+<ul>
+<li><strong>Schedules</strong> view: &quot;Schedule this prompt&quot; from the composer (copies the draft, model, instructions and run
+settings), a repeat picker, the list with next run, Pause/Resume, Run now, Delete (second click).</li>
+<li><strong>Inbox:</strong> new answers show a count on the rail chip; <strong>Open in a chat</strong> copies the answer into a new local chat in
+the encrypted vault, then deletes it on the gateway.</li>
+<li>The app says plainly that a scheduled prompt is stored on this gateway (sealed) and runs without the person.</li>
+<li><strong>Share my ratings</strong> switch in Environment (off by default); a thumbs click then also sends <code>POST /v1/feedback</code>.</li>
+</ul>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prompts or answers read from the gateway's disk</td>
+<td>Sealed with AES-256-GCM, own key file, per-field additional data; files 0600, atomic writes</td>
+<td>CWE-311, CWE-354, NIST SC-28, SP 800-38D</td>
+</tr>
+<tr>
+<td>A schedule running after its key is revoked</td>
+<td>Every run re-checks the key, model list, switch and caps; paused otherwise</td>
+<td>NIST AC-2, CWE-613</td>
+</tr>
+<tr>
+<td>Runaway cost or load</td>
+<td>Per key and per gateway counts, 1 hour minimum gap, daily token cap, answer length cap, no burst after downtime</td>
+<td>CWE-770, CWE-400</td>
+</tr>
+<tr>
+<td>Unattended prompts on strangers' computers</td>
+<td>Trusted or private nodes by default; <code>any</code> only after a warning</td>
+<td>NIST AC-4, CWE-359</td>
+</tr>
+<tr>
+<td>Unattended changes</td>
+<td>Ask prompts by default; Plan read-only; Auto only behind <code>GATEWAY_SCHEDULE_AUTO</code>, the owner's per-project opt-in and the Autopilot guard; <code>net</code> and connector calls never unattended</td>
+<td>OWASP LLM06, NIST AC-6</td>
+</tr>
+<tr>
+<td>Cron strings used to flood or stall</td>
+<td>Own 5-field parser, closed character set, 120 characters, 1 hour minimum between computed runs</td>
+<td>CWE-20, CWE-1333, CWE-770</td>
+</tr>
+<tr>
+<td>Reading or probing another key's schedules</td>
+<td>Owner check on every route; unknown or foreign ids answer 404</td>
+<td>CWE-639, OWASP API1</td>
+</tr>
+<tr>
+<td>Prompt text in logs</td>
+<td>Logs and admin stats carry ids, counts and states only</td>
+<td>CWE-532, NIST AU-9</td>
+</tr>
+<tr>
+<td>Fake or flooding ratings</td>
+<td>Only the key's own finished jobs, one rating per job, 7-day window, rate limit per key</td>
+<td>CWE-20, CWE-799</td>
+</tr>
+<tr>
+<td>Ratings revealing people</td>
+<td>Opt-in; no text, no key id (salted hash only for de-duplication), no node id; 90-day retention</td>
+<td>CWE-359, NIST PT-2 (privacy)</td>
+</tr>
+<tr>
+<td>Ratings steering traffic</td>
+<td>Off by default; opt-in feed only for <code>down</code> with <code>wrong</code>/<code>unsafe</code>, small weight, 3 distinct keys in 7 days, once per key and node per day, public nodes only, never raises a level</td>
+<td>CWE-799, NIST SI-10</td>
+</tr>
+<tr>
+<td>Comments carrying personal data</td>
+<td>Off by default, 280 characters, redacted before storing, 90-day retention</td>
+<td>CWE-359, CWE-532</td>
+</tr>
+<tr>
+<td>Time-zone tricks</td>
+<td>Zone names from the embedded IANA database only; unknown names refused</td>
+<td>CWE-20</td>
+</tr>
+</tbody>
+</table></div>
+<p>Formal compliance needs an assessment; following these controls does not by itself make the gateway compliant.</p>
+<h2 id="4-how-to-use-it-when-built">4. How to use it (when built)</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Operator</span>
+<span class="hljs-built_in">head</span> -c 32 /dev/urandom &gt; /etc/p2p-ai/schedule.key &amp;&amp; <span class="hljs-built_in">chmod</span> 600 /etc/p2p-ai/schedule.key
+<span class="hljs-built_in">export</span> GATEWAY_SCHEDULES=on GATEWAY_SCHEDULE_KEY_FILE=/etc/p2p-ai/schedule.key
+<span class="hljs-built_in">export</span> GATEWAY_FEEDBACK=on            <span class="hljs-comment"># optional</span>
+<span class="hljs-comment"># Person (any HTTP client; the chat app does the same)</span>
+curl -sS -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_API_KEY</span>&quot;</span> -H <span class="hljs-string">&#x27;content-type: application/json&#x27;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;prompt&quot;:&quot;Summarize what changed in Go this week.&quot;,&quot;model&quot;:&quot;qwen2.5:7b&quot;,&quot;repeat&quot;:{&quot;kind&quot;:&quot;weekly&quot;,&quot;days&quot;:[&quot;mon&quot;],&quot;at&quot;:&quot;08:00&quot;,&quot;tz&quot;:&quot;America/New_York&quot;}}&#x27;</span> \
+  https://gateway.example/v1/schedules</code></pre></div>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>Go standard library only (<code>crypto/aes</code>, <code>crypto/cipher</code>, <code>time</code>, <code>time/tzdata</code>). No new third-party code; nothing
+to check for CVEs beyond the Go toolchain (<code>govulncheck</code> runs with each build phase).</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li>The gateway holds scheduled prompts and their answers (sealed). A gateway that is fully compromised while running
+can read them; the key file and the data must be on separate backups.</li>
+<li>Times are best effort to the minute; a busy network can delay a run.</li>
+<li>Answers wait on the gateway until the app saves them; a person who never opens the app loses them after 30 days.</li>
+<li>Ratings are a weak signal: a few people can sway a small model's numbers. They are shown with their counts.</li>
+</ul>
+<h2 id="7-phases">7. Phases</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>What</th>
+<th>Repo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SF1</td>
+<td>Schedule store (sealed), routes, scheduler loop, caps, kill switch, audit lines</td>
+<td>P2P-AI</td>
+</tr>
+<tr>
+<td>SF2</td>
+<td>Feedback route, admin stats, retention</td>
+<td>P2P-AI</td>
+</tr>
+<tr>
+<td>SF3</td>
+<td>Chat app Schedules view, inbox, &quot;Schedule this prompt&quot;, &quot;Share my ratings&quot; (PRV-23l part 2)</td>
+<td>P2P-AI-Private</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-troubleshooting-planned-messages">8. Troubleshooting (planned messages)</h2>
+<ul>
+<li><code>schedules are off on this gateway</code>: the operator has not set <code>GATEWAY_SCHEDULES</code>.</li>
+<li><code>too many schedules for this key</code>: delete one or ask the operator for a higher cap.</li>
+<li><code>schedule paused: key no longer valid</code>: sign in with a valid key and resume.</li>
+<li><code>ratings are off on this gateway</code>: the operator has not set <code>GATEWAY_FEEDBACK</code>; ratings stay on the device.</li>
+</ul>
+<h2 id="9-choices-all-answered-2026-12-07">9. Choices (all answered 2026-12-07)</h2>
+<ul>
+<li><strong>S1 what a schedule may run:</strong> ANSWERED 2026-12-07 (&quot;A, but also give support for B and C&quot;): Ask prompts by
+default; read-only Plan runs and Auto runs as opt-in kinds (section 2.1).</li>
+<li><strong>S2 how prompts and answers are stored:</strong> ANSWERED 2026-12-07 (&quot;A but include ability to go with B&quot;): sealed
+by default; <code>GATEWAY_SCHEDULE_PLAIN=on</code> stores owner-only plain files instead, with a startup warning.</li>
+<li><strong>S3 how times are written:</strong> ANSWERED 2026-12-07 (&quot;A but include support for B and C&quot;): simple repeat rules
+by default, plus standard cron expressions for advanced use (section 2.1).</li>
+<li><strong>S4 where unattended prompts run:</strong> ANSWERED 2026-12-07 (&quot;A but include support for B as well&quot;): trusted or
+private nodes by default, with <code>own</code>, <code>any</code> (after a warning) and <code>key</code> (the key's normal trust level) as options.</li>
+<li><strong>S5 what a rating holds:</strong> ANSWERED 2026-12-07 (&quot;A but include support for B and C as well&quot;): thumbs plus a
+reason by default; an optional comment and a reputation feed as opt-ins (section 2.3).</li>
+</ul>
+<h2 id="10-sources">10. Sources</h2>
+<ul>
+<li>P2P-AI-Private chat plan, items H1 and C8 (<code>docs/features/chat-frontend-plan.md</code>).</li>
+<li>Missions engine (ADR-022 slice X3): re-authorization each cycle and caps, reused here.</li>
+<li>Connector token store (ADR-058 CN1): sealing pattern reused with its own key.</li>
+<li>NIST SP 800-38D (GCM), SP 800-57 (key separation).</li>
+</ul>
+<h2 id="11-test-evidence">11. Test evidence</h2>
+<p>SF1 and SF2: the <code>gateway-schedules</code> runs of 2026-12-07 under <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/tree/main/HistoryTest/runs" rel="noopener noreferrer" class="src-link">HistoryTest/runs</a> (listed in
+the guide, <a href="chat-schedules-feedback.html">chat-schedules-feedback.md</a> section 8).</p>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/chat-schedules-feedback-design.md"><code>docs/features/chat-schedules-feedback-design.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/chat-schedules-feedback.html"><span>Previous</span>Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a><a class="pager-next" href="../../reference/features/admin-scopes.html"><span>Next</span>Scoped admin keys: observe and propose (NR-13, RS-2a)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#21-schedules-h1">2.1 Schedules (H1)</a></li><li class="toc-l3"><a href="#22-routes">2.2 Routes</a></li><li class="toc-l3"><a href="#23-ratings-c8">2.3 Ratings (C8)</a></li><li class="toc-l3"><a href="#24-chat-app-p2p-ai-private-after-the-gateway">2.4 Chat app (P2P-AI-Private, after the gateway)</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it-when-built">4. How to use it (when built)</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-phases">7. Phases</a></li><li class="toc-l2"><a href="#8-troubleshooting-planned-messages">8. Troubleshooting (planned messages)</a></li><li class="toc-l2"><a href="#9-choices-all-answered-2026-12-07">9. Choices (all answered 2026-12-07)</a></li><li class="toc-l2"><a href="#10-sources">10. Sources</a></li><li class="toc-l2"><a href="#11-test-evidence">11. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

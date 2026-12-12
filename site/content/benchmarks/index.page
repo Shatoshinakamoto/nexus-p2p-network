@@ -10,7 +10,7 @@ layout: wide
 Every chart, table, and run verdict below is parsed straight from archived JSON/JSONL benchmark artifacts inside `HistoryTest/runs/` at commit `{{build.commit}}` ({{build.date}}). Nothing is fabricated, extrapolated, or silently hidden — runs marked with `INVALID.md` remain visible and explicitly labelled `invalid`.
 
 :::plain In plain English
-Benchmarks answer a simple question: **how fast does real hardware run real models under P2P-AI and TandemForge?** Below you can compare AMD RX 7900 XT GPU execution against Ryzen 9 5900X CPU-only execution on the exact same `qwen2.5-coder:7b` checkpoint (`num_ctx=8192`, prompt-cache reuse prevented), inspect memory footprints, and browse every archived benchmark and performance snapshot in the repository.
+Benchmarks answer a simple question: **how fast does real hardware run real models under NEXUS P2P Network and TandemForge?** Below you can compare AMD RX 7900 XT GPU execution against Ryzen 9 5900X CPU-only execution on the exact same `qwen2.5-coder:7b` checkpoint (`num_ctx=8192`, prompt-cache reuse prevented), inspect memory footprints, and browse every archived benchmark and performance snapshot in the repository.
 :::
 
 <div class="stats">

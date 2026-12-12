@@ -8,6 +8,7 @@ import { open } from "@/lib/http";
 import { config } from "@/lib/config";
 import { ApiError } from "@/lib/errors";
 import { STATE_COOKIE, finishLogin } from "@/lib/universal-accounts";
+import { logError } from "@/lib/log";
 
 const CODES = new Set(["accounts_off", "account_cancelled", "account_state", "account_refused", "account_password_change", "account_disabled", "account_email_taken", "accounts_unreachable", "accounts_bad_answer"]);
 
@@ -25,7 +26,7 @@ export const GET = open(async (req) => {
     return back(created ? "/app/welcome" : "/app", [clear, ...cookieHeaders(token, csrf)]);
   } catch (e) {
     const code = e instanceof ApiError && CODES.has(e.code) ? e.code : "account_failed";
-    if (!(e instanceof ApiError)) console.error("[universal-accounts] callback failed", e instanceof Error ? e.message : "error");
+    if (!(e instanceof ApiError)) logError("[universal-accounts] callback failed", e instanceof Error ? e.message : "error");
     return back(`/login?account_error=${code}`, [clear]);
   }
 }, 20, "account-callback");

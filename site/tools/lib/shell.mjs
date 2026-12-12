@@ -39,7 +39,7 @@ const ICON = {
   search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   theme: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-  logo: '<svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg>',
+  logo: (root) => `<img src="${escAttr(root)}assets/logo.png" alt="" width="28" height="28" class="logo-mark">`,
 };
 
 /**
@@ -95,9 +95,10 @@ export function renderPage(page, site, groups) {
     (page.next ? `<a class="pager-next" href="${escAttr(root + page.next.url)}"><span>Next</span>${esc(page.next.title)}</a>` : '<span></span>') +
     `</nav>` : '';
   const source = page.source
-    ? `<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="${escAttr(`${site.repo}/blob/main/${page.source}`)}"><code>${esc(page.source)}</code></a> in the P2P-AI repository.</p>`
+    ? `<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="${escAttr(`${site.repo}/blob/main/${page.source}`)}"><code>${esc(page.source)}</code></a> in the NEXUS P2P Network repository.</p>`
     : '';
   const title = page.url === 'index.html' ? `${site.name}: ${page.title}` : `${page.title} · ${site.name}`;
+  const logoHtml = ICON.logo(root);
 
   return `<!doctype html>
 <html lang="en" data-theme="dark" data-layout="${escAttr(page.layout)}">
@@ -111,7 +112,8 @@ export function renderPage(page, site, groups) {
 <meta property="og:title" content="${escAttr(page.title)}">
 <meta property="og:description" content="${escAttr(page.description || site.description)}">
 <meta property="og:type" content="website">
-<link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${root}favicon.png" type="image/png">
+<link rel="icon" href="${root}favicon.ico" sizes="any">
 <link rel="stylesheet" href="${root}assets/site.css">
 <script src="${root}assets/theme.js"></script>
 </head>
@@ -119,7 +121,7 @@ export function renderPage(page, site, groups) {
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="${root}index.html">${ICON.logo}<span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="${root}index.html">${logoHtml}<span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu">${ICON.menu}</button>
     <nav class="primary" id="primary" aria-label="Primary">${nav}</nav>
     <div class="top-tools">
@@ -144,12 +146,13 @@ ${tocHtml}
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand">${ICON.logo} P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand">${logoHtml} NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="${root}roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="${root}learn/index.html">Architecture guides</a><a href="${root}tutorials/index.html">Tutorials</a><a href="${root}examples/index.html">Examples</a><a href="${root}lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="${root}api/index.html">HTTP API overview</a><a href="${root}api/gateway.html">Gateway API</a><a href="${root}api/accounts.html">Accounts API</a><a href="${root}api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="${root}benchmarks/index.html">Benchmarks</a><a href="${root}test-history/index.html">TestHistory archive</a><a href="${root}reference/index.html">Reference docs</a><a href="${root}roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="${root}benchmarks/index.html">Benchmarks</a><a href="${root}test-history/index.html">TestHistory archive</a><a href="${root}reference/index.html">Reference docs</a><a href="${root}roadmap/index.html">Roadmap</a><a href="${root}gallery/index.html">Screenshots</a><a href="${root}learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

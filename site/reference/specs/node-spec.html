@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P2P-AI-Nodes — Node Specification v0.1 · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>P2P-AI-Nodes — Node Specification v0.1 · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="P2P-AI-Nodes — Node Specification v0.1">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (31)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -132,6 +133,17 @@ cannot make it spin, and must cut a held request short when shutdown begins. A g
 held request as departed: no new work until its next heartbeat, and work waiting for it fails over (the Go gateway
 does). Gateways that do not know <code>wait_ms</code> ignore it and answer at once without <code>held</code>; nodes that do not send it are
 never held. Both keep the old behaviour.</p>
+<p><strong>Engine demand</strong> (optional; added 2026-12-07, NR-7). A Go gateway adds <code>engine_demand: {ollama, nexus}</code> (shares in
+[0, 1], rounded to 0.01) to the heartbeat answer of a node whose native NEXUS models it routes. A dual-engine node
+uses it to weigh its slot split and then sends <code>slots</code> on its <code>ollama</code> and <code>nexus-native</code> lanes; it refuses a
+run_inference over an engine's slots as <code>resource_exhausted</code>. Nodes that do not know the field ignore it
+(<a href="../features/dual-engine-slot-split.html">dual-engine-slot-split.md</a>).</p>
+<p><strong>Dev-Orchestrator slot state</strong> (optional; added 2026-12-06, ADR-039 M3d). A Dev-Orchestrator (a Go gateway with
+<code>GATEWAY_ROLE=dev-orchestrator</code>) adds <code>orchestrator_slot: {state, pool, tools}</code> to the heartbeat answer of a node that
+signed in without the enrollment token: <code>state</code> is <code>held</code>, <code>measuring</code> or <code>standby</code>, <code>pool</code> the model pool place held
+(<code>&quot;&quot;</code> = none) and <code>tools</code> the sandbox OSes it holds tools places for. It is informational; nodes that do not know it
+ignore it. A slot that ends is signalled by the session ending (HTTP 401), after which the node signs in again
+(<a href="../features/dev-orchestrator.html">dev-orchestrator.md</a>).</p>
 <p><strong>Heartbeats while busy</strong> (added 2026-11-17 after the first real-model load runs, where nodes' heartbeats came about
 20 s late while a model ran and the gateway failed their jobs). A node SHOULD keep heartbeating on schedule while it runs
 jobs: reads of the backend's status (Ollama <code>/api/tags</code>, <code>/api/ps</code>) on the heartbeat loop and in the policy check before
@@ -158,6 +170,12 @@ The node refuses to proceed if <code>gateway_id</code> ≠ configured <code>gate
 <code>limits</code> (all five nodes since 2026-11-15) are the node's own section 7 limits as whole numbers. The Go gateway sends no
 more jobs than they allow (in flight, and a mirror of the token bucket), so a node is rarely handed work it must refuse;
 the node still enforces its own limits whatever the gateway does.
+Optional model sizes (Go node, added 2026-12-06, ADR-039 M3): each <code>loaded</code> entry (capabilities and heartbeat
+<code>status.loaded</code>) may carry <code>params_b</code>, the model's size in billions of parameters as the node's own backend reports it
+(<code>/api/show</code>: <code>general.parameter_count</code>, else <code>details.parameter_size</code>), and the capabilities may carry
+<code>model_class: {model, params_b, class}</code> for the biggest one (<code>class</code> small &lt; 30B, medium &lt; 600B, big). The node works
+these out itself, so its owner sets no class. A gateway uses them only to choose a Dev-Orchestrator slot pool and
+measures the class before using the slot; older gateways ignore them.
 Optional <code>platform</code>: the capability record v1 read from <code>platform_file</code> (section 10), sent unchanged. The Go gateway
 validates it field by field and uses it only as a routing hint (<code>docs/features/peer-capabilities.md</code>).
 Optional <code>sandbox</code> (all five nodes, when <code>sandbox_socket</code> is set and the runner answers): the runner's own
@@ -189,11 +207,17 @@ it is the universal sandbox container. The Go gateway places a project's univers
 other copy there. Any other value, or the field on a runner that is not a Linux container, makes the record invalid.
 Optional <code>features</code> (since 2026-11-12): node-level features outside the sandbox. <code>embed_v1</code> means the node answers the
 <code>embed</code> command (section 3.2); a gateway sends <code>embed</code> only to a node that lists it. <code>model_info_v1</code> (since
-2026-11-12; all five nodes) means the node answers <code>model_info</code> (section 3.2, &quot;Model metadata&quot;).
+2026-11-12; all five nodes) means the node answers <code>model_info</code> (section 3.2, &quot;Model metadata&quot;). <code>licence_pool_v1</code>
+(Go node, since 2026-12-06, LIC-10b) means the node runs a <code>run_inference</code> body that carries <code>licence_pool</code>
+(section 3.2) without the listed model parts; it is listed only while the node's engine is a forced NEXUS proxy that
+lists the same feature, and may appear or go with the next capabilities update.
 <strong>WorkerStatus</strong>: <code>{cpu_util_pct, gpu_util_pct, temperature_c, vram_free_bytes, loaded:[…], active_jobs}</code>.
 Optional <code>net</code> (Go node, when <code>web_socket</code> is set, the web runner answers and it reports <code>network: &quot;internal&quot;</code>): the
 runner's own <code>GET /v1/web/info</code> record <code>{version, network, tools[&quot;web_fetch&quot;], limits{max_url_bytes, max_body_bytes, max_text_bytes, max_links, max_redirects, timeout_s, max_concurrent}}</code>, sent unchanged. A runner that reports any
-other network (it has a route of its own to the outside) is not advertised (<code>docs/features/web-fetch.md</code>).
+other network (it has a route of its own to the outside) is not advertised (<code>docs/features/web-fetch.md</code>), with one
+exception (2026-12-07, ADR-057 NB7): <code>network: &quot;unconfined&quot;</code> (the desktop's unsandboxed native web runner) is
+advertised when the node's config has <code>web_allow_unconfined: true</code> (requires <code>web_socket</code>), and a gateway uses it
+only with <code>GATEWAY_NET_ACCEPT_UNCONFINED=true</code> (<code>docs/features/native-web-tools.md</code>).
 Optional <code>compose</code> (Go node, since 2026-11-12, when <code>compose_socket</code> is set and the compose broker reports
 <code>network: &quot;none&quot;</code> and <code>engine.ok: true</code>): the broker's own <code>GET /v1/compose/info</code> record <code>{version, network, tools[&quot;compose_up_test&quot;], engine{ok, version, api_version, min_version}, limits{...}, registries[]}</code>, sent unchanged
 (<code>docs/commands/p2pcompose.md</code>). A broker with a network or without a usable engine is not advertised.</p>
@@ -222,7 +246,9 @@ hex is case-insensitive, so <code>A1B2…</code> and <code>a1b2…</code> are th
 <p><code>{command_id, type, &lt;body&gt;}</code> where type is one of (closed set — the node itself never runs a shell, a program or a
 file operation for a command):
 <code>load_model{model:{name,digest}}</code>, <code>unload_model{digest}</code>,
-<code>run_inference{job_id, model_digest, prompt | prompt_gzip_b64, options{max_tokens,temperature,context_tokens}, messages?, tools?, format?, files?[{name, gzip_b64, sha256}], origin?, gateway_request_id?}</code> (section 12),
+<code>run_inference{job_id, model_digest, prompt | prompt_gzip_b64, options{max_tokens,temperature,context_tokens, top_p?,top_k?,seed?,stop?}, messages?, tools?, format?, think?, files?[{name, gzip_b64, sha256}], origin?, gateway_request_id?}</code> (section 12; <code>top_p</code> 0..1, <code>top_k</code> integer 0..1000, <code>seed</code> integer |seed| &lt;= 2^53, <code>stop</code> up to
+16 strings of at most 200 bytes, <code>think</code> a boolean; added 2026-12-07, Go node: a value out of range is left out, never
+passed to the backend; nodes that do not know a field ignore it),
 <code>cancel_job{job_id}</code>, <code>health_check{}</code>,
 <code>run_job{job_id, wall_s, steps[{argv[], cwd?, timeout_s?}], files?[{name, gzip_b64, sha256}], inputs?[{path, sha256, bytes, file_id}], input_grant?, env?{}, collect?[], stop_on_failure?, origin?}</code>, <code>cancel_run{job_id}</code>,
 <code>eval_job{job_id, model_digest, tasks[{id, prompt}], max_tokens}</code> (idle work, section 10; all five nodes).
@@ -232,6 +258,8 @@ file operation for a command):
 <code>embed{request_id, model_digest, input[], truncate?, dimensions?, options?{context_tokens}, origin?}</code> (all five
 nodes; below).
 <code>model_info{request_id, model_digest, origin?}</code> (all five nodes, since 2026-11-12; below).
+<code>media_job{job_id, kind, prompt, width?, height?, steps?, seed?, speed?, duration_s?, consent_id?, origin?}</code> (Go node
+only, since 2026-12-07, ADR-062; below).
 <code>session_open{session_id, wall_s?, idle_s?, files?, inputs?, input_grant?, env?, workspace?, origin?}</code> and
 <code>session_op{session_id, op, proc_id?, argv?, cwd?, timeout_s?, data?, close_stdin?, offset?, max_bytes?, wait_ms?, origin?}</code>
 (process sessions; Go and Python nodes; below).
@@ -265,6 +293,25 @@ one vector per input, equal lengths 1-65536 and finite values that fit a float32
 <code>command_result{ok:true, embed:{dims, vectors_b64[], prompt_eval_count}}</code>: one standard base64 string of <code>dims</code>
 little-endian float32 values per input, in input order. Error messages are fixed and never echo the text or the
 backend's error (CWE-209, CWE-532).</p>
+<p>Media jobs (<code>media_job</code>; Go node only, added 2026-12-07, ADR-062 MJ1): a picture, speech or music file made by the
+node's local NEXUS runtime (native lane). Off unless node.json lists <code>media_kinds</code>; the node then sends capabilities
+<code>media{v:1, kinds[], signing_key{alg:&quot;ed25519&quot;, key_id, public_key}}</code> while the native lane is up and the runtime's
+<code>GET /v1/nexus/production/signing-key</code> answer is valid (<code>key_id</code> = first 16 hex of SHA-256 of the 32-byte key). Bounds,
+the same as the gateway's: <code>job_id</code> <code>^mj_[0-9a-f]{16}$</code>; <code>kind</code> one of the listed kinds (else <code>failed_precondition</code> /
+<code>media_kind_off</code>); <code>prompt</code> 1-4096 characters after trimming, no control characters except newline and tab; image
+<code>width</code>/<code>height</code> multiples of 64 from 64 to 768 (default 512), <code>steps</code> 1-8 (default 1); speech <code>speed</code> 0.5-2; music
+<code>duration_s</code> 1-30 (default 10); <code>seed</code> 0..2^53; <code>consent_id</code> <code>^consent-[0-9a-f]{32}$</code>. The node runs the locked
+child-safety prompt rule itself (<code>invalid_argument</code> / <code>ms-child-safety-block</code>, no runtime call), counts the job against
+<code>max_concurrent_jobs</code> and the rate limit, stops it on <code>cancel_job{job_id}</code> or shutdown (<code>cancelled</code> / <code>unavailable</code>)
+and after 5 minutes. It calls <code>POST /v1/nexus/image/generate</code> (task <code>text-to-image</code>), <code>POST /v1/audio/speech</code> (WAV,
+voice <code>media_voice</code>) or <code>POST /v1/nexus/audio/generate</code> (task <code>text-to-audio</code>), reads at most 24 MiB, and accepts only
+a PNG (at most 8 MiB, the asked size) or WAV (at most 16 MiB) carrying a <code>nexus-synthetic-mark/1</code> mark whose payload
+digest matches and whose Ed25519 signature verifies with the reported key (<code>internal</code> / <code>output_refused</code> otherwise).
+Runtime answers map to fixed words: 400/413/422 or <code>ok:false</code> -&gt; <code>invalid_argument</code> / <code>nexus_refused</code>, 401/403/451 -&gt;
+<code>permission_denied</code> / <code>nexus_refused</code>, 404/501/503 -&gt; <code>failed_precondition</code> / <code>media_backend_missing</code>, 429 -&gt;
+<code>resource_exhausted</code> / <code>nexus_busy</code>, others -&gt; <code>unavailable</code>. The answer is
+<code>command_result{ok:true, media:{format: &quot;png&quot;|&quot;wav&quot;, data_b64, sha256}}</code>. Role: a model command (a tools node refuses
+it). Guide: <code>docs/features/media-jobs.md</code>.</p>
 <p>Model metadata (<code>model_info</code>; all five nodes, listed as <code>model_info_v1</code> in capabilities <code>features</code>): a small record of
 a loaded model's metadata for the gateway's <code>POST /api/show</code>, so clients can read the family, size, quantization,
 capabilities and context length of a model that lives only on contributor nodes. The node applies the <strong>same policy as
@@ -277,7 +324,13 @@ only this allow-list (anything else is dropped, never an error):
 <code>families</code> <code>^[A-Za-z0-9_.-]{1,32}$</code>, <code>parameter_size</code> <code>^[0-9]{1,6}(\.[0-9]{1,3})?[KMBT]?$</code>, <code>quantization_level</code>
 <code>^[A-Za-z0-9_]{1,16}$</code>; <code>model_info</code> holds at most 16 entries: <code>general.architecture</code> (<code>^[a-z0-9_-]{1,32}$</code>),
 <code>general.parameter_count</code> and <code>&lt;arch&gt;.context_length|embedding_length|block_count|attention.head_count| attention.head_count_kv|feed_forward_length|vocab_size</code> as whole numbers 0 to 2^53; <code>capabilities</code> holds only
-<code>completion</code>, <code>tools</code>, <code>insert</code>, <code>vision</code>, <code>embedding</code> and <code>thinking</code>, each once. The modelfile, template, parameters,
+<code>completion</code>, <code>tools</code>, <code>insert</code>, <code>vision</code>, <code>embedding</code> and <code>thinking</code>, each once. Go node (LIC-7, 2026-12-05): when the
+backend is a NEXUS runtime its <code>nexus_licence</code> report is passed as optional <code>licence_hint{id, source?, conflict?, components[]{component, licence}}</code>, ids <code>^[a-z0-9][a-z0-9.+-]{0,63}$</code>, at most 16 components; the gateway shows it as
+advisory only. A <code>run_inference</code> body may carry <code>licence_pool: {&quot;exclude&quot;: [part ids]}</code> (LIC-10, sent only to nodes
+listing <code>licence_pool_v1</code>): 1..=64 ids of 1..=128 characters <code>A-Z a-z 0-9 . _ : / @ + -</code>, no other key. A node that
+lists the feature forwards the ids to its NEXUS proxy as <code>nexus_licence_pool</code> and refuses the job with
+<code>invalid_argument</code> when the list is malformed or the proxy no longer honours it; nodes that do not list the feature
+refuse every such body with <code>invalid_argument</code>. The modelfile, template, parameters,
 license and tokenizer data are never sent (they can name paths on the node's machine, and are large; CWE-200,
 CWE-400). The gateway checks the same rules again.</p>
 <p><code>run_job</code> (all five nodes; the Python node lists <code>inputs_v1</code> and <code>sessions_v1</code> in <code>node_features</code>, plus <code>workspace_v1</code> when <code>workspace_root</code> is set (since 2026-11-17; without it it refuses <code>workspace</code> with <code>failed_precondition</code>); the TypeScript, Rust and C++ nodes list no <code>node_features</code> and refuse <code>inputs</code> and <code>workspace</code> with <code>failed_precondition</code>; <code>docs/features/sandbox-runner.md</code>): the node does <strong>not</strong> run it. Without
@@ -388,8 +441,34 @@ message when it is at most 200 bytes (else a fixed one), and <code>error_reason<
 of the document. The Go gateway sends it from the tool <code>compose_up_test</code> (toolkit <code>compose-test</code>, <code>GATEWAY_COMPOSE_TESTS</code>,
 since 2026-11-12) only to nodes whose capabilities carry a valid <code>compose</code> record, one test per node at a time, with
 <code>timeout_s</code> no higher than the record's <code>limits.max_timeout_s</code>, and never passes the node's message on.</p>
+<p><code>run_grant</code> / <code>run_grant_revoke</code> (optional, NR-10, added 2026-12-05; Go gateway with <code>GATEWAY_FOREMAN=on</code>): sent only
+to approved nodes with <code>role: tools</code> whose capabilities <code>features</code> list <code>foreman_v1</code> (since 2026-12-06), no result
+expected. <code>run_grant{grant_id, model, max_calls, max_tokens, width, expires_at, goal, workspace_id?}</code> (goal at most
+16384 bytes; workspace_id is the node's copy of the grant's project, when the grant names one) (<code>grant_id</code> is <code>fg_</code> and 24 lower-case hex characters) lets the node run an agent loop and make model calls
+with <code>POST /v1/node/model_call {grant_id, messages, tools?, options?}</code> on the node listener (node session token; the
+same message, tool and option rules as <code>/api/chat</code>; no <code>model</code>, <code>workspace_id</code>, <code>session_id</code> or file ids). The answer is
+<code>{object:&quot;foreman.model_call&quot;, grant_id, job_id, message, done_reason, usage{prompt_tokens, completion_tokens}}</code>, or 404
+(not this node's grant), 410 <code>grant_ended</code>, 429 <code>budget_exhausted</code> / <code>concurrency_limit</code>. <code>run_grant_revoke{grant_id}</code>
+asks the node to stop; the gateway refuses the grant's calls either way. Nodes that do not support it ignore both.
+When the loop ends the node sends <code>POST /v1/node/foreman_report {grant_id, status, steps, summary}</code> (status <code>done</code> |
+<code>failed</code> | <code>stopped</code> | <code>budget</code>, summary at most 8192 bytes, once per grant); it ends the grant (later calls 410).
+<strong>Go node</strong> (since 2026-12-06): config <code>foreman</code> (bool, default <code>false</code>) opts in and adds <code>foreman_v1</code>; the loop offers
+the model only <code>list_files</code>, <code>read_file</code>, <code>search_text</code>, <code>find_files</code> and (unless read-only) <code>write_file</code> of the
+fs-workspace toolkit, runs them through the checked <code>workspace_tool</code> path on <code>workspace_id</code>, at most 2 loops and 200
+steps, the grant's expiry as deadline; it has no shell or run tool.
+Grant-scoped test runs (added 2026-12-07): <code>run_grant</code> may carry <code>max_test_runs</code> (1..50; only with <code>workspace_id</code>; a
+bad value refuses the grant). The node may then send <code>POST /v1/node/foreman_test {grant_id, framework, cwd?}</code>
+(framework <code>cargo</code> | <code>go</code> | <code>make</code> | <code>npm</code> | <code>pytest</code> | <code>unittest</code>); the gateway runs its exec-sandbox <code>run_tests</code> on
+the grant's copy and answers <code>{object:&quot;foreman.test_run&quot;, grant_id, result}</code> (untrusted evidence), or 400, 403
+<code>test_runs_not_granted</code>, 404, 409 <code>copy_changed</code>, 410 <code>grant_ended</code>, 429 <code>budget_exhausted</code> / <code>concurrency_limit</code>.
+The Go node offers the model <code>run_tests</code> only for such grants, forwards only <code>framework</code> and <code>cwd</code>, and counts runs.
+Foreman guardrail (Go node, added 2026-12-08, optional): config <code>foreman_guardrail {enabled, max_turns, max_tokens, max_side_effects, approval_at}</code> (defaults off / 100 / 1,000,000 / 20 / <code>destructive</code>; <code>max_side_effects</code> -1 = none, i.e.
+read-only loops; bad values refuse the config) checks every model tool call with the shared guardrail before it runs
+(<code>write_file</code>, <code>run_tests</code> are <code>write</code>, the rest <code>readonly</code>). A call that needs approval is refused (<code>guard_approval_required</code>,
+nobody approves an unattended loop); refusals come back to the model as <code>{&quot;error&quot;:&quot;guard_&lt;code&gt;&quot;}</code>; each decision is
+logged with its sequence number, verdict and chain hash (<a href="../features/agent-guardrail.html">agent guardrail</a>).</p>
 <h3 id="33-jobevent-event-object">3.3 JobEvent (<code>event</code> object)</h3>
-<p><code>{type: queued|scheduled|model_loading|token|completed|error, token?, tool_calls?, result_gzip_b64?, result_sha256?, tokens?, token_events?, load_duration?, prompt_eval_duration?, eval_duration?, error?{code,message}}</code>. Error codes = proto
+<p><code>{type: queued|scheduled|model_loading|token|completed|error, token?, tool_calls?, reasoning?, result_gzip_b64?, result_sha256?, tokens?, token_events?, load_duration?, prompt_eval_duration?, eval_duration?, prompt_eval_count?, nexus_tokens?{original, packed, saved}, nexus_receipt?{execution_mode?, runtime_mode?, quality_tier?, prefix_hash?, elapsed_ms?, images_deduped?}, error?{code,message}}</code>. Error codes = proto
 <code>ErrorCode</code> names (lower-case). Messages never leak internals.</p>
 <p><strong>Complete answers</strong> (<code>completed</code>; added 2026-11-12). <code>result_sha256</code> is the lower-case hex SHA-256 of the whole generated
 text: exactly the concatenation of every <code>token</code> the node sent for the job, in order, so a node must send every token,
@@ -399,6 +478,21 @@ request, so one can be lost; the gateway therefore checks the text it received a
 the count against <code>token_events</code>. On a mismatch a non-streamed answer is rebuilt from <code>result_gzip_b64</code> when it was sent
 and the count matches; otherwise the job fails as a node error (the gateway may try another node) and the client never
 gets a cut-off answer as a success (CWE-354). A node that sends neither field is not checked.</p>
+<p><strong>Reasoning</strong> (<code>reasoning</code> in a <code>token</code> event; added 2026-12-07, Go node). A thinking model's reasoning text (Ollama's
+<code>message.thinking</code>) travels in a <code>token</code> event with an empty <code>token</code> and a <code>reasoning</code> string; an event never carries
+both. Reasoning is not part of the answer: it is not in <code>result_sha256</code> or <code>result_gzip_b64</code>, but its events count in
+<code>token_events</code>. The gateway caps one job's reasoning at 2 MiB (more is dropped, not the answer) and gives it to OpenAI
+clients as <code>reasoning_content</code> and to Ollama clients as <code>message.thinking</code>.</p>
+<p><strong>Token batching</strong> (2026-12-04, ADR-055). A <code>token</code> event's <code>token</code> is any non-empty run of generated text, one token or
+many; the gateway concatenates them, so batching never changes <code>result_sha256</code>. A node sends a job's events one at a
+time and in order (one request in flight per job). It should send the first token on its own (time to first token) and
+then everything that accumulated while the previous event was in flight, so a job's token rate is not capped at
+&quot;tokens per event ÷ gateway round trip&quot;. The Go node does this with one sender per job: at most 512 tokens and 16 KiB of
+JSON-encoded text per event (a single larger token is sent alone, never split), a tool-call event closes the batch
+before it, and with a gateway on the same machine fewer than 8 tokens wait at most 25 ms for company. The gateway reads
+an authenticated peer's <code>/v1/node/events</code> body with a limit of <code>max(GATEWAY_MAX_BODY_BYTES, 64 KiB)</code>, so a lowered client
+body limit never fails a job with 413 (CWE-770: the bound stays fixed). Older nodes that send fixed small batches stay
+valid.</p>
 <p><strong>Backend timings</strong> (optional, <code>completed</code> only; latency stage 0). <code>load_duration</code>, <code>prompt_eval_duration</code> and <code>eval_duration</code>
 are copied from the backend's final (<code>done: true</code>) chunk: Ollama's model load, prompt evaluation and generation times, in
 nanoseconds. A node sends a field only when the backend reported it as a whole JSON number in [0, 2^53−1] (so every language
@@ -406,6 +500,25 @@ holds it exactly), and sends it as an integer. Anything else (missing, negative,
 is left out, never clamped or guessed. A job that ends without a final chunk (the output-token cap stopped the stream) sends
 none. The gateway treats all three as untrusted: it range-checks them again and uses them only for its latency metrics and
 its generation-speed estimate; they are not passed on to clients (CWE-20).</p>
+<p><strong>Prompt token count</strong> (optional, <code>completed</code> only; Go node since ADR-038 E2, documented 2026-12-04). <code>prompt_eval_count</code>
+is copied the same way from the final chunk when it is a whole number in [0, 10^9]. The Go gateway range-checks it
+again (<code>nodePromptTokens</code>) and uses it for the prompt token count in usage and in the final Ollama-style chunk.</p>
+<p><strong>NEXUS Engine token ledger</strong> (optional, <code>completed</code> only; Go node only, added 2026-12-04, ADR-054 C2). When the call
+was served by a NEXUS Engine proxy, <code>nexus_tokens{original, packed, saved}</code> holds the prompt tokens before and after
+the proxy's context packing, read from its <code>x-nexus-original-tokens</code>, <code>x-nexus-packed-tokens</code> and
+<code>x-nexus-tokens-saved</code> headers. A node sends it only when all three are whole numbers in [0, 10^9] with saved ≤ original,
+and removes any field of that name from backend chunks first, so a backend body cannot forge it. The gateway checks the
+values again and uses them for its metrics and, since ADR-061 NI1, on the job record of a <code>nexus-proxy</code> node's
+answer for the job's own key (<code>GET /v1/jobs/{id}</code> field <code>nexus</code>, and <code>/v1/usage</code> monthly savings); they are never part
+of an answer body (CWE-20).</p>
+<p><strong>NEXUS answer receipt</strong> (optional, <code>completed</code> only; Go node only, added 2026-12-07, ADR-061 NI1). <code>nexus_receipt</code>
+holds what the NEXUS proxy or native runtime said about the answer in an allow-list of response headers:
+<code>execution_mode</code> (<code>x-nexus-execution-mode</code>), <code>runtime_mode</code> (<code>x-nexus-runtime-mode</code>), <code>quality_tier</code>
+(<code>x-nexus-quality-tier</code>), each a lower-case word of 1-24 characters matching <code>^[a-z][a-z0-9_-]{0,23}$</code>;
+<code>prefix_hash</code> (<code>x-nexus-prefix-hash</code>, 64 lower-case hex); <code>elapsed_ms</code> (<code>x-nexus-elapsed-ms</code>, whole number up to one
+day) and <code>images_deduped</code> (<code>x-nexus-vision-images-deduped</code>, whole number up to 100000). Invalid fields are dropped;
+no valid field means no receipt. Like <code>nexus_tokens</code>, the node removes the field from every backend chunk first, and
+the gateway checks it again. It never holds node identity.</p>
 <h3 id="34-node-workspace-extension-optional-go-node-and-the-python-node-in-part">3.4 Node workspace extension (optional; Go node, and the Python node in part)</h3>
 <p>Not part of the closed set above and not in <code>spec/vectors.json</code>: a node that does not implement it never advertises
 it and answers these types <code>unknown_op</code>, and the gateway sends them only to a node that advertises them. The Go node
@@ -506,9 +619,10 @@ is a relay name, else <code>[]</code>); its probe of such a gateway trusts that 
 can be probed, and a probe answered by any other certificate fails. In <code>discovery: &quot;auto&quot;</code> the node sets <code>tls.pin_sha256</code>
 and <code>tls.pin_only</code> from the chosen advert (an operator pin is a config error there) and rejoins the same gateway when
 its advertised pin changes. <code>p2pnode --config F --join-pick</code> (needs <code>discovery: &quot;auto&quot;</code>) runs one auto-mode pick and
-prints <code>attach</code>, <code>gateway_id</code>, <code>public_key</code>, <code>tls_pin</code>, <code>relays</code>, <code>advert_id</code> and <code>median_ms</code> as <code>key=value</code> lines,
+prints <code>attach</code>, <code>gateway_id</code>, <code>public_key</code>, <code>tls_pin</code>, <code>relays</code>, <code>rendezvous</code> (2026-12-07), <code>advert_id</code> and <code>median_ms</code> as <code>key=value</code> lines,
 each matched against an exact pattern first (CWE-93); exit 0 picked, 1 none qualifies, 2 bad config. It never connects
-for work and never uses a token.</p>
+for work and never uses a token. It skips rendezvous-only gateways (up to 8 times) unless <code>--join-pick-punch</code> is given;
+<code>--join-pick-orch</code> never prints one.</p>
 <h2 id="4-policy-adr-004006-vectors-policy">4. Policy (ADR-004/006; vectors <code>policy</code>)</h2>
 <p>Operator policy: <code>enabled, mode, trusted_gateways[], allowed_digests[] (sha256 hex), max_loaded_models (≤2 effective), max_context_tokens, max_gpu_util_pct, max_cpu_util_pct, max_temp_c, max_ram_util_pct</code>. Config <code>allowed_models</code> may list names; names are
 resolved to digests from Ollama <code>/api/tags</code> — authorization is always by digest. Decision order:
@@ -582,7 +696,7 @@ shows &gt; cap models, unload the surplus.</p>
 <p>Codec <code>gzip</code> (mandatory baseline, available in every language's stdlib/crate), base64 in JSON. Prompts/files ≥
 <code>compress_min_bytes</code> (default 1024) may arrive as <code>*_gzip_b64</code>; node decompresses with a <strong>hard output cap</strong>
 (<code>max_decompressed_bytes</code>, default 16 MiB) — exceeding ⇒ <code>invalid_argument</code> (decompression-bomb defence, CWE-409).
-Completed events carry <code>result_gzip_b64</code>+<code>result_sha256</code> when <code>compress_results</code> and size ≥ threshold. File <code>sha256</code>
+Completed events carry <code>result_gzip_b64</code>+<code>result_sha256</code> when <code>compress_results</code> and size ≥ threshold. With <code>result_copy: on_request</code> (ADR-048 A6) the <code>result_gzip_b64</code> copy is sent only when the signed <code>run_inference</code> sets <code>result_copy: true</code> (gateways do for non-streamed jobs). Each <code>loaded</code> entry may carry <code>context_tokens</code> (the backend's loaded context, /api/ps <code>context_length</code>) and <code>kv_bytes_per_token</code> (f16 KV cache bytes per token from /api/show); both are whole numbers and only order or size routing. File <code>sha256</code>
 is verified after inflate.</p>
 <h2 id="7-resource-and-rate-limits">7. Resource and rate limits</h2>
 <p>Token bucket for <code>run_inference</code> (<code>rate_limit_per_min</code>, default 60) and <code>max_concurrent_jobs</code> (default 2); excess ⇒
@@ -597,7 +711,9 @@ has nothing queued and sent no job for <code>main_idle_s</code> (default 30 s) o
 go over it only while no other upstream waits; queued work starts in turn. With one upstream, queues are off and the
 node admits or refuses exactly as before. A model load for a standby upstream is refused while the main upstream is
 running or waiting for work. Heartbeat <code>status</code> (Go node) adds <code>available_slots</code>, <code>queued</code> and <code>standby</code> for the
-upstream it is sent to; gateways ignore status keys they do not know.</p>
+upstream it is sent to; gateways ignore status keys they do not know. The Go gateway (ADR-039 M2) sends no new job
+while <code>standby</code> is true, only as many as <code>available_slots</code> allows, and does not count a standby node as capacity; it
+reads the fields strictly and they can only narrow routing.</p>
 <p><strong>Output-token cap</strong> (vectors <code>max_tokens</code>; CWE-770). Config <code>max_output_tokens</code> (integer 1-1048576, default 4096; anything else
 is a config error) bounds every generation. <code>options.max_tokens</code> absent or <code>null</code> ⇒ the limit; an integer ≥ 1 (an integral JSON number such as
 <code>5.0</code> counts) ⇒ <code>min(value, limit)</code>; anything else (0, negative, fractional, string, boolean, array, object) ⇒
@@ -649,7 +765,9 @@ node's host, so they say nothing useful about a remote Ollama (<code>ollama_allo
 <p><code>status_listen</code> (default <code>127.0.0.1:8081</code>; empty disables; non-loopback refused): <code>GET /healthz</code>, <code>GET /status</code>
 (JSON: <code>peer_id</code>, <code>mode</code>, <code>registered</code>, <code>version</code>, <code>loaded</code> (model names), <code>hardware</code> {<code>cpu_cores</code>, <code>ram_gb</code>,
 <code>gpus</code>: a list of objects with at least <code>vendor</code>, <code>model</code>, <code>vram_gb</code>}, <code>counters</code>, <code>active_jobs</code>). Every language
-returns all of these keys. No mutation endpoints; never secrets (no key, token or config file contents).</p>
+returns all of these keys. The Go node also returns (ADR-039 M4, 2026-12-07) <code>upstream_mode</code> (<code>main-first</code> or
+<code>parallel</code>) and <code>upstreams</code>: one object per upstream, main first, with <code>name</code>, <code>kind</code> (<code>gateway</code> or
+<code>dev-orchestrator</code>), <code>gateway_id</code>, <code>online</code>, <code>running</code>, <code>queued</code>, <code>available</code> and <code>standby</code> (no token, URL or pin). No mutation endpoints; never secrets (no key, token or config file contents).</p>
 <h3 id="91-activity-list-get-activity-added-2026-11-17-go-node-first">9.1 Activity list (<code>GET /activity</code>, added 2026-11-17; Go node first)</h3>
 <p><code>GET /activity?limit=N</code> (N 1 to 500; missing or out of range means 100) answers <code>{&quot;object&quot;:&quot;list&quot;,&quot;data&quot;:[...],&quot;total&quot;:T}</code>:
 the last commands the gateway sent this node, newest first, and <code>T</code> = commands recorded since the node started. Each
@@ -696,8 +814,9 @@ and <code>tool_changes</code> (path states before and after a write tool and the
 <p>See <code>node.example.json</code>. Keys: node_name, gateway_url, gateway_id, gateway_public_key_hex, identity_key_file, enroll_token_file, ollama_url,
 mode, max_loaded_models, allowed_models, allow_pull, max_model_disk_gb (section 4.1), max_context_tokens, max_gpu_util_pct, max_cpu_util_pct, max_temp_c,
 max_ram_util_pct, heartbeat_interval_s, rate_limit_per_min, max_concurrent_jobs, compress_min_bytes, compress_results,
+result_copy (always|on_request, ADR-048 A6), ctx_buckets (bool, ADR-048 D32), concurrency_from_ollama (bool, ADR-048 A7),
 max_decompressed_bytes, max_prompt_bytes, max_output_tokens, ollama_allow_remote, tls{ca_file,client_cert_file,client_key_file,pin_sha256,pin_only},
-status_listen, hardware{cpu_cores,ram_gb,gpus[{vendor,model,vram_gb}]}, platform_file. All nodes: sandbox_socket. Go node only: sandbox_addr (loopback <code>127.0.0.1:&lt;port&gt;</code> of a Windows runner on the same computer, instead of sandbox_socket; ADR-036). Go and Python nodes: workspace_root (section 3.4). Python node only: gateway_dial, reach{relays,ca_file,allow_private_relay,punch,rendezvous,stun}, workspace_max_bytes. Go node only: web_socket, compose_socket, gateway_proxy,
+status_listen, hardware{cpu_cores,ram_gb,gpus[{vendor,model,vram_gb}]}, platform_file. All nodes: sandbox_socket. Go node only: sandbox_addr (loopback <code>127.0.0.1:&lt;port&gt;</code> of a Windows runner on the same computer, instead of sandbox_socket; ADR-036). Go and Python nodes: workspace_root (section 3.4). Python node only: gateway_dial, workspace_max_bytes. Python and Go nodes (Go since 2026-12-07): reach{relays,ca_file,allow_private_relay,punch,rendezvous,stun}. Go node only: web_socket, web_allow_unconfined (NB7), compose_socket, gateway_proxy,
 mcp_host{enabled,node_path,read_only,call_timeout_s,max_concurrent,max_output_bytes,network_isolation} (section 3.4,
 <code>workspace_tool</code>; guide <code>docs/features/node-workspace-tools.md</code>).
 Go node only (ADR-038 E1, added 2026-12-01): model_engine (<code>auto</code> default | <code>ollama</code> | <code>nexus-proxy</code>; <code>nexus-runtime</code>
@@ -711,8 +830,46 @@ All nodes, optional (ADR-041 NX-1, added 2026-12-05): capabilities may carry <co
 <code>{kind, front_of?, slots?, features[]}</code> with kind <code>ollama</code> | <code>nexus-proxy</code> | <code>nexus-native</code> | <code>nexus-swarm</code>,
 <code>front_of</code> only <code>ollama</code> (proxy), <code>slots</code> 1-256, features matching <code>^[a-z0-9][a-z0-9-]{0,31}$</code> (at most 16). A node
 must advertise only lanes it can serve. Gateways that predate it ignore the field; a gateway that reads it derives
-<code>[ollama]</code> (or <code>[ollama, nexus-proxy]</code> from <code>model_engine</code>) when it is missing or invalid. The Go node sends it.
+<code>[ollama]</code> (or <code>[ollama, nexus-proxy]</code> from <code>model_engine</code>) when it is missing or invalid. The Go node sends it; the
+Python, Rust, TypeScript and C++ nodes send <code>[{&quot;kind&quot;:&quot;ollama&quot;}]</code> (NR-9, 2026-12-05: they have no NEXUS backend).
 Guide: <code>docs/features/engine-routing-and-auto-clusters.md</code>.
+Go node only (NR-8, added 2026-12-07): nexus_runtime_url (default empty = no native lane; section 10.1 policy, not equal
+to nexus_url), nexus_runtime_token_file (32-4096 visible ASCII, required with the URL), nexus_runtime_tls{...}. The node
+then talks to <code>nexus-runtime serve --profile p2p-ai</code> (handshake service <code>nexus-runtime</code>) and serves a runtime container
+as model <code>nexus/&lt;name&gt;</code> only when nexus_parity_list pins its name (<code>runtime_model</code>), container digest (<code>runtime_digest</code>)
+and the runtime's engine_version. Such models appear in capabilities <code>models</code> and <code>loaded</code> and heartbeat <code>loaded</code>
+(digest = container digest, vram_bytes 0); <code>engines</code> gains <code>{kind: &quot;nexus-native&quot;, features[]}</code> and capabilities carry
+<code>nexus_native{profile_version, engine_version, features[]}</code>. run_inference for a native digest runs only on the runtime
+(prefix removed, no fallback); embed for a native digest (ADR-038 E9b, added 2026-12-07) also runs only on the runtime,
+through its <code>/v1/embeddings</code> (prefix removed; <code>truncate</code> and <code>context_tokens</code> are not passed on; same <code>embed</code> result);
+model_info, load_model and unload_model refuse native models. Any node: an
+Ollama model named <code>nexus/...</code> must not be advertised or served. A gateway routes a <code>nexus/</code> model only when its own
+pass list confirms it. Guide: <code>docs/features/nexus-native-lane.md</code>.
+All nodes, optional (NR-15, added 2026-12-07): capabilities may carry <code>fit_card</code> = <code>{models: [{model, decode_tps, prefill_tps?}]}</code>, at most 64 models, model names up to 200 bytes, decode_tps in (0, 100000], prefill_tps in (0, 10000000]; no other keys. A malformed card is ignored as a whole. It is a claim: the gateway measures every (node, model) pair itself and discounts a claim its measurements undercut by more than 20 %. Guide: <code>docs/features/fit-card-routing.md</code>.
+All nodes, optional (NR-15 signed cards, added 2026-12-07): capabilities may carry <code>fit_signed</code> = <code>[{model, card}]</code>, at most 8, where <code>card</code> is the text of a signed <code>nexus-fit-card-v1</code> measured card (at most 64 KiB) and <code>model</code> a tag the node reports in <code>models</code>. The gateway uses a card only when its signer is pinned in <code>GATEWAY_FIT_CARD_KEYS</code>; anything else is ignored entry by entry.
+Go node only (ADR-062 MJ1, added 2026-12-07): media_kinds (list of <code>image</code>, <code>speech</code>, <code>music</code>, no repeats; default
+empty = media off; needs nexus_runtime_url) and media_voice (NEXUS voice for speech, <code>^[A-Za-z0-9._-]{1,64}$</code>, default
+<code>default</code>). Anything else is a start error. See <code>media_job</code> in section 3.2.
+Go node only (NR-15, added 2026-12-07): fit_report (path, default empty = no card): a <code>nexus-fit --eta X --json</code> report,
+at most 1 MiB and 256 rows; fit_models (object, 1-64 entries, required with fit_report): report model name (GGUF base
+name, <code>^[A-Za-z0-9][A-Za-z0-9._+-]{0,199}$</code>) to the served model tag. The node then sends <code>fit_card</code> with
+<code>decode_tps</code> = <code>predicted_tok_s</code> for the mapped models it may serve and has installed, skipping <code>does-not-fit</code> rows. A
+bad file, a mapped name missing from the report, a mapped row without <code>predicted_tok_s</code>, a tag mapped twice or a
+speed outside (0, 100000] is a start error. Read once at start.
+Go node only (NR-15 signed cards, added 2026-12-07): fit_signed_cards (object, at most 8 entries, default empty): served model tag to a signed measured fit card file (<code>nexus-fit --card measured --sign</code>, at most 64 KiB, relative paths from the config folder). The node sends <code>fit_signed</code> for tags it reports. A missing, oversized, unsigned or non-measured card is a start error. Read once at start.
+Go node only (P11-5/P11-7, added 2026-12-07): power_mode (<code>&quot;&quot;</code> default | <code>eco</code>) and draftless_spec (list of at most 4
+from <code>ngram</code>, <code>prompt_lookup</code>, <code>mtp</code>, <code>grammar_jump</code>, no repeats; sorted at start). Anything else is a start error. The
+node then sends capabilities <code>power_mode: &quot;eco&quot;</code> and <code>draftless_spec[]</code> only when set. They are routing hints only:
+the gateway (GATEWAY_PHASE_ROUTING=on) prefers eco nodes for short prompts and draftless nodes for copy-heavy tool turns,
+inside its existing ranking tiers; they grant nothing and never change GPU power limits. Guide:
+<code>docs/features/phase-routing.md</code>.
+Go node only (ADR-054 C1, added 2026-12-04): nexus_max_tokens (1-131072, default 4096), nexus_max_body_bytes
+(1024-67108864, default 4194304), nexus_max_concurrent (1-256, default 8): the proxy's C8 limits, same names and ranges
+as its flags. In <code>auto</code> a call over the token or body limit, or while this node already has nexus_max_concurrent calls
+at the proxy, goes straight to ollama_url; with <code>nexus-proxy</code> a call over the token or body limit fails locally. A valid
+optional handshake record <code>limits{max_tokens, max_body_bytes, max_concurrent}</code> replaces the three keys. A 503 or 429
+answer to the handshake keeps the last state (busy, not gone). The contract both repositories rely on is
+<code>deploy/nexus/profile-contract.json</code> (<code>scripts/nexus_profile_contract.py check</code>).
 Go node only (ADR-038 E3, added 2026-12-02): nexus_parity_list (path, default empty = no list): the NEXUS Engine parity
 pass list (<code>deploy/nexus/parity-pass-list.json</code>, format in <code>docs/files/nexus-parity-pass-list.md</code>), strictly parsed at
 start; a bad file is a start error. While Nexus is in use, <code>nexus</code> then also carries <code>parity_models[{model, digest}]</code>:
@@ -724,7 +881,7 @@ default 4), queue_depth (0-16, default 2), queue_wait_s (1-300, default 20), mai
 reserve_for_main (0-64, default 1; lowered to max_concurrent_jobs - 1 when larger). Any other value is a config error. Section 7
 says what they do. Guide: <code>docs/features/multi-upstream-nodes.md</code>.
 Go node only (ADR-039 M1b, added 2026-12-02): upstreams (list, at most max_upstreams - 1 entries) of
-<code>{name, kind, gateway_url, gateway_id, gateway_public_key_hex, enroll_token_file, tls{...}, gateway_proxy, weight, mode}</code>
+<code>{name, kind, gateway_url, gateway_id, gateway_public_key_hex, enroll_token_file, tls{...}, gateway_proxy, reach{...}, weight, mode}</code>
 (name 1-32 of <code>a-z0-9-</code>, unique, not <code>main</code>; kind <code>gateway</code> (default) | <code>dev-orchestrator</code>; the same gateway id or URL
 twice, including the main one, is a config error; other fields like the top-level keys; weight 1-100, default 1),
 main_weight (1-100, default 1), help_dev_orchestrators (<code>off</code> default | <code>ask</code> | <code>auto</code>; <code>off</code> refuses dev-orchestrator
@@ -732,7 +889,15 @@ entries), separate_node_keys (boolean, default true: each extra upstream uses <c
 entry is one more session with its own hello, sign-in, heartbeats and command verification. All sessions share
 max_concurrent_jobs and the rate limit (section 7). Job ids with control characters are refused (<code>invalid_argument</code>).
 Extra upstreams keep work copies in <code>&lt;workspace_root&gt;.upstreams/&lt;name&gt;</code> and are not offered the sandbox, web or compose
-runners.</p>
+runners.
+Go node only (ADR-039 M1c, added 2026-12-02): upstreams_file (path, relative to the config's folder) names a JSON file
+holding the <code>upstreams</code> array instead (at most 64 KiB, exactly one array, unknown keys refused, then checked like
+<code>upstreams</code>; relative paths inside it resolve against its own folder). Setting both <code>upstreams</code> and <code>upstreams_file</code>
+is a config error. <code>p2pnode --join-check</code> reads a gateway join file (<code>p2p-join/1</code>, the rules of the desktop app's
+join reader) on stdin and prints <code>gateway_url</code>, <code>gateway_id</code>, <code>public_key</code>, <code>tls_pins</code>, <code>ca_pem_b64</code>, <code>relays</code>,
+<code>rendezvous</code>, <code>expires</code>, <code>role</code> (<code>gateway</code> or <code>dev-orchestrator</code>; added ADR-039 M4) and <code>enroll_token</code> (empty in a
+Dev-Orchestrator's slot invitation, the only file that may leave it out) as <code>key=value</code> lines (exit 0), or names the refused field on stderr without
+its value (exit 2). It reads no config and opens no connection.</p>
 <p><code>workspace_root</code> on the <strong>Python node</strong> (string, default empty = project copies off; added 2026-11-17 for ADR-028
 phase 5b): an absolute, normalized folder (no NUL, at most 4096 characters) that holds the copies, mode 0700. Setting
 it is the operator's opt-in. <code>workspace_max_bytes</code> (whole number, default 2147483648 = 2 GiB, range 1 MiB to 1 TiB;
@@ -789,6 +954,18 @@ name or password, path, query or fragment. It needs an <code>https://</code> <co
 never the token) and a fixed gateway, so it is a config error together with <code>discovery</code> <code>&quot;auto&quot;</code>, with an http
 <code>gateway_url</code>, or in any other shape (exit 2). The node never takes a proxy from <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code> or
 similar variables, with or without this key. Empty =&gt; a direct connection.</p>
+<p><code>reach</code> (object, default empty; Python node since 2026-11-17, Go node since 2026-12-07, ADR-026 phase 6,
+<code>docs/features/native-reach.md</code>): the node's own relay and hole-punch dialer for a gateway behind NAT. Keys:
+<code>relays</code> (0-4 public <code>https</code> URLs), <code>rendezvous</code> (0-4 <code>https</code> URLs), <code>stun</code> (0-4 <code>host:port</code>, required without relays),
+<code>punch</code> (bool, default <code>true</code>), <code>ca_file</code> (PEM bundle for the relays' TLS; empty = system roots), <code>allow_private_relay</code>
+(bool, default <code>false</code>; LAN and tests only). Go only (2026-12-07, ADR-026 phase 7, <code>docs/features/turn-relay.md</code>): <code>turn</code>
+(object: <code>borrow</code> bool, <code>urls</code> 0-4 <code>turn:</code>/<code>turns:</code> URLs, <code>secret_file</code> path, <code>ttl_s</code> 120-3600 or 0 = 600, <code>ca_file</code>);
+it needs relays or rendezvous (or <code>discovery</code> <code>&quot;auto&quot;</code>, where it is the one <code>reach</code> key allowed) and <code>punch</code>; <code>urls</code>
+need <code>secret_file</code>; an empty block, a bad URL or an unsafe secret file is a config error (exit 2). With relays or rendezvous set, <code>gateway_url</code> must be
+<code>https://&lt;gateway id&gt;.reach.p2p-ai.invalid:PORT</code>; it is a config error together with <code>gateway_proxy</code>, in <code>discovery</code>
+<code>&quot;auto&quot;</code> (Go: filled from each picked advert there), with duplicates, more than 4 entries, a private relay without
+<code>allow_private_relay</code>, rendezvous with <code>punch</code> false, or no relay and no STUN server (exit 2). The node's TLS runs end
+to end inside every path. Go: each <code>upstreams[]</code> entry may carry its own <code>reach</code>; the main one is never inherited.</p>
 <p><code>auto_load</code> (bool, default <code>false</code>; implemented by all five nodes, each with tests): on each cycle, when Ollama reports
 no loaded model, load the first <code>allowed_models</code> entry that is already installed (or the first installed recommended
 model when the list is empty), in the background, at most one at a time. It never pulls, and it is skipped when
@@ -823,8 +1000,15 @@ refuses model commands (<code>run_inference</code>, <code>embed</code>, <code>mo
 <code>role</code>; the gateway ignores loaded models from a <code>&quot;tools&quot;</code> node and sends no tools to a <code>&quot;models&quot;</code> node. Any other
 value is a config error. The volunteer node image sets it from <code>P2P_NODE_ROLE</code>.</p>
 <p><code>discovery</code> (<code>&quot;off&quot;</code> default, or <code>&quot;suggest&quot;</code>; <strong>all five nodes</strong>) with <code>discovery_directories</code> (1-8 https URLs),
-<code>discovery_denylist</code> (gateway ids), <code>discovery_allow_regions</code>, <code>discovery_require_terms</code> (bool), <code>discovery_want_sandbox</code> (bool, Go node, ADR-037 P4: keep only gateways whose signed advert has <code>offers.sandbox</code> true; refused with discovery <code>off</code>) and <code>discovery_probes</code>
+<code>discovery_denylist</code> (gateway ids), <code>discovery_allow_regions</code>, <code>discovery_require_terms</code> (bool), <code>discovery_want_sandbox</code> (bool, Go node, ADR-037 P4: keep only gateways whose signed advert has <code>offers.sandbox</code> true; refused with discovery <code>off</code>), <code>discovery_lan</code> (bool, default false, Go node, ADR-026 option B, 2026-12-07: also find gateways on this LAN over multicast DNS and keep those whose signed advert, fetched from them, names the answering gateway id and whose served certificate matches the signed <code>tls_pin_sha256</code>; with it <code>discovery_directories</code> may be empty; refused with discovery <code>off</code>; <code>docs/features/lan-discovery.md</code>) and <code>discovery_probes</code>
 (1-10, default 5): see section 3.5. <code>&quot;auto&quot;</code> is a config error until it exists.</p>
+<p>Advert <code>reach</code> (ADR-026; <strong>Go node</strong>, rendezvous-only form added 2026-12-07): <code>relays</code> (0-4 public https URLs, never a
+relay name), <code>rendezvous</code> (0-4, same rules) and optional <code>stun</code> (0-4 public <code>host:port</code>, port 1-65535; the key is present
+only when the list is set, so older adverts keep their exact bytes). Accepted when there is at least one relay, or at
+least one rendezvous service and one STUN server (a rendezvous-only advert: the node punches a direct path and has no
+relay fallback). Anything else is <code>bad_shape</code> (vectors <code>advert_reach_rendezvous</code>, <code>advert_reach_rendezvous_refused</code>).
+The volunteer setup's <code>--join auto</code> skips rendezvous-only gateways, because its relay sidecar cannot punch. The
+deprecated non-Go nodes still refuse rendezvous-only adverts.</p>
 <p><code>self_training</code> (object, default <code>{&quot;enabled&quot;: false}</code>; <strong>all five nodes</strong>, ADR-023 slices S2a and S2b; vectors
 <code>self_training</code>; <code>docs/features/network-self-training.md</code> section 4.1): the operator's opt-in to idle-time self-training with its caps. Keys: <code>enabled</code> (bool, default false),
 <code>kinds</code> (list of <code>&quot;eval&quot;</code> and/or <code>&quot;train&quot;</code>, default <code>[&quot;eval&quot;]</code>; empty with enabled=true is a config error), <code>idle_after_s</code>
@@ -906,7 +1090,10 @@ matters, except that a node may send one again after a <strong>429</strong> with
 time, so the order is kept and the gateway cannot see it twice. Nothing is retried once shutdown has begun. A retried event can reach the gateway twice when only the answer was
 lost; the gateway ignores events for a job that has already ended.</p>
 <p><strong>Cancellation.</strong> <code>cancel_job</code> ends a running job with <code>error{code: cancelled, message: &quot;job cancelled&quot;}</code>. The node checks
-for cancellation before it calls Ollama and after every streamed chunk, and closes the Ollama stream when it stops.</p>
+for cancellation before it calls Ollama and after every streamed chunk, and closes the Ollama stream when it stops.
+Since 2026-12-04 (ADR-055) the Go node also closes the backend request at once, also while the backend is still reading
+the prompt and has sent no chunk yet (a long prefill), so the slot is free in about one scheduler tick instead of after
+the prefill; the other ports should do the same (an HTTP request bound to a cancellable context or abort signal).</p>
 <p><strong>Shutdown.</strong> SIGINT or SIGTERM starts it; on Windows also Ctrl+C and Ctrl+Break (Go and TypeScript also handle closing
 the console window, because their runtimes deliver it as a signal). In this order:</p>
 <ol>
@@ -914,8 +1101,9 @@ the console window, because their runtimes deliver it as a signal). In this orde
 that would start a job is refused with <code>unavailable</code>.</li>
 <li>Every admitted job is cancelled and ends with <code>error{code: unavailable, message: &quot;node shutting down&quot;}</code>, so the
 gateway can fail over at once instead of waiting for the heartbeat timeout.</li>
-<li>The node waits at most 5 s (<code>shutdown_grace_s</code>) for its jobs to end, then exits with code 0. A job still waiting
-for Ollama's first chunk after that is abandoned: its connection closes with the process, and the gateway sees the
+<li>The node waits at most 5 s (<code>shutdown_grace_s</code>) for its jobs to end, then exits with code 0. A node that closes
+the backend request on cancel (the Go node since ADR-055) ends a job in its prefill within that time. A job still
+waiting for the backend's first chunk after that is abandoned: its connection closes with the process, and the gateway sees the
 node stop heartbeating. A background <code>auto_load</code> still waiting for Ollama is treated the same way: the node never
 waits for it past the grace period.</li>
 </ol>
@@ -939,19 +1127,20 @@ file contents, tool arguments, a key or a token (CWE-532, NIST AU-3 without cont
 (<code>gateway_request_id</code> cases: the value sent, and what the node logs, <code>&quot;&quot;</code> = left out).</p>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Nodes/spec/NODE-SPEC.md"><code>P2P-AI-Nodes/spec/NODE-SPEC.md</code></a> in the P2P-AI repository.</p>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/spec/NODE-SPEC.md"><code>P2P-AI-Nodes/spec/NODE-SPEC.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/specs/gateway-spec.html"><span>Previous</span>Gateway Specification</a><a class="pager-next" href="../../reference/specs/distributed-cpp/changelog.html"><span>Next</span>Changelog (Keep a Changelog)</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-roles">1. Roles</a></li><li class="toc-l2"><a href="#2-identity-cwe-321">2. Identity (CWE-321)</a></li><li class="toc-l3"><a href="#21-identity-key-file-cwe-732-cwe-59-cwe-367-nist-sp-800-57">2.1 Identity key file (CWE-732, CWE-59, CWE-367; NIST SP 800-57)</a></li><li class="toc-l2"><a href="#3-wire-protocol-json-over-http11-bytes-are-hex-unless-suffixed-_b64">3. Wire protocol (JSON over HTTP/1.1; bytes are hex unless suffixed _b64)</a></li><li class="toc-l3"><a href="#31-signedenvelope">3.1 SignedEnvelope</a></li><li class="toc-l3"><a href="#32-gatewaycommand">3.2 GatewayCommand</a></li><li class="toc-l3"><a href="#33-jobevent-event-object">3.3 JobEvent (event object)</a></li><li class="toc-l3"><a href="#34-node-workspace-extension-optional-go-node-and-the-python-node-in-part">3.4 Node workspace extension (optional; Go node, and the Python node in part)</a></li><li class="toc-l3"><a href="#35-discovery-suggest-mode-optional-all-five-nodes-adr-021">3.5 Discovery, suggest mode (optional; all five nodes, ADR-021)</a></li><li class="toc-l2"><a href="#4-policy-adr-004006-vectors-policy">4. Policy (ADR-004/006; vectors policy)</a></li><li class="toc-l3"><a href="#41-model-disk-quota-max_model_disk_gb-vectors-pull_quota-cwe-400-cwe-770">4.1 Model disk quota (max_model_disk_gb; vectors pull_quota; CWE-400, CWE-770)</a></li><li class="toc-l2"><a href="#5-model-selection-vectors-select">5. Model selection (vectors select)</a></li><li class="toc-l2"><a href="#6-compression-vectors-compression">6. Compression (vectors compression)</a></li><li class="toc-l2"><a href="#7-resource-and-rate-limits">7. Resource and rate limits</a></li><li class="toc-l2"><a href="#8-hardware-detection">8. Hardware detection</a></li><li class="toc-l3"><a href="#81-cpu-utilisation-cpu_util_pct-vectors-cpu_util_windows">8.1 CPU utilisation (cpu_util_pct; vectors cpu_util_windows)</a></li><li class="toc-l3"><a href="#82-ram-use-ram_util_pct-available-ram-vectors-meminfo">8.2 RAM use (ram_util_pct, available RAM; vectors meminfo)</a></li><li class="toc-l2"><a href="#9-local-status-server-optional-loopback-only">9. Local status server (optional, loopback only)</a></li><li class="toc-l3"><a href="#91-activity-list-get-activity-added-2026-11-17-go-node-first">9.1 Activity list (GET /activity, added 2026-11-17; Go node first)</a></li><li class="toc-l3"><a href="#92-file-history-of-project-copies-get-changes-added-2026-11-17-go-node-first">9.2 File history of project copies (GET /changes, added 2026-11-17; Go node first)</a></li><li class="toc-l2"><a href="#10-config-nodejson-every-language-reads-the-same-file">10. Config (node.json; every language reads the same file)</a></li><li class="toc-l3"><a href="#101-ollama_url-policy-ssrf-defence-cwe-918-vectors-ollama_url">10.1 ollama_url policy (SSRF defence, CWE-918; vectors ollama_url)</a></li><li class="toc-l2"><a href="#11-lifecycle-reconnect-retry-cancellation-shutdown-vectors-backoff">11. Lifecycle: reconnect, retry, cancellation, shutdown (vectors backoff)</a></li><li class="toc-l2"><a href="#12-job-log-lines-request-attribution-added-2026-11-21-all-five-nodes">12. Job log lines (request attribution, added 2026-11-21; all five nodes)</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

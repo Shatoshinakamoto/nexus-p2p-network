@@ -32,6 +32,9 @@
 //	P2P_SANDBOX_NATIVEBOX            absolute path of p2p-nativebox (required with linux-native)
 //	P2P_SANDBOX_CODEXBOX             absolute path of p2p-codexbox-linux (required with codex-linux, ADR-039 M11)
 //	P2P_SANDBOX_CODEX_BWRAP_UNFIXED  codex-linux: refuse (default) | accept a bubblewrap older than 0.12.0
+//	P2P_SANDBOX_CODEX_CLI            codex-linux, opt-in: absolute path of an installed Codex CLI (`codex`) to run
+//	                                 Codex's sandbox stage instead of the pinned helper (ADR-039 O10); checked
+//	                                 every step, pinned helper used when it fails (tested range in the helper)
 //	                                 (only when the distribution package carries the CVE-2026-87766 fix)
 //	P2P_SANDBOX_READ_ROOTS           linux-native: ':'-separated read-only roots (default: system folders)
 //	P2P_SANDBOX_PACKS_DIR            linux-native: folder of toolchain packs (NB5); `--install-packs [--packs a,b]` fills it
@@ -558,6 +561,11 @@ func setupNative(r *sandbox.Runner, backend, helper, work string) ([]packs.Insta
 		if err != nil {
 			return nil, err
 		}
+		cliOpt, err := codexCLIOption(os.Getenv("P2P_SANDBOX_CODEX_CLI"))
+		if err != nil {
+			return nil, err
+		}
+		extra = append(extra, cliOpt...)
 	}
 	rep, err := sandbox.NativeCheck(helper, work, reads, extra...)
 	if err != nil {
@@ -571,7 +579,31 @@ func setupNative(r *sandbox.Runner, backend, helper, work string) ([]packs.Insta
 		r.NativeBackend, r.NativeExtra = backend, extra
 	}
 	log.Printf("p2psandbox: jobs confined by %s %s (%v); %d toolchain pack(s)", filepath.Base(helper), rep.Version, rep.Confinement, len(in))
+	if stage, _ := rep.Confinement["stage"].(map[string]any); stage != nil {
+		if why, _ := stage["installed_cli_refused"].(string); why != "" {
+			// The owner asked for their installed Codex CLI but it failed a check: say why, loudly.
+			log.Printf("p2psandbox: WARNING: P2P_SANDBOX_CODEX_CLI not used (%s); the pinned helper runs the Codex stage", why)
+		}
+	}
 	return in, nil
+}
+
+// codexCLIOption reads P2P_SANDBOX_CODEX_CLI: "" (default) keeps the pinned helper as Codex's sandbox
+// stage; an absolute path to a program named codex asks the helper to use that installed Codex CLI
+// instead (ADR-039 choice O10, option B). The helper re-checks the file, its owner, its version
+// against the tested range and the bundled-bubblewrap rule on every step, and falls back to itself.
+//
+// SECURITY: operator configuration only, never from a job; absolute and clean, no PATH lookup
+// (CWE-426); passed as one argv element in front of the job part (CWE-88).
+func codexCLIOption(v string) ([]string, error) {
+	if v == "" {
+		return nil, nil
+	}
+	if !filepath.IsAbs(v) || filepath.Clean(v) != v || filepath.Base(v) != "codex" {
+		return nil, cfgError{"P2P_SANDBOX_CODEX_CLI must be the absolute path of a program named codex"}
+	}
+	log.Printf("p2psandbox: P2P_SANDBOX_CODEX_CLI set: Codex's sandbox stage comes from your Codex install (not pinned) when it passes the helper's checks")
+	return []string{"--codex-cli", v}, nil
 }
 
 // codexBwrapOption reads P2P_SANDBOX_CODEX_BWRAP_UNFIXED: "" or "refuse" (default) keeps the helper's

@@ -1,7 +1,7 @@
 # Prior P2P Work Consolidation Audit
 
 **Audit date:** 2026-11-04  
-**Repository:** `Shatoshinakamoto/P2P-AI`  
+**Repository:** `Shatoshinakamoto/nexus-p2p-network`  
 **Audited base:** `main` at tree commit `684bfb59a3bbf247354069556e75b4f2ab7f0eab`  
 **Working branch:** `integration/p2p-ai-consolidation-2026-11-04`
 

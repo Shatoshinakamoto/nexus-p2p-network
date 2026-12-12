@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3057183f5d0d5e80b1f77ba7bcf13f0851ded2bcee3f6a68d775beff0e5ac3d3",
+   "size": 1389
+  },
+  "command.txt": {
+   "sha256": "b77673a8bb4039f977184778bb4ecc187f655d768c55fa75bfb8ab5fb436f538",
+   "size": 135
+  },
+  "environment.md": {
+   "sha256": "95f5ec1bb2c72ad78a757ee1d74947c7152f6b5c9af6c72ebd9683dcf3b60bf8",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "665dcc1a209dc5cb12b0e15479127aa937fa3359d934f825a8f9116748a82736",
+   "size": 1260
+  },
+  "results/summary.txt": {
+   "sha256": "1b7d6dd13dbf9cb667a757321b508cf0892164bf3cb6fa9749f59c45f2844f1e",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "641326839d05bb188cf72f21f93614628cdc822382942b5de416826b00c464bb",
+  "run_id": "2026-12-12_135948Z_gateway_17b20d2"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "17b20d2eb85c58fef0b1868610bc994e37c2f5d4",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:00:34Z",
+  "dirty": false,
+  "duration_s": 171.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_140034Z_gateway_17b20d2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-B-01a: whole gateway module after failover node sessions",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

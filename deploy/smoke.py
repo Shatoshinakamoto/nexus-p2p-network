@@ -108,6 +108,47 @@ if MOCK_OLLAMA_URL:
     MOCK_OLLAMA_URL = _http_url("SMOKE_MOCK_OLLAMA_URL", MOCK_OLLAMA_URL)
 
 
+def call_h(method, path, key=None, body=None):
+    """Like call, but returns (status, body, headers); headers are lower-cased names (PRC-C-11)."""
+    h = {"Content-Type": "application/json"}
+    if key:
+        h["Authorization"] = "Bearer " + key
+    req = urllib.request.Request(G + path, method=method, headers=h, data=None if body is None else json.dumps(body).encode())
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.status, r.read(), {k.lower(): v for k, v in r.headers.items()}
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(), {k.lower(): v for k, v in e.headers.items()}
+
+
+def error_code(raw):
+    """The gateway's machine-readable error code of an error answer, or "" (PRC-C-11)."""
+    err = js(raw).get("error")
+    return str(err.get("code") or "") if isinstance(err, dict) else ""
+
+
+def attribution_checks(uk, node_name):
+    """PRC-C-11 (R-055): the request ran on the one attached P2P node, and errors carry stable codes.
+
+    The answer's X-P2P-Job-Id names the job; an admin reads the job's scheduling record (``schedule.node``) and it
+    must be the attached node, while the owner's own view must not name any node (CWE-200). Error answers are
+    asserted by code, not only by status class: an unknown model is 404 ``model_not_found``.
+    """
+    body = {"model": MODEL, "messages": [{"role": "user", "content": "hi"}], "stream": False}
+    s, raw, hdr = call_h("POST", "/v1/chat/completions", uk, body)
+    jid = hdr.get("x-p2p-job-id", "")
+    check("chat answer names its job (X-P2P-Job-Id)", s == 200 and bool(jid), (s, hdr))
+    if jid:
+        s, raw = call("GET", "/v1/jobs/" + jid, ADMIN)
+        sched = js(raw).get("schedule") or {}
+        check("admin job record attributes the run to the attached node", s == 200 and sched.get("node") == node_name,
+              (s, sched, node_name))
+        s, raw = call("GET", "/v1/jobs/" + jid, uk)
+        check("the job owner's view names no node (CWE-200)", s == 200 and "schedule" not in js(raw), (s, raw))
+    s, raw = call("POST", "/v1/chat/completions", uk, {**body, "model": "no-such-model-" + MODEL})
+    check("unknown model is 404 with code model_not_found", s == 404 and error_code(raw) == "model_not_found", (s, raw))
+
+
 def call(method, path, key=None, body=None):
     h = {"Content-Type": "application/json"}
     if key:
@@ -901,6 +942,10 @@ def main() -> int:
             if EXPECT_UNAVAILABLE:
                 check("inference fails closed while provider is unavailable (no direct Ollama fallback)",
                       500 <= s < 600, s)
+                # PRC-C-11: a stable error code, not only the status class: 503 no_capacity when no node is left, 502
+                # upstream_error when the node answers that its provider failed (server.go failErr / errAllBusy).
+                check("provider outage answers a stable error code (no_capacity or upstream_error)",
+                      error_code(raw) in ("no_capacity", "upstream_error"), (s, raw))
             else:
                 txt = ((js(raw).get("choices") or [{}])[0].get("message") or {}).get("content", "")
                 check("non-empty completion routed gateway->node->ollama", s == 200 and bool(txt.strip()), (s, raw))
@@ -919,6 +964,8 @@ def main() -> int:
                             check_dev_web(uk)
                         if WORKSPACE_TOOLS:
                             check_workspace_tools(uk)
+                if not EXPECT_NODE_OFFLINE and online:
+                    attribution_checks(uk, online[0].get("name", ""))
                 api_route_checks(uk)
                 stream_checks(uk)
                 cancellation_checks(uk)

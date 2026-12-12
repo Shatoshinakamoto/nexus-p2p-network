@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Desktop/app/src-tauri`, as an argument list (no shell)
+cargo check

@@ -184,10 +184,13 @@ func TestPipelinesFileErrorStopsStart(t *testing.T) {
 	pf := filepath.Join(dir, "pipelines.json")
 	os.WriteFile(pf, []byte(`{"pipelines":[]}`), 0o600)
 	cfg := DefaultConfig()
+	// SECURITY: keep tests isolated from production /data paths so non-root runs work (CWE-276).
+	cfg.AttachmentDir, cfg.WorkspaceDir = filepath.Join(dir, "attachments"), filepath.Join(dir, "workspaces")
 	cfg.PlanKeyFile = filepath.Join(dir, "plan.key")
 	cfg.GatewayID = "gw-test"
 	cfg.ShardedPipelinesFile = pf
 	g := New(cfg)
+	t.Cleanup(g.Close)
 	if g.initErr == nil || !strings.Contains(g.initErr.Error(), "sharded pipelines") {
 		t.Fatalf("bad pipelines file did not stop the start: %v", g.initErr)
 	}

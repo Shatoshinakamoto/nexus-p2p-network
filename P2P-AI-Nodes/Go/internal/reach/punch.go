@@ -939,7 +939,7 @@ func (d *Dialer) maybePunch(id string) {
 		if err == nil {
 			d.ps.paths[id] = p
 			d.ps.mu.Unlock()
-			d.logf("reach dial kind=punch gateway=%s outcome=ok path=%s ms=%d", id, p.kind(), time.Since(start).Milliseconds())
+			d.logf("reach dial kind=punch gateway=%s outcome=ok path=%s ms=%d net=%s", id, p.kind(), time.Since(start).Milliseconds(), p.scope()) // net= PRC-B-38 (netscope.go)
 			if done := p.closed(); done != nil {
 				go func() {
 					<-done
@@ -1137,7 +1137,7 @@ func (d *Dialer) punchedConn(ctx context.Context, id string, port int) (net.Conn
 	} else {
 		d.ps.paths[id] = p
 		d.ps.mu.Unlock()
-		d.logf("reach dial kind=punch gateway=%s outcome=ok path=%s ms=%d", id, p.kind(), time.Since(start).Milliseconds())
+		d.logf("reach dial kind=punch gateway=%s outcome=ok path=%s ms=%d net=%s", id, p.kind(), time.Since(start).Milliseconds(), p.scope()) // net= PRC-B-38 (netscope.go)
 		if done := p.closed(); done != nil {
 			go func() { <-done; d.dropPath(id, p) }()
 		}

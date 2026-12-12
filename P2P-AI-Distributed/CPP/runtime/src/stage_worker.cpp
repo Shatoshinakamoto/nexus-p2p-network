@@ -149,6 +149,15 @@ Result<StageWorkerOptions> parse_stage_worker_args(const std::vector<std::string
     } else if (flag == "--send-timeout-ms") {
       if (!parse_uint(v, 100, 600000, n)) return bad(flag, "must be 100-600000");
       o.send_timeout_ms = static_cast<int>(n);
+    } else if (flag == "--protocol-range") {
+      // MIN:MAX, decimal, 1 <= MIN <= MAX <= 1000 (kStageVersionFloor..kStageVersionCeiling).
+      const auto colon = v.find(':');
+      uint64_t lo = 0, hi = 0;
+      if (colon == std::string::npos || !parse_uint(v.substr(0, colon), kStageVersionFloor, kStageVersionCeiling, lo) ||
+          !parse_uint(v.substr(colon + 1), kStageVersionFloor, kStageVersionCeiling, hi) || lo > hi)
+        return bad(flag, "expected MIN:MAX with 1 <= MIN <= MAX <= 1000");
+      o.protocol_min = static_cast<uint16_t>(lo);
+      o.protocol_max = static_cast<uint16_t>(hi);
     } else if (flag == "--accept-timeout-ms") {
       if (!parse_uint(v, 100, 60000, n)) return bad(flag, "must be 100-60000");
       o.accept_timeout_ms = static_cast<int>(n);

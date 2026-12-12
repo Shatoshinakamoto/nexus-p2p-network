@@ -1,0 +1,29 @@
+== B: two Go gateways on Redis (server)
+PASS: each gateway has its own Go node online with the mock model
+PASS: POST /v1/admin/rebalance on A (200)
+PASS: wrong-key GET /v1/admin/keys on B is refused (401)
+PASS: B's audit trail shows A's rebalance with replica gw-a, replica_only false
+PASS: A's audit trail shows B's denied call (kind denied, replica gw-b)
+PASS: user key created on A (201)
+PASS: A's job list shows the job started on B before A ran any (1 jobs, replica_only False)
+PASS: a chat on B and one on A with the key made on A (200, 200)
+PASS: usage history agrees on A and B after a maintenance tick (((False, 2), (False, 2)))
+PASS: Redis has audit, usagehist and jobs keys (['audit', 'jobs', 'usagehist'], 13 keys)
+PASS: every audit/usagehist/jobs key has a TTL (0 without)
+PASS: no Redis key name holds a key id, key or IP in clear (0)
+== B: Redis outage
+PASS: with Redis down A's audit answers 200, replica_only true (200)
+PASS: requests are not slowed with Redis down (/health 200, audit took 1.00 s)
+PASS: A's log says the admin page shows this replica only
+PASS: Redis back: A's audit trail is the shared view again (replica_only false)
+== B: restart of A reloads its history file
+PASS: A wrote its admin history file on shutdown
+PASS: the history file is owner-only (mode bits)
+PASS: after a restart (no Redis) A's audit trail still has its earlier rebalance from the file
+== C: admin allow-list (go)
+PASS: go: admin key from 127.0.0.1 with only 203.0.113.0/24 allowed -> 403 (403)
+PASS: go: /health still 200
+PASS: go: the /admin page still 200
+PASS: go: with 127.0.0.1 listed -> 200
+PASS: go: a bad entry ([REDACTED:private-ip]/33) stops start-up with a clear message (exit 2)
+summary: 24 passed, 0 failed, 0 skipped

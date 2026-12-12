@@ -7,7 +7,7 @@ import { connection } from "next/server";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "P2P AI Network",
+  title: "NEXUS P2P Network",
   description: "Chat with models served by a community-powered, 4-cluster distributed inference network.",
 };
 

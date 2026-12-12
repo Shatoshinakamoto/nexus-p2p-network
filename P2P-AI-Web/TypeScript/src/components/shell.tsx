@@ -52,13 +52,19 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     <MeContext.Provider value={{ me, refresh }}>
       <div className="flex h-screen flex-col md:flex-row">
         <header className="flex shrink-0 items-center justify-between border-b border-white/10 bg-black/20 px-3 py-2 md:hidden">
-          <Link href="/" className="text-base font-semibold">P2P AI Network</Link>
+          <Link href="/" className="flex items-center gap-2 text-base font-semibold">
+            <img src="/logo.png" alt="" width={24} height={24} className="shrink-0" />
+            <span>NEXUS P2P Network</span>
+          </Link>
           <button type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="app-sidebar" className="rounded p-2 hover:bg-white/10" onClick={() => setMenuOpen((v) => !v)}>
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </header>
         <aside id="app-sidebar" className={`${menuOpen ? "flex" : "hidden"} min-h-0 flex-1 flex-col overflow-y-auto border-r border-white/10 bg-black/20 p-3 md:flex md:w-60 md:flex-none md:shrink-0`}>
-          <Link href="/" className="mb-4 hidden px-2 text-lg font-semibold md:block">P2P AI Network</Link>
+          <Link href="/" className="mb-4 hidden items-center gap-2.5 px-2 text-lg font-semibold md:flex">
+            <img src="/logo.png" alt="" width={28} height={28} className="shrink-0" />
+            <span>NEXUS P2P Network</span>
+          </Link>
           <nav className="flex-1 space-y-1" aria-label="Main">
             {nav.map((n) => (
               <Link key={n.href} href={n.href} onClick={() => setMenuOpen(false)} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm ${path === n.href ? "bg-indigo-500/20 text-white" : "text-slate-300 hover:bg-white/5"}`}>

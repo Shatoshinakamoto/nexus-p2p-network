@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Gateways/Go && go test -count=1 ./internal/gateway/ 2>&1 | grep -E "^(ok|FAIL|---|panic)" ; cd ../../P2P-AI-Nodes/Go && go test -count=1 -v ./embodiedpack/ ./embodiedscope/ ./receiptlog/ 2>&1 | grep -E "^(ok|FAIL|--- |=== RUN)"

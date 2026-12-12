@@ -1,0 +1,62 @@
+..Test report written: /tmp/tmpmckt4l11/r.json
+.ERROR: could not write the test report: disk full
+.
+$ /usr/local/bin/python3 -I -c pass
+Test report written: /tmp/tmpm2__4_28/r.json
+.Isolated federation Docker project: p2p-ai-fed-169603e9f0ad (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-4742cdc41e71 (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-60911eb25799 (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-6127f14d24a9 (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+Isolated federation Docker project: p2p-ai-fed-02a9aca0d598 (node language: python)
+ERROR: fed-setup did not print exactly one FED_HUB_KEY line
+.Isolated federation Docker project: p2p-ai-fed-d1514e92c40e (node language: python)
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated Federation Hub site Docker project: p2p-ai-hubsite-c074af2fe874 (node language: python)
+.Isolated Federation Hub site Docker project: p2p-ai-hubsite-8b7627a62700 (node language: python)
+.Isolated federation Docker project: p2p-ai-fed-c3dad920586e (node language: python)
+.Isolated federation Docker project: p2p-ai-fed-bab930561b00 (node language: python)
+.Isolated federation (through a relay) Docker project: p2p-ai-fed-4ac46e5524d6 (node language: python)
+.Isolated federation (through a relay) Docker project: p2p-ai-fed-cee505b2e3f3 (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-b0be8ef6668c (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-182763695295 (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-57c2b6ba427e (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+Isolated federation (through a relay) Docker project: p2p-ai-fed-631c23ba2065 (node language: python)
+ERROR: reach-keygen did not print exactly one reach id
+.Isolated federation (through a relay) Docker project: p2p-ai-fed-dbaccd83f113 (node language: python)
+.Isolated multi-node Docker project: p2p-ai-multi-37508cb13a95 (node language: python)
+ERROR: the first phase did not print node B's PEER_B line
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated multi-node Docker project: p2p-ai-multi-64071bc2b41e (node language: python)
+.Isolated multi-node Docker project: p2p-ai-multi-d89915816b4a (node language: python)
+.Isolated negative-test Docker project: p2p-ai-neg-0f4a827f3087 (node language: python)
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated negative-test Docker project: p2p-ai-neg-32112784c49e (node language: python)
+.Isolated restart-test Docker project: p2p-ai-restart-bdead3f14bdd (node language: python)
+ERROR: the first phase did not print the node's PEER line
+.Isolated restart-test Docker project: p2p-ai-restart-610448039624 (node language: python)
+.Invalid node language. Use one of: python, go, rust, typescript, cpp
+.Isolated restart-test Docker project: p2p-ai-restart-ecd7ffd49b2c (node language: python)
+.Isolated restart-test Docker project: p2p-ai-restart-b0e6b4cffb59 (node language: rust)
+.INFO: something on this host answers on 127.0.0.1:11434 (a host Ollama, not this stack); the browser stage does not probe that port
+....Isolated P2P Docker project: p2p-ai-p2p-cd05c4cbd631 (node language: python)
+.Isolated P2P Docker project: p2p-ai-p2p-73aa25e79201 (node language: python)
+....--latency-baseline must be 0-200.
+--latency-baseline must be 0-200.
+......Copying granite4:3b (2 files) from the local models folder instead of downloading it
+.--no-pull: cannot find the run's p2p-ollama image or volume
+................Test report written: /tmp/tmpsh1yphs6/r.json
+.Container logs saved: /tmp/tmpv42i4_ii/logs/proj-1.log
+Container logs saved: /tmp/tmpv42i4_ii/logs/proj-2.log
+..
+----------------------------------------------------------------------
+Ran 62 tests in 0.493s
+
+OK

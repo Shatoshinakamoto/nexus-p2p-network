@@ -295,6 +295,14 @@ export function makeGenerators(ctx) {
         `<tr><td><code>HistoryTest/runs/*/logs/</code></td><td>raw unredacted execution logs; only scrubbed run summaries, verdicts, and benchmark JSON metrics are published</td></tr></tbody></table></div>\n`;
     },
 
+    /** Screenshot gallery. */
+    gallery(info, _b, env) {
+      const list = (ctx.gallery || []).filter((g) => !info.group || g.group === info.group);
+      need(list.length, `no screenshots in group ${info.group || 'all'}`);
+      return `<div class="gallery">${list.map((g) => `<figure class="shot"><a href="${escAttr(`${env.root}screenshots/${g.file}`)}"><img src="${escAttr(`${env.root}screenshots/${g.file}`)}" alt="${escAttr(g.title)}" loading="lazy" decoding="async"></a>` +
+        `<figcaption><strong>${esc(g.title)}</strong> ${esc(g.caption)}</figcaption></figure>`).join('')}</div>\n`;
+    },
+
     /** Recorded HTTP transcript block. */
     transcript(info) {
       const t = ctx.transcripts && ctx.transcripts.get(info.id);

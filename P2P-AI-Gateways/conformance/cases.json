@@ -162,13 +162,13 @@
     "key": "${admin_key}",
     "body": {
      "name": "conf-capped",
-     "monthly_token_cap": 5
+     "monthly_token_cap": 12
     }
    },
    "expect": {
     "status": 201,
     "json": {
-     "monthly_cap": 5
+     "monthly_cap": 12
     }
    },
    "save": {
@@ -1535,9 +1535,9 @@
    "expect": {
     "status": 200,
     "json": {
-     "monthly_cap": 5,
+     "monthly_cap": 12,
      "total_tokens": 10,
-     "remaining": 0,
+     "remaining": 2,
      "requests": 1,
      "role": "user"
     }

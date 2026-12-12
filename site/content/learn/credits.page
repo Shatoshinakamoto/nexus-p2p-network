@@ -1,0 +1,45 @@
+---
+title: Credits, Licences & Notices
+description: Third-party software notices, open-source attributions, sandbox credits, and NEXUS ecosystem links for NEXUS P2P Network.
+group: Security & Operations
+order: 95
+---
+# Credits, Licences & Notices
+
+**NEXUS P2P Network** (`Shatoshinakamoto/nexus-p2p-network`, formerly `P2P-AI`) is licensed under the **Apache License, Version 2.0** (`Copyright 2026 Johnathan Edward Brown`).
+
+:::plain In plain English
+Third-party components keep their own licences, and projects listed as inspirations contributed ideas or architecture patterns rather than copied code unless explicitly noted below and in `NOTICE`.
+:::
+
+## 1. Notable Third-Party Components (`NOTICE`)
+
+| Component | Licence | Where Used in NEXUS P2P Network | Link |
+|---|---|---|---|
+| **zstd** | BSD-3-Clause or GPL-2.0 | Distributed tensor and payload compression | [facebook/zstd](https://github.com/facebook/zstd) |
+| **lz4** | BSD-2-Clause | Fast frame compression in the C++20 distributed engine | [lz4/lz4](https://github.com/lz4/lz4) |
+| **libsodium** | ISC | Cryptographic primitives and authenticated encryption | [libsodium.org](https://doc.libsodium.org/) |
+| **OpenSSL** | Apache-2.0 | Transport TLS and certificate verification | [openssl.org](https://www.openssl.org/) |
+| **llama.cpp** | MIT | Optional C++ inference backend (`P2PGPU_WITH_LLAMA=ON`) | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) |
+| **OpenAI Codex Sandbox** (`openai/codex`) | Apache-2.0 | `P2P-AI-Nodes/winbox-codex` includes unchanged copies of the Windows sandbox runner/setup (`vendor/codex/` with LICENSE & NOTICE); `codexbox-linux` links `codex-linux-sandbox` and `codex-protocol`; `nativebox` follows Codex's Linux seccomp layout | [openai/codex](https://github.com/openai/codex) |
+| **Microsoft `mxc-sdk`** | MIT | Windows sandbox helper (`nativebox`), built without Microsoft's telemetry component | [microsoft/mxc-sdk](https://github.com/microsoft/mxc-sdk) |
+| **bubblewrap** | LGPL-2.0-or-later | Invoked from the host OS on Linux (never bundled) | [containers/bubblewrap](https://github.com/containers/bubblewrap) |
+| **ARTEX** (ADR-063 offline lab reference) | AGPL-3.0 | Referenced for optional out-of-process offline security lab integration under strict AGPL-3.0 compliance (never statically linked into Apache-2.0 binaries) | [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) |
+
+## 2. AI Development Tools
+
+| Tool | Maker | Role in NEXUS P2P Network | Link |
+|---|---|---|---|
+| **Claude** (Claude Code, Opus & Sonnet) | Anthropic | Coding assistant across Go/Rust/Python/C++20 services, ADRs, security hardening, and documentation, directed and reviewed by the project owner. | [claude.com/claude-code](https://claude.com/claude-code) |
+| **Google Antigravity** | Google | Agentic development platform used for site generation, cross-repo documentation, visualizers, and Vercel deployment verification. | [antigravity.google](https://antigravity.google/) |
+
+## 3. NEXUS Ecosystem Integration & Credits
+
+NEXUS P2P Network integrates natively with **NEXUS Engine** (`nexus-proxy` and `nexus-runtime` via the P2P profile, ADR-033 / ADR-038) and powers **NEXUS P2P IDE** over federated gateways.
+
+| Repository | Live Docs (Vercel) | Credits & Source |
+|---|---|---|
+| **NEXUS Engine** | [nexus-engine-docs-sigma.vercel.app](https://nexus-engine-docs-sigma.vercel.app/) | [Credits on Engine Docs](https://nexus-engine-docs-sigma.vercel.app/learn/credits.html) · [GitHub](https://github.com/Shatoshinakamoto/nexus-engine) |
+| **NEXUS P2P Network** | [p2p-ai-docs.vercel.app](https://p2p-ai-docs.vercel.app/) | [NOTICE on GitHub](https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/NOTICE) · [GitHub](https://github.com/Shatoshinakamoto/nexus-p2p-network) |
+| **NEXUS P2P IDE** | [nexus-p2p-ide-docs.vercel.app](https://nexus-p2p-ide-docs.vercel.app/) | [Credits on IDE Docs](https://nexus-p2p-ide-docs.vercel.app/credits/) · [GitHub](https://github.com/Shatoshinakamoto/nexus-p2p-ide) |
+| **NEXUS P2P Private** | Private | [GitHub](https://github.com/Shatoshinakamoto/nexus-p2p-private) |

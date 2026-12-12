@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c node --test scripts/property_fuzz_toolkit.test.mjs 2>&1 | tail -n 10

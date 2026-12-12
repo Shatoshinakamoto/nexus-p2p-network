@@ -1,0 +1,143 @@
+--- PASS: TestCriterionRefusesHostile (0.00s)
+--- PASS: TestSignVerifyAndTamper (0.00s)
+--- PASS: TestCanonicalPinned (0.00s)
+--- PASS: TestRehearsal (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	0.007s
+--- PASS: TestHTTPRefusedAndNodeMatch (0.00s)
+--- PASS: TestWordsAreFixed (0.00s)
+--- PASS: TestPublicIP (0.00s)
+--- PASS: TestHTTPSCheckerGuardAndKinds (0.00s)
+--- PASS: TestWitnessSetup (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	0.011s
+--- PASS: TestAdmitAndSteps (0.00s)
+--- PASS: TestUndoableLimitAndLease (0.00s)
+--- PASS: TestShapeRefusals (0.00s)
+--- PASS: TestTamperAndNodeChecks (0.00s)
+--- PASS: TestRobotEnvelope (0.00s)
+--- PASS: TestRevocations (0.00s)
+--- PASS: TestMasterVector (0.00s)
+--- PASS: FuzzParse (0.00s)
+--- PASS: FuzzParseRevocations (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	0.012s
+--- PASS: TestSTH (0.00s)
+--- PASS: TestProofs (0.00s)
+--- PASS: FuzzVerifySTH (0.00s)
+--- PASS: FuzzVerifyProofs (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	0.004s
+--- PASS: TestRustVectorVerifies (0.00s)
+--- PASS: TestTamperRefused (0.00s)
+--- PASS: TestGoMadePack (0.00s)
+--- PASS: TestSizeCaps (0.00s)
+--- PASS: TestSignRoundTrip (0.00s)
+--- PASS: TestIrreversibleSkills (0.00s)
+--- PASS: FuzzParse (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	0.007s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	0.050s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	0.008s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	0.003s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	1.125s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	0.003s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	0.004s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	0.047s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	0.163s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	0.002s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	0.023s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	166.703s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	0.002s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	0.004s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	0.007s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	0.006s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	0.003s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	0.004s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	0.008s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	1.313s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	0.684s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	0.154s
+--- PASS: TestAgentRunTrust (0.14s)
+--- PASS: TestAgentRunTrustLevel (0.00s)
+--- PASS: TestAgentRunApprovalTrust (0.06s)
+--- PASS: TestTrustedProxiesSettingsAreStrict (0.00s)
+--- PASS: TestComposeUpTestTrustLevels (0.11s)
+--- PASS: TestConnectorRunApprovalsAndTrust (0.09s)
+--- PASS: TestCommonsOffAndConfig (0.00s)
+--- PASS: TestCommonsPublishFetchVector (0.01s)
+--- PASS: TestCommonsRefusals (0.01s)
+--- PASS: TestCommonsVotesAndWarnings (0.01s)
+--- PASS: TestCommonsDeleteAndPersistence (0.01s)
+--- PASS: TestCommonsRefusesIrreversibleSkill (0.00s)
+--- PASS: TestEmbodiedFedConfig (0.00s)
+--- PASS: TestEmbodiedFedEndToEnd (0.03s)
+--- PASS: TestEmbodiedFedHubRefusals (0.02s)
+--- PASS: TestEmbodiedFedRelayOffAskedOnce (0.01s)
+--- PASS: TestEmbodiedFedReceiverRefusalsAndCaps (0.14s)
+--- PASS: TestEmbodiedGaps (0.03s)
+--- PASS: TestHandsE2EDone (0.00s)
+--- PASS: TestHandsE2EPolicyRefuses (0.00s)
+--- PASS: TestHandsE2EIrreversibleRefused (0.01s)
+--- PASS: TestHandsE2EDeadManStop (0.00s)
+--- PASS: TestHandsE2EHeartbeatKeepsLease (0.00s)
+--- PASS: TestHandsE2ECancelAndRevoke (0.01s)
+--- PASS: TestHandsE2ETaskRef (0.00s)
+--- PASS: TestHandsOffAndConfig (0.00s)
+--- PASS: TestHandsRegisterAndDirectory (0.01s)
+--- PASS: TestHandsTaskLifecycle (0.21s)
+--- PASS: TestHandsCancelCapsExpiry (0.01s)
+--- PASS: TestHandsStopEndsQueuedTasks (0.00s)
+--- PASS: TestTrustE2ERehearsal (0.01s)
+--- PASS: TestTrustE2EWitness (0.01s)
+--- PASS: TestEmbodiedTrustConfig (0.00s)
+--- PASS: TestTrustLoggedAndDispute (0.01s)
+--- PASS: TestTrustNoLogKeys (0.00s)
+--- PASS: TestTrustWitness (0.01s)
+--- PASS: TestTrustPhysicalRehearsal (0.01s)
+--- PASS: TestExperienceShareTrustLevels (0.03s)
+--- PASS: TestHubPlacementTrust (0.00s)
+--- PASS: TestFederationHubEffectiveTrust (0.02s)
+--- PASS: TestFederationEffectiveTrust (0.02s)
+--- PASS: TestHeadDriverTrustMismatch (0.04s)
+--- PASS: TestMCPEndpointTrust (0.04s)
+--- PASS: TestWebFetchTrustLevels (0.04s)
+--- PASS: TestNexusToolLoopEngineFilterValidationAndTrustInvariance (0.06s)
+--- PASS: TestSandboxToolsTrustLevels (0.04s)
+--- PASS: TestOpenEnrollmentPublicTrustOnly (0.00s)
+--- PASS: TestPlacementFiltersByTrust (0.00s)
+--- PASS: TestProbeTrustLevels (0.04s)
+--- PASS: TestReputationOffAndTrustedUntouched (0.00s)
+--- PASS: TestRunsTrustLevels (0.04s)
+--- PASS: TestRuntimeBonusKeepsTrustFilter (0.00s)
+--- PASS: TestScheduleTrustFloor (0.00s)
+--- PASS: TestSelfTrainingNotSentUnlessOptedInIdleAndTrusted (2.06s)
+--- PASS: TestSelfTrainingTrustLoweredWhileRunning (0.03s)
+--- PASS: TestTestMatrixTrustLevel (0.04s)
+--- PASS: TestPairedToolsShardSpreadsAndKeepsTrustClass (0.00s)
+--- PASS: TestTrustLevelNames (0.00s)
+--- PASS: TestTrustConfig (0.00s)
+--- PASS: TestTrustPublicNodeNeverServesTrustedKey (0.01s)
+--- PASS: TestTrustHeaderRaisesNeverLowers (0.01s)
+--- PASS: TestTrustAdminSetsNodeLevel (0.01s)
+--- PASS: TestTrustStaticNodeIsPrivate (0.01s)
+--- PASS: TestTrustTieredDraftsAndFailover (0.00s)
+--- PASS: TestTrustDistributedCluster (0.00s)
+--- PASS: TestTrustModelListsFiltered (0.00s)
+--- PASS: TestTrustEmbeddings (0.00s)
+--- PASS: TestTrustStateFile (0.00s)
+--- PASS: TestTrustSharedRegistry (0.03s)
+--- PASS: TestTrustDecodeSharedNode (0.00s)
+--- PASS: TestTrustNodeApproval (0.02s)
+--- PASS: TestTrustApprovalFileLevel (0.00s)
+--- PASS: TestTrustWorkspaceCopy (0.03s)
+--- PASS: TestTrustWorkspaceTools (0.06s)
+--- PASS: TestTrustAutoProvision (0.08s)
+--- PASS: TestTrustWorkspaceToolsFailClosed (0.04s)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	3.861s

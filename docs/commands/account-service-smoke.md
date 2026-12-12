@@ -2,7 +2,10 @@
 
 Purpose: builds `cmd/p2p-accounts` and starts it on loopback, then walks the whole sign-in path a desktop app uses:
 the sign-in page, the CSRF form, the PKCE code, the token exchange, the account API, a gateway token, refresh rotation
-and replay, the file modes, the audit log, a restart, and disable. Development check only; it is not shipped.
+and replay, the file modes, the audit log, a restart, and disable. Since 2026-12-12 it also starts the service a third
+time with email verification on (`ACCOUNTS_MAIL_DIR` in the temporary folder) and checks the start-up refusal without a
+transport, the mail folder and file modes, the mailed link (GET changes nothing, foreign Origin refused, POST confirms
+once) and that the audit log never holds the link token. Development check only; it is not shipped.
 
 ```sh
 python3 scripts/account_service_smoke.py

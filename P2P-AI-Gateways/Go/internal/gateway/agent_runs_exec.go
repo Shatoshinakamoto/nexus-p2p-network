@@ -53,7 +53,8 @@ import (
 	"sort"
 	"strings"
 	"time"
-	"unicode/utf8"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence"
 )
@@ -62,7 +63,7 @@ import (
 var (
 	// agentMaxCallsPerStep and agentMaxCallsPerRun bound the tool calls of a run; a model
 	// that proposes more fails the run with tool_call_limit.
-	agentMaxCallsPerStep = 8
+	agentMaxCallsPerStep = agent.MaxCallsPerStep
 	agentMaxCallsPerRun  = 64
 	// agentMaxToolResultBytes bounds one encoded tool result fed back to the model; a larger
 	// result is replaced by a result_too_large error the model can react to.
@@ -1362,13 +1363,4 @@ func agentToolErrorHint(name, code, msg string, hint Map) string {
 }
 
 // capUTF8 cuts s to at most n bytes on a character boundary.
-func capUTF8(s string, n int) (string, bool) {
-	if len(s) <= n {
-		return s, false
-	}
-	cut := n
-	for cut > 0 && !utf8.RuneStart(s[cut]) {
-		cut--
-	}
-	return s[:cut], true
-}
+func capUTF8(s string, n int) (string, bool) { return agent.CapUTF8(s, n) }

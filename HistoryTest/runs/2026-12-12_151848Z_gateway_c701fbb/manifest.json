@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "dc55f8fd681dc2ab3684cf92aaa4e90c58b09e4a9a94f7fab6d08aef0015e2e2",
+   "size": 1387
+  },
+  "command.txt": {
+   "sha256": "e59dc867174274c1934df9a14278784bb3bfc48e4260559d56c3526ee98b359c",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "3d0d3045d7c2a595da76a1f90b5752a3166a18c1e6a866f65bfd3930a312c893",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "c08bce513436cfa1dae101264c5cb8a6b5d1368d82105a2b2d70905744ce135d",
+   "size": 1499
+  },
+  "results/summary.txt": {
+   "sha256": "236520c665bb926279657a3c41b5cabf9652da5dc06e8d60ef7df013b13daa37",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0792c55040ba24638a1505a18a0521f7cfa0b04f704ee946050e75888a14648f",
+  "run_id": "2026-12-12_144829Z_gateway_07e2b10"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c701fbb839008e07ee81685fafa076ee569500f4",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T15:18:48Z",
+  "dirty": false,
+  "duration_s": 0.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_151848Z_gateway_c701fbb",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 14,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway suite after R-3 steps 1-3 (sched, federation, master leaf packages, import-boundary test)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

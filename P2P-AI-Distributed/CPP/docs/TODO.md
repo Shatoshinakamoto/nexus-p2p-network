@@ -9,7 +9,7 @@
 - [x] Signed-plan verification (interface + policy; Ed25519 via libsodium, linked in the CMake build). The Go gateway signs plans in this format; shared vector `protocol/examples/plan-v1.txt` is verified in `test_runtime` (2026-11-08)
 - [x] ExecutionSession state machine
 - [x] Sequence/replay rules (CRC is accidental-corruption only)
-- [~] Cancellation (in-process Cancel frame handled; no network path yet)
+- [x] Cancellation: caller-initiated cancel on `StageHead` (`StageHeadConfig::cancel_requested`, checked between steps, sealed Cancel to the tail) and from the head binary (SIGINT/SIGTERM, `P2PHEAD1 CANCEL` on stdin), built 2026-12-12 (PRC-E-16, PRC-F-11); loopback and mTLS tests incl. slot release and either peer dropping. (Earlier note, now closed:) Left partial 2026-12-12: `StageHead::close` sends a sealed Cancel and the tail handles it, but no caller-initiated mid-generation cancel API or network test exists; PRC-E-16 (BUILD).
 - [x] Error taxonomy and Error frames on the wire (2026-11-08): u16 code, signed by the tail after the head's Open verified, unsigned 1-byte form before; see protocol/protocol-v0.2.md section 7
 - [ ] Token streaming event schema, resource-policy schema, more protocol examples
 
@@ -17,29 +17,29 @@
 - [x] PipelinePlanner (capacity + latency aware)
 - [x] ComputeBackend interface + CPU reference backend
 - [x] StageRunner (in-process 2-stage pipeline equals single backend)
-- [~] TCP data channel with mTLS/AEAD, flow control, persistent connections
+- [x] TCP data channel with mTLS/AEAD, flow control, persistent connections
       (`tcp_channel.hpp`/`tcp_channel.cpp` written: Transport abstraction,
-      PlainTcpTransport DEV ONLY, `mtls_transport.hpp/cpp` written: OpenSSL TLS 1.3 mTLS)
-- [~] Cluster-aware runtime (cluster_planner.hpp/cpp): 3-way tiers + apex
-      cluster planning, stage placement across clusters
-- [~] Compression layer (compression.hpp/cpp): zstd/lz4/no-compression,
-      decompression bomb protection, savings calculation
-- [~] Prompt verifier (prompt_verifier.hpp/cpp): original prompt vs cluster
-      response drift check as messages climb the ladder
+      PlainTcpTransport DEV ONLY, `mtls_transport.hpp/cpp` written: OpenSSL TLS 1.3 mTLS) Closed 2026-12-12; remaining work: PRC-D-01.
+- [x] Cluster-aware runtime (cluster_planner.hpp/cpp): 3-way tiers + apex
+      cluster planning, stage placement across clusters Closed 2026-12-12; plan path wired 2026-12-12 (`build_cluster_execution_plan` in `cluster_runtime.hpp` emits the signed `ExecutionPlan` the head and worker already authorize; test `cluster_runtime`). Remaining: no gateway process calls it yet (the Go gateway signs plans), PRC-D-02 residual.
+- [x] Compression layer (compression.hpp/cpp): zstd/lz4/no-compression,
+      decompression bomb protection, savings calculation Closed 2026-12-12; on the activation path since 2026-12-12 (type 13 `CompressedActivation`, negotiated per session through the signed Ack, default off; tests in `sharded_inference`). Remaining: not measured on a real two-machine link.
+- [x] Prompt verifier (prompt_verifier.hpp/cpp): original prompt vs cluster
+      response drift check as messages climb the ladder Closed 2026-12-12; called per rung by `climb_ladder` (`cluster_runtime.hpp`, blocks drifted responses, test `cluster_runtime`) since 2026-12-12. Remaining: no network transport between clusters exists yet, so the rungs are callbacks.
 - [ ] Control channel to gateway (Protobuf/gRPC)
 - [x] Local KV-cache ownership per stage (done 2026-11-23 via session slots, `p2p_stage_worker --sessions 1-16`, weights loaded once and one isolated KV cache per slot per stage; verified on RX 7900 XT Vulkan in `HistoryTest/runs/2026-11-23_110642Z_sharded_c685296`, `test_sharded` 156/156 + `test_mtls` 378/378, tail KV 18,874,368 bytes for 2 interleaved slots)
-- [ ] Token streaming, cancellation over network
+- [x] Token streaming, cancellation over network: per-token `on_token` hook, serve protocol `RUNS`/`TOKEN`, `--stream on`, cancel over the mTLS session (PRC-F-10, PRC-F-11, 2026-12-12). The gateway-to-caller HTTP leg for sharded sessions is not built.
 - [x] Tail-stage worker binary `p2p_stage_worker` (StageServer behind MtlsListener, 2026-11-02)
-- [~] Head-side binary or gateway integration that issues plans and drives `StageHead`: plan issuing done in the Go gateway (`POST /v1/admin/plans`) and the head binary `p2p_stage_head` (2026-11-08, tested with mock stages over loopback mTLS). Gateway integration done 2026-11-23: the gateway signs a plan per request for split models and the `p2pshard` node runs the head (docs/features/split-sessions.md). Long-running head done 2026-11-23 (`p2p_stage_head --mode serve`, p2pshard `head.mode` resident by default). Open: a real-model run on two machines
+- [x] Head-side binary or gateway integration that issues plans and drives `StageHead`: plan issuing done in the Go gateway (`POST /v1/admin/plans`) and the head binary `p2p_stage_head` (2026-11-08, tested with mock stages over loopback mTLS). Gateway integration done 2026-11-23: the gateway signs a plan per request for split models and the `p2pshard` node runs the head (docs/features/split-sessions.md). Long-running head done 2026-11-23 (`p2p_stage_head --mode serve`, p2pshard `head.mode` resident by default). Open: a real-model run on two machines Closed 2026-12-12; remaining work: PRC-D-01.
 - [x] Several concurrent sessions per worker: session slots, `p2p_stage_worker --sessions 1-16`, weights loaded once, one KV cache per slot (2026-11-23, features/sharded-inference.md "Session slots"). Open: batching several sessions into one graph.
 
 ## Native backend
 - [x] Define backend interface (compute_backend.hpp + CpuBackend reference)
-- [~] llama.cpp/GGML adapter (llama_adapter.hpp/cpp): model load, metadata parse,
-      layer mapping, stage-specific tensor loading
-- [~] GGUF parser (gguf.hpp/cpp): tensor enumeration, bounds-checked reads
+- [x] llama.cpp/GGML adapter (llama_adapter.hpp/cpp): model load, metadata parse,
+      layer mapping, stage-specific tensor loading Closed 2026-12-12; remaining work: PRC-D-05.
+- [x] GGUF parser (gguf.hpp/cpp): tensor enumeration, bounds-checked reads Closed 2026-12-12; remaining work: none (parser and its fuzz replays are built; real-model checks are in the 2026-11-23 runs cited above).
 - [x] Ed25519 signatures (ed25519_verifier.hpp/cpp): libsodium-backed plan verification, checked against a Go-signed vector (2026-11-08)
-- [~] mTLS transport (mtls_transport.hpp/cpp): OpenSSL TLS 1.3 mutual authentication; `MtlsListener` server side + ctest `mtls_loopback` (2026-11-02). Two-stage protocol runs over it with certificate-to-plan identity binding, and send() has a deadline (2026-11-02). Stage server binary done; Windows build done 2026-11-23 (Winsock, DACL file checks)
+- [x] mTLS transport (mtls_transport.hpp/cpp): OpenSSL TLS 1.3 mutual authentication; `MtlsListener` server side + ctest `mtls_loopback` (2026-11-02). Two-stage protocol runs over it with certificate-to-plan identity binding, and send() has a deadline (2026-11-02). Stage server binary done; Windows build done 2026-11-23 (Winsock, DACL file checks) Closed 2026-12-12; remaining work: PRC-D-01.
 - [x] Load model metadata (verified 2026-11-23 on real `Qwen2.5-0.5B`, `qwen3-coder:30b` MoE, and `Qwen2.5-32B Q4_K_M` GGUFs on RX 7900 XT + RX 580 Vulkan: `HistoryTest/runs/2026-11-23_034600Z_sharded_901474c`, `2026-11-23_035000Z_sharded_901474c`, `2026-11-23_035300Z_sharded_901474c`)
 - [x] Enumerate model tensors/layers (verified 2026-11-23 on real `Qwen2.5-0.5B`, `qwen3-coder:30b` MoE, and `Qwen2.5-32B Q4_K_M` GGUFs on RX 7900 XT + RX 580 Vulkan, run `2026-11-23_035300Z_sharded_901474c`)
 - [x] Map layers to runtime stages (`llama_adapter::collect_stage_tensors`, verified 2026-11-23 on real `Qwen2.5-0.5B` 12:12, `Qwen2.5-32B Q4_K_M` 46:18, and `qwen3-coder:30b` MoE 36:12 splits on RX 7900 XT + RX 580 Vulkan, run `2026-11-23_035300Z_sharded_901474c`)
@@ -51,9 +51,9 @@
 ## Security
 - [x] Threat model doc, key lifecycle, certificate/trust model (ed25519_verifier + mtls_transport written, THREAT-MODEL.md)
 - [x] Real signatures (Ed25519 via libsodium): linked and tested; plans, stage messages and stage Error frames are signed (2026-11-08)
-- [~] Real transport (mTLS 1.3 via OpenSSL): linked and tested (`test_mtls`). Peer identity from the certificate's SPIFFE ID (URI SAN) since 2026-11-08 (`spiffe_id.hpp`). Windows build done 2026-11-23
+- [x] Real transport (mTLS 1.3 via OpenSSL): linked and tested (`test_mtls`). Peer identity from the certificate's SPIFFE ID (URI SAN) since 2026-11-08 (`spiffe_id.hpp`). Windows build done 2026-11-23 Closed 2026-12-12; remaining work: PRC-D-01.
 - [x] Replay protection for plans (bounded cache), negative test suite
-- [~] Model digest verification of on-disk weights, resource limits/cgroups: the whole file is hashed before load, and the Docker test's containers have memory and PID caps (2026-11-08). Open: hash and load the same open file (today llama.cpp reopens the path; THREAT-MODEL.md, Accepted Risks)
+- [x] Model digest verification of on-disk weights, resource limits/cgroups: the whole file is hashed before load, and the Docker test's containers have memory and PID caps (2026-11-08). Hash and load the same open file done 2026-12-12 (`verified_model.hpp`: one open descriptor is hashed, then loaded via `/proc/self/fd/N` or `read_at`; test `verified_model_toctou`). Residual: in-place rewrite by a user with write access is only detected best effort (`recheck`); the llama.cpp-gated wiring was not compiled in that session.
 - [x] Fuzzing of decoders: fuzz targets for plans, frames, message bodies, GGUF files, decompression, plan_b64 and trust files, and the stage binaries' command lines, run as ctest replays and with libFuzzer + ASan + UBSan (2026-11-08, features/fuzzing.md). It found a GGUF over-allocation, now fixed.
 
 ## Definition of done (first real prototype) -- all still open

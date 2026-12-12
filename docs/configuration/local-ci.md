@@ -77,7 +77,7 @@
   "allowed_authors": ["Shatoshinakamoto"],
   "repos": [
     {
-      "name": "Shatoshinakamoto/P2P-AI-IDE",
+      "name": "Shatoshinakamoto/nexus-p2p-ide",
       "checks": [
         {
           "name": "core",

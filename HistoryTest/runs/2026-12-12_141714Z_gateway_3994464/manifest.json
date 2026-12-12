@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5664568208d4bc982d6ad3024d5157ff6edc4e4d24da859ef2d1cdc0fc21ea8d",
+   "size": 1346
+  },
+  "command.txt": {
+   "sha256": "e59dc867174274c1934df9a14278784bb3bfc48e4260559d56c3526ee98b359c",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "2fa8dca5779bf160ff90e79d8e0f1feec0319ea77e850b56c4c4300a0d3b9d68",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "0b06c8440687089eac5b6e35068ab336724ab3505972587220ae210d5db0ef9d",
+   "size": 1280
+  },
+  "results/summary.txt": {
+   "sha256": "53c6269375ffe7f2ee9b0d13112f3efc5bd4d79f197bc81e6b05c3b60717f2de",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0238d0b577cbb27e71558e8b7c86c57d8d0ee2247c7a696e8c573b7ca354f5d8",
+  "run_id": "2026-12-12_141236Z_gateway-caps_9654735"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3994464874570faaba2b162784e90d0fe0472731",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:17:14Z",
+  "dirty": false,
+  "duration_s": 158.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141714Z_gateway_3994464",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway suite: caps, ETA, tier prompt check, zstd",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

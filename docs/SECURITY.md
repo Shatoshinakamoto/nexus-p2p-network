@@ -57,7 +57,7 @@ This project follows these security frameworks by default:
 | No arbitrary execution | Implemented | Typed operations only (ADR-004) |
 | Fail-closed crypto | Implemented | `DenyAllVerifier` rejects every plan (tested); `Ed25519Verifier` checks real signatures, and the stage worker refuses to start without `--trust` and a valid trust file ([ADR-013](DECISIONS.md)) |
 | Error handling | Implemented | Explicit `Result<>`/`Status`, no stack traces leaked |
-| Memory safety | Partial | C++20 with hardened flags; no hand-rolled crypto |
+| Memory safety | Implemented | C++20 with hardened flags; no hand-rolled crypto. Closed 2026-12-12; ASan + UBSan run of the whole C++ ctest suite built and clean 2026-12-12 (PRC-F-39, `-DP2PGPU_SANITIZE=ON`) |
 | mTLS/AEAD transport | Implemented | `MtlsTransport` with OpenSSL TLS 1.3 mutual authentication |
 | Real signatures | Implemented | `Ed25519Verifier` with libsodium |
 | Model digest verification | Implemented | SHA-256 digest verification of model artifacts |

@@ -19,6 +19,7 @@ Phase 6 links the same `internal/reach` package into both Go programs:
 | Go node | node.json `reach` block (`relays`, `rendezvous`, `stun`, `punch`, `ca_file`, `allow_private_relay`), the same keys as the Python node | `p2preach dial` + `gateway_proxy` |
 | Go node, discovery | automatic: a gateway whose signed advert names its relay host is probed and joined through the advert's relays | nothing (before, such gateways always failed the probe) |
 | Go gateway and hub | `GATEWAY_REACH_SERVE=on` and `GATEWAY_REACH_SERVE_*` | the `p2preach serve` container (`deploy/volunteer/compose.reach-gateway.yml`) |
+| Both, one switch (2026-12-12) | `GATEWAY_REACH_MODE` / node.json `reach_mode` = `auto` \| `public` \| `off`, a ceiling over every setting above ([reach-mode.md](reach-mode.md)) | many separate settings |
 | Desktop Built-in engine | join files with `reach_relays` now write node.json's `reach` block | "this gateway is reached through relays; use Docker" |
 
 `p2preach` stays: other languages, the relay and rendezvous roles, the NAT check and the Docker overlays still use it.

@@ -40,10 +40,13 @@ distributions and the image SBOMs, not by this list. When a new lockfile ships, 
 | `npm @desktop-commander/telemetry-contract` | Vendored inside `@wonderwhy-er/desktop-commander` (`file:vendor/telemetry-contract`), so it is covered by that package's MIT licence. | Housekeeping thread, 2026-11-17 |
 
 ## Open findings (2026-11-17)
-* `buffers` 0.1.1 (npm, Desktop Commander image only, pulled in through `binary` 0.3.0): neither its
-  `package.json` nor its README states a licence, so by default no licence is granted. It stays **review**. Options:
-  ask upstream (Desktop Commander) to drop it, pin an override to a licensed fork, or accept it with a maintainer
-  decision. The Desktop Commander image is opt-in and is not a release image yet.
+* `buffers` 0.1.1 (npm, Desktop Commander image only, pulled in through exceljs, `unzipper` 0.10.14 and `binary` 0.3.0): neither its
+  `package.json` nor its README states a licence, so by default no licence is granted. **Resolved 2026-12-12 (PRC-G-11)
+  by an override, not an exception:** `overrides.exceljs.unzipper` = `0.11.6` (MIT, no `binary`/`buffers`), see
+  [desktop-commander-pin](desktop-commander-pin.md). `buffers` is gone from `package-lock.json`. The generated
+  [dependency-licences](dependency-licences.md) still shows the old row until `scripts/licence_review.py` is rerun
+  (not rerun in the same change: other in-flight changes alter unrelated rows). Risk left: exceljs 4.4.0 is tested upstream
+  with unzipper 0.10, so the override is untested against a real `.xlsx` read.
 
 ## Risks of misconfiguring it
 Adding a licence to the allowed set, or a broad exception, lets copyleft code into a release unnoticed. Changes to

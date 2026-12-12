@@ -48,7 +48,7 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=P2P-AI
-AppPublisherURL=https://github.com/Shatoshinakamoto/P2P-AI
+AppPublisherURL=https://github.com/Shatoshinakamoto/nexus-p2p-network
 VersionInfoVersion={#AppVersion}
 ; SECURITY: per-user install, never elevated.
 PrivilegesRequired=lowest

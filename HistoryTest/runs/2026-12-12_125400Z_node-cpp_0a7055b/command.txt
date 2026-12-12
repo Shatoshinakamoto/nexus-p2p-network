@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -e; B=$(mktemp -d); g++ -std=c++17 -O2 -Wall -Wextra -Werror -fstack-protector-strong -D_FORTIFY_SOURCE=3 -fPIE -pie -IP2P-AI-Nodes/CPP/src -IP2P-AI-Nodes/CPP/tests P2P-AI-Nodes/CPP/src/logjson.cpp P2P-AI-Nodes/CPP/tests/logjson.cpp P2P-AI-Nodes/CPP/tests/test_main.cpp -o $B/t; $B/t

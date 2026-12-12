@@ -9,6 +9,7 @@
 //	PATCH  /v1/projects/{id}                            {name?, description?, members?}       (owner)
 //	DELETE /v1/projects/{id}                            delete project, snapshots, files     (owner)
 //	GET    /v1/projects/{id}/workspace                  manifest summary {version, ...}      (viewer)
+//	GET    /v1/projects/{id}/workspace/versions[/{n}]    version history (versions.go)        (viewer)
 //	GET    /v1/projects/{id}/workspace/files[?prefix=]  manifest entries                     (viewer)
 //	GET    /v1/projects/{id}/workspace/files/{path}     entry metadata; ?download=1 content  (viewer)
 //	POST   /v1/projects/{id}/workspace/commit           {base_version, changes[]}            (editor)
@@ -131,6 +132,8 @@ func (g *Gateway) handleProjects(w http.ResponseWriter, r *http.Request, ip stri
 		}
 		return ok(w, Map{"object": "workspace", "project_id": pr.ID, "version": pr.Version,
 			"file_count": len(pr.Files), "bytes": pr.bytes(), "updated_at": pr.UpdatedAt})
+	case (sub == "/workspace/versions" || strings.HasPrefix(sub, "/workspace/versions/")) && m == http.MethodGet:
+		return g.listWorkspaceVersions(w, r, k, id, strings.TrimPrefix(sub, "/workspace/versions")) // history (versions.go, G5)
 	case sub == "/workspace/files" && m == http.MethodGet:
 		return g.listWorkspaceFiles(w, r, k, id)
 	case strings.HasPrefix(sub, "/workspace/files/") && (m == http.MethodGet || m == http.MethodHead):
@@ -443,8 +446,10 @@ func (g *Gateway) commitWorkspace(w http.ResponseWriter, r *http.Request, k *API
 		if err != nil {
 			return err
 		}
+		before := p.Files
 		p.Files = files
 		p.Version++
+		p.recordVersion(VersionSourceEditor, k.ID, before, now)
 		removed = gone
 		return nil
 	})
@@ -753,8 +758,10 @@ func (g *Gateway) restoreSnapshot(w http.ResponseWriter, r *http.Request, k *API
 				removed = append(removed, fe.FileID)
 			}
 		}
+		before := p.Files
 		p.Files = files
 		p.Version++
+		p.recordVersion(VersionSourceRestore, k.ID, before, time.Now().Unix())
 		return nil
 	})
 	if ae != nil {

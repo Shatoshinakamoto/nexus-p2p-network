@@ -200,6 +200,8 @@ type Metrics struct {
 	latency      map[[2]string]*histogram // {latency metric, cluster or ""}
 	// nexusTokens sums the NEXUS Engine token ledger by cluster: [0] original, [1] packed (ADR-054 C2).
 	nexusTokens map[string]*[2]float64
+	// jobMoves counts running-job failover outcomes (job_failover.go).
+	jobMoves map[string]uint64
 }
 
 func newMetrics() *Metrics {
@@ -271,6 +273,17 @@ func (m *Metrics) observeError(code string) {
 		code = "other" // SECURITY: bounded label set (CWE-400)
 	}
 	m.errors[code]++
+}
+
+// observeJobMove counts one running-job failover event by outcome (the fixed words of job_failover.go).
+// SECURITY: the label set is the gateway's own constants, bounded (CWE-400).
+func (m *Metrics) observeJobMove(outcome string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.jobMoves == nil {
+		m.jobMoves = map[string]uint64{}
+	}
+	m.jobMoves[outcome]++
 }
 
 func (m *Metrics) observeAuthFailure() {
@@ -373,6 +386,15 @@ func (g *Gateway) writeMetrics(b *strings.Builder) {
 	}
 	family("p2p_gateway_auth_failures_total", "counter", "Requests with a missing or wrong API key, admin key or metrics token.")
 	fmt.Fprintf(b, "p2p_gateway_auth_failures_total %d\n", m.authFailures)
+	family("p2p_gateway_job_moves_total", "counter", "Running-job failover events by outcome (moved, exhausted, restart_required, skipped_trust, skipped_digest).")
+	moveOutcomes := make([]string, 0, len(m.jobMoves))
+	for o := range m.jobMoves {
+		moveOutcomes = append(moveOutcomes, o)
+	}
+	sort.Strings(moveOutcomes)
+	for _, o := range moveOutcomes {
+		fmt.Fprintf(b, "p2p_gateway_job_moves_total{outcome=%q} %d\n", o, m.jobMoves[o])
+	}
 	for _, f := range latencyFamilies {
 		family(f.name, "histogram", f.help)
 		clusters := []string{}

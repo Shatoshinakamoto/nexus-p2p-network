@@ -1,0 +1,73 @@
+---
+title: Offline Security Lab (ADR-063), Guardrails & Served-Engine Routing
+description: Run network-isolated security scans against your own code with signed attestations (ADR-063), enable NR-20 agent guardrails, inspect served_model_engine (HX-12), and drive p2pai missions.
+group: Operations, C++ & Agents
+order: 48
+---
+# Offline Security Lab (ADR-063), Guardrails & Served-Engine Routing
+
+This tutorial covers the newest security and routing capabilities in **NEXUS P2P Network**:
+- **Offline Security Lab (`ADR-063`)**: sandbox-only security scans of your **own** code inside a runner with zero external network access.
+- **Opt-In Agent Guardrails (`NR-20`)**: policy checks and project licence views for agent runs and foreman loops.
+- **Served-Engine Attribution (`HX-12 / I8a`)**: every chat response reports `served_model_engine`, surfaced in both CLI and **[NEXUS P2P IDE](https://nexus-p2p-ide-docs.vercel.app/)**.
+- **Missions & N6/NR-21 Gateway Extensions**: `p2pai mission` (`G-19`), N6 tool shares, node state by `peer_id`, and `.nxm` auto plans.
+
+:::plain In plain English
+Testing your own repository for vulnerabilities should never risk touching someone else's server or leaking source code to the internet. The Offline Security Lab (`ADR-063`) accepts only code you upload or pin by project version, runs scanners in a sandbox whose only network interface is lab loopback, plants egress canaries to prove nothing escaped, and signs the resulting report.
+:::
+
+## 1. Explore the Visual Lab
+
+Inspect the trust boundaries and licence-routing flow interactively before running commands:
+
+- [Licence Routing & Offline Security Lab](../lab/licence-routing-and-security-lab.html)
+- [NEXUS Engine Lanes & Fit Routing](../lab/nexus-engine-lanes-and-fit-routing.html)
+- [SyncFabric Boards & Foreman Loops](../lab/syncfabric-boards-and-foreman.html)
+
+## 2. Submit an Offline Security Lab job (`ADR-063`)
+
+The `lab` sandbox job kind is **off by default** and must be explicitly enabled by the node operator. Targets can only be an uploaded archive or a pinned local project version—arbitrary external URLs or IPs are rejected fail-closed.
+
+```sh
+# 1. Start a gateway/node with the offline security lab explicitly enabled
+P2PAI_SECURITY_LAB=1 p2p-node --gateway http://127.0.0.1:8090
+
+# 2. Submit your own project snapshot for an offline lab scan
+curl -s http://127.0.0.1:8080/v1/sandbox/lab \
+  -H "Authorization: Bearer $P2P_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "project_version": "sha256:your-pinned-snapshot",
+    "profile": "offline-static-and-loopback",
+    "attest": true
+  }'
+```
+
+Each completed lab run verifies that zero egress canary probes escaped and returns a signed attestation tying the report to your exact project snapshot hash.
+
+## 3. Inspect `served_model_engine` (`HX-12 / I8a`) & run a mission (`G-19`)
+
+```sh
+# Chat response now includes served_model_engine identifying the answering backend
+curl -s http://127.0.0.1:8080/v1/chat/completions \
+  -H "Authorization: Bearer $P2P_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "qwen2.5-0.5b",
+    "messages": [{"role": "user", "content": "Summarize our gateway trust tiers."}]
+  }' | jq '{engine: .served_model_engine, reply: .choices[0].message.content}'
+
+# Run a multi-step goal with opt-in NR-20 guardrails via the CLI
+p2pai mission --gateway http://127.0.0.1:8080 --guardrail strict "Verify unit tests and report licence compliance"
+```
+
+## 4. Pair with NEXUS Engine & NEXUS P2P IDE
+
+- **[NEXUS Engine](https://nexus-engine-docs-sigma.vercel.app/)**: Serves `.nxm` and `.dbrt` models locally behind your P2P node (`NR-21` `.nxm` auto plans).
+- **[NEXUS P2P IDE](https://nexus-p2p-ide-docs.vercel.app/)**: Displays the `served_model_engine` badge on every chat turn in both the Tauri desktop workbench and the VS Code companion extension.
+
+:::secure Security invariants (ADR-063 & NR-20)
+- **Zero external egress**: Lab runners have no external network routes—only lab loopback, verified by egress canaries (`CWE-918`).
+- **Own-code targets only**: External hosts/URLs are rejected; targets must be uploaded or referenced by verified project version.
+- **Licence compliance**: Optional third-party scanners with copyleft licences (such as AGPL-3.0 upstream tools like ARTEX) remain isolated out-of-process with clear licence attribution—never linked into Apache-2.0 binaries.
+:::

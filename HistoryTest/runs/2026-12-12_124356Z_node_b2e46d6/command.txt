@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Go`, as an argument list (no shell)
+go test ./internal/reach ./internal/lab -run ^(TestPunchTCPPathWhenUDPBlocked|TestRunWritesReport)$ -count=5 -v

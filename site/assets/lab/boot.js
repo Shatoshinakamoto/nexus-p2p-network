@@ -43,6 +43,9 @@ const CLAUDE_SCENES = new Set([
   'ed25519-federation-hub-mesh',
   'hermes-mcp-and-workspace-sync',
   'nexus-parity-and-dual-router',
+  'nexus-engine-lanes-and-fit-routing',
+  'syncfabric-boards-and-foreman',
+  'licence-routing-and-security-lab',
 ]);
 
 /** Gemini 3D Packet & Math Simulation scenes (`./scenes-gemini/<id>.js`). */
@@ -57,6 +60,9 @@ const GEMINI_SCENES = new Set([
   'ed25519-federation-hub-mesh',
   'hermes-mcp-and-workspace-sync',
   'nexus-parity-and-dual-router',
+  'nexus-engine-lanes-and-fit-routing',
+  'syncfabric-boards-and-foreman',
+  'licence-routing-and-security-lab',
 ]);
 
 /** Read preferred visualizer engine ('claude' | 'gemini'), validated strictly. */

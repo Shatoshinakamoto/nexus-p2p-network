@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE · NEXUS P2P Network</title>
+<meta name="description" content="End-to-end tutorial wiring a local NEXUS Engine runtime into a NEXUS P2P Network node and gateway, then coding with AI agents and sandboxed tests in NEXUS P2P IDE.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE">
+<meta property="og:description" content="End-to-end tutorial wiring a local NEXUS Engine runtime into a NEXUS P2P Network node and gateway, then coding with AI agents and sandboxed tests in NEXUS P2P IDE.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="tutorials">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html">Learn</a><a href="../tutorials/index.html" aria-current="true">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Tutorials <span class="count">1</span></summary><ul><li><a href="../tutorials/index.html">Overview</a></li></ul></details>
+<details class="side-group" open><summary>Getting Started <span class="count">1</span></summary><ul><li><a href="../tutorials/run-segmented-stack.html">Run the Segmented P2P Stack</a></li></ul></details>
+<details class="side-group" open><summary>Web &amp; API Development <span class="count">2</span></summary><ul><li><a href="../tutorials/web-client-hello.html">Build Your First P2P Web Client</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Streaming Chat, Models &amp; Ollama Parity</a></li></ul></details>
+<details class="side-group" open><summary>Operations, C++ &amp; Agents <span class="count">7</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">Peer Health, Trust Levels &amp; Scheduler Explain</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">C++20 Distributed Runtime &amp; Benchmarks</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Workspaces, Drafts, Agent Runs &amp; Sandboxes</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">Multi-Upstream Go Node &amp; Slot Arbitration</a></li><li><a href="../tutorials/nexus-engine-and-ide-integration.html" aria-current="page">Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html">Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Operations, C++ &amp; Agents</span><span class="sep">/</span><span>Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</span></p>
+<article class="content prose">
+<h1 id="connecting-nexus-engine-p2p-network--nexus-p2p-ide">Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</h1>
+<p>This tutorial shows how the three public NEXUS repositories work together as one local-first stack:</p>
+<ol>
+<li><strong><a href="https://nexus-engine-docs-sigma.vercel.app/" rel="noopener noreferrer" class="ext">NEXUS Engine</a></strong> runs your models locally (<code>.nexus</code>, <code>.nxm</code>, <code>.dbrt</code>, GGUF).</li>
+<li><strong><a href="https://p2p-ai-docs.vercel.app/" rel="noopener noreferrer" class="ext">NEXUS P2P Network</a></strong> exposes your node safely behind an authenticated Go gateway with trust tiers and rate limits.</li>
+<li><strong><a href="https://nexus-p2p-ide-docs.vercel.app/" rel="noopener noreferrer" class="ext">NEXUS P2P IDE</a></strong> connects to your gateway so AI agents can read your project, propose diffs for review, and run tests in a sandbox.</li>
+</ol>
+<h2 id="1-start-nexus-engine-on-loopback">1. Start NEXUS Engine on loopback</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">NEXUS_DIRECT_LOAD=1 nexus-runtime serve --models-dir ~/models --port 11436
+<span class="hljs-comment"># Listening on http://127.0.0.1:11436</span></code></pre></div>
+<h2 id="2-connect-a-nexus-p2p-go-node-to-your-local-runtime">2. Connect a NEXUS P2P Go node to your local runtime</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Point the P2P node at NEXUS Engine&#x27;s OpenAI/Ollama-compatible loopback API</span>
+p2p-node \
+  --gateway http://127.0.0.1:8090 \
+  --backend nexus \
+  --nexus-url http://127.0.0.1:11436 \
+  --node-name workstation-nexus</code></pre></div>
+<p>Verify the node is visible on the gateway:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s http://127.0.0.1:8080/v1/models -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span></code></pre></div>
+<h2 id="3-add-the-gateway-in-nexus-p2p-ide">3. Add the gateway in NEXUS P2P IDE</h2>
+<ol>
+<li>Open <strong>NEXUS P2P IDE</strong> and select the <strong>Gateways</strong> view.</li>
+<li>Add <code>http://127.0.0.1:8080</code> and paste your gateway key once (stored in your OS keychain, never shown again).</li>
+<li>Open a repository folder, open <strong>Agent Chat</strong>, and ask the agent to inspect a file or propose a refactor.</li>
+<li>Review every proposed edit side-by-side in <strong>Changes to review</strong>, then click <strong>Accept and save</strong> or <strong>Reject</strong>.</li>
+<li>When the agent requests a test run, inspect the exact command and sandbox mode on the approval card before clicking <strong>Allow run</strong>.</li>
+</ol>
+<aside class="callout secure"><p class="callout-title">End-to-end security boundaries</p><div class="callout-body">
+<ul>
+<li>NEXUS Engine stays bound to <code>127.0.0.1:11436</code>; only the outbound P2P node bridges approved requests.</li>
+<li>NEXUS P2P IDE never writes files or executes commands without your explicit per-change and per-run approval.</li>
+<li>Gateway keys live in the OS keychain (<code>CWE-312</code>, <code>NIST SC-28</code>).</li>
+</ul>
+</div></aside>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/multi-upstream-node-and-slots.html"><span>Previous</span>Multi-Upstream Go Node &amp; Slot Arbitration</a><a class="pager-next" href="../tutorials/offline-security-lab-and-guardrails.html"><span>Next</span>Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-start-nexus-engine-on-loopback">1. Start NEXUS Engine on loopback</a></li><li class="toc-l2"><a href="#2-connect-a-nexus-p2p-go-node-to-your-local-runtime">2. Connect a NEXUS P2P Go node to your local runtime</a></li><li class="toc-l2"><a href="#3-add-the-gateway-in-nexus-p2p-ide">3. Add the gateway in NEXUS P2P IDE</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

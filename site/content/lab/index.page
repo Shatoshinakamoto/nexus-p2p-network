@@ -1,14 +1,14 @@
 ---
 title: Visual Lab
-description: Ten dual-engine interactive Three.js 3D architectural simulations of P2P-AI (20 total scenes) — mandatory P2P inference routing, C++20 distributed tensor pipelines, NEXUS parity & dual smart routing, STUN/QUIC NAT hole punching, atomic project drafts, Ed25519 federation & universal accounts, segmented Docker/Windows sandboxes, quorum scheduling, multi-upstream Dev-Orchestrators, and Hermes remote MCP workspaces.
+description: Thirteen dual-engine interactive Three.js 3D architectural simulations of NEXUS P2P Network (26 total scenes) — mandatory P2P inference routing, C++20 distributed tensor pipelines, NEXUS Engine lanes and fit routing, SyncFabric shared-state foreman, project-licence capability routing and security lab, NEXUS parity & dual smart routing, STUN/QUIC NAT hole punching, atomic project drafts, Ed25519 federation & universal accounts, segmented Docker/Windows sandboxes, quorum scheduling, multi-upstream Dev-Orchestrators, and Hermes remote MCP workspaces.
 layout: wide
 ---
-# Visual Lab ({{lab.scenes}} interactive 3D topics · 20 dual-engine scenes)
+# Visual Lab ({{lab.scenes}} interactive 3D topics · 26 dual-engine scenes)
 
-Inspect P2P-AI's control plane, worker-to-worker tensor pipeline, NEXUS parity gate and dual router, NAT traversal ladder, nested Ed25519 federation mesh, copy-on-write project drafts, zero-egress container sandboxes, VRAM-aware scheduler, multi-upstream Dev-Orchestrator slot pools, and Hermes remote MCP workspaces directly in interactive Three.js scenes rendered from locally vendored WebGL code (`script-src 'self'`). Every topic includes both a **Structural Visualizer** and a **Gemini 3D Packet &amp; Math Simulation** with live in-place switching.
+Inspect NEXUS P2P Network's control plane, worker-to-worker tensor pipeline, NEXUS Engine lanes and fit-score router, SyncFabric distributed boards and foreman state, licence-gated capability routing, NEXUS parity gate, NAT traversal ladder, nested Ed25519 federation mesh, copy-on-write project drafts, zero-egress container sandboxes, VRAM-aware scheduler, multi-upstream Dev-Orchestrator slot pools, and Hermes remote MCP workspaces directly in interactive Three.js scenes rendered from locally vendored WebGL code (`script-src 'self'`). Every topic includes both a **Structural Visualizer** and a **Gemini 3D Packet &amp; Math Simulation** with live in-place switching.
 
 :::plain In plain English
-Distributed networking, cryptographic trust floors, and GPU memory math are much easier to grasp when you can orbit around the machines and watch packets, Ed25519 signatures, activations, slot reservations, and firewall walls behave in real time. Every scene below lets you switch visualizer engines, play, pause, adjust parameters, and inspect the exact invariants enforced by the real Go, Rust, and C++20 code.
+Distributed networking, cryptographic trust floors, licence enforcement, and GPU memory math are much easier to grasp when you can orbit around the machines and watch packets, Ed25519 signatures, activations, slot reservations, and firewall walls behave in real time. Every scene below lets you switch visualizer engines, play, pause, adjust parameters, and inspect the exact invariants enforced by the real Go, Rust, and C++20 code.
 :::
 
 ## All interactive 3D scenes
@@ -33,6 +33,11 @@ Distributed networking, cryptographic trust floors, and GPU memory math are much
 ```gen pages section=lab group="Isolation & Scheduling"
 ```
 
+### NEXUS Engine &amp; Security
+
+```gen pages section=lab group="NEXUS Engine & Security"
+```
+
 :::honest Simulations vs. measured evidence
-These 3D scenes visualize real P2P-AI protocols, state machines, and formulas from the repository, but interactive animations are educational models — never hardware benchmarks. For verified throughput, Vulkan sharding splits, chaos failover latencies, and container isolation test results, see [Benchmarks](../benchmarks/index.html) and [TestHistory](../test-history/index.html).
+These 3D scenes visualize real NEXUS P2P Network protocols, state machines, and formulas from the repository, but interactive animations are educational models — never hardware benchmarks. For verified throughput, Vulkan sharding splits, chaos failover latencies, and container isolation test results, see [Benchmarks](../benchmarks/index.html) and [TestHistory](../test-history/index.html).
 :::

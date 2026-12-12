@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b50ab4d547a6e86f645b298aa1f80c5daf73f18f4ad668b3de2e36296b7877fa",
+   "size": 1561
+  },
+  "command.txt": {
+   "sha256": "b77673a8bb4039f977184778bb4ecc187f655d768c55fa75bfb8ab5fb436f538",
+   "size": 135
+  },
+  "environment.md": {
+   "sha256": "da01c3a7df88cffaa518e0d172c22d12d5297a1b6c4d102f9436b3a2455ff5a7",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "94f5c8f315b333f29fea873345d15f4dd1dfe8f1a26277a8bdf100b280896d2a",
+   "size": 1982
+  },
+  "results/summary.txt": {
+   "sha256": "cf223f9000e876667b53693260efed92dada613af52ee61fc0c3cdd640d1d1a2",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "816ab9cc3e8d840292200ed8589e0af9693f1952bdce7364c5394af28f7d8f49",
+  "run_id": "2026-12-12_191249Z_gateway_72e270e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d0a64ea30f92da20741c0a46edf1740346fccf0d",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T19:26:38Z",
+  "dirty": false,
+  "duration_s": 175.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_192638Z_gateway_d0a64ea",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 21,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Refused bodies drained up to the listener cap: whole gateway module",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

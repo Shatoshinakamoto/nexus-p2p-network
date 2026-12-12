@@ -53,7 +53,7 @@ const TOOLS = dirname(fileURLToPath(import.meta.url));
 const SITE = resolve(TOOLS, '..');
 const REPO = resolve(SITE, '..');
 const CONTENT = join(SITE, 'content');
-const REPO_URL = 'https://github.com/Shatoshinakamoto/P2P-AI';
+const REPO_URL = 'https://github.com/Shatoshinakamoto/nexus-p2p-network';
 const PUBLIC_URL = 'https://p2p-ai-docs.vercel.app';
 const args = new Set(process.argv.slice(2));
 const QUIET = args.has('--quiet');
@@ -62,14 +62,15 @@ const warnings = [];
 const warn = (m) => { warnings.push(m); };
 
 const SITE_INFO = {
-  name: 'P2P-AI',
-  description: 'P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.',
+  name: 'NEXUS P2P Network',
+  description: 'NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.',
   repo: REPO_URL,
   nav: [
     { title: 'Learn', url: 'learn/index.html', match: 'learn' },
     { title: 'Tutorials', url: 'tutorials/index.html', match: 'tutorials' },
     { title: 'Examples', url: 'examples/index.html', match: 'examples' },
     { title: 'Visual Lab', url: 'lab/index.html', match: 'lab' },
+    { title: 'Gallery', url: 'gallery/index.html', match: 'gallery' },
     { title: 'API', url: 'api/index.html', match: 'api' },
     { title: 'Benchmarks', url: 'benchmarks/index.html', match: 'benchmarks' },
     { title: 'TestHistory', url: 'test-history/index.html', match: 'test-history' },
@@ -133,6 +134,8 @@ const envVars = scanEnv(REPO);
 const docs = collectDocs(REPO);
 const published = new Map(docs.map((d) => [d.src, d.url]));
 const screenshots = new Set(existsSync(join(SITE, 'screenshots')) ? readdirSync(join(SITE, 'screenshots')) : []);
+const galleryPath = join(CONTENT, 'gallery.json');
+const gallery = existsSync(galleryPath) ? JSON.parse(readFileSync(galleryPath, 'utf8')) : [];
 
 const transcriptsById = new Map();
 const transcriptsByRoute = new Map();
@@ -319,6 +322,7 @@ const facts = {
   'roadmap.master.total': roadmap.masterPhaseTotals.total,
   'roadmap.cpp.done': roadmap.cppTodoTotals.verified,
   'roadmap.cpp.total': roadmap.cppTodoTotals.total,
+  'screenshots.count': gallery.length,
   'build.commit': commit,
   'build.date': commitDate,
 };
@@ -342,6 +346,7 @@ const ctx = {
   docs,
   published,
   pages,
+  gallery,
   env: envVars,
   transcripts: transcriptsById,
   denied: deniedList(),
@@ -362,7 +367,7 @@ const gen = (name, info, body, env) => {
       `<span class="card-kicker">${esc(p.group || 'Scene')}</span><span class="card-title">${esc(p.title)}</span><span class="card-text">${esc(p.description)}</span></a>`).join('')}</div>`;
   }
   if (name === 'build-stamp') {
-    return `<p id="build">Built from the P2P-AI repository at commit <code>${esc(commit)}</code>${commitDate ? ` (${esc(commitDate)})` : ''}. ` +
+    return `<p id="build">Built from the NEXUS P2P Network repository at commit <code>${esc(commit)}</code>${commitDate ? ` (${esc(commitDate)})` : ''}. ` +
       `${routesTotal} Go HTTP routes (${api.counts.gateway} gateway, ${api.counts.accounts} accounts, ${api.counts.federation} federation), ` +
       `${docs.length} repository documents, ${envVars.size} environment variable names, ${benchmarks.benchRuns.length} benchmark/perf runs, ` +
       `and ${testHistory.runs.length} archived HistoryTest runs were indexed from that commit.</p>\n`;
@@ -497,7 +502,7 @@ function renderOne(page) {
     const g = page.refGroup;
     const list = docs.filter((d) => d.group === g.key).sort((a, b) => (a.sub || '').localeCompare(b.sub || '') || a.label.localeCompare(b.label));
     let html = `<h1>${esc(g.title)} <span class="count">${list.length}</span></h1>\n<p class="lead">${esc(g.blurb)}</p>\n` +
-      `<p>Rendered from the P2P-AI repository's own allow-listed Markdown documentation with privacy scrubbing enabled.</p>\n`;
+      `<p>Rendered from the NEXUS P2P Network repository's own allow-listed Markdown documentation with privacy scrubbing enabled.</p>\n`;
     let sub = null;
     for (const d of list) {
       if (d.sub !== sub) {
@@ -560,6 +565,7 @@ const SECTION_LABEL = {
   tutorials: 'Tutorial',
   examples: 'Example',
   lab: 'Visual Lab',
+  gallery: 'Gallery',
   api: 'API',
   benchmarks: 'Benchmarks',
   'test-history': 'TestHistory',

@@ -207,8 +207,10 @@ type relayRequest struct {
 	Peer   string `json:"peer"`
 	Origin string `json:"origin"`
 	RID    string `json:"rid,omitempty"`
-	At     int64  `json:"at"` // caller clock, unix ms
-	Body   Map    `json:"body"`
+	// TP is the caller's W3C traceparent (its node.attempt span), sent only with GATEWAY_RELAY_TRACE_JOIN (PRC-B-41).
+	TP   string `json:"tp,omitempty"`
+	At   int64  `json:"at"` // caller clock, unix ms
+	Body Map    `json:"body"`
 }
 
 // relayHead / relayEnd are the payloads of the head and end records.
@@ -253,10 +255,13 @@ type replicaRelay struct {
 	key []byte // HMAC key (relayKey)
 
 	// syncMu serializes syncOnce (the loop and tests), so two refreshes never build the same entry twice.
-	syncMu    sync.Mutex
-	mu        sync.Mutex
-	calls     map[string]*relayCall // job -> call (caller side)
-	remote    map[string]*remoteNode
+	syncMu sync.Mutex
+	mu     sync.Mutex
+	calls  map[string]*relayCall // job -> call (caller side)
+	remote map[string]*remoteNode
+	// digests is each relayed peer's advertised loaded models (name -> digest), for the home-less dispatch
+	// (shared_node_failover.go, PRC-B-01a), which pins the digest itself. Replaced whole on each apply.
+	digests   map[string]map[string]string
 	published map[string]bool   // peers this replica advertised on the last tick
 	serving   map[string]func() // job -> cancel (home side)
 	lastRead  time.Time         // last successful advert read
@@ -327,6 +332,9 @@ func (rl *replicaRelay) start() {
 	if rl.g.attach != nil {
 		go rl.queueLoop()
 		go rl.stopLoop()
+		if rl.g.attach.ns != nil {
+			rl.g.attach.ns.start() // shared node sessions ride on the relay's answer stream (shared_node_sessions.go)
+		}
 	}
 	log.Printf("replica relay: on (replica %s)", rl.id)
 }
@@ -650,12 +658,18 @@ func (rl *replicaRelay) apply(ads map[string]*relayAdvert) {
 	}
 	rl.mu.Unlock()
 	next := map[string]*remoteNode{}
+	digests := map[string]map[string]string{}
 	for peer, ad := range want {
 		sig := advertSig(ad)
 		loaded := make([]LoadedModel, 0, len(ad.Loaded))
+		dg := map[string]string{}
 		for _, m := range ad.Loaded {
 			loaded = append(loaded, LoadedModel{Name: m.Name, Digest: m.Digest, GB: m.GB})
+			if m.Digest != "" {
+				dg[m.Name] = m.Digest
+			}
 		}
+		digests[peer] = dg
 		if old := cur[peer]; old != nil {
 			present := rl.g.Reg.Present(old.n)
 			if present && old.sig == sig && old.replica == ad.Replica && old.homeID == ad.ID {
@@ -694,7 +708,29 @@ func (rl *replicaRelay) apply(ads map[string]*relayAdvert) {
 	}
 	rl.mu.Lock()
 	rl.remote = next
+	rl.digests = digests
 	rl.mu.Unlock()
+}
+
+// remoteDigest returns the digest a relayed peer advertised for model ("" when it has none), with the same name
+// aliases as digestFor.
+func (rl *replicaRelay) remoteDigest(peer, model string) string {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+	dg := rl.digests[peer]
+	for _, c := range []string{model, model + ":latest", strings.TrimSuffix(model, ":latest")} {
+		if d := dg[c]; d != "" {
+			return d
+		}
+	}
+	return ""
+}
+
+// remotePresent reports whether peer is routed here as a relayed node (a fresh advert from its holder).
+func (rl *replicaRelay) remotePresent(peer string) bool {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+	return rl.remote[peer] != nil
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -726,6 +762,13 @@ func (rl *replicaRelay) dispatch(ctx context.Context, n *Node, body Map, origin 
 	}
 	req := relayRequest{V: 1, Job: job, From: rl.id, Peer: peer, Origin: origin, RID: requestID(ctx),
 		At: time.Now().UnixMilli(), Body: body}
+	if rl.g.Cfg.RelayTraceJoin {
+		// PRC-B-41: the home replica's spans join this trace. The value is formatted from binary ids (CWE-113) and
+		// travels inside the MAC (CWE-345).
+		if c, ok := spanFrom(ctx); ok && c.sc.valid() {
+			req.TP = c.sc.traceparent()
+		}
+	}
 	raw, err := json.Marshal(req)
 	if err != nil || int64(len(raw)) > rl.maxRequestBytes() {
 		done()
@@ -1048,6 +1091,16 @@ func (rl *replicaRelay) serve(req *relayRequest, w *relayWriter) {
 	if req.RID != "" && relayReqIDRe.MatchString(req.RID) {
 		// The caller's request id, so the node's log lines tie to the caller's access log (NIST AU-3).
 		ctx = context.WithValue(ctx, reqInfoKey{}, &reqInfo{id: req.RID, start: time.Now()})
+	}
+	if rl.g.Cfg.RelayTraceJoin && req.TP != "" {
+		// PRC-B-41: continue the caller's trace (strict parse, CWE-20; the request passed its MAC check in take).
+		if parent, ok := parseTraceparent(req.TP); ok {
+			var srv *span
+			ctx, srv = rl.g.tracer.startContinued(ctx, "relay.serve", parent)
+			srv.setStr("p2p.node.name", n.Name)
+			srv.setStr("p2p.node.transport", "attached")
+			defer srv.finish()
+		}
 	}
 	rl.mu.Lock()
 	rl.serving[req.Job] = cancel

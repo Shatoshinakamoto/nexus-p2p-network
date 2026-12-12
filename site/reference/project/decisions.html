@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P2P-AI — Architecture Decisions · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>P2P-AI — Architecture Decisions · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="P2P-AI — Architecture Decisions">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (31)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -300,7 +301,7 @@ routing whole requests to nodes that each run a full model comes first, sharded 
 <h3 id="security-notes">Security notes</h3>
 <p>Option A shrinks the attack surface (NIST SP 800-53 CM-7, SA-8 least functionality and secure design) and keeps one implementation of an authentication boundary (CWE-287/CWE-306 risks are reviewed once). It does not by itself make any gateway compliant with a standard.</p>
 <h2 id="adr-018--keep-nodes-built-in-nodesqlite-for-the-web-apps-single-node-store">ADR-018 — Keep Node's Built-In <code>node:sqlite</code> for the Web App's Single-Node Store</h2>
-<p>Status: Accepted (2026-11-08). Recorded as an accepted risk in <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">SECURITY-LOG.md</a>. It was written
+<p>Status: Accepted (2026-11-08). Recorded as an accepted risk in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">SECURITY-LOG.md</a>. It was written
 as &quot;ADR-015&quot; and then &quot;ADR-017&quot; on the web branch; both numbers were taken on <code>main</code> first (compression and
 NodeBridge), so it is ADR-018.</p>
 <p>Context: <code>P2P-AI-Web/TypeScript/src/lib/db.ts</code> uses <code>node:sqlite</code> (<code>DatabaseSync</code>). It was flagged as
@@ -642,7 +643,7 @@ wait for the maintainer's go. Open questions are in section 9 with a recommended
 <ul>
 <li><strong>Status:</strong> Accepted 2026-11-15 by the maintainer's answers to four questions. Plan only; nothing is built yet.</li>
 <li><strong>Deciders:</strong> the maintainer; thread &quot;Restructure around one volunteer Docker setup and desktop app&quot;.</li>
-<li><strong>Sources:</strong> <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/restructure/README.md" rel="noopener noreferrer" class="src-link">restructure/README.md</a>, <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/restructure/docker-consolidation.md" rel="noopener noreferrer" class="src-link">restructure/docker-consolidation.md</a>, <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/restructure/desktop-app.md" rel="noopener noreferrer" class="src-link">restructure/desktop-app.md</a>; the all-in-one volunteer design (<a href="../features/volunteer-all-in-one.html">features/volunteer-all-in-one.md</a>); the load and chaos runs of 2026-11-14 (<a href="../commands/load-test.html#results">commands/load-test.md</a>).</li>
+<li><strong>Sources:</strong> <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/restructure/README.md" rel="noopener noreferrer" class="src-link">restructure/README.md</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/restructure/docker-consolidation.md" rel="noopener noreferrer" class="src-link">restructure/docker-consolidation.md</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/restructure/desktop-app.md" rel="noopener noreferrer" class="src-link">restructure/desktop-app.md</a>; the all-in-one volunteer design (<a href="../features/volunteer-all-in-one.html">features/volunteer-all-in-one.md</a>); the load and chaos runs of 2026-11-14 (<a href="../commands/load-test.html#results">commands/load-test.md</a>).</li>
 </ul>
 <h3 id="context-7">Context</h3>
 <p>The repository has 41 Compose files and four folders a volunteer or operator might run. The bundled Ollama container cannot use AMD GPUs on Windows or Apple GPUs, where the host's own Ollama can. The Python Node Manager cannot start the Docker setup we release, and operators have no desktop tool. The load and chaos runs showed Go nodes answering in about 18 ms against about 1 s for Python nodes, but mostly because only the Go node has instant job pickup.</p>
@@ -736,7 +737,7 @@ removed (NIST SA-22: an unsupported component is removed, not left in place).</p
 <ul>
 <li><strong>Status:</strong> Accepted 2026-11-16 by the maintainer's answers to four questions. Plan only; nothing is built yet.</li>
 <li><strong>Deciders:</strong> the maintainer; thread &quot;Plan desktop app visibility and React redesign&quot;.</li>
-<li><strong>Sources:</strong> <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/restructure/desktop-visibility-and-redesign.md" rel="noopener noreferrer" class="src-link">restructure/desktop-visibility-and-redesign.md</a>; <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/restructure/desktop-app.md" rel="noopener noreferrer" class="src-link">restructure/desktop-app.md</a>; ADR-025.</li>
+<li><strong>Sources:</strong> <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/restructure/desktop-visibility-and-redesign.md" rel="noopener noreferrer" class="src-link">restructure/desktop-visibility-and-redesign.md</a>; <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/restructure/desktop-app.md" rel="noopener noreferrer" class="src-link">restructure/desktop-app.md</a>; ADR-025.</li>
 </ul>
 <h3 id="context-9">Context</h3>
 <p>The desktop app shows whether the stack is running but not what it is doing. Volunteers cannot see what the gateway asks of their computer (commands, MCP tool calls, file changes), because nodes keep no list of it. The front end is hand-written DOM code with 27 lines of CSS.</p>
@@ -775,7 +776,7 @@ removed (NIST SA-22: an unsupported component is removed, not left in place).</p
 <ul>
 <li><strong>Status:</strong> Accepted 2026-11-17 by the maintainer's answers to D1 to D4. Design only; nothing built. Numbered 029 because ADR-027 is expected for the desktop visibility plan (PR #512).</li>
 <li><strong>Deciders:</strong> the maintainer; thread &quot;Plan an agentic IDE for the network&quot;.</li>
-<li><strong>Sources:</strong> maintainer request 2026-11-17; <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/restructure/agentic-ide-plan.md" rel="noopener noreferrer" class="src-link">restructure/agentic-ide-plan.md</a>; ADR-022, ADR-025, ADR-026, ADR-028.</li>
+<li><strong>Sources:</strong> maintainer request 2026-11-17; <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/restructure/agentic-ide-plan.md" rel="noopener noreferrer" class="src-link">restructure/agentic-ide-plan.md</a>; ADR-022, ADR-025, ADR-026, ADR-028.</li>
 </ul>
 <h3 id="context-11">Context</h3>
 <p>End users reach the network through a gateway's web app. The maintainer wants an agentic IDE instead: a real editor with chat, chat history, Autopilot and Auto Improve switches and a gateway picker, in a VS Code-style layout, built in Rust + React (Tauri), not Electron, and interoperable with TandemForge.</p>
@@ -796,7 +797,7 @@ removed (NIST SA-22: an unsupported component is removed, not left in place).</p
 <ul>
 <li><strong>Status:</strong> Accepted 2026-11-17: the maintainer took the recommended answers to U1 to U6. Design only so far; phase A1 next.</li>
 <li><strong>Deciders:</strong> the maintainer; thread &quot;Plan universal accounts across gateways&quot;.</li>
-<li><strong>Sources:</strong> maintainer request 2026-11-17; <a href="../features/universal-accounts-design.html">features/universal-accounts-design.md</a>; <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/restructure/agentic-ide-plan.md" rel="noopener noreferrer" class="src-link">restructure/agentic-ide-plan.md</a> section 13; ADR-021, ADR-024, ADR-029 D4.</li>
+<li><strong>Sources:</strong> maintainer request 2026-11-17; <a href="../features/universal-accounts-design.html">features/universal-accounts-design.md</a>; <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/restructure/agentic-ide-plan.md" rel="noopener noreferrer" class="src-link">restructure/agentic-ide-plan.md</a> section 13; ADR-021, ADR-024, ADR-029 D4.</li>
 </ul>
 <h3 id="context-12">Context</h3>
 <p>Every gateway has its own users, so a person using several gateways, the IDE and TandemForge needs a key or account per gateway, with projects and usage split between them. The maintainer wants one account kept on the gateway of gateways, temporary copies on visited gateways that sync back, and git-style history.</p>
@@ -941,7 +942,7 @@ removed (NIST SA-22: an unsupported component is removed, not left in place).</p
 </ul>
 <h3 id="context-17">Context</h3>
 <p>The all-in-one volunteer setup has a Linux sandbox runner (tmpfs <code>/work</code>, cleared per job), a Windows VM with its own node, and one node copy per project. The maintainer wants a universal sandbox on by default with its own toolkits that shares the project with the Linux, Windows and macOS environments, and a user-written file that controls the flow between them (for example: edit in universal first, then sync, build, debug and fix inside each OS), with advanced options and new containers where needed.</p>
-<h3 id="decision-proposed">Decision (proposed)</h3>
+<h3 id="decision-14">Decision</h3>
 <ol>
 <li>A new <strong><code>universal</code> container</strong> (profile on by default) runs a persistent workspace mode of <code>p2psandbox</code> with the sandbox runner's hardening and OS-neutral toolkits (<code>filesystem</code>, <code>git</code> without remotes or hooks, <code>code</code> via language servers, <code>quality</code>, <code>build</code>, <code>sync</code>; later <code>security</code> and <code>cross</code>), tools named <code>universal.&lt;toolkit&gt;.&lt;tool&gt;</code> (ADR-033 naming).</li>
 <li>A project holds <strong>one copy per kind</strong> (<code>universal</code>, <code>linux</code>, <code>windows</code>, <code>macos</code>). By default copies never share a writable folder; they sync through <strong>draft lines</strong> on the gateway (signed, content-addressed manifests per run), with a read-only same-machine cache. Opt-in: a shared volume on one machine (read-only mounts plus a writable overlay per copy, refused for public projects) or git bundles carried through drafts. Only an approved <strong>promote</strong> changes the project's main version.</li>
@@ -965,7 +966,7 @@ removed (NIST SA-22: an unsupported component is removed, not left in place).</p
 </ul>
 <h3 id="context-18">Context</h3>
 <p>OpenAI publishes the Windows sandbox of its Codex CLI as open-source Rust. It has two levels: a restricted token of the user (no admin; writes limited, reads and network not limited by the OS) and an elevated mode (one-time admin setup; commands run as separate local accounts whose network is blocked by Windows Firewall and WFP filters, with read and write ACLs). P2P-AI had four hand-written Windows sandboxes, all AppContainer or low-integrity based; AppContainer often breaks normal developer tools, and none of them gave a desktop a &quot;different account + network block&quot; mode. The crate is not on crates.io, its API is internal and changes weekly, and the Go node cannot link Rust.</p>
-<h3 id="decision-14">Decision</h3>
+<h3 id="decision-15">Decision</h3>
 <ol>
 <li>One helper program, <strong><code>p2p-winbox-codex.exe</code></strong> (<code>P2P-AI-Nodes/winbox-codex/</code>), wraps the Codex crate pinned to one release tag, with its own <code>Cargo.lock</code>, and speaks a small JSON contract on stdin/stdout (<a href="../commands/p2p-winbox-codex.html">commands/p2p-winbox-codex.md</a>). Codex's runner and setup programs are copied unchanged from the same tag and built beside it.</li>
 <li>Windows backends are named <code>vm</code>, <code>appcontainer</code>, <code>codex-elevated</code>, <code>codex-restricted</code>. Runners report <code>backend</code> and <code>backends</code> next to <code>isolation</code> in their sandbox record; <code>vm</code> is <code>container</code>, the others <code>host-os</code> (so <code>GATEWAY_ACCEPT_HOST_RUNNERS</code> still applies). Our AppContainer sandboxes stay the default.</li>
@@ -1000,7 +1001,7 @@ work environment, so a node that only has models cannot use toolkits unless it r
 (<code>discovery: auto</code> with gateway open enrollment) exists but is not offered. STUN servers were empty unless someone
 clicked a preset, and the master gateway was on by default although nothing needs it for STUN. Docker and Podman are
 a hidden choice, and the Codex Windows sandbox has no setup option.</p>
-<h3 id="decision-15">Decision</h3>
+<h3 id="decision-16">Decision</h3>
 <ol>
 <li><strong>D1/D2, both ways.</strong> A gateway can run the sandbox and toolkits itself (<code>GATEWAY_SANDBOX=local</code>), and any node can
 be a models node, a tools node (sandbox and copies, no models) or both. The gateway sends model steps to model
@@ -1066,7 +1067,7 @@ of P2P-AI's advert and join-file checks, a real layer-slice executor inside one 
 loading. It has no executor that splits one model across computers; its &quot;distributed swarm&quot; routes are planners. P2P-AI
 splits models with its own C++ stage runtime over gateway-signed plans (S5), on GGUF files from Ollama. The IDE,
 TandemForge and Nexus advert parsers refuse the ADR-037 fields <code>offers</code> and <code>tls_pin_sha256</code>.</p>
-<h3 id="decision-16">Decision</h3>
+<h3 id="decision-17">Decision</h3>
 <ol>
 <li><strong>X1 (answered 2026-12-01):</strong> Go node <code>backend: auto</code> (default) finds Nexus only at owner-set or fixed local addresses by the token
 handshake, prefers the Nexus proxy for every model, uses the native runtime only for models on the parity-gate pass
@@ -1108,7 +1109,7 @@ ADR-037 (auto-join, node roles, <code>offers.sandbox</code>), ADR-038 (Nexus bac
 <p>A Go node serves exactly one gateway, and auto-join (ADR-037 P4) picks one. Volunteers with spare capacity cannot help
 a second gateway, and a personal developer who wants a well-rounded set of network nodes has to run a full public
 gateway.</p>
-<h3 id="decision-17">Decision</h3>
+<h3 id="decision-18">Decision</h3>
 <ol>
 <li><strong>Several upstreams per node</strong> (default at most 4, at most 8), one session each, all feeding one scheduler in front
 of the existing executor limit. Modes <code>main-first</code> (others are standby and run only while the main upstream is idle
@@ -1143,13 +1144,13 @@ abuse surfaces (slot hogging, fake classes, fake adverts, Sybil orchestrators) a
 measurement, signed adverts with pins and account-bound listing (plan section 6).</p>
 <h2 id="adr-040--auto-benchmark-universal-recommendation-score-and-a-signed-universal-model-descriptor-proposed">ADR-040 — Auto Benchmark, Universal Recommendation Score and a Signed Universal Model Descriptor (Proposed)</h2>
 <ul>
-<li><strong>Status:</strong> Proposed 2026-12-03 (Pass 5 brainstorm). Nothing is built. Design: <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/brainstorm/02-auto-benchmark-and-recommendation.md" rel="noopener noreferrer" class="src-link">brainstorm/02-auto-benchmark-and-recommendation.md</a>; numbers: <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/brainstorm/calculations.md" rel="noopener noreferrer" class="src-link">brainstorm/calculations.md</a>.</li>
+<li><strong>Status:</strong> Proposed 2026-12-03 (Pass 5 brainstorm). Nothing is built. Design: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/02-auto-benchmark-and-recommendation.md" rel="noopener noreferrer" class="src-link">brainstorm/02-auto-benchmark-and-recommendation.md</a>; numbers: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/calculations.md" rel="noopener noreferrer" class="src-link">brainstorm/calculations.md</a>.</li>
 </ul>
 <h3 id="context-22">Context</h3>
 <p>The node recommender (<code>P2P-AI-Nodes/Go/internal/node/models.go</code>, <code>SelectModels</code>) picks from a static dense catalog
 using 0.9 × VRAM (0.5 × RAM on CPU, ≤ 14B). Every <code>setup.sh</code> profile sets <code>OLLAMA_NUM_PARALLEL=2</code>. Nothing measures
 the machine, so average users get the same settings whether they have a DDR4 laptop or an RTX 4090.</p>
-<h3 id="decision-proposed-1">Decision (proposed)</h3>
+<h3 id="decision-proposed">Decision (proposed)</h3>
 <ol>
 <li><strong>Auto mode</strong> in setup and the desktop app: detect → probe a tiny model (≤ 60 s) to get <code>eta</code> = measured /
 roofline → predict every catalog entry → score → confirm the top pick for 60 s → tune one knob at a time by
@@ -1166,13 +1167,13 @@ and NEXUS formats. It is not a new weight format.</li>
 Predictions are models, so confirmation runs are mandatory before any code relies on them.</p>
 <h2 id="adr-041--nexus-engine-classes-in-adverts-heavylight-engine-routing-conversion-jobs-and-the-multi-os-dev-profile-proposed">ADR-041 — NEXUS Engine Classes in Adverts, Heavy/Light Engine Routing, Conversion Jobs and the Multi-OS Dev Profile (Proposed)</h2>
 <ul>
-<li><strong>Status:</strong> Proposed 2026-12-03. <strong>Partly built 2026-12-05 (opt-in, off by default):</strong> item 1 (engine lanes in adverts, <code>engines</code> capability) and item 2 for chat requests (classifier as an in-tier reorder rather than a <code>wEngine</code> score term, so it can never cross tiers; client policies), see <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/restructure/NEXUS-NODES-RESTRUCTURE.md" rel="noopener noreferrer" class="src-link">restructure plan</a> NR-1..NR-3. Items 3-5 open. Design: <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/brainstorm/04-nexus-integration-and-engine-routing.md" rel="noopener noreferrer" class="src-link">brainstorm/04-nexus-integration-and-engine-routing.md</a>. Builds on ADR-033 and ADR-038.</li>
+<li><strong>Status:</strong> Proposed 2026-12-03. <strong>Partly built 2026-12-05 (opt-in, off by default):</strong> item 1 (engine lanes in adverts, <code>engines</code> capability) and item 2 for chat requests (classifier as an in-tier reorder rather than a <code>wEngine</code> score term, so it can never cross tiers; client policies), see <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/restructure/NEXUS-NODES-RESTRUCTURE.md" rel="noopener noreferrer" class="src-link">restructure plan</a> NR-1..NR-3. Items 3-5 open. Design: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/04-nexus-integration-and-engine-routing.md" rel="noopener noreferrer" class="src-link">brainstorm/04-nexus-integration-and-engine-routing.md</a>. Builds on ADR-033 and ADR-038.</li>
 </ul>
 <h3 id="context-23">Context</h3>
 <p>ADR-038 prefers NEXUS when it is found (<code>preferNexusInCluster</code>, <code>filterNodesByEngine</code> in <code>agent_runs_exec.go</code>), but
 adverts do not tell clients which kind of NEXUS lane a node offers, and no rule decides which requests benefit
 from NEXUS (ToolCards save 47–52 % of tool-run tokens) and which are better served by Ollama.</p>
-<h3 id="decision-proposed-2">Decision (proposed)</h3>
+<h3 id="decision-proposed-1">Decision (proposed)</h3>
 <ol>
 <li>Engine classes <code>ollama</code>, <code>nexus-proxy</code>, <code>nexus-native</code> and <code>nexus-swarm</code> in signed adverts. NEXUS-only models live
 in the <code>nexus/</code> namespace, and models are only labelled native after parity.</li>
@@ -1188,12 +1189,12 @@ in the <code>nexus/</code> namespace, and models are only labelled native after 
 replayed trace before it becomes the default.</p>
 <h2 id="adr-042--automatic-gateway-clustering-by-tier--pool--shard-proposed">ADR-042 — Automatic Gateway Clustering by Tier × Pool × Shard (Proposed)</h2>
 <ul>
-<li><strong>Status:</strong> Proposed 2026-12-03. <strong>Built 2026-12-05 as opt-in (off by default):</strong> shard placement, trust class in the key, cap, merge hysteresis, rebalance, admin status (<code>autocluster.go</code>, NR-4). The tier stays <code>Node.Cluster</code>; the shard is a separate label <code>Node.Shard</code>. Shard-aware routing is NR-6. Design: <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/brainstorm/05-auto-clustering.md" rel="noopener noreferrer" class="src-link">brainstorm/05-auto-clustering.md</a>.</li>
+<li><strong>Status:</strong> Proposed 2026-12-03. <strong>Built 2026-12-05 as opt-in (off by default):</strong> shard placement, trust class in the key, cap, merge hysteresis, rebalance, admin status (<code>autocluster.go</code>, NR-4). The tier stays <code>Node.Cluster</code>; the shard is a separate label <code>Node.Shard</code>. Shard-aware routing is NR-6. Design: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/05-auto-clustering.md" rel="noopener noreferrer" class="src-link">brainstorm/05-auto-clustering.md</a>.</li>
 </ul>
 <h3 id="context-24">Context</h3>
 <p><code>GATEWAY_CLUSTERS</code> defaults to <code>edge:0,mid:16,apex:64</code>, and <code>Registry.assign</code> is static. Clusters are never created
 as volunteers join.</p>
-<h3 id="decision-proposed-3">Decision (proposed)</h3>
+<h3 id="decision-proposed-2">Decision (proposed)</h3>
 <ol>
 <li>A cluster is identified by (tier, pool, trust, shard). Setting <code>GATEWAY_AUTO_CLUSTERS=off|engine|total</code> (default
 <code>off</code>).</li>
@@ -1209,12 +1210,12 @@ federation and sync.</li>
 churn, and they are off by default until the simulation and Docker experiments pass.</p>
 <h2 id="adr-043--repository-split-p2p-ai-private-for-the-master-gateway-and-frontend-admin-scopes-on-opted-in-gateways-proposed">ADR-043 — Repository Split: P2P-AI-Private for the Master Gateway and Frontend, Admin Scopes on Opted-In Gateways (Proposed)</h2>
 <ul>
-<li><strong>Status:</strong> Proposed 2026-12-03. Nothing is built. P2P-AI-Private already exists and holds ADR-032 phase 3 (P2P-AI-Private #1, 2026-11-21), as the maintainer confirmed on 2026-12-03. Design: <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/brainstorm/06-repo-split-private-master.md" rel="noopener noreferrer" class="src-link">brainstorm/06-repo-split-private-master.md</a>. Builds on ADR-032 and ADR-037.</li>
+<li><strong>Status:</strong> Proposed 2026-12-03. Nothing is built. P2P-AI-Private already exists and holds ADR-032 phase 3 (P2P-AI-Private #1, 2026-11-21), as the maintainer confirmed on 2026-12-03. Design: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/06-repo-split-private-master.md" rel="noopener noreferrer" class="src-link">brainstorm/06-repo-split-private-master.md</a>. Builds on ADR-032 and ADR-037.</li>
 </ul>
 <h3 id="context-25">Context</h3>
 <p>The master gateway (ADR-032) and its frontend are planned to be private, while P2P-AI becomes the public release
 repository. A fork would drift, and member-side code must stay auditable.</p>
-<h3 id="decision-proposed-4">Decision (proposed)</h3>
+<h3 id="decision-proposed-3">Decision (proposed)</h3>
 <ol>
 <li>P2P-AI-Private <strong>consumes</strong> the public gateway Go module through a <code>gateway/ext</code> extension package, plus a shared
 <code>@p2p-ai/ui</code> package. It does not fork the gateway.</li>
@@ -1229,9 +1230,9 @@ autopilot as proposals only (ADR-022).</li>
 <p>Clear open/closed boundary; the private repo must track public module versions.</p>
 <h2 id="adr-044--tool-only-nodes-as-run-orchestrators-and-one-sync-fabric-proposed">ADR-044 — Tool-Only Nodes as Run Orchestrators and One Sync Fabric (Proposed)</h2>
 <ul>
-<li><strong>Status:</strong> Proposed 2026-12-03. Nothing is built. Design: <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/brainstorm/07-tool-only-nodes-and-sync.md" rel="noopener noreferrer" class="src-link">brainstorm/07-tool-only-nodes-and-sync.md</a>. Builds on ADR-037, ADR-039 and ADR-024.</li>
+<li><strong>Status:</strong> Proposed 2026-12-03. Nothing is built. Design: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/07-tool-only-nodes-and-sync.md" rel="noopener noreferrer" class="src-link">brainstorm/07-tool-only-nodes-and-sync.md</a>. Builds on ADR-037, ADR-039 and ADR-024.</li>
 </ul>
-<h3 id="decision-proposed-5">Decision (proposed)</h3>
+<h3 id="decision-proposed-4">Decision (proposed)</h3>
 <ol>
 <li>
 <p>A tools node (no model) may run an agent loop under a <strong>run grant</strong> that is signed and scoped: project version,
@@ -1254,9 +1255,9 @@ through the gateway scheduler, and the tools node never contacts model nodes dir
 size caps and CRDT property tests are required.</p>
 <h2 id="adr-045--routing-profiles-engine-combinations-and-ladder-strategies-proposed">ADR-045 — Routing Profiles: Engine Combinations and Ladder Strategies (Proposed)</h2>
 <ul>
-<li><strong>Status:</strong> Proposed 2026-12-03. Nothing is built. Design: <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/brainstorm/08-private-frontend-and-routing-studio.md" rel="noopener noreferrer" class="src-link">brainstorm/08-private-frontend-and-routing-studio.md</a>. The routing studio UI is private (ADR-043); the profile schema and its evaluation are public gateway code.</li>
+<li><strong>Status:</strong> Proposed 2026-12-03. Nothing is built. Design: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/08-private-frontend-and-routing-studio.md" rel="noopener noreferrer" class="src-link">brainstorm/08-private-frontend-and-routing-studio.md</a>. The routing studio UI is private (ADR-043); the profile schema and its evaluation are public gateway code.</li>
 </ul>
-<h3 id="decision-proposed-6">Decision (proposed)</h3>
+<h3 id="decision-proposed-5">Decision (proposed)</h3>
 <ol>
 <li>A strictly validated <code>routing_profile</code> JSON per project or request. It names the allowed engine lanes per role
 (planner, worker, verifier, summariser) over every combination of <code>ollama</code>, <code>nexus-proxy</code>, <code>nexus-native</code>
@@ -1272,9 +1273,9 @@ learns <code>P(solved | tier, task class)</code> from experience-store <code>rou
 come from the project eval set.</p>
 <h2 id="adr-046--licence-selection-and-automatic-licence-detection-proposed">ADR-046 — Licence Selection and Automatic Licence Detection (Proposed)</h2>
 <ul>
-<li><strong>Status:</strong> Proposed 2026-12-03. Nothing is built. Design: <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/brainstorm/12-license-selection-and-routing.md" rel="noopener noreferrer" class="src-link">brainstorm/12-license-selection-and-routing.md</a> D29, with the licensing vocabulary from nexus-engine's <code>registry/unx-license-flags.json</code> and its aggregation. This ADR owns the choice; the detection mechanism is the open question below.</li>
+<li><strong>Status:</strong> Proposed 2026-12-03. Nothing is built. Design: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/12-license-selection-and-routing.md" rel="noopener noreferrer" class="src-link">brainstorm/12-license-selection-and-routing.md</a> D29, with the licensing vocabulary from nexus-engine's <code>registry/unx-license-flags.json</code> and its aggregation. This ADR owns the choice; the detection mechanism is the open question below.</li>
 </ul>
-<h3 id="decision-proposed-7">Decision (proposed)</h3>
+<h3 id="decision-proposed-6">Decision (proposed)</h3>
 <ol>
 <li>A licence panel on the desktop app, the web app and <code>p2pai chat</code>. The person picks, per project and
 per request, the licences they accept, as checkboxes whose text states what the licence permits for the
@@ -1322,7 +1323,7 @@ the storage and the &quot;who may change it&quot; rule need a decision before th
 <li><strong>Status:</strong> Proposed 2026-12-03. Nothing is built. Design: page 12 D30, building on ADR-045 and the
 <code>routing_profile</code> schema. This ADR owns the routing rule; ADR-046 owns the selection and detection.</li>
 </ul>
-<h3 id="decision-proposed-8">Decision (proposed)</h3>
+<h3 id="decision-proposed-7">Decision (proposed)</h3>
 <ol>
 <li>Before a request is routed, the project's required licences and the accepted set are intersected with the
 model's flags. A model that cannot satisfy the intersection is not offered, whatever else its lane allows.</li>
@@ -1364,21 +1365,632 @@ signed); the constraint is enforced server-side on every routing path, not in th
 AC-6); the refusal and the record are the audit trail (NIST AU-2, AU-3) without prompts or tool arguments in
 logs (CWE-532); a user's own constraint is least-privilege, not a global ban, and is reversible (NIST AC-6,
 CM-7). This record does not by itself make anything compliant with these standards.</p>
+<h2 id="adr-048--node-streaming-and-context-hygiene-adaptive-event-batching-context-buckets-cancel-reaches-prefill-proposed">ADR-048 — Node Streaming and Context Hygiene: Adaptive Event Batching, Context Buckets, Cancel Reaches Prefill (Proposed)</h2>
+<ul>
+<li><strong>Status:</strong> Proposed 2026-12-03 (brainstorm Pass 6). Nothing is built. Evidence: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/15-source-audit-hot-path.md" rel="noopener noreferrer" class="src-link">brainstorm/15-source-audit-hot-path.md</a> A1, A2, A6, A9; numbers in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/calculations.md" rel="noopener noreferrer" class="src-link">brainstorm/calculations.md</a> §13 and §16.</li>
+<li><strong>Status update 2026-12-07:</strong> Built: points 1 (sender goroutine) and 3 (cancel reaches prefill) are on by default; points 2 (Go node <code>ctx_buckets</code>, gateway <code>GATEWAY_CTX_AFFINITY</code>) and 4 (node <code>result_copy: on_request</code>) plus A7 (<code>concurrency_from_ollama</code>) and D2 (<code>kv_bytes_per_token</code>, gateway <code>GATEWAY_KV_EXACT</code>) are opt-in switches, off by default (<a href="../features/runtime-routing.html">features/runtime-routing.md</a>). The status stays Proposed until the PC measurements decide the defaults.</li>
+</ul>
+<h3 id="context-26">Context</h3>
+<ul>
+<li>The node flushes token events at 8 tokens or 200 ms (<code>executor.go:472</code>), and posts each batch synchronously
+(<code>node.go:277</code>). So per-job streaming is capped at <code>min(decode, 8 / round trip)</code>: 80 tok/s at 100 ms.</li>
+<li>Client <code>num_ctx</code> reaches Ollama unchanged (<code>node_attach.go:1336</code> → <code>ollama.go:360</code>). Any change of value reloads
+the model, which takes 55–62 s for Qwen2.5-32B on the reference PC.</li>
+<li><code>Ollama.Stream</code> uses <code>context.Background()</code> (<code>ollama.go:376</code>, <code>:378</code>), so a cancel cannot stop prefill.</li>
+</ul>
+<h3 id="decision-proposed-8">Decision (proposed)</h3>
+<ol>
+<li><strong>One sender goroutine per job.</strong> Each POST carries every token that accumulated while the previous one was in
+flight, bounded by <code>maxJobEvents</code> and the 8 MiB result cap. Hash and count checks are unchanged.</li>
+<li><strong>Context buckets.</strong> The node rounds <code>num_ctx</code> <strong>up</strong> to {2048, 4096, 8192, 16384, 32768, 65536, 131072},
+capped by the model's maximum. It reuses a loaded runner whose ctx is at least the request. The gateway prefers
+nodes already at that bucket (ctx affinity).</li>
+<li><strong>Per-job cancellable context</strong> passed into <code>Stream</code>, cancelled by <code>Executor.Cancel</code> and on gateway disconnect.</li>
+<li><strong>The result copy (<code>result_gzip_b64</code>) is sent only on request.</strong></li>
+</ol>
+<h3 id="consequences-30">Consequences</h3>
+<ul>
+<li>Per-job streaming reaches the decode rate on WAN links. Reload thrash from near-equal ctx values disappears.
+Cancelled best-of-N branches free their slot at once.</li>
+<li>Rounding up uses more KV per slot. D2's exact accounting must see the bucket, not the request.</li>
+<li>Each part is node-local and measured by the fake-gateway tests in page 15 §8 before merging.</li>
+</ul>
+<h2 id="adr-049--bandwidth-normalised-speed-score-and-opt-in-tier-spill-proposed">ADR-049 — Bandwidth-Normalised Speed Score and Opt-In Tier Spill (Proposed)</h2>
+<ul>
+<li><strong>Status:</strong> Proposed 2026-12-03 (Pass 6). Nothing is built. Evidence: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/15-source-audit-hot-path.md" rel="noopener noreferrer" class="src-link">brainstorm/15-source-audit-hot-path.md</a> A3, A4, A5.</li>
+<li><strong>Status update 2026-12-07:</strong> Point 2 (tier spill) is built as <code>GATEWAY_TIER_SPILL_SEC</code>, default 0 = off (<a href="../features/runtime-routing.html">features/runtime-routing.md</a>). Points 1 and 3 are not built.</li>
+<li><strong>Status update 2026-12-08:</strong> Point 1 is built opt-in as <code>GATEWAY_SPEED_SCORE=bandwidth</code> (default <code>tps</code>), with B_eff = tokens/s x the GB the gateway placed for the model. Point 3 is built (always on, same order): the request path builds no explain maps; <code>BenchmarkRank1024</code> went from 4.73 ms / 24,603 allocations to 1.92 ms / 2,075 per rank of 1,024 nodes. <code>maxTPS</code> was already computed once per pass.</li>
+</ul>
+<h3 id="decision-proposed-9">Decision (proposed)</h3>
+<ol>
+<li>Replace the per-node tok/s EWMA in the speed score (<code>scheduler.go:881</code>, <code>:556</code>) with
+<code>B_eff = tok/s × active bytes per token</code> of the model that produced the sample. Nodes are then compared by
+delivered memory bandwidth, not by how small their last model was.</li>
+<li>Add <code>GATEWAY_TIER_SPILL_SEC</code> (default 0 = off). When a tier's best candidate has an expected wait above the
+threshold and a higher tier has an idle eligible node, the higher tier may take the job. Trust floors still apply
+first.</li>
+<li>Build <code>why</code> explanation maps only when <code>explain</code> is requested, and cache <code>maxTPS</code> per ranking pass.</li>
+</ol>
+<h3 id="consequences-31">Consequences</h3>
+<p>Big-model nodes stop losing up to 25 points for doing harder work. Spill trades a little apex capacity for lower
+p95 wait, and it stays off until a trace replay shows the gain.</p>
+<h2 id="adr-050--prefix-affinity-routing-proposed">ADR-050 — Prefix-Affinity Routing (Proposed)</h2>
+<ul>
+<li><strong>Status:</strong> Proposed 2026-12-03 (Pass 6). Nothing is built. Design: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/15-source-audit-hot-path.md" rel="noopener noreferrer" class="src-link">brainstorm/15-source-audit-hot-path.md</a> §6 and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/16-quantum-gates-tensor-networks-and-evolution.md" rel="noopener noreferrer" class="src-link">brainstorm/16-quantum-gates-tensor-networks-and-evolution.md</a> QG-5.</li>
+<li><strong>Status update 2026-12-07:</strong> Built as the opt-in <code>GATEWAY_PREFIX_AFFINITY</code> (off by default; <a href="../features/runtime-routing.html">features/runtime-routing.md</a>). Stays Proposed until a trace replay measures the gain.</li>
+</ul>
+<h3 id="decision-proposed-10">Decision (proposed)</h3>
+<ol>
+<li>The gateway computes chained SHA-256 hashes of the request's prefix blocks with a per-gateway secret salt. It
+keeps an LRU map from hash to the nodes that recently served that prefix with the same model digest.</li>
+<li>A <code>wPrefix</code> term (proposal: 20) is added to the score for nodes that hold the longest matching prefix.
+Rendezvous hashing spreads new prefixes evenly.</li>
+<li>Only hashes are stored, never prompt text. The salt stops cross-gateway correlation (CWE-200).</li>
+</ol>
+<h3 id="consequences-32">Consequences</h3>
+<p>Multi-step agent runs and shared system prompts stop re-reading their prefix: 12.5 s per step for 8k tokens on an
+RTX 3060, 208 s on a CPU (calculations.md §16). Affinity can concentrate load, so the queue term still dominates
+when a node is busy.</p>
+<h2 id="adr-051--registry-facade-copy-on-write-routing-snapshot-and-gateway-package-seams-proposed">ADR-051 — Registry Facade, Copy-on-Write Routing Snapshot and Gateway Package Seams (Proposed)</h2>
+<ul>
+<li><strong>Status:</strong> Proposed 2026-12-03 (Pass 6). Nothing is built. Design: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/17-restructure-registry-snapshot-and-packages.md" rel="noopener noreferrer" class="src-link">brainstorm/17-restructure-registry-snapshot-and-packages.md</a>.</li>
+<li><strong>Status update 2026-12-08:</strong> D38 groundwork built: <code>BenchmarkRank1024</code> and the R-1 guard as a ratchet test.</li>
+<li><strong>Status update 2026-12-08 (later, owner choice &quot;Registry restructure (ADR-051)&quot;):</strong> R-1 built (41 direct sites -&gt; 0, <code>Reg.View</code>, hard grep guard); R-2 built opt-in (<code>GATEWAY_ROUTE_SNAPSHOT=on</code>, <code>route_snapshot.go</code>; the lease &quot;CAS&quot; is <code>AcquireKV</code>'s live re-check); RS-1 built (public <code>ext</code> + <code>gatewayrun</code> packages); RS-2 built in P2P-AI-Private (PR 32, <code>master/gateway</code> pins this repository's gateway). R-3 and R-4 are not built (<a href="../features/gateway-extensions.html">features/gateway-extensions.md</a>).</li>
+</ul>
+<h3 id="context-27">Context</h3>
+<p>The gateway is one Go package of 143 non-test files and 63,276 lines. Seven files outside the registry take its
+mutex directly (29 sites) and read its node map (13 sites). Each request ranks every node under that one lock.</p>
+<h3 id="decision-proposed-11">Decision (proposed)</h3>
+<ol>
+<li><strong>R-1:</strong> every outside reader uses registry methods. A CI grep guard forbids <code>.Reg.mu</code> outside the registry.</li>
+<li><strong>R-2:</strong> routing reads an immutable snapshot behind an <code>atomic.Pointer</code>, rebuilt at most every 50 ms or on a
+lease change. Leases use a per-node compare-and-swap on the in-flight count.</li>
+<li><strong>R-3:</strong> split the package along trust lines (<code>registry</code>, <code>sched</code>, <code>attach</code>, <code>api</code>, <code>agent</code>, <code>federation</code>,
+<code>master</code>). P2P-AI-Private then imports a tagged public module and adds <code>master</code> through a registration hook,
+instead of forking (refines ADR-043).</li>
+<li><strong>R-4:</strong> a node <code>jobstream</code> type owns the ADR-048 changes.</li>
+</ol>
+<h3 id="consequences-33">Consequences</h3>
+<p>Requests rank in parallel. Routing data is at most 50 ms stale, and the lease CAS keeps capacity exact. The
+public binary contains no master-only code. The moves are large but mechanical, and each step merges alone.</p>
+<h2 id="adr-052--routing-default-climb-from-a-per-class-best-start-not-the-yo-yo-ladder-proposed">ADR-052 — Routing Default: Climb from a Per-Class Best Start, Not the Yo-Yo Ladder (Proposed)</h2>
+<ul>
+<li><strong>Status:</strong> Proposed 2026-12-03 (Pass 7). It amends the default in proposed ADR-045 / <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/08-private-frontend-and-routing-studio.md" rel="noopener noreferrer" class="src-link">brainstorm 08</a> §4.5. The math is built: <code>scripts/capacity_model.py</code> section 17 and the private routing studio (<code>P2P-AI-Private/master/web/src/routing.ts</code>). Design: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/18-private-master-audit-and-routing-studio.md" rel="noopener noreferrer" class="src-link">brainstorm/12</a> §4.</li>
+</ul>
+<h3 id="context-28">Context</h3>
+<p>Page 08 proposed <code>ladder_updown</code> (the &quot;yo-yo&quot;: down one rung after <code>s</code> straight successes, up after a failure) as
+the default routing strategy. The ladder was then modelled exactly as a Markov chain over difficulty, start rung
+and streak, on a 50/50 easy/hard stream with costs 1/4/16/64 and a fixed per-attempt overhead V:</p>
+<ul>
+<li>the yo-yo costs <strong>26.5–43.1</strong> units per task at V = 0, against <strong>22.5</strong> for climbing from the edge;</li>
+<li>it wins only at large V (32) with long runs of one task kind (rho 0.99): 67.8 against 90.8;</li>
+<li>choosing the start rung per task class costs 22.5 / 35.2 / 66.4 at V = 0 / 8 / 32;</li>
+<li>the previous task's class used as the class signal still beats the best yo-yo at rho 0.9 and 0.99.</li>
+</ul>
+<h3 id="decision-proposed-12">Decision (proposed)</h3>
+<ol>
+<li>The default strategy is <code>climb</code>, starting at <code>bestStart(posteriorP(class), V)</code>. The posteriors are the Beta
+posteriors per (task class, rung) from the experience store's <code>route</code> records. V is the measured per-attempt
+overhead (prompt re-read plus verifier).</li>
+<li>In a session, the rung that solved the previous task is a class feature.</li>
+<li><code>ladder_updown</code> stays a selectable strategy for long runs of one task kind with expensive attempts.</li>
+<li>The studio and any profile editor show the best start beside the strategy table.</li>
+</ol>
+<h3 id="consequences-34">Consequences</h3>
+<p>Expected cost falls by 15–48 % against the yo-yo default at V ≤ 8 on the model stream. The result rests on
+illustrative p values. Experiment queue row 21 (Brainstormed.md) replays measured <code>route</code> records before this
+becomes Accepted.</p>
+<p><strong>Status update 2026-12-08:</strong> built opt-in for agent runs as <code>X-P2P-Route: climb-best[:tiers]</code> with
+<code>X-P2P-Task-Class</code> (<code>climb_best.go</code>, <a href="../features/runtime-routing.html">features/runtime-routing.md</a> section 2.3). The
+posteriors come from the gateway's own validated test results per (class, tier), with the pass-11 priors worth two
+observations, not yet from experience-store <code>route</code> records (those name a model, not a rung). The default stays
+unchanged (no route = no ladder). Point 2 and the studio column (point 4) are not built.</p>
+<h2 id="adr-053--bounded-security-state-evicts-or-refuses-never-clears-built-in-typescript-and-go">ADR-053 — Bounded Security State Evicts or Refuses, Never Clears (Built in TypeScript and Go)</h2>
+<ul>
+<li><strong>Status:</strong> Proposed 2026-12-03 (Pass 7) as a codebase rule. Built in <code>decentralized/directory</code> and the private master registry (findings P7-S1, P7-S2, P7-S3). Go gateway audited and built 2026-12-07 (step 4, <a href="../features/bounded-security-state.html">features/bounded-security-state.md</a>): rate limiter, auth-failure lockouts, rendezvous budget (gateway and p2preach), licence-attestation pacing, account limiter. Design: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/18-private-master-audit-and-routing-studio.md" rel="noopener noreferrer" class="src-link">brainstorm/12</a> §2.</li>
+</ul>
+<h3 id="context-29">Context</h3>
+<p>Three bounded maps holding security state used <code>if (map.size &gt; N) map.clear()</code>: the directory and registry rate
+limiter, the Stuns probe pacing, and the rendezvous connect budget. It bounds memory (CWE-770), but filling the map
+with fresh keys reset every client's limits at once. Every IPv6 address also counted as a separate source,
+although one client usually holds a /64.</p>
+<h3 id="decision-proposed-13">Decision (proposed)</h3>
+<ol>
+<li>A bounded map of rate, pacing or quota state may <strong>evict</strong> entries that no longer matter, or the oldest or
+least recently used ones, and may <strong>refuse</strong> new keys (fail closed). It may never clear.</li>
+<li>Per-source accounting keys an IPv6 address by its /64 (<code>rateKey</code>); exact-address checks keep the full address.</li>
+<li>Each such map gets a test that fills it and checks that an earlier client's state survives.</li>
+<li>Audit the Go gateway's limiters and caches for the same idiom on a machine with Go.</li>
+</ol>
+<h3 id="consequences-35">Consequences</h3>
+<p>Floods cost an attacker one budget per real /64 instead of resetting everyone. Memory bounds are unchanged. The
+pacing map can refuse probes for up to one minute under a genuine flood of 4,096 targets, and that is intended.</p>
+<h2 id="adr-054--p2p-ai--nexus-engine-profile-contract-limits-token-ledger-tool-safe-routing-built-upstream-asks-proposed">ADR-054 — P2P-AI ↔ NEXUS Engine Profile Contract: Limits, Token Ledger, Tool-Safe Routing (Built; upstream asks Proposed)</h2>
+<ul>
+<li><strong>Status:</strong> Built 2026-12-04 (Pass 8) in the Go node and Go gateway (C1–C4). The upstream asks (U1–U3) are proposed
+to nexus-engine and not built there. Guide: <a href="../features/nexus-model-engine.html">features/nexus-model-engine.md</a> §2.1.
+Extends ADR-038 (E1–E3); E5 (engine-aware scoring) stays open.</li>
+</ul>
+<h3 id="context-30">Context</h3>
+<p>An audit of both repositories (nexus-engine <code>a8fd0d7</code>) found that the integration worked but was blind in places:</p>
+<ol>
+<li>The node did not know the proxy's C8 limits (<code>--p2p-max-tokens</code> 4096, <code>--p2p-max-body-bytes</code> 4 MiB,
+<code>--p2p-max-concurrent</code> 8). Each overrun cost a round trip to a certain 400/413/503 before the Ollama fallback,
+and the handshake itself counts against the proxy's concurrency cap, so a busy proxy answered it with 503 and the
+node took Nexus out of use although nothing was wrong.</li>
+<li>The proxy reports what context packing saved (<code>x-nexus-original-tokens</code>, <code>-packed-tokens</code>, <code>-tokens-saved</code>), but
+the node dropped those headers, so the network had no measurement of Nexus's main benefit (rule: measure before
+optimizing).</li>
+<li>The gateway gave tool requests to a <code>nexus-proxy</code> node whatever its features; a proxy without <code>tool-calls-out</code>
+answers without tool calls, so an agent step silently lost its tools.</li>
+<li>Capabilities were re-sent only when the engine kind changed, so a proxy upgrade that changed features stayed
+invisible until the node restarted. A 501 (a route the build does not serve) took Nexus out of use.</li>
+<li>The shared facts (profile name and version, features, routes, limits, copy names, headers) lived in two repositories
+with nothing to detect drift. The OS name differs: adverts use <code>mac</code>, tools and copies use <code>macos</code>.</li>
+</ol>
+<h3 id="decision-19">Decision</h3>
+<ul>
+<li><strong>C1 limits.</strong> Node keys <code>nexus_max_tokens</code> / <code>nexus_max_body_bytes</code> / <code>nexus_max_concurrent</code> with the proxy's
+defaults and ranges; an optional handshake <code>limits{}</code> record replaces them when valid. In <code>auto</code> an over-limit or
+over-concurrency call goes straight to Ollama; in forced <code>nexus-proxy</code> a token or body overrun fails locally. The
+in-flight slot is released exactly once on every path. A 503/429 handshake keeps the last state.</li>
+<li><strong>C2 token ledger.</strong> The three headers become <code>nexus_tokens{original, packed, saved}</code> in the completed event (only
+from headers; the field is stripped from every backend chunk). The gateway re-validates and counts
+<code>p2p_gateway_nexus_prompt_tokens_total{cluster, kind}</code> for <code>nexus-proxy</code> nodes only; it never reaches clients.</li>
+<li><strong>C3 tool-safe routing.</strong> The gateway keeps <code>Node.NexusFeatures</code> (strict allow-list, at most 32) and removes
+<code>nexus-proxy</code> nodes without <code>tool-calls-out</code> from the candidates of a request with tools. This can only remove a node,
+never add one (NIST AC-6). An explicit <code>model_engine: nexus-proxy</code> request with no tool-safe node fails closed.</li>
+<li><strong>C4 freshness and contract.</strong> Capabilities are re-sent when the engine fingerprint (kind, profile version, engine
+version, features, limits) changes. 501 is a per-request failure. <code>deploy/nexus/profile-contract.json</code> pins the
+shared facts and <code>scripts/nexus_profile_contract.py check [--nexus-src DIR]</code> compares both trees (source text only,
+fail closed on anything not found).</li>
+<li><strong>Upstream asks (proposed to nexus-engine):</strong> U1 send <code>limits{max_tokens, max_body_bytes, max_concurrent}</code> in the
+handshake (profile v1 compatible: an optional field); U2 let the handshake skip the concurrency cap or answer it
+first; U3 teach <code>verify_p2p_advert</code> the ADR-039 <code>role</code> and <code>open_slots</code> fields and document <code>mac</code> ↔ <code>macos</code>;
+run the contract checker in nexus-engine CI.</li>
+</ul>
+<h3 id="consequences-36">Consequences</h3>
+<ul>
+<li>Fewer wasted round trips: with the default 8-slot cap, a burst of 12 calls costs 4 local fallbacks instead of 4 HTTP
+503 answers (each one a TCP round trip plus the proxy's admission work).</li>
+<li>The saving of context packing becomes a number per cluster: <code>1 - packed/original</code> over any window, the input
+that ADR-038 E5 scoring needs.</li>
+<li>Tool requests never land on a node that cannot return tool calls. A cluster whose only nodes are such proxies refuses
+tool requests instead of answering them wrongly.</li>
+<li>Drift between the repositories becomes a failing check instead of a production surprise. The regex-based reader
+needs updating after large upstream refactors; it reports those as drift.</li>
+<li>Not done: the stage tool cards (<code>p2p.stage</code>, G5), an engine choice for plain inference (G6), and E5 scoring.</li>
+</ul>
+<h2 id="adr-055--per-job-token-sender-cancel-into-prefill-node-event-body-floor-built">ADR-055 — Per-Job Token Sender, Cancel Into Prefill, Node Event Body Floor (Built)</h2>
+<ul>
+<li><strong>Status:</strong> Built 2026-12-04 (Pass 9) in the Go node and Go gateway. Builds ADR-048 items A1 and A9
+(<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/15-source-audit-hot-path.md" rel="noopener noreferrer" class="src-link">brainstorm/09</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/19-serving-phases-energy-and-queues.md" rel="noopener noreferrer" class="src-link">brainstorm/13</a> §1).
+The other node ports are not changed yet (D52).</li>
+</ul>
+<h3 id="context-31">Context</h3>
+<ol>
+<li><strong>The streaming cap (A1).</strong> <code>executor.go</code> made the stream callback POST every 8 tokens and wait for the answer.
+A job therefore streamed at most <code>8 / round trip</code> tokens per second: 80 tok/s at 100 ms from a GPU that decodes
+169 tok/s.</li>
+<li><strong>Cancel did not reach prefill (A9).</strong> <code>Ollama.Stream</code> ran with <code>context.Background()</code>, so <code>cancel_job</code> and
+shutdown were seen only at the next chunk. A cancelled 32k-token prompt kept an RTX 3060 busy for 49.9 s, in a
+slot the gateway already counted as free.</li>
+<li><strong>The event body limit.</strong> While building A1 we found that the gateway read <code>/v1/node/events</code> with
+<code>GATEWAY_MAX_BODY_BYTES</code>, whose floor is 1024. Larger batches could then be refused with 413, which fails the job.
+One old 8-token event of escaped characters could hit the same limit.</li>
+</ol>
+<h3 id="decision-20">Decision</h3>
+<ul>
+<li><strong>One sender goroutine per job</strong> (<code>executor_sender.go</code>):
+<ul>
+<li>The callback queues tokens and returns at once.</li>
+<li>The first token is sent alone. After that, each event carries everything that accumulated during the previous
+POST, with at most 512 tokens and 16 KiB of JSON-encoded text (<code>encodedLen</code>, an upper bound) per event.</li>
+<li>A tool call closes the batch before it, so order is kept.</li>
+<li>With round trip ≈ 0, fewer than 8 tokens wait at most 25 ms.</li>
+<li><code>finish</code> drains the queue before <code>completed</code>. <code>abort</code> drops it on cancel or error.</li>
+<li>Exactly one event is in flight per job, so order, <code>result_sha256</code> and <code>token_events</code> are unchanged.</li>
+</ul>
+</li>
+<li><strong>A context per job:</strong>
+<ul>
+<li><code>Cancel</code> and <code>Shutdown</code> call <code>job.stopLocked</code>, which cancels it.</li>
+<li><code>Ollama.StreamCtx</code> and the NEXUS backend close the backend request at once, during prefill too.</li>
+<li>A caller-cancelled request does not mark NEXUS down.</li>
+<li>An error after a stop is reported with the stop code (<code>cancelled</code> or <code>unavailable</code>).</li>
+</ul>
+</li>
+<li><strong>Gateway:</strong> an authenticated peer's <code>/v1/node/events</code> body is read with <code>max(GATEWAY_MAX_BODY_BYTES, 64 KiB)</code>.
+The bound is fixed and applied only after session auth.</li>
+<li><strong>NODE-SPEC:</strong> §3.3 has a &quot;Token batching&quot; paragraph. §11 Cancellation and Shutdown describe closing the request
+during prefill; the other ports <em>should</em> do the same.</li>
+</ul>
+<h3 id="security">Security</h3>
+<ul>
+<li>CWE-354 / NIST SI-7: event order and completeness are unchanged (one sender, ordered retries, hash and count
+checks).</li>
+<li>CWE-770 / CWE-400: bounded events (512 tokens, 16 KiB encoded), a queue bounded by the job's output cap, one
+goroutine per running job that ends on every path, and a fixed 64 KiB event read bound reachable only by
+authenticated peers.</li>
+<li>CWE-400: a cancelled or shut-down job no longer holds the GPU through its prefill.</li>
+</ul>
+<h3 id="consequences-37">Consequences</h3>
+<ul>
+<li>Measured in the mock (100 ms per event, 200 tokens in 1 s): 2.55 s → 1.21 s, 25 → 12 events, 78 → 165 tok/s. With
+a local gateway the event count is unchanged (39 vs 38 for 300 tokens). Cancel during a 30 s prefill: 0.20 s.</li>
+<li>Mutation checks: the old executor fails the rate test, <code>context.Background()</code> fails the prefill test, a raw-byte
+batch bound fails the encoded-size test, and a 1 KiB floor fails the gateway test.</li>
+<li><code>TestShutdownAbandonsJobsStuckInOllama</code> became <code>TestShutdownStopsJobsStuckInOllama</code>: such a job is now stopped and
+the node drains. Abandoning remains only for a backend that ignores a closed request.</li>
+<li>Fewer events per job make the gateway's bounded per-job buffer (<code>maxJobEvents</code>) harder to overflow.</li>
+<li>Open: the live PC → VPS run, and the Python, TypeScript, Rust and C++ ports (D52).</li>
+</ul>
+<h2 id="adr-056--license-aware-routing-digest-pinned-license-facts-narrow-only-request-policy-receipts-accepted-l0-facts-and-receipts-built">ADR-056 — License-Aware Routing: Digest-Pinned License Facts, Narrow-Only Request Policy, Receipts (Accepted; L0, facts and receipts Built)</h2>
+<ul>
+<li><strong>Status:</strong> Accepted 2026-12-08 (Pheonix: &quot;Extend the existing registry&quot;): ADR-056 is built on the ADR-046/047
+licence registry, not as a separate bit set. Built 2026-12-08: registry flags <code>no-host</code>, <code>host-is-distribution</code>,
+<code>distill-derivative</code>, <code>output-naming</code> and the id <code>mnpl-0.1</code>; rule L0 (<code>GATEWAY_LICENCE_SHARED_NETWORK</code>, default on);
+the facts file <code>deploy/model-licenses.json</code> (<code>GATEWAY_MODEL_LICENCES_FILE</code>,
+<a href="../configuration/model-licenses.html">configuration/model-licenses.md</a>); receipts <code>X-P2P-Model-License</code> /
+<code>X-P2P-License-Obligations</code> (<code>GATEWAY_LICENCE_RECEIPTS</code>); L-F1 (<code>licence</code> on the Qwen 3B candidates,
+<code>ollama_models.py --commercial-only</code>). The request side is the existing <code>licence</code> body object (LIC plan), not new
+headers; P3/P4 are not built.</li>
+<li><strong>Earlier status:</strong> Proposed 2026-12-04 (Pass 10). The reference rules, golden tables and project license detection are
+built as <code>scripts/license_policy.py</code> (25 tests), with the generated tables in
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/license-matrix.md" rel="noopener noreferrer" class="src-link">brainstorm/license-matrix.md</a>. The gateway, API and UI phases P1–P4 are proposed
+(<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/20-license-aware-routing.md" rel="noopener noreferrer" class="src-link">brainstorm/14</a>). Not legal advice.</li>
+</ul>
+<h3 id="context-32">Context</h3>
+<ol>
+<li><strong>Model licenses differ, even within one family, and the network routes as if they did not.</strong>
+<ul>
+<li>Qwen2.5 0.5B, 7B and 14B are Apache-2.0, but Qwen2.5 3B and Qwen2.5-Coder 3B are the non-commercial Qwen
+Research license.</li>
+<li>Gemma 1–3 use the Gemma Terms, while Gemma 4 is Apache-2.0.</li>
+<li>The MNPL forbids supplying the model as a hosted service even free of charge, so a public node may not serve it
+at all.</li>
+</ul>
+</li>
+<li><strong>The gateway knows nothing about licenses.</strong>
+<ul>
+<li><code>CatalogModel</code> (<code>models_catalog.go</code>) has a name, digest, VRAM and auto-provision, but no license.</li>
+<li><code>/api/show</code> drops Ollama's <code>license</code> field.</li>
+<li>The shipped candidate list (<code>deploy/ollama-models.json</code>) and the web seed include the two non-commercial 3B
+models.</li>
+</ul>
+</li>
+<li><strong>Side models see user content</strong> with a model the user did not choose (<code>GATEWAY_CONTEXT_POOL_SUMMARY_MODEL</code>,
+<code>GATEWAY_CONTEXT_POOL_EMBED_MODEL</code>, <code>GATEWAY_AUTOPILOT_ASSIST_MODELS</code>).</li>
+<li><strong>The user's request:</strong> pick the project license, tick acceptable model-license groups (like an effort selector),
+detect licenses automatically, and never pass work to a conflicting model.</li>
+</ol>
+<h3 id="decision-21">Decision</h3>
+<ul>
+<li><strong>License is a property of the digest</strong> (D53). The catalog gains <code>license</code> (an SPDX id or <code>LicenseRef-*</code>),
+<code>license_bits</code> and <code>training_data</code>. They are filled from a reviewed <code>deploy/model-licenses.json</code>, and an
+uncatalogued model is <code>UNKNOWN</code>.</li>
+<li><strong>Four layers</strong> (D54):
+<ul>
+<li>L0 serving: <code>NO_HOST</code> is never served on a shared network (D56), and <code>HOST_IS_DIST</code> gets a receipt.</li>
+<li>L1 use: <code>NC</code> is refused when the project is commercial, <code>DISTILL</code> when it trains on outputs.</li>
+<li>L2 obligations: <code>ATTRIB</code> and <code>NAMING</code> are reported, never blocked.</li>
+<li>L3 preferences: one strict-open option refuses <code>AUP|FIELD|MAU|GEO|HOST_IS_DIST</code>.</li>
+</ul>
+</li>
+<li><strong>The rule</strong> (D55):
+<ul>
+<li><code>allowed ⇔ group ∈ ticked ∧ (bits &amp; forbidden &amp; ~(ATTRIB|NAMING)) = 0</code>, one AND per model, checked once per
+request.</li>
+<li>A multi-stage job passes only if every stage passes: tiered draft, final, summary, embedding, failover re-plan and
+federation member.</li>
+</ul>
+</li>
+<li><strong>Narrow-only policy</strong> (D57): key policy ∩ project policy ∩ request (<code>X-P2P-Project-License</code>,
+<code>X-P2P-Accept-Licenses</code>, <code>X-P2P-License-Use</code>, or a <code>p2p.license</code> body object stripped before forwarding). This is
+the same pattern as <code>X-P2P-Trust</code>.
+<ul>
+<li>A refused named model gets 403 <code>license_conflict</code>.</li>
+<li>Under <code>auto</code> or tiered routing, refused models are skipped and listed in the explain record.</li>
+</ul>
+</li>
+<li><strong>Receipts</strong> (D59): <code>X-P2P-Model-License</code> and <code>X-P2P-License-Obligations</code> on every answer. The license id and digest
+are stored with the job.</li>
+<li><strong>Project license detection runs on the client</strong> (D60):
+<ul>
+<li>Signals: manifests, then SPDX headers, then LICENSE text.</li>
+<li>Text score: min(word-set Dice, bigram Dice), accepted at ≥ 98 with a 2-point margin over the runner-up.</li>
+<li>Disagreement goes to the user. Only the SPDX id is sent.</li>
+</ul>
+</li>
+<li><strong>Defaults</strong> (D61): commercial on, unknown off, strict-open never a default. A copyleft project gets a strict-open
+<em>suggestion</em>.</li>
+<li><strong>Model license detection runs at the gateway, from its own Ollama</strong> (P4), using a model-license template set. A
+node's claimed license may only narrow (CWE-807).</li>
+</ul>
+<h3 id="security-1">Security</h3>
+<ul>
+<li>CWE-494: license facts live with the pinned digest in the operator-reviewed catalog.</li>
+<li>CWE-807: a node's license claim never widens what it may serve.</li>
+<li>CWE-639 / NIST AC-4: the request policy is narrow-only, and every routing stage uses filtered lists.</li>
+<li>CWE-636 / NIST SC-24: <code>UNKNOWN</code> is refused unless ticked. If the admissible share drives ρ' ≥ 1, the gateway refuses
+with 503 rather than queueing without bound (CWE-400).</li>
+<li>CWE-20 / CWE-674: exact group allow-list, and a bounded SPDX grammar (256 characters, 32 tokens).</li>
+<li>CWE-117 / CWE-79: error text is built only from allow-listed names.</li>
+<li>CWE-59 / CWE-22 / CWE-400 / CWE-1333 for detection:
+<ul>
+<li>top-level fixed names only, symlinks refused;</li>
+<li>256 KiB per file;</li>
+<li>linear parsing with no backtracking regular expressions.</li>
+</ul>
+</li>
+<li>NIST PT-2/PT-3: the project's LICENSE text never leaves the client.</li>
+</ul>
+<h3 id="consequences-38">Consequences</h3>
+<ul>
+<li>Measured on choosealicense.com (<code>bec700d</code>, 47 templates):
+<ul>
+<li>45/47 are named correctly and 0 wrongly. AFL-3.0 and OSL-3.0 are handed back to the user as ambiguous.</li>
+<li>CC-BY-4.0 vs CC-BY-SA-4.0 is 98.5 on word sets but 96.5 on bigrams, so word sets alone would confuse attribution
+with share-alike.</li>
+<li>This repository's LICENSE is detected as Apache-2.0 (99.0 vs 94.4).</li>
+</ul>
+</li>
+<li>On the reference table with equal capacity per model:
+<ul>
+<li>the default commercial policy keeps 81 % of models;</li>
+<li>strict-open keeps 43 %, which makes a ρ 0.5 pool unstable. That is why strict-open is not a default.</li>
+</ul>
+</li>
+<li>Mutation check: 5/5 mutants killed (margin rule, bigram term, <code>NO_HOST</code> always forbidden, symlink refusal, SPDX <code>OR</code>
+semantics).</li>
+<li>Open: P1–P5 (brainstorm/14 §10); a maintainer review of every catalog license entry; finding L-F1 (annotate or
+replace the two non-commercial 3B models in <code>deploy/ollama-models.json</code> and the web seed).</li>
+</ul>
+<h2 id="adr-057--built-in-native-sandbox-own-helper-per-os-backends-no-vm">ADR-057 — Built-In Native Sandbox: Own Helper, Per-OS Backends, No VM</h2>
+<ul>
+<li><strong>Status:</strong> Accepted 2026-12-06. The maintainer answered N1–N5 on 2026-12-06 (all as recommended) and said &quot;go&quot;
+the same day. NB1 (Linux backend), NB2 (runner and gateway wiring), NB3 (Windows MXC backend) and NB4 (desktop
+Built-in engine) built 2026-12-06; NB5 toolchain packs, NB6 macOS, NB7 public opt-in and web tools open.</li>
+<li><strong>Deciders:</strong> the maintainer; thread &quot;Plan built-in native sandbox for desktop app&quot; (plan doc in the thread).</li>
+<li><strong>Sources:</strong> OpenAI Codex <code>codex-rs/linux-sandbox</code> and <code>sandboxing</code> at tag <code>rust-v0.174.0</code> (Apache-2.0); Microsoft
+MXC (<code>mxc-sdk</code> 1.2.0, MIT); Landlock and seccomp kernel documentation; ADR-028 (isolation levels), ADR-035
+(per-OS copies), ADR-036 (Codex Windows helper and its JSON contract), ADR-037 (desktop sandbox pickers).</li>
+</ul>
+<h3 id="context-33">Context</h3>
+<p>The all-in-one volunteer setup needs Docker or Podman for its sandbox container. Low-end computers often have
+neither, and a VM costs memory they do not have. The Go gateway, Go node and <code>p2psandbox</code> are already native; what
+was missing on a desktop was a way to confine each step (network cut-off, read limits, no escape) without a
+container. Codex ships bubblewrap 0.11.2, which has CVE-2026-87766 (fixed in 0.12.0), and bubblewrap is LGPL.</p>
+<h3 id="decision-22">Decision</h3>
+<ol>
+<li><strong>N1 — own helper, per-OS backends.</strong> One Rust helper, <code>p2p-nativebox</code> (<code>P2P-AI-Nodes/nativebox/</code>, own lockfile),
+called by <code>p2psandbox</code> for every step. Backends: <code>linux-native</code> (Landlock + seccomp-BPF + best-effort
+namespaces + rlimits, <code>execve</code> in place; no bubblewrap shipped) and <code>windows-mxc</code> (Microsoft MXC
+ProcessContainer, the ADR-036 JSON contract). macOS (Seatbelt) later. MXC is used on evidence: a PC spike passed
+6/6 before it was adopted.</li>
+<li><strong>N2 — toolchain packs by default, host tools opt-in.</strong> Steps read only system folders and their workspace; the
+host's own toolchains are not exposed or advertised until packs exist (NB5).</li>
+<li><strong>N3 — private by default, public as a gateway opt-in.</strong> The runner reports <code>isolation: host-os</code>, so gateways
+send code only with <code>GATEWAY_ACCEPT_HOST_RUNNERS</code>, and public-network code only with <code>GATEWAY_PUBLIC_HOST_CODE</code>.</li>
+<li><strong>N4 — Linux and Windows first</strong>; macOS when a Mac can test it.</li>
+<li><strong>N5 — Auto = Docker if installed and the computer meets its minimum, else Built-in</strong> (desktop <code>builtin.rs</code>).</li>
+<li>The runner proves the sandbox at start-up and refuses to serve if any check fails (fail closed). A native
+runner reports its OS and CPU from the Go runtime; the gateway accepts <code>linux-native</code> only from Linux runners
+and Windows backends only from Windows runners.</li>
+<li>Windows builds set <code>MXC_TELEMETRY_COMPONENT_PATH=&quot;&quot;</code> so Microsoft's telemetry component is not embedded.</li>
+</ol>
+<h3 id="consequences-39">Consequences</h3>
+<ul>
+<li>Computers without a container engine can volunteer sandboxed work with the same gateway flow.</li>
+<li>Isolation is weaker than a container or VM: jobs share the desktop user's UID and kernel, <code>/proc</code> is visible on
+Linux and there are no cgroups. Operators decide with <code>GATEWAY_ACCEPT_HOST_RUNNERS</code>.</li>
+<li><code>mxc-sdk</code> is young; it is pinned, and its <code>chrono</code> dependency (RUSTSEC-2026-0543, unmaintained) is an accepted risk.</li>
+<li>Docs: <a href="../features/native-sandbox.html">features/native-sandbox.md</a>, <a href="../commands/p2p-nativebox.html">commands/p2p-nativebox.md</a>.
+Evidence: <code>HistoryTest/runs/2026-12-06_124852Z_native-sandbox_f082615</code> (Linux e2e 10/10) and the runs listed there.</li>
+</ul>
+<h2 id="adr-058--remote-connectors-and-github-gateway-holds-oauth-tokens-per-key-consent-approved-calls-accepted">ADR-058 — Remote Connectors and GitHub: Gateway Holds OAuth Tokens, Per-Key Consent, Approved Calls (Accepted)</h2>
+<ul>
+<li><strong>Status:</strong> Accepted 2026-12-07. The maintainer chose &quot;Design + ADR first, then build&quot;, then answered C1–C5 the
+same day (C1, C4, C5 as recommended; C2 and C3 as recommended plus the other options as settings).</li>
+<li><strong>Deciders:</strong> the maintainer; thread &quot;Build private frontend and routing studio&quot; (PRV-23f part 2).</li>
+<li><strong>Sources:</strong> MCP authorization specification (latest, 2026-07-28); RFC 9728, 8707, 9207, 7009, 9700; GitHub
+remote MCP server docs; NEXUS Develop tab plan DEV-30 to DEV-32; ADR-033 (model host never holds caller rights).</li>
+</ul>
+<h3 id="context-34">Context</h3>
+<p>The chat frontend and agent runs should reach a person's own services (GitHub first) through remote MCP servers that
+need OAuth. The Go gateway has no OAuth client, no token store and no tool kind for a remote service.</p>
+<h3 id="decision-proposed-14">Decision (proposed)</h3>
+<ol>
+<li>Connectors are remote MCP servers listed by the operator (<code>GATEWAY_CONNECTORS_FILE</code>), off by default
+(<code>GATEWAY_CONNECTORS</code>). Key holders cannot add URLs.</li>
+<li>The gateway is the OAuth 2.1 client: PKCE S256, RFC 8707 <code>resource</code>, RFC 9728 discovery, RFC 9207 <code>iss</code> check,
+Client ID Metadata Document or a pre-registered client id; no dynamic client registration.</li>
+<li>Tokens are per key, encrypted at rest with AES-256-GCM (key file, additional data = key id + connector id), and
+never leave the gateway: not to the browser, the chat app's storage, logs or volunteer nodes.</li>
+<li>Connector tools are a new toolkit kind <code>connector</code>, named <code>&lt;connector&gt;.&lt;tool&gt;</code>, limited to the operator's tool
+list; access class from the operator's list (server annotations are hints only).</li>
+<li>Calls run in agent runs only when the request names the connector, each behind the digest-bound approval flow;
+Auto never approves them; results are fenced as data and mark the run as holding outside content.</li>
+<li>GitHub is the first connector, read-only, through GitHub's remote MCP server.</li>
+<li>C2 (answered 2026-12-07): runs holding connector data use trusted or private nodes by default; a per-key and
+per-chat <code>connector_trust</code> setting also offers <code>any</code> (after a warning) and <code>own</code> (private nodes only).</li>
+<li>C3 (answered 2026-12-07): every write is approved; reads are approved once per connector per run by default; a
+per-key and per-chat <code>connector_approvals</code> setting also offers <code>every_call</code>.</li>
+<li>C1, C4, C5 (answered 2026-12-07): GitHub first, then operator-listed registry entries; agent runs first, Ask chats
+later; token key file now, KMS later.</li>
+</ol>
+<h3 id="consequences-40">Consequences</h3>
+<ul>
+<li>People can use their own GitHub data in runs without giving tokens to the browser or to volunteers.</li>
+<li>The gateway now holds third-party tokens; a gateway compromise exposes them (mitigated by encryption at rest, a
+separate key file, short-lived tokens, revoke on disconnect, off by default).</li>
+<li>Docs: <a href="../features/chat-connectors-design.html">features/chat-connectors-design.md</a>.</li>
+</ul>
+<h2 id="adr-059--scheduled-prompts-and-shared-ratings-sealed-gateway-schedules-ask-only-unattended-runs-opt-in-ratings-accepted">ADR-059 — Scheduled Prompts and Shared Ratings: Sealed Gateway Schedules, Ask-Only Unattended Runs, Opt-In Ratings (Accepted)</h2>
+<ul>
+<li><strong>Status:</strong> Accepted 2026-12-07; the maintainer answered S1–S5 the same day (each as recommended, plus the other
+options as opt-in settings).</li>
+<li><strong>Deciders:</strong> the maintainer; thread &quot;Build private frontend and routing studio&quot; (PRV-23l part 2).</li>
+<li><strong>Sources:</strong> P2P-AI-Private chat plan items H1 and C8; missions engine (ADR-022 X3); connector token store
+(ADR-058 CN1); NIST SP 800-38D, SP 800-57.</li>
+</ul>
+<h3 id="context-35">Context</h3>
+<p>The chat app keeps chats in the browser. Recurring prompts must run while the browser is closed, and operators want
+model-quality signals from people who agree to share ratings. The gateway has neither a per-key prompt scheduler
+nor a feedback route.</p>
+<h3 id="decision-23">Decision</h3>
+<ol>
+<li>Schedules are off by default (<code>GATEWAY_SCHEDULES</code>) and need their own 32-byte key file
+(<code>GATEWAY_SCHEDULE_KEY_FILE</code>); prompts, instructions and answers are sealed with AES-256-GCM per field, with key
+id + schedule id + field as additional data; <code>GATEWAY_SCHEDULE_PLAIN</code> is an operator option with a warning (S2 A+B).</li>
+<li>A schedule runs one Ask prompt by default (no tools, no files); read-only Plan runs and Auto runs are opt-in kinds,
+Auto behind <code>GATEWAY_SCHEDULE_AUTO</code>, the owner's per-project opt-in and the Autopilot guard (S1 A+B+C).</li>
+<li>Repeat rules are hourly, daily, weekdays, weekly or once, in an IANA time zone, plus strict 5-field cron;
+at least 1 hour apart (S3 A+B+C).</li>
+<li>Unattended prompts use trusted or private nodes by default, with <code>own</code>, <code>key</code> and <code>any</code> (after a warning) as
+options (S4 A+B).</li>
+<li>Every run re-checks the key, model list, switch and caps; missed runs collapse into one late run; answers wait in
+a per-schedule inbox (50 answers, 2 MiB, 30 days) until the app saves them.</li>
+<li>Ratings are off by default (<code>GATEWAY_FEEDBACK</code>) and opt-in in the app; a rating is up or down plus a reason from
+a closed list, only for the key's own recent jobs, with no key id or node id stored; an optional redacted comment and a guarded
+reputation feed are operator opt-ins (S5 A+B+C).</li>
+</ol>
+<h3 id="consequences-41">Consequences</h3>
+<ul>
+<li>Recurring prompts work with the browser closed; the gateway now holds those prompts and answers (sealed, separate
+key file, off by default).</li>
+<li>Operators get per-model up/down counts from people who opted in.</li>
+<li>Docs: <a href="../features/chat-schedules-feedback-design.html">features/chat-schedules-feedback-design.md</a>.</li>
+</ul>
+<h2 id="adr-060--time-boxed-approval-window-and-run-trees-for-agent-runs-accepted">ADR-060 — Time-Boxed Approval Window and Run Trees for Agent Runs (Accepted)</h2>
+<ul>
+<li><strong>Status:</strong> Accepted 2026-12-07. B1–B4 answered: the recommended choice is the default and the others are options (writes-only and any-command windows, 2–4 h windows behind an operator switch, owner-only per project, an opt-in <code>spawn_agent</code> tool with at most 4 children one level deep). BW1 + BW2 built on the Go gateway 2026-12-07 (<code>approval_window.go</code>, <code>run_tree.go</code>; guide <code>docs/features/approval-window-run-trees.md</code>).</li>
+<li><strong>Deciders:</strong> the maintainer; thread &quot;Build private frontend and routing studio&quot; (PRV-23g part 2).</li>
+<li><strong>Sources:</strong> P2P-AI-Private chat plan items A4 and A9; Autopilot auto-approve guard (<code>missions_approve_guard.go</code>).</li>
+</ul>
+<h3 id="context-36">Context</h3>
+<p>Agent runs stop at every write for a person's approval, and runs started by missions or best-of-N attempts cannot
+be shown under their parent.</p>
+<h3 id="decision-proposed-15">Decision (proposed)</h3>
+<ol>
+<li>Off by default (<code>GATEWAY_APPROVAL_WINDOW</code>). A project owner or editor opens a window of 15, 30 or 60 minutes for
+their key in one project; during it the gateway approves workspace writes that pass the Autopilot guard and
+check commands from the project's list (argv only, sandbox runner). <code>net</code>, connector, person-only and unknown
+calls still ask. The window ends on time, on request, on key or role loss and on restart. Every approval is
+audited.</li>
+<li>Agent runs get a <code>parent</code> link (mission or run); gateway-started runs set it; a person may name a same-key
+<code>parent_run</code>; children can be listed and a tree cancelled.</li>
+</ol>
+<h3 id="consequences-42">Consequences</h3>
+<ul>
+<li>Long runs can work through a short, visible window without a click per file.</li>
+<li>Docs: <a href="../features/chat-bypass-subagents-design.html">features/chat-bypass-subagents-design.md</a>.</li>
+</ul>
+<h2 id="adr-061--nexus-receipts-token-savings-and-chat-memory-accepted">ADR-061 — NEXUS Receipts, Token Savings and Chat Memory (Accepted)</h2>
+<ul>
+<li><strong>Status:</strong> Accepted 2026-12-07. C1–C3 answered: the recommended choice is the default and the others are options (an admin receipts view without text, a NEXUS-only add-to-answer setting, an opt-in sealed gateway memory store).</li>
+<li><strong>Deciders:</strong> the maintainer; thread &quot;Build private frontend and routing studio&quot; (PRV-23i).</li>
+<li><strong>Sources:</strong> nexus-proxy exposed headers; node <code>nexus_backend.go</code> and <code>nexus_inject.go</code>; gateway <code>routing_inject.go</code>.</li>
+</ul>
+<h3 id="context-37">Context</h3>
+<p>NEXUS answers carry <code>x-nexus-*</code> receipts, but only three token counts reach the gateway, and only as metrics.</p>
+<h3 id="decision-proposed-16">Decision (proposed)</h3>
+<ol>
+<li>The node forwards an allow-listed, bounded <code>nexus_receipt</code>; the gateway re-checks it and shows it with the
+token counts on the job record of the job's own key and in the stream comment; <code>/v1/usage</code> adds saved tokens.</li>
+<li>Add to the answer uses the existing injection relay on NEXUS nodes and a stop-and-continue turn on Ollama nodes.</li>
+<li>Memories live in the browser's encrypted vault, shown and editable, used as labelled notes in later turns.</li>
+</ol>
+<h3 id="consequences-43">Consequences</h3>
+<ul>
+<li>People see per-answer savings and receipts without node identities leaking.</li>
+<li>Docs: <a href="../features/chat-nexus-inspector-design.html">features/chat-nexus-inspector-design.md</a>.</li>
+<li>Built 2026-12-07: NI1 (node receipt allow-list, job <code>nexus</code> field, stream comment, monthly savings), the C1 B admin
+receipts list (<code>GATEWAY_NEXUS_RECEIPTS_ADMIN</code>) and the C3 B sealed memory store (<code>GATEWAY_CHAT_MEMORY</code>):
+<a href="../features/nexus-receipts-chat-memory.html">features/nexus-receipts-chat-memory.md</a>.</li>
+</ul>
+<h2 id="adr-062--media-generation-jobs-on-nexus-nodes-with-gateway-safeguards-accepted">ADR-062 — Media Generation Jobs on NEXUS Nodes with Gateway Safeguards (Accepted)</h2>
+<ul>
+<li><strong>Status:</strong> Accepted 2026-12-07. D1–D4 answered: image and speech first with music and video as operator-enabled kinds; trusted or private nodes by default, <code>own</code> as option and public nodes behind <code>GATEWAY_MEDIA_PUBLIC</code> with a warning; a node-only gate as an operator option for trusted and private nodes (signatures always required); likeness only on own private nodes with a NEXUS consent record.</li>
+<li><strong>Deciders:</strong> the maintainer; thread &quot;Build private frontend and routing studio&quot; (PRV-23k).</li>
+<li><strong>Sources:</strong> nexus-engine <code>docs/features/real-media-production.md</code>; P2P-AI-Private chat plan items V4 and V5.</li>
+</ul>
+<h3 id="context-38">Context</h3>
+<p>NEXUS runtimes can make images and speech with a locked content gate and signed provenance marks; P2P-AI has no
+media path.</p>
+<h3 id="decision-proposed-17">Decision (proposed)</h3>
+<ol>
+<li>Off by default (<code>GATEWAY_MEDIA</code>). Media jobs (image and speech first) go to trusted or private nodes whose NEXUS
+runtime offers the kind.</li>
+<li>The gateway runs its own locked child-safety prompt check before routing; the node's NEXUS gate runs again;
+outputs need a provenance mark signed by the node's pinned NEXUS key, a matching digest and valid file magic.</li>
+<li>Outputs are the key's artifacts for 30 days; voice cloning and likeness are not offered over the network.</li>
+</ol>
+<h3 id="consequences-44">Consequences</h3>
+<ul>
+<li>People can create images and speech from the chat with marked, checked outputs.</li>
+<li>Docs: <a href="../features/chat-media-jobs-design.html">features/chat-media-jobs-design.md</a>.</li>
+<li><strong>Built 2026-12-07 (MJ1 + MJ2):</strong> gateway routes, gate, mark checks and artifacts; Go node <code>media_job</code> and the
+<code>media</code> capability (<a href="../features/media-jobs.html">features/media-jobs.md</a>). Deviations from the design: the node owner
+lists the kinds (<code>media_kinds</code>, NEXUS has no route reporting installed backends); the signing key is pinned through
+the authenticated capabilities report rather than the signed advert; video is refused in config; D4 passes a
+consent id only (no reference uploads). MJ3 (chat Create mode) is in P2P-AI-Private.</li>
+</ul>
+<h2 id="adr-063--offline-security-lab-sandbox-only-pentests-of-your-own-code-no-network-at-all-accepted">ADR-063 — Offline Security Lab: Sandbox-Only Pentests of Your Own Code, No Network At All (Accepted)</h2>
+<ul>
+<li><strong>Status:</strong> Accepted 2026-12-08 21:08Z. The maintainer answered L1–L7 with &quot;all three capabilities while retaining
+safety guards&quot;: every option is a setting, recommended options are defaults, no option lifts the lab envelope
+(design section 10.1). Nothing built.</li>
+<li><strong>Deciders:</strong> the maintainer; thread &quot;Plan sandbox-only local pentest runs&quot;.</li>
+<li><strong>Sources:</strong> nexus-engine <code>docs/roadmap/ARTEX-INTEGRATION-PLAN.md</code> (ARTEX: AGPL-3.0 autonomous pentesting console;
+the 2026-12-08 owner decision kept it out of P2P-AI), <code>mcp_nx::engagement</code>, ADR-035, ADR-036, ADR-057,
+<a href="../features/agent-guardrail.html">features/agent-guardrail.md</a>, <a href="../features/tool-score-gate.html">features/tool-score-gate.md</a>.</li>
+</ul>
+<h3 id="context-39">Context</h3>
+<p>The maintainer wants security test runs and pentests (with ARTEX or an engine like it) of a person's own code and apps
+as a network addition, but only inside sandboxes with no network access at all, so the network can never attack
+anyone else. Today's sandboxes already have no network, but <code>linux-native</code> and <code>codex-elevated</code> also block loopback,
+so a target server and its tester cannot meet; there is no per-job egress proof, no attestation, no provably local
+target intake and no way for an LLM-driven engine to reach a model offline.</p>
+<h3 id="decision-24">Decision</h3>
+<ol>
+<li>A new job kind <code>lab</code>: target and engine share one fresh network namespace whose only interface is <code>lo</code>; container
+backend first. Lab mode only tightens the sandbox (mandatory netns, no capabilities, stricter seccomp).</li>
+<li>Targets only by upload (<code>file_id</code>) or stored project version/draft. No URL, host, IP or registry field exists in
+the API; the gateway never fetches for a lab.</li>
+<li>Egress canaries before and after every lab and a runner-signed attestation; the gateway publishes no report
+without a verified one.</li>
+<li>Fixed in-lab tool set; every tool that touches the target runs inside the lab; no internet tools, connectors or
+tool shares. Model calls for engines that need them go through a chat-only Unix-socket broker.</li>
+<li>Engines are pluggable images; native engine first; ARTEX only arm's-length as an image inside a lab if L1 allows.</li>
+<li>Off by default on the gateway (<code>GATEWAY_OFFLINE_LAB</code>), the runner (<code>P2P_SANDBOX_OFFLINE_LAB</code>) and in the desktop
+app (&quot;Offline security lab (experimental)&quot;).</li>
+<li>All L1–L7 options are supported as settings (ARTEX opt-in, placement own/own-only/any-attested, intake
+prebuilt/prepare, single-netns/internal lab network, approvals switch/every/auto, payloads keep/describe), each
+behind the same envelope.</li>
+</ol>
+<h3 id="consequences-45">Consequences</h3>
+<ul>
+<li>People can pentest their own code with real tools and an agent, and the worst a lab can attack is itself.</li>
+<li>Residual risks: host-kernel escape from a container, dishonest third-party runners, authorization is an attestation.</li>
+<li>Docs: <a href="../features/offline-security-lab-design.html">features/offline-security-lab-design.md</a>.</li>
+</ul>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/DECISIONS.md"><code>docs/DECISIONS.md</code></a> in the P2P-AI repository.</p>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/DECISIONS.md"><code>docs/DECISIONS.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/project/index.html"><span>Previous</span>Project &amp; Guides: overview</a><a class="pager-next" href="../../reference/project/beginners-guide.html"><span>Next</span>Beginners Guide</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#adr-001--gateway-is-control-plane-only">ADR-001 — Gateway Is Control Plane Only</a></li><li class="toc-l2"><a href="#adr-002--pipeline-parallelism-first">ADR-002 — Pipeline Parallelism First</a></li><li class="toc-l2"><a href="#adr-003--backend-neutral-runtime">ADR-003 — Backend-Neutral Runtime</a></li><li class="toc-l2"><a href="#adr-004--no-arbitrary-remote-execution">ADR-004 — No Arbitrary Remote Execution</a></li><li class="toc-l2"><a href="#adr-005--model-identity-uses-cryptographic-digest">ADR-005 — Model Identity Uses Cryptographic Digest</a></li><li class="toc-l2"><a href="#adr-006--worker-enforces-local-policy">ADR-006 — Worker Enforces Local Policy</a></li><li class="toc-l2"><a href="#adr-007--initial-failure-recovery-is-abort--reschedule">ADR-007 — Initial Failure Recovery Is Abort + Reschedule</a></li><li class="toc-l2"><a href="#adr-008--controldata-plane-separation">ADR-008 — Control/Data Plane Separation</a></li><li class="toc-l2"><a href="#adr-009--initial-hardware-target">ADR-009 — Initial Hardware Target</a></li><li class="toc-l2"><a href="#adr-010--existing-native-inference-backend-first">ADR-010 — Existing Native Inference Backend First</a></li><li class="toc-l2"><a href="#adr-011--c-runtime-and-data-plane-first">ADR-011 — C++ Runtime and Data Plane First</a></li><li class="toc-l2"><a href="#adr-012--two-projects-languages-per-subsystem">ADR-012 — Two Projects, Languages Per Subsystem</a></li><li class="toc-l2"><a href="#adr-013--fail-closed-verification-until-real-crypto-is-wired">ADR-013 — Fail-Closed Verification Until Real Crypto Is Wired</a></li><li class="toc-l2"><a href="#adr-014--public-api-is-ollama-compatible-do-not-fork-ollama-initially">ADR-014 — Public API Is Ollama-Compatible; Do Not Fork Ollama Initially</a></li><li class="toc-l2"><a href="#adr-015--compression-is-optional-and-configurable">ADR-015 — Compression Is Optional and Configurable</a></li><li class="toc-l2"><a href="#adr-016--build-request-and-model-distribution-before-distributed-model-execution">ADR-016 — Build Request and Model Distribution Before Distributed Model Execution</a></li><li class="toc-l2"><a href="#adr-017--nodebridge-lifecycle-retire-it-from-deployments">ADR-017 — NodeBridge Lifecycle: Retire It From Deployments</a></li><li class="toc-l3"><a href="#context">Context</a></li><li class="toc-l3"><a href="#options">Options</a></li><li class="toc-l3"><a href="#decision-a">Decision: A</a></li><li class="toc-l3"><a href="#consequences">Consequences</a></li><li class="toc-l3"><a href="#security-notes">Security notes</a></li><li class="toc-l2"><a href="#adr-018--keep-nodes-built-in-nodesqlite-for-the-web-apps-single-node-store">ADR-018 — Keep Node's Built-In node:sqlite for the Web App's Single-Node Store</a></li><li class="toc-l2"><a href="#adr-019--prebundled-developer-mcp-toolkits-one-registry-gateway-mediated-model-access">ADR-019 — Prebundled Developer MCP Toolkits: One Registry, Gateway-Mediated Model Access</a></li><li class="toc-l3"><a href="#context-1">Context</a></li><li class="toc-l3"><a href="#options-for-models-call-the-tools-directly">Options for "models call the tools directly"</a></li><li class="toc-l3"><a href="#decision">Decision</a></li><li class="toc-l3"><a href="#consequences-1">Consequences</a></li><li class="toc-l3"><a href="#security-notes-1">Security notes</a></li><li class="toc-l2"><a href="#adr-020--context-pool-a-persistent-project-scoped-store-of-chunks-indexes-and-tiered-summaries-on-the-gateway">ADR-020 — Context Pool: A Persistent, Project-Scoped Store of Chunks, Indexes and Tiered Summaries on the Gateway</a></li><li class="toc-l3"><a href="#context-2">Context</a></li><li class="toc-l3"><a href="#options-1">Options</a></li><li class="toc-l3"><a href="#decision-b">Decision: B</a></li><li class="toc-l3"><a href="#consequences-2">Consequences</a></li><li class="toc-l3"><a href="#security-notes-2">Security notes</a></li><li class="toc-l2"><a href="#adr-021--decentralized-discovery-public-network-access-and-the-decentralized-project">ADR-021 — Decentralized Discovery, Public Network Access and the decentralized/ Project</a></li><li class="toc-l3"><a href="#context-3">Context</a></li><li class="toc-l3"><a href="#options-discovery">Options (discovery)</a></li><li class="toc-l3"><a href="#decision-1">Decision</a></li><li class="toc-l3"><a href="#consequences-3">Consequences</a></li><li class="toc-l3"><a href="#security-notes-3">Security notes</a></li><li class="toc-l2"><a href="#adr-022--experimental-autopilot-and-auto-improve-missions-with-owner-written-acceptance-checks-proposals-only-off-by-default">ADR-022 — Experimental Autopilot and Auto Improve: Missions With Owner-Written Acceptance Checks, Proposals Only, Off by Default</a></li><li class="toc-l3"><a href="#context-4">Context</a></li><li class="toc-l3"><a href="#decision-2">Decision</a></li><li class="toc-l3"><a href="#consequences-4">Consequences</a></li><li class="toc-l3"><a href="#security-notes-4">Security notes</a></li><li class="toc-l2"><a href="#adr-023--idle-time-network-self-training-experience-sharing-first-local-adapters-behind-an-evaluation-gate-no-cross-operator-weight-exchange">ADR-023 — Idle-Time Network Self-Training: Experience Sharing First, Local Adapters Behind an Evaluation Gate, No Cross-Operator Weight Exchange</a></li><li class="toc-l3"><a href="#context-5">Context</a></li><li class="toc-l3"><a href="#decision-3">Decision</a></li><li class="toc-l3"><a href="#consequences-5">Consequences</a></li><li class="toc-l3"><a href="#security-notes-5">Security notes</a></li><li class="toc-l3"><a href="#update-2026-11-11-slice-s3-as-built">Update 2026-11-11 (slice S3 as built)</a></li><li class="toc-l2"><a href="#adr-024--the-federation-hub-is-the-public-networks-website-hubs-nest-clusters-group-members-projects-are-placed-by-pooled-power">ADR-024 — The Federation Hub Is the Public Network's Website; Hubs Nest, Clusters Group Members, Projects Are Placed by Pooled Power</a></li><li class="toc-l3"><a href="#context-6">Context</a></li><li class="toc-l3"><a href="#decision-4">Decision</a></li><li class="toc-l3"><a href="#consequences-6">Consequences</a></li><li class="toc-l3"><a href="#security-notes-6">Security notes</a></li><li class="toc-l2"><a href="#adr-025--release-shape-one-volunteer-docker-setup-with-host-ollama-first-and-one-universal-rust--typescript-desktop-app">ADR-025 — Release Shape: One Volunteer Docker Setup With Host Ollama First, and One Universal Rust + TypeScript Desktop App</a></li><li class="toc-l3"><a href="#context-7">Context</a></li><li class="toc-l3"><a href="#decision-5">Decision</a></li><li class="toc-l3"><a href="#consequences-7">Consequences</a></li><li class="toc-l3"><a href="#security-notes-7">Security notes</a></li><li class="toc-l3"><a href="#follow-up-decisions-2026-11-17">Follow-up decisions (2026-11-17)</a></li><li class="toc-l2"><a href="#adr-026--nat-traversal-without-port-forwarding-one-connectivity-agent-at-the-edge">ADR-026 — NAT Traversal Without Port Forwarding: One Connectivity Agent at the Edge</a></li><li class="toc-l3"><a href="#context-8">Context</a></li><li class="toc-l3"><a href="#options-2">Options</a></li><li class="toc-l3"><a href="#decision-6">Decision</a></li><li class="toc-l3"><a href="#consequences-8">Consequences</a></li><li class="toc-l3"><a href="#security-notes-8">Security notes</a></li><li class="toc-l2"><a href="#adr-027--desktop-app-visibility-and-react-redesign-owned-radix-components-a-node-activity-list-port-before-new-pages-metadata-only">ADR-027 — Desktop App Visibility and React Redesign: Owned Radix Components, a Node Activity List, Port Before New Pages, Metadata Only</a></li><li class="toc-l3"><a href="#context-9">Context</a></li><li class="toc-l3"><a href="#decision-7">Decision</a></li><li class="toc-l3"><a href="#consequences-9">Consequences</a></li><li class="toc-l3"><a href="#security-notes-9">Security notes</a></li><li class="toc-l2"><a href="#adr-028--tandemforge-joins-p2p-ai-as-a-node-embedded-python-node-runners-by-isolation-level-code-opt-in">ADR-028 — TandemForge Joins P2P-AI as a Node: Embedded Python Node, Runners by Isolation Level, Code Opt-In</a></li><li class="toc-l3"><a href="#context-10">Context</a></li><li class="toc-l3"><a href="#decision-8">Decision</a></li><li class="toc-l3"><a href="#consequences-10">Consequences</a></li><li class="toc-l3"><a href="#security-notes-10">Security notes</a></li><li class="toc-l2"><a href="#adr-029--an-end-user-agentic-ide-monaco-with-vs-code-extension-support-in-tauri-its-own-repository">ADR-029 — An End-User Agentic IDE: Monaco With VS Code Extension Support in Tauri, Its Own Repository</a></li><li class="toc-l3"><a href="#context-11">Context</a></li><li class="toc-l3"><a href="#decision-9">Decision</a></li><li class="toc-l3"><a href="#consequences-11">Consequences</a></li><li class="toc-l3"><a href="#security-notes-11">Security notes</a></li><li class="toc-l2"><a href="#adr-030--universal-accounts-a-home-account-service-beside-the-hub-short-tokens-per-gateway-encrypted-temporary-copies-that-sync-back">ADR-030 — Universal Accounts: A Home Account Service Beside the Hub, Short Tokens per Gateway, Encrypted Temporary Copies That Sync Back</a></li><li class="toc-l3"><a href="#context-12">Context</a></li><li class="toc-l3"><a href="#decision-10">Decision</a></li><li class="toc-l3"><a href="#consequences-12">Consequences</a></li><li class="toc-l3"><a href="#security-notes-12">Security notes</a></li><li class="toc-l2"><a href="#adr-031--ship-the-go-gateway-only-retire-the-python-typescript-and-rust-gateways-and-nodebridge">ADR-031 — Ship the Go Gateway Only: Retire the Python, TypeScript and Rust Gateways and NodeBridge</a></li><li class="toc-l3"><a href="#context-13">Context</a></li><li class="toc-l3"><a href="#options-3">Options</a></li><li class="toc-l3"><a href="#decision-a-1">Decision: A</a></li><li class="toc-l3"><a href="#consequences-13">Consequences</a></li><li class="toc-l3"><a href="#security-notes-13">Security notes</a></li><li class="toc-l2"><a href="#adr-032--a-private-master-gateway-registers-public-gateways-and-p2p-ai-stuns-gateways-and-nodes-can-opt-out">ADR-032 — A Private Master Gateway Registers Public Gateways and P2P-AI-Stuns; Gateways and Nodes Can Opt Out</a></li><li class="toc-l3"><a href="#context-14">Context</a></li><li class="toc-l3"><a href="#decision-11">Decision</a></li><li class="toc-l3"><a href="#consequences-14">Consequences</a></li><li class="toc-l3"><a href="#security-notes-14">Security notes</a></li><li class="toc-l2"><a href="#adr-033--nexus-engine-models-join-p2p-ai-as-a-node-backend-tool-loops-stay-on-the-gateway-os-named-toolkits">ADR-033 — Nexus Engine Models Join P2P-AI as a Node Backend, Tool Loops Stay on the Gateway, OS-Named Toolkits</a></li><li class="toc-l3"><a href="#context-15">Context</a></li><li class="toc-l3"><a href="#decision-12">Decision</a></li><li class="toc-l3"><a href="#consequences-15">Consequences</a></li><li class="toc-l3"><a href="#security-notes-15">Security notes</a></li><li class="toc-l2"><a href="#adr-034--go-nodes-only-in-setups-deprecate-the-python-typescript-rust-and-c-nodes-keep-their-code">ADR-034 — Go Nodes Only in Setups; Deprecate the Python, TypeScript, Rust and C++ Nodes, Keep Their Code</a></li><li class="toc-l3"><a href="#context-16">Context</a></li><li class="toc-l3"><a href="#decision-13">Decision</a></li><li class="toc-l3"><a href="#consequences-16">Consequences</a></li><li class="toc-l3"><a href="#security-notes-16">Security notes</a></li><li class="toc-l2"><a href="#adr-035--a-universal-sandbox-copy-by-default-per-os-copies-synced-through-gateway-draft-lines-and-a-p2p-aimd-flow-file">ADR-035 — A Universal Sandbox Copy by Default, Per-OS Copies Synced Through Gateway Draft Lines, and a P2P-AI.md Flow File</a></li><li class="toc-l3"><a href="#context-17">Context</a></li><li class="toc-l3"><a href="#decision-proposed">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-17">Consequences</a></li><li class="toc-l3"><a href="#security-notes-17">Security notes</a></li><li class="toc-l2"><a href="#adr-036--openai-codexs-windows-sandbox-as-an-opt-in-windows-backend-through-one-helper-program">ADR-036 — OpenAI Codex's Windows Sandbox as an Opt-In Windows Backend Through One Helper Program</a></li><li class="toc-l3"><a href="#context-18">Context</a></li><li class="toc-l3"><a href="#decision-14">Decision</a></li><li class="toc-l3"><a href="#consequences-18">Consequences</a></li><li class="toc-l3"><a href="#security-notes-18">Security notes</a></li><li class="toc-l2"><a href="#adr-037--desktop-app-setup-gateways-and-tool-nodes-host-the-sandbox-public-stun-by-default-master-gateway-opt-in-native-windows-mode">ADR-037 — Desktop App Setup: Gateways and Tool Nodes Host the Sandbox, Public STUN by Default, Master Gateway Opt-In, Native Windows Mode</a></li><li class="toc-l3"><a href="#context-19">Context</a></li><li class="toc-l3"><a href="#decision-15">Decision</a></li><li class="toc-l3"><a href="#consequences-19">Consequences</a></li><li class="toc-l3"><a href="#security-notes-19">Security notes</a></li><li class="toc-l2"><a href="#adr-038--nexus-engine-preferred-when-found-sliced-split-sessions-p2p-ai-roles-inside-nexus-desktop">ADR-038 — Nexus Engine Preferred When Found, Sliced Split Sessions, P2P-AI Roles Inside NEXUS Desktop</a></li><li class="toc-l3"><a href="#context-20">Context</a></li><li class="toc-l3"><a href="#decision-16">Decision</a></li><li class="toc-l3"><a href="#consequences-20">Consequences</a></li><li class="toc-l2"><a href="#adr-039--nodes-serving-several-upstreams-main-first-or-parallel-and-the-dev-orchestrator-role-with-class-slots">ADR-039 — Nodes Serving Several Upstreams (Main First or Parallel) and the Dev-Orchestrator Role with Class Slots</a></li><li class="toc-l3"><a href="#context-21">Context</a></li><li class="toc-l3"><a href="#decision-17">Decision</a></li><li class="toc-l3"><a href="#consequences-21">Consequences</a></li><li class="toc-l2"><a href="#adr-040--auto-benchmark-universal-recommendation-score-and-a-signed-universal-model-descriptor-proposed">ADR-040 — Auto Benchmark, Universal Recommendation Score and a Signed Universal Model Descriptor (Proposed)</a></li><li class="toc-l3"><a href="#context-22">Context</a></li><li class="toc-l3"><a href="#decision-proposed-1">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-22">Consequences</a></li><li class="toc-l2"><a href="#adr-041--nexus-engine-classes-in-adverts-heavylight-engine-routing-conversion-jobs-and-the-multi-os-dev-profile-proposed">ADR-041 — NEXUS Engine Classes in Adverts, Heavy/Light Engine Routing, Conversion Jobs and the Multi-OS Dev Profile (Proposed)</a></li><li class="toc-l3"><a href="#context-23">Context</a></li><li class="toc-l3"><a href="#decision-proposed-2">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-23">Consequences</a></li><li class="toc-l2"><a href="#adr-042--automatic-gateway-clustering-by-tier--pool--shard-proposed">ADR-042 — Automatic Gateway Clustering by Tier × Pool × Shard (Proposed)</a></li><li class="toc-l3"><a href="#context-24">Context</a></li><li class="toc-l3"><a href="#decision-proposed-3">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-24">Consequences</a></li><li class="toc-l2"><a href="#adr-043--repository-split-p2p-ai-private-for-the-master-gateway-and-frontend-admin-scopes-on-opted-in-gateways-proposed">ADR-043 — Repository Split: P2P-AI-Private for the Master Gateway and Frontend, Admin Scopes on Opted-In Gateways (Proposed)</a></li><li class="toc-l3"><a href="#context-25">Context</a></li><li class="toc-l3"><a href="#decision-proposed-4">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-25">Consequences</a></li><li class="toc-l2"><a href="#adr-044--tool-only-nodes-as-run-orchestrators-and-one-sync-fabric-proposed">ADR-044 — Tool-Only Nodes as Run Orchestrators and One Sync Fabric (Proposed)</a></li><li class="toc-l3"><a href="#decision-proposed-5">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-26">Consequences</a></li><li class="toc-l2"><a href="#adr-045--routing-profiles-engine-combinations-and-ladder-strategies-proposed">ADR-045 — Routing Profiles: Engine Combinations and Ladder Strategies (Proposed)</a></li><li class="toc-l3"><a href="#decision-proposed-6">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-27">Consequences</a></li><li class="toc-l2"><a href="#adr-046--licence-selection-and-automatic-licence-detection-proposed">ADR-046 — Licence Selection and Automatic Licence Detection (Proposed)</a></li><li class="toc-l3"><a href="#decision-proposed-7">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-28">Consequences</a></li><li class="toc-l3"><a href="#security-notes-20">Security notes</a></li><li class="toc-l3"><a href="#open-question">Open question</a></li><li class="toc-l2"><a href="#adr-047--licence-based-request-routing-proposed">ADR-047 — Licence-Based Request Routing (Proposed)</a></li><li class="toc-l3"><a href="#decision-proposed-8">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-29">Consequences</a></li><li class="toc-l3"><a href="#security-notes-21">Security notes</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#adr-001--gateway-is-control-plane-only">ADR-001 — Gateway Is Control Plane Only</a></li><li class="toc-l2"><a href="#adr-002--pipeline-parallelism-first">ADR-002 — Pipeline Parallelism First</a></li><li class="toc-l2"><a href="#adr-003--backend-neutral-runtime">ADR-003 — Backend-Neutral Runtime</a></li><li class="toc-l2"><a href="#adr-004--no-arbitrary-remote-execution">ADR-004 — No Arbitrary Remote Execution</a></li><li class="toc-l2"><a href="#adr-005--model-identity-uses-cryptographic-digest">ADR-005 — Model Identity Uses Cryptographic Digest</a></li><li class="toc-l2"><a href="#adr-006--worker-enforces-local-policy">ADR-006 — Worker Enforces Local Policy</a></li><li class="toc-l2"><a href="#adr-007--initial-failure-recovery-is-abort--reschedule">ADR-007 — Initial Failure Recovery Is Abort + Reschedule</a></li><li class="toc-l2"><a href="#adr-008--controldata-plane-separation">ADR-008 — Control/Data Plane Separation</a></li><li class="toc-l2"><a href="#adr-009--initial-hardware-target">ADR-009 — Initial Hardware Target</a></li><li class="toc-l2"><a href="#adr-010--existing-native-inference-backend-first">ADR-010 — Existing Native Inference Backend First</a></li><li class="toc-l2"><a href="#adr-011--c-runtime-and-data-plane-first">ADR-011 — C++ Runtime and Data Plane First</a></li><li class="toc-l2"><a href="#adr-012--two-projects-languages-per-subsystem">ADR-012 — Two Projects, Languages Per Subsystem</a></li><li class="toc-l2"><a href="#adr-013--fail-closed-verification-until-real-crypto-is-wired">ADR-013 — Fail-Closed Verification Until Real Crypto Is Wired</a></li><li class="toc-l2"><a href="#adr-014--public-api-is-ollama-compatible-do-not-fork-ollama-initially">ADR-014 — Public API Is Ollama-Compatible; Do Not Fork Ollama Initially</a></li><li class="toc-l2"><a href="#adr-015--compression-is-optional-and-configurable">ADR-015 — Compression Is Optional and Configurable</a></li><li class="toc-l2"><a href="#adr-016--build-request-and-model-distribution-before-distributed-model-execution">ADR-016 — Build Request and Model Distribution Before Distributed Model Execution</a></li><li class="toc-l2"><a href="#adr-017--nodebridge-lifecycle-retire-it-from-deployments">ADR-017 — NodeBridge Lifecycle: Retire It From Deployments</a></li><li class="toc-l3"><a href="#context">Context</a></li><li class="toc-l3"><a href="#options">Options</a></li><li class="toc-l3"><a href="#decision-a">Decision: A</a></li><li class="toc-l3"><a href="#consequences">Consequences</a></li><li class="toc-l3"><a href="#security-notes">Security notes</a></li><li class="toc-l2"><a href="#adr-018--keep-nodes-built-in-nodesqlite-for-the-web-apps-single-node-store">ADR-018 — Keep Node's Built-In node:sqlite for the Web App's Single-Node Store</a></li><li class="toc-l2"><a href="#adr-019--prebundled-developer-mcp-toolkits-one-registry-gateway-mediated-model-access">ADR-019 — Prebundled Developer MCP Toolkits: One Registry, Gateway-Mediated Model Access</a></li><li class="toc-l3"><a href="#context-1">Context</a></li><li class="toc-l3"><a href="#options-for-models-call-the-tools-directly">Options for "models call the tools directly"</a></li><li class="toc-l3"><a href="#decision">Decision</a></li><li class="toc-l3"><a href="#consequences-1">Consequences</a></li><li class="toc-l3"><a href="#security-notes-1">Security notes</a></li><li class="toc-l2"><a href="#adr-020--context-pool-a-persistent-project-scoped-store-of-chunks-indexes-and-tiered-summaries-on-the-gateway">ADR-020 — Context Pool: A Persistent, Project-Scoped Store of Chunks, Indexes and Tiered Summaries on the Gateway</a></li><li class="toc-l3"><a href="#context-2">Context</a></li><li class="toc-l3"><a href="#options-1">Options</a></li><li class="toc-l3"><a href="#decision-b">Decision: B</a></li><li class="toc-l3"><a href="#consequences-2">Consequences</a></li><li class="toc-l3"><a href="#security-notes-2">Security notes</a></li><li class="toc-l2"><a href="#adr-021--decentralized-discovery-public-network-access-and-the-decentralized-project">ADR-021 — Decentralized Discovery, Public Network Access and the decentralized/ Project</a></li><li class="toc-l3"><a href="#context-3">Context</a></li><li class="toc-l3"><a href="#options-discovery">Options (discovery)</a></li><li class="toc-l3"><a href="#decision-1">Decision</a></li><li class="toc-l3"><a href="#consequences-3">Consequences</a></li><li class="toc-l3"><a href="#security-notes-3">Security notes</a></li><li class="toc-l2"><a href="#adr-022--experimental-autopilot-and-auto-improve-missions-with-owner-written-acceptance-checks-proposals-only-off-by-default">ADR-022 — Experimental Autopilot and Auto Improve: Missions With Owner-Written Acceptance Checks, Proposals Only, Off by Default</a></li><li class="toc-l3"><a href="#context-4">Context</a></li><li class="toc-l3"><a href="#decision-2">Decision</a></li><li class="toc-l3"><a href="#consequences-4">Consequences</a></li><li class="toc-l3"><a href="#security-notes-4">Security notes</a></li><li class="toc-l2"><a href="#adr-023--idle-time-network-self-training-experience-sharing-first-local-adapters-behind-an-evaluation-gate-no-cross-operator-weight-exchange">ADR-023 — Idle-Time Network Self-Training: Experience Sharing First, Local Adapters Behind an Evaluation Gate, No Cross-Operator Weight Exchange</a></li><li class="toc-l3"><a href="#context-5">Context</a></li><li class="toc-l3"><a href="#decision-3">Decision</a></li><li class="toc-l3"><a href="#consequences-5">Consequences</a></li><li class="toc-l3"><a href="#security-notes-5">Security notes</a></li><li class="toc-l3"><a href="#update-2026-11-11-slice-s3-as-built">Update 2026-11-11 (slice S3 as built)</a></li><li class="toc-l2"><a href="#adr-024--the-federation-hub-is-the-public-networks-website-hubs-nest-clusters-group-members-projects-are-placed-by-pooled-power">ADR-024 — The Federation Hub Is the Public Network's Website; Hubs Nest, Clusters Group Members, Projects Are Placed by Pooled Power</a></li><li class="toc-l3"><a href="#context-6">Context</a></li><li class="toc-l3"><a href="#decision-4">Decision</a></li><li class="toc-l3"><a href="#consequences-6">Consequences</a></li><li class="toc-l3"><a href="#security-notes-6">Security notes</a></li><li class="toc-l2"><a href="#adr-025--release-shape-one-volunteer-docker-setup-with-host-ollama-first-and-one-universal-rust--typescript-desktop-app">ADR-025 — Release Shape: One Volunteer Docker Setup With Host Ollama First, and One Universal Rust + TypeScript Desktop App</a></li><li class="toc-l3"><a href="#context-7">Context</a></li><li class="toc-l3"><a href="#decision-5">Decision</a></li><li class="toc-l3"><a href="#consequences-7">Consequences</a></li><li class="toc-l3"><a href="#security-notes-7">Security notes</a></li><li class="toc-l3"><a href="#follow-up-decisions-2026-11-17">Follow-up decisions (2026-11-17)</a></li><li class="toc-l2"><a href="#adr-026--nat-traversal-without-port-forwarding-one-connectivity-agent-at-the-edge">ADR-026 — NAT Traversal Without Port Forwarding: One Connectivity Agent at the Edge</a></li><li class="toc-l3"><a href="#context-8">Context</a></li><li class="toc-l3"><a href="#options-2">Options</a></li><li class="toc-l3"><a href="#decision-6">Decision</a></li><li class="toc-l3"><a href="#consequences-8">Consequences</a></li><li class="toc-l3"><a href="#security-notes-8">Security notes</a></li><li class="toc-l2"><a href="#adr-027--desktop-app-visibility-and-react-redesign-owned-radix-components-a-node-activity-list-port-before-new-pages-metadata-only">ADR-027 — Desktop App Visibility and React Redesign: Owned Radix Components, a Node Activity List, Port Before New Pages, Metadata Only</a></li><li class="toc-l3"><a href="#context-9">Context</a></li><li class="toc-l3"><a href="#decision-7">Decision</a></li><li class="toc-l3"><a href="#consequences-9">Consequences</a></li><li class="toc-l3"><a href="#security-notes-9">Security notes</a></li><li class="toc-l2"><a href="#adr-028--tandemforge-joins-p2p-ai-as-a-node-embedded-python-node-runners-by-isolation-level-code-opt-in">ADR-028 — TandemForge Joins P2P-AI as a Node: Embedded Python Node, Runners by Isolation Level, Code Opt-In</a></li><li class="toc-l3"><a href="#context-10">Context</a></li><li class="toc-l3"><a href="#decision-8">Decision</a></li><li class="toc-l3"><a href="#consequences-10">Consequences</a></li><li class="toc-l3"><a href="#security-notes-10">Security notes</a></li><li class="toc-l2"><a href="#adr-029--an-end-user-agentic-ide-monaco-with-vs-code-extension-support-in-tauri-its-own-repository">ADR-029 — An End-User Agentic IDE: Monaco With VS Code Extension Support in Tauri, Its Own Repository</a></li><li class="toc-l3"><a href="#context-11">Context</a></li><li class="toc-l3"><a href="#decision-9">Decision</a></li><li class="toc-l3"><a href="#consequences-11">Consequences</a></li><li class="toc-l3"><a href="#security-notes-11">Security notes</a></li><li class="toc-l2"><a href="#adr-030--universal-accounts-a-home-account-service-beside-the-hub-short-tokens-per-gateway-encrypted-temporary-copies-that-sync-back">ADR-030 — Universal Accounts: A Home Account Service Beside the Hub, Short Tokens per Gateway, Encrypted Temporary Copies That Sync Back</a></li><li class="toc-l3"><a href="#context-12">Context</a></li><li class="toc-l3"><a href="#decision-10">Decision</a></li><li class="toc-l3"><a href="#consequences-12">Consequences</a></li><li class="toc-l3"><a href="#security-notes-12">Security notes</a></li><li class="toc-l2"><a href="#adr-031--ship-the-go-gateway-only-retire-the-python-typescript-and-rust-gateways-and-nodebridge">ADR-031 — Ship the Go Gateway Only: Retire the Python, TypeScript and Rust Gateways and NodeBridge</a></li><li class="toc-l3"><a href="#context-13">Context</a></li><li class="toc-l3"><a href="#options-3">Options</a></li><li class="toc-l3"><a href="#decision-a-1">Decision: A</a></li><li class="toc-l3"><a href="#consequences-13">Consequences</a></li><li class="toc-l3"><a href="#security-notes-13">Security notes</a></li><li class="toc-l2"><a href="#adr-032--a-private-master-gateway-registers-public-gateways-and-p2p-ai-stuns-gateways-and-nodes-can-opt-out">ADR-032 — A Private Master Gateway Registers Public Gateways and P2P-AI-Stuns; Gateways and Nodes Can Opt Out</a></li><li class="toc-l3"><a href="#context-14">Context</a></li><li class="toc-l3"><a href="#decision-11">Decision</a></li><li class="toc-l3"><a href="#consequences-14">Consequences</a></li><li class="toc-l3"><a href="#security-notes-14">Security notes</a></li><li class="toc-l2"><a href="#adr-033--nexus-engine-models-join-p2p-ai-as-a-node-backend-tool-loops-stay-on-the-gateway-os-named-toolkits">ADR-033 — Nexus Engine Models Join P2P-AI as a Node Backend, Tool Loops Stay on the Gateway, OS-Named Toolkits</a></li><li class="toc-l3"><a href="#context-15">Context</a></li><li class="toc-l3"><a href="#decision-12">Decision</a></li><li class="toc-l3"><a href="#consequences-15">Consequences</a></li><li class="toc-l3"><a href="#security-notes-15">Security notes</a></li><li class="toc-l2"><a href="#adr-034--go-nodes-only-in-setups-deprecate-the-python-typescript-rust-and-c-nodes-keep-their-code">ADR-034 — Go Nodes Only in Setups; Deprecate the Python, TypeScript, Rust and C++ Nodes, Keep Their Code</a></li><li class="toc-l3"><a href="#context-16">Context</a></li><li class="toc-l3"><a href="#decision-13">Decision</a></li><li class="toc-l3"><a href="#consequences-16">Consequences</a></li><li class="toc-l3"><a href="#security-notes-16">Security notes</a></li><li class="toc-l2"><a href="#adr-035--a-universal-sandbox-copy-by-default-per-os-copies-synced-through-gateway-draft-lines-and-a-p2p-aimd-flow-file">ADR-035 — A Universal Sandbox Copy by Default, Per-OS Copies Synced Through Gateway Draft Lines, and a P2P-AI.md Flow File</a></li><li class="toc-l3"><a href="#context-17">Context</a></li><li class="toc-l3"><a href="#decision-14">Decision</a></li><li class="toc-l3"><a href="#consequences-17">Consequences</a></li><li class="toc-l3"><a href="#security-notes-17">Security notes</a></li><li class="toc-l2"><a href="#adr-036--openai-codexs-windows-sandbox-as-an-opt-in-windows-backend-through-one-helper-program">ADR-036 — OpenAI Codex's Windows Sandbox as an Opt-In Windows Backend Through One Helper Program</a></li><li class="toc-l3"><a href="#context-18">Context</a></li><li class="toc-l3"><a href="#decision-15">Decision</a></li><li class="toc-l3"><a href="#consequences-18">Consequences</a></li><li class="toc-l3"><a href="#security-notes-18">Security notes</a></li><li class="toc-l2"><a href="#adr-037--desktop-app-setup-gateways-and-tool-nodes-host-the-sandbox-public-stun-by-default-master-gateway-opt-in-native-windows-mode">ADR-037 — Desktop App Setup: Gateways and Tool Nodes Host the Sandbox, Public STUN by Default, Master Gateway Opt-In, Native Windows Mode</a></li><li class="toc-l3"><a href="#context-19">Context</a></li><li class="toc-l3"><a href="#decision-16">Decision</a></li><li class="toc-l3"><a href="#consequences-19">Consequences</a></li><li class="toc-l3"><a href="#security-notes-19">Security notes</a></li><li class="toc-l2"><a href="#adr-038--nexus-engine-preferred-when-found-sliced-split-sessions-p2p-ai-roles-inside-nexus-desktop">ADR-038 — Nexus Engine Preferred When Found, Sliced Split Sessions, P2P-AI Roles Inside NEXUS Desktop</a></li><li class="toc-l3"><a href="#context-20">Context</a></li><li class="toc-l3"><a href="#decision-17">Decision</a></li><li class="toc-l3"><a href="#consequences-20">Consequences</a></li><li class="toc-l2"><a href="#adr-039--nodes-serving-several-upstreams-main-first-or-parallel-and-the-dev-orchestrator-role-with-class-slots">ADR-039 — Nodes Serving Several Upstreams (Main First or Parallel) and the Dev-Orchestrator Role with Class Slots</a></li><li class="toc-l3"><a href="#context-21">Context</a></li><li class="toc-l3"><a href="#decision-18">Decision</a></li><li class="toc-l3"><a href="#consequences-21">Consequences</a></li><li class="toc-l2"><a href="#adr-040--auto-benchmark-universal-recommendation-score-and-a-signed-universal-model-descriptor-proposed">ADR-040 — Auto Benchmark, Universal Recommendation Score and a Signed Universal Model Descriptor (Proposed)</a></li><li class="toc-l3"><a href="#context-22">Context</a></li><li class="toc-l3"><a href="#decision-proposed">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-22">Consequences</a></li><li class="toc-l2"><a href="#adr-041--nexus-engine-classes-in-adverts-heavylight-engine-routing-conversion-jobs-and-the-multi-os-dev-profile-proposed">ADR-041 — NEXUS Engine Classes in Adverts, Heavy/Light Engine Routing, Conversion Jobs and the Multi-OS Dev Profile (Proposed)</a></li><li class="toc-l3"><a href="#context-23">Context</a></li><li class="toc-l3"><a href="#decision-proposed-1">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-23">Consequences</a></li><li class="toc-l2"><a href="#adr-042--automatic-gateway-clustering-by-tier--pool--shard-proposed">ADR-042 — Automatic Gateway Clustering by Tier × Pool × Shard (Proposed)</a></li><li class="toc-l3"><a href="#context-24">Context</a></li><li class="toc-l3"><a href="#decision-proposed-2">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-24">Consequences</a></li><li class="toc-l2"><a href="#adr-043--repository-split-p2p-ai-private-for-the-master-gateway-and-frontend-admin-scopes-on-opted-in-gateways-proposed">ADR-043 — Repository Split: P2P-AI-Private for the Master Gateway and Frontend, Admin Scopes on Opted-In Gateways (Proposed)</a></li><li class="toc-l3"><a href="#context-25">Context</a></li><li class="toc-l3"><a href="#decision-proposed-3">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-25">Consequences</a></li><li class="toc-l2"><a href="#adr-044--tool-only-nodes-as-run-orchestrators-and-one-sync-fabric-proposed">ADR-044 — Tool-Only Nodes as Run Orchestrators and One Sync Fabric (Proposed)</a></li><li class="toc-l3"><a href="#decision-proposed-4">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-26">Consequences</a></li><li class="toc-l2"><a href="#adr-045--routing-profiles-engine-combinations-and-ladder-strategies-proposed">ADR-045 — Routing Profiles: Engine Combinations and Ladder Strategies (Proposed)</a></li><li class="toc-l3"><a href="#decision-proposed-5">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-27">Consequences</a></li><li class="toc-l2"><a href="#adr-046--licence-selection-and-automatic-licence-detection-proposed">ADR-046 — Licence Selection and Automatic Licence Detection (Proposed)</a></li><li class="toc-l3"><a href="#decision-proposed-6">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-28">Consequences</a></li><li class="toc-l3"><a href="#security-notes-20">Security notes</a></li><li class="toc-l3"><a href="#open-question">Open question</a></li><li class="toc-l2"><a href="#adr-047--licence-based-request-routing-proposed">ADR-047 — Licence-Based Request Routing (Proposed)</a></li><li class="toc-l3"><a href="#decision-proposed-7">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-29">Consequences</a></li><li class="toc-l3"><a href="#security-notes-21">Security notes</a></li><li class="toc-l2"><a href="#adr-048--node-streaming-and-context-hygiene-adaptive-event-batching-context-buckets-cancel-reaches-prefill-proposed">ADR-048 — Node Streaming and Context Hygiene: Adaptive Event Batching, Context Buckets, Cancel Reaches Prefill (Proposed)</a></li><li class="toc-l3"><a href="#context-26">Context</a></li><li class="toc-l3"><a href="#decision-proposed-8">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-30">Consequences</a></li><li class="toc-l2"><a href="#adr-049--bandwidth-normalised-speed-score-and-opt-in-tier-spill-proposed">ADR-049 — Bandwidth-Normalised Speed Score and Opt-In Tier Spill (Proposed)</a></li><li class="toc-l3"><a href="#decision-proposed-9">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-31">Consequences</a></li><li class="toc-l2"><a href="#adr-050--prefix-affinity-routing-proposed">ADR-050 — Prefix-Affinity Routing (Proposed)</a></li><li class="toc-l3"><a href="#decision-proposed-10">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-32">Consequences</a></li><li class="toc-l2"><a href="#adr-051--registry-facade-copy-on-write-routing-snapshot-and-gateway-package-seams-proposed">ADR-051 — Registry Facade, Copy-on-Write Routing Snapshot and Gateway Package Seams (Proposed)</a></li><li class="toc-l3"><a href="#context-27">Context</a></li><li class="toc-l3"><a href="#decision-proposed-11">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-33">Consequences</a></li><li class="toc-l2"><a href="#adr-052--routing-default-climb-from-a-per-class-best-start-not-the-yo-yo-ladder-proposed">ADR-052 — Routing Default: Climb from a Per-Class Best Start, Not the Yo-Yo Ladder (Proposed)</a></li><li class="toc-l3"><a href="#context-28">Context</a></li><li class="toc-l3"><a href="#decision-proposed-12">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-34">Consequences</a></li><li class="toc-l2"><a href="#adr-053--bounded-security-state-evicts-or-refuses-never-clears-built-in-typescript-and-go">ADR-053 — Bounded Security State Evicts or Refuses, Never Clears (Built in TypeScript and Go)</a></li><li class="toc-l3"><a href="#context-29">Context</a></li><li class="toc-l3"><a href="#decision-proposed-13">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-35">Consequences</a></li><li class="toc-l2"><a href="#adr-054--p2p-ai--nexus-engine-profile-contract-limits-token-ledger-tool-safe-routing-built-upstream-asks-proposed">ADR-054 — P2P-AI ↔ NEXUS Engine Profile Contract: Limits, Token Ledger, Tool-Safe Routing (Built; upstream asks Proposed)</a></li><li class="toc-l3"><a href="#context-30">Context</a></li><li class="toc-l3"><a href="#decision-19">Decision</a></li><li class="toc-l3"><a href="#consequences-36">Consequences</a></li><li class="toc-l2"><a href="#adr-055--per-job-token-sender-cancel-into-prefill-node-event-body-floor-built">ADR-055 — Per-Job Token Sender, Cancel Into Prefill, Node Event Body Floor (Built)</a></li><li class="toc-l3"><a href="#context-31">Context</a></li><li class="toc-l3"><a href="#decision-20">Decision</a></li><li class="toc-l3"><a href="#security">Security</a></li><li class="toc-l3"><a href="#consequences-37">Consequences</a></li><li class="toc-l2"><a href="#adr-056--license-aware-routing-digest-pinned-license-facts-narrow-only-request-policy-receipts-accepted-l0-facts-and-receipts-built">ADR-056 — License-Aware Routing: Digest-Pinned License Facts, Narrow-Only Request Policy, Receipts (Accepted; L0, facts and receipts Built)</a></li><li class="toc-l3"><a href="#context-32">Context</a></li><li class="toc-l3"><a href="#decision-21">Decision</a></li><li class="toc-l3"><a href="#security-1">Security</a></li><li class="toc-l3"><a href="#consequences-38">Consequences</a></li><li class="toc-l2"><a href="#adr-057--built-in-native-sandbox-own-helper-per-os-backends-no-vm">ADR-057 — Built-In Native Sandbox: Own Helper, Per-OS Backends, No VM</a></li><li class="toc-l3"><a href="#context-33">Context</a></li><li class="toc-l3"><a href="#decision-22">Decision</a></li><li class="toc-l3"><a href="#consequences-39">Consequences</a></li><li class="toc-l2"><a href="#adr-058--remote-connectors-and-github-gateway-holds-oauth-tokens-per-key-consent-approved-calls-accepted">ADR-058 — Remote Connectors and GitHub: Gateway Holds OAuth Tokens, Per-Key Consent, Approved Calls (Accepted)</a></li><li class="toc-l3"><a href="#context-34">Context</a></li><li class="toc-l3"><a href="#decision-proposed-14">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-40">Consequences</a></li><li class="toc-l2"><a href="#adr-059--scheduled-prompts-and-shared-ratings-sealed-gateway-schedules-ask-only-unattended-runs-opt-in-ratings-accepted">ADR-059 — Scheduled Prompts and Shared Ratings: Sealed Gateway Schedules, Ask-Only Unattended Runs, Opt-In Ratings (Accepted)</a></li><li class="toc-l3"><a href="#context-35">Context</a></li><li class="toc-l3"><a href="#decision-23">Decision</a></li><li class="toc-l3"><a href="#consequences-41">Consequences</a></li><li class="toc-l2"><a href="#adr-060--time-boxed-approval-window-and-run-trees-for-agent-runs-accepted">ADR-060 — Time-Boxed Approval Window and Run Trees for Agent Runs (Accepted)</a></li><li class="toc-l3"><a href="#context-36">Context</a></li><li class="toc-l3"><a href="#decision-proposed-15">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-42">Consequences</a></li><li class="toc-l2"><a href="#adr-061--nexus-receipts-token-savings-and-chat-memory-accepted">ADR-061 — NEXUS Receipts, Token Savings and Chat Memory (Accepted)</a></li><li class="toc-l3"><a href="#context-37">Context</a></li><li class="toc-l3"><a href="#decision-proposed-16">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-43">Consequences</a></li><li class="toc-l2"><a href="#adr-062--media-generation-jobs-on-nexus-nodes-with-gateway-safeguards-accepted">ADR-062 — Media Generation Jobs on NEXUS Nodes with Gateway Safeguards (Accepted)</a></li><li class="toc-l3"><a href="#context-38">Context</a></li><li class="toc-l3"><a href="#decision-proposed-17">Decision (proposed)</a></li><li class="toc-l3"><a href="#consequences-44">Consequences</a></li><li class="toc-l2"><a href="#adr-063--offline-security-lab-sandbox-only-pentests-of-your-own-code-no-network-at-all-accepted">ADR-063 — Offline Security Lab: Sandbox-Only Pentests of Your Own Code, No Network At All (Accepted)</a></li><li class="toc-l3"><a href="#context-39">Context</a></li><li class="toc-l3"><a href="#decision-24">Decision</a></li><li class="toc-l3"><a href="#consequences-45">Consequences</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

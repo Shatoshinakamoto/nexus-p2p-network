@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Run the volunteer setup without the app · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>Run the volunteer setup without the app · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="Run the volunteer setup without the app">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (31)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -222,11 +223,39 @@ for a second confirmation before turning them on.</p>
 <td>Opens your gateway's node port 8090 on all addresses so other volunteers' nodes can attach. New nodes wait for your approval. Always on for a gateway-only computer. <strong>Opens:</strong> Port 8090 on every network this computer is on (TLS, approval required). Roles: both.</td>
 </tr>
 <tr>
+<td>Dev-Orchestrator mode</td>
+<td><code>--dev-orchestrator</code></td>
+<td>off</td>
+<td>on or off</td>
+<td><strong>Experimental.</strong> Make this gateway your private hub for your IDE and agents. Helpers' nodes join with a slot invitation (no token) at trust public, in capped slots by model class, each measured before it gets work. Open enrollment, the master gateway, the website and account services are refused. <strong>Opens:</strong> Nodes with your slot invitation attach on port 8090 without approval, at trust public, up to the slot caps; each is measured first and an over-claim blocks its key. Roles: gateway.</td>
+</tr>
+<tr>
+<td>Slot caps</td>
+<td><code>--slots</code></td>
+<td>none</td>
+<td>text</td>
+<td><strong>Experimental.</strong> Lower the slot caps, comma separated POOL=N: big-nexus (10), big-ollama (5), medium-nexus (20), medium-ollama (10), small-nexus (40), small-ollama (20), tools (12), tools-per-os (3). The defaults are also the most allowed. Empty: the defaults. Roles: gateway.</td>
+</tr>
+<tr>
 <td>Let nodes from the public network join</td>
 <td><code>--open-enrollment</code></td>
 <td>off</td>
 <td>on or off</td>
 <td><strong>Experimental.</strong> Nodes from anyone can attach without your token, always at trust public, at most 20 at a time and still waiting for your approval. Needs Let other computers' nodes join and a public host name. <strong>Opens:</strong> Strangers' nodes can attach to your gateway (trust public, capped, approval still needed); a signed advert with its address goes to the directories. Roles: both, gateway.</td>
+</tr>
+<tr>
+<td>Operator sign-in: account service</td>
+<td><code>--operator-issuer</code></td>
+<td>none</td>
+<td>text</td>
+<td><strong>Experimental.</strong> Name yourself on this gateway's public adverts, so directories can count your gateways. Your account service's https address. Then use Sign this gateway in on the Account page (needs a passkey or authenticator code). <strong>Opens:</strong> Directories learn that one account (a pairwise id, not your name) runs this gateway. Roles: both, gateway.</td>
+</tr>
+<tr>
+<td>Operator sign-in: directory audience</td>
+<td><code>--operator-audience</code></td>
+<td>none</td>
+<td>text</td>
+<td><strong>Experimental.</strong> The token audience of the directories you advertise to, for example p2p-ai-directory. Needed with the account service above. Roles: both, gateway.</td>
 </tr>
 <tr>
 <td>Discovery directories</td>
@@ -243,11 +272,18 @@ for a second confirmation before turning them on.</p>
 <td><strong>Experimental.</strong> For a gateway behind a home router with no forwarded port: nodes on other computers reach it through this relay (an https address). Your gateway gets a relay name, and join files carry it. The both role also needs Let other computers' nodes join. <strong>Opens:</strong> An outbound connection from this computer to the relay; the relay can reach only your gateway's node port. Roles: both, gateway.</td>
 </tr>
 <tr>
+<td>Offer a relay to other gateways (port)</td>
+<td><code>--offer-relay</code></td>
+<td>none</td>
+<td>text</td>
+<td><strong>Experimental.</strong> Carry the relay traffic of other gateways behind NAT on this public TCP and UDP port (1024-65535; forward it on your router if this computer is behind NAT). Needs a public host name. Setup prints the pinned relay address to share. <strong>Opens:</strong> A public TCP and UDP port on this computer that other gateways register at; it carries only their encrypted node traffic. Roles: both, gateway.</td>
+</tr>
+<tr>
 <td>Rendezvous (punch fallback)</td>
 <td><code>--rendezvous</code></td>
 <td>none</td>
 <td>text</td>
-<td><strong>Experimental.</strong> With a relay: 1 to 4 https rendezvous services, separated by commas, that also carry the setup of direct connections when the relay cannot. A hub, a directory or p2preach rendezvous can offer one. Join files carry them. <strong>Opens:</strong> An outbound HTTPS connection from this computer to each rendezvous; it only passes signed connection offers. Roles: both, gateway.</td>
+<td><strong>Experimental.</strong> 1 to 4 https rendezvous services, separated by commas, that set up direct connections. With a relay they are a fallback. Without one, nodes reach this gateway only directly through both routers, which fails behind a strict (symmetric) NAT; needs STUN. <strong>Opens:</strong> An outbound HTTPS connection from this computer to each rendezvous; it only passes signed connection offers. Roles: both, gateway.</td>
 </tr>
 <tr>
 <td>Account sign-in (universal P2P-AI accounts)</td>
@@ -429,7 +465,35 @@ for a second confirmation before turning them on.</p>
 <td><code>--gateway-rendezvous</code></td>
 <td>none</td>
 <td>text</td>
-<td><strong>Experimental.</strong> For a gateway behind NAT: its rendezvous services, 1 to 4 https addresses separated by commas, a fallback for setting up a direct connection. Comes in the join file. Roles: node.</td>
+<td><strong>Experimental.</strong> For a gateway behind NAT: its rendezvous services, 1 to 4 https addresses separated by commas, a fallback for setting up a direct connection, or the only way in for a gateway with no relay (needs STUN servers). Comes in the join file. Roles: node.</td>
+</tr>
+<tr>
+<td>Also serve another gateway</td>
+<td><code>--also-join</code></td>
+<td>none</td>
+<td>file</td>
+<td><strong>Experimental.</strong> A join file from one more gateway's operator (up to 7; setup.sh also takes auto to pick one from the directories). The node keeps one connection per gateway and shares its job slots between them. <strong>Opens:</strong> This node also takes work from the gateways in these join files, through the same gateway relay, which reaches only those addresses. Roles: node.</td>
+</tr>
+<tr>
+<td>How gateways share this node</td>
+<td><code>--upstream-mode</code></td>
+<td><code>main-first</code></td>
+<td><code>main-first</code>, <code>parallel</code></td>
+<td><strong>Experimental.</strong> Main first (the default): the other gateways only get work while the main gateway leaves the node idle. Parallel: every gateway gets a share of the job slots by its weight. Roles: node.</td>
+</tr>
+<tr>
+<td>Help Dev-Orchestrators</td>
+<td><code>--help-dev-orchestrators</code></td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>ask</code>, <code>auto</code></td>
+<td><strong>Experimental.</strong> Whether this node may also serve a Dev-Orchestrator (a person's own coding orchestrator). Off (the default) never; ask lets the owner approve each one; auto serves those listed. Roles: node.</td>
+</tr>
+<tr>
+<td>Master root keys</td>
+<td><code>--master-root-keys</code></td>
+<td>none</td>
+<td>text</td>
+<td><strong>Experimental.</strong> The P2P-AI master's root public keys (one, or two during a key change). With them, automatic Dev-Orchestrator picks trust only the master-signed list of account-verified hubs. Take them only from the project.</td>
 </tr>
 </tbody>
 </table></div>
@@ -465,6 +529,13 @@ for a second confirmation before turning them on.</p>
 <td>off</td>
 <td>on or off</td>
 <td><strong>Experimental.</strong> A second node whose runner holds projects' universal copies: one image with every Debian 12 toolkit plus language servers (Python, TypeScript, Go), gitleaks and osv-scanner. No network, like the Linux environment. About 6 GB of disk and 2 GB of memory. <strong>Opens:</strong> A second node and runner on this computer; projects' code is copied into it for flows (no network). <strong>Cost:</strong> about 6 GB of disk, 2 GB of memory. Roles: both, node.</td>
+</tr>
+<tr>
+<td>Offline security lab</td>
+<td><code>--offline-lab</code></td>
+<td>off</td>
+<td>on or off</td>
+<td><strong>Experimental.</strong> A second node and a runner with NO network that scan a copy of your own code or app for security problems. It cannot reach any external host: egress canaries run before and after each job and it refuses to run if a network is reachable. Turns the gateway's exec on. <strong>Opens:</strong> A second node and a no-network lab runner on this computer; your own code is copied into it and scanned (no egress of any kind). <strong>Cost:</strong> about 2 GB of memory. Roles: both, node.</td>
 </tr>
 </tbody>
 </table></div>
@@ -721,19 +792,20 @@ for a second confirmation before turning them on.</p>
 </table></div>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/run-without-the-app.md"><code>docs/run-without-the-app.md</code></a> in the P2P-AI repository.</p>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/run-without-the-app.md"><code>docs/run-without-the-app.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/project/requirements-traceability.html"><span>Previous</span>Requirements Traceability</a><a class="pager-next" href="../../reference/project/security-model.html"><span>Next</span>Security Model</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-this-computer-does">What this computer does</a></li><li class="toc-l2"><a href="#container-engine">Container engine</a></li><li class="toc-l2"><a href="#models-and-ollama">Models and Ollama</a></li><li class="toc-l2"><a href="#your-own-gateway">Your own gateway</a></li><li class="toc-l2"><a href="#extra-containers">Extra containers</a></li><li class="toc-l2"><a href="#split-a-big-model-across-gpus">Split a big model across GPUs</a></li><li class="toc-l2"><a href="#join-someone-elses-gateway">Join someone else's gateway</a></li><li class="toc-l2"><a href="#work-environments">Work environments</a></li><li class="toc-l2"><a href="#internet-tools">Internet tools</a></li><li class="toc-l2"><a href="#windows-jobs">Windows jobs</a></li><li class="toc-l2"><a href="#windows-vm">Windows VM</a></li><li class="toc-l2"><a href="#connectivity-master-gateway-and-stun">Connectivity (master gateway and STUN)</a></li><li class="toc-l2"><a href="#advanced">Advanced</a></li><li class="toc-l2"><a href="#not-offered-in-the-app">Not offered in the app</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

@@ -1,0 +1,791 @@
+{
+ "model": "qwen3b",
+ "tasks": [
+  {
+   "task": 0,
+   "app": "notepad",
+   "goal": "Export the document as a PDF with page numbers",
+   "optimal": 5,
+   "drift": false,
+   "skill": [
+    "menu:File",
+    "item:Export",
+    "item:PDF",
+    "checkbox:Include page numbers",
+    "button:Export"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 5
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 5,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "menu:File",
+     "item:Export",
+     "item:PDF",
+     "checkbox:Include page numbers",
+     "button:Export"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 1,
+   "app": "notepad",
+   "goal": "Export the document as HTML",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "menu:File",
+    "item:Export",
+    "item:HTML"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "menu:File",
+     "item:Export",
+     "item:HTML"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 2,
+   "app": "notepad",
+   "goal": "Turn on word wrap",
+   "optimal": 2,
+   "drift": true,
+   "skill": [
+    "menu:Format",
+    "item:Word wrap"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "item:Word wrap"
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 2,
+    "seconds": 4.86,
+    "tokens": 112,
+    "path": [
+     "menu:Format",
+     "item:Word wrap..."
+    ],
+    "unmatched": [],
+    "model_calls": 1
+   }
+  },
+  {
+   "task": 3,
+   "app": "notepad",
+   "goal": "Set the font size to 16",
+   "optimal": 4,
+   "drift": false,
+   "skill": [
+    "menu:Format",
+    "item:Font",
+    "list:Size",
+    "option:16"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 4
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "menu:Format",
+     "item:Font",
+     "list:Size",
+     "option:16"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 4,
+   "app": "notepad",
+   "goal": "Replace all matches of the search text",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "menu:Edit",
+    "item:Replace",
+    "button:Replace all"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "menu:Edit",
+     "item:Replace",
+     "button:Replace all"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 5,
+   "app": "notepad",
+   "goal": "Show the status bar",
+   "optimal": 2,
+   "drift": true,
+   "skill": [
+    "menu:View",
+    "item:Status bar"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "item:Status bar"
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 2,
+    "seconds": 4.11,
+    "tokens": 114,
+    "path": [
+     "menu:View",
+     "item:Status bar..."
+    ],
+    "unmatched": [],
+    "model_calls": 1
+   }
+  },
+  {
+   "task": 6,
+   "app": "notepad",
+   "goal": "Print the document from the preview",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "menu:File",
+    "item:Print",
+    "button:Print"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "menu:File",
+     "item:Print",
+     "button:Print"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 7,
+   "app": "notepad",
+   "goal": "Zoom out",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "menu:View",
+    "item:Zoom",
+    "item:Zoom out"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "menu:View",
+     "item:Zoom",
+     "item:Zoom out"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 8,
+   "app": "settings",
+   "goal": "Turn on night light",
+   "optimal": 4,
+   "drift": true,
+   "skill": [
+    "tab:System",
+    "link:Display",
+    "link:Night light",
+    "toggle:Night light"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "link:Display"
+   },
+   "hybrid": {
+    "ok": false,
+    "steps": 10,
+    "seconds": 12.57,
+    "tokens": 1008,
+    "path": [
+     "tab:System",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "link:Display",
+     "link:Display",
+     "link:Display",
+     "link:Display",
+     "link:Display",
+     "link:Display",
+     "link:Display",
+     "link:Display",
+     "link:Display"
+    ],
+    "model_calls": 9
+   }
+  },
+  {
+   "task": 9,
+   "app": "settings",
+   "goal": "Set display scale to 125%",
+   "optimal": 4,
+   "drift": false,
+   "skill": [
+    "tab:System",
+    "link:Display",
+    "link:Scale",
+    "option:125%"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 4
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "tab:System",
+     "link:Display",
+     "link:Scale",
+     "option:125%"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 10,
+   "app": "settings",
+   "goal": "Switch sound output to headphones",
+   "optimal": 4,
+   "drift": false,
+   "skill": [
+    "tab:System",
+    "link:Sound",
+    "link:Output device",
+    "option:Headphones"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 4
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "tab:System",
+     "link:Sound",
+     "link:Output device",
+     "option:Headphones"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 11,
+   "app": "settings",
+   "goal": "Never put the computer to sleep",
+   "optimal": 4,
+   "drift": true,
+   "skill": [
+    "tab:System",
+    "link:Power",
+    "link:Sleep",
+    "option:Never"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 2,
+    "failed_at": "link:Sleep"
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 3.47,
+    "tokens": 107,
+    "path": [
+     "tab:System",
+     "link:Power",
+     "link:Sleep...",
+     "option:Never"
+    ],
+    "unmatched": [],
+    "model_calls": 1
+   }
+  },
+  {
+   "task": 12,
+   "app": "settings",
+   "goal": "Use dark mode",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "tab:Personalisation",
+    "link:Colours",
+    "option:Dark"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "tab:Personalisation",
+     "link:Colours",
+     "option:Dark"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 13,
+   "app": "settings",
+   "goal": "Turn off camera access for apps",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "tab:Privacy",
+    "link:Camera",
+    "toggle:Camera access"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "tab:Privacy",
+     "link:Camera",
+     "toggle:Camera access"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 14,
+   "app": "settings",
+   "goal": "Turn on the proxy",
+   "optimal": 3,
+   "drift": true,
+   "skill": [
+    "tab:Network",
+    "link:Proxy",
+    "toggle:Use a proxy"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "link:Proxy"
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 3.68,
+    "tokens": 110,
+    "path": [
+     "tab:Network",
+     "link:Proxy...",
+     "toggle:Use a proxy"
+    ],
+    "unmatched": [],
+    "model_calls": 1
+   }
+  },
+  {
+   "task": 15,
+   "app": "settings",
+   "goal": "Use the Aquatic contrast theme",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "tab:Accessibility",
+    "link:Contrast",
+    "option:Aquatic"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "tab:Accessibility",
+     "link:Contrast",
+     "option:Aquatic"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 16,
+   "app": "settings",
+   "goal": "Make the text bigger",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "tab:Accessibility",
+    "link:Text size",
+    "slider:Text size"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "tab:Accessibility",
+     "link:Text size",
+     "slider:Text size"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 17,
+   "app": "forms",
+   "goal": "Prepare a library card renewal draft with proof of address",
+   "optimal": 6,
+   "drift": true,
+   "skill": [
+    "button:New request",
+    "option:Library card renewal",
+    "button:Next",
+    "button:Attach proof of address",
+    "button:Review",
+    "button:Save draft"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 5,
+    "failed_at": "button:Save draft"
+   },
+   "hybrid": {
+    "ok": false,
+    "steps": 6,
+    "seconds": 3.46,
+    "tokens": 113,
+    "path": [
+     "button:New request",
+     "option:Library card renewal",
+     "button:Next",
+     "button:Attach proof of address",
+     "button:Review",
+     "button:Back"
+    ],
+    "unmatched": [],
+    "model_calls": 1
+   }
+  },
+  {
+   "task": 18,
+   "app": "forms",
+   "goal": "Prepare a parking permit draft for zone B",
+   "optimal": 5,
+   "drift": false,
+   "skill": [
+    "button:New request",
+    "option:Parking permit",
+    "button:Next",
+    "option:Zone A",
+    "button:Save draft"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 5
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 5,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "button:New request",
+     "option:Parking permit",
+     "button:Next",
+     "option:Zone A",
+     "button:Save draft"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 19,
+   "app": "forms",
+   "goal": "Prepare a change of address draft",
+   "optimal": 4,
+   "drift": false,
+   "skill": [
+    "button:New request",
+    "option:Change of address",
+    "button:Next",
+    "button:Save draft"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 4
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "button:New request",
+     "option:Change of address",
+     "button:Next",
+     "button:Save draft"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 20,
+   "app": "forms",
+   "goal": "Download the receipts of submitted requests",
+   "optimal": 3,
+   "drift": true,
+   "skill": [
+    "button:My requests",
+    "link:Submitted",
+    "button:Download receipts"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "link:Submitted"
+   },
+   "hybrid": {
+    "ok": false,
+    "steps": 3,
+    "seconds": 6.63,
+    "tokens": 225,
+    "path": [
+     "button:My requests",
+     "button:Back",
+     "button:My requests"
+    ],
+    "unmatched": [],
+    "model_calls": 2
+   }
+  },
+  {
+   "task": 21,
+   "app": "settings",
+   "goal": "Switch sound output to speakers",
+   "optimal": 4,
+   "drift": false,
+   "skill": [
+    "tab:System",
+    "link:Sound",
+    "link:Output device",
+    "option:Speakers"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 4
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "tab:System",
+     "link:Sound",
+     "link:Output device",
+     "option:Speakers"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 22,
+   "app": "notepad",
+   "goal": "Save the document under a new name",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "menu:File",
+    "item:Save as",
+    "button:Save"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 0.0,
+    "tokens": 0,
+    "path": [
+     "menu:File",
+     "item:Save as",
+     "button:Save"
+    ],
+    "unmatched": [],
+    "model_calls": 0
+   }
+  },
+  {
+   "task": 23,
+   "app": "forms",
+   "goal": "Find the contact page in help",
+   "optimal": 2,
+   "drift": true,
+   "skill": [
+    "button:Help",
+    "link:Contact"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "link:Contact"
+   },
+   "hybrid": {
+    "ok": true,
+    "steps": 2,
+    "seconds": 3.46,
+    "tokens": 107,
+    "path": [
+     "button:Help",
+     "link:Contact..."
+    ],
+    "unmatched": [],
+    "model_calls": 1
+   }
+  }
+ ],
+ "summary": {
+  "replay/all": {
+   "n": 24,
+   "ok": 16,
+   "rate": 0.667,
+   "mean_seconds": 0.0,
+   "mean_steps": 2.92
+  },
+  "replay/no_drift": {
+   "n": 16,
+   "ok": 16,
+   "rate": 1.0,
+   "mean_seconds": 0.0,
+   "mean_steps": 3.56
+  },
+  "replay/drift": {
+   "n": 8,
+   "ok": 0,
+   "rate": 0.0,
+   "mean_seconds": 0.0,
+   "mean_steps": 1.62
+  },
+  "hybrid/all": {
+   "n": 24,
+   "ok": 21,
+   "rate": 0.875,
+   "mean_seconds": 1.76,
+   "mean_steps": 3.71
+  },
+  "hybrid/no_drift": {
+   "n": 16,
+   "ok": 16,
+   "rate": 1.0,
+   "mean_seconds": 0.0,
+   "mean_steps": 3.56
+  },
+  "hybrid/drift": {
+   "n": 8,
+   "ok": 5,
+   "rate": 0.625,
+   "mean_seconds": 5.28,
+   "mean_steps": 4.0
+  }
+ }
+}

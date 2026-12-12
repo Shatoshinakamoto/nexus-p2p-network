@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6fd84978586030362114e3088e1cbbe9b5e5843ff0c066ff4f8f28067f5a8128",
+   "size": 1607
+  },
+  "command.txt": {
+   "sha256": "0257b2eaf62144fa311462a93fdae77cb7e558dac15bd4cba97184a32cde0dff",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "86daf48d8d183255b19ffb266b30f55265eea40293eff36fd80c3a990acd66fb",
+   "size": 216
+  },
+  "logs/output.log": {
+   "sha256": "57eb0c05c5c7b6b40e780ad5223a5e104fbe0a9f8db18de229f828348d5356b8",
+   "size": 7515
+  },
+  "results/summary.txt": {
+   "sha256": "111e6547bcf748af2f8f5aba03822d014c1a3683f621106fe030c264d8bf1676",
+   "size": 270
+  }
+ },
+ "previous": {
+  "manifest_sha256": "816ab9cc3e8d840292200ed8589e0af9693f1952bdce7364c5394af28f7d8f49",
+  "run_id": "2026-12-12_191249Z_gateway_72e270e"
+ },
+ "run": {
+  "area": "embodied-v2-consensus-body",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "213e3e1fab1c501183e16992290e10d3c66d4864",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T19:27:53Z",
+  "dirty": false,
+  "duration_s": 191.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 118,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Pack v2 reader + commons checks, consensus (ENW-3/EMB-45), owner bodies (ENW-9); full gateway suite",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -6,6 +6,7 @@ import { ApiError } from "@/lib/errors";
 import { startRun } from "@/lib/completion";
 import { applyProject, type ProjectRow } from "@/lib/projects";
 import type { ChatMessage, StreamEvent } from "@/lib/types";
+import { logError } from "@/lib/log";
 
 const schema = z.object({
   conversationId: z.string().max(64).nullable().default(null),
@@ -64,7 +65,7 @@ export const POST = authed(async (req, ctx) => {
         }
       } catch (e) {
         const msg = e instanceof ApiError ? e.message : "The network could not complete this request";
-        if (!(e instanceof ApiError)) console.error("[chat] stream failed", e instanceof Error ? e.message : e);
+        if (!(e instanceof ApiError)) logError("[chat] stream failed", e instanceof Error ? e.message : e);
         send({ type: "error", message: msg });
       } finally {
         if (!stats && out) run("INSERT INTO messages(id,conversation_id,role,content,created_at) VALUES(?,?,?,?,?)", uid(), conversationId, "assistant", out, now());

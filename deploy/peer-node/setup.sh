@@ -112,7 +112,8 @@ Optional:
   --host-ollama         Use the Ollama installed on this host (e.g. AMD GPU on Windows/macOS) through the allow-listing ollama-guard proxy
   --preset NAME         A bundle of options: minimal (node + Ollama), dev (+ sandbox on Debian 12),
                         dev-debian12, dev-ubi9, dev-ubuntu2604 (+ sandbox on that OS), dev-all (a node +
-                        sandbox pair on each of the three OSes, one shared Ollama), gpu (+ NVIDIA).
+                        sandbox pair on each of the three OSes, one shared Ollama), dev-web, dev-systems,
+                        dev-data (+ that toolkit image on Debian 12), gpu (+ NVIDIA).
                         Explicit --sandbox / --nvidia win over the preset.
   --sandbox LIST        Also run the sandbox runner, so the gateway can run signed jobs here
                         (any --lang; only the Go node takes runs with inputs or workspace tools):
@@ -301,8 +302,12 @@ case "$preset" in
     dev-ubi9) [ -n "$sandbox" ] || sandbox="dev-core-ubi9" ;;
     dev-ubuntu2604) [ -n "$sandbox" ] || sandbox="dev-core-ubuntu2604" ;;
     dev-all) [ -n "$sandbox" ] || sandbox="dev-core-debian12,dev-core-ubi9,dev-core-ubuntu2604" ;;
+    # PRC-B-24: the toolkit images run alone (one pair), each is a fixed allow-listed name.
+    dev-web) [ -n "$sandbox" ] || sandbox="dev-web-debian12" ;;
+    dev-systems) [ -n "$sandbox" ] || sandbox="dev-systems-debian12" ;;
+    dev-data) [ -n "$sandbox" ] || sandbox="dev-data-debian12" ;;
     gpu) nvidia=1 ;;
-    *) die 2 "--preset must be minimal, dev, dev-debian12, dev-ubi9, dev-ubuntu2604, dev-all or gpu" ;;
+    *) die 2 "--preset must be minimal, dev, dev-debian12, dev-ubi9, dev-ubuntu2604, dev-all, dev-web, dev-systems, dev-data or gpu" ;;
 esac
 
 # The sandbox runner (docs/features/sandbox-runner.md): a fixed list of images, any node language.

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opt-in runtime routing: context buckets, exact KV, prefix affinity, tier spill · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Opt-in runtime routing: context buckets, exact KV, prefix affinity, tier spill">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">201</span></summary><ul><li><a href="../../reference/features/index.html">Features: overview</a></li><li><a href="../../reference/features/account-service.html">Account service</a></li><li><a href="../../reference/features/decentralized-accounts.html">Accounts on the decentralized gateway (DGWACCOUNTS)</a></li><li><a href="../../reference/features/agent-guardrail.html">Agent guardrail for agent runs and foreman loops (opt-in)</a></li><li><a href="../../reference/features/agent-runs.html">Agent runs (Go gateway)</a></li><li><a href="../../reference/features/volunteer-all-in-one.html">All-in-one volunteer stack (deploy/volunteer/)</a></li><li><a href="../../reference/features/approval-window-run-trees.html">Approval window, run trees and helper agents (ADR-060)</a></li><li><a href="../../reference/features/artifacts-and-exports.html">Artifacts and ZIP exports (Go gateway)</a></li><li><a href="../../reference/features/bounded-security-state.html">Bounded security state</a></li><li><a href="../../reference/features/branding.html">Branding: one logo, one badge per app</a></li><li><a href="../../reference/features/native-sandbox.html">Built-in native sandbox (p2p-nativebox, no Docker, no VM)</a></li><li><a href="../../reference/features/bundled-setup.html">Bundled setup: the desktop app carries its own setup files</a></li><li><a href="../../reference/features/chat-answer-options.html">Chat answer options</a></li><li><a href="../../reference/features/chat-channels.html">Chat channels: Telegram, Slack and Discord (PRV-23m H3)</a></li><li><a href="../../reference/features/ci-security-scanning.html">CI security scanning and pinned build inputs</a></li><li><a href="../../reference/features/cluster-architecture.html">Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a></li><li><a href="../../reference/features/codex-linux-sandbox.html">Codex Linux sandbox backend (codex-linux, ADR-039 M11)</a></li><li><a href="../../reference/features/codex-windows-sandbox.html">Codex Windows sandbox backend (p2p-winbox-codex)</a></li><li><a href="../../reference/features/compression.html">Compression — Eco-Friendly Bandwidth Reduction</a></li><li><a href="../../reference/features/container-engines.html">Container engines: Docker or Podman</a></li><li><a href="../../reference/features/context-pool.html">Context pool</a></li><li><a href="../../reference/features/contributor-credits.html">Contributor credits (no money) and the contributor terms version</a></li><li><a href="../../reference/features/coordinator-queues.html">Coordinator queues</a></li><li><a href="../../reference/features/cpu-speedups.html">CPU speed-ups for Autopilot eval rounds (measurements and plan)</a></li><li><a href="../../reference/features/decentralized-network-design.html">decentralized discovery, public network access and the decentra…</a></li><li><a href="../../reference/features/decentralized-gateway.html">Decentralized main gateway (decentralized/gateway)</a></li><li><a href="../../reference/features/decentralized-protocol.html">Decentralized protocol library (decentralized/protocol)</a></li><li><a href="../../reference/features/files-workspaces-agents-mcp-design.html">Design record</a></li><li><a href="../../reference/features/desktop-account-sign-in.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app-core.html">Desktop app core: options list to setup command</a></li><li><a href="../../reference/features/desktop-config-gateway-sandbox.html">Desktop app setup</a></li><li><a href="../../reference/features/desktop-commander-upstream.html">Desktop Commander upstream, opt-in</a></li><li><a href="../../reference/features/desktop-installers.html">Desktop installers</a></li><li><a href="../../reference/features/desktop-boards-page.html">Desktop: task boards panel (NR-11)</a></li><li><a href="../../reference/features/dev-orchestrator.html">Dev-Orchestrator mode of the Go gateway</a></li><li><a href="../../reference/features/dev-images.html">Developer sandbox images (dev-core)</a></li><li><a href="../../reference/features/discovery-advertise.html">Discovery advertising in the Go gateway — phase 1c</a></li><li><a href="../../reference/features/decentralized-directory.html">Discovery directory (decentralized/directory) — phase 1b</a></li><li><a href="../../reference/features/dual-engine-slot-split.html">Dual-engine memory ledger and slot split (NR-7)</a></li><li><a href="../../reference/features/embedding-retrieval.html">Embedding retrieval for Autopilot and large codebases</a></li><li><a href="../../reference/features/engine-routing-and-auto-clusters.html">Engine lanes, engine routing, routing modes and automatic clusters</a></li><li><a href="../../reference/features/engine-routing-shadow-and-replay.html">Engine routing shadow mode and offline replay (NR-14)</a></li><li><a href="../../reference/features/autopilot-and-auto-improve.html">Experimental</a></li><li><a href="../../reference/features/federation-hub.html">Federation hub (Go gateway)</a></li><li><a href="../../reference/features/federation-member.html">Federation member (Go gateway)</a></li><li><a href="../../reference/features/federation-design.html">federation v1 (gateway of gateways)</a></li><li><a href="../../reference/features/file-attachments-and-agentic-workspaces.html">File Input / Output and Agentic Workspace System (Go Gateway + …</a></li><li><a href="../../reference/features/fit-card-routing.html">Fit-card routing (NR-15)</a></li><li><a href="../../reference/features/foreman-run-grants.html">Foreman run grants for tools nodes (NR-10)</a></li><li><a href="../../reference/features/fuzz-testing.html">Fuzz testing</a></li><li><a href="../../reference/features/gateway-admin-gui.html">Gateway admin GUI (Go gateway)</a></li><li><a href="../../reference/features/gateway-conformance.html">Gateway API conformance suite</a></li><li><a href="../../reference/features/gateway-extensions.html">Gateway extensions (ADR-051 RS-1) and the registry restructure …</a></li><li><a href="../../reference/features/gateway-metrics.html">Gateway metrics (GET /metrics)</a></li><li><a href="../../reference/features/nxm-auto-plans.html">Gateway plans that dispatch .nxm slices (NR-21, opt-in)</a></li><li><a href="../../reference/features/gateway-presets.html">Gateway presets and language gateway images</a></li><li><a href="../../reference/features/gateway-routing-setup.html">Gateway routing setup</a></li><li><a href="../../reference/features/gateway-scheduler.html">Gateway scheduler</a></li><li><a href="../../reference/features/gateway-shared-state.html">Gateway shared state (Redis)</a></li><li><a href="../../reference/features/gateway-structured-logs.html">Gateway structured logs and request ids (all four gateways)</a></li><li><a href="../../reference/features/nexus-tool-loop.html">Gateway Tool Loops on NEXUS Nodes (ADR-038 Phase E2)</a></li><li><a href="../../reference/features/gateway-trust-levels.html">Gateway trust levels (private, trusted, public)</a></li><li><a href="../../reference/features/gateway-plan-signing.html">Gateway-signed execution plans (Go gateway)</a></li><li><a href="../../reference/features/git-commit-tool.html">gitcommit: save an agent's work as a checkpoint, a patch or a c…</a></li><li><a href="../../reference/features/client-sdk-go.html">Go client library and CLI (p2pai)</a></li><li><a href="../../reference/features/nexus-model-engine.html">Go node model engine</a></li><li><a href="../../reference/features/multi-upstream-nodes.html">Go node serving several gateways or Dev-Orchestrators</a></li><li><a href="../../reference/features/gpu-speedups.html">GPU speed-ups for Autopilot eval rounds and hardware profiles</a></li><li><a href="../../reference/features/host-ollama.html">Host Ollama behind the ollama-guard proxy (AMD GPU on Windows a…</a></li><li><a href="../../reference/features/network-self-training.html">idle-time network self-training (opt-in)</a></li><li><a href="../../reference/features/desktop-ollama-install.html">Installing Ollama on this computer from the desktop app</a></li><li><a href="../../reference/features/node-net-compose-desktop-design.html">Internet tools, compose testing and desktop-style toolkits on v…</a></li><li><a href="../../reference/features/lan-discovery.html">LAN discovery</a></li><li><a href="../../reference/features/latency-optimization.html">Latency Optimization — Simple Improvements</a></li><li><a href="../../reference/features/licence-routing.html">Licence selection, detection and routing</a></li><li><a href="../../reference/features/node-linux-package.html">Linux package for the P2P-AI Node</a></li><li><a href="../../reference/features/discovery-client-access.html">Listing a gateway for users (clientaccess)</a></li><li><a href="../../reference/features/local-ci.html">Local checks without GitHub Actions (local-ci)</a></li><li><a href="../../reference/features/node-macos-package.html">macOS app for the P2P-AI Node</a></li><li><a href="../../reference/features/master-gateway-design.html">Master gateway, P2P-AI-Stuns and the opt-out (design)</a></li><li><a href="../../reference/features/master-scope-grants.html">Master scope grants (NR-13, RS-2b)</a></li><li><a href="../../reference/features/chat-media-jobs-design.html">Media generation jobs and safeguards for the chat app (design, …</a></li><li><a href="../../reference/features/media-jobs.html">Media jobs</a></li><li><a href="../../reference/features/model-catalog.html">Model catalog</a></li><li><a href="../../reference/features/gateway-api-routes.html">Model catalog, completions, embeddings, show, ps and pull (all …</a></li><li><a href="../../reference/features/nat-traversal-design.html">NAT traversal</a></li><li><a href="../../reference/features/nexus-native-lane.html">Native NEXUS lane in the Go node (NR-8)</a></li><li><a href="../../reference/features/native-reach.html">Native reach</a></li><li><a href="../../reference/features/nexus-councils.html">Network councils (ADR-038 E9c)</a></li><li><a href="../../reference/features/network-map.html">Network map</a></li><li><a href="../../reference/features/nexus-sweep-jobs.html">Network sweep jobs (ADR-038 E9a)</a></li><li><a href="../../reference/features/nexus-receipts-chat-memory.html">NEXUS answer receipts, token savings and the chat memory store …</a></li><li><a href="../../reference/features/nexus-network-runtime-plan.html">Nexus Engine as the network's runtime (plan)</a></li><li><a href="../../reference/features/nexus-engine-integration-design.html">Nexus Engine models in P2P-AI (design)</a></li><li><a href="../../reference/features/nexus-parity-gate.html">NEXUS Engine parity gate and pass list (ADR-038 E3)</a></li><li><a href="../../reference/features/nexus-swarm-grants.html">NEXUS swarm grants (ADR-038 E10, with E9d) — specification</a></li><li><a href="../../reference/features/node-approval.html">Node approval and approved hardware limits (Go gateway)</a></li><li><a href="../../reference/features/node-discovery.html">Node discovery (suggest mode) and servepublicnetwork</a></li><li><a href="../../reference/features/node-manager.html">Node Manager</a></li><li><a href="../../reference/features/node-model-disk-quota.html">Node model disk quota (maxmodeldiskgb)</a></li><li><a href="../../reference/features/node-ollama-url-policy.html">Node ollamaurl policy (SSRF defence)</a></li><li><a href="../../reference/features/node-reputation.html">Node reputation, slow start and quarantine (public nodes)</a></li><li><a href="../../reference/features/node-gateway-tls.html">Node to gateway TLS (C++ and Rust nodes)</a></li><li><a href="../../reference/features/node-workspace-sync.html">Node workspace sync (Go gateway; Go and Python nodes)</a></li><li><a href="../../reference/features/node-workspace-tools.html">Node workspace tools (Go and Python nodes, MCP host)</a></li><li><a href="../../reference/features/node-windows-hardening.html">Nodes on Windows</a></li><li><a href="../../reference/features/multi-upstream-dev-orchestrators-plan.html">Nodes serving several gateways, and Dev-Orchestrators (plan)</a></li><li><a href="../../reference/features/node-output-token-cap.html">Nodes: output-token cap (maxoutputtokens)</a></li><li><a href="../../reference/features/node-key-file.html">Nodes: owner-only identity key file (NODE-SPEC 2.1)</a></li><li><a href="../../reference/features/node-resource-admission.html">Nodes: resource admission (refuse gateway overcommit)</a></li><li><a href="../../reference/features/node-lifecycle.html">Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></li><li><a href="../../reference/features/node-command-envelopes.html">Nodes: signed command envelopes, parsed the same way in every n…</a></li><li><a href="../../reference/features/offline-security-lab-design.html">Offline security lab</a></li><li><a href="../../reference/features/offline-security-lab.html">Offline security lab</a></li><li><a href="../../reference/features/open-enrollment.html">Open enrollment (gateway side)</a></li><li><a href="../../reference/features/operator-identity-and-limits.html">Operator identity on gateway adverts, per-person caps and the r…</a></li><li><a href="../../reference/features/turn-relay.html">Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a></li><li><a href="../../reference/features/runtime-routing.html" aria-current="page">Opt-in runtime routing</a></li><li><a href="../../reference/features/node-output-checks.html">Output checks of public nodes</a></li><li><a href="../../reference/features/p2p-ai-stuns.html">P2P-AI-Stuns: the project's own public STUN servers</a></li><li><a href="../../reference/features/p2p-web-decentralized-network.html">P2P-Web: Decentralized network admin page</a></li><li><a href="../../reference/features/peer-capabilities.html">Peer capability records and requirements routing</a></li><li><a href="../../reference/features/phase-routing.html">Phase routing</a></li><li><a href="../../reference/features/sandbox-sessions.html">Process sessions in the sandbox runner (shell-session, runner h…</a></li><li><a href="../../reference/features/project-drafts.html">Project drafts</a></li><li><a href="../../reference/features/project-memory-snapshot.html">Project memory snapshot</a></li><li><a href="../../reference/features/projects-and-workspaces.html">Projects and workspaces (Go gateway)</a></li><li><a href="../../reference/features/tool-capability-plan.html">Proposal: more public MCP tools, and getting more out of small …</a></li><li><a href="../../reference/features/public-consume.html">Public network, consume side</a></li><li><a href="../../reference/features/public-offer-auto.html">Public network, offer side</a></li><li><a href="../../reference/features/public-offer.html">Public network, offer side: joining an open hub</a></li><li><a href="../../reference/features/client-sdk-python.html">Python client library (p2pai)</a></li><li><a href="../../reference/features/python-node-reach.html">Python node</a></li><li><a href="../../reference/features/reach-rendezvous.html">Reach rendezvous</a></li><li><a href="../../reference/features/release-process.html">Release process: manual test gates and signed releases</a></li><li><a href="../../reference/features/release-products.html">Release products: the peer-node and peer-gateway archives</a></li><li><a href="../../reference/features/chat-connectors.html">Remote connectors</a></li><li><a href="../../reference/features/chat-connectors-design.html">Remote connectors and GitHub for chats and agent runs (design, …</a></li><li><a href="../../reference/features/remote-mcp-endpoint.html">Remote MCP endpoint (Go gateway)</a></li><li><a href="../../reference/features/request-tracing.html">Request tracing (OpenTelemetry, opt-in)</a></li><li><a href="../../reference/features/web-results.html">Results page</a></li><li><a href="../../reference/features/upload-sessions.html">Resumable upload sessions, quarantine and downloads (Go gateway)</a></li><li><a href="../../reference/features/retention-and-data-deletion.html">Retention and data deletion (Go gateway)</a></li><li><a href="../../reference/features/reach-portmap.html">Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a></li><li><a href="../../reference/features/routing-presets-endpoint.html">Routing presets on the gateway (NR-13, RS-2d)</a></li><li><a href="../../reference/features/sandbox-runner.html">Sandbox runner and POST /v1/runs</a></li><li><a href="../../reference/features/sandbox-workspace-tools.html">Sandbox workspace tools (exec-sandbox and git)</a></li><li><a href="../../reference/features/chat-schedules-feedback.html">Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a></li><li><a href="../../reference/features/chat-schedules-feedback-design.html">Scheduled prompts and shared ratings for the chat app (design, …</a></li><li><a href="../../reference/features/admin-scopes.html">Scoped admin keys: observe and propose (NR-13, RS-2a)</a></li><li><a href="../../reference/features/settings-shares-relay.html">Settings-share relay (/v1/settings-shares)</a></li><li><a href="../../reference/features/hardware-gating.html">Setup options gated by hardware (desktop app)</a></li><li><a href="../../reference/features/gateway-replicas.html">several Go gateway replicas with attached nodes</a></li><li><a href="../../reference/features/shell-session-tools.html">Shell-session toolkit (process, sessionclose)</a></li><li><a href="../../reference/features/toolchain-manifests.html">Signed toolchain manifests</a></li><li><a href="../../reference/features/split-sessions.html">Split sessions started by the gateway</a></li><li><a href="../../reference/features/sync-fabric.html">Sync fabric building blocks (internal/syncfabric)</a></li><li><a href="../../reference/features/tandemforge-interop.html">TandemForge as a P2P-AI node (design, phase 0)</a></li><li><a href="../../reference/features/task-board.html">Task board toolkit (task-board)</a></li><li><a href="../../reference/features/test-matrix.html">testmatrix: the project's tests on every Linux environment</a></li><li><a href="../../reference/features/text-extraction-and-search.html">Text extraction and search (fs-workspace 1.1.0)</a></li><li><a href="../../reference/features/everything-bundle.html">The "everything" bundle</a></li><li><a href="../../reference/features/code-nav.html">The code-nav toolkit: finddefinition for small models</a></li><li><a href="../../reference/features/compose-broker.html">The compose broker</a></li><li><a href="../../reference/features/compose-lab.html">The compose-lab toolkit</a></li><li><a href="../../reference/features/edit-toolkit.html">The edit toolkit</a></li><li><a href="../../reference/features/egress-proxy.html">The egress proxy</a></li><li><a href="../../reference/features/offline-docs.html">The offline-docs toolkit: lookupdocs for small models</a></li><li><a href="../../reference/features/quality-toolkit.html">The quality toolkit</a></li><li><a href="../../reference/features/chat-bypass-subagents-design.html">Time-boxed approval window and run trees for the chat app (desi…</a></li><li><a href="../../reference/features/tool-bundles.html">Tool bundles for agent runs (bundle)</a></li><li><a href="../../reference/features/tool-shares.html">Tool shares</a></li><li><a href="../../reference/features/tool-score-gate.html">Tool-call scorecard as an admission gate (tool-capability item 12)</a></li><li><a href="../../reference/features/toolchain-packs.html">Toolchain packs for the built-in native sandbox (ADR-057 NB5)</a></li><li><a href="../../reference/features/probe-jobs.html">Toolchain probe jobs</a></li><li><a href="../../reference/features/toolkit-orchestration.html">Toolkit orchestration (experimental additions to the toolkit re…</a></li><li><a href="../../reference/features/chat-nexus-inspector-design.html">Turn inspector, token savings, memory and add-to-answer for the…</a></li><li><a href="../../reference/features/client-sdk-typescript.html">TypeScript client library (p2pai-client)</a></li><li><a href="../../reference/features/gateway-universal-accounts.html">Universal account sign-in at the Go gateway (ADR-030 phase A2a)</a></li><li><a href="../../reference/features/universal-accounts-design.html">Universal accounts on the gateway of gateways (design, ADR-030)</a></li><li><a href="../../reference/features/universal-sandbox-and-flows-design.html">Universal sandbox, per-OS copies and the project flow file (des…</a></li><li><a href="../../reference/features/volunteer-relay.html">Volunteer relays</a></li><li><a href="../../reference/features/decentralized-web.html">Web app (decentralized/web)</a></li><li><a href="../../reference/features/content-security-policy.html">Web app: Content-Security-Policy with per-request nonces</a></li><li><a href="../../reference/features/onboarding.html">Web app: Getting started page (guided onboarding)</a></li><li><a href="../../reference/features/health-endpoints.html">Web app: liveness and inference readiness</a></li><li><a href="../../reference/features/password-hashing.html">Web app: password hashing (Argon2id evaluation and migration)</a></li><li><a href="../../reference/features/per-user-gateway-keys.html">Web app: per-user gateway keys</a></li><li><a href="../../reference/features/project-instructions.html">Web app: project instructions on the OpenAI- and Ollama-compati…</a></li><li><a href="../../reference/features/support-page.html">Web app: public "Support the network" page</a></li><li><a href="../../reference/features/mfa.html">Web app: two-factor authentication (authenticator app, passkeys…</a></li><li><a href="../../reference/features/web-browse.html">Web browse on a volunteer node</a></li><li><a href="../../reference/features/web-fetch.html">Web fetch on a volunteer node</a></li><li><a href="../../reference/features/web-search.html">Web search and documentation lookup (websearch, docslookup)</a></li><li><a href="../../reference/features/native-web-tools.html">Web tools on native nodes (ADR-057 NB7)</a></li><li><a href="../../reference/features/web-account-sign-in.html">Website: sign in with a P2P-AI account (ADR-030 phase A3, web)</a></li><li><a href="../../reference/features/network-capabilities-brainstorm.html">What else the P2P-AI network could do (brainstorm)</a></li><li><a href="../../reference/features/node-windows-installer.html">Windows installer for the P2P-AI Node</a></li><li><a href="../../reference/features/volunteer-windows-vm.html">Windows VM for the all-in-one volunteer stack (setup.sh --windows)</a></li><li><a href="../../reference/features/workspace-snapshots.html">Workspace snapshots</a></li></ul></details>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>Opt-in runtime routing: context buckets, exact KV, prefix affinity, tier spill</span></p>
+<article class="content prose">
+<h1 id="opt-in-runtime-routing-context-buckets-exact-kv-prefix-affinity-tier-spill">Opt-in runtime routing: context buckets, exact KV, prefix affinity, tier spill</h1>
+<p>Added 2026-12-07 (thread &quot;Finish remaining cloud roadmap items&quot;, batch B2). Owner choice the same day: build the
+runtime pieces of proposed ADR-048, ADR-049 and ADR-050 as <strong>opt-in switches</strong>. Every switch is off by default, and
+with all of them off the node and the gateway behave exactly as before.</p>
+<h2 id="1-overview">1. Overview</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>ADR</th>
+<th>Where</th>
+<th>Switch</th>
+<th>What it fixes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Context buckets</td>
+<td>048 D32</td>
+<td>Go node</td>
+<td>node.json <code>ctx_buckets: true</code></td>
+<td>Ollama reloads a model whenever <code>num_ctx</code> changes (55-62 s for a 32B model on the reference PC). Requests are rounded up to 2048 ... 131072, and a loaded runner whose context is big enough is reused.</td>
+</tr>
+<tr>
+<td>Context affinity</td>
+<td>048 D32</td>
+<td>gateway</td>
+<td><code>GATEWAY_CTX_AFFINITY=on</code></td>
+<td>Prefers nodes whose loaded copy already has a big enough context (+10 score).</td>
+</tr>
+<tr>
+<td>Result copy on request</td>
+<td>048 A6</td>
+<td>Go node + gateway</td>
+<td>node.json <code>result_copy: &quot;on_request&quot;</code></td>
+<td>The gzip copy of every answer (<code>result_gzip_b64</code>) was uploaded even for streamed answers that never use it.</td>
+</tr>
+<tr>
+<td>Concurrency from Ollama</td>
+<td>048 A7</td>
+<td>Go node</td>
+<td>node.json <code>concurrency_from_ollama: true</code></td>
+<td><code>max_concurrent_jobs</code> follows <code>OLLAMA_NUM_PARALLEL</code>, so the node takes as many jobs as its backend runs at once.</td>
+</tr>
+<tr>
+<td>KV bytes per token</td>
+<td>048 D2</td>
+<td>Go node + gateway</td>
+<td><code>GATEWAY_KV_EXACT=on</code></td>
+<td>The node reports each loaded model's exact KV-cache size per token; the gateway uses it instead of the <code>GATEWAY_KV_CACHE_RATIO</code> rule of thumb.</td>
+</tr>
+<tr>
+<td>Prefix affinity</td>
+<td>050</td>
+<td>gateway</td>
+<td><code>GATEWAY_PREFIX_AFFINITY=on</code></td>
+<td>Requests that share a long prefix (system prompt, earlier turns) go back to the node that already holds it in its KV cache.</td>
+</tr>
+<tr>
+<td>Tier spill</td>
+<td>049 point 2</td>
+<td>gateway</td>
+<td><code>GATEWAY_TIER_SPILL_SEC=N</code></td>
+<td>When the smallest capable tier's best node has a long expected wait and a higher-tier node is idle, the idle node takes the job.</td>
+</tr>
+<tr>
+<td>Bandwidth speed score</td>
+<td>049 point 1</td>
+<td>gateway</td>
+<td><code>GATEWAY_SPEED_SCORE=bandwidth</code></td>
+<td>The speed term compared plain tokens/s, so a node serving a 32B model looked slower than one that last ran a 1B model. With the switch it compares B_eff = tokens/s x model GB (delivered memory bandwidth).</td>
+</tr>
+<tr>
+<td>Explain maps on demand</td>
+<td>049 point 3</td>
+<td>gateway</td>
+<td>always on (no switch)</td>
+<td>Every request built a score-breakdown map for every node; now only the admin explain view and the job record build it. Same order.</td>
+</tr>
+<tr>
+<td>Climb from the best start</td>
+<td>052</td>
+<td>gateway</td>
+<td><code>X-P2P-Route: climb-best</code> on <code>POST /v1/agents/runs</code> (with <code>GATEWAY_ENGINE_ROUTING=auto</code>)</td>
+<td>Agent-run ladders start each task on the rung with the lowest expected climbing cost for its class (<code>X-P2P-Task-Class</code>), learnt from the gateway's own test results.</td>
+</tr>
+<tr>
+<td>Ranking benchmark and lock ratchet</td>
+<td>051 (D38, R-1 guard)</td>
+<td>gateway tests</td>
+<td>none</td>
+<td><code>BenchmarkRank1024</code> measures the per-request ranking cost; <code>TestRegistryMutexRatchet</code> stops new direct <code>.Reg.mu</code> sites.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Added 2026-12-08 (thread &quot;Finish remaining cloud roadmap items&quot;, universal roadmap pass): the last four rows. ADR-051
+R-1 (moving the remaining 41 lock sites behind registry methods), R-2 (copy-on-write snapshot), R-3 (package split) and
+ADR-052 point 2 (the previous task's solving rung as a class feature) are not built.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/f68280172b5d28ec-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/f68280172b5d28ec-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/f68280172b5d28ec-light.svg" title="Open the diagram at full size"><img src="../../diagrams/f68280172b5d28ec-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<h3 id="21-go-node-p2p-ai-nodesgointernalnoderuntime_hintsgo">2.1 Go node (<code>P2P-AI-Nodes/Go/internal/node/runtime_hints.go</code>)</h3>
+<ul>
+<li><strong><code>ctx_buckets</code></strong>: before each inference the node picks the context (<code>pickCtx</code>):
+<ol>
+<li>a loaded runner of the model whose context (from <code>/api/ps</code> <code>context_length</code>) is at least the request and at most
+<code>max_context_tokens</code> is reused as it is (also when the request sets no context);</li>
+<li>otherwise the request is rounded up to the next bucket of 2048, 4096, 8192, 16384, 32768, 65536, 131072, capped by
+<code>max_context_tokens</code> and never below the request.</li>
+</ol>
+</li>
+<li><strong><code>result_copy</code></strong>: <code>always</code> (default) or <code>on_request</code>. With <code>on_request</code> the completed event carries
+<code>result_gzip_b64</code> only when the signed command has <code>result_copy: true</code>. The gateway sets it for every non-streamed
+job (it can rebuild such an answer from the copy); streamed answers are already out, so the copy is skipped.</li>
+<li><strong><code>concurrency_from_ollama</code></strong>: at start the node reads <code>OLLAMA_NUM_PARALLEL</code>; a whole number 1-64 becomes
+<code>max_concurrent_jobs</code>. Unset keeps the configured value; anything else stops start-up with a config error.</li>
+<li><strong>Reported hints</strong>: every <code>loaded</code> entry (capabilities and heartbeat) may carry <code>context_tokens</code> and
+<code>kv_bytes_per_token</code>. The latter is <code>2 x block_count x head_count_kv x (embedding_length / head_count) x 2</code> bytes
+(K and V, f16 cache), read from the same allow-listed <code>/api/show</code> record as the model size, cached by digest.</li>
+</ul>
+<h3 id="22-gateway-p2p-ai-gatewaysgointernalgatewayruntime_routinggo">2.2 Gateway (<code>P2P-AI-Gateways/Go/internal/gateway/runtime_routing.go</code>)</h3>
+<ul>
+<li><strong>Hints</strong>: <code>plan()</code> builds a request's hints once (<code>routeHintsFor</code>, cached on the request) and passes them to
+<code>CandidatesHint</code> -&gt; <code>rankLocked</code>. Hints change scores and order only.</li>
+<li><strong>Context affinity</strong>: +10 (<code>wCtx</code>) when the node's loaded copy of the model reports a context &gt;= the request's
+<code>num_ctx</code>.</li>
+<li><strong>Exact KV</strong>: the largest <code>kv_bytes_per_token</code> any node reported for the model, times
+(bucket(<code>num_ctx</code>) - <code>GATEWAY_DEFAULT_CONTEXT_TOKENS</code>), in GiB. Used in planning and in the reservation
+(<code>KVExtraGBFor</code> in <code>acquire</code>), so both agree. Models with no report keep the ratio estimate.</li>
+<li><strong>Prefix affinity</strong>: the messages (role, NUL, text, record separator) are cut into 1 KiB blocks (at most 256);
+<code>h0 = SHA-256(salt || model)</code>, <code>h_i = SHA-256(h_{i-1} || block_i)</code>. Only full blocks count. After a successful answer
+every block hash lists the answering node first (at most 4 nodes). For the next request the longest known hash gives
+its nodes up to +20 (<code>wPrefix</code>, full at 8 blocks); every node also gets 0-2 from a rendezvous hash of the first
+block, so equal nodes split new prefixes evenly and a repeated prefix lands on the same node. The queue term (up
+to 30) still outweighs the bonus when that node is busy.</li>
+<li><strong>Tier spill</strong>: after ranking, if the first candidate's expected wait (EWMA of its job wall time x in-flight / job
+slots) is above <code>GATEWAY_TIER_SPILL_SEC</code> and a candidate of a higher tier has nothing in flight, that candidate moves
+to the front; its explanation gets <code>spilled</code>.</li>
+<li><strong>Bandwidth speed score</strong> (<code>GATEWAY_SPEED_SCORE=bandwidth</code>): after each completed job the gateway records
+B_eff = tokens/s x the GB the answering model holds on that node (an EWMA next to the tokens/s EWMA). The speed
+term is then <code>wSpeed x B_eff / max B_eff</code> instead of <code>wSpeed x tps / max tps</code>. Jobs where the gateway does not know
+the model's size (HTTP nodes without a placed model, distributed nodes) add no sample, so such a node keeps the
+neutral half score. The explain view shows <code>bandwidth_gb_s</code>.</li>
+<li><strong>Explain maps on demand</strong>: <code>rankLocked</code> and <code>scoreLocked</code> take an <code>explain</code> flag. The request path
+(<code>Candidates*</code>) passes false and builds neither the per-node breakdown nor the excluded list; the admin explain
+route and the job record pass true. <code>BenchmarkRank1024</code> (1,024 nodes, cloud container): 4.73 ms, 3.0 MB and
+24,603 allocations per rank before, 1.92 ms, 0.64 MB and 2,075 allocations after.</li>
+</ul>
+<h3 id="23-climb-from-the-best-start-climb_bestgo-adr-052">2.3 Climb from the best start (<code>climb_best.go</code>, ADR-052)</h3>
+<p>A run started with <code>X-P2P-Route: climb-best[:TIER,...]</code> (and, optionally, <code>X-P2P-Task-Class: code | test | docs | research | tool_call</code>) gets a ladder like <code>until-solved</code>. The difference is the start rung:</p>
+<ol>
+<li>For every rung r of the ladder the gateway takes p_r = (2 x prior_r + passes) / (2 + passes + fails), where the
+counts are this gateway's own validated test results for (class, tier) and prior_r is the illustrative pass-11
+prior of <code>ladder_index.go</code> (50 % easy).</li>
+<li>The expected cost of climbing from rung s is the sum over r &gt;= s of (c_r + V) x prod (1 - p_j) for s &lt;= j &lt; r, with
+rung costs c_r = 4^r (resampled for other ladder lengths) and V = 4 (<code>indexOverhead</code>), the same formula as
+<code>scripts/capacity_model.py</code> <code>climb_cost</code>.</li>
+<li>The run starts on the rung with the lowest cost (ties: the cheaper rung). Two failing test results in a row climb
+one rung, and the rung it leaves gets a fail. A passing result gives the rung a pass and sends the next sub-task back
+to the (recomputed) best start.</li>
+</ol>
+<p>With no results yet the start comes from the priors alone; at V = 4 that is often the second rung for hard-looking
+priors, the first for easy ones. Counts are in memory (they start again after a restart) and halve once a pair
+reaches one million (never cleared, ADR-053).</p>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A false node report (<code>context_tokens</code>, <code>kv_bytes_per_token</code>) or a crafted prompt steers work to a node the request may not use</td>
+<td>Bonuses and spill act only on candidates that passed every trust, licence, origin, tools and requirements filter; nothing is added</td>
+<td>NIST AC-4, AC-6</td>
+</tr>
+<tr>
+<td>Prompt content leaks through the prefix index</td>
+<td>Only SHA-256 hashes are stored, never text; a random per-start salt (crypto/rand) makes hashes useless outside this gateway; another model gives other hashes; hashes are never logged</td>
+<td>CWE-200, ADR-050 point 3</td>
+</tr>
+<tr>
+<td>Memory growth from many prompts</td>
+<td>At most <code>GATEWAY_PREFIX_AFFINITY_ENTRIES</code> hashes (LRU eviction one at a time, never a mass clear), 4 nodes per hash, 256 blocks per request</td>
+<td>CWE-770, ADR-053</td>
+</tr>
+<tr>
+<td>Rounding lifts the operator's memory cap</td>
+<td>A bucket is capped by <code>max_context_tokens</code>; requests above it were already refused (<code>context_too_large</code>)</td>
+<td>CWE-770</td>
+</tr>
+<tr>
+<td>Hostile backend numbers (<code>/api/ps</code>, <code>/api/show</code>)</td>
+<td>Whole numbers in fixed ranges only (context 1..2^20, each KV factor 1..65536, product in int64); the gateway clamps again (<code>wholeUpTo</code>, KV at most 16 MiB per token)</td>
+<td>CWE-20, CWE-190</td>
+</tr>
+<tr>
+<td>Under-reported KV size overcommits a node</td>
+<td>The per-device memory check still runs; the largest report for a model wins; Ollama's own memory estimate still guards loads</td>
+<td>CWE-770</td>
+</tr>
+<tr>
+<td>A typo turns a switch silently off</td>
+<td>Words must be <code>off</code>/<code>on</code>, numbers in range, else start-up fails; <code>OLLAMA_NUM_PARALLEL</code> garbage stops the node</td>
+<td>CWE-20, fail closed</td>
+</tr>
+<tr>
+<td>A node fakes timings to win the bandwidth score</td>
+<td>A B_eff sample that is NaN, infinite or above 100 TB/s is dropped; the size factor is the gateway's own placement record, not a node claim; the score only orders nodes that passed every filter</td>
+<td>CWE-20, CWE-682, NIST AC-4</td>
+</tr>
+<tr>
+<td>A client lies about its task class</td>
+<td>Closed menu (400 otherwise, header never echoed or logged); the class only moves where that client's own runs start, inside the nodes its trust allows</td>
+<td>CWE-20, CWE-117, NIST AC-4</td>
+</tr>
+<tr>
+<td>Counter growth (climb-best)</td>
+<td>Fixed class menu, at most 64 tiers per class, counts halve at one million</td>
+<td>CWE-770, ADR-053</td>
+</tr>
+<tr>
+<td>New code reads node state without the registry's invariants</td>
+<td><code>TestRegistryMutexRatchet</code> fails when direct <code>.Reg.mu</code> sites grow beyond 41</td>
+<td>CWE-362, CWE-667</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<p>Gateway (env, for example in the gateway service of <code>compose.yml</code>):</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">GATEWAY_CTX_AFFINITY=on
+GATEWAY_KV_EXACT=on
+GATEWAY_PREFIX_AFFINITY=on
+GATEWAY_PREFIX_AFFINITY_ENTRIES=65536
+GATEWAY_TIER_SPILL_SEC=30
+GATEWAY_SPEED_SCORE=bandwidth</code></pre></div>
+<p>Agent run that climbs from the best start (engine routing must be on, <code>GATEWAY_ENGINE_ROUTING=auto</code>):</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -sS https://gateway.example/v1/agents/runs -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_API_KEY</span>&quot;</span> \
+  -H <span class="hljs-string">&#x27;X-P2P-Route: climb-best&#x27;</span> -H <span class="hljs-string">&#x27;X-P2P-Task-Class: code&#x27;</span> -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;project_id&quot;:&quot;PROJECT_ID&quot;,&quot;model&quot;:&quot;qwen2.5-coder:7b&quot;,&quot;tools&quot;:[&quot;read_file&quot;,&quot;run_tests&quot;],
+       &quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Fix the failing unit test&quot;}]}&#x27;</span></code></pre></div>
+<p>Ranking cost on your machine: <code>go test ./internal/gateway -run '^$' -bench Rank1024 -benchmem</code> in
+<code>P2P-AI-Gateways/Go</code>.</p>
+<p>Go node (<code>node.json</code>):</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;ctx_buckets&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;result_copy&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;on_request&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;concurrency_from_ollama&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<p>with <code>OLLAMA_NUM_PARALLEL=4</code> in the node's environment for the last one. See <code>GET /v1/admin/scheduler/explain</code>
+(components <code>prefix</code> and <code>ctx</code>, and <code>spilled</code>) to see the effect on one decision.</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>Standard library only (Go <code>crypto/sha256</code>, <code>crypto/rand</code>, <code>container/list</code>, <code>encoding/binary</code>). No new modules, so
+no new CVE surface; checked 2026-12-07.</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li><code>kv_bytes_per_token</code> assumes an f16 KV cache. A backend run with <code>OLLAMA_KV_CACHE_TYPE=q8_0</code> or <code>q4_0</code> uses less, so
+the gateway reserves too much (safe side). Models with sliding-window or MLA attention also use less than reported.</li>
+<li><code>/api/ps</code> reports <code>context_length</code> only on recent Ollama versions; without it the node only rounds requests up.</li>
+<li>Prefix hashes start empty after each gateway restart (the salt is not stored).</li>
+<li>Prefix affinity can concentrate load on one node; the queue term limits it. Measure before turning it on for a busy
+public network (ADR-050 consequence).</li>
+<li>Spill uses a simple wait estimate; trace replays (Brainstormed.md experiment queue) should tune the threshold.</li>
+<li>B_eff uses the memory the gateway placed for the model. For a mixture-of-experts model that is the whole model, not
+the active experts, so such nodes look faster than they are. Turn it on only after comparing on your own fleet.</li>
+<li>climb-best learns only from runs that used it, on this gateway, and forgets after a restart. Its priors are the
+illustrative pass-11 values; experiment queue row 21 (replaying real <code>route</code> records) is still to run.</li>
+<li>The settings are environment-only: they are not in the gateway's admin settings schema, so the desktop's Gateway
+settings page does not list them.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause / fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gateway refuses to start: <code>GATEWAY_PREFIX_AFFINITY must be off or on</code></td>
+<td>Use the words <code>off</code> or <code>on</code> (not <code>true</code>/<code>1</code>).</td>
+</tr>
+<tr>
+<td>Node refuses to start: <code>OLLAMA_NUM_PARALLEL must be a whole number from 1 to 64</code></td>
+<td>Fix or unset the variable, or turn <code>concurrency_from_ollama</code> off.</td>
+</tr>
+<tr>
+<td>Gateway refuses to start: <code>GATEWAY_SPEED_SCORE must be tps or bandwidth</code></td>
+<td>Use one of those two words.</td>
+</tr>
+<tr>
+<td>Run start answers 400 <code>X-P2P-Task-Class must be ...</code></td>
+<td>Use one of code, test, docs, research, tool_call, or leave the header out.</td>
+</tr>
+<tr>
+<td><code>climb-best</code> has no effect</td>
+<td><code>GATEWAY_ENGINE_ROUTING</code> is not <code>auto</code>; run ladders are read only then.</td>
+</tr>
+<tr>
+<td>Context affinity has no effect</td>
+<td>The node's Ollama does not report <code>context_length</code>; upgrade Ollama, or turn on <code>ctx_buckets</code> on the node.</td>
+</tr>
+<tr>
+<td>Non-streamed answers fail with <code>data_loss</code> after <code>result_copy: on_request</code></td>
+<td>A token event was lost and the gateway did not ask for the copy: the gateway predates this change; update it or use <code>always</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li>Gateway suite (go vet + go test ./..., 8/8 packages pass): <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-07_202607Z_gateway_d266dc6/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-07_202607Z_gateway_d266dc6</a>.</li>
+<li>Go node suite (go vet + go test ./..., all packages pass): <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-07_202851Z_node-go_d266dc6/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-07_202851Z_node-go_d266dc6</a>.</li>
+<li>New tests: gateway <code>runtime_routing_test.go</code> (settings, salted bounded prefix index, prefix and ctx ordering, trust
+filter kept, exact KV, tier spill, node report parsing, <code>result_copy</code> on non-streamed jobs); node
+<code>runtime_hints_test.go</code> (<code>pickCtx</code> incl. the max cap, settings and <code>OLLAMA_NUM_PARALLEL</code>, KV formula and hostile
+numbers, buckets in a real job, result copy on request, loaded-entry hints).</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/runtime-routing.md"><code>docs/features/runtime-routing.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/turn-relay.html"><span>Previous</span>Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a><a class="pager-next" href="../../reference/features/node-output-checks.html"><span>Next</span>Output checks of public nodes</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#21-go-node-p2p-ai-nodesgointernalnoderuntime_hintsgo">2.1 Go node (P2P-AI-Nodes/Go/internal/node/runtime_hints.go)</a></li><li class="toc-l3"><a href="#22-gateway-p2p-ai-gatewaysgointernalgatewayruntime_routinggo">2.2 Gateway (P2P-AI-Gateways/Go/internal/gateway/runtime_routing.go)</a></li><li class="toc-l3"><a href="#23-climb-from-the-best-start-climb_bestgo-adr-052">2.3 Climb from the best start (climb_best.go, ADR-052)</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

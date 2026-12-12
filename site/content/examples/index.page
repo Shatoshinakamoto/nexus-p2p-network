@@ -4,10 +4,10 @@ description: Zero-mock, dependency-free HTML and JavaScript web apps that talk d
 ---
 # Runnable Web Examples ({{examples.count}} real-stack apps)
 
-Every application here is a standalone static folder (`index.html`, `app.js`, `style.css`) with **zero frameworks, zero npm build steps, and zero mock engines**. If your local P2P-AI Go Gateway is not running on loopback, the page tells you clearly instead of inventing fake model answers.
+Every application here is a standalone static folder (`index.html`, `app.js`, `style.css`) with **zero frameworks, zero npm build steps, and zero mock engines**. If your local NEXUS P2P Go Gateway is not running on loopback, the page tells you clearly instead of inventing fake model answers.
 
 :::plain In plain English
-You can copy any example folder straight onto your computer, start your local P2P-AI Go Gateway on `http://127.0.0.1:8080`, serve the folder over local HTTP, and watch real requests flow through the gateway to an attached P2P node and back. Every line of JavaScript is commented to explain both what it does and which security threat it stops.
+You can copy any example folder straight onto your computer, start your local NEXUS P2P Go Gateway on `http://127.0.0.1:8080`, serve the folder over local HTTP, and watch real requests flow through the gateway to an attached P2P node and back. Every line of JavaScript is commented to explain both what it does and which security threat it stops.
 :::
 
 ## Runnable web apps

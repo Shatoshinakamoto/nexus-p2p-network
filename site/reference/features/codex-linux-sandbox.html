@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codex Linux sandbox backend (codex-linux, ADR-039 M11) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Codex Linux sandbox backend (codex-linux, ADR-039 M11)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">201</span></summary><ul><li><a href="../../reference/features/index.html">Features: overview</a></li><li><a href="../../reference/features/account-service.html">Account service</a></li><li><a href="../../reference/features/decentralized-accounts.html">Accounts on the decentralized gateway (DGWACCOUNTS)</a></li><li><a href="../../reference/features/agent-guardrail.html">Agent guardrail for agent runs and foreman loops (opt-in)</a></li><li><a href="../../reference/features/agent-runs.html">Agent runs (Go gateway)</a></li><li><a href="../../reference/features/volunteer-all-in-one.html">All-in-one volunteer stack (deploy/volunteer/)</a></li><li><a href="../../reference/features/approval-window-run-trees.html">Approval window, run trees and helper agents (ADR-060)</a></li><li><a href="../../reference/features/artifacts-and-exports.html">Artifacts and ZIP exports (Go gateway)</a></li><li><a href="../../reference/features/bounded-security-state.html">Bounded security state</a></li><li><a href="../../reference/features/branding.html">Branding: one logo, one badge per app</a></li><li><a href="../../reference/features/native-sandbox.html">Built-in native sandbox (p2p-nativebox, no Docker, no VM)</a></li><li><a href="../../reference/features/bundled-setup.html">Bundled setup: the desktop app carries its own setup files</a></li><li><a href="../../reference/features/chat-answer-options.html">Chat answer options</a></li><li><a href="../../reference/features/chat-channels.html">Chat channels: Telegram, Slack and Discord (PRV-23m H3)</a></li><li><a href="../../reference/features/ci-security-scanning.html">CI security scanning and pinned build inputs</a></li><li><a href="../../reference/features/cluster-architecture.html">Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a></li><li><a href="../../reference/features/codex-linux-sandbox.html" aria-current="page">Codex Linux sandbox backend (codex-linux, ADR-039 M11)</a></li><li><a href="../../reference/features/codex-windows-sandbox.html">Codex Windows sandbox backend (p2p-winbox-codex)</a></li><li><a href="../../reference/features/compression.html">Compression — Eco-Friendly Bandwidth Reduction</a></li><li><a href="../../reference/features/container-engines.html">Container engines: Docker or Podman</a></li><li><a href="../../reference/features/context-pool.html">Context pool</a></li><li><a href="../../reference/features/contributor-credits.html">Contributor credits (no money) and the contributor terms version</a></li><li><a href="../../reference/features/coordinator-queues.html">Coordinator queues</a></li><li><a href="../../reference/features/cpu-speedups.html">CPU speed-ups for Autopilot eval rounds (measurements and plan)</a></li><li><a href="../../reference/features/decentralized-network-design.html">decentralized discovery, public network access and the decentra…</a></li><li><a href="../../reference/features/decentralized-gateway.html">Decentralized main gateway (decentralized/gateway)</a></li><li><a href="../../reference/features/decentralized-protocol.html">Decentralized protocol library (decentralized/protocol)</a></li><li><a href="../../reference/features/files-workspaces-agents-mcp-design.html">Design record</a></li><li><a href="../../reference/features/desktop-account-sign-in.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app-core.html">Desktop app core: options list to setup command</a></li><li><a href="../../reference/features/desktop-config-gateway-sandbox.html">Desktop app setup</a></li><li><a href="../../reference/features/desktop-commander-upstream.html">Desktop Commander upstream, opt-in</a></li><li><a href="../../reference/features/desktop-installers.html">Desktop installers</a></li><li><a href="../../reference/features/desktop-boards-page.html">Desktop: task boards panel (NR-11)</a></li><li><a href="../../reference/features/dev-orchestrator.html">Dev-Orchestrator mode of the Go gateway</a></li><li><a href="../../reference/features/dev-images.html">Developer sandbox images (dev-core)</a></li><li><a href="../../reference/features/discovery-advertise.html">Discovery advertising in the Go gateway — phase 1c</a></li><li><a href="../../reference/features/decentralized-directory.html">Discovery directory (decentralized/directory) — phase 1b</a></li><li><a href="../../reference/features/dual-engine-slot-split.html">Dual-engine memory ledger and slot split (NR-7)</a></li><li><a href="../../reference/features/embedding-retrieval.html">Embedding retrieval for Autopilot and large codebases</a></li><li><a href="../../reference/features/engine-routing-and-auto-clusters.html">Engine lanes, engine routing, routing modes and automatic clusters</a></li><li><a href="../../reference/features/engine-routing-shadow-and-replay.html">Engine routing shadow mode and offline replay (NR-14)</a></li><li><a href="../../reference/features/autopilot-and-auto-improve.html">Experimental</a></li><li><a href="../../reference/features/federation-hub.html">Federation hub (Go gateway)</a></li><li><a href="../../reference/features/federation-member.html">Federation member (Go gateway)</a></li><li><a href="../../reference/features/federation-design.html">federation v1 (gateway of gateways)</a></li><li><a href="../../reference/features/file-attachments-and-agentic-workspaces.html">File Input / Output and Agentic Workspace System (Go Gateway + …</a></li><li><a href="../../reference/features/fit-card-routing.html">Fit-card routing (NR-15)</a></li><li><a href="../../reference/features/foreman-run-grants.html">Foreman run grants for tools nodes (NR-10)</a></li><li><a href="../../reference/features/fuzz-testing.html">Fuzz testing</a></li><li><a href="../../reference/features/gateway-admin-gui.html">Gateway admin GUI (Go gateway)</a></li><li><a href="../../reference/features/gateway-conformance.html">Gateway API conformance suite</a></li><li><a href="../../reference/features/gateway-extensions.html">Gateway extensions (ADR-051 RS-1) and the registry restructure …</a></li><li><a href="../../reference/features/gateway-metrics.html">Gateway metrics (GET /metrics)</a></li><li><a href="../../reference/features/nxm-auto-plans.html">Gateway plans that dispatch .nxm slices (NR-21, opt-in)</a></li><li><a href="../../reference/features/gateway-presets.html">Gateway presets and language gateway images</a></li><li><a href="../../reference/features/gateway-routing-setup.html">Gateway routing setup</a></li><li><a href="../../reference/features/gateway-scheduler.html">Gateway scheduler</a></li><li><a href="../../reference/features/gateway-shared-state.html">Gateway shared state (Redis)</a></li><li><a href="../../reference/features/gateway-structured-logs.html">Gateway structured logs and request ids (all four gateways)</a></li><li><a href="../../reference/features/nexus-tool-loop.html">Gateway Tool Loops on NEXUS Nodes (ADR-038 Phase E2)</a></li><li><a href="../../reference/features/gateway-trust-levels.html">Gateway trust levels (private, trusted, public)</a></li><li><a href="../../reference/features/gateway-plan-signing.html">Gateway-signed execution plans (Go gateway)</a></li><li><a href="../../reference/features/git-commit-tool.html">gitcommit: save an agent's work as a checkpoint, a patch or a c…</a></li><li><a href="../../reference/features/client-sdk-go.html">Go client library and CLI (p2pai)</a></li><li><a href="../../reference/features/nexus-model-engine.html">Go node model engine</a></li><li><a href="../../reference/features/multi-upstream-nodes.html">Go node serving several gateways or Dev-Orchestrators</a></li><li><a href="../../reference/features/gpu-speedups.html">GPU speed-ups for Autopilot eval rounds and hardware profiles</a></li><li><a href="../../reference/features/host-ollama.html">Host Ollama behind the ollama-guard proxy (AMD GPU on Windows a…</a></li><li><a href="../../reference/features/network-self-training.html">idle-time network self-training (opt-in)</a></li><li><a href="../../reference/features/desktop-ollama-install.html">Installing Ollama on this computer from the desktop app</a></li><li><a href="../../reference/features/node-net-compose-desktop-design.html">Internet tools, compose testing and desktop-style toolkits on v…</a></li><li><a href="../../reference/features/lan-discovery.html">LAN discovery</a></li><li><a href="../../reference/features/latency-optimization.html">Latency Optimization — Simple Improvements</a></li><li><a href="../../reference/features/licence-routing.html">Licence selection, detection and routing</a></li><li><a href="../../reference/features/node-linux-package.html">Linux package for the P2P-AI Node</a></li><li><a href="../../reference/features/discovery-client-access.html">Listing a gateway for users (clientaccess)</a></li><li><a href="../../reference/features/local-ci.html">Local checks without GitHub Actions (local-ci)</a></li><li><a href="../../reference/features/node-macos-package.html">macOS app for the P2P-AI Node</a></li><li><a href="../../reference/features/master-gateway-design.html">Master gateway, P2P-AI-Stuns and the opt-out (design)</a></li><li><a href="../../reference/features/master-scope-grants.html">Master scope grants (NR-13, RS-2b)</a></li><li><a href="../../reference/features/chat-media-jobs-design.html">Media generation jobs and safeguards for the chat app (design, …</a></li><li><a href="../../reference/features/media-jobs.html">Media jobs</a></li><li><a href="../../reference/features/model-catalog.html">Model catalog</a></li><li><a href="../../reference/features/gateway-api-routes.html">Model catalog, completions, embeddings, show, ps and pull (all …</a></li><li><a href="../../reference/features/nat-traversal-design.html">NAT traversal</a></li><li><a href="../../reference/features/nexus-native-lane.html">Native NEXUS lane in the Go node (NR-8)</a></li><li><a href="../../reference/features/native-reach.html">Native reach</a></li><li><a href="../../reference/features/nexus-councils.html">Network councils (ADR-038 E9c)</a></li><li><a href="../../reference/features/network-map.html">Network map</a></li><li><a href="../../reference/features/nexus-sweep-jobs.html">Network sweep jobs (ADR-038 E9a)</a></li><li><a href="../../reference/features/nexus-receipts-chat-memory.html">NEXUS answer receipts, token savings and the chat memory store …</a></li><li><a href="../../reference/features/nexus-network-runtime-plan.html">Nexus Engine as the network's runtime (plan)</a></li><li><a href="../../reference/features/nexus-engine-integration-design.html">Nexus Engine models in P2P-AI (design)</a></li><li><a href="../../reference/features/nexus-parity-gate.html">NEXUS Engine parity gate and pass list (ADR-038 E3)</a></li><li><a href="../../reference/features/nexus-swarm-grants.html">NEXUS swarm grants (ADR-038 E10, with E9d) — specification</a></li><li><a href="../../reference/features/node-approval.html">Node approval and approved hardware limits (Go gateway)</a></li><li><a href="../../reference/features/node-discovery.html">Node discovery (suggest mode) and servepublicnetwork</a></li><li><a href="../../reference/features/node-manager.html">Node Manager</a></li><li><a href="../../reference/features/node-model-disk-quota.html">Node model disk quota (maxmodeldiskgb)</a></li><li><a href="../../reference/features/node-ollama-url-policy.html">Node ollamaurl policy (SSRF defence)</a></li><li><a href="../../reference/features/node-reputation.html">Node reputation, slow start and quarantine (public nodes)</a></li><li><a href="../../reference/features/node-gateway-tls.html">Node to gateway TLS (C++ and Rust nodes)</a></li><li><a href="../../reference/features/node-workspace-sync.html">Node workspace sync (Go gateway; Go and Python nodes)</a></li><li><a href="../../reference/features/node-workspace-tools.html">Node workspace tools (Go and Python nodes, MCP host)</a></li><li><a href="../../reference/features/node-windows-hardening.html">Nodes on Windows</a></li><li><a href="../../reference/features/multi-upstream-dev-orchestrators-plan.html">Nodes serving several gateways, and Dev-Orchestrators (plan)</a></li><li><a href="../../reference/features/node-output-token-cap.html">Nodes: output-token cap (maxoutputtokens)</a></li><li><a href="../../reference/features/node-key-file.html">Nodes: owner-only identity key file (NODE-SPEC 2.1)</a></li><li><a href="../../reference/features/node-resource-admission.html">Nodes: resource admission (refuse gateway overcommit)</a></li><li><a href="../../reference/features/node-lifecycle.html">Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></li><li><a href="../../reference/features/node-command-envelopes.html">Nodes: signed command envelopes, parsed the same way in every n…</a></li><li><a href="../../reference/features/offline-security-lab-design.html">Offline security lab</a></li><li><a href="../../reference/features/offline-security-lab.html">Offline security lab</a></li><li><a href="../../reference/features/open-enrollment.html">Open enrollment (gateway side)</a></li><li><a href="../../reference/features/operator-identity-and-limits.html">Operator identity on gateway adverts, per-person caps and the r…</a></li><li><a href="../../reference/features/turn-relay.html">Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a></li><li><a href="../../reference/features/runtime-routing.html">Opt-in runtime routing</a></li><li><a href="../../reference/features/node-output-checks.html">Output checks of public nodes</a></li><li><a href="../../reference/features/p2p-ai-stuns.html">P2P-AI-Stuns: the project's own public STUN servers</a></li><li><a href="../../reference/features/p2p-web-decentralized-network.html">P2P-Web: Decentralized network admin page</a></li><li><a href="../../reference/features/peer-capabilities.html">Peer capability records and requirements routing</a></li><li><a href="../../reference/features/phase-routing.html">Phase routing</a></li><li><a href="../../reference/features/sandbox-sessions.html">Process sessions in the sandbox runner (shell-session, runner h…</a></li><li><a href="../../reference/features/project-drafts.html">Project drafts</a></li><li><a href="../../reference/features/project-memory-snapshot.html">Project memory snapshot</a></li><li><a href="../../reference/features/projects-and-workspaces.html">Projects and workspaces (Go gateway)</a></li><li><a href="../../reference/features/tool-capability-plan.html">Proposal: more public MCP tools, and getting more out of small …</a></li><li><a href="../../reference/features/public-consume.html">Public network, consume side</a></li><li><a href="../../reference/features/public-offer-auto.html">Public network, offer side</a></li><li><a href="../../reference/features/public-offer.html">Public network, offer side: joining an open hub</a></li><li><a href="../../reference/features/client-sdk-python.html">Python client library (p2pai)</a></li><li><a href="../../reference/features/python-node-reach.html">Python node</a></li><li><a href="../../reference/features/reach-rendezvous.html">Reach rendezvous</a></li><li><a href="../../reference/features/release-process.html">Release process: manual test gates and signed releases</a></li><li><a href="../../reference/features/release-products.html">Release products: the peer-node and peer-gateway archives</a></li><li><a href="../../reference/features/chat-connectors.html">Remote connectors</a></li><li><a href="../../reference/features/chat-connectors-design.html">Remote connectors and GitHub for chats and agent runs (design, …</a></li><li><a href="../../reference/features/remote-mcp-endpoint.html">Remote MCP endpoint (Go gateway)</a></li><li><a href="../../reference/features/request-tracing.html">Request tracing (OpenTelemetry, opt-in)</a></li><li><a href="../../reference/features/web-results.html">Results page</a></li><li><a href="../../reference/features/upload-sessions.html">Resumable upload sessions, quarantine and downloads (Go gateway)</a></li><li><a href="../../reference/features/retention-and-data-deletion.html">Retention and data deletion (Go gateway)</a></li><li><a href="../../reference/features/reach-portmap.html">Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a></li><li><a href="../../reference/features/routing-presets-endpoint.html">Routing presets on the gateway (NR-13, RS-2d)</a></li><li><a href="../../reference/features/sandbox-runner.html">Sandbox runner and POST /v1/runs</a></li><li><a href="../../reference/features/sandbox-workspace-tools.html">Sandbox workspace tools (exec-sandbox and git)</a></li><li><a href="../../reference/features/chat-schedules-feedback.html">Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a></li><li><a href="../../reference/features/chat-schedules-feedback-design.html">Scheduled prompts and shared ratings for the chat app (design, …</a></li><li><a href="../../reference/features/admin-scopes.html">Scoped admin keys: observe and propose (NR-13, RS-2a)</a></li><li><a href="../../reference/features/settings-shares-relay.html">Settings-share relay (/v1/settings-shares)</a></li><li><a href="../../reference/features/hardware-gating.html">Setup options gated by hardware (desktop app)</a></li><li><a href="../../reference/features/gateway-replicas.html">several Go gateway replicas with attached nodes</a></li><li><a href="../../reference/features/shell-session-tools.html">Shell-session toolkit (process, sessionclose)</a></li><li><a href="../../reference/features/toolchain-manifests.html">Signed toolchain manifests</a></li><li><a href="../../reference/features/split-sessions.html">Split sessions started by the gateway</a></li><li><a href="../../reference/features/sync-fabric.html">Sync fabric building blocks (internal/syncfabric)</a></li><li><a href="../../reference/features/tandemforge-interop.html">TandemForge as a P2P-AI node (design, phase 0)</a></li><li><a href="../../reference/features/task-board.html">Task board toolkit (task-board)</a></li><li><a href="../../reference/features/test-matrix.html">testmatrix: the project's tests on every Linux environment</a></li><li><a href="../../reference/features/text-extraction-and-search.html">Text extraction and search (fs-workspace 1.1.0)</a></li><li><a href="../../reference/features/everything-bundle.html">The "everything" bundle</a></li><li><a href="../../reference/features/code-nav.html">The code-nav toolkit: finddefinition for small models</a></li><li><a href="../../reference/features/compose-broker.html">The compose broker</a></li><li><a href="../../reference/features/compose-lab.html">The compose-lab toolkit</a></li><li><a href="../../reference/features/edit-toolkit.html">The edit toolkit</a></li><li><a href="../../reference/features/egress-proxy.html">The egress proxy</a></li><li><a href="../../reference/features/offline-docs.html">The offline-docs toolkit: lookupdocs for small models</a></li><li><a href="../../reference/features/quality-toolkit.html">The quality toolkit</a></li><li><a href="../../reference/features/chat-bypass-subagents-design.html">Time-boxed approval window and run trees for the chat app (desi…</a></li><li><a href="../../reference/features/tool-bundles.html">Tool bundles for agent runs (bundle)</a></li><li><a href="../../reference/features/tool-shares.html">Tool shares</a></li><li><a href="../../reference/features/tool-score-gate.html">Tool-call scorecard as an admission gate (tool-capability item 12)</a></li><li><a href="../../reference/features/toolchain-packs.html">Toolchain packs for the built-in native sandbox (ADR-057 NB5)</a></li><li><a href="../../reference/features/probe-jobs.html">Toolchain probe jobs</a></li><li><a href="../../reference/features/toolkit-orchestration.html">Toolkit orchestration (experimental additions to the toolkit re…</a></li><li><a href="../../reference/features/chat-nexus-inspector-design.html">Turn inspector, token savings, memory and add-to-answer for the…</a></li><li><a href="../../reference/features/client-sdk-typescript.html">TypeScript client library (p2pai-client)</a></li><li><a href="../../reference/features/gateway-universal-accounts.html">Universal account sign-in at the Go gateway (ADR-030 phase A2a)</a></li><li><a href="../../reference/features/universal-accounts-design.html">Universal accounts on the gateway of gateways (design, ADR-030)</a></li><li><a href="../../reference/features/universal-sandbox-and-flows-design.html">Universal sandbox, per-OS copies and the project flow file (des…</a></li><li><a href="../../reference/features/volunteer-relay.html">Volunteer relays</a></li><li><a href="../../reference/features/decentralized-web.html">Web app (decentralized/web)</a></li><li><a href="../../reference/features/content-security-policy.html">Web app: Content-Security-Policy with per-request nonces</a></li><li><a href="../../reference/features/onboarding.html">Web app: Getting started page (guided onboarding)</a></li><li><a href="../../reference/features/health-endpoints.html">Web app: liveness and inference readiness</a></li><li><a href="../../reference/features/password-hashing.html">Web app: password hashing (Argon2id evaluation and migration)</a></li><li><a href="../../reference/features/per-user-gateway-keys.html">Web app: per-user gateway keys</a></li><li><a href="../../reference/features/project-instructions.html">Web app: project instructions on the OpenAI- and Ollama-compati…</a></li><li><a href="../../reference/features/support-page.html">Web app: public "Support the network" page</a></li><li><a href="../../reference/features/mfa.html">Web app: two-factor authentication (authenticator app, passkeys…</a></li><li><a href="../../reference/features/web-browse.html">Web browse on a volunteer node</a></li><li><a href="../../reference/features/web-fetch.html">Web fetch on a volunteer node</a></li><li><a href="../../reference/features/web-search.html">Web search and documentation lookup (websearch, docslookup)</a></li><li><a href="../../reference/features/native-web-tools.html">Web tools on native nodes (ADR-057 NB7)</a></li><li><a href="../../reference/features/web-account-sign-in.html">Website: sign in with a P2P-AI account (ADR-030 phase A3, web)</a></li><li><a href="../../reference/features/network-capabilities-brainstorm.html">What else the P2P-AI network could do (brainstorm)</a></li><li><a href="../../reference/features/node-windows-installer.html">Windows installer for the P2P-AI Node</a></li><li><a href="../../reference/features/volunteer-windows-vm.html">Windows VM for the all-in-one volunteer stack (setup.sh --windows)</a></li><li><a href="../../reference/features/workspace-snapshots.html">Workspace snapshots</a></li></ul></details>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>Codex Linux sandbox backend (codex-linux, ADR-039 M11)</span></p>
+<article class="content prose">
+<h1 id="codex-linux-sandbox-backend-codex-linux-adr-039-m11">Codex Linux sandbox backend (<code>codex-linux</code>, ADR-039 M11)</h1>
+<p>Built 2026-12-07. Plan: <a href="multi-upstream-dev-orchestrators-plan.html">multi-upstream-dev-orchestrators-plan.md</a> phase M11,
+choice O10 (pinned Codex helpers by default). Windows counterpart: <a href="codex-windows-sandbox.html">codex-windows-sandbox.md</a>.
+Commands: <a href="../commands/p2p-codexbox-linux.html">p2p-codexbox-linux</a>, <a href="../commands/p2psandbox.html">p2psandbox</a>.</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>A Linux volunteer or Dev-Orchestrator slot node can run job steps on its own computer inside <strong>OpenAI Codex's Linux
+sandbox</strong> (bubblewrap for the file system and namespaces, plus <code>no_new_privs</code> and a seccomp filter), as a third Linux
+runner backend next to <code>container</code> and <code>linux-native</code> (ADR-057). The helper <code>p2p-codexbox-linux</code> links Codex's
+<code>codex-linux-sandbox</code> crate at the pinned tag <code>rust-v0.172.0</code> (Apache-2.0) and speaks the same command line as
+<code>p2p-nativebox</code>, so the Go runner needed only a backend switch.</p>
+<p>Not built here: <strong>codex-macos</strong> (needs a Mac to build and test, M8/M11 macOS part), and the opt-in &quot;installed Codex CLI&quot;
+source of choice O10 (the pinned helper is the default and the only source for now).</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/01bd9f51d81b215f-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/01bd9f51d81b215f-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/01bd9f51d81b215f-light.svg" title="Open the diagram at full size"><img src="../../diagrams/01bd9f51d81b215f-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li>Start-up: <code>p2psandbox</code> with <code>P2P_SANDBOX_BACKEND=codex-linux</code> checks <code>P2P_SANDBOX_CODEXBOX</code>, runs
+<code>p2p-codexbox-linux probe</code> (9 required checks, through the real <code>exec</code> path) and refuses to serve unless all pass.
+The runner's record says <code>isolation: &quot;host-os&quot;</code>, <code>backend: &quot;codex-linux&quot;</code>.</li>
+<li>Gateway: <code>codex-linux</code> is a Linux backend name (<code>flow.LinuxBackends</code>) accepted only from runners whose platform
+record says <code>os.family: linux</code>, only with <code>isolation: host-os</code>. It is in the default <code>GATEWAY_FLOW_LINUX_BACKENDS</code>
+(<code>container,linux-native,codex-linux</code>), and owners and flow files (<code>linux.backends</code>) can narrow it.</li>
+<li>Read access: Codex's platform defaults (<code>/bin</code>, <code>/sbin</code>, <code>/usr</code>, <code>/etc</code>, <code>/lib</code>, <code>/lib64</code>, <code>/nix/store</code>,
+<code>/run/current-system/sw</code>), the runner's extra read roots outside those (for example toolchain packs), and the helper's
+own file. Write access: the job workspace only (including its <code>.git</code>, <code>.agents</code>, <code>.codex</code>, <code>.aws</code>, which Codex
+would otherwise keep read-only). Network: none.</li>
+</ul>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Codex falls back to its bundled bubblewrap 0.11.2 (symlink-following write outside the sandbox during set-up)</td>
+<td>The helper refuses to run when any file sits where Codex looks for a bundled copy; it never ships one</td>
+<td>CVE-2026-87766, CWE-59</td>
+</tr>
+<tr>
+<td>A vulnerable system bubblewrap</td>
+<td>Version must be ≥ 0.12.0 unless the operator states the distribution package is patched (<code>P2P_SANDBOX_CODEX_BWRAP_UNFIXED=accept</code>, reported as <code>accepted_unfixed</code>)</td>
+<td>CVE-2026-87766</td>
+</tr>
+<tr>
+<td>A planted <code>bwrap</code> earlier on PATH</td>
+<td>First <code>bwrap</code> on PATH must be root-owned, in a root-owned folder, not group/other-writable, outside the workspace and current folder; the runner's PATH is fixed (jobs cannot set it)</td>
+<td>CWE-426, CWE-427</td>
+</tr>
+<tr>
+<td>Helper used as an unconfined launcher</td>
+<td>The Codex stage runs only with a <code>managed</code> profile whose file system and network are both <code>restricted</code>, never with Codex's proxy or transparent-TCP modes</td>
+<td>NIST AC-6</td>
+</tr>
+<tr>
+<td>Job writes outside its workspace or reads user files</td>
+<td>Deny-by-default profile: tmpfs root, read-only binds, one writable bind; probe checks secret read, sibling write, system write, <code>/home</code></td>
+<td>NIST AC-6, CWE-732</td>
+</tr>
+<tr>
+<td>Network exfiltration</td>
+<td>New network namespace plus Codex's seccomp socket filter; probe checks loopback and outbound</td>
+<td>NIST SC-7</td>
+</tr>
+<tr>
+<td>Privilege escalation</td>
+<td><code>no_new_privs</code>, all capabilities dropped, new user/pid/ipc namespaces; probe checks <code>NoNewPrivs: 1</code> and <code>Seccomp: 2</code></td>
+<td>CWE-250</td>
+</tr>
+<tr>
+<td>Resource exhaustion</td>
+<td><code>RLIMIT_AS/CPU/NPROC/NOFILE/FSIZE</code> from the runner, soft = hard; no core dumps</td>
+<td>CWE-400, CWE-528</td>
+</tr>
+<tr>
+<td>Argument injection</td>
+<td>Job argv only after <code>--</code>; operator options (<code>--accept-unfixed-bwrap</code>) only from runner config</td>
+<td>CWE-88</td>
+</tr>
+<tr>
+<td>Silent weakening</td>
+<td>Start-up probe, fail closed; probe report logged with the bubblewrap path and version</td>
+<td>NIST SI-6, CA-7</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Accepted risks</strong> (also in <code>docs/SECURITY-LOG.md</code>):</p>
+<ul>
+<li>All of <code>/etc</code> is readable (Codex's platform defaults; needed because Codex resolves symlinked read roots, so the ELF
+loader path through <code>/lib64</code> exists only via the defaults). Files there that are not world-readable stay unreadable;
+<code>linux-native</code> is narrower here.</li>
+<li>A job step sees its program path as <code>argv[0]</code> (Codex runs the program by path).</li>
+<li>With the opt-in, a distribution bubblewrap older than 0.12.0 is trusted on the operator's word.</li>
+</ul>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<ol>
+<li>Install your distribution's <code>bubblewrap</code> (0.12.0+ preferred) and make sure unprivileged user namespaces are allowed.</li>
+<li>Build the helper: <code>cd P2P-AI-Nodes/codexbox-linux &amp;&amp; cargo build --release</code>, and install
+<code>target/release/p2p-codexbox-linux</code> into a root-owned folder (for example <code>/opt/p2p-ai/bin</code>, mode 0755). Do not put
+a <code>bwrap</code> file beside it.</li>
+<li>Check it as the runner's user: <code>p2p-codexbox-linux probe --work /var/lib/p2p/work</code> (add <code>--accept-unfixed-bwrap</code>
+only if your distribution's advisory says its older bubblewrap is fixed).</li>
+<li>Start the runner with <code>P2P_SANDBOX_BACKEND=codex-linux</code>, <code>P2P_SANDBOX_CODEXBOX=/opt/p2p-ai/bin/p2p-codexbox-linux</code>
+(and <code>P2P_SANDBOX_CODEX_BWRAP_UNFIXED=accept</code> in the case above).</li>
+<li>On the gateway, <code>GATEWAY_ACCEPT_HOST_RUNNERS</code> must allow host-os runners, and <code>GATEWAY_FLOW_LINUX_BACKENDS</code> must keep
+<code>codex-linux</code> (it does by default).</li>
+</ol>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Version</th>
+<th>Purpose</th>
+<th>CVE check (2026-12-07, OSV.dev)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codex-linux-sandbox</code>, <code>codex-protocol</code></td>
+<td>git tag <code>rust-v0.172.0</code> (3d86e43b)</td>
+<td>The sandbox and its profile type</td>
+<td>No advisories for the Codex crates themselves</td>
+</tr>
+<tr>
+<td><code>libc</code></td>
+<td>0.2.x (lock)</td>
+<td><code>setrlimit</code>, <code>execv</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>serde</code>, <code>serde_json</code></td>
+<td>1.x (lock)</td>
+<td>Profile and probe JSON</td>
+<td>none</td>
+</tr>
+<tr>
+<td>System <code>bubblewrap</code></td>
+<td>≥ 0.12.0 (or a patched distribution package)</td>
+<td>Sandbox construction</td>
+<td>CVE-2026-87766 below 0.12.0</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Cargo.lock</code> starts from Codex's own lock at the tag; semver-compatible updates were applied for advisories
+(tokio, rustix, zstd/zstd-safe, serde_with, cookie, event-listener, block-buffer, url 2.5.9, heapless 0.9.4).
+Remaining OSV findings (<code>HistoryTest/runs/2026-12-07_081415Z_codexbox-linux_a98ce5c</code>):</p>
+<ul>
+<li>Unmaintained notices only: <code>atomic-polyfill</code>, <code>chrono</code> (RUSTSEC-2026-0543), <code>derivative</code>, <code>fxhash</code>, <code>paste</code>, <code>pin-utils</code>.</li>
+<li><code>etherparse 0.21.0</code> (RUSTSEC-2026-0596, pinned <code>=0.21.0</code> by Codex): used only by Codex's transparent-TCP mode, which
+the helper refuses.</li>
+<li><code>hickory-proto</code>/<code>hickory-resolver 0.25.2</code> (DNS advisories, via <code>rama-dns</code> in <code>codex-network-proxy</code>): used only by
+Codex's managed network proxy, which the helper refuses (network is always <code>restricted</code>).</li>
+<li><code>heapless 0.7.17</code> (via <code>starlark</code> in <code>codex-execpolicy</code>): exec-policy parsing, not on the sandbox path.</li>
+<li><code>opentelemetry_sdk 0.31.0</code> (GHSA-w9wp-h8wv-79jx, via <code>codex-otel</code>/<code>codex-windows-sandbox</code>): no telemetry is set up.</li>
+</ul>
+<p>Re-check with: <code>python3 osv_lock.py P2P-AI-Nodes/codexbox-linux/Cargo.lock</code> (in the scan run's <code>projects/input</code>) or
+<code>cargo audit</code> in <code>P2P-AI-Nodes/codexbox-linux</code>.</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li>Linux only; codex-macos waits for a Mac. The installed-Codex-CLI source (O10 opt-in) is not built.</li>
+<li>The release helper is about 10 MB and pulls Codex's large dependency graph (about 580 crates on Linux).</li>
+<li>Ubuntu 24.04's bubblewrap is 0.9.0; Ubuntu listed 24.04 as vulnerable to CVE-2026-87766 when this was written, so
+such hosts should install 0.12.0+ rather than use the opt-in.</li>
+<li>Codex adds masks under the workspace for <code>.git</code>-style folders only when they are not writable; the helper makes them
+writable on purpose (the workspace is per job).</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause / fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bubblewrap older than 0.12.0</code></td>
+<td>Install 0.12.0+, or set the opt-in only for a patched distribution package</td>
+</tr>
+<tr>
+<td><code>a bundled bwrap sits beside this program</code></td>
+<td>Remove <code>bwrap</code> / <code>codex-resources/bwrap</code> next to the helper</td>
+</tr>
+<tr>
+<td><code>no bwrap on PATH</code></td>
+<td>Install the distribution's bubblewrap package</td>
+</tr>
+<tr>
+<td><code>the bwrap on PATH must be a root-owned system program</code></td>
+<td>Use the distribution's <code>/usr/bin/bwrap</code>, not a user copy</td>
+</tr>
+<tr>
+<td><code>the sandboxed probe did not answer</code></td>
+<td>User namespaces are blocked (for example <code>kernel.apparmor_restrict_unprivileged_userns=1</code> without a profile for bwrap)</td>
+</tr>
+<tr>
+<td><code>bwrap: Can't create file at ...</code></td>
+<td>A <code>--read</code> root is a symlink inside another root; drop it (roots under the platform defaults are dropped automatically)</td>
+</tr>
+<tr>
+<td>Runner exits 2 with <code>P2P_SANDBOX_CODEXBOX</code></td>
+<td>Path not absolute, wrong file name, or writable by group/others</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li>Helper unit tests + clippy: <code>HistoryTest/runs/2026-12-07_080852Z_codexbox-linux_47549fc</code> (12 pass, no warnings).</li>
+<li>End to end as a non-root user (probe 9/9, refusal without opt-in, Go tests with the real helper):
+<code>HistoryTest/runs/2026-12-07_080857Z_codexbox-linux_47549fc</code> and, after the lock updates,
+<code>HistoryTest/runs/2026-12-07_081410Z_codexbox-linux_a98ce5c</code> (pass).</li>
+<li>Dependency scan: <code>HistoryTest/runs/2026-12-07_081415Z_codexbox-linux_a98ce5c</code> (partial: findings above).</li>
+<li>Whole gateway and Go node: <code>HistoryTest/runs/2026-12-07_081422Z_gateway_a98ce5c</code>,
+<code>HistoryTest/runs/2026-12-07_081658Z_node-go_a98ce5c</code> (pass).</li>
+<li>Not yet: a run on a host with bubblewrap 0.12.0+ (without the opt-in), and the full PC pass.</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/codex-linux-sandbox.md"><code>docs/features/codex-linux-sandbox.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/cluster-architecture.html"><span>Previous</span>Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a><a class="pager-next" href="../../reference/features/codex-windows-sandbox.html"><span>Next</span>Codex Windows sandbox backend (p2p-winbox-codex)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

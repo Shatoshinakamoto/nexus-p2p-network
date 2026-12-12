@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4aea98423580fa5675540d7b0c648216c13ef2b4a63bbc8bdea1c146d41f58c7",
+   "size": 1492
+  },
+  "command.txt": {
+   "sha256": "5f330fc8a76bda5e9e76ece2e4a06c9a71540d5bba1a7497a0e4482233862a46",
+   "size": 251
+  },
+  "environment.md": {
+   "sha256": "eb04cbc0a7a53bffbf9d75698cb177b0fe4c7b0a8ed0740a05f740402172520e",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "fdce1e142466f06521dd339fe70ef82abb5e0b3b5a7ac76af11eba4d9754fb53",
+   "size": 3908
+  },
+  "results/summary.txt": {
+   "sha256": "81c5ad8b172ceb1c4e2b13a7e4cddb77e57a10e20b85ebf07f3158698e0ff34b",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "11de4dc834741e1ab9b67159f87a606aa2860066d68d4ad8227f0c00c3547cdd",
+  "run_id": "2026-12-12_125515Z_node-ts_bb5f4e8"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0ca2516cfbeefb23cc417aaf47bfec107a85c1f8",
+  "count_unit": "",
+  "date_utc": "2026-12-12T13:09:16Z",
+  "dirty": true,
+  "duration_s": 3.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_130916Z_gateway_0ca2516",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 5,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Slice D job outputs, backupcrypt, backup runbook",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

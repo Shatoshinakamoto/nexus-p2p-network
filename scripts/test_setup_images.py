@@ -126,6 +126,19 @@ class PeerNodeSetup(unittest.TestCase):
                f"P2P_SANDBOX_IMAGE_DEV_CORE_DEBIAN12=ghcr.io/o/p2p-ai-sandbox-dev-core-debian12@sha256:{'e' * 64}\n"
                f"P2P_SANDBOX_IMAGE_DEV_CORE_UBI9=ghcr.io/o/p2p-ai-sandbox-dev-core-ubi9@sha256:{'f' * 64}\n")
 
+    def test_toolkit_presets_pick_one_toolkit_image(self):
+        # PRC-B-24: --preset dev-web / dev-systems / dev-data name one fixed toolkit image; an explicit --sandbox wins.
+        for preset, image in (("dev-web", "dev-web-debian12"), ("dev-systems", "dev-systems-debian12"),
+                              ("dev-data", "dev-data-debian12")):
+            r, env = self.run_peer(["--lang", "go", "--preset", preset])
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn(image, env)
+        r, env = self.run_peer(["--lang", "go", "--preset", "dev-web", "--sandbox", "dev-core-ubi9"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("dev-web-debian12", env)
+        r, _ = self.run_peer(["--lang", "go", "--preset", "dev-web2"])
+        self.assertEqual(r.returncode, 2)
+
     def test_release_images_are_used_for_any_language(self):
         r, env = self.run_peer(["--lang", "python", "--sandbox", "dev-core-debian12"], self.RELEASE)
         self.assertEqual(r.returncode, 0, r.stderr)

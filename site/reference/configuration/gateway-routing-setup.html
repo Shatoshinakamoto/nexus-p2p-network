@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateway routing setup file (GATEWAYROUTINGSETUPFILE) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Gateway routing setup file (GATEWAYROUTINGSETUPFILE)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<details class="side-group" open><summary>Configuration <span class="count">34</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/model-licenses.html">deploy/model-licenses.json</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/gateway-routing-setup.html" aria-current="page">Gateway routing setup file (GATEWAYROUTINGSETUPFILE)</a></li><li><a href="../../reference/configuration/nexus-fabric.html">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/configuration/index.html">Configuration</a><span class="sep">/</span><span>Gateway routing setup file (GATEWAYROUTINGSETUPFILE)</span></p>
+<article class="content prose">
+<h1 id="gateway-routing-setup-file-gateway_routing_setup_file">Gateway routing setup file (<code>GATEWAY_ROUTING_SETUP_FILE</code>)</h1>
+<p>Feature page: <a href="../features/gateway-routing-setup.html">features/gateway-routing-setup.md</a> (ADR-039 M9/M10, 2026-12-07).</p>
+<h2 id="location-format-load-order-and-reload">Location, format, load order and reload</h2>
+<ul>
+<li><strong>Environment variable</strong> <code>GATEWAY_ROUTING_SETUP_FILE</code> (Go gateway). Empty (default) = feature off: <code>combo:</code> models
+are unknown models and the admin routes answer 404.</li>
+<li><strong>Format:</strong> one JSON object, at most 64 KiB, UTF-8. Unknown fields are refused. JSON has no comments, so every key is
+documented here.</li>
+<li><strong>Load:</strong> read once at start. A missing file means an empty setup (no combos) so the owner can <code>PUT</code> one later; a
+present but invalid file <strong>stops the gateway at start</strong> (fail closed).</li>
+<li><strong>Reload:</strong> <code>PUT /v1/admin/routing/setup</code> (admin key) checks the body, writes the file atomically with mode 0600, and
+swaps the live setup without a restart. <code>POST /v1/admin/routing/setup/check</code> only checks. <code>GET</code> returns the live
+setup and its SHA-256 digest. Editing the file by hand takes effect at the next start.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Env</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Required</th>
+<th>Description</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GATEWAY_ROUTING_SETUP_FILE</code></td>
+<td>path</td>
+<td>(empty)</td>
+<td>a writable file path</td>
+<td>no</td>
+<td>Turns on combos, <code>combo:auto</code>, the routing admin routes and the inject relay route</td>
+<td>Holds routing policy; keep it 0600 and owned by the gateway user (CWE-732, NIST CM-6)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="keys">Keys</h2>
+<h3 id="top-level">Top level</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td>int</td>
+<td>—</td>
+<td><code>1</code></td>
+<td>yes</td>
+<td>File format version</td>
+</tr>
+<tr>
+<td><code>picker</code></td>
+<td>object</td>
+<td>—</td>
+<td>see below</td>
+<td>yes</td>
+<td>How <code>combo:auto</code> picks a combo</td>
+</tr>
+<tr>
+<td><code>ollama</code></td>
+<td>object</td>
+<td>empty</td>
+<td>pool, see below</td>
+<td>no</td>
+<td>Combos served by the Ollama pool</td>
+</tr>
+<tr>
+<td><code>nexus</code></td>
+<td>object</td>
+<td>empty</td>
+<td>pool, see below</td>
+<td>no</td>
+<td>Combos served by NEXUS nodes, plus Nexus-only options</td>
+</tr>
+<tr>
+<td><code>decider</code></td>
+<td>object</td>
+<td>absent</td>
+<td>see below</td>
+<td>no</td>
+<td>Local decision model for <code>picker.mode: decision</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="pool-ollama-nexus">Pool (<code>ollama</code>, <code>nexus</code>)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Description</th>
+<th>Security impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>combos</code></td>
+<td>array</td>
+<td><code>[]</code></td>
+<td>at most 32 combos per pool; names unique across both pools</td>
+<td>The combos</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>pass_fields</code></td>
+<td>array of strings</td>
+<td><code>[]</code></td>
+<td>nexus only: <code>[&quot;nexus_inject&quot;]</code></td>
+<td>Nexus-only request fields allowed through</td>
+<td>Allow-list; anything else is stripped as before (CWE-20)</td>
+</tr>
+<tr>
+<td><code>inject_relay</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>nexus only; needs <code>nexus_inject</code> in <code>pass_fields</code></td>
+<td>Turns on the mid-prompt injection relay</td>
+<td>Off by default; on lets clients add messages to their own running answer only</td>
+</tr>
+<tr>
+<td><code>allow_restart</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>nexus only</td>
+<td>Lets injects reach restart-mode streams (Ollama model behind the NEXUS proxy, cancel and re-prompt)</td>
+<td>Secure default <code>false</code>: restart changes the answer in a visible way</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="combo">Combo</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Description</th>
+<th>Security impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>—</td>
+<td><code>^[a-z0-9][a-z0-9-]{0,31}$</code>, not <code>auto</code></td>
+<td>Clients call it as <code>combo:&lt;name&gt;</code></td>
+<td>Allow-listed: safe in headers and logs (CWE-117)</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td><code>&quot;&quot;</code></td>
+<td>≤ 200 characters</td>
+<td>Shown in dry runs and admin views</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>models</code></td>
+<td>array</td>
+<td>—</td>
+<td>1..8 names, <code>^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$</code>, never a <code>combo:</code> name</td>
+<td>Tried in order; fallback only before the first byte</td>
+<td>Each model still checked against the key's scope (CWE-639)</td>
+</tr>
+<tr>
+<td><code>tiers</code></td>
+<td>array</td>
+<td>all</td>
+<td><code>own</code>, <code>slot</code>, <code>standby</code></td>
+<td>Which nodes may serve: the owner's own nodes, enrolled slot nodes, standby/overflow nodes</td>
+<td>Narrows only (NIST AC-4)</td>
+</tr>
+<tr>
+<td><code>max_requests_per_minute</code></td>
+<td>int</td>
+<td>0 (none)</td>
+<td>0..100000</td>
+<td>Combo-wide request budget</td>
+<td>Rate limit (CWE-770)</td>
+</tr>
+<tr>
+<td><code>max_tokens_per_hour</code></td>
+<td>int</td>
+<td>0 (none)</td>
+<td>0..2^40</td>
+<td>Combo-wide token budget (prompt + answer)</td>
+<td>Cost bound (NIST SC-5)</td>
+</tr>
+<tr>
+<td><code>rtk</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>—</td>
+<td>Compress tool and system messages before sending</td>
+<td>Changes model input; per combo</td>
+</tr>
+<tr>
+<td><code>rtk_max_tool_chars</code></td>
+<td>int</td>
+<td>8000 when <code>rtk</code></td>
+<td>1000..200000</td>
+<td>Longest tool output kept before the middle is cut</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="picker">Picker</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mode</code></td>
+<td>string</td>
+<td><code>rules</code></td>
+<td><code>rules</code>, <code>nexus-first</code>, <code>decision</code></td>
+<td><code>nexus-first</code> tries <code>nexus_combo</code> first, then the rules' answer; <code>decision</code> asks the decision model, then rules</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>string</td>
+<td>—</td>
+<td>a combo name</td>
+<td>Used when no rule matches (required when any combo exists)</td>
+</tr>
+<tr>
+<td><code>nexus_combo</code></td>
+<td>string</td>
+<td><code>&quot;&quot;</code></td>
+<td>a combo of the <code>nexus</code> pool</td>
+<td>Required for <code>nexus-first</code></td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td>array</td>
+<td><code>[]</code></td>
+<td>at most 16</td>
+<td>First match wins</td>
+</tr>
+<tr>
+<td><code>rules[].has_tools</code></td>
+<td>bool</td>
+<td>absent (any)</td>
+<td>—</td>
+<td>Match on whether the request carries tools</td>
+</tr>
+<tr>
+<td><code>rules[].min_prompt_tokens</code> / <code>max_prompt_tokens</code></td>
+<td>int</td>
+<td>0 (no bound)</td>
+<td>≥ 0</td>
+<td>Match on estimated prompt size</td>
+</tr>
+<tr>
+<td><code>rules[].combo</code></td>
+<td>string</td>
+<td>—</td>
+<td>a combo name</td>
+<td>Combo chosen by the rule</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="decider">Decider</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Description</th>
+<th>Security impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td>string</td>
+<td><code>http://127.0.0.1:11434</code></td>
+<td>http(s) on <code>127.0.0.1</code>, <code>::1</code> or <code>localhost</code>, no path</td>
+<td>Ollama-compatible endpoint</td>
+<td>Loopback only, no proxy, no redirects (CWE-918)</td>
+</tr>
+<tr>
+<td><code>models</code></td>
+<td>array</td>
+<td>—</td>
+<td>1..4 model names</td>
+<td>First installed one answers (O8: <code>pjev-2b</code> first)</td>
+<td>Owner-installed models only</td>
+</tr>
+<tr>
+<td><code>confidence</code></td>
+<td>float</td>
+<td>0.9</td>
+<td>0.5..1</td>
+<td>Under this the rules decide</td>
+<td>Guards against weak answers</td>
+</tr>
+<tr>
+<td><code>timeout_ms</code></td>
+<td>int</td>
+<td>3000</td>
+<td>100..30000</td>
+<td>One decision's time limit</td>
+<td>Bounds added latency (CWE-400)</td>
+</tr>
+</tbody>
+</table></div>
+<p>No key holds a secret; the file needs no secrets manager.</p>
+<h2 id="annotated-example-placeholders">Annotated example (placeholders)</h2>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;picker&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;mode&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;decision&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;default&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;chat&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;rules&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;has_tools&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;combo&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;coding&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;min_prompt_tokens&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">20000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;combo&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;long&quot;</span><span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;ollama&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;combos&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;chat&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;models&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;qwen3:8b&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;llama3.2:3b&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;tiers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;own&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;slot&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;coding&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;models&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;qwen3-coder:30b&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;qwen3:8b&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;rtk&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;rtk_max_tool_chars&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">12000</span><span class="hljs-punctuation">,</span>
+       <span class="hljs-attr">&quot;max_requests_per_minute&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">60</span><span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;nexus&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;pass_fields&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;nexus_inject&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;inject_relay&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;allow_restart&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;combos&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;long&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;models&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;nexus-ternary-7b&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;max_tokens_per_hour&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">2000000</span><span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;decider&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;models&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;pjev-2b&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;confidence&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0.9</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;timeout_ms&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">3000</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<ul>
+<li><code>chat</code> only uses the owner's own and slot nodes, never standby ones.</li>
+<li><code>coding</code> compresses tool output and is limited to 60 requests a minute.</li>
+<li><code>long</code> runs on NEXUS nodes and allows mid-prompt injection (native mode only, since <code>allow_restart</code> is false).</li>
+<li><code>combo:auto</code> asks <code>pjev-2b</code> on the local Ollama; with no answer it uses the rules, then <code>chat</code>.</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/configuration/gateway-routing-setup.md"><code>docs/configuration/gateway-routing-setup.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/configuration/desktop-app.html"><span>Previous</span>Desktop app configuration</a><a class="pager-next" href="../../reference/configuration/nexus-fabric.html"><span>Next</span>Gateway settings</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#location-format-load-order-and-reload">Location, format, load order and reload</a></li><li class="toc-l2"><a href="#keys">Keys</a></li><li class="toc-l3"><a href="#top-level">Top level</a></li><li class="toc-l3"><a href="#pool-ollama-nexus">Pool (ollama, nexus)</a></li><li class="toc-l3"><a href="#combo">Combo</a></li><li class="toc-l3"><a href="#picker">Picker</a></li><li class="toc-l3"><a href="#decider">Decider</a></li><li class="toc-l2"><a href="#annotated-example-placeholders">Annotated example (placeholders)</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

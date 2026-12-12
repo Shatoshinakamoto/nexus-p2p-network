@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "663acb643fe5ee004adcacbdcc514c606805b6445c2a0f2a2658540ec9257807",
+   "size": 1336
+  },
+  "command.txt": {
+   "sha256": "b74ad18fc83ffadb2ad5e536b242062637b11c8a58b433eabea210d996fbe56e",
+   "size": 151
+  },
+  "environment.md": {
+   "sha256": "472ecedb3973e72072e64f3d32dcf2e2cba56de0df7a4bd52b5b4ce7900b866a",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "159e2473441ed31397423d46d0ba8094e342822c879f34948899af9ec238b70a",
+   "size": 307
+  },
+  "results/summary.txt": {
+   "sha256": "9a8214754915d78f722bf42b3f739fd5067cd4562d93ec75e6bd3ae0912f3c58",
+   "size": 284
+  }
+ },
+ "previous": {
+  "manifest_sha256": "24bf7704adf82e4a2ffecc52ff3e47f6a8e97576b2a010da2ff0b17bbe65287f",
+  "run_id": "2026-12-12_125425Z_node-ts_0a7055b"
+ },
+ "run": {
+  "area": "web",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0a7055b8f4f2a108273b25da746ddd2cdc8cc99a",
+  "count_unit": "",
+  "date_utc": "2026-12-12T12:54:28Z",
+  "dirty": false,
+  "duration_s": 23.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_125428Z_web_0a7055b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Web: vitest + tsc incl. structured log",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

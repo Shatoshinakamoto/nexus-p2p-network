@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>scripts/loadtest.py and scripts/load-soak.sh - load and soak tests · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>scripts/loadtest.py and scripts/load-soak.sh - load and soak tests · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="scripts/loadtest.py and scripts/load-soak.sh - load and soak tests">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<details class="side-group" open><summary>Commands <span class="count">108</span></summary><ul><li><a href="../../reference/commands/index.html">Commands: overview</a></li><li><a href="../../reference/commands/make-icons.html">branding/makeicons.py</a></li><li><a href="../../reference/commands/build-node-windows.html">build.ps1: build the P2P-AI Node Windows installer</a></li><li><a href="../../reference/commands/proto-lint.html">Control-plane schema checks</a></li><li><a href="../../reference/commands/decentralized-run.html">decentralized/run.mjs - build, test, start and check the decent…</a></li><li><a href="../../reference/commands/generate-env.html">deploy/generateenv.py - make the secrets for the Docker stacks</a></li><li><a href="../../reference/commands/node-entrypoint.html">deploy/node-native-entrypoint.sh</a></li><li><a href="../../reference/commands/ollama-replay.html">deploy/ollamareplay.py</a></li><li><a href="../../reference/commands/peer-node-setup.html">deploy/peer-node/setup.sh and setup.ps1</a></li><li><a href="../../reference/commands/probe-platform.html">deploy/probe-platform.sh</a></li><li><a href="../../reference/commands/smoke-autopilot.html">deploy/smokeautopilot.py - real end-to-end run of Autopilot and…</a></li><li><a href="../../reference/commands/smoke-toolkits.html">deploy/smoketoolkits.py - real run of the gateway-side toolkits</a></li><li><a href="../../reference/commands/smoke-web.html">deploy/smokeweb.py - real-stack check of web fetch</a></li><li><a href="../../reference/commands/isolation-probe.html">deploy/volunteer/isolationprobe.py</a></li><li><a href="../../reference/commands/volunteer-setup-ps1.html">deploy/volunteer/setup.ps1</a></li><li><a href="../../reference/commands/volunteer-setup.html">deploy/volunteer/setup.sh</a></li><li><a href="../../reference/commands/desktop-app.html">Desktop app commands</a></li><li><a href="../../reference/commands/p2p-docker-smoke.html">Docker P2P node integration smoke test</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots</a></li><li><a href="../../reference/commands/p2p-docker-federation.html">Federation Docker test</a></li><li><a href="../../reference/commands/p2p-docker-hub-site.html">Federation Hub site Docker test</a></li><li><a href="../../reference/commands/federation-hub.html">federation-hub</a></li><li><a href="../../reference/commands/runtime-fuzz-targets.html">fuzz&lt;target&gt; and fuzz&lt;target&gt;libfuzzer (C++ runtime fuzz targets)</a></li><li><a href="../../reference/commands/latency-baseline.html">Latency baseline</a></li><li><a href="../../reference/commands/make-tiny-qwen3moe.html">maketinyqwen3moe.py</a></li><li><a href="../../reference/commands/p2p-docker-negative.html">Negative Docker test</a></li><li><a href="../../reference/commands/p2p-accounts.html">p2p-accounts: the universal account service</a></li><li><a href="../../reference/commands/gateway-conformance.html">P2P-AI-Gateways/conformance/run.py</a></li><li><a href="../../reference/commands/p2p-winbox-codex.html">p2p-winbox-codex</a></li><li><a href="../../reference/commands/p2pai.html">p2pai (command-line client)</a></li><li><a href="../../reference/commands/p2pcompose.html">p2pcompose</a></li><li><a href="../../reference/commands/p2pegress.html">p2pegress and p2pegress-probe</a></li><li><a href="../../reference/commands/p2pmanager.html">p2pmanager: local node dashboard and tray app</a></li><li><a href="../../reference/commands/p2preach.html">p2preach: the connectivity agent</a></li><li><a href="../../reference/commands/p2psandbox.html">p2psandbox</a></li><li><a href="../../reference/commands/p2pshard.html">p2pshard</a></li><li><a href="../../reference/commands/p2psplit.html">p2psplit (the split helper)</a></li><li><a href="../../reference/commands/p2p-stage-head.html">p2pstagehead</a></li><li><a href="../../reference/commands/p2p-stage-worker.html">p2pstageworker</a></li><li><a href="../../reference/commands/p2pweb.html">p2pweb and p2pweb-probe</a></li><li><a href="../../reference/commands/build-node-linux.html">packaging/linux/build.sh: build the Linux node package</a></li><li><a href="../../reference/commands/build-node-macos.html">packaging/macos/build.sh: build the macOS node app</a></li><li><a href="../../reference/commands/p2p-docker-restart.html">Restart and key-rotation Docker test</a></li><li><a href="../../reference/commands/account-passkey-browser.html">scripts/accountpasskeybrowser.mjs</a></li><li><a href="../../reference/commands/account-service-smoke.html">scripts/accountservicesmoke.py</a></li><li><a href="../../reference/commands/admin-replicas-e2e.html">scripts/adminreplicase2e.py - admin GUI pass on real binaries (…</a></li><li><a href="../../reference/commands/autopilot-log-replay.html">scripts/autopilotlogreplay.py - replay analysis of archived Aut…</a></li><li><a href="../../reference/commands/backup.html">scripts/backup.py</a></li><li><a href="../../reference/commands/build-docs-bundle.html">scripts/builddocsbundle.py - all the documentation in one file</a></li><li><a href="../../reference/commands/busy-heartbeat-e2e.html">scripts/busyheartbeate2e.py</a></li><li><a href="../../reference/commands/capacity-model.html">scripts/capacitymodel.py</a></li><li><a href="../../reference/commands/check-dockerfile-pins.html">scripts/check-dockerfile-pins.py</a></li><li><a href="../../reference/commands/check-api-docs.html">scripts/checkapidocs.py - developer API docs coverage check</a></li><li><a href="../../reference/commands/check-autopilot-evals.html">scripts/checkautopilotevals.py - check the Autopilot eval tasks</a></li><li><a href="../../reference/commands/ci-install-scanners.html">scripts/ci-install-scanners.sh</a></li><li><a href="../../reference/commands/client-sdk-e2e.html">scripts/clientsdke2e.py</a></li><li><a href="../../reference/commands/codex-windows-e2e.html">scripts/codexwindowse2e.py</a></li><li><a href="../../reference/commands/compose-hardening-check.html">scripts/compose-hardening-check.py</a></li><li><a href="../../reference/commands/compose-smoke.html">scripts/compose-smoke.py</a></li><li><a href="../../reference/commands/container-engine-sh.html">scripts/container-engine.sh</a></li><li><a href="../../reference/commands/cpu-bench.html">scripts/cpubench.py — CPU inference benchmark</a></li><li><a href="../../reference/commands/desktop-commander-stack-e2e.html">scripts/desktopcommanderstacke2e.py</a></li><li><a href="../../reference/commands/directory-image-smoke.html">scripts/directory-image-smoke.sh</a></li><li><a href="../../reference/commands/embed-e2e.html">scripts/embede2e.py</a></li><li><a href="../../reference/commands/gateway-accounts-e2e.html">scripts/gatewayaccountse2e.py</a></li><li><a href="../../reference/commands/history-test.html">scripts/historytest.py - record and check test runs in HistoryT…</a></li><li><a href="../../reference/commands/hub-accounts-e2e.html">scripts/hubaccountse2e.py</a></li><li><a href="../../reference/commands/licence-review.html">scripts/licencereview.py: per-dependency licence review</a></li><li><a href="../../reference/commands/load-test.html" aria-current="page">scripts/loadtest.py and scripts/load-soak.sh - load and soak tests</a></li><li><a href="../../reference/commands/local-ci.html">scripts/localci.py</a></li><li><a href="../../reference/commands/nexus-parity-gate.html">scripts/nexusparitygate.py</a></li><li><a href="../../reference/commands/ollama-models.html">scripts/ollamamodels.py</a></li><li><a href="../../reference/commands/peer-agent.html">scripts/peer-agent.mjs - legacy peer heartbeat agent</a></li><li><a href="../../reference/commands/peer-node-tls-test.html">scripts/peer-node-tls-test.sh</a></li><li><a href="../../reference/commands/pull-heartbeat-e2e.html">scripts/pullheartbeate2e.py</a></li><li><a href="../../reference/commands/punch-nat-e2e.html">scripts/punchnate2e.py</a></li><li><a href="../../reference/commands/python-node-delta-e2e.html">scripts/pythonnodedeltae2e.py</a></li><li><a href="../../reference/commands/redis-modes-e2e.html">scripts/redismodese2e.sh</a></li><li><a href="../../reference/commands/release-pc.html">scripts/release-pc.ps1</a></li><li><a href="../../reference/commands/release.html">scripts/release.py</a></li><li><a href="../../reference/commands/release-app.html">scripts/releaseapp.py</a></li><li><a href="../../reference/commands/remote-gateway-e2e.html">scripts/remotegatewaye2e.py</a></li><li><a href="../../reference/commands/sandbox-session-e2e.html">scripts/sandbox-session-e2e.sh</a></li><li><a href="../../reference/commands/sast-gate.html">scripts/sastgate.py - SAST gate (Bandit, gosec, Semgrep)</a></li><li><a href="../../reference/commands/selftrain-e2e.html">scripts/selftraine2e.py</a></li><li><a href="../../reference/commands/setup-ps1-pc-check.html">scripts/setup-ps1-pc-check.sh - Windows setup.ps1 check against…</a></li><li><a href="../../reference/commands/setup-bundle.html">scripts/setupbundle.py</a></li><li><a href="../../reference/commands/shell-session-stack-e2e.html">scripts/shellsessionstacke2e.py</a></li><li><a href="../../reference/commands/site-image-smoke.html">scripts/site-image-smoke.sh</a></li><li><a href="../../reference/commands/split-helper-e2e.html">scripts/splithelpere2e.py</a></li><li><a href="../../reference/commands/split-session-e2e.html">scripts/splitsessione2e.py</a></li><li><a href="../../reference/commands/tandemforge-accounts-e2e.html">scripts/tandemforgeaccountse2e.mjs</a></li><li><a href="../../reference/commands/tandemforge-gateway-mission-e2e.html">scripts/tandemforgegatewaymissione2e.py</a></li><li><a href="../../reference/commands/test-matrix-stack-e2e.html">scripts/testmatrixstacke2e.py</a></li><li><a href="../../reference/commands/third-party-notices.html">scripts/thirdpartynotices.py</a></li><li><a href="../../reference/commands/tier-routing-e2e.html">scripts/tierroutinge2e.py</a></li><li><a href="../../reference/commands/toolcall-scorecard.html">scripts/toolcallscorecard.py</a></li><li><a href="../../reference/commands/tracing-e2e.html">scripts/tracinge2e.py -- request tracing against a real Jaeger</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universalroadmapinventory.py</a></li><li><a href="../../reference/commands/volunteer-compare.html">scripts/volunteercompare.sh and scripts/volunteercompare.py</a></li><li><a href="../../reference/commands/volunteer-options.html">scripts/volunteeroptions.py</a></li><li><a href="../../reference/commands/volunteer-stack-check.html">scripts/volunteerstackcheck.py</a></li><li><a href="../../reference/commands/volunteer-stack-e2e.html">scripts/volunteerstacke2e.sh</a></li><li><a href="../../reference/commands/web-accounts-e2e.html">scripts/webaccountse2e.py</a></li><li><a href="../../reference/commands/p2p-docker-selftrain.html">Self-training Docker test</a></li><li><a href="../../reference/commands/p2p-test-report.html">Test reports and saved logs (--report, --logs) for the Docker t…</a></li><li><a href="../../reference/commands/p2p-docker-sharded.html">Two-container sharded inference test</a></li><li><a href="../../reference/commands/p2p-docker-multi.html">Two-node Docker test</a></li></ul></details>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (31)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<details class="side-group" open><summary>Commands <span class="count">117</span></summary><ul><li><a href="../../reference/commands/index.html">Commands: overview</a></li><li><a href="../../reference/commands/make-icons.html">branding/makeicons.py</a></li><li><a href="../../reference/commands/build-node-windows.html">build.ps1: build the P2P-AI Node Windows installer</a></li><li><a href="../../reference/commands/proto-lint.html">Control-plane schema checks</a></li><li><a href="../../reference/commands/decentralized-run.html">decentralized/run.mjs - build, test, start and check the decent…</a></li><li><a href="../../reference/commands/generate-env.html">deploy/generateenv.py - make the secrets for the Docker stacks</a></li><li><a href="../../reference/commands/node-entrypoint.html">deploy/node-native-entrypoint.sh</a></li><li><a href="../../reference/commands/ollama-replay.html">deploy/ollamareplay.py</a></li><li><a href="../../reference/commands/peer-node-setup.html">deploy/peer-node/setup.sh and setup.ps1</a></li><li><a href="../../reference/commands/probe-platform.html">deploy/probe-platform.sh</a></li><li><a href="../../reference/commands/smoke-autopilot.html">deploy/smokeautopilot.py - real end-to-end run of Autopilot and…</a></li><li><a href="../../reference/commands/smoke-toolkits.html">deploy/smoketoolkits.py - real run of the gateway-side toolkits</a></li><li><a href="../../reference/commands/smoke-web.html">deploy/smokeweb.py - real-stack check of web fetch</a></li><li><a href="../../reference/commands/isolation-probe.html">deploy/volunteer/isolationprobe.py</a></li><li><a href="../../reference/commands/volunteer-setup-ps1.html">deploy/volunteer/setup.ps1</a></li><li><a href="../../reference/commands/volunteer-setup.html">deploy/volunteer/setup.sh</a></li><li><a href="../../reference/commands/desktop-app.html">Desktop app commands</a></li><li><a href="../../reference/commands/p2p-docker-smoke.html">Docker P2P node integration smoke test</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots</a></li><li><a href="../../reference/commands/engine-replay.html">engine-replay</a></li><li><a href="../../reference/commands/p2p-docker-federation.html">Federation Docker test</a></li><li><a href="../../reference/commands/p2p-docker-hub-site.html">Federation Hub site Docker test</a></li><li><a href="../../reference/commands/federation-hub.html">federation-hub</a></li><li><a href="../../reference/commands/runtime-fuzz-targets.html">fuzz&lt;target&gt; and fuzz&lt;target&gt;libfuzzer (C++ runtime fuzz targets)</a></li><li><a href="../../reference/commands/latency-baseline.html">Latency baseline</a></li><li><a href="../../reference/commands/make-tiny-qwen3moe.html">maketinyqwen3moe.py</a></li><li><a href="../../reference/commands/p2p-docker-negative.html">Negative Docker test</a></li><li><a href="../../reference/commands/p2p-accounts.html">p2p-accounts: the universal account service</a></li><li><a href="../../reference/commands/gateway-conformance.html">P2P-AI-Gateways/conformance/run.py</a></li><li><a href="../../reference/commands/p2p-codexbox-linux.html">p2p-codexbox-linux</a></li><li><a href="../../reference/commands/p2p-nativebox.html">p2p-nativebox — the built-in native sandbox helper</a></li><li><a href="../../reference/commands/p2p-winbox-codex.html">p2p-winbox-codex</a></li><li><a href="../../reference/commands/p2pai.html">p2pai (command-line client)</a></li><li><a href="../../reference/commands/p2pcompose.html">p2pcompose</a></li><li><a href="../../reference/commands/p2pegress.html">p2pegress and p2pegress-probe</a></li><li><a href="../../reference/commands/p2plab.html">p2plab — native offline-security-lab engine</a></li><li><a href="../../reference/commands/p2pmanager.html">p2pmanager: local node dashboard and tray app</a></li><li><a href="../../reference/commands/p2preach.html">p2preach: the connectivity agent</a></li><li><a href="../../reference/commands/p2psandbox.html">p2psandbox</a></li><li><a href="../../reference/commands/p2pshard.html">p2pshard</a></li><li><a href="../../reference/commands/p2psplit.html">p2psplit (the split helper)</a></li><li><a href="../../reference/commands/p2p-stage-head.html">p2pstagehead</a></li><li><a href="../../reference/commands/p2p-stage-worker.html">p2pstageworker</a></li><li><a href="../../reference/commands/p2pweb.html">p2pweb and p2pweb-probe</a></li><li><a href="../../reference/commands/build-node-linux.html">packaging/linux/build.sh: build the Linux node package</a></li><li><a href="../../reference/commands/build-node-macos.html">packaging/macos/build.sh: build the macOS node app</a></li><li><a href="../../reference/commands/p2p-docker-restart.html">Restart and key-rotation Docker test</a></li><li><a href="../../reference/commands/account-passkey-browser.html">scripts/accountpasskeybrowser.mjs</a></li><li><a href="../../reference/commands/account-service-smoke.html">scripts/accountservicesmoke.py</a></li><li><a href="../../reference/commands/admin-replicas-e2e.html">scripts/adminreplicase2e.py - admin GUI pass on real binaries (…</a></li><li><a href="../../reference/commands/autopilot-log-replay.html">scripts/autopilotlogreplay.py - replay analysis of archived Aut…</a></li><li><a href="../../reference/commands/backup.html">scripts/backup.py</a></li><li><a href="../../reference/commands/build-docs-bundle.html">scripts/builddocsbundle.py - all the documentation in one file</a></li><li><a href="../../reference/commands/busy-heartbeat-e2e.html">scripts/busyheartbeate2e.py</a></li><li><a href="../../reference/commands/capacity-model.html">scripts/capacitymodel.py</a></li><li><a href="../../reference/commands/check-dockerfile-pins.html">scripts/check-dockerfile-pins.py</a></li><li><a href="../../reference/commands/check-api-docs.html">scripts/checkapidocs.py - developer API docs coverage check</a></li><li><a href="../../reference/commands/check-autopilot-evals.html">scripts/checkautopilotevals.py - check the Autopilot eval tasks</a></li><li><a href="../../reference/commands/ci-install-scanners.html">scripts/ci-install-scanners.sh</a></li><li><a href="../../reference/commands/client-sdk-e2e.html">scripts/clientsdke2e.py</a></li><li><a href="../../reference/commands/codex-windows-e2e.html">scripts/codexwindowse2e.py</a></li><li><a href="../../reference/commands/compose-hardening-check.html">scripts/compose-hardening-check.py</a></li><li><a href="../../reference/commands/compose-smoke.html">scripts/compose-smoke.py</a></li><li><a href="../../reference/commands/container-engine-sh.html">scripts/container-engine.sh</a></li><li><a href="../../reference/commands/cpu-bench.html">scripts/cpubench.py — CPU inference benchmark</a></li><li><a href="../../reference/commands/desktop-commander-stack-e2e.html">scripts/desktopcommanderstacke2e.py</a></li><li><a href="../../reference/commands/directory-image-smoke.html">scripts/directory-image-smoke.sh</a></li><li><a href="../../reference/commands/embed-e2e.html">scripts/embede2e.py</a></li><li><a href="../../reference/commands/gateway-accounts-e2e.html">scripts/gatewayaccountse2e.py</a></li><li><a href="../../reference/commands/history-test.html">scripts/historytest.py - record and check test runs in HistoryT…</a></li><li><a href="../../reference/commands/hub-accounts-e2e.html">scripts/hubaccountse2e.py</a></li><li><a href="../../reference/commands/licence-review.html">scripts/licencereview.py: per-dependency licence review</a></li><li><a href="../../reference/commands/license-policy.html">scripts/licensepolicy.py</a></li><li><a href="../../reference/commands/load-test.html" aria-current="page">scripts/loadtest.py and scripts/load-soak.sh - load and soak tests</a></li><li><a href="../../reference/commands/local-ci.html">scripts/localci.py</a></li><li><a href="../../reference/commands/native-bin.html">scripts/nativebin.py</a></li><li><a href="../../reference/commands/native-sandbox-e2e.html">scripts/nativesandboxe2e.py</a></li><li><a href="../../reference/commands/nexus-parity-gate.html">scripts/nexusparitygate.py</a></li><li><a href="../../reference/commands/nexus-profile-contract.html">scripts/nexusprofilecontract.py</a></li><li><a href="../../reference/commands/ollama-models.html">scripts/ollamamodels.py</a></li><li><a href="../../reference/commands/peer-agent.html">scripts/peer-agent.mjs - legacy peer heartbeat agent</a></li><li><a href="../../reference/commands/peer-node-tls-test.html">scripts/peer-node-tls-test.sh</a></li><li><a href="../../reference/commands/pull-heartbeat-e2e.html">scripts/pullheartbeate2e.py</a></li><li><a href="../../reference/commands/punch-nat-e2e.html">scripts/punchnate2e.py</a></li><li><a href="../../reference/commands/python-node-delta-e2e.html">scripts/pythonnodedeltae2e.py</a></li><li><a href="../../reference/commands/redis-modes-e2e.html">scripts/redismodese2e.sh</a></li><li><a href="../../reference/commands/release-pc.html">scripts/release-pc.ps1</a></li><li><a href="../../reference/commands/release.html">scripts/release.py</a></li><li><a href="../../reference/commands/release-app.html">scripts/releaseapp.py</a></li><li><a href="../../reference/commands/remote-gateway-e2e.html">scripts/remotegatewaye2e.py</a></li><li><a href="../../reference/commands/sandbox-session-e2e.html">scripts/sandbox-session-e2e.sh</a></li><li><a href="../../reference/commands/sast-gate.html">scripts/sastgate.py - SAST gate (Bandit, gosec, Semgrep)</a></li><li><a href="../../reference/commands/selftrain-e2e.html">scripts/selftraine2e.py</a></li><li><a href="../../reference/commands/setup-ps1-pc-check.html">scripts/setup-ps1-pc-check.sh - Windows setup.ps1 check against…</a></li><li><a href="../../reference/commands/setup-bundle.html">scripts/setupbundle.py</a></li><li><a href="../../reference/commands/shell-session-stack-e2e.html">scripts/shellsessionstacke2e.py</a></li><li><a href="../../reference/commands/site-image-smoke.html">scripts/site-image-smoke.sh</a></li><li><a href="../../reference/commands/split-helper-e2e.html">scripts/splithelpere2e.py</a></li><li><a href="../../reference/commands/split-session-e2e.html">scripts/splitsessione2e.py</a></li><li><a href="../../reference/commands/sync-project-memory.html">scripts/syncprojectmemory.py</a></li><li><a href="../../reference/commands/tandemforge-accounts-e2e.html">scripts/tandemforgeaccountse2e.mjs</a></li><li><a href="../../reference/commands/tandemforge-gateway-mission-e2e.html">scripts/tandemforgegatewaymissione2e.py</a></li><li><a href="../../reference/commands/test-matrix-stack-e2e.html">scripts/testmatrixstacke2e.py</a></li><li><a href="../../reference/commands/third-party-notices.html">scripts/thirdpartynotices.py</a></li><li><a href="../../reference/commands/tier-routing-e2e.html">scripts/tierroutinge2e.py</a></li><li><a href="../../reference/commands/toolcall-scorecard.html">scripts/toolcallscorecard.py</a></li><li><a href="../../reference/commands/tracing-e2e.html">scripts/tracinge2e.py -- request tracing against a real Jaeger</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universalroadmapinventory.py</a></li><li><a href="../../reference/commands/volunteer-compare.html">scripts/volunteercompare.sh and scripts/volunteercompare.py</a></li><li><a href="../../reference/commands/volunteer-options.html">scripts/volunteeroptions.py</a></li><li><a href="../../reference/commands/volunteer-stack-check.html">scripts/volunteerstackcheck.py</a></li><li><a href="../../reference/commands/volunteer-stack-e2e.html">scripts/volunteerstacke2e.sh</a></li><li><a href="../../reference/commands/web-accounts-e2e.html">scripts/webaccountse2e.py</a></li><li><a href="../../reference/commands/p2p-docker-selftrain.html">Self-training Docker test</a></li><li><a href="../../reference/commands/p2p-test-report.html">Test reports and saved logs (--report, --logs) for the Docker t…</a></li><li><a href="../../reference/commands/p2p-docker-sharded.html">Two-container sharded inference test</a></li><li><a href="../../reference/commands/p2p-docker-multi.html">Two-node Docker test</a></li></ul></details>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -357,271 +358,271 @@ scripts/load-soak.sh --mode shedding --concurrency 32 --keys 1 -- --allow-status
 <tbody>
 <tr>
 <td>2026-11-12</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-12_064910Z_load_1e01729/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-12_064910Z_load_1e01729</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_064910Z_load_1e01729/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-12_064910Z_load_1e01729</a></td>
 <td>main 1e01729e, two Python nodes, 8 clients, 120 s</td>
 <td><strong>fail</strong>: 3,349 requests, 323 good, 3,005 <code>503</code>, 21 <code>502</code>. Both nodes quarantined again and again (below).</td>
 </tr>
 <tr>
 <td>2026-11-12</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-12_065233Z_load_ef510fd/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-12_065233Z_load_ef510fd</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_065233Z_load_ef510fd/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-12_065233Z_load_ef510fd</a></td>
 <td>the busy-node fix, same load</td>
 <td><strong>pass</strong>: 744 requests, 359 good (3.0 a second), 385 <code>503</code> with <code>Retry-After</code>, 0 errors, 0 quarantines; p95 1,036 ms</td>
 </tr>
 <tr>
 <td>2026-11-12</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-12_065700Z_load_2a44779/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-12_065700Z_load_2a44779</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-12_065700Z_load_2a44779/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-12_065700Z_load_2a44779</a></td>
 <td>one-hour soak, 4 clients at 1.5 requests a second</td>
 <td><strong>pass</strong>: 5,400 of 5,400 answered, 0 errors; p95 957-975 ms in every 5-minute window (no drift); gateway memory 13 MiB at start, 23 MiB peak, 19 MiB at the end; nodes flat at 25 MiB</td>
 </tr>
 <tr>
 <td>2026-11-14</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-14_185951Z_load_22386c2/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-14_185951Z_load_22386c2</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-14_185951Z_load_22386c2/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-14_185951Z_load_22386c2</a></td>
 <td>two Go nodes, 8 clients, 120 s</td>
 <td><strong>pass</strong>: 4,866 requests, 359 good (3.0 a second), 4,507 shed with 503, 0 errors; p95 18.5 ms (Go nodes answer in about 10 ms; Python nodes wait for their 1 s poll)</td>
 </tr>
 <tr>
 <td>2026-11-14</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-14_190157Z_load_22386c2/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-14_190157Z_load_22386c2</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-14_190157Z_load_22386c2/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-14_190157Z_load_22386c2</a></td>
 <td>two Go nodes, 32 clients on one key, gateway default limits</td>
 <td><strong>pass</strong>: 9,730 requests, 226 good, 9,427 <code>429</code> and 77 <code>503</code>, 0 errors</td>
 </tr>
 <tr>
 <td>2026-11-14</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-14_191728Z_load_fdf2ab9/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-14_191728Z_load_fdf2ab9</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-14_191728Z_load_fdf2ab9/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-14_191728Z_load_fdf2ab9</a></td>
 <td><code>--chaos node</code>: node-b killed at 60 s, back at 120 s</td>
 <td><strong>pass</strong>: 272 of 272 good, 0 errors, p95 under 22 ms in every window</td>
 </tr>
 <tr>
 <td>2026-11-14</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-14_192101Z_load_fdf2ab9/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-14_192101Z_load_fdf2ab9</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-14_192101Z_load_fdf2ab9/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-14_192101Z_load_fdf2ab9</a></td>
 <td><code>--chaos backend</code>: node-b's backend killed at 60 s, back at 120 s</td>
 <td><strong>pass</strong> (259 of 259 good, 0 errors), with an open finding: the two requests sent to node-b right after the crash took 10 s and 30 s before failover</td>
 </tr>
 <tr>
 <td>2026-11-14</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-14_192427Z_load_fdf2ab9/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-14_192427Z_load_fdf2ab9</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-14_192427Z_load_fdf2ab9/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-14_192427Z_load_fdf2ab9</a></td>
 <td><code>--chaos gateway</code>: gateway restarted at 90 s</td>
 <td><strong>pass</strong>: 272 good, 20 <code>503</code> while the nodes re-attached, 4 dropped connections during the restart, served again in the next window</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_075322Z_load_55cbe5b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_075322Z_load_55cbe5b</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_075322Z_load_55cbe5b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_075322Z_load_55cbe5b</a></td>
 <td>two Python nodes after instant pickup, 4 clients at 3 req/s, 60 s</td>
 <td><strong>pass</strong>: 180 of 180, p50 12.3 ms</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_075503Z_load_55cbe5b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_075503Z_load_55cbe5b</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_075503Z_load_55cbe5b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_075503Z_load_55cbe5b</a></td>
 <td>two TypeScript nodes after instant pickup, 4 clients at 3 req/s, 60 s</td>
 <td><strong>pass</strong>: 180 of 180, p50 12.8 ms</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_075630Z_load_55cbe5b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_075630Z_load_55cbe5b</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_075630Z_load_55cbe5b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_075630Z_load_55cbe5b</a></td>
 <td>two Rust nodes after instant pickup, 4 clients at 3 req/s, 60 s</td>
 <td><strong>pass</strong>: 180 of 180, p50 7.3 ms</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_075827Z_load_55cbe5b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_075827Z_load_55cbe5b</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_075827Z_load_55cbe5b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_075827Z_load_55cbe5b</a></td>
 <td>two C++ nodes after instant pickup, 4 clients at 3 req/s, 60 s</td>
 <td><strong>pass</strong>: 180 of 180, p50 8.8 ms</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_080015Z_load_55cbe5b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_080015Z_load_55cbe5b</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_080015Z_load_55cbe5b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_080015Z_load_55cbe5b</a></td>
 <td>two Go nodes after instant pickup, 4 clients at 3 req/s, 60 s</td>
 <td><strong>pass</strong>: 180 of 180, p50 7.6 ms</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_180114Z_load_0ffd56b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_180114Z_load_0ffd56b</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_180114Z_load_0ffd56b/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_180114Z_load_0ffd56b</a></td>
 <td><code>--chaos backend</code>, Go nodes with the backend breaker</td>
 <td><strong>pass</strong>: 270 of 270, 0 errors; worst request 4.4 s (was 30 s)</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_185143Z_load_15458df/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_185143Z_load_15458df</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_185143Z_load_15458df/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_185143Z_load_15458df</a></td>
 <td><code>--chaos backend</code>, TypeScript nodes with the backend breaker</td>
 <td><strong>pass</strong> (harness): 268 of 268, 0 errors; worst request 7.3 s (open finding below)</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_185513Z_load_15458df/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_185513Z_load_15458df</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_185513Z_load_15458df/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_185513Z_load_15458df</a></td>
 <td><code>--chaos backend</code>, Rust nodes with the backend breaker</td>
 <td><strong>pass</strong>: 272 of 272, 0 errors; worst request 3.4 s</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_185913Z_load_15458df/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_185913Z_load_15458df</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_185913Z_load_15458df/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_185913Z_load_15458df</a></td>
 <td><code>--chaos backend</code>, C++ nodes with the backend breaker</td>
 <td><strong>pass</strong> (harness): 271 of 272, 1 answered 502; worst request 3.4 s</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_190542Z_load_183eb73/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_190542Z_load_183eb73</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_190542Z_load_183eb73/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_190542Z_load_183eb73</a></td>
 <td><code>--chaos backend</code>, TypeScript nodes, rerun</td>
 <td><strong>pass</strong> (harness): 266 of 268, 2 answered 502 after 7.3 s</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_190910Z_load_183eb73/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_190910Z_load_183eb73</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_190910Z_load_183eb73/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_190910Z_load_183eb73</a></td>
 <td><code>--chaos backend</code>, Python nodes with the backend breaker</td>
 <td><strong>pass</strong> (harness): 271 of 272, 1 answered 502; worst request 3.4 s</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_194241Z_load_e991c2c/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_194241Z_load_e991c2c</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_194241Z_load_e991c2c/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_194241Z_load_e991c2c</a></td>
 <td><code>--chaos backend</code>, C++ nodes, gateway with the failover wait</td>
 <td><strong>pass</strong>: 272 of 272, 0 errors (was 1 answered 502); worst request 3.4 s</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_194624Z_load_e991c2c/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_194624Z_load_e991c2c</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_194624Z_load_e991c2c/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_194624Z_load_e991c2c</a></td>
 <td><code>--chaos backend</code>, TypeScript nodes, gateway with the failover wait</td>
 <td><strong>pass</strong> (harness): 268 of 268, 0 errors (was 2 answered 502); worst request 7.3 s (open finding)</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_200014Z_load_202df90/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_200014Z_load_202df90</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_200014Z_load_202df90/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_200014Z_load_202df90</a></td>
 <td><code>--chaos backend</code>, TypeScript nodes with temporary timing logs (diagnostic, uncommitted changes)</td>
 <td>268 of 268; found the 7.95 s lookup</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_201130Z_load_4fc3c25/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_201130Z_load_4fc3c25</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_201130Z_load_4fc3c25/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_201130Z_load_4fc3c25</a></td>
 <td><code>--chaos backend</code>, TypeScript nodes with <code>dns_opt</code></td>
 <td><strong>pass</strong>: 272 of 272, 0 errors; worst request 1.4 s (was 7.3 s)</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_201455Z_load_4fc3c25/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_201455Z_load_4fc3c25</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_201455Z_load_4fc3c25/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_201455Z_load_4fc3c25</a></td>
 <td><code>--chaos backend</code>, C++ nodes with <code>dns_opt</code></td>
 <td><strong>pass</strong>: 272 of 272, 0 errors; worst request 2.4 s (was 3.4 s); p95 63 ms in the outage windows</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_202308Z_load_23c9807/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_202308Z_load_23c9807</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_202308Z_load_23c9807/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_202308Z_load_23c9807</a></td>
 <td><code>--chaos backend</code>, C++ nodes, failover re-plan from 5 ms</td>
 <td><strong>pass</strong>: 272 of 272, 0 errors; worst request 2.4 s; p95 28 ms in the outage windows</td>
 </tr>
 <tr>
 <td>2026-11-17</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-17_124415Z_load_119d06e/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_124415Z_load_119d06e</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_124415Z_load_119d06e/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_124415Z_load_119d06e</a></td>
 <td><code>--real-model qwen2.5-coder:7b</code>, two Python nodes, host Ollama on the PC, 2 clients, 900 s</td>
 <td><strong>fail</strong>: 9 answered, 94 <code>502</code>, 3,814 <code>503</code>; nodes miss the gateway's silent-answer grace after taking a real job and flap out of routing (open finding)</td>
 </tr>
 <tr>
 <td>2026-11-17</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-17_130730Z_load_119d06e/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_130730Z_load_119d06e</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_130730Z_load_119d06e/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_130730Z_load_119d06e</a></td>
 <td>the same with two Go nodes, 300 s</td>
 <td><strong>fail</strong>: 2 answered, 48 <code>502</code>; same cycle, so not specific to one node implementation</td>
 </tr>
 <tr>
 <td>2026-11-17</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-17_131853Z_load_119d06e/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_131853Z_load_119d06e</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-17_131853Z_load_119d06e/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_131853Z_load_119d06e</a></td>
 <td>24 h soak, mock backends, 4 clients at 1.5 req/s</td>
 <td><strong>invalid</strong>: the PC shut down unexpectedly after 14 h 43 min (first read as a Windows Update restart; corrected 2026-11-22), before the report was written. docker stats until then: nodes flat, gateway 15 to 35 MiB, each mock backend grew about 3.7 MiB/h (toward its 128 MiB limit)</td>
 </tr>
 <tr>
 <td>2026-11-21</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-21_154304Z_load_29eced7/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-21_154304Z_load_29eced7</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-21_154304Z_load_29eced7/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-21_154304Z_load_29eced7</a></td>
 <td>24 h soak rerun, same settings, Windows Update paused</td>
 <td><strong>invalid</strong>: the PC crashed (bugcheck 0x1A) after 13 h 37 min, before the report. Until then: nodes flat, gateway 16 to 34 MiB, mock backends 51 to 104 and 23 to 82 MiB</td>
 </tr>
 <tr>
 <td>2026-11-22</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-22_230600Z_load_445c8c1/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_230600Z_load_445c8c1</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-22_230600Z_load_445c8c1/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_230600Z_load_445c8c1</a></td>
 <td><code>--chaos node</code>, Go nodes, after the host crash diagnosis</td>
 <td><strong>pass</strong>: 272 answered, 2 expected <code>503</code> while node-b was down, 0 errors; worst 11 ms</td>
 </tr>
 <tr>
 <td>2026-11-22</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-22_230943Z_load_445c8c1/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_230943Z_load_445c8c1</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-22_230943Z_load_445c8c1/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_230943Z_load_445c8c1</a></td>
 <td><code>--chaos backend</code>, Go nodes</td>
 <td><strong>pass</strong>: 268 of 268, 0 errors; worst request 7.4 s in the crash window (was 4.4 s on 2026-11-15), then normal</td>
 </tr>
 <tr>
 <td>2026-11-22</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-22_231316Z_load_445c8c1/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_231316Z_load_445c8c1</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-22_231316Z_load_445c8c1/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_231316Z_load_445c8c1</a></td>
 <td><code>--chaos gateway</code>, Go nodes</td>
 <td><strong>pass</strong>: 272 answered, 18 <code>503</code> while the nodes re-attached, 4 dropped connections during the restart; served again in the next window</td>
 </tr>
 <tr>
 <td>2026-11-22</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-22_231636Z_load_445c8c1/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_231636Z_load_445c8c1</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-22_231636Z_load_445c8c1/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_231636Z_load_445c8c1</a></td>
 <td><code>--chaos partition</code>, Go nodes</td>
 <td><strong>pass</strong>: 270 of 270, 0 errors; worst 5.0 s (the request in flight to node-b)</td>
 </tr>
 <tr>
 <td>2026-11-22</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-22_232000Z_load_445c8c1/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_232000Z_load_445c8c1</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-22_232000Z_load_445c8c1/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_232000Z_load_445c8c1</a></td>
 <td><code>--chaos delay</code>, Go nodes, Alpine netem image (#613)</td>
 <td><strong>pass</strong>: 271 of 271, 0 errors; window p95 2.6 s, worst 4.0 s during the slow third</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_213020Z_load_ab99d2e/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_213020Z_load_ab99d2e</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_213020Z_load_ab99d2e/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_213020Z_load_ab99d2e</a></td>
 <td><code>--chaos backend</code>, C++ nodes, attached node with nothing loaded not planned</td>
 <td><strong>pass</strong>: 272 of 274, 0 errors, 2 retryable <code>503</code> at the crash moment; p95 14 ms in the outage windows; failover waits 1 (was 45)</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_203513Z_load_f8ad853/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_203513Z_load_f8ad853</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_203513Z_load_f8ad853/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_203513Z_load_f8ad853</a></td>
 <td><code>--chaos partition</code>, Go nodes</td>
 <td><strong>pass</strong> (harness): 252 of 252, 0 errors; 2 requests waited 30 s, dip window 22 requests</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_203846Z_load_f8ad853/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_203846Z_load_f8ad853</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_203846Z_load_f8ad853/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_203846Z_load_f8ad853</a></td>
 <td><code>--chaos partition</code>, Python nodes</td>
 <td><strong>pass</strong> (harness): 252 of 252, 0 errors; 2 requests waited 30 s</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_205604Z_load_e96a2d4/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_205604Z_load_e96a2d4</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_205604Z_load_e96a2d4/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_205604Z_load_e96a2d4</a></td>
 <td><code>--chaos partition</code>, Go nodes, delivery-based acknowledgement timeout</td>
 <td><strong>pass</strong> (harness): unchanged, 30 s (the job was never carried)</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_205946Z_load_e96a2d4/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_205946Z_load_e96a2d4</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_205946Z_load_e96a2d4/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_205946Z_load_e96a2d4</a></td>
 <td><code>--chaos partition</code>, Python nodes, same</td>
 <td><strong>pass</strong> (harness): unchanged, 30 s</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_210745Z_load_a89ef66/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_210745Z_load_a89ef66</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_210745Z_load_a89ef66/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_210745Z_load_a89ef66</a></td>
 <td><code>--chaos partition</code>, Go nodes, silent-after-answer rule</td>
 <td><strong>pass</strong>: 270 of 270, 0 errors; worst request 6.0 s, dip window 42 requests</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_211127Z_load_a89ef66/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_211127Z_load_a89ef66</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_211127Z_load_a89ef66/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_211127Z_load_a89ef66</a></td>
 <td><code>--chaos partition</code>, Python nodes, same</td>
 <td><strong>pass</strong>: 270 of 270, 0 errors; worst request 6.0 s</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_222042Z_load_97e3ba6/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_222042Z_load_97e3ba6</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_222042Z_load_97e3ba6/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_222042Z_load_97e3ba6</a></td>
 <td><code>--chaos delay</code>, Go nodes</td>
 <td><strong>pass</strong>: 271 of 271, 0 errors; 2 requests 3-4 s; node-b got 1 of 88 requests after the delay</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_222418Z_load_97e3ba6/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_222418Z_load_97e3ba6</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_222418Z_load_97e3ba6/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_222418Z_load_97e3ba6</a></td>
 <td><code>--chaos delay</code>, Python nodes</td>
 <td><strong>pass</strong>: 268 of 268, 0 errors; 2 requests 7-8 s; node-b got 0 of 88 after the delay</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_223242Z_load_967e637/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_223242Z_load_967e637</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_223242Z_load_967e637/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_223242Z_load_967e637</a></td>
 <td><code>--chaos delay</code>, Go nodes, fading slow-start penalty</td>
 <td><strong>pass</strong>: 271 of 271, 0 errors; node-b got 21 of 87 after the delay</td>
 </tr>
 <tr>
 <td>2026-11-15</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-15_223627Z_load_967e637/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_223627Z_load_967e637</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-15_223627Z_load_967e637/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-15_223627Z_load_967e637</a></td>
 <td><code>--chaos delay</code>, Python nodes, same</td>
 <td><strong>pass</strong>: 269 of 269, 0 errors; node-b got 35 of 88 after the delay</td>
 </tr>
@@ -633,8 +634,8 @@ above that. The gateway counted each refusal as a node failure, so after three i
 ended; then the cycle repeated (POST <code>/v1/admin/scheduler/explain</code> during the run: both nodes &quot;node is quarantined&quot;).
 Fixed in the Go gateway: a capacity refusal now fails over without a failure count
 (<a href="../features/gateway-scheduler.html">features/gateway-scheduler.md</a> section 2.3).</p>
-<p><strong>What the chaos runs found (2026-11-14).</strong> The first gateway-restart run served nothing after the restart: <code>deploy/compose.yml</code> keeps API keys in memory, so the clients' keys were gone and their 401s tripped the auth-failure lockout. <code>compose.load.yml</code> now keeps keys in <code>GATEWAY_STATE_FILE</code>, as the production gateway file does, and <code>--require-recovery</code> fails a run whose last full window is not served (<a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-14_191031Z_load_22386c2/RUN.md" rel="noopener noreferrer" class="src-link">first run</a>). A crashed backend still stalls the requests a node takes right after the crash for 10 to 30 s; a 5 s bound on the backend connect in the Go node did not change that, so the cause is open (probably several backend calls per job, each waiting while the stopped container's name no longer resolves).</p>
-<p><strong>Backend crash, fixed (2026-11-15).</strong> The cause: on Docker Desktop each lookup of a stopped container's name takes about 4 s before it fails, and a node made several backend calls per job. Every node now has a backend circuit breaker (the first failed call opens it; calls then fail at once and jobs are refused with <code>unavailable</code>). The worst request after the crash is now about 3.4 s in the Rust, C++ and Python nodes and 4.4 s in the Go node: the one lookup that opens the breaker. Two findings followed. (1) Fixed the same day: the TypeScript node stopped answering for about 8 s after the crash (worst request 7.3 s) because its first lookup of the stopped backend's name took 7.95 s to fail, inside the heartbeat cycle. On Docker Desktop such a lookup takes about 4 s or about 8 s in every node language (<a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/commands/%7BRR%7D%7BM1%7D/RUN.md" rel="noopener noreferrer" class="src-link">measured</a>); the node service of <code>deploy/compose.yml</code> now sets <code>dns_opt: [&quot;timeout:1&quot;, &quot;attempts:2&quot;]</code>, which makes it about 2 s, and the worst request is 1.4 s (TypeScript) and 2.4 s (C++). (2) Fixed the same day: when the only other node was at its own job limit, the gateway answered a node fault with 502 (three such answers, all <code>node_attempts=1</code>). A request now waits up to 2 s for a node that is only full (<a href="../features/gateway-scheduler.html">features/gateway-scheduler.md</a> section 2.3), and the C++ and TypeScript reruns had 0 errors. The run notes in HistoryTest carry the details.</p>
+<p><strong>What the chaos runs found (2026-11-14).</strong> The first gateway-restart run served nothing after the restart: <code>deploy/compose.yml</code> keeps API keys in memory, so the clients' keys were gone and their 401s tripped the auth-failure lockout. <code>compose.load.yml</code> now keeps keys in <code>GATEWAY_STATE_FILE</code>, as the production gateway file does, and <code>--require-recovery</code> fails a run whose last full window is not served (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-14_191031Z_load_22386c2/RUN.md" rel="noopener noreferrer" class="src-link">first run</a>). A crashed backend still stalls the requests a node takes right after the crash for 10 to 30 s; a 5 s bound on the backend connect in the Go node did not change that, so the cause is open (probably several backend calls per job, each waiting while the stopped container's name no longer resolves).</p>
+<p><strong>Backend crash, fixed (2026-11-15).</strong> The cause: on Docker Desktop each lookup of a stopped container's name takes about 4 s before it fails, and a node made several backend calls per job. Every node now has a backend circuit breaker (the first failed call opens it; calls then fail at once and jobs are refused with <code>unavailable</code>). The worst request after the crash is now about 3.4 s in the Rust, C++ and Python nodes and 4.4 s in the Go node: the one lookup that opens the breaker. Two findings followed. (1) Fixed the same day: the TypeScript node stopped answering for about 8 s after the crash (worst request 7.3 s) because its first lookup of the stopped backend's name took 7.95 s to fail, inside the heartbeat cycle. On Docker Desktop such a lookup takes about 4 s or about 8 s in every node language (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/commands/%7BRR%7D%7BM1%7D/RUN.md" rel="noopener noreferrer" class="src-link">measured</a>); the node service of <code>deploy/compose.yml</code> now sets <code>dns_opt: [&quot;timeout:1&quot;, &quot;attempts:2&quot;]</code>, which makes it about 2 s, and the worst request is 1.4 s (TypeScript) and 2.4 s (C++). (2) Fixed the same day: when the only other node was at its own job limit, the gateway answered a node fault with 502 (three such answers, all <code>node_attempts=1</code>). A request now waits up to 2 s for a node that is only full (<a href="../features/gateway-scheduler.html">features/gateway-scheduler.md</a> section 2.3), and the C++ and TypeScript reruns had 0 errors. The run notes in HistoryTest carry the details.</p>
 <p><strong>Network partition (2026-11-15).</strong> With <code>--chaos partition</code> every request was still answered, but the two sent to node-b right after it lost its network waited the gateway's whole heartbeat timeout (30 s) before failing over, and two of the four clients were stuck meanwhile, so the dip window served 22 requests instead of 44. node-b's held heartbeat had ended normally just after the disconnect, so the gateway believed it alive. The gateway now takes a node that used instant pickup and does not heartbeat again within <code>GATEWAY_NODE_ACK_TIMEOUT_SEC</code> plus its hold out of routing: the same runs wait 6 s and serve 42 requests in the dip window (<a href="../features/gateway-scheduler.html">features/gateway-scheduler.md</a> section 2.3).</p>
 <p><strong>Slow, lossy link (2026-11-15).</strong> With <code>--chaos delay</code> every request was answered and p95 did not move: the scheduler's latency score moved the work to node-a once node-b's first two requests (3 to 8 s, TCP retransmissions under the loss) had been measured. But after the link recovered node-b got almost nothing (1 and 0 of about 90 requests in the last minute), because its slow measurement was only refreshed by new jobs. The penalty now fades with a 10 s half-life while a node gets no sample, and the same runs give node-b 21 and 35 of about 88 requests in the last minute (<a href="../features/gateway-scheduler.html">features/gateway-scheduler.md</a> section 2.4).</p>
 <p><strong>Latency.</strong> Until 2026-11-14 every good answer from a non-Go node took about 1 s, because those nodes picked jobs up only
@@ -688,19 +689,20 @@ node to free a slot, then gets a retryable 503.</li>
 </table></div>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/commands/load-test.md"><code>docs/commands/load-test.md</code></a> in the P2P-AI repository.</p>
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/commands/licence-review.html"><span>Previous</span>scripts/licencereview.py: per-dependency licence review</a><a class="pager-next" href="../../reference/commands/local-ci.html"><span>Next</span>scripts/localci.py</a></nav>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/commands/load-test.md"><code>docs/commands/load-test.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/commands/license-policy.html"><span>Previous</span>scripts/licensepolicy.py</a><a class="pager-next" href="../../reference/commands/local-ci.html"><span>Next</span>scripts/localci.py</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#purpose">Purpose</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l2"><a href="#options">Options</a></li><li class="toc-l3"><a href="#load_testpy">load_test.py</a></li><li class="toc-l3"><a href="#load-soaksh">load-soak.sh</a></li><li class="toc-l3"><a href="#environment">Environment</a></li><li class="toc-l3"><a href="#exit-codes">Exit codes</a></li><li class="toc-l2"><a href="#how-it-is-secure">How it is secure</a></li><li class="toc-l2"><a href="#examples">Examples</a></li><li class="toc-l2"><a href="#results">Results</a></li><li class="toc-l2"><a href="#limitations">Limitations</a></li><li class="toc-l2"><a href="#troubleshooting">Troubleshooting</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

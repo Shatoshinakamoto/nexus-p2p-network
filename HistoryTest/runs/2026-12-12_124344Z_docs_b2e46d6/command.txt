@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+python scripts/check_api_docs.py

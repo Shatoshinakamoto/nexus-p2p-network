@@ -105,6 +105,8 @@ func TestBadParityListStopsStartAndStatusShowsConfirmed(t *testing.T) {
 	}
 	cfg := DefaultConfig()
 	cfg.AdminKey, cfg.EnrollToken, cfg.SigningKey = adminKey, enroll, signKey
+	// SECURITY: keep tests isolated from production /data paths so non-root runs work (CWE-276).
+	cfg.AttachmentDir, cfg.WorkspaceDir = filepath.Join(dir, "attachments"), filepath.Join(dir, "workspaces")
 	cfg.NexusParityListFile = bad
 	gw := New(cfg)
 	t.Cleanup(gw.Close)

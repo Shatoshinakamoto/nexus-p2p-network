@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Gateways/Go && go vet ./... && go test -count=1 ./... && go test -race -count=1 ./internal/uploads ./internal/gateway -run 'Shared|ReplicaRelay|RelayTrace|RelaySharedVRAM|Upload'

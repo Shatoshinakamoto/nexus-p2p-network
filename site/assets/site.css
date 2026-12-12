@@ -68,7 +68,7 @@ html[data-theme="dark"] .only-light, html[data-theme="light"] .only-dark { displ
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
 .brand:hover { text-decoration: none; }
 .brand-name span { color: var(--muted); font-weight: 500; }
-.logo-mark { width: 26px; height: 26px; fill: none; stroke: var(--accent); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.logo-mark { width: 28px; height: 28px; border-radius: 6px; object-fit: contain; display: block; flex: none; }
 .primary { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .primary::-webkit-scrollbar { display: none; }
 .primary a { color: var(--text-2); padding: 7px 11px; border-radius: 8px; font-size: .93rem; white-space: nowrap; }

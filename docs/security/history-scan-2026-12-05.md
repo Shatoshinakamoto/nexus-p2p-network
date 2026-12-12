@@ -51,6 +51,6 @@ were not part of this scan.
 ## Verify with
 
 ```sh
-git clone https://github.com/Shatoshinakamoto/P2P-AI.git && cd P2P-AI
+git clone https://github.com/Shatoshinakamoto/nexus-p2p-network.git && cd nexus-p2p-network
 gitleaks git --config .gitleaks.toml --redact .
 ```

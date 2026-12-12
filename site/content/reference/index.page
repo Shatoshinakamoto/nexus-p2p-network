@@ -5,7 +5,7 @@ layout: wide
 ---
 # Repository Reference ({{docs.count}} documents)
 
-Every page in this section is rendered directly from the canonical Markdown files living beside the source code in P2P-AI (`{{docs.count}}` allow-listed documents at commit `{{build.commit}}`). Where [Learn](../learn/index.html) explains concepts in plain English first, the Reference preserves every CLI flag, configuration key, protocol field, security control table, and decision record in full.
+Every page in this section is rendered directly from the canonical Markdown files living beside the source code in NEXUS P2P Network (`{{docs.count}}` allow-listed documents at commit `{{build.commit}}`). Where [Learn](../learn/index.html) explains concepts in plain English first, the Reference preserves every CLI flag, configuration key, protocol field, security control table, and decision record in full.
 
 :::plain In plain English
 Browse by documentation group below — **Features**, **Commands**, **Configuration**, **Architecture &amp; Specs**, **Guides**, and **Testing &amp; Evidence** — or jump directly to the build-generated **HTTP API Reference** (`{{routes.total}}` routes), **Environment Variable Index** (`{{env.count}}` variables), or **Roadmap**.

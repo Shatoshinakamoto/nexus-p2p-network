@@ -10,7 +10,7 @@ export default function Landing() {
   return (
     <main className="mx-auto max-w-4xl space-y-10 px-4 py-16">
       <header className="space-y-4 text-center">
-        <h1 className="text-4xl font-bold">P2P AI Network</h1>
+        <h1 className="text-4xl font-bold">NEXUS P2P Network</h1>
         <p className="text-slate-300">Chat with open models served by a community-powered network. Contribute spare compute and help it grow.</p>
         <div className="flex justify-center gap-3">
           <Link href="/login" className="rounded-lg bg-indigo-500 px-4 py-2 font-medium hover:bg-indigo-400">Start chatting</Link>

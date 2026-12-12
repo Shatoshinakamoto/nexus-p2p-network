@@ -238,7 +238,7 @@ and, for a security change, a security log entry. Every test run is archived in 
 
 ```bash
 git clone https://github.com/<you>/P2P-AI.git && cd P2P-AI
-git remote add upstream https://github.com/Shatoshinakamoto/P2P-AI.git
+git remote add upstream https://github.com/Shatoshinakamoto/nexus-p2p-network.git
 git switch -c my-change
 ```
 

@@ -160,7 +160,7 @@ func TestSettingsSharesSurviveRestart(t *testing.T) {
 	}
 	for _, f := range []string{shareID + ".nxe", shareID + ".json"} {
 		fi, err := os.Stat(filepath.Join(dir, f))
-		if err != nil || fi.Mode().Perm()&0o077 != 0 {
+		if err != nil || (!isWindows() && fi.Mode().Perm()&0o077 != 0) { // no Unix mode bits on Windows
 			t.Fatalf("%s: %v %v", f, err, fi)
 		}
 	}

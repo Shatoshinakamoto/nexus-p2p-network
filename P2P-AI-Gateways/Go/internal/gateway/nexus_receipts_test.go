@@ -169,7 +169,7 @@ func TestChatMemoryStore(t *testing.T) {
 	if strings.Contains(string(raw), "Q7-secret") || strings.Contains(string(raw), "metric") {
 		t.Fatal("memory text stored in the clear")
 	}
-	if st, _ := os.Stat(files[0]); st.Mode().Perm() != 0o600 {
+	if st, _ := os.Stat(files[0]); !isWindows() && st.Mode().Perm() != 0o600 { // no Unix mode bits on Windows
 		t.Fatalf("file mode %v", st.Mode().Perm())
 	}
 	// A file copied to another key's name does not open (key id is associated data).

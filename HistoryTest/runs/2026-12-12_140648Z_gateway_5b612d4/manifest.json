@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "27da399b62d7533778584d843111d47b4e4b69608c90a6793ed9f59244763467",
+   "size": 1384
+  },
+  "command.txt": {
+   "sha256": "b77673a8bb4039f977184778bb4ecc187f655d768c55fa75bfb8ab5fb436f538",
+   "size": 135
+  },
+  "environment.md": {
+   "sha256": "139db818d32a89bfea6eba8bcad80dd4653d7bfd6a61d5705acc0a7fa1b616f9",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "861467250df4beee36f4f0182fe0506ac5445d7ee070b6307f03e684f2a4dc84",
+   "size": 1260
+  },
+  "results/summary.txt": {
+   "sha256": "88c13503b853d67ff7f6a687dfe299e303128537549e036dc10714197c261ebc",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "660199c3e745e48bec64c2f5834686789fc92bde4733f6990617d6e0bfbf7038",
+  "run_id": "2026-12-12_140326Z_node-go_17b20d2"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5b612d4e3711fee3f8a0bef84b0289bf42f96eb6",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:06:48Z",
+  "dirty": false,
+  "duration_s": 188.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_140648Z_gateway_5b612d4",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-B-01a after merging main: whole gateway module",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

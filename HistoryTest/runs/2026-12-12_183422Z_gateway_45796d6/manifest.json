@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a89723aa184798d488546e3a5c5aa14f409ac02b83513a4931070b5618dd0396",
+   "size": 1469
+  },
+  "command.txt": {
+   "sha256": "1cc06413e4fd97a3d9fea13ff8731444c7f2a6a9db71360fdacbd985b3eaeaaa",
+   "size": 121
+  },
+  "environment.md": {
+   "sha256": "fd04102c856a79628a7eb84a6c40a45d4cf72cbe820ae7ef5f5df5193f2dce57",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "dd7ed66b36fc5ae6ceae4da36233ec97a3c14231c2b190c8de59504def398c41",
+   "size": 1982
+  },
+  "results/summary.txt": {
+   "sha256": "d000455038090ab1faa9c2bf9e8ac2bf2c3e6e74acbc06d587425b99c563be37",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1c1b22f9428a23e0e96436d7bdc96af2f98778c4eae6b92d8c6d10b54e7a5074",
+  "run_id": "2026-12-12_183420Z_scripts_45796d6"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "45796d6cd72db49bb4e71654a1346d123a6defab",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T18:34:22Z",
+  "dirty": false,
+  "duration_s": 187.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_183422Z_gateway_45796d6",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 21,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway go test ./... after cap estimate template overhead",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

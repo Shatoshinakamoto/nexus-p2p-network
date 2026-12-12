@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing · NEXUS P2P Network</title>
+<meta name="description" content="Run network-isolated security scans against your own code with signed attestations (ADR-063), enable NR-20 agent guardrails, inspect served_model_engine (HX-12), and drive p2pai missions.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing">
+<meta property="og:description" content="Run network-isolated security scans against your own code with signed attestations (ADR-063), enable NR-20 agent guardrails, inspect served_model_engine (HX-12), and drive p2pai missions.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="tutorials">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html">Learn</a><a href="../tutorials/index.html" aria-current="true">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Tutorials <span class="count">1</span></summary><ul><li><a href="../tutorials/index.html">Overview</a></li></ul></details>
+<details class="side-group" open><summary>Getting Started <span class="count">1</span></summary><ul><li><a href="../tutorials/run-segmented-stack.html">Run the Segmented P2P Stack</a></li></ul></details>
+<details class="side-group" open><summary>Web &amp; API Development <span class="count">2</span></summary><ul><li><a href="../tutorials/web-client-hello.html">Build Your First P2P Web Client</a></li><li><a href="../tutorials/streaming-chat-and-models.html">Streaming Chat, Models &amp; Ollama Parity</a></li></ul></details>
+<details class="side-group" open><summary>Operations, C++ &amp; Agents <span class="count">7</span></summary><ul><li><a href="../tutorials/peer-health-and-scheduler-explain.html">Peer Health, Trust Levels &amp; Scheduler Explain</a></li><li><a href="../tutorials/distributed-cpp-and-benchmarks.html">C++20 Distributed Runtime &amp; Benchmarks</a></li><li><a href="../tutorials/workspaces-agents-and-sandbox.html">Workspaces, Drafts, Agent Runs &amp; Sandboxes</a></li><li><a href="../tutorials/multi-upstream-node-and-slots.html">Multi-Upstream Go Node &amp; Slot Arbitration</a></li><li><a href="../tutorials/nexus-engine-and-ide-integration.html">Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a></li><li><a href="../tutorials/offline-security-lab-and-guardrails.html" aria-current="page">Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</a></li><li><a href="../tutorials/federation-accounts-and-nexus-parity.html">Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Operations, C++ &amp; Agents</span><span class="sep">/</span><span>Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</span></p>
+<article class="content prose">
+<h1 id="offline-security-lab-adr-063-guardrails--served-engine-routing">Offline Security Lab (ADR-063), Guardrails &amp; Served-Engine Routing</h1>
+<p>This tutorial covers the newest security and routing capabilities in <strong>NEXUS P2P Network</strong>:</p>
+<ul>
+<li><strong>Offline Security Lab (<code>ADR-063</code>)</strong>: sandbox-only security scans of your <strong>own</strong> code inside a runner with zero external network access.</li>
+<li><strong>Opt-In Agent Guardrails (<code>NR-20</code>)</strong>: policy checks and project licence views for agent runs and foreman loops.</li>
+<li><strong>Served-Engine Attribution (<code>HX-12 / I8a</code>)</strong>: every chat response reports <code>served_model_engine</code>, surfaced in both CLI and <strong><a href="https://nexus-p2p-ide-docs.vercel.app/" rel="noopener noreferrer" class="ext">NEXUS P2P IDE</a></strong>.</li>
+<li><strong>Missions &amp; N6/NR-21 Gateway Extensions</strong>: <code>p2pai mission</code> (<code>G-19</code>), N6 tool shares, node state by <code>peer_id</code>, and <code>.nxm</code> auto plans.</li>
+</ul>
+<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
+<p>Testing your own repository for vulnerabilities should never risk touching someone else's server or leaking source code to the internet. The Offline Security Lab (<code>ADR-063</code>) accepts only code you upload or pin by project version, runs scanners in a sandbox whose only network interface is lab loopback, plants egress canaries to prove nothing escaped, and signs the resulting report.</p>
+</div></aside>
+<h2 id="1-explore-the-visual-lab">1. Explore the Visual Lab</h2>
+<p>Inspect the trust boundaries and licence-routing flow interactively before running commands:</p>
+<ul>
+<li><a href="../lab/licence-routing-and-security-lab.html">Licence Routing &amp; Offline Security Lab</a></li>
+<li><a href="../lab/nexus-engine-lanes-and-fit-routing.html">NEXUS Engine Lanes &amp; Fit Routing</a></li>
+<li><a href="../lab/syncfabric-boards-and-foreman.html">SyncFabric Boards &amp; Foreman Loops</a></li>
+</ul>
+<h2 id="2-submit-an-offline-security-lab-job-adr-063">2. Submit an Offline Security Lab job (<code>ADR-063</code>)</h2>
+<p>The <code>lab</code> sandbox job kind is <strong>off by default</strong> and must be explicitly enabled by the node operator. Targets can only be an uploaded archive or a pinned local project version—arbitrary external URLs or IPs are rejected fail-closed.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># 1. Start a gateway/node with the offline security lab explicitly enabled</span>
+P2PAI_SECURITY_LAB=1 p2p-node --gateway http://127.0.0.1:8090
+
+<span class="hljs-comment"># 2. Submit your own project snapshot for an offline lab scan</span>
+curl -s http://127.0.0.1:8080/v1/sandbox/lab \
+  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
+  -d <span class="hljs-string">&#x27;{
+    &quot;project_version&quot;: &quot;sha256:your-pinned-snapshot&quot;,
+    &quot;profile&quot;: &quot;offline-static-and-loopback&quot;,
+    &quot;attest&quot;: true
+  }&#x27;</span></code></pre></div>
+<p>Each completed lab run verifies that zero egress canary probes escaped and returns a signed attestation tying the report to your exact project snapshot hash.</p>
+<h2 id="3-inspect-served_model_engine-hx-12--i8a--run-a-mission-g-19">3. Inspect <code>served_model_engine</code> (<code>HX-12 / I8a</code>) &amp; run a mission (<code>G-19</code>)</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Chat response now includes served_model_engine identifying the answering backend</span>
+curl -s http://127.0.0.1:8080/v1/chat/completions \
+  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
+  -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
+  -d <span class="hljs-string">&#x27;{
+    &quot;model&quot;: &quot;qwen2.5-0.5b&quot;,
+    &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Summarize our gateway trust tiers.&quot;}]
+  }&#x27;</span> | jq <span class="hljs-string">&#x27;{engine: .served_model_engine, reply: .choices[0].message.content}&#x27;</span>
+
+<span class="hljs-comment"># Run a multi-step goal with opt-in NR-20 guardrails via the CLI</span>
+p2pai mission --gateway http://127.0.0.1:8080 --guardrail strict <span class="hljs-string">&quot;Verify unit tests and report licence compliance&quot;</span></code></pre></div>
+<h2 id="4-pair-with-nexus-engine--nexus-p2p-ide">4. Pair with NEXUS Engine &amp; NEXUS P2P IDE</h2>
+<ul>
+<li><strong><a href="https://nexus-engine-docs-sigma.vercel.app/" rel="noopener noreferrer" class="ext">NEXUS Engine</a></strong>: Serves <code>.nxm</code> and <code>.dbrt</code> models locally behind your P2P node (<code>NR-21</code> <code>.nxm</code> auto plans).</li>
+<li><strong><a href="https://nexus-p2p-ide-docs.vercel.app/" rel="noopener noreferrer" class="ext">NEXUS P2P IDE</a></strong>: Displays the <code>served_model_engine</code> badge on every chat turn in both the Tauri desktop workbench and the VS Code companion extension.</li>
+</ul>
+<aside class="callout secure"><p class="callout-title">Security invariants (ADR-063 &amp; NR-20)</p><div class="callout-body">
+<ul>
+<li><strong>Zero external egress</strong>: Lab runners have no external network routes—only lab loopback, verified by egress canaries (<code>CWE-918</code>).</li>
+<li><strong>Own-code targets only</strong>: External hosts/URLs are rejected; targets must be uploaded or referenced by verified project version.</li>
+<li><strong>Licence compliance</strong>: Optional third-party scanners with copyleft licences (such as AGPL-3.0 upstream tools like ARTEX) remain isolated out-of-process with clear licence attribution—never linked into Apache-2.0 binaries.</li>
+</ul>
+</div></aside>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/nexus-engine-and-ide-integration.html"><span>Previous</span>Connecting NEXUS Engine, P2P Network &amp; NEXUS P2P IDE</a><a class="pager-next" href="../tutorials/federation-accounts-and-nexus-parity.html"><span>Next</span>Federation Hub, Universal Accounts &amp; NEXUS Parity Gate</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-explore-the-visual-lab">1. Explore the Visual Lab</a></li><li class="toc-l2"><a href="#2-submit-an-offline-security-lab-job-adr-063">2. Submit an Offline Security Lab job (ADR-063)</a></li><li class="toc-l2"><a href="#3-inspect-served_model_engine-hx-12--i8a--run-a-mission-g-19">3. Inspect served_model_engine (HX-12 / I8a) &amp; run a mission (G-19)</a></li><li class="toc-l2"><a href="#4-pair-with-nexus-engine--nexus-p2p-ide">4. Pair with NEXUS Engine &amp; NEXUS P2P IDE</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

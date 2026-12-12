@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HTTP API Reference · P2P-AI</title>
+<title>HTTP API Reference · NEXUS P2P Network</title>
 <meta name="description" content="Complete HTTP API reference extracted directly from the P2P-AI Go source code — Go Gateway (:8080 / :8090), Universal Accounts service (p2p-accounts), and Federation Hub — with auth rules, RBAC roles, streaming formats, and loopback quickstarts.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="HTTP API Reference">
 <meta property="og:description" content="Complete HTTP API reference extracted directly from the P2P-AI Go source code — Go Gateway (:8080 / :8090), Universal Accounts service (p2p-accounts), and Federation Hub — with auth rules, RBAC roles, streaming formats, and loopback quickstarts.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/theme.js"></script>
 </head>
@@ -18,13 +19,13 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../api/index.html" aria-current="true">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html" aria-current="true">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
@@ -35,17 +36,17 @@
 <button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
 <p class="crumbs"><a href="../api/index.html">API</a></p>
 <article class="content prose">
-<h1 id="http-api-reference-228-go-routes">HTTP API Reference (228 Go routes)</h1>
-<p>Every route listed across this section is extracted straight from the canonical Go routers in <code>P2P-AI-Gateways/Go</code> at build time: <strong>176</strong> Go Gateway routes, <strong>31</strong> Universal Accounts routes (<code>p2p-accounts</code>), and <strong>21</strong> Federation Hub routes at commit <code>ee83d376</code>.</p>
+<h1 id="http-api-reference-252-go-routes">HTTP API Reference (252 Go routes)</h1>
+<p>Every route listed across this section is extracted straight from the canonical Go routers in <code>P2P-AI-Gateways/Go</code> at build time: <strong>198</strong> Go Gateway routes, <strong>31</strong> Universal Accounts routes (<code>p2p-accounts</code>), and <strong>23</strong> Federation Hub routes at commit <code>35372428</code>.</p>
 <aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>An HTTP API is the contract your apps, browsers, SDKs, and curl scripts use to talk to P2P-AI. Point any OpenAI library at <code>http://127.0.0.1:8080/v1</code> or any Ollama tool at <code>http://127.0.0.1:8080</code>, authenticate with a least-privilege Bearer API key (or a 5-minute Universal Accounts JWT), and the Go gateway handles trust checks, quotas, VRAM scheduling, and signed node dispatch automatically.</p>
+<p>An HTTP API is the contract your apps, browsers, SDKs, and curl scripts use to talk to NEXUS P2P Network. Point any OpenAI library at <code>http://127.0.0.1:8080/v1</code> or any Ollama tool at <code>http://127.0.0.1:8080</code>, authenticate with a least-privilege Bearer API key (or a 5-minute Universal Accounts JWT), and the Go gateway handles trust checks, quotas, VRAM scheduling, and signed node dispatch automatically.</p>
 </div></aside>
 <h2 id="services-extracted-from-the-go-source">Services extracted from the Go source</h2>
-<div class="table-wrap"><table class="fields"><thead><tr><th>Service</th><th>Default Loopback</th><th>Routes</th><th>Admin / Mgmt</th><th>Primary Go Router</th></tr></thead><tbody><tr><td><a href="gateway.html"><strong>Gateway</strong></a></td><td><code>http://127.0.0.1:8080</code></td><td class="num"><strong>176</strong></td><td class="num">35</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Gateways/Go/internal/gateway/server.go"><code>P2P-AI-Gateways/Go/internal/gateway/server.go</code></a></td></tr><tr><td><a href="accounts.html"><strong>Accounts</strong></a></td><td><code>http://127.0.0.1:8081</code></td><td class="num"><strong>31</strong></td><td class="num">8</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Gateways/Go/internal/accounts/server.go"><code>P2P-AI-Gateways/Go/internal/accounts/server.go</code></a></td></tr><tr><td><a href="federation.html"><strong>Federation Hub</strong></a></td><td><code>http://127.0.0.1:8082</code></td><td class="num"><strong>21</strong></td><td class="num">13</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Gateways/Go/internal/gateway/federation_hub.go"><code>P2P-AI-Gateways/Go/internal/gateway/federation_hub.go</code></a></td></tr><tr class="total"><td colspan="2"><strong>Total extracted Go HTTP routes</strong></td><td class="num"><strong>228</strong></td><td class="num">56</td><td>Parsed directly at build time</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="fields"><thead><tr><th>Service</th><th>Default Loopback</th><th>Routes</th><th>Admin / Mgmt</th><th>Primary Go Router</th></tr></thead><tbody><tr><td><a href="gateway.html"><strong>Gateway</strong></a></td><td><code>http://127.0.0.1:8080</code></td><td class="num"><strong>198</strong></td><td class="num">42</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/server.go"><code>P2P-AI-Gateways/Go/internal/gateway/server.go</code></a></td></tr><tr><td><a href="accounts.html"><strong>Accounts</strong></a></td><td><code>http://127.0.0.1:8081</code></td><td class="num"><strong>31</strong></td><td class="num">8</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/accounts/server.go"><code>P2P-AI-Gateways/Go/internal/accounts/server.go</code></a></td></tr><tr><td><a href="federation.html"><strong>Federation Hub</strong></a></td><td><code>http://127.0.0.1:8082</code></td><td class="num"><strong>23</strong></td><td class="num">13</td><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/federation_hub.go"><code>P2P-AI-Gateways/Go/internal/gateway/federation_hub.go</code></a></td></tr><tr class="total"><td colspan="2"><strong>Total extracted Go HTTP routes</strong></td><td class="num"><strong>252</strong></td><td class="num">63</td><td>Parsed directly at build time</td></tr></tbody></table></div>
 <div class="cards">
-<p><a class="card" href="gateway.html"><span class="card-kicker">:8080 / :8090 · 176 routes</span><span class="card-title">Go Gateway API</span><span class="card-text">OpenAI and Ollama inference, live model catalog, embeddings, node port attachment, scheduler explain, projects, drafts, uploads, agent runs, sandboxes, and remote MCP.</span></a>
+<p><a class="card" href="gateway.html"><span class="card-kicker">:8080 / :8090 · 198 routes</span><span class="card-title">Go Gateway API</span><span class="card-text">OpenAI and Ollama inference, live model catalog, embeddings, node port attachment, scheduler explain, projects, drafts, uploads, agent runs, sandboxes, and remote MCP.</span></a>
 <a class="card" href="accounts.html"><span class="card-kicker">:8443 · 31 routes</span><span class="card-title">Universal Accounts API</span><span class="card-text">OAuth 2.0 Authorization Code + PKCE (S256), WebAuthn Passkeys, TOTP MFA, rotating refresh tokens, pairwise EdDSA JWTs, and hub audience sync.</span></a>
-<a class="card" href="federation.html"><span class="card-kicker">Hub Listener · 21 routes</span><span class="card-title">Federation Hub API</span><span class="card-text">Member gateway enrollment, approval, heartbeat capacity, signed fed_infer, named clusters, weighted rendezvous placement, and monitor-role views.</span></a></p>
+<a class="card" href="federation.html"><span class="card-kicker">Hub Listener · 23 routes</span><span class="card-title">Federation Hub API</span><span class="card-text">Member gateway enrollment, approval, heartbeat capacity, signed fed_infer, named clusters, weighted rendezvous placement, and monitor-role views.</span></a></p>
 </div>
 <h2 id="authentication-rbac--trust-conventions">Authentication, RBAC &amp; trust conventions</h2>
 <div class="table-wrap"><table>
@@ -167,12 +168,13 @@
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

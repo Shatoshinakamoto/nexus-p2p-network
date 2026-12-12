@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running unittests src/main.rs (target/debug/deps/p2p_codexbox_linux-afed1bee2b9b04f7)
+
+running 15 tests
+test bwrap::tests::versions ... ok
+test bwrap::tests::bundled_places ... ok
+test cli::tests::path_rules ... ok
+test cli::tests::versions ... ok
+test linux::tests::job_args_stay_after_the_separator ... ok
+test bwrap::tests::refuses_a_bundled_copy_and_an_untrusted_path ... ok
+test linux::tests::profile_is_restricted_and_parsed_by_codex ... ok
+test spec::tests::caps_read_roots ... ok
+test spec::tests::needs_workspace_and_absolute_program ... ok
+test spec::tests::parses_a_full_line ... ok
+test spec::tests::refuses_path_tricks ... ok
+test spec::tests::refuses_unknown_repeated_and_out_of_range ... ok
+test tests::owner_options_only_in_front ... ok
+test tests::codex_stage_needs_a_restricted_profile ... ok
+test cli::tests::group_writable_and_workspace_refused ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s

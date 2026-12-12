@@ -1,0 +1,25 @@
+---
+title: Screenshots
+description: Live captures of NEXUS P2P Network web console, NEXUS P2P Desktop setup app, and NEXUS P2P IDE running against live Go gateway and compute nodes.
+layout: wide
+---
+# Screenshots ({{screenshots.count}} real captures)
+
+:::plain About these captures
+Every screenshot below was captured against live local binaries (Go gateway, outbound Go node, NEXUS runtime, and Monaco workspace) with mock modes off. No simulated or fabricated responses are shown.
+:::
+
+## Web Console
+
+```gen gallery group=web
+```
+
+## Desktop Setup App
+
+```gen gallery group=desktop
+```
+
+## NEXUS P2P IDE
+
+```gen gallery group=ide
+```

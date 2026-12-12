@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P2P-AI — Project Status &amp; Handoff Log · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>P2P-AI — Project Status &amp; Handoff Log · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="P2P-AI — Project Status &amp; Handoff Log">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (31)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -69,7 +70,7 @@ check against Compose).</p>
 <td>STATIC</td>
 <td>cloud runner</td>
 <td><code>python3 scripts/check_api_docs.py</code></td>
-<td>PASS after the fix: 372 routes, 0 missing (13 missing before); checker tests 26 passed. <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/HistoryTest/runs/2026-11-21_161833Z_docs_390e707/RUN.md" rel="noopener noreferrer" class="src-link">Run</a></td>
+<td>PASS after the fix: 372 routes, 0 missing (13 missing before); checker tests 26 passed. <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-21_161833Z_docs_390e707/RUN.md" rel="noopener noreferrer" class="src-link">Run</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -122,7 +123,7 @@ check against Compose).</p>
 <li>Open pull requests that threads started after this round (#85, #86, #89, #90) and the Dependabot updates (#61, #62, #88) are not part of it.</li>
 </ul>
 <h2 id="2026-11-07-main-repaired-first-passing-real-ollama-docker-run-gateway-accepts-nodes-directly">2026-11-07 Main repaired, first passing real-Ollama Docker run, gateway accepts nodes directly</h2>
-<p>Branch <code>claude/project-thread-b9d20m</code>, <a href="https://github.com/Shatoshinakamoto/P2P-AI/pull/37" rel="noopener noreferrer" class="ext">PR #37</a>, merged 2026-11-08 01:58 UTC (<code>72c1954</code>); before that, <code>main</code> at <code>584a8e3</code> did not build.</p>
+<p>Branch <code>claude/project-thread-b9d20m</code>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/pull/37" rel="noopener noreferrer" class="ext">PR #37</a>, merged 2026-11-08 01:58 UTC (<code>72c1954</code>); before that, <code>main</code> at <code>584a8e3</code> did not build.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -202,13 +203,13 @@ check against Compose).</p>
 <li>Added Go tests for custom-CA Ollama HTTPS, rejection of an unknown CA, redirect non-following, malformed TLS combinations, independent provider TLS config, gateway redirect rejection and P2P-only configuration. Added the new field to the shared node example and NODE-SPEC documentation.</li>
 <li>Fixed a Go node executor gap: <code>max_prompt_bytes</code> previously did not count chat <code>messages</code>, and prompt/file attachments were assigned to <code>prompt</code> even when Ollama <code>/api/chat</code> ignores that field. The executor now counts messages/tools plus inflated files and attaches additional context to the last user turn without discarding conversation history. Focused regression tests added; CI execution pending.</li>
 <li>Added Go gateway <code>GATEWAY_P2P_ONLY</code>: when enabled, startup refuses any non-empty <code>GATEWAY_OLLAMA_URL</code>. The root Compose gateway enables it; <code>docker-compose.direct.yml</code> explicitly disables it for the legacy compatibility profile. The gateway SPEC documents this guard.</li>
-<li><strong>Validation status:</strong> source and tests are committed, but no test command has been run locally in this session. <a href="https://github.com/Shatoshinakamoto/P2P-AI/pull/36" rel="noopener noreferrer" class="ext">PR #36</a> is open and ready for review; the GitHub workflow-run and commit-status queries currently return no runs/checks. Do not claim CI passes. Real Ollama, Docker, Windows and Linux runtime validation remain outstanding. No production-ready claim is made.</li>
+<li><strong>Validation status:</strong> source and tests are committed, but no test command has been run locally in this session. <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/pull/36" rel="noopener noreferrer" class="ext">PR #36</a> is open and ready for review; the GitHub workflow-run and commit-status queries currently return no runs/checks. Do not claim CI passes. Real Ollama, Docker, Windows and Linux runtime validation remain outstanding. No production-ready claim is made.</li>
 <li>Immediate next Go gaps: unify the native NODE-SPEC and gateway SPEC contracts or formalize the bridge; add correlation/trace attribution across gateway → bridge → node → Ollama; prove multi-node scheduling, no-fallback behavior, and failure/restart semantics.</li>
 </ul>
 <h2 id="2026-11-04-follow-up-after-pr-34-merge">2026-11-04 follow-up after PR #34 merge</h2>
 <ul>
 <li>PR #33 (P2P-only gateway routing and Docker isolation) and PR #34 (authenticated web outage smoke, stricter language-matrix peer assertions, runner/secret cleanup, and network membership checks) are merged into <code>main</code>.</li>
-<li>Current follow-up: <a href="https://github.com/Shatoshinakamoto/P2P-AI/pull/35" rel="noopener noreferrer" class="ext">PR #35</a> fixes a defect in Docker network-name normalization and adds focused unit tests to CI.</li>
+<li>Current follow-up: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/pull/35" rel="noopener noreferrer" class="ext">PR #35</a> fixes a defect in Docker network-name normalization and adds focused unit tests to CI.</li>
 <li>The network-name fix has source-level coverage only at this point. No Docker Engine run, real Ollama inference, network reachability probe, Windows ACL runtime test, or Linux/Windows acceptance result is claimed. The P2P path remains a release blocker until those runs pass and their logs are recorded.</li>
 </ul>
 <p><strong>Last updated:</strong> 2026-11-07 (see the first section). Previous: 2026-11-04 (PR #34 merged; PR #35 fixes Docker network-name assertions)
@@ -334,7 +335,7 @@ check against Compose).</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Key integration finding:</strong> gateways and nodes spoke different wire protocols (gateway: <code>/v1/nodes/register</code> + inbound <code>/api/chat</code> with HMAC; node: outbound-only NODE-SPEC <code>/v1/node/*</code> with Ed25519-signed commands). Fixed by the new <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Gateways/NodeBridge/README.md" rel="noopener noreferrer" class="src-link">P2P-AI-Gateways/NodeBridge</a>, which translates between them. E2E checks: auth (401/403), OpenAI + Ollama endpoints (stream and non-stream), client-executed tool call + result round-trip, usage metering, monthly token cap → 429, per-key rate limit → 429, job status with byte counters.</p>
+<p><strong>Key integration finding:</strong> gateways and nodes spoke different wire protocols (gateway: <code>/v1/nodes/register</code> + inbound <code>/api/chat</code> with HMAC; node: outbound-only NODE-SPEC <code>/v1/node/*</code> with Ed25519-signed commands). Fixed by the new <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/NodeBridge/README.md" rel="noopener noreferrer" class="src-link">P2P-AI-Gateways/NodeBridge</a>, which translates between them. E2E checks: auth (401/403), OpenAI + Ollama endpoints (stream and non-stream), client-executed tool call + result round-trip, usage metering, monthly token cap → 429, per-key rate limit → 429, job status with byte counters.</p>
 <p><strong>Not yet verified / gaps:</strong> 4th-cluster <em>sharded</em> inference is not bridged (the live 4th-cluster e2e proves gateway routing, final synthesis and compression only; real sharding is the C++ runtime <code>smoke_two_stage</code>); GPU backends (NVIDIA CUDA, AMD ROCm/HIP, Vulkan, Metal) are not integrated into the runtime (inference is delegated to Ollama, which itself supports CUDA/ROCm/Vulkan/Metal); AMD/Intel/Apple GPU detection is verified with <strong>mocked</strong> <code>rocm-smi</code>/WMI output only (no AMD hardware here; <code>amd-smi</code> and DXGI not implemented; WMI AdapterRAM caps at 4 GiB); mTLS unverified (no MinGW OpenSSL); Rust gateway has no native TLS; C++ node is plain HTTP on Windows builds (https/mTLS/pin on Linux/macOS since 2026-11-02); Docker/compose unverified; NodeBridge is single-process/in-memory; web gateway mode uses one <code>web-service</code> gateway key and the Python gateway does not stream lower-tier pre-stage progress; nodes need models pre-loaded in Ollama (or <code>BRIDGE_MODEL_DIGESTS</code>).</p>
 <p><strong>Follow-up validation (live, real granite4:3b):</strong> <code>scripts\e2e-tiers.ps1 -Gateways python,go -Web</code> → 14/14 tier checks per gateway (3-tier climb, 4th distributed cluster, compression between tiers, final synthesis vs original prompt) and 3/3 Playwright tests against the live gateway-wired web (admin cluster/peer views, chat with stage/ETA, OpenAI+Ollama APIs, client-executed tool call, usage caps). NodeBridge: 15 pytest pass. Vendor-neutral GPU: detection (NVIDIA/AMD/WMI/Apple, <code>driver</code> + <code>backend</code> fields) with mocked-output unit tests in Python, TS, Go, Rust, C++; runtime <code>BackendKind</code> test; bridge forwards <code>accelerator</code>; NODE-SPEC §8 updated.</p>
 <h2 id="component-status-audit-pass-3-2026-11-01-main--4afc793">Component status (audit pass 3, 2026-11-01, <code>main</code> @ <code>4afc793</code>)</h2>
@@ -395,7 +396,7 @@ check against Compose).</p>
 </tbody>
 </table></div>
 <h2 id="documentation-set-this-pass">Documentation set (this pass)</h2>
-<p><a href="universal-architecture.html">universal-architecture</a> · <a href="glossary.html">glossary</a> · <a href="protocol-and-api.html">protocol-and-api</a> · <a href="security-model.html">security-model</a> · <a href="build-matrix.html">build-matrix</a> · <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/tutorials-quickstart.md" rel="noopener noreferrer" class="src-link">tutorials-quickstart</a> · <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/gui-roadmap.md" rel="noopener noreferrer" class="src-link">gui-roadmap</a> · <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/language-roadmap.md" rel="noopener noreferrer" class="src-link">language-roadmap</a> · <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/latency-roadmap.md" rel="noopener noreferrer" class="src-link">latency-roadmap</a> · <a href="production-readiness.html">production-readiness</a> · <a href="requirements-traceability.html">traceability</a>. Compression design: <a href="../features/compression.html">docs/features/compression.md</a>.</p>
+<p><a href="universal-architecture.html">universal-architecture</a> · <a href="glossary.html">glossary</a> · <a href="protocol-and-api.html">protocol-and-api</a> · <a href="security-model.html">security-model</a> · <a href="build-matrix.html">build-matrix</a> · <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/tutorials-quickstart.md" rel="noopener noreferrer" class="src-link">tutorials-quickstart</a> · <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/gui-roadmap.md" rel="noopener noreferrer" class="src-link">gui-roadmap</a> · <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/language-roadmap.md" rel="noopener noreferrer" class="src-link">language-roadmap</a> · <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/latency-roadmap.md" rel="noopener noreferrer" class="src-link">latency-roadmap</a> · <a href="production-readiness.html">production-readiness</a> · <a href="requirements-traceability.html">traceability</a>. Compression design: <a href="../features/compression.html">docs/features/compression.md</a>.</p>
 <h2 id="known-documentation-caveats">Known documentation caveats</h2>
 <ul>
 <li>Older docs (<code>architecture.md</code>, <code>network-api.md</code>, <code>api-reference.md</code>, <code>API_SPECIFICATION.md</code>) may describe planned behaviour as if built; <a href="protocol-and-api.html">protocol-and-api.md</a> and the traceability matrix are authoritative.</li>
@@ -421,19 +422,20 @@ check against Compose).</p>
 </ul>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/STATUS.md"><code>STATUS.md</code></a> in the P2P-AI repository.</p>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/STATUS.md"><code>STATUS.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/project/production-readiness.html"><span>Previous</span>Production Readiness</a><a class="pager-next" href="../../reference/project/protocol-and-api.html"><span>Next</span>Protocol &amp; API Overview</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#2026-11-21-status-refresh-before-finishing-the-roadmap">2026-11-21 Status refresh before finishing the roadmap</a></li><li class="toc-l2"><a href="#2026-11-17-go-is-the-only-gateway-adr-031">2026-11-17 Go is the only gateway (ADR-031)</a></li><li class="toc-l2"><a href="#2026-11-09-all-open-thread-pull-requests-merged-main-audited">2026-11-09 All open thread pull requests merged; main audited</a></li><li class="toc-l2"><a href="#2026-11-07-main-repaired-first-passing-real-ollama-docker-run-gateway-accepts-nodes-directly">2026-11-07 Main repaired, first passing real-Ollama Docker run, gateway accepts nodes directly</a></li><li class="toc-l2"><a href="#2026-11-04-go-file-agent-and-hermes-requirements-baseline">2026-11-04 Go file, agent and Hermes requirements baseline</a></li><li class="toc-l2"><a href="#2026-11-04-go-first-reference-implementation-sprint">2026-11-04 Go-first reference implementation sprint</a></li><li class="toc-l2"><a href="#2026-11-04-follow-up-after-pr-34-merge">2026-11-04 follow-up after PR #34 merge</a></li><li class="toc-l2"><a href="#2026-11-04-p2p-node-integration-work--code-added-runtime-validation-pending">2026-11-04 P2P node integration work — code added, runtime validation pending</a></li><li class="toc-l2"><a href="#integration-validation-2026-11-01-windows-host--current-truth">Integration validation (2026-11-01, Windows host) — current truth</a></li><li class="toc-l2"><a href="#component-status-audit-pass-3-2026-11-01-main--4afc793">Component status (audit pass 3, 2026-11-01, main @ 4afc793)</a></li><li class="toc-l2"><a href="#documentation-set-this-pass">Documentation set (this pass)</a></li><li class="toc-l2"><a href="#known-documentation-caveats">Known documentation caveats</a></li><li class="toc-l2"><a href="#handoff-log">Handoff log</a></li><li class="toc-l2"><a href="#release-gate-run--2026-11-01-main--00f7b08-windows-host">Release gate run — 2026-11-01 (main @ 00f7b08, Windows host)</a></li><li class="toc-l3"><a href="#github-ci-status-on-pr-13-2026-11-01-run-41321839297-on-ac386e3">GitHub CI status on PR #13 (2026-11-01, run 41321839297 on ac386e3)</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

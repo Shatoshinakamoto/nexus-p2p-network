@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "P2P-AI",
+  "productName": "NEXUS P2P",
   "version": "0.1.0",
   "identifier": "org.p2p-ai.desktop",
   "build": {
@@ -13,7 +13,7 @@
     "withGlobalTauri": false,
     "windows": [
       {
-        "title": "P2P-AI",
+        "title": "NEXUS P2P",
         "width": 1200,
         "height": 820,
         "resizable": true,
@@ -37,12 +37,12 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "publisher": "P2P-AI",
+    "publisher": "NEXUS P2P Network",
     "copyright": "Copyright 2026 Johnathan Edward Brown. Licensed under the Apache License 2.0.",
     "category": "Utility",
-    "shortDescription": "Set up and run P2P-AI nodes and gateways",
-    "longDescription": "The P2P-AI desktop app sets up the volunteer Docker stack, joins nodes to gateways and runs gateway admin tasks.",
-    "homepage": "https://github.com/Shatoshinakamoto/P2P-AI",
+    "shortDescription": "Set up and run NEXUS P2P Network nodes and gateways",
+    "longDescription": "The NEXUS P2P desktop app sets up the volunteer Docker stack, joins nodes to gateways and runs gateway admin tasks.",
+    "homepage": "https://github.com/Shatoshinakamoto/nexus-p2p-network",
     "license": "Apache-2.0",
     "licenseFile": "../../../LICENSE",
     "resources": {

@@ -1,0 +1,48 @@
+{
+  "apps": [
+    "ed"
+  ],
+  "created_at": 1796804889982,
+  "merkle_root": "8b42d1a0f236d8392dcd50440220e98504a41cf4cc6b6d62d7cdb1bc33ee276a",
+  "present": [
+    "atlas",
+    "skills"
+  ],
+  "publisher": "c944355ea35fa624adce7a0fb73447f3fd686168d37a7d33d10d57e1d4f4d19a",
+  "segments": [
+    {
+      "bytes": 829,
+      "name": "atlas",
+      "sha256": "4c31ea1dccac82caa3f6ff8139536cf5ddbc6ae5181fbafe3a17559de1d86982"
+    },
+    {
+      "bytes": 757,
+      "name": "skills",
+      "sha256": "0585b1da11558409d8d9e2a6b98b1ec02b0352551cb826bc7e1414097410d5d5"
+    }
+  ]
+}
+{
+  "apps": [
+    "ed"
+  ],
+  "created_at": 1796804889982,
+  "merkle_root": "8b42d1a0f236d8392dcd50440220e98504a41cf4cc6b6d62d7cdb1bc33ee276a",
+  "present": [
+    "skills"
+  ],
+  "publisher": "c944355ea35fa624adce7a0fb73447f3fd686168d37a7d33d10d57e1d4f4d19a",
+  "segments": [
+    {
+      "bytes": 829,
+      "name": "atlas",
+      "sha256": "4c31ea1dccac82caa3f6ff8139536cf5ddbc6ae5181fbafe3a17559de1d86982"
+    },
+    {
+      "bytes": 757,
+      "name": "skills",
+      "sha256": "0585b1da11558409d8d9e2a6b98b1ec02b0352551cb826bc7e1414097410d5d5"
+    }
+  ]
+}
+BOTH_VERIFIED

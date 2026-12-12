@@ -1,0 +1,791 @@
+package gateway
+
+// embodied_commons.go -- the skill and atlas commons of the embodied P2P-AI network (rows EMB-40, EMB-41, EMB-42
+// of docs/roadmap/EMBODIED-NETWORK-PLAN.md; feature page docs/features/embodied-commons.md). Opt-in:
+// GATEWAY_EMBODIED_COMMONS=on (off by default; off = every route answers 404).
+//
+// Purpose: a NEXUS node that learned how an app's screens connect (screen atlas) and which routes work (skills)
+// exports that as a signed pack (`nexus-embodb pack-export`, format nexus-embodb-pack-v1). Publishing it here lets
+// every other node of the network fetch it and plan/replay in that app without exploring it first. Nodes report
+// how often a pack's skills replayed and failed (counts only); good packs rise, and when many nodes see a pack fail
+// right after an app update the commons lists an early warning so others switch to fallbacks first.
+//
+//	POST   /v1/embodied/packs                 {pack, app_version}             publish (201; 200 when already held)
+//	GET    /v1/embodied/packs?app=&publisher=&limit=                          list summaries, best score first
+//	GET    /v1/embodied/packs/{id}                                            one summary
+//	GET    /v1/embodied/packs/{id}/pack[?segments=skills]                     the verified pack (optionally a subset)
+//	DELETE /v1/embodied/packs/{id}                                            uploader or admin
+//	POST   /v1/embodied/packs/{id}/replays    {app_version, ok, fail}         one vote per key and app version
+//	GET    /v1/embodied/warnings?app=                                         app-update early warnings (k reporters)
+//
+// Inputs / trust boundaries: pack bytes and replay counts come from any key holder (untrusted). The pack's
+// signature proves its publisher; nothing proves its routes are right. The commons stores and serves packs but
+// NEVER decides trust for a node: `nexus-embodb pack-import` still imports only from keys its owner listed and
+// checks every step against the live screen (plan rule ENW-R4).
+//
+// Security controls:
+//   - Opt-in, deny by default (NIST CM-7): routes 404 unless GATEWAY_EMBODIED_COMMONS=on; every route needs a key.
+//   - Authenticity and integrity (CWE-345, CWE-347, NIST SI-7): every pack passes embodiedpack.Parse (Ed25519 over
+//     the exact head, canonical head, Merkle root, every segment's length and SHA-256) before it is stored, again
+//     when it is loaded from disk, and the served copy is re-encoded from the verified values.
+//   - Privacy (CWE-200, CWE-359, plan rule ENW-R3): packs carry structure only (no screen or typed text exists in
+//     the format); replay reports are counts; reporter key ids are never shown; a warning needs at least k distinct
+//     reporters (GATEWAY_EMBODIED_WARN_K, default 5, minimum 3).
+//   - Vote integrity (CWE-294 replay, Sybil): one vote per key per pack and app version, the latest replaces the
+//     earlier one (resending cannot inflate); a key that uploaded any pack of a publisher key cannot vote on that
+//     publisher's packs; score is the Wilson lower bound, so a handful of votes is worth little.
+//   - Resource limits (CWE-400, CWE-770, plan rule ENW-R6): 8 MiB per pack, 32 packs per key, 2,048 packs and
+//     512 MiB per gateway, 32 app versions and 4,096 votes per pack, one publish per key per 5 s, 120 votes per key
+//     per hour; body read with a hard cap before parsing.
+//   - Storage (CWE-732, CWE-367, CWE-636): with GATEWAY_EMBODIED_COMMONS_DIR the packs and the index are written
+//     atomically and owner-only; an unreadable or tampered file stops start-up instead of starting empty.
+//   - Logging (CWE-117, CWE-532, NIST AU-2/AU-3): key id, pack id, sizes and fixed words only; never pack content.
+//   - Output (CWE-79): JSON only, nosniff (server.send); the pack download is application/json with
+//     Content-Disposition: attachment.
+//
+// Dependencies: Go standard library; the node module's embodiedpack package (pack verifier, shared with nodes).
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"math"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack"
+)
+
+const (
+	commonsMaxPackBytes  = 8 << 20   // per pack (the format allows 64 MiB; a commons serves many)
+	commonsMaxPacksKey   = 32        // packs per uploader key
+	commonsMaxPacks      = 2048      // packs per gateway
+	commonsMaxTotalBytes = 512 << 20 // pack bytes per gateway
+	commonsMaxVersions   = 32        // app versions voted on per pack
+	commonsMaxVotesPack  = 4096      // votes per pack
+	commonsMaxCount      = 1000      // ok / fail counts per report
+	commonsVotesPerHour  = 120       // replay reports per key per hour
+	commonsPublishGap    = 5 * time.Second
+	commonsListMax       = 200
+	commonsIndexFile     = "index.json"
+	commonsMaxIndexBytes = 64 << 20
+	commonsWilsonZ       = 1.96
+)
+
+var (
+	commonsPathRe    = regexp.MustCompile(`^/v1/embodied/packs/(pk_[0-9a-f]{32})(/pack|/replays)?$`)
+	commonsVersionRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._+-]{0,39}$`)
+	commonsAppRe     = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,64}$`)
+	commonsHex64Re   = regexp.MustCompile(`^[0-9a-f]{64}$`)
+)
+
+// embodiedCommonsOn reports whether the commons is switched on.
+func (f FabricConfig) embodiedCommonsOn() bool { return f.EmbodiedCommons == "on" }
+
+// isEmbodiedRoute reports whether p is a commons route.
+func isEmbodiedRoute(p string) bool {
+	return p == "/v1/embodied/packs" || p == "/v1/embodied/warnings" || p == "/v1/embodied/gaps" || p == "/v1/embodied/consensus" ||
+		strings.HasPrefix(p, "/v1/embodied/packs/")
+}
+
+// commonsPack is one stored pack. Uploader is a key id: shown only to that key and to admins.
+type commonsPack struct {
+	ID         string   `json:"id"`
+	Publisher  string   `json:"publisher"`
+	Apps       []string `json:"apps"`
+	AppVersion string   `json:"app_version"`
+	CreatedAt  int64    `json:"created_at"`
+	Bytes      int      `json:"bytes"`
+	Segments   []string `json:"segments"`
+	Uploader   string   `json:"uploader"`
+	AddedAt    int64    `json:"added_at"`
+	// AppFPs are the v2 head's app version fingerprints (ENW-11), copied for listing and the fp filter.
+	AppFPs []embodiedpack.AppFP `json:"app_fps,omitempty"`
+	raw    []byte
+	// cons are the pack's skills and recipes reduced to comparable step lists (ENW-3/EMB-45, embodied_consensus.go).
+	cons []consItem
+}
+
+// commonsVote is one key's latest report for one pack and app version. ok is the vote: more successes than
+// failures in that report.
+type commonsVote struct {
+	Pack    string `json:"pack"`
+	Key     string `json:"key"`
+	Version string `json:"version"`
+	OK      bool   `json:"ok"`
+}
+
+type voteKey struct{ key, version string }
+
+// embodiedCommons is the store. All fields are guarded by mu.
+type embodiedCommons struct {
+	mu         sync.Mutex
+	dir        string
+	warnK      int
+	packs      map[string]*commonsPack
+	votes      map[string]map[voteKey]bool
+	totalBytes int
+	// uploadersOf maps a publisher key to the key ids that uploaded its packs (self-vote block).
+	uploadersOf map[string]map[string]bool
+	lastPublish map[string]time.Time
+	voteWindow  map[string][]time.Time
+}
+
+// newEmbodiedCommons opens the commons. dir "" keeps it in memory. Errors stop start-up (CWE-636).
+func newEmbodiedCommons(dir string, warnK int) (*embodiedCommons, error) {
+	c := &embodiedCommons{dir: dir, warnK: warnK, packs: map[string]*commonsPack{}, votes: map[string]map[voteKey]bool{},
+		uploadersOf: map[string]map[string]bool{}, lastPublish: map[string]time.Time{}, voteWindow: map[string][]time.Time{}}
+	if dir == "" {
+		return c, nil
+	}
+	// SECURITY: owner-only folder (CWE-732).
+	if err := os.MkdirAll(filepath.Join(dir, "packs"), 0o700); err != nil {
+		return nil, err
+	}
+	return c, c.load()
+}
+
+// commonsIndex is the on-disk index (pack files live in packs/<id>.json).
+type commonsIndex struct {
+	Packs []*commonsPack `json:"packs"`
+	Votes []commonsVote  `json:"votes"`
+}
+
+// load reads the index and re-verifies every pack file. Any mismatch is an error, never a silent drop.
+func (c *embodiedCommons) load() error {
+	b, err := commonsReadCapped(filepath.Join(c.dir, commonsIndexFile), commonsMaxIndexBytes)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var ix commonsIndex
+	dec := json.NewDecoder(strings.NewReader(string(b)))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&ix); err != nil {
+		return fmt.Errorf("embodied commons index unreadable")
+	}
+	if len(ix.Packs) > commonsMaxPacks {
+		return fmt.Errorf("embodied commons index over the pack cap")
+	}
+	for _, p := range ix.Packs {
+		if p == nil || !commonsPathRe.MatchString("/v1/embodied/packs/"+p.ID) {
+			return fmt.Errorf("embodied commons index has a bad pack id")
+		}
+		raw, err := commonsReadCapped(filepath.Join(c.dir, "packs", p.ID+".json"), commonsMaxPackBytes)
+		if err != nil {
+			return fmt.Errorf("embodied commons pack %s unreadable", p.ID)
+		}
+		// SECURITY: re-verify on load; a pack changed on disk stops start-up (NIST SI-7, CWE-345). The time check
+		// uses the moment it was added, so a pack that was valid then stays valid.
+		v, err := embodiedpack.Parse(raw, commonsMaxPackBytes, time.UnixMilli(p.AddedAt).Add(time.Minute))
+		if err != nil || "pk_"+v.ID != p.ID || v.Publisher != p.Publisher {
+			return fmt.Errorf("embodied commons pack %s failed verification", p.ID)
+		}
+		p.raw = raw
+		c.addLocked(p)
+	}
+	for _, v := range ix.Votes {
+		if _, ok := c.packs[v.Pack]; !ok || !commonsVersionRe.MatchString(v.Version) {
+			return fmt.Errorf("embodied commons index has a bad vote")
+		}
+		c.votesOf(v.Pack)[voteKey{v.Key, v.Version}] = v.OK
+	}
+	return nil
+}
+
+func commonsReadCapped(path string, max int64) ([]byte, error) {
+	st, err := os.Lstat(path)
+	if err != nil {
+		return nil, err
+	}
+	// SECURITY: regular files only, never through a link (CWE-59); size checked before reading (CWE-400).
+	if !st.Mode().IsRegular() || st.Size() > max {
+		return nil, fmt.Errorf("not a regular file or too large")
+	}
+	return os.ReadFile(path)
+}
+
+func (c *embodiedCommons) votesOf(id string) map[voteKey]bool {
+	m := c.votes[id]
+	if m == nil {
+		m = map[voteKey]bool{}
+		c.votes[id] = m
+	}
+	return m
+}
+
+func (c *embodiedCommons) addLocked(p *commonsPack) {
+	c.packs[p.ID] = p
+	c.totalBytes += len(p.raw)
+	p.cons = consensusItems(p)
+	u := c.uploadersOf[p.Publisher]
+	if u == nil {
+		u = map[string]bool{}
+		c.uploadersOf[p.Publisher] = u
+	}
+	u[p.Uploader] = true
+}
+
+// saveLocked writes the index atomically, owner-only (CWE-367, CWE-732). Memory mode: no-op.
+func (c *embodiedCommons) saveLocked() error {
+	if c.dir == "" {
+		return nil
+	}
+	ix := commonsIndex{}
+	ids := make([]string, 0, len(c.packs))
+	for id := range c.packs {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	for _, id := range ids {
+		ix.Packs = append(ix.Packs, c.packs[id])
+		vk := make([]voteKey, 0, len(c.votes[id]))
+		for k := range c.votes[id] {
+			vk = append(vk, k)
+		}
+		sort.Slice(vk, func(i, j int) bool {
+			if vk[i].key != vk[j].key {
+				return vk[i].key < vk[j].key
+			}
+			return vk[i].version < vk[j].version
+		})
+		for _, k := range vk {
+			ix.Votes = append(ix.Votes, commonsVote{Pack: id, Key: k.key, Version: k.version, OK: c.votes[id][k]})
+		}
+	}
+	b, err := json.Marshal(ix)
+	if err != nil {
+		return err
+	}
+	return writeFileAtomic(filepath.Join(c.dir, commonsIndexFile), b)
+}
+
+// wilson is the lower bound of the Wilson score interval for s successes out of n (0 when n is 0).
+func wilson(s, n int) float64 {
+	if n == 0 {
+		return 0
+	}
+	z := commonsWilsonZ
+	p := float64(s) / float64(n)
+	fn := float64(n)
+	lb := (p + z*z/(2*fn) - z*math.Sqrt(p*(1-p)/fn+z*z/(4*fn*fn))) / (1 + z*z/fn)
+	return math.Round(math.Max(0, lb)*1000) / 1000
+}
+
+// summaryLocked is the public view of a pack: counts only, never reporter ids; the uploader id only to that key
+// or an admin (CWE-359).
+func (c *embodiedCommons) summaryLocked(p *commonsPack, k *APIKey) Map {
+	ok, fail := 0, 0
+	versions := map[string][2]int{}
+	for vk, good := range c.votes[p.ID] {
+		x := versions[vk.version]
+		if good {
+			ok++
+			x[0]++
+		} else {
+			fail++
+			x[1]++
+		}
+		versions[vk.version] = x
+	}
+	vs := []Map{}
+	names := make([]string, 0, len(versions))
+	for n := range versions {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		vs = append(vs, Map{"app_version": n, "ok_votes": versions[n][0], "fail_votes": versions[n][1]})
+	}
+	m := Map{
+		"id": p.ID, "publisher": p.Publisher, "apps": p.Apps, "app_version": p.AppVersion, "created_at": p.CreatedAt,
+		"bytes": p.Bytes, "segments": p.Segments, "added_at": p.AddedAt,
+		"score": wilson(ok, ok+fail), "ok_votes": ok, "fail_votes": fail, "versions": vs,
+		"warning": c.warningLocked(p) != nil,
+	}
+	if len(p.AppFPs) > 0 {
+		m["app_fps"] = p.AppFPs
+	}
+	if k != nil && (k.Role == "admin" || k.ID == p.Uploader) {
+		m["mine"] = k.ID == p.Uploader
+	}
+	return m
+}
+
+// warningLocked returns the newest app version on which at least warnK distinct reporters voted, at least half of
+// them failing, while the pack worked elsewhere (success votes on another version, or it was published for
+// another version). nil when there is none.
+func (c *embodiedCommons) warningLocked(p *commonsPack) Map {
+	type tally struct{ ok, fail int }
+	per := map[string]*tally{}
+	for vk, good := range c.votes[p.ID] {
+		t := per[vk.version]
+		if t == nil {
+			t = &tally{}
+			per[vk.version] = t
+		}
+		if good {
+			t.ok++
+		} else {
+			t.fail++
+		}
+	}
+	var best Map
+	for ver, t := range per {
+		n := t.ok + t.fail
+		// SECURITY: k-anonymity: no warning, and so no signal about any reporter, below warnK reporters (CWE-359).
+		if n < c.warnK || t.fail*2 < n {
+			continue
+		}
+		worked := ver != p.AppVersion
+		var workedOn []string
+		for v2, t2 := range per {
+			if v2 != ver && t2.ok > 0 {
+				worked = true
+				workedOn = append(workedOn, v2)
+			}
+		}
+		if !worked {
+			continue
+		}
+		if ver != p.AppVersion {
+			workedOn = append(workedOn, p.AppVersion)
+		}
+		sort.Strings(workedOn)
+		workedOn = slicesCompactStrings(workedOn)
+		w := Map{"pack": p.ID, "apps": p.Apps, "app_version": ver, "reporters": n,
+			"fail_share": math.Round(float64(t.fail)/float64(n)*1000) / 1000, "worked_on": workedOn}
+		if best == nil || ver > best["app_version"].(string) {
+			best = w
+		}
+	}
+	return best
+}
+
+func slicesCompactStrings(l []string) []string {
+	out := l[:0]
+	for i, s := range l {
+		if i == 0 || s != l[i-1] {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// handleEmbodied serves /v1/embodied/*.
+func (g *Gateway) handleEmbodied(w http.ResponseWriter, r *http.Request, ip string) *apiErr {
+	if !g.Cfg.Fabric.embodiedCommonsOn() || g.commons == nil {
+		return newErr(404, "the embodied commons is not enabled on this gateway", "not_found")
+	}
+	k, e := g.auth(ip, r, false)
+	if e != nil {
+		return e
+	}
+	p, m := r.URL.Path, r.Method
+	if m != http.MethodGet {
+		if e := g.enforce(k); e != nil {
+			return e
+		}
+	}
+	switch {
+	case p == "/v1/embodied/packs" && m == http.MethodPost:
+		return g.commonsPublish(w, r, k)
+	case p == "/v1/embodied/packs" && m == http.MethodGet:
+		return g.commonsList(w, r, k)
+	case p == "/v1/embodied/warnings" && m == http.MethodGet:
+		return g.commonsWarnings(w, r)
+	case p == "/v1/embodied/consensus" && m == http.MethodGet:
+		return g.commonsConsensus(w, r) // ENW-3, EMB-45 (embodied_consensus.go)
+	case p == "/v1/embodied/gaps" && m == http.MethodPost && g.gaps != nil:
+		return g.gapsReport(w, r, k) // ENW-7/ENW-8 (embodied_gaps.go)
+	case p == "/v1/embodied/gaps" && m == http.MethodGet && g.gaps != nil:
+		return g.gapsList(w, r)
+	}
+	sm := commonsPathRe.FindStringSubmatch(p)
+	if sm == nil {
+		return newErr(404, "not found", "not_found")
+	}
+	id, sub := sm[1], sm[2]
+	switch {
+	case sub == "" && m == http.MethodGet:
+		return g.commonsGet(w, k, id)
+	case sub == "" && m == http.MethodDelete:
+		return g.commonsDelete(w, k, id)
+	case sub == "/pack" && m == http.MethodGet:
+		return g.commonsDownload(w, r, id)
+	case sub == "/replays" && m == http.MethodPost:
+		return g.commonsReplay(w, r, k, id)
+	}
+	return newErr(405, "method not allowed", "method_not_allowed")
+}
+
+// commonsPublish handles POST /v1/embodied/packs {pack, app_version}.
+func (g *Gateway) commonsPublish(w http.ResponseWriter, r *http.Request, k *APIKey) *apiErr {
+	// SECURITY: hard body cap before reading (CWE-400); the pack is inside a JSON wrapper, so allow framing.
+	r.Body = http.MaxBytesReader(w, r.Body, commonsMaxPackBytes+64<<10)
+	b, err := io.ReadAll(r.Body)
+	if err != nil {
+		return newErr(413, "pack too large", "too_large")
+	}
+	var in struct {
+		Pack       json.RawMessage `json:"pack"`
+		AppVersion string          `json:"app_version"`
+	}
+	dec := json.NewDecoder(strings.NewReader(string(b)))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&in); err != nil || len(in.Pack) == 0 {
+		return newErr(400, "body must be {pack, app_version}", "invalid_request")
+	}
+	// SECURITY: allow-listed version label; it appears in listings and warnings (CWE-20).
+	if !commonsVersionRe.MatchString(in.AppVersion) {
+		return newErr(400, "app_version must be 1-40 letters, digits or ._+- starting with a letter or digit", "invalid_request")
+	}
+	now := time.Now()
+	// SECURITY: full signature + Merkle verification before anything is stored (CWE-345, CWE-347, NIST SI-7).
+	v, err := embodiedpack.Parse(in.Pack, commonsMaxPackBytes, now)
+	if err != nil {
+		return newErr(400, "the pack is malformed, tampered or too large", "bad_pack")
+	}
+	// SECURITY: v2 segment contents are served to strangers: recipes must carry no values and every voice-derived
+	// item needs the speaker's signed, unexpired consent to share (EMB-45, ENW-14, EMB-47; CWE-359, NIST AC-3).
+	if _, err := embodiedpack.CheckContent(v, now); err != nil {
+		code := err.Error()
+		if errors.Is(err, embodiedpack.ErrBad) {
+			code = "bad_pack"
+		}
+		return newErr(400, "a v2 segment failed its content check ("+code+")", code)
+	}
+	// Store the canonical re-encoding of the verified values, never the caller's bytes.
+	names := make([]string, 0, len(v.Pack.Segments))
+	for n := range v.Pack.Segments {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	if len(names) == 0 {
+		return newErr(400, "a published pack must carry at least one segment", "bad_pack")
+	}
+	// SECURITY: ENW-12, a commons skill is replayed automatically by others, so no step may target an irreversible
+	// action (send, pay, delete, credentials). Unreadable skills fail closed (CWE-20, OWASP LLM06).
+	if seg, has := v.Pack.Segments["skills"]; has {
+		bad, err := embodiedpack.IrreversibleSkills(seg)
+		if err != nil {
+			return newErr(400, "the skills segment is not readable", "bad_pack")
+		}
+		if len(bad) > 0 {
+			return newErr(400, "a skill has a step that targets an irreversible action (send, pay, delete, credentials); remove it from the pack", "irreversible_step")
+		}
+	}
+	raw, err := v.Subset(names...)
+	if err != nil {
+		return newErr(400, "the pack is malformed", "bad_pack")
+	}
+	id := "pk_" + v.ID
+	c := g.commons
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if p, ok := c.packs[id]; ok {
+		return ok200(w, c.summaryLocked(p, k))
+	}
+	// SECURITY: per-key rate and caps, per-gateway caps (CWE-400, CWE-770).
+	if t, ok := c.lastPublish[k.ID]; ok && now.Sub(t) < commonsPublishGap {
+		return newErr(429, "one publish per 5 seconds per key", "rate_limit_exceeded")
+	}
+	mine := 0
+	for _, p := range c.packs {
+		if p.Uploader == k.ID {
+			mine++
+		}
+	}
+	if mine >= commonsMaxPacksKey {
+		return newErr(409, "this key already holds the most packs allowed (32); delete one first", "limit_reached")
+	}
+	if len(c.packs) >= commonsMaxPacks || c.totalBytes+len(raw) > commonsMaxTotalBytes {
+		return newErr(507, "the commons on this gateway is full", "storage_full")
+	}
+	p := &commonsPack{ID: id, Publisher: v.Publisher, Apps: v.Head.Apps, AppVersion: in.AppVersion,
+		CreatedAt: v.Head.CreatedAt, Bytes: len(raw), Segments: names, Uploader: k.ID, AddedAt: now.UnixMilli(), raw: raw,
+		AppFPs: v.Head.AppFPs}
+	if c.dir != "" {
+		if err := writeFileAtomic(filepath.Join(c.dir, "packs", id+".json"), raw); err != nil {
+			return newErr(500, "could not store the pack", "internal_error")
+		}
+	}
+	c.addLocked(p)
+	c.lastPublish[k.ID] = now
+	if err := c.saveLocked(); err != nil {
+		log.Printf("embodied commons: index write failed")
+	}
+	// SECURITY: audit line with key id, pack id, size and fixed words only (NIST AU-3, CWE-532).
+	log.Printf("embodied commons: publish key=%s pack=%s bytes=%d", k.ID, id, len(raw))
+	send(w, 201, c.summaryLocked(p, k), nil)
+	return nil
+}
+
+func ok200(w http.ResponseWriter, body any) *apiErr { send(w, 200, body, nil); return nil }
+
+// commonsList handles GET /v1/embodied/packs?app=&publisher=&limit=.
+func (g *Gateway) commonsList(w http.ResponseWriter, r *http.Request, k *APIKey) *apiErr {
+	q := r.URL.Query()
+	app, pub, fp := q.Get("app"), strings.ToLower(q.Get("publisher")), q.Get("fp")
+	// ENW-11: filter by an app version fingerprint value (64 hex or a package id).
+	if fp != "" && !regexp.MustCompile(`^[A-Za-z0-9._+-]{1,128}$`).MatchString(fp) {
+		return newErr(400, "bad fp", "invalid_request")
+	}
+	if app != "" && !commonsAppRe.MatchString(app) {
+		return newErr(400, "bad app", "invalid_request")
+	}
+	if pub != "" && !commonsHex64Re.MatchString(pub) {
+		return newErr(400, "publisher must be 64 hex characters", "invalid_request")
+	}
+	limit := commonsListMax
+	if s := q.Get("limit"); s != "" {
+		n, err := strconv.Atoi(s)
+		if err != nil || n < 1 || n > commonsListMax {
+			return newErr(400, "limit must be 1-200", "invalid_request")
+		}
+		limit = n
+	}
+	c := g.commons
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	out := []Map{}
+	for _, p := range c.packs {
+		if pub != "" && p.Publisher != pub {
+			continue
+		}
+		if app != "" && !containsString(p.Apps, app) {
+			continue
+		}
+		if fp != "" && !packHasFP(p, fp) {
+			continue
+		}
+		out = append(out, c.summaryLocked(p, k))
+	}
+	sort.Slice(out, func(i, j int) bool {
+		si, sj := out[i]["score"].(float64), out[j]["score"].(float64)
+		if si != sj {
+			return si > sj
+		}
+		return out[i]["id"].(string) < out[j]["id"].(string)
+	})
+	if len(out) > limit {
+		out = out[:limit]
+	}
+	return ok200(w, Map{"object": "list", "data": out})
+}
+
+func containsString(l []string, s string) bool {
+	for _, x := range l {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}
+
+func (g *Gateway) commonsGet(w http.ResponseWriter, k *APIKey, id string) *apiErr {
+	c := g.commons
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	p, ok := c.packs[id]
+	if !ok {
+		return newErr(404, "no such pack", "not_found")
+	}
+	return ok200(w, c.summaryLocked(p, k))
+}
+
+// commonsDownload handles GET /v1/embodied/packs/{id}/pack[?segments=a,b].
+func (g *Gateway) commonsDownload(w http.ResponseWriter, r *http.Request, id string) *apiErr {
+	c := g.commons
+	c.mu.Lock()
+	p, ok := c.packs[id]
+	var raw []byte
+	if ok {
+		raw = p.raw
+	}
+	c.mu.Unlock()
+	if !ok {
+		return newErr(404, "no such pack", "not_found")
+	}
+	if s := r.URL.Query().Get("segments"); s != "" {
+		var names []string
+		for _, n := range strings.Split(s, ",") {
+			if !containsString(embodiedpack.Segments, n) {
+				return newErr(400, "segments must name atlas, recipes, skills, sounds or vocal", "invalid_request")
+			}
+			names = append(names, n)
+		}
+		v, err := embodiedpack.Parse(raw, commonsMaxPackBytes, time.Now().Add(24*time.Hour))
+		if err != nil {
+			return newErr(500, "stored pack failed verification", "internal_error")
+		}
+		if raw, err = v.Subset(names...); err != nil {
+			return newErr(500, "could not build the subset", "internal_error")
+		}
+	}
+	// SECURITY: a speaker's consent can expire after publish; voice-derived segments are then no longer served
+	// (ENW-14, NIST AC-3). The rest of the pack still verifies because the head is unchanged.
+	if v, err := embodiedpack.Parse(raw, commonsMaxPackBytes, time.Now().Add(24*time.Hour)); err == nil {
+		if _, err := embodiedpack.CheckContent(v, time.Now()); err != nil {
+			var keep []string
+			for n := range v.Pack.Segments {
+				if n != "sounds" && n != "vocal" {
+					keep = append(keep, n)
+				}
+			}
+			sort.Strings(keep)
+			if raw, err = v.Subset(keep...); err != nil {
+				return newErr(500, "could not build the subset", "internal_error")
+			}
+		}
+	}
+	send(w, 200, raw, map[string]string{"Content-Disposition": `attachment; filename="` + id + `.json"`})
+	return nil
+}
+
+func (g *Gateway) commonsDelete(w http.ResponseWriter, k *APIKey, id string) *apiErr {
+	c := g.commons
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	p, ok := c.packs[id]
+	// SECURITY: someone else's pack answers 404, not 403, so ids of others cannot be probed (CWE-639, CWE-204).
+	if !ok || !(k.Role == "admin" || k.ID == p.Uploader) {
+		return newErr(404, "no such pack", "not_found")
+	}
+	if c.dir != "" {
+		if err := os.Remove(filepath.Join(c.dir, "packs", id+".json")); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return newErr(500, "could not delete the pack", "internal_error")
+		}
+	}
+	delete(c.packs, id)
+	delete(c.votes, id)
+	c.totalBytes -= len(p.raw)
+	// Rebuild the uploader set of this publisher from what remains.
+	u := map[string]bool{}
+	for _, q := range c.packs {
+		if q.Publisher == p.Publisher {
+			u[q.Uploader] = true
+		}
+	}
+	if len(u) == 0 {
+		delete(c.uploadersOf, p.Publisher)
+	} else {
+		c.uploadersOf[p.Publisher] = u
+	}
+	if err := c.saveLocked(); err != nil {
+		log.Printf("embodied commons: index write failed")
+	}
+	log.Printf("embodied commons: delete key=%s pack=%s", k.ID, id)
+	return ok200(w, Map{"id": id, "deleted": true})
+}
+
+// commonsReplay handles POST /v1/embodied/packs/{id}/replays {app_version, ok, fail}.
+func (g *Gateway) commonsReplay(w http.ResponseWriter, r *http.Request, k *APIKey, id string) *apiErr {
+	body, e := g.readBodyLimit(w, r, 4<<10)
+	if e != nil {
+		return e
+	}
+	for key := range body {
+		if key != "app_version" && key != "ok" && key != "fail" {
+			return newErr(400, "unknown field "+strconv.Quote(key), "invalid_request")
+		}
+	}
+	ver, _ := body["app_version"].(string)
+	if !commonsVersionRe.MatchString(ver) {
+		return newErr(400, "app_version must be 1-40 letters, digits or ._+-", "invalid_request")
+	}
+	okN, ok1 := wholeCount(body["ok"])
+	failN, ok2 := wholeCount(body["fail"])
+	// SECURITY: whole numbers in range only (CWE-20); an empty report says nothing.
+	if !ok1 || !ok2 || okN+failN == 0 {
+		return newErr(400, "ok and fail must be whole numbers 0-1000, not both 0", "invalid_request")
+	}
+	now := time.Now()
+	c := g.commons
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	p, found := c.packs[id]
+	if !found {
+		return newErr(404, "no such pack", "not_found")
+	}
+	// SECURITY: no votes on a publisher's packs from any key that uploaded that publisher's packs (Sybil/self-promotion).
+	if c.uploadersOf[p.Publisher][k.ID] {
+		return newErr(403, "a key cannot vote on packs of a publisher it uploads for", "forbidden")
+	}
+	// SECURITY: per-key hourly vote budget (CWE-770).
+	win := c.voteWindow[k.ID][:0]
+	for _, t := range c.voteWindow[k.ID] {
+		if now.Sub(t) < time.Hour {
+			win = append(win, t)
+		}
+	}
+	if len(win) >= commonsVotesPerHour {
+		c.voteWindow[k.ID] = win
+		return newErr(429, "at most 120 replay reports per key per hour", "rate_limit_exceeded")
+	}
+	votes := c.votesOf(id)
+	vk := voteKey{k.ID, ver}
+	if _, had := votes[vk]; !had {
+		if len(votes) >= commonsMaxVotesPack {
+			return newErr(507, "this pack holds the most votes allowed", "storage_full")
+		}
+		seen := map[string]bool{ver: true}
+		for x := range votes {
+			seen[x.version] = true
+		}
+		if len(seen) > commonsMaxVersions {
+			return newErr(409, "this pack already has votes for 32 app versions", "limit_reached")
+		}
+	}
+	// SECURITY: the latest report REPLACES this key's earlier one for this version (replay cannot inflate, CWE-294).
+	votes[vk] = okN > failN
+	c.voteWindow[k.ID] = append(win, now)
+	if err := c.saveLocked(); err != nil {
+		log.Printf("embodied commons: index write failed")
+	}
+	return ok200(w, c.summaryLocked(p, k))
+}
+
+func wholeCount(v any) (int, bool) {
+	if v == nil {
+		return 0, true
+	}
+	f, ok := v.(float64)
+	if !ok || f < 0 || f > commonsMaxCount || f != math.Trunc(f) {
+		return 0, false
+	}
+	return int(f), true
+}
+
+// commonsWarnings handles GET /v1/embodied/warnings?app=.
+func (g *Gateway) commonsWarnings(w http.ResponseWriter, r *http.Request) *apiErr {
+	app := r.URL.Query().Get("app")
+	if app != "" && !commonsAppRe.MatchString(app) {
+		return newErr(400, "bad app", "invalid_request")
+	}
+	c := g.commons
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	out := []Map{}
+	for _, p := range c.packs {
+		if app != "" && !containsString(p.Apps, app) {
+			continue
+		}
+		if w := c.warningLocked(p); w != nil {
+			out = append(out, w)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i]["pack"].(string) < out[j]["pack"].(string) })
+	return ok200(w, Map{"object": "list", "data": out, "min_reporters": c.warnK})
+}

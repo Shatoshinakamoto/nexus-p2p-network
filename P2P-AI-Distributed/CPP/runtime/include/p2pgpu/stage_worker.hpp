@@ -76,6 +76,9 @@ struct StageWorkerOptions {
   // --sessions: sessions served at once, each on its own KV-cache slot (1-16, default 1). The weights are loaded
   // once; every slot adds one KV cache of n_ctx positions to the device memory the stage needs.
   uint32_t sessions = 1;
+  // --protocol-range MIN:MAX (PRC-F-09): stage-protocol versions this tail speaks; used when a head announces a
+  // range in its signed Open (legacy Opens are always served). Default 1:1.
+  uint16_t protocol_min = 1, protocol_max = 1;
   int accept_timeout_ms = 1000;  // accept poll + handshake deadline
   int recv_timeout_ms = 10000;
   int send_timeout_ms = kDefaultSendTimeoutMs;

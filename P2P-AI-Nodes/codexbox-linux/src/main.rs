@@ -2,9 +2,12 @@
 //! O10; docs/features/codex-linux-sandbox.md).
 //!
 //! Usage (same contract as p2p-nativebox, so the Go runner drives both the same way):
-//!   p2p-codexbox-linux exec [--accept-unfixed-bwrap] --workspace DIR [--read PATH]... [--mem-mb N]
-//!                     [--cpu-s N] [--nproc N] [--nofile N] [--fsize-mb N] -- PROGRAM ARGV0 [ARGS...]
-//!   p2p-codexbox-linux probe [--accept-unfixed-bwrap] --work DIR [--read PATH]...
+//!   p2p-codexbox-linux exec [--accept-unfixed-bwrap] [--codex-cli PATH] --workspace DIR [--read PATH]...
+//!                     [--mem-mb N] [--cpu-s N] [--nproc N] [--nofile N] [--fsize-mb N] -- PROGRAM ARGV0 [ARGS...]
+//!   p2p-codexbox-linux probe [--accept-unfixed-bwrap] [--codex-cli PATH] --work DIR [--read PATH]...
+//!
+//! `--codex-cli` (owner opt-in, choice O10 B) runs Codex's stage from an installed Codex CLI instead
+//! of this helper; it is checked on every call and the pinned helper is used when it fails (cli.rs).
 //!   p2p-codexbox-linux version
 //!
 //! Internal (never called by the runner): `--sandbox-policy-cwd ...` is Codex's own sandbox stage,
@@ -23,6 +26,8 @@
 #[cfg(target_os = "linux")]
 mod bwrap;
 #[cfg(target_os = "linux")]
+mod cli;
+#[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "linux")]
 mod probe;
@@ -35,12 +40,36 @@ fn die(code: i32, msg: &str) -> ! {
     std::process::exit(code)
 }
 
-/// Removes a leading `--accept-unfixed-bwrap` (the owner's opt-in, set by the runner from its own
-/// configuration, never from a job).
-fn take_accept(rest: &[String]) -> (bool, &[String]) {
-    match rest.first().map(String::as_str) {
-        Some("--accept-unfixed-bwrap") => (true, &rest[1..]),
-        _ => (false, rest),
+/// The owner's options, set by the runner from its own configuration (never from a job).
+#[derive(Debug, Default, PartialEq)]
+pub struct Opts {
+    /// `--accept-unfixed-bwrap`: accept a distribution bubblewrap older than 0.12.0.
+    pub accept: bool,
+    /// `--codex-cli PATH`: use an installed Codex CLI as the sandbox stage (checked in cli.rs).
+    pub codex_cli: Option<std::path::PathBuf>,
+}
+
+/// Removes the leading owner options (`--accept-unfixed-bwrap`, `--codex-cli PATH`, each at most
+/// once, in either order). Anything later is the job part and is parsed by spec.rs.
+///
+/// Security: only a leading position counts, so a value inside the job part can never turn an
+/// option on (CWE-88).
+fn take_opts(rest: &[String]) -> Result<(Opts, &[String]), &'static str> {
+    let mut o = Opts::default();
+    let mut i = 0;
+    loop {
+        match rest.get(i).map(String::as_str) {
+            Some("--accept-unfixed-bwrap") if !o.accept => {
+                o.accept = true;
+                i += 1;
+            }
+            Some("--codex-cli") if o.codex_cli.is_none() => {
+                let v = rest.get(i + 1).ok_or("--codex-cli needs a path")?;
+                o.codex_cli = Some(std::path::PathBuf::from(v));
+                i += 2;
+            }
+            _ => return Ok((o, &rest[i..])),
+        }
     }
 }
 
@@ -82,8 +111,8 @@ fn main() {
         Some("exec") => cmd_exec(&args[2..]),
         #[cfg(target_os = "linux")]
         Some("probe") => {
-            let (accept, rest) = take_accept(&args[2..]);
-            let (rep, code) = probe::cmd(rest, accept);
+            let (opts, rest) = take_opts(&args[2..]).unwrap_or_else(|m| die(2, m));
+            let (rep, code) = probe::cmd(rest, &opts);
             println!("{rep}");
             std::process::exit(code)
         }
@@ -109,7 +138,7 @@ fn main() {
 
 /// `exec`: validate, check bubblewrap, limit, hand over to Codex. Never returns.
 fn cmd_exec(rest: &[String]) -> ! {
-    let (accept, rest) = take_accept(rest);
+    let (opts, rest) = take_opts(rest).unwrap_or_else(|m| die(2, m));
     let spec = match spec::parse_exec(rest) {
         Ok(s) => s,
         Err(e) => die(2, &e.to_string()),
@@ -117,6 +146,14 @@ fn cmd_exec(rest: &[String]) -> ! {
     #[cfg(target_os = "linux")]
     {
         let me = std::env::current_exe().unwrap_or_else(|_| die(126, "cannot find this program"));
+        // Which program runs Codex's stage: the owner's installed Codex CLI when it passes every
+        // check (cli.rs), else this pinned helper. A refused CLI never stops the job: the pinned
+        // helper is the safer choice anyway, and the probe reports why the CLI was refused.
+        let stage = opts
+            .codex_cli
+            .as_deref()
+            .and_then(|c| cli::check(c, Some(&spec.workspace)).ok())
+            .map(|i| std::path::PathBuf::from(i.path));
         let cwd =
             std::env::current_dir().unwrap_or_else(|_| die(126, "cannot read the current folder"));
         let path = std::env::var("PATH").unwrap_or_default();
@@ -124,19 +161,30 @@ fn cmd_exec(rest: &[String]) -> ! {
             die(126, m)
         }
         // SECURITY: system bubblewrap only, never Codex's bundled 0.11.2 (CVE-2026-87766).
-        if let Err(m) = bwrap::choose(&path, Some(&spec.workspace), &cwd, &me, accept) {
+        if let Err(m) = bwrap::choose(&path, Some(&spec.workspace), &cwd, &me, opts.accept) {
             die(126, m)
         }
-        let profile = linux::profile_json(&spec, &me).unwrap_or_else(|m| die(126, m));
+        // SECURITY: the same bundled-bubblewrap rule for the installed CLI's own folder
+        // (npm ships codex-resources/bwrap beside it; CVE-2026-87766).
+        let stage = stage
+            .filter(|s| bwrap::choose(&path, Some(&spec.workspace), &cwd, s, opts.accept).is_ok());
+        // Every stage program is readable inside the sandbox (Codex re-starts it there).
+        let mut progs = vec![me.clone()];
+        progs.extend(stage.iter().cloned());
+        let profile = linux::profile_json(&spec, &progs).unwrap_or_else(|m| die(126, m));
         if let Err(m) = linux::apply_limits(&spec) {
             die(126, m)
         }
-        let argv = linux::codex_argv(&me.display().to_string(), &spec, &profile);
-        die(126, linux::exec(&argv))
+        let (prog, arg0) = match &stage {
+            Some(s) => (s.clone(), cli::STAGE_ARG0.to_string()),
+            None => (me.clone(), me.display().to_string()),
+        };
+        let argv = linux::codex_argv(&arg0, &spec, &profile);
+        die(126, linux::exec(&prog, &argv))
     }
     #[cfg(not(target_os = "linux"))]
     {
-        let _ = (accept, spec);
+        let _ = (opts, spec);
         die(126, "the Codex Linux sandbox only runs on Linux")
     }
 }
@@ -208,10 +256,41 @@ mod tests {
     }
 
     #[test]
-    fn accept_flag_only_in_front() {
+    fn owner_options_only_in_front() {
         let a = s(&["--accept-unfixed-bwrap", "--workspace", "/w"]);
-        assert_eq!(take_accept(&a), (true, &a[1..]));
+        let (o, r) = take_opts(&a).unwrap();
+        assert!(o.accept && o.codex_cli.is_none());
+        assert_eq!(r, &a[1..]);
         let b = s(&["--workspace", "/w", "--accept-unfixed-bwrap"]);
-        assert_eq!(take_accept(&b).0, false);
+        assert_eq!(take_opts(&b).unwrap().0, Opts::default());
+        let c = s(&[
+            "--codex-cli",
+            "/opt/codex/codex",
+            "--accept-unfixed-bwrap",
+            "--work",
+            "/x",
+        ]);
+        let (o, r) = take_opts(&c).unwrap();
+        assert!(o.accept);
+        assert_eq!(
+            o.codex_cli.as_deref(),
+            Some(std::path::Path::new("/opt/codex/codex"))
+        );
+        assert_eq!(r, &c[3..]);
+        // A repeated option ends the owner part (spec.rs then refuses it as unknown).
+        let d = s(&["--codex-cli", "/a/codex", "--codex-cli", "/b/codex"]);
+        assert_eq!(take_opts(&d).unwrap().1.len(), 2);
+        assert!(take_opts(&s(&["--codex-cli"])).is_err());
+        // After "--" nothing is an owner option.
+        let e = s(&[
+            "--workspace",
+            "/w",
+            "--",
+            "/bin/x",
+            "x",
+            "--codex-cli",
+            "/a/codex",
+        ]);
+        assert!(take_opts(&e).unwrap().0.codex_cli.is_none());
     }
 }

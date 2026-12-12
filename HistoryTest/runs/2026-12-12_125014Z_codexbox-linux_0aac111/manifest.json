@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e001e60ae64826a3b8fdca8a155f3f0807c2ab2641eeda8dcfa836b99a0c0521",
+   "size": 1383
+  },
+  "command.txt": {
+   "sha256": "20e02a358b2bc70d8ee19c711b1f70bba6ba3f2a127ea5a4da961f67ca1bb9d4",
+   "size": 171
+  },
+  "environment.md": {
+   "sha256": "a07d623ef066cd4a05809f605b2c45f52d34ceb9cca08a087ff0be02e99611e6",
+   "size": 204
+  },
+  "logs/output.log": {
+   "sha256": "9bc50b8af40a8d8d606ac2eb37994f16f504a22343fe005a8e0cab96505fa812",
+   "size": 1119
+  },
+  "results/summary.txt": {
+   "sha256": "8ebe7daae19876da37b03cc03fc15fc390e45abe4b1aeed145f2c717847b34cc",
+   "size": 294
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f53defdc8f817482dcf8ceb8ad4615b1bd84639309a8bb51b387e0fc32b76f5e",
+  "run_id": "2026-12-12_123635Z_gateway_1735f04"
+ },
+ "run": {
+  "area": "codexbox-linux",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0aac11108d39f22639c5596013b13323c72adc2f",
+  "count_unit": "",
+  "date_utc": "2026-12-12T12:50:14Z",
+  "dirty": false,
+  "duration_s": 1.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_125014Z_codexbox-linux_0aac111",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "p2p-codexbox-linux unit tests + clippy with --codex-cli",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

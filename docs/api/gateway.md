@@ -132,6 +132,7 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 | `PATCH` | `/v1/projects/{id}` | owner | Rename, describe, change `members` | |
 | `DELETE` | `/v1/projects/{id}` | owner | Delete the project, its snapshots and files | |
 | `GET` | `/v1/projects/{id}/workspace` | viewer | Workspace summary: version, file count, bytes | |
+| `GET` | `/v1/projects/{id}/workspace/versions[/{n}]` | viewer | Version history (counts, key id, source; paths in the detail), `?limit=` | [projects-and-workspaces.md](../features/projects-and-workspaces.md#workspace-version-history) |
 | `GET` | `/v1/projects/{id}/workspace/files` | viewer | Manifest entries, `?prefix=` | |
 | `GET` · `HEAD` | `/v1/projects/{id}/workspace/files/{path}` | viewer | Entry metadata; `?download=1` returns the content | |
 | `POST` | `/v1/projects/{id}/workspace/commit` | editor | Commit changes `{base_version, changes[]}`; each change adds a file id, copies a path or deletes | |
@@ -292,6 +293,23 @@ federation hub's member port when the hub runs with the setting on, so members a
 | `POST` | `/v1/reach/answer` | Bearer poll token | The gateway's signed punch answer to one of its own offers | `REACH_RENDEZVOUS=on` |
 | `POST` | `/v1/reach/connect` | none (the answer is signed by the gateway key, the dialer checks it) | A dialer asks for a gateway's punch answer; waits up to 6 s; 30 per minute per address | `REACH_RENDEZVOUS=on` |
 
+## Embodied skill and atlas commons (EMB-40..42, Go gateway only)
+
+Off by default: every route answers 404 unless `GATEWAY_EMBODIED_COMMONS=on`. Every route needs a key. Packs are
+verified (Ed25519 signature, Merkle root, segment hashes) before they are stored and again when served; the commons
+never decides trust for a node. Limits, privacy rules and storage are in
+[embodied-commons.md](../features/embodied-commons.md).
+
+| Method | Path | Auth | What it does | Needs / more |
+|---|---|---|---|---|
+| `POST` | `/v1/embodied/packs` | key | Publish a signed pack `{pack, app_version}` (201; 200 when already held); 8 MiB per pack, one publish per key per 5 s | `GATEWAY_EMBODIED_COMMONS=on` |
+| `GET` | `/v1/embodied/packs` | key | Pack summaries, best score first, `?app=&publisher=&limit=` | |
+| `GET` | `/v1/embodied/packs/{id}` | key | One pack summary (`id` is `pk_` + 32 hex) | |
+| `DELETE` | `/v1/embodied/packs/{id}` | the uploader or admin | Remove a pack | |
+| `GET` | `/v1/embodied/packs/{id}/pack` | key | The verified pack, re-encoded from verified values, `?segments=skills` for a subset | |
+| `POST` | `/v1/embodied/packs/{id}/replays` | key | Replay counts `{app_version, ok, fail}`; one vote per key and app version, the latest replaces the earlier one | |
+| `GET` | `/v1/embodied/warnings` | key | App-update early warnings, `?app=`; listed only once at least k distinct keys reported (`GATEWAY_EMBODIED_WARN_K`, default 5, minimum 3) | |
+
 ## Administration
 
 All `/v1/admin/*` routes need the admin key and are refused before routing otherwise. `GATEWAY_ADMIN_ALLOW_CIDRS` can
@@ -303,6 +321,7 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/admin/keys` | admin or `key_issuer` | Create a key `{name, role?, monthly_token_cap?, rps?, models?, min_trust?}`; `role` is `user` (default), `admin`, `monitor` (read-only federation hub routes, [federation-hub.md](../features/federation-hub.md) 2.6), `admin_observe` / `admin_propose` (Go gateway with `GATEWAY_ADMIN_SCOPES=on`: read-only admin views, plus dry runs for propose; [admin-scopes.md](../features/admin-scopes.md)) or `key_issuer` (Go gateway: may only create `user` keys and delete the ones it created; its keys carry `issuer`); a `key_issuer` key may ask only for `user` (403 otherwise, 429 above 5 per second); the secret is shown once | [per-user-gateway-keys.md](../features/per-user-gateway-keys.md) |
 | `PATCH` | `/v1/admin/keys/{id}` | admin | **Go gateway only.** Change a user key's limits in place: `{monthly_token_cap?, min_trust?}` (a whole number from 0 up or `null` for the default cap; `private`, `trusted`, `public` or `""` for the default level). Any other field is refused with 400; admin and monitor keys and `admin-root` are refused; the id, secret and usage stay. Answers the key's public record (desktop app redesign R2) | [per-user-gateway-keys.md](../features/per-user-gateway-keys.md) |
 | `GET` | `/v1/admin/keys` | admin | List keys (never the secrets) | |
+| `GET` | `/v1/admin/recommend` | admin | Auto mode's ranked model pick for a machine, `?memory_gb=&decode_tps=&reference_params_b=&context_tokens=&max_slots=&use=` plus the licence policy; every number is bounds-checked (400 on a bad value) and the licence gate is the same as routing; reads no secrets, changes nothing | [model-catalog.md](../features/model-catalog.md) |
 | `GET` | `/v1/admin/agents/runs?limit=N` | admin | **Go gateway only** (2026-11-17). Every key's agent runs, newest first (`limit` 1 to 1000, default 200): state, key id, model, step counts, approvals waiting, timestamps, plus `states` (counts) and `waiting_approval`. Never a run's result or a tool call's arguments. 404 when `AGENT_RUNS` is off; 400 for a bad `limit` (desktop app Agent runs page) | [agent-runs.md](../features/agent-runs.md) |
 | `DELETE` | `/v1/admin/keys/{id}` | admin or `key_issuer` | Revoke a key; answers what data the key still holds. A `key_issuer` key may revoke only the `user` keys it created; any other id answers 404 | |
 | `GET` | `/v1/admin/keys/{id}/data` | admin | What a key (also a deleted one, or `admin-root`) holds: uploads, files, artifacts, projects, memberships | [retention-and-data-deletion.md](../features/retention-and-data-deletion.md) |

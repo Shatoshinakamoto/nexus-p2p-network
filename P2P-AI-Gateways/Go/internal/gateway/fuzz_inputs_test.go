@@ -446,6 +446,8 @@ func newFuzzAttach(tb testing.TB) *fuzzAttach {
 	dir := tb.TempDir()
 	cfg := DefaultConfig()
 	cfg.AdminKey, cfg.EnrollToken, cfg.SigningKey = adminKey, enroll, signKey
+	// SECURITY: keep tests isolated from production /data paths so non-root runs work (CWE-276).
+	cfg.AttachmentDir, cfg.WorkspaceDir = filepath.Join(dir, "attachments"), filepath.Join(dir, "workspaces")
 	cfg.IPRateRPS, cfg.IPRateBurst = 1e12, 1e12
 	cfg.AuthFailLimit = 1 << 30
 	cfg.NodeListen = "127.0.0.1:0"
@@ -459,6 +461,7 @@ func newFuzzAttach(tb testing.TB) *fuzzAttach {
 	if err := gw.InitErr(); err != nil {
 		tb.Fatal(err)
 	}
+	tb.Cleanup(gw.Close)
 	priv := ed25519.NewKeyFromSeed(fuzzNodeSeed[:])
 	pub := priv.Public().(ed25519.PublicKey)
 	fa := &fuzzAttach{h: gw.NodeAttachHandler(), peer: sha256Hex(pub)[:40], pubHex: hex.EncodeToString(pub)}

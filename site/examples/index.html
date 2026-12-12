@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Runnable Web Examples · P2P-AI</title>
+<title>Runnable Web Examples · NEXUS P2P Network</title>
 <meta name="description" content="Zero-mock, dependency-free HTML and JavaScript web apps that talk directly to a live P2P-AI Go Gateway on loopback (http://127.0.0.1:8080) with strict CSP, memory-only API keys, and zero innerHTML.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="Runnable Web Examples">
 <meta property="og:description" content="Zero-mock, dependency-free HTML and JavaScript web apps that talk directly to a live P2P-AI Go Gateway on loopback (http://127.0.0.1:8080) with strict CSP, memory-only API keys, and zero innerHTML.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/theme.js"></script>
 </head>
@@ -18,13 +19,13 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html" aria-current="true">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html" aria-current="true">Examples</a><a href="../lab/index.html">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
@@ -36,9 +37,9 @@
 <p class="crumbs"><a href="../examples/index.html">Examples</a></p>
 <article class="content prose">
 <h1 id="runnable-web-examples-3-real-stack-apps">Runnable Web Examples (3 real-stack apps)</h1>
-<p>Every application here is a standalone static folder (<code>index.html</code>, <code>app.js</code>, <code>style.css</code>) with <strong>zero frameworks, zero npm build steps, and zero mock engines</strong>. If your local P2P-AI Go Gateway is not running on loopback, the page tells you clearly instead of inventing fake model answers.</p>
+<p>Every application here is a standalone static folder (<code>index.html</code>, <code>app.js</code>, <code>style.css</code>) with <strong>zero frameworks, zero npm build steps, and zero mock engines</strong>. If your local NEXUS P2P Go Gateway is not running on loopback, the page tells you clearly instead of inventing fake model answers.</p>
 <aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
-<p>You can copy any example folder straight onto your computer, start your local P2P-AI Go Gateway on <code>http://127.0.0.1:8080</code>, serve the folder over local HTTP, and watch real requests flow through the gateway to an attached P2P node and back. Every line of JavaScript is commented to explain both what it does and which security threat it stops.</p>
+<p>You can copy any example folder straight onto your computer, start your local NEXUS P2P Go Gateway on <code>http://127.0.0.1:8080</code>, serve the folder over local HTTP, and watch real requests flow through the gateway to an attached P2P node and back. Every line of JavaScript is commented to explain both what it does and which security threat it stops.</p>
 </div></aside>
 <h2 id="runnable-web-apps">Runnable web apps</h2>
 <div class="cards"><a class="card" href="p2p-web-chat.html"><span class="card-title">P2P Streaming Web Chat</span><span class="card-text">Standalone vanilla HTML + ES2022 streaming chat client calling GET /v1/models and POST /v1/chat/completions on a local P2P-AI Go Gateway with memory-only API keys, X-P2P-Trust selection, Stop cancellation, and live SSE wire inspection.</span></a><a class="card" href="peer-mesh-console.html"><span class="card-title">Peer Mesh &amp; Scheduler Explain Console</span><span class="card-text">Live loopback operator dashboard inspecting GET /health, GET /v1/models, GET /v1/status per-device VRAM ledgers, and dry-run POST /v1/admin/scheduler/explain scoring tables against a real P2P-AI Go Gateway.</span></a><a class="card" href="accounts-and-federation.html"><span class="card-title">Accounts, Federation &amp; Hub Inspector</span><span class="card-text">Zero-mock vanilla HTML and ES2022 loopback web app inspecting live Go Gateway (:8080 /health, /v1/status, /v1/admin/federation/*), Universal Accounts p2p-accounts (:8081 /healthz, /.well-known/oauth-authorization-server, /v1/keys, /v1/config), and Federation Hub (:8082 /health, /v1/member/identity).</span></a></div><h2 id="how-to-run-any-example-locally">How to run any example locally</h2>
@@ -106,12 +107,13 @@ python3 -m http.server 8099 --<span class="hljs-built_in">bind</span> 127.0.0.1<
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

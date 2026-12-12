@@ -67,3 +67,20 @@ func TestCodexBwrapOption(t *testing.T) {
 		}
 	}
 }
+
+// TestCodexCLIOption: the installed-Codex-CLI source is off unless the operator names an absolute
+// path of a program called codex (ADR-039 O10).
+func TestCodexCLIOption(t *testing.T) {
+	if got, err := codexCLIOption(""); err != nil || got != nil {
+		t.Fatalf("default: %v %v", got, err)
+	}
+	got, err := codexCLIOption("/opt/codex/bin/codex")
+	if err != nil || strings.Join(got, " ") != "--codex-cli /opt/codex/bin/codex" {
+		t.Fatalf("path: %v %v", got, err)
+	}
+	for _, bad := range []string{"codex", "./codex", "/opt/../codex", "/opt/codex/bin/codex-x", "/opt/codex/"} {
+		if _, err := codexCLIOption(bad); err == nil {
+			t.Errorf("%q accepted", bad)
+		}
+	}
+}

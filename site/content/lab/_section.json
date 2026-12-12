@@ -3,6 +3,7 @@
   "groups": [
     "Inference & Pipelines",
     "Networking & Consensus",
-    "Isolation & Scheduling"
+    "Isolation & Scheduling",
+    "NEXUS Engine & Security"
   ]
 }

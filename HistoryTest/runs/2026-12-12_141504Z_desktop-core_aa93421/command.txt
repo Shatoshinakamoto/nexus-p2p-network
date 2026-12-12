@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Desktop/core`, as an argument list (no shell)
+sh -c cargo test --lib contributor && cargo test --lib account

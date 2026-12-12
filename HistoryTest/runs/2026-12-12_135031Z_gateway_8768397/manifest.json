@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "bcf1944084cd12c4b6c3d454f86466cf353d19e3e846e5584faa7b1cd9ad29f1",
+   "size": 1955
+  },
+  "artifacts/tls_e2e.py": {
+   "sha256": "7097ff4c1c5a288a379706e3ed3131d8808a235484b81fdc00113a109916e323",
+   "size": 8972
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "4597e00e8bf0c60482d32c41100c3fc29bb1800a63efb825aea4e8a6d02d84a7",
+   "size": 128
+  },
+  "logs/tls.txt": {
+   "sha256": "34338bb6c2d45055b3e2e93101f248e28aba37869227301441522753db7f153d",
+   "size": 1553
+  },
+  "results/summary.txt": {
+   "sha256": "4ab71fcf23d7731859d77fb209182dc6821260e7a373506841ec027bdd750ae2",
+   "size": 224
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a72168c5d2208a4ee287cefe36cb61c9470fe475ac33b7c7f89ff2eb44c166c3",
+  "run_id": "2026-12-12_133349Z_gateway_cb9204d"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-12T13:50:31Z",
+  "commit": "8768397fd",
+  "count_unit": "",
+  "date_utc": "2026-12-12T13:50:31Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_135031Z_gateway_8768397",
+  "kind": "e2e",
+  "machine": "pc",
+  "passed": 13,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-C-01 and PRC-C-04: native TLS end to end on Windows",
+  "verdict": "pass",
+  "verdict_reason": "All checks passed."
+ },
+ "schema": 1
+}

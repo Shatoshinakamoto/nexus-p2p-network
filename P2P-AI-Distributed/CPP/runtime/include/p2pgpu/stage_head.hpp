@@ -76,6 +76,13 @@ struct StageHeadOptions {
   // --layers B:E (--mode serve only): load these layers at start instead of with the first plan.
   bool serve_preload = false;
   uint32_t serve_layer_begin = 0, serve_layer_end = 0;
+  // --protocol-range MIN:MAX (PRC-F-09): announce this range of stage-protocol versions in the signed Open and
+  // use the version the tail selects. Off by default: the Open is then the legacy one every tail accepts. A tail
+  // built before PRC-F-09 refuses a negotiating Open, so enable it only against current tails.
+  bool negotiate_version = false;
+  uint16_t protocol_min = 1, protocol_max = 1;
+  // --stream on|off (PRC-F-10, one-request mode): print each token's text as it arrives instead of at the end.
+  bool stream = false;
   int connect_timeout_ms = 5000;       // TCP connect + TLS handshake
   int recv_timeout_ms = 30000;         // per frame from the tail (prefill of a long prompt takes time)
   int send_timeout_ms = kDefaultSendTimeoutMs;
@@ -91,12 +98,25 @@ constexpr size_t kMaxPromptBytes = 1024 * 1024;     // 1 MiB of prompt text
 //   parent -> head, per request: "P2PHEAD1 RUN <plan_bytes> <prompt_bytes> <max_new_tokens>\n" + plan + prompt
 //   head  -> parent, per request: "P2PHEAD1 OK <text_bytes> <tokens> <hit_eos 0|1> <prompt_tokens>\n" + text
 //                              or "P2PHEAD1 ERR <1|2> <detail_bytes>\n" + detail  (1 runtime, 2 plan or request)
+// Streaming (PRC-F-10): a request line "P2PHEAD1 RUNS <plan_bytes> <prompt_bytes> <max_new_tokens>\n" (RUNS, not RUN)
+//   asks for the text token by token. The head then writes, per generated token, "P2PHEAD1 TOKEN <text_bytes>\n" +
+//   text (text_bytes 1..kMaxStreamPieceBytes; a longer piece is split, an empty piece is skipped), and ends with the
+//   usual OK line whose <text_bytes> is 0 (the text was already delivered). At most max_new_tokens x pieces are
+//   written, and at most kMaxStreamTotalBytes of text in all (beyond that the session is cancelled).
+// Cancel (PRC-E-16, PRC-F-11): while a request runs, the parent may write one line "P2PHEAD1 CANCEL\n" on the
+//   head's stdin. The head stops BETWEEN steps, sends the sealed Cancel to the tail (which frees its slot) and
+//   answers "P2PHEAD1 CANCELLED <text_bytes> <tokens> <prompt_tokens>\n" + text (text_bytes 0 when streaming).
+//   Closing stdin during a request has the same effect (the parent is gone). Any other byte on stdin while a
+//   request runs is a desynchronized stream: the run is cancelled, the head answers ERR 2 and exits 2.
 // EOF on stdin ends the head with exit 0. A malformed request line is a desynchronized stream: the head answers
 // ERR 2 and exits 2. SECURITY: every length is bounded before anything is read (CWE-400, CWE-770); the plan is
 // verified per request (CWE-345); the parent is a local process, but its bytes are still treated as untrusted.
 constexpr size_t kMaxServeLineBytes = 128;
+constexpr size_t kMaxStreamPieceBytes = 256;           // one TOKEN frame's text
+constexpr size_t kMaxStreamTotalBytes = 1024 * 1024;   // all streamed text of one request
 
 struct ServeRequest {
+  bool stream = false;         // RUNS: per-token TOKEN frames (PRC-F-10)
   size_t plan_bytes = 0;       // 1..kMaxPlanFileBytes
   size_t prompt_bytes = 0;     // 1..kMaxPromptBytes
   uint32_t max_new_tokens = 0; // 1..4096
@@ -105,6 +125,15 @@ struct ServeRequest {
 // Parses a request line without its newline: "P2PHEAD1 RUN <plan> <prompt> <max_new>", decimal, no leading zeros
 // or signs, every value in range. Returns InvalidArgument on anything else.
 Result<ServeRequest> parse_serve_request(const std::string& line);
+
+// True for exactly "P2PHEAD1 CANCEL" (no newline), the only line the parent may send while a request runs.
+bool is_serve_cancel_line(const std::string& line);
+// "P2PHEAD1 TOKEN <text_bytes>\n" and "P2PHEAD1 CANCELLED <text_bytes> <tokens> <prompt_tokens>\n".
+std::string serve_token_line(size_t text_bytes);
+std::string serve_cancelled_line(size_t text_bytes, size_t tokens, size_t prompt_tokens);
+// Splits one sanitized token piece into TOKEN frames (each line + its text) of at most kMaxStreamPieceBytes;
+// empty for an empty piece.
+std::string serve_token_frames(const std::string& piece);
 
 // The answer lines (with the trailing newline); the payload bytes follow them on the stream.
 std::string serve_ready_line(uint32_t layer_begin, uint32_t layer_end);
@@ -148,11 +177,18 @@ Result<std::vector<ChatPromptTurn>> parse_chat_prompt(const std::string& text);
 // (escape sequences cannot reach the terminal, CWE-150). Bytes >= 0x80 (UTF-8) pass unchanged.
 std::string sanitize_model_output(const std::string& s);
 
+// Optional per-session hooks of the caller of run_stage_head_session (all may be empty).
+struct StageHeadHooks {
+  std::function<bool()> cancel_requested;  // polled before every step; true = send the sealed Cancel and stop
+  std::function<void(int32_t)> on_token;   // each generated token in order (streaming)
+};
+
 // One session: dials the tail over mTLS (its SPIFFE peer id must equal stages[1].peer_id), then StageHead::generate.
 // `compute` must hold exactly the plan's stage-0 layers. The plan must already be authorized.
 Result<StageGeneration> run_stage_head_session(const StageHeadOptions& o, const ExecutionPlan& plan,
                                                const NodeIdentity& identity, const Ed25519Verifier& verifier,
                                                StageCompute* compute, const std::vector<int32_t>& prompt,
-                                               const std::function<bool(int32_t)>& is_eos);
+                                               const std::function<bool(int32_t)>& is_eos,
+                                               const StageHeadHooks* hooks = nullptr);
 
 }  // namespace p2pgpu

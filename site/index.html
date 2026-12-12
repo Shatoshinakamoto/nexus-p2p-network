@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P2P-AI: P2P-AI — Distributed AI Inference Network</title>
-<meta name="description" content="Pool GPU and CPU power across independent volunteer computers through one secure Go gateway speaking OpenAI and Ollama APIs, outbound Ed25519-authenticated P2P nodes, segmented Docker sandboxes, and a C++20 pipeline-parallel sharded runtime.">
+<title>NEXUS P2P Network: NEXUS P2P Network — Distributed AI Inference Network</title>
+<meta name="description" content="Pool GPU and CPU power across independent volunteer computers through one secure Go gateway speaking OpenAI and Ollama APIs, NEXUS Engine routing, outbound Ed25519-authenticated nodes, segmented Docker sandboxes, and a C++20 pipeline-parallel sharded runtime.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
-<meta property="og:title" content="P2P-AI — Distributed AI Inference Network">
-<meta property="og:description" content="Pool GPU and CPU power across independent volunteer computers through one secure Go gateway speaking OpenAI and Ollama APIs, outbound Ed25519-authenticated P2P nodes, segmented Docker sandboxes, and a C++20 pipeline-parallel sharded runtime.">
+<meta property="og:title" content="NEXUS P2P Network — Distributed AI Inference Network">
+<meta property="og:description" content="Pool GPU and CPU power across independent volunteer computers through one secure Go gateway speaking OpenAI and Ollama APIs, NEXUS Engine routing, outbound Ed25519-authenticated nodes, segmented Docker sandboxes, and a C++20 pipeline-parallel sharded runtime.">
 <meta property="og:type" content="website">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/theme.js"></script>
 </head>
@@ -18,13 +19,13 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="learn/index.html">Learn</a><a href="tutorials/index.html">Tutorials</a><a href="examples/index.html">Examples</a><a href="lab/index.html">Visual Lab</a><a href="api/index.html">API</a><a href="benchmarks/index.html">Benchmarks</a><a href="test-history/index.html">TestHistory</a><a href="reference/index.html">Reference</a><a href="roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="learn/index.html">Learn</a><a href="tutorials/index.html">Tutorials</a><a href="examples/index.html">Examples</a><a href="lab/index.html">Visual Lab</a><a href="gallery/index.html">Gallery</a><a href="api/index.html">API</a><a href="benchmarks/index.html">Benchmarks</a><a href="test-history/index.html">TestHistory</a><a href="reference/index.html">Reference</a><a href="roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
@@ -35,37 +36,39 @@
 
 <article class="content prose">
 <div class="hero">
-<h1 id="pool-volunteer-gpus-and-cpus-into-one-secure-ai-inference-network">Pool volunteer GPUs and CPUs into one secure AI inference network</h1>
-<p class="lead">P2P-AI connects independent compute nodes behind home and office NATs to a hardened Go control-plane gateway speaking the OpenAI and Ollama HTTP APIs. Nodes always dial out, verify Ed25519-signed commands, enforce local policy, and isolate provider Ollama and code sandboxes on zero-egress container networks.</p>
+<h1 id="pool-volunteer-gpus-and-cpus-into-one-secure-nexus-p2p-network">Pool volunteer GPUs and CPUs into one secure NEXUS P2P network</h1>
+<p class="lead">NEXUS P2P Network connects independent compute nodes behind home and office NATs to a hardened Go control-plane gateway speaking the OpenAI and Ollama HTTP APIs. Nodes always dial out, verify Ed25519-signed commands, enforce local policy, and isolate provider NEXUS Engine / Ollama and code sandboxes on zero-egress container networks.</p>
 <div class="hero-actions">
 <p><a href="tutorials/run-segmented-stack.html">Run the segmented stack</a>
 <a href="examples/index.html">Copy a real web client</a>
 <a href="lab/index.html">Explore the 3D Visual Lab</a>
-<a href="api/index.html">Browse the HTTP API</a></p>
+<a href="gallery/index.html">Screenshots gallery</a>
+<a href="api/index.html">API reference</a></p>
 </div>
 </div>
 <div class="stats">
-<p><span class="stat"><b>228</b> HTTP routes across Gateway, Accounts &amp; Federation</span>
-<span class="stat"><b>10</b> interactive 3D architecture scenes</span>
-<span class="stat"><b>8</b> hands-on follow-along tutorials</span>
+<p><span class="stat"><b>252</b> HTTP routes across Gateway, Accounts &amp; Federation</span>
+<span class="stat"><b>13</b> interactive 3D architecture scenes</span>
+<span class="stat"><b>10</b> hands-on follow-along tutorials</span>
 <span class="stat"><b>3</b> zero-mock runnable web apps</span>
-<span class="stat"><b>1574</b> archived HistoryTest evidence runs</span>
-<span class="stat"><b>387</b> repository documents published</span></p>
+<span class="stat"><b>1917</b> archived HistoryTest evidence runs</span>
+<span class="stat"><b>451</b> repository documents published</span></p>
 </div>
-<aside class="callout plain"><p class="callout-title">What P2P-AI is, in plain English</p><div class="callout-body">
-<p>Running large AI models usually requires buying one very expensive server or sending every prompt to a third-party cloud. P2P-AI lets a group of people — or a whole community — pool ordinary computers that already have GPUs or CPUs.</p>
-<p>Each volunteer runs a <strong>node</strong> next to their own Ollama (or NEXUS Engine proxy). A <strong>gateway</strong> accepts normal OpenAI and Ollama API requests, checks API keys, quotas, and trust levels, signs each job with its Ed25519 key, and hands the job to an eligible node when that node checks in. Volunteer computers never open inbound firewall ports, and the gateway never reaches a volunteer's Ollama directly. When a model is too large for any single GPU, the separate <strong>C++20 distributed runtime</strong> splits transformer layers across machines over direct mTLS worker-to-worker channels so tensors never touch the gateway.</p>
+<aside class="callout plain"><p class="callout-title">What NEXUS P2P Network is, in plain English</p><div class="callout-body">
+<p>Running large AI models usually requires buying one very expensive server or sending every prompt to a third-party cloud. NEXUS P2P Network lets a group of people — or a whole community — pool ordinary computers that already have GPUs or CPUs.</p>
+<p>Each volunteer runs a <strong>node</strong> next to their own NEXUS Engine or Ollama backend. A <strong>gateway</strong> accepts normal OpenAI and Ollama API requests, checks API keys, quotas, licences, and trust levels, signs each job with its Ed25519 key, and hands the job to an eligible node when that node checks in. Volunteer computers never open inbound firewall ports, and the gateway never reaches a volunteer's local engine directly. When a model is too large for any single GPU, the separate <strong>C++20 distributed runtime</strong> splits transformer layers across machines over direct mTLS worker-to-worker channels so tensors never touch the gateway.</p>
 </div></aside>
 <h2 id="choose-your-path">Choose your path</h2>
 <div class="cards">
-<p><a class="card" href="learn/index.html"><span class="card-kicker">Architecture &amp; Math</span><span class="card-title">Learn how P2P-AI works (9 guides)</span><span class="card-text">Plain-English walkthroughs paired with protocol specs, NAT traversal ladders, pipeline-parallelism equations, KV-cache sizing math, and zero-trust isolation proofs.</span></a>
-<a class="card" href="tutorials/index.html"><span class="card-kicker">Hands-on</span><span class="card-title">Follow-along tutorials (8 guides)</span><span class="card-text">Start the segmented P2P Docker stack, write a browser client, stream completions, dry-run scheduler scoring, build the C++20 runtime, and run sandboxed agent workspaces.</span></a>
+<p><a class="card" href="learn/index.html"><span class="card-kicker">Architecture &amp; Math</span><span class="card-title">Learn how NEXUS P2P works (10 guides)</span><span class="card-text">Plain-English walkthroughs paired with protocol specs, NAT traversal ladders, pipeline-parallelism equations, KV-cache sizing math, and zero-trust isolation proofs.</span></a>
+<a class="card" href="tutorials/index.html"><span class="card-kicker">Hands-on</span><span class="card-title">Follow-along tutorials (10 guides)</span><span class="card-text">Start the segmented Docker stack, write a browser client, stream completions, dry-run scheduler scoring, build the C++20 runtime, and run sandboxed agent workspaces.</span></a>
 <a class="card" href="examples/index.html"><span class="card-kicker">Web developer</span><span class="card-title">Runnable web apps (3 apps)</span><span class="card-text">Copy-and-run vanilla HTML and JavaScript clients for streaming chat and live peer-mesh scheduler inspection against your local Go gateway on port 8080.</span></a>
-<a class="card" href="lab/index.html"><span class="card-kicker">Interactive 3D</span><span class="card-title">Visual Lab (10 Three.js scenes)</span><span class="card-text">Step visually through mandatory P2P inference routing, C++20 tensor pipeline stages, STUN/ICE NAT hole punching, draft consensus, segmented Docker sandboxes, and scheduler quorums.</span></a>
-<a class="card" href="api/index.html"><span class="card-kicker">Integrator</span><span class="card-title">HTTP API reference (228 routes)</span><span class="card-text">Every route served by the Go Gateway (176), Universal Accounts service (31), and Federation Hub (21), extracted from the source.</span></a>
+<a class="card" href="lab/index.html"><span class="card-kicker">Interactive 3D</span><span class="card-title">Visual Lab (13 Three.js scenes)</span><span class="card-text">Step visually through mandatory P2P inference routing, NEXUS Engine lanes, SyncFabric boards, licence routing, C++20 pipelines, STUN/ICE NAT punching, segmented sandboxes, and quorum scheduling.</span></a>
+<a class="card" href="gallery/index.html"><span class="card-kicker">Screenshots</span><span class="card-title">Desktop, Web &amp; IDE gallery (14 captures)</span><span class="card-text">Real captures from live runs of the NEXUS P2P Web Console, NEXUS P2P Desktop setup app, and NEXUS P2P IDE workspace.</span></a>
+<a class="card" href="api/index.html"><span class="card-kicker">Integrator</span><span class="card-title">HTTP API reference (252 routes)</span><span class="card-text">Every route served by the Go Gateway (198), Universal Accounts service (31), and Federation Hub (23), extracted from the source.</span></a>
 <a class="card" href="benchmarks/index.html"><span class="card-kicker">Measured</span><span class="card-title">Benchmarks (12 runs)</span><span class="card-text">Real CPU vs GPU decode speed (RX 7900 XT vs Ryzen 9 5900X), Vulkan multi-GPU layer splits, and load-test evidence from archived runs.</span></a>
-<a class="card" href="test-history/index.html"><span class="card-kicker">Audit trail</span><span class="card-title">TestHistory archive (1574 runs)</span><span class="card-text">Search and filter all 1574 SHA-256-chained test snapshots across 237 subsystems — including passes, failures, partial runs, and invalidations.</span></a>
-<a class="card" href="reference/index.html"><span class="card-kicker">Canonical docs</span><span class="card-title">Repository Reference (387 docs)</span><span class="card-text">Full rendered repository specifications, feature guides, CLI command manuals, Compose configurations, and the 713-variable environment index.</span></a>
+<a class="card" href="test-history/index.html"><span class="card-kicker">Audit trail</span><span class="card-title">TestHistory archive (1917 runs)</span><span class="card-text">Search and filter all 1917 SHA-256-chained test snapshots across 279 subsystems — including passes, failures, partial runs, and invalidations.</span></a>
+<a class="card" href="reference/index.html"><span class="card-kicker">Canonical docs</span><span class="card-title">Repository Reference (451 docs)</span><span class="card-text">Full rendered repository specifications, feature guides, CLI command manuals, Compose configurations, and the 943-variable environment index.</span></a>
 <a class="card" href="roadmap/index.html"><span class="card-kicker">Honest status</span><span class="card-title">Roadmap &amp; readiness</span><span class="card-text">Exact phase-by-phase breakdown of what passes in Docker today, what is partial, and what remains open before public production release.</span></a></p>
 </div>
 <h2 id="core-architectural-invariants">Core architectural invariants</h2>
@@ -110,8 +113,8 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="quick-start-call-the-p2p-ai-go-gateway-8080">Quick start: call the P2P-AI Go Gateway (<code>:8080</code>)</h2>
-<p>Start the isolated P2P stack (Go gateway, outbound node, provider-local Ollama, web app) with one command:</p>
+<h2 id="quick-start-call-the-nexus-p2p-go-gateway-8080">Quick start: call the NEXUS P2P Go Gateway (<code>:8080</code>)</h2>
+<p>Start the isolated P2P stack (Go gateway, outbound node, provider-local engine, web app) with one command:</p>
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang go</code></pre></div>
 <p>Once a local Go gateway is listening on <code>http://127.0.0.1:8080</code>, call it using standard OpenAI or Ollama clients, <code>curl</code>, or browser <code>fetch()</code> from localhost:</p>
 <div class="tabs" data-tabs>
@@ -128,7 +131,7 @@ P2P_KEY=$(curl -s -X POST http://127.0.0.1:8080/v1/admin/keys \
 curl -sN http://127.0.0.1:8080/v1/chat/completions \
   -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> \
   -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
-  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;llama3.2:1b&quot;,&quot;stream&quot;:true,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello from P2P-AI&quot;}]}&#x27;</span>
+  -d <span class="hljs-string">&#x27;{&quot;model&quot;:&quot;llama3.2:1b&quot;,&quot;stream&quot;:true,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Hello from NEXUS P2P&quot;}]}&#x27;</span>
 
 <span class="hljs-comment"># 4. Ollama-compatible chat on the same gateway</span>
 curl -s http://127.0.0.1:8080/api/chat \
@@ -158,12 +161,56 @@ curl -s http://127.0.0.1:8080/api/chat \
 <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(data.<span class="hljs-property">choices</span>[<span class="hljs-number">0</span>].<span class="hljs-property">message</span>.<span class="hljs-property">content</span>);</code></pre></div>
 </div>
 <aside class="callout honest"><p class="callout-title">Pre-release status and verification honesty</p><div class="callout-body">
-<p>P2P-AI is <strong>in active development and not production-ready</strong>. Built at commit <code>ee83d376</code> (2026-12-05):</p>
+<p>P2P-AI is <strong>in active development and not production-ready</strong>. Built at commit <code>35372428</code> (2026-12-10):</p>
 <ul>
 <li><strong>Verified in Docker today</strong>: Go gateway (<code>:8080</code> API / <code>:8090</code> node port) + outbound P2P nodes in all five languages (<code>python</code>, <code>go</code>, <code>rust</code>, <code>typescript</code>, <code>cpp</code>) + provider-local Ollama + Next.js web app + segmented Docker network probes (<code>189 PASS / 0 FAIL</code> per node language on Windows 11 Docker Desktop), plus <code>p2preach</code> NAT hole punching, universal accounts (<code>p2p-accounts</code> with OAuth PKCE/TOTP/Passkeys), Federation Hub, Project Drafts, <code>p2p-winbox-codex</code> Windows WFP netblock sandbox, and Vulkan two-GPU sharding tests on a single PC (<code>Qwen2.5-32B</code> 46:18 split and <code>qwen2.5:3b</code> 2-slot tail worker).</li>
-<li><strong>Still open before public production</strong>: multi-host WAN sharded inference with a live gateway head driver, public master registry launch, full Windows/Linux multi-host TLS acceptance, and formal third-party security compliance assessment. See <a href="roadmap/index.html">Roadmap &amp; readiness</a> and <a href="test-history/index.html">TestHistory</a> (<code>1272</code> pass / <code>78</code> partial / <code>176</code> fail / <code>48</code> invalid archived runs).</li>
+<li><strong>Still open before public production</strong>: multi-host WAN sharded inference with a live gateway head driver, public master registry launch, full Windows/Linux multi-host TLS acceptance, and formal third-party security compliance assessment. See <a href="roadmap/index.html">Roadmap &amp; readiness</a> and <a href="test-history/index.html">TestHistory</a> (<code>1576</code> pass / <code>82</code> partial / <code>203</code> fail / <code>56</code> invalid archived runs).</li>
 </ul>
 </div></aside>
+<h2 id="the-nexus-ecosystem">The NEXUS Ecosystem</h2>
+<p>NEXUS P2P Network connects local-first AI runtimes and agentic developer tools into a federated peer mesh:</p>
+<div class="cards">
+<p><a class="card" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/"><span class="card-kicker">Core Runtime</span><span class="card-title">NEXUS Engine</span><span class="card-text">Native Rust AI runtime, OpenAI/Ollama proxy, <code>.nxm</code>/<code>.dbrt</code> containers, ternary SIMD kernels, and desktop app.</span></a>
+<a class="card" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/"><span class="card-kicker">Agentic IDE</span><span class="card-title">NEXUS P2P IDE</span><span class="card-text">Rust + Tauri + Monaco code editor powered by NEXUS P2P gateways with diff-before-write review and sandboxed runs.</span></a>
+<a class="card" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private"><span class="card-kicker">Private Core</span><span class="card-title">NEXUS P2P Private</span><span class="card-text">Private infrastructure, release signing workflows, and internal research modules.</span></a>
+<a class="card" href="learn/credits.html"><span class="card-kicker">Attribution</span><span class="card-title">Credits &amp; Licences</span><span class="card-text">Third-party notices, OpenAI Codex sandbox attributions, research inspirations, and ecosystem links.</span></a></p>
+</div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Live Docs (Vercel)</th>
+<th>GitHub Source</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NEXUS Engine</strong></td>
+<td><a href="https://nexus-engine-docs-sigma.vercel.app/" rel="noopener noreferrer" class="ext">nexus-engine-docs-sigma.vercel.app</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-engine" rel="noopener noreferrer" class="ext">Shatoshinakamoto/nexus-engine</a></td>
+<td>MIT OR Apache-2.0</td>
+</tr>
+<tr>
+<td><strong>NEXUS P2P Network</strong></td>
+<td><a href="https://p2p-ai-docs.vercel.app/" rel="noopener noreferrer" class="ext">p2p-ai-docs.vercel.app</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network" rel="noopener noreferrer" class="ext">Shatoshinakamoto/nexus-p2p-network</a></td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td><strong>NEXUS P2P IDE</strong></td>
+<td><a href="https://nexus-p2p-ide-docs.vercel.app/" rel="noopener noreferrer" class="ext">nexus-p2p-ide-docs.vercel.app</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide" rel="noopener noreferrer" class="ext">Shatoshinakamoto/nexus-p2p-ide</a></td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td><strong>NEXUS P2P Private</strong></td>
+<td>Private repository</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-private" rel="noopener noreferrer" class="ext">Shatoshinakamoto/nexus-p2p-private</a></td>
+<td>Private</td>
+</tr>
+</tbody>
+</table></div>
 
 </article>
 
@@ -173,12 +220,13 @@ curl -s http://127.0.0.1:8080/api/chat \
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="learn/index.html">Architecture guides</a><a href="tutorials/index.html">Tutorials</a><a href="examples/index.html">Examples</a><a href="lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="api/index.html">HTTP API overview</a><a href="api/gateway.html">Gateway API</a><a href="api/accounts.html">Accounts API</a><a href="api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="benchmarks/index.html">Benchmarks</a><a href="test-history/index.html">TestHistory archive</a><a href="reference/index.html">Reference docs</a><a href="roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="benchmarks/index.html">Benchmarks</a><a href="test-history/index.html">TestHistory archive</a><a href="reference/index.html">Reference docs</a><a href="roadmap/index.html">Roadmap</a><a href="gallery/index.html">Screenshots</a><a href="learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

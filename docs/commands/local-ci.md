@@ -85,7 +85,7 @@ python scripts\local_ci.py once --dry-run --max 1
 python scripts\local_ci.py once
 
 # Advanced: re-run one check on one PR head
-python scripts\local_ci.py once --repo Shatoshinakamoto/P2P-AI-IDE --check core --sha <40-hex> --force
+python scripts\local_ci.py once --repo Shatoshinakamoto/nexus-p2p-ide --check core --sha <40-hex> --force
 
 # Schedule it (prints the command; you run it)
 python scripts\local_ci.py print-task --every-min 15

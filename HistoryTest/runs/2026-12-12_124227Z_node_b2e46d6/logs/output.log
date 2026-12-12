@@ -1,0 +1,45 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.224s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.393s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	10.336s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.082s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	0.294s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	0.272s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	0.896s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	1.883s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	0.238s
+p2plab: 6 findings over 3 files; report in C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport3593118421\002
+--- FAIL: TestRunWritesReport (1.66s)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport3593118421\001: The process cannot access the file because it is being used by another process.
+FAIL
+FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	2.138s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	60.124s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	0.352s
+--- FAIL: TestPunchTCPPathWhenUDPBlocked (10.02s)
+    punch_tcp_test.go:41: no TCP path; dialer log:
+        reach dial kind=punch gateway=c5d240a1062ebac03cdd74eabfc62ca16cdc3ccc outcome=failed err="reach: QUIC off\nreach: no TCP direct path"
+        agent and relay log:
+        reach tcp kind=listen outcome=failed err="listen tcp 127.0.0.1:49668: bind: An attempt was made to access a socket in a way forbidden by its access permissions." (QUIC and relay only)
+        reach relay kind=register gateway=c5d240a1062ebac03cdd74eabfc62ca16cdc3ccc outcome=ok
+        reach tunnel kind=register outcome=ok gateway=c5d240a1062ebac03cdd74eabfc62ca16cdc3ccc
+        reach relay kind=dial gateway=c5d240a1062ebac03cdd74eabfc62ca16cdc3ccc outcome=ok bytes_up=24 bytes_down=24 ms=3
+        reach tunnel kind=connect port=7443 outcome=ok bytes_in=24 bytes_out=24 ms=2
+        reach punch kind=answer outcome=ok cands=4 targets=4 turn=0 turn_peer=0 lend=false
+        reach relay kind=punch gateway=c5d240a1062ebac03cdd74eabfc62ca16cdc3ccc outcome=ok
+2026/12/12 07:43:18 connection doesn't allow setting of receive buffer size. Not a *net.UDPConn?. See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+FAIL
+FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	36.693s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	27.739s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	7.383s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	0.933s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	6.409s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	1.269s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	0.242s
+FAIL

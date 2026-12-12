@@ -1,0 +1,86 @@
+[
+  {
+    "file": "nexus_p2p_web_01_home.png",
+    "group": "web",
+    "title": "NEXUS P2P Web portal (landing & sign-in)",
+    "caption": "Landing view of the live Next.js portal backed by SQLite and an active Go gateway (`SIMULATED_PEERS=false`, `ENGINE_MODE=auto`) with the globe-badged NEXUS P2P Network mark."
+  },
+  {
+    "file": "nexus_p2p_web_02_console.png",
+    "group": "web",
+    "title": "Workspace chat & gateway model routing console",
+    "caption": "Authenticated `/app` chat workspace connected to the live loopback Go gateway (`https://127.0.0.1:36319`) and `nexus-runtime` node backend."
+  },
+  {
+    "file": "nexus_p2p_web_03_projects.png",
+    "group": "web",
+    "title": "Projects & agent run drafts workspace",
+    "caption": "Live `/app/projects` workspace management view tracking project files, trust policies, and draft agent executions."
+  },
+  {
+    "file": "nexus_p2p_web_04_keys.png",
+    "group": "web",
+    "title": "Scoped API keys management",
+    "caption": "Live `/app/keys` screen showing a newly minted per-key prefix (`nexus-cli-local`), trust tier bounds, and revocation controls."
+  },
+  {
+    "file": "nexus_p2p_web_05_gateway.png",
+    "group": "web",
+    "title": "Live Go gateway & online node telemetry",
+    "caption": "Live `/app/admin/gateway` console reporting Gateway `v1.0.0` with the approved Go node `nexus-worker-01-1d8d93` online in `private` (`edge: 1`) trust mode."
+  },
+  {
+    "file": "nexus_p2p_web_06_security.png",
+    "group": "web",
+    "title": "Account security (TOTP 2FA & WebAuthn passkeys)",
+    "caption": "Live `/app/security` view displaying active 2FA enrollment and passkey registration forms served directly over `WEB_WEBAUTHN_ORIGIN`."
+  },
+  {
+    "file": "nexus_p2p_desktop_01_setup.png",
+    "group": "desktop",
+    "title": "NEXUS P2P Desktop setup & host validation",
+    "caption": "Live `p2p-desktop` GTK/Tauri window showing hardware/Docker capability checks (`Docker 29.10.0 is running`), volunteer bundle version `74df28c5fc11`, and role configuration choices."
+  },
+  {
+    "file": "nexus_p2p_desktop_02_gateway_overview.png",
+    "group": "desktop",
+    "title": "Desktop gateway overview & node fleet status",
+    "caption": "Live `Gateway overview` reading the local TLS Go gateway (`Gateway 1.0.0`, `Nodes online: 1 of 1`) and showing `nexus-worker-01-1d8d93` online with Drain/Quarantine controls."
+  },
+  {
+    "file": "nexus_p2p_desktop_03_gateway_nodes.png",
+    "group": "desktop",
+    "title": "Nodes approval & volunteer join files",
+    "caption": "Live `Nodes and join files` view after refreshing attached peers, listing `nexus-worker-01-1d8d93` (`7.77 GB RAM, 2 cores`, `approved, working`) alongside join-file issuance."
+  },
+  {
+    "file": "nexus_p2p_desktop_04_node_home.png",
+    "group": "desktop",
+    "title": "Desktop node home & host health summary",
+    "caption": "Live `Home` view reporting host container runtime status, volunteer setup state, and direct actions (`Refresh`, `Logs`, `Open Setup`)."
+  },
+  {
+    "file": "nexus_p2p_ide_01_welcome.png",
+    "group": "ide",
+    "title": "NEXUS P2P IDE welcome workspace",
+    "caption": "Live `p2p-ide` Tauri desktop shell (`1440×900`) displaying the `</>`-badged NEXUS P2P IDE icon, activity bar, Explorer open-folder trigger, and local tool status bar."
+  },
+  {
+    "file": "nexus_p2p_ide_02_editor.png",
+    "group": "ide",
+    "title": "Monaco Rust editor on a real Git workspace",
+    "caption": "Live Monaco editor inside NEXUS P2P IDE rendering `src/router.rs` (`select_tier`, `is_loopback_only`) with Rust syntax highlighting, tabs, breadcrumbs, and minimap."
+  },
+  {
+    "file": "nexus_p2p_ide_03_scm.png",
+    "group": "ide",
+    "title": "Source Control & side-by-side Git diff",
+    "caption": "Live `Source Control` view on branch `main` listing modified `src/router.rs` and commit history (`c292c0a`), paired with the read-only side-by-side diff against `HEAD`."
+  },
+  {
+    "file": "nexus_p2p_ide_04_gateways.png",
+    "group": "ide",
+    "title": "IDE gateways, NEXUS Engine & public directory",
+    "caption": "Live `Gateways` sidebar alongside the open Rust editor, showing P2P-AI account sign-in, TandemForge pairing, local NEXUS Proxy (`:11435`) / Runtime (`:11436`), settings transfer, and public gateway directories."
+  }
+]

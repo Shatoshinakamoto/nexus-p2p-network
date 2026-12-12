@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gateway Specification v1 (language-neutral) · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>Gateway Specification v1 (language-neutral) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="Gateway Specification v1 (language-neutral)">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (31)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -113,6 +114,11 @@ never calls them.</p>
 <td><code>UPLOAD_DIR</code>, <code>UPLOAD_MAX_FILE_BYTES</code>, <code>UPLOAD_PART_BYTES</code>, <code>UPLOAD_SESSION_TTL_SEC</code>, <code>UPLOAD_OWNER_QUOTA_BYTES</code>, <code>UPLOAD_STAGING_QUOTA_BYTES</code>, <code>UPLOAD_MAX_OPEN_SESSIONS</code>, <code>UPLOAD_ALLOWED_EXTENSIONS</code>, <code>SCAN_CLAMD_ADDR</code>, <code>EXPORT_TTL_SEC</code>, <code>EXPORT_MAX_FILES</code>, <code>FILE_RETENTION_SEC</code>, <code>ARTIFACT_RETENTION_SEC</code>, <code>WORKSPACE_SYNC</code>, <code>WORKSPACE_TOOLS</code>, <code>AGENT_RUNS</code>, <code>MCP_ENDPOINT</code></td>
 <td>see feature pages</td>
 <td><strong>Go gateway.</strong> Resumable upload sessions (<code>/v1/uploads</code>), per-key quotas, the file-type allow-list and optional clamd quarantine. Artifacts (<code>/v1/artifacts</code>, <code>/v1/jobs/{id}/files</code>) and ZIP exports (<code>POST /v1/exports</code>). Projects and workspaces (<code>/v1/projects</code>) use <code>WORKSPACE_DIR</code> and the owner quota. Retention (off by default) and the operator data routes (<code>/v1/admin/keys/{id}/data</code>, <code>/v1/admin/projects</code>). <code>WORKSPACE_SYNC</code> (default <code>false</code>; needs <code>NODE_LISTEN</code>) lets editors copy a project's workspace to attached Go nodes and bring their changes back (<code>/v1/projects/{id}/workspace/sync</code>, <code>…/sync/delta</code>). <code>WORKSPACE_TOOLS</code> (default <code>false</code>; needs <code>WORKSPACE_SYNC</code>) lets project members run workspace tools on that copy (<code>/v1/projects/{id}/workspace/tools</code>; <a href="../features/node-workspace-tools.html">docs/features/node-workspace-tools.md</a>). <code>AGENT_RUNS</code> (default <code>false</code>) turns on durable agent runs (<code>/v1/agents/runs</code>; tools in a run need <code>WORKSPACE_TOOLS</code>; <a href="../features/agent-runs.html">docs/features/agent-runs.md</a>). <code>CONTEXT_POOL_SUMMARY_MODEL</code> and <code>CONTEXT_POOL_EMBED_MODEL</code> (default empty) name the summary and the embedding model. <code>CONTEXT_POOL</code> (default <code>false</code>) turns on the per-project context pool (<code>/v1/projects/{id}/context</code>; <a href="../features/context-pool.html">docs/features/context-pool.md</a>). <code>MCP_ENDPOINT</code> (default <code>false</code>; needs <code>WORKSPACE_TOOLS</code>) turns on the remote MCP endpoint (<code>/v1/projects/{id}/mcp</code>; <a href="../features/remote-mcp-endpoint.html">docs/features/remote-mcp-endpoint.md</a>). Every key, default and range: <a href="../features/upload-sessions.html">docs/features/upload-sessions.md</a>, <a href="../features/artifacts-and-exports.html">docs/features/artifacts-and-exports.md</a>, <a href="../features/projects-and-workspaces.html">docs/features/projects-and-workspaces.md</a>, <a href="../features/retention-and-data-deletion.html">docs/features/retention-and-data-deletion.md</a>, <a href="../features/node-workspace-sync.html">docs/features/node-workspace-sync.md</a>.</td>
+</tr>
+<tr>
+<td><code>SETTINGS_SHARES</code>, <code>SETTINGS_SHARES_MAX</code>, <code>SETTINGS_SHARES_DIR</code></td>
+<td><code>off</code>, <code>2048</code>, empty</td>
+<td><strong>Go gateway.</strong> Relay for NEXUS settings share codes (<code>/v1/settings-shares/{id}</code>): <code>off</code>, <code>open</code> (no key; home/LAN) or <code>keys</code> (API key needed). <code>SETTINGS_SHARES_DIR</code> (absolute) keeps shares across restarts as owner-only files. Stores only end-to-end encrypted envelopes in memory (&lt;= 256 KiB each, 64 MiB total, at most <code>SETTINGS_SHARES_MAX</code> 1-100000, expiry &lt;= 30 days). <a href="../features/settings-shares-relay.html">docs/features/settings-shares-relay.md</a>.</td>
 </tr>
 <tr>
 <td><code>NODE_ALLOWED_PEERS</code></td>
@@ -292,7 +298,7 @@ never calls them.</p>
 <tr>
 <td><code>NEXUS_PARITY_LIST_FILE</code></td>
 <td>empty (off)</td>
-<td><strong>Go gateway.</strong> The NEXUS Engine parity pass list (JSON, read once at start; the repository's copy is <code>deploy/nexus/parity-pass-list.json</code>). A node's capability claim <code>nexus.parity_models</code> counts only when this list has the same model, Ollama digest and engine version, unexpired; confirmed models show per node as <code>nexus_parity_models</code> in <code>GET /v1/status</code>. Display only (routing by engine is ADR-038 E5). A bad file stops the start. See <code>docs/files/nexus-parity-pass-list.md</code> in the repository root.</td>
+<td><strong>Go gateway.</strong> The NEXUS Engine parity pass list (JSON, read once at start; the repository's copy is <code>deploy/nexus/parity-pass-list.json</code>). A node's capability claim <code>nexus.parity_models</code> counts only when this list has the same model, Ollama digest and engine version, unexpired; confirmed models show per node as <code>nexus_parity_models</code> in <code>GET /v1/status</code>. Split sessions use it for the engine choice (ADR-038 E5); entries with the optional native pin (<code>runtime_model</code>, <code>runtime_digest</code>) decide which <code>nexus/</code> models attached nodes may be routed (NR-8). A bad file stops the start. See <code>docs/files/nexus-parity-pass-list.md</code> in the repository root.</td>
 </tr>
 <tr>
 <td><code>SHARDED_PIPELINES_FILE</code></td>
@@ -554,7 +560,7 @@ never calls them.</p>
 <p>Native listeners require TLS 1.2 or newer when <code>TLS_CERT</code> and <code>TLS_KEY</code> are both set. Public non-loopback HTTP
 is rejected unless <code>ALLOW_INSECURE_HTTP=true</code> is explicitly set for development. The gateway authenticates
 node enrollment with <code>ENROLL_TOKEN</code> and subsequent calls with the issued per-node bearer token; client-certificate
-(mTLS) enrollment is not implemented. Reverse-proxy TLS termination remains supported; see <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Gateways/docs/TLS.md" rel="noopener noreferrer" class="src-link"><code>docs/TLS.md</code></a>.</p>
+(mTLS) enrollment is not implemented. Reverse-proxy TLS termination remains supported; see <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/docs/TLS.md" rel="noopener noreferrer" class="src-link"><code>docs/TLS.md</code></a>.</p>
 <h2 id="2-auth">2. Auth</h2>
 <p><code>Authorization: Bearer &lt;key&gt;</code> (or <code>x-api-key</code>). Keys are stored only as SHA-256 hashes. Roles: <code>admin</code>
 (unrestricted: no rate limit, no quota) and <code>user</code> (capped). <strong>Go gateway</strong> also has <code>monitor</code> (four federation hub
@@ -619,7 +625,7 @@ model; admin never limited). Listing and every inference route apply the same ch
 <tr>
 <td><code>POST /v1/nodes/register</code></td>
 <td>enroll token</td>
-<td>body <code>{name,kind(gpu|cpu|distributed),vram_gb,ram_gb,cpu_cores,endpoint,models[],accepts_gzip,accelerator?}</code> (<code>accelerator</code> = optional informational <code>{vendor,backend,name,driver}</code>; tiering uses <code>vram_gb</code> only, never vendor) → 201 <code>{node_id,node_token,cluster,heartbeat_interval_sec}</code></td>
+<td>body <code>{name,kind(gpu|cpu|distributed),vram_gb,ram_gb,cpu_cores,endpoint,models[],accepts_gzip,accelerator?,stage_engines?}</code> (<code>accelerator</code> = optional informational <code>{vendor,backend,name,driver}</code>; tiering uses <code>vram_gb</code> only, never vendor; <code>stage_engines</code> = <code>distributed</code> nodes only, 1-2 of <code>cpp</code>/<code>nexus</code>, else 400; ADR-038 E5) → 201 <code>{node_id,node_token,cluster,heartbeat_interval_sec}</code></td>
 </tr>
 <tr>
 <td><code>POST /v1/nodes/heartbeat</code></td>
@@ -634,7 +640,7 @@ model; admin never limited). Listing and every inference route apply the same ch
 <tr>
 <td><code>GET /v1/status</code></td>
 <td>admin</td>
-<td><strong>Go gateway:</strong> <code>gateway.build</code> {version, go_version, vcs_revision, vcs_time, vcs_modified}. clusters, distributed, nodes (each with <code>vram_gb</code>, <code>ram_gb</code>, <code>cpu_cores</code> as routing uses them), limits. <strong>Go gateway:</strong> each node also has <code>state</code> (<code>offline</code>, <code>quarantined</code>, <code>draining</code>, <code>provisioning</code>, <code>busy</code>, <code>ready</code>), <code>devices[]</code> (<code>index</code>, <code>total_gb</code>, <code>reserved_gb</code>, <code>free_gb</code>), <code>resident_models[]</code> (<code>model</code>, <code>digest</code>?, <code>gb</code>, <code>device</code>, <code>in_use</code>, <code>idle_s</code>, <code>unloading</code>?), <code>tokens_per_s</code>, <code>failure_rate</code>, <code>served</code>, and <code>admin_state</code> / <code>quarantined_for_s</code> when set</td>
+<td><strong>Go gateway:</strong> <code>gateway.build</code> {version, go_version, vcs_revision, vcs_time, vcs_modified}. clusters, distributed, nodes (each with <code>vram_gb</code>, <code>ram_gb</code>, <code>cpu_cores</code> as routing uses them), limits. <strong>Go gateway:</strong> each node also has <code>state</code> (<code>offline</code>, <code>quarantined</code>, <code>draining</code>, <code>provisioning</code>, <code>busy</code>, <code>ready</code>), <code>devices[]</code> (<code>index</code>, <code>total_gb</code>, <code>reserved_gb</code>, <code>free_gb</code>), <code>resident_models[]</code> (<code>model</code>, <code>digest</code>?, <code>gb</code>, <code>device</code>, <code>in_use</code>, <code>idle_s</code>, <code>unloading</code>?), <code>tokens_per_s</code>, <code>failure_rate</code>, <code>served</code>, and <code>admin_state</code> / <code>quarantined_for_s</code> when set; a dual-engine node (NR-7) also has <code>engine_ledger</code> {<code>ollama</code>, <code>nexus-native</code>: {<code>slots</code>, <code>inflight</code>, <code>gb</code>}}</td>
 </tr>
 <tr>
 <td><code>POST /v1/admin/scheduler/explain</code></td>
@@ -794,7 +800,7 @@ model; admin never limited). Listing and every inference route apply the same ch
 <tr>
 <td><code>GET /v1/models</code> · <code>GET /api/tags</code> · <code>GET /api/version</code></td>
 <td>key</td>
-<td>OpenAI / Ollama model lists. All four gateways: live catalog (online, healthy nodes that routing would pick; Go: nodes in service, not quarantined or drained, and under <code>MODEL_CATALOG_FILE</code> only catalog models held with the pinned digest), filtered by the key's allow-list, <code>p2p{providers,clusters,digests,embeddings}</code> extension, <code>ETag</code>/<code>If-None-Match</code> → 304. Go only: <code>GET /v1/models?requirements=&lt;URL-encoded JSON&gt;</code> lists only models a peer meeting the chat <code>requirements</code> object can serve (bad value → 400); the other three gateways answer an empty list</td>
+<td>OpenAI / Ollama model lists. All four gateways: live catalog (online, healthy nodes that routing would pick; Go: nodes in service, not quarantined or drained, and under <code>MODEL_CATALOG_FILE</code> only catalog models held with the pinned digest), filtered by the key's allow-list, <code>p2p{providers,clusters,digests,embeddings}</code> extension (Go, NR-8: also <code>engine</code> = <code>nexus-native</code> for a <code>nexus/</code> model else <code>ollama</code>, and <code>engines</code> = sorted lane kinds of its providers; <code>nexus/</code> models only when the gateway pass list pins the container), <code>ETag</code>/<code>If-None-Match</code> → 304. Go only: <code>GET /v1/models?requirements=&lt;URL-encoded JSON&gt;</code> lists only models a peer meeting the chat <code>requirements</code> object can serve (bad value → 400); the other three gateways answer an empty list</td>
 </tr>
 <tr>
 <td><code>GET /v1/models/{id}</code> · <code>GET /api/ps</code> · <code>POST /api/show</code></td>
@@ -840,6 +846,16 @@ model; admin never limited). Listing and every inference route apply the same ch
 <td><code>POST /v1/runs</code></td>
 <td>key (<code>EXEC=all</code>) or admin (<code>EXEC=admin</code>); 404 when <code>EXEC=off</code></td>
 <td><strong>Go gateway.</strong> Runs a job in the sandbox runner of one attached peer and waits for it: <code>{steps:[{argv:[...], cwd?, timeout_s?}], files?:[{name, gzip_b64, sha256}], inputs?:[{name, file_id} | {project_id, path, name?}], env?, collect?:[paths], wall_s? (1-3600, default 300), stop_on_failure?, requirements?}</code>. Unknown fields are refused (400). <code>inputs</code> are the calling key's own stored records (uploads, archives) or files of one project the key can see (<code>{project_id, path}</code>; all inputs of a run are the key's own or all from one project, never mixed), used without sending them again: 404 for a record of another key or an unknown id, 409 for a quarantined, rejected or unscanned one; the gateway signs their size and SHA-256 from its own records and grants that one peer their download until the run ends. Answer: <code>{object:&quot;run&quot;, id, status: succeeded|failed|timed_out|cancelled, peer, verification:&quot;self_reported&quot;, inputs?:[{name, file_id, sha256, bytes}], evidence:{job_id, runner_version, status, started_at, duration_ms, steps:[{index, argv, cwd, exit_code, signal?, timed_out, start_error?, duration_ms, stdout, stderr, stdout_bytes, stderr_bytes, truncated}], artifact?:{name, bytes, sha256, files:[{path, bytes, sha256}], skipped, truncated, id?, state?, download_path?, store_error?}}, artifact_zip_b64?}</code>. The archive goes to the artifact registry (download at <code>download_path</code>); every member is checked against <code>files</code>. Takes <code>X-P2P-Trust</code> like chat: only a peer whose node meets the caller's trust level gets the run (503 <code>no_eligible_node</code> when only lower peers match). 503 when no approved peer with a no-network runner meets the request (or all are busy, or none handles <code>inputs</code>), 409 when the node could not download an input (it changed), 502 when the peer's answer does not validate, 504 after <code>wall_s</code> + 60 s. When the gateway stops waiting (client gone, 504, peer offline) it withdraws the queued <code>run_job</code> or sends the peer a signed <code>cancel_run{job_id}</code>, and the runner stops the job. See <code>docs/features/sandbox-runner.md</code></td>
+</tr>
+<tr>
+<td><code>POST /v1/nexus/sweep</code></td>
+<td>key; 404 unless <code>GATEWAY_NEXUS_SWEEP=on</code></td>
+<td><strong>Go gateway</strong> (ADR-038 E9a). Sweep job over a large text: <code>{model, question (≤4096 B), text | documents:[{id, text}] (≤1024, ≤8 MiB total), mode?: until_answered|full, slice_bytes? (512-32768, 6000), parallel? (1-16, 4), max_tokens? (16-512, 128), max_slices? (1-4096)}</code>; unknown fields 400, text over 8 MiB 413. Slices are BM25-ranked and asked through the chat path (one excerpt per call, temperature 0, no tools; key re-checked, rate limit and quota per call; <code>X-P2P-Trust</code> honoured). An answer counts only when its evidence is ≥12 normalised characters, verbatim in the slice, and contains the answer's words. Answer: <code>{object:&quot;nexus.sweep&quot;, status: answered|exhausted|timed_out|cancelled, answer?, evidence?, answer_slice?:{slice,id,rank}, answers? (full), unverified_candidate?, slices_total, slices_asked, failed_calls, usage, question_sha256, corpus_sha256, records:[{slice,id,rank,score,status,job_id?,error?,prompt_tokens,completion_tokens}] (≤256), records_dropped, untrusted:true}</code>; a quota/key/model error stops the sweep and is returned; when every call failed the first error is returned. See <code>docs/features/nexus-sweep-jobs.md</code></td>
+</tr>
+<tr>
+<td><code>POST /v1/nexus/council</code></td>
+<td>key; 404 unless <code>GATEWAY_NEXUS_COUNCIL=on</code></td>
+<td><strong>Go gateway</strong> (ADR-038 E9c). <code>{question (≤8 KiB), context? (≤64 KiB, shown as data), model? (default seat model), seats: 2-9 × {model?, role? (1-64 of letters, digits, space, - _ . , ' ( )), weight? (0.1-10, 1), veto? (only with arbiter_veto, which needs one)}, voting_rule?: majority (more than half of all seats) | supermajority | unanimous | weighted_consensus | arbiter_veto, pass_threshold? (0.5-1, 0.67), ballot? (bool), max_tokens? (16-1024, 256)}</code>; unknown fields 400; a seat model not allowed for the key 404. Round 1 asks every seat <code>ANSWER/REASON</code> (no tools, key/rate/quota checked per call); answers equal after normalisation or containing each other as whole words form one group; with <code>ballot</code> and ≥2 groups every seat votes <code>VOTE: &lt;letter&gt;</code>. Failed/unparsed seats abstain and count in the denominator; a veto seat not supporting the winner rejects it. Answer: <code>{object:&quot;nexus.council&quot;, status: approved|rejected|no_answer, answer?, voting_rule, rounds, support:{seats, of, seat_ratio, weighted_ratio, threshold}, veto_by_seat?, groups:[{answer, seats, weight, members}], seats:[{seat, model, role?, weight, veto?, status, answer?, reason?, group, vote?, supports, job_ids?, error?, prompt_tokens, completion_tokens}], distinct_nodes, distinct_models, usage, question_sha256, receipt_sha256, untrusted:true}</code>; never names nodes. A quota/key/model error stops it and is returned; when every seat failed the first error is returned. See <code>docs/features/nexus-councils.md</code></td>
 </tr>
 <tr>
 <td><code>GET /v1/jobs/{id}</code></td>
@@ -945,19 +961,20 @@ every node and <code>node_trust</code> and <code>default_min_trust</code> under 
 </ul>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Gateways/SPEC.md"><code>P2P-AI-Gateways/SPEC.md</code></a> in the P2P-AI repository.</p>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/SPEC.md"><code>P2P-AI-Gateways/SPEC.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/specs/index.html"><span>Previous</span>Specs &amp; Distributed: overview</a><a class="pager-next" href="../../reference/specs/node-spec.html"><span>Next</span>NODE-SPEC Protocol Specification</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-configuration-environment-variables-all-prefixed-gateway_">1. Configuration (environment variables, all prefixed GATEWAY_)</a></li><li class="toc-l2"><a href="#2-auth">2. Auth</a></li><li class="toc-l2"><a href="#3-endpoints">3. Endpoints</a></li><li class="toc-l2"><a href="#4-tiered-routing">4. Tiered routing</a></li><li class="toc-l2"><a href="#5-compression">5. Compression</a></li><li class="toc-l2"><a href="#6-metering-and-limits">6. Metering and limits</a></li><li class="toc-l2"><a href="#7-agentic-safety">7. Agentic safety</a></li><li class="toc-l2"><a href="#8-streaming-status">8. Streaming status</a></li><li class="toc-l2"><a href="#9-trust-levels">9. Trust levels</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deploy/model-licenses.json — model licence facts for the gateway (ADR-056) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="deploy/model-licenses.json — model licence facts for the gateway (ADR-056)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<details class="side-group" open><summary>Configuration <span class="count">34</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/model-licenses.html" aria-current="page">deploy/model-licenses.json</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/gateway-routing-setup.html">Gateway routing setup file (GATEWAYROUTINGSETUPFILE)</a></li><li><a href="../../reference/configuration/nexus-fabric.html">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/configuration/index.html">Configuration</a><span class="sep">/</span><span>deploy/model-licenses.json — model licence facts for the gateway (ADR-056)</span></p>
+<article class="content prose">
+<h1 id="deploymodel-licensesjson--model-licence-facts-for-the-gateway-adr-056"><code>deploy/model-licenses.json</code> — model licence facts for the gateway (ADR-056)</h1>
+<p><strong>Location:</strong> <code>deploy/model-licenses.json</code> (shipped, generated). The gateway reads it only when
+<code>GATEWAY_MODEL_LICENCES_FILE</code> names it (any path; mount it read-only into the gateway container).
+<strong>Format:</strong> JSON (no comments; this page documents it). <strong>Load:</strong> once at start-up; restart the gateway to reload.
+A file that cannot be read or fails a check <strong>stops start-up</strong> (fail closed, NIST CM-6).
+<strong>Generated by:</strong> <code>python3 scripts/license_policy.py facts --out deploy/model-licenses.json</code>
+(<a href="../commands/license-policy.html">commands/license-policy.md</a>). Edit <code>MODELS</code> in <code>scripts/license_policy.py</code>, then
+regenerate; <code>scripts/test_license_policy.py</code> fails when the two drift apart.</p>
+<p>THIS IS NOT LEGAL ADVICE. The entries record what each licence text says, with the place it was read. Operators
+must review the entries for their own network.</p>
+<h2 id="precedence">Precedence</h2>
+<p>For each model the gateway uses the <strong>first</strong> declaration it finds:</p>
+<ol>
+<li>the model catalogue entry's <code>licence</code> (<code>GATEWAY_MODEL_CATALOG_FILE</code>, <a href="../features/licence-routing.html">features/licence-routing.md</a>);</li>
+<li>this facts file (verified entries only, unless <code>GATEWAY_MODEL_LICENCES_UNVERIFIED=on</code>);</li>
+<li>a trusted node attestation (LIC-7b, <code>GATEWAY_LICENCE_ATTESTERS</code>);</li>
+<li>otherwise the licence is <code>unknown</code>.</li>
+</ol>
+<h2 id="keys">Keys</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Required</th>
+<th>Allowed values</th>
+<th>Description</th>
+<th>Security impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_comment</code></td>
+<td>string</td>
+<td>no</td>
+<td>any</td>
+<td>Note for readers</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>integer</td>
+<td>yes</td>
+<td><code>1</code></td>
+<td>Format version</td>
+<td>Any other value stops start-up</td>
+</tr>
+<tr>
+<td><code>models</code></td>
+<td>object</td>
+<td>yes</td>
+<td>at most 4096 entries</td>
+<td>Model name -&gt; fact</td>
+<td>Bounded (CWE-770)</td>
+</tr>
+<tr>
+<td><code>models.NAME</code></td>
+<td>key</td>
+<td>yes</td>
+<td>the gateway's model-name pattern (<code>A-Za-z0-9._:/@+-</code>, up to 200 chars)</td>
+<td>The model tag as requests name it</td>
+<td>Bad names stop start-up (CWE-20)</td>
+</tr>
+<tr>
+<td><code>models.NAME.licence</code></td>
+<td>string</td>
+<td>yes</td>
+<td>a licence registry id or SPDX expression the registry resolves (e.g. <code>apache-2.0</code>, <code>qwen-research</code>, <code>mnpl-0.1</code>, <code>llama3.2</code>)</td>
+<td>The declared licence</td>
+<td>Same check as a catalogue declaration; a typo stops start-up instead of making the model unknown</td>
+</tr>
+<tr>
+<td><code>models.NAME.source</code></td>
+<td>string</td>
+<td>no</td>
+<td>up to 512 chars</td>
+<td>Where the licence was read</td>
+<td>Audit only</td>
+</tr>
+<tr>
+<td><code>models.NAME.verified</code></td>
+<td>bool</td>
+<td>no (default <code>false</code>)</td>
+<td><code>true</code>, <code>false</code></td>
+<td><code>true</code> = the licence text itself was read; <code>false</code> = a family rule</td>
+<td>Unverified entries are ignored unless the operator opts in</td>
+</tr>
+</tbody>
+</table></div>
+<p>Unknown keys anywhere are refused, so a misspelt <code>verifed</code> cannot silently drop a fact (CWE-20). The file must be a
+regular file of at most 1 MiB and, outside Windows, not writable by group or others (CWE-732).</p>
+<h2 id="gateway-settings-that-use-it">Gateway settings that use it</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Values</th>
+<th>Default</th>
+<th>Effect</th>
+<th>Secure value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GATEWAY_MODEL_LICENCES_FILE</code></td>
+<td>path</td>
+<td>empty (off)</td>
+<td>Load the facts file</td>
+<td>Point it at the reviewed file, mounted read-only</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MODEL_LICENCES_UNVERIFIED</code></td>
+<td><code>on</code>, <code>off</code></td>
+<td><code>off</code></td>
+<td>Also use entries with <code>verified: false</code></td>
+<td><code>off</code></td>
+</tr>
+<tr>
+<td><code>GATEWAY_LICENCE_SHARED_NETWORK</code></td>
+<td><code>on</code>, <code>off</code></td>
+<td><code>on</code></td>
+<td>Rule L0: a model whose licence forbids hosting (<code>no-host</code>, e.g. MNPL) is refused, 403 <code>licence_conflict</code>, even when the request names no licence</td>
+<td><code>on</code>; <code>off</code> only for a gateway that serves its owner alone</td>
+</tr>
+<tr>
+<td><code>GATEWAY_LICENCE_RECEIPTS</code></td>
+<td><code>on</code>, <code>off</code></td>
+<td><code>on</code></td>
+<td>Answers carry <code>X-P2P-Model-License</code> (SPDX) and <code>X-P2P-License-Obligations</code> (comma list of <code>attribution</code>, <code>output-naming</code>, <code>host-is-distribution</code>, <code>distill-derivative</code>, <code>share-alike</code>, <code>copyleft</code>) when the licence is known</td>
+<td><code>on</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="entries-generated-2026-12-08">Entries (generated 2026-12-08)</h2>
+<p>Licences the Go registry has no id for (today <code>LicenseRef-bigcode-openrail-m</code>, StarCoder2) are left out, so those
+models stay <code>unknown</code> and are refused unless a request explicitly allows unknown licences. Entries with
+<code>verified: false</code> (llama3.1:8b, qwen2.5:32b, qwen2.5:72b, qwen3:30b, mistral:7b, deepseek-coder-v2:16b,
+nomic-embed-text) are family rules; re-read the licence before turning <code>GATEWAY_MODEL_LICENCES_UNVERIFIED</code> on.
+Who added them: the ADR-056 licence pass (Pass 10, 2026-12-04); file generated 2026-12-08. Changes go through a
+reviewed commit by the operator who answers for the network's licences.</p>
+<h2 id="example">Example</h2>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;_comment&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Reviewed by the network operator on 2026-12-08&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;models&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;qwen2.5:7b&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;licence&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;apache-2.0&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://huggingface.co/Qwen/Qwen2.5-7B-Instruct&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;verified&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;codestral:22b&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;licence&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;mnpl-0.1&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;mistral.ai/licenses/MNPL-0.1.md (3.2)&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;verified&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">GATEWAY_MODEL_LICENCES_FILE=/etc/p2p-ai/model-licenses.json
+GATEWAY_LICENCE_SHARED_NETWORK=on
+GATEWAY_LICENCE_RECEIPTS=on</code></pre></div>
+<h2 id="risks">Risks</h2>
+<ul>
+<li>A wrong entry routes a model under the wrong licence. Keep <code>verified</code> honest and review changes.</li>
+<li><code>GATEWAY_LICENCE_SHARED_NETWORK=off</code> on a gateway other people use would serve no-host models in breach of their
+licence.</li>
+<li>Receipts reveal the model's licence to the caller; that is the intent (D59) and carries no secret.</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/configuration/model-licenses.md"><code>docs/configuration/model-licenses.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/configuration/deploy-compose.html"><span>Previous</span>deploy/compose.yml (integration test stack)</a><a class="pager-next" href="../../reference/configuration/sharded-compose.html"><span>Next</span>deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#precedence">Precedence</a></li><li class="toc-l2"><a href="#keys">Keys</a></li><li class="toc-l2"><a href="#gateway-settings-that-use-it">Gateway settings that use it</a></li><li class="toc-l2"><a href="#entries-generated-2026-12-08">Entries (generated 2026-12-08)</a></li><li class="toc-l2"><a href="#example">Example</a></li><li class="toc-l2"><a href="#risks">Risks</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+---
+title: Connecting NEXUS Engine, P2P Network & NEXUS P2P IDE
+description: End-to-end tutorial wiring a local NEXUS Engine runtime into a NEXUS P2P Network node and gateway, then coding with AI agents and sandboxed tests in NEXUS P2P IDE.
+group: Operations, C++ & Agents
+order: 45
+---
+# Connecting NEXUS Engine, P2P Network & NEXUS P2P IDE
+
+This tutorial shows how the three public NEXUS repositories work together as one local-first stack:
+1. **[NEXUS Engine](https://nexus-engine-docs-sigma.vercel.app/)** runs your models locally (`.nexus`, `.nxm`, `.dbrt`, GGUF).
+2. **[NEXUS P2P Network](https://p2p-ai-docs.vercel.app/)** exposes your node safely behind an authenticated Go gateway with trust tiers and rate limits.
+3. **[NEXUS P2P IDE](https://nexus-p2p-ide-docs.vercel.app/)** connects to your gateway so AI agents can read your project, propose diffs for review, and run tests in a sandbox.
+
+## 1. Start NEXUS Engine on loopback
+
+```sh
+NEXUS_DIRECT_LOAD=1 nexus-runtime serve --models-dir ~/models --port 11436
+# Listening on http://127.0.0.1:11436
+```
+
+## 2. Connect a NEXUS P2P Go node to your local runtime
+
+```sh
+# Point the P2P node at NEXUS Engine's OpenAI/Ollama-compatible loopback API
+p2p-node \
+  --gateway http://127.0.0.1:8090 \
+  --backend nexus \
+  --nexus-url http://127.0.0.1:11436 \
+  --node-name workstation-nexus
+```
+
+Verify the node is visible on the gateway:
+
+```sh
+curl -s http://127.0.0.1:8080/v1/models -H "Authorization: Bearer $P2P_KEY"
+```
+
+## 3. Add the gateway in NEXUS P2P IDE
+
+1. Open **NEXUS P2P IDE** and select the **Gateways** view.
+2. Add `http://127.0.0.1:8080` and paste your gateway key once (stored in your OS keychain, never shown again).
+3. Open a repository folder, open **Agent Chat**, and ask the agent to inspect a file or propose a refactor.
+4. Review every proposed edit side-by-side in **Changes to review**, then click **Accept and save** or **Reject**.
+5. When the agent requests a test run, inspect the exact command and sandbox mode on the approval card before clicking **Allow run**.
+
+:::secure End-to-end security boundaries
+- NEXUS Engine stays bound to `127.0.0.1:11436`; only the outbound P2P node bridges approved requests.
+- NEXUS P2P IDE never writes files or executes commands without your explicit per-change and per-run approval.
+- Gateway keys live in the OS keychain (`CWE-312`, `NIST SC-28`).
+:::

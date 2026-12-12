@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c python3 scripts/test_node_entrypoint.py 2>&1 | tail -n 4; python3 scripts/test_volunteer_hardware.py 2>&1 | tail -n 4

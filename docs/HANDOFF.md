@@ -25,16 +25,16 @@ Copy one of these into the new session.
 **In P2P-AI:**
 
 > Continue the work recorded in `docs/HANDOFF.md`. If the branch `arena/ba6119b1-p2p-ai` (pull request #658
-> https://github.com/Shatoshinakamoto/P2P-AI/pull/658; Pass 5 was #657, already merged) is not merged into your base yet, fetch it first: `git fetch origin arena/ba6119b1-p2p-ai`, then read its
+> https://github.com/Shatoshinakamoto/nexus-p2p-network/pull/658; Pass 5 was #657, already merged) is not merged into your base yet, fetch it first: `git fetch origin arena/ba6119b1-p2p-ai`, then read its
 > files with `git show origin/arena/ba6119b1-p2p-ai:docs/HANDOFF.md`. Check the "Open next" list against the
 > repository, tell me what is done and what is next, then do the first unblocked item. Follow CLAUDE.md and
 > AI_INSTRUCTIONS.md. Update `docs/HANDOFF.md`, the TODO lists and the CHANGELOG before you finish. Private code lives
-> only in the P2P-AI-Private repository, never in this public one.
+> only in the nexus-p2p-private repository, never in this public one.
 
-**In P2P-AI-Private** (the agent must also be able to read the public repository):
+**In nexus-p2p-private** (the agent must also be able to read the public repository):
 
 > Read `docs/HANDOFF.md` and `docs/brainstorm/06-repo-split-private-master.md` and
-> `docs/brainstorm/08-private-frontend-and-routing-studio.md` in Shatoshinakamoto/P2P-AI (branch
+> `docs/brainstorm/08-private-frontend-and-routing-studio.md` in Shatoshinakamoto/nexus-p2p-network (branch
 > `arena/ba6119b1-p2p-ai` if it is not merged). First list what is already in this repository (ADR-032 phase 3:
 > registry, root-hub Compose deploy, copied `decentralized/` code). Then plan RS-2: `cmd/master-gateway` on the
 > public gateway's extension package, and the admin frontend skeleton. Do not copy member-side code here; it stays

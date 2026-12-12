@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>deploy/volunteer/compose.yml, its overlays and .env · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>deploy/volunteer/compose.yml, its overlays and .env · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="deploy/volunteer/compose.yml, its overlays and .env">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<details class="side-group" open><summary>Configuration <span class="count">32</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html" aria-current="page">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/nexus-fabric.html">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<details class="side-group" open><summary>Configuration <span class="count">34</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/model-licenses.html">deploy/model-licenses.json</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html" aria-current="page">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/gateway-routing-setup.html">Gateway routing setup file (GATEWAYROUTINGSETUPFILE)</a></li><li><a href="../../reference/configuration/nexus-fabric.html">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -111,6 +112,11 @@ Added 2026-11-12.</p>
 <td><code>deploy/volunteer/compose.windows-host-remote.yml</code></td>
 <td>Compose YAML overlay</td>
 <td>with a remote gateway and <code>compose.windows-host.yml</code>: the host-runner node's way to the gateway relay (<code>relay_internal</code>, <code>P2P_NODE_GATEWAY_PROXY</code>), nothing more; list it after <code>compose.remote-gateway.yml</code> and <code>compose.windows-host.yml</code> (added 2026-11-30)</td>
+</tr>
+<tr>
+<td><code>deploy/volunteer/compose.upstreams.yml</code></td>
+<td>Compose YAML overlay</td>
+<td><strong>EXPERIMENTAL</strong> (ADR-039 M1c, added 2026-12-02): with a remote gateway and <code>setup.sh --also-join</code>: the node's <code>P2P_NODE_UPSTREAMS_FILE=/gateway/upstreams.json</code>, <code>P2P_NODE_UPSTREAM_MODE</code>, <code>P2P_NODE_HELP_DEV_ORCHESTRATORS</code> and the secrets <code>upstream_token_1</code>..<code>7</code>; no new network, port, capability or mount; setup lists it after <code>compose.remote-gateway.yml</code></td>
 </tr>
 <tr>
 <td><code>deploy/volunteer/compose.gateway-sandbox.yml</code></td>
@@ -214,6 +220,11 @@ On Podman use <code>podman compose</code> in place of <code>docker compose</code
 <td><code>universal</code></td>
 <td><code>universal</code>, <code>p2p-node-universal</code> (universal sandbox overlay)</td>
 <td><code>--universal</code> (section &quot;Universal sandbox overlay&quot;, added 2026-11-30)</td>
+</tr>
+<tr>
+<td><code>offline-lab</code></td>
+<td><code>lab-sandbox</code>, <code>p2p-node-lab</code> (offline security lab overlay)</td>
+<td><code>--offline-lab</code> (section &quot;Offline security lab overlay&quot;, added 2026-12-09, EXPERIMENTAL)</td>
 </tr>
 <tr>
 <td><code>windows-prepare</code></td>
@@ -813,7 +824,7 @@ service then runs the browser image (<code>deploy/Dockerfile.web</code>, target 
 </table></div>
 <p>Fixed in the overlay (not settings): <code>P2P_WEB_BROWSER=1</code>, <code>cpus: 2</code>, <code>pids_limit: 512</code>, <code>shm_size: 256m</code> (Chromium's
 shared memory) and a tmpfs <code>/tmp</code> of 512 MB with <code>noexec,nosuid,nodev</code>: each job's HOME and profile, removed after the
-job. SECURITY-WARNING: Chromium runs with <code>--no-sandbox</code> (accepted risk, <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">../SECURITY-LOG.md</a>
+job. SECURITY-WARNING: Chromium runs with <code>--no-sandbox</code> (accepted risk, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">../SECURITY-LOG.md</a>
 2026-11-12); the container is the sandbox.</p>
 <p><strong>Default block list.</strong> Chromium calls Google services by itself even with Playwright's switches that turn background
 networking off. The cloud test of 2026-11-12 saw the first three hosts below go through the proxy; the others are the
@@ -1003,7 +1014,7 @@ public key the node uses, and the healthcheck <code>/p2pcompose --healthcheck</c
 <code>P2P_NODE_COMPOSE_SOCKET=/run/p2p-compose/compose.sock</code> (<a href="../commands/node-entrypoint.html">commands/node-entrypoint.md</a>)
 and the socket volume read-only. The volume <code>compose_sock</code> is tmpfs, 1 MB, owned by 10007 with group 10001 and mode
 0750: the node's group can open the socket, nobody else. SECURITY-WARNING: the broker mounts the engine socket
-(accepted risk, <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">../SECURITY-LOG.md</a> 2026-11-12 &quot;compose broker&quot;); <code>scripts/compose-hardening-check.py</code>
+(accepted risk, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link">../SECURITY-LOG.md</a> 2026-11-12 &quot;compose broker&quot;); <code>scripts/compose-hardening-check.py</code>
 allows that mount for this service only, and only with <code>network_mode: none</code>.</p>
 <h3 id="universal-sandbox-overlay-composeuniversalyml-setupsh---universal-added-2026-11-30">Universal sandbox overlay (<code>compose.universal.yml</code>, <code>setup.sh --universal</code>, added 2026-11-30)</h3>
 <p>The universal sandbox of ADR-035 (phase U2b; design <a href="../features/universal-sandbox-and-flows-design.html">features/universal-sandbox-and-flows-design.md</a>,
@@ -1090,6 +1101,138 @@ volume <code>universal_sock</code>. It reaches Ollama from no network, so it lis
 gateway id and public key. The node: <code>cap_drop: [ALL]</code>, <code>no-new-privileges</code>, read-only root, 512 MB, 256 processes,
 the resolver bound of <code>p2p-node</code>, network <code>gw_internal</code> only (plus <code>relay_internal</code> with a remote gateway). The volume
 <code>universal_sock</code> is tmpfs, 1 MB, owned by 10002 with group 10001 and mode 0750, mounted with <code>z</code> (SELinux).</p>
+<h3 id="offline-security-lab-overlay-composelabyml-setupsh---offline-lab-added-2026-12-09-experimental">Offline security lab overlay (<code>compose.lab.yml</code>, <code>setup.sh --offline-lab</code>, added 2026-12-09, EXPERIMENTAL)</h3>
+<p>The offline security lab of ADR-063 (design <a href="../features/offline-security-lab-design.html">features/offline-security-lab-design.md</a>,
+feature <a href="../features/offline-security-lab.html">features/offline-security-lab.md</a>): sandbox-only pentests of your
+<strong>own</strong> code in a runner with <strong>no network at all</strong>. Off unless <code>COMPOSE_FILE</code> lists the overlay <strong>and</strong>
+<code>COMPOSE_PROFILES</code> holds <code>offline-lab</code>; <code>setup.sh --offline-lab</code> writes both and also sets <code>GATEWAY_OFFLINE_LAB=on</code>
+and turns <code>GATEWAY_EXEC</code> on (roles <code>both</code> and <code>node</code>; own gateway only; refused with <code>--role gateway</code> or a
+<code>--node-role</code> without Ollama, exit 1). Compose builds <code>p2p-ai/sandbox:lab-debian12</code> from
+<code>deploy/Dockerfile.sandbox.lab-debian12</code>.</p>
+<p>Two services:</p>
+<ul>
+<li><code>lab-sandbox</code>: the lab runner in the lab image with <code>P2P_SANDBOX_OFFLINE_LAB=on</code>, so it runs <strong>only</strong> <code>lab</code> jobs
+(one <code>p2plab</code> step, no interactive sessions), generates an ephemeral in-process Ed25519 signing key, runs egress
+canaries before and after every job and refuses to start unless the only interface is loopback.</li>
+<li><code>p2p-node-lab</code>: a second node of this volunteer (name <code>&lt;P2P_NODE_NAME&gt;-lab</code>, its own identity key in the volume
+<code>node_lab_data</code>), the same image and hardening as <code>p2p-node</code>, connected to the runner through the volume
+<code>lab_sandbox_sock</code>. It also serves the chat-only model broker on <code>lab_infer_sock</code> (so a lab engine can use a local
+model with no network of its own) and reaches Ollama (network <code>backend</code>) for it; the lab runner never does.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Required</th>
+<th>Description</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>P2P_LAB_IMAGE</code></td>
+<td>image</td>
+<td><code>p2p-ai/sandbox:lab-debian12</code></td>
+<td>an image name, best with <code>@sha256:</code></td>
+<td>no</td>
+<td>the lab runner's image</td>
+<td>pin by digest in production (CIS Docker 4.2)</td>
+</tr>
+<tr>
+<td><code>P2P_LAB_IMAGE_DIGEST</code></td>
+<td>digest</td>
+<td>empty</td>
+<td><code>sha256:</code> and 64 hex</td>
+<td>no</td>
+<td>the digest the runner reports</td>
+<td>lets the gateway check the tool claims (CWE-345)</td>
+</tr>
+<tr>
+<td><code>P2P_LAB_ENGINES</code></td>
+<td>list</td>
+<td><code>native</code></td>
+<td><code>native</code>, <code>artex</code> (comma list)</td>
+<td>no</td>
+<td>engines this runner may use; the gateway's own allow-list caps it</td>
+<td>ARTEX opt-in, arm's-length</td>
+</tr>
+<tr>
+<td><code>P2P_LAB_INFER_MODEL</code></td>
+<td>model tag</td>
+<td>first of <code>P2P_NODE_MODELS</code></td>
+<td>one model tag, no comma, no <code>//</code></td>
+<td>no</td>
+<td>the model the broker answers with</td>
+<td>a single local model only (CWE-20)</td>
+</tr>
+<tr>
+<td><code>P2P_LAB_INFER_SOCKET</code></td>
+<td>path</td>
+<td><code>/run/p2p-lab-infer/infer.sock</code></td>
+<td>absolute path ≤ 100 bytes</td>
+<td>no</td>
+<td>the broker socket (runner connects, node serves); empty disables model triage</td>
+<td>chat only (CWE-918)</td>
+</tr>
+<tr>
+<td><code>P2P_LAB_CANARY_PORTS</code></td>
+<td>list</td>
+<td><code>11434,8080,8000,7400,3000</code></td>
+<td>comma list of ports 1–65535</td>
+<td>no</td>
+<td>host-loopback ports the egress canaries must find closed</td>
+<td>fails the job if any is reachable (NIST SI-6)</td>
+</tr>
+<tr>
+<td><code>P2P_LAB_MEM_GB</code></td>
+<td>integer</td>
+<td><code>2</code></td>
+<td>1 to the machine's memory</td>
+<td>no</td>
+<td>the runner's memory (swap equal); also the node's RAM claim</td>
+<td>CWE-400</td>
+</tr>
+<tr>
+<td><code>P2P_LAB_CPUS</code></td>
+<td>number</td>
+<td><code>2</code></td>
+<td>above 0</td>
+<td>no</td>
+<td>the runner's CPUs; also the node's core claim</td>
+<td>CWE-400</td>
+</tr>
+<tr>
+<td><code>P2P_LAB_WORK_MB</code></td>
+<td>integer</td>
+<td><code>2048</code></td>
+<td>64 and up</td>
+<td>no</td>
+<td>size of the runner's <code>/work</code> tmpfs for one job's copy and scanner output</td>
+<td>CWE-400</td>
+</tr>
+<tr>
+<td><code>P2P_LAB_MAX_WALL_S</code></td>
+<td>integer</td>
+<td><code>1800</code></td>
+<td>1 and up</td>
+<td>no</td>
+<td>the lab's wall-clock cap</td>
+<td>CWE-400, CWE-770</td>
+</tr>
+</tbody>
+</table></div>
+<p>The matching gateway settings (<code>GATEWAY_OFFLINE_LAB</code>, <code>GATEWAY_OFFLINE_LAB_ENGINES</code>, <code>GATEWAY_OFFLINE_LAB_PUBLIC</code>,
+<code>GATEWAY_OFFLINE_LAB_MAX_WALL_S</code>, <code>GATEWAY_OFFLINE_LAB_PER_KEY_DAY</code>) are in the gateway configuration doc; the
+overlay never weakens the no-network envelope.</p>
+<p>Fixed in the overlay (not settings), the same as compose.yml's <code>sandbox</code> unless said: <code>network_mode: none</code>,
+<code>cap_drop: [ALL]</code>, <code>no-new-privileges</code>, read-only root, <code>user: &quot;10002:10001&quot;</code>, <code>init: false</code> (the runner is PID 1),
+<code>pids_limit</code> 512, core dumps off, <code>/work</code> and <code>/tmp</code> tmpfs, the gateway id and public key. The node: <code>cap_drop: [ALL]</code>, <code>no-new-privileges</code>, read-only root, 512 MB, 256 processes, the resolver bound of <code>p2p-node</code>, networks
+<code>backend</code> and <code>gw_internal</code>. <code>lab_sandbox_sock</code> is tmpfs, 1 MB, owned by 10002, group 10001, mode 0750; <code>lab_infer_sock</code>
+is tmpfs, 1 MB, owned by the <strong>node</strong> (10001) because the node serves that socket, group 10001, mode 0750; both with
+<code>z</code> (SELinux).</p>
 <h3 id="windows-vm-overlay-composewindowsyml-setupsh---windows">Windows VM overlay (<code>compose.windows.yml</code>, <code>setup.sh --windows</code>)</h3>
 <p>The &quot;with Windows&quot; release (<a href="../features/volunteer-windows-vm.html">features/volunteer-windows-vm.md</a>): an optional
 Windows 11 VM in a container (dockur/windows), which needs KVM. Off unless <code>COMPOSE_FILE</code> lists the overlay <strong>and</strong>
@@ -1543,6 +1686,51 @@ tests) and the runner keeps its own UID:</p>
 <td><code>auto</code>: the advert carries the SHA-256 of <code>/tls/tls.crt</code> (<code>tls_pin_sha256</code>)</td>
 <td>lets strangers' nodes check this own-CA certificate (CWE-295); an unreadable certificate stops the advert (fail closed)</td>
 </tr>
+<tr>
+<td><code>GATEWAY_DISCOVERY_OPERATOR</code></td>
+<td>text</td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>on</code></td>
+<td>no</td>
+<td>NR-18: each advert carries the signed-in operator's 5-minute <code>operate</code> token (setup.sh <code>--operator-issuer</code>/<code>--operator-audience</code>)</td>
+<td>lets strict directories count gateways per person; publishing stops (fail closed) until the desktop's &quot;Sign this gateway in&quot; stored a sign-in</td>
+</tr>
+<tr>
+<td><code>GATEWAY_DISCOVERY_OPERATOR_ISSUER</code></td>
+<td>text</td>
+<td>empty</td>
+<td>the account service's https issuer</td>
+<td>with <code>on</code></td>
+<td>where the gateway trades its refresh token</td>
+<td>https only, no user info or query (CWE-319, CWE-918)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_DISCOVERY_OPERATOR_CLIENT</code></td>
+<td>text</td>
+<td><code>p2p-desktop</code></td>
+<td>client id</td>
+<td>with <code>on</code></td>
+<td>the client the operator signed in with</td>
+<td>set by compose; change only for a CLI sign-in (<code>p2pai-cli</code>)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_DISCOVERY_OPERATOR_AUDIENCE</code></td>
+<td>text</td>
+<td>empty</td>
+<td>3-128 of <code>a-z 0-9 . _ : -</code></td>
+<td>with <code>on</code></td>
+<td>the directories' token audience</td>
+<td>the token is good only there (NIST AC-6)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_DISCOVERY_OPERATOR_REFRESH_FILE</code></td>
+<td>path</td>
+<td><code>/data/operator-refresh.token</code></td>
+<td>fixed by compose</td>
+<td>with <code>on</code></td>
+<td>the refresh token, in the gateway's own data volume, 0600, written by <code>PUT /v1/admin/discovery/operator</code> and on every rotation</td>
+<td>a secret: never in <code>.env</code>, never logged (CWE-522, CWE-532, CWE-732)</td>
+</tr>
 </tbody>
 </table></div>
 <ul>
@@ -1565,6 +1753,83 @@ same hardening as <code>p2p-node</code>, 512 MiB.</li>
 <code>--gateway-sandbox</code>. With <code>--dev-tools</code>, <code>GATEWAY_EXEC=admin</code> also when the gateway's sandbox is the only
 environment.</li>
 </ul>
+<h3 id="more-gateways-for-the-same-node-composeupstreamsyml-setupsh---also-join-added-2026-12-02-experimental">More gateways for the same node (<code>compose.upstreams.yml</code>, <code>setup.sh --also-join</code>, added 2026-12-02, EXPERIMENTAL)</h3>
+<p>ADR-039 M1c. With <code>--also-join</code> (role <code>node</code>, a remote main gateway), setup writes <code>gateway/upstreams.json</code>, one
+token file per extra gateway and the CA of each join file that has one, adds <code>compose.upstreams.yml</code>, and extends
+<code>P2P_RELAY_TARGETS</code> to exactly the main gateway and these gateways. The node keeps one connection per gateway, all
+through the same <code>gateway-relay</code>; every gateway shares the node's one job limit
+(<a href="../features/multi-upstream-nodes.html">features/multi-upstream-nodes.md</a>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Required</th>
+<th>Description</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>P2P_NODE_UPSTREAM_MODE</code></td>
+<td>word</td>
+<td><code>main-first</code></td>
+<td><code>main-first</code>, <code>parallel</code></td>
+<td>no</td>
+<td>how the gateways share the node (<code>setup.sh --upstream-mode</code>; the node's <code>upstream_mode</code>)</td>
+<td>one job limit for all (CWE-770); <code>main-first</code> keeps the owner's main gateway first</td>
+</tr>
+<tr>
+<td><code>P2P_NODE_HELP_DEV_ORCHESTRATORS</code></td>
+<td>word</td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>ask</code>, <code>auto</code></td>
+<td>no</td>
+<td>may the node serve Dev-Orchestrators (<code>setup.sh --help-dev-orchestrators</code>; the node's <code>help_dev_orchestrators</code>, used from M3)</td>
+<td>off by default (NIST CM-7)</td>
+</tr>
+<tr>
+<td><code>P2P_NODE_UPSTREAMS_FILE</code></td>
+<td>path</td>
+<td>set by the overlay</td>
+<td><code>/gateway/upstreams.json</code></td>
+<td>with the overlay</td>
+<td>the node's <code>upstreams_file</code>; fixed in <code>compose.upstreams.yml</code>, not in <code>.env</code></td>
+<td>the file holds no secret; the node parses it strictly (64 KiB, unknown keys refused, every field checked; CWE-20)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Files (all written by setup; never edit them by hand, run setup again with <code>--force</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Mode</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gateway/upstreams.json</code></td>
+<td>0644, mounted read-only at <code>/gateway</code></td>
+<td>a JSON array, one entry per extra gateway: <code>name</code> (<code>up2</code>..<code>up8</code>), <code>kind</code> <code>gateway</code>, <code>gateway_url</code>, <code>gateway_id</code>, <code>gateway_public_key_hex</code>, <code>enroll_token_file</code> (<code>/run/secrets/upstream_token_N</code>, absent for an open join), <code>gateway_proxy</code> <code>http://gateway-relay:3128</code>, <code>tls</code> (<code>pin_sha256</code>, <code>pin_only</code> for a discovered gateway, <code>ca_file</code>). Keys: <a href="../features/multi-upstream-nodes.html">features/multi-upstream-nodes.md</a></td>
+</tr>
+<tr>
+<td><code>gateway/upstream-upN-ca.pem</code></td>
+<td>0644</td>
+<td>the CA certificate from that gateway's join file, decoded and checked to be one PEM certificate (NIST SC-12)</td>
+</tr>
+<tr>
+<td><code>secrets/upstream_token_1</code>..<code>7</code></td>
+<td>0644 inside the owner-only <code>secrets/</code></td>
+<td>that gateway's enrollment token; all seven always exist (Compose needs every declared secret) and an unused one is empty</td>
+</tr>
+</tbody>
+</table></div>
+<p>Refused by setup: another role than <code>node</code>, more than 7, a main gateway behind NAT (<code>--gateway-relays</code>), and an extra
+gateway that is the main one or listed twice, behind NAT, loopback, link-local or private without <code>--gateway-on-lan</code>.</p>
 <h3 id="saved-gateway-settings-gateway-settingsenv-added-2026-11-17">Saved gateway settings (<code>gateway-settings.env</code>, added 2026-11-17)</h3>
 <p>The gateway service loads an optional <code>gateway-settings.env</code> from this folder (<code>env_file</code>, <code>required: false</code>). The
 desktop app's Gateway settings page writes it with settings that passed the gateway's own check; every key in the
@@ -1671,8 +1936,8 @@ pinned nexus-engine commit in its P2P-AI profile, between the node and its Ollam
 <td><code>4096</code></td>
 <td>1-131072</td>
 <td>no</td>
-<td>the profile's cap on <code>num_predict</code></td>
-<td>keep it at least the node's <code>max_output_tokens</code>; a larger request falls back to Ollama</td>
+<td>the profile's cap on <code>num_predict</code>; since 2026-12-04 also given to the node as <code>P2P_NODE_NEXUS_MAX_TOKENS</code> (ADR-054 C1)</td>
+<td>keep it at least the node's <code>max_output_tokens</code>; a larger request goes to Ollama without trying Nexus first</td>
 </tr>
 <tr>
 <td><code>P2P_NEXUS_LOG</code></td>
@@ -1942,6 +2207,51 @@ computers needs a TLS front end (deploy/gateway's <code>web-tls</code>), which t
 <td>an exec tool: admin keys only here (<code>GATEWAY_EXEC=admin</code>), every call in an agent run waits for the owner</td>
 </tr>
 <tr>
+<td><code>GATEWAY_OFFLINE_LAB</code></td>
+<td>string</td>
+<td><code>off</code> (<code>on</code> with <code>--offline-lab</code>)</td>
+<td><code>off</code>, <code>on</code></td>
+<td>no</td>
+<td>turns on <code>POST /v1/labs</code>, sandbox-only pentests of your own code (<a href="../features/offline-security-lab.html">features/offline-security-lab.md</a>); needs <code>GATEWAY_EXEC</code> on</td>
+<td>off by default (NIST CM-7); no URL/host/IP intake field (CWE-918)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_OFFLINE_LAB_ENGINES</code></td>
+<td>list</td>
+<td><code>native</code></td>
+<td><code>native</code>, <code>artex</code> (comma list)</td>
+<td>no</td>
+<td>engine allow-list for labs</td>
+<td>ARTEX opt-in, arm's-length</td>
+</tr>
+<tr>
+<td><code>GATEWAY_OFFLINE_LAB_PUBLIC</code></td>
+<td>bool</td>
+<td><code>0</code></td>
+<td><code>0</code>, <code>1</code></td>
+<td>no</td>
+<td>let public-network peers run labs (still container-only, no egress)</td>
+<td>keep <code>0</code> unless you serve a public network</td>
+</tr>
+<tr>
+<td><code>GATEWAY_OFFLINE_LAB_MAX_WALL_S</code></td>
+<td>integer</td>
+<td><code>1800</code></td>
+<td>1 and up</td>
+<td>no</td>
+<td>per-lab wall-clock cap</td>
+<td>CWE-400, CWE-770</td>
+</tr>
+<tr>
+<td><code>GATEWAY_OFFLINE_LAB_PER_KEY_DAY</code></td>
+<td>integer</td>
+<td><code>10</code></td>
+<td>1 and up</td>
+<td>no</td>
+<td>labs per key per day</td>
+<td>CWE-770</td>
+</tr>
+<tr>
 <td><code>GATEWAY_NET_ALLOWED_HOSTS</code>, <code>GATEWAY_SHELL_SESSIONS</code>, <code>GATEWAY_ORCHESTRATION_TOOLS</code>, <code>GATEWAY_RUN_PROBE</code> (<code>on</code>), <code>GATEWAY_LOG_FORMAT</code> (<code>json</code>), <code>GATEWAY_ACCESS_LOG</code> (<code>true</code>)</td>
 <td>various</td>
 <td>as shown</td>
@@ -1974,7 +2284,7 @@ computers needs a TLS front end (deploy/gateway's <code>web-tls</code>), which t
 <tr>
 <td><code>P2P_RELAY_TARGETS</code></td>
 <td><code>host:port</code></td>
-<td>from <code>--gateway-url</code> (port 443 when the URL has none)</td>
+<td>from <code>--gateway-url</code> (port 443 when the URL has none), then each <code>--also-join</code> gateway</td>
 <td>1-8 <code>host:port</code> entries</td>
 <td>yes (remote)</td>
 <td>the only address the relay connects to (<code>P2P_EGRESS_GATEWAY_TARGETS</code>)</td>
@@ -2030,9 +2340,18 @@ computers needs a TLS front end (deploy/gateway's <code>web-tls</code>), which t
 <td>URL list</td>
 <td>empty (off)</td>
 <td>1-4 https URLs</td>
-<td>optional, only with <code>P2P_RELAY_REACH_RELAYS</code></td>
-<td>the gateway's rendezvous services (<code>setup.sh --gateway-rendezvous</code>, ADR-026 phase 3b), passed to the gateway relay as <code>P2P_EGRESS_REACH_RENDEZVOUS</code>: a fallback for the hole-punch signaling</td>
+<td>optional, only for a relay-name target</td>
+<td>the gateway's rendezvous services (<code>setup.sh --gateway-rendezvous</code>, ADR-026 phase 3b), passed to the gateway relay as <code>P2P_EGRESS_REACH_RENDEZVOUS</code>: a fallback for the hole-punch signaling beside <code>P2P_RELAY_REACH_RELAYS</code>, or (rendezvous-only gateway, 2026-12-07, relays empty) the only signaling, with <code>P2P_REACH_STUN_SERVERS</code> required</td>
 <td>TLS verified; the answer is signed by the gateway key, so a rendezvous cannot redirect the node (CWE-345, CWE-918)</td>
+</tr>
+<tr>
+<td><code>P2P_RELAY_REACH_EXTRA</code></td>
+<td>text</td>
+<td>empty (none)</td>
+<td>0-7 entries `GATEWAY_ID</td>
+<td>RELAYS</td>
+<td>RENDEZVOUS<code>, </code>;` between</td>
+<td>optional</td>
 </tr>
 </tbody>
 </table></div>
@@ -2066,9 +2385,9 @@ set <code>P2P_EGRESS_REACH_PUNCH=0</code> for its <code>gateway-relay</code> ser
 <td><code>P2P_REACH_RELAY</code></td>
 <td>https URL</td>
 <td>empty</td>
-<td><code>https://host[:port]</code>, not a relay name</td>
-<td>with the overlay</td>
-<td>the relay to hold a tunnel to (<code>--relay</code>)</td>
+<td><code>https://host[:port]</code> (or a pinned volunteer relay URL), not a relay name</td>
+<td>with the overlay, unless rendezvous-only</td>
+<td>the relay to hold a tunnel to (<code>--relay</code>); empty with <code>P2P_REACH_RENDEZVOUS</code> set = rendezvous-only (2026-12-07): the agent serves by hole punching only, no relay fallback, and needs <code>P2P_REACH_STUN_SERVERS</code>; the agent refuses to start with neither</td>
 <td>TLS to the relay is always verified with the image's CA bundle (CWE-295); the relay sees ciphertext only</td>
 </tr>
 <tr>
@@ -2122,7 +2441,7 @@ set <code>P2P_EGRESS_REACH_PUNCH=0</code> for its <code>gateway-relay</code> ser
 <td>empty (the release's built-in key)</td>
 <td>one or two 32-byte Ed25519 public keys, comma-separated</td>
 <td>no</td>
-<td>read only by the desktop app: the master root keys the list must be signed under</td>
+<td>written by <code>setup.sh --master-root-keys</code> (2026-12-07); read by the desktop app (the P2P-AI-Stuns list must be signed under these keys); setup also puts them into the <code>--also-join auto-orch</code> pick, which then trusts only the master-signed verified-hub list</td>
 <td>a public key, not a secret; a wrong or extra key lets that key's holder vouch for lists, so take it only from the project. One malformed key voids the setting (fail closed)</td>
 </tr>
 <tr>
@@ -2165,6 +2484,78 @@ set <code>P2P_EGRESS_REACH_PUNCH=0</code> for its <code>gateway-relay</code> ser
 </table></div>
 <p>Fixed in the overlay: <code>--forward 8090=gateway:8090</code> (the only port the relay can reach, CWE-441), user <code>10008:10008</code>,
 no capabilities, read-only root, 64 MiB, <code>reach_internal</code> and <code>reach_out</code> only, no published port.</p>
+<h3 id="volunteer-relay-offer-composereach-relayyml-setupsh---offer-relay-port-added-2026-12-07-experimental">Volunteer relay offer (<code>compose.reach-relay.yml</code>, <code>setup.sh --offer-relay PORT</code>, added 2026-12-07, EXPERIMENTAL)</h3>
+<p>For a volunteer with a public address (or one forwarded port) who wants to carry other gateways that sit behind NAT
+(<a href="../features/volunteer-relay.html">features/volunteer-relay.md</a>). The <code>reach-relay</code> container runs
+<code>p2preach relay --self-signed /key/relay</code>: it makes a self-signed certificate for <code>P2P_RELAY_OFFER_NAME</code> once, keeps
+it in its own volume, and logs <code>p2preach relay url=https://&lt;name&gt;:&lt;port&gt;/pin/&lt;sha256&gt;</code>. <code>setup.sh</code> prints that URL at
+the end, and the desktop app's Connectivity page shows it with the relay's counts (&quot;Relay you offer&quot;). Gateways behind
+NAT use it with <code>setup.sh --gateway-relays</code> (or <code>--relay</code> for their own agent).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Required</th>
+<th>Description</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>P2P_RELAY_OFFER_PORT</code></td>
+<td>port</td>
+<td>none</td>
+<td>1024-65535, not 8080, 8090, 8443, 8444 or 11434</td>
+<td>with the overlay</td>
+<td>the host port published for TCP (tunnels, dials) and UDP (STUN answers), and the port in the pinned URL (<code>--public-port</code>)</td>
+<td>opt-in; above 1024, so the container needs no capability. Open it in the firewall for TCP and UDP</td>
+</tr>
+<tr>
+<td><code>P2P_RELAY_OFFER_NAME</code></td>
+<td>host name or IPv4</td>
+<td><code>--public-host</code></td>
+<td>a public DNS name or address (setup refuses localhost, private, CGNAT and link-local addresses)</td>
+<td>with the overlay</td>
+<td>the relay's <code>--name</code>: in its certificate and URL, and part of every signed registration (so a registration cannot be replayed at another relay, CWE-294)</td>
+<td>public value</td>
+</tr>
+<tr>
+<td><code>P2P_RELAY_OFFER_VOLUME</code></td>
+<td>volume name</td>
+<td><code>p2p-relay-state-&lt;8 random hex&gt;</code></td>
+<td><code>p2p-relay-state-[0-9a-f]{8}</code></td>
+<td>with the overlay</td>
+<td>the named volume with the relay's certificate and key; kept across <code>setup.sh --force</code> so the pinned URL stays the same</td>
+<td>key made inside the image (CSPRNG, P-256, 0600, <code>O_EXCL</code>, UID 10008), mounted only into <code>reach-relay</code> (NIST SC-12, CWE-732). Deleting the volume changes the pin; gateways must then be given the new URL</td>
+</tr>
+<tr>
+<td><code>P2P_RELAY_OFFER_MAX_GATEWAYS</code></td>
+<td>integer</td>
+<td><code>64</code></td>
+<td>1-10000</td>
+<td>no</td>
+<td>gateways registered at once (<code>--max-gateways</code>); not written by setup</td>
+<td>CWE-770</td>
+</tr>
+<tr>
+<td><code>P2P_RELAY_OFFER_DIALS_PER_MIN</code></td>
+<td>integer</td>
+<td><code>120</code></td>
+<td>1-6000</td>
+<td>no</td>
+<td>dials and punch requests per minute per source /24 or /56 (<code>--dials-per-min</code>); not written by setup</td>
+<td>NIST SC-5, CWE-400</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fixed in the overlay: user <code>10008:10008</code>, no capabilities, <code>no-new-privileges</code>, read-only root, 128 MiB, 128
+processes, 4096 open files, its own <code>relay_out</code> bridge (no route to the gateway, node or Ollama containers, NIST SC-7).
+The relay accepts only gateways that register with a signature by their own key and joins a dialer only to the
+gateway it named, so it is not an open proxy (CWE-441); it sees each gateway's id, timing and byte counts, never the
+traffic inside (the node and gateway keep their own TLS end to end).</p>
 <h3 id="isolation-probes">Isolation probes</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -2245,6 +2636,11 @@ no capabilities, read-only root, 64 MiB, <code>reach_internal</code> and <code>r
 <td>NEXUS Engine proxy and node: the P2P-AI profile's bearer token</td>
 </tr>
 <tr>
+<td><code>secrets/upstream_token_1</code>..<code>7</code></td>
+<td>setup with <code>--also-join</code> (the token from each join file; empty when unused or for an open join; replaced by <code>--force</code>)</td>
+<td>node: each extra gateway's enrollment token (ADR-039 M1c)</td>
+</tr>
+<tr>
 <td><code>secrets/windows_password</code></td>
 <td>setup with <code>--windows</code> (32 CSPRNG bytes, URL-safe base64)</td>
 <td>the Windows VM's entry wrapper: the VM's admin password, set once at install, and the basic-auth password of dockur's page on port 8006</td>
@@ -2300,19 +2696,20 @@ P2P_COMPOSE_REGISTRIES=quay.io,registry.access.redhat.com   # optional: fewer re
 P2P_COMPOSE_MEMORY_BUDGET_MB=2048             # optional: smaller tests</code></pre></div>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/configuration/volunteer-compose.md"><code>docs/configuration/volunteer-compose.md</code></a> in the P2P-AI repository.</p>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/configuration/volunteer-compose.md"><code>docs/configuration/volunteer-compose.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/configuration/stuns-compose.html"><span>Previous</span>deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a><a class="pager-next" href="../../reference/configuration/gateway-settings-env.html"><span>Next</span>deploy/volunteer/gateway-settings.env</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#location-format-and-load-order">Location, format and load order</a></li><li class="toc-l2"><a href="#profiles">Profiles</a></li><li class="toc-l2"><a href="#networks">Networks</a></li><li class="toc-l2"><a href="#settings-in-env">Settings in .env</a></li><li class="toc-l3"><a href="#compose-and-identity">Compose and identity</a></li><li class="toc-l3"><a href="#ollama-and-the-node">Ollama and the node</a></li><li class="toc-l3"><a href="#linux-sandbox-and-web-tools">Linux sandbox and web tools</a></li><li class="toc-l3"><a href="#browser-overlay-composebrowseryml-setupsh---browser">Browser overlay (compose.browser.yml, setup.sh --browser)</a></li><li class="toc-l3"><a href="#docker-tests-overlay-composedocker-testsyml">Docker tests overlay (compose.docker-tests.yml)</a></li><li class="toc-l3"><a href="#universal-sandbox-overlay-composeuniversalyml-setupsh---universal-added-2026-11-30">Universal sandbox overlay (compose.universal.yml, setup.sh --universal, added 2026-11-30)</a></li><li class="toc-l3"><a href="#windows-vm-overlay-composewindowsyml-setupsh---windows">Windows VM overlay (compose.windows.yml, setup.sh --windows)</a></li><li class="toc-l3"><a href="#windows-host-runner-overlay-composewindows-hostyml-added-2026-11-30-experimental">Windows host runner overlay (compose.windows-host.yml, added 2026-11-30, EXPERIMENTAL)</a></li><li class="toc-l3"><a href="#gateway-sandbox-overlay-composegateway-sandboxyml-setupsh---gateway-sandbox-added-2026-12-01-experimental">Gateway sandbox overlay (compose.gateway-sandbox*.yml, setup.sh --gateway-sandbox, added 2026-12-01, EXPERIMENTAL)</a></li><li class="toc-l3"><a href="#saved-gateway-settings-gateway-settingsenv-added-2026-11-17">Saved gateway settings (gateway-settings.env, added 2026-11-17)</a></li><li class="toc-l3"><a href="#request-tracing-overlay-composetracingyml-setupsh---tracing-added-2026-11-17">Request tracing overlay (compose.tracing.yml, setup.sh --tracing, added 2026-11-17)</a></li><li class="toc-l3"><a href="#nexus-engine-overlay-composenexusyml-setupsh---nexus-added-2026-12-01-experimental">NEXUS Engine overlay (compose.nexus.yml, setup.sh --nexus, added 2026-12-01, EXPERIMENTAL)</a></li><li class="toc-l3"><a href="#split-model-overlay-composesplityml-setupsh---split-model-added-2026-11-23">Split model overlay (compose.split.yml, setup.sh --split-model, added 2026-11-23)</a></li><li class="toc-l3"><a href="#account-sign-in-overlay-composeaccountsyml-setupsh---accounts-homes-added-2026-11-22">Account sign-in overlay (compose.accounts.yml, setup.sh --accounts-homes, added 2026-11-22)</a></li><li class="toc-l3"><a href="#website-overlay-composewebsiteyml-setupsh---website-added-2026-11-17">Website overlay (compose.website.yml, setup.sh --website, added 2026-11-17)</a></li><li class="toc-l3"><a href="#own-gateway">Own gateway</a></li><li class="toc-l3"><a href="#remote-gateway-the-gateway-relay">Remote gateway: the gateway relay</a></li><li class="toc-l3"><a href="#own-gateway-behind-nat-the-relay-overlay-composereach-gatewayyml-setupsh---relay">Own gateway behind NAT: the relay overlay (compose.reach-gateway.yml, setup.sh --relay)</a></li><li class="toc-l3"><a href="#isolation-probes">Isolation probes</a></li><li class="toc-l2"><a href="#secrets-never-in-env">Secrets (never in .env)</a></li><li class="toc-l2"><a href="#annotated-example-env-own-gateway-placeholders">Annotated example .env (own gateway, placeholders)</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#location-format-and-load-order">Location, format and load order</a></li><li class="toc-l2"><a href="#profiles">Profiles</a></li><li class="toc-l2"><a href="#networks">Networks</a></li><li class="toc-l2"><a href="#settings-in-env">Settings in .env</a></li><li class="toc-l3"><a href="#compose-and-identity">Compose and identity</a></li><li class="toc-l3"><a href="#ollama-and-the-node">Ollama and the node</a></li><li class="toc-l3"><a href="#linux-sandbox-and-web-tools">Linux sandbox and web tools</a></li><li class="toc-l3"><a href="#browser-overlay-composebrowseryml-setupsh---browser">Browser overlay (compose.browser.yml, setup.sh --browser)</a></li><li class="toc-l3"><a href="#docker-tests-overlay-composedocker-testsyml">Docker tests overlay (compose.docker-tests.yml)</a></li><li class="toc-l3"><a href="#universal-sandbox-overlay-composeuniversalyml-setupsh---universal-added-2026-11-30">Universal sandbox overlay (compose.universal.yml, setup.sh --universal, added 2026-11-30)</a></li><li class="toc-l3"><a href="#offline-security-lab-overlay-composelabyml-setupsh---offline-lab-added-2026-12-09-experimental">Offline security lab overlay (compose.lab.yml, setup.sh --offline-lab, added 2026-12-09, EXPERIMENTAL)</a></li><li class="toc-l3"><a href="#windows-vm-overlay-composewindowsyml-setupsh---windows">Windows VM overlay (compose.windows.yml, setup.sh --windows)</a></li><li class="toc-l3"><a href="#windows-host-runner-overlay-composewindows-hostyml-added-2026-11-30-experimental">Windows host runner overlay (compose.windows-host.yml, added 2026-11-30, EXPERIMENTAL)</a></li><li class="toc-l3"><a href="#gateway-sandbox-overlay-composegateway-sandboxyml-setupsh---gateway-sandbox-added-2026-12-01-experimental">Gateway sandbox overlay (compose.gateway-sandbox*.yml, setup.sh --gateway-sandbox, added 2026-12-01, EXPERIMENTAL)</a></li><li class="toc-l3"><a href="#more-gateways-for-the-same-node-composeupstreamsyml-setupsh---also-join-added-2026-12-02-experimental">More gateways for the same node (compose.upstreams.yml, setup.sh --also-join, added 2026-12-02, EXPERIMENTAL)</a></li><li class="toc-l3"><a href="#saved-gateway-settings-gateway-settingsenv-added-2026-11-17">Saved gateway settings (gateway-settings.env, added 2026-11-17)</a></li><li class="toc-l3"><a href="#request-tracing-overlay-composetracingyml-setupsh---tracing-added-2026-11-17">Request tracing overlay (compose.tracing.yml, setup.sh --tracing, added 2026-11-17)</a></li><li class="toc-l3"><a href="#nexus-engine-overlay-composenexusyml-setupsh---nexus-added-2026-12-01-experimental">NEXUS Engine overlay (compose.nexus.yml, setup.sh --nexus, added 2026-12-01, EXPERIMENTAL)</a></li><li class="toc-l3"><a href="#split-model-overlay-composesplityml-setupsh---split-model-added-2026-11-23">Split model overlay (compose.split.yml, setup.sh --split-model, added 2026-11-23)</a></li><li class="toc-l3"><a href="#account-sign-in-overlay-composeaccountsyml-setupsh---accounts-homes-added-2026-11-22">Account sign-in overlay (compose.accounts.yml, setup.sh --accounts-homes, added 2026-11-22)</a></li><li class="toc-l3"><a href="#website-overlay-composewebsiteyml-setupsh---website-added-2026-11-17">Website overlay (compose.website.yml, setup.sh --website, added 2026-11-17)</a></li><li class="toc-l3"><a href="#own-gateway">Own gateway</a></li><li class="toc-l3"><a href="#remote-gateway-the-gateway-relay">Remote gateway: the gateway relay</a></li><li class="toc-l3"><a href="#own-gateway-behind-nat-the-relay-overlay-composereach-gatewayyml-setupsh---relay">Own gateway behind NAT: the relay overlay (compose.reach-gateway.yml, setup.sh --relay)</a></li><li class="toc-l3"><a href="#volunteer-relay-offer-composereach-relayyml-setupsh---offer-relay-port-added-2026-12-07-experimental">Volunteer relay offer (compose.reach-relay.yml, setup.sh --offer-relay PORT, added 2026-12-07, EXPERIMENTAL)</a></li><li class="toc-l3"><a href="#isolation-probes">Isolation probes</a></li><li class="toc-l2"><a href="#secrets-never-in-env">Secrets (never in .env)</a></li><li class="toc-l2"><a href="#annotated-example-env-own-gateway-placeholders">Annotated example .env (own gateway, placeholders)</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

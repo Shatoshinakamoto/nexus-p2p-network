@@ -5,7 +5,7 @@
 ## 1. Overview
 
 The two Tauri apps, the [P2P-AI desktop app](../commands/desktop-app.md) (Node and Gateway views) and the
-P2P-AI IDE ([separate repository](https://github.com/Shatoshinakamoto/P2P-AI-IDE)), used to build only a bare
+P2P-AI IDE ([separate repository](https://github.com/Shatoshinakamoto/nexus-p2p-ide)), used to build only a bare
 executable (`npm run release`). This adds real installers and a signed release for each:
 
 | Platform | Installers | Built where |

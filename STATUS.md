@@ -34,7 +34,7 @@ Fourteen pull requests from the parallel threads were merged one at a time, each
 
 ## 2026-11-07 Main repaired, first passing real-Ollama Docker run, gateway accepts nodes directly
 
-Branch `claude/project-thread-b9d20m`, [PR #37](https://github.com/Shatoshinakamoto/P2P-AI/pull/37), merged 2026-11-08 01:58 UTC (`72c1954`); before that, `main` at `584a8e3` did not build.
+Branch `claude/project-thread-b9d20m`, [PR #37](https://github.com/Shatoshinakamoto/nexus-p2p-network/pull/37), merged 2026-11-08 01:58 UTC (`72c1954`); before that, `main` at `584a8e3` did not build.
 
 | Task | Classification | Host | Command | Result |
 |---|---|---|---|---|
@@ -67,13 +67,13 @@ Branch `claude/project-thread-b9d20m`, [PR #37](https://github.com/Shatoshinakam
 - Added Go tests for custom-CA Ollama HTTPS, rejection of an unknown CA, redirect non-following, malformed TLS combinations, independent provider TLS config, gateway redirect rejection and P2P-only configuration. Added the new field to the shared node example and NODE-SPEC documentation.
 - Fixed a Go node executor gap: `max_prompt_bytes` previously did not count chat `messages`, and prompt/file attachments were assigned to `prompt` even when Ollama `/api/chat` ignores that field. The executor now counts messages/tools plus inflated files and attaches additional context to the last user turn without discarding conversation history. Focused regression tests added; CI execution pending.
 - Added Go gateway `GATEWAY_P2P_ONLY`: when enabled, startup refuses any non-empty `GATEWAY_OLLAMA_URL`. The root Compose gateway enables it; `docker-compose.direct.yml` explicitly disables it for the legacy compatibility profile. The gateway SPEC documents this guard.
-- **Validation status:** source and tests are committed, but no test command has been run locally in this session. [PR #36](https://github.com/Shatoshinakamoto/P2P-AI/pull/36) is open and ready for review; the GitHub workflow-run and commit-status queries currently return no runs/checks. Do not claim CI passes. Real Ollama, Docker, Windows and Linux runtime validation remain outstanding. No production-ready claim is made.
+- **Validation status:** source and tests are committed, but no test command has been run locally in this session. [PR #36](https://github.com/Shatoshinakamoto/nexus-p2p-network/pull/36) is open and ready for review; the GitHub workflow-run and commit-status queries currently return no runs/checks. Do not claim CI passes. Real Ollama, Docker, Windows and Linux runtime validation remain outstanding. No production-ready claim is made.
 - Immediate next Go gaps: unify the native NODE-SPEC and gateway SPEC contracts or formalize the bridge; add correlation/trace attribution across gateway → bridge → node → Ollama; prove multi-node scheduling, no-fallback behavior, and failure/restart semantics.
 
 ## 2026-11-04 follow-up after PR #34 merge
 
 - PR #33 (P2P-only gateway routing and Docker isolation) and PR #34 (authenticated web outage smoke, stricter language-matrix peer assertions, runner/secret cleanup, and network membership checks) are merged into `main`.
-- Current follow-up: [PR #35](https://github.com/Shatoshinakamoto/P2P-AI/pull/35) fixes a defect in Docker network-name normalization and adds focused unit tests to CI.
+- Current follow-up: [PR #35](https://github.com/Shatoshinakamoto/nexus-p2p-network/pull/35) fixes a defect in Docker network-name normalization and adds focused unit tests to CI.
 - The network-name fix has source-level coverage only at this point. No Docker Engine run, real Ollama inference, network reachability probe, Windows ACL runtime test, or Linux/Windows acceptance result is claimed. The P2P path remains a release blocker until those runs pass and their logs are recorded.
 
 **Last updated:** 2026-11-07 (see the first section). Previous: 2026-11-04 (PR #34 merged; PR #35 fixes Docker network-name assertions)
@@ -115,8 +115,7 @@ Branch `shatoshinakamoto-integration-validation`. Toolchains: Go 1.27, Rust 1.99
 | Runtime C++ (`P2P-AI-Distributed/CPP`, then `distributed-ai-model-network`) | cmake+Ninja, ctest | PASS 4/4 (incl. two-stage smoke, Python interop) |
 | Runtime via `Makefile` | `mingw32-make test smoke` | FAIL on Windows: OpenSSL headers absent for MinGW (mTLS unverified) |
 | Web `P2P-AI-Web/TypeScript` | ci, typecheck, lint, vitest, `next build` | PASS (11 tests) |
-| `p2p-ai-model-network/worker` | go vet/test | PASS |
-| Legacy `p2p-ai-model-network/gateway` | go test | FAIL (does not compile; superseded by `P2P-AI-Gateways/Go`; excluded from test-all/CI) |
+| `p2p-ai-model-network/worker` and legacy `/gateway` | go vet/test | Folder removed 2026-11-08 (gateway never compiled; worker policy rules live in `P2P-AI-Nodes/Go`); frozen copy in `docs/history/p2p-ai-model-network/` |
 | **E2E matrix** gateway{py,go,rust,ts} × node{py,ts,go,rust,cpp} via NodeBridge, real Ollama | `scripts\e2e-matrix.ps1` | **20/20 combos PASS** (20 checks each; Go gateway runs 18, 2 checks N/A) |
 
 **Key integration finding:** gateways and nodes spoke different wire protocols (gateway: `/v1/nodes/register` + inbound `/api/chat` with HMAC; node: outbound-only NODE-SPEC `/v1/node/*` with Ed25519-signed commands). Fixed by the new [P2P-AI-Gateways/NodeBridge](P2P-AI-Gateways/NodeBridge/README.md), which translates between them. E2E checks: auth (401/403), OpenAI + Ollama endpoints (stream and non-stream), client-executed tool call + result round-trip, usage metering, monthly token cap → 429, per-key rate limit → 429, job status with byte counters.
@@ -129,13 +128,12 @@ Branch `shatoshinakamoto-integration-validation`. Toolchains: Go 1.27, Rust 1.99
 
 | Component | Location | Status |
 |---|---|---|
-| Nodes (Python, TypeScript, Go, Rust, C++) | `P2P-AI-Nodes/<Lang>/` + `spec/NODE-SPEC.md`, `vectors.json` | Implemented, tests pass, e2e-verified with Ollama; Rust https/mTLS/CA/pin via rustls (2026-11-08); C++ https/mTLS/pin on OpenSSL builds; Python GUI never launched |
+| Nodes (Python, TypeScript, Go, Rust, C++) | `P2P-AI-Nodes/<Lang>/` + `spec/NODE-SPEC.md`, `vectors.json` | Implemented, tests pass, e2e-verified with Ollama; Rust https/mTLS/CA/pin via rustls (2026-11-08); C++ https/mTLS/pin on OpenSSL builds; the never-launched Tkinter prototype was deleted 2026-12-12 (Node Manager replaces it) |
 | Gateways (Go, Rust, Python, TypeScript) | `P2P-AI-Gateways/<Lang>/` + `SPEC.md` | Implemented: OpenAI + Ollama APIs, tool calls, metering, limits, tiers, `/admin` GUI; tests + e2e pass; Rust no native TLS |
 | NodeBridge | `P2P-AI-Gateways/NodeBridge/` | 15 tests pass; single-process, in-memory |
 | C++ distributed runtime | `P2P-AI-Distributed/CPP/` (moved from `distributed-ai-model-network/` on 2026-11-08) | cmake ctest 4/4; sharding only in `smoke_two_stage`; GPU stages via ggml since 2026-11-17; on 2026-11-23 Vulkan on two real AMD GPUs in one PC ran Qwen2.5-32B split 46:18 and qwen3-coder:30b (MoE) equal to llama.cpp; two machines not yet run; mTLS unverified |
 | Web frontend | `P2P-AI-Web/TypeScript/` | scrypt + server-side sessions + CSRF, caps, rate limits; vitest 11, build, Playwright 3/3 |
-| Worker | `p2p-ai-model-network/worker/` | go vet/test pass |
-| Legacy Go gateway | `p2p-ai-model-network/gateway/` | Does not compile; superseded; excluded |
+| Worker and legacy Go gateway | `p2p-ai-model-network/` | Folder removed 2026-11-08; frozen copy in `docs/history/p2p-ai-model-network/` |
 | Docker Compose, CI | root, `.github/workflows/ci-cd.yml` | Written; compose never run, CI never run on GitHub |
 | LICENSE / SBOM / vuln scans | `LICENSE`, `NOTICE`, CI `security-scans` | Apache-2.0 (2026-11-02); SBOM + npm/go/cargo/pip audits run in CI |
 ## Documentation set (this pass)

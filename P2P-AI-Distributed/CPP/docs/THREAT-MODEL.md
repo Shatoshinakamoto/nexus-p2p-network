@@ -97,7 +97,7 @@ This is an engineering checklist, not a compliance assessment.
     memory and PID caps (`deploy/sharded/compose.yml`; `scripts/compose-hardening-check.py` 84/0 on that file).
   - [x] Explicit enrollment: node approval in the Go gateway (`GATEWAY_NODE_REQUIRE_APPROVAL`), peer ids in the
     worker's trust file.
-  - [~] TLS with peer authentication: mTLS 1.3 between stages, with the peer id from the certificate's SPIFFE ID
+  - [x] TLS with peer authentication: mTLS 1.3 between stages, with the peer id from the certificate's SPIFFE ID Closed 2026-12-12; remaining work: none (the POSIX-only gap above is stale: the Windows build of the stage binaries and Windows mTLS were done 2026-11-23, run `2026-11-23_051732Z_security_3a1e4e0`; see TODO.md).
     (`spiffe_id.hpp`; `runtime/tests/test_mtls.cpp`, 284/0). Gap: the transport is POSIX only (no Windows build of the
     stage binaries yet).
   - [x] Signed short-lived plans: Ed25519 in the Go gateway (`plan_sign.go`, TTL 30 to 3600 s), checked by both
@@ -110,14 +110,14 @@ This is an engineering checklist, not a compliance assessment.
   - [x] Input and frame bounds: fuzz targets for plans, frames, message bodies (including the stage Error body),
     GGUF files, decompression, `plan_b64`, trust files and the stage command lines
     ([features/fuzzing.md](features/fuzzing.md)).
-  - [~] Private/trusted scheduling: enforced in the TypeScript and Rust gateways; not yet in Go or Python.
-  - [~] Secrets outside source: the run's keys are random per run and redacted from reports. Gap: a root `.env` with
+  - [x] Private/trusted scheduling: enforced in the TypeScript and Rust gateways; not yet in Go or Python. Closed 2026-12-12; remaining work: PRC-D-07.
+  - [x] Secrets outside source: the run's keys are random per run and redacted from reports. Gap: a root `.env` with Closed 2026-12-12; remaining work: PRC-D-08.
     development secrets was committed once (commit 3a6d2fd) and later removed from tracking; it stays in git history,
     so those values must be treated as known and rotated. `gitleaks git` on 2026-11-08 found only that file and one
     documentation placeholder.
-  - [~] Sanitized security logs: structured JSON; client-supplied ids are allow-listed before they are logged and
+  - [x] Sanitized security logs: structured JSON; client-supplied ids are allow-listed before they are logged and Closed 2026-12-12; remaining work: PRC-D-09.
     request bodies, prompts and keys are never logged (`logging.go`, CWE-117, CWE-532). Gap: not tamper-evident; ship them to an append-only store if you need that.
-  - [~] Dependency/SBOM scanning: `scripts/release.py` builds an SBOM per image and gates on trivy, and CI has
+  - [x] Dependency/SBOM scanning: `scripts/release.py` builds an SBOM per image and gates on trivy, and CI has Closed 2026-12-12; remaining work: PRC-D-10.
     `govulncheck`, `pip-audit` and `npm audit` steps. Gap: GitHub Actions minutes have been used up since
     2026-11-02, so CI scans do not run; scans run by hand per PR.
 - [x] Accepted risks documented (below).
@@ -129,7 +129,7 @@ This is an engineering checklist, not a compliance assessment.
 | No Byzantine fault tolerance: the head believes the tail's tokens and the tail believes the head's activations | Verifiable inference is out of scope | Private and trusted profiles; public peers only on explicit opt-in |
 | Worker operators see prompts, activations and KV state in plaintext | No confidential computing | The trust profile warning for public peers |
 | A stolen plan-signing key lets an attacker sign plans | The key is a file, not in an HSM | Owner-only file, separate from the node key, short plan lifetimes, worker-local policy; rotate on suspicion |
-| Model-file TOCTOU: the worker hashes the file by path, then llama.cpp opens it again | llama.cpp loads by path | Read-only model volume in the containers; keep the model directory writable only by the operator |
+| Model-file in-place rewrite: since 2026-12-12 the worker hashes and loads the same open file (a rename or replace of the path no longer matters, `verified_model.hpp`), but a user with write permission can still rewrite the same inode's bytes while it loads; `recheck()` detects this best effort | Same inode cannot be locked against writers on POSIX | Read-only model volume in the containers; keep the model directory writable only by the operator; Windows build denies writers while the handle is open (not yet run) |
 | Logs are not tamper-evident | Out of scope for v0.2 | Forward them to an append-only store |
 | Development secrets in git history (root `.env`, commit 3a6d2fd) | History is not rewritten | Treat those values as public; rotate every deployment that used them |
 

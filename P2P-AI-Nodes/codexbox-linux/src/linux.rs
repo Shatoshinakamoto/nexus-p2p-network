@@ -54,12 +54,13 @@ fn user_process_count() -> u64 {
                 continue;
             }
             if let Ok(md) = std::fs::metadata(e.path())
-                && md.uid() == uid {
-                    let t = std::fs::read_dir(e.path().join("task"))
-                        .map(|t| t.count() as u64)
-                        .unwrap_or(1);
-                    n = n.saturating_add(t.max(1));
-                }
+                && md.uid() == uid
+            {
+                let t = std::fs::read_dir(e.path().join("task"))
+                    .map(|t| t.count() as u64)
+                    .unwrap_or(1);
+                n = n.saturating_add(t.max(1));
+            }
         }
     }
     n
@@ -128,12 +129,15 @@ pub const CODEX_MINIMAL_ROOTS: &[&str] = &[
 ///
 /// Security: `me` is a root-installed program file, not a folder; a job that runs it inside the
 /// sandbox only gets the Codex stage, which refuses anything but a restricted profile (main.rs).
-pub fn profile_json(spec: &ExecSpec, me: &Path) -> Result<String, &'static str> {
-    let mut entries = Vec::with_capacity(spec.read_roots.len() + 8);
-    entries.push(serde_json::json!({
-        "path": {"type": "path", "path": me.display().to_string()},
-        "access": "read"
-    }));
+pub fn profile_json(spec: &ExecSpec, progs: &[std::path::PathBuf]) -> Result<String, &'static str> {
+    let mut entries = Vec::with_capacity(spec.read_roots.len() + 8 + progs.len());
+    // This helper, plus the owner's installed Codex CLI when it is the stage (cli.rs).
+    for me in progs {
+        entries.push(serde_json::json!({
+            "path": {"type": "path", "path": me.display().to_string()},
+            "access": "read"
+        }));
+    }
     for r in &spec.read_roots {
         // Roots already inside Codex's platform defaults (below) add nothing, and symlinks among
         // them (such as /etc/localtime) make bubblewrap fail once Codex resolves them, so leave them
@@ -189,7 +193,8 @@ pub fn profile_json(spec: &ExecSpec, me: &Path) -> Result<String, &'static str> 
     Ok(s)
 }
 
-/// The argv of Codex's sandbox stage (this program again, see main.rs).
+/// The argv of Codex's sandbox stage: `me` is argv[0] (this helper's path, or `codex-linux-sandbox`
+/// for an installed Codex CLI, see cli.rs).
 ///
 /// The job's own argv[0] is not kept: Codex runs PROGRAM with argv[0] = PROGRAM.
 pub fn codex_argv(me: &str, spec: &ExecSpec, profile: &str) -> Vec<String> {
@@ -207,8 +212,12 @@ pub fn codex_argv(me: &str, spec: &ExecSpec, profile: &str) -> Vec<String> {
     a
 }
 
-/// Replaces this process with `argv[0]` and `argv`. Returns only on failure, with a fixed message.
-pub fn exec(argv: &[String]) -> &'static str {
+/// Replaces this process with program `prog` and `argv` (argv[0] may differ from `prog`). Returns
+/// only on failure, with a fixed message.
+pub fn exec(prog: &Path, argv: &[String]) -> &'static str {
+    let Ok(prog) = CString::new(prog.as_os_str().as_encoded_bytes()) else {
+        return "arguments must not contain NUL";
+    };
     let Ok(cs) = argv
         .iter()
         .map(|s| CString::new(s.as_bytes()))
@@ -219,7 +228,7 @@ pub fn exec(argv: &[String]) -> &'static str {
     let mut ptrs: Vec<*const libc::c_char> = cs.iter().map(|c| c.as_ptr()).collect();
     ptrs.push(std::ptr::null());
     // SAFETY: cs outlives the call; ptrs is NULL-terminated. On success execv does not return.
-    unsafe { libc::execv(cs[0].as_ptr(), ptrs.as_ptr()) };
+    unsafe { libc::execv(prog.as_ptr(), ptrs.as_ptr()) };
     "cannot start the Codex sandbox stage"
 }
 
@@ -253,7 +262,7 @@ mod tests {
 
     #[test]
     fn profile_is_restricted_and_parsed_by_codex() {
-        let s = profile_json(&spec(), Path::new("/opt/p2p/p2p-codexbox-linux")).unwrap();
+        let s = profile_json(&spec(), &[PathBuf::from("/opt/p2p/p2p-codexbox-linux")]).unwrap();
         let v: serde_json::Value = serde_json::from_str(&s).unwrap();
         assert_eq!(v["network"], "restricted");
         let e = v["file_system"]["entries"].as_array().unwrap();

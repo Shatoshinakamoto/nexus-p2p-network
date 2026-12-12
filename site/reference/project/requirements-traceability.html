@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Requirements Traceability Matrix · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>Requirements Traceability Matrix · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="Requirements Traceability Matrix">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (31)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -136,7 +137,7 @@
 <td>HTTPS endpoint proving the real gateway (TLS pin)</td>
 <td>B/A</td>
 <td>🟡</td>
-<td>Go/Python/TS/Rust nodes can talk https to a gateway; pin/CA-file support in Go/Rust/TS/Python nodes (<a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Nodes/README.md" rel="noopener noreferrer" class="src-link">P2P-AI-Nodes/README.md</a>: Python/Go/TS yes; Rust yes since 2026-11-08 (rustls), tested against a local TLS gateway in <code>tests/tls.rs</code>; C++ yes on OpenSSL builds, tested against a local TLS gateway in <code>tests/tls.cpp</code>). No recorded run against a TLS gateway.</td>
+<td>Go/Python/TS/Rust nodes can talk https to a gateway; pin/CA-file support in Go/Rust/TS/Python nodes (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/README.md" rel="noopener noreferrer" class="src-link">P2P-AI-Nodes/README.md</a>: Python/Go/TS yes; Rust yes since 2026-11-08 (rustls), tested against a local TLS gateway in <code>tests/tls.rs</code>; C++ yes on OpenSSL builds, tested against a local TLS gateway in <code>tests/tls.cpp</code>). No recorded run against a TLS gateway.</td>
 </tr>
 <tr>
 <td>R-011</td>
@@ -178,7 +179,7 @@
 <td>Simple latency improvements now</td>
 <td>A/B</td>
 <td>🟡</td>
-<td>gzip between tiers, streaming, keep-alive in gateways. Stage 0 measurement in the Go gateway (2026-11-09): time to first token, dispatch wait, node first chunk, node-reported load, prompt evaluation and tokens/s on <code>/metrics</code> (<a href="../features/gateway-metrics.html">features/gateway-metrics.md</a>). No baseline recorded yet. See <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/latency-roadmap.md" rel="noopener noreferrer" class="src-link">latency-roadmap.md</a>.</td>
+<td>gzip between tiers, streaming, keep-alive in gateways. Stage 0 measurement in the Go gateway (2026-11-09): time to first token, dispatch wait, node first chunk, node-reported load, prompt evaluation and tokens/s on <code>/metrics</code> (<a href="../features/gateway-metrics.html">features/gateway-metrics.md</a>). No baseline recorded yet. See <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/latency-roadmap.md" rel="noopener noreferrer" class="src-link">latency-roadmap.md</a>.</td>
 </tr>
 <tr>
 <td>R-017</td>
@@ -430,7 +431,7 @@
 <td>Pick languages by compatibility</td>
 <td>D</td>
 <td>✅</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/language-roadmap.md" rel="noopener noreferrer" class="src-link">language-roadmap.md</a>.</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/language-roadmap.md" rel="noopener noreferrer" class="src-link">language-roadmap.md</a>.</td>
 </tr>
 <tr>
 <td>R-062</td>
@@ -465,7 +466,7 @@
 <td>GUIs for Nodes and Gateways</td>
 <td>A/B</td>
 <td>🟡</td>
-<td>Gateways: <code>/admin</code> GUI in all 4. Nodes: Node Manager dashboard and tray app for every node language (<code>P2P-AI-Nodes/Python/p2pmanager</code>: status, start/stop, settings, enrollment token, log; <a href="../features/node-manager.html">features/node-manager.md</a>; T: <code>tests/test_manager.py</code>, <code>tests/test_manager_control.py</code>, browser run); Windows installer recipe (<code>P2P-AI-Nodes/Python/packaging/windows/</code>, <a href="../features/node-windows-installer.html">features/node-windows-installer.md</a>); macOS/Linux packages still to do. Tkinter <code>gui/worker_gui.py</code> prototype never launched. Plan: <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/gui-roadmap.md" rel="noopener noreferrer" class="src-link">gui-roadmap.md</a>.</td>
+<td>Gateways: <code>/admin</code> GUI in all 4. Nodes: Node Manager dashboard and tray app for every node language (<code>P2P-AI-Nodes/Python/p2pmanager</code>: status, start/stop, settings, enrollment token, log; <a href="../features/node-manager.html">features/node-manager.md</a>; T: <code>tests/test_manager.py</code>, <code>tests/test_manager_control.py</code>, browser run); Windows installer recipe (<code>P2P-AI-Nodes/Python/packaging/windows/</code>, <a href="../features/node-windows-installer.html">features/node-windows-installer.md</a>); macOS/Linux packages still to do. Tkinter <code>gui/worker_gui.py</code> prototype never launched. Plan: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/gui-roadmap.md" rel="noopener noreferrer" class="src-link">gui-roadmap.md</a>.</td>
 </tr>
 <tr>
 <td>R-067</td>
@@ -493,7 +494,7 @@
 <td>Command and network API docs</td>
 <td>D</td>
 <td>✅</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/commands.md" rel="noopener noreferrer" class="src-link">commands.md</a>, <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/network-api.md" rel="noopener noreferrer" class="src-link">network-api.md</a>, <a href="protocol-and-api.html">protocol-and-api.md</a>, <a href="../specs/gateway-spec.html">SPEC.md</a>.</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/commands.md" rel="noopener noreferrer" class="src-link">commands.md</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/network-api.md" rel="noopener noreferrer" class="src-link">network-api.md</a>, <a href="protocol-and-api.html">protocol-and-api.md</a>, <a href="../specs/gateway-spec.html">SPEC.md</a>.</td>
 </tr>
 <tr>
 <td>R-071</td>
@@ -507,7 +508,7 @@
 <td>Tutorials for newcomers</td>
 <td>D</td>
 <td>✅</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/tutorials.md" rel="noopener noreferrer" class="src-link">tutorials.md</a>, <a href="glossary.html">glossary.md</a>, <a href="beginners-guide.html">BEGINNERS_GUIDE.md</a>.</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/tutorials.md" rel="noopener noreferrer" class="src-link">tutorials.md</a>, <a href="glossary.html">glossary.md</a>, <a href="beginners-guide.html">BEGINNERS_GUIDE.md</a>.</td>
 </tr>
 <tr>
 <td>R-073</td>
@@ -528,7 +529,7 @@
 <td>Latency roadmap</td>
 <td>D</td>
 <td>✅</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/latency-roadmap.md" rel="noopener noreferrer" class="src-link">latency-roadmap.md</a>.</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/latency-roadmap.md" rel="noopener noreferrer" class="src-link">latency-roadmap.md</a>.</td>
 </tr>
 </tbody>
 </table></div>
@@ -573,23 +574,24 @@
 </tbody>
 </table></div>
 <blockquote>
-<p>Release gate 2026-11-01 (main @ 00f7b08): test-all exit 0, Playwright 13/13; R-017 still blocked on owner licence decision (<a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/LICENSE_PROPOSAL.md" rel="noopener noreferrer" class="src-link">LICENSE_PROPOSAL.md</a>); R-055 CI workflow fixed but no green GitHub run recorded; R-056 scan jobs added, unrun on GitHub. Statuses of R-007/R-051/R-067 and TLS-by-language unchanged (not proven).</p>
+<p>Release gate 2026-11-01 (main @ 00f7b08): test-all exit 0, Playwright 13/13; R-017 still blocked on owner licence decision (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/LICENSE_PROPOSAL.md" rel="noopener noreferrer" class="src-link">LICENSE_PROPOSAL.md</a>); R-055 CI workflow fixed but no green GitHub run recorded; R-056 scan jobs added, unrun on GitHub. Statuses of R-007/R-051/R-067 and TLS-by-language unchanged (not proven).</p>
 </blockquote>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/REQUIREMENTS_TRACEABILITY.md"><code>docs/REQUIREMENTS_TRACEABILITY.md</code></a> in the P2P-AI repository.</p>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/REQUIREMENTS_TRACEABILITY.md"><code>docs/REQUIREMENTS_TRACEABILITY.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/project/tutorial.html"><span>Previous</span>Repository Tutorial</a><a class="pager-next" href="../../reference/project/run-without-the-app.html"><span>Next</span>Run Without the Desktop App</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-architecture-and-network">1. Architecture and network</a></li><li class="toc-l2"><a href="#2-agentic-surface">2. Agentic surface</a></li><li class="toc-l2"><a href="#3-frontend-users-usage">3. Frontend, users, usage</a></li><li class="toc-l2"><a href="#4-compression">4. Compression</a></li><li class="toc-l2"><a href="#5-security-and-production">5. Security and production</a></li><li class="toc-l2"><a href="#6-languages-naming-gui">6. Languages, naming, GUI</a></li><li class="toc-l2"><a href="#7-documentation">7. Documentation</a></li><li class="toc-l2"><a href="#top-gaps-ranked">Top gaps (ranked)</a></li><li class="toc-l2"><a href="#audit-log">Audit log</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

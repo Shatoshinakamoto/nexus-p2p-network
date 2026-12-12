@@ -136,3 +136,18 @@ The Account page also has **Sign this gateway in** for a gateway that publishes 
 options set. It is a second, separate sign-in with scope `operate` only; its refresh token is handed to the gateway's
 admin API and never kept by this app (not in the keychain). Details, security and usage:
 [operator-identity-and-limits.md](operator-identity-and-limits.md) section 4.1.
+
+## Contribute this computer (PRC-B-31, added 2026-12-12)
+
+Opt-in panel in the signed-in Account page: binds the desktop's built-in Go node to the account so its served
+tokens count for that account (contributor accounts, [contributor-accounts.md](contributor-accounts.md) section 4.1).
+
+* Core: `core/src/contributor.rs` (`Target` from `builtin/node.json`, `begin()` = a sign-in with scope `contribute`,
+  `run()` = gateway token + `p2pnode --contributor`, token on stdin, 64 KiB output cap, 90 s kill, then sign-out).
+  Tauri: `account_contributor_info`, `account_contributor_begin(dir, home, action)`, `account_contributor_wait`.
+* SECURITY: the `contribute` session is memory-only (`MemStore`) and signed out after each action (NIST AC-12,
+  CWE-613); the node key is never read by the app (the node signs, CWE-522); the token never goes on argv (CWE-214);
+  unbind asks for confirmation; the child's output is size-capped and parsed as one JSON object (CWE-400).
+* Evidence: HistoryTest runs `2026-12-12_141504Z_desktop-core_aa93421` (5 pass), `2026-12-12_141511Z_desktop-ui-smoke_aa93421`
+  (80/80), `2026-12-12_141551Z_desktop-tauri_aa93421`, `2026-12-12_141343Z_contributor-e2e_aa93421` (23/23).
+* PC check: the panel in a real window on Windows with the built-in node.

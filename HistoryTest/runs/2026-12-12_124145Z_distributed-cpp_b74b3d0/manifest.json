@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "34832302bb8a6e58d0fc0ee8bd6995c998e5275c5ec69c1a2d577cbe09dbba48",
+   "size": 1425
+  },
+  "command.txt": {
+   "sha256": "e8ec5e5edf5ba82f0013f4dcef30dc9eaa9209d2638b42c9d35631bb8ea83cb7",
+   "size": 309
+  },
+  "environment.md": {
+   "sha256": "068b7e4e5a33f9f33516c709fed82ffb040231f0db83ad145d207c4b038b7d1b",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "34e14daf44a34b4a2dfd727459c7915a958128baf833bf531384dfd897191690",
+   "size": 414
+  },
+  "results/summary.txt": {
+   "sha256": "ff3865f2ec49afbe42025510f5391cea9feaa133bc3c955af7a41229521234b7",
+   "size": 295
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3ceedd663b906200b4abfa57a7ed3a7fcb270182d2136e3fa76a0cd272ff75a5",
+  "run_id": "2026-12-12_123859Z_gateway_b74b3d0"
+ },
+ "run": {
+  "area": "distributed-cpp",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b74b3d07b0fc523172d762405f03bb00857b7598",
+  "count_unit": "",
+  "date_utc": "2026-12-12T12:41:45Z",
+  "dirty": false,
+  "duration_s": 0.5,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_124145Z_distributed-cpp_b74b3d0",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "C++ runtime: verified_model TOCTOU, cluster_runtime, compression",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

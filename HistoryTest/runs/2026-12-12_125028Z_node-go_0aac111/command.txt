@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash /tmp/claude-0/e2e/go-real.sh /home/user/P2P-AI/P2P-AI-Nodes/Go

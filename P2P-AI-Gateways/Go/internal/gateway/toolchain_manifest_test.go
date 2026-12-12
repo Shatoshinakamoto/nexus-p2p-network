@@ -532,10 +532,15 @@ func TestManifestOffByDefault(t *testing.T) {
 func TestManifestStartupFailsClosed(t *testing.T) {
 	doc := manifestJSON(t, nil)
 	man, bundle, key, _ := manifestFiles(t, doc)
+	tmp := t.TempDir()
 	c := DefaultConfig()
 	c.AdminKey, c.EnrollToken = adminKey, enroll
+	// SECURITY: keep tests isolated from production /data paths so non-root runs work (CWE-276).
+	c.AttachmentDir, c.WorkspaceDir = filepath.Join(tmp, "attachments"), filepath.Join(tmp, "workspaces")
 	c.ToolchainManifestFile, c.ToolchainManifestBundleFile, c.ToolchainManifestKeyFile = man, bundle, key
-	if g := New(c); g.initErr != nil || g.manifest == nil {
+	g := New(c)
+	t.Cleanup(g.Close)
+	if g.initErr != nil || g.manifest == nil {
 		t.Fatalf("good manifest: %v", g.initErr)
 	}
 	tampered := append([]byte(nil), doc...)

@@ -45,6 +45,9 @@ type Config struct {
 	// request may generate (options.go capOutput; CWE-770).
 	MaxOutputTokens   int
 	AllowPrivateNodes bool
+	// TierPromptCheck (GATEWAY_TIER_PROMPT_CHECK, on|off, default on): each lower-tier note is checked against the
+	// original prompt; a drifted note is dropped and the climb stops (prompt_check.go, PRC-G-08).
+	TierPromptCheck bool
 	AllowInsecureHTTP bool
 	// TrustedProxies (GATEWAY_TRUSTED_PROXIES) and ClientIPHeader (GATEWAY_CLIENT_IP_HEADER): whose forwarded client
 	// address is believed, and in which header (client_ip.go). Empty = the connection's own address, always.
@@ -106,7 +109,8 @@ type Config struct {
 	// (GATEWAY_CREDITS, default false) books tokens that approved nodes serve to the contributor key named in their
 	// approval; CreditsHoldDays (GATEWAY_CREDITS_HOLD_DAYS, default 7, 0.01..90) is how long they wait before they can
 	// be spent (a strike voids them); CreditsFile (GATEWAY_CREDITS_FILE, optional) keeps the ledger owner-only across
-	// restarts. Needs GATEWAY_REPUTATION and GATEWAY_NODE_REQUIRE_APPROVAL; refused with GATEWAY_REDIS_URL.
+	// restarts. Needs GATEWAY_REPUTATION and GATEWAY_NODE_REQUIRE_APPROVAL; with GATEWAY_REDIS_URL the ledger is shared
+	// in Redis (credits_shared.go, PRC-B-32) and CreditsFile is refused.
 	Credits         bool
 	CreditsHoldDays float64
 	CreditsFile     string
@@ -114,6 +118,16 @@ type Config struct {
 	// agent run that ends completed with its last test result passing adds a bonus of this percent of the model
 	// tokens it used, split over the small-model, top-tier and tools-node contributors that worked on it.
 	CreditsSolvedBonusPct float64
+	// Contributor accounts (contributor_accounts.go, PRC-B-31; docs/features/contributor-accounts.md):
+	// ContributorAccounts (GATEWAY_CONTRIBUTOR_ACCOUNTS, default "off") is off|on|require: "on" lets people who signed
+	// in with an account (MFA-only scope "contribute") bind node keys to it, and a bound node's credits go to that
+	// account; "require" also refuses to approve a public-level node that is not bound. Needs GATEWAY_ACCOUNTS_ACCEPT=on
+	// and GATEWAY_NODE_REQUIRE_APPROVAL=true. ContributorAccountsFile (GATEWAY_CONTRIBUTOR_ACCOUNTS_FILE, optional)
+	// keeps bindings owner-only across restarts (not with GATEWAY_REDIS_URL: then they live in Redis).
+	// ContributorMaxNodes (GATEWAY_CONTRIBUTOR_MAX_NODES, default 8, 1..1000) caps nodes per account.
+	ContributorAccounts     string
+	ContributorAccountsFile string
+	ContributorMaxNodes     int
 	// ContributorTermsVersion (GATEWAY_CONTRIBUTOR_TERMS_VERSION, optional, 1..32 of A-Z a-z 0-9 . _ -) is the
 	// version of the contributor terms in force: an approval must record it, and an approval that records another
 	// version no longer counts (the node gets no work until it is approved again). Needs node approval.
@@ -123,6 +137,27 @@ type Config struct {
 	// Redis. Needs GATEWAY_REDIS_URL and GATEWAY_NODE_KEY_FILE (the deployment's shared node key, also on
 	// replicas without GATEWAY_NODE_LISTEN, where the file must already exist).
 	ReplicaRelay bool
+	// UploadShared (GATEWAY_UPLOAD_SHARED, default false; PRC-A-02 / PRC-B-09, shared_files.go): the upload
+	// staging directory and the attachment store live on a volume every replica mounts (ReadWriteMany), and
+	// their indexes are kept consistent with a lock and a version in Redis, so any replica serves any upload
+	// session and any file. Needs GATEWAY_REDIS_URL.
+	UploadShared bool
+	// NodeSessions (GATEWAY_NODE_SESSIONS, "local" default | "shared"; PRC-A-06 / PRC-B-01,
+	// shared_node_sessions.go): with "shared", pending hellos and session tokens (digests only) are recorded in
+	// Redis, and a node call that lands on another replica than the node's home is forwarded there through
+	// Redis, so node traffic needs no source-IP affinity. "failover" (PRC-B-01a, shared_node_failover.go) is
+	// "shared" plus option C step 2: a sealed session record lets another replica take over a stopped holder's
+	// sessions without a new sign-in, and relayed chat jobs go through a command queue and job event stream in
+	// Redis, so they survive the holder's crash. Needs GATEWAY_REPLICA_RELAY.
+	NodeSessions string
+	// RelaySharedVRAM (GATEWAY_RELAY_SHARED_VRAM, default false; PRC-B-16): attached nodes, local and relayed,
+	// also take GPU memory reservations in Redis keyed by peer id, so replicas cannot together over-commit an
+	// attached node. Needs GATEWAY_REPLICA_RELAY.
+	RelaySharedVRAM bool
+	// RelayTraceJoin (GATEWAY_RELAY_TRACE_JOIN, default false; PRC-B-41): a relayed job carries the caller's
+	// trace context inside the signed forward request, and the home replica records its spans in the same
+	// trace. Needs GATEWAY_REPLICA_RELAY; it records nothing unless GATEWAY_TRACING=otlp.
+	RelayTraceJoin bool
 	// Host runners (ADR-028, docs/features/tandemforge-interop.md section 2.2). A sandbox record's
 	// "isolation" says where a peer runs code: "container" (p2psandbox, the default when the field
 	// is absent), "host-os" (on the host inside an OS sandbox) or "policy-only" (on the host with
@@ -261,6 +296,11 @@ type Config struct {
 	// over the agent runs after the first escalation. SECURITY: it is an allow-list (deny by default, NIST AC-3); a cloud
 	// model sends file names, failing output and read file contents off the machine, so only list models you accept that for.
 	AutopilotAssistModels []string
+	// AutopilotAssistByScore (GATEWAY_AUTOPILOT_ASSIST_BY_SCORE, default off; PRC-B-60, tool-capability plan item 9): when a
+	// new Autopilot mission names no assist_model, pick the allow-listed assist model with the best stored scorecard score
+	// (scripts/toolcall_scorecard.py --save-score, GATEWAY_TOOL_SCORES_FILE) that the key may use and that scores above the
+	// mission model. No stored score for any candidate = no assist model. It never widens the allow-list (NIST AC-3).
+	AutopilotAssistByScore bool
 	// AgentToolShortlist (GATEWAY_AGENT_TOOL_SHORTLIST, default 8, 0-32; 0 = off): most tools an agent run advertises
 	// per step to a model below 8 billion parameters (agent_shortlist.go). The run's tool policy is not changed by it.
 	AgentToolShortlist int
@@ -436,6 +476,9 @@ type Config struct {
 	// registered "distributed" head node and the plan template (sharded_pipelines.go). The gateway then signs a
 	// fresh single-use plan for every request it sends to that head. Needs PlanKeyFile. Empty = off.
 	ShardedPipelinesFile string
+	// HeadDriver (GATEWAY_HEAD_DRIVER*, default off) starts and supervises the C++ head driver and routes chats of models
+	// with an approved signed plan to it (head_driver.go, PRC-B-21 / PRC-C-07).
+	HeadDriver HeadDriverConfig
 	// NexusParityListFile (GATEWAY_NEXUS_PARITY_LIST_FILE, optional) is the NEXUS Engine parity pass list
 	// (nexus_parity.go, ADR-038 E3; the repository's copy is deploy/nexus/parity-pass-list.json). The gateway
 	// believes a node's parity-passed models only when this list confirms them. Empty = no list: no model counts as
@@ -603,6 +646,15 @@ type Config struct {
 	// routing until its next heartbeat) and the job fails over (node_attach.go, dispatchOrigin). Found by the
 	// network-partition chaos runs of 2026-11-15: before, such a job waited the whole heartbeat timeout (30 s).
 	NodeAckTimeoutSec float64
+	// Running-job failover (PRC-E-26 / PRC-F-06, job_failover.go). JobFailover (GATEWAY_JOB_FAILOVER, "off" default,
+	// "on") moves a job whose node was lost while it ran (heartbeat expiry, session drop, stalled stream) to another
+	// eligible node, at most JobFailoverMaxMoves times (GATEWAY_JOB_FAILOVER_MAX_MOVES, default 1, 0..2). A stream that
+	// already sent text ends with the stable code job_moved_restart_required instead. JobFailoverStallSec
+	// (GATEWAY_JOB_FAILOVER_STALL_SEC, default 0 = off, else 1..3600) treats a job that sent no event for that long
+	// as lost.
+	JobFailover         bool
+	JobFailoverMaxMoves int
+	JobFailoverStallSec float64
 	// Context memory (KV cache) a long-context request needs on top of the model estimate
 	// (scheduler.go KVExtraGB). DefaultContextTokens (GATEWAY_DEFAULT_CONTEXT_TOKENS, default
 	// 4096, 256..131072) is the context the model estimates already cover; a request asking for
@@ -787,6 +839,11 @@ type Config struct {
 	// _STUN on | off; _MAX_GATEWAYS 1-10000 (64); _DIALS_PER_MIN 1-6000 (120); _ALLOW_IDS_FILE (gateway id allow-list).
 	ReachRelayOffer, ReachRelayListen, ReachRelayName, ReachRelayStateDir, ReachRelaySTUN, ReachRelayAllowIDsFile string
 	ReachRelayPublicPort, ReachRelayMaxGateways, ReachRelayDialsPerMin                                            int
+	// ReachMode (GATEWAY_REACH_MODE, PRC-B-38, 2026-12-12, reach_mode.go): auto (default, settings as configured) |
+	// public (no agent, no relays in the advert) | off (also no LAN discovery, relay offer or rendezvous). A ceiling:
+	// it only turns settings off. ReachModeOff lists the GATEWAY_* names it turned off (filled by applyReachMode).
+	ReachMode    string
+	ReachModeOff []string
 	// NEXUS settings share codes relay (settings_shares.go): off | open | keys, and the share cap.
 	SettingsShares    string
 	SettingsSharesMax int
@@ -799,6 +856,13 @@ type Config struct {
 	AccountsAccept string
 	AccountsHomes  []string
 	AccountsKey    string
+	// PRC-B-39 (accounts_feed.go): AccountsFeedKey (GATEWAY_ACCOUNTS_FEED_KEY, secret, or _FILE; 32+ characters)
+	// turns on polling GET /v1/revocations at each pinned home; AccountsFeedPollSec (GATEWAY_ACCOUNTS_FEED_POLL_SEC,
+	// default 30, 5..600) is how often; AccountsFeedMaxStaleSec (GATEWAY_ACCOUNTS_FEED_MAX_STALE_SEC, default 600,
+	// 0 = never, else 60..86400) refuses a home's tokens when its feed has not answered for that long (fail closed).
+	AccountsFeedKey         string
+	AccountsFeedPollSec     int
+	AccountsFeedMaxStaleSec int
 	// ADR-030 phase A2b (federation_hub_accounts.go): a federation hub announces the account service that
 	// runs beside it. GATEWAY_FEDERATION_HUB_ACCOUNTS_HOME is that service as "https://host|<Ed25519 key>";
 	// GATEWAY_FEDERATION_HUB_ACCOUNTS_KEY (secret, or _FILE) is the service's ACCOUNTS_HUB_KEY, used to
@@ -845,7 +909,7 @@ func DefaultConfig() Config {
 		RoutingMode: "climb", MaxBodyBytes: 4194304, IPRateRPS: 20, IPRateBurst: 40, KeyRateRPS: 5, KeyRateBurst: 10,
 		MaxConcurrentPerKey: 4, MaxConcurrentGlobal: 256, AuthFailLimit: 10, DefaultMonthlyTokens: 1000000,
 		HeartbeatTimeoutSec: 30, RebalanceIntervalSec: 15, NodeTimeoutSec: 300, CompressMinBytes: 1024,
-		ContextBudgetTokens: 32768, MaxOutputTokens: 4096, AllowPrivateNodes: true, ModelVRAMGB: map[string]float64{},
+		ContextBudgetTokens: 32768, MaxOutputTokens: 4096, AllowPrivateNodes: true, TierPromptCheck: true, ModelVRAMGB: map[string]float64{},
 		AttachmentDir: "/data/attachments", WorkspaceDir: "/data/workspaces", MaxAttachmentBytes: 8 << 20,
 		LogFormat: "text", AccessLog: true,
 		Tracing: "off", TracingSample: 1, TracingServiceName: "p2p-ai-gateway",
@@ -862,10 +926,10 @@ func DefaultConfig() Config {
 		Exec: "off", RunMaxRequestBytes: 12 << 20, RunMaxResultBytes: 24 << 20, RunMaxConcurrent: 4, RunProbe: "on",
 		OfflineLab: "off", OfflineLabEngines: []string{"native"}, OfflineLabMaxWallS: 1800, OfflineLabPerKeyDay: 10,
 		NetTools: "off", NetMaxTextBytes: 64 << 10,
-		ModelIdleTTLSec: 900, NodeQuarantineSec: 30, NodeAckTimeoutSec: 5, KVCacheRatio: 0.025, DefaultContextTokens: 4096,
+		ModelIdleTTLSec: 900, NodeQuarantineSec: 30, NodeAckTimeoutSec: 5, JobFailoverMaxMoves: 1, KVCacheRatio: 0.025, DefaultContextTokens: 4096,
 		NodeTrust: "trusted", DefaultMinTrust: "trusted",
 		Federation: "off", FederationMaxConcurrent: 2, FederationMonthlyTokens: 1000000, FederationMinNodeTrust: "trusted",
-		FederationHub: "off", DiscoveryAdvertise: "off", ReachRendezvous: "off", ReachRendezvousMax: 1024, ReachServe: "off", ReachServeMaxConns: 64, ReachRelayOffer: "off", ReachRelayMaxGateways: 64, ReachRelayDialsPerMin: 120, SettingsShares: "off", SettingsSharesMax: 2048, AccountsAccept: "off", DiscoveryEnrollment: "closed", DiscoveryIntervalSec: 600, NodeOpenMax: 20, NodeOpenPerAddressDay: 3, NodeOpenPerRangeDay: 10, ReputationHalfLifeDays: 7, ReputationQuarantine: 0.25, CanaryEvery: 50, DuplicateMinSimilarity: 0.5, CreditsHoldDays: 7, AdminHistoryDays: 30, FederationHubOpenMax: 20, FederationHubOpenCluster: "volunteers", PublicOfferProbes: 3, PublicOfferTop: 3,
+		FederationHub: "off", DiscoveryAdvertise: "off", ReachRendezvous: "off", ReachRendezvousMax: 1024, ReachServe: "off", ReachServeMaxConns: 64, ReachRelayOffer: "off", ReachMode: "auto", ReachRelayMaxGateways: 64, ReachRelayDialsPerMin: 120, SettingsShares: "off", SettingsSharesMax: 2048, AccountsAccept: "off", DiscoveryEnrollment: "closed", DiscoveryIntervalSec: 600, NodeOpenMax: 20, NodeOpenPerAddressDay: 3, NodeOpenPerRangeDay: 10, ReputationHalfLifeDays: 7, ReputationQuarantine: 0.25, CanaryEvery: 50, DuplicateMinSimilarity: 0.5, CreditsHoldDays: 7, ContributorAccounts: "off", ContributorMaxNodes: 8, AccountsFeedPollSec: 30, AccountsFeedMaxStaleSec: 600, AdminHistoryDays: 30, FederationHubOpenMax: 20, FederationHubOpenCluster: "volunteers", PublicOfferProbes: 3, PublicOfferTop: 3,
 		Role: roleGateway, OrchSlots: defaultOrchSlots(),
 	}
 }
@@ -930,7 +994,7 @@ func ConfigFromEnv(get func(string) string) (Config, error) {
 }
 
 // secretFileVars are the secret settings that also accept GATEWAY_<NAME>_FILE.
-var secretFileVars = []string{"ADMIN_KEY", "ENROLL_TOKEN", "SIGNING_KEY", "METRICS_TOKEN", "REDIS_URL", "TRACING_HEADERS", "ACCOUNTS_KEY", "FEDERATION_HUB_ACCOUNTS_KEY"}
+var secretFileVars = []string{"ADMIN_KEY", "ENROLL_TOKEN", "SIGNING_KEY", "METRICS_TOKEN", "REDIS_URL", "TRACING_HEADERS", "ACCOUNTS_KEY", "FEDERATION_HUB_ACCOUNTS_KEY", "ACCOUNTS_FEED_KEY"}
 
 // maxSecretFileBytes bounds a secret file so a wrong path (a log, a device) cannot exhaust memory.
 const maxSecretFileBytes = 4096
@@ -1077,6 +1141,10 @@ func parseEnv(get func(string) string) (Config, error) {
 	case "0", "false", "no", "off":
 		c.AllowPrivateNodes = false
 	}
+	switch strings.ToLower(g("TIER_PROMPT_CHECK", "on")) {
+	case "0", "false", "no", "off":
+		c.TierPromptCheck = false
+	}
 	switch strings.ToLower(g("ALLOW_INSECURE_HTTP", "false")) {
 	case "1", "true", "yes", "on":
 		c.AllowInsecureHTTP = true
@@ -1094,6 +1162,19 @@ func parseEnv(get func(string) string) (Config, error) {
 	switch strings.ToLower(g("REPLICA_RELAY", "false")) {
 	case "1", "true", "yes", "on":
 		c.ReplicaRelay = true
+	}
+	switch strings.ToLower(g("UPLOAD_SHARED", "false")) {
+	case "1", "true", "yes", "on":
+		c.UploadShared = true
+	}
+	c.NodeSessions = strings.ToLower(strings.TrimSpace(g("NODE_SESSIONS", "local")))
+	switch strings.ToLower(g("RELAY_SHARED_VRAM", "false")) {
+	case "1", "true", "yes", "on":
+		c.RelaySharedVRAM = true
+	}
+	switch strings.ToLower(g("RELAY_TRACE_JOIN", "false")) {
+	case "1", "true", "yes", "on":
+		c.RelayTraceJoin = true
 	}
 	switch strings.ToLower(g("NODE_OPEN_ENROLLMENT", "false")) {
 	case "1", "true", "yes", "on":
@@ -1120,6 +1201,10 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.CreditsSolvedBonusPct = num("CREDITS_SOLVED_BONUS_PCT", c.CreditsSolvedBonusPct)
 	// SECURITY: read verbatim and allow-listed in Validate (CWE-20).
 	c.ContributorTermsVersion = g("CONTRIBUTOR_TERMS_VERSION", "")
+	// SECURITY: exact allow-list in Validate; anything else is an error, never "on" (CWE-20).
+	c.ContributorAccounts = strings.ToLower(strings.TrimSpace(g("CONTRIBUTOR_ACCOUNTS", "off")))
+	c.ContributorAccountsFile = g("CONTRIBUTOR_ACCOUNTS_FILE", "")
+	c.ContributorMaxNodes = int(num("CONTRIBUTOR_MAX_NODES", float64(c.ContributorMaxNodes)))
 	// SECURITY: the three host runner switches are off unless set to a true word (fail closed).
 	switch strings.ToLower(g("ACCEPT_HOST_RUNNERS", "false")) {
 	case "1", "true", "yes", "on":
@@ -1208,6 +1293,10 @@ func parseEnv(get func(string) string) (Config, error) {
 		if n = strings.TrimSpace(n); n != "" && modelNameRe.MatchString(n) && len(c.AutopilotAssistModels) < 16 {
 			c.AutopilotAssistModels = append(c.AutopilotAssistModels, n)
 		}
+	}
+	switch strings.ToLower(g("AUTOPILOT_ASSIST_BY_SCORE", "")) {
+	case "1", "true", "yes", "on":
+		c.AutopilotAssistByScore = true
 	}
 	c.AgentToolShortlist = int(num("AGENT_TOOL_SHORTLIST", float64(c.AgentToolShortlist)))
 	switch strings.ToLower(g("RUN_AFFINITY", "true")) {
@@ -1299,6 +1388,11 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.PlanKeyFile = strings.TrimSpace(g("PLAN_KEY_FILE", ""))
 	c.PlanJournalFile = strings.TrimSpace(g("PLAN_JOURNAL_FILE", ""))
 	c.ShardedPipelinesFile = strings.TrimSpace(g("SHARDED_PIPELINES_FILE", ""))
+	if hd, err := loadHeadDriverConfig(g); err != nil && firstErr == nil {
+		firstErr = err
+	} else {
+		c.HeadDriver = hd
+	}
 	c.NexusParityListFile = strings.TrimSpace(g("NEXUS_PARITY_LIST_FILE", ""))
 	c.Exec = strings.ToLower(strings.TrimSpace(g("EXEC", c.Exec)))
 	c.RunMaxRequestBytes = int64(num("RUN_MAX_REQUEST_BYTES", float64(c.RunMaxRequestBytes)))
@@ -1433,6 +1527,15 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.ModelIdleTTLSec = num("MODEL_IDLE_TTL_SEC", c.ModelIdleTTLSec)
 	c.NodeQuarantineSec = num("NODE_QUARANTINE_SEC", c.NodeQuarantineSec)
 	c.NodeAckTimeoutSec = num("NODE_ACK_TIMEOUT_SEC", c.NodeAckTimeoutSec)
+	switch strings.ToLower(strings.TrimSpace(g("JOB_FAILOVER", "off"))) {
+	case "1", "true", "yes", "on":
+		c.JobFailover = true
+	case "0", "false", "no", "off", "":
+	default:
+		return c, errors.New("GATEWAY_JOB_FAILOVER must be on or off")
+	}
+	c.JobFailoverMaxMoves = int(num("JOB_FAILOVER_MAX_MOVES", float64(c.JobFailoverMaxMoves)))
+	c.JobFailoverStallSec = num("JOB_FAILOVER_STALL_SEC", c.JobFailoverStallSec)
 	c.NodeMaxInflight = int(num("NODE_MAX_INFLIGHT", float64(c.NodeMaxInflight)))
 	c.KVCacheRatio = num("KV_CACHE_RATIO", c.KVCacheRatio)
 	c.DefaultContextTokens = int(num("DEFAULT_CONTEXT_TOKENS", float64(c.DefaultContextTokens)))
@@ -1559,12 +1662,24 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.ReachRelayMaxGateways = int(num("REACH_RELAY_MAX_GATEWAYS", float64(c.ReachRelayMaxGateways)))
 	c.ReachRelayDialsPerMin = int(num("REACH_RELAY_DIALS_PER_MIN", float64(c.ReachRelayDialsPerMin)))
 	c.ReachRelayAllowIDsFile = strings.TrimSpace(g("REACH_RELAY_ALLOW_IDS_FILE", ""))
+	// SECURITY: allow-listed reach mode, then applied as a ceiling over the settings above (reach_mode.go, NIST CM-7).
+	if m, err := parseReachMode(g("REACH_MODE", "")); err != nil {
+		if firstErr == nil {
+			firstErr = err
+		}
+	} else {
+		c.ReachMode = m
+		applyReachMode(&c)
+	}
 	c.SettingsShares = strings.ToLower(strings.TrimSpace(g("SETTINGS_SHARES", "off")))
 	c.SettingsSharesMax = int(num("SETTINGS_SHARES_MAX", float64(c.SettingsSharesMax)))
 	c.SettingsSharesDir = strings.TrimSpace(g("SETTINGS_SHARES_DIR", ""))
 	c.AccountsAccept = strings.ToLower(strings.TrimSpace(g("ACCOUNTS_ACCEPT", "off")))
 	c.AccountsHomes = splitList(g("ACCOUNTS_HOMES", ""))
 	c.AccountsKey = g("ACCOUNTS_KEY", "")
+	c.AccountsFeedKey = g("ACCOUNTS_FEED_KEY", "")
+	c.AccountsFeedPollSec = int(num("ACCOUNTS_FEED_POLL_SEC", float64(c.AccountsFeedPollSec)))
+	c.AccountsFeedMaxStaleSec = int(num("ACCOUNTS_FEED_MAX_STALE_SEC", float64(c.AccountsFeedMaxStaleSec)))
 	c.FederationHubAccountsHome = strings.TrimSpace(g("FEDERATION_HUB_ACCOUNTS_HOME", ""))
 	c.FederationHubAccountsKey = g("FEDERATION_HUB_ACCOUNTS_KEY", "")
 	c.DiscoveryClientAccess = strings.ToLower(strings.TrimSpace(g("DISCOVERY_CLIENT_ACCESS", "off")))
@@ -1688,17 +1803,33 @@ func (c *Config) validateRules() error {
 	// SECURITY: credits reward only audited work from nodes an admin approved for a named contributor (design 5).
 	case c.Credits && (!c.Reputation || !c.NodeRequireApproval):
 		return errors.New("GATEWAY_CREDITS needs GATEWAY_REPUTATION=on and GATEWAY_NODE_REQUIRE_APPROVAL=true")
-	// SECURITY: the ledger is per process; with replicas a balance could be spent once per replica (CWE-362).
-	case c.Credits && c.RedisURL != "":
-		return errors.New("GATEWAY_CREDITS cannot be combined with GATEWAY_REDIS_URL yet (the ledger is not shared)")
+	// SECURITY (PRC-B-32): with replicas the ledger lives in Redis (credits_shared.go), so a file ledger would be a
+	// second source of balances; the two are never combined (CWE-362).
+	case c.Credits && c.RedisURL != "" && c.CreditsFile != "":
+		return errors.New("GATEWAY_CREDITS_FILE cannot be combined with GATEWAY_REDIS_URL (the shared ledger lives in Redis)")
 	case c.CreditsFile != "" && !c.Credits:
 		return errors.New("GATEWAY_CREDITS_FILE needs GATEWAY_CREDITS=on")
+	case c.ContributorAccounts != "off" && c.ContributorAccounts != "on" && c.ContributorAccounts != "require":
+		return errors.New("GATEWAY_CONTRIBUTOR_ACCOUNTS must be off, on or require")
+	// SECURITY (PRC-B-31): binding needs verified account sign-ins and approvals to act on (NIST IA-2, AC-3).
+	case c.ContributorAccounts != "off" && (c.AccountsAccept != "on" || !c.NodeRequireApproval):
+		return errors.New("GATEWAY_CONTRIBUTOR_ACCOUNTS needs GATEWAY_ACCOUNTS_ACCEPT=on and GATEWAY_NODE_REQUIRE_APPROVAL=true")
+	case c.ContributorAccountsFile != "" && c.ContributorAccounts == "off":
+		return errors.New("GATEWAY_CONTRIBUTOR_ACCOUNTS_FILE needs GATEWAY_CONTRIBUTOR_ACCOUNTS=on or require")
+	case c.ContributorAccountsFile != "" && c.RedisURL != "":
+		return errors.New("GATEWAY_CONTRIBUTOR_ACCOUNTS_FILE cannot be combined with GATEWAY_REDIS_URL (bindings live in Redis)")
+	case c.ContributorMaxNodes < 1 || c.ContributorMaxNodes > 1000:
+		return errors.New("GATEWAY_CONTRIBUTOR_MAX_NODES must be 1..1000")
 	case c.ContributorTermsVersion != "" && !termsVersionRe.MatchString(c.ContributorTermsVersion):
 		return errors.New("GATEWAY_CONTRIBUTOR_TERMS_VERSION must be 1..32 of A-Z a-z 0-9 . _ -")
 	case c.ContributorTermsVersion != "" && !c.NodeRequireApproval:
 		return errors.New("GATEWAY_CONTRIBUTOR_TERMS_VERSION needs GATEWAY_NODE_REQUIRE_APPROVAL=true")
 	case !(c.NodeAckTimeoutSec >= 1 && c.NodeAckTimeoutSec <= 3600): // also refuses NaN
 		return errors.New("GATEWAY_NODE_ACK_TIMEOUT_SEC must be 1..3600")
+	case c.JobFailoverMaxMoves < 0 || c.JobFailoverMaxMoves > 2:
+		return errors.New("GATEWAY_JOB_FAILOVER_MAX_MOVES must be 0..2")
+	case !(c.JobFailoverStallSec == 0 || (c.JobFailoverStallSec >= 1 && c.JobFailoverStallSec <= 3600)): // also refuses NaN
+		return errors.New("GATEWAY_JOB_FAILOVER_STALL_SEC must be 0 or 1..3600")
 	case c.NodeMaxInflight < 0 || c.NodeMaxInflight > 100000:
 		return errors.New("GATEWAY_NODE_MAX_INFLIGHT must be 0..100000")
 	case !(c.KVCacheRatio >= 0 && c.KVCacheRatio <= 1): // also refuses NaN
@@ -1765,6 +1896,28 @@ func (c *Config) validateRules() error {
 	}
 	if c.ReplicaRelay && c.NodeKeyFile == "" {
 		return errors.New("GATEWAY_REPLICA_RELAY needs GATEWAY_NODE_KEY_FILE (the deployment's shared node key)")
+	}
+	// SECURITY: the replica-scaling switches below are refused without what keeps them consistent and
+	// authenticated (fail closed, CWE-636): Redis for the shared upload indexes, the signed relay for node
+	// sessions, shared reservations and trace joining.
+	if c.UploadShared && c.RedisURL == "" {
+		return errors.New("GATEWAY_UPLOAD_SHARED needs GATEWAY_REDIS_URL")
+	}
+	switch c.NodeSessions {
+	case "", "local":
+		c.NodeSessions = "local"
+	case "shared", "failover":
+		if !c.ReplicaRelay {
+			return errors.New("GATEWAY_NODE_SESSIONS=" + c.NodeSessions + " needs GATEWAY_REPLICA_RELAY")
+		}
+	default:
+		return errors.New("GATEWAY_NODE_SESSIONS must be local, shared or failover")
+	}
+	if c.RelaySharedVRAM && !c.ReplicaRelay {
+		return errors.New("GATEWAY_RELAY_SHARED_VRAM needs GATEWAY_REPLICA_RELAY")
+	}
+	if c.RelayTraceJoin && !c.ReplicaRelay {
+		return errors.New("GATEWAY_RELAY_TRACE_JOIN needs GATEWAY_REPLICA_RELAY")
 	}
 	if c.NodeApprovalsFile != "" && !c.NodeRequireApproval {
 		return errors.New("GATEWAY_NODE_APPROVALS_FILE is set but GATEWAY_NODE_REQUIRE_APPROVAL is not true")
@@ -1885,6 +2038,9 @@ func (c *Config) validateRules() error {
 		if !peerIDRe.MatchString(p) {
 			return errors.New("GATEWAY_LOCAL_TOOL_PEERS must list 40-hex-character peer ids")
 		}
+	}
+	if err := c.HeadDriver.validate(c.PlanKeyFile); err != nil {
+		return err
 	}
 	if err := validPlanConfig(c); err != nil {
 		return err

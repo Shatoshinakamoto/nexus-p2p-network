@@ -14,8 +14,11 @@ import (
 )
 
 func sandboxBase(t *testing.T) Config {
+	tmp := t.TempDir()
 	c := DefaultConfig()
 	c.AdminKey, c.EnrollToken, c.SigningKey = adminKey, enroll, signKey
+	// SECURITY: keep tests isolated from production /data paths so non-root runs work (CWE-276).
+	c.AttachmentDir, c.WorkspaceDir = filepath.Join(tmp, "attachments"), filepath.Join(tmp, "workspaces")
 	c.NodeListen, c.NodeKeyFile = "127.0.0.1:8090", filepath.Join(t.TempDir(), "node.key")
 	c.Sandbox, c.SandboxSocket = "local", "/run/p2p-sandbox/sandbox.sock"
 	// The data folder is an absolute path of this OS (the built-in node writes there); the socket is always a slash

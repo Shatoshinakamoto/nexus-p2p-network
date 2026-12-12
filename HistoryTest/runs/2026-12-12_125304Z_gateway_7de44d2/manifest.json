@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "16a243a66a83364686624871aa6abfd3036d7ffe7a7c395deb04900346915acc",
+   "size": 1358
+  },
+  "command.txt": {
+   "sha256": "e32ca4baf39f654735b0e359e9e3ae54b75ee61a895fb98bd239830373565e9c",
+   "size": 173
+  },
+  "environment.md": {
+   "sha256": "89f2bce3b8aede4fc7af7f89c137d4b87448c0bc4737fa5111785aeda499654b",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "ee7d10b954ef8f0ddd47e0fa776a258b41e5cc8092c437d28af72dd5ab803aab",
+   "size": 3198
+  },
+  "results/summary.txt": {
+   "sha256": "db50d0a670814c4932a1dce192f06242a74f39fc05c3a35f9d0ca758f6b4fc77",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d5696eddfa740e2d242f7b5846b83431584b7a1a9f9ea0496d2628341b386492",
+  "run_id": "2026-12-12_125028Z_node-go_0aac111"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7de44d2f057fba59d07fbada272ba2add5153be7",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T12:53:04Z",
+  "dirty": false,
+  "duration_s": 220.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_125304Z_gateway_7de44d2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 33,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 11,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway + node Go after merging main into the Windows-fix branch",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

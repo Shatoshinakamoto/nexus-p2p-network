@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P2P-AI Deployment Guide · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>P2P-AI Deployment Guide · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="P2P-AI Deployment Guide">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (31)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -48,7 +49,7 @@
 <p>How to run P2P-AI (Distributed AI Inference Network) with Docker Compose for development, and what has to change before anything is exposed to other machines. Every statement here describes the current code. Planned features are marked as planned.</p>
 <blockquote>
 <p><strong>Status.</strong> P2P-AI is pre-release. The root <code>docker-compose.yml</code> is a <strong>development</strong> stack: every port is bound to loopback and the gateway serves plain HTTP inside a private Docker network. Use it to try the system, not to serve users. See <a href="#production-checklist">Production checklist</a> and <a href="production-readiness.html">docs/production-readiness.md</a>.</p>
-<p>For the CI-verified component stack (Go gateway and one node, CPU and mock Ollama only), see <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/deploy/README.md" rel="noopener noreferrer" class="src-link"><code>deploy/README.md</code></a>. To offer a machine's CPU or GPU to someone else's gateway, see <a href="#run-a-peer-node">Run a peer node</a>.</p>
+<p>For the CI-verified component stack (Go gateway and one node, CPU and mock Ollama only), see <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/deploy/README.md" rel="noopener noreferrer" class="src-link"><code>deploy/README.md</code></a>. To offer a machine's CPU or GPU to someone else's gateway, see <a href="#run-a-peer-node">Run a peer node</a>.</p>
 </blockquote>
 <h2 id="contents">Contents</h2>
 <ol>
@@ -173,14 +174,14 @@ curl -s http://127.0.0.1:3000/api/health   <span class="hljs-comment"># web: {&q
 <p>Open http://127.0.0.1:3000 and sign in with the admin you created.</p>
 <p>For a full end-to-end check (authentication, chat through the gateway and the web, CSRF, and that gateway keys survive a restart), run <code>python3 -I scripts/compose-smoke.py</code> against the legacy direct overlay. It recreates the web container and restarts the gateway, so use it on a development stack. See <a href="../commands/compose-smoke.html">docs/commands/compose-smoke.md</a>. CI runs it on every change.</p>
 <h2 id="run-a-peer-node">Run a peer node</h2>
-<p>A peer node is how someone offers their machine's CPU or GPU to a gateway that runs elsewhere. It runs only two containers, <code>ollama</code> and <code>p2p-node</code>, from <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/deploy/peer-node/compose.yml" rel="noopener noreferrer" class="src-link"><code>deploy/peer-node/compose.yml</code></a>. No gateway, web or database runs on that machine, and no port is opened on it.</p>
+<p>A peer node is how someone offers their machine's CPU or GPU to a gateway that runs elsewhere. It runs only two containers, <code>ollama</code> and <code>p2p-node</code>, from <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/deploy/peer-node/compose.yml" rel="noopener noreferrer" class="src-link"><code>deploy/peer-node/compose.yml</code></a>. No gateway, web or database runs on that machine, and no port is opened on it.</p>
 <p>The gateway operator hands out four things: the node address (<code>https://&lt;host&gt;:8090</code>), the gateway id, the public key (64 hex, not secret) and an enrollment token (secret). Then one command sets up and starts the node:</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">deploy/peer-node/setup.sh --gateway-url https://gw.example.org:8090 --gateway-id p2p-gateway \
     --pubkey &lt;64 hex&gt; --token-file ~/Downloads/enroll_token          <span class="hljs-comment"># Windows: deploy\peer-node\setup.ps1</span></code></pre></div>
 <p>It checks Docker, validates every value, checks the key against the live gateway over verified https, writes <code>.env</code>, <code>gateway/</code> and <code>secrets/</code> with safe permissions, downloads the model and starts both containers. Options (GPU, private CA, certificate pin, published image): <a href="../commands/peer-node-setup.html">docs/commands/peer-node-setup.md</a>. Doing the same by hand: <a href="../configuration/peer-node-compose.html">docs/configuration/peer-node-compose.md</a>.</p>
 <p>The peer node refuses any <code>http://</code> gateway address and reads the token from a Compose secret file, not the environment.</p>
 <h2 id="run-a-public-gateway">Run a public gateway</h2>
-<p>The gateway that peer nodes attach to needs TLS on its node port and the port published to the networks the nodes come from; the development compose file does neither. <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/deploy/gateway/compose.yml" rel="noopener noreferrer" class="src-link"><code>deploy/gateway/compose.yml</code></a> runs the Go gateway alone with TLS on both ports, node approval on, the node port published and the API on loopback:</p>
+<p>The gateway that peer nodes attach to needs TLS on its node port and the port published to the networks the nodes come from; the development compose file does neither. <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/deploy/gateway/compose.yml" rel="noopener noreferrer" class="src-link"><code>deploy/gateway/compose.yml</code></a> runs the Go gateway alone with TLS on both ports, node approval on, the node port published and the API on loopback:</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> deploy/gateway &amp;&amp; <span class="hljs-built_in">cp</span> .env.example .<span class="hljs-built_in">env</span> &amp;&amp; <span class="hljs-built_in">chmod</span> 600 .<span class="hljs-built_in">env</span>    <span class="hljs-comment"># fill in GATEWAY_ID and three secrets</span>
 <span class="hljs-built_in">mkdir</span> -p tls &amp;&amp; <span class="hljs-built_in">cp</span> fullchain.pem tls/gateway.crt &amp;&amp; <span class="hljs-built_in">cp</span> privkey.pem tls/gateway.key
 <span class="hljs-built_in">sudo</span> <span class="hljs-built_in">chown</span> 10001:10001 tls/gateway.key &amp;&amp; <span class="hljs-built_in">chmod</span> 600 tls/gateway.key
@@ -200,12 +201,12 @@ docker compose <span class="hljs-built_in">exec</span> gateway <span class="hljs
 <tr>
 <td>Go gateway</td>
 <td><code>cd P2P-AI-Gateways/Go &amp;&amp; go build -o gateway ./cmd/gateway</code>, then set <code>GATEWAY_ADMIN_KEY</code> and either <code>GATEWAY_OLLAMA_URL</code> (direct) or <code>GATEWAY_NODE_LISTEN</code>, <code>GATEWAY_NODE_KEY_FILE</code> and <code>GATEWAY_ENROLL_TOKEN</code> (nodes attach), and run <code>./gateway</code></td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Gateways/Go/README.md" rel="noopener noreferrer" class="src-link">P2P-AI-Gateways/Go/README.md</a>, <a href="../specs/gateway-spec.html">SPEC.md</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/README.md" rel="noopener noreferrer" class="src-link">P2P-AI-Gateways/Go/README.md</a>, <a href="../specs/gateway-spec.html">SPEC.md</a></td>
 </tr>
 <tr>
 <td>Web front-end</td>
 <td><code>cd P2P-AI-Web/TypeScript &amp;&amp; npm ci &amp;&amp; cp .env.example .env &amp;&amp; npm run dev</code></td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Web/TypeScript/README.md" rel="noopener noreferrer" class="src-link">web README</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Web/TypeScript/README.md" rel="noopener noreferrer" class="src-link">web README</a></td>
 </tr>
 <tr>
 <td>Ollama</td>
@@ -215,12 +216,12 @@ docker compose <span class="hljs-built_in">exec</span> gateway <span class="hljs
 <tr>
 <td>Nodes</td>
 <td>per language</td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Nodes/README.md" rel="noopener noreferrer" class="src-link">P2P-AI-Nodes/README.md</a>, <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/tutorials-quickstart.md" rel="noopener noreferrer" class="src-link">docs/tutorials-quickstart.md</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/README.md" rel="noopener noreferrer" class="src-link">P2P-AI-Nodes/README.md</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/tutorials-quickstart.md" rel="noopener noreferrer" class="src-link">docs/tutorials-quickstart.md</a></td>
 </tr>
 <tr>
 <td>C++ runtime and stage worker</td>
 <td><code>cmake -S P2P-AI-Distributed/CPP -B build &amp;&amp; cmake --build build &amp;&amp; ctest --test-dir build</code></td>
-<td><a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Distributed/CPP/BUILD.md" rel="noopener noreferrer" class="src-link">P2P-AI-Distributed/CPP/BUILD.md</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Distributed/CPP/BUILD.md" rel="noopener noreferrer" class="src-link">P2P-AI-Distributed/CPP/BUILD.md</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -228,7 +229,7 @@ docker compose <span class="hljs-built_in">exec</span> gateway <span class="hljs
 <h2 id="configuration">Configuration</h2>
 <ul>
 <li><strong>Compose file:</strong> every service, variable and security setting is documented in <a href="../configuration/docker-compose.html">docs/configuration/docker-compose.md</a>. The peer-node file: <a href="../configuration/peer-node-compose.html">docs/configuration/peer-node-compose.md</a> and its installer <a href="../commands/peer-node-setup.html">docs/commands/peer-node-setup.md</a>. The public gateway file: <a href="../configuration/gateway-compose.html">docs/configuration/gateway-compose.md</a>. The node image entrypoint and its <code>P2P_NODE_*</code> variables: <a href="../commands/node-entrypoint.html">docs/commands/node-entrypoint.md</a>.</li>
-<li><strong>Gateway:</strong> <code>GATEWAY_*</code> variables, listed in <a href="../specs/gateway-spec.html">P2P-AI-Gateways/SPEC.md</a> and <code>P2P-AI-Gateways/.env.example</code>. Native TLS: <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/P2P-AI-Gateways/docs/TLS.md" rel="noopener noreferrer" class="src-link">P2P-AI-Gateways/docs/TLS.md</a>. Shared state: <a href="../features/gateway-shared-state.html">docs/features/gateway-shared-state.md</a>.</li>
+<li><strong>Gateway:</strong> <code>GATEWAY_*</code> variables, listed in <a href="../specs/gateway-spec.html">P2P-AI-Gateways/SPEC.md</a> and <code>P2P-AI-Gateways/.env.example</code>. Native TLS: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/docs/TLS.md" rel="noopener noreferrer" class="src-link">P2P-AI-Gateways/docs/TLS.md</a>. Shared state: <a href="../features/gateway-shared-state.html">docs/features/gateway-shared-state.md</a>.</li>
 <li><strong>Web front-end</strong> (read in <code>P2P-AI-Web/TypeScript/src/lib/config.ts</code>):</li>
 </ul>
 <div class="table-wrap"><table>
@@ -444,22 +445,23 @@ it complete (<code>python3 scripts/check_api_docs.py</code>).</li>
 <li>Runtime protocol (sharded inference): <code>P2P-AI-Distributed/CPP/protocol/protocol-v0.1.md</code>.</li>
 </ul>
 <h2 id="license">License</h2>
-<p>Apache License 2.0. Copyright 2026 Johnathan Edward Brown. See <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/LICENSE" rel="noopener noreferrer" class="src-link">LICENSE</a> and <a href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/NOTICE" rel="noopener noreferrer" class="src-link">NOTICE</a>.</p>
+<p>Apache License 2.0. Copyright 2026 Johnathan Edward Brown. See <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/LICENSE" rel="noopener noreferrer" class="src-link">LICENSE</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/NOTICE" rel="noopener noreferrer" class="src-link">NOTICE</a>.</p>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/DEPLOYMENT.md"><code>DEPLOYMENT.md</code></a> in the P2P-AI repository.</p>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/DEPLOYMENT.md"><code>DEPLOYMENT.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/project/changelog.html"><span>Previous</span>Changelog</a><a class="pager-next" href="../../reference/project/distributed-model-guide.html"><span>Next</span>Distributed Model Guide</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#contents">Contents</a></li><li class="toc-l2"><a href="#components">Components</a></li><li class="toc-l3"><a href="#how-a-node-joins-a-gateway-in-plain-words">How a node joins a gateway, in plain words</a></li><li class="toc-l2"><a href="#quick-start-docker-compose">Quick start (Docker Compose)</a></li><li class="toc-l3"><a href="#1-run-the-canonical-p2p-integration">1. Run the canonical P2P integration</a></li><li class="toc-l3"><a href="#2-legacy-direct-compatibility-stack-not-p2p">2. Legacy direct compatibility stack (not P2P)</a></li><li class="toc-l3"><a href="#3-create-the-first-web-admin-legacy-direct-compatibility-stack">3. Create the first web admin (legacy direct compatibility stack)</a></li><li class="toc-l3"><a href="#4-connect-the-web-app-to-the-gateway-legacy-direct-compatibility-stack">4. Connect the web app to the gateway (legacy direct compatibility stack)</a></li><li class="toc-l3"><a href="#5-check-the-legacy-compatibility-stack">5. Check the legacy compatibility stack</a></li><li class="toc-l2"><a href="#run-a-peer-node">Run a peer node</a></li><li class="toc-l2"><a href="#run-a-public-gateway">Run a public gateway</a></li><li class="toc-l2"><a href="#running-without-docker">Running without Docker</a></li><li class="toc-l2"><a href="#configuration">Configuration</a></li><li class="toc-l2"><a href="#production-checklist">Production checklist</a></li><li class="toc-l2"><a href="#health-checks-and-logs">Health checks and logs</a></li><li class="toc-l2"><a href="#scaling">Scaling</a></li><li class="toc-l2"><a href="#troubleshooting">Troubleshooting</a></li><li class="toc-l2"><a href="#api-reference">API reference</a></li><li class="toc-l2"><a href="#license">License</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

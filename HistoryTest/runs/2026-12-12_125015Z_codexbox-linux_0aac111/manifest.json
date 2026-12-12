@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "634ef48c45336584eb197c91cdb78854fab87d6afc140e64c6115b50f76cd7ae",
+   "size": 1549
+  },
+  "command.txt": {
+   "sha256": "5d89ca2215ee0796ed0c26977fc61c8b7c9133c252bac413fd4441db14fc88b7",
+   "size": 253
+  },
+  "environment.md": {
+   "sha256": "905f7b22f7b69a69fe4c5dc2c951670de065f37158ec9f40c8b0eb3607b6dbec",
+   "size": 204
+  },
+  "logs/output.log": {
+   "sha256": "5cb0e21d2c8ea79e08ad634cb1e769fea4c05926c95fbbab00d3294f0e5719b5",
+   "size": 1581
+  },
+  "results/summary.txt": {
+   "sha256": "2f2ebd134f21d5783087fa41cc1fb4c61a5f0c275c6c9aa02b476fc3667ebf60",
+   "size": 294
+  }
+ },
+ "previous": {
+  "manifest_sha256": "580efe99163d1d65ae8dc4284290ba67bd060eb09db3457152b5351abc292d41",
+  "run_id": "2026-12-12_125014Z_codexbox-linux_0aac111"
+ },
+ "run": {
+  "area": "codexbox-linux",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0aac11108d39f22639c5596013b13323c72adc2f",
+  "count_unit": "",
+  "date_utc": "2026-12-12T12:50:15Z",
+  "dirty": false,
+  "duration_s": 1.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_125015Z_codexbox-linux_0aac111",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Installed Codex CLI 0.177.3 as the codex-linux stage, non-root e2e",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

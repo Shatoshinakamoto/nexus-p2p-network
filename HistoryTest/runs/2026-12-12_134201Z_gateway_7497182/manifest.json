@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c13dc4d70d1ef7a136a69bd04aa0634ff1499c3abd9ff376cb45786293a4de02",
+   "size": 1582
+  },
+  "command.txt": {
+   "sha256": "8d08fda79c587ac07025cdfd91ca33343c33c96489004f104f91a381604d0b40",
+   "size": 127
+  },
+  "environment.md": {
+   "sha256": "874ac21f142c99058fc3e7c5bbd0329eae268fa505b9c4d53932f7821d75d179",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "cbc60deff5f8696cdafea72ecebe0734d12268bc2707b3298acc1be25153cf9b",
+   "size": 1018
+  },
+  "results/summary.txt": {
+   "sha256": "0895383651c9c8484981f48c8222847aa3cdd5ff5210f4267a92e2d58b8c6a31",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "85102a2420f3f3d05d790a629d231c1647fbe82c81f0f3df78979e6a9d006e50",
+  "run_id": "2026-12-12_133847Z_gateway_c6873cf"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "749718248e73ecaefc4c53193be7538c0312e29f",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:42:01Z",
+  "dirty": false,
+  "duration_s": 150.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_134201Z_gateway_7497182",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 4,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-B-39 rerun after the sid test fix: gateway module vet and full tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -7,20 +7,25 @@
   <url><loc>https://p2p-ai-docs.vercel.app/examples/</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/examples/p2p-web-chat</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/examples/peer-mesh-console</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/gallery/</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/distributed-tensor-pipeline</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/drafts-node-consensus</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/ed25519-federation-hub-mesh</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/hermes-mcp-and-workspace-sync</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/lab/licence-routing-and-security-lab</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/mandatory-p2p-inference</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/multi-upstream-dev-orchestrator</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/lab/nexus-engine-lanes-and-fit-routing</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/nexus-parity-and-dual-router</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/segmented-docker-sandbox</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/stun-nat-hole-punching</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/lab/syncfabric-boards-and-foreman</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/lab/tandemforge-quorum-scheduler</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/accounts-federation-and-reputation</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/configuration-and-deployment</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/learn/credits</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/distributed-cpp-runtime-and-math</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/full-stack-architecture</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/learn/glossary</loc></url>
@@ -40,6 +45,8 @@
   <url><loc>https://p2p-ai-docs.vercel.app/tutorials/federation-accounts-and-nexus-parity</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/tutorials/</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/tutorials/multi-upstream-node-and-slots</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/tutorials/nexus-engine-and-ide-integration</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/tutorials/offline-security-lab-and-guardrails</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/tutorials/peer-health-and-scheduler-explain</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/tutorials/run-segmented-stack</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/tutorials/streaming-chat-and-models</loc></url>
@@ -49,17 +56,31 @@
   <url><loc>https://p2p-ai-docs.vercel.app/api/accounts</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/api/federation</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/account-service</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/admin-scopes</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/agent-guardrail</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/agent-runs</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/approval-window-run-trees</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/artifacts-and-exports</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/autopilot-and-auto-improve</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/bounded-security-state</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/branding</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/bundled-setup</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/chat-answer-options</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/chat-bypass-subagents-design</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/chat-channels</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/chat-connectors-design</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/chat-connectors</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/chat-media-jobs-design</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/chat-nexus-inspector-design</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/chat-schedules-feedback-design</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/chat-schedules-feedback</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/ci-security-scanning</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/client-sdk-go</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/client-sdk-python</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/client-sdk-typescript</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/cluster-architecture</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/code-nav</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/codex-linux-sandbox</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/codex-windows-sandbox</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/compose-broker</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/compose-lab</loc></url>
@@ -68,6 +89,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/content-security-policy</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/context-pool</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/contributor-credits</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/coordinator-queues</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/cpu-speedups</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/decentralized-accounts</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/decentralized-directory</loc></url>
@@ -78,31 +100,39 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-account-sign-in</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-app-core</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-app</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-boards-page</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-commander-upstream</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-config-gateway-sandbox</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-installers</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/desktop-ollama-install</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/dev-images</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/dev-orchestrator</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/discovery-advertise</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/discovery-client-access</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/dual-engine-slot-split</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/edit-toolkit</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/egress-proxy</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/embedding-retrieval</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/engine-routing-and-auto-clusters</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/engine-routing-shadow-and-replay</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/everything-bundle</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/federation-design</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/federation-hub</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/federation-member</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/file-attachments-and-agentic-workspaces</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/files-workspaces-agents-mcp-design</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fit-card-routing</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/foreman-run-grants</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fuzz-testing</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-admin-gui</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-api-routes</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-conformance</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-extensions</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-metrics</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-plan-signing</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-presets</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-replicas</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-routing-setup</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-scheduler</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-shared-state</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-structured-logs</loc></url>
@@ -110,24 +140,36 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gateway-universal-accounts</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/git-commit-tool</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/gpu-speedups</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/hardware-gating</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/health-endpoints</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/host-ollama</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/lan-discovery</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/latency-optimization</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/licence-routing</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/local-ci</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/master-gateway-design</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/master-scope-grants</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/media-jobs</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/mfa</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/model-catalog</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/multi-upstream-dev-orchestrators-plan</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/multi-upstream-nodes</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nat-traversal-design</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/native-reach</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/native-sandbox</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/native-web-tools</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/network-capabilities-brainstorm</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/network-map</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/network-self-training</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nexus-councils</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nexus-engine-integration-design</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nexus-model-engine</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nexus-native-lane</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nexus-network-runtime-plan</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nexus-parity-gate</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nexus-receipts-chat-memory</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nexus-swarm-grants</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nexus-sweep-jobs</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nexus-tool-loop</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/node-approval</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/node-command-envelopes</loc></url>
@@ -149,17 +191,23 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/node-windows-installer</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/node-workspace-sync</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/node-workspace-tools</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/nxm-auto-plans</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/offline-docs</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/offline-security-lab-design</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/offline-security-lab</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/onboarding</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/open-enrollment</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/operator-identity-and-limits</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/p2p-ai-stuns</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/p2p-web-decentralized-network</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/password-hashing</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/peer-capabilities</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/per-user-gateway-keys</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/phase-routing</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/probe-jobs</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/project-drafts</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/project-instructions</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/project-memory-snapshot</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/projects-and-workspaces</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/public-consume</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/public-offer-auto</loc></url>
@@ -173,9 +221,12 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/remote-mcp-endpoint</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/request-tracing</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/retention-and-data-deletion</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/routing-presets-endpoint</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/runtime-routing</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/sandbox-runner</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/sandbox-sessions</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/sandbox-workspace-tools</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/settings-shares-relay</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/shell-session-tools</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/split-sessions</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/support-page</loc></url>
@@ -186,12 +237,17 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/text-extraction-and-search</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/tool-bundles</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/tool-capability-plan</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/tool-score-gate</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/tool-shares</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/toolchain-manifests</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/toolchain-packs</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/toolkit-orchestration</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/turn-relay</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/universal-accounts-design</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/universal-sandbox-and-flows-design</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/upload-sessions</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/volunteer-all-in-one</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/volunteer-relay</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/volunteer-windows-vm</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/web-account-sign-in</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/web-browse</loc></url>
@@ -226,6 +282,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/directory-image-smoke</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/docs-screenshots</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/embed-e2e</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/engine-replay</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/federation-hub</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/gateway-accounts-e2e</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/gateway-conformance</loc></url>
@@ -235,15 +292,20 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/isolation-probe</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/latency-baseline</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/licence-review</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/license-policy</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/load-test</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/local-ci</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/make-icons</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/make-tiny-qwen3moe</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/native-bin</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/native-sandbox-e2e</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/nexus-parity-gate</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/nexus-profile-contract</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/node-entrypoint</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/ollama-models</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/ollama-replay</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-accounts</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-codexbox-linux</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-docker-federation</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-docker-hub-site</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-docker-multi</loc></url>
@@ -252,6 +314,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-docker-selftrain</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-docker-sharded</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-docker-smoke</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-nativebox</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-stage-head</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-stage-worker</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2p-test-report</loc></url>
@@ -259,6 +322,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pai</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pcompose</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pegress</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2plab</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2pmanager</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2preach</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/p2psandbox</loc></url>
@@ -291,6 +355,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/smoke-web</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/split-helper-e2e</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/split-session-e2e</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/sync-project-memory</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/tandemforge-accounts-e2e</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/tandemforge-gateway-mission-e2e</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/test-matrix-stack-e2e</loc></url>
@@ -325,10 +390,12 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/desktop-app</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/docker-compose</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-compose</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-routing-setup</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-settings-env</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-sharded-pipelines</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/gateway-tracing</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/local-ci</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/model-licenses</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/nexus-fabric</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/p2pshard</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/configuration/peer-node-compose</loc></url>
@@ -342,6 +409,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/autopilot-evals</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/branding-assets</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/compose-allowlist</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/files/connectors</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/context-pool-files</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/dependency-licences</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/deploy-requirements</loc></url>
@@ -361,9 +429,11 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/mcp-toolkits</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/model-catalog</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/nexus-parity-pass-list</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/files/nexus-profile-contract</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/ollama-installer-lock</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/ollama-models</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/os-package-pinning</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/files/project-checks</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/requirements-gui</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/sast-baseline</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/setup-bundle-list</loc></url>
@@ -371,6 +441,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/stage-worker-files</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/toolcall-tasks</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/toolchain-manifest</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/files/toolchain-packs-manifest</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/universal-tools-pin</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/volunteer-options</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/files/web-dockerignore</loc></url>

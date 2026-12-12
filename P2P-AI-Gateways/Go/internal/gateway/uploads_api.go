@@ -88,7 +88,13 @@ func (g *Gateway) initUploads() error {
 		return fmt.Errorf("project store: %w", err)
 	}
 	g.projects = projects
-	mgr, err := uploads.NewManager(dir, g.Cfg.UploadLimits(), policy, g.ownerUsedBytes)
+	open := uploads.NewManager
+	if g.Cfg.UploadShared {
+		// PRC-A-02 / PRC-B-09: on a shared volume the orphan cleanup waits for the deployment-wide lock
+		// (UseSharedState -> useSharedFiles -> EnableShared), so another replica's work is not deleted.
+		open = uploads.OpenManager
+	}
+	mgr, err := open(dir, g.Cfg.UploadLimits(), policy, g.ownerUsedBytes)
 	if err != nil {
 		return err
 	}

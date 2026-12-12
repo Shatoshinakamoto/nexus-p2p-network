@@ -1,0 +1,11 @@
+id: 2026-12-12_194540Z_enw10-small-model_93958c4
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 1591.2
+commit: 93958c49ee9befebd0e264b9f27c554607757eb1
+machine: cloud

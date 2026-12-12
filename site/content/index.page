@@ -1,20 +1,21 @@
 ---
-title: P2P-AI — Distributed AI Inference Network
-description: Pool GPU and CPU power across independent volunteer computers through one secure Go gateway speaking OpenAI and Ollama APIs, outbound Ed25519-authenticated P2P nodes, segmented Docker sandboxes, and a C++20 pipeline-parallel sharded runtime.
+title: NEXUS P2P Network — Distributed AI Inference Network
+description: Pool GPU and CPU power across independent volunteer computers through one secure Go gateway speaking OpenAI and Ollama APIs, NEXUS Engine routing, outbound Ed25519-authenticated nodes, segmented Docker sandboxes, and a C++20 pipeline-parallel sharded runtime.
 layout: wide
 ---
 <div class="hero">
 
-# Pool volunteer GPUs and CPUs into one secure AI inference network
+# Pool volunteer GPUs and CPUs into one secure NEXUS P2P network
 
-<p class="lead">P2P-AI connects independent compute nodes behind home and office NATs to a hardened Go control-plane gateway speaking the OpenAI and Ollama HTTP APIs. Nodes always dial out, verify Ed25519-signed commands, enforce local policy, and isolate provider Ollama and code sandboxes on zero-egress container networks.</p>
+<p class="lead">NEXUS P2P Network connects independent compute nodes behind home and office NATs to a hardened Go control-plane gateway speaking the OpenAI and Ollama HTTP APIs. Nodes always dial out, verify Ed25519-signed commands, enforce local policy, and isolate provider NEXUS Engine / Ollama and code sandboxes on zero-egress container networks.</p>
 
 <div class="hero-actions">
 
 [Run the segmented stack](tutorials/run-segmented-stack.html)
 [Copy a real web client](examples/index.html)
 [Explore the 3D Visual Lab](lab/index.html)
-[Browse the HTTP API](api/index.html)
+[Screenshots gallery](gallery/index.html)
+[API reference](api/index.html)
 
 </div>
 </div>
@@ -30,20 +31,21 @@ layout: wide
 
 </div>
 
-:::plain What P2P-AI is, in plain English
-Running large AI models usually requires buying one very expensive server or sending every prompt to a third-party cloud. P2P-AI lets a group of people — or a whole community — pool ordinary computers that already have GPUs or CPUs.
+:::plain What NEXUS P2P Network is, in plain English
+Running large AI models usually requires buying one very expensive server or sending every prompt to a third-party cloud. NEXUS P2P Network lets a group of people — or a whole community — pool ordinary computers that already have GPUs or CPUs.
 
-Each volunteer runs a **node** next to their own Ollama (or NEXUS Engine proxy). A **gateway** accepts normal OpenAI and Ollama API requests, checks API keys, quotas, and trust levels, signs each job with its Ed25519 key, and hands the job to an eligible node when that node checks in. Volunteer computers never open inbound firewall ports, and the gateway never reaches a volunteer's Ollama directly. When a model is too large for any single GPU, the separate **C++20 distributed runtime** splits transformer layers across machines over direct mTLS worker-to-worker channels so tensors never touch the gateway.
+Each volunteer runs a **node** next to their own NEXUS Engine or Ollama backend. A **gateway** accepts normal OpenAI and Ollama API requests, checks API keys, quotas, licences, and trust levels, signs each job with its Ed25519 key, and hands the job to an eligible node when that node checks in. Volunteer computers never open inbound firewall ports, and the gateway never reaches a volunteer's local engine directly. When a model is too large for any single GPU, the separate **C++20 distributed runtime** splits transformer layers across machines over direct mTLS worker-to-worker channels so tensors never touch the gateway.
 :::
 
 ## Choose your path
 
 <div class="cards">
 
-<a class="card" href="learn/index.html"><span class="card-kicker">Architecture &amp; Math</span><span class="card-title">Learn how P2P-AI works ({{learn.count}} guides)</span><span class="card-text">Plain-English walkthroughs paired with protocol specs, NAT traversal ladders, pipeline-parallelism equations, KV-cache sizing math, and zero-trust isolation proofs.</span></a>
-<a class="card" href="tutorials/index.html"><span class="card-kicker">Hands-on</span><span class="card-title">Follow-along tutorials ({{tutorials.count}} guides)</span><span class="card-text">Start the segmented P2P Docker stack, write a browser client, stream completions, dry-run scheduler scoring, build the C++20 runtime, and run sandboxed agent workspaces.</span></a>
+<a class="card" href="learn/index.html"><span class="card-kicker">Architecture &amp; Math</span><span class="card-title">Learn how NEXUS P2P works ({{learn.count}} guides)</span><span class="card-text">Plain-English walkthroughs paired with protocol specs, NAT traversal ladders, pipeline-parallelism equations, KV-cache sizing math, and zero-trust isolation proofs.</span></a>
+<a class="card" href="tutorials/index.html"><span class="card-kicker">Hands-on</span><span class="card-title">Follow-along tutorials ({{tutorials.count}} guides)</span><span class="card-text">Start the segmented Docker stack, write a browser client, stream completions, dry-run scheduler scoring, build the C++20 runtime, and run sandboxed agent workspaces.</span></a>
 <a class="card" href="examples/index.html"><span class="card-kicker">Web developer</span><span class="card-title">Runnable web apps ({{examples.count}} apps)</span><span class="card-text">Copy-and-run vanilla HTML and JavaScript clients for streaming chat and live peer-mesh scheduler inspection against your local Go gateway on port 8080.</span></a>
-<a class="card" href="lab/index.html"><span class="card-kicker">Interactive 3D</span><span class="card-title">Visual Lab ({{lab.scenes}} Three.js scenes)</span><span class="card-text">Step visually through mandatory P2P inference routing, C++20 tensor pipeline stages, STUN/ICE NAT hole punching, draft consensus, segmented Docker sandboxes, and scheduler quorums.</span></a>
+<a class="card" href="lab/index.html"><span class="card-kicker">Interactive 3D</span><span class="card-title">Visual Lab ({{lab.scenes}} Three.js scenes)</span><span class="card-text">Step visually through mandatory P2P inference routing, NEXUS Engine lanes, SyncFabric boards, licence routing, C++20 pipelines, STUN/ICE NAT punching, segmented sandboxes, and quorum scheduling.</span></a>
+<a class="card" href="gallery/index.html"><span class="card-kicker">Screenshots</span><span class="card-title">Desktop, Web &amp; IDE gallery ({{screenshots.count}} captures)</span><span class="card-text">Real captures from live runs of the NEXUS P2P Web Console, NEXUS P2P Desktop setup app, and NEXUS P2P IDE workspace.</span></a>
 <a class="card" href="api/index.html"><span class="card-kicker">Integrator</span><span class="card-title">HTTP API reference ({{routes.total}} routes)</span><span class="card-text">Every route served by the Go Gateway ({{routes.gateway}}), Universal Accounts service ({{routes.accounts}}), and Federation Hub ({{routes.federation}}), extracted from the source.</span></a>
 <a class="card" href="benchmarks/index.html"><span class="card-kicker">Measured</span><span class="card-title">Benchmarks ({{benchmarks.runs}} runs)</span><span class="card-text">Real CPU vs GPU decode speed (RX 7900 XT vs Ryzen 9 5900X), Vulkan multi-GPU layer splits, and load-test evidence from archived runs.</span></a>
 <a class="card" href="test-history/index.html"><span class="card-kicker">Audit trail</span><span class="card-title">TestHistory archive ({{history.runs}} runs)</span><span class="card-text">Search and filter all {{history.runs}} SHA-256-chained test snapshots across {{history.areas}} subsystems — including passes, failures, partial runs, and invalidations.</span></a>
@@ -63,9 +65,9 @@ Each volunteer runs a **node** next to their own Ollama (or NEXUS Engine proxy).
 | **Per-device VRAM truth** | Aggregate VRAM across GPUs or peers is never summed as one pool; the scheduler reserves per-device model and KV-cache memory atomically | [Visual Lab: Quorum Scheduler](lab/tandemforge-quorum-scheduler.html) |
 | **Trust-level isolation** | Requests specify `private`, `trusted`, or `public` minimums via API keys and `X-P2P-Trust`; lower-trust nodes are filtered out across chat, embeddings, tools, and runs | [Security &amp; Network Isolation](learn/security-and-network-isolation.html) |
 
-## Quick start: call the P2P-AI Go Gateway (`:8080`)
+## Quick start: call the NEXUS P2P Go Gateway (`:8080`)
 
-Start the isolated P2P stack (Go gateway, outbound node, provider-local Ollama, web app) with one command:
+Start the isolated P2P stack (Go gateway, outbound node, provider-local engine, web app) with one command:
 
 ```sh
 python scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang go
@@ -88,7 +90,7 @@ P2P_KEY=$(curl -s -X POST http://127.0.0.1:8080/v1/admin/keys \
 curl -sN http://127.0.0.1:8080/v1/chat/completions \
   -H "Authorization: Bearer $P2P_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"llama3.2:1b","stream":true,"messages":[{"role":"user","content":"Hello from P2P-AI"}]}'
+  -d '{"model":"llama3.2:1b","stream":true,"messages":[{"role":"user","content":"Hello from NEXUS P2P"}]}'
 
 # 4. Ollama-compatible chat on the same gateway
 curl -s http://127.0.0.1:8080/api/chat \
@@ -127,3 +129,24 @@ P2P-AI is **in active development and not production-ready**. Built at commit `{
 - **Verified in Docker today**: Go gateway (`:8080` API / `:8090` node port) + outbound P2P nodes in all five languages (`python`, `go`, `rust`, `typescript`, `cpp`) + provider-local Ollama + Next.js web app + segmented Docker network probes (`189 PASS / 0 FAIL` per node language on Windows 11 Docker Desktop), plus `p2preach` NAT hole punching, universal accounts (`p2p-accounts` with OAuth PKCE/TOTP/Passkeys), Federation Hub, Project Drafts, `p2p-winbox-codex` Windows WFP netblock sandbox, and Vulkan two-GPU sharding tests on a single PC (`Qwen2.5-32B` 46:18 split and `qwen2.5:3b` 2-slot tail worker).
 - **Still open before public production**: multi-host WAN sharded inference with a live gateway head driver, public master registry launch, full Windows/Linux multi-host TLS acceptance, and formal third-party security compliance assessment. See [Roadmap &amp; readiness](roadmap/index.html) and [TestHistory](test-history/index.html) (`{{tests.pass}}` pass / `{{tests.partial}}` partial / `{{tests.fail}}` fail / `{{tests.invalid}}` invalid archived runs).
 :::
+
+## The NEXUS Ecosystem
+
+NEXUS P2P Network connects local-first AI runtimes and agentic developer tools into a federated peer mesh:
+
+<div class="cards">
+
+<a class="card" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/"><span class="card-kicker">Core Runtime</span><span class="card-title">NEXUS Engine</span><span class="card-text">Native Rust AI runtime, OpenAI/Ollama proxy, `.nxm`/`.dbrt` containers, ternary SIMD kernels, and desktop app.</span></a>
+<a class="card" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/"><span class="card-kicker">Agentic IDE</span><span class="card-title">NEXUS P2P IDE</span><span class="card-text">Rust + Tauri + Monaco code editor powered by NEXUS P2P gateways with diff-before-write review and sandboxed runs.</span></a>
+<a class="card" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private"><span class="card-kicker">Private Core</span><span class="card-title">NEXUS P2P Private</span><span class="card-text">Private infrastructure, release signing workflows, and internal research modules.</span></a>
+<a class="card" href="learn/credits.html"><span class="card-kicker">Attribution</span><span class="card-title">Credits &amp; Licences</span><span class="card-text">Third-party notices, OpenAI Codex sandbox attributions, research inspirations, and ecosystem links.</span></a>
+
+</div>
+
+| Repository | Live Docs (Vercel) | GitHub Source | Licence |
+|---|---|---|---|
+| **NEXUS Engine** | [nexus-engine-docs-sigma.vercel.app](https://nexus-engine-docs-sigma.vercel.app/) | [Shatoshinakamoto/nexus-engine](https://github.com/Shatoshinakamoto/nexus-engine) | MIT OR Apache-2.0 |
+| **NEXUS P2P Network** | [p2p-ai-docs.vercel.app](https://p2p-ai-docs.vercel.app/) | [Shatoshinakamoto/nexus-p2p-network](https://github.com/Shatoshinakamoto/nexus-p2p-network) | Apache-2.0 |
+| **NEXUS P2P IDE** | [nexus-p2p-ide-docs.vercel.app](https://nexus-p2p-ide-docs.vercel.app/) | [Shatoshinakamoto/nexus-p2p-ide](https://github.com/Shatoshinakamoto/nexus-p2p-ide) | Apache-2.0 |
+| **NEXUS P2P Private** | Private repository | [Shatoshinakamoto/nexus-p2p-private](https://github.com/Shatoshinakamoto/nexus-p2p-private) | Private |
+

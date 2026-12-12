@@ -16,7 +16,9 @@
 //! a 60 s limit on the child.
 //! Dependencies: serde_json, standard library.
 
+use crate::Opts;
 use crate::bwrap;
+use crate::cli;
 use crate::spec;
 use serde::{Deserialize, Serialize};
 use std::io::{Read, Write};
@@ -66,8 +68,8 @@ fn report(ok: bool, conf: serde_json::Value, checks: Vec<Check>, err: Option<&st
     .to_string()
 }
 
-/// `probe [--work DIR] [--read PATH]...` (after the accept flag was taken off).
-pub fn cmd(rest: &[String], accept: bool) -> (String, i32) {
+/// `probe [--work DIR] [--read PATH]...` (after the owner options were taken off).
+pub fn cmd(rest: &[String], opts: &Opts) -> (String, i32) {
     let mut work: Option<String> = None;
     let mut reads: Vec<String> = Vec::new();
     let mut i = 0;
@@ -125,10 +127,44 @@ pub fn cmd(rest: &[String], accept: bool) -> (String, i32) {
     if reads.is_empty() {
         reads = DEFAULT_READ_ROOTS.iter().map(|s| s.to_string()).collect();
     }
-    run(&work, &reads, accept)
+    run(&work, &reads, opts)
 }
 
-fn run(work: &str, reads: &[String], accept: bool) -> (String, i32) {
+/// Which program will run Codex's stage, as the report shows it: the installed CLI when the owner
+/// chose one and it passes every check (cli.rs plus the bundled-bubblewrap rule), else the helper.
+/// Same decision as `exec` makes for each job step.
+fn stage_source(path: &str, opts: &Opts) -> (Option<cli::CliInfo>, serde_json::Value) {
+    let Some(c) = opts.codex_cli.as_deref() else {
+        return (
+            None,
+            serde_json::json!({"source": "helper", "codex": "rust-v0.172.0"}),
+        );
+    };
+    let checked = cli::check(c, None).and_then(|i| {
+        bwrap::choose(
+            path,
+            None,
+            std::path::Path::new("/"),
+            std::path::Path::new(&i.path),
+            opts.accept,
+        )
+        .map(|_| i)
+    });
+    match checked {
+        Ok(i) => {
+            let v = serde_json::json!({"source": "installed", "codex": i.version, "path": i.path, "label": i.label});
+            (Some(i), v)
+        }
+        // SECURITY: fixed text only (CWE-209); the pinned helper is used instead.
+        Err(m) => (
+            None,
+            serde_json::json!({"source": "helper", "codex": "rust-v0.172.0", "installed_cli_refused": m}),
+        ),
+    }
+}
+
+fn run(work: &str, reads: &[String], opts: &Opts) -> (String, i32) {
+    let accept = opts.accept;
     let fail = |conf: serde_json::Value, msg: &str| (report(false, conf, vec![], Some(msg)), 1);
     let Ok(exe) = std::env::current_exe() else {
         return fail(serde_json::Value::Null, "cannot find this program");
@@ -139,8 +175,10 @@ fn run(work: &str, reads: &[String], accept: bool) -> (String, i32) {
         Ok(i) => i,
         Err(m) => return fail(serde_json::Value::Null, m),
     };
+    let (installed, stage) = stage_source(&path, opts);
+    let codex = stage["codex"].clone();
     let conf =
-        serde_json::json!({"bwrap": info, "codex": "rust-v0.172.0", "network": "restricted"});
+        serde_json::json!({"bwrap": info, "codex": codex, "stage": stage, "network": "restricted"});
     let base = std::path::Path::new(work).join(format!("cbxprobe-{}", std::process::id()));
     let ws = base.join("ws");
     let secret_dir = base.join("secret");
@@ -164,6 +202,13 @@ fn run(work: &str, reads: &[String], accept: bool) -> (String, i32) {
     let mut args: Vec<String> = vec!["exec".into()];
     if accept {
         args.push("--accept-unfixed-bwrap".into());
+    }
+    // The child goes through exec with the same owner options, so the checks below prove the stage
+    // program jobs will really get (exec re-checks the CLI itself).
+    if let Some(c) = &opts.codex_cli
+        && installed.is_some()
+    {
+        args.extend(["--codex-cli".into(), c.display().to_string()]);
     }
     args.extend(["--workspace".into(), ws.display().to_string()]);
     for r in reads {

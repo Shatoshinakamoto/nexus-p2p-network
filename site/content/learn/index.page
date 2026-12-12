@@ -1,10 +1,10 @@
 ---
-title: Learn how P2P-AI works
-description: Exhaustive guides explaining every layer of P2P-AI — from plain-English mental models to Ed25519 protocols, STUN/QUIC NAT traversal, C++20 pipeline-parallelism equations, Windows/Docker sandboxes, and deployment topologies.
+title: Learn how NEXUS P2P works
+description: Exhaustive guides explaining every layer of NEXUS P2P Network — from plain-English mental models to Ed25519 protocols, STUN/QUIC NAT traversal, NEXUS Engine lane routing, C++20 pipeline-parallelism equations, Windows/Docker sandboxes, and deployment topologies.
 ---
-# Learn how P2P-AI works
+# Learn how NEXUS P2P works
 
-Every guide in this section starts with a **plain-English explanation** of the problem and mental model, then drills straight into the exact wire protocols, scheduler mathematics, security boundaries, and source modules that exist in P2P-AI today (`{{learn.count}}` deep guides).
+Every guide in this section starts with a **plain-English explanation** of the problem and mental model, then drills straight into the exact wire protocols, scheduler mathematics, security boundaries, and source modules that exist in NEXUS P2P Network today (`{{learn.count}}` deep guides).
 
 :::plain How to read this section
 If you are new to distributed AI or peer-to-peer networks, start with [Full-Stack Architecture](full-stack-architecture.html) and keep the [Glossary](glossary.html) open alongside it. If you are integrating apps, operating a multi-upstream node or federation hub, or auditing security controls, jump straight to [P2P Protocol &amp; NAT Traversal](p2p-protocol-and-nat-traversal.html), [Universal Accounts, Federation Hubs, Reputation &amp; Credits](accounts-federation-and-reputation.html), [Multi-Upstream Nodes, Dev-Orchestrators &amp; Dual Routing](multi-upstream-and-dev-orchestrators.html), [C++20 Distributed Runtime &amp; Math](distributed-cpp-runtime-and-math.html), or [Security &amp; Network Isolation](security-and-network-isolation.html).

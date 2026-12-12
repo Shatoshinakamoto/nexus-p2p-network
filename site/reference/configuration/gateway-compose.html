@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Public gateway: deploy/gateway/compose.yml · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>Public gateway: deploy/gateway/compose.yml · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="Public gateway: deploy/gateway/compose.yml">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<details class="side-group" open><summary>Configuration <span class="count">32</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/nexus-fabric.html">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html" aria-current="page">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<details class="side-group" open><summary>Configuration <span class="count">34</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/model-licenses.html">deploy/model-licenses.json</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/gateway-routing-setup.html">Gateway routing setup file (GATEWAYROUTINGSETUPFILE)</a></li><li><a href="../../reference/configuration/nexus-fabric.html">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html" aria-current="page">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -197,6 +198,30 @@ curl --fail -sS -X POST https://gw.example.org:8080/v1/admin/nodes/approve --res
 <td>HMAC key for HTTP-registered nodes (not used by attached nodes).</td>
 </tr>
 <tr>
+<td><code>GATEWAY_ROLE</code></td>
+<td>enum</td>
+<td><code>gateway</code></td>
+<td><code>gateway</code>, <code>dev-orchestrator</code></td>
+<td>no</td>
+<td>ADR-039 M3: <code>dev-orchestrator</code> makes this gateway one developer's private hub with lower-only slot caps (<code>GATEWAY_ORCH_SLOTS_*</code>), lets tokenless nodes in only through measured slots with leases, and refuses federation, the master gateway, open enrollment and client access at start (<a href="../features/dev-orchestrator.html">features/dev-orchestrator.md</a>) (NIST AC-6).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_BLOCKS_FILE</code></td>
+<td>path</td>
+<td>empty</td>
+<td>writable file path</td>
+<td>no</td>
+<td>Dev-Orchestrator only (added 2026-12-07): keeps blocked node keys (over-claims, cool-downs) across restarts in an owner-only file, rewritten atomically; a malformed file stops the start (CWE-636). The owner lifts a block with <code>POST /v1/admin/orchestrator/slots/unblock</code> (<a href="../features/dev-orchestrator.html">features/dev-orchestrator.md</a> section 2.8). Empty = memory only. The volunteer setup sets <code>/data/orchestrator-blocks.json</code>.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SWARM_COUNT</code></td>
+<td>string</td>
+<td><code>members</code></td>
+<td><code>members</code>, <code>head</code></td>
+<td>no</td>
+<td>Dev-Orchestrator only (added 2026-12-07, ADR-039 M6): <code>members</code> = every swarm member is a slot or owner node holding a swarm place and named in a signed grant; <code>head</code> also allows grantless head-only runs, where one hub node is head and its NEXUS runtime finds the stages by its own peering. <code>head</code> on a plain gateway or any other value stops the start</td>
+</tr>
+<tr>
 <td><code>GATEWAY_ACCOUNTS_ACCEPT</code></td>
 <td>enum</td>
 <td><code>off</code></td>
@@ -301,6 +326,14 @@ curl --fail -sS -X POST https://gw.example.org:8080/v1/admin/nodes/approve --res
 <td>Internet tools (<code>web_fetch</code>, <a href="../features/web-fetch.html">features/web-fetch.md</a>; <code>web_browse</code> for a node with the browser image, <a href="../features/web-browse.html">features/web-browse.md</a>), since 2026-11-12 in this file: an approved Go node whose volunteer runs the web runner and egress proxy (<code>deploy/peer-node</code>, <code>setup.sh --web</code>) fetches one public page as untrusted text. <code>admin</code> = admin keys only, <code>all</code> = every key. Needs <code>GATEWAY_WORKSPACE_SYNC</code> and <code>GATEWAY_WORKSPACE_TOOLS</code>. Security: a page is attacker-controlled text and an address can carry up to 2 KB of data out; in agent runs the first request to each new host waits for the run's owner. Keep <code>off</code> or <code>admin</code> unless every key holder may read the web.</td>
 </tr>
 <tr>
+<td><code>GATEWAY_NET_ACCEPT_UNCONFINED</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>1</code>/<code>yes</code>/<code>on</code>; anything else is false</td>
+<td>no</td>
+<td>(2026-12-07, ADR-057 NB7) Accept web runners that report network <code>unconfined</code>: the desktop's unsandboxed web runner on a native node (<a href="../features/native-web-tools.html">features/native-web-tools.md</a>), which sends pages through its proxy but is not confined from opening its own connections. <code>false</code>: such a node is refused for internet tools (409 <code>net_unavailable</code>). <strong>Security:</strong> INSECURE opt-in (accepted risk, docs/SECURITY-LOG.md 2026-12-07); keep <code>false</code> unless you trust every such volunteer's machine. Brokered native runners report <code>internal</code> and need nothing here.</td>
+</tr>
+<tr>
 <td><code>GATEWAY_NET_ALLOWED_HOSTS</code></td>
 <td>host list</td>
 <td>empty</td>
@@ -315,6 +348,14 @@ curl --fail -sS -X POST https://gw.example.org:8080/v1/admin/nodes/approve --res
 <td>4096-1048576</td>
 <td>no</td>
 <td>Most page text one <code>web_fetch</code> returns.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_RUN_AFFINITY</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td><code>true</code>, <code>false</code></td>
+<td>no</td>
+<td>Agent runs prefer, inside the tier, the node that served their previous step while it is free, so the conversation stays in one KV cache (<a href="../features/agent-runs.html">features/agent-runs.md</a>, &quot;Node affinity&quot;). <strong>Security:</strong> ordering only, after every trust, licence and engine filter; it never adds a node, and events never name the node (NIST AC-4, CWE-200). Recommended: <code>true</code>.</td>
 </tr>
 <tr>
 <td><code>GATEWAY_AGENT_TOOL_SHORTLIST</code></td>
@@ -379,6 +420,230 @@ curl --fail -sS -X POST https://gw.example.org:8080/v1/admin/nodes/approve --res
 <td><code>https://</code> address of a public host, default port, <code>{query}</code> once as a query parameter</td>
 <td>no</td>
 <td>Search provider of <code>web_search</code> (<a href="../features/web-search.html">features/web-search.md</a>), for example <code>https://html.duckduckgo.com/html/?q={query}</code> or your SearXNG <code>https://searx.example.org/search?q={query}</code>. Empty = the tool is not offered. Needs <code>GATEWAY_NET_TOOLS</code>. <strong>Security:</strong> the query leaves for this host; in agent runs the first call per run waits for the owner unless the host is on <code>GATEWAY_NET_ALLOWED_HOSTS</code>. No keys or headers can be configured, so no secret reaches a node.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_CONNECTORS</code></td>
+<td>enum</td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>admin</code>, <code>all</code></td>
+<td>no</td>
+<td>Remote MCP connectors (<a href="../features/chat-connectors.html">features/chat-connectors.md</a>, ADR-058): key holders sign in to operator-listed services with OAuth 2.1 and the gateway keeps the tokens. <strong>Security:</strong> off by default (NIST CM-7); cannot be combined with <code>GATEWAY_REDIS_URL</code> yet.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_CONNECTORS_FILE</code></td>
+<td>path</td>
+<td>empty</td>
+<td>readable JSON file, at most 256 KiB</td>
+<td>when connectors are on</td>
+<td>The connector allow-list (<a href="../files/connectors.html">files/connectors.md</a>). Only listed connectors exist; a bad file stops start-up.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_CONNECTOR_KEY_FILE</code></td>
+<td>path</td>
+<td>empty</td>
+<td>file of exactly 32 bytes or 64 hex characters</td>
+<td>when connectors are on</td>
+<td>AES-256-GCM key that seals stored tokens. <strong>Security:</strong> a file, never an environment value; owner-only; back it up, because sign-ins cannot be read without it (NIST SC-12, SC-28). Create it with <code>umask 077 &amp;&amp; head -c 32 /dev/urandom &gt; connector.key</code>.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_CONNECTOR_STORE_FILE</code></td>
+<td>path</td>
+<td>empty</td>
+<td>writable path</td>
+<td>no</td>
+<td>Where sealed sign-ins are kept across restarts (owner-only, written atomically). Empty = memory only. A file that does not open with the key stops start-up.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_CONNECTOR_CALLBACK_URL</code></td>
+<td>URL</td>
+<td>empty</td>
+<td><code>https://&lt;public host&gt;/v1/connectors/oauth/callback</code> (http only on a loopback address)</td>
+<td>when connectors are on</td>
+<td>The redirect URI registered with each service.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_SCHEDULES</code></td>
+<td>enum</td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>admin</code>, <code>on</code>/<code>all</code></td>
+<td>no</td>
+<td>Scheduled prompts (<a href="../features/chat-schedules-feedback.html">features/chat-schedules-feedback.md</a>, ADR-059): the gateway keeps a prompt and runs it at set times; answers wait in an inbox. <strong>Security:</strong> off by default (NIST CM-7); cannot be combined with <code>GATEWAY_REDIS_URL</code> yet (per-replica store).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_SCHEDULE_KEY_FILE</code></td>
+<td>path</td>
+<td>empty</td>
+<td>file of exactly 32 bytes or 64 hex characters</td>
+<td>when schedules are on, unless <code>GATEWAY_SCHEDULE_PLAIN</code></td>
+<td>AES-256-GCM key that seals stored prompts and answers. <strong>Security:</strong> its own key, never the connector or node key (NIST SP 800-57); owner-only; back it up separately from the data. A key that does not open the stored schedules stops start-up. Create it with <code>umask 077 &amp;&amp; head -c 32 /dev/urandom &gt; schedule.key</code>.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_SCHEDULE_PLAIN</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td><strong>SECURITY-WARNING:</strong> stores prompts and answers unsealed, readable on disk and in backups (CWE-312). A warning is logged at every start. Recommended: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_SCHEDULE_AUTO</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Allows scheduled agent runs that change project files unattended, only on projects whose owner opted in. <strong>Security:</strong> every write passes the Autopilot guard; web, connector and command calls are never approved unattended (OWASP LLM06). Recommended: <code>false</code> unless needed.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_SCHEDULE_MAX_PER_KEY</code></td>
+<td>integer</td>
+<td><code>20</code></td>
+<td>1-200</td>
+<td>no</td>
+<td>Most schedules per key (CWE-770). The gateway holds at most 1,000.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_SCHEDULE_TOKENS_PER_DAY</code></td>
+<td>integer</td>
+<td><code>200000</code></td>
+<td>1000-1000000000</td>
+<td>no</td>
+<td>Tokens all scheduled runs of one key may use per UTC day, on top of the key's monthly cap.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_FEEDBACK</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Accept thumbs ratings of a key's own finished answers (<code>POST /v1/feedback</code>). No prompt, answer, key id or node id is stored; kept 90 days (CWE-359).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_FEEDBACK_COMMENTS</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Also keep an optional comment (at most 280 characters), redacted before storing (CWE-532). Needs <code>GATEWAY_FEEDBACK</code>.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_FEEDBACK_REPUTATION</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Down ratings with reason <code>wrong</code> or <code>unsafe</code> from 3 different keys within 7 days add a small bad mark (weight 1) to the public node that served them, at most once per key and node per day; never against trusted or private nodes, never raises a level. Needs <code>GATEWAY_FEEDBACK</code> and <code>GATEWAY_REPUTATION</code>.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_APPROVAL_WINDOW</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Lets a project's owner or editors open a 15, 30 or 60 minute approval window in which the gateway approves their own agent runs' workspace writes and the project's check commands, with an audit line each (<a href="../features/approval-window-run-trees.html">approval-window-run-trees.md</a>). Needs <code>GATEWAY_AGENT_RUNS</code>. <strong>Security:</strong> unreviewed changes for the window's length; protected paths, internet, connector and compose calls still ask (OWASP LLM06). Recommended: <code>false</code> unless people ask for it.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_APPROVAL_WINDOW_ANY_COMMAND</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Also offers windows (mode <code>any_command</code>) that approve any sandbox command. <strong>Security-warning:</strong> model-chosen commands then run unreviewed; the sandbox is the only barrier (CWE-78). Needs <code>GATEWAY_APPROVAL_WINDOW</code>. Recommended: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_APPROVAL_WINDOW_LONG</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Also offers 2 and 4 hour windows. Needs <code>GATEWAY_APPROVAL_WINDOW</code>. Recommended: <code>false</code> (NIST AC-12).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_SPAWN_AGENT</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Offers the <code>spawn_agent</code> tool: a run may start up to 4 helper runs, one level deep, sharing its steps, tool calls and time. Needs <code>GATEWAY_AGENT_RUNS</code>. <strong>Security:</strong> bounded (CWE-770); helpers get a subset of the parent's workspace tools and every call is checked and approved as usual.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_NEXUS_RECEIPTS_ADMIN</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Lists recent NEXUS answer receipts to admin keys at <code>GET /v1/admin/nexus/receipts</code> (ADR-061 C1 option B). <strong>Security:</strong> allow-listed fields only, never prompt or answer text or which key asked (CWE-359); off by default (NIST AC-6).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_CHAT_MEMORY</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Keeps each key's chat-app memories on the gateway (<code>/v1/memory</code>, ADR-061 C3 option B) so they follow the person to other browsers. Needs <code>GATEWAY_CHAT_MEMORY_KEY_FILE</code>; not with <code>GATEWAY_REDIS_URL</code> yet. <strong>Security:</strong> sealed with AES-256-GCM, key id as associated data (NIST SC-28, CWE-311); one owner-only file per key.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MEDIA</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Media generation jobs (<code>/v1/media/*</code>, ADR-062): pictures, speech and music made by nodes whose local NEXUS runtime offers them (<a href="../features/media-jobs.html">media-jobs.md</a>). <strong>Security:</strong> off by default (NIST CM-7); every output must carry a NEXUS provenance mark signed with the node's reported key and is stored as the key's artifact for 30 days (CWE-345, CWE-347).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MEDIA_KINDS</code></td>
+<td>list</td>
+<td><code>image,speech</code></td>
+<td><code>image</code>, <code>speech</code>, <code>music</code></td>
+<td>no</td>
+<td>Kinds offered (D1). <code>video</code> is a start error: NEXUS has no video backend or mark yet. <strong>Security:</strong> only kinds whose files can pass the mark check.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MEDIA_PUBLIC</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td><code>true</code>/<code>false</code></td>
+<td>no</td>
+<td>Lets a request choose <code>trust: &quot;any&quot;</code> so public volunteer nodes may run it (D2 option B); the app warns first. <strong>Security:</strong> public volunteers see the prompt; the gateway prompt check always runs for them (NIST AC-4).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MEDIA_GATE</code></td>
+<td>enum</td>
+<td><code>gateway</code></td>
+<td><code>gateway</code>, <code>node</code></td>
+<td>no</td>
+<td><code>node</code> skips the gateway's prompt check when the job can use trusted or private nodes only (D3 option B). <strong>Security:</strong> keep <code>gateway</code>; nodes still run the locked child-safety rule and NEXUS its own gate; marks and file checks never stop.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MEDIA_LIKENESS</code></td>
+<td>enum</td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>own</code></td>
+<td>no</td>
+<td><code>own</code> accepts a NEXUS <code>consent_id</code> with <code>trust: &quot;own&quot;</code> (D4 option B). <strong>Security:</strong> voice and likeness work only on the operator's private nodes, which hold the consent record (CWE-359).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MEDIA_PER_DAY</code></td>
+<td>integer</td>
+<td><code>50</code></td>
+<td>1-10000</td>
+<td>no</td>
+<td>Media jobs one key may start per UTC day; one runs at a time per key. <strong>Security:</strong> limits load and cost (CWE-770).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MEDIA_INTIMATE_RULE</code></td>
+<td>enum</td>
+<td><code>on</code></td>
+<td><code>on</code>, <code>off</code></td>
+<td>no</td>
+<td>Also refuse intimate-content prompts for pictures. <strong>Security:</strong> keep <code>on</code>; the child-safety rule has no switch.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_CHAT_MEMORY_KEY_FILE</code></td>
+<td>path</td>
+<td>empty</td>
+<td>readable file with 32 raw bytes or 64 hex</td>
+<td>with <code>GATEWAY_CHAT_MEMORY</code></td>
+<td>The key that seals stored chat memories. <strong>Security:</strong> its own key (not the schedule, connector or node key); owner-only, backed up apart from the data (NIST SP 800-57). A file that does not open stops the read (fail closed).</td>
 </tr>
 <tr>
 <td><code>GATEWAY_NET_DOCS_URL</code></td>
@@ -629,12 +894,20 @@ curl --fail -sS -X POST https://gw.example.org:8080/v1/admin/nodes/approve --res
 <td>Longest run any flow may set.</td>
 </tr>
 <tr>
+<td><code>GATEWAY_FLOW_LINUX_BACKENDS</code></td>
+<td>list</td>
+<td><code>container,linux-native</code></td>
+<td><code>container</code>, <code>linux-native</code></td>
+<td>no</td>
+<td>Linux sandbox backends that Linux (default) project copies may use, in preference order (ADR-057). Owners (<code>linux_backends</code>) and flow files (<code>linux.backends</code>) can only narrow it. An unknown name is a start-up error. Security: <code>linux-native</code> runs on the host, so it also needs <code>GATEWAY_ACCEPT_HOST_RUNNERS</code>; set <code>container</code> alone to keep project files off native runners (NIST AC-6, AC-4).</td>
+</tr>
+<tr>
 <td><code>GATEWAY_FLOW_WINDOWS_BACKENDS</code></td>
 <td>list</td>
-<td><code>vm,appcontainer,codex-elevated</code></td>
-<td><code>vm</code>, <code>appcontainer</code>, <code>codex-elevated</code></td>
+<td><code>vm,appcontainer,codex-elevated,windows-mxc</code></td>
+<td><code>vm</code>, <code>appcontainer</code>, <code>codex-elevated</code>, <code>windows-mxc</code></td>
 <td>no</td>
-<td>Windows sandbox backends that Windows project copies may use, in preference order. Owners and flow files can only narrow it. Security: <code>codex-restricted</code> is a start-up error (it limits neither reads nor network); <code>appcontainer</code> and <code>codex-elevated</code> run on the host, so they also need <code>GATEWAY_ACCEPT_HOST_RUNNERS</code> (NIST AC-6, AC-4).</td>
+<td>Windows sandbox backends that Windows project copies may use, in preference order. Owners and flow files can only narrow it. Security: <code>codex-restricted</code> is a start-up error (it limits neither reads nor network); <code>appcontainer</code>, <code>codex-elevated</code> and <code>windows-mxc</code> run on the host, so they also need <code>GATEWAY_ACCEPT_HOST_RUNNERS</code> (NIST AC-6, AC-4).</td>
 </tr>
 <tr>
 <td><code>GATEWAY_FLOW_IMAGES</code></td>
@@ -1034,19 +1307,20 @@ GATEWAY_NODE_PORT=8090</code></pre></div>
 </ul>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/configuration/gateway-compose.md"><code>docs/configuration/gateway-compose.md</code></a> in the P2P-AI repository.</p>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/configuration/gateway-compose.md"><code>docs/configuration/gateway-compose.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/configuration/protocol-buf-yaml.html"><span>Previous</span>protocol/control/buf.yaml</a><a class="pager-next" href="../../reference/configuration/docker-compose.html"><span>Next</span>Root docker-compose.yml</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#overview">Overview</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l2"><a href="#how-it-is-secure">How it is secure</a></li><li class="toc-l3"><a href="#secrets-as-files">Secrets as files</a></li><li class="toc-l2"><a href="#how-to-use-it">How to use it</a></li><li class="toc-l2"><a href="#configuration-keys-deploygatewayenv">Configuration keys (deploy/gateway/.env)</a></li><li class="toc-l2"><a href="#files">Files</a></li><li class="toc-l2"><a href="#dependencies">Dependencies</a></li><li class="toc-l2"><a href="#limitations-and-known-risks">Limitations and known risks</a></li><li class="toc-l2"><a href="#troubleshooting">Troubleshooting</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

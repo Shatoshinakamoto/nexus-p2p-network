@@ -71,6 +71,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry"
 )
 
 // explainModelRe is the allow-list for model names on the admin explain route: Ollama tags such
@@ -236,7 +238,7 @@ func (n *Node) devices() []float64 {
 
 // modelKey normalises a model tag for name matching ("llama3:latest" == "llama3"), the same
 // equivalence the old CanServe and the attached-node digest lookup use. Case is kept.
-func modelKey(name string) string { return strings.TrimSuffix(name, ":latest") }
+func modelKey(name string) string { return registry.ModelKey(name) }
 
 // CanServe reports whether n lists model and has one device big enough for need GB. It is a
 // capacity check only (no reservations, no state): routing uses Candidates and Acquire, and
@@ -820,14 +822,21 @@ func (r *Registry) AcquireKV(n *Node, model string, need, kv float64) (*NodeLeas
 		return nil, false
 	}
 	var shared *Lease
-	if s := r.shared; s != nil && !n.IsStatic && !n.Attached {
+	// PRC-B-16: with GATEWAY_RELAY_SHARED_VRAM an attached node (its home replica's entry and every relayed entry of it
+	// elsewhere) reserves in Redis under its peer id, so replicas cannot together over-commit its GPU (CWE-770).
+	sharedAttached := n.Attached && r.attachedVRAM && peerIDRe.MatchString(n.attachPeer)
+	if s := r.shared; s != nil && !n.IsStatic && (!n.Attached || sharedAttached) {
+		vramID := n.ID
+		if sharedAttached {
+			vramID = "peer:" + n.attachPeer
+		}
 		modelGB := need
 		if f.resident != nil {
 			modelGB = f.resident.GB
 		}
 		dev, size := f.device, f.total
 		r.mu.Unlock()
-		l, ok, err := s.AcquireVRAM(n.ID, dev, model, modelGB, kv, size)
+		l, ok, err := s.AcquireVRAM(vramID, dev, model, modelGB, kv, size)
 		r.mu.Lock()
 		switch {
 		case err != nil:

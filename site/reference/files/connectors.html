@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connector allow-list (GATEWAYCONNECTORSFILE) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Connector allow-list (GATEWAYCONNECTORSFILE)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<details class="side-group" open><summary>Files &amp; Schemas <span class="count">45</span></summary><ul><li><a href="../../reference/files/index.html">Files &amp; Schemas: overview</a></li><li><a href="../../reference/files/gitleaks-config.html">.gitleaks.toml (secret-scanner allowlist)</a></li><li><a href="../../reference/files/project-checks.html">.p2p/checks.json — a project's check commands</a></li><li><a href="../../reference/files/sast-baseline.html">.sast-baseline.json - reviewed SAST findings</a></li><li><a href="../../reference/files/account-service-data.html">Account service data folder (ACCOUNTSDATADIR)</a></li><li><a href="../../reference/files/autopilot-approve-guard.html">Auto-approve guard list (missionsapproveguard.go)</a></li><li><a href="../../reference/files/autopilot-evals.html">Autopilot eval suite (deploy/autopilotevals.py)</a></li><li><a href="../../reference/files/branding-assets.html">Branding assets</a></li><li><a href="../../reference/files/connectors.html" aria-current="page">Connector allow-list (GATEWAYCONNECTORSFILE)</a></li><li><a href="../../reference/files/context-pool-files.html">Context pool files (GATEWAYWORKSPACEDIR/context-pool/)</a></li><li><a href="../../reference/files/ollama-installer-lock.html">core/src/ollama.rs LOCK</a></li><li><a href="../../reference/files/dependency-licences.html">Dependency licences (generated)</a></li><li><a href="../../reference/files/desktop-commander-pin.html">deploy/desktop-commander/</a></li><li><a href="../../reference/files/nexus-parity-pass-list.html">deploy/nexus/parity-pass-list.json</a></li><li><a href="../../reference/files/nexus-profile-contract.html">deploy/nexus/profile-contract.json</a></li><li><a href="../../reference/files/ollama-models.html">deploy/ollama-models.json</a></li><li><a href="../../reference/files/deploy-requirements.html">deploy/requirements/ (hash-pinned Python locks for the images)</a></li><li><a href="../../reference/files/toolcall-tasks.html">deploy/toolcall-tasks.json</a></li><li><a href="../../reference/files/universal-tools-pin.html">deploy/universal-tools/</a></li><li><a href="../../reference/files/images-lock.html">deploy/volunteer/images.lock</a></li><li><a href="../../reference/files/volunteer-options.html">deploy/volunteer/options.json</a></li><li><a href="../../reference/files/windows-toolkits-lock.html">deploy/volunteer/windows/toolkits.lock</a></li><li><a href="../../reference/files/directory-image.html">Discovery directory image (deploy/Dockerfile.directory)</a></li><li><a href="../../reference/files/experience-store.html">Experience store files (GATEWAYWORKSPACEDIR/experience/)</a></li><li><a href="../../reference/files/federation-hub-members.html">Federation hub members file (GATEWAYFEDERATIONHUBMEMBERSFILE)</a></li><li><a href="../../reference/files/site-image.html">Federation Hub site image (deploy/Dockerfile.site)</a></li><li><a href="../../reference/files/gpu-overrides.html">GPU and real-Ollama override files</a></li><li><a href="../../reference/files/image-vulnerability-review.html">Image vulnerability review (unfixed and fixable HIGH/CRITICAL f…</a></li><li><a href="../../reference/files/licence-policy.html">Licence policy for third-party dependencies</a></li><li><a href="../../reference/files/licence-review.html">Licence review of shipped dependencies</a></li><li><a href="../../reference/files/mcp-toolkits.html">MCP toolkit registry (deploy/toolkits/.json)</a></li><li><a href="../../reference/files/model-catalog.html">Model catalog file (GATEWAYMODELCATALOGFILE)</a></li><li><a href="../../reference/files/os-package-pinning.html">OS package pinning (deploy/apt-install-pinned.sh, ARG APTSNAPSHOT)</a></li><li><a href="../../reference/files/setup-bundle-list.html">P2P-AI-Desktop/core/setup-bundle.list</a></li><li><a href="../../reference/files/gateway-conformance-cases.html">P2P-AI-Gateways/conformance/cases.json</a></li><li><a href="../../reference/files/requirements-gui.html">P2P-AI-Nodes/Python/requirements-gui.txt</a></li><li><a href="../../reference/files/web-dockerignore.html">P2P-AI-Web/TypeScript/.dockerignore (web image build context)</a></li><li><a href="../../reference/files/stage-worker-files.html">Stage worker files: identity seed, trust file, plan ledger</a></li><li><a href="../../reference/files/egress-docs-allowlist.html">The built-in allow-list of the egress proxy's docs mode</a></li><li><a href="../../reference/files/compose-allowlist.html">The compose allow-list (composepolicy.go)</a></li><li><a href="../../reference/files/flow-file.html">The flow file: P2P-AI.md and its other forms</a></li><li><a href="../../reference/files/toolchain-manifest.html">Toolchain manifest (toolchain-manifest.json) and its bundle</a></li><li><a href="../../reference/files/toolchain-packs-manifest.html">Toolchain packs manifest</a></li><li><a href="../../reference/files/windows-installer-files.html">Windows installer build files</a></li><li><a href="../../reference/files/windows-vm-oem.html">Windows VM image files (deploy/volunteer/windows/)</a></li></ul></details>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/files/index.html">Files &amp; Schemas</a><span class="sep">/</span><span>Connector allow-list (GATEWAYCONNECTORSFILE)</span></p>
+<article class="content prose">
+<h1 id="connector-allow-list-gateway_connectors_file">Connector allow-list (<code>GATEWAY_CONNECTORS_FILE</code>)</h1>
+<p><strong>What it is:</strong> the operator's list of remote MCP servers that key holders may sign in to (ADR-058,
+<a href="../features/chat-connectors.html">features/chat-connectors.md</a>). Only listed connectors exist. A key holder cannot
+add an address. The Go gateway reads the file once at start-up (<code>connectors.go</code>). A file that is missing, larger than
+256 KiB, not valid, or that has an unknown key stops start-up (fail closed).</p>
+<p><strong>Where it lives:</strong> any path the gateway user can read, named by <code>GATEWAY_CONNECTORS_FILE</code>. Keep it under change
+control with the rest of the gateway configuration.</p>
+<h2 id="format">Format</h2>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;connectors&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;github&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;GitHub&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;mcp_url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://api.githubcopilot.com/mcp/readonly&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;client_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;OAuth app client id&gt;&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;client_secret_file&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/run/secrets/github-oauth-secret&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;scopes&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;&lt;scope from the service&#x27;s docs&gt;&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;tools&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;get_issue&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;list_issues&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;get_pull_request&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;read_tools&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;get_issue&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;list_issues&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;get_pull_request&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;read_only&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;max_result_bytes&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">65536</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Required</th>
+<th>Rules</th>
+<th>Meaning and security impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>yes</td>
+<td><code>[a-z][a-z0-9-]{1,31}</code>, unique</td>
+<td>Name in routes and tool names (<code>&lt;id&gt;__&lt;tool&gt;</code>, <code>-</code> as <code>_</code>)</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>yes</td>
+<td>1-64 characters, no control characters</td>
+<td>Shown to people</td>
+</tr>
+<tr>
+<td><code>mcp_url</code></td>
+<td>string</td>
+<td>yes</td>
+<td><code>https://</code>, public host, no user info or fragment, at most 2048 bytes</td>
+<td>The MCP server and the OAuth resource (RFC 8707): tokens are asked for this address only. The resolved address is checked again at connect time (CWE-918)</td>
+</tr>
+<tr>
+<td><code>client_id</code></td>
+<td>string</td>
+<td>one of the two</td>
+<td>at most 256 visible characters</td>
+<td>A client registered with the service</td>
+</tr>
+<tr>
+<td><code>client_id_metadata_url</code></td>
+<td>string</td>
+<td>one of the two</td>
+<td><code>https://</code> with a path</td>
+<td>This gateway's Client ID Metadata Document; used instead of <code>client_id</code> when the service supports it</td>
+</tr>
+<tr>
+<td><code>client_secret_file</code></td>
+<td>path</td>
+<td>no</td>
+<td>a file of at most 4 KiB</td>
+<td>For services that need a confidential client. <strong>Security:</strong> a file, never in this JSON; owner-only (CWE-798)</td>
+</tr>
+<tr>
+<td><code>scopes</code></td>
+<td>list</td>
+<td>no</td>
+<td>at most 32 OAuth scope tokens</td>
+<td>The most a sign-in may ask for. The request asks only for the overlap with what the server names (least privilege, NIST AC-6)</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td>list</td>
+<td>no</td>
+<td>at most 128 unique names</td>
+<td>Tools offered in agent runs (CN2), named <code>&lt;id&gt;__&lt;tool&gt;</code> for the model. Empty = none. Tools the service does not offer are skipped</td>
+</tr>
+<tr>
+<td><code>read_tools</code></td>
+<td>list</td>
+<td>no</td>
+<td>each must be in <code>tools</code></td>
+<td>Tools the operator classes as read-only. A tool counts as read only when it is listed here <strong>and</strong> the server marks it <code>readOnlyHint</code>; reads may skip a repeated approval (<code>reads_once</code>), writes never do</td>
+</tr>
+<tr>
+<td><code>read_only</code></td>
+<td>bool</td>
+<td>no (default <code>true</code>)</td>
+<td></td>
+<td>When true, only <code>read_tools</code> are offered</td>
+</tr>
+<tr>
+<td><code>max_result_bytes</code></td>
+<td>int</td>
+<td>no (default 65536)</td>
+<td>1024 to 1048576</td>
+<td>Most bytes of one tool result passed on (CWE-400). In agent runs at most 40 KiB per call reach the model</td>
+</tr>
+</tbody>
+</table></div>
+<p>The ids <code>settings</code> and <code>oauth</code> are reserved (route words of <code>/v1/connectors/...</code>) and refused at start-up.</p>
+<h2 id="entries">Entries</h2>
+<p>The project ships one example, <code>deploy/connectors/github.example.json</code> (CN3). It is not read by default: copy it,
+put your own client id in it and point <code>GATEWAY_CONNECTORS_FILE</code> at the copy. Each operator adds their own entries and
+records the reason and date for each one in their own change log.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Entry / value</th>
+<th>Why it is there</th>
+<th>Requested by, date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id: github</code></td>
+<td>First connector of ADR-058 (choice C1: GitHub first)</td>
+<td>Maintainer, 2026-12-07</td>
+</tr>
+<tr>
+<td><code>mcp_url: https://api.githubcopilot.com/mcp/readonly</code></td>
+<td>GitHub's remote MCP server in read-only mode: the server itself offers no write tools, in addition to the gateway's <code>read_only</code>. Its RFC 9728 metadata names this exact address as the resource (checked 2026-12-07)</td>
+<td>Gateway design (defence in depth), 2026-12-07</td>
+</tr>
+<tr>
+<td><code>client_secret_file</code></td>
+<td>GitHub OAuth apps need the client secret at the token endpoint, with PKCE on top</td>
+<td>GitHub OAuth app rules, 2026-12-07</td>
+</tr>
+<tr>
+<td><code>scopes: repo, read:org</code></td>
+<td><code>repo</code> is the only GitHub scope that lets a token read private repositories; <code>read:org</code> lists organisation repositories. GitHub has no read-only scope for private repositories, so the read-only address and <code>read_only</code> are what keep it read-only (see risks)</td>
+<td>ADR-058 C1, 2026-12-07</td>
+</tr>
+<tr>
+<td><code>tools</code> / <code>read_tools</code></td>
+<td>The read tools of GitHub's <code>repos</code>, <code>issues</code> and <code>pull_requests</code> toolsets (names of github-mcp-server v2, where <code>issue_read</code> and <code>pull_request_read</code> group several reads)</td>
+<td>ADR-058 s2.7, 2026-12-07</td>
+</tr>
+<tr>
+<td><code>read_only: true</code></td>
+<td>Only read tools are offered (C3 writes come later)</td>
+<td>ADR-058, 2026-12-07</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="github-setup">GitHub setup</h3>
+<ol>
+<li>On GitHub: <strong>Settings &gt; Developer settings &gt; OAuth Apps &gt; New OAuth App</strong>. Homepage: your gateway's address.
+Authorization callback URL: exactly <code>GATEWAY_CONNECTOR_CALLBACK_URL</code>
+(<code>https://&lt;your gateway&gt;/v1/connectors/oauth/callback</code>).</li>
+<li>Copy the client id into the file. Generate a client secret and write it to the <code>client_secret_file</code> path,
+owner-only (<code>umask 077</code>), readable by the gateway user only. Never put it in the JSON.</li>
+<li>Start the gateway with <code>GATEWAY_CONNECTORS=all</code> (or <code>admin</code>) and the other connector settings
+(<a href="../features/chat-connectors.html#4-how-to-use-it">features/chat-connectors.md</a>).</li>
+<li>As a key holder: <code>POST /v1/connectors/github/connect</code>, open <code>authorize_url</code>, agree. Then
+<code>GET /v1/connectors/github/tools</code> shows the tools a run gets.</li>
+</ol>
+<p>GitHub's authorization server publishes RFC 8414 metadata at
+<code>https://github.com/.well-known/oauth-authorization-server/login/oauth</code> (issuer <code>https://github.com/login/oauth</code>,
+PKCE S256, <code>iss</code> in responses; public preview). It names no token auth methods, so the gateway uses
+<code>client_secret_basic</code> (the RFC 8414 default), and no revocation endpoint, so <strong>Disconnect deletes the token here
+only</strong>: revoke it at GitHub under <strong>Settings &gt; Applications &gt; Authorized OAuth Apps</strong> as well.</p>
+<h2 id="changing-it-safely">Changing it safely</h2>
+<ul>
+<li>Add an entry only for a service you trust with your users' data. Check the scopes in the service's own docs.</li>
+<li>Prefer <code>read_only: true</code> and a short <code>tools</code> list. Writes come in a later phase.</li>
+<li>Restart the gateway after a change. Removing an entry stops new sign-ins and calls at once. Stored sign-ins of a
+removed entry stay sealed in the store until the key holder disconnects or the store is cleared.</li>
+<li>Approver: the gateway operator.</li>
+</ul>
+<h2 id="risks-of-misconfiguring-it">Risks of misconfiguring it</h2>
+<ul>
+<li>
+<p>GitHub: the <code>repo</code> scope lets the token itself write to every repository the person can write to. The gateway
+only uses it against the read-only MCP address with read tools, but a stolen token is not limited that way
+(accepted risk, mitigated by sealing, revoke at GitHub, and connectors off by default). A GitHub App with
+fine-grained, read-only permissions would narrow this and is a later option.</p>
+</li>
+<li>
+<p>Broad scopes give every signed-in key more access at the service than needed.</p>
+</li>
+<li>
+<p>A <code>mcp_url</code> you do not control may log what users send to it.</p>
+</li>
+<li>
+<p>Listing a service that does not support PKCE S256 makes every sign-in fail. The gateway refuses it: this is by
+design.</p>
+</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/files/connectors.md"><code>docs/files/connectors.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/files/branding-assets.html"><span>Previous</span>Branding assets</a><a class="pager-next" href="../../reference/files/context-pool-files.html"><span>Next</span>Context pool files (GATEWAYWORKSPACEDIR/context-pool/)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#format">Format</a></li><li class="toc-l2"><a href="#entries">Entries</a></li><li class="toc-l3"><a href="#github-setup">GitHub setup</a></li><li class="toc-l2"><a href="#changing-it-safely">Changing it safely</a></li><li class="toc-l2"><a href="#risks-of-misconfiguring-it">Risks of misconfiguring it</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

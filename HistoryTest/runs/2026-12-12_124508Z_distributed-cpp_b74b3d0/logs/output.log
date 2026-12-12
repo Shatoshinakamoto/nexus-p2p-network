@@ -1,0 +1,33 @@
+[ 98%] Built target fuzz_decompress
+[100%] Linking CXX executable fuzz_text
+[100%] Built target fuzz_text
+      Start  9: smoke_two_stage
+ 9/21 Test  #9: smoke_two_stage ..................   Passed    0.00 sec
+      Start 10: mtls_loopback
+10/21 Test #10: mtls_loopback ....................   Passed    4.51 sec
+      Start 11: stage_worker_usage
+11/21 Test #11: stage_worker_usage ...............   Passed    0.00 sec
+      Start 12: stage_head_usage
+12/21 Test #12: stage_head_usage .................   Passed    0.00 sec
+      Start 13: stage_head_no_argv_prompt
+13/21 Test #13: stage_head_no_argv_prompt ........   Passed    0.00 sec
+      Start 14: stage_worker_print_public_key
+14/21 Test #14: stage_worker_print_public_key ....   Passed    0.03 sec
+      Start 15: interop_python
+15/21 Test #15: interop_python ...................   Passed    0.05 sec
+      Start 16: fuzz_plan
+16/21 Test #16: fuzz_plan ........................   Passed    0.02 sec
+      Start 17: fuzz_frame
+17/21 Test #17: fuzz_frame .......................   Passed    0.02 sec
+      Start 18: fuzz_messages
+18/21 Test #18: fuzz_messages ....................   Passed    0.01 sec
+      Start 19: fuzz_gguf
+19/21 Test #19: fuzz_gguf ........................   Passed    2.55 sec
+      Start 20: fuzz_decompress
+20/21 Test #20: fuzz_decompress ..................   Passed    0.77 sec
+      Start 21: fuzz_text
+21/21 Test #21: fuzz_text ........................   Passed    0.66 sec
+
+100% tests passed, 0 tests failed out of 21
+
+Total Test time (real) =  46.85 sec

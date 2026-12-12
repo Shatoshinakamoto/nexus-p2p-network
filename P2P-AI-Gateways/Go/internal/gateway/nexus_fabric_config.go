@@ -99,6 +99,26 @@ type FabricConfig struct {
 	// NxmPlans (off|on, default off; GATEWAY_NXM_PLANS): POST /v1/admin/plans/auto builds and signs a
 	// P2PGPU-PLAN-V1 plan from the .nxm slices attached nodes advertise (nxm_plans.go). Off: 404.
 	NxmPlans string
+	// EmbodiedCommons (off|on, default off; GATEWAY_EMBODIED_COMMONS): EMB-40..42 skill and atlas commons,
+	// /v1/embodied/* (embodied_commons.go). Off: the routes answer 404. EmbodiedCommonsDir
+	// (GATEWAY_EMBODIED_COMMONS_DIR, optional): keep packs and votes on disk, owner-only; empty = memory only.
+	// EmbodiedWarnK (GATEWAY_EMBODIED_WARN_K, default 5, 3-1000): distinct reporters before a warning is listed.
+	EmbodiedCommons    string
+	EmbodiedCommonsDir string
+	EmbodiedWarnK      int
+	// EmbodiedHands (off|on, default off; GATEWAY_EMBODIED_HANDS): EMB-43/ENW-2 remote hands relay and body
+	// directory, /v1/embodied/hands*, /v1/embodied/bodies (embodied_hands.go). Off: the routes answer 404.
+	EmbodiedHands string
+	// EmbodiedReceiptLogKeys (GATEWAY_EMBODIED_RECEIPT_LOG_KEYS, optional): 1-8 pinned 64-hex Ed25519 keys of the
+	// receipt transparency log (EMB-46). Remote-hands reputation counts a task only after its receipt is proven to be
+	// in a tree signed by one of them (ENW-13, embodied_trust.go). Empty: no proof can be attached, scores stay 0.
+	EmbodiedReceiptLogKeys string
+	// EmbodiedFederation (off|share|accept|both, default off; GATEWAY_EMBODIED_FEDERATION): ENW-1 member side of commons
+	// federation: share sends this gateway's own pack heads to the hub, accept stores heads other members shared
+	// (GET /v1/embodied/federated). Needs GATEWAY_EMBODIED_COMMONS=on. EmbodiedFederationHub (off|on;
+	// GATEWAY_EMBODIED_FEDERATION_HUB): the hub relays heads (POST /v1/member/embodied). embodied_federation.go.
+	EmbodiedFederation    string
+	EmbodiedFederationHub string
 	// NexusCouncil (off|on, default off; GATEWAY_NEXUS_COUNCIL): ADR-038 E9c network councils, POST /v1/nexus/council
 	// (nexus_council.go). Off: the route answers 404.
 	NexusCouncil string
@@ -182,6 +202,13 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.NexusSweep = strings.ToLower(strings.TrimSpace(g("NEXUS_SWEEP", "off")))
 	f.ToolShares = strings.ToLower(strings.TrimSpace(g("TOOL_SHARES", "off")))
 	f.NxmPlans = strings.ToLower(strings.TrimSpace(g("NXM_PLANS", "off")))
+	f.EmbodiedCommons = strings.ToLower(strings.TrimSpace(g("EMBODIED_COMMONS", "off")))
+	f.EmbodiedCommonsDir = strings.TrimSpace(g("EMBODIED_COMMONS_DIR", ""))
+	f.EmbodiedWarnK = intv("EMBODIED_WARN_K", 5)
+	f.EmbodiedHands = strings.ToLower(strings.TrimSpace(g("EMBODIED_HANDS", "off")))
+	f.EmbodiedReceiptLogKeys = strings.TrimSpace(g("EMBODIED_RECEIPT_LOG_KEYS", ""))
+	f.EmbodiedFederation = strings.ToLower(strings.TrimSpace(g("EMBODIED_FEDERATION", "off")))
+	f.EmbodiedFederationHub = strings.ToLower(strings.TrimSpace(g("EMBODIED_FEDERATION_HUB", "off")))
 	f.NexusCouncil = strings.ToLower(strings.TrimSpace(g("NEXUS_COUNCIL", "off")))
 	f.NexusSwarm = strings.ToLower(strings.TrimSpace(g("NEXUS_SWARM", "off")))
 	f.NexusTrainingGrants = strings.ToLower(strings.TrimSpace(g("NEXUS_TRAINING_GRANTS", "off")))
@@ -281,11 +308,33 @@ func (f FabricConfig) validate() error {
 		// SECURITY: fail closed at start on an unknown word (CWE-20).
 		return errors.New("GATEWAY_TOOL_SHARES must be off or on")
 	}
+	switch f.EmbodiedCommons {
+	case "", "off", "on":
+	default:
+		// SECURITY: fail closed at start on an unknown word (CWE-20).
+		return errors.New("GATEWAY_EMBODIED_COMMONS must be off or on")
+	}
+	// SECURITY: a warning below 3 reporters could single one out (k-anonymity, CWE-359).
+	if f.EmbodiedCommons == "on" && (f.EmbodiedWarnK < 3 || f.EmbodiedWarnK > 1000) {
+		return errors.New("GATEWAY_EMBODIED_WARN_K must be 3-1000")
+	}
+	switch f.EmbodiedHands {
+	case "", "off", "on":
+	default:
+		// SECURITY: fail closed at start on an unknown word (CWE-20).
+		return errors.New("GATEWAY_EMBODIED_HANDS must be off or on")
+	}
 	switch f.NxmPlans {
 	case "", "off", "on":
 	default:
 		// SECURITY: fail closed at start on an unknown word (CWE-20).
 		return errors.New("GATEWAY_NXM_PLANS must be off or on")
+	}
+	if err := f.validateEmbodiedFed(); err != nil {
+		return err
+	}
+	if err := f.validateEmbodiedTrust(); err != nil {
+		return err
 	}
 	if err := f.validateFitCardKeys(); err != nil {
 		return err

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ac1b82d2ac120dddfa34b435f9edc519b2e095e509ecefc1171bf1eea7de584e",
+   "size": 1347
+  },
+  "command.txt": {
+   "sha256": "e59dc867174274c1934df9a14278784bb3bfc48e4260559d56c3526ee98b359c",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "3e586e4d8fc1c977e4496c1057120077d1c701cdf0a689b7d6392b1487e4a50f",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "15fc0487429b1cc804d2bfcaa3837741cac4b7cc9878709ec754013fe2ff555e",
+   "size": 1276
+  },
+  "results/summary.txt": {
+   "sha256": "075afff68d60351c1e8b7a9057b7c7e7a9522983e074bf9a99566d821c7b2edd",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9dba99ef35d09da054f637c2a246c30aa09b1bb510ce299c80641d9f8ee7cfce",
+  "run_id": "2026-12-12_142220Z_distributed-cpp-sanitizers_a0e1f03"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "fc02f967ca19f470f1a0cea55f9704e51cbe23e2",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:27:58Z",
+  "dirty": false,
+  "duration_s": 183.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_142758Z_gateway_fc02f96",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway full suite after merging main into batch 4",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

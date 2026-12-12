@@ -217,6 +217,9 @@ func (g *Gateway) handleReachStats(w http.ResponseWriter, r *http.Request) *apiE
 		return newErr(405, "method not allowed", "method_not_allowed")
 	}
 	out := Map{"relay_offer": nil, "rendezvous": nil}
+	// PRC-B-38: the effective reach mode and the setting NAMES it turned off (never their values, CWE-200).
+	out["mode"] = orDefault(g.Cfg.ReachMode, reachModeAuto)
+	out["mode_off"] = append([]string{}, g.Cfg.ReachModeOff...)
 	if g.reachStats != nil {
 		g.reachStats.mu.Lock()
 		out["since"] = g.reachStats.since.UTC().Format(time.RFC3339)

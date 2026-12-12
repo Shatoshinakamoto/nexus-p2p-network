@@ -14,7 +14,7 @@ fn run() -> i32 {
         return 0;
     }
     let mut cfg_path: Option<String> = None;
-    let (mut once, mut caps, mut disc) = (false, false, false);
+    let (mut once, mut caps, mut disc, mut log_json) = (false, false, false, false);
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -25,26 +25,32 @@ fn run() -> i32 {
             "--once" => once = true,
             "--print-capabilities" => caps = true,
             "--discover" => disc = true,
+            "--log-json" => log_json = true,
             _ => {
-                eprintln!(
-                    "usage: p2pnode --config <file> [--once] [--print-capabilities] [--discover] [--version]"
+                p2pnode::elog!(
+                    "usage: p2pnode --config <file> [--once] [--print-capabilities] [--discover] [--log-json] [--version]"
                 );
                 return 2;
             }
         }
         i += 1;
     }
+    // SECURITY: JSON mode escapes control characters in every log line (CWE-117).
+    p2pnode::logjson::set_json(p2pnode::logjson::wanted(
+        log_json,
+        std::env::var("P2P_NODE_LOG_JSON").ok().as_deref(),
+    ));
     let mut cfg = match config::load(cfg_path.as_deref()) {
         Ok(c) => c,
         Err(e) => {
-            eprintln!("config error: {e}");
+            p2pnode::elog!("config error: {e}");
             return 2;
         }
     };
     if disc {
         // Suggest mode only: list, never connect (docs/features/node-discovery.md).
         if cfg.discovery.mode != "suggest" && cfg.discovery.mode != "auto" {
-            eprintln!("discovery is off: set \"discovery\": \"suggest\" and \"discovery_directories\" in the config");
+            p2pnode::elog!("discovery is off: set \"discovery\": \"suggest\" and \"discovery_directories\" in the config");
             return 2;
         }
         let now = std::time::SystemTime::now()
@@ -71,7 +77,7 @@ fn run() -> i32 {
         let node = match Node::new(cfg.clone()) {
             Ok(n) => Arc::new(n),
             Err(e) => {
-                eprintln!("init error: {e}");
+                p2pnode::elog!("init error: {e}");
                 return 2;
             }
         };
@@ -112,7 +118,7 @@ fn run() -> i32 {
                         if let Ok((p, true)) =
                             p2pnode::discovery::reselect_auto(&dcfg, &cur, now_secs(), &fetch)
                         {
-                            eprintln!(
+                            p2pnode::elog!(
                                 "discovery auto: switching to gateway {} ({:.0} ms)",
                                 p.gateway_id, p.median_ms
                             );
@@ -157,7 +163,7 @@ fn pick_gateway(base: &config::Config, cfg: &mut config::Config) -> String {
     loop {
         match p2pnode::discovery::resolve_auto(&base.discovery, now_secs(), &fetch) {
             Ok(p) => {
-                eprintln!(
+                p2pnode::elog!(
                     "discovery auto: gateway {} ({:.0} ms)",
                     p.gateway_id, p.median_ms
                 );
@@ -168,7 +174,7 @@ fn pick_gateway(base: &config::Config, cfg: &mut config::Config) -> String {
                 return p.gateway_id;
             }
             Err(e) => {
-                eprintln!("discovery auto: {e}; retrying in {wait} s");
+                p2pnode::elog!("discovery auto: {e}; retrying in {wait} s");
                 std::thread::sleep(std::time::Duration::from_secs(wait));
                 wait = (wait * 2).min(300);
             }

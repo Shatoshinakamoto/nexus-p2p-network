@@ -7,7 +7,7 @@ description: Complete HTTP API reference extracted directly from the P2P-AI Go s
 Every route listed across this section is extracted straight from the canonical Go routers in `P2P-AI-Gateways/Go` at build time: **{{routes.gateway}}** Go Gateway routes, **{{routes.accounts}}** Universal Accounts routes (`p2p-accounts`), and **{{routes.federation}}** Federation Hub routes at commit `{{build.commit}}`.
 
 :::plain In plain English
-An HTTP API is the contract your apps, browsers, SDKs, and curl scripts use to talk to P2P-AI. Point any OpenAI library at `http://127.0.0.1:8080/v1` or any Ollama tool at `http://127.0.0.1:8080`, authenticate with a least-privilege Bearer API key (or a 5-minute Universal Accounts JWT), and the Go gateway handles trust checks, quotas, VRAM scheduling, and signed node dispatch automatically.
+An HTTP API is the contract your apps, browsers, SDKs, and curl scripts use to talk to NEXUS P2P Network. Point any OpenAI library at `http://127.0.0.1:8080/v1` or any Ollama tool at `http://127.0.0.1:8080`, authenticate with a least-privilege Bearer API key (or a 5-minute Universal Accounts JWT), and the Go gateway handles trust checks, quotas, VRAM scheduling, and signed node dispatch automatically.
 :::
 
 ## Services extracted from the Go source

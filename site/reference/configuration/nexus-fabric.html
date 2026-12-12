@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gateway settings: engine routing and automatic clusters (GATEWAYENGINEROUTING, GATEWAYAUTOCLUSTERS, GATEWAYCLUSTER) · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>Gateway settings: engine routing and automatic clusters (GATEWAYENGINEROUTING, GATEWAYAUTOCLUSTERS, GATEWAYCLUSTER) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="Gateway settings: engine routing and automatic clusters (GATEWAYENGINEROUTING, GATEWAYAUTOCLUSTERS, GATEWAYCLUSTER)">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<details class="side-group" open><summary>Configuration <span class="count">32</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/nexus-fabric.html" aria-current="page">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<details class="side-group" open><summary>Configuration <span class="count">34</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/model-licenses.html">deploy/model-licenses.json</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/gateway-routing-setup.html">Gateway routing setup file (GATEWAYROUTINGSETUPFILE)</a></li><li><a href="../../reference/configuration/nexus-fabric.html" aria-current="page">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -70,9 +71,9 @@ these is a secret). Read once at start-up; change them by restarting the gateway
 <td><code>GATEWAY_ENGINE_ROUTING</code></td>
 <td>word</td>
 <td><code>off</code></td>
-<td><code>off</code>, <code>auto</code></td>
+<td><code>off</code>, <code>auto</code>, <code>shadow</code></td>
 <td>no</td>
-<td><code>auto</code> turns on the heavy/light classifier and the <code>X-P2P-Engine-Policy</code> and <code>X-P2P-Route</code> request headers</td>
+<td><code>auto</code> turns on the heavy/light classifier and the <code>X-P2P-Engine-Policy</code> and <code>X-P2P-Route</code> request headers; <code>shadow</code> (NR-14) routes as <code>off</code> and records what <code>auto</code> would do (<a href="../features/engine-routing-shadow-and-replay.html">shadow and replay</a>)</td>
 <td>Only reorders/narrows planned nodes (NIST AC-4). <code>off</code> until EV-1 trace tuning; then <code>auto</code></td>
 </tr>
 <tr>
@@ -165,6 +166,285 @@ these is a secret). Read once at start-up; change them by restarting the gateway
 <td>How often uneven shards are evened out (one idle move per pool)</td>
 <td>Busy nodes never move</td>
 </tr>
+<tr>
+<td><code>GATEWAY_FABRIC_INVENTORY_SYNC</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>NR-11: send federation capacity records as an inventory digest while unchanged (both hub and member must be on; <a href="../features/sync-fabric.html">sync fabric</a>)</td>
+<td>The hub recomputes every root and reuses only data it validated in the same session (CWE-345)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_FABRIC_BOARDS</code></td>
+<td>off|local|shared</td>
+<td>off</td>
+<td>off, local, shared</td>
+<td>no</td>
+<td>NR-11: CRDT task boards for admins (<code>local</code>); <code>shared</code> also syncs boards an admin shared over the federation link (hub and member must both be <code>shared</code>; <a href="../features/sync-fabric.html">sync fabric</a>)</td>
+<td>Per-board opt-in; trusted members only; signed, sequenced, capped (NIST AC-4, CWE-345, CWE-400). Secure default: off, or local unless two Dev-Orchestrators must share work</td>
+</tr>
+<tr>
+<td><code>GATEWAY_FABRIC_BOARDS_FILE</code></td>
+<td>path</td>
+<td>(empty)</td>
+<td>writable file path</td>
+<td>no</td>
+<td>Keeps boards across restarts (mode 0600, atomic replace); empty keeps them in memory</td>
+<td>Holds work plans: protect like other gateway state; a corrupt file fails closed (503)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ENGINE_SHADOW_FILE</code></td>
+<td>path</td>
+<td>(empty)</td>
+<td>writable file path</td>
+<td>no</td>
+<td>With <code>shadow</code>: JSONL trace of request features for <code>engine-replay</code></td>
+<td>Counts only (no text or ids), 0600, append-only, stops at 64 MiB (CWE-532, CWE-400)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_FIT_ROUTING</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>NR-15: order each tier by predicted completion time from node fit cards and the gateway's own per-model measurements (<a href="../features/fit-card-routing.html">fit-card routing</a>)</td>
+<td>Reorders inside a tier only after trust/licence filters; overstated cards discounted by measurement (NIST AC-4, CWE-345)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_FIT_CARD_KEYS</code></td>
+<td>string</td>
+<td>empty</td>
+<td>1-32 comma-separated 64-hex Ed25519 public keys</td>
+<td>no</td>
+<td>NR-15: signers whose <code>nexus-fit-card-v1</code> measured cards replace a node's own claim (<a href="../features/fit-card-routing.html">fit-card routing</a>); empty = signed cards ignored; a bad value stops the start</td>
+<td>Pin only keys you trust to measure honestly (NIST AC-3, SI-7); a card still only reorders inside a tier</td>
+</tr>
+<tr>
+<td><code>GATEWAY_FIT_CARD_MODEL_MATCH</code></td>
+<td>off|report|require</td>
+<td>report</td>
+<td>off, report, require</td>
+<td>no</td>
+<td>NR-15: compare a signed card's <code>model_sha256</code> with the node's reported digest; <code>require</code> applies only matching cards</td>
+<td><code>require</code> is the strict choice for NEXUS native-lane fleets (CWE-345); Ollama digests never match, so keep <code>report</code> there</td>
+</tr>
+<tr>
+<td><code>GATEWAY_AGENT_GUARDRAIL</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>Run-level agent guardrail for agent runs: budgets, approval threshold, host scope, hash-chained <code>tool.guard</code> decisions (<a href="../features/agent-guardrail.html">agent guardrail</a>)</td>
+<td><code>on</code> recommended for shared gateways (NIST AC-3, AU-10)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_TOOL_SHARES</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>N6 tool shares: <code>/v1/tool-shares</code> routes and the <code>peer</code> run tool kind (<a href="../features/tool-shares.html">tool shares</a>)</td>
+<td>Off unless members should lend local tools; shared write tools still need approvals (NIST CM-7, AC-3)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_NXM_PLANS</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td><code>POST /v1/admin/plans/auto</code>: sign a layer-split plan from nodes' advertised <code>.nxm</code> slices; needs <code>GATEWAY_PLAN_KEY_FILE</code> (<a href="../features/nxm-auto-plans.html">nxm auto plans</a>)</td>
+<td>Admin only; claims only pick peers, workers verify the plan (CM-7, AC-6)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_AGENT_GUARDRAIL_MAX_TURNS</code></td>
+<td>int</td>
+<td>0 (= 100)</td>
+<td>1..100000</td>
+<td>no</td>
+<td>Tool calls proposed per run, refused ones included</td>
+<td>Bounds probing (SC-5, CWE-400)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_AGENT_GUARDRAIL_MAX_TOKENS</code></td>
+<td>int</td>
+<td>0 (= 1000000)</td>
+<td>1..1000000000</td>
+<td>no</td>
+<td>Estimated tokens the model sends to tools per run</td>
+<td>CWE-770</td>
+</tr>
+<tr>
+<td><code>GATEWAY_AGENT_GUARDRAIL_MAX_SIDE_EFFECTS</code></td>
+<td>int</td>
+<td>0 (= 20)</td>
+<td>-1 (none) or 1..100000</td>
+<td>no</td>
+<td>Calls that change files, run code or write remotely, per run</td>
+<td>-1 makes every run read-only</td>
+</tr>
+<tr>
+<td><code>GATEWAY_AGENT_GUARDRAIL_APPROVAL_AT</code></td>
+<td>readonly|write|destructive</td>
+<td>destructive</td>
+<td>the three levels</td>
+<td>no</td>
+<td>Calls at or above this level wait for the run owner's approval</td>
+<td><code>write</code> is the strict choice (OWASP LLM06)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_AGENT_GUARDRAIL_HOSTS</code></td>
+<td>string</td>
+<td>empty</td>
+<td>up to 256 comma-separated host names or <code>*.suffix</code> (no IPs)</td>
+<td>no</td>
+<td>Set: internet tools may reach only these hosts, 8 requests burst then 1/s per host</td>
+<td>Deny-by-default egress (CWE-918)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_PHASE_ROUTING</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>P11-5 / P11-7: order each tier by the nodes' owner-declared hints, <code>power_mode</code> eco and <code>draftless_spec</code> (<a href="../features/phase-routing.html">phase routing</a>)</td>
+<td>Reorders inside a tier only, after trust/licence filters; hints grant nothing (NIST AC-4)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ROUTING_PROFILES</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>NR-13 RS-2d: admin routes that check and store routing studio presets (<a href="../features/routing-presets-endpoint.html">routing presets</a>)</td>
+<td>Admin-only; storing grants and changes nothing; closed shape, 32 presets, 16 KiB each (CWE-20, CWE-770). No admin scopes yet</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ROUTING_PROFILES_FILE</code></td>
+<td>path</td>
+<td>empty (memory only)</td>
+<td>a writable path</td>
+<td>no</td>
+<td>Keeps stored presets across restarts</td>
+<td>Written 0600 and atomically; an unreadable file fails closed (503) and is never overwritten (CWE-732)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ROUTING_SETUP_FILE</code></td>
+<td>path</td>
+<td>(empty)</td>
+<td>a writable path</td>
+<td>no</td>
+<td>ADR-039 M9/M10 routing setup: combos, <code>combo:auto</code>, decision model, NEXUS inject relay (<a href="../features/gateway-routing-setup.html">routing setup</a>, <a href="gateway-routing-setup.html">file keys</a>)</td>
+<td>A broken file stops start-up; PUT writes 0600 atomically; combos only narrow routing (NIST AC-4, CWE-732)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ADMIN_SCOPES</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>NR-13 RS-2a: keys with role <code>admin_observe</code> (read-only admin views) or <code>admin_propose</code> (plus dry runs) work (<a href="../features/admin-scopes.html">admin scopes</a>)</td>
+<td>Least privilege for dashboards and the studio; deny-by-default allow-list checked in auth (NIST AC-6, CWE-269). Off: such keys are refused everywhere</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MASTER_GRANTS</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>NR-13 RS-2b: the owner's opt-in to master-signed <code>observe</code> / <code>propose</code> grants (<a href="../features/master-scope-grants.html">master scope grants</a>); needs <code>GATEWAY_ADMIN_SCOPES=on</code></td>
+<td>The master can read and dry-run only, never apply (NIST AC-6)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MASTER_GRANT_KEYS</code></td>
+<td>1-2 × 64 hex</td>
+<td>empty</td>
+<td>Ed25519 public keys</td>
+<td>with grants on</td>
+<td>Pinned keys that may sign grants; separate from <code>GATEWAY_MASTER_HUB_KEYS</code></td>
+<td>Key separation (NIST SP 800-57); a wrong key here gives that key observe access</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MASTER_GRANTS_REVOKED</code></td>
+<td>comma list</td>
+<td>empty</td>
+<td><code>g-&lt;16 hex&gt;</code> ids</td>
+<td>no</td>
+<td>Grants this gateway refuses</td>
+<td>Owner-side revocation that survives restarts</td>
+</tr>
+<tr>
+<td><code>GATEWAY_FOREMAN</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>NR-10: run grants for tools nodes that run agent loops themselves (<a href="../features/foreman-run-grants.html">foreman run grants</a>)</td>
+<td>Grants are bound to one node, budgeted and revocable; calls use the owner's trust and quota (NIST AC-4, AC-6)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_COORD_QUEUES</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>CWF-11: shared-resource queues (PC, GPU) with leases and long-poll waits; foreman grants may be tied to a held ticket (<a href="../features/coordinator-queues.html">coordinator queues</a>)</td>
+<td>Admin-only resources, owner-only tickets, bounded state, in memory (NIST AC-3, CWE-639, CWE-770); secure default off</td>
+</tr>
+<tr>
+<td><code>GATEWAY_COORD_QUEUES_FILE</code></td>
+<td>path</td>
+<td>empty</td>
+<td>absolute path</td>
+<td>no</td>
+<td>CWF-16: keep coordinator resources and live tickets across restarts (<a href="../features/coordinator-queues.html">coordinator queues</a>)</td>
+<td>Owner-only atomic writes; key ids only, never secrets; fail closed (503, file untouched) on any bad value, a link or &gt;4 MiB (CWE-636, CWE-59, CWE-312). Put it on a private directory</td>
+</tr>
+<tr>
+<td><code>GATEWAY_NEXUS_SWEEP</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>ADR-038 E9a: <code>POST /v1/nexus/sweep</code> sweep jobs over large texts (<a href="../features/nexus-sweep-jobs.html">sweep jobs</a>)</td>
+<td>Off = route 404 (NIST CM-7). On: any key may sweep models it is allowed to use, at its trust level; every call is rate-limited, metered and quota-checked (OWASP API4, CWE-770)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_NEXUS_COUNCIL</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>ADR-038 E9c: <code>POST /v1/nexus/council</code> councils with NEXUS quorum rules (<a href="../features/nexus-councils.html">councils</a>)</td>
+<td>Off = route 404 (NIST CM-7). On: any key may run councils over models it is allowed to use, at its trust level; at most 18 calls each, every call rate-limited, metered and quota-checked (OWASP API4, CWE-770)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_NEXUS_SWARM</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>ADR-038 E10: <code>POST /v1/nexus/swarm</code> sliced inference across attached nodes that share a NEXUS swarm, under gateway-signed grants (<a href="../features/nexus-swarm-grants.html">swarm grants</a>)</td>
+<td>Off = route 404 and no grant is ever signed (NIST CM-7). On: grants are single use, 10 minutes, name only the chosen members, are signed with the node-command key under a separate domain (CWE-347) and are revoked after the run; members must meet the key's trust level (NIST AC-4)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_NEXUS_TRAINING_GRANTS</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>ADR-038 E9d: every 12 h, group approved online nodes that train the same base at the same trust level (2-16 per group) and send each group a 24 h training topic grant</td>
+<td>Off = no training grant is signed. Groups never mix trust levels (NIST AC-4); the gateway carries no <code>.nxu</code> bytes (data minimisation)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_COORD_QUEUES_FEDERATION</code></td>
+<td>off|on</td>
+<td>off</td>
+<td>off, on</td>
+<td>no</td>
+<td>CWF-17: on a hub, approved trusted members may join resources created with <code>&quot;shared&quot;: true</code> (hub announces <code>coord_v1</code>); on a member, <code>/v1/coord/hub/...</code> reaches the hub's queues (<a href="../features/coordinator-queues.html">coordinator queues</a>)</td>
+<td>Needs <code>GATEWAY_COORD_QUEUES=on</code>; members act only in their own <code>fm:&lt;member&gt;:</code> namespace; only shared resources; secure default off (NIST AC-3, AC-4; CWE-639)</td>
+</tr>
 </tbody>
 </table></div>
 <p>Size settings are validated only when <code>GATEWAY_AUTO_CLUSTERS</code> is not <code>off</code>.</p>
@@ -195,6 +475,21 @@ from Erlang C on your measured request rate (<code>scripts/capacity_model.py</co
 <td>also <code>until-solved[:TIER,...]</code>, <code>ladder-bounce[:TIER,...]</code> (≤ 8 distinct configured tiers; default all tiers, smallest first)</td>
 <td>The run's current rung tier goes first; 2 failing test results in a row climb one rung; <code>ladder-bounce</code> climbs down after a pass</td>
 </tr>
+<tr>
+<td><code>X-P2P-Route</code> on <code>POST /v1/agent/runs</code> only (P11-4, experimental)</td>
+<td><code>until-solved-index[:TIER,...]</code> (same tier rules)</td>
+<td>After every test result the run moves to the rung with the lowest expected cost per success (Bayesian easy/hard estimate); it may skip rungs while failing and restarts from the cheapest rung after a pass. Built-in priors are illustrative, not fitted to real runs yet</td>
+</tr>
+<tr>
+<td><code>X-P2P-Route</code> on <code>POST /v1/agent/runs</code> only (ADR-052, opt-in)</td>
+<td><code>climb-best[:TIER,...]</code> (same tier rules)</td>
+<td>Each task starts on the rung with the lowest expected climbing cost for its class, from this gateway's own test results (Beta posteriors, illustrative priors); climbs like <code>until-solved</code> (<a href="../features/runtime-routing.html">runtime-routing.md</a> section 2.3)</td>
+</tr>
+<tr>
+<td><code>X-P2P-Task-Class</code> on <code>POST /v1/agent/runs</code> (with <code>climb-best</code>)</td>
+<td><code>code</code>, <code>test</code>, <code>docs</code>, <code>research</code>, <code>tool_call</code>; absent = any</td>
+<td>The class whose counts pick the start rung. Anything else answers 400</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>Annotated example</strong> (safe placeholders, Compose <code>environment:</code> block):</p>
@@ -207,19 +502,20 @@ from Erlang C on your measured request rate (<code>scripts/capacity_model.py</co
   <span class="hljs-attr">GATEWAY_CLUSTER_MAX_SHARDS:</span> <span class="hljs-string">&quot;64&quot;</span>      <span class="hljs-comment"># hard cap per pool/tier/trust class</span></code></pre></div>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/configuration/nexus-fabric.md"><code>docs/configuration/nexus-fabric.md</code></a> in the P2P-AI repository.</p>
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/configuration/desktop-app.html"><span>Previous</span>Desktop app configuration</a><a class="pager-next" href="../../reference/configuration/gateway-sharded-pipelines.html"><span>Next</span>Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></nav>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/configuration/nexus-fabric.md"><code>docs/configuration/nexus-fabric.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/configuration/gateway-routing-setup.html"><span>Previous</span>Gateway routing setup file (GATEWAYROUTINGSETUPFILE)</a><a class="pager-next" href="../../reference/configuration/gateway-sharded-pipelines.html"><span>Next</span>Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></nav>
 </main>
 
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

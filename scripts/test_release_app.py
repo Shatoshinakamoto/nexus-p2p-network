@@ -218,7 +218,7 @@ class ReleaseAppChecks(unittest.TestCase):
         create, upload = calls
         self.assertIn("--draft", create)
         self.assertIn("--verify-tag", create)
-        self.assertIn("Shatoshinakamoto/P2P-AI-IDE", create)
+        self.assertIn("Shatoshinakamoto/nexus-p2p-ide", create)
         self.assertNotIn("--clobber", upload)
 
 

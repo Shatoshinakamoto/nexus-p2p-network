@@ -246,6 +246,14 @@ type planJournalLine struct {
 	IssuedAt  int64    `json:"issued_at_s"`
 	ExpiresAt int64    `json:"expires_at_s"`
 	NonceHex  string   `json:"nonce_hex"`
+	// PRC-A-22 / PRC-B-22: what a re-placement needs. Stages is the layer split that was signed; Trust the
+	// request's required level ("public", "trusted", "private"; "" = a hand-written plan that is not re-placed);
+	// Auto marks a plan the gateway chose itself from attached nodes (only those are re-placed); Supersedes is
+	// the plan id this plan replaced after its lease expired. All omitted in older journal lines.
+	Stages     []PlanStage `json:"stages,omitempty"`
+	Trust      string      `json:"trust,omitempty"`
+	Auto       bool        `json:"auto,omitempty"`
+	Supersedes uint64      `json:"supersedes,omitempty"`
 }
 
 // PlanJournal is an append-only, reloadable record of the plans a gateway has
@@ -318,7 +326,7 @@ func (j *PlanJournal) load() error {
 
 // record appends one plan to the journal, fsyncing before returning (fail closed:
 // if the record cannot be made durable the plan is not reported as issued).
-func (j *PlanJournal) record(p *ExecutionPlan) error {
+func (j *PlanJournal) record(p *ExecutionPlan, meta planMeta) error {
 	if j == nil || j.path == "" {
 		return nil
 	}
@@ -330,7 +338,8 @@ func (j *PlanJournal) record(p *ExecutionPlan) error {
 	}
 	line := planJournalLine{PlanID: p.PlanID, SessionID: p.SessionID, GatewayID: p.GatewayID,
 		ModelName: p.Model.Name, ModelDig: p.Model.Digest, Peers: peers,
-		IssuedAt: p.IssuedAt, ExpiresAt: p.ExpiresAt, NonceHex: hex.EncodeToString(p.Nonce[:])}
+		IssuedAt: p.IssuedAt, ExpiresAt: p.ExpiresAt, NonceHex: hex.EncodeToString(p.Nonce[:]),
+		Stages: append([]PlanStage(nil), p.Stages...), Trust: meta.Trust, Auto: meta.Auto, Supersedes: meta.Supersedes}
 	b, err := json.Marshal(line)
 	if err != nil {
 		return err
@@ -441,6 +450,15 @@ type planRequest struct {
 		LayerEnd    uint32 `json:"layer_end"`
 	} `json:"stages"`
 	TTLSeconds *int64 `json:"ttl_s"`
+	// meta is set by the gateway only (never decoded from the body: json:"-"), see planMeta.
+	meta planMeta `json:"-"`
+}
+
+// planMeta is what the gateway itself knows about a plan request and stores in the journal (plan_place.go).
+type planMeta struct {
+	Trust      string // required trust level name the stages were chosen at; "" = hand-written plan
+	Auto       bool   // the gateway chose the stages (nxm_plans.go)
+	Supersedes uint64 // plan id this one replaces (expired lease re-placed)
 }
 
 // parsePlanRequest decodes body strictly: unknown fields, wrong types, negative or
@@ -510,7 +528,7 @@ func (ps *planSigner) sign(req *planRequest) (*ExecutionPlan, error) {
 	// gateway still knows this lease is live. If journaling is on and the record
 	// cannot be written, fail closed rather than hand out an unrecorded lease.
 	if ps.journal != nil {
-		if err := ps.journal.record(p); err != nil {
+		if err := ps.journal.record(p, req.meta); err != nil {
 			return nil, errPlanInternal
 		}
 	}
@@ -533,10 +551,16 @@ func (ps *planSigner) keyView() Map {
 
 // adminSignPlan serves POST /v1/admin/plans for an authenticated admin (keyID for the log).
 func (g *Gateway) adminSignPlan(body Map, keyID, reqID string) (Map, *apiErr) {
+	return g.adminSignPlanMeta(body, keyID, reqID, planMeta{})
+}
+
+// adminSignPlanMeta is adminSignPlan with the gateway-side journal metadata (plan_place.go).
+func (g *Gateway) adminSignPlanMeta(body Map, keyID, reqID string, meta planMeta) (Map, *apiErr) {
 	req, err := parsePlanRequest(body)
 	if err != nil {
 		return nil, newErr(400, err.Error(), "invalid_request")
 	}
+	req.meta = meta
 	p, err := g.plans.sign(req)
 	if err != nil {
 		if errors.Is(err, errPlanInternal) {

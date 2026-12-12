@@ -128,10 +128,15 @@ func TestOrchSlotBlockOutlivesRestartAndUnblock(t *testing.T) {
 	if err := os.WriteFile(file, []byte(`{"version":1,"blocks":[{"peer_id":"x"}]}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	tmp := t.TempDir()
 	cfg := DefaultConfig()
+	// SECURITY: keep tests isolated from production /data paths so non-root runs work (CWE-276).
+	cfg.AttachmentDir, cfg.WorkspaceDir = filepath.Join(tmp, "attachments"), filepath.Join(tmp, "workspaces")
 	cfg.Role, cfg.OrchSlots, cfg.OrchBlocksFile = roleDevOrchestrator, defaultOrchSlots(), file
-	cfg.NodeListen, cfg.NodeKeyFile = "127.0.0.1:0", filepath.Join(t.TempDir(), "k")
-	if g := New(cfg); g.initErr == nil || !strings.Contains(g.initErr.Error(), "GATEWAY_ORCH_BLOCKS_FILE") {
+	cfg.NodeListen, cfg.NodeKeyFile = "127.0.0.1:0", filepath.Join(tmp, "k")
+	g := New(cfg)
+	t.Cleanup(g.Close)
+	if g.initErr == nil || !strings.Contains(g.initErr.Error(), "GATEWAY_ORCH_BLOCKS_FILE") {
 		t.Fatalf("a bad blocks file did not stop the start: %v", g.initErr)
 	}
 }

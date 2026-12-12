@@ -4,10 +4,10 @@ description: Eight step-by-step follow-along tutorials for P2P-AI — starting t
 ---
 # Interactive Tutorials ({{tutorials.count}} hands-on guides)
 
-Every tutorial below walks through real commands, real HTTP routes, and real security boundaries against a running P2P-AI stack. Check off each numbered step as you go (progress saves locally in your browser), switch between `curl`, JavaScript, Go (`p2pai`), and PowerShell/Bash tabs, and fire requests straight at your local Go Gateway (`http://127.0.0.1:8080`) using the embedded live panels when viewing this site on localhost.
+Every tutorial below walks through real commands, real HTTP routes, and real security boundaries against a running NEXUS P2P Network stack. Check off each numbered step as you go (progress saves locally in your browser), switch between `curl`, JavaScript, Go (`p2pai`), and PowerShell/Bash tabs, and fire requests straight at your local Go Gateway (`http://127.0.0.1:8080`) using the embedded live panels when viewing this site on localhost.
 
 :::plain Before you begin
-If you want the fastest end-to-end proof that P2P-AI works on your computer, start with **Tutorial 1: Run the Segmented P2P Stack** (`python scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang go`). It builds the Go gateway, outbound Go node, provider-local Ollama, and Next.js web app in isolated Docker networks, runs 189 checks, and leaves your host clean.
+If you want the fastest end-to-end proof that NEXUS P2P Network works on your computer, start with **Tutorial 1: Run the Segmented P2P Stack** (`python scripts/p2p.py docker-p2p --model llama3.2:1b --node-lang go`). It builds the Go gateway, outbound Go node, provider-local engine, and Next.js web app in isolated Docker networks, runs 189 checks, and leaves your host clean.
 :::
 
 ## Getting Started

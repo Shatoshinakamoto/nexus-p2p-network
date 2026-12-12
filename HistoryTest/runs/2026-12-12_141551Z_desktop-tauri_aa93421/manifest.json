@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2355dd2295b5793a85af253517910dfc4768071c77a4df20054b1d1f374f37df",
+   "size": 1428
+  },
+  "command.txt": {
+   "sha256": "86d70629a634d2b419cfb8af878251f027bc7ed0d48b6623d3f5e8c555c61f2f",
+   "size": 102
+  },
+  "environment.md": {
+   "sha256": "43737d9a6800f58fd2e10466c1c6e5d122f476675479c06339d93f64a5e947ac",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "696eb049def9225705f77326fe9cf546d3da1e49d86370b8f80134e167e965b5",
+   "size": 230
+  },
+  "results/summary.txt": {
+   "sha256": "df3f52f85f02684471854104c130ef51fb3680d9379d1ae5573794899adb5926",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "21cad636a3a87897e0c4a7cfcda28bf50e7024d510d7a32b306c8dd314fd459a",
+  "run_id": "2026-12-12_141511Z_desktop-ui-smoke_aa93421"
+ },
+ "run": {
+  "area": "desktop-tauri",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "aa934210b70cfb4604a1ad4a8169eeee77667429",
+  "count_unit": "",
+  "date_utc": "2026-12-12T14:15:51Z",
+  "dirty": false,
+  "duration_s": 3.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141551Z_desktop-tauri_aa93421",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Tauri shell cargo check with contributor commands",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

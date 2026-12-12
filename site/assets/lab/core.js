@@ -319,6 +319,13 @@ export class LabPlayer {
     return m;
   }
 
+  /** A sphere mesh using the theme material cache. */
+  sphere(r, matName, o = {}) {
+    const seg = o.segments || 16;
+    const g = new THREE.SphereGeometry(r, seg, seg);
+    return new THREE.Mesh(g, this.mat(matName, o));
+  }
+
   /** Set a mesh's colour token (material swap from the cache). */
   paint(mesh, matName, o = {}) {
     const m = this.mat(matName, o);

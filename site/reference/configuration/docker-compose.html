@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Root docker-compose.yml · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>Root docker-compose.yml · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="Root docker-compose.yml">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<details class="side-group" open><summary>Configuration <span class="count">32</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/nexus-fabric.html">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html" aria-current="page">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<details class="side-group" open><summary>Configuration <span class="count">34</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/model-licenses.html">deploy/model-licenses.json</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/gateway-routing-setup.html">Gateway routing setup file (GATEWAYROUTINGSETUPFILE)</a></li><li><a href="../../reference/configuration/nexus-fabric.html">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html" aria-current="page">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -383,6 +384,14 @@
 <td>Owner-only ledger file; a damaged file stops start-up (CWE-636).</td>
 </tr>
 <tr>
+<td><code>GATEWAY_CREDITS_SOLVED_BONUS_PCT</code></td>
+<td>number, 0-50</td>
+<td><code>0</code> (off)</td>
+<td>no</td>
+<td>gateway</td>
+<td>P11-8: an agent run that ends completed with its last test passing adds this percent of its model tokens as a bonus, split 21/63/16 over small-model, top-tier and tools-node contributors. Needs <code>GATEWAY_CREDITS</code>. Keep it low (5-10) until you have reviewed real runs.</td>
+</tr>
+<tr>
 <td><code>GATEWAY_CONTRIBUTOR_TERMS_VERSION</code></td>
 <td>1-32 of <code>A-Za-z0-9._-</code></td>
 <td>empty</td>
@@ -421,6 +430,94 @@
 <td>no</td>
 <td>gateway</td>
 <td>The context the model memory estimates already cover; only requests asking for more reserve extra memory.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_CTX_AFFINITY</code></td>
+<td><code>off</code>, <code>on</code></td>
+<td><code>off</code></td>
+<td>no</td>
+<td>gateway</td>
+<td>ADR-048 D32: nodes whose loaded copy of the model already has a context at least the request's get +10 score, so the request does not make the backend reload the model. Reorders inside the filtered candidates only (NIST AC-4; <a href="../features/runtime-routing.html">features/runtime-routing.md</a>).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_KV_EXACT</code></td>
+<td><code>off</code>, <code>on</code></td>
+<td><code>off</code></td>
+<td>no</td>
+<td>gateway</td>
+<td>ADR-048 D2: when a node reported <code>kv_bytes_per_token</code> for the model, a long-context request reserves that figure x (context bucket - <code>GATEWAY_DEFAULT_CONTEXT_TOKENS</code>) instead of the <code>GATEWAY_KV_CACHE_RATIO</code> estimate, when planning and when reserving (CWE-770).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_PREFIX_AFFINITY</code></td>
+<td><code>off</code>, <code>on</code></td>
+<td><code>off</code></td>
+<td>no</td>
+<td>gateway</td>
+<td>ADR-050: salted chained SHA-256 hashes of the message prefix (1 KiB blocks) point to the nodes that answered it; the holder of the longest match gets up to +20 score. Hashes only, never prompt text; salt per gateway start (CWE-200).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_PREFIX_AFFINITY_ENTRIES</code></td>
+<td>integer, 256-1048576</td>
+<td><code>65536</code></td>
+<td>no</td>
+<td>gateway</td>
+<td>Most prefix hashes kept; the least recently used is evicted first, never a mass clear (CWE-770, ADR-053).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_TIER_SPILL_SEC</code></td>
+<td>seconds, 0-600</td>
+<td><code>0</code> (off)</td>
+<td>no</td>
+<td>gateway</td>
+<td>ADR-049: when the first candidate's expected wait (average job time x in-flight jobs / job slots) is above this and an idle node of a higher tier is a candidate, that node goes first. Trust and every other filter apply first.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_SPEED_SCORE</code></td>
+<td><code>tps</code> or <code>bandwidth</code></td>
+<td><code>tps</code></td>
+<td>no</td>
+<td>gateway</td>
+<td>ADR-049 point 1: <code>bandwidth</code> scores node speed by tokens/s x model GB (delivered memory bandwidth) instead of tokens/s. Ordering only; any other word stops start-up.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ROUTE_SNAPSHOT</code></td>
+<td><code>on</code>, <code>off</code></td>
+<td><code>off</code></td>
+<td>no</td>
+<td>gateway</td>
+<td>ADR-051 R-2: requests rank a frozen copy of the routing state without the registry lock; acquire still re-checks the live node, so capacity stays exact (<a href="../features/gateway-extensions.html">features/gateway-extensions.md</a>)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ROUTE_SNAPSHOT_MS</code></td>
+<td>integer, 1-1000</td>
+<td><code>50</code></td>
+<td>no</td>
+<td>gateway</td>
+<td>Largest age of the routing snapshot; a bad value stops start-up (CWE-20)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_TOOL_SCORE_MIN</code></td>
+<td>number 0-100</td>
+<td><code>0</code> (off)</td>
+<td>no</td>
+<td>gateway</td>
+<td>Tool-capability item 12: an agent run that asks for write or exec tools needs a model whose scorecard result is at least this (403 <code>model_below_tool_score</code> otherwise; an unscored model is below). Read-only runs are never gated. Recommended: 60 on gateways with public or trusted nodes.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_TOOL_SCORES_FILE</code></td>
+<td>path</td>
+<td>none</td>
+<td>with <code>TOOL_SCORE_MIN</code> &gt; 0</td>
+<td>gateway</td>
+<td>The scores file (<code>{&quot;version&quot;:1,&quot;models&quot;:{NAME:PERCENT}}</code>, written by <code>toolcall_scorecard.py --save-score</code>). Must be a regular file not writable by group or others; a bad file stops start-up.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_TOOL_SCORE_ALLOW</code></td>
+<td>comma list of model names (at most 64)</td>
+<td>none</td>
+<td>no</td>
+<td>gateway</td>
+<td>Operator override: these models keep write and exec tools whatever their score.</td>
 </tr>
 <tr>
 <td><code>GATEWAY_MODEL_CATALOG_FILE</code></td>
@@ -743,7 +840,7 @@
 <tr>
 <td><code>environment.GATEWAY_MAX_BODY_BYTES</code></td>
 <td><code>16777216</code></td>
-<td>16 MiB request body cap (CWE-770).</td>
+<td>16 MiB request body cap (CWE-770). A node's <code>/v1/node/events</code> body is read with at least 64 KiB even if this is lower (ADR-055).</td>
 </tr>
 <tr>
 <td><code>environment.GATEWAY_ALLOW_INSECURE_HTTP</code></td>
@@ -1286,19 +1383,20 @@ docker compose -f docker-compose.yml -f docker-compose.direct.yml --profile dire
 <p>This Docker stack has been run end to end with the Python node through NodeBridge (2026-11-07, 201/0) and, in the bridge-less layout described here, with each of the five node images (2026-11-07, 189/0 each, Windows 11 / Docker Desktop). Linux Docker Engine and a multi-host run are the next gates in <a href="../project/next-todo.html">NEXT_TODO.md</a>.</p>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/configuration/docker-compose.md"><code>docs/configuration/docker-compose.md</code></a> in the P2P-AI repository.</p>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/configuration/docker-compose.md"><code>docs/configuration/docker-compose.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/configuration/gateway-compose.html"><span>Previous</span>Public gateway: deploy/gateway/compose.yml</a><a class="pager-next" href="../../reference/configuration/local-ci.html"><span>Next</span>scripts/local-ci.json</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#location-format-and-loading">Location, format and loading</a></li><li class="toc-l2"><a href="#the-layout-in-one-paragraph">The layout in one paragraph</a></li><li class="toc-l2"><a href="#required-and-optional-variables">Required and optional variables</a></li><li class="toc-l2"><a href="#services">Services</a></li><li class="toc-l3"><a href="#gateway">gateway</a></li><li class="toc-l3"><a href="#p2p-node-profile-p2p-node">p2p-node (profile p2p-node)</a></li><li class="toc-l3"><a href="#sandbox-profile-sandbox">sandbox (profile sandbox)</a></li><li class="toc-l3"><a href="#p2p-ollama-and-p2p-model-init-profile-p2p-node">p2p-ollama and p2p-model-init (profile p2p-node)</a></li><li class="toc-l3"><a href="#p2p-smoke-profile-p2p-test">p2p-smoke (profile p2p-test)</a></li><li class="toc-l3"><a href="#web">web</a></li><li class="toc-l3"><a href="#ingress">ingress</a></li><li class="toc-l3"><a href="#legacy-and-optional-services">Legacy and optional services</a></li><li class="toc-l3"><a href="#postgres-profile-postgres-optional-off-by-default">postgres (profile postgres, optional, off by default)</a></li><li class="toc-l2"><a href="#resource-limits-and-seccomp">Resource limits and seccomp</a></li><li class="toc-l2"><a href="#networks">Networks</a></li><li class="toc-l2"><a href="#volumes">Volumes</a></li><li class="toc-l2"><a href="#examples">Examples</a></li><li class="toc-l2"><a href="#troubleshooting">Troubleshooting</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

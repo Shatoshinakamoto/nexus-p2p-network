@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c3b024a174af7b5df22680d2a2e89b5204b61cb03f1d590fd6b91c4cf5d2c0ef",
+   "size": 1366
+  },
+  "command.txt": {
+   "sha256": "8afbeb69f1b31a6c3188e8ce26fe66d6c2a7265d354e911f8b10fc890de06d3d",
+   "size": 140
+  },
+  "environment.md": {
+   "sha256": "57b7116281a78bc6ddd8196bfe3e76d73f561b534341d6ad1003336f75dd09e5",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "85df7da39d880d30981dba07a1ef19f35a84f4fafcbc68e5b8f4ebc1b75aed82",
+   "size": 111
+  },
+  "results/summary.txt": {
+   "sha256": "79d3fb327e6dbc8e0bb872a47f8add27174fb9b3e050e4e9c0d0ef64e24454fc",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b49f9e508ab3860993d1f24b99108380b2c2ea0cbc1d10304cebc3b091a8d83a",
+  "run_id": "2026-12-12_125428Z_web_0a7055b"
+ },
+ "run": {
+  "area": "toolkits",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0a7055b8f4f2a108273b25da746ddd2cdc8cc99a",
+  "count_unit": "",
+  "date_utc": "2026-12-12T12:54:52Z",
+  "dirty": false,
+  "duration_s": 4.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_125452Z_toolkits_0a7055b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Toolkit property fuzz (fixed seed, not coverage-guided)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

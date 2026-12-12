@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1e9ee79309a0f26cf34ece028e123d49235a00307da89315ffb94de5ecc208d8",
+   "size": 1333
+  },
+  "command.txt": {
+   "sha256": "e59dc867174274c1934df9a14278784bb3bfc48e4260559d56c3526ee98b359c",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "a0c986fe3e369c960e2180e2d0dd4af570b02044a89409865e4e10b30dd01eba",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "7b44975bac900e7f3d99f1ae83378211879d57e7cc4ed7e9a2a69be81c08d47e",
+   "size": 1196
+  },
+  "results/summary.txt": {
+   "sha256": "2ebc3c66ffa74c1564d33837e3d9e2918beb3f957baab43efede22df79f7c326",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d97f663d92a9b6cb1af05308a1074f34ccf914a9ab2e9879ffb623f96a3bcc55",
+  "run_id": "2026-12-12_132812Z_gateway_8f3a91e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e7ca9e25d5f9b1d9baaec1aa11cb14d23d9c7dad",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:38:29Z",
+  "dirty": false,
+  "duration_s": 155.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_133829Z_gateway_e7ca9e2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway suite: G5 workspace versions",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

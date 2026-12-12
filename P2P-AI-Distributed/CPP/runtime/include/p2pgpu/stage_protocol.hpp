@@ -28,6 +28,7 @@
 #include <set>
 #include <string>
 #include <vector>
+#include "compression.hpp"
 #include "control_plane.hpp"
 #include "ed25519_verifier.hpp"
 #include "execution_plan.hpp"
@@ -36,6 +37,17 @@
 #include "tcp_channel.hpp"
 
 namespace p2pgpu {
+
+// ---- Stage protocol versions (PRC-F-09) ----------------------------------------------------------------------
+// The head MAY announce the range of stage-protocol versions it speaks in its signed Open (opt-in, see
+// StageHeadConfig::negotiate_version); the tail answers with the highest version in both ranges in its signed Ack
+// (negotiate_version(), which never goes below either side's minimum, CWE-757). This build speaks version 1 only,
+// so the defaults are 1..1; a range above 1 exists only for tests until a feature needs version 2. A head that
+// does not opt in sends the legacy Open and gets the legacy Ack, so old and new builds interoperate unchanged.
+constexpr uint16_t kStageVersionFloor = 1;
+constexpr uint16_t kStageVersionCeiling = 1000;  // same bound as the gateway's protocol_min/max (NODE-SPEC 1.1)
+// Trailer appended to the plan inside the signed Open body: "P2SV" | min u16 | max u16 (8 bytes).
+constexpr size_t kStageVersionTrailerBytes = 8;
 
 struct StageLimits {
   uint32_t max_tokens_per_frame = 256;  // prompt chunk size / activation rows per frame
@@ -141,6 +153,13 @@ struct StageServerConfig {
   // signature are verified. Session id 0 itself is never valid on the wire in worker mode.
   uint64_t expected_session_id = 0;
   std::string ledger_path;                 // optional persistent plan ledger
+  // PRC-D-03: accept CompressedActivation frames from the head in this session. Default OFF (safe: the Ack stays
+  // the legacy 8 bytes and a compressed frame is refused). When true the signed Ack carries a ninth byte (1) that
+  // announces it; the head then MAY compress. Decompression is bounded by the activation size limits (CWE-409).
+  bool accept_activation_compression = false;
+  // PRC-F-09: the stage-protocol versions this tail speaks (kStageVersionFloor..kStageVersionCeiling, min <= max).
+  // Used only when the head's Open carries a version range; a legacy Open is answered with the legacy Ack.
+  uint16_t protocol_min = 1, protocol_max = 1;
   bool allow_plaintext_dev_only = false;   // INSECURE -- DEV ONLY: permit unencrypted transports
   int recv_timeout_ms = 10000;
   int send_timeout_ms = kDefaultSendTimeoutMs;  // per frame; a stalled head cannot block the tail (CWE-400)
@@ -182,11 +201,31 @@ struct StageHeadConfig {
   bool allow_plaintext_dev_only = false;
   int recv_timeout_ms = 10000;
   int send_timeout_ms = kDefaultSendTimeoutMs;  // per frame (CWE-400)
+  // PRC-D-03: compress activation bodies with this codec IF the tail's signed Ack announced support. Default
+  // NONE = never compress. A tail that did not announce support is never sent a compressed frame.
+  CompressionAlgorithm activation_compression = CompressionAlgorithm::NONE;
+  uint32_t activation_compression_min_bytes = 1024;  // smaller bodies go out uncompressed
+  // PRC-F-09: opt-in version negotiation. false (default) = legacy Open, works with every tail. true = the Open
+  // carries protocol_min..protocol_max and the tail must answer with a selected version; a tail built before this
+  // field refuses such an Open (it does not accept trailing bytes), so enable it only against current tails.
+  bool negotiate_version = false;
+  uint16_t protocol_min = 1, protocol_max = 1;
+  // PRC-E-16 / PRC-F-11: caller-initiated cancel. Polled by generate() BEFORE every step (never mid-frame); when
+  // it returns true the head sends the sealed Cancel and generate() returns the tokens so far with
+  // cancelled = true. Must be cheap and thread-safe (typically reads a std::atomic<bool> set by a signal handler
+  // or the caller-protocol reader). Empty = never cancelled. A step already in flight is bounded by
+  // recv_timeout_ms / send_timeout_ms (CWE-400).
+  std::function<bool()> cancel_requested;
+  // PRC-F-10: called once per generated token (EOS excluded), in order, after the tail's signed reply for it has
+  // verified. At most max_new (<= 4096) calls per session. Runs on the generate() thread; must not block for long
+  // (a slow consumer stalls the session, which the tail's recv timeout then ends). Empty = no streaming.
+  std::function<void(int32_t)> on_token;
 };
 
 struct StageGeneration {
   std::vector<int32_t> tokens;  // generated tokens (EOS excluded)
   bool hit_eos = false;
+  bool cancelled = false;       // the caller's cancel_requested() fired; `tokens` holds what was produced so far
   uint64_t remote_steps = 0;
 };
 
@@ -202,7 +241,10 @@ class StageHead {
   Result<int32_t> step(Channel& ch, const StageInput& in);
   Status close(Channel& ch);
   uint64_t next_seq() const { return seq_; }
+  // The stage-protocol version selected in open(): 1 for a legacy Open, else the tail's signed answer.
+  uint16_t negotiated_version() const { return negotiated_version_; }
  private:
+  uint16_t negotiated_version_ = 1;
   Status check_config(const Channel& ch) const;
   // The Error frame `f` answers the head's frame `seq`: an authenticated refusal keeps the tail's ErrorCode,
   // anything that does not verify becomes InvalidTransition with `unsigned_detail` (CWE-345).
@@ -212,6 +254,13 @@ class StageHead {
   uint64_t seq_ = 0;
   uint32_t n_past_ = 0;
   uint64_t remote_steps_ = 0;
+  bool tail_accepts_compression_ = false;  // set from the tail's signed Ack in open()
+ public:
+  // Test/diagnostic: did the session negotiate compression, and how many frames went out compressed?
+  bool compression_negotiated() const { return tail_accepts_compression_ && cfg_.activation_compression != CompressionAlgorithm::NONE; }
+  uint64_t compressed_frames_sent() const { return compressed_sent_; }
+ private:
+  uint64_t compressed_sent_ = 0;
 };
 
 }  // namespace p2pgpu

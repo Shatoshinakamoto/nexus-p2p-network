@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "33c1a0d4f4617d088f16f65e0a03b1f026d85b31f54f1d66abc2a9df2f1c6dfe",
+   "size": 1472
+  },
+  "command.txt": {
+   "sha256": "a3cc6098da5a1d67b03d66981bafb3522c862c8c3a7e5ef9c089dd5f944c9ef9",
+   "size": 116
+  },
+  "environment.md": {
+   "sha256": "973cd439b7f0cc1d98bbc8efbdc8c15adfc98ab00bf24c49fe7b7f8956d47901",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "edcdc1c35d50aa149e8a44cc2d63f7fd21d47126774901408fb376aac2eb157a",
+   "size": 73
+  },
+  "results/summary.txt": {
+   "sha256": "aa8628261b842c39aacc6bb25788dcde0f5cd097e771d205e8a62f7fa60683ca",
+   "size": 220
+  }
+ },
+ "previous": {
+  "manifest_sha256": "11de4dc834741e1ab9b67159f87a606aa2860066d68d4ad8227f0c00c3547cdd",
+  "run_id": "2026-12-12_125515Z_node-ts_bb5f4e8"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c7c4fd17",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:07:31Z",
+  "dirty": false,
+  "duration_s": 163.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_130731Z_gateway_c7c4fd1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway full unit suite with GATEWAY_REACH_MODE (PRC-B-38)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

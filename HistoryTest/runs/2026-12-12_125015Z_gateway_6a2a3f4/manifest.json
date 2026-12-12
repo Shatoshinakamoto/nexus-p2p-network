@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "dfc60bb789c5da24fca0e3c2a5ace18a9e1ac042f8f55fe0eeecdd5ffbc6646d",
+   "size": 1386
+  },
+  "command.txt": {
+   "sha256": "680341a7fbb413a314257dd1b85785aef47bc4b00a5030aebfd194746ffb681f",
+   "size": 103
+  },
+  "environment.md": {
+   "sha256": "1764ddd83f61c92949ca7efda5138b2553093b554dcc005b55472cf490c31871",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "c7b8f998f23c8615919f44df2941c9c0aba7b61838349692b9b832a3bab3b277",
+   "size": 1018
+  },
+  "results/summary.txt": {
+   "sha256": "5ab4463daab631d3580f871e0d851cec8c8bbebc1d24db8da119a43b77b26cd0",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f11d6cef0858e0fe1419b6339ec9aeb4f957f2ca26ad5f76f0875f3725829b44",
+  "run_id": "2026-12-12_124356Z_node_b2e46d6"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-3srx2a",
+  "collected_utc": "",
+  "commit": "6a2a3f45e24fbabfdcdd6dfd106f8ef139f57476",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T12:50:15Z",
+  "dirty": false,
+  "duration_s": 152.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_125015Z_gateway_6a2a3f4",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 4,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway Go suite after Windows test fixes",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

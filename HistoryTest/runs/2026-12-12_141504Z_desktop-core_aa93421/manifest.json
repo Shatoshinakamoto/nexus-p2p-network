@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5007ef8b5a561a91996b003e7dd9a3d38bf282a332c623f2776ebd45ce6c08c0",
+   "size": 1452
+  },
+  "command.txt": {
+   "sha256": "842f0de4a5bc9aa66c047ea98276e9a9b09613d4e188aeff6fabf70b26f853d2",
+   "size": 144
+  },
+  "environment.md": {
+   "sha256": "9e7c41a33dc44ca6f7b15048e45c97637ecde0051924ebad2e6bf4efc615c11b",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "1e71dfadd7e1e176c044efcc2bbc42194be9f8d4f63e3909a50faf430c0f783f",
+   "size": 1143
+  },
+  "results/summary.txt": {
+   "sha256": "871bf267b076028e42c54db501a2bec7718daba4082cb69eb2b0afdd52fe7a54",
+   "size": 292
+  }
+ },
+ "previous": {
+  "manifest_sha256": "326e5a0efecc20bb248a578cc9a5d66763a9af13c85a20b855ee050e65482f17",
+  "run_id": "2026-12-12_141454Z_node-go_aa93421"
+ },
+ "run": {
+  "area": "desktop-core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "aa934210b70cfb4604a1ad4a8169eeee77667429",
+  "count_unit": "",
+  "date_utc": "2026-12-12T14:15:04Z",
+  "dirty": false,
+  "duration_s": 2.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141504Z_desktop-core_aa93421",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop core contributor module tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

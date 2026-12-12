@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a6eb8b4b7508e8b16d745cf4667550d2fa3398b9a1f0d20f799ce7863798153e",
+   "size": 1506
+  },
+  "command.txt": {
+   "sha256": "17da5563cb5d362576f3ec2972d71eb950af8db20972edf885712da6561fda2e",
+   "size": 180
+  },
+  "environment.md": {
+   "sha256": "c1124a0a33fade12a1d3265e1bc03046531e9f17c69e1bda477925781da29b7f",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "fec8c8be889d63dce3c59697ff97adfc20c0c3d6e6e27639b2d5dab71036c7c3",
+   "size": 4569
+  },
+  "results/summary.txt": {
+   "sha256": "7e34dc4afe8778cb2e0eafe8eb1555161bb2a80911d1aa6cbcc1851160ab88ef",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e7ccf1dd7e35b571381e86b1386604ab9abdc289b48040c84bd192c33fbab877",
+  "run_id": "2026-12-12_181815Z_scripts_6ae68ec"
+ },
+ "run": {
+  "area": "scripts",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "45796d6cd72db49bb4e71654a1346d123a6defab",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T18:34:20Z",
+  "dirty": false,
+  "duration_s": 0.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_183420Z_scripts_45796d6",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 82,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "p2p.py rootless Podman cgroup pre-check + e2e_check syntax",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

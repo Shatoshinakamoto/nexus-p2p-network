@@ -98,6 +98,9 @@ type Config struct {
 	MaxLoadedModels   int      `json:"max_loaded_models"`
 	AllowedModels     []string `json:"allowed_models"`
 	AllowPull         bool     `json:"allow_pull"`
+	// PullOnAssign (PRC-G-02, opt-in, default false; needs allow_pull and max_model_disk_gb): a run_inference that
+	// names a missing model_name/model_digest makes the node pull it itself and refuse a digest mismatch (assign_pull.go).
+	PullOnAssign bool `json:"pull_on_assign"`
 	// MaxModelDiskGB bounds the disk the installed models may use when allow_pull downloads one (NODE-SPEC 4.1).
 	// 0 (default) = no quota, so every pull is refused.
 	MaxModelDiskGB float64 `json:"max_model_disk_gb"`
@@ -114,6 +117,9 @@ type Config struct {
 	MaxConcurrentJobs    int     `json:"max_concurrent_jobs"`
 	CompressMinBytes     int     `json:"compress_min_bytes"`
 	CompressResults      bool    `json:"compress_results"`
+	// CompressZstd (PRC-G-12, default false): advertise zstd in capabilities, accept zstd prompts/files and send zstd
+	// result copies to a gateway whose command lists it. gzip is unchanged.
+	CompressZstd         bool    `json:"compress_zstd"`
 	// ResultCopy (ADR-048 A6): "always" (default) sends the gzip copy of every answer of at least compress_min_bytes;
 	// "on_request" only when the gateway's command sets result_copy true (it does for non-streamed jobs).
 	ResultCopy string `json:"result_copy"`
@@ -236,6 +242,11 @@ type Config struct {
 	// are here and adds those whose signed advert and certificate pin check out (discovery_lan.go). With it,
 	// discovery_directories may be empty.
 	DiscoveryLAN bool `json:"discovery_lan"`
+	// ReachMode (PRC-B-38, 2026-12-12, reach_mode.go): auto (default) | public | off. A ceiling over the reach blocks
+	// and discovery_lan: public drops relayed and punched paths, off also LAN discovery. ReachModeOff is filled with
+	// the key names it turned off (never read from JSON).
+	ReachMode    string   `json:"reach_mode"`
+	ReachModeOff []string `json:"-"`
 	// SelfTraining (selftrain.go, ADR-023 slice S2a): the operator's opt-in to idle-time self-training with its
 	// caps. Default off; see docs/features/network-self-training.md section 4.1.
 	SelfTraining SelfTrainingConfig `json:"self_training"`
@@ -383,6 +394,10 @@ func ParseConfig(data []byte) (Config, error) {
 		return c, cfgErr("invalid json")
 	}
 	c.GatewayPublicKeyHex = strings.ToLower(c.GatewayPublicKeyHex)
+	// SECURITY: reach mode first, so every later check sees only the reach settings it allows (reach_mode.go, CM-7).
+	if err := applyReachMode(&c); err != nil {
+		return c, err
+	}
 	auto := c.Discovery == "auto"
 	if auto {
 		// SECURITY: auto mode chooses the gateway from verified adverts, so a fixed gateway or a token would
@@ -496,6 +511,9 @@ func ParseConfig(data []byte) (Config, error) {
 	// refuses negatives and typos far above any disk. 0 = no quota, so pulls are refused (deny by default).
 	if !(c.MaxModelDiskGB >= 0 && c.MaxModelDiskGB <= MaxModelDiskGB) {
 		return c, cfgErr("max_model_disk_gb must be a number from 0 to %d", MaxModelDiskGB)
+	}
+	if c.PullOnAssign && !c.AllowPull {
+		return c, cfgErr("pull_on_assign needs allow_pull") // SECURITY: opt-in chain, never an implicit download (CWE-1188)
 	}
 	// SECURITY: one of three fixed words (CWE-20); empty means both, as before P3.
 	switch c.Role {
@@ -676,6 +694,7 @@ func LoadConfig(file string) (Config, error) {
 		return c, err
 	}
 	abs, _ := filepath.Abs(file)
+	defer func() { logReachMode(c) }() // PRC-B-38: name the reach keys reach_mode turned off, once
 	baseDir := filepath.Dir(abs)
 	if !filepath.IsAbs(c.IdentityKeyFile) {
 		c.IdentityKeyFile = filepath.Join(baseDir, c.IdentityKeyFile)

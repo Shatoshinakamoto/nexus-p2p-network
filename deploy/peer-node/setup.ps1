@@ -89,7 +89,7 @@
     Do not build images: use the p2p-ai/* images already on this host (implied by -Image).
 .PARAMETER Preset
     A bundle of options: minimal (node + Ollama), dev (+ sandbox on Debian 12), dev-debian12, dev-ubi9, dev-ubuntu2604
-    (+ sandbox on that OS), dev-all (a node + sandbox pair on each of the three OSes, one shared Ollama), gpu (+ NVIDIA). An explicit -Sandbox or -Nvidia wins over the preset.
+    (+ sandbox on that OS), dev-all (a node + sandbox pair on each of the three OSes, one shared Ollama), dev-web, dev-systems and dev-data (one toolkit image on Debian 12), gpu (+ NVIDIA). An explicit -Sandbox or -Nvidia wins over the preset.
 .PARAMETER Sandbox
     Also run the sandbox runner, so the gateway can run signed jobs here (any -Lang; only the Go
     node takes runs with inputs or workspace tools): base,
@@ -294,8 +294,12 @@ switch -CaseSensitive ($Preset) {
     "dev-ubi9" { if ($Sandbox -eq "") { $Sandbox = "dev-core-ubi9" } }
     "dev-ubuntu2604" { if ($Sandbox -eq "") { $Sandbox = "dev-core-ubuntu2604" } }
     "dev-all" { if ($Sandbox -eq "") { $Sandbox = "dev-core-debian12,dev-core-ubi9,dev-core-ubuntu2604" } }
+    # PRC-B-24: the toolkit images run alone (one pair), each is a fixed allow-listed name.
+    "dev-web" { if ($Sandbox -eq "") { $Sandbox = "dev-web-debian12" } }
+    "dev-systems" { if ($Sandbox -eq "") { $Sandbox = "dev-systems-debian12" } }
+    "dev-data" { if ($Sandbox -eq "") { $Sandbox = "dev-data-debian12" } }
     "gpu" { $Nvidia = [switch]$true }
-    default { Stop-Setup 2 "-Preset must be minimal, dev, dev-debian12, dev-ubi9, dev-ubuntu2604, dev-all or gpu" }
+    default { Stop-Setup 2 "-Preset must be minimal, dev, dev-debian12, dev-ubi9, dev-ubuntu2604, dev-all, dev-web, dev-systems, dev-data or gpu" }
 }
 # A list means several pairs: the first is the primary (compose.yml's own `sandbox`), the others come
 # from compose.os.<os>.yml. Each entry is allow-listed and may appear once (CWE-20).

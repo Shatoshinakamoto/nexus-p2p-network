@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d87aa6f6032de1c706895f80e2198a569e6ed4da7bc6013684ae085df9eabebd",
+   "size": 1500
+  },
+  "command.txt": {
+   "sha256": "06893c3cd1db93fa9be6d4531196b3f8b112298b1a2dfc5fc7ff841318dfa5c9",
+   "size": 187
+  },
+  "environment.md": {
+   "sha256": "3598b5a5b2bfc729391a3d2a54af6f0677422d9ad2c02f3ea82ef67f7ba7a502",
+   "size": 168
+  },
+  "logs/output.log": {
+   "sha256": "9a69070913b9534c97595f29ef5adde22093b935e0526a319c46fecdc9f1d013",
+   "size": 221275
+  },
+  "results/summary.txt": {
+   "sha256": "5afadefb6e98037c499f6515786fb5755c2a9af380aa30d03dabf620105fb8df",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3c9914cb26ce1c3ce59619ddaedecab22894301eb07d0571f575a9107ab03149",
+  "run_id": "2026-12-12_131119Z_gateway_9bfb8b0"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-3srx2a",
+  "collected_utc": "",
+  "commit": "9bfb8b08a96c7288e853f2628df7950f99a22238",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:15:47Z",
+  "dirty": false,
+  "duration_s": 75.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_131547Z_gateway_9bfb8b0",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": 40,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PC: TestWorkspaceToolsNodeAnswers 20 times, TestPlacementFiltersByTrust 20 times",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

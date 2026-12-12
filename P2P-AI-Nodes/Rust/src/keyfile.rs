@@ -67,7 +67,7 @@ fn new_seed_text() -> ([u8; 32], [u8; 65]) {
 
 fn warn(path: &Path, what: &str) {
     // The path is the operator's own config value, not network input.
-    eprintln!(
+    crate::elog!(
         "warning: identity key file {} was {what}. If other users could read it, rotate the key (this changes the \
          node's peer id).",
         path.display()

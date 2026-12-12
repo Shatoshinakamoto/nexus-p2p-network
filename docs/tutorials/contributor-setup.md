@@ -26,7 +26,7 @@ P2P-AI/
 2. Fork the repository on GitHub, then clone **your fork**:
    ```bash
    git clone https://github.com/<you>/P2P-AI.git && cd P2P-AI
-   git remote add upstream https://github.com/Shatoshinakamoto/P2P-AI.git
+   git remote add upstream https://github.com/Shatoshinakamoto/nexus-p2p-network.git
    git switch -c my-change
    ```
 3. Use a normal user account. Nothing in the build needs `sudo`/Administrator except installing toolchains and

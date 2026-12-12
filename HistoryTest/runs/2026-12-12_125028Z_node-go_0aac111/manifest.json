@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f600823b1f5703bfb5a0063f4b7cf2bbe4844bbe0bebe84278f59fc525849225",
+   "size": 1371
+  },
+  "command.txt": {
+   "sha256": "b97349f6acd3c0d931c94364dcbc052ecf543b362396d65bd38a2206014edf93",
+   "size": 131
+  },
+  "environment.md": {
+   "sha256": "acf9ea4ecf69dd461a8b66d611f8f9c36c13e14f863c2ccc099a310de2b23be0",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "a5fa4e955d716577523ec9abadd4039ac9b15462cfac6a1fdb5e6d6747acbf5e",
+   "size": 2557
+  },
+  "results/summary.txt": {
+   "sha256": "915b0764143ab6a95de13a54fafaa0c693595d7f844ab8221452cd0ec654eddb",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0b99db2c86d2265afade306b63001d79175925f99ae938310e867af81f19ae89",
+  "run_id": "2026-12-12_125015Z_codexbox-linux_0aac111"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0aac11108d39f22639c5596013b13323c72adc2f",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T12:50:28Z",
+  "dirty": false,
+  "duration_s": 63.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_125028Z_node-go_0aac111",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go node module + real codex-linux helper tests after the installed-CLI opt-in",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

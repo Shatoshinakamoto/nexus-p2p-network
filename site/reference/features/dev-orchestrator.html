@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev-Orchestrator mode of the Go gateway · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Dev-Orchestrator mode of the Go gateway">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">201</span></summary><ul><li><a href="../../reference/features/index.html">Features: overview</a></li><li><a href="../../reference/features/account-service.html">Account service</a></li><li><a href="../../reference/features/decentralized-accounts.html">Accounts on the decentralized gateway (DGWACCOUNTS)</a></li><li><a href="../../reference/features/agent-guardrail.html">Agent guardrail for agent runs and foreman loops (opt-in)</a></li><li><a href="../../reference/features/agent-runs.html">Agent runs (Go gateway)</a></li><li><a href="../../reference/features/volunteer-all-in-one.html">All-in-one volunteer stack (deploy/volunteer/)</a></li><li><a href="../../reference/features/approval-window-run-trees.html">Approval window, run trees and helper agents (ADR-060)</a></li><li><a href="../../reference/features/artifacts-and-exports.html">Artifacts and ZIP exports (Go gateway)</a></li><li><a href="../../reference/features/bounded-security-state.html">Bounded security state</a></li><li><a href="../../reference/features/branding.html">Branding: one logo, one badge per app</a></li><li><a href="../../reference/features/native-sandbox.html">Built-in native sandbox (p2p-nativebox, no Docker, no VM)</a></li><li><a href="../../reference/features/bundled-setup.html">Bundled setup: the desktop app carries its own setup files</a></li><li><a href="../../reference/features/chat-answer-options.html">Chat answer options</a></li><li><a href="../../reference/features/chat-channels.html">Chat channels: Telegram, Slack and Discord (PRV-23m H3)</a></li><li><a href="../../reference/features/ci-security-scanning.html">CI security scanning and pinned build inputs</a></li><li><a href="../../reference/features/cluster-architecture.html">Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a></li><li><a href="../../reference/features/codex-linux-sandbox.html">Codex Linux sandbox backend (codex-linux, ADR-039 M11)</a></li><li><a href="../../reference/features/codex-windows-sandbox.html">Codex Windows sandbox backend (p2p-winbox-codex)</a></li><li><a href="../../reference/features/compression.html">Compression — Eco-Friendly Bandwidth Reduction</a></li><li><a href="../../reference/features/container-engines.html">Container engines: Docker or Podman</a></li><li><a href="../../reference/features/context-pool.html">Context pool</a></li><li><a href="../../reference/features/contributor-credits.html">Contributor credits (no money) and the contributor terms version</a></li><li><a href="../../reference/features/coordinator-queues.html">Coordinator queues</a></li><li><a href="../../reference/features/cpu-speedups.html">CPU speed-ups for Autopilot eval rounds (measurements and plan)</a></li><li><a href="../../reference/features/decentralized-network-design.html">decentralized discovery, public network access and the decentra…</a></li><li><a href="../../reference/features/decentralized-gateway.html">Decentralized main gateway (decentralized/gateway)</a></li><li><a href="../../reference/features/decentralized-protocol.html">Decentralized protocol library (decentralized/protocol)</a></li><li><a href="../../reference/features/files-workspaces-agents-mcp-design.html">Design record</a></li><li><a href="../../reference/features/desktop-account-sign-in.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app-core.html">Desktop app core: options list to setup command</a></li><li><a href="../../reference/features/desktop-config-gateway-sandbox.html">Desktop app setup</a></li><li><a href="../../reference/features/desktop-commander-upstream.html">Desktop Commander upstream, opt-in</a></li><li><a href="../../reference/features/desktop-installers.html">Desktop installers</a></li><li><a href="../../reference/features/desktop-boards-page.html">Desktop: task boards panel (NR-11)</a></li><li><a href="../../reference/features/dev-orchestrator.html" aria-current="page">Dev-Orchestrator mode of the Go gateway</a></li><li><a href="../../reference/features/dev-images.html">Developer sandbox images (dev-core)</a></li><li><a href="../../reference/features/discovery-advertise.html">Discovery advertising in the Go gateway — phase 1c</a></li><li><a href="../../reference/features/decentralized-directory.html">Discovery directory (decentralized/directory) — phase 1b</a></li><li><a href="../../reference/features/dual-engine-slot-split.html">Dual-engine memory ledger and slot split (NR-7)</a></li><li><a href="../../reference/features/embedding-retrieval.html">Embedding retrieval for Autopilot and large codebases</a></li><li><a href="../../reference/features/engine-routing-and-auto-clusters.html">Engine lanes, engine routing, routing modes and automatic clusters</a></li><li><a href="../../reference/features/engine-routing-shadow-and-replay.html">Engine routing shadow mode and offline replay (NR-14)</a></li><li><a href="../../reference/features/autopilot-and-auto-improve.html">Experimental</a></li><li><a href="../../reference/features/federation-hub.html">Federation hub (Go gateway)</a></li><li><a href="../../reference/features/federation-member.html">Federation member (Go gateway)</a></li><li><a href="../../reference/features/federation-design.html">federation v1 (gateway of gateways)</a></li><li><a href="../../reference/features/file-attachments-and-agentic-workspaces.html">File Input / Output and Agentic Workspace System (Go Gateway + …</a></li><li><a href="../../reference/features/fit-card-routing.html">Fit-card routing (NR-15)</a></li><li><a href="../../reference/features/foreman-run-grants.html">Foreman run grants for tools nodes (NR-10)</a></li><li><a href="../../reference/features/fuzz-testing.html">Fuzz testing</a></li><li><a href="../../reference/features/gateway-admin-gui.html">Gateway admin GUI (Go gateway)</a></li><li><a href="../../reference/features/gateway-conformance.html">Gateway API conformance suite</a></li><li><a href="../../reference/features/gateway-extensions.html">Gateway extensions (ADR-051 RS-1) and the registry restructure …</a></li><li><a href="../../reference/features/gateway-metrics.html">Gateway metrics (GET /metrics)</a></li><li><a href="../../reference/features/nxm-auto-plans.html">Gateway plans that dispatch .nxm slices (NR-21, opt-in)</a></li><li><a href="../../reference/features/gateway-presets.html">Gateway presets and language gateway images</a></li><li><a href="../../reference/features/gateway-routing-setup.html">Gateway routing setup</a></li><li><a href="../../reference/features/gateway-scheduler.html">Gateway scheduler</a></li><li><a href="../../reference/features/gateway-shared-state.html">Gateway shared state (Redis)</a></li><li><a href="../../reference/features/gateway-structured-logs.html">Gateway structured logs and request ids (all four gateways)</a></li><li><a href="../../reference/features/nexus-tool-loop.html">Gateway Tool Loops on NEXUS Nodes (ADR-038 Phase E2)</a></li><li><a href="../../reference/features/gateway-trust-levels.html">Gateway trust levels (private, trusted, public)</a></li><li><a href="../../reference/features/gateway-plan-signing.html">Gateway-signed execution plans (Go gateway)</a></li><li><a href="../../reference/features/git-commit-tool.html">gitcommit: save an agent's work as a checkpoint, a patch or a c…</a></li><li><a href="../../reference/features/client-sdk-go.html">Go client library and CLI (p2pai)</a></li><li><a href="../../reference/features/nexus-model-engine.html">Go node model engine</a></li><li><a href="../../reference/features/multi-upstream-nodes.html">Go node serving several gateways or Dev-Orchestrators</a></li><li><a href="../../reference/features/gpu-speedups.html">GPU speed-ups for Autopilot eval rounds and hardware profiles</a></li><li><a href="../../reference/features/host-ollama.html">Host Ollama behind the ollama-guard proxy (AMD GPU on Windows a…</a></li><li><a href="../../reference/features/network-self-training.html">idle-time network self-training (opt-in)</a></li><li><a href="../../reference/features/desktop-ollama-install.html">Installing Ollama on this computer from the desktop app</a></li><li><a href="../../reference/features/node-net-compose-desktop-design.html">Internet tools, compose testing and desktop-style toolkits on v…</a></li><li><a href="../../reference/features/lan-discovery.html">LAN discovery</a></li><li><a href="../../reference/features/latency-optimization.html">Latency Optimization — Simple Improvements</a></li><li><a href="../../reference/features/licence-routing.html">Licence selection, detection and routing</a></li><li><a href="../../reference/features/node-linux-package.html">Linux package for the P2P-AI Node</a></li><li><a href="../../reference/features/discovery-client-access.html">Listing a gateway for users (clientaccess)</a></li><li><a href="../../reference/features/local-ci.html">Local checks without GitHub Actions (local-ci)</a></li><li><a href="../../reference/features/node-macos-package.html">macOS app for the P2P-AI Node</a></li><li><a href="../../reference/features/master-gateway-design.html">Master gateway, P2P-AI-Stuns and the opt-out (design)</a></li><li><a href="../../reference/features/master-scope-grants.html">Master scope grants (NR-13, RS-2b)</a></li><li><a href="../../reference/features/chat-media-jobs-design.html">Media generation jobs and safeguards for the chat app (design, …</a></li><li><a href="../../reference/features/media-jobs.html">Media jobs</a></li><li><a href="../../reference/features/model-catalog.html">Model catalog</a></li><li><a href="../../reference/features/gateway-api-routes.html">Model catalog, completions, embeddings, show, ps and pull (all …</a></li><li><a href="../../reference/features/nat-traversal-design.html">NAT traversal</a></li><li><a href="../../reference/features/nexus-native-lane.html">Native NEXUS lane in the Go node (NR-8)</a></li><li><a href="../../reference/features/native-reach.html">Native reach</a></li><li><a href="../../reference/features/nexus-councils.html">Network councils (ADR-038 E9c)</a></li><li><a href="../../reference/features/network-map.html">Network map</a></li><li><a href="../../reference/features/nexus-sweep-jobs.html">Network sweep jobs (ADR-038 E9a)</a></li><li><a href="../../reference/features/nexus-receipts-chat-memory.html">NEXUS answer receipts, token savings and the chat memory store …</a></li><li><a href="../../reference/features/nexus-network-runtime-plan.html">Nexus Engine as the network's runtime (plan)</a></li><li><a href="../../reference/features/nexus-engine-integration-design.html">Nexus Engine models in P2P-AI (design)</a></li><li><a href="../../reference/features/nexus-parity-gate.html">NEXUS Engine parity gate and pass list (ADR-038 E3)</a></li><li><a href="../../reference/features/nexus-swarm-grants.html">NEXUS swarm grants (ADR-038 E10, with E9d) — specification</a></li><li><a href="../../reference/features/node-approval.html">Node approval and approved hardware limits (Go gateway)</a></li><li><a href="../../reference/features/node-discovery.html">Node discovery (suggest mode) and servepublicnetwork</a></li><li><a href="../../reference/features/node-manager.html">Node Manager</a></li><li><a href="../../reference/features/node-model-disk-quota.html">Node model disk quota (maxmodeldiskgb)</a></li><li><a href="../../reference/features/node-ollama-url-policy.html">Node ollamaurl policy (SSRF defence)</a></li><li><a href="../../reference/features/node-reputation.html">Node reputation, slow start and quarantine (public nodes)</a></li><li><a href="../../reference/features/node-gateway-tls.html">Node to gateway TLS (C++ and Rust nodes)</a></li><li><a href="../../reference/features/node-workspace-sync.html">Node workspace sync (Go gateway; Go and Python nodes)</a></li><li><a href="../../reference/features/node-workspace-tools.html">Node workspace tools (Go and Python nodes, MCP host)</a></li><li><a href="../../reference/features/node-windows-hardening.html">Nodes on Windows</a></li><li><a href="../../reference/features/multi-upstream-dev-orchestrators-plan.html">Nodes serving several gateways, and Dev-Orchestrators (plan)</a></li><li><a href="../../reference/features/node-output-token-cap.html">Nodes: output-token cap (maxoutputtokens)</a></li><li><a href="../../reference/features/node-key-file.html">Nodes: owner-only identity key file (NODE-SPEC 2.1)</a></li><li><a href="../../reference/features/node-resource-admission.html">Nodes: resource admission (refuse gateway overcommit)</a></li><li><a href="../../reference/features/node-lifecycle.html">Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></li><li><a href="../../reference/features/node-command-envelopes.html">Nodes: signed command envelopes, parsed the same way in every n…</a></li><li><a href="../../reference/features/offline-security-lab-design.html">Offline security lab</a></li><li><a href="../../reference/features/offline-security-lab.html">Offline security lab</a></li><li><a href="../../reference/features/open-enrollment.html">Open enrollment (gateway side)</a></li><li><a href="../../reference/features/operator-identity-and-limits.html">Operator identity on gateway adverts, per-person caps and the r…</a></li><li><a href="../../reference/features/turn-relay.html">Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a></li><li><a href="../../reference/features/runtime-routing.html">Opt-in runtime routing</a></li><li><a href="../../reference/features/node-output-checks.html">Output checks of public nodes</a></li><li><a href="../../reference/features/p2p-ai-stuns.html">P2P-AI-Stuns: the project's own public STUN servers</a></li><li><a href="../../reference/features/p2p-web-decentralized-network.html">P2P-Web: Decentralized network admin page</a></li><li><a href="../../reference/features/peer-capabilities.html">Peer capability records and requirements routing</a></li><li><a href="../../reference/features/phase-routing.html">Phase routing</a></li><li><a href="../../reference/features/sandbox-sessions.html">Process sessions in the sandbox runner (shell-session, runner h…</a></li><li><a href="../../reference/features/project-drafts.html">Project drafts</a></li><li><a href="../../reference/features/project-memory-snapshot.html">Project memory snapshot</a></li><li><a href="../../reference/features/projects-and-workspaces.html">Projects and workspaces (Go gateway)</a></li><li><a href="../../reference/features/tool-capability-plan.html">Proposal: more public MCP tools, and getting more out of small …</a></li><li><a href="../../reference/features/public-consume.html">Public network, consume side</a></li><li><a href="../../reference/features/public-offer-auto.html">Public network, offer side</a></li><li><a href="../../reference/features/public-offer.html">Public network, offer side: joining an open hub</a></li><li><a href="../../reference/features/client-sdk-python.html">Python client library (p2pai)</a></li><li><a href="../../reference/features/python-node-reach.html">Python node</a></li><li><a href="../../reference/features/reach-rendezvous.html">Reach rendezvous</a></li><li><a href="../../reference/features/release-process.html">Release process: manual test gates and signed releases</a></li><li><a href="../../reference/features/release-products.html">Release products: the peer-node and peer-gateway archives</a></li><li><a href="../../reference/features/chat-connectors.html">Remote connectors</a></li><li><a href="../../reference/features/chat-connectors-design.html">Remote connectors and GitHub for chats and agent runs (design, …</a></li><li><a href="../../reference/features/remote-mcp-endpoint.html">Remote MCP endpoint (Go gateway)</a></li><li><a href="../../reference/features/request-tracing.html">Request tracing (OpenTelemetry, opt-in)</a></li><li><a href="../../reference/features/web-results.html">Results page</a></li><li><a href="../../reference/features/upload-sessions.html">Resumable upload sessions, quarantine and downloads (Go gateway)</a></li><li><a href="../../reference/features/retention-and-data-deletion.html">Retention and data deletion (Go gateway)</a></li><li><a href="../../reference/features/reach-portmap.html">Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a></li><li><a href="../../reference/features/routing-presets-endpoint.html">Routing presets on the gateway (NR-13, RS-2d)</a></li><li><a href="../../reference/features/sandbox-runner.html">Sandbox runner and POST /v1/runs</a></li><li><a href="../../reference/features/sandbox-workspace-tools.html">Sandbox workspace tools (exec-sandbox and git)</a></li><li><a href="../../reference/features/chat-schedules-feedback.html">Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a></li><li><a href="../../reference/features/chat-schedules-feedback-design.html">Scheduled prompts and shared ratings for the chat app (design, …</a></li><li><a href="../../reference/features/admin-scopes.html">Scoped admin keys: observe and propose (NR-13, RS-2a)</a></li><li><a href="../../reference/features/settings-shares-relay.html">Settings-share relay (/v1/settings-shares)</a></li><li><a href="../../reference/features/hardware-gating.html">Setup options gated by hardware (desktop app)</a></li><li><a href="../../reference/features/gateway-replicas.html">several Go gateway replicas with attached nodes</a></li><li><a href="../../reference/features/shell-session-tools.html">Shell-session toolkit (process, sessionclose)</a></li><li><a href="../../reference/features/toolchain-manifests.html">Signed toolchain manifests</a></li><li><a href="../../reference/features/split-sessions.html">Split sessions started by the gateway</a></li><li><a href="../../reference/features/sync-fabric.html">Sync fabric building blocks (internal/syncfabric)</a></li><li><a href="../../reference/features/tandemforge-interop.html">TandemForge as a P2P-AI node (design, phase 0)</a></li><li><a href="../../reference/features/task-board.html">Task board toolkit (task-board)</a></li><li><a href="../../reference/features/test-matrix.html">testmatrix: the project's tests on every Linux environment</a></li><li><a href="../../reference/features/text-extraction-and-search.html">Text extraction and search (fs-workspace 1.1.0)</a></li><li><a href="../../reference/features/everything-bundle.html">The "everything" bundle</a></li><li><a href="../../reference/features/code-nav.html">The code-nav toolkit: finddefinition for small models</a></li><li><a href="../../reference/features/compose-broker.html">The compose broker</a></li><li><a href="../../reference/features/compose-lab.html">The compose-lab toolkit</a></li><li><a href="../../reference/features/edit-toolkit.html">The edit toolkit</a></li><li><a href="../../reference/features/egress-proxy.html">The egress proxy</a></li><li><a href="../../reference/features/offline-docs.html">The offline-docs toolkit: lookupdocs for small models</a></li><li><a href="../../reference/features/quality-toolkit.html">The quality toolkit</a></li><li><a href="../../reference/features/chat-bypass-subagents-design.html">Time-boxed approval window and run trees for the chat app (desi…</a></li><li><a href="../../reference/features/tool-bundles.html">Tool bundles for agent runs (bundle)</a></li><li><a href="../../reference/features/tool-shares.html">Tool shares</a></li><li><a href="../../reference/features/tool-score-gate.html">Tool-call scorecard as an admission gate (tool-capability item 12)</a></li><li><a href="../../reference/features/toolchain-packs.html">Toolchain packs for the built-in native sandbox (ADR-057 NB5)</a></li><li><a href="../../reference/features/probe-jobs.html">Toolchain probe jobs</a></li><li><a href="../../reference/features/toolkit-orchestration.html">Toolkit orchestration (experimental additions to the toolkit re…</a></li><li><a href="../../reference/features/chat-nexus-inspector-design.html">Turn inspector, token savings, memory and add-to-answer for the…</a></li><li><a href="../../reference/features/client-sdk-typescript.html">TypeScript client library (p2pai-client)</a></li><li><a href="../../reference/features/gateway-universal-accounts.html">Universal account sign-in at the Go gateway (ADR-030 phase A2a)</a></li><li><a href="../../reference/features/universal-accounts-design.html">Universal accounts on the gateway of gateways (design, ADR-030)</a></li><li><a href="../../reference/features/universal-sandbox-and-flows-design.html">Universal sandbox, per-OS copies and the project flow file (des…</a></li><li><a href="../../reference/features/volunteer-relay.html">Volunteer relays</a></li><li><a href="../../reference/features/decentralized-web.html">Web app (decentralized/web)</a></li><li><a href="../../reference/features/content-security-policy.html">Web app: Content-Security-Policy with per-request nonces</a></li><li><a href="../../reference/features/onboarding.html">Web app: Getting started page (guided onboarding)</a></li><li><a href="../../reference/features/health-endpoints.html">Web app: liveness and inference readiness</a></li><li><a href="../../reference/features/password-hashing.html">Web app: password hashing (Argon2id evaluation and migration)</a></li><li><a href="../../reference/features/per-user-gateway-keys.html">Web app: per-user gateway keys</a></li><li><a href="../../reference/features/project-instructions.html">Web app: project instructions on the OpenAI- and Ollama-compati…</a></li><li><a href="../../reference/features/support-page.html">Web app: public "Support the network" page</a></li><li><a href="../../reference/features/mfa.html">Web app: two-factor authentication (authenticator app, passkeys…</a></li><li><a href="../../reference/features/web-browse.html">Web browse on a volunteer node</a></li><li><a href="../../reference/features/web-fetch.html">Web fetch on a volunteer node</a></li><li><a href="../../reference/features/web-search.html">Web search and documentation lookup (websearch, docslookup)</a></li><li><a href="../../reference/features/native-web-tools.html">Web tools on native nodes (ADR-057 NB7)</a></li><li><a href="../../reference/features/web-account-sign-in.html">Website: sign in with a P2P-AI account (ADR-030 phase A3, web)</a></li><li><a href="../../reference/features/network-capabilities-brainstorm.html">What else the P2P-AI network could do (brainstorm)</a></li><li><a href="../../reference/features/node-windows-installer.html">Windows installer for the P2P-AI Node</a></li><li><a href="../../reference/features/volunteer-windows-vm.html">Windows VM for the all-in-one volunteer stack (setup.sh --windows)</a></li><li><a href="../../reference/features/workspace-snapshots.html">Workspace snapshots</a></li></ul></details>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>Dev-Orchestrator mode of the Go gateway</span></p>
+<article class="content prose">
+<h1 id="dev-orchestrator-mode-of-the-go-gateway">Dev-Orchestrator mode of the Go gateway</h1>
+<p>ADR-039 phase M3 (<a href="multi-upstream-dev-orchestrators-plan.html">plan</a>, Part B and C). <strong>M3a built 2026-12-06</strong> (the
+mode, its lock-down, the slot caps and the advert). <strong>M3b-M3d built 2026-12-06</strong> (slot enrollment, class measurement,
+leases and the standby list). <strong>M4 built 2026-12-07</strong> (<code>setup.sh --role dev-orchestrator</code>, <code>--slots</code>, slot
+invitations, the desktop switch, slot board and Upstreams list; section 2.6). Status: <strong>EXPERIMENTAL</strong>.</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>A <strong>Dev-Orchestrator</strong> is one developer's own hub. It gathers nodes that opted in to help Dev-Orchestrators into
+capped slot pools and serves only its owner (their IDE, TandemForge, scripts and agents). It is the Go gateway with
+<code>GATEWAY_ROLE=dev-orchestrator</code>, so node sign-in, signed commands, routing, tool loops and p2preach all work as on a
+gateway. What changes is who may use it, how nodes get in, and how many it may hold.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<h3 id="21-the-mode-and-its-lock-down-m3a">2.1 The mode and its lock-down (M3a)</h3>
+<ul>
+<li>
+<p><strong>Role switch.</strong> <code>GATEWAY_ROLE</code> is <code>gateway</code> (default) or <code>dev-orchestrator</code>. Any other value stops the start.</p>
+</li>
+<li>
+<p><strong>Lock-down at start.</strong> In this mode the gateway refuses to start when any of these is set, because each would let
+other people use the hub:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Must be</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GATEWAY_FEDERATION</code></td>
+<td><code>off</code> (no federation member)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_FEDERATION_HUB</code></td>
+<td><code>off</code> (no federation hub)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_MASTER</code></td>
+<td><code>off</code> (not shared with the master gateway)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_DISCOVERY_HUB_URL</code></td>
+<td>empty (no hub offered in the advert)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_DISCOVERY_CLIENT_ACCESS</code></td>
+<td><code>off</code> (no public client access)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_NODE_OPEN_ENROLLMENT</code></td>
+<td><code>false</code> (nodes come in through slots, not open enrollment)</td>
+</tr>
+<tr>
+<td><code>GATEWAY_DISCOVERY_ENROLLMENT</code></td>
+<td>not <code>open</code></td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><strong>Slot caps.</strong> Eight <code>GATEWAY_ORCH_SLOTS_*</code> settings cap the pools at Pheonix's numbers (section 4.2 of the plan).
+They can only be <strong>lowered</strong>.</p>
+</li>
+<li>
+<p><strong>Advert.</strong> With <code>GATEWAY_DISCOVERY_ADVERTISE=on</code>, the signed advert adds <code>role: &quot;dev-orchestrator&quot;</code> and
+<code>open_slots</code>: the places still free per pool, swarm entry places and tools places per OS. Every strict advert parser
+already accepts these fields (ADR-039 M0). A plain gateway's advert is unchanged. Go nodes only consider a
+Dev-Orchestrator when their owner set <code>help_dev_orchestrators</code> (M1b).</p>
+</li>
+</ul>
+<h3 id="22-slot-enrollment-m3b">2.2 Slot enrollment (M3b)</h3>
+<p>Two kinds of node attach to a Dev-Orchestrator:</p>
+<ul>
+<li><strong>Owner nodes</strong> present the enrollment token, as on any gateway. They are outside the slots and are not counted,
+like the owner's own sandboxes (choice O6).</li>
+<li><strong>Slot nodes</strong> sign in <strong>without</strong> the token. Their <code>hello</code> is admitted while the tokenless sessions stay under
+twice the sum of all places (every place plus a full standby list), and the per-address and per-range daily limits
+of open enrollment still apply. A slot node is always at <strong>public</strong> trust.</li>
+</ul>
+<p><strong>Nobody configures a class.</strong> A Go node reads each loaded model's parameter count from its own backend (<code>/api/show</code>,
+cached by digest; <code>P2P-AI-Nodes/Go/internal/node/model_class.go</code>) and reports it as <code>params_b</code> on every <code>loaded</code> entry,
+plus <code>model_class: {model, params_b, class}</code> in its capabilities. It logs its class once whenever it changes
+(<code>node: model class medium (qwen2.5:32b, 32.8B parameters), measured from the backend</code>). The heartbeat uses the cache
+only, so a slow backend never delays it.</p>
+<p>When a slot node sends its capabilities, the gateway reads its <strong>claim</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Read from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>The biggest model the node lists that the operator catalog allows, by the size the node reports (<code>params_b</code>), else the size in its name (<code>qwen3:235b</code> = 235B)</td>
+</tr>
+<tr>
+<td>Class</td>
+<td>big = 600B or more, medium = 30B to under 600B, small = under 30B (choice O2); a model with neither size counts as small until measured</td>
+</tr>
+<tr>
+<td>Engine</td>
+<td><code>model_engine</code> <code>nexus-proxy</code> or <code>nexus-runtime</code> = Nexus, anything else = Ollama</td>
+</tr>
+<tr>
+<td>Tools OS</td>
+<td>The sandbox runner's OS: <code>linux</code>, <code>windows</code>, <code>darwin</code> = <code>mac</code>, or <code>universal</code> for the universal sandbox</td>
+</tr>
+</tbody>
+</table></div>
+<p>The node then gets a place in its model pool (<code>&lt;class&gt;_&lt;engine&gt;</code>) and one tools place for each OS it offers (choice
+O4), while they are free. The tools places are capped per OS (<code>TOOLS_PER_OS</code>) and in total (<code>TOOLS</code>). A node in role
+<code>both</code> can hold a model place and tools places. With no free place it goes to the <strong>standby list</strong> of its pool (up to
+the pool's cap); with no room there, its capabilities get <code>503 no free slot for this node's class</code> (retry after 300 s)
+and its session ends. A node with no catalog model and no sandbox gets <code>403</code>.</p>
+<p>A standby node keeps <strong>no tool record</strong> (no sandbox, web or compose runner, no workspace record), so no code is sent
+to it. Its model work is <strong>overflow only</strong>: the scheduler ranks it after every slot holder.</p>
+<h3 id="23-class-measurement-m3c">2.3 Class measurement (M3c)</h3>
+<p>A model place is not used until the class is measured. Once the node is routed, the gateway (at most 4 at a time):</p>
+<ol>
+<li>sends a signed <code>model_info</code> command for the digest the node lists and reads the parameter count
+(<code>general.parameter_count</code>, else <code>details.parameter_size</code>);</li>
+<li>for an Ollama node, checks that the memory it reports (all GPU memory plus RAM) can hold the model at 4 bits
+(0.5 GB per billion parameters); Nexus nodes may slice a model over a swarm and are not held to this;</li>
+<li>sends a short check prompt (&quot;Reply with the single word: ready&quot;) that must answer within 120 seconds.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Passed, same class</td>
+<td>The model place is used; the node gets model work</td>
+</tr>
+<tr>
+<td>Passed, bigger class than claimed</td>
+<td>The node moves to the bigger pool (or its standby list, or is refused when both are full)</td>
+</tr>
+<tr>
+<td>Smaller class than claimed</td>
+<td>Session ended, key <strong>blocked</strong> until the gateway restarts</td>
+</tr>
+<tr>
+<td>Memory too small for the model</td>
+<td>Session ended, key <strong>blocked</strong> until the gateway restarts</td>
+</tr>
+<tr>
+<td>No <code>model_info_v1</code>, no answer, digest not served, check prompt failed or too slow</td>
+<td>Session ended, key waits a 10-minute cool-down</td>
+</tr>
+</tbody>
+</table></div>
+<p>A blocked key's <code>hello</code> gets <code>403 node key blocked by this Dev-Orchestrator</code>. A node that changes its model or sandbox
+is placed and measured again.</p>
+<h3 id="24-leases-and-the-standby-list-m3d">2.4 Leases and the standby list (M3d)</h3>
+<p>The maintenance loop (every <code>GATEWAY_REBALANCE_INTERVAL_SEC</code>) runs the leases:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No heartbeat (or other signed request) for 2 minutes, no job running</td>
+<td>Places freed, session ended; the node signs in again</td>
+</tr>
+<tr>
+<td>No work for 30 minutes while a node waits for the same pool</td>
+<td>The holder goes to the back of the standby list; the node that waited longest takes the place</td>
+</tr>
+<tr>
+<td>Reporting standby for its main upstream (M2) for 2 minutes while a node waits</td>
+<td>Same as above</td>
+</tr>
+<tr>
+<td>A place is free</td>
+<td>Standby nodes are promoted, oldest first, skipping ones whose main upstream keeps them busy</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every heartbeat answer to a slot node carries <code>orchestrator_slot: {state, pool, tools}</code> with state <code>held</code>,
+<code>measuring</code> or <code>standby</code>, so the node knows where it stands. Nodes that do not know the field ignore it.</p>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/828ccb49336c5db3-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/828ccb49336c5db3-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/828ccb49336c5db3-light.svg" title="Open the diagram at full size"><img src="../../diagrams/828ccb49336c5db3-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<h3 id="25-the-slot-board">2.5 The slot board</h3>
+<p><code>GET /v1/admin/orchestrator/slots</code> (admin key) returns the caps, the places used, the advert's <code>open_slots</code>, each slot
+node (peer id, the node's own name labelled as a claim, state, pool and tools places held, claimed pool and size,
+measured size, since, last work), the last 32 refusals and releases with their reasons, and the number of blocked
+keys. It is <code>404</code> on a plain gateway. The desktop slot board (M4) reads it.</p>
+<h3 id="26-setup-join-files-and-the-desktop-app-m4">2.6 Setup, join files and the desktop app (M4)</h3>
+<ul>
+<li><strong>Setup.</strong> <code>setup.sh --role dev-orchestrator</code> (or <code>--role gateway --dev-orchestrator</code>, which is what the desktop
+app's <em>Dev-Orchestrator</em> switch passes) writes a gateway-only setup: no node container, <code>GATEWAY_ROLE</code>, the eight
+<code>GATEWAY_ORCH_SLOTS_*</code> caps, <code>P2P_GATEWAY_ROLE</code> for the app, the node port open, approval off. <code>--slots POOL=N,...</code> (pools <code>big-nexus</code>, <code>big-ollama</code>, <code>medium-nexus</code>, <code>medium-ollama</code>, <code>small-nexus</code>, <code>small-ollama</code>,
+<code>tools</code>, <code>tools-per-os</code>) lowers caps; setup refuses a raised cap, an unknown or repeated pool and more than 8
+entries. <code>--open-enrollment</code>, <code>--master on</code>, <code>--website</code> and <code>--accounts-homes</code> are refused, as the gateway refuses
+them at start. Reach is the same as role gateway: public STUN by default (ADR-037), and <code>--relay</code> /
+<code>--rendezvous</code> for a hub behind NAT (ADR-026).</li>
+<li><strong>Why approval is off.</strong> A slot node waiting for approval would hold a place without working. A Dev-Orchestrator's
+gate is measurement, the caps, the leases and the block list instead, and slot nodes are always public trust.
+The owner's own nodes join with an owner file that carries the token and sit outside the slots.</li>
+<li><strong>Join files.</strong> The join file (<code>p2p-join/1</code>) has an optional <code>role</code>: <code>gateway</code> (default) or <code>dev-orchestrator</code>.
+A Dev-Orchestrator setup writes two kinds: an <strong>owner file</strong> (with the token, for the owner's own machines) and a
+<strong>slot invitation</strong> (no <code>enroll_token</code>, for helpers). Only a <code>dev-orchestrator</code> file may leave the token out. The
+desktop app never imports a Dev-Orchestrator file as a node's main gateway; a node adds it with
+<code>setup.sh --also-join FILE --help-dev-orchestrators ask|auto</code> (kind <code>dev-orchestrator</code> in <code>upstreams.json</code>).</li>
+<li><strong>Desktop app.</strong> Gateway view, Nodes page: a <em>Slot invitation (no token)</em> box next to <em>Write join file</em>, and the
+<strong>Dev-Orchestrator slots</strong> panel (pools used of cap, tools places per OS, every slot node with state,
+place, claimed and measured size, recent refusals, blocked keys). Node view, Models page: an <strong>Upstreams</strong> panel
+(each gateway or Dev-Orchestrator the node serves, online, running, queued, free, standby, and the mode), read
+from the node's loopback <code>/status</code> (<code>upstream_mode</code>, <code>upstreams</code>).</li>
+</ul>
+<h3 id="27-listing-and-finding-dev-orchestrators-m5">2.7 Listing and finding Dev-Orchestrators (M5)</h3>
+<ul>
+<li><strong>Listing needs a signed-in person.</strong> A directory or the master registry lists a Dev-Orchestrator advert only when it
+comes with a valid operator token (<code>X-P2P-Operator</code>, scope <code>operate</code>,
+<a href="operator-identity-and-limits.html">operator-identity-and-limits.md</a>); without one the answer is 401
+<code>operator_required</code>. One person holds at most <code>DIRECTORY_MAX_ORCH_PER_OPERATOR</code> (1) Dev-Orchestrators (ADR-039 O5).
+<code>DIRECTORY_ORCH_WITHOUT_OPERATOR=allow</code> lifts this for a private network or a test only (<strong>INSECURE, DEV ONLY</strong>).
+Plain gateways are unchanged.</li>
+<li><strong>The verified list.</strong> <code>GET /v1/adverts</code> answers <code>{&quot;adverts&quot;: [...], &quot;operator_verified&quot;: [ids]}</code>: the advert ids
+(40 hex) that this directory saw published with a valid operator token. It never names the person (CWE-359). It is
+the directory's own statement, not signed. The master registry also serves the same ids signed (section 2.9); a
+node with <code>master_root_keys</code> trusts only that.</li>
+<li><strong>The node pick.</strong> With <code>help_dev_orchestrators: &quot;auto&quot;</code> a Go node can look for a hub: <code>p2pnode --join-pick-orch</code>
+keeps only signed <code>dev-orchestrator</code> adverts that a directory names as verified (unless
+<code>help_dev_allow_unverified</code>, which needs <code>auto</code> too), that have an open place this node fits (<code>open_slots</code>: tools
+places for role tools, model places for role models, either for role both; swarm places are ignored), and that
+answer the signed probe; the fastest wins. It prints the <code>--join-pick</code> lines plus <code>role=dev-orchestrator</code>.</li>
+<li><strong>Setup.</strong> <code>setup.sh --role node --also-join auto-orch --directories URL --help-dev-orchestrators auto</code> adds that
+hub as an extra upstream of kind <code>dev-orchestrator</code>, with no token (a slot node). Setup refuses <code>auto-orch</code> without
+<code>--help-dev-orchestrators auto</code>, a pick that does not name the role, and a plain <code>auto</code> pick that does.</li>
+</ul>
+<h3 id="28-blocks-that-outlive-a-restart-unblock-and-release-follow-up-2026-12-07">2.8 Blocks that outlive a restart; unblock and release (follow-up, 2026-12-07)</h3>
+<ul>
+<li><strong>Kept blocks.</strong> With <code>GATEWAY_ORCH_BLOCKS_FILE</code> (the volunteer setup sets <code>/data/orchestrator-blocks.json</code>) the
+hub writes its live blocks to an owner-only file after every change (temp file, fsync, rename) and reads them at
+start. An over-claim block now lasts until the owner lifts it; a cool-down still ends after 10 minutes. A malformed
+file stops the start, so blocks are never silently forgotten. Empty setting = memory only, as before.</li>
+<li><strong>Unblock.</strong> <code>POST /v1/admin/orchestrator/slots/unblock {&quot;peer_id&quot;: &quot;&lt;40 hex&gt;&quot;}</code> lifts a block (404 when the key
+is not blocked). The board's new <code>blocked</code> list shows each blocked key (newest first, at most 100) with its reason
+and <code>until</code> (empty = until unblocked).</li>
+<li><strong>Release.</strong> <code>POST /v1/admin/orchestrator/slots/release {&quot;peer_id&quot;: ...}</code> frees a slot node's place for a waiting
+node, ends its session and holds the key back for the 10-minute cool-down so it does not take the place straight
+back (404 when the node is not on the board).</li>
+<li>Both need the full admin key (scoped observe/propose keys are refused), are logged with the peer id and appear on
+the board under <code>recent</code> (&quot;unblocked by the owner&quot;, &quot;released by the owner&quot;).</li>
+<li><strong>Desktop app.</strong> The slot board panel has <strong>Release</strong> (asks once more) on each slot node and <strong>Unblock</strong> on each
+blocked key.</li>
+</ul>
+<h3 id="29-the-master-signed-verified-list-follow-up-2026-12-07">2.9 The master-signed verified list (follow-up, 2026-12-07)</h3>
+<ul>
+<li><strong>Registry.</strong> The master registry (P2P-AI-Private, with its online key <code>REGISTRY_ONLINE_KEY_FILE</code>) serves
+<code>GET /v1/adverts/verified</code>: the same advert ids as <code>operator_verified</code>, as a master-signed list of kind
+<code>verified_adverts_list</code> in the format of <code>/v1/stuns</code> and <code>/v1/gateways</code> (online key certified by the offline root
+key for at most 120 days; the list lives one hour). Without an online key the route answers 503, never an unsigned
+list.</li>
+<li><strong>Node.</strong> A Go node with <code>master_root_keys</code> (one root public key, or two during a rotation) counts a hub as
+account-verified only when a configured directory serves a valid signed list naming it
+(<code>P2P-AI-Nodes/Go/internal/node/master_list.go</code>). The unsigned <code>operator_verified</code> field is then not read at all. A
+directory without the signed list (for example the public <code>decentralized/directory</code>) verifies nobody for that node.
+Discovery entries carry <code>master_signed: true</code> when the verification came from the signed list. Without the setting
+the M5 behaviour stays (the directory's own word).</li>
+<li><strong>Setup.</strong> <code>setup.sh --master-root-keys K[,K]</code> puts the keys into the <code>--also-join auto-orch</code> pick config and into
+<code>.env</code> as <code>P2P_MASTER_ROOT_KEYS</code> (which the desktop already reads for the P2P-AI-Stuns list).</li>
+<li><strong>Keys.</strong> Until the master goes live (ADR-032 phase 6) no release builds in a root key; the setting is empty and
+nodes keep the M5 behaviour.</li>
+</ul>
+<div class="code" data-lang="mermaid" data-title="diagram source"><pre><code class="hljs">sequenceDiagram
+  participant N as Go node (master_root_keys)
+  participant R as Master registry
+  N-&gt;&gt;R: GET /v1/adverts (signed adverts; operator_verified ignored)
+  N-&gt;&gt;R: GET /v1/adverts/verified
+  R--&gt;&gt;N: {list: verified_adverts_list, sig (online key), cert, cert_sig (root key)}
+  N-&gt;&gt;N: root key -&gt; cert -&gt; online key -&gt; list; kind, 1 h life, 40-hex ids
+  N-&gt;&gt;N: pick only hubs in the signed list, with a place, answering the probe
+</code></pre></div>
+<h3 id="210-hubs-behind-nat-as-extra-upstreams-follow-up-2026-12-07">2.10 Hubs behind NAT as extra upstreams (follow-up, 2026-12-07)</h3>
+<p>A developer's hub at home usually has no open port: it reaches the network through relays (<code>--relay</code>) or by hole
+punching (<code>--rendezvous</code>, ADR-026). Helpers that already serve another gateway can now serve such a hub too.</p>
+<ul>
+<li><strong>Gateway relay.</strong> <code>p2pegress</code> (mode gateway) reads <code>P2P_EGRESS_REACH_EXTRA</code>: up to 7 entries
+<code>GATEWAY_ID|RELAYS|RENDEZVOUS</code>, <code>;</code> between them. A CONNECT target <code>&lt;id&gt;.reach.p2p-ai.invalid:PORT</code> uses that id's
+own dialer (its relays first, then a punched QUIC path through its rendezvous, the same in-process reach code as the
+main gateway, PRs 672, 683 and 688); other relay names use <code>P2P_EGRESS_REACH_RELAYS</code> as before. The target must still
+be in <code>P2P_EGRESS_GATEWAY_TARGETS</code>. STUN servers, the punch switch and the relay CA are shared.</li>
+<li><strong>Setup.</strong> <code>--also-join FILE|auto|auto-orch</code> accepts a relay-name hub with its relays and rendezvous (from the join
+file or the signed advert), re-checks every URL, adds the relay name to <code>P2P_RELAY_TARGETS</code> and writes
+<code>P2P_RELAY_REACH_EXTRA</code>. A main gateway behind NAT can now be combined with extra upstreams. A hub reached by
+rendezvous only needs STUN servers (the default public set; refused with <code>--stun off</code>). The picks
+(<code>p2pnode --join-pick</code>, <code>--join-pick-orch</code>) get <code>--join-pick-punch</code> when STUN servers are set, otherwise they skip
+punch-only hubs.</li>
+<li><strong>Node.</strong> Unchanged: each upstream still goes through <code>gateway_proxy</code> (the gateway relay), with its own TLS, pin and
+node key end to end, so a relay or rendezvous sees ciphertext only.</li>
+</ul>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/fb55a6409affac7d-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/fb55a6409affac7d-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/fb55a6409affac7d-light.svg" title="Open the diagram at full size"><img src="../../diagrams/fb55a6409affac7d-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<h3 id="211-swarm-places-in-the-nexus-pools-m6-groundwork-2026-12-07">2.11 Swarm places in the Nexus pools (M6 groundwork, 2026-12-07)</h3>
+<p>Choice O9 lets up to half of each Nexus pool (big, medium, small) hold swarm-capable nodes, so a hub can later run a
+model sliced across several of its own slot nodes (ADR-038 E10, <a href="nexus-swarm-grants.html">nexus-swarm-grants.md</a>).
+The hub books swarm places and signs grants only for nodes that hold one.</p>
+<ul>
+<li><strong>Who counts as swarm-capable.</strong> A slot node whose claim is a Nexus model and whose capabilities carry a confirmed
+native lane (<code>nexus_native.profile_version</code> 1 and an engine version, as in NR-8) plus
+<code>nexus_native.swarm = {key: 64 lowercase hex, inference: true}</code>. The node sends that record only when its owner set
+<code>nexus_swarm_grants: true</code>. An Ollama node never counts, whatever its record says.</li>
+<li><strong>The swarm half.</strong> When the node takes its pool place, it also takes a swarm place while fewer than <code>cap / 2</code> swarm
+places are used in that pool (big 10 gives 5, medium 20 gives 10, small 40 gives 20; a pool of 1 has none). Every
+member holds its own pool place, so swarm places never add capacity beyond the pool cap. When the half is full the
+node still holds its place as a single node, and it gets a swarm place the next time it is placed after one frees.</li>
+<li><strong>Advert and board.</strong> <code>open_slots.swarm_big|swarm_medium|swarm_small</code> now count down as swarm places fill.
+<code>GET /v1/admin/orchestrator/slots</code> shows <code>swarm</code> (holds a swarm place) and <code>claimed_swarm</code> (offered one) per node.</li>
+<li><strong>Grants (E10, PR 701).</strong> With <code>GATEWAY_NEXUS_SWARM=on</code> (inference, <code>POST /v1/nexus/swarm</code>) or
+<code>GATEWAY_NEXUS_TRAINING_GRANTS=on</code> (training topics), a Dev-Orchestrator puts a tokenless slot node into a grant only
+while it holds a measured pool place <strong>and</strong> a swarm place. Nodes on standby, still being measured or outside the
+swarm half are left out. The owner's own token nodes follow the E10 rules alone. Swarm records are read with the
+same strict parser as the grant path (<code>grants_v1: true</code>, 64-hex key, exact types).</li>
+<li><strong>Head-only option (owner's answer 2026-12-07: members by default, head-only supported).</strong> With
+<code>GATEWAY_ORCH_SWARM_COUNT=head</code>, when too few hub nodes hold swarm places for a granted swarm, the hub may run one
+of them as head <strong>without a grant</strong>: its NEXUS runtime finds the stages through NEXUS's own peering (the peers' own
+scopes decide). Only for requests whose required trust is public, only on nodes whose runtime owner turned on
+<code>grants.own_peering</code> (NEXUS <code>swarm grants own-peering-on</code>, reported as <code>nexus_native.swarm.own_peering</code>), and only
+among the nodes the grant path could use. The answer has <code>mode: &quot;head_only&quot;</code>, <code>members: 1</code> and no grant id. The
+default <code>members</code> never does this.</li>
+</ul>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The mode used to run a public gateway past its caps</td>
+<td>Federation, hub, master, client access and open enrollment are refused at start; the mode cannot be combined with them</td>
+<td>NIST AC-3, AC-6, CWE-284</td>
+</tr>
+<tr>
+<td>A typo opens more slots than meant</td>
+<td>Caps are whole numbers from 0 to the default; anything else stops the start instead of being clamped; the per-OS tools cap may not exceed the tools total</td>
+<td>CWE-20, NIST CM-6</td>
+</tr>
+<tr>
+<td>A 7B node takes a 600B place</td>
+<td>Places are used only after measurement; a smaller measured class or too little memory blocks the key; claims only decide where a node waits</td>
+<td>CWE-345, NIST SI-10</td>
+</tr>
+<tr>
+<td>Tokenless nodes flood the hub</td>
+<td>Tokenless sessions bounded by the places plus the standby list; per-address and per-range daily limits; full pools refuse; measurements, refusal log and block list bounded</td>
+<td>CWE-770, NIST SC-5</td>
+</tr>
+<tr>
+<td>A slot node gets more than a public node</td>
+<td>Slot nodes are always public trust; a standby node keeps no tool record, so no code reaches it</td>
+<td>NIST AC-6, CWE-269</td>
+</tr>
+<tr>
+<td>Idle nodes hog places</td>
+<td>2-minute heartbeat lease, 30-minute idle release while others wait</td>
+<td>CWE-400</td>
+</tr>
+<tr>
+<td>The advert or board reveals who is connected</td>
+<td><code>open_slots</code> holds counts only; the board needs the admin key</td>
+<td>CWE-200</td>
+</tr>
+<tr>
+<td>Node text in logs</td>
+<td>Refusal reasons are fixed texts built by the gateway</td>
+<td>CWE-117</td>
+</tr>
+<tr>
+<td>A blocked node returns after a restart (2.8)</td>
+<td>Blocks kept in an owner-only file, re-checked on load (shape, size, count, no control characters); a bad file stops the start</td>
+<td>CWE-636, CWE-20, CWE-732, CWE-117</td>
+</tr>
+<tr>
+<td>Someone else lifts blocks or evicts helpers (2.8)</td>
+<td>Unblock and release need the full admin key; scoped keys refused; every use logged</td>
+<td>NIST AC-3, AC-6, AU-2</td>
+</tr>
+<tr>
+<td>Anonymous or mass-listed Dev-Orchestrators (M5)</td>
+<td>Listing needs a signed-in operator; one Dev-Orchestrator per person; nodes pick only ids the directory verified</td>
+<td>NIST IA-2, SC-5, CWE-770</td>
+</tr>
+<tr>
+<td>A node helps a hub its owner never chose (M5)</td>
+<td>The discovery pick runs only with <code>help_dev_orchestrators: auto</code>; no token is sent to a picked hub; the hub sees a public-trust slot node</td>
+<td>NIST AC-6, CWE-522</td>
+</tr>
+<tr>
+<td>One hub's relays carry another hub's traffic, or a relay becomes a way out (2.10)</td>
+<td>One dialer per gateway id, chosen by the relay name; an unlisted relay name is refused; the exact target list still applies; relay and rendezvous URLs https, public unless allowed, at most 4 each, at most 7 extra hubs; a relay may not itself be a relay name</td>
+<td>CWE-441, CWE-918, CWE-770, CWE-20</td>
+</tr>
+<tr>
+<td>A hostile directory or a TLS-intercepting middlebox marks a hub as verified (2.9)</td>
+<td>With <code>master_root_keys</code> only a list signed by the master's online key, certified by a pinned root key, counts; kind, life and id shape are checked; duplicate keys and extra fields refused; one bad id voids the list</td>
+<td>CWE-345, CWE-347, CWE-294, CWE-694, NIST SP 800-57</td>
+</tr>
+<tr>
+<td>The verified list exposes who runs a hub (M5)</td>
+<td>It holds advert ids only, never the operator's pairwise id</td>
+<td>CWE-359</td>
+</tr>
+<tr>
+<td>A node fakes being swarm-capable, swarms take a whole pool, or a helper is drawn into a swarm it holds no place for (2.11)</td>
+<td>Only a Nexus claim with a confirmed native lane, <code>grants_v1</code>, a 64-hex key and <code>inference: true</code> (exact types) counts; a slot node joins a grant only with a measured swarm place; head-only runs (<code>GATEWAY_ORCH_SWARM_COUNT=head</code>, off by default) only at public trust and only where the runtime owner opted in; Ollama claims never do; swarm places are at most half the pool cap and each member also holds a normal place</td>
+<td>CWE-345, CWE-20, CWE-770</td>
+</tr>
+<tr>
+<td>A malformed advert breaks nodes or other gateways</td>
+<td>Built in the exact shape <code>advertRoleOK</code> checks, values clamped to <code>[0, cap]</code>; a test signs one and runs it through the strict parser</td>
+<td>CWE-20</td>
+</tr>
+</tbody>
+</table></div>
+<p>The lock-down errors name settings, never values (CWE-209). Formal compliance needs an assessment; these controls do
+not by themselves make a deployment compliant.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<div class="code" data-lang="dotenv" data-title="dotenv"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">GATEWAY_ROLE=dev-orchestrator
+# Optional: lower any pool (defaults shown in the table below).
+GATEWAY_ORCH_SLOTS_SMALL_NEXUS=10
+GATEWAY_ORCH_SLOTS_TOOLS=6
+GATEWAY_ORCH_SLOTS_TOOLS_PER_OS=2
+# Keep these as they are (the start fails otherwise):
+GATEWAY_FEDERATION=off
+GATEWAY_MASTER=off
+GATEWAY_NODE_OPEN_ENROLLMENT=false
+# Nodes find you through your signed advert (discovery-advertise.md):
+GATEWAY_DISCOVERY_ADVERTISE=on</code></pre></div>
+<p>Watch the slots:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$GATEWAY_ADMIN_KEY</span>&quot;</span> http://127.0.0.1:8080/v1/admin/orchestrator/slots | jq <span class="hljs-string">&#x27;.used, .nodes&#x27;</span></code></pre></div>
+<p>Or let setup write all of it (section 2.6):</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">./setup.sh --role dev-orchestrator --public-host orch.example.org --slots big-ollama=2,tools=4
+<span class="hljs-comment"># Behind NAT, without port forwarding:</span>
+./setup.sh --role dev-orchestrator --relay https://relay.example.org --rendezvous https://rv.example.org</code></pre></div>
+<p>A helper whose node already serves a gateway adds the hub with the slot invitation the owner sent:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">./setup.sh --role node ... --also-join ~/orch-invite.p2pjoin --help-dev-orchestrators ask</code></pre></div>
+<h3 id="configuration-keys">Configuration keys</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Required</th>
+<th>Description and security impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GATEWAY_ROLE</code></td>
+<td>enum</td>
+<td><code>gateway</code></td>
+<td><code>gateway</code>, <code>dev-orchestrator</code></td>
+<td>no</td>
+<td>Switches the mode on: the lock-down above and slot enrollment for tokenless nodes (NIST AC-6).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SLOTS_BIG_NEXUS</code></td>
+<td>integer</td>
+<td><code>10</code></td>
+<td>0-10</td>
+<td>no</td>
+<td>Nexus nodes with 600B+ models (up to half of them swarm entries, once ADR-038 E10 exists).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SLOTS_BIG_OLLAMA</code></td>
+<td>integer</td>
+<td><code>5</code></td>
+<td>0-5</td>
+<td>no</td>
+<td>Ollama nodes with 600B+ models.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SLOTS_MEDIUM_NEXUS</code></td>
+<td>integer</td>
+<td><code>20</code></td>
+<td>0-20</td>
+<td>no</td>
+<td>Nexus nodes with 30B to under 600B models.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SLOTS_MEDIUM_OLLAMA</code></td>
+<td>integer</td>
+<td><code>10</code></td>
+<td>0-10</td>
+<td>no</td>
+<td>Ollama nodes with 30B to under 600B models.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SLOTS_SMALL_NEXUS</code></td>
+<td>integer</td>
+<td><code>40</code></td>
+<td>0-40</td>
+<td>no</td>
+<td>Nexus nodes with models under 30B.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SLOTS_SMALL_OLLAMA</code></td>
+<td>integer</td>
+<td><code>20</code></td>
+<td>0-20</td>
+<td>no</td>
+<td>Ollama nodes with models under 30B.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SLOTS_TOOLS</code></td>
+<td>integer</td>
+<td><code>12</code></td>
+<td>0-12</td>
+<td>no</td>
+<td>Tools (sandbox) places in total.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SLOTS_TOOLS_PER_OS</code></td>
+<td>integer</td>
+<td><code>3</code></td>
+<td>0-3, not above <code>TOOLS</code></td>
+<td>no</td>
+<td>Places for each sandbox OS (Linux, Windows, macOS, universal).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_BLOCKS_FILE</code></td>
+<td>path</td>
+<td>empty</td>
+<td>a file path the gateway can write (its folder too)</td>
+<td>no</td>
+<td>Keeps blocked node keys across restarts (section 2.8). Owner-only (0600), rewritten atomically; a malformed file stops the start (CWE-636). Empty = memory only, and a restart lifts over-claim blocks.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SWARM_COUNT</code></td>
+<td>string</td>
+<td><code>members</code></td>
+<td><code>members</code>, <code>head</code></td>
+<td>no</td>
+<td>How NEXUS swarms count (section 2.11): <code>members</code> = every member a hub node in a signed grant; <code>head</code> adds grantless head-only runs for public-trust requests. <code>head</code> needs <code>GATEWAY_ROLE=dev-orchestrator</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each pool's standby list holds up to the pool's cap. A cap of 0 closes the pool: such nodes are refused. The lease
+times (2 minutes, 30 minutes), the check prompt's limit (120 seconds), the cool-down (10 minutes) and the 4
+measurements at a time are fixed in this phase. The caps are read on a plain gateway too (a malformed one stops the
+start) but have no effect there. All settings appear in the admin page's settings schema
+(<code>GET /v1/admin/config/schema</code>).</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>None added: Go standard library only.</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li><strong>Measurement proves size and speed, not identity.</strong> The check prompt shows the model answers in time; a node can
+still serve a smaller model under a bigger model's name and digest, held back only by the memory check (Ollama) and
+the answer time. The class is a routing aid, not a guarantee. Mitigation: pin digests in the operator catalog.</li>
+<li><strong>Blocks are kept only with <code>GATEWAY_ORCH_BLOCKS_FILE</code></strong> (set by the volunteer setup); without it they end at a
+restart. A node with a new key is a new node: blocks are per key, not per person.</li>
+<li><strong>Swarm entry places and sliced big Nexus nodes</strong> (<code>nexus.swarm</code>, <code>stage_engines</code>) are not detected yet: <code>swarm_*</code>
+places always show free and Nexus nodes are classed by their own model until ADR-038 E4/E10.</li>
+<li><strong>A model without a reported size or a size in its name</strong> (an older node) counts as small until measured; a bigger
+measured model then moves pools.</li>
+<li><strong>Standby nodes get no tool work</strong>, only model overflow; tools overflow is not built.</li>
+<li><strong>Each node offers one sandbox OS today</strong> (one runner per node); the per-OS places already handle several.</li>
+<li>With <code>GATEWAY_NODE_REQUIRE_APPROVAL</code> on, slot nodes also need approval and are measured only once approved, but
+hold their place meanwhile (until the 30-minute idle rule frees it for a waiting node).</li>
+<li>Owner-only API keys are a matter of who holds the admin key and which keys the owner creates; the mode adds no
+separate key check yet.</li>
+<li><strong>A slot invitation is not a secret, so anyone holding it can try a slot.</strong> That is by design (the slot rules,
+measurement and per-address limits are the gate); send owner files, which carry the token, privately.</li>
+<li><strong>A Dev-Orchestrator behind NAT</strong> (<code>--relay</code> or <code>--rendezvous</code>) can be an extra upstream since 2026-12-07 (section
+2.10). One reached by hole punching only (no relay) needs STUN servers on the helper's side and has no relay
+fallback: a symmetric NAT on either side means no connection.</li>
+<li><strong>The verified list is signed only by the master registry</strong> (section 2.9). A node without <code>master_root_keys</code> still
+takes the unsigned <code>operator_verified</code> from the directories it configured, so a hostile directory could name an
+unverified hub (it still has to sign its advert and answer the probe, and the node joins as a public-trust slot
+node). Set <code>master_root_keys</code> once the master is live; until then no release builds in a root key.</li>
+<li><strong>A signed list is good for up to one hour</strong>: a hub whose operator record ended can stay &quot;verified&quot; until the list
+expires.</li>
+<li><strong>The master lists no Dev-Orchestrator until <code>MASTER_OPERATOR=on</code></strong> (the account service's issuer and keys set).</li>
+<li><strong>Release ends the helper's session without warning it</strong>; the node waits 10 minutes, then may take a free place
+again. A node that keeps coming back can only be kept out by its key being blocked (an over-claim) or the pool
+closed (cap 0).</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GATEWAY_ROLE must be gateway or dev-orchestrator</code></td>
+<td>Fix the spelling.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ROLE=dev-orchestrator: GATEWAY_&lt;X&gt; must stay off</code> (or empty, or not open)</td>
+<td>Turn that setting off; a Dev-Orchestrator serves only its owner. Run a normal gateway if you want to share.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SLOTS_&lt;POOL&gt; must be a whole number from 0 to N (caps can only be lowered)</code></td>
+<td>Use a whole number no larger than the default.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_ORCH_SLOTS_TOOLS_PER_OS must not exceed GATEWAY_ORCH_SLOTS_TOOLS</code></td>
+<td>Lower the per-OS value or raise the total (up to 12).</td>
+</tr>
+<tr>
+<td>Node log: <code>503 no free slot for this node's class</code></td>
+<td>That pool and its standby list are full, or the pool is closed (cap 0). The node retries after 300 s.</td>
+</tr>
+<tr>
+<td>Node log: <code>403 node key blocked by this Dev-Orchestrator</code></td>
+<td>The node over-claimed its class or memory (until you unblock it), failed a measurement (10 minutes) or was released (10 minutes). The reason is on the slot board under <code>blocked</code>.</td>
+</tr>
+<tr>
+<td>Gateway does not start: <code>Dev-Orchestrator blocks (GATEWAY_ORCH_BLOCKS_FILE): ...</code></td>
+<td>The blocks file was edited or damaged. Fix it, or move it away to start with no blocks (every block is then lifted).</td>
+</tr>
+<tr>
+<td>Node stays <code>measuring</code></td>
+<td>It does not list <code>model_info_v1</code>, or is not approved yet; see the board and the gateway log.</td>
+</tr>
+<tr>
+<td>Directory answers 401 <code>operator_required</code> to a Dev-Orchestrator</td>
+<td>Turn on the operator sign-in (<code>GATEWAY_DISCOVERY_OPERATOR=on</code>, <a href="operator-identity-and-limits.html">operator-identity-and-limits.md</a>).</td>
+</tr>
+<tr>
+<td><code>p2pnode --join-pick-orch</code> says <code>not account-verified</code></td>
+<td>The hub's directory did not see an operator token for it; ask its owner to sign it in.</td>
+</tr>
+<tr>
+<td>The pick lists <code>&lt;directory&gt; verified list: bad_cert</code></td>
+<td><code>master_root_keys</code> does not match the registry's root key, or the directory is not the master registry; take the keys from the project.</td>
+</tr>
+<tr>
+<td>The pick lists <code>&lt;directory&gt; verified list: status 503</code> or <code>status 404</code></td>
+<td>That directory serves no signed list (no online key, or not the master registry); with <code>master_root_keys</code> it verifies nobody.</td>
+</tr>
+<tr>
+<td>The pick lists <code>&lt;directory&gt; verified list: list_expired</code> or <code>cert_expired</code></td>
+<td>The node's clock is off, or the registry's online certificate ran out; check the time, then tell the registry operator.</td>
+</tr>
+<tr>
+<td><code>p2pnode --join-pick-orch</code> says <code>no open place for this node</code></td>
+<td>All places for your node's role are taken; try later or another hub.</td>
+</tr>
+<tr>
+<td>Explain shows <code>slot class is being measured (ADR-039 M3c)</code></td>
+<td>Wait for the measurement (up to a few minutes for big models).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li>M3a PC (PR 660): <code>HistoryTest/runs/2026-12-06_110109Z_local-ci_58215d0</code> (test-all load timeout) and <code>HistoryTest/runs/2026-12-06_113156Z_local-ci_58215d0</code> (re-run, pass; 4/4 together).</li>
+<li>M3a cloud: <code>HistoryTest/runs/2026-12-06_091524Z_gateway_05ee391</code> (Go gateway <code>go vet</code> and <code>go test ./...</code>, including
+<code>orchestrator_test.go</code>: role and caps, lock-down, advert through the strict parser, clamping).</li>
+<li>M3b-M3d cloud: <code>HistoryTest/runs/2026-12-06_103954Z_gateway_37132f6</code>, then with node-reported sizes <code>HistoryTest/runs/2026-12-06_105418Z_gateway_c7e28cd</code> (gateway) and
+<code>HistoryTest/runs/2026-12-06_105332Z_node-go_c7e28cd</code> (Go node, <code>model_class_test.go</code>) (<code>orchestrator_slots_test.go</code>: claims, places,
+standby and refusal, block list, hold and overflow ranking, end-to-end enrollment and measurement, over-claim and
+memory blocks, leases and promotion, refusal when full).</li>
+<li>M3b-M3d PC (PR 664): <code>HistoryTest/runs/2026-12-06_211704Z_local-ci_f2f2917</code> (3/4; four gateway timing tests outside this
+change failed under load) and <code>HistoryTest/runs/2026-12-06_230446Z_local-ci_f2f2917</code> (test-all re-run, pass; 4/4 together).
+After main was merged in: <code>HistoryTest/runs/2026-12-07_003903Z_local-ci_8eb89d2</code> (4/4 pass).</li>
+<li>M4 cloud: <code>HistoryTest/runs/2026-12-07_034812Z_node-go_25ad5a0</code>, <code>HistoryTest/runs/2026-12-07_034903Z_desktop_25ad5a0</code>, <code>HistoryTest/runs/2026-12-07_034918Z_desktop_25ad5a0</code>, <code>HistoryTest/runs/2026-12-07_034924Z_volunteer_25ad5a0</code> (Go node, desktop core, desktop app with Tauri, setup scripts; all pass).
+After 661-663 were merged in (merged on cloud evidence by the 2026-12-07 rule): HistoryTest/runs/2026-12-07_065311Z_gateway_2ff602f, HistoryTest/runs/2026-12-07_065554Z_node-go_2ff602f, HistoryTest/runs/2026-12-07_065648Z_desktop_2ff602f, HistoryTest/runs/2026-12-07_065936Z_volunteer_2ff602f (all pass).
+PC: <code>HistoryTest/runs/2026-12-07_064132Z_local-ci_6fc0ac5</code> (fail: two Windows-only gateway test issues from main, fixed in this PR).</li>
+<li>M5 cloud: <code>HistoryTest/runs/2026-12-07_071403Z_directory_ddb6f13</code> (directory 34/34), <code>HistoryTest/runs/2026-12-07_071415Z_node-go_ddb6f13</code> (Go node, <code>discovery_orch_test.go</code>), <code>HistoryTest/runs/2026-12-07_071503Z_volunteer_ddb6f13</code> (setup 117/117, <code>test_auto_orch</code>); master registry in P2P-AI-Private <code>HistoryTest/runs/2026-12-07_071535Z_registry_192f9d3</code> (65/65), <code>HistoryTest/runs/2026-12-07_071627Z_registry_2f57b0e</code> (79/79).</li>
+<li>Kept blocks, unblock and release (section 2.8): <code>HistoryTest/runs/2026-12-07_092629Z_gateway_781193c</code> (Go gateway vet + all 8 packages pass), <code>HistoryTest/runs/2026-12-07_092909Z_desktop_781193c</code> (desktop core, app and Tauri: fmt, clippy, 193 Rust tests and the app tests pass), <code>HistoryTest/runs/2026-12-07_093027Z_volunteer_781193c</code> (fail: only <code>test_volunteer_options.py</code>, 3 tests, from main PR 683's <code>--offer-relay</code>; red on main too; the other suites pass); after main (0f7a1131, with the <code>--offer-relay</code> options fix) was merged in, all pass: <code>HistoryTest/runs/2026-12-07_093237Z_volunteer_01ab6ed</code>, <code>HistoryTest/runs/2026-12-07_093302Z_gateway_01ab6ed</code>, <code>HistoryTest/runs/2026-12-07_093557Z_desktop_01ab6ed</code>.</li>
+<li>Master-signed verified list (section 2.9): <code>HistoryTest/runs/2026-12-07_094550Z_node-go_4c4af4f</code> (Go node vet + all packages pass, <code>master_list_test.go</code>), <code>HistoryTest/runs/2026-12-07_094654Z_volunteer_4c4af4f</code> and <code>HistoryTest/runs/2026-12-07_094714Z_volunteer_4096583</code> (fail: only the options catalogue rule, the root-keys regex was inline instead of <code>root_keys_re</code>), <code>HistoryTest/runs/2026-12-07_094735Z_volunteer_1ea7925</code> (setup upstreams 9/9, options 20/20 and the catalogue check pass), <code>HistoryTest/runs/2026-12-07_095024Z_api-docs_4e1c03c</code> (API docs 0 missing; <code>2026-12-07_094936Z_api-docs_1ea7925</code> is marked invalid, it ran before the checker change was committed); master registry in P2P-AI-Private <code>HistoryTest/runs/2026-12-07_095002Z_registry_7d585a4</code> (85/85). After main (cf1debdc) was merged in: <code>HistoryTest/runs/2026-12-07_095048Z_node-go_2273c03</code> (Go node, gofmt + vet + tests pass) and <code>HistoryTest/runs/2026-12-07_095142Z_volunteer_2273c03</code> (setup, options and API docs pass).</li>
+<li>Hubs behind NAT as extra upstreams (section 2.10): <code>HistoryTest/runs/2026-12-07_095909Z_node-go_347a3a9</code> (Go node and p2pegress: gofmt, vet, all tests pass), <code>HistoryTest/runs/2026-12-07_100004Z_volunteer_347a3a9</code> (setup upstreams 10/10 incl. <code>test_nat_upstreams</code>, options, API docs), <code>HistoryTest/runs/2026-12-07_100021Z_volunteer_347a3a9</code> (all 12 volunteer setup suites pass).</li>
+<li>Swarm places (section 2.11): <code>HistoryTest/runs/2026-12-07_111820Z_gateway_64f7e89</code> (Go gateway gofmt, vet and all packages pass); with the E10 grant gate after main (PR 701) was merged in: <code>HistoryTest/runs/2026-12-07_112340Z_gateway_ad33bc2</code> (gofmt, vet and all packages pass)</li>
+<li>Head-only option (section 2.11, <code>GATEWAY_ORCH_SWARM_COUNT=head</code>): <code>HistoryTest/runs/2026-12-07_121312Z_gateway_d5de86c</code> (gateway, pass; <code>2026-12-07_120818Z_gateway_ccde12a</code> failed only on the missing admin settings schema entry, fixed), <code>HistoryTest/runs/2026-12-07_121140Z_node-go_ccde12a</code> (Go node, pass), <code>HistoryTest/runs/2026-12-07_121550Z_volunteer_d5de86c</code> (12 setup suites + API docs pass; bundle list stale from main) and <code>HistoryTest/runs/2026-12-07_121634Z_volunteer_b29571b</code> (bundle check pass); NEXUS side nexus-engine <code>HistoryTest/runs/2026-12-07_115929Z_runtime-swarm-grants_1162f0c</code>; after main (PRs 705, 706) was merged in: <code>HistoryTest/runs/2026-12-07_121655Z_gateway_4d84a3a</code> (gateway + bundle check, pass).</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/dev-orchestrator.md"><code>docs/features/dev-orchestrator.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/desktop-boards-page.html"><span>Previous</span>Desktop: task boards panel (NR-11)</a><a class="pager-next" href="../../reference/features/dev-images.html"><span>Next</span>Developer sandbox images (dev-core)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#21-the-mode-and-its-lock-down-m3a">2.1 The mode and its lock-down (M3a)</a></li><li class="toc-l3"><a href="#22-slot-enrollment-m3b">2.2 Slot enrollment (M3b)</a></li><li class="toc-l3"><a href="#23-class-measurement-m3c">2.3 Class measurement (M3c)</a></li><li class="toc-l3"><a href="#24-leases-and-the-standby-list-m3d">2.4 Leases and the standby list (M3d)</a></li><li class="toc-l3"><a href="#25-the-slot-board">2.5 The slot board</a></li><li class="toc-l3"><a href="#26-setup-join-files-and-the-desktop-app-m4">2.6 Setup, join files and the desktop app (M4)</a></li><li class="toc-l3"><a href="#27-listing-and-finding-dev-orchestrators-m5">2.7 Listing and finding Dev-Orchestrators (M5)</a></li><li class="toc-l3"><a href="#28-blocks-that-outlive-a-restart-unblock-and-release-follow-up-2026-12-07">2.8 Blocks that outlive a restart; unblock and release (follow-up, 2026-12-07)</a></li><li class="toc-l3"><a href="#29-the-master-signed-verified-list-follow-up-2026-12-07">2.9 The master-signed verified list (follow-up, 2026-12-07)</a></li><li class="toc-l3"><a href="#210-hubs-behind-nat-as-extra-upstreams-follow-up-2026-12-07">2.10 Hubs behind NAT as extra upstreams (follow-up, 2026-12-07)</a></li><li class="toc-l3"><a href="#211-swarm-places-in-the-nexus-pools-m6-groundwork-2026-12-07">2.11 Swarm places in the Nexus pools (M6 groundwork, 2026-12-07)</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l3"><a href="#configuration-keys">Configuration keys</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

@@ -63,7 +63,23 @@ class ConfigTests(unittest.TestCase):
     def test_shipped_config_is_valid(self):
         cfg = lc.load_config(Path(__file__).resolve().parent / "local-ci.json")
         self.assertEqual({r.full_name for r in cfg.repos},
-                         {"Shatoshinakamoto/P2P-AI", "Shatoshinakamoto/TandemForge", "Shatoshinakamoto/P2P-AI-IDE"})
+                         {"Shatoshinakamoto/nexus-p2p-network", "Shatoshinakamoto/TandemForge", "Shatoshinakamoto/nexus-p2p-ide"})
+
+    def test_shipped_config_runs_traceability_check(self):
+        # PRC-H-08: the P2P-AI "scripts" check must run `audit_traceability.py --check` so a broken reference fails CI.
+        cfg = lc.load_config(Path(__file__).resolve().parent / "local-ci.json")
+        repo = next(r for r in cfg.repos if r.full_name == "Shatoshinakamoto/nexus-p2p-network")
+        chk = next(c for c in repo.checks if c.name == "scripts")
+        argvs = [list(st.argv) for st in chk.steps if st.kind == "run"]
+        self.assertIn(["{python}", "-I", "scripts/audit_traceability.py", "--check"], argvs)
+
+    def test_shipped_config_runs_dco_check(self):
+        # PRC-G-10: owner chose DCO (2026-12-12); the "scripts" check must fail on an unsigned new commit.
+        cfg = lc.load_config(Path(__file__).resolve().parent / "local-ci.json")
+        repo = next(r for r in cfg.repos if r.full_name == "Shatoshinakamoto/nexus-p2p-network")
+        chk = next(c for c in repo.checks if c.name == "scripts")
+        argvs = [list(st.argv) for st in chk.steps if st.kind == "run"]
+        self.assertIn(["{python}", "-I", "scripts/check_dco.py"], argvs)
 
     def test_rejects_unknown_keys(self):
         with self.assertRaises(lc.ConfigError):

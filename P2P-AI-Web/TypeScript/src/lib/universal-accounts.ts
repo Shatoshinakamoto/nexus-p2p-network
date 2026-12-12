@@ -47,6 +47,7 @@ import { randomToken, safeEqual } from "./crypto";
 import { dataKey, open, seal } from "./secretbox";
 import { ApiError } from "./errors";
 import { destroyUserSessions } from "./auth";
+import { logError } from "./log";
 
 /** The state cookie (path-scoped to the account routes). */
 export const STATE_COOKIE = "p2p_acct_state";
@@ -110,7 +111,7 @@ export function accountsConfig(): AccountsConfig | null {
     try {
       cached = { raw, cfg: readAccountsConfig(), error: false };
     } catch (e) {
-      console.error(`[universal-accounts] off: ${e instanceof Error ? e.message : "bad settings"}`);
+      logError(`[universal-accounts] off: ${e instanceof Error ? e.message : "bad settings"}`);
       cached = { raw, cfg: null, error: true };
     }
   }

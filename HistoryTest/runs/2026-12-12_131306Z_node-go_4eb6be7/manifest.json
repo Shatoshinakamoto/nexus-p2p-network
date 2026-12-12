@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6c7350b28b92c96557104a8897cdf8c78eba78db2389f7b4870e97ec359d2b68",
+   "size": 1326
+  },
+  "command.txt": {
+   "sha256": "222a1e4ba1c153ba807c90c7f1ff494b4020092294b3d0a06e0ebd44a5f893b1",
+   "size": 112
+  },
+  "environment.md": {
+   "sha256": "3339b45f8ef9a4032ba878398941616d4fbd51c6a2c3637d5266b5ec85cd37fb",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "65ab89c2147d6ba705a46349b00bf944420fc9b19631eedc961fe2e6da51d71e",
+   "size": 2220
+  },
+  "results/summary.txt": {
+   "sha256": "5e821d442f22fd0424a9ebd669c8d822a257f2c6ece22a0db9c59f7ed28adcb8",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4196044da5d87aad8a767aa4623aba8ce264e69c1bcb6b2c723b02c701d651da",
+  "run_id": "2026-12-12_131034Z_gateway_4eb6be7"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "4eb6be7714552243a50953f14619e72c52d8c3be",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:13:06Z",
+  "dirty": false,
+  "duration_s": 57.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_131306Z_node-go_4eb6be7",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 7,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go node full suite: protocol range",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

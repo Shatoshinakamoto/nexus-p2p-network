@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Gateways/conformance`, as an argument list (no shell)
+bash -c python3 -m unittest test_run.py && python3 run.py

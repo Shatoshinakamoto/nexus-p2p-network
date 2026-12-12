@@ -113,6 +113,7 @@ Written by setup unless marked "optional". Values must never be secrets; secrets
 | `P2P_HARDWARE_PROFILE` | string | `auto` result | `cpu`, `gpu-small`, `gpu-large`, `unified-64`, `unified-128` | no | the profile setup used (`setup.sh --hardware`); a record only, nothing reads it | none |
 | `P2P_OLLAMA_CONTEXT_LENGTH` | number | empty (Ollama default) | 8192, 16384, 32768 from setup | no | bundled Ollama's `OLLAMA_CONTEXT_LENGTH`, the context per task | none; more context uses more memory |
 | `P2P_OLLAMA_NUM_PARALLEL` | number | empty | 1 to 4 | no | bundled Ollama's `OLLAMA_NUM_PARALLEL` (tasks at once) | none; each slot reserves its own cache |
+| `P2P_NODE_CONCURRENCY_FROM_OLLAMA` | 0/1 | `0` | `0`, `1` | no | 1 makes the Go node take `max_concurrent_jobs` from `OLLAMA_NUM_PARALLEL` (ADR-048 A7); setup.sh writes 1 with the bundled Ollama and a profile value | none; it sizes a queue (the node checks 1 to 64) |
 | `P2P_OLLAMA_FLASH_ATTENTION` | string | empty | empty or `1` | no | bundled Ollama's `OLLAMA_FLASH_ATTENTION` | none |
 | `P2P_OLLAMA_KV_CACHE_TYPE` | string | empty (f16) | empty or `q8_0` | no | bundled Ollama's `OLLAMA_KV_CACHE_TYPE` | none |
 | `P2P_OLLAMA_MEM_GB` | number | 8 | 10, 12, 32 or 64 from setup | no | memory cap of the bundled Ollama and its model download (CIS Docker 5.10) | keep it at the profile's value or lower |

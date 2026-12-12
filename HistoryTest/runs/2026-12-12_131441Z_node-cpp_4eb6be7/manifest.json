@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8e28fad25610d9441108bfe2600ef616b3cee529dd1a938e84abd8aad1867365",
+   "size": 1389
+  },
+  "command.txt": {
+   "sha256": "157813482bccf82c2fc74fdfd69ff4f76eb4f3634bd44d5df09f49eb8b59ebb0",
+   "size": 353
+  },
+  "environment.md": {
+   "sha256": "9d7c1248e2be410dcba0ea6d95847c055da8194fd5b57e7399ff3a5f9b78f953",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "f637582903edb26f69be7abeec6fe056bafda0367f903083f480a4f9766f66da",
+   "size": 131
+  },
+  "results/summary.txt": {
+   "sha256": "13c7308eeb4ab6573d1f3771776a37532d3eac4ab7f35a21a26f9f6a5da9c3f2",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "96e15bdf8157824dbdb05964fa11954f6968f11623ea4e8f5450b9de4fc1bf31",
+  "run_id": "2026-12-12_131425Z_node-ts_4eb6be7"
+ },
+ "run": {
+  "area": "node-cpp",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "4eb6be7714552243a50953f14619e72c52d8c3be",
+  "count_unit": "",
+  "date_utc": "2026-12-12T13:14:41Z",
+  "dirty": false,
+  "duration_s": 6.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_131441Z_node-cpp_4eb6be7",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "C++ node logjson standalone (protocol edit not built: full CMake needs GitHub)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

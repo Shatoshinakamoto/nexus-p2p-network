@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+python3 scripts/test_p2p_runner.py

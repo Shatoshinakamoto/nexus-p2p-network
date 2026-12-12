@@ -2,7 +2,8 @@
 """One cross-platform entry point for P2P-AI setup, tests and local stacks.
 
 Commands: setup, doctor, test, docker-node, docker-p2p, docker-multi, docker-negative, docker-restart,
-docker-federation, docker-hub-site, docker-sharded, docker-selftrain, matrix, stack-up and stack-down
+docker-federation, docker-hub-site, docker-sharded, docker-selftrain, matrix, stack-up, stack-down and
+dev up|down|status|debug|exec (docs/commands/p2p-dev.md)
 (docs/commands/p2p-docker-smoke.md, docs/commands/p2p-docker-multi.md, docs/commands/p2p-docker-negative.md,
 docs/commands/p2p-docker-restart.md, docs/commands/p2p-docker-federation.md, docs/commands/p2p-docker-hub-site.md,
 docs/commands/p2p-docker-sharded.md, docs/commands/p2p-docker-selftrain.md, docs/commands/p2p-test-report.md).
@@ -171,6 +172,41 @@ def tool_output(args: list[str], *, env=None, timeout: float = 30) -> str | None
     except (OSError, subprocess.TimeoutExpired):
         return None
     return result.stdout.strip() if result.returncode == 0 else None
+
+
+# Cgroup controllers a rootless Podman must have delegated before a stack with resource limits can start.
+REQUIRED_CGROUP_CONTROLLERS = ("memory", "pids", "cpu")
+
+
+def rootless_podman_limits_problem(cmd: str | None = None) -> str | None:
+    """Return why this rootless Podman cannot start the test stacks, or None when it can (or is not Podman).
+
+    Rootless Podman sets the containers' memory, process and CPU limits only when the memory, pids and
+    cpu cgroup controllers are delegated to the user. Podman's WSL machine on Windows has none, so the
+    build finishes and then the first container fails with "crun: open memory.max" (PC run 2026-12-12).
+    This asks ``podman info`` first, the same check deploy/volunteer/setup.sh makes, so the run stops
+    before minutes of image builds.
+
+    Security: the limits are part of each stack's isolation (CWE-400, NIST SC-6); stopping is the
+    fail-closed answer, never starting without them. Only two named ``info`` fields are read (CWE-200).
+    If ``podman info`` itself fails, None is returned and the normal steps report the engine error.
+    """
+    cmd = cmd or ctr()
+    if container_engine.flavor(cmd) != "podman":
+        return None
+    if tool_output([cmd, "info", "--format", "{{.Host.Security.Rootless}}"], timeout=20) != "true":
+        return None
+    out = tool_output([cmd, "info", "--format", "{{range .Host.CgroupControllers}}{{.}} {{end}}"], timeout=20)
+    if out is None:
+        return None
+    have = set(out.split())
+    missing = [c for c in REQUIRED_CGROUP_CONTROLLERS if c not in have]
+    if not missing:
+        return None
+    return ("this rootless Podman cannot set the stack's resource limits (cgroup controller(s) "
+            + ", ".join(missing) + " not delegated), so containers fail with \"crun: open memory.max\". "
+            "On Windows, Podman's WSL machine has none: use Docker Desktop (P2P_CONTAINER_ENGINE=docker). "
+            "On Linux, use cgroup v2 with systemd's user delegation. See docs/features/container-engines.md")
 
 
 def docker_engine_info() -> dict | None:
@@ -567,7 +603,7 @@ def docker_node(keep: bool, logs_dir: Path | None = None) -> int:
 
 MULTI_COMPOSE = ["-f", str(ROOT / "deploy/compose.yml"), "-f", str(ROOT / "deploy/compose.multi.yml")]
 # The phases of deploy/smoke_multi.py, in the order docker_multi runs them.
-MULTI_PHASES = ("both", "b-ollama-down", "b-node-down", "b-back")
+MULTI_PHASES = ("both", "b-ollama-down", "b-node-down", "b-back", "overload", "three-nodes")
 NEGATIVE_COMPOSE = ["-f", str(ROOT / "deploy/compose.yml"), "-f", str(ROOT / "deploy/compose.negative.yml")]
 RESTART_COMPOSE = ["-f", str(ROOT / "deploy/compose.yml"), "-f", str(ROOT / "deploy/compose.restart.yml")]
 # The gateway's node-signing key on its volume, as the keytool service mounts it (deploy/compose.restart.yml).
@@ -760,9 +796,24 @@ def docker_multi(keep: bool, node_lang: str = "python", logs_dir: Path | None = 
         if code:
             return code
         code, _ = phase("b-back", ["-e", "SMOKE_PEER_B=" + peers[-1]])
+        if code:
+            return code
+        # PRC-B-04: node B at its in-flight limit (GATEWAY_NODE_MAX_INFLIGHT=1 in compose.multi.yml).
+        code, _ = phase("overload")
+        if code:
+            return code
+        # PRC-B-04: a third node, started only now (compose profile multi3) so the phases above saw two nodes.
+        code = run(base + ["--profile", "multi3", "up", "--no-build", "--no-deps", "--wait", "--wait-timeout", "120", "-d",
+                           "mock-ollama-c", "node-c"], env=env)
+        if code:
+            run(base + ["--profile", "multi3", "logs", "--tail=100", "node-c", "mock-ollama-c"], env=env)
+            return code
+        code, _ = phase("three-nodes")
         return code
     finally:
-        isolated_teardown(base, env, project, env_file, "test-multi", logs_dir, keep, "Multi-node stack")
+        # "--profile multi3" so a node C started for the last phase is removed with its volume (PRC-B-04).
+        isolated_teardown(base + ["--profile", "multi3"], env, project, env_file, "test-multi", logs_dir, keep,
+                          "Multi-node stack")
 
 
 # Settings of the self-training Docker test (docker_selftrain). Fixed values, not secrets.
@@ -1348,9 +1399,60 @@ def latency_baseline(py: str, env: dict, admin_key: str, metrics_token: str, mod
         out.unlink(missing_ok=True)
 
 
+# --- Opt-in GPU backend for docker-p2p (PRC-A-14; docs/features/docker-gpu-backend.md) -------------------------------
+# SECURITY / safety: the GPU may also draw the screen. Nothing here runs unless the person types `--backend gpu`
+# (docs/security rules: no GPU work without a yes, bounded jobs, one job at a time, never in the cloud). The default,
+# `--backend cpu`, adds no device reservation and no extra setting (NIST CM-7, SC-5; CWE-400, CWE-770).
+GPU_MAX_COUNT = 8              # SECURITY: upper bound on reserved devices (CWE-770); the default is 1.
+GPU_CONTEXT_TOKENS = 4096      # SECURITY: bounds each job's KV cache and its time on the device (CWE-400).
+GPU_WARNING = ("WARNING: --backend gpu reserves {count} GPU device(s) for the Ollama container. The GPU may also "
+               "draw your screen: a long job can freeze or flicker the display (on Windows the driver resets a "
+               "device that stays busy over about 2 s). Jobs are bounded (one at a time, {ctx}-token context, 2 min "
+               "load limit, model released after 5 min idle). Close other GPU programs first and stop the run with "
+               "Ctrl+C if the screen misbehaves.")
+
+
+def gpu_compose_override(count: int) -> str:
+    """Return the Compose override text that gives the ``p2p-ollama`` service ``count`` GPUs and bounds its jobs.
+
+    ``count`` is an int, 1..GPU_MAX_COUNT (checked here; anything else raises ValueError). The text uses
+    ``deploy.resources.reservations.devices`` with capabilities [gpu] (Compose Specification), reserves nothing
+    else, and sets Ollama's own bounds: OLLAMA_NUM_PARALLEL=1 and OLLAMA_MAX_LOADED_MODELS=1 (one GPU job at a
+    time), OLLAMA_CONTEXT_LENGTH (job size), OLLAMA_LOAD_TIMEOUT (bounded wait) and OLLAMA_KEEP_ALIVE (the model
+    leaves the GPU after 5 minutes idle instead of staying forever as the base file's "-1" does).
+    Security: the values are built from an int and constants only, never from user text (CWE-94).
+    """
+    if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= GPU_MAX_COUNT:
+        raise ValueError(f"GPU count must be 1-{GPU_MAX_COUNT}")
+    return (
+        "# Generated by scripts/p2p.py --backend gpu (opt-in). Merged over docker-compose.yml.\n"
+        "services:\n"
+        "  p2p-ollama:\n"
+        "    environment:\n"
+        "      OLLAMA_NUM_PARALLEL: \"1\"\n"
+        "      OLLAMA_MAX_LOADED_MODELS: \"1\"\n"
+        f"      OLLAMA_CONTEXT_LENGTH: \"{GPU_CONTEXT_TOKENS}\"\n"
+        "      OLLAMA_LOAD_TIMEOUT: 2m\n"
+        "      OLLAMA_KEEP_ALIVE: 5m\n"
+        "    deploy:\n"
+        "      resources:\n"
+        "        reservations:\n"
+        "          devices:\n"
+        # No `driver:` key on purpose: the engine picks the installed GPU driver (vendor neutral).
+        f"            - count: {count}\n"
+        "              capabilities: [gpu]\n"
+    )
+
+
+def gpu_stack_env() -> dict[str, str]:
+    """Gateway settings that keep GPU jobs small: one request per node at a time and a 4096-token default context."""
+    return {"GATEWAY_NODE_MAX_INFLIGHT": "1", "GATEWAY_DEFAULT_CONTEXT_TOKENS": str(GPU_CONTEXT_TOKENS)}
+
+
 def docker_p2p(model: str, keep: bool, node_lang: str = "python", logs_dir: Path | None = None,
                baseline: int = 0, *, build: bool = True, models_dir: Path | None = None,
-               e2e_check: bool = False, browser: bool = False, chromium: Path | None = None) -> int:
+               e2e_check: bool = False, browser: bool = False, chromium: Path | None = None,
+               backend: str = "cpu", gpu_count: int = 1) -> int:
     """Run an isolated real-Ollama P2P path with per-run credentials, volumes and ports.
 
     Path under test: web/API -> gateway (built-in node attachment on :8090) -> p2p-node -> its own
@@ -1375,6 +1477,18 @@ def docker_p2p(model: str, keep: bool, node_lang: str = "python", logs_dir: Path
     if not 0 <= baseline <= MAX_BASELINE_REQUESTS:
         print(f"--latency-baseline must be 0-{MAX_BASELINE_REQUESTS}.", file=sys.stderr)
         return 2
+    # SECURITY: allow-list; the GPU is touched only on an explicit `--backend gpu` (PRC-A-14).
+    if backend not in ("cpu", "gpu"):
+        print("--backend must be cpu or gpu.", file=sys.stderr)
+        return 2
+    if backend == "gpu":
+        if isinstance(gpu_count, bool) or not isinstance(gpu_count, int) or not 1 <= gpu_count <= GPU_MAX_COUNT:
+            print(f"--gpu-count must be 1-{GPU_MAX_COUNT}.", file=sys.stderr)
+            return 2
+        print(GPU_WARNING.format(count=gpu_count, ctx=GPU_CONTEXT_TOKENS), file=sys.stderr, flush=True)
+    elif gpu_count != 1:
+        print("--gpu-count needs --backend gpu.", file=sys.stderr)
+        return 2
 
     project = "p2p-ai-p2p-" + secrets.token_hex(6)
     fd, env_name = tempfile.mkstemp(prefix=project + "-", suffix=".env")
@@ -1396,8 +1510,10 @@ def docker_p2p(model: str, keep: bool, node_lang: str = "python", logs_dir: Path
     REDACT.path(env_file, "<env-file>")
     if REPORT is not None:
         REPORT.fact("project", project)
-        # The Compose files reserve no GPU device, so Ollama runs on the CPU in this test.
-        REPORT.fact("backend", "cpu")
+        # Without --backend gpu the Compose files reserve no GPU device, so Ollama runs on the CPU in this test.
+        REPORT.fact("backend", backend)
+        if backend == "gpu":
+            REPORT.fact("gpu_count", gpu_count)
     try:
         # Restrict access before any secret bytes are written (especially important
         # on Windows, where tempfile creation alone does not guarantee a private ACL).
@@ -1444,6 +1560,17 @@ def docker_p2p(model: str, keep: bool, node_lang: str = "python", logs_dir: Path
 
     base = [ctr(), "compose", "-p", project, "-f",
             str(ROOT / "docker-compose.yml"), "--env-file", str(env_file)]
+    gpu_file: Path | None = None
+    if backend == "gpu":
+        # Owner-only temp override (same handling as the env file); removed in the finally block below.
+        gfd, gname = tempfile.mkstemp(prefix=project + "-gpu-", suffix=".yml")
+        gpu_file = Path(gname)
+        with os.fdopen(gfd, "w", encoding="ascii") as gfh:
+            gfh.write(gpu_compose_override(gpu_count))
+        secure_temp_file(gpu_file)
+        base = [ctr(), "compose", "-p", project, "-f", str(ROOT / "docker-compose.yml"), "-f", str(gpu_file),
+                "--env-file", str(env_file)]
+        env.update(gpu_stack_env())
     try:
         code = run(base + ["--profile", "p2p-node", "config", "--quiet"], env=env)
         if code:
@@ -1636,6 +1763,9 @@ def docker_p2p(model: str, keep: bool, node_lang: str = "python", logs_dir: Path
     finally:
         save_logs(base, env, project, logs_dir)
         report_phase("cleanup")
+        if gpu_file is not None:
+            # Only generated Compose text (no secrets); `down` does not need it, so it is always removed.
+            gpu_file.unlink(missing_ok=True)
         if not keep:
             cleanup_code = run(base + ["--profile", "p2p-node", "--profile", "p2p-test",
                                        "--profile", "direct-ollama",
@@ -1825,6 +1955,272 @@ def stack(action: str) -> int:
     return run(cmd, env=environment())
 
 
+# --- dev up|down|status (PRC-G-26, NX-5): one dev stack, one shared project store -----------------
+DEV_PROJECT = "p2p-ai-dev"
+DEV_STORE_VOLUME = "p2p-projects"
+DEV_STORE_MOUNT = "/data/projects"
+DEV_UID_GID = "10001:10001"          # the node and gateway images' own non-root user
+DEV_PORT_RE = re.compile(r"[0-9]{4,5}")
+
+
+def dev_compose_plan(*, port: int = 8080, node_lang: str = "python") -> dict:
+    """Return the dev stack as a Compose document (a dict; JSON is valid Compose YAML).
+
+    Services: ``projects-init`` (one-shot: owner-only store), ``gateway``, ``tools-node`` and ``ide``.
+    All Linux containers; on Windows they run in Docker Desktop's WSL2 VM, the same file everywhere.
+
+    Security (CM-6, AC-6, SC-7, CWE-250, CWE-276):
+    - The only volume mounted into more than one service is the named store ``p2p-projects``; it is
+      mounted read-write only into these dev services and nowhere else.
+    - Every long-running service is non-root, cap_drop ALL, no-new-privileges, read-only root, never
+      privileged. ``projects-init`` is the one exception: it runs as root for a single chown/chmod
+      with CHOWN+FOWNER only and no network, then exits.
+    - The only host port is the gateway API, bound to 127.0.0.1. Images are the repo's own builds
+      (their Dockerfiles pin base images by digest); no image is pulled by tag from here.
+    """
+    if not isinstance(port, int) or not 1024 <= port <= 65535:
+        raise ValueError("--port must be 1024-65535")
+    if node_lang not in NODE_LANGS:
+        raise ValueError(f"--node-lang must be one of {', '.join(NODE_LANGS)}")
+    store = f"{DEV_STORE_VOLUME}:{DEV_STORE_MOUNT}:rw"
+    hardening = {
+        "cap_drop": ["ALL"], "security_opt": ["no-new-privileges:true"], "read_only": True,
+        "tmpfs": ["/tmp"], "restart": "no", "networks": ["dev"], "user": DEV_UID_GID,
+        "pids_limit": 256, "mem_limit": "512m", "privileged": False,
+    }
+    node_image = f"p2p-ai/node:{node_lang}"
+    return {
+        "name": DEV_PROJECT,
+        "services": {
+            "projects-init": {
+                "image": "p2p-ai/node:dev", "user": "0:0", "network_mode": "none", "read_only": True,
+                "cap_drop": ["ALL"], "cap_add": ["CHOWN", "FOWNER"], "privileged": False,
+                "security_opt": ["no-new-privileges:true"], "restart": "no", "volumes": [store],
+                # SECURITY: owner-only store (NX-5): uid 10001, mode 0700.
+                "command": ["python", "-c",
+                            f"import os;p='{DEV_STORE_MOUNT}';os.chown(p,10001,10001);os.chmod(p,0o700)"],
+            },
+            "gateway": {
+                **hardening, "image": "p2p-ai/gateway:dev",
+                "build": {"context": str(ROOT), "dockerfile": "deploy/Dockerfile.gateway"},
+                "depends_on": {"projects-init": {"condition": "service_completed_successfully"}},
+                "environment": {
+                    "GATEWAY_LISTEN": "0.0.0.0:8080", "GATEWAY_ID": "p2p-gateway",
+                    # SECURITY: secrets come from the caller's environment / --env-file, never this file.
+                    "GATEWAY_ADMIN_KEY": "${GATEWAY_ADMIN_KEY:?run python deploy/generate_env.py}",
+                    "GATEWAY_ENROLL_TOKEN": "${GATEWAY_ENROLL_TOKEN:?run python deploy/generate_env.py}",
+                    "GATEWAY_SIGNING_KEY": "${GATEWAY_SIGNING_KEY:?run python deploy/generate_env.py}",
+                    "GATEWAY_NODE_LISTEN": "0.0.0.0:8090", "GATEWAY_NODE_KEY_FILE": "/data/gateway-node.key",
+                    "GATEWAY_NODE_PUBKEY_FILE": "/pub/gateway_public_key_hex",
+                    "GATEWAY_P2P_ONLY": "true", "GATEWAY_ALLOW_PRIVATE_NODES": "false",
+                    # SECURITY-WARNING: INSECURE - DEV ONLY. Plain HTTP; the port is loopback-only.
+                    "GATEWAY_ALLOW_INSECURE_HTTP": "true",
+                    "GATEWAY_WORKSPACE_DIR": f"{DEV_STORE_MOUNT}/workspaces",
+                    "GATEWAY_WORKSPACE_SYNC": "true", "GATEWAY_CONTEXT_POOL": "true",
+                },
+                "volumes": [store, "gateway_data:/data", "gateway_pub:/pub"],
+                "ports": [f"127.0.0.1:{port}:8080"],
+            },
+            "tools-node": {
+                **hardening, "image": node_image,
+                "build": {"context": str(ROOT), "dockerfile": f"deploy/Dockerfile.node.{node_lang}"},
+                "depends_on": {"gateway": {"condition": "service_started"}},
+                "environment": {
+                    "P2P_NODE_NAME": "dev-tools-node", "P2P_NODE_GATEWAY_URL": "http://gateway:8090",
+                    "P2P_NODE_GATEWAY_ID": "p2p-gateway",
+                    "P2P_NODE_GATEWAY_PUBKEY_FILE": "/keys/gateway_public_key_hex",
+                    "P2P_NODE_ENROLL_TOKEN": "${GATEWAY_ENROLL_TOKEN:?run python deploy/generate_env.py}",
+                    "P2P_NODE_OLLAMA_URL": "${P2P_NODE_OLLAMA_URL:-http://host.docker.internal:11434}",
+                    "P2P_NODE_MODELS": "${P2P_MODEL:-mock-model:1b}",
+                    "P2P_PROJECT_STORE": DEV_STORE_MOUNT,
+                },
+                "volumes": [store, "gateway_pub:/keys:ro"],
+            },
+            "ide": {
+                # The IDE's view of the same store (NX-5): a long-lived shell container, no ports.
+                **hardening, "image": "p2p-ai/node:dev", "depends_on": {"projects-init": {
+                    "condition": "service_completed_successfully"}},
+                "command": ["python", "-c", "import time;time.sleep(10**9)"],
+                "working_dir": DEV_STORE_MOUNT, "volumes": [store],
+            },
+        },
+        "networks": {"dev": {}},
+        "volumes": {DEV_STORE_VOLUME: {}, "gateway_data": {}, "gateway_pub": {}},
+    }
+
+
+# --- dev debug / dev exec (PRC-H-11, G-08): opt-in debugger variants of a dev service ----------------
+# Versions checked 2026-12-12: `go list -m -versions github.com/go-delve/delve` (latest stable v1.27.2) and
+# `pip index versions debugpy` (latest 1.8.22); OSV.dev query for both versions returned no advisories.
+# Bump deliberately; the Dockerfiles take them as build args so the plan and the images cannot drift.
+DEBUG_DELVE_VERSION = "v1.27.2"
+DEBUG_DEBUGPY_VERSION = "1.8.22"
+# service -> (kind, container port, debug Dockerfile)
+DEBUG_SERVICES = {
+    "gateway": ("go", 2345, "deploy/Dockerfile.debug.gateway"),
+    "tools-node": ("python", 5678, "deploy/Dockerfile.debug.node-python"),
+}
+DEBUG_WARNING = (
+    "WARNING: a debugger attached to a container gives its user CODE EXECUTION inside that container, with the\n"
+    "container's data and secrets (the debug protocol has no authentication). The port is published on 127.0.0.1\n"
+    "only; any other process or user on this machine can still reach it. Use for local development, never on a\n"
+    "shared or exposed host. Stop it with: python scripts/p2p.py dev up  (restores the normal service)."
+)
+DEV_EXEC_SERVICES = ("gateway", "tools-node", "ide")
+
+
+def dev_debug_overlay(doc: dict, service: str, host_port: int) -> dict:
+    """Return ``doc`` with ``service`` switched to its debug variant (opt-in; the normal plan has no debugger).
+
+    Go (gateway): image built from deploy/Dockerfile.debug.gateway, delve headless, single client.
+    Python (tools-node, only with --node-lang python): debugpy. The host side of the published port is
+    127.0.0.1 only (SC-7, CWE-306). Inside the container the debugger listens on all container interfaces,
+    because a container-loopback listener cannot be reached through a published port; so other containers on
+    the ``dev`` network can reach it. SECURITY-WARNING: dev only, see DEBUG_WARNING.
+    Go adds only the SYS_PTRACE capability (delve needs it); nothing else is loosened.
+    """
+    if service not in DEBUG_SERVICES:
+        raise ValueError(f"debug supports: {', '.join(DEBUG_SERVICES)}")
+    if not isinstance(host_port, int) or not 1024 <= host_port <= 65535:
+        raise ValueError("--debug-port must be 1024-65535")
+    kind, cport, dockerfile = DEBUG_SERVICES[service]
+    svc = doc["services"][service]
+    if kind == "python" and svc["image"] != "p2p-ai/node:python":
+        raise ValueError("debug tools-node needs --node-lang python")
+    svc["image"] = f"p2p-ai/{service}:dev-debug"
+    args = {"DELVE_VERSION": DEBUG_DELVE_VERSION} if kind == "go" else {"DEBUGPY_VERSION": DEBUG_DEBUGPY_VERSION}
+    svc["build"] = {"context": str(ROOT), "dockerfile": dockerfile, "args": args}
+    # SECURITY: loopback-only host publish (CWE-668); never "0.0.0.0:" or a bare port.
+    svc["ports"] = [*svc.get("ports", []), f"127.0.0.1:{host_port}:{cport}"]
+    if kind == "go":
+        svc["cap_add"] = ["SYS_PTRACE"]
+    return doc
+
+
+def dev_launch_config(service: str, host_port: int) -> dict:
+    """A VS Code ``launch.json`` document that attaches to the debug variant of ``service`` on 127.0.0.1."""
+    kind = DEBUG_SERVICES[service][0]
+    if kind == "go":
+        conf = {"name": f"p2p dev: attach {service} (delve)", "type": "go", "request": "attach", "mode": "remote",
+                "host": "127.0.0.1", "port": host_port,
+                "substitutePath": [
+                    {"from": "${workspaceFolder}/P2P-AI-Gateways/Go", "to": "/src/P2P-AI-Gateways/Go"},
+                    {"from": "${workspaceFolder}/P2P-AI-Nodes/Go", "to": "/src/P2P-AI-Nodes/Go"}]}
+    else:
+        conf = {"name": f"p2p dev: attach {service} (debugpy)", "type": "debugpy", "request": "attach",
+                "connect": {"host": "127.0.0.1", "port": host_port},
+                "pathMappings": [{"localRoot": "${workspaceFolder}/P2P-AI-Nodes/Python/p2pnode",
+                                  "remoteRoot": "/app/p2pnode"}]}
+    return {"version": "0.2.0", "configurations": [conf]}
+
+
+def write_new_file(path: Path, data: bytes, *, force: bool) -> None:
+    """Write ``data`` to a user-chosen path; never replace an existing file unless ``force`` (CWE-59, CWE-367).
+
+    Without force the file is created with O_EXCL (atomic: no check-then-write race). A symbolic link at
+    the path is always refused. Mode 0600; the parent directory must already exist (it is not created).
+    """
+    if path.is_symlink():
+        raise RuntimeError(f"refusing an output path that is a symbolic link: {path}")
+    if path.is_dir():
+        raise RuntimeError(f"the launch file must be a file, not a directory: {path}")
+    if not path.parent.is_dir():
+        raise RuntimeError(f"the directory for the launch file does not exist: {path.parent}")
+    flags = os.O_WRONLY | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0) | (os.O_TRUNC if force else os.O_EXCL)
+    try:
+        fd = os.open(path, flags, 0o600)
+    except FileExistsError:
+        raise RuntimeError(f"{path} exists; pass --force to overwrite it") from None
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(data)
+
+
+def dev_plan_text(doc: dict) -> str:
+    """One-screen summary of the plan for --dry-run (no secrets: only variable names appear)."""
+    lines = [f"project {doc['name']}: {len(doc['services'])} Linux services, store volume {DEV_STORE_VOLUME}"]
+    for name, svc in doc["services"].items():
+        mounts = [v for v in svc.get("volumes", []) if v.startswith(DEV_STORE_VOLUME + ":")]
+        lines.append(f"  {name}: image {svc['image']} user {svc.get('user', '?')} "
+                     f"store {'rw' if mounts else '-'} ports {svc.get('ports', []) or 'none'}")
+    return "\n".join(lines)
+
+
+def dev_command(a: argparse.Namespace) -> int:
+    """dev up|down|status: write the plan to an owner-only temp folder and run ``compose`` on it.
+
+    ``down`` keeps the store volume unless --purge is given (the project data survives a restart).
+    """
+    doc = dev_compose_plan(port=a.port, node_lang=a.node_lang)
+    action = a.dev_action
+    argv = list(a.argv or [])
+    if argv and argv[0] == "--":
+        argv = argv[1:]
+    launch_path = None
+    if action == "debug":
+        if a.service not in DEBUG_SERVICES:
+            print(f"debug needs a service: {', '.join(DEBUG_SERVICES)}", file=sys.stderr)
+            return 2
+        if not a.launch_file:
+            print("debug needs --launch-file PATH (where to write the attach config)", file=sys.stderr)
+            return 2
+        host_port = a.debug_port or DEBUG_SERVICES[a.service][1]
+        doc = dev_debug_overlay(doc, a.service, host_port)
+        launch_path = Path(a.launch_file)
+        # Checked before anything starts: a refused path must not leave a debugger running unannounced.
+        if launch_path.exists() and not a.force or launch_path.is_symlink():
+            print(f"{launch_path} exists or is a link; pass --force to overwrite a file", file=sys.stderr)
+            return 2
+    elif action == "exec":
+        # SECURITY: allow-listed service, argv list straight to compose exec: no shell, no --privileged,
+        # no --user (runs as the service's own non-root user) (CWE-78).
+        if a.service not in DEV_EXEC_SERVICES or not argv:
+            print(f"exec usage: dev exec <{'|'.join(DEV_EXEC_SERVICES)}> -- <command> [args...]", file=sys.stderr)
+            return 2
+    if action == "up" and a.dry_run:
+        print(dev_plan_text(doc))
+        print(json.dumps(doc, indent=2))
+        return 0
+    env_file = a.env_file
+    if env_file is None and (ROOT / "deploy/.env").is_file():
+        env_file = ROOT / "deploy/.env"
+    if env_file is not None and not env_file.is_file():
+        print(f"--env-file {env_file} is not a file", file=sys.stderr)
+        return 2
+    tmp = Path(tempfile.mkdtemp(prefix="p2p-dev-"))  # mkdtemp is 0700 (CWE-276)
+    try:
+        path = tmp / "compose.json"
+        path.write_text(json.dumps(doc), encoding="utf-8")
+        base = [*container_engine.compose(ctr()), "-p", DEV_PROJECT, "-f", str(path)]
+        if env_file is not None:
+            base += ["--env-file", str(env_file)]
+        if action == "debug":
+            print(DEBUG_WARNING, file=sys.stderr, flush=True)
+            if a.dry_run:
+                print(dev_plan_text(doc))
+                print(json.dumps(doc, indent=2))
+                return 0
+            write_new_file(launch_path, (json.dumps(dev_launch_config(a.service, host_port), indent=2) + "\n").encode(),
+                           force=a.force)
+            print(f"Attach config written to {launch_path}", flush=True)
+            if DEBUG_SERVICES[a.service][0] == "python":
+                # The debug image builds on the normal node image; make sure it exists and is current.
+                code = run([ctr(), "build", "-f", str(ROOT / f"deploy/Dockerfile.node.{a.node_lang}"),
+                            "-t", "p2p-ai/node:python", str(ROOT)], env=environment())
+                if code != 0:
+                    return code
+            return run([*base, "up", "-d", "--build", "--wait", a.service], env=environment())
+        if action == "exec":
+            tty = [] if sys.stdin.isatty() else ["-T"]
+            return run([*base, "exec", *tty, a.service, *argv], env=environment())
+        if a.dev_action == "up":
+            return run([*base, "up", "-d", "--build", "--wait"], env=environment())
+        if a.dev_action == "down":
+            return run([*base, "down", *(["--volumes"] if a.purge else [])], env=environment())
+        return run([*base, "ps"], env=environment())
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def docker_command(a: argparse.Namespace) -> int:
     """Run one docker-* command with its optional --report and --logs outputs.
 
@@ -1839,6 +2235,7 @@ def docker_command(a: argparse.Namespace) -> int:
         options: dict = {"keep": a.keep}
         if a.command == "docker-p2p":
             options.update(model=a.model, node_lang=a.node_lang, latency_baseline=a.latency_baseline,
+                           backend=a.backend, gpu_count=a.gpu_count,
                            build=not a.no_build, no_pull=a.no_pull, e2e_check=a.e2e_check, browser=a.browser)
         elif a.command in ("docker-multi", "docker-negative", "docker-restart", "docker-federation", "docker-hub-site",
                            "docker-selftrain"):
@@ -1849,6 +2246,12 @@ def docker_command(a: argparse.Namespace) -> int:
     code = 2  # stays 2 if the test raises; main() then prints the error
     report_written = True
     try:
+        # Stop before any image build when rootless Podman cannot apply the stacks' limits (PC finding 2026-12-12).
+        problem = rootless_podman_limits_problem()
+        if problem:
+            print("Cannot run " + a.command + ": " + problem, file=sys.stderr)
+            code = 3
+            return code
         if a.command == "docker-node":
             code = docker_node(a.keep, logs_dir)
         elif a.command == "docker-p2p":
@@ -1867,7 +2270,7 @@ def docker_command(a: argparse.Namespace) -> int:
                 return 2
             code = docker_p2p(a.model, a.keep, a.node_lang, logs_dir, a.latency_baseline,
                               build=not a.no_build, models_dir=models_dir, e2e_check=a.e2e_check,
-                              browser=a.browser, chromium=a.chromium)
+                              browser=a.browser, chromium=a.chromium, backend=a.backend, gpu_count=a.gpu_count)
         elif a.command == "docker-multi":
             code = docker_multi(a.keep, a.node_lang, logs_dir, build=not a.no_build)
         elif a.command == "docker-negative":
@@ -1922,6 +2325,11 @@ def main() -> int:
     dp.add_argument("--models-dir", type=Path, default=None, metavar="DIR",
                     help="with --no-pull: the Ollama models folder to copy from "
                          "(default: OLLAMA_MODELS, else ~/.ollama/models)")
+    dp.add_argument("--backend", default="cpu", choices=("cpu", "gpu"),
+                    help="cpu (default): no GPU device is reserved. gpu: opt-in, reserves GPU device(s) for Ollama "
+                         "through Compose and bounds the jobs; the GPU may also draw your screen (see the warning)")
+    dp.add_argument("--gpu-count", type=int, default=1, metavar="N",
+                    help=f"with --backend gpu: number of GPU devices to reserve, 1-{GPU_MAX_COUNT} (default 1)")
     dp.add_argument("--e2e-check", action="store_true",
                     help="also run scripts/e2e_check.py (the native matrix's API check) through the stack's ingress")
     dp.add_argument("--browser", action="store_true",
@@ -1989,8 +2397,22 @@ def main() -> int:
     m.add_argument("--ollama-url", default=os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
     sub.add_parser("stack-up", help="start the root web + Go gateway + Ollama development stack")
     sub.add_parser("stack-down", help="stop the root development stack")
+    dv = sub.add_parser("dev", help="dev up|down|status: Windows+Linux dev stack with one shared project store (NX-5)")
+    dv.add_argument("dev_action", choices=("up", "down", "status", "debug", "exec"))
+    dv.add_argument("service", nargs="?", help="debug/exec: the service (debug: gateway or tools-node)")
+    dv.add_argument("argv", nargs=argparse.REMAINDER, help="exec: -- <command> [args...] (no shell)")
+    dv.add_argument("--launch-file", metavar="PATH", help="debug: write the VS Code attach config here")
+    dv.add_argument("--force", action="store_true", help="debug: overwrite an existing --launch-file")
+    dv.add_argument("--debug-port", type=int, default=None, help="debug: host loopback port (default 2345 Go, 5678 Python)")
+    dv.add_argument("--dry-run", action="store_true", help="up: print the plan and the Compose document, start nothing")
+    dv.add_argument("--port", type=int, default=8080, help="loopback port of the gateway API (default 8080)")
+    dv.add_argument("--node-lang", default="python", choices=NODE_LANGS, help="tools node implementation (default python)")
+    dv.add_argument("--env-file", type=Path, default=None, help="secrets file (default deploy/.env when present)")
+    dv.add_argument("--purge", action="store_true", help="down: also delete the volumes, including the project store")
     a = ap.parse_args()
     try:
+        if a.command == "dev":
+            return dev_command(a)
         if a.command == "setup":
             return setup(a.skip_toolchains)
         if a.command == "doctor":
@@ -2006,6 +2428,10 @@ def main() -> int:
                    "--nodes", a.nodes, "--model", a.model, "--ollama-url", a.ollama_url]
             return run(cmd, env=environment())
         if a.command == "stack-up":
+            problem = rootless_podman_limits_problem()
+            if problem:
+                print("Cannot run stack-up: " + problem, file=sys.stderr)
+                return 3
             return stack("up")
         if a.command == "stack-down":
             return stack("down")

@@ -1,0 +1,25 @@
+== paths
+"\200\000\000\000\000\000\000\000" # Uses: 3776
+"\377\377\377\377" # Uses: 840
+###### End of recommended dictionary. ######
+Done 1257657 runs in 61 second(s)
+== diff
+###### Recommended dictionary. ######
+"\000\000" # Uses: 9477
+###### End of recommended dictionary. ######
+Done 227484 runs in 61 second(s)
+== glob
+"\377\377\377\377" # Uses: 5564
+"\377\377\377\377\377\377\377\377" # Uses: 745
+###### End of recommended dictionary. ######
+Done 1525302 runs in 61 second(s)
+== extract
+",x" # Uses: 158
+"\000\000\000\000\000\000\000(" # Uses: 136
+###### End of recommended dictionary. ######
+Done 681574 runs in 61 second(s)
+== html
+"\001\000\000\000\000\000\000h" # Uses: 271
+"utf-8" # Uses: 206
+###### End of recommended dictionary. ######
+Done 182696 runs in 61 second(s)

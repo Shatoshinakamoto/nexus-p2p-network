@@ -104,6 +104,9 @@ standard library. `govulncheck` must run on the PC (the cloud session cannot loa
 - Only gateways with open enrollment are auto-joined; others are listed by `--discover` for an operator to join by hand.
 - A gateway that renews its certificate is re-found on the next discovery round (the advert carries the new pin).
 - Firewalls must allow UDP 5353 inbound to the gateway and the node port inbound from the LAN.
+- The reach mode switch (2026-12-12, [reach-mode.md](reach-mode.md)) turns LAN discovery off on both sides in mode
+  `off`; `public` keeps it. A link to a LAN gateway shows as **LAN** on the desktop Connectivity page when it was made by
+  the reach dialer (`net=lan`).
 
 ## 7. Troubleshooting
 

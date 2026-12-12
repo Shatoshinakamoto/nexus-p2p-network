@@ -10,7 +10,7 @@ layout: wide
 Every unit test, Docker integration run, negative network-isolation probe, `p2preach` two-NAT traversal test, `p2p-winbox-codex` escape probe, Vulkan sharded split, security scan, and benchmark recorded in `HistoryTest/INDEX.csv` and `HistoryTest/runs/` is indexed below. Search all **{{history.runs}}** runs across **{{history.areas}}** subsystem areas by run ID, commit hash, area, verdict (`{{tests.pass}}` pass, `{{tests.partial}}` partial, `{{tests.fail}}` fail, `{{tests.invalid}}` invalid), or task/ADR ID (`ADR-035`, `ADR-036`, `ADR-038`, `ADR-039`, `P0.1`, `G0`–`G9`).
 
 :::plain In plain English
-P2P-AI never claims "tests pass" without verifiable proof. Every meaningful run writes an append-only, timestamped folder under `HistoryTest/runs/` with a `RUN.md`, exact command, environment record, and SHA-256 manifest chained to the previous run. Failed and invalidated snapshots stay archived so anyone can audit what broke, why it was invalidated, and which commit fixed it.
+NEXUS P2P Network never claims "tests pass" without verifiable proof. Every meaningful run writes an append-only, timestamped folder under `HistoryTest/runs/` with a `RUN.md`, exact command, environment record, and SHA-256 manifest chained to the previous run. Failed and invalidated snapshots stay archived so anyone can audit what broke, why it was invalidated, and which commit fixed it.
 :::
 
 ```gen history-stats

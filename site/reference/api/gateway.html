@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gateway API (Go reference gateway, plus the Python, TypeScript and Rust gateways) · P2P-AI</title>
-<meta name="description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<title>Gateway API (Go reference gateway, plus the Python, TypeScript and Rust gateways) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="Gateway API (Go reference gateway, plus the Python, TypeScript and Rust gateways)">
-<meta property="og:description" content="P2P-AI: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
 <meta property="og:type" content="website">
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/theme.js"></script>
 </head>
@@ -18,22 +19,22 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg><span class="brand-name">P2P-AI <span>Network</span></span></a>
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
     <div class="top-tools">
       <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
-      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI">GitHub</a>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
     </div>
   </div>
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (151)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (107)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (31)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (40)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
 <details class="side-group" open><summary>API Guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API Guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html" aria-current="page">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -167,8 +168,15 @@ setting off, the route answers 404 or 503.</p>
 <td><code>POST</code></td>
 <td><code>/v1/chat/completions</code></td>
 <td>key</td>
-<td>OpenAI chat: streaming (SSE), tools and tool calls, optional <code>requirements</code> (languages, OS, toolkits) and inline tool use through the <code>p2p</code> field</td>
+<td>OpenAI chat: streaming (SSE), tools and tool calls, optional <code>requirements</code> (languages, OS, toolkits) and inline tool use through the <code>p2p</code> field; <code>top_p</code>/<code>top_k</code>/<code>seed</code>/<code>stop</code>, <code>think</code>/<code>reasoning_effort</code> (reasoning as <code>reasoning_content</code>) and <code>response_format</code> (<a href="../features/chat-answer-options.html">chat-answer-options.md</a>)</td>
 <td><a href="../features/gateway-scheduler.html">gateway-scheduler.md</a>, <a href="../features/peer-capabilities.html">peer-capabilities.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/nexus/sessions/{id}/inject</code></td>
+<td>key (the key that opened the stream)</td>
+<td>Add a message to a running NEXUS answer <code>{content, as?, when?, extend_tokens?}</code>; <code>202 {mode, queued, when}</code>; unknown or other keys' ids answer the same 404</td>
+<td><code>ROUTING_SETUP_FILE</code> with <code>nexus.inject_relay</code>; <a href="../features/gateway-routing-setup.html">gateway-routing-setup.md</a></td>
 </tr>
 <tr>
 <td><code>POST</code></td>
@@ -228,8 +236,9 @@ setting off, the route answers 404 or 503.</p>
 </tr>
 </tbody>
 </table></div>
+<p>Since 2026-12-08 every chat answer (<code>/v1/chat/completions</code>, <code>/v1/completions</code>, <code>/api/chat</code>, <code>/api/generate</code>) carries <code>served_model_engine</code> (<code>ollama</code> or <code>nexus-proxy</code>, the engine kind only, never a node): in the non-stream body, and in the last stream chunk (the one with <code>finish_reason</code>; the last JSON line for Ollama-style streams). Headers cannot carry it because they leave before a node is picked (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/served_engine.go" rel="noopener noreferrer" class="src-link">served_engine.go</a>).</p>
 <p>Every inference route takes the optional header <code>X-P2P-Trust: private|trusted|public</code>, the lowest node trust level the
-request may use (<a href="../features/gateway-trust-levels.html">gateway-trust-levels.md</a>). Answers carry <code>X-P2P-Job-Id</code>.
+request may use (<a href="../features/gateway-trust-levels.html">gateway-trust-levels.md</a>). Extension routes of a private build (ADR-051 RS-1) live only under <code>/v1/ext/</code> (any valid key) and <code>/v1/admin/ext/</code> (admin key); the public build answers 404 there (<a href="../features/gateway-extensions.html">features/gateway-extensions.md</a>). Answers carry <code>X-P2P-Job-Id</code>, and, when the model's licence is known and <code>GATEWAY_LICENCE_RECEIPTS</code> is on (default), <code>X-P2P-Model-License</code> (SPDX) and <code>X-P2P-License-Obligations</code> (comma list) (ADR-056 D59). With <code>GATEWAY_LICENCE_SHARED_NETWORK</code> on (default) a model whose licence forbids hosting is refused with 403 <code>licence_conflict</code> (<a href="../configuration/model-licenses.html">configuration/model-licenses.md</a>).
 On a Federation Hub the chat routes also take <code>X-P2P-Project</code>: the site's project pseudonym (32 lowercase hex, else
 400), which makes the hub try that project's placed members first, and optionally <code>X-P2P-Project-Cluster</code> (a cluster
 pin, empty or a cluster name) (<a href="../features/federation-hub.html">federation-hub.md</a> section 2.7). Other gateways ignore
@@ -250,8 +259,8 @@ both.</p>
 <td><code>GET</code></td>
 <td><code>/v1/jobs/{id}</code></td>
 <td>the job's key or admin</td>
-<td>Job progress: state, stage, progress, ETA, tier, bytes. Admins also see the scheduler's score breakdown</td>
-<td></td>
+<td>Job progress: state, stage, progress, ETA, tier, bytes; <code>nexus {original, packed, saved, receipt}</code> when a NEXUS node answered (ADR-061). Admins also see the scheduler's score breakdown</td>
+<td><a href="../features/nexus-receipts-chat-memory.html">nexus-receipts-chat-memory.md</a></td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -264,8 +273,64 @@ both.</p>
 <td><code>GET</code></td>
 <td><code>/v1/usage</code></td>
 <td>key</td>
-<td>The key's own usage, cap and what is left this month</td>
+<td>The key's own usage, cap and what is left this month; <code>nexus_tokens_saved</code> / <code>nexus_tokens_original</code> when NEXUS nodes answered this month</td>
 <td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/memory</code></td>
+<td>key</td>
+<td>This key's chat memories <code>{entries: [{id, text, created_at, updated_at}], max_entries, max_text_bytes}</code></td>
+<td><code>CHAT_MEMORY</code>; <a href="../features/nexus-receipts-chat-memory.html">nexus-receipts-chat-memory.md</a></td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/v1/memory</code></td>
+<td>key</td>
+<td>Replace this key's memories <code>{entries: [{id, text, created_at?, updated_at?}]}</code> (at most 200, text 1-1024 bytes), sealed at rest</td>
+<td><code>CHAT_MEMORY</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/memory</code></td>
+<td>key</td>
+<td>Delete all of this key's memories</td>
+<td><code>CHAT_MEMORY</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/media/kinds</code></td>
+<td>key</td>
+<td>Media kinds offered now, their limits, which trust levels have a node, daily use and the safeguards (ADR-062)</td>
+<td><code>MEDIA</code>; <a href="../features/media-jobs.html">media-jobs.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/media/jobs</code></td>
+<td>key</td>
+<td>This key's media jobs, newest first (at most 100)</td>
+<td><code>MEDIA</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/media/jobs</code></td>
+<td>key</td>
+<td>Start a media job `{kind: image</td>
+<td>speech</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/media/jobs/{id}</code></td>
+<td>the job's key</td>
+<td>Job state; when done <code>artifact_id</code>, <code>download_url</code>, <code>format</code>, <code>bytes</code> and the checked provenance <code>mark</code></td>
+<td><code>MEDIA</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/media/jobs/{id}/cancel</code></td>
+<td>the job's key</td>
+<td>Cancel the job (the node's run stops too)</td>
+<td><code>MEDIA</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -387,6 +452,55 @@ repository use the node port instead (<a href="node-port.html">node-port.md</a>)
 <td>the session's key</td>
 <td>Abort and reclaim staged data</td>
 <td></td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/v1/settings-shares/{id}</code></td>
+<td>none (<code>open</code>) or key (<code>keys</code>)</td>
+<td>Store a NEXUS settings-share envelope (ciphertext, &lt;= 256 KiB) with expiry, use limit and revoke hash</td>
+<td><code>SETTINGS_SHARES</code> (off by default); <a href="../features/settings-shares-relay.html">settings-shares-relay.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/settings-shares/{id}</code></td>
+<td>none (<code>open</code>) or key (<code>keys</code>)</td>
+<td>Fetch the envelope (counts one use)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/settings-shares/{id}</code></td>
+<td>revoke token (+ key in <code>keys</code>)</td>
+<td>Revoke a share (<code>X-Share-Revoke-Token</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/coord/resources</code></td>
+<td>admin</td>
+<td>Create a shared resource <code>{name, capacity?, lease_s?, order?}</code>; <code>GET</code> lists, <code>DELETE .../{id}</code> removes</td>
+<td><code>COORD_QUEUES</code> (off by default); <a href="../features/coordinator-queues.html">coordinator-queues.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/coord/resources/{id}/join</code></td>
+<td>user</td>
+<td>Join the queue <code>{units?, note?}</code> -&gt; ticket (<code>GET /v1/coord/resources</code> lists counts)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/coord/tickets/{id}/wait</code></td>
+<td>owner</td>
+<td>Long poll (<code>timeout_s</code> 0..50) until the ticket is granted or ends; <code>GET</code>, <code>POST .../renew</code>, <code>DELETE</code> (release)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/coord/hub/resources</code></td>
+<td>user</td>
+<td>Member gateway: the hub's shared resources; <code>POST .../resources/{id}/join</code>, <code>/v1/coord/hub/tickets/{id}[/wait|/renew]</code> as above (wait 0..25 s)</td>
+<td><code>COORD_QUEUES_FEDERATION</code> on hub and member (CWF-17)</td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -643,11 +757,46 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td></td>
 </tr>
 <tr>
+<td><code>GET</code></td>
+<td><code>/v1/projects/{id}/licence</code></td>
+<td>viewer</td>
+<td>The project's effective licence acceptance as model routing applies it: <code>{object:&quot;project.licence&quot;, project_id, active, required_flags, required_licences, accepted_licences, uses, allow_unknown, redistribute, registry{id:{spdx, flags}}}</code>; <code>active:false</code> = no licence block (built-in rules still apply); 503 <code>licence_unresolved</code> when the flow cannot be read</td>
+<td></td>
+</tr>
+<tr>
 <td><code>PUT</code></td>
 <td><code>/v1/projects/{id}/flow/settings</code></td>
 <td>owner</td>
-<td>Replace the owner's flow settings (<code>copy_kinds</code>, <code>sync_methods</code>, <code>public</code>, <code>allow_registries</code>, <code>auto_writes</code>, <code>auto_exec</code>, <code>default_preset</code>, <code>persist_universal</code>, <code>windows_backends</code>)</td>
+<td>Replace the owner's flow settings (<code>copy_kinds</code>, <code>sync_methods</code>, <code>public</code>, <code>allow_registries</code>, <code>auto_writes</code>, <code>auto_exec</code>, <code>default_preset</code>, <code>persist_universal</code>, <code>windows_backends</code>, <code>linux_backends</code>)</td>
 <td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/projects/{id}/approval-window</code></td>
+<td>member</td>
+<td>This key's approval window in the project (open, mode, ends_at, approved_calls) and the gateway's lengths and modes</td>
+<td><code>APPROVAL_WINDOW</code>; <a href="../features/approval-window-run-trees.html">approval-window-run-trees.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/projects/{id}/approval-window</code></td>
+<td>owner or editor (owner only when <code>owner_only</code>)</td>
+<td>Open or replace this key's window <code>{minutes: 15|30|60 (120|240 with APPROVAL_WINDOW_LONG), mode?: writes_checks|writes_only|any_command}</code></td>
+<td><code>APPROVAL_WINDOW</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/projects/{id}/approval-window</code></td>
+<td>member</td>
+<td>Close this key's window now</td>
+<td><code>APPROVAL_WINDOW</code></td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/v1/projects/{id}/approval-window/settings</code></td>
+<td>owner</td>
+<td><code>{owner_only: true|false}</code>: only the owner may open windows in this project</td>
+<td><code>APPROVAL_WINDOW</code></td>
 </tr>
 <tr>
 <td><code>POST</code></td>
@@ -731,6 +880,27 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>/v1/projects/{id}/restore</code></td>
 <td>editor</td>
 <td>Restore <code>{snapshot_id, base_version}</code> as the next version</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/projects/{id}/checkpoints</code></td>
+<td>viewer</td>
+<td><code>git_commit</code> checkpoints, newest first; <code>?local=pending</code> lists only those waiting for the person's own app to commit</td>
+<td><a href="../features/git-commit-tool.html">git-commit-tool.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/projects/{id}/checkpoints/{checkpoint_id}/patch</code></td>
+<td>viewer</td>
+<td>The checkpoint's change as a <code>text/plain</code> patch, for review before it is applied</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/projects/{id}/checkpoints/{checkpoint_id}/local</code></td>
+<td>editor</td>
+<td>The app's outcome <code>{state: committed|rejected|failed, commit?, note?}</code>; accepted once, only for a pending checkpoint</td>
 <td></td>
 </tr>
 <tr>
@@ -849,14 +1019,14 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/agents/runs</code></td>
 <td>project viewer; editor for write tools</td>
-<td>Start a durable agent run <code>{project_id, model, messages, tools?, bundle?, os?, max_steps?}</code>; answers 202; <code>os</code> is <code>linux</code>, <code>windows</code> or <code>macos</code> (a Linux baseline, labelled <code>os_baseline</code> in the run view); 409 <code>copy_os_mismatch</code> when <code>os</code> is not the copy's system</td>
+<td>Start a durable agent run <code>{project_id, model, messages, tools?, bundle?, os?, max_steps?, connectors?, connector_trust?, connector_approvals?, max_connector_calls?, parent_run?, tool_shares?}</code>; answers 202; <code>tool_shares</code> adds the tools members share from their own computers (run tool kind <code>peer</code>, <a href="../features/tool-shares.html">tool-shares.md</a>); <code>parent_run</code> links the run under another run of the same key and <code>spawn_agent</code> in <code>tools</code> offers helper runs when <code>GATEWAY_SPAWN_AGENT</code> is on (<a href="../features/approval-window-run-trees.html">approval-window-run-trees.md</a>); <code>connectors</code> adds the tools of signed-in connectors (<a href="../features/chat-connectors.html">chat-connectors.md</a>); <code>os</code> is <code>linux</code>, <code>windows</code> or <code>macos</code> (a Linux baseline, labelled <code>os_baseline</code> in the run view); 409 <code>copy_os_mismatch</code> when <code>os</code> is not the copy's system; 403 <code>model_below_tool_score</code> when <code>GATEWAY_TOOL_SCORE_MIN</code> is on and the model's scorecard result is below it while write or exec tools are asked for (<a href="../features/tool-score-gate.html">tool-score-gate.md</a>); headers <code>X-P2P-Route</code> (also <code>climb-best</code>) and <code>X-P2P-Task-Class</code> with engine routing on (<a href="../features/runtime-routing.html">runtime-routing.md</a> 2.3)</td>
 <td><code>AGENT_RUNS</code>; <a href="../features/agent-runs.html">agent-runs.md</a></td>
 </tr>
 <tr>
 <td><code>GET</code></td>
 <td><code>/v1/agents/runs</code></td>
 <td>key</td>
-<td>The key's runs, newest first, <code>?limit=</code></td>
+<td>The key's runs, newest first, <code>?limit=</code>; <code>?parent=&lt;run or mission id&gt;</code> lists the runs under one parent</td>
 <td><code>AGENT_RUNS</code></td>
 </tr>
 <tr>
@@ -877,7 +1047,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/agents/runs/{id}/cancel</code></td>
 <td>the run's key or admin</td>
-<td>Stop the run and the node job it waits on</td>
+<td>Stop the run and the node job it waits on; <code>?tree=1</code> (the run's key only) also stops its child runs</td>
 <td></td>
 </tr>
 <tr>
@@ -930,11 +1100,291 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td></td>
 </tr>
 <tr>
+<td><code>GET</code></td>
+<td><code>/v1/connectors</code></td>
+<td>key</td>
+<td>Connectors the operator allows, with this key's sign-in state (<code>not_connected</code>, <code>connected</code>, <code>expired</code>); never tokens (<code>GATEWAY_CONNECTORS</code>)</td>
+<td><a href="../features/chat-connectors.html">chat-connectors.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/connectors/{id}</code></td>
+<td>key</td>
+<td>One connector with this key's sign-in state</td>
+<td><a href="../features/chat-connectors.html">chat-connectors.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/connectors/{id}/connect</code></td>
+<td>key</td>
+<td>Start an OAuth 2.1 sign-in: <code>{authorize_url, expires_at}</code> to open in the browser (10 minutes)</td>
+<td><a href="../features/chat-connectors.html">chat-connectors.md</a></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/connectors/{id}</code></td>
+<td>key</td>
+<td>Revoke at the service (best effort) and delete this key's sign-in</td>
+<td><a href="../features/chat-connectors.html">chat-connectors.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/connectors/oauth/callback</code></td>
+<td>none (single-use state)</td>
+<td>Where the service sends the browser back; answers a static page</td>
+<td><a href="../features/chat-connectors.html">chat-connectors.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/connectors/{id}/tools</code></td>
+<td>key</td>
+<td>The tools this key gets from the connector in agent runs: model name, service tool name, <code>connector_access</code>, cleaned description, schema (CN2)</td>
+<td><a href="../features/chat-connectors.html">chat-connectors.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/connectors/settings</code></td>
+<td>key</td>
+<td>This key's <code>connector_trust</code> and <code>connector_approvals</code> defaults</td>
+<td><a href="../features/chat-connectors.html">chat-connectors.md</a></td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/v1/connectors/settings</code></td>
+<td>key</td>
+<td>Set them: <code>{connector_trust: trusted|any|own, connector_approvals: reads_once|every_call}</code></td>
+<td><a href="../features/chat-connectors.html">chat-connectors.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/channels</code></td>
+<td>key</td>
+<td>Chat channels this gateway offers (<code>telegram</code>, <code>slack</code>, <code>discord</code>) and this key's own links <code>{id, channel, user, model, created}</code> (<code>GATEWAY_CHANNELS</code>, PRV-23m H3)</td>
+<td><a href="../features/chat-channels.html">chat-channels.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/channels/links</code></td>
+<td>key</td>
+<td>Link a chat-app account: <code>{code, model}</code> with the one-time code the bot sent; wrong codes count towards the address lockout; at most 5 links per key</td>
+<td><a href="../features/chat-channels.html">chat-channels.md</a></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/channels/links/{id}</code></td>
+<td>owner</td>
+<td>Remove one of this key's links</td>
+<td><a href="../features/chat-channels.html">chat-channels.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/channels/slack/events</code></td>
+<td>Slack signature</td>
+<td>Slack Events API: HMAC-SHA256 <code>X-Slack-Signature</code>, 5-minute window; direct messages only</td>
+<td><a href="../features/chat-channels.html">chat-channels.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/channels/discord/interactions</code></td>
+<td>Discord signature</td>
+<td>Discord interactions (<code>/ask</code>, <code>/link</code>, <code>/unlink</code>): Ed25519 <code>X-Signature-Ed25519</code>, 5-minute window; ephemeral replies</td>
+<td><a href="../features/chat-channels.html">chat-channels.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/schedules</code></td>
+<td>key</td>
+<td>Create a scheduled prompt <code>{prompt, model, repeat, title?, instructions?, kind?: ask|plan|auto, project_id?, trust?: trusted|own|key|any, temperature?, max_tokens?}</code>; answers the schedule with <code>next_run</code> (<code>GATEWAY_SCHEDULES</code>, ADR-059)</td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/schedules</code></td>
+<td>key</td>
+<td>This key's schedules with their text (unsealed for the owner) and <code>results_waiting</code></td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/schedules/{id}</code></td>
+<td>owner</td>
+<td>One schedule; another key's id answers 404</td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/v1/schedules/{id}</code></td>
+<td>owner</td>
+<td>Change text, model, repeat, trust, temperature, max_tokens, or <code>state: active|paused</code></td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/schedules/{id}</code></td>
+<td>owner</td>
+<td>Delete the schedule and its inbox</td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/schedules/{id}/run</code></td>
+<td>owner</td>
+<td>Run now in the background (at most every 10 minutes; counts toward the caps)</td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/schedules/{id}/results</code></td>
+<td>owner</td>
+<td>The inbox, newest first: <code>?limit=</code> (1-50), <code>?after=&lt;answer id&gt;</code></td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/schedules/{id}/results/{rid}</code></td>
+<td>owner</td>
+<td>Remove one answer once the app saved it</td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/schedules/projects/{pid}/auto</code></td>
+<td>project member</td>
+<td>Whether scheduled Auto runs are on for the project</td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/v1/schedules/projects/{pid}/auto</code></td>
+<td>project owner</td>
+<td><code>{on: true|false}</code>: the owner's opt-in to scheduled Auto runs (needs <code>GATEWAY_SCHEDULE_AUTO</code>)</td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/schedules/stats</code></td>
+<td>admin</td>
+<td>Counts by state, kind and trust; answers waiting; storage mode; never text or key ids</td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/schedules/pause-all</code></td>
+<td>admin</td>
+<td>Kill switch <code>{paused: true|false}</code> (default true)</td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/feedback</code></td>
+<td>key</td>
+<td>Rate one of this key's own answers finished in the last 7 days <code>{job, rating: up|down, reason?: wrong|unhelpful|unsafe|slow|formatting|other, comment?}</code> (<code>GATEWAY_FEEDBACK</code>)</td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/feedback/stats</code></td>
+<td>admin</td>
+<td>Up, down and reasons per model and engine <code>?days=</code> (1-90), <code>?model=</code>; never comments, node names or key hashes</td>
+<td><a href="../features/chat-schedules-feedback.html">chat-schedules-feedback.md</a></td>
+</tr>
+<tr>
 <td><code>POST</code></td>
 <td><code>/v1/runs</code></td>
 <td>key (<code>EXEC=all</code>) or admin (<code>EXEC=admin</code>)</td>
 <td>Run steps in one attached peer's sandbox runner and wait: <code>{steps, files?, inputs?, collect?, wall_s?, requirements?}</code>; returns evidence and an artifact. A Windows runner takes only runs whose <code>requirements</code> name <code>&quot;os&quot;: &quot;windows&quot;</code></td>
 <td><code>EXEC</code>; <a href="../features/sandbox-runner.html">sandbox-runner.md</a>, <a href="../features/probe-jobs.html">probe-jobs.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/labs</code></td>
+<td>key or admin, per <code>EXEC</code></td>
+<td>Offline security lab (ADR-063): a sandbox-only pentest of your OWN code in a no-network lab runner. Strict allow-list body <code>{engine?, inputs, wall_s?, authorization?, max_findings?}</code> — <code>inputs</code> is a <code>file_id</code> upload <strong>xor</strong> <code>project_id</code>+<code>path</code>; any other field is refused (<code>lab_field_not_allowed</code>), so there is no URL/host/IP to aim it anywhere. 404 unless <code>GATEWAY_OFFLINE_LAB=on</code> and <code>EXEC</code> on. Returns the SARIF/Markdown report and a signed attestation; rejects a run where egress was possible (<code>lab_egress_detected</code>)</td>
+<td><code>OFFLINE_LAB</code>, <code>EXEC</code>; <a href="../features/offline-security-lab.html">offline-security-lab.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/nexus/sweep</code></td>
+<td>key (model allowed for the key)</td>
+<td>Sweep job: answer <code>question</code> over a large <code>text</code> or <code>documents</code> [{id, text}] by asking nodes about BM25-ranked slices in parallel until an answer is grounded (verbatim evidence in its slice); <code>{model, question, text|documents, mode?, slice_bytes?, parallel?, max_tokens?, max_slices?}</code> → <code>{status, answer?, evidence?, answer_slice?, records, usage, question_sha256, corpus_sha256, untrusted: true}</code></td>
+<td><code>NEXUS_SWEEP</code>; <a href="../features/nexus-sweep-jobs.html">nexus-sweep-jobs.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/nexus/council</code></td>
+<td>key (every seat model allowed for the key)</td>
+<td>Council: 2-9 seats answer one question through the chat path; equal answers are grouped, an optional ballot round lets seats vote, and a NEXUS quorum rule (<code>majority</code>, <code>supermajority</code>, <code>unanimous</code>, <code>weighted_consensus</code>, <code>arbiter_veto</code>) approves or rejects the winner; <code>{question, context?, model?, seats:[{model?, role?, weight?, veto?}], voting_rule?, pass_threshold?, ballot?, max_tokens?}</code> → <code>{status, answer?, support, groups, seats, distinct_nodes, distinct_models, usage, question_sha256, receipt_sha256, untrusted: true}</code></td>
+<td><code>NEXUS_COUNCIL</code>; <a href="../features/nexus-councils.html">nexus-councils.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/nexus/swarm</code></td>
+<td>key (model allowed for the key)</td>
+<td>NEXUS swarm run: picks a head and 1-4 stage nodes that are in the same NEXUS swarm for the model at the key's trust level, signs a single-use 10-minute grant naming exactly them, sends it to each, runs on the head through the NEXUS swarm, then revokes it; <code>{model (.gguf name), messages|prompt, max_tokens? (1-256), stages? (1-4), local_layers?, temperature?}</code> → <code>{object: &quot;nexus.swarm&quot;, model, text, untrusted: true, grant_id, members, plan:[{role, layers}], usage, seconds}</code>; 503 <code>no_capacity</code> / <code>swarm_grant_refused</code>, 502 <code>swarm_run_failed</code></td>
+<td><code>NEXUS_SWARM</code>; <a href="../features/nexus-swarm-grants.html">nexus-swarm-grants.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/foreman/grants</code></td>
+<td>user or admin key</td>
+<td>Give a tools node a scoped run grant <code>{model, max_calls, max_tokens, width, ttl_s, ...}</code> so it can run an agent loop and make its model calls through this gateway (201); the gateway picks an approved tools node at the key's trust level</td>
+<td><code>FOREMAN=on</code>; <a href="../features/foreman-run-grants.html">foreman-run-grants.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/tool-shares</code></td>
+<td>project editor</td>
+<td>Share picked local tools into a project <code>{project_id, name, tools:[{server, tool, level?, description?, parameters?}], ttl_s?}</code>; 201</td>
+<td><code>TOOL_SHARES=on</code>; <a href="../features/tool-shares.html">tool-shares.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/tool-shares</code></td>
+<td>key</td>
+<td>Live shares the key owns or whose project it can access</td>
+<td><code>TOOL_SHARES=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/tool-shares/{id}</code></td>
+<td>sharer or project member</td>
+<td>One share; 404 for others</td>
+<td><code>TOOL_SHARES=on</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/tool-shares/{id}</code></td>
+<td>sharer</td>
+<td>Stop the share; waiting calls get <code>share_ended</code></td>
+<td><code>TOOL_SHARES=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/tool-shares/{id}/calls</code></td>
+<td>sharer</td>
+<td>Long poll (<code>?wait_s=0..30</code>, default 25) for the next call; also the heartbeat (60 s idle ends the share)</td>
+<td><code>TOOL_SHARES=on</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/tool-shares/{id}/calls/{call_id}</code></td>
+<td>sharer</td>
+<td>Answer a call <code>{result, is_error?, denied?}</code> (result at most 48 KiB)</td>
+<td><code>TOOL_SHARES=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/foreman/grants/{id}</code></td>
+<td>the grant's key or admin</td>
+<td>The grant's use so far (calls, tokens, state, report); another key's grant answers 404</td>
+<td><code>FOREMAN=on</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/foreman/grants/{id}</code></td>
+<td>the grant's key or admin</td>
+<td>Revoke the grant at once</td>
+<td><code>FOREMAN=on</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -1083,6 +1533,55 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td>Advertising state: gateway id, public key, directories and last results</td>
 <td><code>DISCOVERY_ADVERTISE</code></td>
 </tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/v1/admin/discovery/operator</code></td>
+<td>admin</td>
+<td>NR-18: store the operator's refresh token (<code>{&quot;refresh_token&quot;: &quot;p2prt_...&quot;}</code>, 4 KiB, strict) in the 0600 refresh file; answer <code>{stored, audience}</code>, never the token. 404 when off</td>
+<td><code>DISCOVERY_OPERATOR</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/admin/discovery/operator</code></td>
+<td>admin</td>
+<td>NR-18: remove the operator sign-in (adverts stop until the next sign-in); answer <code>{stored: false}</code></td>
+<td><code>DISCOVERY_OPERATOR</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="master-grants-and-owner-opt-in-nr-13-go-gateway-only">Master grants and owner opt-in (NR-13, Go gateway only)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Auth</th>
+<th>What it does</th>
+<th>Needs / more</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/master/grants</code></td>
+<td>admin</td>
+<td>Master grant state: pinned grant keys, revoked ids, grants seen; <code>POST /v1/admin/master/grants/revoke {&quot;id&quot;}</code> ends one early (in memory)</td>
+<td><code>GATEWAY_MASTER_GRANTS=on</code>; <a href="../features/master-scope-grants.html">master-scope-grants.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/master/optin</code></td>
+<td>full admin key (role <code>admin</code>, not a grant or scoped key)</td>
+<td>RS-6: sign the owner's opt-in <code>{master_grant_key, scopes, days}</code> with the gateway's discovery key (<code>scopes</code> is <code>[]</code> (withdraw), <code>[&quot;observe&quot;]</code> or <code>[&quot;observe&quot;,&quot;propose&quot;]</code>; <code>days</code> 1 to 365; the key must be one of <code>GATEWAY_MASTER_GRANT_KEYS</code>). Answers <code>{optin, post_to}</code>; the owner posts the text to the master's <code>/v1/master/optins</code>. 409 without discovery keys or a public URL</td>
+<td><code>GATEWAY_MASTER_GRANTS=on</code>, <code>DISCOVERY_ADVERTISE</code>; <a href="../features/master-scope-grants.html">master-scope-grants.md</a> section 2.1</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/master/released/verify</code></td>
+<td>full admin key</td>
+<td>RS-6: check a master-released profile document (at most 32 KiB): signature by a pinned master key, this gateway's id, version, profile hash, and approver differs from applier. Answers <code>{valid: true, gateway, proposal, profile_hash, ...}</code> or 400; never applies it</td>
+<td><code>GATEWAY_MASTER_GRANTS=on</code>; <a href="../features/master-scope-grants.html">master-scope-grants.md</a> section 2.2</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="reach-rendezvous-hole-punch-signaling">Reach rendezvous (hole-punch signaling)</h2>
@@ -1154,7 +1653,7 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td><code>POST</code></td>
 <td><code>/v1/admin/keys</code></td>
 <td>admin or <code>key_issuer</code></td>
-<td>Create a key <code>{name, role?, monthly_token_cap?, rps?, models?, min_trust?}</code>; <code>role</code> is <code>user</code> (default), <code>admin</code>, <code>monitor</code> (read-only federation hub routes, <a href="../features/federation-hub.html">federation-hub.md</a> 2.6) or <code>key_issuer</code> (Go gateway: may only create <code>user</code> keys and delete the ones it created; its keys carry <code>issuer</code>); a <code>key_issuer</code> key may ask only for <code>user</code> (403 otherwise, 429 above 5 per second); the secret is shown once</td>
+<td>Create a key <code>{name, role?, monthly_token_cap?, rps?, models?, min_trust?}</code>; <code>role</code> is <code>user</code> (default), <code>admin</code>, <code>monitor</code> (read-only federation hub routes, <a href="../features/federation-hub.html">federation-hub.md</a> 2.6), <code>admin_observe</code> / <code>admin_propose</code> (Go gateway with <code>GATEWAY_ADMIN_SCOPES=on</code>: read-only admin views, plus dry runs for propose; <a href="../features/admin-scopes.html">admin-scopes.md</a>) or <code>key_issuer</code> (Go gateway: may only create <code>user</code> keys and delete the ones it created; its keys carry <code>issuer</code>); a <code>key_issuer</code> key may ask only for <code>user</code> (403 otherwise, 429 above 5 per second); the secret is shown once</td>
 <td><a href="../features/per-user-gateway-keys.html">per-user-gateway-keys.md</a></td>
 </tr>
 <tr>
@@ -1243,6 +1742,13 @@ also limit them to listed networks. Every change is written to the audit log.</p
 </tr>
 <tr>
 <td><code>GET</code></td>
+<td><code>/v1/admin/nexus/receipts</code></td>
+<td>admin</td>
+<td>Recent NEXUS answer receipts (job, model, tier, engine, time, receipt) and totals; never prompt or answer text or the owner key</td>
+<td><code>NEXUS_RECEIPTS_ADMIN</code>; <a href="../features/nexus-receipts-chat-memory.html">nexus-receipts-chat-memory.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
 <td><code>/v1/admin/config/schema</code></td>
 <td>admin</td>
 <td>Every <code>GATEWAY_*</code> setting with type, default, range and help, plus presets</td>
@@ -1263,6 +1769,125 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td><a href="../features/gateway-scheduler.html">gateway-scheduler.md</a></td>
 </tr>
 <tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/reach/stats</code></td>
+<td>admin, <code>admin_observe</code></td>
+<td>Operator statistics of the volunteer relay this gateway offers in-process and of its HTTPS rendezvous: counts by <code>kind:outcome</code>, quota hits (rate, full, busy), bytes, the 50 busiest gateway ids; <code>null</code> for a service that is off; <code>registered</code>/<code>max_gateways</code> for the rendezvous. Counts only, never addresses</td>
+<td><code>REACH_RELAY_OFFER</code> or <code>REACH_RENDEZVOUS</code>; <a href="../features/nat-traversal-design.html">nat-traversal-design.md</a> 4.9</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/fit</code></td>
+<td>admin, <code>admin_observe</code></td>
+<td>Fit cards per node and model: claimed rates, measured rates, samples, and whether a claim was discounted (predictions and measurements kept apart)</td>
+<td><code>FIT_ROUTING</code>; <a href="../features/fit-card-routing.html">fit-card-routing.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/engine/shadow</code></td>
+<td>admin, <code>admin_observe</code></td>
+<td>Engine-routing shadow counters: how often <code>auto</code> would have changed the first node, per class and engine pool (counts only)</td>
+<td><code>ENGINE_ROUTING=shadow</code>; <a href="../features/engine-routing-shadow-and-replay.html">engine-routing-shadow-and-replay.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/routing/setup</code></td>
+<td>admin</td>
+<td>The live routing setup (combos, picker, decision model, NEXUS relay options) and its SHA-256</td>
+<td><code>ROUTING_SETUP_FILE</code>; <a href="../features/gateway-routing-setup.html">gateway-routing-setup.md</a></td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/v1/admin/routing/setup</code></td>
+<td>admin</td>
+<td>Check, save (0600, atomic) and swap in a new routing setup</td>
+<td><code>ROUTING_SETUP_FILE</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/routing/setup/check</code></td>
+<td>admin</td>
+<td>Check a routing setup without saving it</td>
+<td><code>ROUTING_SETUP_FILE</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/routing/dry-run</code></td>
+<td>admin</td>
+<td>What <code>combo:auto</code> or a combo would do for <code>{model, messages, tools?, trust?}</code>: chosen combos, why, decision-model answer, eligible nodes per model (runs nothing)</td>
+<td><code>ROUTING_SETUP_FILE</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/routing/profiles/check</code></td>
+<td>admin, <code>admin_propose</code></td>
+<td>Dry run of a routing-studio preset: is it valid here, and which <code>GATEWAY_*</code> lines differ (changes nothing)</td>
+<td><code>ROUTING_PROFILES=on</code>; <a href="../features/routing-presets-endpoint.html">routing-presets-endpoint.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/routing/profiles</code></td>
+<td>admin, <code>admin_observe</code></td>
+<td>Stored presets: name, target, sha256, saved time</td>
+<td><code>ROUTING_PROFILES=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/routing/profiles/{name}</code></td>
+<td>admin, <code>admin_observe</code></td>
+<td>One stored preset with a fresh check against this gateway</td>
+<td><code>ROUTING_PROFILES=on</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/routing/profiles/{name}</code></td>
+<td>admin</td>
+<td>Validate, then store the preset under <code>name</code> (a record only; settings change only on restart)</td>
+<td><code>ROUTING_PROFILES=on</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/admin/routing/profiles/{name}</code></td>
+<td>admin</td>
+<td>Remove a stored preset</td>
+<td><code>ROUTING_PROFILES=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/fabric/boards</code></td>
+<td>admin, <code>admin_observe</code></td>
+<td>CRDT task boards: name, shared, task count, last change, last federation sync</td>
+<td><code>FABRIC_BOARDS=local|shared</code>; <a href="../features/sync-fabric.html">sync-fabric.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/fabric/boards/{name}</code></td>
+<td>admin, <code>admin_observe</code></td>
+<td>One board's live tasks and fields (task text is untrusted data)</td>
+<td><code>FABRIC_BOARDS</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/fabric/boards/{name}</code></td>
+<td>admin</td>
+<td><code>{op: add|set|claim|remove|share|unshare|delete, task, field, value, who}</code></td>
+<td><code>FABRIC_BOARDS</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/master/grants</code></td>
+<td>admin</td>
+<td>Master scope grants this gateway has seen (id, scope, expiry, uses, last use) and the revoked ids</td>
+<td><code>MASTER_GRANTS=on</code>; <a href="../features/master-scope-grants.html">master-scope-grants.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/master/grants/revoke</code></td>
+<td>full admin only</td>
+<td>Revoke one grant <code>{&quot;id&quot;: &quot;g-...&quot;}</code> in memory (add it to <code>GATEWAY_MASTER_GRANTS_REVOKED</code> to keep it after a restart)</td>
+<td><code>MASTER_GRANTS=on</code></td>
+</tr>
+<tr>
 <td><code>POST</code></td>
 <td><code>/v1/admin/rebalance</code></td>
 <td>admin</td>
@@ -1273,7 +1898,7 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td><code>POST</code></td>
 <td><code>/v1/admin/nodes/state</code></td>
 <td>admin</td>
-<td>Set a node to <code>draining</code>, <code>quarantined</code> or <code>ready</code></td>
+<td>Set a node to <code>draining</code>, <code>quarantined</code> or <code>ready</code>: <code>{node | peer_id, state}</code> (<code>peer_id</code> = an attached node's 40-hex id; <code>GET /v1/admin/nodes/attached</code> shows <code>admin_state</code>)</td>
 <td><a href="../features/node-lifecycle.html">node-lifecycle.md</a></td>
 </tr>
 <tr>
@@ -1282,6 +1907,27 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td>admin</td>
 <td>Set one node's trust level</td>
 <td><a href="../features/gateway-trust-levels.html">gateway-trust-levels.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/orchestrator/slots</code></td>
+<td>admin</td>
+<td>Dev-Orchestrator slot board: caps, places used, open slots, slot nodes, recent refusals, blocked keys (<code>blocked</code> list) (404 on a plain gateway)</td>
+<td><code>ROLE=dev-orchestrator</code>; <a href="../features/dev-orchestrator.html">dev-orchestrator.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/orchestrator/slots/unblock</code></td>
+<td>admin (full key only)</td>
+<td><code>{&quot;peer_id&quot;: &quot;&lt;40 hex&gt;&quot;}</code>: lift a blocked node key; 404 when not blocked</td>
+<td><code>ROLE=dev-orchestrator</code>; <a href="../features/dev-orchestrator.html">dev-orchestrator.md</a> section 2.8</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/orchestrator/slots/release</code></td>
+<td>admin (full key only)</td>
+<td><code>{&quot;peer_id&quot;: &quot;&lt;40 hex&gt;&quot;}</code>: free a slot node's place, end its session, hold it back 10 minutes; 404 when not on the board</td>
+<td><code>ROLE=dev-orchestrator</code>; <a href="../features/dev-orchestrator.html">dev-orchestrator.md</a> section 2.8</td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -1317,6 +1963,13 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td>admin</td>
 <td>Sign a sharded-inference plan (stages over layers) for stage workers</td>
 <td><code>PLAN_KEY_FILE</code>; <a href="../features/gateway-plan-signing.html">gateway-plan-signing.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/plans/auto</code></td>
+<td>admin</td>
+<td>Build and sign a plan from the <code>.nxm</code> slices attached nodes advertise <code>{model_sha256, name?, ttl_s?, max_stages?}</code>; 409 <code>no_slices</code>, <code>slices_gap</code>, <code>slices_conflict</code>, <code>single_node</code></td>
+<td><code>NXM_PLANS=on</code> + <code>PLAN_KEY_FILE</code>; <a href="../features/nxm-auto-plans.html">nxm-auto-plans.md</a></td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -1492,19 +2145,20 @@ gateways and the conformance suite). Runs are archived under <code>HistoryTest/r
 </ul>
 
 </article>
-<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/P2P-AI/blob/main/docs/api/gateway.md"><code>docs/api/gateway.md</code></a> in the P2P-AI repository.</p>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/api/gateway.md"><code>docs/api/gateway.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/api/readme.html"><span>Previous</span>Developer API reference</a><a class="pager-next" href="../../reference/api/node-port.html"><span>Next</span>Node port and federation hub port</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#health-metrics-and-the-admin-page">Health, metrics and the admin page</a></li><li class="toc-l2"><a href="#models-and-inference-openai-and-ollama-compatible">Models and inference (OpenAI and Ollama compatible)</a></li><li class="toc-l2"><a href="#jobs-and-usage">Jobs and usage</a></li><li class="toc-l2"><a href="#node-registration-over-http-older-gateway-contract">Node registration over HTTP (older gateway contract)</a></li><li class="toc-l2"><a href="#files-uploads-artifacts-and-exports">Files, uploads, artifacts and exports</a></li><li class="toc-l2"><a href="#workspaces-session-workspaces">Workspaces (session workspaces)</a></li><li class="toc-l2"><a href="#projects">Projects</a></li><li class="toc-l2"><a href="#agent-runs-toolkits-and-sandbox-runs">Agent runs, toolkits and sandbox runs</a></li><li class="toc-l2"><a href="#experimental-features-auto-improve-autopilot-experience-self-training">Experimental features (Auto Improve, Autopilot, experience, self-training)</a></li><li class="toc-l2"><a href="#discovery">Discovery</a></li><li class="toc-l2"><a href="#reach-rendezvous-hole-punch-signaling">Reach rendezvous (hole-punch signaling)</a></li><li class="toc-l2"><a href="#administration">Administration</a></li><li class="toc-l2"><a href="#other-gateway-languages-removed">Other gateway languages (removed)</a></li><li class="toc-l2"><a href="#how-it-is-secure">How it is secure</a></li><li class="toc-l2"><a href="#test-evidence">Test evidence</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#health-metrics-and-the-admin-page">Health, metrics and the admin page</a></li><li class="toc-l2"><a href="#models-and-inference-openai-and-ollama-compatible">Models and inference (OpenAI and Ollama compatible)</a></li><li class="toc-l2"><a href="#jobs-and-usage">Jobs and usage</a></li><li class="toc-l2"><a href="#node-registration-over-http-older-gateway-contract">Node registration over HTTP (older gateway contract)</a></li><li class="toc-l2"><a href="#files-uploads-artifacts-and-exports">Files, uploads, artifacts and exports</a></li><li class="toc-l2"><a href="#workspaces-session-workspaces">Workspaces (session workspaces)</a></li><li class="toc-l2"><a href="#projects">Projects</a></li><li class="toc-l2"><a href="#agent-runs-toolkits-and-sandbox-runs">Agent runs, toolkits and sandbox runs</a></li><li class="toc-l2"><a href="#experimental-features-auto-improve-autopilot-experience-self-training">Experimental features (Auto Improve, Autopilot, experience, self-training)</a></li><li class="toc-l2"><a href="#discovery">Discovery</a></li><li class="toc-l3"><a href="#master-grants-and-owner-opt-in-nr-13-go-gateway-only">Master grants and owner opt-in (NR-13, Go gateway only)</a></li><li class="toc-l2"><a href="#reach-rendezvous-hole-punch-signaling">Reach rendezvous (hole-punch signaling)</a></li><li class="toc-l2"><a href="#administration">Administration</a></li><li class="toc-l2"><a href="#other-gateway-languages-removed">Other gateway languages (removed)</a></li><li class="toc-l2"><a href="#how-it-is-secure">How it is secure</a></li><li class="toc-l2"><a href="#test-evidence">Test evidence</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
-    <div class="foot-col"><p class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true" class="logo-mark"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="23" r="3"/><circle cx="25" cy="23" r="3"/><path d="M14.4 9.6 8.6 20.4M17.6 9.6l5.8 10.8M10 23h12"/></svg> P2P-AI Network</p>
-      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
-    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

@@ -1,0 +1,11 @@
+id: 2026-12-12_125425Z_node-ts_0a7055b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 2.8
+commit: 0a7055b8f4f2a108273b25da746ddd2cdc8cc99a
+machine: cloud

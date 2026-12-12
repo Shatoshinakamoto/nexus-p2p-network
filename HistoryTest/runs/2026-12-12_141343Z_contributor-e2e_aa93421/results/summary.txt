@@ -1,0 +1,11 @@
+id: 2026-12-12_141343Z_contributor-e2e_aa93421
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 17.1
+commit: aa934210b70cfb4604a1ad4a8169eeee77667429
+machine: cloud

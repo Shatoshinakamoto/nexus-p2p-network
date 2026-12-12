@@ -108,7 +108,11 @@ export interface ServiceStats {
   bytes_up: number; bytes_down: number; gateways_seen: number; gateways: ServiceGateway[];
 }
 /** Operator statistics; a service is null when the gateway does not run it. */
-export interface ReachOpStats { since: string; relay_offer: ServiceStats | null; rendezvous: ServiceStats | null }
+export interface ReachOpStats {
+  since: string; relay_offer: ServiceStats | null; rendezvous: ServiceStats | null;
+  /** PRC-B-38: GATEWAY_REACH_MODE (auto | public | off; empty from older gateways) and the setting names it turned off. */
+  mode: string; mode_off: string[];
+}
 export const reachOpStats = (dir: string) => call<ReachOpStats>("reach_op_stats", { dir });
 /** Lift a key's block or free a slot node's place (the peer id is checked again in Rust; admin key stays there). */
 export const slotAction = (dir: string, peerId: string, action: "unblock" | "release") =>
@@ -179,6 +183,8 @@ export interface AgentStatus {
 export interface ReachLink {
   gateway: string; path: string; direct: number; relayed: number; failed: number; bytes_up: number; bytes_down: number;
   rtt_ms: number | null; since: string; last_upgrade: ReachEvent | null;
+  /** PRC-B-38: the latest direct connection went to a LAN address (dialer net=lan). */
+  lan: boolean;
 }
 export interface ReachSetup {
   gateway_relay: string; gateway_rendezvous: string[]; reach_name: string; node_relays: string[]; node_rendezvous: string[]; image: string;
@@ -531,6 +537,20 @@ export const accountOperatorStatus = (dir: string) => call<OperatorStatus>("acco
 export const accountOperatorBegin = (dir: string) => call<{ url: string; opened: boolean }>("account_operator_begin", { dir });
 export const accountOperatorWait = (dir: string) => call<OperatorStatus>("account_operator_wait", { dir });
 export const accountOperatorSignOut = (dir: string) => call<OperatorStatus>("account_operator_sign_out", { dir });
+
+/** Contributor screen (core/src/contributor.rs): the built-in node this setup runs. */
+export interface ContributorTarget { gateway_id: string; program_ready: boolean }
+export interface ContributorNode { peer_id: string; node: string; approved: boolean | null; quarantined: boolean; this_node: boolean }
+/** One contributor action's result. Never a token. */
+export interface ContributorOutcome {
+  ok: boolean; action: string; peer_id: string; gateway_id: string; message: string; status: number;
+  nodes: ContributorNode[]; max_nodes: number; combined: number | null; quarantined_nodes: number;
+}
+export type ContributorAction = "bind" | "status" | "unbind";
+export const accountContributorInfo = (dir: string) => call<ContributorTarget | null>("account_contributor_info", { dir });
+export const accountContributorBegin = (dir: string, home: string, action: ContributorAction) =>
+  call<{ url: string; opened: boolean }>("account_contributor_begin", { dir, home, action });
+export const accountContributorWait = (dir: string) => call<ContributorOutcome>("account_contributor_wait", { dir });
 
 /** The split model of this setup (setup.sh --split-model) and whether this app runs its helper now. */
 export interface SplitStatus {

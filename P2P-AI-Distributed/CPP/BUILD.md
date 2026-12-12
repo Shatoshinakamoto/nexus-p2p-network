@@ -38,7 +38,13 @@ All dependencies are fetched by CMake from **pinned release tarballs verified by
 
 `-Wall -Wextra -Wpedantic -Werror -fstack-protector-strong`; on non-Windows additionally `-Wl,-z,relro,-z,now`, and
 `-D_FORTIFY_SOURCE=3` in release builds (`Release`, `RelWithDebInfo`, `MinSizeRel`).
-Options: `-DCMAKE_BUILD_TYPE=Debug|Release|RelWithDebInfo`. Sanitizers: add `-DCMAKE_CXX_FLAGS="-fsanitize=address,undefined"` on Linux.
+Options: `-DCMAKE_BUILD_TYPE=Debug|Release|RelWithDebInfo`.
+`-DP2PGPU_SANITIZE=ON` (default `OFF`, PRC-F-39, GCC or Clang, dev/CI only) compiles and links everything with
+`-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer -g`, so a finding fails the test.
+Use `-DCMAKE_BUILD_TYPE=RelWithDebInfo` so the stack protector and `_FORTIFY_SOURCE=3` stay on. Under GCC the
+two libstdc++ false positives `-Warray-bounds` and `-Wmaybe-uninitialized` are downgraded from errors in this mode only.
+Example (offline, system libraries): `cmake -S . -B build-san -DCMAKE_BUILD_TYPE=RelWithDebInfo -DP2PGPU_SANITIZE=ON -DP2PGPU_FETCH_DEPS=OFF && cmake --build build-san -j && ctest --test-dir build-san --output-on-failure`.
+Last run 2026-12-12: 21/21 passed (`HistoryTest/runs/2026-12-12_141052Z_cpp-distributed-sanitizers_0000000`).
 `-DP2PGPU_FUZZ=ON` (default `OFF`, Clang only; configure fails with another compiler) also builds the libFuzzer binaries.
 Use it in a separate build directory with `-fsanitize=fuzzer-no-link,address,undefined`; the full command is in
 `docs/features/fuzzing.md`. It changes no production target.

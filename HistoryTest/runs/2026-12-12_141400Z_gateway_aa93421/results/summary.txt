@@ -1,0 +1,11 @@
+id: 2026-12-12_141400Z_gateway_aa93421
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 24
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 49.1
+commit: aa934210b70cfb4604a1ad4a8169eeee77667429
+machine: cloud

@@ -7,10 +7,10 @@ layout: wide
 ---
 # Roadmap &amp; Production Readiness
 
-Every status counter, checkbox tally, and release gate on this page is parsed directly at build time from `NEXT_TODO.md`, `STATUS.md`, `docs/MASTER-TODO.md`, and `P2P-AI-Distributed/CPP/docs/ROADMAP.md`. P2P-AI follows a strict **truth rule**: an item is marked done (`[x]`) only when code exists, automated tests cover it, the tests actually ran in a named environment, and the evidence is archived in `HistoryTest/`.
+Every status counter, checkbox tally, and release gate on this page is parsed directly at build time from `NEXT_TODO.md`, `STATUS.md`, `docs/MASTER-TODO.md`, and `P2P-AI-Distributed/CPP/docs/ROADMAP.md`. NEXUS P2P Network follows a strict **truth rule**: an item is marked done (`[x]`) only when code exists, automated tests cover it, the tests actually ran in a named environment, and the evidence is archived in `HistoryTest/`.
 
 :::plain In plain English
-P2P-AI is **in active pre-release development**. The core Go gateway, outbound P2P nodes across all five languages, segmented Docker networks, `p2preach` NAT hole punching, universal accounts, federation hub, project drafts, and Windows `p2p-winbox-codex` sandbox all work and pass real tests today — while multi-host WAN sharding, public network launch, and full two-host TLS acceptance remain in progress before declaring production readiness.
+NEXUS P2P Network is **in active pre-release development**. The core Go gateway, outbound P2P nodes across all five languages, NEXUS Engine lane/fit routing, segmented Docker networks, `p2preach` NAT hole punching, universal accounts, federation hub, project drafts, and Windows `p2p-winbox-codex` sandbox all work and pass real tests today — while multi-host WAN sharding, public network launch, and full two-host TLS acceptance remain in progress before declaring production readiness.
 :::
 
 <div class="stats">

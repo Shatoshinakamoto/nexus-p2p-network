@@ -774,6 +774,19 @@ std::pair<std::string, std::string> activity_outcome(bool ok, const std::string&
 // The limit of a GET /activity query string, parsed like Go's strconv.Atoi; anything unusable means the default.
 int64_t activity_parse_limit(const std::string& query);
 
+// Opt-in JSON logs (src/logjson.cpp, PRC-B-17): --log-json or P2P_NODE_LOG_JSON=1. log_line/log_printf write to stderr
+// as text (default) or one JSON object per line {ts, level, msg}; control characters are escaped (CWE-117).
+void set_json_logs(bool on);
+bool json_logs_wanted(bool flag_on, const char* env);
+std::string json_escape(const std::string& s);
+std::string json_log_line(const char* level, const std::string& msg, int64_t secs, int millis);
+void log_line(const std::string& msg);
+void log_printf(const char* fmt, ...)
+#if defined(__GNUC__)
+    __attribute__((format(printf, 1, 2)))
+#endif
+    ;
+
 // NODE-SPEC 12 job log lines (src/joblog.cpp): the gateway_request_id when it matches ^[A-Za-z0-9._:-]{1,64}$, else
 // "" (CWE-117, CWE-113); the lines hold ids and outcome codes only (CWE-532).
 std::string gateway_request_id(const json& v);

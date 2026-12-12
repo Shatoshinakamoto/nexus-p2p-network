@@ -16,6 +16,7 @@
 #include <thread>
 
 #include "p2pgpu/gguf.hpp"
+#include "p2pgpu/verified_model.hpp"
 
 #ifdef P2PGPU_WITH_LLAMA
 #include "ggml-backend.h"
@@ -32,27 +33,6 @@ std::string lower(std::string s) {
 
 bool is_gpu(BackendKind k) { return k != BackendKind::kCpu; }
 
-// Streams the file through SHA-256 so large models are never fully buffered.
-Result<std::string> sha256_hex(const std::filesystem::path& p) {
-  if (sodium_init() < 0) return Err(ErrorCode::InvalidArgument, "libsodium init failed");
-  std::ifstream f(p, std::ios::binary);
-  if (!f) return Err(ErrorCode::InvalidArgument, "cannot open model for hashing");
-  crypto_hash_sha256_state st;
-  crypto_hash_sha256_init(&st);
-  std::vector<unsigned char> buf(1u << 20);
-  while (f) {
-    f.read(reinterpret_cast<char*>(buf.data()), static_cast<std::streamsize>(buf.size()));
-    const auto n = f.gcount();
-    if (n > 0) crypto_hash_sha256_update(&st, buf.data(), static_cast<unsigned long long>(n));
-  }
-  if (!f.eof()) return Err(ErrorCode::Truncated, "read error while hashing model");
-  unsigned char out[crypto_hash_sha256_BYTES];
-  crypto_hash_sha256_final(&st, out);
-  static const char* hex = "0123456789abcdef";
-  std::string s;
-  for (unsigned char b : out) { s.push_back(hex[b >> 4]); s.push_back(hex[b & 15]); }
-  return s;
-}
 }  // namespace
 
 bool LlamaBuildInfo::built(BackendKind k) const {
@@ -118,8 +98,22 @@ Status validate_gguf_for_inference(const std::filesystem::path& model, const Inf
   const auto sz = std::filesystem::file_size(model, ec);
   if (ec) return Err(ErrorCode::InvalidArgument, "cannot stat model file");
   if (sz > cfg.max_model_bytes) return Err(ErrorCode::ResourceExhausted, "model file exceeds max_model_bytes");
+  // SECURITY: open ONCE; everything below (parse, hash, and for callers that use this object, the load) works on
+  // this one open file, not on the path (CWE-367, PRC-D-06). The digest pin is compared after the structural
+  // checks, as before, so error precedence is unchanged.
+  auto vm = VerifiedModelFile::open(model, std::string(), cfg.max_model_bytes);
+  if (!vm.ok()) return vm.error();
+  return validate_gguf_for_inference(vm.value(), cfg, architecture_out);
+}
 
-  auto f = GGUFFile::open(model);
+Status validate_gguf_for_inference(const VerifiedModelFile& vm, const InferenceConfig& cfg,
+                                   std::string* architecture_out) {
+  if (cfg.n_ctx < 64 || cfg.n_ctx > 32768) return Err(ErrorCode::InvalidArgument, "n_ctx must be in 64..32768");
+  if (cfg.n_threads < 0 || cfg.n_threads > 1024) return Err(ErrorCode::InvalidArgument, "n_threads out of range");
+  if (vm.size() > cfg.max_model_bytes) return Err(ErrorCode::ResourceExhausted, "model file exceeds max_model_bytes");
+
+  // SECURITY: the parser opens vm.stable_path(), which resolves to the SAME inode that was hashed (CWE-367).
+  auto f = GGUFFile::open(vm.stable_path());
   if (!f.ok()) return Err(f.error().code, "not a valid GGUF model: " + f.error().detail);
   auto ps = f.value().parse();
   if (!ps.ok()) return Err(ps.error().code, "corrupt or unsupported GGUF: " + ps.error().detail);
@@ -132,9 +126,8 @@ Status validate_gguf_for_inference(const std::filesystem::path& model, const Inf
     const std::string want = lower(cfg.expected_sha256);
     if (want.size() != 64 || !std::all_of(want.begin(), want.end(), [](unsigned char c) { return std::isxdigit(c); }))
       return Err(ErrorCode::InvalidArgument, "expected_sha256 must be 64 hex characters");
-    auto h = sha256_hex(model);
-    if (!h.ok()) return h.error();
-    if (h.value() != want) return Err(ErrorCode::ChecksumMismatch, "model SHA-256 does not match the pinned digest");
+    // SECURITY: digest of the bytes read from the open descriptor, not of whatever the path names now.
+    if (vm.sha256() != want) return Err(ErrorCode::ChecksumMismatch, "model SHA-256 does not match the pinned digest");
   }
   if (architecture_out) *architecture_out = m.architecture;
   return Ok();
@@ -257,9 +250,14 @@ GgufInferenceEngine::~GgufInferenceEngine() = default;
 
 Result<std::unique_ptr<GgufInferenceEngine>> GgufInferenceEngine::load(const std::filesystem::path& model,
                                                                       const InferenceConfig& cfg) {
-
+
+
+  // SECURITY: one open file for hash, validation and load (CWE-367, PRC-D-06): llama.cpp is handed a path that
+  // resolves to the inode that was hashed, and recheck() after the load detects an in-place rewrite.
+  auto vm = VerifiedModelFile::open(model, std::string(), cfg.max_model_bytes);
+  if (!vm.ok()) return vm.error();
   std::string arch;
-  if (auto s = validate_gguf_for_inference(model, cfg, &arch); !s.ok()) return s.error();
+  if (auto s = validate_gguf_for_inference(vm.value(), cfg, &arch); !s.ok()) return s.error();
   const auto raw = raw_devices();
   std::vector<InferenceDevice> inv;
   for (const auto& r : raw) inv.push_back(r.info);
@@ -288,9 +286,13 @@ Result<std::unique_ptr<GgufInferenceEngine>> GgufInferenceEngine::load(const std
 
   auto eng = std::unique_ptr<GgufInferenceEngine>(new GgufInferenceEngine());
   clear_error();
-  const auto u8 = model.u8string();
+  const auto u8 = vm.value().stable_path().u8string();
   const std::string path(u8.begin(), u8.end());
   eng->impl_->model = llama_model_load_from_file(path.c_str(), mp);
+  if (eng->impl_->model) {
+    // SECURITY: a rewrite of the verified inode while llama.cpp read it is refused (CWE-367, best effort).
+    if (auto s = vm.value().recheck(); !s.ok()) return s.error();
+  }
   if (!eng->impl_->model) {
     const std::string why = last_error();
     return Err(ErrorCode::ModelNotAllowed,

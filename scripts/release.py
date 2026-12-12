@@ -165,7 +165,7 @@ BUILDX_BUILDER = "p2p-ai-release"
 # A line of published-platforms.txt: image, platform, per-platform digest, provenance predicate type.
 PLATFORM_LINE_RE = re.compile(r"^([a-z0-9-]{1,64}) (linux/(?:amd64|arm64)) ([a-z0-9._/:-]{1,255}@sha256:[0-9a-f]{64}) (slsaprovenance1|slsaprovenance02)$")
 SUMS_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(/[A-Za-z0-9][A-Za-z0-9._-]{0,127}){0,2}$")
-SOURCE_URL = "https://github.com/Shatoshinakamoto/P2P-AI"
+SOURCE_URL = "https://github.com/Shatoshinakamoto/nexus-p2p-network"
 LICENSE = "Apache-2.0"
 SUMS = "SHA256SUMS"
 # cosign v3 signs with a "signing config" by default, which always includes the public Rekor

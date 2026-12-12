@@ -34,7 +34,7 @@ Images: `ghcr.io/shatoshinakamoto/p2p-ai-<name>@sha256:<digest>`. Names: `gatewa
 The signature proves a file came from whoever holds the private key. You must get the public key from somewhere other than the
 download you are checking, otherwise whoever replaces the download replaces the key too.
 
-1. Download `docs/files/release-signing-key.pub` from the repository's `main` branch (`https://github.com/Shatoshinakamoto/P2P-AI`).
+1. Download `docs/files/release-signing-key.pub` from the repository's `main` branch (`https://github.com/Shatoshinakamoto/nexus-p2p-network`).
 2. Compare its SHA-256 with a second source (the project README, the maintainer's announcement):
    ```bash
    sha256sum release-signing-key.pub              # PowerShell: Get-FileHash .\release-signing-key.pub -Algorithm SHA256
@@ -61,7 +61,7 @@ A single bad line, or a missing file, means: do not run anything from that folde
 ### 3.2 With the project's script (also checks the images in the registry)
 
 ```bash
-git clone --depth 1 https://github.com/Shatoshinakamoto/P2P-AI.git && cd P2P-AI      # or unpack p2p-ai-<v>-src.tar.gz
+git clone --depth 1 https://github.com/Shatoshinakamoto/nexus-p2p-network.git && cd nexus-p2p-network      # or unpack p2p-ai-<v>-src.tar.gz
 python3 -I scripts/release.py verify --version v1.0.0 --dir ../p2p-ai-v1.0.0 --public-key ../release-signing-key.pub --images
 ```
 

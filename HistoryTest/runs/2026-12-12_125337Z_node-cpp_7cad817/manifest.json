@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2023a149d754627ca8d417c1d84faf729fa4a91af2025f493f6ff78d7ed0804c",
+   "size": 1460
+  },
+  "command.txt": {
+   "sha256": "bb791ccec4f6b36ad4473aeb72b93391caee737f7caf3d39b053cf536a931688",
+   "size": 364
+  },
+  "environment.md": {
+   "sha256": "84e20e15bc6cd8cca88041ef71e404fdf33fe86237ab22d1f77fae90e82cec7b",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "f637582903edb26f69be7abeec6fe056bafda0367f903083f480a4f9766f66da",
+   "size": 131
+  },
+  "results/summary.txt": {
+   "sha256": "6a5f5326f009085a962323d4000dcdc96c702b972f98278618549d837388d483",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "701b3d3bda763f87a72ba6599b5966f7e7fa715243b09400b6bde8143c36d734",
+  "run_id": "2026-12-12_124508Z_distributed-cpp_b74b3d0"
+ },
+ "run": {
+  "area": "node-cpp",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7cad81710cdea4f94f5675f08846581ffd3c2fe2",
+  "count_unit": "",
+  "date_utc": "2026-12-12T12:53:37Z",
+  "dirty": true,
+  "duration_s": 5.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_125337Z_node-cpp_7cad817",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "C++ node logjson tests (standalone g++ build, hardening flags)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

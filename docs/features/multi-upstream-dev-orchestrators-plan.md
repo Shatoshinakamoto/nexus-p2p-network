@@ -470,7 +470,7 @@ Writing to these standards does not by itself make a deployment compliant; forma
 | M8 | macOS own sandbox in the IDE (through the Codex macOS backend of M11) | P2P-AI-IDE | M11 |
 | M9 | Routing: two setups in the Go gateway (`routing.ollama` 9router-style combos, fallback, tiers, RTK; `routing.nexus` with Nexus fields and the mid-prompt relay), IDE Routing pages and dry-run. **Gateway + Go node built 2026-12-07** ([routing setup](gateway-routing-setup.md)); IDE pages wait for M7 | P2P-AI, P2P-AI-IDE | M3, M7 |
 | M10 | Smart routing with the local decision model (choice O8), confidence fallback. **Gateway built 2026-12-07** (`picker.mode: decision`) | P2P-AI, P2P-AI-IDE | M9, O8 |
-| M11 | Codex Linux and macOS helpers (choice O10), Go node backends `codex-linux` / `codex-macos`, advert `backends`, gateway probe. **Linux built 2026-12-07** ([codex-linux-sandbox.md](codex-linux-sandbox.md)); codex-macos waits for a Mac; installed-CLI opt-in not built | P2P-AI | M0, O10 |
+| M11 | Codex Linux and macOS helpers (choice O10), Go node backends `codex-linux` / `codex-macos`, advert `backends`, gateway probe. **Linux built 2026-12-07** ([codex-linux-sandbox.md](codex-linux-sandbox.md)); codex-macos waits for a Mac; installed-CLI opt-in (`P2P_SANDBOX_CODEX_CLI`) **built 2026-12-12** | P2P-AI | M0, O10 |
 | M12 | IDE: "Codex sandbox on this computer" runner, and Run and test / agent runs on nodes with a chosen Codex backend | P2P-AI-IDE | M7, M11 |
 
 Tests run only on Pheonix's PC (no GitHub Actions), short rounds: two loopback gateways and one node (main-first,

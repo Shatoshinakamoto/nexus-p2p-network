@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "286f1cc90b1320048f98b279bbaa574abb96f74cbb3bf98d8b02faae4ff23748",
+   "size": 1780
+  },
+  "command.txt": {
+   "sha256": "9a89e5626399e64d9518adfbbb19c64464e1b3ce7d71519b97f9c9108de5ce90",
+   "size": 221
+  },
+  "environment.md": {
+   "sha256": "2eb47ee0d5a24000588bd8559327f5fdeb0909595efee4bb00c9288ec8466c2b",
+   "size": 248
+  },
+  "logs/output.log": {
+   "sha256": "be99a4242a97862a0a6e8c513e2f5e117a60207ac491b100d1fa0555056433cc",
+   "size": 136254
+  },
+  "results/summary.txt": {
+   "sha256": "c8707e11e49290f3dc8346e8924f6890d5e73048b1a729f1538d258d06b0bc3d",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "11de4dc834741e1ab9b67159f87a606aa2860066d68d4ad8227f0c00c3547cdd",
+  "run_id": "2026-12-12_125515Z_node-ts_bb5f4e8"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3ec0670f9b0e2de886e82e97c5d329383521cca1",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:27:14Z",
+  "dirty": false,
+  "duration_s": 28.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_132714Z_gateway_3ec0670",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 81,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: Scale P2P-AI gateway sessions and uploads",
+  "shortened_logs": [],
+  "skipped": 3,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway replicas: shared uploads, shared node sessions, shared attached VRAM, relayed trace join (race)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
