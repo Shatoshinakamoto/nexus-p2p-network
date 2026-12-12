@@ -134,6 +134,9 @@ type Entry struct {
 	Query string
 	// BodyHash is the SHA-256 (hex) of the recorded request body, "" when there was none.
 	BodyHash string
+	// HTTPS is true when the entry was recorded over https (the passive web checks need it for HSTS, cookie
+	// Secure flags and mixed content; the replica itself always serves plain HTTP on loopback).
+	HTTPS    bool
 	Response Response
 }
 
@@ -258,7 +261,7 @@ func Load(r io.Reader, o Options) (*Capture, error) {
 		}
 		hdrs, redacted := replayable(e, origins)
 		c.CookiesRedacted += redacted
-		ent := Entry{Method: method, Path: path, Query: NormaliseQuery(u.RawQuery),
+		ent := Entry{Method: method, Path: path, Query: NormaliseQuery(u.RawQuery), HTTPS: u.Scheme == "https",
 			Response: Response{Status: status, Headers: hdrs, Body: body}}
 		if e.Request.PostData != nil && e.Request.PostData.Text != "" && len(e.Request.PostData.Text) <= maxReqBodyHash {
 			ent.BodyHash = hashBody([]byte(e.Request.PostData.Text))

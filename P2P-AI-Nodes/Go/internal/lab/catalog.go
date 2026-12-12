@@ -93,23 +93,29 @@ var (
 		"password-audit", "reverse-eng", "host-audit")
 	catPhases       = set("static", "binary", "dynamic")
 	catShapes       = set("inspect", "search", "trace", "compare", "workflow", "observe")
-	catUniversality = set("universal", "language", "ecosystem", "iac", "protocol", "binary")
+	catUniversality = set("universal", "language", "ecosystem", "iac", "protocol", "binary", "capture")
 	catCosts        = set("low", "medium", "high")
 	catTargets      = set("workspace", "loopback")
 	catApprovals    = set("none", "per-run")
 	catOutputs      = set("stdout", "file")
 	catStatuses     = set("builtin", "runnable", "planned")
 	// catParsers are the output readers compiled into the engine (external.go). "none" = no parser yet.
-	catParsers = set("builtin", "sarif", "bandit", "gosec", "trivy", "shellcheck", "checksec", "none")
+	catParsers = set("builtin", "sarif", "bandit", "gosec", "trivy", "shellcheck", "checksec", "whatweb",
+		"rea-exposure", "hadolint", "none")
 	// catData are named offline data sets a tool needs; the engine maps each to a local path (select.go).
 	catData       = set("semgrep-rules", "trivy-db", "osv-db", "yara-rules", "wordlists", "nuclei-templates")
 	catEcosystems = set("Go", "PyPI", "npm", "crates.io", "Maven", "RubyGems", "NuGet", "Packagist")
 	catIaC        = set("dockerfile", "compose", "kubernetes", "terraform")
 	// catEnvs are the environment profiles compiled into external.go. A catalogue entry can only pick one by
 	// name; it can never set an environment variable itself (CWE-454, CWE-15).
-	catEnvs = set("", "go-offline")
+	catEnvs = set("", "go-offline", "node-offline")
 	// catPlaceholders are the only {...} names argv may contain. {files:<Language>} is checked separately.
-	catPlaceholders = set("target", "report", "semgrep_rules", "trivy_cache", "binary")
+	// {url} is the loopback address of the lab's running target (the recorded-capture replica); dynamic tools only.
+	catPlaceholders = set("target", "report", "semgrep_rules", "trivy_cache", "binary", "url")
+
+	// builtinTools are the tools implemented inside p2plab: the line rules (scan.go) and, since B5 part 2, the
+	// passive web checks over HAR recordings (webpassive.go).
+	builtinTools = set("p2plab-rules", "p2plab-web")
 
 	reCatID       = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,40}$`)
 	reCatBin      = regexp.MustCompile(`^[a-z0-9][a-z0-9._+-]{0,63}$`)
@@ -167,11 +173,18 @@ func ParseCatalog(b []byte) (*Catalog, error) {
 		}
 		seen[e.ID] = true
 		if e.Status == "builtin" {
-			builtin++
+			// SECURITY: a builtin is code compiled into the engine; the catalogue can only list the ones that
+			// exist (builtinTools), never invent another (CWE-20).
+			if !builtinTools[e.ID] {
+				return nil, fmt.Errorf("catalog: %q is not a builtin of this engine", short(e.ID))
+			}
+			if e.ID == "p2plab-rules" {
+				builtin++
+			}
 		}
 	}
 	if builtin != 1 {
-		return nil, errors.New("catalog: exactly one builtin tool is required")
+		return nil, errors.New("catalog: the builtin line rules (p2plab-rules) are required")
 	}
 	return &c, nil
 }
@@ -252,6 +265,10 @@ func validateEntry(e *CatalogEntry) error {
 	}
 	if e.Output == "file" && !argvHas(e.Argv, "{report}") {
 		return errors.New("output file needs a {report} argument")
+	}
+	// SECURITY: only dynamic tools (loopback, per-run approval) may be pointed at the running target (NIST SC-7).
+	if argvHas(e.Argv, "{url}") && e.Phase != "dynamic" {
+		return errors.New("only dynamic tools may use {url}")
 	}
 	if err := validateArgv(e.Argv); err != nil {
 		return err

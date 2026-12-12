@@ -56,21 +56,21 @@ func TestVerifyLabAttestationBinding(t *testing.T) {
 	}}}
 	good := labattest.Sign(priv, labattest.Attestation{V: 1, JobID: "lab-1", Engine: "native", PreOK: true, PostOK: true, Pubkey: pubHex})
 	res := Map{"result": Map{"lab_attestation": Map(good)}}
-	if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", res); e != nil {
+	if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", nil, res); e != nil {
 		t.Fatalf("good attestation refused: %v", e)
 	}
 	// Wrong job id.
-	if _, e := g.verifyLabAttestation("peer1", "lab-OTHER", "native", res); e == nil {
+	if _, e := g.verifyLabAttestation("peer1", "lab-OTHER", "native", nil, res); e == nil {
 		t.Fatal("job id mismatch accepted")
 	}
 	// A different signer.
 	_, other, _ := ed25519.GenerateKey(nil)
 	bad := labattest.Sign(other, labattest.Attestation{V: 1, JobID: "lab-1", Engine: "native", PreOK: true, PostOK: true})
-	if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", Map{"result": Map{"lab_attestation": Map(bad)}}); e == nil {
+	if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", nil, Map{"result": Map{"lab_attestation": Map(bad)}}); e == nil {
 		t.Fatal("forged attestation accepted")
 	}
 	// No attestation at all.
-	if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", Map{"result": Map{}}); e == nil {
+	if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", nil, Map{"result": Map{}}); e == nil {
 		t.Fatal("missing attestation accepted")
 	}
 }

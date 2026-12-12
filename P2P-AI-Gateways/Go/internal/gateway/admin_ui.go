@@ -525,6 +525,7 @@ var configSchema = []configSetting{
 	{"OFFLINE_LAB_PUBLIC", "agents", "bool", "false", nil, nil, nil, "Allow labs on or for public-network peers (still container-only)."},
 	{"OFFLINE_LAB_MAX_WALL_S", "agents", "integer", "1800", fp(60), fp(3600), nil, "Longest a lab may run."},
 	{"OFFLINE_LAB_PER_KEY_DAY", "agents", "integer", "10", fp(1), fp(1000), nil, "Labs per key per day."},
+	{"OFFLINE_LAB_APPROVABLE", "agents", "list", "", nil, nil, nil, "Lab tools that need a per-run approval (tools that run against the app on loopback, password audits) which callers may approve in a lab request: tool ids, or all. Empty = none can be approved."},
 	// SECURITY: internet tools read pages through volunteers' web runners; off by default, page text is untrusted
 	// data (docs/features/web-fetch.md).
 	{"NET_TOOLS", "agents", "enum", "off", nil, nil, []string{"off", "admin", "all"}, "Internet tools (web_fetch, web_browse): an approved node's web runner fetches one public page as text, or opens it in a headless browser. off = not offered, admin = admin keys only, all = any key. Needs NODE_LISTEN and WORKSPACE_TOOLS."},

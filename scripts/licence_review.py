@@ -64,7 +64,14 @@ LOCKFILES: list[tuple[str, str, str]] = [
     # Offline lab toolbox image (ADR-063, added 2026-12-12): semgrep + bandit, and the gosec + gitleaks tools module.
     ("sandbox-lab-toolbox", "pypi", "deploy/requirements/sandbox-lab-toolbox.txt"),
     ("sandbox-lab-gotools", "go", "deploy/lab/gotools/go.mod"),
+    # REA (rea-agents, MIT) for the same image (B5 part 2, added 2026-12-12); installed without optional packages.
+    ("sandbox-lab-rea", "npm", "deploy/lab/rea/package-lock.json"),
 ]
+
+# npm components whose image installs with `npm ci --omit=optional`: their optional packages are never shipped,
+# so they are left out of the review (docs/files/lab-rea-lockfile.md). Every other npm component keeps its
+# optional packages in the review, because a normal `npm ci` installs them.
+NPM_OMIT_OPTIONAL = {"sandbox-lab-rea"}
 
 # Policy (docs/files/licence-policy.md). Permissive licences are compatible with shipping under Apache-2.0.
 ALLOWED = {
@@ -87,6 +94,10 @@ ALIASES = {
     "PSF": "PSF-2.0", "PYTHON SOFTWARE FOUNDATION LICENSE": "PSF-2.0", "ISC LICENSE": "ISC", "MPL 2.0": "MPL-2.0",
     "LGPL-3.0": "LGPL-3.0-only", "LGPL-2.1": "LGPL-2.1-only", "GPL-2.0": "GPL-2.0-only", "GPL-3.0": "GPL-3.0-only",
     "AGPL-3.0": "AGPL-3.0-only", "LGPLV3+": "LGPL-3.0-or-later",
+    # Deprecated SPDX "+" ids mean "or later" (SPDX licence list, deprecated identifiers); added 2026-12-12 for
+    # openpgp (LGPL-3.0+) inside rea-agents.
+    "LGPL-3.0+": "LGPL-3.0-or-later", "LGPL-2.1+": "LGPL-2.1-or-later", "GPL-2.0+": "GPL-2.0-or-later",
+    "GPL-3.0+": "GPL-3.0-or-later",
 }
 # PyPI trove classifiers -> SPDX.
 CLASSIFIERS = {
@@ -249,6 +260,8 @@ def collect_npm(component: str, lock: Path) -> list[Package]:
     for key, meta in (data.get("packages") or {}).items():
         if not key or meta.get("link"):
             continue  # "" is the project itself; links point at workspace folders of the project
+        if component in NPM_OMIT_OPTIONAL and meta.get("optional"):
+            continue  # not installed: the image runs npm ci --omit=optional for this component
         name = meta.get("name") or key.rsplit("node_modules/", 1)[-1]
         lic = meta.get("license")
         if isinstance(lic, dict):  # very old packages: {"type": "MIT"}

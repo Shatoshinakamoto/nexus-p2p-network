@@ -17,6 +17,11 @@ output; no project code links to it.
 | flawfinder | Debian 13 package | GPL-2.0-or-later | `/usr/share/doc/flawfinder/copyright`; source package on https://snapshot.debian.org |
 | shellcheck | Debian 13 package | GPL-3.0-or-later | `/usr/share/doc/shellcheck/copyright`; source package on https://snapshot.debian.org |
 | checksec | Debian 13 package | BSD-3-Clause | `/usr/share/doc/checksec/copyright`; source package on https://snapshot.debian.org |
+| whatweb (and the Ruby it runs on) | Debian 13 packages | GPL-2.0-or-later (whatweb); Ruby's own terms | `/usr/share/doc/whatweb/copyright` and `/usr/share/doc/ruby*/copyright`; source packages on https://snapshot.debian.org |
+| hadolint | v2.16.1 | GPL-3.0-only | the static binary from `docker.io/hadolint/hadolint:v2.16.1` (digest in the Dockerfile), unmodified; licence text `/usr/share/common-licenses/GPL-3`; corresponding source: https://github.com/hadolint/hadolint/tree/v2.16.1 |
+| REA (`rea-agents`) | 7.1.0 | MIT | npm `rea-agents@7.1.0` (source https://github.com/morluto/rea); licence in `/opt/p2p-lab/rea/node_modules/rea-agents/LICENSE`; REA's own `THIRD_PARTY_NOTICES.md`, `DISCLAIMER.md` and `licenses/` folder are kept unmodified next to it (they cover its derived tables and its Windows-only native add-on, which Linux never loads) |
+| npm packages bundled in REA | see `deploy/lab/rea/package-lock.json` (optional packages are not installed) | each in its folder under `/opt/p2p-lab/rea/node_modules/rea-agents/node_modules/`; openpgp is LGPL-3.0-or-later, used unmodified | npm, the exact versions in that lock, covered by the rea-agents tarball hash |
+| Node.js | 22.23.5 | MIT (and the licences in its LICENSE file) | the binary from `docker.io/library/node:22-trixie-slim` (digest in the Dockerfile); https://nodejs.org |
 
 The Debian packages come from the snapshot date in the Dockerfile's `APT_SNAPSHOT`; their exact versions are listed
 in `/usr/share/p2p-ai/apt-packages.txt` inside the image.

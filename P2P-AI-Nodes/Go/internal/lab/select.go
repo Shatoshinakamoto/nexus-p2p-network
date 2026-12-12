@@ -14,9 +14,11 @@ package lab
 // job). P2P_LAB_SEMGREP_RULES / P2P_LAB_TRIVY_CACHE must be absolute, clean paths.
 //
 // Security controls: deterministic and explainable (NIST AU-3: the report records what ran and why); deny by
-// default for approval-gated tools -- this engine has no approval channel yet, so a per-run tool is never
-// selected (NIST AC-6, OWASP LLM06); dynamic tools are never selected while the lab has no running target;
-// executables are resolved with exec.LookPath on bare names only (CWE-426 mitigated by the image's fixed PATH).
+// default for approval-gated tools -- a per-run tool is selected only when the owner named it in the lab request's
+// approve_tools, which the runner passes as P2P_LAB_APPROVED_TOOLS from the gateway-signed job and signs into the
+// attestation (NIST AC-6, AU-10; OWASP LLM06); dynamic tools are never selected while the lab has no running
+// target (since B5 part 2 the target can be the recorded-capture replica on loopback); executables are resolved
+// with exec.LookPath on bare names only (CWE-426 mitigated by the image's fixed PATH).
 // Dependencies: Go standard library only.
 
 import (
@@ -52,13 +54,20 @@ type Plan struct {
 	Ecosystems []string       `json:"ecosystems"`
 	IaC        []string       `json:"iac"`
 	Binaries   int            `json:"binaries"`
-	Items      []PlanItem     `json:"items"`
+	// Captures is how many HAR recordings were found; DynamicTarget says what dynamic tools run against.
+	Captures      int        `json:"captures,omitempty"`
+	DynamicTarget string     `json:"dynamic_target,omitempty"`
+	Items         []PlanItem `json:"items"`
 }
 
 // SelectOptions are the run conditions the selector needs.
 type SelectOptions struct {
-	// Dynamic is true only when the person's app is running on loopback inside this lab (target-app runner).
-	Dynamic bool
+	// Dynamic is true only when a target is running on loopback inside this lab: since B5 part 2 the
+	// recorded-capture replica of a HAR input. DynamicTarget names it in plain words for the plan.
+	Dynamic       bool
+	DynamicTarget string
+	// Approved are the catalogue ids the owner approved for this run (P2P_LAB_APPROVED_TOOLS); nil = none.
+	Approved map[string]bool
 	// MaxCost is the most expensive cost class allowed: low | medium | high.
 	MaxCost string
 	// LookPath resolves an executable name (exec.LookPath in production; a fake in tests).
@@ -73,7 +82,26 @@ func DefaultSelectOptions() SelectOptions {
 	if !catCosts[maxCost] {
 		maxCost = "high"
 	}
-	return SelectOptions{Dynamic: false, MaxCost: maxCost, LookPath: exec.LookPath, DataPath: envDataPath}
+	return SelectOptions{Dynamic: false, MaxCost: maxCost, LookPath: exec.LookPath, DataPath: envDataPath,
+		Approved: approvedFromEnv(os.Getenv("P2P_LAB_APPROVED_TOOLS"))}
+}
+
+// approvedFromEnv reads the runner-set approval list: comma-separated catalogue ids. Ids that do not match the
+// catalogue pattern are ignored (the runner already refused them; CWE-20). At most 16 are read.
+func approvedFromEnv(v string) map[string]bool {
+	if v == "" {
+		return nil
+	}
+	m := map[string]bool{}
+	for _, id := range strings.Split(v, ",") {
+		if len(m) >= 16 {
+			break
+		}
+		if id = strings.TrimSpace(id); reCatID.MatchString(id) {
+			m[id] = true
+		}
+	}
+	return m
 }
 
 // envDataPath maps a data-set name to its directory if it exists. Only absolute clean paths from the runner's
@@ -112,7 +140,11 @@ var kindOrder = map[string]int{"secrets": 0, "sast": 1, "sca": 2, "iac": 3, "bin
 
 // SelectTools decides, for every catalogue entry, whether it runs on this profile and why.
 func SelectTools(cat *Catalog, prof Profile, opt SelectOptions) Plan {
-	plan := Plan{Languages: prof.Languages, Ecosystems: prof.Ecosystems, IaC: prof.IaC, Binaries: len(prof.Binaries)}
+	plan := Plan{Languages: prof.Languages, Ecosystems: prof.Ecosystems, IaC: prof.IaC, Binaries: len(prof.Binaries),
+		Captures: len(prof.Captures)}
+	if opt.Dynamic {
+		plan.DynamicTarget = opt.DynamicTarget
+	}
 	for _, e := range cat.Tools {
 		run, reason := decide(e, prof, opt)
 		plan.Items = append(plan.Items, PlanItem{ID: e.ID, Name: e.Name, Kind: e.Kind, Phase: e.Phase, Run: run,
@@ -136,10 +168,16 @@ func SelectTools(cat *Catalog, prof Profile, opt SelectOptions) Plan {
 
 // decide applies the gates in order; the first failing gate is the reason.
 func decide(e CatalogEntry, prof Profile, opt SelectOptions) (bool, string) {
-	if e.Status == "builtin" {
-		return true, "always runs (built-in line rules)"
-	}
 	match, why := matches(e, prof)
+	if e.Status == "builtin" {
+		if e.Universality == "universal" {
+			return true, "always runs (built-in line rules)"
+		}
+		if !match {
+			return false, why
+		}
+		return true, "built in: " + why
+	}
 	if e.Status == "planned" {
 		if match {
 			return false, "planned: would apply (" + why + ") but is not runnable in this engine yet"
@@ -149,8 +187,9 @@ func decide(e CatalogEntry, prof Profile, opt SelectOptions) (bool, string) {
 	switch e.Phase {
 	case "dynamic":
 		if !opt.Dynamic {
-			return false, "dynamic phase: needs the app running on loopback in this lab (not available in this run)"
+			return false, "dynamic phase: needs the app running on loopback in this lab (upload a HAR recording of it, or use the ARTEX engine's target-app runner)"
 		}
+		why = "runs against " + opt.DynamicTarget
 	case "binary":
 		if len(prof.Binaries) == 0 {
 			return false, "binary phase: no built binaries found in the target"
@@ -177,10 +216,13 @@ func decide(e CatalogEntry, prof Profile, opt SelectOptions) (bool, string) {
 	if costRank[e.Cost] > costRank[opt.MaxCost] {
 		return false, "cost " + e.Cost + " is above this run's budget (" + opt.MaxCost + ")"
 	}
-	// SECURITY: deny by default. No approval channel reaches this engine yet, so per-run tools never run
-	// autonomously (NIST AC-6; OWASP LLM06).
+	// SECURITY: deny by default. A per-run tool runs only when the owner approved it for this run in the lab
+	// request (approve_tools), passed by the runner from the signed job (NIST AC-6; OWASP LLM06).
 	if e.Approval == "per-run" {
-		return false, "needs a per-run approval from the owner"
+		if !opt.Approved[e.ID] {
+			return false, "needs a per-run approval from the owner (approve_tools in the lab request)"
+		}
+		why += "; approved for this run by the owner"
 	}
 	return true, why
 }
@@ -231,6 +273,11 @@ func matches(e CatalogEntry, prof Profile) (bool, string) {
 	case "protocol":
 		// Protocols are known only once the app runs; the dynamic gate decides first.
 		return true, "speaks " + strings.Join(e.Protocols, "/") + " when the app runs"
+	case "capture":
+		if len(prof.Captures) == 0 {
+			return false, "no HAR recording of the app among the inputs"
+		}
+		return true, fmt.Sprintf("found %d HAR recording(s)", len(prof.Captures))
 	}
 	return false, "unknown universality"
 }

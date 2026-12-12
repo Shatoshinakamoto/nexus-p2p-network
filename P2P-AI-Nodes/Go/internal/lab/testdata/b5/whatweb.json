@@ -1,0 +1,3 @@
+[
+{"target":"http://127.0.0.1:40000/","http_status":200,"request_config":{"headers":{"User-Agent":"WhatWeb/0.5.5"}},"plugins":{"Cookies":{"string":["sid"]},"Country":{"string":["RESERVED"],"module":["ZZ"]},"HTTPServer":{"string":["nginx/1.18.0"]},"IP":{"string":["127.0.0.1"]},"nginx":{"version":["1.18.0"]},"PHP":{"version":["7.4.3"]},"Script":{},"Title":{"string":["Shop"]},"UncommonHeaders":{"string":["x-p2p-replica"]},"X-Powered-By":{"string":["PHP/7.4.3"]}}}
+]

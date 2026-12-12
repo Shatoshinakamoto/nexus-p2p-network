@@ -1322,5 +1322,14 @@ func validRunConfig(c *Config) error {
 			return errors.New("GATEWAY_OFFLINE_LAB_PER_KEY_DAY must be 1-1000")
 		}
 	}
+	// SECURITY: tool ids or "all" alone; anything else stops start-up (CWE-20, fail closed).
+	if len(c.OfflineLabApprovable) > 64 {
+		return errors.New("GATEWAY_OFFLINE_LAB_APPROVABLE lists at most 64 tools")
+	}
+	for _, id := range c.OfflineLabApprovable {
+		if (id == "all" && len(c.OfflineLabApprovable) != 1) || (id != "all" && !labToolIDRe.MatchString(id)) {
+			return errors.New(`GATEWAY_OFFLINE_LAB_APPROVABLE must be "all" or a list of lab tool ids`)
+		}
+	}
 	return nil
 }

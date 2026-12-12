@@ -48,6 +48,7 @@ type runCtx struct {
 	profile Profile
 	data    func(string) string
 	tmp     string // private temporary directory for report files
+	url     string // loopback URL of the running target (the replica), "" when none; dynamic tools only
 }
 
 // cappedWriter keeps at most max bytes and silently drops the rest (CWE-400); cut records that it did.
@@ -192,6 +193,10 @@ func toolEnv(e CatalogEntry, dir string) ([]string, error) {
 		"XDG_CACHE_HOME=" + filepath.Join(dir, "cache"), "XDG_CONFIG_HOME=" + filepath.Join(dir, "config"),
 		"NO_COLOR=1"}
 	switch e.Env {
+	case "node-offline":
+		// REA (Node.js): no update check against the npm registry and no interactive prompts. The lab has no
+		// network anyway; these keep the tool from trying (NIST CM-7).
+		env = append(env, "NO_UPDATE_NOTIFIER=1", "CI=1", "npm_config_update_notifier=false", "npm_config_offline=true")
 	case "go-offline":
 		env = append(env, "GOPROXY=off", "GOSUMDB=off", "GOTOOLCHAIN=local",
 			"GOCACHE="+filepath.Join(dir, "gocache"), "GOMODCACHE="+filepath.Join(dir, "gomod"),
@@ -212,8 +217,12 @@ func expandArgv(tmpl []string, rc runCtx, binary, report string) ([]string, erro
 			out = append(out, files...)
 			continue
 		}
+		if strings.Contains(a, "{url}") && rc.url == "" {
+			// SECURITY: a dynamic tool never runs without the lab's own loopback target (NIST SC-7).
+			return nil, errors.New("no running target on loopback")
+		}
 		r := strings.NewReplacer("{target}", rc.target, "{report}", report, "{binary}", binary,
-			"{semgrep_rules}", rc.data("semgrep-rules"), "{trivy_cache}", rc.data("trivy-db"))
+			"{semgrep_rules}", rc.data("semgrep-rules"), "{trivy_cache}", rc.data("trivy-db"), "{url}", rc.url)
 		out = append(out, r.Replace(a))
 	}
 	return out, nil
@@ -260,6 +269,12 @@ func parseOutput(parser string, b []byte) []Finding {
 		return parseShellcheck(b)
 	case "checksec":
 		return parseChecksec(b)
+	case "whatweb":
+		return parseWhatWeb(b)
+	case "rea-exposure":
+		return parseREAExposure(b)
+	case "hadolint":
+		return parseHadolint(b)
 	}
 	return nil
 }

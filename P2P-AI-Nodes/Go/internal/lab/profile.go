@@ -22,6 +22,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica"
 )
 
 const (
@@ -36,13 +38,16 @@ const (
 
 // Profile is what the target contains.
 type Profile struct {
-	Files      int                 `json:"files"`
-	Languages  map[string]int      `json:"languages"`  // Linguist name -> file count
-	Ecosystems []string            `json:"ecosystems"` // OSV names, sorted
-	IaC        []string            `json:"iac"`        // dockerfile | compose | kubernetes | terraform, sorted
-	Binaries   []string            `json:"binaries"`   // ELF executables/libraries (absolute paths), at most maxBinariesKept
-	Manifests  map[string][]string `json:"-"`          // ecosystem -> manifest file names seen (for reasons)
-	byLang     map[string][]string // Linguist name -> absolute paths (bounded)
+	Files      int            `json:"files"`
+	Languages  map[string]int `json:"languages"`  // Linguist name -> file count
+	Ecosystems []string       `json:"ecosystems"` // OSV names, sorted
+	IaC        []string       `json:"iac"`        // dockerfile | compose | kubernetes | terraform, sorted
+	Binaries   []string       `json:"binaries"`   // ELF executables/libraries (absolute paths), at most maxBinariesKept
+	// Captures are HAR recordings of the person's own web app (absolute paths, at most maxCaptures, each at most
+	// labreplica.DefaultMaxBytes): the passive web checks read them and the lab can serve one as a replica.
+	Captures  []string            `json:"captures"`
+	Manifests map[string][]string `json:"-"` // ecosystem -> manifest file names seen (for reasons)
+	byLang    map[string][]string // Linguist name -> absolute paths (bounded)
 }
 
 // extLanguage maps file extensions to GitHub Linguist language names.
@@ -131,6 +136,11 @@ func ProfileTarget(target string) Profile {
 			}
 		}
 		switch {
+		case strings.EqualFold(filepath.Ext(name), ".har"):
+			// SECURITY: bounded count and size; the loader re-checks the size while reading (CWE-400).
+			if len(p.Captures) < maxCaptures && info.Size() <= labreplica.DefaultMaxBytes {
+				p.Captures = append(p.Captures, path)
+			}
 		case lang == "Dockerfile":
 			iac["dockerfile"] = true
 		case lang == "HCL" && strings.HasSuffix(name, ".tf"):

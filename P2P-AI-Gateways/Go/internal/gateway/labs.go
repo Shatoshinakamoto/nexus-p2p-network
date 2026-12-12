@@ -26,9 +26,12 @@ package gateway
 // Dependencies: Go standard library; the node module's labattest package for the attestation verifier.
 
 import (
-	"net/http"
 	"fmt"
 	"log"
+	"net/http"
+	"regexp"
+	"slices"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -51,13 +54,23 @@ func newLabStore() *labStore { return &labStore{day: map[string]labDay{}} }
 
 // labRequestKeys is the exact allow-list of the POST /v1/labs body. There is deliberately no url,
 // host, ip, target_url or registry field: a target is files or a project version only.
-var labRequestKeys = map[string]bool{"engine": true, "inputs": true, "wall_s": true, "authorization": true, "max_findings": true}
+var labRequestKeys = map[string]bool{"engine": true, "inputs": true, "wall_s": true, "authorization": true, "max_findings": true,
+	"approve_tools": true}
+
+// labToolIDRe is the lab catalogue's tool id pattern (nodes internal/lab catalog.go). An approval is a name only:
+// the lab engine still applies every other catalogue gate (CWE-20).
+var labToolIDRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
+
+// maxLabApprovals caps approve_tools (the runner's MaxLabApprovedTools, CWE-770).
+const maxLabApprovals = 16
 
 // labInput is one target input: {name, file_id} (the caller's own upload) or
 // {name?, project_id, path} (a file of a project the caller can read).
 type labAuth struct {
 	Statement string
 	Note      string
+	// Approved are the catalogue tool ids the caller approved for this run (sorted; nil = none).
+	Approved []string
 }
 
 // handleLabs serves POST /v1/labs.
@@ -118,7 +131,18 @@ func (g *Gateway) handleLabs(w http.ResponseWriter, r *http.Request, ip string) 
 
 	jobID := "lab-" + randHex(8)
 	rr.body["job_id"] = jobID
-	rr.body["lab"] = Map{"engine": engine}
+	labSpec := Map{"engine": engine}
+	if len(auth.Approved) > 0 {
+		// The runner passes these to the lab engine and signs them into the attestation (checked below).
+		ids := make([]any, len(auth.Approved))
+		for i, id := range auth.Approved {
+			ids[i] = id
+		}
+		labSpec["approve_tools"] = ids
+		// SECURITY: who approved which gated tools, logged before the job starts (NIST AU-2, AU-3).
+		log.Printf("lab: job %s key %s approved tools %s", jobID, key.ID, strings.Join(auth.Approved, ","))
+	}
+	rr.body["lab"] = labSpec
 	// The one step: the lab driver. The engine and broker are set by the runner, not here.
 	rr.body["steps"] = []any{Map{"argv": []any{labattest.Entry, "scan"}, "timeout_s": rr.wallS}}
 	rr.body["wall_s"] = rr.wallS
@@ -159,7 +183,7 @@ func (g *Gateway) handleLabs(w http.ResponseWriter, r *http.Request, ip string) 
 	}
 	// SECURITY: verify the runner's signed attestation against the key pinned from its
 	// capabilities (ADR-063). No report is returned without a valid one (SI-7, AU-10).
-	att, e := g.verifyLabAttestation(peerID, jobID, engine, res)
+	att, e := g.verifyLabAttestation(peerID, jobID, engine, auth.Approved, res)
 	if e != nil {
 		log.Printf("lab: job %s key %s peer %s attestation refused: %s", jobID, key.ID, name, e.code)
 		return e
@@ -167,6 +191,9 @@ func (g *Gateway) handleLabs(w http.ResponseWriter, r *http.Request, ip string) 
 	out["peer"] = name
 	out["engine"] = engine
 	out["authorization"] = auth.Statement
+	if len(auth.Approved) > 0 {
+		out["approved_tools"] = auth.Approved
+	}
 	out["attestation"] = att
 	ev, _ := out["evidence"].(Map)
 	if art, _ := ev["artifact"].(Map); art != nil {
@@ -182,7 +209,7 @@ func (g *Gateway) handleLabs(w http.ResponseWriter, r *http.Request, ip string) 
 func (g *Gateway) parseLabRequest(b Map) (*runRequest, string, labAuth, *apiErr) {
 	for k := range b {
 		if !labRequestKeys[k] {
-			return nil, "", labAuth{}, newErr(400, "lab_field_not_allowed: a lab takes engine, inputs, wall_s, max_findings and authorization only (no url, host or ip)", "invalid_request")
+			return nil, "", labAuth{}, newErr(400, "lab_field_not_allowed: a lab takes engine, inputs, wall_s, max_findings, authorization and approve_tools only (no url, host or ip)", "invalid_request")
 		}
 	}
 	engine, _ := b["engine"].(string)
@@ -211,6 +238,10 @@ func (g *Gateway) parseLabRequest(b Map) (*runRequest, string, labAuth, *apiErr)
 	if len(note) > 500 {
 		return nil, "", labAuth{}, newErr(400, "authorization.note is too long", "invalid_request")
 	}
+	approved, e := g.parseLabApprovals(b["approve_tools"])
+	if e != nil {
+		return nil, "", labAuth{}, e
+	}
 	// Inputs: the same shape as a run's inputs (file_id or project path). parseRunInputs builds them.
 	in, e := parseLabInputs(b)
 	if e != nil {
@@ -218,7 +249,42 @@ func (g *Gateway) parseLabRequest(b Map) (*runRequest, string, labAuth, *apiErr)
 	}
 	rr.inputs = in
 	rr.nFiles = len(in)
-	return rr, engine, labAuth{Statement: stmt, Note: note}, nil
+	return rr, engine, labAuth{Statement: stmt, Note: note, Approved: approved}, nil
+}
+
+// parseLabApprovals validates approve_tools: the catalogue tools that need a per-run approval which the caller
+// approves for this lab (B5 part 2). v is the raw JSON value (nil = none). Returns the sorted ids.
+//
+// Security: deny by default. A list of at most maxLabApprovals plain tool ids with no repeats (CWE-20, CWE-770),
+// each allowed by the operator's GATEWAY_OFFLINE_LAB_APPROVABLE (NIST AC-6, CM-7); with that setting empty no tool
+// can be approved. The runner checks the list again and signs it into the attestation.
+func (g *Gateway) parseLabApprovals(v any) ([]string, *apiErr) {
+	if v == nil {
+		return nil, nil
+	}
+	list, ok := v.([]any)
+	if !ok || len(list) > maxLabApprovals {
+		return nil, newErr(400, fmt.Sprintf("approve_tools must be a list of at most %d lab tool ids", maxLabApprovals), "invalid_request")
+	}
+	if len(list) == 0 {
+		return nil, nil
+	}
+	all := listHasStr(g.Cfg.OfflineLabApprovable, "all")
+	seen := map[string]bool{}
+	out := make([]string, 0, len(list))
+	for _, x := range list {
+		id, ok := x.(string)
+		if !ok || !labToolIDRe.MatchString(id) || seen[id] {
+			return nil, newErr(400, "approve_tools holds an invalid or repeated tool id", "invalid_request")
+		}
+		if !all && !listHasStr(g.Cfg.OfflineLabApprovable, id) {
+			return nil, newErr(403, "lab_tool_not_approvable: this gateway does not let callers approve "+id+" (GATEWAY_OFFLINE_LAB_APPROVABLE)", "forbidden")
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	sort.Strings(out)
+	return out, nil
 }
 
 // parseLabInputs reuses the run input shape (runs.go parseRunRequest builds runInput there, but a
@@ -257,7 +323,7 @@ func parseLabInputs(b Map) ([]runInput, *apiErr) {
 // result's lab_attestation against it. SECURITY: the node relays the attestation unchanged; only a
 // signature by the key the gateway pinned is accepted, so neither the node nor a job can forge it
 // (CWE-345). The job id and engine must match this run.
-func (g *Gateway) verifyLabAttestation(peerID, jobID, engine string, res Map) (Map, *apiErr) {
+func (g *Gateway) verifyLabAttestation(peerID, jobID, engine string, approved []string, res Map) (Map, *apiErr) {
 	pub := g.attach.labPubkey(peerID)
 	if pub == "" {
 		return nil, newErr(502, "lab_attestation_invalid: the runner reported no lab key", "bad_gateway")
@@ -278,6 +344,10 @@ func (g *Gateway) verifyLabAttestation(peerID, jobID, engine string, res Map) (M
 	if a.JobID != jobID || a.Engine != engine || !a.PreOK || !a.PostOK {
 		return nil, newErr(422, "lab_attestation_invalid: the attestation does not match this lab", "unprocessable")
 	}
+	// SECURITY: the signed record must name exactly the tools the owner approved, no more (NIST AU-10, AC-3).
+	if !slices.Equal(a.ApprovedTools, approved) {
+		return nil, newErr(422, "lab_attestation_invalid: the attested tool approvals differ from this lab's", "unprocessable")
+	}
 	return Map{"runner_pubkey": a.Pubkey, "preflight_ok": a.PreOK, "postflight_ok": a.PostOK,
 		"isolation_profile": a.Profile, "preflight_canaries": a.PreCanaries, "postflight_canaries": a.PostCanaries,
 		"target_inputs": a.Inputs, "started": a.Started, "ended": a.Ended}, nil
@@ -293,4 +363,3 @@ func (a *nodeAttach) labPubkey(peerID string) string {
 	}
 	return p.sandbox.Lab.Pubkey
 }
-

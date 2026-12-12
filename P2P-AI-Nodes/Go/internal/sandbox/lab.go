@@ -36,6 +36,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"regexp"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -56,7 +57,18 @@ const LabEntry = labattest.Entry
 // LabSpec is the validated "lab" object of a signed run_job.
 type LabSpec struct {
 	Engine string
+	// ApprovedTools are catalogue tool ids the job's owner approved for this run (B5 part 2, 2026-12-12): tools
+	// whose catalogue entry needs a per-run approval run only when named here. Sorted, unique, at most
+	// MaxLabApprovedTools, each matching labToolIDRe. The gateway checked them against its operator allow-list.
+	ApprovedTools []string
 }
+
+// MaxLabApprovedTools caps the per-run approvals of one lab job (CWE-770).
+const MaxLabApprovedTools = 16
+
+// labToolIDRe is the catalogue's tool id pattern (internal/lab catalog.go), repeated here because the runner
+// does not load the catalogue: an id is only a name the lab engine looks up (CWE-20).
+var labToolIDRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
 
 // parseLabSpec validates run_job.lab. SECURITY: allow-list, unknown keys refused (CWE-20).
 func parseLabSpec(v any) (*LabSpec, error) {
@@ -65,17 +77,38 @@ func parseLabSpec(v any) (*LabSpec, error) {
 		return nil, invalid("lab must be an object")
 	}
 	for k := range m {
-		if k != "engine" {
+		if k != "engine" && k != "approve_tools" {
 			return nil, invalid("lab has an unknown field")
 		}
 	}
 	e, _ := m["engine"].(string)
+	known := false
 	for _, ok := range LabEngines {
-		if e == ok {
-			return &LabSpec{Engine: e}, nil
-		}
+		known = known || e == ok
 	}
-	return nil, invalid("lab.engine is invalid")
+	if !known {
+		return nil, invalid("lab.engine is invalid")
+	}
+	spec := &LabSpec{Engine: e}
+	if raw, present := m["approve_tools"]; present {
+		// SECURITY: a bounded list of plain tool ids, no duplicates; anything else refuses the job (CWE-20,
+		// CWE-770). An approval is a name only: the lab engine still applies every other catalogue gate.
+		list, ok := raw.([]any)
+		if !ok || len(list) > MaxLabApprovedTools {
+			return nil, invalid("lab.approve_tools must be a list of at most 16 tool ids")
+		}
+		seen := map[string]bool{}
+		for _, x := range list {
+			id, ok := x.(string)
+			if !ok || !labToolIDRe.MatchString(id) || seen[id] {
+				return nil, invalid("lab.approve_tools holds an invalid or repeated tool id")
+			}
+			seen[id] = true
+			spec.ApprovedTools = append(spec.ApprovedTools, id)
+		}
+		sort.Strings(spec.ApprovedTools)
+	}
+	return spec, nil
 }
 
 // Lab is the lab mode of one runner. Nil on an ordinary runner.
@@ -252,6 +285,12 @@ func (s *Server) runLab(job *Job, run func() (*Evidence, error)) (*Evidence, map
 	// The runner, not the gateway, tells the driver where the model broker is and which engine
 	// runs: these overwrite anything the job set (the names are not reserved for jobs otherwise).
 	job.Env["P2P_LAB_ENGINE"] = job.Lab.Engine
+	// SECURITY: per-run approvals come only from the signed lab spec, never from a job env value (AC-3).
+	if len(job.Lab.ApprovedTools) > 0 {
+		job.Env["P2P_LAB_APPROVED_TOOLS"] = strings.Join(job.Lab.ApprovedTools, ",")
+	} else {
+		delete(job.Env, "P2P_LAB_APPROVED_TOOLS")
+	}
 	if l.InferSocket != "" {
 		job.Env["P2P_LAB_INFER_SOCKET"] = l.InferSocket
 	} else {
@@ -278,7 +317,7 @@ func (s *Server) runLab(job *Job, run func() (*Evidence, error)) (*Evidence, map
 	sort.Strings(inputs)
 	a := labattest.Attestation{V: 1, JobID: job.JobID, Pubkey: l.PublicKeyHex(), Backend: "container", Image: l.ImageDigest,
 		Engine: job.Lab.Engine, Inputs: inputs, Profile: l.Profile, PreOK: pre.OK, PreCanaries: pre.SHA256(),
-		PostOK: post.OK, PostCanaries: post.SHA256(), Status: ev.Status,
+		PostOK: post.OK, PostCanaries: post.SHA256(), Status: ev.Status, ApprovedTools: job.Lab.ApprovedTools,
 		Started: start.Format(time.RFC3339), Ended: l.now().UTC().Format(time.RFC3339)}
 	att := l.Sign(a)
 	att["preflight"], att["postflight"] = pre, post

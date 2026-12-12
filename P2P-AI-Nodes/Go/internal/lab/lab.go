@@ -108,6 +108,22 @@ func Run(mode string) error {
 	// Profile the target and decide every catalogue tool, with a reason (select.go).
 	prof := ProfileTarget(target)
 	opt := DefaultSelectOptions()
+	// A HAR recording among the inputs gives dynamic tools a target: its replica on loopback (B5 part 2). In plan
+	// mode nothing is started; the plan says what would run against it.
+	var replica *runningReplica
+	var replicaErr string
+	if len(prof.Captures) > 0 {
+		if mode == "plan" {
+			opt.Dynamic, opt.DynamicTarget = true, "the recorded-capture replica of "+relToTarget(target, firstCapture(prof.Captures))+" on loopback"
+		} else if r, err := startReplica(firstCapture(prof.Captures)); err != nil {
+			replicaErr = "replica: " + err.Error()
+		} else {
+			replica = r
+			defer replica.stop()
+			opt.Dynamic = true
+			opt.DynamicTarget = "the recorded-capture replica of " + relToTarget(target, r.file) + " on loopback (" + r.url + ")"
+		}
+	}
 	plan := SelectTools(cat, prof, opt)
 	if mode == "plan" {
 		b, err := json.MarshalIndent(plan, "", "  ")
@@ -122,6 +138,9 @@ func Run(mode string) error {
 	files, fnd := scanTree(target, maxFindings)
 	rep.Files = files
 	rep.Findings = fnd
+	if replicaErr != "" {
+		rep.ToolErrors = append(rep.ToolErrors, replicaErr)
+	}
 
 	// The selected external tools; their findings add to ours (capped together). A tool that fails is recorded,
 	// never fatal: the other results still stand.
@@ -138,8 +157,26 @@ func Run(mode string) error {
 		byID[e.ID] = e
 	}
 	rc := runCtx{target: target, profile: prof, data: opt.DataPath, tmp: tmp}
+	if replica != nil {
+		rc.url = replica.url
+	}
 	for _, it := range plan.Items {
 		e := byID[it.ID]
+		// The built-in passive web checks run in-process over the HAR recordings (webpassive.go).
+		if it.Run && e.ID == "p2plab-web" {
+			rep.Tools = append(rep.Tools, e.ID)
+			fs, probs := passiveFromCaptures(target, prof.Captures)
+			for _, p := range probs {
+				rep.ToolErrors = append(rep.ToolErrors, e.ID+": "+p)
+			}
+			for _, f := range fs {
+				if len(rep.Findings) >= maxFindings {
+					break
+				}
+				rep.Findings = append(rep.Findings, f)
+			}
+			continue
+		}
 		if !it.Run || e.Status != "runnable" {
 			continue
 		}

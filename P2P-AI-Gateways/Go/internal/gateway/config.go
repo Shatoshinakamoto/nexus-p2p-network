@@ -509,6 +509,10 @@ type Config struct {
 	OfflineLabPublic    bool
 	OfflineLabMaxWallS  int
 	OfflineLabPerKeyDay int
+	// OfflineLabApprovable (GATEWAY_OFFLINE_LAB_APPROVABLE, default empty = none; "all" or tool ids, B5 part 2
+	// 2026-12-12) is which lab catalogue tools that need a per-run approval (dynamic tools, password audit) a caller
+	// may approve in POST /v1/labs `approve_tools`. Empty refuses every approval (deny by default, NIST AC-6).
+	OfflineLabApprovable []string
 	// APIDialects (GATEWAY_API_DIALECTS, default "anthropic,responses"; "none" = off) lists the extra client dialects
 	// served on the chat path (api_dialects.go): anthropic = POST /v1/messages (+ /count_tokens), responses =
 	// POST /v1/responses. Same auth, rate limits and caps as /v1/chat/completions; a dialect not listed is 404.
@@ -1431,6 +1435,8 @@ func parseEnv(get func(string) string) (Config, error) {
 	}
 	c.OfflineLabMaxWallS = int(num("OFFLINE_LAB_MAX_WALL_S", float64(c.OfflineLabMaxWallS)))
 	c.OfflineLabPerKeyDay = int(num("OFFLINE_LAB_PER_KEY_DAY", float64(c.OfflineLabPerKeyDay)))
+	// SECURITY: read as a list, allow-listed in Validate (labToolIDRe or "all"); empty approves nothing (CWE-20).
+	c.OfflineLabApprovable = splitList(strings.ToLower(g("OFFLINE_LAB_APPROVABLE", "")))
 	c.NetTools = strings.ToLower(strings.TrimSpace(g("NET_TOOLS", c.NetTools)))
 	c.NetAllowedHosts = splitList(g("NET_ALLOWED_HOSTS", ""))
 	c.NetMaxTextBytes = int(num("NET_MAX_TEXT_BYTES", float64(c.NetMaxTextBytes)))
