@@ -113,7 +113,7 @@ flowchart LR
 | Id | Check | Status |
 |---|---|---|
 | ENW-PC-1 | Export a real Notepad pack on the PC (after EMB-PC-1), publish it to a local gateway with `GATEWAY_EMBODIED_COMMONS=on`, fetch it from a cloud node, import with `--trust`, replay, report the replay; check the score moves. | pc |
-| ENW-PC-3 | Remote hands across two machines: gateway with `GATEWAY_EMBODIED_HANDS=on` reachable from both; on the PC `p2phands serve` (first `--executor dry`, then `--executor exec` with NEXUS's UI Automation executor speaking the line protocol, after EMB-PC-1) offering `desktop.app` for `notepad`; from a cloud box `p2phands request` to done; then `--stop-beats-after` and check the executor stops within one step after the lease. Steps in docs/commands/p2phands.md. | pc |
+| ENW-PC-3 | Remote hands across two machines: gateway with `GATEWAY_EMBODIED_HANDS=on` reachable from both; on the PC `p2phands serve` (first `--executor dry`, then `--executor exec` with NEXUS's UI Automation executor speaking the line protocol, after EMB-PC-1) offering `desktop.app` for `notepad`; from a cloud box `p2phands request` to done; then `--stop-beats-after` and check the executor stops within one step after the lease. Steps in docs/commands/p2phands.md. 2026-12-12: dry part and dead-man stop passed on Windows (8/8 at 4c6370cd, PC pass zip 12e; logs held by the PC pass); exec part waits on nexus EMB-PC-1. | pc |
 | ENW-PC-2 | Run the Private master with `MASTER_RECEIPT_LOG=on` on the owner's Linux server behind the Cloudflare tunnel; append receipts from the PC and verify inclusion from a cloud box. | pc |
 
 ## 6. Build order
