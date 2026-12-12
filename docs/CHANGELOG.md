@@ -1,3 +1,8 @@
+## 2026-12-12 - Fix: relayed jobs earn contributor credits (PC-RS-4 finding)
+
+### Fixed
+- A chat that entered at a gateway replica without the node (replica relay, or failover home-less dispatch) earned the node's contributor nothing; `contributorOf` skipped relayed nodes and the node's own replica never books relayed jobs. It is now booked once, on the replica with the user request, in the shared ledger. Test `credits_relay_test.go` (never zero, never twice; local, relayed and streamed relayed chats); [run](../HistoryTest/runs/2026-12-12_190238Z_gateway_4c6370c/RUN.md). Docs: [contributor-credits.md](features/contributor-credits.md).
+
 ## 2026-12-12 - p2phands command and skill task references for remote hands (EMB-43, ENW-6)
 
 ### Added
