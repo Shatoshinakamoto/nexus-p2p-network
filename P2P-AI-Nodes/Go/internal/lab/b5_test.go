@@ -209,10 +209,14 @@ func TestParseREAExposure(t *testing.T) {
 	  {"id":"A B","status":"exposed"},{"id":"text.credential_markers","status":"exposed","severity":"high",
 	  "observation":{"samples":["k1","k2","k3","k4","k5","k6"]}}]}}`
 	fs := parseREAExposure([]byte(hostile))
-	if len(fs) != 1 || fs[0].RuleID != "rea-text-credential-markers" || !fs[0].Secret || fs[0].CWE != "CWE-798" {
-		t.Fatalf("hostile ids: %+v", fs)
+	if len(fs) != 3 || fs[0].RuleID != "rea-unnamed-check" || fs[1].RuleID != "rea-unnamed-check" {
+		t.Fatalf("hostile ids must be reported under a fixed rule id, never dropped or used: %+v", fs)
 	}
-	if strings.Contains(fs[0].Evidence, "k6") {
+	cred := fs[2]
+	if cred.RuleID != "rea-text-credential-markers" || !cred.Secret || cred.CWE != "CWE-798" {
+		t.Fatalf("credential check: %+v", cred)
+	}
+	if strings.Contains(cred.Evidence, "k6") {
 		t.Fatal("samples not bounded to five")
 	}
 }

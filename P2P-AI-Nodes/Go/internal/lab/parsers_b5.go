@@ -16,6 +16,7 @@ package lab
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -97,6 +98,9 @@ var reaCWE = map[string]string{
 	"rust.dependency_metadata": "CWE-200", "text.credential_markers": "CWE-798",
 }
 
+// reREACheck is the shape a REA check id must have (after '.' and '_' become '-') to be used in a rule id.
+var reREACheck = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
+
 // parseREAExposure reads `rea audit-release-exposure PATH --json` (REA 7.x evidence format 2):
 // normalized_result.checks[] with id, status (exposed | not_observed | unknown | not_assessed), severity
 // (high | medium | low), observation.samples and remediation. Exposed checks become findings at REA's severity;
@@ -123,10 +127,14 @@ func parseREAExposure(out []byte) []Finding {
 	}
 	var f []Finding
 	for _, c := range doc.Result.Checks {
-		// SECURITY: REA's check id becomes our rule id only if it is a plain name (CWE-20).
+		// SECURITY: REA's check id becomes our rule id only if it is a plain name (CWE-20). An id that is not
+		// one is still reported, under a fixed rule id, so a real exposure is never dropped (NIST SI-11).
 		rid := strings.NewReplacer(".", "-", "_", "-").Replace(c.ID)
-		if len(f) >= maxParsedFindings || !reCatID.MatchString(rid) {
-			continue
+		if len(f) >= maxParsedFindings {
+			break
+		}
+		if !reREACheck.MatchString(rid) {
+			rid = "unnamed-check"
 		}
 		rule := "rea-" + rid
 		switch c.Status {
@@ -149,7 +157,7 @@ func parseREAExposure(out []byte) []Finding {
 				Secret: c.ID == "text.credential_markers"})
 		case "unknown", "not_assessed":
 			f = append(f, Finding{RuleID: rule + "-not-assessed", Severity: "note", CWE: reaCWE[c.ID],
-				Message: "REA could not complete the " + c.ID + " check on this target (" + c.Status + ")."})
+				Message: "REA could not complete the " + capText(c.ID, 64) + " check on this target (" + c.Status + ")."})
 		}
 	}
 	return f
