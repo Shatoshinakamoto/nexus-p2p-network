@@ -1,0 +1,11 @@
+id: 2026-12-12_182259Z_gateway-race_2f15e83
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 20
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 70.3
+commit: 2f15e830f8f423d593390b3c92f96d95f73318ac
+machine: cloud

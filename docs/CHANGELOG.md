@@ -1,3 +1,18 @@
+## 2026-12-12 - Opt-in contributor credits for NEXUS-saved tokens; licence exceptions accepted
+
+### Added
+- `GATEWAY_CREDITS_NEXUS_SAVED` (default off; owner decision 2026-12-12): prompt tokens a NEXUS node reports it saved
+  by packing the prompt earn its contributor credits like served tokens. Only NEXUS nodes or native `nexus/` models
+  count; saved tokens are capped by the request's own prompt estimate plus 64 and by the existing prompt ceiling, so
+  one request never earns more than with the option off (`credits.go` `nexusSavedCredit`,
+  `creditLedger.servedSaved`). Needs `GATEWAY_CREDITS`. Ledger records and `/v1/usage` credits gain `nexus_saved`
+  ([features/contributor-credits.md](features/contributor-credits.md)).
+
+### Changed
+- `docs/files/licence-exceptions.txt`, `licence-policy.md`, SECURITY-LOG: the six third-party licence exceptions and
+  the semgrep `mcp`/`wcmatch` accepted risk of the lab toolbox are now recorded as accepted by the project owner
+  (2026-12-12). `dependency-licences.md` regenerated (2263 packages, 0 need review).
+
 ## 2026-12-12 - Recorded-capture replica for the offline lab (B5, part 1)
 
 ### Added

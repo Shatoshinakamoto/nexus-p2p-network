@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f23aebecd52bca6ef4761dcf2e2ed738cfaa872a64724256b1628a21ef248bc4",
+   "size": 1465
+  },
+  "command.txt": {
+   "sha256": "b776da18baf58dc7ff34f8cfa8afd1fc20198d68e509a09a17442b5cda34afdd",
+   "size": 165
+  },
+  "environment.md": {
+   "sha256": "1ddfc7413648508fa0ce21a4286c925931ad86dc0e112a4c4b730b8812cfa8c0",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "8ab4db2cd5b98af3a3e8a4aa0aad5ee2af4b34677dab6e216ec88f097c5683bf",
+   "size": 1505
+  },
+  "results/summary.txt": {
+   "sha256": "4fcfb6f955743205b9a5f94de10d3b19382bca6c0af4b031b6c3562298bc59bc",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "fa1514dd94dc1caf817b5a50a442b580b11a9109fccbf15ff753c60b417e5e96",
+  "run_id": "2026-12-12_161021Z_sched-replay_68a752d"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "2f15e830f8f423d593390b3c92f96d95f73318ac",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T18:19:52Z",
+  "dirty": true,
+  "duration_s": 174.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_181952Z_gateway_2f15e83",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 21,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway package after NEXUS-saved credits opt-in",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

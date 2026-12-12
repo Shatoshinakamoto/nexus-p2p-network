@@ -1,3 +1,23 @@
+## 2026-12-12 — Opt-in credits for NEXUS-saved prompt tokens (bounded)
+- **Type:** hardening (a new opt-in option built with its controls)
+- **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-345, CWE-400.
+- **Severity:** not applicable (no vulnerability fixed); KEV listed: no.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/credits.go`, `credits_shared.go`, `config.go`, `admin_ui.go`.
+- **What changed:** with `GATEWAY_CREDITS_NEXUS_SAVED` on (default off, owner decision 2026-12-12), the `saved`
+  number in a NEXUS node's token ledger is credited to the node's contributor. It is node input, so: only nodes with
+  `model_engine` `nexus-proxy` or native `nexus/` models count (an ordinary node's field earns nothing); the number
+  must be whole, in range and no larger than the reported original; it is capped at the gateway's own estimate of the
+  request's prompt plus 64; and prompt plus saved credit stays under the prompt ceiling that already applied. Saved
+  credit shares the served tokens' pending entry, holding period and voiding. A negative `nexus_saved` in the ledger
+  file or a shared record is refused.
+- **Why it is secure now:** the option cannot raise what one request can earn (proved by a property test over
+  prompt sizes and claimed values), so it adds no new over-claim headroom beyond what `prompt_eval_count` already
+  allowed; it is off unless set to a true word and refused without `GATEWAY_CREDITS` (NIST CM-7, fail closed).
+- **Verification:** `go vet ./... && go test -count=1 ./...` in `P2P-AI-Gateways/Go`, 21 of 21 packages pass
+  ([HistoryTest/runs/2026-12-12_181952Z_gateway_2f15e83](../HistoryTest/runs/2026-12-12_181952Z_gateway_2f15e83/RUN.md));
+  credit tests under `-race`, 20 of 20 pass, no data race
+  ([HistoryTest/runs/2026-12-12_182259Z_gateway-race_2f15e83](../HistoryTest/runs/2026-12-12_182259Z_gateway-race_2f15e83/RUN.md)).
+
 ## 2026-12-12 — Recorded-capture replica (B5, part 1)
 - **Type:** hardening (a new feature built with its controls)
 - **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-59, CWE-93, CWE-113, CWE-200, CWE-209, CWE-346,
@@ -178,6 +198,8 @@
   shows "No vulnerabilities found" for both Go tools; its exit code 1 is the six accepted Python advisories above.
   Re-check at every semgrep bump. Follow-up: the other images still build with Go 1.27.4 (golang:1.27.4 pins in 30+
   Dockerfiles); moving them to 1.27.5 is a separate change.
+- **Owner acceptance:** the project owner accepted this residual risk (mcp 1.29.0, wcmatch 8.5.2) and the six licence
+  exceptions of the same change (`docs/files/licence-exceptions.txt`) on 2026-12-12.
 
 ## 2026-12-12 - Opt-in and bounded destructive chaos modes in load-soak.sh (PRC-E-17)
 - **Type:** hardening

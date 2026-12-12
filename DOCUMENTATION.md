@@ -17993,6 +17993,17 @@ sequenceDiagram
   normal pending credit: it waits out the hold and a strike against that node voids it. `bonus` in `/v1/usage` is
   the all-time amount granted, and it does not count as served work. Example: 7,500 small + 2,500 top-tier tokens
   and 10 tool calls, at 10 %, give 213, 625 and 162 tokens.
+* **NEXUS-saved tokens (opt-in, `GATEWAY_CREDITS_NEXUS_SAVED`, default off; owner decision 2026-12-12).** A NEXUS
+  node packs a long prompt before the model reads it, so it reports fewer `prompt_eval_count` tokens and earns less
+  than an ordinary node for the same request, although the packing is the useful work. With the option on, the
+  prompt tokens it reports as saved (`nexus_tokens.saved` in its answer, the same number the usage page and
+  `GET /v1/usage` show as `nexus_tokens_saved`) are credited too, in the same pending entry as the served tokens.
+  Bounds (`nexusSavedCredit` in `credits.go`): only a NEXUS node (`model_engine` `nexus-proxy`) or a native `nexus/`
+  model counts; saved is at most the gateway's own estimate of the request's prompt plus 64; and prompt tokens plus
+  saved tokens stay under the same ceiling as before (twice the estimate plus 64). So turning it on never lets one
+  request earn more than the most it could already earn. `nexus_saved` in `/v1/usage` is the all-time amount
+  credited this way; it does not count as served work. Example: a 400-token prompt packed to 120 (saved 280) and a
+  100-token answer earns 120 + 100 = 220 with the option off and 220 + 280 = 500 with it on.
 
 ### 3. How it is secure
 
@@ -18007,6 +18018,7 @@ sequenceDiagram
 | One key reads another's earnings | a key sees only its own credits; admins see all | CWE-359 |
 | A node keeps working after the terms changed | an approval under another terms version does not count; the node is unrouted at its next sync | NIST AC-3 |
 | A node farms the solved-run bonus | "solved" is only the gateway-validated `is_error` of a test result plus a completed run; the pool is at most 50 % of tokens the run already earned within the usual bounds; grants wait out the hold and a strike voids them; per-run tallies are bounded (64 parties, 4,096 runs, 48 h) | CWE-345, CWE-20, CWE-770, CWE-190 |
+| A node claims huge savings to earn credits (opt-in NEXUS-saved credit) | off by default; only NEXUS nodes or native `nexus/` models; saved must be a whole number no larger than the reported original; capped at the request's own prompt estimate plus 64 and by the existing prompt ceiling, so the option never raises what one request can earn; held and voidable like all credit | CWE-20, CWE-345, NIST CM-7 |
 | Approval audit | approvals log the admin key id, contributor key id and terms version (no tokens or prompts) | NIST AU-2, CWE-532 |
 
 No money moves, so there is no payment data and no payout path to attack.
@@ -18036,6 +18048,7 @@ export GATEWAY_CONTRIBUTOR_TERMS_VERSION=2026-11 # optional
 | `GATEWAY_CREDITS` | bool | `false` | true words | Turns the ledger and credits on. Needs reputation and approval; refused with Redis. |
 | `GATEWAY_CREDITS_HOLD_DAYS` | number | `7` | 0.01 to 90 | How long served tokens wait before they can be spent. Longer gives checks more time to catch a bad node. |
 | `GATEWAY_CREDITS_FILE` | path | empty (memory only) | a writable path | Owner-only ledger file, saved by the maintenance loop. Needs `GATEWAY_CREDITS`. Not with `GATEWAY_REDIS_URL`. |
+| `GATEWAY_CREDITS_NEXUS_SAVED` | bool | `false` | `1`, `true`, `yes`, `on` (any case); anything else is off | Also credit prompt tokens a NEXUS node saved by packing, within the bounds in section 2. Needs `GATEWAY_CREDITS`. Secure value: `false` unless you want to reward packing; the bounds keep the per-request ceiling unchanged either way. |
 | `GATEWAY_CONTRIBUTOR_TERMS_VERSION` | string | empty (off) | 1 to 32 of `A-Z a-z 0-9 . _ -` | Terms version approvals must record. Needs approval. |
 
 Approval body fields (admin only): `contributor_key` (optional, id of an existing non-admin key) and `terms_version`
@@ -18044,7 +18057,8 @@ Approval body fields (admin only): `contributor_key` (optional, id of an existin
 #### Ledger file (`GATEWAY_CREDITS_FILE`)
 
 JSON, version 1: `{"version": 1, "records": {"<key id>": {"months": {...}, "pending": [{"node", "tokens", "at"}],
-"balance", "earned", "spent", "voided", "charged": {...}}}}`. Written by the gateway only; do not edit it by hand
+"balance", "earned", "spent", "voided", "bonus", "nexus_saved", "charged": {...}}}}` (`bonus` and `nexus_saved` are
+left out while 0). Written by the gateway only; do not edit it by hand
 (an invalid value stops start-up). Back it up with the approvals file. Who may change it: nobody but the gateway.
 
 ### 5. Dependencies
@@ -18061,6 +18075,9 @@ None new: Go standard library only.
   account's key is used and the admin cannot name another (built 2026-12-12, [contributor-accounts.md](docs/features/contributor-accounts.md)).
 * A deleted contributor key keeps its ledger record; it can no longer spend it.
 * Trusted and private nodes' credits are not voided by checks (they have none).
+* NEXUS-saved credit: the saved number is the node's own report (bounded, not proven). Within the bounds a NEXUS node
+  can over-claim up to the prompt ceiling, which an ordinary node could already do with `prompt_eval_count`; the
+  holding period and checks apply as for all credit.
 * Solved-run bonus: the 21 : 63 : 16 split comes from a model, not from measured runs. A project whose tests are
   trivial makes "solved" cheap. Raise the bonus only after reviewing a month of runs (P11-8 test plan in arena
   chapter 09). Only tools nodes reached through the attach channel (`runHostTool`) are counted. Calls run in the
@@ -18077,6 +18094,8 @@ None new: Go standard library only.
 | Approve returns `terms_version must be the contributor terms in force` | missing or old version | send the current `GATEWAY_CONTRIBUTOR_TERMS_VERSION` |
 | A node gets no work after a restart | `terms_outdated` in the node list | approve it again with the new version |
 | `GATEWAY_CREDITS_SOLVED_BONUS_PCT needs GATEWAY_CREDITS=on` | bonus without credits | turn credits on, or set the bonus to 0 |
+| `GATEWAY_CREDITS_NEXUS_SAVED needs GATEWAY_CREDITS=on` | NEXUS-saved credit without credits | turn credits on, or remove the setting |
+| `nexus_saved` stays 0 with the option on | the node is not a NEXUS node (`model_engine` is not `nexus-proxy`) and the model is not `nexus/`, the node sent no valid `nexus_tokens`, its prompt count already reached the ceiling, or it has no contributor key | check the node's `model_engine` in `GET /v1/admin/nodes/attached` and the job's `nexus` field |
 | `bonus` stays 0 after runs | runs did not end completed with a passing last test, the nodes have no contributor key, or the bonus is 0 | check the run's last `run_tests` result and the approvals |
 | Credits stay pending | the holding period is not over, or a strike voided them (`voided` grows) | wait; check the node's `reputation` in `GET /v1/status` |
 
@@ -18084,6 +18103,11 @@ None new: Go standard library only.
 
 * Cloud sanity: `go test ./internal/gateway/` (`credits_test.go`), and `-race` on the credit, approval and enrollment
   tests.
+* NEXUS-saved credit (2026-12-12, cloud): whole gateway module 21 of 21 packages
+  ([HistoryTest/runs/2026-12-12_181952Z_gateway_2f15e83](HistoryTest/runs/2026-12-12_181952Z_gateway_2f15e83/RUN.md))
+  and the credit tests under `-race`, 20 of 20
+  ([HistoryTest/runs/2026-12-12_182259Z_gateway-race_2f15e83](HistoryTest/runs/2026-12-12_182259Z_gateway-race_2f15e83/RUN.md));
+  `credits_nexus_saved_test.go`.
 * PC, Windows: [HistoryTest/runs/2026-11-23_080511Z_reach-gateway_4a6d41d](HistoryTest/runs/2026-11-23_080511Z_reach-gateway_4a6d41d/RUN.md): the whole gateway package passed and the selected tests 23 of 23, all 7 credits and terms
   tests included. (The run's verdict is fail only because of reach harness failures on reserved Windows UDP ports,
   unrelated to this feature.)
@@ -50749,8 +50773,10 @@ because nothing was added.
 - **The saved ledger is in memory and per replica.** It restarts at zero when the gateway restarts, and
   `replica_only` is always true.
 - **NEXUS savings are what nodes reported.** The gateway validates the receipt's shape and bounds but cannot prove
-  the numbers. Whether those savings should earn contributor credits is an open owner decision; for now they are
-  shown only.
+  the numbers. The owner decided on 2026-12-12 that they earn contributor credits only as an opt-in:
+  `GATEWAY_CREDITS_NEXUS_SAVED` (default off), bounded so one request never earns more than with it off
+  ([contributor-credits.md](docs/features/contributor-credits.md) section 2). The usage page itself only shows them, and the
+  tool-output reducer savings never earn credits (they are the gateway's own work, not a node's).
 - **Cached prompt tokens are not measured.** They need nodes to report cache hits.
 - **The tool-output token figure is an estimate** (bytes / 4). It under-counts on dense logs (see section 2).
 
@@ -67589,6 +67615,7 @@ PostgreSQL is **optional and off by default** (profile `postgres`, 2026-11-08): 
 | `GATEWAY_CONTRIBUTOR_ACCOUNTS_FILE` | path | empty | no | gateway | Owner-only bindings file; a damaged file stops start-up. Refused with `GATEWAY_REDIS_URL` (bindings live in Redis). |
 | `GATEWAY_CONTRIBUTOR_MAX_NODES` | integer, 1-1000 | `8` | no | gateway | Most nodes one contributor account may bind. |
 | `GATEWAY_CREDITS_SOLVED_BONUS_PCT` | number, 0-50 | `0` (off) | no | gateway | P11-8: an agent run that ends completed with its last test passing adds this percent of its model tokens as a bonus, split 21/63/16 over small-model, top-tier and tools-node contributors. Needs `GATEWAY_CREDITS`. Keep it low (5-10) until you have reviewed real runs. |
+| `GATEWAY_CREDITS_NEXUS_SAVED` | bool | `false` | no | gateway | Owner decision 2026-12-12 (opt-in): also credit prompt tokens a NEXUS node saved by packing, like served tokens; only NEXUS nodes or `nexus/` models, capped by the request's own prompt size so one request never earns more than with it off (CWE-20). Needs `GATEWAY_CREDITS`. |
 | `GATEWAY_CONTRIBUTOR_TERMS_VERSION` | 1-32 of `A-Za-z0-9._-` | empty | no | gateway | Contributor terms version approvals must record; approvals under another version give no work. Needs approval. |
 | `GATEWAY_NODE_MAX_INFLIGHT` | integer, 0-100000 | `0` | no | gateway | Per-node cap on concurrent requests (CWE-770). `0` = no cap. |
 | `GATEWAY_NODE_ACK_TIMEOUT_SEC` | seconds, 1-3600 | `5` | no | gateway | An attached node that does not acknowledge a job within this time, or that used instant pickup and does not heartbeat again within this time plus its hold, is out of routing until its next heartbeat; the job fails over (availability, NIST SC-5; [features/gateway-scheduler.md](docs/features/gateway-scheduler.md) section 2.3). Since 2026-11-17 any request of the node (a token event, a result) counts as contact, and a node running a job it acknowledged gets `GATEWAY_HEARTBEAT_TIMEOUT_SEC` instead ("busy keep-alive"). |
@@ -70659,10 +70686,10 @@ Generated by `scripts/licence_review.py` on 2026-12-12. Do not edit by hand; rer
 
 | Verdict | Packages |
 |---|---|
-| allowed | 2247 |
+| allowed | 2166 |
 | conditional | 90 |
 | accepted | 7 |
-| review | 1 |
+| review | 0 |
 | denied | 0 |
 
 Shipped and dev-only packages are both counted; npm dev-only ones are marked `dev`.
@@ -70671,7 +70698,6 @@ Shipped and dev-only packages are both counted; npm dev-only ones are marked `de
 
 | Verdict | Component | Ecosystem | Package | Version | Licence | Dev | Note |
 |---|---|---|---|---|---|---|---|
-| review | desktop-commander-image | npm | buffers | 0.1.1 | (none found) |  |  |
 | conditional | decentralized-web | npm | lightningcss | 1.33.0 | MPL-2.0 | dev |  |
 | conditional | decentralized-web | npm | lightningcss-android-arm64 | 1.33.0 | MPL-2.0 | dev |  |
 | conditional | decentralized-web | npm | lightningcss-darwin-arm64 | 1.33.0 | MPL-2.0 | dev |  |
@@ -70764,7 +70790,7 @@ Shipped and dev-only packages are both counted; npm dev-only ones are marked `de
 | conditional | web | npm | lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 | dev |  |
 | accepted | desktop-commander-image | npm | @desktop-commander/telemetry-contract | 0.1.1 | (none found) |  | vendored inside @wonderwhy-er/desktop-commander (MIT, file:vendor/telemetry-contract), covered by that package's licence; checked 2026-11-17 by the housekeeping thread |
 | accepted | gateway-go | go | github.com/shatoshinakamoto/p2p-ai-nodes/go | v0.0.0 | (none found) |  | the project's own nodes module, used by the gateway through a local replace directive (labattest, ADR-063); Apache-2.0 per the repository LICENSE; it has no licence file of its own folder, so the fing |
-| accepted | sandbox-lab-gotools | go | github.com/coder/websocket | v1.8.15 | (none found) |  | gitleaks dependency in the offline lab toolbox image (deploy/lab/gotools); LICENSE.txt is the ISC licence text (Copyright (c) 2025 Coder); checked 2026-12-12 by the tool-integrations thread |
+| accepted | sandbox-lab-gotools | go | github.com/coder/websocket | v1.8.15 | (none found) |  | gitleaks dependency in the offline lab toolbox image (deploy/lab/gotools); LICENSE.txt is the ISC licence text (Copyright (c) 2025 Coder); checked 2026-12-12 by the tool-integrations thread; accepted  |
 | accepted | sandbox-lab-gotools | go | github.com/h2non/filetype | v1.1.3 | (none found) |  | gitleaks dependency in the offline lab toolbox image (deploy/lab/gotools); LICENSE is the MIT License (Tomas Aparicio), not recognised by the fingerprint; checked 2026-12-12 by the tool-integrations t |
 | accepted | sandbox-lab-gotools | go | github.com/sorairolake/lzip-go | v0.3.8 | (none found) |  | gitleaks dependency (via mholt/archives) in the offline lab toolbox image (deploy/lab/gotools); source files are SPDX Apache-2.0 OR MIT with LICENSE-APACHE and LICENSE-MIT; checked 2026-12-12 by the t |
 | accepted | sandbox-lab-toolbox | pypi | face | 26.0.1 | (none found) |  | 26.0.1 semgrep dependency (via glom) in the offline lab toolbox image; PyPI metadata has no licence field, the wheel's LICENSE file is BSD-3-Clause (Copyright (c) 2018, Mahmoud Hashemi); checked 2026- |
@@ -70782,10 +70808,10 @@ Shipped and dev-only packages are both counted; npm dev-only ones are marked `de
 | decentralized-web | npm | 111 | MIT (87), MPL-2.0 (12), Apache-2.0 (5), BSD-2-Clause (2), ISC (2), BSD-3-Clause (2), BlueOak-1.0.0 (1) |
 | desktop-app-shell | cargo | 512 | MIT OR Apache-2.0 (256), MIT (115), Apache-2.0 OR MIT (55), Unicode-3.0 (18), Zlib OR Apache-2.0 OR MIT (17), Unlicense OR MIT (11), MPL-2.0 (7), Apache-2.0-WITH-LLVM-exception OR Apache-2.0 OR MIT (5), BSD-3-Clause (3), ISC (3), Zlib (2), MIT OR Zlib OR Apache-2.0 (2), BSD-3-Clause OR MIT OR Apache-2.0 (2), MIT OR Apache-2.0 OR LGPL-2.1-or-later (2), MIT OR Apache-2.0 OR Zlib (2), Apache-2.0 (2), 0BSD OR MIT OR Apache-2.0 (1), BSD-3-Clause AND MIT (1), BSD-3-Clause OR MIT (1), Apache-2.0 AND MIT (1), CC0-1.0 OR MIT-0 OR Apache-2.0 (1), Apache-2.0 AND ISC (1), Apache-2.0 OR ISC OR MIT (1), Apache-2.0-WITH-LLVM-exception (1), ( MIT OR Apache-2.0 ) AND Unicode-3.0 (1), CDLA-Permissive-2.0 (1) |
 | desktop-app-ui | npm | 147 | MIT (94), Apache-2.0 (22), Apache-2.0 OR MIT (13), MPL-2.0 (12), 0BSD (2), ISC (2), BlueOak-1.0.0 (1), BSD-3-Clause (1) |
-| desktop-commander-image | npm | 630 | MIT (533), ISC (31), Apache-2.0 (22), LGPL-3.0-or-later (10), BSD-3-Clause (7), BlueOak-1.0.0 (6), BSD-2-Clause (4), Apache-2.0 AND LGPL-3.0-or-later (3), 0BSD (3), (none) (2), ( MIT AND Zlib ) (2), Apache-2.0 AND LGPL-3.0-or-later AND MIT (1), Python-2.0 (1), Unlicense (1), MIT OR X11 (1), ( MIT OR GPL-3.0-or-later ) (1), ( WTFPL OR MIT ) (1), ( MIT OR GPL-3.0-only ) (1) |
+| desktop-commander-image | npm | 546 | MIT (452), ISC (30), Apache-2.0 (22), LGPL-3.0-or-later (10), BSD-3-Clause (7), BlueOak-1.0.0 (6), BSD-2-Clause (4), Apache-2.0 AND LGPL-3.0-or-later (3), 0BSD (3), ( MIT AND Zlib ) (2), Apache-2.0 AND LGPL-3.0-or-later AND MIT (1), (none) (1), Python-2.0 (1), Unlicense (1), ( MIT OR GPL-3.0-or-later ) (1), ( WTFPL OR MIT ) (1), ( MIT OR GPL-3.0-only ) (1) |
 | desktop-core | cargo | 58 | MIT OR Apache-2.0 (44), MIT (3), Unlicense OR MIT (2), ISC (2), Apache-2.0 AND ISC (1), Apache-2.0 OR ISC OR MIT (1), BSD-3-Clause (1), ( MIT OR Apache-2.0 ) AND Unicode-3.0 (1), Apache-2.0-WITH-LLVM-exception OR Apache-2.0 OR MIT (1), CDLA-Permissive-2.0 (1), Apache-2.0 OR MIT (1) |
-| gateway-go | go | 18 | MIT (11), BSD-3-Clause (4), Apache-2.0 (1), BSD-2-Clause (1), (none) (1) |
-| node-go | go | 12 | MIT (8), BSD-3-Clause (4) |
+| gateway-go | go | 19 | MIT (11), BSD-3-Clause (4), Apache-2.0 (2), BSD-2-Clause (1), (none) (1) |
+| node-go | go | 13 | MIT (8), BSD-3-Clause (4), Apache-2.0 (1) |
 | node-python-image | pypi | 3 | MIT-0 (1), Apache-2.0 OR BSD-3-Clause (1), BSD-3-Clause (1) |
 | node-python-punch | pypi | 9 | BSD-3-Clause (3), MIT (2), MPL-2.0 (1), MIT-0 (1), Apache-2.0 OR BSD-3-Clause (1), Apache-2.0 (1) |
 | node-rust | cargo | 139 | MIT OR Apache-2.0 (86), Unicode-3.0 (18), Apache-2.0 OR MIT (9), MIT (8), BSD-3-Clause (3), ISC (2), CDLA-Permissive-2.0 (2), BSD-2-Clause OR Apache-2.0 OR MIT (2), 0BSD OR MIT OR Apache-2.0 (1), MIT OR Apache-2.0 OR BSD-1-Clause (1), Unlicense OR MIT (1), MIT OR Zlib OR Apache-2.0 (1), Apache-2.0 AND ISC (1), Apache-2.0 OR ISC OR MIT (1), ( MIT OR Apache-2.0 ) AND Unicode-3.0 (1), Apache-2.0-WITH-LLVM-exception OR Apache-2.0 OR MIT (1), Zlib (1) |
@@ -71989,9 +72015,9 @@ distributions and the image SBOMs, not by this list. When a new lockfile ships, 
 | Entry | Why | Who / when |
 |---|---|---|
 | `npm @desktop-commander/telemetry-contract` | Vendored inside `@wonderwhy-er/desktop-commander` (`file:vendor/telemetry-contract`), so it is covered by that package's MIT licence. | Housekeeping thread, 2026-11-17 |
-| `go github.com/shatoshinakamoto/p2p-ai-nodes/go` | The project's own nodes module, used by the gateway through a local `replace` (labattest). Apache-2.0 per the repository `LICENSE`; the module folder has no licence file, so the fingerprint is empty. | Tool-integrations thread, 2026-12-12 |
-| `pypi face`, `pypi peewee` | semgrep dependencies in the lab toolbox image. PyPI has no licence field for them; the wheels' LICENSE files are BSD-3-Clause (face) and MIT (peewee). | Tool-integrations thread, 2026-12-12 |
-| `go github.com/h2non/filetype`, `go github.com/therootcompany/xz`, `go github.com/coder/websocket`, `go github.com/sorairolake/lzip-go` | gitleaks dependencies in the lab toolbox image. Licence files read: MIT, CC0-1.0, ISC, and Apache-2.0 OR MIT (dual, SPDX headers plus LICENSE-APACHE and LICENSE-MIT); the fingerprint does not recognise their wording. | Tool-integrations thread, 2026-12-12 |
+| `go github.com/shatoshinakamoto/p2p-ai-nodes/go` | The project's own nodes module, used by the gateway through a local `replace` (labattest). Apache-2.0 per the repository `LICENSE`; the module folder has no licence file, so the fingerprint is empty. | Tool-integrations thread, 2026-12-12 (the project's own code, not a third-party exception) |
+| `pypi face`, `pypi peewee` | semgrep dependencies in the lab toolbox image. PyPI has no licence field for them; the wheels' LICENSE files are BSD-3-Clause (face) and MIT (peewee). | Tool-integrations thread, 2026-12-12; accepted by the project owner 2026-12-12 |
+| `go github.com/h2non/filetype`, `go github.com/therootcompany/xz`, `go github.com/coder/websocket`, `go github.com/sorairolake/lzip-go` | gitleaks dependencies in the lab toolbox image. Licence files read: MIT, CC0-1.0, ISC, and Apache-2.0 OR MIT (dual, SPDX headers plus LICENSE-APACHE and LICENSE-MIT); the fingerprint does not recognise their wording. | Tool-integrations thread, 2026-12-12; accepted by the project owner 2026-12-12 |
 
 The GPL-licensed lab tools (flawfinder GPL-2.0+, shellcheck GPL-3.0+) are Debian packages inside the toolbox image:
 unmodified separate programs, outside this script's scope like every OS package (their sources stay available from

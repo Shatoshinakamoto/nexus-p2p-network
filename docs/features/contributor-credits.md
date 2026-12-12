@@ -177,6 +177,11 @@ None new: Go standard library only.
 
 * Cloud sanity: `go test ./internal/gateway/` (`credits_test.go`), and `-race` on the credit, approval and enrollment
   tests.
+* NEXUS-saved credit (2026-12-12, cloud): whole gateway module 21 of 21 packages
+  ([HistoryTest/runs/2026-12-12_181952Z_gateway_2f15e83](../../HistoryTest/runs/2026-12-12_181952Z_gateway_2f15e83/RUN.md))
+  and the credit tests under `-race`, 20 of 20
+  ([HistoryTest/runs/2026-12-12_182259Z_gateway-race_2f15e83](../../HistoryTest/runs/2026-12-12_182259Z_gateway-race_2f15e83/RUN.md));
+  `credits_nexus_saved_test.go`.
 * PC, Windows: [HistoryTest/runs/2026-11-23_080511Z_reach-gateway_4a6d41d](../../HistoryTest/runs/2026-11-23_080511Z_reach-gateway_4a6d41d/RUN.md): the whole gateway package passed and the selected tests 23 of 23, all 7 credits and terms
   tests included. (The run's verdict is fail only because of reach harness failures on reserved Windows UDP ports,
   unrelated to this feature.)

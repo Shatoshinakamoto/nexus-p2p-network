@@ -39,9 +39,9 @@ distributions and the image SBOMs, not by this list. When a new lockfile ships, 
 | Entry | Why | Who / when |
 |---|---|---|
 | `npm @desktop-commander/telemetry-contract` | Vendored inside `@wonderwhy-er/desktop-commander` (`file:vendor/telemetry-contract`), so it is covered by that package's MIT licence. | Housekeeping thread, 2026-11-17 |
-| `go github.com/shatoshinakamoto/p2p-ai-nodes/go` | The project's own nodes module, used by the gateway through a local `replace` (labattest). Apache-2.0 per the repository `LICENSE`; the module folder has no licence file, so the fingerprint is empty. | Tool-integrations thread, 2026-12-12 |
-| `pypi face`, `pypi peewee` | semgrep dependencies in the lab toolbox image. PyPI has no licence field for them; the wheels' LICENSE files are BSD-3-Clause (face) and MIT (peewee). | Tool-integrations thread, 2026-12-12 |
-| `go github.com/h2non/filetype`, `go github.com/therootcompany/xz`, `go github.com/coder/websocket`, `go github.com/sorairolake/lzip-go` | gitleaks dependencies in the lab toolbox image. Licence files read: MIT, CC0-1.0, ISC, and Apache-2.0 OR MIT (dual, SPDX headers plus LICENSE-APACHE and LICENSE-MIT); the fingerprint does not recognise their wording. | Tool-integrations thread, 2026-12-12 |
+| `go github.com/shatoshinakamoto/p2p-ai-nodes/go` | The project's own nodes module, used by the gateway through a local `replace` (labattest). Apache-2.0 per the repository `LICENSE`; the module folder has no licence file, so the fingerprint is empty. | Tool-integrations thread, 2026-12-12 (the project's own code, not a third-party exception) |
+| `pypi face`, `pypi peewee` | semgrep dependencies in the lab toolbox image. PyPI has no licence field for them; the wheels' LICENSE files are BSD-3-Clause (face) and MIT (peewee). | Tool-integrations thread, 2026-12-12; accepted by the project owner 2026-12-12 |
+| `go github.com/h2non/filetype`, `go github.com/therootcompany/xz`, `go github.com/coder/websocket`, `go github.com/sorairolake/lzip-go` | gitleaks dependencies in the lab toolbox image. Licence files read: MIT, CC0-1.0, ISC, and Apache-2.0 OR MIT (dual, SPDX headers plus LICENSE-APACHE and LICENSE-MIT); the fingerprint does not recognise their wording. | Tool-integrations thread, 2026-12-12; accepted by the project owner 2026-12-12 |
 
 The GPL-licensed lab tools (flawfinder GPL-2.0+, shellcheck GPL-3.0+) are Debian packages inside the toolbox image:
 unmodified separate programs, outside this script's scope like every OS package (their sources stay available from

@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Gateways/Go`, as an argument list (no shell)
+bash -c go test -race -count=1 -run 'Credit|NexusSaved|ServedSaved|Contributor' -v ./internal/gateway/ 2>&1 | grep -E '^(--- |ok|FAIL|PASS|panic|WARNING: DATA RACE)'

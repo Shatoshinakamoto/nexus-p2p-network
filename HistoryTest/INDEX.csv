@@ -2044,3 +2044,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_160446Z_desktop_af72936,2026-12-12T16:04:46Z,desktop,af72936,,cloud container,pass,,,,desktop app npm test (local boards logic)
 2026-12-12_161019Z_scripts_68a752d,2026-12-12T16:10:19Z,scripts,68a752d,,cloud container,pass,77,0,0,"audit_traceability tests + --check, p2p runner incl. dev debug/exec"
 2026-12-12_161021Z_sched-replay_68a752d,2026-12-12T16:10:21Z,sched-replay,68a752d,,cloud container,pass,6,0,0,sched-replay EV-1..EV-4 + import boundaries
+2026-12-12_181952Z_gateway_2f15e83,2026-12-12T18:19:52Z,gateway,2f15e83,PR 725,cloud container,pass,21,0,0,Gateway package after NEXUS-saved credits opt-in
+2026-12-12_182259Z_gateway-race_2f15e83,2026-12-12T18:22:59Z,gateway-race,2f15e83,PR 725,cloud container,pass,20,0,0,Credits tests under the race detector (NEXUS-saved opt-in)
