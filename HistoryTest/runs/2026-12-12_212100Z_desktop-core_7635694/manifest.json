@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b180a15c3f6d5f18959b4ecfdd07dba15cdf4fc237f84b59a155c0494648aaf8",
+   "size": 1724
+  },
+  "command.txt": {
+   "sha256": "da1ff6675c55e50b13b3615e7654d580ab6d8cd5b9648e2c16ed8df070f2c14f",
+   "size": 141
+  },
+  "environment.md": {
+   "sha256": "88110c5355fdc6fd2946d2cb077f8b3ffca5a3ce88520e7a03f94528bc7e3e5d",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "bb0824a0bbe91dde36fe3175544d8b0136404f66f07e32251773ee30772f1a59",
+   "size": 18821
+  },
+  "results/summary.txt": {
+   "sha256": "9a715281cc5a73d2e1e706bbc6ef35997198778e1e00e59bba24c1b851724844",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "fe383bab597f913d2a0db8dca90e55e11849fd71482ae2a57f3d21e35d9a9863",
+  "run_id": "2026-12-12_203234Z_desktop-fmt_9c88e88"
+ },
+ "run": {
+  "area": "desktop-core",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "763569413755c1f9bc5caebf0221551eea85c4e0",
+  "count_unit": "",
+  "date_utc": "2026-12-12T21:21:00Z",
+  "dirty": false,
+  "duration_s": 11.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_212100Z_desktop-core_7635694",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop core cargo test after the Windows agents-test fix (Linux)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
