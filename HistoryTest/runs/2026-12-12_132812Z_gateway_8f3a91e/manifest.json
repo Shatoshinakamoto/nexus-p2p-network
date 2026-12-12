@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fe09841db7593e9bd8eac4ad4328503027f1cf19cc2c20119c7da9180124bf0a",
+   "size": 1352
+  },
+  "command.txt": {
+   "sha256": "e59dc867174274c1934df9a14278784bb3bfc48e4260559d56c3526ee98b359c",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "52cea867e5d090cee84c0de486bd31450df78a1bfd12f33cb366d63331da7105",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "ae64717a2f919503a9c570011e40150f0e1efb4f42f6513ad911dbe3300ae612",
+   "size": 1192
+  },
+  "results/summary.txt": {
+   "sha256": "a959b55a59c76f4d7e37c87df89de11f9c7f730752046171f1be08bf56b0dab6",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9bb4e69ccc00ade5fc75fabfcbee62f3b762a363eb40bdeaae596644c5be3b4a",
+  "run_id": "2026-12-12_132500Z_gateway_bd38f02"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8f3a91ecbbb7c5e4d4a472e9ff607de0f86aab7c",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:28:12Z",
+  "dirty": false,
+  "duration_s": 174.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_132812Z_gateway_8f3a91e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway full suite after merging main into batch-3 work",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

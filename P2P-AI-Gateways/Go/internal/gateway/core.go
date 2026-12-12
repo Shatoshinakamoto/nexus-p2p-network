@@ -1240,6 +1240,9 @@ type Registry struct {
 	clock    Clock
 	// shared is set by AttachShared; nil means single-replica mode.
 	shared *SharedState
+	// attachedVRAM (GATEWAY_RELAY_SHARED_VRAM, PRC-B-16) makes attached nodes, local and relayed, take the shared GPU
+	// memory reservations too, keyed by peer id so every replica counts the same device. Guarded by mu.
+	attachedVRAM bool
 	// allowPrivate is the SSRF policy (GATEWAY_ALLOW_PRIVATE_NODES) re-applied to every
 	// endpoint read back from Redis.
 	allowPrivate bool

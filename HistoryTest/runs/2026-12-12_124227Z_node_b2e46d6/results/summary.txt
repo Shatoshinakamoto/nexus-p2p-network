@@ -1,0 +1,11 @@
+id: 2026-12-12_124227Z_node_b2e46d6
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 2
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 75.9
+commit: b2e46d62e282cdd8910283c94bd2b7192a3e3bc1
+machine: pc

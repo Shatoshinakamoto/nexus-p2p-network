@@ -136,7 +136,7 @@ class Node:
     def register(self):
         cn = secrets.token_bytes(32)
         hello = self.gw.json("POST", "/v1/node/hello", {
-            "protocol_version": 1, "client_nonce_hex": cn.hex(),
+            "protocol_version": 1, "protocol_min": 1, "protocol_max": 1, "client_nonce_hex": cn.hex(),
             "identity": {"peer_id": self.ident.peer_id, "public_key_hex": self.ident.public_key.hex(),
                          "key_algorithm": "ed25519"}},
             {"Authorization": "Bearer " + self._enroll_token} if self._enroll_token else None)

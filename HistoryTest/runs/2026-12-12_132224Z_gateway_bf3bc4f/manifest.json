@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a6e9b29aaac7145b6d823d8ac2c9618b7e2ea1c137eea5ad2cf1adf79523f270",
+   "size": 1645
+  },
+  "command.txt": {
+   "sha256": "8d08fda79c587ac07025cdfd91ca33343c33c96489004f104f91a381604d0b40",
+   "size": 127
+  },
+  "environment.md": {
+   "sha256": "e0e7a217fae90a73ec492c89341bcb6e71c722aa591f995dd128f17254e7d458",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "391c57e2207762e9c660d15228f0e4be61108b7c47df8f87a197655e10ff2e0f",
+   "size": 1018
+  },
+  "results/summary.txt": {
+   "sha256": "0bb53c2e3d26f709a2d000bd21aab3a0e14631c97c33265a3b183ee74a047c30",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "06965b58a42093b5397061d4fd6bd040eccafaf364ded5c81486275e8ad2ca70",
+  "run_id": "2026-12-12_131828Z_node-go_d65d36d"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "bf3bc4f3446877cf5666bdf0597d3c25cda9f311",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:22:24Z",
+  "dirty": false,
+  "duration_s": 147.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_132224Z_gateway_bf3bc4f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: contributor accounts with MFA (PRC-B-31/32/33)",
+  "shortened_logs": [],
+  "skipped": 4,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway module suite after merging main into the contributor-accounts work",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

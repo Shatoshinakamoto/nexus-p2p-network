@@ -39,8 +39,8 @@ package gateway
 //   - CWE-532 / CWE-117: log lines carry the node name (validated at registration), a number and a fixed reason.
 //   - CWE-20: a Strike weight outside (0, maxStrikeWeight] is refused; the reason must be a fixed short word.
 //
-// Limits: each replica keeps its own record (the quarantine is shared, the tallies are not); a contributor's
-// combined score across nodes waits for contributor accounts (ADR-030 binding, design 5).
+// Limits: each replica keeps its own record (the quarantine is shared, the tallies are not). A contributor's
+// combined score across bound nodes is in contributor_accounts.go (contribScore, PRC-B-33).
 //
 // Dependencies: Go standard library only.
 

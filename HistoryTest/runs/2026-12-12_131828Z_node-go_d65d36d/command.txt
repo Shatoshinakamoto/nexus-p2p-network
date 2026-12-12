@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Go`, as an argument list (no shell)
+bash -c go vet ./cmd/p2pnode ./internal/node && go test -count=1 ./cmd/p2pnode ./internal/node

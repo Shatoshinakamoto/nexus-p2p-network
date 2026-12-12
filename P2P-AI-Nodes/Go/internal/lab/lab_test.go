@@ -85,9 +85,9 @@ func TestRunWritesReport(t *testing.T) {
 	out := t.TempDir()
 	t.Setenv("P2P_LAB_OUT", out)
 	t.Setenv("P2P_LAB_INFER_SOCKET", "")
-	if err := os.Chdir(d); err != nil {
-		t.Fatal(err)
-	}
+	// t.Chdir restores the working directory when the test ends, so Windows can delete the temp tree afterwards
+	// (a process may not remove its own current directory there).
+	t.Chdir(d)
 	if err := Run("scan"); err != nil {
 		t.Fatal(err)
 	}

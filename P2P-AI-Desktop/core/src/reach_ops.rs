@@ -68,6 +68,11 @@ pub struct ReachOpStats {
     pub since: String,
     pub relay_offer: Option<ServiceStats>,
     pub rendezvous: Option<ServiceStats>,
+    /// PRC-B-38 (2026-12-12): the gateway's reach mode (`GATEWAY_REACH_MODE`): `auto`, `public` or `off`; empty from
+    /// an older gateway. Any other word is dropped.
+    pub mode: String,
+    /// The `GATEWAY_*` setting names the mode turned off (names only; at most 16, each a checked setting key).
+    pub mode_off: Vec<String>,
 }
 
 /// Keeps at most `max` characters of `s`, without control characters. SECURITY: CWE-117, CWE-400.
@@ -117,6 +122,12 @@ fn clean_service(s: &mut ServiceStats) {
 pub fn parse_reach_stats(body: &str) -> Result<ReachOpStats, AdminError> {
     let mut st: ReachOpStats = serde_json::from_str(body).map_err(|_| AdminError::Answer)?;
     st.since = clean(&st.since, 40);
+    // SECURITY: fixed words and allow-listed setting names only, so the page never shows other text (CWE-20, CWE-79).
+    if !matches!(st.mode.as_str(), "auto" | "public" | "off") {
+        st.mode.clear();
+    }
+    st.mode_off.retain(|k| crate::insight::setting_key_ok(k));
+    st.mode_off.truncate(16);
     for s in [st.relay_offer.as_mut(), st.rendezvous.as_mut()]
         .into_iter()
         .flatten()
@@ -137,6 +148,17 @@ impl Admin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reach_mode_is_checked() {
+        // PRC-B-38: the mode is one of three words and mode_off holds only setting names.
+        let st = parse_reach_stats(r#"{"mode":"public","mode_off":["GATEWAY_REACH_SERVE","<b>x</b>","gateway_lower"]}"#).unwrap();
+        assert_eq!((st.mode.as_str(), st.mode_off.clone()), ("public", vec!["GATEWAY_REACH_SERVE".to_string()]));
+        assert_eq!(parse_reach_stats(r#"{"mode":"sometimes"}"#).unwrap().mode, "");
+        // An older gateway sends neither key.
+        let old = parse_reach_stats(r#"{"relay_offer":null,"rendezvous":null}"#).unwrap();
+        assert!(old.mode.is_empty() && old.mode_off.is_empty());
+    }
 
     #[test]
     fn parses_and_cleans() {

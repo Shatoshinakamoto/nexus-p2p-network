@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ad5c0039b3c5f853e3dab6464e16540b4c3598d68ca635e71bff18feb44c8fab",
+   "size": 1359
+  },
+  "command.txt": {
+   "sha256": "a77eec7ace63cdb70a615ba1f94a5a8f2dd6838b46f522be1902f4a2b5871198",
+   "size": 97
+  },
+  "environment.md": {
+   "sha256": "27a50e223c4d19ac2f0d9a97590357c2f679238d85a45dd860fd0f31b39f8c76",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "ea1b2a18d73814f3f8b03ca63571e752962042dc8aee8b54fcbea5f501357e5d",
+   "size": 409
+  },
+  "results/summary.txt": {
+   "sha256": "ce505ec1696c0f33d1148907d4a03102a6b7ba069b71173ab3a337dc9b52cf5a",
+   "size": 284
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b641b8128d6647e20f9be564e389e1584386e2b8d5311eb1525a656e477967e6",
+  "run_id": "2026-12-12_125250Z_node_6a2a3f4"
+ },
+ "run": {
+  "area": "docs",
+  "branch_or_pr": "claude/project-thread-3srx2a",
+  "collected_utc": "",
+  "commit": "6a2a3f45e24fbabfdcdd6dfd106f8ef139f57476",
+  "count_unit": "",
+  "date_utc": "2026-12-12T12:53:51Z",
+  "dirty": false,
+  "duration_s": 0.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_125351Z_docs_6a2a3f4",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "API docs check after documenting 7 routes",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

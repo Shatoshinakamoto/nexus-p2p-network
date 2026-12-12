@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "38befcf9f32e7c17d9ee9357e9bb0592e60ca086819e7aa44a05c71afa44d993",
+   "size": 1375
+  },
+  "command.txt": {
+   "sha256": "e59dc867174274c1934df9a14278784bb3bfc48e4260559d56c3526ee98b359c",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "2a4c35d0b185a271ac2ceb47003d189636c16fd3e6602b6cf7e92f1dec4f0d26",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "71e169879eb802e0a9675d15a18c7c5e132e4eb00cb7494258e1b0addb858491",
+   "size": 1196
+  },
+  "results/summary.txt": {
+   "sha256": "1b68e2fdd6b59c13645f5a8b9f923a54915127657aca96605686032f2ee914f5",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "902aa808f94917e3f7187d53a6cf4855e2ec94fd446b4c499037e26522a2a923",
+  "run_id": "2026-12-12_130916Z_gateway_0ca2516"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "4eb6be7714552243a50953f14619e72c52d8c3be",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:10:34Z",
+  "dirty": false,
+  "duration_s": 151.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_131034Z_gateway_4eb6be7",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway full suite: head driver, node enrol/limits, job artifacts, backupcrypt",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

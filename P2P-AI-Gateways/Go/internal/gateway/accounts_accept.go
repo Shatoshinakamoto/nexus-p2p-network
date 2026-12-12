@@ -261,6 +261,9 @@ func accountRouteScope(method, p string) string {
 		return "chat"
 	case p == "/v1/agents/runs" || strings.HasPrefix(p, "/v1/agents/runs/") || p == "/v1/agents/bundles" || p == "/v1/runs":
 		return "missions"
+	// PRC-B-31 (contributor_accounts.go): binding node keys needs the MFA-only scope "contribute"; never the admin routes.
+	case strings.HasPrefix(p, "/v1/contributor/") && isContributorRoute(p):
+		return "contribute"
 	case p == "/v1/projects" || strings.HasPrefix(p, "/v1/projects/") || strings.HasPrefix(p, "/v1/sessions/") ||
 		p == "/v1/files" || strings.HasPrefix(p, "/v1/files/") || p == "/v1/uploads" || strings.HasPrefix(p, "/v1/uploads/") ||
 		p == "/v1/artifacts" || strings.HasPrefix(p, "/v1/artifacts/") || jobFilesPathRe.MatchString(p) ||
@@ -320,6 +323,8 @@ func (g *Gateway) accountAuth(tok string, r *http.Request) (key *APIKey, e *apiE
 		ae.retry = 5
 		return nil, ae, true
 	}
+	// Recorded for handlers that need to know the request came from an account sign-in with this scope.
+	infoOf(r.Context()).update(func(x *reqInfo) { x.acctScope = need })
 	return k, nil, true
 }
 

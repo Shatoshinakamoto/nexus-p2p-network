@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "845b36617f8cd2e27d617eebcd4bec68aad4b9e117cf468ee8f0fb37c97df39c",
+   "size": 1731
+  },
+  "command.txt": {
+   "sha256": "8d08fda79c587ac07025cdfd91ca33343c33c96489004f104f91a381604d0b40",
+   "size": 127
+  },
+  "environment.md": {
+   "sha256": "24e6cad221ac7f6ed1cdd9d7d6dd796865cf1226f714752f7250556e46208007",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "424f60ae844c3c539a06e876d728e3d38bc1f4380f39c999b48c6be2ecc708e7",
+   "size": 1018
+  },
+  "results/summary.txt": {
+   "sha256": "bda03041164a65bfe5b43339eaa58ccd877a9a3648d3b66f3140c075607aeb18",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "11de4dc834741e1ab9b67159f87a606aa2860066d68d4ad8227f0c00c3547cdd",
+  "run_id": "2026-12-12_125515Z_node-ts_bb5f4e8"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d65d36d3388d68b3ee6eb96e36329babc57efd73",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:13:48Z",
+  "dirty": true,
+  "duration_s": 171.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_131348Z_gateway_d65d36d",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: contributor accounts with MFA (PRC-B-31/32/33)",
+  "shortened_logs": [],
+  "skipped": 4,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway + account service full unit suite with contributor accounts and shared ledger",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

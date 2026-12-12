@@ -155,8 +155,10 @@ gateway's relay and rendezvous counters on a click, through the admin API in Rus
   saturate instead of wrapping. A dialer older than phase 5b logs no `gateway=` on its connection lines: its links
   then show only the punch state, while the totals above still count every connection.
 
-Not in this version: operator statistics for relays, and the reach settings switch (planned with the native agent,
-phase 6).
+Since 2026-12-07 the page also shows operator statistics for relays (volunteer-relay.md, reach_stats). Since 2026-12-12
+(PRC-B-38, [reach-mode.md](reach-mode.md)): a direct link to a LAN address shows as **LAN (direct, QUIC)** or **LAN
+(direct, TLS over TCP)** (dialer field `net=lan`), and **Services this gateway runs for others** shows the gateway's
+**Reach mode** (`GATEWAY_REACH_MODE`, set on the Gateway settings page) and the settings it turned off.
 
 ## 2. How it works
 

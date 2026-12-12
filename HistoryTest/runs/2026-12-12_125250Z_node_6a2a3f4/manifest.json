@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e7072d541a8e4490470318cd64ac30d4dc1b3072476bf617bf9d22447fc57852",
+   "size": 1369
+  },
+  "command.txt": {
+   "sha256": "4ef35e4381c0a87902c04331c6d60605fec7544c5e84431a8add35f690470f12",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "389dbbd066f031414175ac104e643b9505f496999b5d7e41ba81c47b88faf5aa",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "cf10db433182697f168d6e58d802a76250d71e32336878ba9ec1bf00a13faf06",
+   "size": 2181
+  },
+  "results/summary.txt": {
+   "sha256": "c7a6b34dc64cb590b39301eafffa1466762d32b313f986a96309db70814352b7",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ba625f5e12ac2b55dafecf83c244b7b785e5f86dc4acc10362a40418fd6bfe45",
+  "run_id": "2026-12-12_125015Z_gateway_6a2a3f4"
+ },
+ "run": {
+  "area": "node",
+  "branch_or_pr": "claude/project-thread-3srx2a",
+  "collected_utc": "",
+  "commit": "6a2a3f45e24fbabfdcdd6dfd106f8ef139f57476",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T12:52:50Z",
+  "dirty": false,
+  "duration_s": 60.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_125250Z_node_6a2a3f4",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 7,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Node Go suite after lab t.Chdir fix",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

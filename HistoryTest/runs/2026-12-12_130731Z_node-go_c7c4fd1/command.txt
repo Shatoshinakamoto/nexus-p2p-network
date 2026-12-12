@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Go`, as an argument list (no shell)
+go test ./internal/node ./internal/reach ./cmd/p2preach -count=1

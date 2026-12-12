@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Desktop/app`, as an argument list (no shell)
+bash -c npm run build >/dev/null && SMOKE_TIMEOUT_MS=5000 node tests/ui-smoke.mjs /tmp/smoke-shots

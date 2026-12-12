@@ -263,13 +263,20 @@ func (n *Node) Register() error {
 	if _, err := rand.Read(cn); err != nil {
 		return err
 	}
-	hello, err := n.gw.JSON("POST", "/v1/node/hello", map[string]any{"protocol_version": 1, "client_nonce_hex": hex.EncodeToString(cn),
+	hello, err := n.gw.JSON("POST", "/v1/node/hello", map[string]any{"protocol_version": 1, "protocol_min": 1, "protocol_max": 1, "client_nonce_hex": hex.EncodeToString(cn),
 		"identity": map[string]any{"peer_id": n.Ident.PeerID, "public_key_hex": hex.EncodeToString(n.Ident.Pub), "key_algorithm": "ed25519"}}, n.helloHdr())
 	if err != nil {
 		return err
 	}
 	if str(hello, "gateway_id") != n.Cfg.GatewayID {
 		return errors.New("gateway identity mismatch") // SECURITY: CWE-345
+	}
+	// PRC-B-54: a gateway that negotiates answers the version it chose; this node speaks only v1. An older gateway
+	// sends none (treated as v1). SECURITY: any other answer is refused (CWE-20), never guessed at.
+	if v, has := hello["protocol_version"]; has {
+		if f, isNum := v.(float64); !isNum || f != 1 {
+			return errors.New("gateway chose an unsupported protocol version")
+		}
 	}
 	sn, err := hex.DecodeString(str(hello, "server_nonce_hex"))
 	if err != nil {
@@ -1367,6 +1374,7 @@ func (n *Node) Status() map[string]any {
 	ready, blocked, minutes := n.idle.snapshot()
 	return map[string]any{"peer_id": n.Ident.PeerID, "mode": n.Cfg.Mode, "registered": n.Registered(), "version": Version, "hardware": n.HW,
 		"loaded": names, "counters": cs, "active_jobs": n.Exec.ActiveJobs(),
+		"readings": n.currentReadings(), // G3: live CPU, GPU, RAM, temperature and the limits (readings.go)
 		// ADR-039 M4: each upstream's state for the desktop app's Upstreams list (loopback only, counts only).
 		"upstream_mode": n.Cfg.UpstreamMode, "upstreams": n.upstreamStates(),
 		// Operator view of the idle detector (loopback only): why the node is or is not idle right now.

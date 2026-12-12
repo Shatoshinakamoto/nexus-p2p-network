@@ -906,6 +906,9 @@ func Discover(ctx context.Context, cfg Config, now func() time.Time, client *htt
 			rejected[id] = "region not allowed"
 		case cfg.DiscoveryRequireTerms && a.TermsURL == "":
 			rejected[id] = "no terms published"
+		case limitsReach(cfg.ReachMode) && relayOnlyAdvert(a):
+			// PRC-B-38: reach_mode public/off allows no relayed or punched path (reach_mode.go, NIST CM-7).
+			rejected[id] = "reached only through a relay (reach_mode " + cfg.ReachMode + ")"
 		case cfg.DiscoveryWantSandbox && !a.OffersSandbox:
 			// ADR-037 P4: the operator asked for a gateway that runs tools itself; offers.sandbox is signed with
 			// the advert (verifyAdvert), so a directory cannot add it (CWE-345).

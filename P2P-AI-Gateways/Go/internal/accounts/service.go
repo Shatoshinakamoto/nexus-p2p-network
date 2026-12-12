@@ -357,6 +357,10 @@ func (s *Service) checkGrant(x *Session, audience string, scopes []string) *Erro
 		if sc == OperateScope && audience == s.Cfg.Issuer {
 			return errf(400, "invalid_scope", "operate scope is only for a directory")
 		}
+		// SECURITY (PRC-B-31): "contribute" binds node keys at a gateway; asking for it at this service is refused.
+		if sc == ContributeScope && audience == s.Cfg.Issuer {
+			return errf(400, "invalid_scope", "contribute scope is only for a gateway")
+		}
 	}
 	return nil
 }
@@ -371,7 +375,8 @@ func (s *Service) scopesFor(x *Session, audience string, want []string) []string
 	for _, sc := range x.Scopes {
 		// SECURITY (NR-16): "operate" is never added by default, only when the caller names it, so a gateway token
 		// asked for without scopes does not carry it (older gateways refuse unknown scopes; least privilege, AC-6).
-		if sc == OperateScope {
+		// SECURITY (PRC-B-31): the same for "contribute": only in a token that names it.
+		if MFAOnlyScope(sc) {
 			continue
 		}
 		if sc != "account" || audience == s.Cfg.Issuer {

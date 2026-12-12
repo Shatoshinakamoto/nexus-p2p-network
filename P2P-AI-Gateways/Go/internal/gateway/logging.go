@@ -81,6 +81,19 @@ type reqInfo struct {
 	start          time.Time     // when the request reached the gateway (latency metrics)
 	traceID        string        // trace id when the request is traced (tracing.go); "" otherwise
 	ttft           time.Duration // streamed requests: time to the first token; 0 = none
+	// acctScope is the account-token scope that authenticated this request (accounts_accept.go); "" for a key.
+	// Contributor routes (contributor_accounts.go) need it to be "contribute".
+	acctScope string
+}
+
+// accountScoped reports whether the request was authenticated by an account token for a contributor route.
+func (ri *reqInfo) accountScoped() bool {
+	if ri == nil {
+		return false
+	}
+	ri.mu.Lock()
+	defer ri.mu.Unlock()
+	return ri.acctScope == "contribute"
 }
 
 type reqInfoKey struct{}

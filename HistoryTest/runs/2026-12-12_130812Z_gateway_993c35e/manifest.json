@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f248ecf158b63c30679c1cde2d76098874462bb85677f8621b97a329b573bdbd",
+   "size": 1425
+  },
+  "command.txt": {
+   "sha256": "680341a7fbb413a314257dd1b85785aef47bc4b00a5030aebfd194746ffb681f",
+   "size": 103
+  },
+  "environment.md": {
+   "sha256": "ba3144f73704813ecad8b7088184b65ca425f61895ee1e07210c0e0b98ec011b",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "eac0d214a0f7f229129453d0eeb8c08647f52fb862da8c4ac852e40cdabaf340",
+   "size": 1018
+  },
+  "results/summary.txt": {
+   "sha256": "b7b85638d1a26826a9fd96d9a50eb8498557e1717cf644fbd0a740bcf9fa0b00",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e35b45be6629fa00ed67c9df998f3b83701fb8a353bf755628374648855b4f96",
+  "run_id": "2026-12-12_130429Z_gateway_032ccd4"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-3srx2a",
+  "collected_utc": "",
+  "commit": "993c35ea78e5d7330eaf6c597de378dcbf5c7d39",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:08:12Z",
+  "dirty": false,
+  "duration_s": 143.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_130812Z_gateway_993c35e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 4,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway Go suite after plan journal close fix",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

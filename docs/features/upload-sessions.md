@@ -227,8 +227,8 @@ operator. CVE status: `govulncheck ./...` result recorded in [../SECURITY-LOG.md
 
 ## 6. Limitations and known risks
 
-- Single replica: sessions and files live on one gateway's volume (design D1). Behind several replicas, route all
-  `/v1/uploads` and `/v1/files` traffic for a key to one replica or use shared storage.
+- Single replica by default: sessions and files live on one gateway's volume (design D1). Behind several replicas, turn
+  on shared upload storage (section 8) or route all `/v1/uploads` and `/v1/files` traffic for a key to one replica.
 - Owner is the API key (design D2). Projects share files between keys ([projects-and-workspaces.md](projects-and-workspaces.md)); the web app's shared service key still owns all web uploads.
 - Content sniffing proves the bytes are the right kind (text vs PDF vs image), not that they are well formed or safe
   to parse; parsers on nodes must still treat files as hostile.
@@ -263,3 +263,75 @@ operator. CVE status: `govulncheck ./...` result recorded in [../SECURITY-LOG.md
 | 429 `quota_exceeded` | Stored plus pending bytes over the key quota, or too many open sessions | Delete files or abort sessions (`DELETE /v1/uploads/{id}`) |
 | File stays `quarantined` with `scan_status: error` | clamd unreachable or file over `StreamMaxLength` | Check `GATEWAY_SCAN_CLAMD_ADDR` and clamd's config, then restart the gateway to rescan |
 | Large part fails with a connection reset | Part did not arrive within the 30 s read timeout | Lower `GATEWAY_UPLOAD_PART_BYTES` |
+
+## 8. Shared upload storage for several replicas (2026-12-12, `GATEWAY_UPLOAD_SHARED`, PRC-A-02 / PRC-B-09)
+
+**Overview.** With `GATEWAY_UPLOAD_SHARED=on`, every gateway replica mounts the same `GATEWAY_ATTACHMENT_DIR` (and
+`GATEWAY_UPLOAD_DIR`, by default its `staging/` folder) on a ReadWriteMany volume (NFS, CephFS, EFS, Azure Files, or
+one host's directory for replicas on that host). A session created on one replica takes parts on any replica, is
+completed on any replica, and its file is listed, downloaded and deleted on any replica.
+
+**How it works.** The bytes were already files on the volume; what must not diverge are the two JSON indexes
+(`staging/sessions.json` and `index.json`). Each index gets a lock and a version counter in Redis
+(`shared_files.go`, package `internal/sharedindex`):
+
+```mermaid
+sequenceDiagram
+  participant A as replica A
+  participant R as Redis
+  participant V as shared volume
+  A->>R: SET P:files:uploads:lock <token> NX PX 15000 (renewed every 5 s while held)
+  A->>R: GET P:files:uploads:ver (reload sessions.json if it moved)
+  A->>V: write sessions.json.<random>.tmp
+  A->>R: lock still <token>? (Lua)
+  A->>V: rename into sessions.json
+  A->>R: INCR P:files:uploads:ver, release lock (Lua compare-and-delete)
+```
+
+Reads check the version (one small Redis read) and reload only when another replica changed the index. A part write
+records a writer lease in the session (15 min) and a completion records a completion lease (30 min), so another
+replica treats the session as busy (no abort, purge, sweep or second completion) until the work ends or the lease
+expires (a replica died mid-write). Start-up orphan cleanup runs under the lock and leaves another replica's assembly
+file and part temp files alone.
+
+**How it is secure.**
+
+| Threat | Control | Reference |
+|---|---|---|
+| Two replicas overwrite each other's index (lost updates, a file or quota reservation forgotten) | One writer deployment-wide (Redis lock), index reloaded when its version moved | CWE-362, NIST SC-5 |
+| A replica paused past its lock replaces a newer index | Lock checked again right before the rename; a lost lock fails the write and the in-memory copy is reloaded | CWE-367 |
+| A part write or completion on one replica raced by an abort on another | Writer and completion leases in the index; they expire if the replica dies | CWE-367, CWE-636 |
+| Redis down | No write (the client gets 409 busy with `Retry-After: 1`); reads use the last loaded copy | CWE-636 |
+| Another owner's session or file | Unchanged object-level checks on every replica; foreign ids are 404 | CWE-639, OWASP API1 |
+| Data in Redis | Only lock tokens and counters; no names, owners, digests or contents | CWE-200 |
+| Shared volume permissions | Files and folders stay 0600/0700; mount the volume only into the gateway containers | NIST AC-3, CWE-276 |
+
+**How to use it.**
+```bash
+# Every replica: the same Redis and the same ReadWriteMany volume at the same path.
+export GATEWAY_REDIS_URL='rediss://gateway:<password>@redis.internal:6380/0'
+export GATEWAY_ATTACHMENT_DIR=/data/attachments      # shared volume
+export GATEWAY_UPLOAD_SHARED=on
+```
+Check: create a session on one replica (`POST /v1/uploads`) and send `GET /v1/uploads/<id>` to another: both answer.
+
+| Setting | Type | Default | Allowed | Required | Description and security impact |
+|---|---|---|---|---|---|
+| `GATEWAY_UPLOAD_SHARED` | boolean | `false` | `true`, `1`, `yes`, `on` | no | Shared indexes as above. Refused without `GATEWAY_REDIS_URL` (fail closed). Use only with a volume all replicas mount at the same path, and Redis over TLS with an ACL user. |
+
+**Dependencies.** No new ones: Go standard library and `github.com/redis/go-redis/v9` (already pinned in `go.mod`).
+
+**Limitations.** One writer at a time per index: index writes are serialized deployment-wide (fine for upload
+rates; a very large deployment would want per-session records in Redis or an object store, not built). The malware
+scan queue and the ZIP export slots are per replica (a file left pending is scanned again by every replica at start;
+the verdict is the same). The volume must give rename atomicity and close-to-open consistency (NFSv4, CephFS, EFS do).
+
+**Troubleshooting.** 409 `busy` on every write: Redis is unreachable or a lock is stuck (it frees within 15 s).
+A replica refusing to start with `shared upload storage`: it could not take the lock or read an index at start.
+
+**Test evidence.** `internal/uploads/manager_shared_test.go` (two managers on one root: no lost updates, leases make
+sessions busy and expire, completion lease keeps the assembly file, fail closed, lost lock never replaces the index)
+and `internal/gateway/shared_files_test.go` (two replicas: upload parts alternating, complete on one, download and
+delete on the other, owner checks, concurrent uploads on both lose nothing, Redis lock renew/lost/release, config):
+[run](../../HistoryTest/runs/2026-12-12_132714Z_gateway_3ec0670/RUN.md) (81 passed, race detector), [whole module](../../HistoryTest/runs/2026-12-12_132751Z_gateway_3ec0670/RUN.md). A run on a real
+shared NFS volume with two hosts is PC-RS-1 on the PC list.

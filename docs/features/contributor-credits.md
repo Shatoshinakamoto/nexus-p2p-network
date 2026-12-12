@@ -75,7 +75,7 @@ sequenceDiagram
 | A fake or short-lived node earns credits | holding period; a strike or quarantine voids pending credits; credits need reputation and approval (config check) | design 5 "no reward without a record" |
 | A node inflates its token counts | counts capped by the request's own output budget and prompt size; non-numbers, negatives, NaN and infinity count 0 | CWE-20 |
 | Credits raise an admin key's reach, or go to nobody | the contributor must be an existing non-admin key, allow-listed id | NIST AC-6, CWE-20 |
-| Spending the same balance on two replicas | credits are refused with `GATEWAY_REDIS_URL` (the ledger is per process) | CWE-362 |
+| Spending the same balance on two replicas | with `GATEWAY_REDIS_URL` the ledger lives in Redis and each change is one optimistic transaction (`credits_shared.go`, PRC-B-32, built 2026-12-12; [contributor-accounts.md](contributor-accounts.md) section 2.4) | CWE-362 |
 | The ledger grows without bound | at most 10000 contributor records, 1000 pending entries each, 12 months of served work, 3 months of charges; file read at most 16 MiB | CWE-400, CWE-770 |
 | A damaged ledger silently resets balances | an invalid ledger file stops start-up; written atomically and owner-only | CWE-636, CWE-367, CWE-732 |
 | One key reads another's earnings | a key sees only its own credits; admins see all | CWE-359 |
@@ -109,7 +109,7 @@ export GATEWAY_CONTRIBUTOR_TERMS_VERSION=2026-11 # optional
 |---|---|---|---|---|
 | `GATEWAY_CREDITS` | bool | `false` | true words | Turns the ledger and credits on. Needs reputation and approval; refused with Redis. |
 | `GATEWAY_CREDITS_HOLD_DAYS` | number | `7` | 0.01 to 90 | How long served tokens wait before they can be spent. Longer gives checks more time to catch a bad node. |
-| `GATEWAY_CREDITS_FILE` | path | empty (memory only) | a writable path | Owner-only ledger file, saved by the maintenance loop. Needs `GATEWAY_CREDITS`. |
+| `GATEWAY_CREDITS_FILE` | path | empty (memory only) | a writable path | Owner-only ledger file, saved by the maintenance loop. Needs `GATEWAY_CREDITS`. Not with `GATEWAY_REDIS_URL`. |
 | `GATEWAY_CONTRIBUTOR_TERMS_VERSION` | string | empty (off) | 1 to 32 of `A-Z a-z 0-9 . _ -` | Terms version approvals must record. Needs approval. |
 
 Approval body fields (admin only): `contributor_key` (optional, id of an existing non-admin key) and `terms_version`
@@ -127,11 +127,12 @@ None new: Go standard library only.
 
 ## 6. Limitations and known risks
 
-* One gateway process only: with replicas (`GATEWAY_REDIS_URL`) credits are refused until the ledger is shared.
+* Replicas: since 2026-12-12 (PRC-B-32) the ledger is shared in Redis with `GATEWAY_REDIS_URL`; `GATEWAY_CREDITS_FILE`
+  is then refused. An existing file ledger is not moved into Redis automatically.
 * Token counts are bounded, not proven: within the bounds a node can claim more tokens than it really produced. The
   bounds and the checks keep the gain small; keep the holding period long enough for checks to run.
-* The contributor key is chosen by the admin; contributor web accounts with MFA bound to node keys are a later step
-  (design 5).
+* The contributor key is chosen by the admin unless the node is bound to a contributor account with MFA: then the
+  account's key is used and the admin cannot name another (built 2026-12-12, [contributor-accounts.md](contributor-accounts.md)).
 * A deleted contributor key keeps its ledger record; it can no longer spend it.
 * Trusted and private nodes' credits are not voided by checks (they have none).
 * Solved-run bonus: the 21 : 63 : 16 split comes from a model, not from measured runs. A project whose tests are
@@ -144,7 +145,7 @@ None new: Go standard library only.
 | Symptom | Cause | Fix |
 |---|---|---|
 | `GATEWAY_CREDITS needs GATEWAY_REPUTATION=on and GATEWAY_NODE_REQUIRE_APPROVAL=true` | credits without auditing or approval | set both |
-| `GATEWAY_CREDITS cannot be combined with GATEWAY_REDIS_URL yet` | replicas | run one gateway for credits, or turn credits off |
+| `GATEWAY_CREDITS_FILE cannot be combined with GATEWAY_REDIS_URL` | file ledger and replicas | remove the file setting; the shared ledger lives in Redis |
 | Start-up fails with `credits (GATEWAY_CREDITS_FILE)` | ledger file damaged | restore it from a backup |
 | Approve returns `contributor_key must be the id of an existing non-admin key` | wrong id, or an admin key | use the `id` from `POST /v1/admin/keys` of a user key |
 | Approve returns `terms_version must be the contributor terms in force` | missing or old version | send the current `GATEWAY_CONTRIBUTOR_TERMS_VERSION` |

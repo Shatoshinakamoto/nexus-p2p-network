@@ -1,0 +1,1000 @@
+=== RUN   TestSharedUploadAcrossManagers
+--- PASS: TestSharedUploadAcrossManagers (0.01s)
+=== RUN   TestSharedUploadNoLostUpdates
+--- PASS: TestSharedUploadNoLostUpdates (0.06s)
+=== RUN   TestSharedUploadLeasesMakeSessionsBusy
+--- PASS: TestSharedUploadLeasesMakeSessionsBusy (0.01s)
+=== RUN   TestSharedUploadFailsClosed
+--- PASS: TestSharedUploadFailsClosed (0.00s)
+=== RUN   TestUploadHappyPathOutOfOrderAndIdempotent
+--- PASS: TestUploadHappyPathOutOfOrderAndIdempotent (0.01s)
+=== RUN   TestUploadPartValidation
+--- PASS: TestUploadPartValidation (0.00s)
+=== RUN   TestUploadCrossOwnerIsNotFound
+--- PASS: TestUploadCrossOwnerIsNotFound (0.00s)
+=== RUN   TestUploadCreateValidationAndQuotas
+--- PASS: TestUploadCreateValidationAndQuotas (0.00s)
+=== RUN   TestUploadGlobalStagingQuota
+--- PASS: TestUploadGlobalStagingQuota (0.00s)
+=== RUN   TestUploadWholeFileChecksumAndTypeFailures
+--- PASS: TestUploadWholeFileChecksumAndTypeFailures (0.01s)
+=== RUN   TestUploadTransientFinalizerFailureAllowsRetry
+--- PASS: TestUploadTransientFinalizerFailureAllowsRetry (0.00s)
+=== RUN   TestUploadAbortExpiryAndRestart
+--- PASS: TestUploadAbortExpiryAndRestart (0.00s)
+=== RUN   TestUploadConcurrentParts
+--- PASS: TestUploadConcurrentParts (0.03s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	1.154s
+=== RUN   TestAdminKeyLimitsEditShared
+2026/12/12 13:27:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:16 INFO request request_id=req-299ff820656156b5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=3 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:16 INFO request request_id=req-a5d206e809a1af49 method=PATCH route=admin path=/v1/admin/keys/kf9726f016f status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:16 INFO request request_id=req-98c6f76f146ca009 method=GET route=admin path=/v1/admin/keys status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestAdminKeyLimitsEditShared (0.02s)
+=== RUN   TestRendezvousOnlyAdvertMatchesSharedVectors
+--- PASS: TestRendezvousOnlyAdvertMatchesSharedVectors (0.01s)
+=== RUN   TestCoordHubQueueSharedAcrossMembers
+2026/12/12 13:27:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:16 federation hub on (hub_id=hub-1 hub_public_key_hex=1b9b3b2db4d327db7a1140159fd33284707b84f9b1f7620916102a7905411d32)
+2026/12/12 13:27:16 coord: resource cr_aac714bae3b8 created (capacity 1)
+2026/12/12 13:27:16 coord: resource cr_165c7307f6a4 created (capacity 1)
+2026/12/12 13:27:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:16 federation member on (hub https://127.0.0.1:38755, member_id=c8f5a4cd97db3e5d420e2ca6582a4464b01b52dd)
+2026/12/12 13:27:16 INFO request request_id=req-e950de9c9802d19a method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 13:27:16 federation hub: member c8f5a4cd97db3e5d420e2ca6582a4464b01b52dd is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/12 13:27:16 INFO federation event=joined hub_id=hub-1 member_id=c8f5a4cd97db3e5d420e2ca6582a4464b01b52dd
+2026/12/12 13:27:16 federation hub: member c8f5a4cd97db3e5d420e2ca6582a4464b01b52dd routed as fed-c8f5a4cd97db-trusted
+2026/12/12 13:27:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:16 federation member on (hub https://127.0.0.1:38755, member_id=018c6c94954e83f37be3b026294505017286068a)
+2026/12/12 13:27:16 INFO request request_id=req-7d6151f3a917b66d method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 13:27:16 federation hub: member 018c6c94954e83f37be3b026294505017286068a is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/12 13:27:16 INFO federation event=joined hub_id=hub-1 member_id=018c6c94954e83f37be3b026294505017286068a
+2026/12/12 13:27:16 federation hub: member 018c6c94954e83f37be3b026294505017286068a routed as fed-018c6c94954e-trusted
+2026/12/12 13:27:16 INFO request request_id=req-e4f5571721114bb2 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:16 INFO request request_id=req-b0fd8a4c227b7db6 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:16 INFO request request_id=req-634ed2e44e512acb method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:16 INFO request request_id=req-e9224938416ec375 method=GET route=other path=/v1/coord/hub/resources status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1779710576
+2026/12/12 13:27:16 WARN request request_id=req-dd65b28321c834b5 method=POST route=other path=/v1/coord/hub/resources/cr_165c7307f6a4/join status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k1779710576
+2026/12/12 13:27:16 coord: ticket ct_90faa3d4b17b5ee7a5d48156 granted 1 unit(s) of cr_aac714bae3b8
+2026/12/12 13:27:16 coord: ticket ct_90faa3d4b17b5ee7a5d48156 joined cr_aac714bae3b8 (1 unit(s))
+2026/12/12 13:27:16 INFO request request_id=req-61b315cca7957032 method=POST route=other path=/v1/coord/hub/resources/cr_aac714bae3b8/join status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k1779710576
+2026/12/12 13:27:16 coord: ticket ct_7d2aa676e1089454951ba853 joined cr_aac714bae3b8 (1 unit(s))
+2026/12/12 13:27:16 INFO request request_id=req-16b39d270457b79f method=POST route=other path=/v1/coord/hub/resources/cr_aac714bae3b8/join status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kc0292112bf
+2026/12/12 13:27:16 coord: ticket ct_8167a35214e51616f7231be4 joined cr_aac714bae3b8 (1 unit(s))
+2026/12/12 13:27:16 WARN request request_id=req-d1eac1681fd92723 method=GET route=other path=/v1/coord/hub/tickets/ct_7d2aa676e1089454951ba853 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kbc23b9b878
+2026/12/12 13:27:16 WARN request request_id=req-3101a82a019088dc method=DELETE route=other path=/v1/coord/hub/tickets/ct_7d2aa676e1089454951ba853 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k1779710576
+2026/12/12 13:27:16 coord: ticket ct_7d2aa676e1089454951ba853 granted 1 unit(s) of cr_aac714bae3b8
+2026/12/12 13:27:16 coord: ticket ct_90faa3d4b17b5ee7a5d48156 released
+2026/12/12 13:27:16 INFO request request_id=req-279b368f44b3e867 method=DELETE route=other path=/v1/coord/hub/tickets/ct_90faa3d4b17b5ee7a5d48156 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k1779710576
+2026/12/12 13:27:16 INFO request request_id=req-86c64958fbe78b27 method=GET route=other path=/v1/coord/hub/tickets/ct_7d2aa676e1089454951ba853/wait status=200 duration_ms=202 client_ip=127.0.0.1 key_id=kc0292112bf
+2026/12/12 13:27:16 INFO request request_id=req-070265b665d02ad3 method=POST route=other path=/v1/coord/hub/tickets/ct_7d2aa676e1089454951ba853/renew status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kc0292112bf
+2026/12/12 13:27:16 WARN request request_id=req-cf611b8c7a3a3c7c method=GET route=other path=/v1/coord/hub/tickets/ct_7d2aa676e1089454951ba853/wait status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc0292112bf error_code=invalid_request
+--- PASS: TestCoordHubQueueSharedAcrossMembers (0.27s)
+=== RUN   TestDiscoveryMatchesSharedVectors
+--- PASS: TestDiscoveryMatchesSharedVectors (0.01s)
+=== RUN   TestDiscoveryReachMatchesSharedVectors
+--- PASS: TestDiscoveryReachMatchesSharedVectors (0.01s)
+=== RUN   TestClientAccessMatchesSharedVectors
+--- PASS: TestClientAccessMatchesSharedVectors (0.01s)
+=== RUN   TestOffersSandboxMatchesSharedVectors
+--- PASS: TestOffersSandboxMatchesSharedVectors (0.01s)
+=== RUN   TestParseSharedRecord
+--- PASS: TestParseSharedRecord (0.00s)
+=== RUN   TestSharedBoardsConvergeThroughTheHub
+2026/12/12 13:27:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:16 federation hub on (hub_id=hub-1 hub_public_key_hex=f8efc00b3dea04fc2e99e641e2953d2304c27953cd239e4478eb73cd1724feb1)
+2026/12/12 13:27:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:16 federation member on (hub https://127.0.0.1:33495, member_id=9d1e4ecbf05d78a4ba7b7a10d8797ff2eaabbed2)
+2026/12/12 13:27:16 INFO request request_id=req-851abf8cbf7341cb method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 13:27:16 federation hub: member 9d1e4ecbf05d78a4ba7b7a10d8797ff2eaabbed2 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/12 13:27:16 INFO federation event=joined hub_id=hub-1 member_id=9d1e4ecbf05d78a4ba7b7a10d8797ff2eaabbed2
+2026/12/12 13:27:16 federation hub: member 9d1e4ecbf05d78a4ba7b7a10d8797ff2eaabbed2 routed as fed-9d1e4ecbf05d-trusted
+2026/12/12 13:27:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:16 federation member on (hub https://127.0.0.1:33495, member_id=3fdf7f4651fc8b958810f274e8c4c8cbd8d88456)
+2026/12/12 13:27:16 INFO request request_id=req-23e73efddfb654f2 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 13:27:16 federation hub: member 3fdf7f4651fc8b958810f274e8c4c8cbd8d88456 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/12 13:27:16 INFO federation event=joined hub_id=hub-1 member_id=3fdf7f4651fc8b958810f274e8c4c8cbd8d88456
+2026/12/12 13:27:16 federation hub: member 3fdf7f4651fc8b958810f274e8c4c8cbd8d88456 routed as fed-3fdf7f4651fc-trusted
+2026/12/12 13:27:16 INFO request request_id=req-bbf33f79e266a490 method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:16 INFO request request_id=req-eb3f02a156891fa7 method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:16 INFO request request_id=req-5200255e91d704ad method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:16 INFO request request_id=req-241ecd113472a2f8 method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:16 INFO request request_id=req-c471f35d4e691f1f method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO federation event=boards_synced merged=1 refused=0
+2026/12/12 13:27:17 INFO federation event=boards_synced merged=1 refused=0
+2026/12/12 13:27:17 INFO request request_id=req-0e113c1c06b2f836 method=GET route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-f4770dfd7d0bdcc1 method=GET route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-2656a4e06bd5abea method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-b25a13d15b39366d method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO federation event=boards_synced merged=1 refused=0
+2026/12/12 13:27:17 INFO request request_id=req-556c1082be989f47 method=GET route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-21a99326b099747e method=GET route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestSharedBoardsConvergeThroughTheHub (0.10s)
+=== RUN   TestSharedBoardsRefusals
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 federation hub on (hub_id=hub-1 hub_public_key_hex=dbecf1adfb2bff945e6b1859bd256df3c0c9743fed7bd0c467fc00b315a82f2b)
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 federation member on (hub https://127.0.0.1:46375, member_id=ccec225829cb7c0af944b86073cc8063902e7253)
+2026/12/12 13:27:17 INFO request request_id=req-f42c02363b1d1e6e method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 13:27:17 federation hub: member ccec225829cb7c0af944b86073cc8063902e7253 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/12 13:27:17 INFO federation event=joined hub_id=hub-1 member_id=ccec225829cb7c0af944b86073cc8063902e7253
+2026/12/12 13:27:17 federation hub: member ccec225829cb7c0af944b86073cc8063902e7253 routed as fed-ccec225829cb-public
+2026/12/12 13:27:17 INFO request request_id=req-37910c70135b22f4 method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-000393dcd80abf79 method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 federation member on (hub https://127.0.0.1:46375, member_id=daea0b9a444353e48fe2c617b1db2065359f575b)
+2026/12/12 13:27:17 INFO request request_id=req-c688b51b1cbea6ad method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 13:27:17 federation hub: member daea0b9a444353e48fe2c617b1db2065359f575b is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/12 13:27:17 INFO federation event=joined hub_id=hub-1 member_id=daea0b9a444353e48fe2c617b1db2065359f575b
+2026/12/12 13:27:17 federation hub: member daea0b9a444353e48fe2c617b1db2065359f575b routed as fed-daea0b9a4443-trusted
+2026/12/12 13:27:17 INFO request request_id=req-581cc7e7b80013bb method=POST route=admin path=/v1/admin/fabric/boards/secret status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-7b528cc7f4a585bc method=POST route=admin path=/v1/admin/fabric/boards/secret status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-4705090d09a34b2c method=GET route=admin path=/v1/admin/fabric/boards/secret status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestSharedBoardsRefusals (0.07s)
+=== RUN   TestSharedBoardsOffOnEitherSide
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 federation hub on (hub_id=hub-1 hub_public_key_hex=e179ade2e4222f2a23853213221a9e84d89de73cd19416d26ba50ff5436a0077)
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 federation member on (hub https://127.0.0.1:36343, member_id=5cf58ea7cf77698c057643e2f79bad4c2e58234a)
+2026/12/12 13:27:17 INFO request request_id=req-0c766ba2c9e2ca12 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 13:27:17 federation hub: member 5cf58ea7cf77698c057643e2f79bad4c2e58234a is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/12 13:27:17 INFO federation event=joined hub_id=hub-1 member_id=5cf58ea7cf77698c057643e2f79bad4c2e58234a
+2026/12/12 13:27:17 federation hub: member 5cf58ea7cf77698c057643e2f79bad4c2e58234a routed as fed-5cf58ea7cf77-trusted
+2026/12/12 13:27:17 INFO request request_id=req-21a4d50b0df42493 method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-ed9e77a2f701382a method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 federation hub on (hub_id=hub-1 hub_public_key_hex=8a35c9d47cc468cf13d609e2b97148a609ba225bbe918c004a964ea57746920d)
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 federation member on (hub https://127.0.0.1:42315, member_id=4344b52308eac3bd043b47304726efcbfd4fdab5)
+2026/12/12 13:27:17 INFO request request_id=req-6033ecbca5b85781 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 13:27:17 federation hub: member 4344b52308eac3bd043b47304726efcbfd4fdab5 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/12 13:27:17 INFO federation event=joined hub_id=hub-1 member_id=4344b52308eac3bd043b47304726efcbfd4fdab5
+2026/12/12 13:27:17 INFO request request_id=req-e749380427adce61 method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-e93418b8c9c586dd method=POST route=admin path=/v1/admin/fabric/boards/roadmap status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestSharedBoardsOffOnEitherSide (0.05s)
+=== RUN   TestSharedBoardsPastTheEighthSync
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 federation hub on (hub_id=hub-1 hub_public_key_hex=6aa59c84fb217316504a76612f4e398c9fcd433b99e708e90769f5aad8c11125)
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 federation member on (hub https://127.0.0.1:39543, member_id=893903bd43b2e1937520405e6cf4da5f120e04e8)
+2026/12/12 13:27:17 INFO request request_id=req-49a9935614a3a3b4 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 13:27:17 federation hub: member 893903bd43b2e1937520405e6cf4da5f120e04e8 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/12 13:27:17 INFO federation event=joined hub_id=hub-1 member_id=893903bd43b2e1937520405e6cf4da5f120e04e8
+2026/12/12 13:27:17 federation hub: member 893903bd43b2e1937520405e6cf4da5f120e04e8 routed as fed-893903bd43b2-trusted
+2026/12/12 13:27:17 INFO request request_id=req-71d388c15b7934c3 method=POST route=admin path=/v1/admin/fabric/boards/b00 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-9dce0cef4e9d343c method=POST route=admin path=/v1/admin/fabric/boards/b00 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-72529720693d2a3e method=POST route=admin path=/v1/admin/fabric/boards/b01 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-eed76a6fcdf1585b method=POST route=admin path=/v1/admin/fabric/boards/b01 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-56c0bed8aa8004b1 method=POST route=admin path=/v1/admin/fabric/boards/b02 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-2f63fd3ce3b9efd6 method=POST route=admin path=/v1/admin/fabric/boards/b02 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-ba470e7eacd2fe02 method=POST route=admin path=/v1/admin/fabric/boards/b03 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-3f93e5ce71f55033 method=POST route=admin path=/v1/admin/fabric/boards/b03 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-180504e858879533 method=POST route=admin path=/v1/admin/fabric/boards/b04 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-b3d901418c42650c method=POST route=admin path=/v1/admin/fabric/boards/b04 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-0ed6a406eb7bdbe2 method=POST route=admin path=/v1/admin/fabric/boards/b05 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-3af3f01f872b470b method=POST route=admin path=/v1/admin/fabric/boards/b05 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-eaf5858b266a09ef method=POST route=admin path=/v1/admin/fabric/boards/b06 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-1a1c18e148c52070 method=POST route=admin path=/v1/admin/fabric/boards/b06 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-be7e2500f8b40d35 method=POST route=admin path=/v1/admin/fabric/boards/b07 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-6577902a6b50f2a8 method=POST route=admin path=/v1/admin/fabric/boards/b07 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-a14d269e3e3f2558 method=POST route=admin path=/v1/admin/fabric/boards/b08 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-cc84ff373897e3eb method=POST route=admin path=/v1/admin/fabric/boards/b08 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-d6213b0d6269b531 method=POST route=admin path=/v1/admin/fabric/boards/b09 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-cd806f6d14cf60d0 method=POST route=admin path=/v1/admin/fabric/boards/b09 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-566ab604b60e883d method=POST route=admin path=/v1/admin/fabric/boards/b10 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-6fa5ea2f5be5ae9e method=POST route=admin path=/v1/admin/fabric/boards/b10 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-2434d0ca6135e8cc method=POST route=admin path=/v1/admin/fabric/boards/b11 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-df3a4996c917c398 method=POST route=admin path=/v1/admin/fabric/boards/b11 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-025f3c6a6b73e016 method=POST route=admin path=/v1/admin/fabric/boards/b12 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-3d2d849518d48be1 method=POST route=admin path=/v1/admin/fabric/boards/b12 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-dfb3fe8979bda8fa method=POST route=admin path=/v1/admin/fabric/boards/b13 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-5abc691ad52002eb method=POST route=admin path=/v1/admin/fabric/boards/b13 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-e476d022994bcb93 method=POST route=admin path=/v1/admin/fabric/boards/b14 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-e0da4102ce13cc0e method=POST route=admin path=/v1/admin/fabric/boards/b14 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-2db06834a60a449b method=POST route=admin path=/v1/admin/fabric/boards/b15 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-37679d7d0c6c51f8 method=POST route=admin path=/v1/admin/fabric/boards/b15 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-8a2eb3a6b682ec8f method=POST route=admin path=/v1/admin/fabric/boards/b16 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-909509e2e1bce48a method=POST route=admin path=/v1/admin/fabric/boards/b16 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-fd5512e0265a0d2f method=POST route=admin path=/v1/admin/fabric/boards/b17 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-1a10017c5ffda187 method=POST route=admin path=/v1/admin/fabric/boards/b17 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-67fc7cb224eb52c8 method=POST route=admin path=/v1/admin/fabric/boards/b18 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-812dadecd5c78500 method=POST route=admin path=/v1/admin/fabric/boards/b18 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestSharedBoardsPastTheEighthSync (0.09s)
+=== RUN   TestKeyIssuerFieldSurvivesRestartAndIsShared
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 INFO request request_id=req-132739ca0987ae63 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-d05ae99de0cc8c3b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k04d208a99b
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 INFO request request_id=req-f98c5607c77ad930 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-8d91322f72f85c38 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=3 client_ip=127.0.0.1 key_id=kc29db39473
+2026/12/12 13:27:17 INFO request request_id=req-6a90d02fdc42323e method=DELETE route=admin path=/v1/admin/keys/k7315ed37bf status=200 duration_ms=3 client_ip=127.0.0.1 key_id=kc29db39473
+--- PASS: TestKeyIssuerFieldSurvivesRestartAndIsShared (0.02s)
+=== RUN   TestParitySharedVectorsGateway
+--- PASS: TestParitySharedVectorsGateway (0.00s)
+=== RUN   TestWorkspaceDeltaUploadRoute
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 INFO request request_id=req-ce8f11015595d07d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 projects: key k3be6a9cb95 created project 93cec0eb12d151b405437b256f81f075
+2026/12/12 13:27:17 INFO request request_id=req-52867774a0c30407 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 INFO request request_id=req-1ca5695d38fb2506 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 INFO request request_id=req-c73b64d2b4422c72 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 INFO request request_id=req-0c89d628d30a2742 method=POST route=files path=/v1/files status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 projects: key k3be6a9cb95 committed 3 change(s) to project 93cec0eb12d151b405437b256f81f075 (version 1)
+2026/12/12 13:27:17 INFO request request_id=req-321aa7351585c7bd method=POST route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/commit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 node attach: peer d8066b578050b29544d7b6745224ffd144ff4494 authenticated from 127.0.0.1
+2026/12/12 13:27:17 node attach: peer d8066b578050b29544d7b6745224ffd144ff4494 routed as docker-live-node-d8066b (cluster edge)
+2026/12/12 13:27:17 workspace sync: keep-list of 0 copy(ies) sent to peer d8066b578050b29544d7b6745224ffd144ff4494
+2026/12/12 13:27:17 workspace sync: key k3be6a9cb95 started copy of project 93cec0eb12d151b405437b256f81f075 version 1 draft "" (3 file(s), 17 byte(s)) on peer d8066b578050b29544d7b6745224ffd144ff4494
+2026/12/12 13:27:17 INFO request request_id=req-3977322dba37d5b5 method=POST route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 INFO request request_id=req-65d0543c74255e2d method=GET route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 workspace sync: project 93cec0eb12d151b405437b256f81f075 version 1 ready on peer d8066b578050b29544d7b6745224ffd144ff4494 (3 fetched, 0 reused)
+2026/12/12 13:27:17 INFO request request_id=req-b5c38f9d7a57858d method=GET route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 node attach: peer 826986935071a44cddf6ff73901a0fdefaf5c7fe authenticated from 127.0.0.1
+2026/12/12 13:27:17 node attach: peer 826986935071a44cddf6ff73901a0fdefaf5c7fe routed as docker-live-node-826986 (cluster edge)
+2026/12/12 13:27:17 workspace sync: keep-list of 0 copy(ies) sent to peer 826986935071a44cddf6ff73901a0fdefaf5c7fe
+2026/12/12 13:27:17 workspace sync: key k3be6a9cb95 started collecting changes of project 93cec0eb12d151b405437b256f81f075 version 1 from peer d8066b578050b29544d7b6745224ffd144ff4494
+2026/12/12 13:27:17 INFO request request_id=req-8d9e8c5d40deb7a4 method=POST route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync/delta status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 workspace sync: refused an upload from peer d8066b578050b29544d7b6745224ffd144ff4494 (invalid_path)
+2026/12/12 13:27:17 workspace sync: refused an upload from peer d8066b578050b29544d7b6745224ffd144ff4494 (invalid_path)
+2026/12/12 13:27:17 workspace sync: peer d8066b578050b29544d7b6745224ffd144ff4494: a delta file was refused: "file type not allowed: content looks like text/plain, not .png"
+2026/12/12 13:27:17 workspace sync: refused an upload from peer d8066b578050b29544d7b6745224ffd144ff4494 (file_type_not_allowed)
+2026/12/12 13:27:17 workspace sync: refused an upload from peer 826986935071a44cddf6ff73901a0fdefaf5c7fe (no matching grant)
+2026/12/12 13:27:17 workspace sync: refused an upload from peer d8066b578050b29544d7b6745224ffd144ff4494 (no matching grant)
+2026/12/12 13:27:17 workspace sync: refused an upload from peer d8066b578050b29544d7b6745224ffd144ff4494 (invalid_path)
+2026/12/12 13:27:17 workspace sync: peer d8066b578050b29544d7b6745224ffd144ff4494: a delta file was refused: "file type not allowed: extension \".exe\" is not allowed"
+2026/12/12 13:27:17 workspace sync: refused an upload from peer d8066b578050b29544d7b6745224ffd144ff4494 (file_type_not_allowed)
+2026/12/12 13:27:17 workspace sync: refused an upload from peer d8066b578050b29544d7b6745224ffd144ff4494 (too_large)
+2026/12/12 13:27:17 workspace sync: refused an upload from peer d8066b578050b29544d7b6745224ffd144ff4494 (no matching grant)
+2026/12/12 13:27:17 INFO request request_id=req-e0a8e968c0a23a51 method=GET route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 workspace sync: no changes in the copy of project 93cec0eb12d151b405437b256f81f075 on peer d8066b578050b29544d7b6745224ffd144ff4494
+2026/12/12 13:27:17 INFO request request_id=req-226a4cb7253b1e85 method=GET route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 workspace sync: refused an upload from peer d8066b578050b29544d7b6745224ffd144ff4494 (no matching grant)
+2026/12/12 13:27:17 workspace sync: key k3be6a9cb95 started collecting changes of project 93cec0eb12d151b405437b256f81f075 version 1 from peer d8066b578050b29544d7b6745224ffd144ff4494
+2026/12/12 13:27:17 INFO request request_id=req-196ce029585f9d29 method=POST route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync/delta status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 INFO request request_id=req-d008114d66d75165 method=GET route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 workspace sync: peer d8066b578050b29544d7b6745224ffd144ff4494: a delta file was refused: "file type not allowed: extension \".exe\" is not allowed"
+2026/12/12 13:27:17 workspace sync: refused an upload from peer d8066b578050b29544d7b6745224ffd144ff4494 (file_type_not_allowed)
+2026/12/12 13:27:17 workspace sync: collecting changes of project 93cec0eb12d151b405437b256f81f075 from peer d8066b578050b29544d7b6745224ffd144ff4494 failed: file_type_not_allowed
+2026/12/12 13:27:17 INFO request request_id=req-beb7267476cf8b24 method=GET route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 workspace sync: key k3be6a9cb95 started collecting changes of project 93cec0eb12d151b405437b256f81f075 version 1 from peer d8066b578050b29544d7b6745224ffd144ff4494
+2026/12/12 13:27:17 INFO request request_id=req-0bd3eeb341f62aae method=POST route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync/delta status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 INFO request request_id=req-678f48991ce607f9 method=GET route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+2026/12/12 13:27:17 workspace sync: refused an upload from peer d8066b578050b29544d7b6745224ffd144ff4494 (too_large)
+2026/12/12 13:27:17 workspace sync: collecting changes of project 93cec0eb12d151b405437b256f81f075 from peer d8066b578050b29544d7b6745224ffd144ff4494 failed: too_large
+2026/12/12 13:27:17 INFO request request_id=req-76c7ffa19c7acc30 method=GET route=projects path=/v1/projects/93cec0eb12d151b405437b256f81f075/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3be6a9cb95
+--- PASS: TestWorkspaceDeltaUploadRoute (0.15s)
+=== RUN   TestWorkspaceDeltaLateUpload
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 INFO request request_id=req-1f989129fa45b1b4 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 projects: key k1efad63a6c created project 54bd0f078a4f43251f68cc84f0902d87
+2026/12/12 13:27:17 INFO request request_id=req-f19c9f86ea480947 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k1efad63a6c
+2026/12/12 13:27:17 INFO request request_id=req-4f06988fa4e40486 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k1efad63a6c
+2026/12/12 13:27:17 INFO request request_id=req-4aaf20d3dcb86fef method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k1efad63a6c
+2026/12/12 13:27:17 INFO request request_id=req-c1660ee0600e78d4 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k1efad63a6c
+2026/12/12 13:27:17 projects: key k1efad63a6c committed 3 change(s) to project 54bd0f078a4f43251f68cc84f0902d87 (version 1)
+2026/12/12 13:27:17 INFO request request_id=req-7ba19feff9573da3 method=POST route=projects path=/v1/projects/54bd0f078a4f43251f68cc84f0902d87/workspace/commit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k1efad63a6c
+2026/12/12 13:27:17 node attach: peer 39320150bd66199625b55e576a860195b1704c36 authenticated from 127.0.0.1
+2026/12/12 13:27:17 node attach: peer 39320150bd66199625b55e576a860195b1704c36 routed as docker-live-node-393201 (cluster edge)
+2026/12/12 13:27:17 workspace sync: keep-list of 0 copy(ies) sent to peer 39320150bd66199625b55e576a860195b1704c36
+2026/12/12 13:27:17 workspace sync: key k1efad63a6c started copy of project 54bd0f078a4f43251f68cc84f0902d87 version 1 draft "" (3 file(s), 17 byte(s)) on peer 39320150bd66199625b55e576a860195b1704c36
+2026/12/12 13:27:17 INFO request request_id=req-a4d2f7c9a9810019 method=POST route=projects path=/v1/projects/54bd0f078a4f43251f68cc84f0902d87/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k1efad63a6c
+2026/12/12 13:27:17 INFO request request_id=req-3166d232994f4de1 method=GET route=projects path=/v1/projects/54bd0f078a4f43251f68cc84f0902d87/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1efad63a6c
+2026/12/12 13:27:17 workspace sync: project 54bd0f078a4f43251f68cc84f0902d87 version 1 ready on peer 39320150bd66199625b55e576a860195b1704c36 (3 fetched, 0 reused)
+2026/12/12 13:27:17 INFO request request_id=req-1d965e37c72973fc method=GET route=projects path=/v1/projects/54bd0f078a4f43251f68cc84f0902d87/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1efad63a6c
+2026/12/12 13:27:17 workspace sync: key k1efad63a6c started collecting changes of project 54bd0f078a4f43251f68cc84f0902d87 version 1 from peer 39320150bd66199625b55e576a860195b1704c36
+2026/12/12 13:27:17 INFO request request_id=req-52c5495b217d048f method=POST route=projects path=/v1/projects/54bd0f078a4f43251f68cc84f0902d87/workspace/sync/delta status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k1efad63a6c
+2026/12/12 13:27:17 INFO request request_id=req-82d619bb50f7d11c method=GET route=projects path=/v1/projects/54bd0f078a4f43251f68cc84f0902d87/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1efad63a6c
+2026/12/12 13:27:17 workspace sync: collecting changes of project 54bd0f078a4f43251f68cc84f0902d87 from peer 39320150bd66199625b55e576a860195b1704c36 failed: project_deleted
+2026/12/12 13:27:17 INFO request request_id=req-14928494421e3e57 method=GET route=projects path=/v1/projects/54bd0f078a4f43251f68cc84f0902d87/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1efad63a6c
+--- PASS: TestWorkspaceDeltaLateUpload (0.09s)
+=== RUN   TestWorkspaceDeltaForgetDeletesUploads
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 INFO request request_id=req-2c331e758542287d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 projects: key k4d6182ab90 created project d26d2f0ef6d9749c988aca5cf2518f0c
+2026/12/12 13:27:17 INFO request request_id=req-da93639d0e05f57e method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k4d6182ab90
+2026/12/12 13:27:17 INFO request request_id=req-2f9e19e72bceec1c method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k4d6182ab90
+2026/12/12 13:27:17 INFO request request_id=req-d647fa5052132fcd method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k4d6182ab90
+2026/12/12 13:27:17 INFO request request_id=req-51e98ed82abecefb method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k4d6182ab90
+2026/12/12 13:27:17 projects: key k4d6182ab90 committed 3 change(s) to project d26d2f0ef6d9749c988aca5cf2518f0c (version 1)
+2026/12/12 13:27:17 INFO request request_id=req-3a263541f95e9540 method=POST route=projects path=/v1/projects/d26d2f0ef6d9749c988aca5cf2518f0c/workspace/commit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k4d6182ab90
+2026/12/12 13:27:17 node attach: peer 7228c0599281f0c609902a8b6e3decf3424c35b4 authenticated from 127.0.0.1
+2026/12/12 13:27:17 node attach: peer 7228c0599281f0c609902a8b6e3decf3424c35b4 routed as docker-live-node-7228c0 (cluster edge)
+2026/12/12 13:27:17 workspace sync: keep-list of 0 copy(ies) sent to peer 7228c0599281f0c609902a8b6e3decf3424c35b4
+2026/12/12 13:27:17 workspace sync: key k4d6182ab90 started copy of project d26d2f0ef6d9749c988aca5cf2518f0c version 1 draft "" (3 file(s), 17 byte(s)) on peer 7228c0599281f0c609902a8b6e3decf3424c35b4
+2026/12/12 13:27:17 INFO request request_id=req-241a97cef194346f method=POST route=projects path=/v1/projects/d26d2f0ef6d9749c988aca5cf2518f0c/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k4d6182ab90
+2026/12/12 13:27:17 INFO request request_id=req-009eac9079bc1894 method=GET route=projects path=/v1/projects/d26d2f0ef6d9749c988aca5cf2518f0c/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k4d6182ab90
+2026/12/12 13:27:17 workspace sync: project d26d2f0ef6d9749c988aca5cf2518f0c version 1 ready on peer 7228c0599281f0c609902a8b6e3decf3424c35b4 (3 fetched, 0 reused)
+2026/12/12 13:27:17 INFO request request_id=req-a9ba4ddf47b40b86 method=GET route=projects path=/v1/projects/d26d2f0ef6d9749c988aca5cf2518f0c/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k4d6182ab90
+2026/12/12 13:27:17 workspace sync: key k4d6182ab90 started collecting changes of project d26d2f0ef6d9749c988aca5cf2518f0c version 1 from peer 7228c0599281f0c609902a8b6e3decf3424c35b4
+2026/12/12 13:27:17 INFO request request_id=req-4963cf429cd08527 method=POST route=projects path=/v1/projects/d26d2f0ef6d9749c988aca5cf2518f0c/workspace/sync/delta status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k4d6182ab90
+2026/12/12 13:27:17 workspace sync: collection from project d26d2f0ef6d9749c988aca5cf2518f0c ended after the project was deleted
+--- PASS: TestWorkspaceDeltaForgetDeletesUploads (0.07s)
+=== RUN   TestRelaySharedVRAMForAttachedNodes
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 replica relay: on (replica 2c5971b702e232e9)
+2026/12/12 13:27:17 replica relay: on (replica 5722c2c56e707172)
+2026/12/12 13:27:17 node attach: peer 8b22da306e9deb67b6c40429ffe96ab827c5daad authenticated from 127.0.0.1
+2026/12/12 13:27:17 node attach: peer 8b22da306e9deb67b6c40429ffe96ab827c5daad routed as docker-live-node-8b22da (cluster edge)
+2026/12/12 13:27:17 INFO request request_id=req-bc3b4456f8b8b65c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 replica relay: peer 8b22da306e9deb67b6c40429ffe96ab827c5daad routed as docker-live-node-8b22da through replica 2c5971b702e232e9
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 replica relay: on (replica 71cec956346d99d0)
+2026/12/12 13:27:17 replica relay: on (replica 700cfefaec9c3746)
+2026/12/12 13:27:17 node attach: peer 10599f6e98318195b2e04d6cf3dee52d7f6e989a authenticated from 127.0.0.1
+2026/12/12 13:27:17 node attach: peer 10599f6e98318195b2e04d6cf3dee52d7f6e989a routed as docker-live-node-10599f (cluster edge)
+2026/12/12 13:27:17 INFO request request_id=req-ccf36bd08feb1f7b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 replica relay: peer 10599f6e98318195b2e04d6cf3dee52d7f6e989a routed as docker-live-node-10599f through replica 71cec956346d99d0
+2026/12/12 13:27:17 replica relay: reading answers failed (read tcp 127.0.0.1:36030->127.0.0.1:45819: use of closed network connection)
+2026/12/12 13:27:17 replica relay: reading forward requests failed (read tcp 127.0.0.1:35984->127.0.0.1:45819: use of closed network connection)
+2026/12/12 13:27:17 replica relay: reading answers failed (read tcp 127.0.0.1:36012->127.0.0.1:45819: use of closed network connection)
+2026/12/12 13:27:17 replica relay: reading answers failed (read tcp 127.0.0.1:49742->127.0.0.1:37373: use of closed network connection)
+2026/12/12 13:27:17 replica relay: reading answers failed (read tcp 127.0.0.1:49748->127.0.0.1:37373: use of closed network connection)
+2026/12/12 13:27:17 replica relay: reading forward requests failed (read tcp 127.0.0.1:49724->127.0.0.1:37373: use of closed network connection)
+--- PASS: TestRelaySharedVRAMForAttachedNodes (0.06s)
+=== RUN   TestSharedUploadsAcrossReplicas
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 INFO request request_id=req-ebb1324e71f00612 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 INFO request request_id=req-6f730ac1fde1fca7 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-a44d438b184e2d3b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-53bbca89d180746c method=POST route=files path=/v1/uploads status=201 duration_ms=6 client_ip=127.0.0.1 key_id=ka513603e42
+2026/12/12 13:27:17 INFO request request_id=req-3958e4324e7eee76 method=PUT route=files path=/v1/uploads/c40ceed5c633084aec5197acc2809211/parts/1 status=200 duration_ms=9 client_ip=127.0.0.1 key_id=ka513603e42
+2026/12/12 13:27:17 INFO request request_id=req-ec95ce260c4efb38 method=PUT route=files path=/v1/uploads/c40ceed5c633084aec5197acc2809211/parts/2 status=200 duration_ms=6 client_ip=127.0.0.1 key_id=ka513603e42
+2026/12/12 13:27:17 INFO request request_id=req-c49f9513af5718e8 method=PUT route=files path=/v1/uploads/c40ceed5c633084aec5197acc2809211/parts/3 status=200 duration_ms=7 client_ip=127.0.0.1 key_id=ka513603e42
+2026/12/12 13:27:17 INFO request request_id=req-59a9231b8dd98b69 method=GET route=files path=/v1/uploads/c40ceed5c633084aec5197acc2809211 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ka513603e42
+2026/12/12 13:27:17 INFO request request_id=req-efc25aa694ba6c9b method=POST route=files path=/v1/uploads/c40ceed5c633084aec5197acc2809211/complete status=200 duration_ms=9 client_ip=127.0.0.1 key_id=ka513603e42
+2026/12/12 13:27:17 INFO request request_id=req-3e1e12967fb8638f method=GET route=files path=/v1/files/3222e082637f698865881002b9c3b1ad/content status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ka513603e42
+2026/12/12 13:27:17 INFO request request_id=req-9b5796336f4316b4 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 WARN request request_id=req-e81bdf6f3d06105d method=GET route=files path=/v1/files/3222e082637f698865881002b9c3b1ad/content status=404 duration_ms=1 client_ip=127.0.0.1 key_id=k4d09878e51 error_code=not_found
+2026/12/12 13:27:17 WARN request request_id=req-d8a5a1110db37031 method=GET route=files path=/v1/uploads/c40ceed5c633084aec5197acc2809211 status=404 duration_ms=1 client_ip=127.0.0.1 key_id=k4d09878e51 error_code=not_found
+2026/12/12 13:27:17 INFO request request_id=req-6a8bc1f79eaf4a14 method=DELETE route=files path=/v1/files/3222e082637f698865881002b9c3b1ad status=200 duration_ms=4 client_ip=127.0.0.1 key_id=ka513603e42
+2026/12/12 13:27:17 WARN request request_id=req-427edebf72ffb35f method=GET route=files path=/v1/files/3222e082637f698865881002b9c3b1ad/content status=404 duration_ms=1 client_ip=127.0.0.1 key_id=ka513603e42 error_code=not_found
+--- PASS: TestSharedUploadsAcrossReplicas (0.09s)
+=== RUN   TestSharedUploadsNoLostUpdates
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 INFO request request_id=req-f2be99bc60214e9d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:17 INFO request request_id=req-073eb28c6afd1d18 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-01a0b452003a3e6a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-838ecdedce5e54eb method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-6e34c35a4b3978f6 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-1bbfff0be43d25d0 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-cdedec8459b22295 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-e0a54ca96498386a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-bab77036d363c7c8 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-ae95c266b5300f87 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:17 INFO request request_id=req-8a8b603ac68ce64e method=POST route=files path=/v1/files status=201 duration_ms=26 client_ip=127.0.0.1 key_id=kdcb3e86809
+2026/12/12 13:27:17 INFO request request_id=req-b38b0ee69571f7ec method=POST route=files path=/v1/files status=201 duration_ms=36 client_ip=127.0.0.1 key_id=kd8e0a6430c
+2026/12/12 13:27:17 INFO request request_id=req-7357e089c92b7345 method=POST route=files path=/v1/files status=201 duration_ms=39 client_ip=127.0.0.1 key_id=k2bf2eb4953
+2026/12/12 13:27:17 INFO request request_id=req-5354984b333bcd8b method=POST route=files path=/v1/files status=201 duration_ms=27 client_ip=127.0.0.1 key_id=k420e2b94cd
+2026/12/12 13:27:17 INFO request request_id=req-ee73821468f61452 method=POST route=files path=/v1/files status=201 duration_ms=44 client_ip=127.0.0.1 key_id=kb0a12d8664
+2026/12/12 13:27:17 INFO request request_id=req-a85c6c71fd8ed16e method=POST route=files path=/v1/files status=201 duration_ms=46 client_ip=127.0.0.1 key_id=k49efb317c0
+2026/12/12 13:27:17 INFO request request_id=req-c4618ea721f03f76 method=POST route=files path=/v1/files status=201 duration_ms=49 client_ip=127.0.0.1 key_id=k050bdd5393
+2026/12/12 13:27:17 INFO request request_id=req-9f547a6f3d9f278e method=POST route=files path=/v1/files status=201 duration_ms=52 client_ip=127.0.0.1 key_id=k7cb75e5bba
+2026/12/12 13:27:17 INFO request request_id=req-62be04d460f3c837 method=POST route=files path=/v1/files status=201 duration_ms=61 client_ip=127.0.0.1 key_id=kdcb3e86809
+2026/12/12 13:27:17 INFO request request_id=req-a91e5971c87dd53b method=POST route=files path=/v1/files status=201 duration_ms=65 client_ip=127.0.0.1 key_id=kb0a12d8664
+2026/12/12 13:27:17 INFO request request_id=req-a72b052bd1fc40f1 method=POST route=files path=/v1/files status=201 duration_ms=68 client_ip=127.0.0.1 key_id=kd8e0a6430c
+2026/12/12 13:27:17 INFO request request_id=req-911c729e7cf2aeb8 method=POST route=files path=/v1/files status=201 duration_ms=71 client_ip=127.0.0.1 key_id=k7cb75e5bba
+2026/12/12 13:27:17 INFO request request_id=req-2d9d23bd8e6ff698 method=POST route=files path=/v1/files status=201 duration_ms=74 client_ip=127.0.0.1 key_id=k49efb317c0
+2026/12/12 13:27:17 INFO request request_id=req-65ae516455cd7762 method=POST route=files path=/v1/files status=201 duration_ms=76 client_ip=127.0.0.1 key_id=k2bf2eb4953
+2026/12/12 13:27:17 INFO request request_id=req-a0be743a4711673c method=POST route=files path=/v1/files status=201 duration_ms=80 client_ip=127.0.0.1 key_id=k050bdd5393
+2026/12/12 13:27:17 INFO request request_id=req-2eb3f31b51ede984 method=POST route=files path=/v1/files status=201 duration_ms=83 client_ip=127.0.0.1 key_id=k420e2b94cd
+2026/12/12 13:27:17 INFO request request_id=req-72b3506e1c9dc86c method=GET route=files path=/v1/files status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kb0a12d8664
+2026/12/12 13:27:17 INFO request request_id=req-a875ac0dd883c70e method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kdcb3e86809
+2026/12/12 13:27:17 INFO request request_id=req-df235dea7c61e6e7 method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k420e2b94cd
+2026/12/12 13:27:17 INFO request request_id=req-e6dc975b416cf77c method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kd8e0a6430c
+2026/12/12 13:27:17 INFO request request_id=req-37cf1cb3b5269acc method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2bf2eb4953
+2026/12/12 13:27:17 INFO request request_id=req-4f8357bfb9a2c194 method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k050bdd5393
+2026/12/12 13:27:17 INFO request request_id=req-6cdc31c03eb6b9c1 method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k7cb75e5bba
+2026/12/12 13:27:17 INFO request request_id=req-0dfd48e9c9b3c8e5 method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k49efb317c0
+2026/12/12 13:27:17 INFO request request_id=req-0ce0b7e396311481 method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kb0a12d8664
+2026/12/12 13:27:17 INFO request request_id=req-69ce5b0a2e3a40de method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kdcb3e86809
+2026/12/12 13:27:17 INFO request request_id=req-07945743414c31d4 method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k420e2b94cd
+2026/12/12 13:27:17 INFO request request_id=req-738174233b14bd14 method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kd8e0a6430c
+2026/12/12 13:27:17 INFO request request_id=req-fa6cbd7c6ba44bbc method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2bf2eb4953
+2026/12/12 13:27:17 INFO request request_id=req-b56f9df52e017cc9 method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k050bdd5393
+2026/12/12 13:27:17 INFO request request_id=req-eefb0e68fdffe6a8 method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k7cb75e5bba
+2026/12/12 13:27:17 INFO request request_id=req-2edbffaa29c56ef6 method=GET route=files path=/v1/files status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k49efb317c0
+--- PASS: TestSharedUploadsNoLostUpdates (0.16s)
+=== RUN   TestSharedIndexRedisLock
+redis: 2026/12/12 13:27:19 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:45907: connect: connection refused
+redis: 2026/12/12 13:27:19 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:45907: connect: connection refused
+--- PASS: TestSharedIndexRedisLock (1.45s)
+=== RUN   TestSharedUploadsConfig
+--- PASS: TestSharedUploadsConfig (0.00s)
+=== RUN   TestSharedNodeSessionsAnyReplicaServesTheNode
+2026/12/12 13:27:19 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:19 node sessions: shared through Redis (replica ac243a382ab6736d)
+2026/12/12 13:27:19 replica relay: on (replica ac243a382ab6736d)
+2026/12/12 13:27:19 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:19 node sessions: shared through Redis (replica dacdfcd0e36f3c0f)
+2026/12/12 13:27:19 replica relay: on (replica dacdfcd0e36f3c0f)
+2026/12/12 13:27:19 node attach: peer c569a4e61e5cb8ae9d000f2b587ec1e0d993a7e7 authenticated from 127.0.0.1
+2026/12/12 13:27:19 node attach: peer c569a4e61e5cb8ae9d000f2b587ec1e0d993a7e7 routed as docker-live-node-c569a4 (cluster edge)
+2026/12/12 13:27:19 replica relay: peer c569a4e61e5cb8ae9d000f2b587ec1e0d993a7e7 routed as docker-live-node-c569a4 through replica ac243a382ab6736d
+2026/12/12 13:27:19 INFO request request_id=req-c42d8b9556f02888 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:19 INFO request request_id=req-d2f877d47722d42f method=POST route=inference path=/api/chat status=200 duration_ms=23 client_ip=127.0.0.1 key_id=k6338a2c613 job_id=job-cb0cf44d4b7ab942 model=m node=docker-live-node-c569a4 tier=edge node_attempts=1
+2026/12/12 13:27:19 INFO request request_id=req-a809027afec16626 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:19 INFO request request_id=req-f2c670d48e432d5e method=POST route=inference path=/api/chat status=200 duration_ms=21 client_ip=127.0.0.1 key_id=k452ea5e1cc job_id=job-90b8d96f0ebc3323 model=m node=docker-live-node-c569a4 tier=edge node_attempts=1
+2026/12/12 13:27:19 replica relay: reading forward requests failed (read tcp 127.0.0.1:60914->127.0.0.1:42509: use of closed network connection)
+2026/12/12 13:27:19 replica relay: reading answers failed (read tcp 127.0.0.1:60884->127.0.0.1:42509: use of closed network connection)
+2026/12/12 13:27:19 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+2026/12/12 13:27:19 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:60858->127.0.0.1:42509: use of closed network connection)
+2026/12/12 13:27:19 replica relay: reading answers failed (read tcp 127.0.0.1:60866->127.0.0.1:42509: use of closed network connection)
+2026/12/12 13:27:19 replica relay: reading forward requests failed (read tcp 127.0.0.1:60870->127.0.0.1:42509: use of closed network connection)
+2026/12/12 13:27:19 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedNodeSessionsAnyReplicaServesTheNode (0.39s)
+=== RUN   TestSharedNodeSessionsHolderGone
+2026/12/12 13:27:19 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:19 node sessions: shared through Redis (replica 49503269d813413e)
+2026/12/12 13:27:19 replica relay: on (replica 49503269d813413e)
+2026/12/12 13:27:19 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:19 node sessions: shared through Redis (replica 4083f08695a0da12)
+2026/12/12 13:27:19 replica relay: on (replica 4083f08695a0da12)
+2026/12/12 13:27:19 node attach: peer 34408f185131e0c1261ae606c1694f25b61e903d authenticated from 127.0.0.1
+2026/12/12 13:27:19 node attach: peer 34408f185131e0c1261ae606c1694f25b61e903d routed as docker-live-node-34408f (cluster edge)
+2026/12/12 13:27:19 replica relay: reading answers failed (read tcp 127.0.0.1:48422->127.0.0.1:35543: use of closed network connection)
+2026/12/12 13:27:19 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:48406->127.0.0.1:35543: use of closed network connection)
+2026/12/12 13:27:19 replica relay: reading forward requests failed (read tcp 127.0.0.1:48414->127.0.0.1:35543: use of closed network connection)
+2026/12/12 13:27:19 replica relay: reading answers failed (read tcp 127.0.0.1:48382->127.0.0.1:35543: use of closed network connection)
+2026/12/12 13:27:19 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:48358->127.0.0.1:35543: use of closed network connection)
+2026/12/12 13:27:19 replica relay: reading forward requests failed (read tcp 127.0.0.1:48380->127.0.0.1:35543: use of closed network connection)
+--- PASS: TestSharedNodeSessionsHolderGone (0.03s)
+=== RUN   TestSharedNodeSessionsForwardedCallsAreChecked
+2026/12/12 13:27:19 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:19 node sessions: shared through Redis (replica 9837d74804f55f92)
+2026/12/12 13:27:19 replica relay: on (replica 9837d74804f55f92)
+2026/12/12 13:27:19 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:19 node sessions: shared through Redis (replica e0c1deecbe8946f4)
+2026/12/12 13:27:19 replica relay: on (replica e0c1deecbe8946f4)
+2026/12/12 13:27:19 node attach: peer bce1802fe4783153cfc94e0bd9ccaa8dd1c819aa authenticated from 127.0.0.1
+2026/12/12 13:27:19 node attach: peer bce1802fe4783153cfc94e0bd9ccaa8dd1c819aa routed as docker-live-node-bce180 (cluster edge)
+2026/12/12 13:27:19 node sessions: dropped a forwarded call that failed its check
+2026/12/12 13:27:20 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:36608->127.0.0.1:37587: use of closed network connection)
+2026/12/12 13:27:20 replica relay: reading forward requests failed (read tcp 127.0.0.1:36616->127.0.0.1:37587: use of closed network connection)
+2026/12/12 13:27:20 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:36564->127.0.0.1:37587: use of closed network connection)
+2026/12/12 13:27:20 replica relay: reading forward requests failed (read tcp 127.0.0.1:36568->127.0.0.1:37587: use of closed network connection)
+2026/12/12 13:27:20 replica relay: reading answers failed (read tcp 127.0.0.1:36578->127.0.0.1:37587: use of closed network connection)
+--- PASS: TestSharedNodeSessionsForwardedCallsAreChecked (0.43s)
+=== RUN   TestSharedNodeSessionsConfig
+--- PASS: TestSharedNodeSessionsConfig (0.00s)
+=== RUN   TestSharedNodeApprovalsAcrossReplicas
+2026/12/12 13:27:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:20 node approval: 1 approval(s) from GATEWAY_NODE_APPROVALS_FILE added to the shared approvals
+2026/12/12 13:27:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:20 node attach: peer 5673cb6aa93a25863e078f8dc36612594231428e authenticated from 127.0.0.1
+2026/12/12 13:27:20 node attach: peer 5673cb6aa93a25863e078f8dc36612594231428e (docker-live-node-5673cb) is awaiting operator approval (POST /v1/admin/nodes/approve)
+2026/12/12 13:27:20 node approval: peer 5673cb6aa93a25863e078f8dc36612594231428e approved by key admin-root (max_vram_gb=4 max_ram_gb=8 max_cpu_cores=2 trust=trusted contributor= terms=)
+2026/12/12 13:27:20 INFO request request_id=req-d9321a248e42ff6f method=POST route=admin path=/v1/admin/nodes/approve status=200 duration_ms=3 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:20 node attach: peer 5673cb6aa93a25863e078f8dc36612594231428e routed as docker-live-node-5673cb (cluster edge)
+2026/12/12 13:27:20 INFO request request_id=req-f7a19423920c6e44 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:20 INFO request request_id=req-12808f8773714a0f method=POST route=inference path=/api/chat status=200 duration_ms=20 client_ip=127.0.0.1 key_id=k2dd99aeac7 job_id=job-dad0c015062fb569 model=m node=docker-live-node-5673cb tier=edge node_attempts=1
+2026/12/12 13:27:20 node approval: peer 5673cb6aa93a25863e078f8dc36612594231428e revoked by key admin-root
+2026/12/12 13:27:20 INFO request request_id=req-c7e5df057a70946a method=DELETE route=admin path=/v1/admin/nodes/approved/5673cb6aa93a25863e078f8dc36612594231428e status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:20 node attach: peer 5673cb6aa93a25863e078f8dc36612594231428e (docker-live-node-5673cb) is awaiting operator approval (POST /v1/admin/nodes/approve)
+2026/12/12 13:27:20 ERROR request request_id=req-62a82cada35169be method=POST route=inference path=/api/chat status=502 duration_ms=6 client_ip=127.0.0.1 key_id=k2dd99aeac7 error_code=upstream_error job_id=job-ac1dd53461debaef model=m node=docker-live-node-5673cb tier=edge node_attempts=1
+2026/12/12 13:27:20 INFO request request_id=req-89f6a945c79f7bf8 method=GET route=admin path=/v1/admin/nodes/attached status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:20 INFO request request_id=req-069e07b5dac1f2a4 method=GET route=admin path=/v1/admin/nodes/attached status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:20 node approval: cannot read the shared approvals from Redis (using the last copy for up to 30s): shared approvals: an invalid record
+2026/12/12 13:27:20 master gateway sharing on but dormant: no master address is published yet
+redis: 2026/12/12 13:27:20 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:39893: connect: connection refused
+redis: 2026/12/12 13:27:21 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:39893: connect: connection refused
+redis: 2026/12/12 13:27:21 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:39893: connect: connection refused
+2026/12/12 13:27:21 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:39893: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:21 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:39893: connect: connection refused
+2026/12/12 13:27:21 node approval: storing approval for peer 5673cb6aa93a25863e078f8dc36612594231428e failed: dial tcp 127.0.0.1:39893: connect: connection refused
+2026/12/12 13:27:21 ERROR request request_id=req-1bb8ec59a8157c7b method=POST route=admin path=/v1/admin/nodes/approve status=503 duration_ms=808 client_ip=127.0.0.1 key_id=admin-root error_code=unavailable
+2026/12/12 13:27:21 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedNodeApprovalsAcrossReplicas (1.69s)
+=== RUN   TestSharedNodeKeyMustMatch
+2026/12/12 13:27:21 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:21 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:21 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:21 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestSharedNodeKeyMustMatch (0.03s)
+=== RUN   TestSharedApprovalsTableIsCapped
+--- PASS: TestSharedApprovalsTableIsCapped (0.03s)
+=== RUN   TestSharedApprovalsRealRedis
+    shared_nodes_test.go:243: P2P_TEST_REDIS_URL is not set (real Redis test)
+--- SKIP: TestSharedApprovalsRealRedis (0.00s)
+=== RUN   TestReplicaRelayChatAcrossReplicas
+2026/12/12 13:27:22 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:22 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:22 replica relay: on (replica fc1b2ed7da7b424b)
+2026/12/12 13:27:22 replica relay: on (replica 02699b6c6fc65808)
+2026/12/12 13:27:22 node attach: peer 8ca5609ebea10e0f39843b3ee332c7abcf252e4a authenticated from 127.0.0.1
+2026/12/12 13:27:22 node attach: peer 8ca5609ebea10e0f39843b3ee332c7abcf252e4a routed as docker-live-node-8ca560 (cluster edge)
+2026/12/12 13:27:22 INFO request request_id=req-8a3bcce2d5be8ad6 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:22 replica relay: peer 8ca5609ebea10e0f39843b3ee332c7abcf252e4a routed as docker-live-node-8ca560 through replica fc1b2ed7da7b424b
+2026/12/12 13:27:22 INFO request request_id=req-ccca43cee292dcd5 method=POST route=inference path=/api/chat status=200 duration_ms=24 client_ip=127.0.0.1 key_id=k7ff2dee179 job_id=job-9046e22a44dbc17b model=m node=docker-live-node-8ca560 tier=edge node_attempts=1
+2026/12/12 13:27:22 INFO request request_id=req-0cb11d81ca55167c method=POST route=inference path=/api/chat status=200 duration_ms=14 client_ip=127.0.0.1 key_id=k7ff2dee179 job_id=job-5a2071b11dc96409 model=m node=docker-live-node-8ca560 tier=edge node_attempts=1 ttft_ms=11
+2026/12/12 13:27:22 INFO request request_id=req-0fe27a38fddce3a7 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=25 client_ip=127.0.0.1 key_id=k7ff2dee179 job_id=job-0ffe69ea2daa4206 model=m node=docker-live-node-8ca560 tier=edge node_attempts=1
+2026/12/12 13:27:22 ERROR request request_id=req-aceaeac65efc8476 method=POST route=inference path=/api/chat status=503 duration_ms=23 client_ip=127.0.0.1 key_id=k7ff2dee179 error_code=no_capacity job_id=job-59d4bd85dcc76107 model=m node=docker-live-node-8ca560 tier=edge node_attempts=1
+2026/12/12 13:27:22 replica relay: reading answers failed (read tcp 127.0.0.1:60022->127.0.0.1:36709: use of closed network connection)
+2026/12/12 13:27:22 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+2026/12/12 13:27:22 replica relay: reading forward requests failed (read tcp 127.0.0.1:60030->127.0.0.1:36709: use of closed network connection)
+2026/12/12 13:27:22 replica relay: reading answers failed (read tcp 127.0.0.1:60034->127.0.0.1:36709: use of closed network connection)
+--- PASS: TestReplicaRelayChatAcrossReplicas (0.11s)
+=== RUN   TestReplicaRelayRejectsTamperedAdverts
+2026/12/12 13:27:22 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:22 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:22 replica relay: on (replica 5e90c57d99c2c263)
+2026/12/12 13:27:22 replica relay: on (replica 87722191d032c5be)
+2026/12/12 13:27:22 node attach: peer 32803b1ff2460e8a14d57e4c0d1df0fb128ad626 authenticated from 127.0.0.1
+2026/12/12 13:27:22 node attach: peer 32803b1ff2460e8a14d57e4c0d1df0fb128ad626 routed as docker-live-node-32803b (cluster edge)
+2026/12/12 13:27:22 INFO request request_id=req-f0597dc8ee60e53a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:22 replica relay: peer 32803b1ff2460e8a14d57e4c0d1df0fb128ad626 routed as docker-live-node-32803b through replica 5e90c57d99c2c263
+2026/12/12 13:27:22 replica relay: skipped 1 invalid node advert(s) in shared state
+2026/12/12 13:27:22 replica relay: peer 32803b1ff2460e8a14d57e4c0d1df0fb128ad626 is no longer relayed
+2026/12/12 13:27:22 replica relay: peer 32803b1ff2460e8a14d57e4c0d1df0fb128ad626 routed as docker-live-node-32803b through replica 5e90c57d99c2c263
+2026/12/12 13:27:22 replica relay: peer 32803b1ff2460e8a14d57e4c0d1df0fb128ad626 is no longer relayed
+2026/12/12 13:27:22 replica relay: reading answers failed (read tcp 127.0.0.1:43418->127.0.0.1:45685: use of closed network connection)
+--- PASS: TestReplicaRelayRejectsTamperedAdverts (0.03s)
+=== RUN   TestReplicaRelayForwardRequestsAreChecked
+2026/12/12 13:27:22 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:22 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:22 replica relay: on (replica 0b288514c3567b73)
+2026/12/12 13:27:22 replica relay: on (replica 1bb0e1e155eace2f)
+2026/12/12 13:27:22 node attach: peer 3c5d7a30e6fa633cc320320a55c3260cbaf3f034 authenticated from 127.0.0.1
+2026/12/12 13:27:22 node attach: peer 3c5d7a30e6fa633cc320320a55c3260cbaf3f034 routed as docker-live-node-3c5d7a (cluster edge)
+2026/12/12 13:27:22 INFO request request_id=req-5a4dc8296cad9d53 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:22 replica relay: peer 3c5d7a30e6fa633cc320320a55c3260cbaf3f034 routed as docker-live-node-3c5d7a through replica 0b288514c3567b73
+2026/12/12 13:27:22 replica relay: dropped a forward request that failed its check
+redis: 2026/12/12 13:27:22 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:39893: connect: connection refused
+2026/12/12 13:27:22 gateway: audit write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+2026/12/12 13:27:23 replica relay: reading answers failed (read tcp 127.0.0.1:49948->127.0.0.1:34285: use of closed network connection)
+2026/12/12 13:27:23 replica relay: reading answers failed (read tcp 127.0.0.1:49942->127.0.0.1:34285: use of closed network connection)
+2026/12/12 13:27:23 replica relay: reading forward requests failed (read tcp 127.0.0.1:49952->127.0.0.1:34285: use of closed network connection)
+--- PASS: TestReplicaRelayForwardRequestsAreChecked (1.24s)
+=== RUN   TestReplicaRelayTamperedAnswerFails
+2026/12/12 13:27:23 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:23 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:23 replica relay: on (replica 319c8527e5d50415)
+2026/12/12 13:27:23 replica relay: on (replica 1c2f05f562501a5b)
+2026/12/12 13:27:23 node attach: peer 09395dd5a4b52bf64c6c110b5da4990ff6357627 authenticated from 127.0.0.1
+2026/12/12 13:27:23 node attach: peer 09395dd5a4b52bf64c6c110b5da4990ff6357627 routed as docker-live-node-09395d (cluster edge)
+2026/12/12 13:27:23 INFO request request_id=req-f1f055d75b74803f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:23 replica relay: peer 09395dd5a4b52bf64c6c110b5da4990ff6357627 routed as docker-live-node-09395d through replica 319c8527e5d50415
+2026/12/12 13:27:23 replica relay: dropped an answer record that failed its check
+2026/12/12 13:27:23 replica relay: reading answers failed (read tcp 127.0.0.1:60338->127.0.0.1:36035: use of closed network connection)
+2026/12/12 13:27:23 replica relay: reading answers failed (read tcp 127.0.0.1:60328->127.0.0.1:36035: use of closed network connection)
+2026/12/12 13:27:23 replica relay: reading forward requests failed (read tcp 127.0.0.1:60344->127.0.0.1:36035: use of closed network connection)
+--- PASS: TestReplicaRelayTamperedAnswerFails (0.03s)
+=== RUN   TestReplicaRelayHomeGoneFailsFast
+2026/12/12 13:27:23 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:23 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:23 replica relay: on (replica 683ed6b565362c31)
+2026/12/12 13:27:23 replica relay: on (replica d73fe75af02ba19f)
+2026/12/12 13:27:23 node attach: peer 0e762e18df5e3751ee51615a8d951b93e83700ea authenticated from 127.0.0.1
+2026/12/12 13:27:23 node attach: peer 0e762e18df5e3751ee51615a8d951b93e83700ea routed as docker-live-node-0e762e (cluster edge)
+2026/12/12 13:27:23 INFO request request_id=req-1064db823fc45d1e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:23 replica relay: peer 0e762e18df5e3751ee51615a8d951b93e83700ea routed as docker-live-node-0e762e through replica 683ed6b565362c31
+2026/12/12 13:27:28 ERROR request request_id=req-1d3f9139635ecfbd method=POST route=inference path=/api/chat status=502 duration_ms=5010 client_ip=127.0.0.1 key_id=keebf57a780 error_code=upstream_error job_id=job-c25364e809e5a258 model=m node=docker-live-node-0e762e tier=edge node_attempts=1
+2026/12/12 13:27:28 replica relay: reading answers failed (read tcp 127.0.0.1:47138->127.0.0.1:42633: use of closed network connection)
+2026/12/12 13:27:28 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestReplicaRelayHomeGoneFailsFast (5.04s)
+=== RUN   TestReplicaRelayConfig
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestReplicaRelayConfig (0.02s)
+=== RUN   TestReplicaRelayRealRedis
+    shared_relay_test.go:304: P2P_TEST_REDIS_URL is not set (real Redis test)
+--- SKIP: TestReplicaRelayRealRedis (0.00s)
+=== RUN   TestRelayTraceJoin
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:28 replica relay: on (replica 27e5aa755a8327af)
+2026/12/12 13:27:28 replica relay: on (replica ebb6fbe86cbeaec8)
+2026/12/12 13:27:28 node attach: peer a571bff0fcf81e17bf3452c66e793aceb7487fda authenticated from 127.0.0.1
+2026/12/12 13:27:28 node attach: peer a571bff0fcf81e17bf3452c66e793aceb7487fda routed as docker-live-node-a571bf (cluster edge)
+2026/12/12 13:27:28 replica relay: peer a571bff0fcf81e17bf3452c66e793aceb7487fda routed as docker-live-node-a571bf through replica 27e5aa755a8327af
+2026/12/12 13:27:28 INFO request request_id=req-358088d145557e69 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 trace_id=9262a98606204c6facf680e34b8cb355 key_id=admin-root
+2026/12/12 13:27:28 INFO request request_id=req-f4e26ddb30ca6ede method=POST route=inference path=/api/chat status=200 duration_ms=23 client_ip=127.0.0.1 trace_id=bbe578daf68edc811fceaef5dd052618 key_id=ke09d6e5d8b job_id=job-080b835384bc9702 model=m node=docker-live-node-a571bf tier=edge node_attempts=1
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:28 replica relay: on (replica efa5bf51e758994c)
+2026/12/12 13:27:28 replica relay: on (replica 83d0baaae79e344e)
+2026/12/12 13:27:28 node attach: peer b0f4244fcf29bc8d0e6614c433130b7a01ff16b8 authenticated from 127.0.0.1
+2026/12/12 13:27:28 node attach: peer b0f4244fcf29bc8d0e6614c433130b7a01ff16b8 routed as docker-live-node-b0f424 (cluster edge)
+2026/12/12 13:27:28 replica relay: peer b0f4244fcf29bc8d0e6614c433130b7a01ff16b8 routed as docker-live-node-b0f424 through replica efa5bf51e758994c
+2026/12/12 13:27:28 INFO request request_id=req-742590cc713e0569 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 trace_id=61bad0b81fe369f3dd1cf5ed379e8dbf key_id=admin-root
+2026/12/12 13:27:28 INFO request request_id=req-8ae73034f4c4069f method=POST route=inference path=/api/chat status=200 duration_ms=23 client_ip=127.0.0.1 trace_id=b20defb216ed5d768688b1a8b6b296b5 key_id=k95b71140e8 job_id=job-18061c96ce0edea8 model=m node=docker-live-node-b0f424 tier=edge node_attempts=1
+2026/12/12 13:27:28 replica relay: reading answers failed (read tcp 127.0.0.1:52206->127.0.0.1:34807: use of closed network connection)
+2026/12/12 13:27:28 replica relay: reading answers failed (read tcp 127.0.0.1:52152->127.0.0.1:34807: use of closed network connection)
+2026/12/12 13:27:28 replica relay: reading forward requests failed (read tcp 127.0.0.1:52172->127.0.0.1:34807: use of closed network connection)
+2026/12/12 13:27:28 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+2026/12/12 13:27:28 replica relay: reading answers failed (read tcp 127.0.0.1:41226->127.0.0.1:37197: use of closed network connection)
+2026/12/12 13:27:28 replica relay: reading answers failed (read tcp 127.0.0.1:41194->127.0.0.1:37197: use of closed network connection)
+2026/12/12 13:27:28 replica relay: reading forward requests failed (read tcp 127.0.0.1:41206->127.0.0.1:37197: use of closed network connection)
+2026/12/12 13:27:28 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestRelayTraceJoin (0.10s)
+=== RUN   TestRealRedisSharedVRAMAcrossReplicas
+    shared_sched_redis_test.go:126: P2P_TEST_REDIS_URL is not set (real Redis test)
+--- SKIP: TestRealRedisSharedVRAMAcrossReplicas (0.00s)
+=== RUN   TestSharedVRAMAcrossReplicas
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:28 INFO request request_id=req-26815580738bdd7b method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=4 client_ip=127.0.0.1
+2026/12/12 13:27:28 ERROR request request_id=req-4db8a6f65f0a6c10 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=4 client_ip=127.0.0.1 key_id=admin-root error_code=no_capacity job_id=job-9f1d0fc9d6c9afea model=m2
+2026/12/12 13:27:28 INFO request request_id=req-2561a88833e2cc68 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=7 client_ip=127.0.0.1 key_id=admin-root job_id=job-a2711b738e473fee model=m node=n1 tier=edge node_attempts=1
+2026/12/12 13:27:28 INFO request request_id=req-06f96af1367ebf87 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=17 client_ip=127.0.0.1 key_id=admin-root job_id=job-71dfec27d28316c6 model=m node=n1 tier=edge node_attempts=1
+2026/12/12 13:27:28 INFO request request_id=req-074ac5e468e23e8f method=POST route=inference path=/v1/chat/completions status=200 duration_ms=5 client_ip=127.0.0.1 key_id=admin-root job_id=job-509d95cbffab1323 model=m2 node=n1 tier=edge node_attempts=1
+2026/12/12 13:27:28 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+2026/12/12 13:27:28 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedVRAMAcrossReplicas (0.04s)
+=== RUN   TestSharedVRAMContextAddsUpAndExpires
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestSharedVRAMContextAddsUpAndExpires (0.03s)
+=== RUN   TestSharedVRAMOutageAndCorruptFallBackToLocalLedger
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:28 INFO request request_id=req-52422cee8da69c1a method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+redis: 2026/12/12 13:27:29 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:34707: connect: connection refused
+--- PASS: TestSharedVRAMOutageAndCorruptFallBackToLocalLedger (0.42s)
+=== RUN   TestSharedAdminStateAcrossReplicas
+2026/12/12 13:27:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:29 INFO request request_id=req-85f19e5682ec296d method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:29 gateway: admin set node n1 to draining
+2026/12/12 13:27:29 INFO request request_id=req-b94b349caa9fe49f method=POST route=admin path=/v1/admin/nodes/state status=200 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:29 ERROR request request_id=req-3c50116634783108 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root error_code=no_capacity model=m
+2026/12/12 13:27:29 gateway: admin set node n1 to quarantined
+2026/12/12 13:27:29 INFO request request_id=req-cf3d7e6ee0d0af7c method=POST route=admin path=/v1/admin/nodes/state status=200 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:29 gateway: admin set node n1 to ready
+2026/12/12 13:27:29 INFO request request_id=req-53b35cd8be8e5913 method=POST route=admin path=/v1/admin/nodes/state status=200 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:29 INFO request request_id=req-879f262563697dec method=POST route=inference path=/v1/chat/completions status=200 duration_ms=5 client_ip=127.0.0.1 key_id=admin-root job_id=job-03785cfe26b08389 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:29 gateway: skipped 2 invalid operator state(s) in shared state
+2026/12/12 13:27:29 WARN request request_id=req-4127c9027cc32dec method=POST route=admin path=/v1/admin/nodes/state status=404 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root error_code=not_found
+2026/12/12 13:27:29 WARN request request_id=req-57c9b41c55adfc15 method=POST route=admin path=/v1/admin/nodes/state status=400 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/12 13:27:29 gateway: audit write failed (EOF); the admin page shows this replica only until Redis answers
+redis: 2026/12/12 13:27:29 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:37341: connect: connection refused
+2026/12/12 13:27:29 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:37341: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:29 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:37341: connect: connection refused
+2026/12/12 13:27:29 gateway: shared state unavailable (dial tcp 127.0.0.1:37341: connect: connection refused)
+2026/12/12 13:27:29 ERROR request request_id=req-6baf0acaba6da18d method=POST route=admin path=/v1/admin/nodes/state status=503 duration_ms=807 client_ip=127.0.0.1 key_id=admin-root error_code=shared_state_unavailable
+2026/12/12 13:27:29 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedAdminStateAcrossReplicas (0.85s)
+=== RUN   TestSharedAdminStateRefreshDoesNotUndoNewerChange
+2026/12/12 13:27:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:29 INFO request request_id=req-4b546af8a3e914fc method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:29 gateway: admin set node n1 to draining
+2026/12/12 13:27:29 INFO request request_id=req-397add6344bdbd7c method=POST route=admin path=/v1/admin/nodes/state status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestSharedAdminStateRefreshDoesNotUndoNewerChange (0.02s)
+=== RUN   TestSharedKeysUsageAndQuota
+2026/12/12 13:27:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:29 INFO request request_id=req-8a576f682578259e method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:29 INFO request request_id=req-d8018372c2e2bfdc method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:29 INFO request request_id=req-fd315f7b03c4a810 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:29 INFO request request_id=req-8dfdebfd94fc86b8 method=GET route=account path=/v1/usage status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k311114d800
+2026/12/12 13:27:29 INFO request request_id=req-9d6bbe48778ed1e7 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=7 client_ip=127.0.0.1 key_id=k311114d800 job_id=job-e66d21c101c5d9f6 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:29 INFO request request_id=req-059db0165ad67269 method=GET route=account path=/v1/usage status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k311114d800
+2026/12/12 13:27:29 WARN request request_id=req-01ad8067758d2a7e method=POST route=inference path=/v1/chat/completions status=429 duration_ms=1 client_ip=127.0.0.1 key_id=k311114d800 error_code=quota_exceeded
+2026/12/12 13:27:29 INFO request request_id=req-43fec2f1637b8d84 method=GET route=account path=/v1/usage status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k311114d800
+2026/12/12 13:27:29 INFO request request_id=req-b377ac5c9cf07e16 method=GET route=admin path=/v1/admin/keys status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:29 INFO request request_id=req-626c556152f11f8f method=DELETE route=admin path=/v1/admin/keys/k311114d800 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:29 WARN request request_id=req-88d2525ba0bb70e2 method=GET route=account path=/v1/usage status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/12 13:27:29 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedKeysUsageAndQuota (0.04s)
+=== RUN   TestSharedRateLimitAcrossReplicas
+2026/12/12 13:27:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:30 INFO request request_id=req-4d9ca6d55f7ebfd3 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=4 client_ip=127.0.0.1
+2026/12/12 13:27:30 INFO request request_id=req-c8b2404a31f2c35a method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:30 INFO request request_id=req-59994f86c1e23bff method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:30 INFO request request_id=req-9c868fa20c953fb6 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=8 client_ip=127.0.0.1 key_id=k324a5bfea5 job_id=job-518da7342cb8743c model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:30 INFO request request_id=req-3409c59dcee80024 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=8 client_ip=127.0.0.1 key_id=k324a5bfea5 job_id=job-cbd65e3ac33095c7 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:30 WARN request request_id=req-3bca1ce4f84a2e81 method=POST route=inference path=/v1/chat/completions status=429 duration_ms=2 client_ip=127.0.0.1 key_id=k324a5bfea5 error_code=rate_limit_exceeded
+2026/12/12 13:27:30 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+2026/12/12 13:27:30 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedRateLimitAcrossReplicas (0.04s)
+=== RUN   TestSharedBucketRefillUsesRedisClock
+--- PASS: TestSharedBucketRefillUsesRedisClock (0.01s)
+=== RUN   TestSharedOutageFailsSafe
+2026/12/12 13:27:30 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:30 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:30 INFO request request_id=req-493955f1b4f004a4 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=3 client_ip=127.0.0.1
+2026/12/12 13:27:30 INFO request request_id=req-cbecb825aec4a63b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+redis: 2026/12/12 13:27:30 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:37341: connect: connection refused
+redis: 2026/12/12 13:27:30 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+2026/12/12 13:27:30 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:41441: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:30 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+2026/12/12 13:27:30 gateway: shared key lookup failed (dial tcp 127.0.0.1:41441: connect: connection refused)
+2026/12/12 13:27:30 WARN request request_id=req-e622f69b8ad259b8 method=POST route=inference path=/v1/chat/completions status=401 duration_ms=810 client_ip=127.0.0.1 error_code=unauthenticated
+redis: 2026/12/12 13:27:31 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+2026/12/12 13:27:31 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:41441: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:31 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+2026/12/12 13:27:31 gateway: shared key list failed (dial tcp 127.0.0.1:41441: connect: connection refused)
+2026/12/12 13:27:31 INFO request request_id=req-0854bf6095c20be6 method=GET route=admin path=/v1/admin/keys status=200 duration_ms=808 client_ip=127.0.0.1 key_id=admin-root
+redis: 2026/12/12 13:27:32 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+2026/12/12 13:27:32 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:41441: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:32 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+2026/12/12 13:27:32 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:41441: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:32 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+2026/12/12 13:27:32 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:41441: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:33 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+2026/12/12 13:27:33 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:41441: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:33 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+2026/12/12 13:27:33 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:41441: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:34 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+2026/12/12 13:27:34 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:41441: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:34 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+redis: 2026/12/12 13:27:34 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+--- PASS: TestSharedOutageFailsSafe (4.97s)
+=== RUN   TestSharedImportsLocalStateFile
+2026/12/12 13:27:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:35 INFO request request_id=req-e423b6df79b4e81c method=GET route=account path=/v1/usage status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ka19ed68946
+--- PASS: TestSharedImportsLocalStateFile (0.01s)
+=== RUN   TestSharedRegistryAcrossReplicas
+2026/12/12 13:27:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:35 INFO request request_id=req-e4081f3b77872ab6 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=3 client_ip=127.0.0.1
+2026/12/12 13:27:35 INFO request request_id=req-910a44d4910bbbe5 method=POST route=nodes path=/v1/nodes/heartbeat status=200 duration_ms=5 client_ip=127.0.0.1
+2026/12/12 13:27:35 INFO request request_id=req-a98c9657e1d6c62d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:35 INFO request request_id=req-aea382fcb72feee4 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=7 client_ip=127.0.0.1 key_id=k0ad7500393 job_id=job-11b8fddbff3fc264 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:35 INFO request request_id=req-fc8d82134e0a42b3 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:35 WARN request request_id=req-fe3cc9cc2fcba7f6 method=POST route=nodes path=/v1/nodes/heartbeat status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/12 13:27:35 INFO request request_id=req-2d56f559b60e830f method=POST route=nodes path=/v1/nodes/heartbeat status=200 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:35 WARN request request_id=req-2a1d25f5932e865d method=DELETE route=nodes path=/v1/nodes/459c19674ef28d43 status=401 duration_ms=1 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/12 13:27:35 INFO request request_id=req-6a5b40f2c252826e method=DELETE route=nodes path=/v1/nodes/459c19674ef28d43 status=200 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:35 WARN request request_id=req-9c3f075f412f6487 method=POST route=nodes path=/v1/nodes/heartbeat status=401 duration_ms=1 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/12 13:27:35 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedRegistryAcrossReplicas (0.05s)
+=== RUN   TestSharedRegistryOutageFailsClosed
+2026/12/12 13:27:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:35 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:35 INFO request request_id=req-e48e587bc3415bee method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+redis: 2026/12/12 13:27:35 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:41441: connect: connection refused
+redis: 2026/12/12 13:27:35 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+2026/12/12 13:27:35 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:32789: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:35 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+2026/12/12 13:27:35 gateway: shared state unavailable (dial tcp 127.0.0.1:32789: connect: connection refused)
+2026/12/12 13:27:35 ERROR request request_id=req-44be5cb234b89e5d method=POST route=nodes path=/v1/nodes/register status=503 duration_ms=810 client_ip=127.0.0.1 error_code=shared_state_unavailable
+redis: 2026/12/12 13:27:36 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+2026/12/12 13:27:36 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:32789: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:36 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+2026/12/12 13:27:36 gateway: shared state unavailable (dial tcp 127.0.0.1:32789: connect: connection refused)
+2026/12/12 13:27:36 ERROR request request_id=req-4f16d7a800436cc3 method=POST route=nodes path=/v1/nodes/heartbeat status=503 duration_ms=807 client_ip=127.0.0.1 error_code=shared_state_unavailable
+redis: 2026/12/12 13:27:37 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+2026/12/12 13:27:37 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:32789: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:37 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+2026/12/12 13:27:37 gateway: shared state unavailable (dial tcp 127.0.0.1:32789: connect: connection refused)
+2026/12/12 13:27:37 ERROR request request_id=req-5d4c033af7e9cabf method=DELETE route=nodes path=/v1/nodes/whatever status=503 duration_ms=808 client_ip=127.0.0.1 error_code=shared_state_unavailable
+redis: 2026/12/12 13:27:37 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+2026/12/12 13:27:37 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:32789: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:38 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+2026/12/12 13:27:38 gateway: shared job status write failed (timeout); pausing job status writes for 5s
+2026/12/12 13:27:38 gateway: memory reservation renewal failed (redis: client is closed); it is freed after 30s
+2026/12/12 13:27:38 gateway: memory reservation renewal failed (redis: client is closed); it is freed after 30s
+2026/12/12 13:27:38 gateway: memory reservation renewal failed (redis: client is closed); it is freed after 30s
+redis: 2026/12/12 13:27:38 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+redis: 2026/12/12 13:27:38 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+redis: 2026/12/12 13:27:39 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+2026/12/12 13:27:39 gateway: shared usage write failed (timeout), recorded locally
+2026/12/12 13:27:39 INFO request request_id=req-74bac2de8871d330 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=1814 client_ip=127.0.0.1 key_id=admin-root job_id=job-8654c2b9df437fa5 model=m node=n1 tier=mid node_attempts=1
+redis: 2026/12/12 13:27:39 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+redis: 2026/12/12 13:27:39 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+2026/12/12 13:27:39 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedRegistryOutageFailsClosed (4.76s)
+=== RUN   TestSharedRegistryPruneUsesRedisClock
+2026/12/12 13:27:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:39 INFO request request_id=req-b9460ba91c41852b method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:39 INFO request request_id=req-96ae362860aef85c method=POST route=nodes path=/v1/nodes/heartbeat status=200 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:39 WARN request request_id=req-15bb9f7e37789fad method=POST route=nodes path=/v1/nodes/heartbeat status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+--- PASS: TestSharedRegistryPruneUsesRedisClock (0.02s)
+=== RUN   TestSharedRegistryRejectsTamperedRecords
+2026/12/12 13:27:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:39 gateway: skipped 3 invalid node record(s) in shared state
+2026/12/12 13:27:39 ERROR request request_id=req-f2086b9053b8da5d method=POST route=nodes path=/v1/nodes/register status=503 duration_ms=1 client_ip=127.0.0.1 error_code=registry_full
+--- PASS: TestSharedRegistryRejectsTamperedRecords (0.02s)
+=== RUN   TestSharedJobStatusAcrossReplicas
+2026/12/12 13:27:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:39 INFO request request_id=req-6c890c85374bee65 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:39 INFO request request_id=req-691c3fd9b0dde570 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:39 INFO request request_id=req-b909268e1f9f332f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:39 INFO request request_id=req-26ba0ad11ec1d249 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=14 client_ip=127.0.0.1 key_id=kfe530ed54b job_id=job-9b29542699f557d1 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:39 INFO request request_id=req-7d3d6b8d9227e65f method=GET route=jobs path=/v1/jobs/job-9b29542699f557d1 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kfe530ed54b
+2026/12/12 13:27:39 WARN request request_id=req-8ce2a04d2b637fde method=GET route=jobs path=/v1/jobs/job-9b29542699f557d1 status=404 duration_ms=1 client_ip=127.0.0.1 key_id=k0b5f6901ed error_code=not_found
+2026/12/12 13:27:39 INFO request request_id=req-eccf4204be262231 method=GET route=jobs path=/v1/jobs/job-9b29542699f557d1 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:39 WARN request request_id=req-9b7264ef93e41487 method=GET route=jobs path=/v1/jobs/job-unknown status=404 duration_ms=1 client_ip=127.0.0.1 key_id=kfe530ed54b error_code=not_found
+2026/12/12 13:27:39 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedJobStatusAcrossReplicas (0.04s)
+=== RUN   TestSharedConcurrencyAcrossReplicas
+2026/12/12 13:27:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:39 INFO request request_id=req-4cb369cb172a3eb9 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:39 INFO request request_id=req-66f5c191e316a970 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:39 INFO request request_id=req-6471b16a6fd097fd method=GET route=account path=/v1/usage status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k1279783028
+2026/12/12 13:27:39 WARN request request_id=req-6c5c611059bcf610 method=POST route=inference path=/v1/chat/completions status=429 duration_ms=4 client_ip=127.0.0.1 key_id=k1279783028 error_code=concurrency_limit model=m
+2026/12/12 13:27:39 INFO request request_id=req-7f46e6473452931f method=POST route=inference path=/v1/chat/completions status=200 duration_ms=15 client_ip=127.0.0.1 key_id=k1279783028 job_id=job-c03700a7f65e41e6 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:39 INFO request request_id=req-3e49659885da89ed method=POST route=inference path=/v1/chat/completions status=200 duration_ms=6 client_ip=127.0.0.1 key_id=k1279783028 job_id=job-c58ce843943f5148 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:39 INFO request request_id=req-afeac8f0ed0b288b method=POST route=inference path=/v1/chat/completions status=200 duration_ms=4 client_ip=127.0.0.1 key_id=admin-root job_id=job-4195a2402f2e5879 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:39 WARN request request_id=req-c9fc61359e024547 method=POST route=inference path=/v1/chat/completions status=429 duration_ms=3 client_ip=127.0.0.1 key_id=k1279783028 error_code=concurrency_limit model=m
+2026/12/12 13:27:39 INFO request request_id=req-53f4123b02ac4bee method=POST route=inference path=/v1/chat/completions status=200 duration_ms=7 client_ip=127.0.0.1 key_id=k1279783028 job_id=job-1ee02e402719f520 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:39 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+2026/12/12 13:27:39 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedConcurrencyAcrossReplicas (0.06s)
+=== RUN   TestSharedLeaseLimitsAndOutage
+redis: 2026/12/12 13:27:40 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32789: connect: connection refused
+redis: 2026/12/12 13:27:40 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:43991: connect: connection refused
+--- PASS: TestSharedLeaseLimitsAndOutage (0.41s)
+=== RUN   TestSharedAdminJobList
+2026/12/12 13:27:40 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:40 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:40 INFO request request_id=req-04ad12232f5c1a19 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:40 INFO request request_id=req-6cdc607b79aa6687 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=3 client_ip=127.0.0.1
+2026/12/12 13:27:40 INFO request request_id=req-87d812d81c4ad1a7 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:40 INFO request request_id=req-5c9575a92e3b2014 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=7 client_ip=127.0.0.1 key_id=k1dc4981998 job_id=job-eeeb1c6080a3135d model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:40 INFO request request_id=req-73ff30241da9a54e method=POST route=inference path=/v1/chat/completions status=200 duration_ms=8 client_ip=127.0.0.1 key_id=k1dc4981998 job_id=job-89388489ddf438e6 model=m node=n2 tier=mid node_attempts=1
+2026/12/12 13:27:40 INFO request request_id=req-3bcfa5b2d126f217 method=GET route=admin path=/v1/admin/jobs status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:40 WARN request request_id=req-bc26199e11e50267 method=GET route=admin path=/v1/admin/jobs status=403 duration_ms=1 client_ip=127.0.0.1 key_id=k1dc4981998 error_code=forbidden
+2026/12/12 13:27:40 INFO request request_id=req-a53786b2d0099845 method=GET route=admin path=/v1/admin/jobs status=200 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:40 WARN request request_id=req-160fd0f8e867056f method=GET route=admin path=/v1/admin/jobs status=403 duration_ms=1 client_ip=127.0.0.1 key_id=k1dc4981998 error_code=forbidden
+2026/12/12 13:27:40 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+2026/12/12 13:27:40 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedAdminJobList (0.05s)
+=== RUN   TestSharedAdminHistory
+2026/12/12 13:27:40 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:40 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:40 INFO request request_id=req-aca552c4410aa2c1 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:40 INFO request request_id=req-171079b6dcc563c3 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=1 client_ip=127.0.0.1
+2026/12/12 13:27:40 INFO request request_id=req-9a29c677c4ec6446 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:40 INFO request request_id=req-9ec740b0a6320107 method=POST route=admin path=/v1/admin/rebalance status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:40 WARN request request_id=req-fc981a616e12903e method=GET route=admin path=/v1/admin/keys status=401 duration_ms=1 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/12 13:27:40 INFO request request_id=req-68ad8a3676a3ec15 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=6 client_ip=127.0.0.1 key_id=k77e36ff0b9 job_id=job-1407282c097d3ee0 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:40 INFO request request_id=req-2e2ed0d42f030e15 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=6 client_ip=127.0.0.1 key_id=k77e36ff0b9 job_id=job-797da027c90b65b5 model=m node=n2 tier=mid node_attempts=1
+2026/12/12 13:27:40 INFO request request_id=req-129dc7e6b6de8bd7 method=GET route=admin path=/v1/admin/audit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:40 INFO request request_id=req-006dc629f6df4ec9 method=GET route=admin path=/v1/admin/usage/history status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:40 INFO request request_id=req-d137f3e914bdba39 method=GET route=admin path=/v1/admin/usage/history status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:40 INFO request request_id=req-bf3fa38773c30ce8 method=GET route=admin path=/v1/admin/usage/history status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+redis: 2026/12/12 13:27:40 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32969: connect: connection refused
+2026/12/12 13:27:40 gateway: shared rate limit unavailable (dial tcp 127.0.0.1:32969: connect: connection refused), using local limiter
+redis: 2026/12/12 13:27:41 pool.go:770: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:32969: connect: connection refused
+2026/12/12 13:27:41 gateway: audit read failed (dial tcp 127.0.0.1:32969: connect: connection refused); the admin page shows this replica only until Redis answers
+2026/12/12 13:27:41 INFO request request_id=req-f8ef0e63d954bb27 method=GET route=admin path=/v1/admin/audit status=200 duration_ms=807 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestSharedAdminHistory (0.87s)
+=== RUN   TestTrustSharedRegistry
+2026/12/12 13:27:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:41 INFO request request_id=req-728cad820a1c7c5a method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=2 client_ip=127.0.0.1
+2026/12/12 13:27:41 INFO request request_id=req-4998949a647c3677 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:41 ERROR request request_id=req-e272c8dc9e51204d method=POST route=inference path=/v1/chat/completions status=503 duration_ms=3 client_ip=127.0.0.1 key_id=ke177db1817 error_code=no_eligible_node model=m
+2026/12/12 13:27:41 gateway: node trust changed: node_id=6eaa7e560d3787e8 name="n1" from=public to=trusted by=admin-root
+2026/12/12 13:27:41 INFO request request_id=req-06d72b01f67d6096 method=POST route=admin path=/v1/admin/nodes/6eaa7e560d3787e8/trust status=200 duration_ms=3 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:41 INFO request request_id=req-56d61c053ef41d2c method=POST route=inference path=/v1/chat/completions status=200 duration_ms=6 client_ip=127.0.0.1 key_id=ke177db1817 job_id=job-d762dcd6354efd6a model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:27:41 INFO request request_id=req-e2424595a7007cca method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=1 client_ip=127.0.0.1
+2026/12/12 13:27:41 ERROR request request_id=req-9ae6a5e0c473934d method=POST route=inference path=/v1/chat/completions status=503 duration_ms=2 client_ip=127.0.0.1 key_id=ke177db1817 error_code=no_eligible_node model=m
+2026/12/12 13:27:41 gateway: skipped 1 invalid node record(s) in shared state
+2026/12/12 13:27:41 INFO request request_id=req-fa128ff15e2541c0 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:41 INFO request request_id=req-d64d809c846fc5ce method=GET route=admin path=/v1/admin/keys status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:41 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestTrustSharedRegistry (0.04s)
+=== RUN   TestTrustDecodeSharedNode
+--- PASS: TestTrustDecodeSharedNode (0.00s)
+=== RUN   TestUploadSessionHTTPLifecycle
+2026/12/12 13:27:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:41 INFO request request_id=req-ae3ec5b01e88d7b5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:41 INFO request request_id=req-26d36dd8637dd37e method=POST route=files path=/v1/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 INFO request request_id=req-41adf94c9abe0ce4 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:41 WARN request request_id=req-e0fc995a283822da method=GET route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kc20c3c1f98 error_code=not_found
+2026/12/12 13:27:41 WARN request request_id=req-6123dd1d22d97f86 method=PUT route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/parts/1 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kc20c3c1f98 error_code=not_found
+2026/12/12 13:27:41 WARN request request_id=req-de2562c1ad15321c method=POST route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/complete status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kc20c3c1f98 error_code=not_found
+2026/12/12 13:27:41 WARN request request_id=req-31222427543ffc4a method=DELETE route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kc20c3c1f98 error_code=not_found
+2026/12/12 13:27:41 WARN request request_id=req-66723b9fc48679a0 method=GET route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43 status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/12 13:27:41 WARN request request_id=req-11859eb9f11c722e method=PUT route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/parts/1 status=413 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35 error_code=too_large
+2026/12/12 13:27:41 WARN request request_id=req-551e01ac62446021 method=PUT route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/parts/1 status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35 error_code=invalid_request
+2026/12/12 13:27:41 WARN request request_id=req-6737257aa1ee75bf method=PUT route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/parts/1 status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35 error_code=invalid_request
+2026/12/12 13:27:41 WARN request request_id=req-2348b4b3175c766a method=PUT route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/parts/1 status=422 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35 error_code=checksum_mismatch
+2026/12/12 13:27:41 WARN request request_id=req-cc06970ce2dc70a8 method=PUT route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/parts/4 status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35 error_code=invalid_request
+2026/12/12 13:27:41 INFO request request_id=req-98c875940a8e1822 method=PUT route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/parts/3 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 INFO request request_id=req-e3692d1479ee3fca method=PUT route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/parts/1 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 WARN request request_id=req-917c518f30804f09 method=POST route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/complete status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35 error_code=upload_incomplete
+2026/12/12 13:27:41 INFO request request_id=req-738df82106517354 method=PUT route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/parts/2 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 WARN request request_id=req-38e1b1c3c2a716e7 method=PUT route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/parts/2 status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35 error_code=conflict
+2026/12/12 13:27:41 INFO request request_id=req-02179451deef282e method=POST route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/complete status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 INFO request request_id=req-52e960ba4b9ebbcc method=POST route=files path=/v1/uploads/6453d988a11865c455e5eb02047aaf43/complete status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 INFO request request_id=req-c204c1e435ee35a9 method=GET route=files path=/v1/files/b626db01444bbfd46d7c18b328f8b727/content status=206 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 INFO request request_id=req-6291426b89a0214e method=GET route=files path=/v1/files/b626db01444bbfd46d7c18b328f8b727/content status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 INFO request request_id=req-fee4e71dc3dd9e21 method=GET route=files path=/v1/files/b626db01444bbfd46d7c18b328f8b727/content status=304 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 WARN request request_id=req-ac1ea94bb9af56fa method=GET route=files path=/v1/files/b626db01444bbfd46d7c18b328f8b727/content status=416 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 INFO request request_id=req-63bf099a27b71d1d method=HEAD route=files path=/v1/files/b626db01444bbfd46d7c18b328f8b727/content status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 WARN request request_id=req-b1d92d1838fce4fa method=GET route=files path=/v1/files/b626db01444bbfd46d7c18b328f8b727/content status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kc20c3c1f98 error_code=not_found
+2026/12/12 13:27:41 INFO request request_id=req-62a1f2dd38e938db method=POST route=files path=/v1/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 INFO request request_id=req-d72f76a94dac24b9 method=DELETE route=files path=/v1/uploads/64f49648a84eae19838174d820421d2f status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35
+2026/12/12 13:27:41 WARN request request_id=req-e1b98263b7ee33e6 method=GET route=files path=/v1/uploads/64f49648a84eae19838174d820421d2f status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k7581af4a35 error_code=not_found
+--- PASS: TestUploadSessionHTTPLifecycle (0.03s)
+=== RUN   TestUploadSessionHTTPRefusals
+2026/12/12 13:27:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:41 INFO request request_id=req-0c9d2d29f6f4d22d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:41 WARN request request_id=req-4faec9de2ec30cb2 method=POST route=files path=/v1/uploads status=415 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=unsupported_media_type
+2026/12/12 13:27:41 WARN request request_id=req-6eb4ab3f1e07405d method=POST route=files path=/v1/uploads status=415 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=unsupported_media_type
+2026/12/12 13:27:41 WARN request request_id=req-69002a2490b8929e method=POST route=files path=/v1/uploads status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=invalid_request
+2026/12/12 13:27:41 WARN request request_id=req-f2d51fee96566809 method=POST route=files path=/v1/uploads status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=invalid_request
+2026/12/12 13:27:41 WARN request request_id=req-324f14c122b0ec43 method=POST route=files path=/v1/uploads status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=invalid_request
+2026/12/12 13:27:41 WARN request request_id=req-b568334893908b61 method=POST route=files path=/v1/uploads status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=invalid_request
+2026/12/12 13:27:41 WARN request request_id=req-64bf2109bb403c4a method=POST route=files path=/v1/uploads status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=invalid_request
+2026/12/12 13:27:41 WARN request request_id=req-1f9391aa9f7e4d35 method=POST route=files path=/v1/uploads status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=invalid_request
+2026/12/12 13:27:41 WARN request request_id=req-31b145657fedfbbc method=POST route=files path=/v1/uploads status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=invalid_request
+2026/12/12 13:27:41 WARN request request_id=req-d9a43eeaa2ade930 method=POST route=files path=/v1/uploads status=413 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=too_large
+2026/12/12 13:27:41 INFO request request_id=req-a7866cb67d42735e method=POST route=files path=/v1/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277
+2026/12/12 13:27:41 INFO request request_id=req-e07fddeb8949ed6a method=POST route=files path=/v1/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277
+2026/12/12 13:27:41 WARN request request_id=req-117fc20a02cd63b9 method=POST route=files path=/v1/uploads status=429 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=quota_exceeded
+2026/12/12 13:27:41 INFO request request_id=req-bd783aad4947aa2a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:41 INFO request request_id=req-7d5db4aacd45ce00 method=POST route=files path=/v1/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k8585a56217
+2026/12/12 13:27:41 INFO request request_id=req-f1dbcd412f42ce94 method=PUT route=files path=/v1/uploads/d26eda7831328d2969b390b63aef9853/parts/1 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k8585a56217
+2026/12/12 13:27:41 uploads: session d26eda7831328d2969b390b63aef9853 rejected at completion (unsupported_media_type: "file type not allowed: content looks like application/octet-stream, not .txt")
+2026/12/12 13:27:41 WARN request request_id=req-72f850ca062cb9b2 method=POST route=files path=/v1/uploads/d26eda7831328d2969b390b63aef9853/complete status=415 duration_ms=1 client_ip=127.0.0.1 key_id=k8585a56217 error_code=unsupported_media_type
+2026/12/12 13:27:41 files: upload by key k8585a56217 refused: "file type not allowed: extension \".html\" is not allowed"
+2026/12/12 13:27:41 WARN request request_id=req-ff3b267c6c7dc76f method=POST route=files path=/v1/files status=415 duration_ms=0 client_ip=127.0.0.1 key_id=k8585a56217 error_code=unsupported_media_type
+2026/12/12 13:27:41 WARN request request_id=req-36487a016ec81198 method=PATCH route=files path=/v1/uploads status=405 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=method_not_allowed
+2026/12/12 13:27:41 WARN request request_id=req-a802c2bd1602c4ca method=GET route=files path=/v1/uploads/not-an-id status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k7227ac7277 error_code=not_found
+--- PASS: TestUploadSessionHTTPRefusals (0.02s)
+=== RUN   TestUploadOwnerQuotaCountsStoredFiles
+2026/12/12 13:27:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:41 INFO request request_id=req-cbc4503ec2f5de31 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:41 INFO request request_id=req-8d457dec3301fc9b method=POST route=files path=/v1/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-c0eb57b36dc05707 method=PUT route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/parts/1 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-da9632feb0b35562 method=PUT route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/parts/2 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-caaba7703f018f33 method=PUT route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/parts/3 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-e2bf90dd0adf7a78 method=PUT route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/parts/4 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-e27f6a80aa467b5d method=PUT route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/parts/5 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-e3edd53b61078785 method=PUT route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/parts/6 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-41348864ea5de617 method=PUT route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/parts/7 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-dca09a5c2b69b155 method=PUT route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/parts/8 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-c4f264637eac57bc method=PUT route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/parts/9 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-2182656909c3b69e method=PUT route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/parts/10 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-d7d61469b7b198bd method=PUT route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/parts/11 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 INFO request request_id=req-f4802796a6b1ed68 method=POST route=files path=/v1/uploads/aa254285d9ea9898ac12b1b7b1e715da/complete status=200 duration_ms=4 client_ip=127.0.0.1 key_id=k4c22ec082a
+2026/12/12 13:27:41 WARN request request_id=req-c6e6b92f56d4d32b method=POST route=files path=/v1/uploads status=429 duration_ms=0 client_ip=127.0.0.1 key_id=k4c22ec082a error_code=quota_exceeded
+--- PASS: TestUploadOwnerQuotaCountsStoredFiles (0.04s)
+=== RUN   TestUploadQuarantineAndScan
+2026/12/12 13:27:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:41 INFO request request_id=req-0d6c774da0ea5f8f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:41 INFO request request_id=req-348e8a1ca1fbb75f method=POST route=files path=/v1/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k74d1ebd1ac
+2026/12/12 13:27:41 INFO request request_id=req-2f50695c8e003d15 method=PUT route=files path=/v1/uploads/6da0be204a25b8fd09484a4e9dc50ab6/parts/1 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k74d1ebd1ac
+2026/12/12 13:27:41 INFO request request_id=req-02e2966c0ec14461 method=POST route=files path=/v1/uploads/6da0be204a25b8fd09484a4e9dc50ab6/complete status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k74d1ebd1ac
+2026/12/12 13:27:41 INFO request request_id=req-42e69b17d5840db1 method=GET route=files path=/v1/files/a601d767e3bbb0e48b324bcc8210d708 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k74d1ebd1ac
+2026/12/12 13:27:41 INFO request request_id=req-403eb3f21efa7937 method=GET route=files path=/v1/files/a601d767e3bbb0e48b324bcc8210d708/content status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k74d1ebd1ac
+2026/12/12 13:27:41 INFO request request_id=req-fa2c74d559dd24ad method=POST route=files path=/v1/uploads status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k74d1ebd1ac
+2026/12/12 13:27:41 INFO request request_id=req-c589312fdd26094c method=PUT route=files path=/v1/uploads/939c8553e7b387da86fa4118191fec32/parts/1 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k74d1ebd1ac
+2026/12/12 13:27:41 INFO request request_id=req-2202e7e4b642fdf4 method=POST route=files path=/v1/uploads/939c8553e7b387da86fa4118191fec32/complete status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k74d1ebd1ac
+2026/12/12 13:27:41 uploads: file 8488be2911f5095992fa1199a7d669d6 rejected by malware scan (signature "Eicar-Test-Signature"); content deleted
+2026/12/12 13:27:41 INFO request request_id=req-a9a1ed4d0451ced9 method=GET route=files path=/v1/files/8488be2911f5095992fa1199a7d669d6 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k74d1ebd1ac
+2026/12/12 13:27:41 WARN request request_id=req-3f407644250222d9 method=GET route=files path=/v1/files/8488be2911f5095992fa1199a7d669d6/content status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k74d1ebd1ac error_code=attachment_not_ready
+2026/12/12 13:27:41 INFO request request_id=req-da052541ffb82a67 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 13:27:41 WARN request request_id=req-0d8f700bb1b37aaa method=POST route=inference path=/v1/chat/completions status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k74d1ebd1ac error_code=attachment_not_ready job_id=job-956942fc1f7e83f7 model=m
+--- PASS: TestUploadQuarantineAndScan (0.02s)
+=== RUN   TestUploadScannerDownKeepsQuarantine
+2026/12/12 13:27:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:27:41 INFO request request_id=req-639a833a1893dd89 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:27:41 INFO request request_id=req-8d986c0810f6d65b method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k6a30c33832
+2026/12/12 13:27:41 uploads: scan of file e2702bfdb44439b08f0f7a9b8fdfe697 failed; it stays quarantined
+2026/12/12 13:27:41 INFO request request_id=req-180ffde9362a1b5b method=GET route=files path=/v1/files/e2702bfdb44439b08f0f7a9b8fdfe697 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6a30c33832
+2026/12/12 13:27:41 WARN request request_id=req-59d49555b5fb3b9c method=GET route=files path=/v1/files/e2702bfdb44439b08f0f7a9b8fdfe697/content status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k6a30c33832 error_code=attachment_not_ready
+--- PASS: TestUploadScannerDownKeepsQuarantine (0.01s)
+=== RUN   TestUploadConfigValidation
+--- PASS: TestUploadConfigValidation (0.00s)
+=== RUN   FuzzDecodeSharedNode
+=== RUN   FuzzDecodeSharedNode/seed#0
+=== RUN   FuzzDecodeSharedNode/seed#1
+=== RUN   FuzzDecodeSharedNode/seed#2
+=== RUN   FuzzDecodeSharedNode/seed#3
+--- PASS: FuzzDecodeSharedNode (0.00s)
+    --- PASS: FuzzDecodeSharedNode/seed#0 (0.00s)
+    --- PASS: FuzzDecodeSharedNode/seed#1 (0.00s)
+    --- PASS: FuzzDecodeSharedNode/seed#2 (0.00s)
+    --- PASS: FuzzDecodeSharedNode/seed#3 (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	26.046s

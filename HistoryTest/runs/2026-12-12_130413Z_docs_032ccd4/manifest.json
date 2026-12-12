@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c34821bace611349d492f5ec44e2e0da1161c60e3986dd42bdeea6ac9d9d71a1",
+   "size": 1449
+  },
+  "command.txt": {
+   "sha256": "b360525df4eb7eec5600923471921707b921389d5e0fb5814e71e7b756542d95",
+   "size": 96
+  },
+  "environment.md": {
+   "sha256": "93dd02f068c34d3977adf4244d7e8b5d9601d2e4ea420857ff5ad7ab86509b66",
+   "size": 165
+  },
+  "logs/output.log": {
+   "sha256": "ea1b2a18d73814f3f8b03ca63571e752962042dc8aee8b54fcbea5f501357e5d",
+   "size": 409
+  },
+  "results/summary.txt": {
+   "sha256": "3b8a07aecfa30e66ab7ddf9641cd7fee0c88f7099f2ac9976ea1b49fd9fb158d",
+   "size": 281
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ab06e0ba06e090f2dda0afa14392c8509ad8941034114ec6499d3404f9bd29d3",
+  "run_id": "2026-12-12_130229Z_node_032ccd4"
+ },
+ "run": {
+  "area": "docs",
+  "branch_or_pr": "claude/project-thread-3srx2a",
+  "collected_utc": "",
+  "commit": "032ccd464c69b4b447aa27680e3afe8d55eaa31a",
+  "count_unit": "",
+  "date_utc": "2026-12-12T13:04:13Z",
+  "dirty": false,
+  "duration_s": 6.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_130413Z_docs_032ccd4",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PC: API docs check, after PR 722",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

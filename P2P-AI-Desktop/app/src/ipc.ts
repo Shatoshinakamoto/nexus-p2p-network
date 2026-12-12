@@ -108,7 +108,11 @@ export interface ServiceStats {
   bytes_up: number; bytes_down: number; gateways_seen: number; gateways: ServiceGateway[];
 }
 /** Operator statistics; a service is null when the gateway does not run it. */
-export interface ReachOpStats { since: string; relay_offer: ServiceStats | null; rendezvous: ServiceStats | null }
+export interface ReachOpStats {
+  since: string; relay_offer: ServiceStats | null; rendezvous: ServiceStats | null;
+  /** PRC-B-38: GATEWAY_REACH_MODE (auto | public | off; empty from older gateways) and the setting names it turned off. */
+  mode: string; mode_off: string[];
+}
 export const reachOpStats = (dir: string) => call<ReachOpStats>("reach_op_stats", { dir });
 /** Lift a key's block or free a slot node's place (the peer id is checked again in Rust; admin key stays there). */
 export const slotAction = (dir: string, peerId: string, action: "unblock" | "release") =>
@@ -179,6 +183,8 @@ export interface AgentStatus {
 export interface ReachLink {
   gateway: string; path: string; direct: number; relayed: number; failed: number; bytes_up: number; bytes_down: number;
   rtt_ms: number | null; since: string; last_upgrade: ReachEvent | null;
+  /** PRC-B-38: the latest direct connection went to a LAN address (dialer net=lan). */
+  lan: boolean;
 }
 export interface ReachSetup {
   gateway_relay: string; gateway_rendezvous: string[]; reach_name: string; node_relays: string[]; node_rendezvous: string[]; image: string;

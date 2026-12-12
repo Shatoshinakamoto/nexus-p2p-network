@@ -455,6 +455,13 @@ func (h *Server) authorizeSubmit(w http.ResponseWriter, r *http.Request) {
 		h.renderPage(w, r, 403, pageData{Err: "Running a public gateway needs a passkey or an authenticator code. Add one to your account, then sign in again.", Email: email, Device: device}, a)
 		return
 	}
+	// SECURITY (PRC-B-31, docs/public-network.md section 5): "contribute" binds node keys to this account, and credits
+	// and reputation follow the binding, so it needs the same multi-factor sign-in (SP 800-63B AAL2, IA-2(1)).
+	if contains(a.scopes, ContributeScope) && !usedPasskey && acct.TOTP == "" {
+		h.S.audit("contribute_needs_mfa", "account", acct.ID, "ip", ip)
+		h.renderPage(w, r, 403, pageData{Err: "Contributing nodes needs a passkey or an authenticator code. Add one to your account, then sign in again.", Email: email, Device: device}, a)
+		return
+	}
 	// Offer a passkey after a password sign-in when the person ticked the box (and has room for one).
 	if !usedPasskey && r.PostForm.Get("add_passkey") == "1" && h.startAdd(w, r, a, acct, device) {
 		return

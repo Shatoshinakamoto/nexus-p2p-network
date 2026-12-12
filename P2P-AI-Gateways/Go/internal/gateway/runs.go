@@ -991,6 +991,15 @@ func (g *Gateway) runs(w http.ResponseWriter, r *http.Request, ip string) *apiEr
 				g.storeRunArtifact(out, art, zip, ArtifactInfo{Owner: key.ID, JobID: jobID, PeerID: peerID,
 					Filename: jobID + ".zip", TTL: time.Duration(g.Cfg.ExportTTLSec * float64(time.Second))})
 			}
+			if len(zip) > 0 {
+				// Slice D (docs/features/job-artifacts.md): every collected file is also its own artifact of
+				// this job, owned by the caller's key; the run answer carries id, sha256, bytes, download_url.
+				if res, err := g.registerJobOutputs(key.ID, jobID, "", peerID, "", runOutputsFromZip(zip)); err != nil {
+					log.Printf("run: job %s outputs not registered", jobID)
+				} else if len(res.Artifacts)+len(res.Skipped) > 0 {
+					out["outputs"] = res.Map()
+				}
+			}
 			// AU-2/AU-3: who ran what where, and the outcome. No argv, env, files or output.
 			log.Printf("run: job %s key %s peer %s status %v in %d ms", jobID, key.ID, name, ev["status"], time.Since(started).Milliseconds())
 			return ok(w, out)

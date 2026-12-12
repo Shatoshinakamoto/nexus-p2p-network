@@ -366,6 +366,9 @@ type nodeAttach struct {
 	// Guarded by mu. slotSem bounds the class measurements in flight (CWE-770).
 	slots   *orchBoard
 	slotSem chan struct{}
+	// ns is the shared-session layer (shared_node_sessions.go, GATEWAY_NODE_SESSIONS=shared), nil otherwise. Set once
+	// in UseSharedState before serving.
+	ns *nodeSessions
 }
 
 // peerRateFactor sets an attached peer's own request rate and burst: this many times the per-IP
@@ -445,6 +448,10 @@ func (a *nodeAttach) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		e := newErr(429, "rate limit exceeded", "rate_limit_exceeded")
 		e.retry = ra
 		sendErr(w, r, e)
+		return
+	}
+	// PRC-A-06 / PRC-B-01: a call for a hello or session another live replica holds goes there (shared_node_sessions.go).
+	if a.ns != nil && a.ns.maybeForward(w, r, ip) {
 		return
 	}
 	var e *apiErr
@@ -538,6 +545,16 @@ func (a *nodeAttach) hello(w http.ResponseWriter, r *http.Request, ip string) *a
 	pv, _ := b["protocol_version"].(float64)
 	pub, okPub := hexField(ident, "public_key_hex", ed25519.PublicKeySize)
 	cn, okCN := hexField(b, "client_nonce_hex", 32)
+	// PRC-B-54: a node that sends protocol_min/protocol_max is negotiated (node_enrol.go); one that sends only
+	// protocol_version must say 1, as before.
+	proto := 1
+	if _, hasR := b["protocol_min"]; hasR || b["protocol_max"] != nil {
+		var perr *apiErr
+		if proto, perr = negotiateNodeProtocol(b); perr != nil {
+			return perr
+		}
+		pv = float64(proto)
+	}
 	if ident == nil || pv != 1 || ident["key_algorithm"] != "ed25519" || !okPub || !okCN {
 		return newErr(400, "invalid hello", "invalid_request")
 	}
@@ -616,7 +633,10 @@ func (a *nodeAttach) hello(w http.ResponseWriter, r *http.Request, ip string) *a
 		return e
 	}
 	a.pending[pid] = &attachPending{cn: cn, sn: sn, pub: pub, at: now, open: open}
-	send(w, 200, Map{"gateway_id": a.g.Cfg.GatewayID, "server_nonce_hex": hex.EncodeToString(sn)}, nil)
+	if a.ns != nil {
+		a.ns.noteHello(pid) // the auth may land on another replica (shared_node_sessions.go)
+	}
+	send(w, 200, Map{"gateway_id": a.g.Cfg.GatewayID, "server_nonce_hex": hex.EncodeToString(sn), "protocol_version": proto}, nil)
 	return nil
 }
 
@@ -657,9 +677,16 @@ func (a *nodeAttach) auth(w http.ResponseWriter, r *http.Request, ip string) *ap
 		// still needs the run result bound when it arrives.
 		peer.runs, peer.probes, peer.probe = old.runs, old.probes, old.probe
 	}
+	oldHash := ""
+	if old := a.peers[pid]; old != nil {
+		oldHash = old.tokenHash
+	}
 	a.peers[pid] = peer
 	a.sessions[peer.tokenHash] = peer
 	a.mu.Unlock()
+	if a.ns != nil {
+		a.ns.noteSession(peer.tokenHash, oldHash, pid) // digest only (CWE-256)
+	}
 	a.g.fails.Success(ip)
 	log.Printf("node attach: peer %s authenticated from %s", pid, ip)
 	send(w, 200, Map{"session_token": token}, nil)
@@ -674,6 +701,9 @@ func (a *nodeAttach) prunePeersLocked(now time.Time) {
 		if len(p.jobs) == 0 && now.Sub(p.lastSeen) > stale {
 			delete(a.sessions, p.tokenHash)
 			delete(a.peers, id)
+			if a.ns != nil {
+				a.ns.forget(p.tokenHash)
+			}
 		}
 	}
 }
@@ -682,30 +712,35 @@ func (a *nodeAttach) prunePeersLocked(now time.Time) {
 // livePeer returns the peer ID of the request's session token, or "" when the request has none
 // or it is not a live session. It counts no failure: session() does that when a handler checks.
 func (a *nodeAttach) livePeer(r *http.Request) string {
-	tok := bearer(r)
-	if tok == "" {
+	digest := sessionDigest(r) // bearer token, or the digest of a forwarded call (shared_node_sessions.go)
+	if digest == "" {
 		return ""
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if p := a.sessions[sha256Hex([]byte(tok))]; p != nil {
+	if p := a.sessions[digest]; p != nil {
 		return p.peerID
 	}
 	return ""
 }
 
 func (a *nodeAttach) session(r *http.Request, ip string) (*attachedPeer, *apiErr) {
-	tok := bearer(r)
+	// SECURITY: a forwarded call carries the token's digest, signed by the forwarding replica (shared_node_sessions.go);
+	// the lookup is by digest either way, so no token ever needs to leave the replica that received it (CWE-522).
+	digest := sessionDigest(r)
 	a.mu.Lock()
-	p := a.sessions[sha256Hex([]byte(tok))]
-	if tok != "" && p != nil {
+	p := a.sessions[digest]
+	if digest != "" && p != nil {
 		// SECURITY: only an authenticated request counts as contact (CWE-306); the gateway's own clock is used.
 		p.lastContact = a.now()
 	}
 	a.mu.Unlock()
-	if tok == "" || p == nil {
+	if digest == "" || p == nil {
 		a.g.fails.Failure(ip)
 		return nil, newErr(401, "unauthenticated", "unauthenticated")
+	}
+	if a.ns != nil {
+		a.ns.touch(digest)
 	}
 	return p, nil
 }

@@ -27,8 +27,8 @@ package gateway
 //   - CWE-400 / CWE-770: at most maxContributors records and maxPendingCredits pending entries each (the newest
 //     entry absorbs the excess, which only delays it); file read capped at maxCreditsFileBytes.
 //   - CWE-636: an unreadable or invalid ledger file stops start-up; written atomically and owner-only (CWE-367,
-//     CWE-732). With GATEWAY_REDIS_URL credits are refused at start (the ledger is not shared across replicas yet,
-//     so a balance could be spent once per replica).
+//     CWE-732). With GATEWAY_REDIS_URL the ledger lives in Redis and every change is one optimistic transaction
+//     (credits_shared.go, PRC-B-32), so replicas share one balance and it cannot be spent once per replica (CWE-362).
 //   - CWE-359: a key sees only its own credits (/v1/usage); admins see all (/v1/admin/usage).
 //   - No money: there is no payout path, so no payment data is handled (design 6).
 //
@@ -98,6 +98,9 @@ type creditLedger struct {
 	recs    map[string]*contribRecord
 	dirty   bool
 	now     func() time.Time
+	// sh is the shared state when the ledger lives in Redis (GATEWAY_REDIS_URL, credits_shared.go, PRC-B-32); nil =
+	// this process's memory (and GATEWAY_CREDITS_FILE).
+	sh *SharedState
 }
 
 func newCreditLedger(holdDays float64, file string) *creditLedger {
@@ -137,26 +140,21 @@ func (l *creditLedger) served(key, node string, tokens int64) {
 	if tokens <= 0 || !contributorKeyRe.MatchString(key) {
 		return
 	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	r := l.recLocked(key)
-	if r == nil {
-		return
-	}
-	now := l.now().Unix()
-	l.matureLocked(r, now)
-	mk := MonthKey()
-	m := r.Months[mk]
-	if m == nil {
-		m = &contribMonth{}
-		r.Months[mk] = m
-		for len(r.Months) > 12 { // a year of served work per record (CWE-770)
-			delete(r.Months, oldestKey(r.Months))
+	l.update(key, true, []string{node}, func(r *contribRecord, now int64) {
+		l.matureLocked(r, now)
+		mk := MonthKey()
+		m := r.Months[mk]
+		if m == nil {
+			m = &contribMonth{}
+			r.Months[mk] = m
+			for len(r.Months) > 12 { // a year of served work per record (CWE-770)
+				delete(r.Months, oldestKey(r.Months))
+			}
 		}
-	}
-	m.Tokens += tokens
-	m.Requests++
-	l.addPendingLocked(r, node, tokens, now)
+		m.Tokens += tokens
+		m.Requests++
+		l.addPendingLocked(r, node, tokens, now)
+	})
 }
 
 // bonus adds tokens of P11-8 solved-run bonus (run_bonus.go) for work node did as pending credit of contributor key.
@@ -166,16 +164,32 @@ func (l *creditLedger) bonus(key, node string, tokens int64) {
 	if tokens <= 0 || !contributorKeyRe.MatchString(key) {
 		return
 	}
+	l.update(key, true, []string{node}, func(r *contribRecord, now int64) {
+		l.matureLocked(r, now)
+		r.Bonus += tokens
+		l.addPendingLocked(r, node, tokens, now)
+	})
+}
+
+// update runs fn on key's record under the ledger's lock, at the time now. Local mode: the record in memory (created
+// when create is set and there is room). Shared mode (GATEWAY_REDIS_URL, credits_shared.go): the record in Redis,
+// read and written back in one optimistic transaction, so every replica sees one balance (PRC-B-32, CWE-362); nodes
+// are the node names fn may add pending credit for (indexed so a strike finds the record). It reports whether fn ran.
+func (l *creditLedger) update(key string, create bool, nodes []string, fn func(r *contribRecord, now int64)) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	r := l.recLocked(key)
-	if r == nil {
-		return
+	if l.sh != nil {
+		return l.sharedUpdateLocked(key, create, nodes, fn)
 	}
-	now := l.now().Unix()
-	l.matureLocked(r, now)
-	r.Bonus += tokens
-	l.addPendingLocked(r, node, tokens, now)
+	r := l.recs[key]
+	if r == nil && create {
+		r = l.recLocked(key)
+	}
+	if r == nil {
+		return false
+	}
+	fn(r, l.now().Unix())
+	return true
 }
 
 // addPendingLocked appends tokens node earned as a pending credit of r. Caller holds l.mu.
@@ -205,10 +219,7 @@ func oldestKey[V any](m map[string]V) string {
 
 // void drops the pending credits node earned for anyone (a strike or quarantine of that node, design 5).
 func (l *creditLedger) void(node string) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	now := l.now().Unix()
-	for _, r := range l.recs {
+	voidFn := func(r *contribRecord, now int64) {
 		l.matureLocked(r, now)
 		keep := r.Pending[:0]
 		for _, p := range r.Pending {
@@ -221,39 +232,57 @@ func (l *creditLedger) void(node string) {
 		}
 		r.Pending = keep
 	}
+	if l.sharedOn() {
+		// Shared mode: only the records that hold pending credit of this node (the node index, credits_shared.go).
+		for _, key := range l.sharedKeysOfNode(node) {
+			l.update(key, false, nil, voidFn)
+		}
+		return
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := l.now().Unix()
+	for _, r := range l.recs {
+		voidFn(r, now)
+	}
 }
 
 // cover takes key's overage (tokens used this month above its cap) from its balance, as far as not taken already,
 // and reports whether the whole overage is covered with some balance left for the next request.
+// SECURITY: in shared mode a Redis error answers false, so the cap applies (fail closed, CWE-636).
 func (l *creditLedger) cover(key string, overage int64) bool {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	r := l.recs[key]
-	if r == nil {
-		return false
-	}
-	l.matureLocked(r, l.now().Unix())
-	mk := MonthKey()
-	if delta := overage - r.Charged[mk]; delta > 0 {
-		take := min(delta, r.Balance)
-		if take > 0 {
-			r.Balance -= take
-			r.Spent += take
-			r.Charged[mk] += take
-			l.dirty = true
-			for len(r.Charged) > maxChargedMonths {
-				delete(r.Charged, oldestKey(r.Charged))
+	covered := false
+	l.update(key, false, nil, func(r *contribRecord, now int64) {
+		l.matureLocked(r, now)
+		mk := MonthKey()
+		if delta := overage - r.Charged[mk]; delta > 0 {
+			take := min(delta, r.Balance)
+			if take > 0 {
+				r.Balance -= take
+				r.Spent += take
+				r.Charged[mk] += take
+				l.dirty = true
+				for len(r.Charged) > maxChargedMonths {
+					delete(r.Charged, oldestKey(r.Charged))
+				}
 			}
 		}
-	}
-	return r.Charged[mk] >= overage && r.Balance > 0
+		covered = r.Charged[mk] >= overage && r.Balance > 0
+	})
+	return covered
 }
 
 // view is key's credits for /v1/usage, or nil when it has none.
 func (l *creditLedger) view(key string) Map {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	r := l.recs[key]
+	var r *contribRecord
+	if l.sh != nil {
+		// Shared mode: a copy read from Redis; maturing it here changes only the copy (the next write matures it).
+		r = l.sharedGetLocked(key)
+	} else {
+		r = l.recs[key]
+	}
 	if r == nil {
 		return nil
 	}
@@ -329,7 +358,8 @@ func (g *Gateway) contributorOf(n *Node) string {
 	if !ok {
 		return ""
 	}
-	return appr.ContributorKey
+	// PRC-B-31: a node bound to a contributor account earns for that account (contributor_accounts.go).
+	return g.contribCreditKey(n.attachPeer, appr, g.attach.trustFor(appr))
 }
 
 // creditsView is key id's credits for the usage reports, or nil when credits are off or it has none.

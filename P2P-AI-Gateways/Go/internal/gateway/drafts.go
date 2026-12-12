@@ -461,8 +461,10 @@ func (g *Gateway) promoteDraft(w http.ResponseWriter, r *http.Request, k *APIKey
 				delete(p.SnapRefs, fe.FileID)
 			}
 		}
+		before := p.Files
 		p.Files = files
 		p.Version++
+		p.recordVersion(VersionSourceDraft, k.ID, before, time.Now().Unix())
 		meta = d
 		p.Drafts = append(p.Drafts[:i:i], p.Drafts[i+1:]...)
 		return nil

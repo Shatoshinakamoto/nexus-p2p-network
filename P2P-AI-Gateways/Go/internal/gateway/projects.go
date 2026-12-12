@@ -131,6 +131,8 @@ type Project struct {
 	Snapshots   []SnapshotMeta             `json:"snapshots"`
 	SnapRefs    map[string]int             `json:"snapshot_refs"` // file id -> snapshots that list it
 	Sessions    []ProjectSession           `json:"sessions"`
+	// Versions is the bounded workspace version history (versions.go, G5); nil for projects older than the feature.
+	Versions []VersionMeta `json:"versions,omitempty"`
 	// Drafts are the project's draft lines (drafts.go, ADR-035); their files are counted in SnapRefs.
 	Drafts []DraftMeta `json:"drafts,omitempty"`
 	// Flow holds the owner's flow settings (flow_api.go); nil means the safe defaults.

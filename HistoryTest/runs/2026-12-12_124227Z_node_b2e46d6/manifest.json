@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "45fa47e7048c6b35900915fd9cb249d03851ce668fa9d14a24c5ab277aac27d5",
+   "size": 1469
+  },
+  "command.txt": {
+   "sha256": "4ef35e4381c0a87902c04331c6d60605fec7544c5e84431a8add35f690470f12",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "d51a743d89078d73fa219a5a636bc623fe55dca952fdee11839f1b743f1bf67b",
+   "size": 165
+  },
+  "logs/output.log": {
+   "sha256": "dc66fea6cafe7b3d8cbac7160cb2ed778e8f47603405eb639074f851f68e3232",
+   "size": 3589
+  },
+  "results/summary.txt": {
+   "sha256": "b0f85eb63aea3ba284723d0558166a2126fdb45947cdd040f499ced6bfeee0c4",
+   "size": 242
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a95175e2f5e0da9682875f7cddd951f493221cdf116d9bd6ab9549cf35cbf9a5",
+  "run_id": "2026-12-12_124220Z_node_b2e46d6"
+ },
+ "run": {
+  "area": "node",
+  "branch_or_pr": "claude/project-thread-3srx2a",
+  "collected_utc": "",
+  "commit": "b2e46d62e282cdd8910283c94bd2b7192a3e3bc1",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T12:42:27Z",
+  "dirty": false,
+  "duration_s": 75.9,
+  "exit_code": 1,
+  "failed": 2,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_124227Z_node_b2e46d6",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "username": 2
+   }
+  },
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PC: go test, Go node",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

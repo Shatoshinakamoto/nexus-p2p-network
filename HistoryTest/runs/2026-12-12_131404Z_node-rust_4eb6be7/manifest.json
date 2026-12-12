@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8b48d8466055d2b89aeb045e2046614d8304ab70813e3cfb19a07ac1461a3fd0",
+   "size": 1352
+  },
+  "command.txt": {
+   "sha256": "b8311c9e3c5a7f8dfefbba565fbbfca3284b2730bf410c3d00170c9d3754998c",
+   "size": 152
+  },
+  "environment.md": {
+   "sha256": "218b6bf85d8d57bb42524b8531ca27acd876a921029fb90e557109acc0112a3a",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "f67d7a15a3e3271eefec786cd03ccb0f5a486f3003ffe06a7717a2a301eb8a99",
+   "size": 1415
+  },
+  "results/summary.txt": {
+   "sha256": "81e6885cc214bb1062b127fd3785c3cc70b063bb2e8dec9b60a68b126635ca32",
+   "size": 290
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3340221b252fc3e2c2920c885b629edb03aa5d809e6717b24668f351b401c889",
+  "run_id": "2026-12-12_131306Z_node-go_4eb6be7"
+ },
+ "run": {
+  "area": "node-rust",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "4eb6be7714552243a50953f14619e72c52d8c3be",
+  "count_unit": "",
+  "date_utc": "2026-12-12T13:14:04Z",
+  "dirty": false,
+  "duration_s": 19.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_131404Z_node-rust_4eb6be7",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Rust node cargo test: protocol range",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

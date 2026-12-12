@@ -85,3 +85,18 @@ environment:
   GATEWAY_CLUSTER_MERGE_AFTER: "900"    # 15 minutes small before merging
   GATEWAY_CLUSTER_MAX_SHARDS: "64"      # hard cap per pool/tier/trust class
 ```
+
+## Head driver (`GATEWAY_HEAD_DRIVER*`, PRC-B-21 / PRC-C-07)
+See [gateway head driver](../features/gateway-head-driver.md). Needs `GATEWAY_PLAN_KEY_FILE`.
+
+| Key | Type | Default | Allowed | Required | Description | Security impact / recommended |
+|---|---|---|---|---|---|---|
+| `GATEWAY_HEAD_DRIVER` | off\|on | off | off, on | no | start and supervise the head driver; route models with approved plans to it | opt-in (CM-7) |
+| `GATEWAY_HEAD_DRIVER_BIN` | path | none | clean absolute path, regular file, not group/world writable | when on | head binary | CWE-78: exec without shell |
+| `GATEWAY_HEAD_DRIVER_ALLOW` | comma list | none | exact absolute paths | when on | BIN must equal one entry | no globs or prefixes (CWE-426) |
+| `GATEWAY_HEAD_DRIVER_ARGS` | JSON array | none | up to 32 strings, 1024 bytes, no NUL | no | fixed argv (must include `--mode serve`; use `--prompt-format chatml`) | never built from requests |
+| `GATEWAY_HEAD_DRIVER_MAX_RESTARTS` | int | 3 | 0-10 | no | consecutive crashes before refusing | CWE-400 |
+| `GATEWAY_HEAD_DRIVER_COOLDOWN_S` | int | 60 | 1-3600 | no | refusal time after the cap | |
+| `GATEWAY_HEAD_DRIVER_TIMEOUT_S` | int | 300 | 5-1800 | no | per-request deadline, then the child is killed | |
+
+Admin route: `POST /v1/admin/head-driver/plans {plan_b64, trust?}` (trust: public default, trusted, private).

@@ -291,17 +291,16 @@ func (a *nodeAttach) receiveFile(w http.ResponseWriter, r *http.Request, ip stri
 		return e
 	}
 	g := a.g
-	tok := r.Header.Get("X-P2P-Grant")
+	gh, okGrant := grantDigest(r) // the token's digest; a forwarded call carries only that (shared_node_sessions.go)
 	sha := r.Header.Get("X-Content-SHA256")
 	wpath, perr := url.PathUnescape(r.Header.Get("X-P2P-Path"))
 	size := r.ContentLength
-	if !grantTokenRe.MatchString(tok) || !grantTokenRe.MatchString(sha) || g.uploads == nil {
+	if !okGrant || !grantTokenRe.MatchString(sha) || g.uploads == nil {
 		return newErr(400, "missing or malformed upload headers", "invalid_request")
 	}
 	if size < 0 {
 		return newErr(411, "Content-Length is required", "length_required")
 	}
-	gh := sha256Hex([]byte(tok))
 	a.wsync.mu.Lock()
 	gr := a.wsync.uploads[gh]
 	if gr == nil || gr.peerID != p.peerID || !time.Now().Before(gr.expires) || gr.attempts >= 2*gr.maxFiles+16 {
@@ -742,8 +741,10 @@ func (g *Gateway) commitDelta(pid, keyID string, cp *projectSync, out *deltaOutc
 		if err != nil {
 			return err
 		}
+		before := p.Files
 		p.Files = files
 		p.Version++
+		p.recordVersion(VersionSourceNodeSync, keyID, before, now)
 		removed = gone
 		return nil
 	})

@@ -591,6 +591,12 @@ func (a *nodeAttach) approve(b Map, adminID string) (Map, *apiErr) {
 		}
 		contributor = str
 	}
+	// PRC-B-31 (contributor_accounts.go): a node bound to a contributor account books credits to that account only;
+	// with GATEWAY_CONTRIBUTOR_ACCOUNTS=require a public-level node must be bound first.
+	contributor, ce := a.g.contribApproval(pid, contributor, a.trustFor(nodeApproval{Trust: trust}))
+	if ce != nil {
+		return nil, ce
+	}
 	terms := a.g.Cfg.ContributorTermsVersion
 	if terms != "" {
 		// SECURITY: the admin confirms which terms the contributor accepted; only the version in force is taken.

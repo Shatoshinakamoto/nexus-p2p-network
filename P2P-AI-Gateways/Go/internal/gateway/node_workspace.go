@@ -978,13 +978,13 @@ func (a *nodeAttach) fetchFile(w http.ResponseWriter, r *http.Request, ip string
 		return e
 	}
 	m := nodeFileRe.FindStringSubmatch(r.URL.Path)
-	tok := r.Header.Get("X-P2P-Grant")
-	if m == nil || !grantTokenRe.MatchString(tok) {
+	gh, okGrant := grantDigest(r) // the token's digest; a forwarded call carries only that (shared_node_sessions.go)
+	if m == nil || !okGrant {
 		return newErr(404, "not found", "not_found")
 	}
 	fid := m[1]
 	a.wsync.mu.Lock()
-	gr := a.wsync.grants[sha256Hex([]byte(tok))]
+	gr := a.wsync.grants[gh]
 	var ref syncRef
 	allowed := false
 	if gr != nil && gr.peerID == p.peerID && time.Now().Before(gr.expires) && gr.fetches < 3*len(gr.files)+16 {

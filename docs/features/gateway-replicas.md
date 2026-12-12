@@ -1,6 +1,6 @@
 # Design: several Go gateway replicas with attached nodes
 
-* **Status:** design 2026-11-08. **Phase 1 built 2026-11-23** (`shared_nodes.go`: shared approvals and signing-key check). **Phase 2 built 2026-11-23 as the replica relay** (`shared_relay.go`, `GATEWAY_REPLICA_RELAY`, section 3.1): users on any replica reach every attached node; each node still talks to one home replica. Stateless attachment (any replica answering any node call, option C below) is not built.
+* **Status:** design 2026-11-08. **Phase 1 built 2026-11-23** (`shared_nodes.go`: shared approvals and signing-key check). **Phase 2 built 2026-11-23 as the replica relay** (`shared_relay.go`, `GATEWAY_REPLICA_RELAY`, section 3.1): users on any replica reach every attached node; each node still talks to one home replica. Stateless attachment (any replica answering any node call, option C below) is not built. **2026-12-12 (PRC-A-06, PRC-B-01, PRC-B-16, PRC-B-41), all opt-in:** shared node sessions (`GATEWAY_NODE_SESSIONS=shared`, `shared_node_sessions.go`, section 3.2): any replica answers any node call by forwarding it to the session's replica, so the node port needs no source-IP affinity; shared GPU memory reservations for attached nodes (`GATEWAY_RELAY_SHARED_VRAM`, section 3.3); relayed jobs join the caller's trace (`GATEWAY_RELAY_TRACE_JOIN`, section 3.4). Option C step 2 (command queues and job events in Redis, no home replica at all) is still not built.
 * **Source:** `docs/MASTER-TODO.md` section 1 ("An attached node is held by one gateway replica only ... Design what happens with several gateway replicas", "Share node approvals across gateway replicas").
 
 ## 1. Overview
@@ -69,7 +69,53 @@ sequenceDiagram
 * **Failure handling.** No `acc` within 5 s: the home replica is gone or busy, and the request fails over to another node. No record within 20 s after that: the request fails (`the node's gateway replica stopped answering`). A user who leaves sets `P:relay:stop:<job>`; the home replica checks these once a second and cancels the job. A busy node or a full home replica answers as busy (`X-P2P-Node-Busy`), so the scheduler tries the next node without counting a fault.
 * **What a relayed node takes.** Chat (`/api/chat`, `/v1/chat/completions`, streamed or not). Embeddings, model info, model provisioning and unload commands, and the workspace tools stay with the home replica.
 
-**Phase 2 option C, stateless attachment (not built).**
+### 3.2 Option C step 1 as built: shared node sessions (2026-12-12, `GATEWAY_NODE_SESSIONS=shared`)
+
+The relay made users on any replica reach every node. Shared sessions do the same for the node side: a node's
+hello, auth, heartbeats, events, command results, foreman calls and workspace file calls may land on any replica.
+
+```mermaid
+sequenceDiagram
+  participant N as node
+  participant LB as round-robin load balancer
+  participant A as replica A (holder)
+  participant R as Redis
+  participant B as replica B
+  N->>LB: hello
+  LB->>A: hello (pending kept on A)
+  A->>R: SET P:nsess:hello:<peer> = A (60 s)
+  N->>LB: auth
+  LB->>B: auth
+  B->>R: GET P:nsess:hello:<peer> -> A, A alive?
+  B->>R: LPUSH P:nsess:q:<A> HMAC("ncall", A, call)
+  R->>A: BRPOP; A runs /v1/node/auth itself
+  A->>R: SET P:nsess:tok:<sha256(token)> = A.<peer>
+  A->>R: XADD P:relay:out:<B> signed acc/head/data/end
+  R->>B: XREAD; B answers the node
+```
+
+* **What is shared:** which replica holds each pending hello (`P:nsess:hello:<peer>`, 60 s), which replica holds each session (`P:nsess:tok:<sha256(token)>` = `<replica>.<peer>`, 30 min, refreshed at most once a minute on contact), and which replicas are alive (`P:nsess:live:<replica>`, 10 s, refreshed every 2 s; deleted on a clean stop).
+* **What stays on the holder:** the session itself, the command queue, the running jobs' channels, workspace grants, probes. A node call that lands elsewhere is forwarded through Redis (`P:nsess:q:<replica>`) and answered through the relay's signed answer stream, so the holder runs its normal handler with its normal checks.
+* **No secret goes to Redis:** the forwarding replica sends the SHA-256 digest of the session token and of the workspace grant token (`X-P2P-Grant`), which is how the holder already looks them up. The enrollment token is only read by hello, which is always answered locally.
+* **A holder that stops:** its liveness mark expires within 10 s (at once on a clean stop); the next node call on another replica is not forwarded and gets 401, so the node signs in again there, which becomes its home. Jobs that were running on the stopped replica fail and can be retried, as in the original design.
+* **Cost:** one Redis read (two for a non-local session) per node call that lands on a non-holder, plus the forward and the answer stream. Calls that land on the holder cost one in-memory lookup, as before.
+
+### 3.3 Shared GPU memory reservations for attached nodes (2026-12-12, `GATEWAY_RELAY_SHARED_VRAM`)
+
+With the switch on, an attached node's entry on its home replica and its relayed entries on the others take the same
+Redis memory reservations that HTTP-registered nodes take (`shared_sched.go`, `P:vram:<d>:<sha256("peer:<peer id>")>`):
+a model counts once per device, context memory adds up, and a request is admitted only if the total fits the device,
+deployment-wide. Without Redis each replica's own ledger still limits the node (fail safe, the same rule as for HTTP
+nodes).
+
+### 3.4 Relayed trace joining (2026-12-12, `GATEWAY_RELAY_TRACE_JOIN`)
+
+With the switch on, a relayed job's forward request carries the caller's W3C `traceparent` (its `node.attempt`
+span) inside the HMAC. The home replica starts a `relay.serve` SERVER span as its child and records `node.ack_wait`,
+`node.generate` and the `backend.*` spans under it, so one trace shows the whole path. The caller's sampling decision
+is kept. Client `traceparent` headers never reach this path. See [request-tracing.md](request-tracing.md).
+
+**Phase 2 option C step 2, home-less attachment (not built).**
 * `P:hello:<peer>`: pending hello nonces, 60 s TTL, deleted atomically on use (one-time, CWE-294).
 * `P:nodesess:<sha256(token)>`: peer id and expiry; only digests stored (CWE-256).
 * `P:nodepeer:<peer>`: capabilities, loaded models, last seen (Redis clock), like the HTTP registry.
@@ -126,13 +172,35 @@ Check: `GET /v1/status` (admin key) on any replica lists the other replicas' nod
 |---|---|---|---|---|---|
 | `GATEWAY_REPLICA_RELAY` | boolean | `false` | `true`, `1`, `yes`, `on` (anything else is off) | no | Turns the relay on. Needs `GATEWAY_REDIS_URL` and `GATEWAY_NODE_KEY_FILE` (start-up error otherwise). Secure value: on only when replicas share Redis over TLS (`rediss://`) with an ACL user; the relay key is only as safe as the node key file (owner-only, from a secrets manager). |
 
+**Scaling switches (2026-12-12), all off by default:**
+
+| Setting | Type | Default | Allowed | Required | Description and security impact |
+|---|---|---|---|---|---|
+| `GATEWAY_NODE_SESSIONS` | enum | `local` | `local`, `shared` | no | `shared`: any replica answers any node call (section 3.2). Needs `GATEWAY_REPLICA_RELAY`. Secure value: `shared` only with Redis over TLS and an ACL user; forwarded calls are HMAC-signed with the relay key, tokens cross as digests only. |
+| `GATEWAY_RELAY_SHARED_VRAM` | boolean | `false` | `true`, `1`, `yes`, `on` | no | Shared GPU memory reservations for attached nodes (section 3.3). Needs `GATEWAY_REPLICA_RELAY`. Turning it on lowers over-commit risk (CWE-770). |
+| `GATEWAY_RELAY_TRACE_JOIN` | boolean | `false` | `true`, `1`, `yes`, `on` | no | Relayed jobs join the caller's trace (section 3.4). Needs `GATEWAY_REPLICA_RELAY`; records only with `GATEWAY_TRACING=otlp`. Spans hold no prompt or answer (tracing.go allow-list). |
+| `GATEWAY_UPLOAD_SHARED` | boolean | `false` | as above | no | Shared upload storage, see [upload-sessions.md](upload-sessions.md) section 8. Needs `GATEWAY_REDIS_URL`. |
+
+```bash
+# Two or more replicas behind any load balancer on BOTH ports (no source-IP affinity needed on 8090):
+export GATEWAY_REDIS_URL='rediss://gateway:<password>@redis.internal:6380/0'
+export GATEWAY_NODE_KEY_FILE=/run/secrets/gateway-node.key   # the same file on every replica
+export GATEWAY_REPLICA_RELAY=true
+export GATEWAY_NODE_SESSIONS=shared
+export GATEWAY_RELAY_SHARED_VRAM=true
+export GATEWAY_RELAY_TRACE_JOIN=true                          # with GATEWAY_TRACING=otlp
+```
+Check: the log says `node sessions: shared through Redis (replica <id>)`; a node's log shows no repeated 401/re-auth
+while the load balancer alternates replicas.
+
 **Without the relay:** run one gateway replica for nodes (`deploy/gateway/compose.yml` as shipped). API replicas with `GATEWAY_NODE_LISTEN` empty reach only HTTP-registered nodes.
 
 ## 6. Limitations and known risks
 
 * Without the relay, attached nodes serve only requests that land on their replica.
-* With the relay, a node still needs to reach one replica for its whole session: a load balancer without source-IP affinity in front of port 8090 breaks attachment (hello on one replica, auth on another). Option C would remove this.
-* Relayed load is counted per replica: the calling replica counts its own relayed jobs, the home replica counts all jobs it runs, but the calling replica does not see the home replica's local load. A node that gets more than it takes refuses with `resource_exhausted`, which fails over as busy, not as a fault. Shared GPU memory reservations for attached nodes are still to do.
+* With the relay alone, a node still needs to reach one replica for its whole session: a load balancer without source-IP affinity in front of port 8090 breaks attachment (hello on one replica, auth on another). `GATEWAY_NODE_SESSIONS=shared` removes this (section 3.2).
+* Shared sessions keep a home replica: when it stops, its running jobs fail and its nodes sign in again elsewhere (within about 10 s). A forwarded node call is capped at the relay's request size (API body cap plus 64 KiB, at most 16 MiB), so a larger workspace file upload must land on the holder. Open enrollment caps and the per-address enrollment limits are counted per replica.
+* Relayed load is counted per replica: the calling replica counts its own relayed jobs, the home replica counts all jobs it runs, but the calling replica does not see the home replica's local load. A node that gets more than it takes refuses with `resource_exhausted`, which fails over as busy, not as a fault. Shared GPU memory reservations for attached nodes: `GATEWAY_RELAY_SHARED_VRAM` (section 3.3).
 * Relayed nodes take chat only (see section 3.1). Workspace tools, sandbox runs and web tools reach a node only from its home replica.
 * Each relayed token costs one Redis round trip on the home replica and one stream read on the caller.
 * Phase 2 adds Redis to the latency of every poll. The latency roadmap's stage 0 measurements (first-token time, per-hop latency) should be taken before and after.
@@ -141,7 +209,9 @@ Check: `GET /v1/status` (admin key) on any replica lists the other replicas' nod
 
 Built (relay, `shared_relay_test.go`, two replicas on miniredis; `TestReplicaRelayRealRedis` on a real Redis when `P2P_TEST_REDIS_URL` is set): chat and streamed chat on B through A's node; busy answers fail over without a fault; tampered, copied and expired adverts are not routed; forged, misdirected, stale and replayed forward requests never reach the node; a forged answer record fails the job; a stopped home replica fails the request in about 5 s; config and key checks. PC (Windows) runs: [2026-11-23_043900Z_gateway_53fa5d8](../../HistoryTest/runs/2026-11-23_043900Z_gateway_53fa5d8/RUN.md) (**fail**: the admin settings list missed the new switch; relay tests passed) and, after the fix, [2026-11-23_044400Z_gateway_9a5fc47](../../HistoryTest/runs/2026-11-23_044400Z_gateway_9a5fc47/RUN.md) (**pass**: full module, and 11 of 11 real-Redis tests including `TestReplicaRelayRealRedis` on Redis 7.4).
 
-Still to write for option C:
+Built 2026-12-12 (cloud, miniredis, race detector; [run](../../HistoryTest/runs/2026-12-12_132714Z_gateway_3ec0670/RUN.md), 81 passed / 0 failed; whole module [run](../../HistoryTest/runs/2026-12-12_132751Z_gateway_3ec0670/RUN.md), 10 of 10 packages): `shared_node_sessions_test.go` (a round-robin proxy in front of two node ports: hello on A, auth on B forwarded to A, heartbeats alternating, chat on both replicas; no session token in any Redis key or value; a stopped holder gives 401 instead of a forward; forged, misdirected, stale, off-list and replayed forwarded calls never run; config), `shared_attached_vram_test.go` (with the switch, two replicas plus a third reservation cannot over-commit an 8 GiB GPU; without it they can), `shared_relay_trace_test.go` (relay.serve and node.generate join the caller's trace; nothing recorded on the home replica with the switch off; no prompt or answer in the export). Multi-host checks (real Redis 7, two machines, a real load balancer) are listed for the PC pass: PC-RS-1..3 in [PARTIAL-ROW-CLOSURE-2026-12-12-B.md](../roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md).
+
+Still to write for option C step 2:
 
 * Two replicas, one Redis: hello on A and auth on B; heartbeat alternating A/B; user request on B for a node polling A; events on A for a request on B.
 * Approve on A, route on B; revoke on B, dispatch refused on A within one sync interval.

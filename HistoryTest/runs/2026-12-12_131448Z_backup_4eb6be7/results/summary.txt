@@ -1,0 +1,11 @@
+id: 2026-12-12_131448Z_backup_4eb6be7
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 1.1
+commit: 4eb6be7714552243a50953f14619e72c52d8c3be
+machine: cloud

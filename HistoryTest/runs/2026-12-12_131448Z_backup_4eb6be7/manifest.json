@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "af7320191b0a499a953d6ea10c6306b67254bb183519ec26c11f0a20d34ef8ba",
+   "size": 1339
+  },
+  "command.txt": {
+   "sha256": "1468432217cbc46bfd764cb0d5f6983a37810aff4d00059e6029bb747973ff5a",
+   "size": 105
+  },
+  "environment.md": {
+   "sha256": "6d2de11c4626d58525666a70f5891b453d10371ac556ad85fd2711fd4d3938cd",
+   "size": 196
+  },
+  "logs/output.log": {
+   "sha256": "cd8d62ea516b7b0917d9094e51294618114b9cfea1663a2c385ce85a6b33eb51",
+   "size": 229
+  },
+  "results/summary.txt": {
+   "sha256": "6eef8cf4374e9c17b6122cfb4e76a31c6da1b1c4cd8c13d3f2e4814d027c43cf",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3a75294433dfb7fc8b23c77afaec56fc9ab599de2d6b058f2a7aaac16948cd4c",
+  "run_id": "2026-12-12_131441Z_node-cpp_4eb6be7"
+ },
+ "run": {
+  "area": "backup",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "4eb6be7714552243a50953f14619e72c52d8c3be",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:14:48Z",
+  "dirty": false,
+  "duration_s": 1.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_131448Z_backup_4eb6be7",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Backup -> seal -> open -> restore -> verify runbook test",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

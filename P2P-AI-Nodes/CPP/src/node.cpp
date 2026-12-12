@@ -119,7 +119,7 @@ std::vector<std::string> Node::recommended() { return select_models(hw, DEFAULT_
 
 void Node::register_node() {
   auto cn = random_bytes(32);
-  json hb = {{"protocol_version", 1}, {"client_nonce_hex", hex_encode(cn)},
+  json hb = {{"protocol_version", 1}, {"protocol_min", 1}, {"protocol_max", 1}, {"client_nonce_hex", hex_encode(cn)},
              {"identity", {{"peer_id", ident->peer_id}, {"public_key_hex", hex_encode(ident->pub)}, {"key_algorithm", "ed25519"}}}};
   json hello = gw_->call("POST", "/v1/node/hello", &hb, enroll_);
   if (st(hello, "gateway_id") != cfg.gateway_id) throw std::runtime_error("gateway identity mismatch");  // SECURITY: CWE-345

@@ -161,10 +161,15 @@ type Gateway struct {
 	checks *outputChecks
 	// credits is the contribution ledger (GATEWAY_CREDITS, credits.go, rank 9c); nil = off.
 	credits *creditLedger
+	// contrib holds contributor bindings node key -> account (GATEWAY_CONTRIBUTOR_ACCOUNTS, contributor_accounts.go,
+	// PRC-B-31); nil = off.
+	contrib *contribStore
 	// conns are the remote MCP connectors (GATEWAY_CONNECTORS, connectors.go, ADR-058); nil = off.
 	conns *connectorService
 	// plans signs execution plans (GATEWAY_PLAN_KEY_FILE, plan_sign.go); nil when it is off.
 	plans *planSigner
+	// heads supervises the head driver child process and its approved plans (head_driver.go); nil when off.
+	heads *headDriver
 	// pipelines are the split models (GATEWAY_SHARDED_PIPELINES_FILE, sharded_pipelines.go); nil when off.
 	pipelines map[string]*shardedPipeline
 	// parity is the NEXUS Engine parity pass list (GATEWAY_NEXUS_PARITY_LIST_FILE, nexus_parity.go); nil when off.
@@ -354,7 +359,8 @@ func New(cfg Config) *Gateway {
 		}
 		g.checks = oc
 	}
-	// Contributor credits (rank 9c). Config.Validate made sure reputation and approval are on and Redis is off.
+	// Contributor credits (rank 9c). Config.Validate made sure reputation and approval are on; with Redis the ledger
+	// moves there in UseSharedState (credits_shared.go, PRC-B-32).
 	if cfg.Credits {
 		g.credits = newCreditLedger(cfg.CreditsHoldDays, cfg.CreditsFile)
 		// SECURITY: an unreadable or invalid ledger stops start-up (CWE-636).
@@ -362,6 +368,13 @@ func New(cfg Config) *Gateway {
 			g.initErr = fmt.Errorf("credits (GATEWAY_CREDITS_FILE): %w", err)
 		}
 		g.Reg.onStrike = g.credits.void // a strike or quarantine voids the node's pending credits
+	}
+	// Contributor accounts (PRC-B-31). SECURITY: an invalid bindings file stops start-up (CWE-636).
+	if cfg.ContributorAccounts != "off" {
+		g.contrib = newContribStore(cfg.ContributorAccountsFile)
+		if err := g.contrib.load(); err != nil && g.initErr == nil {
+			g.initErr = fmt.Errorf("contributor accounts (GATEWAY_CONTRIBUTOR_ACCOUNTS_FILE): %w", err)
+		}
 	}
 	// Approval windows (ADR-060 BW1): memory only, so a restart closes every window (fail closed).
 	if g.Cfg.ApprovalWindow {
@@ -478,6 +491,9 @@ func New(cfg Config) *Gateway {
 			}
 		} else {
 			g.plans = ps
+			if cfg.HeadDriver.on() {
+				g.heads = newHeadDriver(cfg.HeadDriver, ps, g.log)
+			}
 			log.Printf("plan signing on (gateway_id=%s plan_public_key_hex=%s)", cfg.GatewayID, ps.publicHex())
 		}
 	}
@@ -623,6 +639,12 @@ func (g *Gateway) UseSharedState(s *SharedState) error {
 	if err := g.Keys.AttachShared(s); err != nil {
 		return err
 	}
+	if g.Cfg.UploadShared {
+		// PRC-A-02 / PRC-B-09 (shared_files.go): upload sessions and files served by any replica.
+		if err := g.useSharedFiles(s); err != nil {
+			return fmt.Errorf("shared upload storage: %v", sanitizeRedisErr(err))
+		}
+	}
 	// SECURITY: start only with a loaded shared registry; a replica that cannot read it
 	// would route to a partial node set and reject valid node tokens (fail closed).
 	if err := g.Reg.AttachShared(s, g.Cfg.AllowPrivateNodes); err != nil {
@@ -671,6 +693,23 @@ func (g *Gateway) UseSharedState(s *SharedState) error {
 			ident = id
 		}
 		g.relay = newReplicaRelay(g, s, ident)
+		if g.Cfg.RelaySharedVRAM {
+			g.Reg.SetAttachedVRAM(true) // PRC-B-16 (scheduler.go AcquireKV)
+		}
+		if g.Cfg.NodeSessions == "shared" && g.attach != nil {
+			// PRC-A-06 / PRC-B-01 (shared_node_sessions.go): any replica answers any node call.
+			g.attach.ns = newNodeSessions(g.relay, g.attach)
+		}
+	}
+	// PRC-B-32: one contribution ledger for every replica (credits_shared.go). SECURITY: fail closed (CWE-636).
+	if g.credits != nil {
+		if err := g.credits.useShared(s); err != nil {
+			return err
+		}
+	}
+	// PRC-B-31: contributor bindings shared by every replica (contributor_accounts.go).
+	if g.contrib != nil {
+		g.contrib.useShared(s)
 	}
 	g.ipLimit = NewSharedLimiter(s, "ip", NewRateLimiter(g.Cfg.IPRateRPS, g.Cfg.IPRateBurst, MonoClock, 50000), g.Cfg.IPRateRPS, g.Cfg.IPRateBurst)
 	g.keyLimit = NewSharedLimiter(s, "key", NewRateLimiter(g.Cfg.KeyRateRPS, g.Cfg.KeyRateBurst, MonoClock, 50000), g.Cfg.KeyRateRPS, g.Cfg.KeyRateBurst)
@@ -795,6 +834,8 @@ func (g *Gateway) Serve(ln net.Listener) error {
 	if g.fed != nil {
 		g.fed.start() // outbound link to the hub (federation_member.go); no listener is opened
 	}
+	// PRC-B-38: say once which reach settings GATEWAY_REACH_MODE turned off (reach_mode.go).
+	logReachMode(&g.Cfg)
 	// ADR-026 phase 6: the connectivity agent in-process (outbound relay tunnel, punch socket); off by default.
 	if err := g.startReachServe(); err != nil {
 		return refuse(err)
@@ -825,6 +866,7 @@ func (g *Gateway) Close() {
 	default:
 		close(g.stop)
 	}
+	defer g.heads.Close() // stops the head driver child (nil-safe)
 	defer g.tracer.close() // last: spans of requests ended by the shutdown below are still sent
 	g.stopBuiltinSandbox() // the built-in tools node drains its jobs before the listeners close
 	if g.mcp != nil {
@@ -1342,6 +1384,11 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 				return newErr(400, "invalid models", "invalid_request")
 			}
 		}
+		jobs, rate, okL := nodeOwnLimits(b) // PRC-B-52, node_enrol.go
+		if !okL {
+			return newErr(400, "invalid max_concurrent_jobs or rate_limit_per_min", "invalid_request")
+		}
+		g.Reg.SetOwnLimits(n, jobs, rate)
 		if err := g.Reg.Heartbeat(n, models); err != nil {
 			if errors.Is(err, ErrNodeGone) {
 				// Removed or re-registered through another replica: the node must register again.
@@ -1391,6 +1438,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.handleEmbodied(w, r, ip)
 	case isToolShareRoute(p):
 		return g.handleToolShares(w, r, ip)
+	case isContributorRoute(p):
+		return g.handleContributor(w, r, ip) // PRC-B-31 contributor accounts (contributor_accounts.go)
 	case isMissionRoute(p):
 		return g.handleMissions(w, r, ip)
 	case p == "/v1/projects" || strings.HasPrefix(p, "/v1/projects/") || strings.HasPrefix(p, "/v1/sessions/"):
@@ -1830,6 +1879,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 			return e
 		}
 		return ok(w, out)
+	case m == "POST" && p == "/v1/admin/head-driver/plans":
+		return g.adminHeadPlan(w, r, ip) // PRC-C-07: approve a signed plan for the distributed head (head_driver.go)
 	case m == "POST" && p == nxmPlansRoute:
 		// NR-21: a signed plan from the .nxm slices attached nodes advertise (nxm_plans.go; GATEWAY_NXM_PLANS).
 		return g.adminAutoPlan(w, r, ip)
@@ -2181,8 +2232,18 @@ func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string
 	if msg := CheckEndpoint(ep, g.Cfg.AllowPrivateNodes); msg != "" {
 		return newErr(400, msg, "invalid_request")
 	}
+	// PRC-B-54: version negotiation (node_enrol.go); a node that sends no range is v1.
+	proto, perr := negotiateNodeProtocol(b)
+	if perr != nil {
+		return perr
+	}
+	// PRC-B-52: the node's own limits; bounded, and only ever narrow what the scheduler sends (node_enrol.go).
+	jobs, rate, okL := nodeOwnLimits(b)
+	if !okL {
+		return newErr(400, "invalid max_concurrent_jobs or rate_limit_per_min", "invalid_request")
+	}
 	gz, _ := b["accepts_gzip"].(bool)
-	n := &Node{Name: name, Kind: kind, VRAMGB: vram, RAMGB: ram, CPUCores: int(cores), Endpoint: strings.TrimRight(ep, "/"), Models: models, AcceptsGzip: gz}
+	n := &Node{Name: name, JobLimit: jobs, RatePerMin: rate, Kind: kind, VRAMGB: vram, RAMGB: ram, CPUCores: int(cores), Endpoint: strings.TrimRight(ep, "/"), Models: models, AcceptsGzip: gz}
 	if v, has := b["stage_engines"]; has && v != nil {
 		// ADR-038 E5: split-session engines of a head node. SECURITY: distributed nodes only, closed allow-list,
 		// at most two entries (CWE-20); a claim that only narrows or orders configured pipeline heads.
@@ -2205,7 +2266,7 @@ func (g *Gateway) nodeRegister(w http.ResponseWriter, r *http.Request, ip string
 	if err != nil {
 		return sharedUnavailable(err)
 	}
-	send(w, 201, Map{"node_id": n.ID, "node_token": token, "cluster": n.Cluster, "heartbeat_interval_sec": int(math.Max(1, math.Floor(g.Cfg.HeartbeatTimeoutSec/3)))}, nil)
+	send(w, 201, Map{"node_id": n.ID, "node_token": token, "protocol_version": proto, "cluster": n.Cluster, "heartbeat_interval_sec": int(math.Max(1, math.Floor(g.Cfg.HeartbeatTimeoutSec/3)))}, nil)
 	return nil
 }
 
@@ -3443,6 +3504,10 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		return slotErr
 	}
 	defer release()
+	// PRC-B-21 / PRC-C-07: a model with an approved signed plan goes to the supervised head driver (head_driver.go).
+	if handled, he := g.serveChat(w, r, key, c, trust); handled {
+		return he
+	}
 	mode := r.Header.Get("X-P2P-Mode")
 	if mode != "climb" && mode != "tiered" {
 		mode = g.Cfg.RoutingMode

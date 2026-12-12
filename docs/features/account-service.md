@@ -124,6 +124,10 @@ A JWT access token (RFC 9068 profile) signed with Ed25519: header `{"alg":"EdDSA
 gateway is `u_` + 26 characters of HMAC-SHA-256(pairwise key, account id, gateway id). Scopes: `chat`,
 `projects:read`, `projects:write`, `missions`, and `account` (never at a gateway). `accounts.Verify` in the package is
 the checker gateways will call in A2.
+Two scopes are never default and are granted only to a multi-factor sign-in (passkey, or password plus TOTP; a
+password-only sign-in asking for them gets 403 and the audit event `operate_needs_mfa` / `contribute_needs_mfa`):
+`operate` (NR-16, directory audiences only) and `contribute` (PRC-B-31, gateway audiences only; binds node keys,
+[contributor-accounts.md](contributor-accounts.md)).
 
 ## 3. How it is secure
 

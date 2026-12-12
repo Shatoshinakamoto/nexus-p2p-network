@@ -24,8 +24,14 @@
 //     corruption; a retried part with the same digest is idempotent, a different digest is
 //     a conflict and never overwrites (integrity, NIST SI-7).
 //   - Files and directories are created 0600/0700; the index is written atomically.
+//   - Shared mode (UseShared, PRC-A-02 / PRC-B-09, 2026-12-12): several gateway replicas share one
+//     root on a shared volume. Every index change runs under a deployment-wide lock and is
+//     followed by a version bump, so replicas never overwrite each other's index (CWE-362) and
+//     reload it when it moved. Part writes and completions in progress are recorded in the
+//     index as leases (Writers, CompletingUntil) so another replica treats the session as busy
+//     (CWE-367); a replica that dies mid-write leaves leases that expire on their own.
 //
-// Dependencies: Go standard library only.
+// Dependencies: Go standard library and internal/sharedindex (stdlib only).
 package uploads
 
 import (
@@ -43,6 +49,8 @@ import (
 	"strconv"
 	"sync"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex"
 )
 
 // Errors returned by the manager. The gateway maps each one to a fixed HTTP status and a
@@ -142,7 +150,32 @@ type Session struct {
 	FileID    string        `json:"file_id,omitempty"`
 	CreatedAt int64         `json:"created_at"`
 	ExpiresAt int64         `json:"expires_at"`
-	inflight  int           // part writes in progress (not persisted)
+	// Writers are part writes in progress on any replica (shared mode only): random token ->
+	// unix expiry. A session with a live writer is busy for Complete, Abort, Purge and Sweep.
+	Writers map[string]int64 `json:"writers,omitempty"`
+	// CompletingUntil is the completion lease (shared mode only): while StateCompleting and not
+	// past this unix time, another replica is assembling the file; after it, the completion is
+	// treated as abandoned and the session is open again (the parts are intact).
+	CompletingUntil int64 `json:"completing_until,omitempty"`
+	inflight        int   // part writes in progress on this replica (not persisted)
+}
+
+// busy reports whether a part write is in progress (this replica, or a live lease of another).
+func (s *Session) busy(now time.Time) bool {
+	if s.inflight > 0 {
+		return true
+	}
+	for _, exp := range s.Writers {
+		if now.Unix() < exp {
+			return true
+		}
+	}
+	return false
+}
+
+// completing reports whether a completion is running (shared mode: its lease has not expired).
+func (s *Session) completing(now time.Time) bool {
+	return s.State == StateCompleting && (s.CompletingUntil == 0 || now.Unix() < s.CompletingUntil)
 }
 
 // ExpectedPartSize returns the exact byte length part n (1-based) must have.
@@ -161,6 +194,7 @@ func (s *Session) clone() *Session {
 		pc := *p
 		cp.Parts[n] = &pc
 	}
+	cp.Writers = nil // internal leases never leave the manager
 	return &cp
 }
 
@@ -206,7 +240,18 @@ type Manager struct {
 	now       func() time.Time
 	mu        sync.Mutex
 	sessions  map[string]*Session
+	// shared is set in shared mode (UseShared); held is the lock of the write in progress.
+	// Both are guarded by mu.
+	shared *sharedindex.Tracker
+	held   sharedindex.Held
 }
+
+// Shared-mode lease lengths. A part write is bounded by the HTTP server's read timeouts far
+// below writerLease; an assembly of the largest file is bounded by disk speed.
+const (
+	writerLease   = 15 * time.Minute
+	completeLease = 30 * time.Minute
+)
 
 var (
 	idPattern = regexp.MustCompile(`^[0-9a-f]{32}$`)
@@ -228,6 +273,65 @@ func ValidSHA256(s string) bool { return hexSHA256.MatchString(s) }
 // SECURITY: fails closed on an unreadable or corrupt index rather than starting empty and
 // losing track of reserved quota or staged data (CWE-636).
 func NewManager(root string, limits Limits, policy *Policy, usedBytes func(string) int64) (*Manager, error) {
+	m, err := newManager(root, limits, policy, usedBytes)
+	if err != nil {
+		return nil, err
+	}
+	if err := m.load(); err != nil {
+		return nil, err
+	}
+	m.mu.Lock()
+	m.removeOrphansLocked()
+	m.mu.Unlock()
+	return m, nil
+}
+
+// OpenManager is NewManager without the orphan cleanup, for a root that several gateway
+// replicas share (a ReadWriteMany volume): the cleanup must wait for the deployment-wide lock,
+// so the caller follows with EnableShared before serving requests (PRC-A-02 / PRC-B-09).
+func OpenManager(root string, limits Limits, policy *Policy, usedBytes func(string) int64) (*Manager, error) {
+	m, err := newManager(root, limits, policy, usedBytes)
+	if err != nil {
+		return nil, err
+	}
+	if err := m.load(); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
+// EnableShared switches a manager from OpenManager to shared mode: c is the deployment-wide
+// lock and version of the index. The index is reloaded and orphans are cleaned under the lock;
+// another replica's assembly or part write in progress is left alone.
+//
+// SECURITY: fails closed when the coordinator cannot be reached (CWE-636).
+func (m *Manager) EnableShared(c sharedindex.Coordinator) error {
+	if c == nil {
+		return errors.New("upload coordinator required")
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	h, err := c.Lock()
+	if err != nil {
+		return fmt.Errorf("shared upload index: %w", err)
+	}
+	defer h.Release()
+	v, err := c.Version()
+	if err != nil {
+		return fmt.Errorf("shared upload index: %w", err)
+	}
+	m.shared = &sharedindex.Tracker{C: c}
+	if err := m.reloadLocked(); err != nil {
+		m.shared = nil
+		return err
+	}
+	m.shared.Seen(v)
+	m.removeOrphansLocked()
+	return nil
+}
+
+// newManager validates the arguments and prepares root; the caller loads the index.
+func newManager(root string, limits Limits, policy *Policy, usedBytes func(string) int64) (*Manager, error) {
 	if err := limits.Validate(); err != nil {
 		return nil, err
 	}
@@ -245,13 +349,8 @@ func NewManager(root string, limits Limits, policy *Policy, usedBytes func(strin
 	if usedBytes == nil {
 		usedBytes = func(string) int64 { return 0 }
 	}
-	m := &Manager{root: root, index: filepath.Join(root, "sessions.json"), limits: limits, policy: policy,
-		usedBytes: usedBytes, now: time.Now, sessions: map[string]*Session{}}
-	if err := m.load(); err != nil {
-		return nil, err
-	}
-	m.removeOrphans()
-	return m, nil
+	return &Manager{root: root, index: filepath.Join(root, "sessions.json"), limits: limits, policy: policy,
+		usedBytes: usedBytes, now: time.Now, sessions: map[string]*Session{}}, nil
 }
 
 // Limits returns the effective limits (for client responses and capabilities).
@@ -260,18 +359,28 @@ func (m *Manager) Limits() Limits { return m.limits }
 // Policy returns the file-type policy.
 func (m *Manager) Policy() *Policy { return m.policy }
 
+// load reads the durable index at start.
 func (m *Manager) load() error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.reloadLocked()
+}
+
+// reloadLocked replaces the in-memory sessions with the index on disk (at start, and in shared
+// mode whenever another replica changed it). Caller holds m.mu.
+func (m *Manager) reloadLocked() error {
 	data, err := os.ReadFile(m.index)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	}
-	if err != nil {
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("reading upload index: %w", err)
 	}
 	var list []*Session
-	if err := json.Unmarshal(data, &list); err != nil {
-		return fmt.Errorf("invalid upload index: %w", err)
+	if err == nil {
+		if err := json.Unmarshal(data, &list); err != nil {
+			return fmt.Errorf("invalid upload index: %w", err)
+		}
 	}
+	now := m.now()
+	sessions := make(map[string]*Session, len(list))
 	for _, s := range list {
 		// SECURITY: the index is re-validated on load; a tampered id could otherwise
 		// become a path component (CWE-22).
@@ -281,17 +390,34 @@ func (m *Manager) load() error {
 		if s.Parts == nil {
 			s.Parts = map[int]*Part{}
 		}
-		if s.State == StateCompleting {
-			// The gateway stopped mid-completion; the parts are intact, so let the client retry.
-			s.State = StateOpen
+		if s.State == StateCompleting && (m.shared == nil || !s.completing(now)) {
+			// The gateway (or, in shared mode, the replica holding the lease) stopped
+			// mid-completion; the parts are intact, so let the client retry.
+			s.State, s.CompletingUntil = StateOpen, 0
 		}
-		m.sessions[s.ID] = s
+		if old := m.sessions[s.ID]; old != nil {
+			s.inflight = old.inflight // this replica's own writes in progress survive a reload
+		}
+		sessions[s.ID] = s
 	}
+	m.sessions = sessions
 	return nil
 }
 
-// saveLocked writes the index atomically (temp file + rename), owner-only.
+// saveLocked writes the index atomically (temp file + rename), owner-only. In shared mode the
+// lock is checked right before the rename and the version raised right after it; when the write
+// fails, the in-memory copy (already changed by the caller) is marked stale so the next call
+// reloads the index from disk instead of serving a change that was never stored.
 func (m *Manager) saveLocked() error {
+	err := m.writeIndexLocked()
+	if err != nil && m.shared != nil {
+		m.shared.Seen(-1)
+	}
+	return err
+}
+
+// writeIndexLocked does the work of saveLocked.
+func (m *Manager) writeIndexLocked() error {
 	list := make([]*Session, 0, len(m.sessions))
 	for _, s := range m.sessions {
 		list = append(list, s)
@@ -302,32 +428,118 @@ func (m *Manager) saveLocked() error {
 		return fmt.Errorf("encoding upload index: %w", err)
 	}
 	tmp := m.index + ".tmp"
+	if m.held != nil {
+		// SECURITY: a per-writer temp name, so two replicas never share one temp file (CWE-377).
+		var raw [8]byte
+		if _, err := rand.Read(raw[:]); err != nil {
+			return fmt.Errorf("writing upload index: %w", err)
+		}
+		tmp = m.index + "." + hex.EncodeToString(raw[:]) + ".tmp"
+	}
 	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+		_ = os.Remove(tmp)
 		return fmt.Errorf("writing upload index: %w", err)
+	}
+	if m.held != nil {
+		// SECURITY: never replace the index without the lock (CWE-362).
+		if err := m.held.Check(); err != nil {
+			_ = os.Remove(tmp)
+			return ErrBusy
+		}
 	}
 	if err := os.Rename(tmp, m.index); err != nil {
 		_ = os.Remove(tmp)
 		return fmt.Errorf("replacing upload index: %w", err)
 	}
+	if m.held != nil {
+		v, err := m.held.Bump()
+		if err != nil {
+			// The new index is in place; other replicas pick it up with the next bump.
+			return nil
+		}
+		m.shared.Seen(v)
+	}
 	return nil
 }
 
-// removeOrphans deletes staging directories and assembly files that no session owns
-// (left by a crash). Only names that match the id pattern are touched.
-func (m *Manager) removeOrphans() {
+// syncReadLocked reloads the index when another replica changed it (shared mode only). If the
+// coordinator cannot answer, the last loaded copy is used: reads stay available, every write
+// still fails closed in beginWriteLocked. Caller holds m.mu.
+func (m *Manager) syncReadLocked() {
+	if m.shared == nil {
+		return
+	}
+	stale, v, err := m.shared.Stale()
+	if err != nil || !stale {
+		return
+	}
+	if m.reloadLocked() == nil {
+		m.shared.Seen(v)
+	}
+}
+
+// beginWriteLocked takes the deployment-wide lock and reloads a changed index (shared mode);
+// in local mode it does nothing and returns nil. Caller holds m.mu and must call endWriteLocked.
+//
+// SECURITY: fail closed (CWE-636): no lock, no write; the client gets "busy" and retries.
+func (m *Manager) beginWriteLocked() (sharedindex.Held, error) {
+	if m.shared == nil {
+		return nil, nil
+	}
+	h, err := m.shared.C.Lock()
+	if err != nil {
+		return nil, ErrBusy
+	}
+	stale, v, err := m.shared.Stale()
+	if err != nil {
+		h.Release()
+		return nil, ErrBusy
+	}
+	if stale {
+		if err := m.reloadLocked(); err != nil {
+			h.Release()
+			return nil, ErrBusy
+		}
+		m.shared.Seen(v)
+	}
+	m.held = h
+	return h, nil
+}
+
+// endWriteLocked releases the lock taken by beginWriteLocked (nil-safe). Caller holds m.mu.
+func (m *Manager) endWriteLocked(h sharedindex.Held) {
+	if h != nil {
+		h.Release()
+		m.held = nil
+	}
+}
+
+// newLeaseToken returns a random writer token (shared mode).
+func newLeaseToken() (string, error) {
+	var raw [16]byte
+	if _, err := rand.Read(raw[:]); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(raw[:]), nil
+}
+
+// removeOrphansLocked deletes staging directories and assembly files that no session owns
+// (left by a crash). Only names that match the id pattern are touched. In shared mode the
+// caller holds the deployment-wide lock, and the data of a completion another replica is
+// running (a live completion lease) is kept. Caller holds m.mu.
+func (m *Manager) removeOrphansLocked() {
 	entries, err := os.ReadDir(m.root)
 	if err != nil {
 		return
 	}
-	m.mu.Lock()
-	defer m.mu.Unlock()
+	now := m.now()
 	for _, e := range entries {
 		name := e.Name()
 		id := name
 		if ext := filepath.Ext(name); ext == ".assemble" {
 			id = name[:len(name)-len(ext)]
 			// An assembly file never survives a restart: completion restarts from parts.
-			if idPattern.MatchString(id) {
+			if s, ok := m.sessions[id]; idPattern.MatchString(id) && (!ok || !s.completing(now)) {
 				_ = os.Remove(filepath.Join(m.root, name))
 			}
 			continue
@@ -335,7 +547,7 @@ func (m *Manager) removeOrphans() {
 		if !idPattern.MatchString(id) {
 			continue
 		}
-		if s, ok := m.sessions[id]; !ok || s.State != StateOpen {
+		if s, ok := m.sessions[id]; !ok || (s.State != StateOpen && !s.completing(now)) {
 			_ = os.RemoveAll(filepath.Join(m.root, id))
 		}
 	}
@@ -400,6 +612,11 @@ func (m *Manager) Create(req CreateRequest) (*Session, error) {
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	h, err := m.beginWriteLocked()
+	if err != nil {
+		return nil, err
+	}
+	defer m.endWriteLocked(h)
 	m.sweepLocked(now)
 	if len(m.sessions) >= m.limits.MaxSessions {
 		return nil, ErrQuota
@@ -442,6 +659,7 @@ func (m *Manager) Create(req CreateRequest) (*Session, error) {
 func (m *Manager) Get(owner, id string) (*Session, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.syncReadLocked()
 	s, err := m.getOwnedLocked(owner, id)
 	if err != nil {
 		return nil, err
@@ -465,20 +683,29 @@ func (m *Manager) PutPart(owner, id string, n int, body io.Reader, sha string) (
 		return nil, fmt.Errorf("%w: part sha256 required", ErrInvalid)
 	}
 	m.mu.Lock()
-	s, err := m.getOwnedLocked(owner, id)
+	h, err := m.beginWriteLocked()
 	if err != nil {
 		m.mu.Unlock()
 		return nil, err
 	}
+	s, err := m.getOwnedLocked(owner, id)
+	if err != nil {
+		m.endWriteLocked(h)
+		m.mu.Unlock()
+		return nil, err
+	}
 	if n < 1 || n > s.PartCount {
+		m.endWriteLocked(h)
 		m.mu.Unlock()
 		return nil, fmt.Errorf("%w: part number out of range", ErrInvalid)
 	}
 	if s.State != StateOpen {
+		m.endWriteLocked(h)
 		m.mu.Unlock()
 		return nil, fmt.Errorf("%w: session is %s", ErrConflict, s.State)
 	}
 	if p, ok := s.Parts[n]; ok {
+		m.endWriteLocked(h)
 		m.mu.Unlock()
 		if p.SHA256 == sha {
 			// Idempotent retry: the body is not needed, the stored part already matches.
@@ -487,82 +714,160 @@ func (m *Manager) PutPart(owner, id string, n int, body io.Reader, sha string) (
 		return nil, fmt.Errorf("%w: part already received with a different digest", ErrConflict)
 	}
 	want := s.ExpectedPartSize(n)
+	// token is this write's lease in the shared index (shared mode only): other replicas see
+	// the session as busy until it is removed or expires (CWE-367).
+	token := ""
+	if m.shared != nil {
+		if token, err = newLeaseToken(); err != nil {
+			m.endWriteLocked(h)
+			m.mu.Unlock()
+			return nil, fmt.Errorf("generating write lease: %w", err)
+		}
+		if s.Writers == nil {
+			s.Writers = map[string]int64{}
+		}
+		// SECURITY: bounded lease map (CWE-770): at most one write per part can be useful.
+		if len(s.Writers) >= s.PartCount+4 {
+			m.endWriteLocked(h)
+			m.mu.Unlock()
+			return nil, ErrBusy
+		}
+		s.Writers[token] = m.now().Add(writerLease).Unix()
+		if err := m.saveLocked(); err != nil {
+			delete(s.Writers, token)
+			m.endWriteLocked(h)
+			m.mu.Unlock()
+			return nil, err
+		}
+	}
+	m.endWriteLocked(h)
 	s.inflight++
 	dir := m.sessionDir(id)
 	m.mu.Unlock()
 
+	// current returns this write's session after a reload (shared mode), or s itself.
+	current := func() *Session {
+		cur, ok := m.sessions[id]
+		if !ok {
+			return nil
+		}
+		if m.shared == nil {
+			if cur != s {
+				return nil
+			}
+			return cur
+		}
+		if _, ok := cur.Writers[token]; !ok {
+			return nil // the session was aborted, swept or replaced meanwhile
+		}
+		return cur
+	}
+	// release ends the write: drops the local count and, in shared mode, the lease. Caller
+	// holds m.mu and the write lock (h2) when shared.
 	release := func() {
+		if cur, ok := m.sessions[id]; ok {
+			if cur.inflight > 0 {
+				cur.inflight--
+			}
+			if token != "" && cur.Writers != nil {
+				if _, had := cur.Writers[token]; had {
+					delete(cur.Writers, token)
+					_ = m.saveLocked()
+				}
+			}
+		}
+	}
+	fail := func(e error) (*Session, error) {
 		m.mu.Lock()
-		s.inflight--
-		m.mu.Unlock()
+		defer m.mu.Unlock()
+		h2, lerr := m.beginWriteLocked()
+		if lerr == nil {
+			release()
+			m.endWriteLocked(h2)
+		} else if cur, ok := m.sessions[id]; ok && cur.inflight > 0 {
+			cur.inflight-- // the lease expires on its own (writerLease)
+		}
+		return nil, e
 	}
 	tmp, err := os.CreateTemp(dir, "tmp-*")
 	if err != nil {
-		release()
-		return nil, fmt.Errorf("creating part file: %w", err)
+		return fail(fmt.Errorf("creating part file: %w", err))
 	}
 	tmpName := tmp.Name()
 	cleanup := func() { _ = tmp.Close(); _ = os.Remove(tmpName) }
-	h := sha256.New()
-	written, err := io.Copy(io.MultiWriter(tmp, h), io.LimitReader(body, want+1))
+	hs := sha256.New()
+	written, err := io.Copy(io.MultiWriter(tmp, hs), io.LimitReader(body, want+1))
 	if err != nil {
 		cleanup()
-		release()
-		return nil, fmt.Errorf("%w: reading part body", ErrIncomplete)
+		return fail(fmt.Errorf("%w: reading part body", ErrIncomplete))
 	}
 	switch {
 	case written > want:
 		cleanup()
-		release()
-		return nil, ErrTooLarge
+		return fail(ErrTooLarge)
 	case written < want:
 		cleanup()
-		release()
-		return nil, fmt.Errorf("%w: part %d must be exactly %d bytes", ErrIncomplete, n, want)
+		return fail(fmt.Errorf("%w: part %d must be exactly %d bytes", ErrIncomplete, n, want))
 	}
-	if got := hex.EncodeToString(h.Sum(nil)); got != sha {
+	if got := hex.EncodeToString(hs.Sum(nil)); got != sha {
 		cleanup()
-		release()
-		return nil, ErrChecksum
+		return fail(ErrChecksum)
 	}
 	if err := tmp.Sync(); err != nil {
 		cleanup()
-		release()
-		return nil, fmt.Errorf("syncing part: %w", err)
+		return fail(fmt.Errorf("syncing part: %w", err))
 	}
 	if err := tmp.Close(); err != nil {
 		_ = os.Remove(tmpName)
-		release()
-		return nil, fmt.Errorf("closing part: %w", err)
+		return fail(fmt.Errorf("closing part: %w", err))
 	}
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	s.inflight--
-	// Re-check under the lock: the session may have been aborted or expired, or a
-	// concurrent request may have stored the same part while this one was streaming.
-	if cur, ok := m.sessions[id]; !ok || cur != s || s.State != StateOpen {
+	h2, err := m.beginWriteLocked()
+	if err != nil {
 		_ = os.Remove(tmpName)
+		if cur, ok := m.sessions[id]; ok && cur.inflight > 0 {
+			cur.inflight--
+		}
+		return nil, err
+	}
+	defer m.endWriteLocked(h2)
+	// Re-check under the lock: the session may have been aborted or expired, or a
+	// concurrent request (on any replica) may have stored the same part while this one was
+	// streaming.
+	cur := current()
+	if cur == nil || cur.State != StateOpen {
+		_ = os.Remove(tmpName)
+		release()
 		return nil, ErrNotFound
 	}
-	if p, ok := s.Parts[n]; ok {
+	if p, ok := cur.Parts[n]; ok {
 		_ = os.Remove(tmpName)
+		release()
 		if p.SHA256 == sha {
-			return s.clone(), nil
+			return cur.clone(), nil
 		}
 		return nil, fmt.Errorf("%w: part already received with a different digest", ErrConflict)
 	}
 	if err := os.Rename(tmpName, m.partPath(id, n)); err != nil {
 		_ = os.Remove(tmpName)
+		release()
 		return nil, fmt.Errorf("storing part: %w", err)
 	}
-	s.Parts[n] = &Part{Size: written, SHA256: sha}
+	cur.Parts[n] = &Part{Size: written, SHA256: sha}
+	if cur.inflight > 0 {
+		cur.inflight--
+	}
+	if token != "" {
+		delete(cur.Writers, token)
+	}
 	if err := m.saveLocked(); err != nil {
-		delete(s.Parts, n)
+		delete(cur.Parts, n)
 		_ = os.Remove(m.partPath(id, n))
 		return nil, err
 	}
-	return s.clone(), nil
+	return cur.clone(), nil
 }
 
 // Complete assembles and verifies the caller's session and finalizes it.
@@ -577,43 +882,74 @@ func (m *Manager) PutPart(owner, id string, n int, body io.Reader, sha string) (
 // content (CWE-434).
 func (m *Manager) Complete(owner, id string, finalize Finalizer) (*Session, error) {
 	m.mu.Lock()
-	s, err := m.getOwnedLocked(owner, id)
+	h, err := m.beginWriteLocked()
 	if err != nil {
 		m.mu.Unlock()
 		return nil, err
 	}
-	switch s.State {
-	case StateCompleted:
+	unlock := func() { m.endWriteLocked(h); m.mu.Unlock() }
+	s, err := m.getOwnedLocked(owner, id)
+	if err != nil {
+		unlock()
+		return nil, err
+	}
+	now := m.now()
+	switch {
+	case s.State == StateCompleted:
 		cp := s.clone()
-		m.mu.Unlock()
+		unlock()
 		return cp, nil
-	case StateFailed:
-		m.mu.Unlock()
+	case s.State == StateFailed:
+		unlock()
 		return nil, fmt.Errorf("%w: %s", ErrConflict, s.Error)
-	case StateCompleting:
-		m.mu.Unlock()
+	case s.completing(now):
+		unlock()
 		return nil, ErrBusy
 	}
-	if s.inflight > 0 {
-		m.mu.Unlock()
+	if s.busy(now) {
+		unlock()
 		return nil, ErrBusy
 	}
 	if len(s.Parts) != s.PartCount {
-		m.mu.Unlock()
+		unlock()
 		return nil, fmt.Errorf("%w: %d of %d parts received", ErrIncomplete, len(s.Parts), s.PartCount)
 	}
 	s.State = StateCompleting
+	if m.shared != nil {
+		// SECURITY: the completion lease tells every replica that this one assembles the file;
+		// it expires if this replica dies, and the session opens again (CWE-367, CWE-636).
+		s.CompletingUntil = now.Add(completeLease).Unix()
+		if err := m.saveLocked(); err != nil {
+			s.State, s.CompletingUntil = StateOpen, 0
+			unlock()
+			return nil, err
+		}
+	}
+	lease := s.CompletingUntil
 	snapshot := s.clone()
-	m.mu.Unlock()
+	unlock()
 
 	fileID, ferr := m.assemble(snapshot, finalize)
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if cur, ok := m.sessions[id]; !ok || cur != s {
+	h2, lerr := m.beginWriteLocked()
+	if lerr != nil {
+		// The file (if finalized) belongs to the store; the session stays completing until
+		// its lease expires, then opens again (shared mode only: local mode never fails here).
+		if ferr == nil {
+			return nil, ErrBusy
+		}
+		return nil, ferr
+	}
+	defer m.endWriteLocked(h2)
+	cur, ok := m.sessions[id]
+	if !ok || (m.shared == nil && cur != s) || (m.shared != nil && (cur.State != StateCompleting || cur.CompletingUntil != lease)) {
 		// Swept or aborted while completing: whatever was finalized belongs to the store now.
 		return nil, ErrNotFound
 	}
+	s = cur
+	s.CompletingUntil = 0
 	switch {
 	case ferr == nil:
 		s.State, s.FileID = StateCompleted, fileID
@@ -647,6 +983,12 @@ func (m *Manager) Complete(owner, id string, finalize Finalizer) (*Session, erro
 func (m *Manager) assemble(s *Session, finalize Finalizer) (string, error) {
 	out := filepath.Join(m.root, s.ID+".assemble")
 	f, err := os.OpenFile(out, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if errors.Is(err, os.ErrExist) && s.CompletingUntil != 0 {
+		// Shared mode: this replica holds the completion lease, so a leftover file is from a
+		// replica whose lease expired (it died mid-assembly). Remove it and start over.
+		_ = os.Remove(out)
+		f, err = os.OpenFile(out, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	}
 	if err != nil {
 		return "", fmt.Errorf("creating assembly file: %w", err)
 	}
@@ -723,11 +1065,16 @@ func (m *Manager) assemble(s *Session, finalize Finalizer) (string, error) {
 func (m *Manager) Abort(owner, id string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	h, err := m.beginWriteLocked()
+	if err != nil {
+		return err
+	}
+	defer m.endWriteLocked(h)
 	s, err := m.getOwnedLocked(owner, id)
 	if err != nil {
 		return err
 	}
-	if s.State == StateCompleting || s.inflight > 0 {
+	if now := m.now(); s.completing(now) || s.busy(now) {
 		return ErrBusy
 	}
 	delete(m.sessions, id)
@@ -741,6 +1088,7 @@ func (m *Manager) Abort(owner, id string) error {
 func (m *Manager) OwnerUsage(owner string) (sessions int, reserved int64) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.syncReadLocked()
 	for _, s := range m.sessions {
 		if s.OwnerID != owner {
 			continue
@@ -762,11 +1110,17 @@ func (m *Manager) OwnerUsage(owner string) (sessions int, reserved int64) {
 func (m *Manager) PurgeOwner(owner string) (removed, busy int, err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	h, err := m.beginWriteLocked()
+	if err != nil {
+		return 0, 0, err
+	}
+	defer m.endWriteLocked(h)
+	now := m.now()
 	for id, s := range m.sessions {
 		if s.OwnerID != owner {
 			continue
 		}
-		if s.State == StateCompleting || s.inflight > 0 {
+		if s.completing(now) || s.busy(now) {
 			busy++
 			continue
 		}
@@ -784,6 +1138,11 @@ func (m *Manager) PurgeOwner(owner string) (removed, busy int, err error) {
 func (m *Manager) Sweep() int {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	h, err := m.beginWriteLocked()
+	if err != nil {
+		return 0 // shared index unavailable: the next sweep tries again
+	}
+	defer m.endWriteLocked(h)
 	n := m.sweepLocked(m.now())
 	if n > 0 {
 		_ = m.saveLocked()
@@ -795,7 +1154,7 @@ func (m *Manager) Sweep() int {
 func (m *Manager) sweepLocked(now time.Time) int {
 	removed := 0
 	for id, s := range m.sessions {
-		if now.Unix() < s.ExpiresAt || s.State == StateCompleting || s.inflight > 0 {
+		if now.Unix() < s.ExpiresAt || s.completing(now) || s.busy(now) {
 			continue
 		}
 		delete(m.sessions, id)
@@ -809,6 +1168,7 @@ func (m *Manager) sweepLocked(now time.Time) int {
 func (m *Manager) StagedBytes() int64 {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.syncReadLocked()
 	var n int64
 	for _, s := range m.sessions {
 		if s.State == StateOpen || s.State == StateCompleting {

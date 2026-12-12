@@ -49,6 +49,8 @@ Normative spec shared by all languages. Legend: **[impl]** exists in code, **[pa
 
 `HELLO` (versions, capabilities) -> `CHALLENGE` (nonce) -> `REGISTER` (signed identity, VRAM/CPU/RAM/bandwidth, `--max-models`) -> periodic `HEARTBEAT` -> `EXECUTION_PLAN` (Ed25519-signed, model digest, layer range, expiry, nonce) -> `STATUS`/`ABORT`. Failure recovery = abort + reschedule (ADR-007). Workers re-validate every plan against local policy (ADR-006).
 
+**Implemented 2026-12-12 (Go gateway, all nodes):** `hello` and `POST /v1/nodes/register` accept `protocol_min`/`protocol_max`; the gateway answers the highest common `protocol_version` or HTTP 426 `unsupported_protocol_version`; senders of neither are v1. Register and heartbeat accept the node's own `max_concurrent_jobs` and `rate_limit_per_min` (bounded; the gateway schedules within the smaller of its cap and the node's). See NODE-SPEC 1.1 and 7.1.
+
 ## 7. Data plane (Nodes <-> Nodes)
 
 Framed binary TCP over mTLS, credit-based flow control, sequence numbers + nonce replay cache, optional zstd/lz4 payload compression. See `P2P-AI-Distributed/CPP/protocol/protocol-v0.1.md`.

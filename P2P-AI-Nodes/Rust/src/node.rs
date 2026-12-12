@@ -325,7 +325,7 @@ impl Node {
         let e = |x: HttpErr| format!("{x:?}");
         let mut cn = [0u8; 32];
         rand::RngCore::fill_bytes(&mut rand::thread_rng(), &mut cn);
-        let hello = self.gw.client.json("POST", "/v1/node/hello", Some(&json!({"protocol_version": 1, "client_nonce_hex": hex::encode(cn),
+        let hello = self.gw.client.json("POST", "/v1/node/hello", Some(&json!({"protocol_version": 1, "protocol_min": 1, "protocol_max": 1, "client_nonce_hex": hex::encode(cn),
             "identity": {"peer_id": self.ident.peer_id, "public_key_hex": hex::encode(self.ident.public), "key_algorithm": "ed25519"}})),
             Some(self.enroll.as_str()).filter(|t| !t.is_empty())).map_err(e)?;
         if st(&hello, "gateway_id") != self.cfg.gateway_id {

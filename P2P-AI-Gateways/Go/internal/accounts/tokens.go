@@ -37,10 +37,21 @@ import (
 // Scopes an access token may carry. "account" is only for the service's own account API.
 // "operate" (NR-16, docs/brainstorm/21) says "this person runs the gateway that publishes this advert": it is only
 // for a directory or master registry audience, never in DefaultScopes, and only in a token when asked for by name.
-var knownScopes = map[string]bool{"chat": true, "projects:read": true, "projects:write": true, "missions": true, "account": true, OperateScope: true}
+//
+// "contribute" (PRC-B-31, docs/features/contributor-accounts.md) says "this person may bind node keys to their account
+// at this gateway": like "operate" it needs a multi-factor sign-in, is never in DefaultScopes and is only for a gateway
+// audience, never for this service itself.
+var knownScopes = map[string]bool{"chat": true, "projects:read": true, "projects:write": true, "missions": true, "account": true, OperateScope: true, ContributeScope: true}
 
 // OperateScope is the scope a gateway operator's token carries at a directory (NR-16).
 const OperateScope = "operate"
+
+// ContributeScope is the scope a contributor's token carries at a gateway to bind and list their nodes (PRC-B-31).
+const ContributeScope = "contribute"
+
+// MFAOnlyScope reports whether scope sc may only be granted to a multi-factor sign-in (passkey with user
+// verification, or password plus TOTP; NIST SP 800-63B AAL2, IA-2(1)).
+func MFAOnlyScope(sc string) bool { return sc == OperateScope || sc == ContributeScope }
 
 // DefaultScopes are granted when an app asks for none.
 var DefaultScopes = []string{"chat", "projects:read", "projects:write", "missions"}

@@ -156,7 +156,9 @@ function mock(optionsText) {
           relay_offer: { url: "https://relay.example.org:9443/pin/" + "cd".repeat(32), registered: 0, max_gateways: 0, events: { "dial:ok": 5, "dial:refused:rate": 2 },
             quota_hits: 2, bytes_up: 4096, bytes_down: 8192, gateways_seen: 1,
             gateways: [{ gateway: "1234567890abcdef1234567890abcdef12345678", ok: 5, refused: 2, failed: 0, bytes_up: 4096, bytes_down: 8192, last: "<b>t</b>" }] },
-          rendezvous: { url: "", registered: 3, max_gateways: 1024, events: { "connect:ok": 4 }, quota_hits: 0, bytes_up: 0, bytes_down: 0, gateways_seen: 0, gateways: [] } };
+          rendezvous: { url: "", registered: 3, max_gateways: 1024, events: { "connect:ok": 4 }, quota_hits: 0, bytes_up: 0, bytes_down: 0, gateways_seen: 0, gateways: [] },
+          // PRC-B-38: the gateway's reach mode and the setting names it turned off.
+          mode: "public", mode_off: ["GATEWAY_REACH_SERVE", "GATEWAY_DISCOVERY_REACH_RELAYS"] };
         case "reach_status": return { setup: { gateway_relay: "https://relay.example.org:8443/", gateway_rendezvous: ["https://rv.example.org/"], reach_name: "ab12.reach.p2p-ai.invalid", node_relays: [], node_rendezvous: [], image: "p2p-ai/reach:dev", stun: ["stun.cloudflare.com:3478"], stun_mode: "custom",
             relay_offer_port: 9443, relay_offer_name: "relay.example.org" },
           stun: ["relay.example.org:8443"],
@@ -168,9 +170,9 @@ function mock(optionsText) {
           // Phase 5b: the node side with two gateway links; one upgrade detail carries markup, which must stay text.
           node: { lines: 5, relay: null, rendezvous: [], punch_ok: 1, punch_failed: 0, last_punch: { at: "2026-11-23T09:00:01Z", ok: true, detail: "direct path up" },
             direct: 1, relayed: 2, portmap: null, path: "quic", links: [
-              { gateway: "0123456789abcdef0123456789abcdef01234567", path: "quic", direct: 1, relayed: 1, failed: 0, bytes_up: 110, bytes_down: 4020, rtt_ms: 12,
+              { gateway: "0123456789abcdef0123456789abcdef01234567", path: "quic", direct: 1, relayed: 1, failed: 0, bytes_up: 110, bytes_down: 4020, rtt_ms: 12, lan: true,
                 since: "2026-11-23T09:00:00Z", last_upgrade: { at: "2026-11-23T09:00:01Z", ok: true, detail: "direct path up" } },
-              { gateway: "fedcba9876543210fedcba9876543210fedcba98", path: "relay", direct: 0, relayed: 1, failed: 1, bytes_up: 1, bytes_down: 2, rtt_ms: null,
+              { gateway: "fedcba9876543210fedcba9876543210fedcba98", path: "relay", direct: 0, relayed: 1, failed: 1, bytes_up: 1, bytes_down: 2, rtt_ms: null, lan: false,
                 since: "2026-11-23T09:00:03Z", last_upgrade: { at: "2026-11-23T09:00:04Z", ok: false, detail: "<img src=x onerror=alert(5)>" } }] },
           gateway: { lines: 6, relay: { at: "2026-11-17T08:29:58Z", ok: true, detail: "connected to the relay" },
             rendezvous: [{ n: 1, last: { at: "2026-11-17T08:29:58Z", ok: true, detail: "registered" } }], punch_ok: 2, punch_failed: 1,
@@ -1060,6 +1062,11 @@ for (const scheme of ["light", "dark"]) {
     await page.getByText("3 of at most 1024").waitFor();
     await page.getByText("1234567890ab...", { exact: true }).waitFor();
     await page.getByText("4.0 KiB / 8.0 KiB").waitFor();
+    // PRC-B-38: the reach mode row and the settings it turned off.
+    await page.getByText("Public address only", { exact: false }).waitFor();
+    await page.getByText("GATEWAY_REACH_SERVE, GATEWAY_DISCOVERY_REACH_RELAYS", { exact: true }).waitFor();
+    // PRC-B-38: a direct path to a LAN address shows as LAN, not as an internet punch.
+    await page.getByText("LAN (direct, QUIC)", { exact: true }).first().waitFor();
   });
   if (scheme === "light") await page.screenshot({ path: join(shots, "connectivity-light.png"), fullPage: true });
   await check(`${scheme}: Account: sign in, profile as text, own password, sessions, gateway value and check, sign out (ADR-030 A3)`, async () => {

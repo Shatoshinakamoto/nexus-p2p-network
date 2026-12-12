@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6f8473d1de2203b35516bda10bc4d052a37202708a28fe5789c9148036e95f0e",
+   "size": 1645
+  },
+  "command.txt": {
+   "sha256": "e2b378dba3b3c27a644c80419815ea41527cb48a3c41b726854d56e4b8376075",
+   "size": 260
+  },
+  "environment.md": {
+   "sha256": "32b4ee2b40fa276b42dd11f118d2aa018c950ccebf21592956407edc8135dfa0",
+   "size": 214
+  },
+  "logs/output.log": {
+   "sha256": "89afd47ff22e7716c1181c005e8d23a4e37d0405b38ad0f109588141576fc5b7",
+   "size": 1403
+  },
+  "results/summary.txt": {
+   "sha256": "4beab295ebac313bde219f18dd18675f4bc6e1ed4b36e41033b53f22d33616f7",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d97f663d92a9b6cb1af05308a1074f34ccf914a9ab2e9879ffb623f96a3bcc55",
+  "run_id": "2026-12-12_132812Z_gateway_8f3a91e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "cb9204d9e5c4c610c2401d982165ba4b2e786ddd",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:33:49Z",
+  "dirty": false,
+  "duration_s": 229.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_133349Z_gateway_cb9204d",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 13,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: Scale P2P-AI gateway sessions and uploads",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway module after merging main into replica scaling work",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

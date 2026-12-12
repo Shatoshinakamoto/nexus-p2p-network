@@ -18,7 +18,9 @@ the code and tests already in the repo.
 - [ ] PRC-C-04 (PC) R-010: recorded run of a node against a TLS gateway with the pin / CA file on the owner's PC.
 - [ ] PRC-C-05 (PC) R-016: record a latency baseline from the Stage 0 metrics (`/metrics`, [gateway-metrics](../features/gateway-metrics.md)) on real hardware.
 - [ ] PRC-C-06 (OWNER) R-036: the reference demo site was unreadable; owner to confirm the `/support` page is acceptable or supply the reference.
-- [ ] PRC-C-07 (BUILD) R-050: route a plan-signed (`POST /v1/admin/plans`) job through routing, not only the head driver test path (ties to R-007).
+- [x] PRC-C-07 (BUILD) R-050: route a plan-signed (`POST /v1/admin/plans`) job through routing, not only the head driver test path (ties to R-007).
+  Built 2026-12-12: `internal/gateway/head_driver.go`, `head_driver_test.go` (fake head-driver helper process), edits in `config.go`, `server.go`; feature page `features/gateway-head-driver.md`. `go test ./internal/gateway -run 'TestHeadDriver|TestHeadHelper'` PASS (7 tests: success, crash/restart cap, crash at start, ERR answer, tampered/unsigned/expired plans, trust mismatch, config); full `go test ./...` in P2P-AI-Gateways/Go PASS. Chat routing via `Gateway.infer` hook (`serveChat`) and `POST /v1/admin/head-driver/plans`; the HTTP hook is covered by build and the full suite, the driver by the unit tests. Real two-stage run still open: PRC-C-11b.
+- [ ] PRC-C-11b (PC) R-007/R-050: real two-stage run through the gateway-started head driver (`GATEWAY_HEAD_DRIVER=on`, real model, signed plan approved, chat answered) on the owner's PC, recorded in HistoryTest.
 - [ ] PRC-C-08 (PC) R-051: run the mTLS two-stage head and worker on Windows (today POSIX only, skipped on MinGW) and on two machines.
 - [ ] PRC-C-09 (PC) R-055: Docker run on Linux Docker Engine plus a current green CI run recorded.
 - [ ] PRC-C-10 (PC) R-055: real browser (Playwright) run through the P2P route.

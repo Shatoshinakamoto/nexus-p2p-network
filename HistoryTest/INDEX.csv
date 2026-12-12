@@ -1920,15 +1920,24 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_120717Z_embodied-interop_48189ae,2026-12-12T12:07:17Z,embodied-interop,48189ae,,cloud container,pass,,,,Rust nexus-embodb pack-verify accepts the Go commons' skills-only subset
 2026-12-12_123635Z_gateway_1735f04,2026-12-12T12:36:35Z,gateway,1735f04,,cloud container,pass,10,0,4,Gateway Go package after Windows-only test fixes
 2026-12-12_123800Z_node-go_b74b3d0,2026-12-12T12:38:00Z,node-go,b74b3d0,,cloud container,pass,23,0,7,"Go node: fuzz seeds, JSON logs"
+2026-12-12_123838Z_gateway_b2e46d6,2026-12-12T12:38:38Z,gateway,b2e46d6,claude/project-thread-3srx2a,user PC (Windows),pass,,,,"PC: go vet, Go gateway"
+2026-12-12_123859Z_gateway_b2e46d6,2026-12-12T12:38:59Z,gateway,b2e46d6,claude/project-thread-3srx2a,user PC (Windows),fail,0,10,0,"PC: go test, Go gateway"
 2026-12-12_123859Z_gateway_b74b3d0,2026-12-12T12:38:59Z,gateway,b74b3d0,,cloud container,pass,10,0,4,"Go gateway: trust-level stages, plan re-place, fuzz seeds, assist-by-score"
 2026-12-12_124145Z_distributed-cpp_b74b3d0,2026-12-12T12:41:45Z,distributed-cpp,b74b3d0,,cloud container,fail,,,,"C++ runtime: verified_model TOCTOU, cluster_runtime, compression"
 2026-12-12_124145Z_scripts_b74b3d0,2026-12-12T12:41:45Z,scripts,b74b3d0,,cloud container,pass,73,0,0,p2p runner + setup image presets
+2026-12-12_124220Z_node_b2e46d6,2026-12-12T12:42:20Z,node,b2e46d6,claude/project-thread-3srx2a,user PC (Windows),pass,,,,"PC: go vet, Go node"
+2026-12-12_124227Z_node_b2e46d6,2026-12-12T12:42:27Z,node,b2e46d6,claude/project-thread-3srx2a,user PC (Windows),fail,0,2,0,"PC: go test, Go node"
+2026-12-12_124344Z_docs_b2e46d6,2026-12-12T12:43:44Z,docs,b2e46d6,claude/project-thread-3srx2a,user PC (Windows),fail,,,,PC: API docs check
+2026-12-12_124356Z_node_b2e46d6,2026-12-12T12:43:56Z,node,b2e46d6,claude/project-thread-3srx2a,user PC (Windows),fail,5,5,0,"PC: rerun of the two failed Go node tests, 5 times each"
 2026-12-12_124508Z_distributed-cpp_b74b3d0,2026-12-12T12:45:08Z,distributed-cpp,b74b3d0,,cloud container,pass,,,,C++ runtime ctest (rerun with lz4/sodium CMake config shims for Debian packages)
 2026-12-12_125014Z_codexbox-linux_0aac111,2026-12-12T12:50:14Z,codexbox-linux,0aac111,,cloud container,pass,,,,p2p-codexbox-linux unit tests + clippy with --codex-cli
 2026-12-12_125015Z_codexbox-linux_0aac111,2026-12-12T12:50:15Z,codexbox-linux,0aac111,,cloud container,pass,,,,"Installed Codex CLI 0.177.3 as the codex-linux stage, non-root e2e"
+2026-12-12_125015Z_gateway_6a2a3f4,2026-12-12T12:50:15Z,gateway,6a2a3f4,claude/project-thread-3srx2a,cloud container,pass,10,0,4,Gateway Go suite after Windows test fixes
 2026-12-12_125028Z_node-go_0aac111,2026-12-12T12:50:28Z,node-go,0aac111,,cloud container,pass,4,0,0,Go node module + real codex-linux helper tests after the installed-CLI opt-in
+2026-12-12_125250Z_node_6a2a3f4,2026-12-12T12:52:50Z,node,6a2a3f4,claude/project-thread-3srx2a,cloud container,pass,23,0,7,Node Go suite after lab t.Chdir fix
 2026-12-12_125304Z_gateway_7de44d2,2026-12-12T12:53:04Z,gateway,7de44d2,,cloud container,pass,33,0,11,Gateway + node Go after merging main into the Windows-fix branch
 2026-12-12_125337Z_node-cpp_7cad817,2026-12-12T12:53:37Z,node-cpp,7cad817,,cloud container,invalid,,,,"INVALID (Ran on uncommitted working-tree changes, so the recorded commit 7cad817 does not contain the tested code; re-recorded at the commit that adds it.): C++ node logjson tests (standalone g++ buil"
+2026-12-12_125351Z_docs_6a2a3f4,2026-12-12T12:53:51Z,docs,6a2a3f4,claude/project-thread-3srx2a,cloud container,pass,,,,API docs check after documenting 7 routes
 2026-12-12_125400Z_node-cpp_0a7055b,2026-12-12T12:54:00Z,node-cpp,0a7055b,,cloud container,pass,,,,"C++ node logjson tests (standalone g++ build, hardening flags)"
 2026-12-12_125405Z_node-rust_0a7055b,2026-12-12T12:54:05Z,node-rust,0a7055b,,cloud container,pass,,,,Rust node: full cargo test incl. logjson
 2026-12-12_125424Z_node-python_0a7055b,2026-12-12T12:54:24Z,node-python,0a7055b,,cloud container,pass,13,0,0,Python node unit tests incl. logjson
@@ -1936,3 +1945,36 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_125428Z_web_0a7055b,2026-12-12T12:54:28Z,web,0a7055b,,cloud container,pass,,,,Web: vitest + tsc incl. structured log
 2026-12-12_125452Z_toolkits_0a7055b,2026-12-12T12:54:52Z,toolkits,0a7055b,,cloud container,pass,,,,"Toolkit property fuzz (fixed seed, not coverage-guided)"
 2026-12-12_125515Z_node-ts_bb5f4e8,2026-12-12T12:55:15Z,node-ts,bb5f4e8,,cloud container,pass,,,,"TS node: npm test (tsc + node --test, all suites incl. logjson)"
+2026-12-12_125851Z_gateway_032ccd4,2026-12-12T12:58:51Z,gateway,032ccd4,claude/project-thread-3srx2a,user PC (Windows),fail,0,1,0,"PC: go test, Go gateway, after PR 721"
+2026-12-12_130229Z_node_032ccd4,2026-12-12T13:02:29Z,node,032ccd4,claude/project-thread-3srx2a,user PC (Windows),pass,21,0,6,"PC: go test, Go node, after PR 722"
+2026-12-12_130413Z_docs_032ccd4,2026-12-12T13:04:13Z,docs,032ccd4,claude/project-thread-3srx2a,user PC (Windows),pass,,,,"PC: API docs check, after PR 722"
+2026-12-12_130429Z_gateway_032ccd4,2026-12-12T13:04:29Z,gateway,032ccd4,claude/project-thread-3srx2a,user PC (Windows),fail,0,20,0,"PC: TestPlacementFiltersByTrust, 20 times"
+2026-12-12_130731Z_gateway_c7c4fd1,2026-12-12T13:07:31Z,gateway,c7c4fd1,,cloud container,pass,1,0,0,Gateway full unit suite with GATEWAY_REACH_MODE (PRC-B-38)
+2026-12-12_130731Z_node-go_c7c4fd1,2026-12-12T13:07:31Z,node-go,c7c4fd1,,cloud container,pass,3,0,0,"Go node, reach dialer and p2preach suites with reach_mode and net=lan|wan (PRC-B-38)"
+2026-12-12_130812Z_gateway_993c35e,2026-12-12T13:08:12Z,gateway,993c35e,claude/project-thread-3srx2a,cloud container,pass,10,0,4,Gateway Go suite after plan journal close fix
+2026-12-12_130916Z_gateway_0ca2516,2026-12-12T13:09:16Z,gateway,0ca2516,,cloud container,invalid,5,0,0,"INVALID (Ran on uncommitted working-tree changes (recorded commit 0ca2516 lacks the tested code); re-recorded at the commit that adds it.): Slice D job outputs, backupcrypt, backup runbook"
+2026-12-12_130937Z_desktop_c7c4fd1,2026-12-12T13:09:37Z,desktop,c7c4fd1,,cloud container,pass,,,,Desktop core cargo tests: connectivity LAN links and reach_ops reach mode (PRC-B-38)
+2026-12-12_130942Z_desktop_c7c4fd1,2026-12-12T13:09:42Z,desktop,c7c4fd1,,cloud container,pass,,,,Desktop ui-smoke: Connectivity LAN badge and reach mode row (PRC-B-38)
+2026-12-12_131034Z_gateway_4eb6be7,2026-12-12T13:10:34Z,gateway,4eb6be7,,cloud container,pass,11,0,5,"Go gateway full suite: head driver, node enrol/limits, job artifacts, backupcrypt"
+2026-12-12_131119Z_gateway_9bfb8b0,2026-12-12T13:11:19Z,gateway,9bfb8b0,claude/project-thread-3srx2a,user PC (Windows),fail,0,1,0,"PC: go test, Go gateway, after PR 723"
+2026-12-12_131306Z_node-go_4eb6be7,2026-12-12T13:13:06Z,node-go,4eb6be7,,cloud container,pass,23,0,7,Go node full suite: protocol range
+2026-12-12_131348Z_gateway_d65d36d,2026-12-12T13:13:48Z,gateway,d65d36d,,cloud container,pass,10,0,4,Go gateway + account service full unit suite with contributor accounts and shared ledger
+2026-12-12_131404Z_node-rust_4eb6be7,2026-12-12T13:14:04Z,node-rust,4eb6be7,,cloud container,pass,,,,Rust node cargo test: protocol range
+2026-12-12_131424Z_node-python_4eb6be7,2026-12-12T13:14:24Z,node-python,4eb6be7,,cloud container,pass,13,0,0,Python node unit tests
+2026-12-12_131425Z_node-ts_4eb6be7,2026-12-12T13:14:25Z,node-ts,4eb6be7,,cloud container,pass,,,,TS node npm test
+2026-12-12_131441Z_node-cpp_4eb6be7,2026-12-12T13:14:41Z,node-cpp,4eb6be7,,cloud container,pass,,,,C++ node logjson standalone (protocol edit not built: full CMake needs GitHub)
+2026-12-12_131448Z_backup_4eb6be7,2026-12-12T13:14:48Z,backup,4eb6be7,,cloud container,pass,1,0,0,Backup -> seal -> open -> restore -> verify runbook test
+2026-12-12_131449Z_toolkits_4eb6be7,2026-12-12T13:14:49Z,toolkits,4eb6be7,,cloud container,pass,,,,"Jazzer.js coverage-guided fuzz, 5 toolkit parsers, 60 s each"
+2026-12-12_131547Z_gateway_9bfb8b0,2026-12-12T13:15:47Z,gateway,9bfb8b0,claude/project-thread-3srx2a,user PC (Windows),pass,40,0,0,"PC: TestWorkspaceToolsNodeAnswers 20 times, TestPlacementFiltersByTrust 20 times"
+2026-12-12_131712Z_gateway_9bfb8b0,2026-12-12T13:17:12Z,gateway,9bfb8b0,claude/project-thread-3srx2a,user PC (Windows),pass,10,0,4,"PC: go test, Go gateway, second full run after PR 723"
+2026-12-12_131744Z_gateway-race_d65d36d,2026-12-12T13:17:44Z,gateway-race,d65d36d,,cloud container,pass,16,0,0,"Race detector on contributor accounts, shared ledger and credits tests"
+2026-12-12_131828Z_node-go_d65d36d,2026-12-12T13:18:28Z,node-go,d65d36d,,cloud container,pass,2,0,0,Go node unit tests incl. contributor proof
+2026-12-12_132224Z_gateway_bf3bc4f,2026-12-12T13:22:24Z,gateway,bf3bc4f,,cloud container,pass,10,0,4,Gateway module suite after merging main into the contributor-accounts work
+2026-12-12_132500Z_gateway_bd38f02,2026-12-12T13:25:00Z,gateway,bd38f02,,cloud container,pass,11,0,5,Go gateway full suite after PRC-B-11 run-output artifacts
+2026-12-12_132505Z_gateway_d5e4940,2026-12-12T13:25:05Z,gateway,d5e4940,claude/project-thread-3srx2a,cloud container,pass,10,0,4,Gateway Go suite after the heartbeat allowance change
+2026-12-12_132714Z_gateway_3ec0670,2026-12-12T13:27:14Z,gateway,3ec0670,,cloud container,pass,81,0,3,"Gateway replicas: shared uploads, shared node sessions, shared attached VRAM, relayed trace join (race)"
+2026-12-12_132751Z_gateway_3ec0670,2026-12-12T13:27:51Z,gateway,3ec0670,,cloud container,pass,10,0,5,Go gateway module full test run after the replica-scaling switches
+2026-12-12_132812Z_gateway_8f3a91e,2026-12-12T13:28:12Z,gateway,8f3a91e,,cloud container,pass,11,0,5,Go gateway full suite after merging main into batch-3 work
+2026-12-12_133349Z_gateway_cb9204d,2026-12-12T13:33:49Z,gateway,cb9204d,,cloud container,pass,13,0,6,Go gateway module after merging main into replica scaling work
+2026-12-12_133829Z_gateway_e7ca9e2,2026-12-12T13:38:29Z,gateway,e7ca9e2,,cloud container,pass,11,0,5,Go gateway suite: G5 workspace versions
+2026-12-12_134105Z_node-go_e7ca9e2,2026-12-12T13:41:05Z,node-go,e7ca9e2,,cloud container,pass,23,0,7,Go node suite: G3 readings in /status

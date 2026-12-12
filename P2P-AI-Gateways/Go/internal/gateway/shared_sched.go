@@ -49,8 +49,10 @@
 //   - NIST SI-17 / AU-2: drains and quarantines reach every replica within one refresh;
 //     operator changes are logged by the admin route (server.go).
 //
-// Attached nodes (node_attach.go) are replica-local until replicas phase 2
-// (docs/features/gateway-replicas.md), so their exact ledger stays the only check for them.
+// Attached nodes (node_attach.go) keep their home replica's exact ledger as the only check, unless
+// GATEWAY_RELAY_SHARED_VRAM is on (PRC-B-16, 2026-12-12): then the home replica's entry and every
+// relayed entry of the node on other replicas reserve here too, under "peer:<peer id>" (hashed like
+// every node ID), so the replicas share one view of the node's GPU memory.
 //
 // Dependency: github.com/redis/go-redis/v9 (see shared.go). Tests use miniredis.
 package gateway
@@ -308,4 +310,11 @@ func (r *Registry) applyAdminLocked(marks map[string]adminMark) {
 			delete(r.adminCleared, name)
 		}
 	}
+}
+
+// SetAttachedVRAM turns the shared reservations for attached nodes on or off (GATEWAY_RELAY_SHARED_VRAM, PRC-B-16).
+func (r *Registry) SetAttachedVRAM(on bool) {
+	r.mu.Lock()
+	r.attachedVRAM = on
+	r.mu.Unlock()
 }

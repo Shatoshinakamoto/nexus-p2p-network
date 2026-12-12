@@ -60,8 +60,12 @@ function List({ items, none }: { items: string[]; none: string }) {
   return items.length === 0 ? <span className="text-muted">{none}</span> : <span className="font-mono text-xs">{items.join(", ")}</span>;
 }
 
-/** The badge for a path name; anything but the four known names (checked in Rust too) reads "Not known yet". */
-function PathBadge({ path }: { path: string }) {
+/**
+ * The badge for a path name; anything but the four known names (checked in Rust too) reads "Not known yet".
+ * PRC-B-38: `lan` (dialer net=lan) shows a direct path to an address on this network as "LAN" (design section 4.9).
+ */
+function PathBadge({ path, lan = false }: { path: string; lan?: boolean }) {
+  if (lan && (path === "quic" || path === "tcp")) return <Badge round tone="ok">LAN (direct, {path === "quic" ? "QUIC" : "TLS over TCP"})</Badge>;
   switch (path) {
     case "quic": return <Badge round tone="ok">Direct (punched QUIC)</Badge>;
     case "tcp": return <Badge round tone="ok">Direct (TLS over TCP)</Badge>;
@@ -92,7 +96,7 @@ function Links({ links }: { links: ipc.ReachLink[] }) {
           {links.map((l) => (
             <tr key={l.gateway} className="align-top">
               <td className="pr-3 font-mono text-xs" title={l.gateway}>{l.gateway.slice(0, 12)}…<When at={l.since} /></td>
-              <td className="pr-3"><PathBadge path={l.path} /></td>
+              <td className="pr-3"><PathBadge path={l.path} lan={l.lan} /></td>
               <td className="pr-3">{l.rtt_ms === null ? <span className="text-muted">-</span> : `${l.rtt_ms} ms`}</td>
               <td className="pr-3">{bytes(l.bytes_up)} / {bytes(l.bytes_down)}</td>
               <td className="pr-3">{l.direct} direct, {l.relayed} relayed{l.failed > 0 ? `, ${l.failed} failed` : ""}</td>
@@ -188,6 +192,20 @@ function ServiceView({ name, s, relay }: { name: string; s: ipc.ServiceStats; re
 }
 
 /**
+ * PRC-B-38: the gateway's reach mode (GATEWAY_REACH_MODE, changed on the Gateway settings page) and the settings it
+ * turned off. Words come from a fixed list checked in Rust; names are shown as text (React escapes them, CWE-79).
+ */
+function ReachModeRow({ mode, off }: { mode: string; off: string[] }) {
+  const label = mode === "public" ? "Public address only" : mode === "off" ? "Off (no NAT traversal at all)" : "Auto";
+  return (
+    <div className="mb-3 flex flex-col gap-1">
+      <Row label="Reach mode">{label} <span className="text-muted">(GATEWAY_REACH_MODE on the Gateway settings page)</span></Row>
+      {off.length > 0 && <Row label="Turned off by it"><List items={off} none="" /></Row>}
+    </div>
+  );
+}
+
+/**
  * "Services this gateway runs for others": the in-process relay (GATEWAY_REACH_RELAY_OFFER) and the HTTPS rendezvous
  * (GATEWAY_REACH_RENDEZVOUS), read from the gateway's admin API on a click only (no polling, CWE-400).
  */
@@ -210,6 +228,7 @@ function OperatorStatsPanel({ dir }: { dir: string }) {
     >
       {err && <p className="m-0 text-[13px] text-muted">{err}</p>}
       {!err && !st && <p className="m-0 text-[13px] text-muted">Needs this setup's gateway running. Nothing is read until you click.</p>}
+      {st && st.mode && <ReachModeRow mode={st.mode} off={st.mode_off} />}
       {st && !st.relay_offer && !st.rendezvous && <p className="m-0 text-[13px] text-muted">This gateway runs neither service. Turn on GATEWAY_REACH_RELAY_OFFER or GATEWAY_REACH_RENDEZVOUS on the Gateway settings page to help gateways behind NAT.</p>}
       {st && (st.relay_offer || st.rendezvous) && (
         <div className="flex flex-col gap-4">

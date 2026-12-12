@@ -107,10 +107,17 @@ No third-party test dependency.
 | A failure that does not reproduce | Run the saved input as part of the seeds: `go test ./internal/gateway -run '^FuzzName$/<file name>'`. |
 | Disk fills during long runs | Go caches generated inputs under `$GOCACHE/fuzz`. Clear them with `go clean -fuzzcache`. |
 
-## 8. Toolkit JavaScript parsers (PRC-B-13, partial)
+## 8. Toolkit JavaScript parsers (PRC-B-13)
 
-`node --test scripts/property_fuzz_toolkit.test.mjs` runs a fixed-seed, time-budgeted random-input property fuzz of
-the fs-workspace toolkit (`checkRel` never returns `.`, `..`, empty or separator-bearing segments; `editScript`
-rebuilds the new text; `splitLines` round-trips; `detect`, `decodeText` and `htmlText` throw only `ToolError`). It is
-**not coverage-guided**: it does not follow code coverage. Env: `FUZZ_BUDGET_MS` (default 4000), `FUZZ_SEED`
-(default 1). Last run 2026-12-12: 5 pass, 0 fail. Not archived in `HistoryTest/` yet.
+**Coverage-guided:** `fuzz/toolkit-js/` (Jazzer.js 4.0.0, libFuzzer; see its `README.md`). Five targets (paths, diff,
+glob, extract, html) cover `checkRel`, `checkName`, `splitLines`, `editScript`, `unifiedHunks`, `compileGlob`,
+`detect`, `extractText` (ZIP/OOXML/ODF/PDF/HTML/text), `htmlText` and `decodeText`. Run
+`cd fuzz/toolkit-js && npm ci && npm run <target>` (`FUZZ_SECONDS`, default 60). Dev only, not in any shipped
+package. Run 2026-12-12, 60 s each, no crash: paths 1,166,272 execs (cov 38, ft 184); diff 265,046 (cov 101, ft 571);
+glob 1,242,258 (cov 73, ft 410); extract 599,388 (cov 621, ft 2382); html 422,333 (cov 106, ft 663). Dependency
+check: `npm audit` 0 vulnerabilities after pinning `tar` 8.1.7 by `overrides` (2026-12-12). Not archived in
+`HistoryTest/` yet.
+
+**Fixed-seed complement:** `node --test scripts/property_fuzz_toolkit.test.mjs` is a dependency-free random-input
+property fuzz (not coverage-guided). Env: `FUZZ_BUDGET_MS` (default 4000), `FUZZ_SEED` (default 1). Last run
+2026-12-12: 5 pass, 0 fail.

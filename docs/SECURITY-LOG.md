@@ -1,3 +1,61 @@
+## 2026-12-12 — Gateway replica scaling: shared upload indexes, shared node sessions, shared attached-node VRAM, relayed trace join
+- **Type:** hardening (new opt-in features; defaults unchanged)
+- **CVE / CWE / advisory:** none; CWE-362, CWE-367, CWE-256, CWE-522, CWE-345, CWE-294, CWE-113, CWE-770, CWE-636, CWE-532
+- **Severity:** n/a (no vulnerability fixed); no new dependency (go-redis already pinned)
+- **Affected:** P2P-AI-Gateways/Go `internal/gateway` (shared_files.go, shared_node_sessions.go, attachments.go, node_attach.go,
+  node_workspace*.go, scheduler.go, shared_relay.go, tracing.go, config.go, admin_ui.go), `internal/uploads/manager.go`,
+  new `internal/sharedindex`
+- **What changed:** (1) `GATEWAY_UPLOAD_SHARED`: index writes under a Redis lock with a check right before the rename and a
+  version bump after it; writer/completion leases make sessions busy on other replicas; a failed write reloads the stored
+  index; no lock, no write. (2) `GATEWAY_NODE_SESSIONS=shared`: node calls forwarded to the session's replica, HMAC-signed
+  with the relay key (purpose "ncall", destination), run once (SET NX) and only within 30 s; session and grant tokens
+  cross as SHA-256 digests only; path/method/IP/header allow-lists checked again on the holder; response headers a fixed
+  allow-list without CR/LF; a stopped holder is not forwarded to (node gets 401 and signs in again). (3)
+  `GATEWAY_RELAY_SHARED_VRAM`: deployment-wide GPU memory reservations for attached nodes. (4) `GATEWAY_RELAY_TRACE_JOIN`:
+  trace parent only from the HMAC-checked forward request, never from a client header.
+- **Why it is secure now:** NIST SC-5 / CWE-770 (shared reservations, caps), NIST SC-8 / CWE-345 (signed forwards),
+  CWE-256 (digests only in Redis), CWE-636 (fail closed on Redis loss for writes and forwards), ASVS V1.14.
+- **Verification:** `go vet ./...`; `go test -race` of the shared/relay/upload tests: 81 passed, 0 failed
+  ([run](../HistoryTest/runs/2026-12-12_132714Z_gateway_3ec0670/RUN.md)); whole module 10 of 10 packages ([run](../HistoryTest/runs/2026-12-12_132751Z_gateway_3ec0670/RUN.md)). Not yet run: real Redis 7
+  over TLS, a real NFS volume and two hosts behind a real load balancer (PC-RS-1..3, PC pass).
+## 2026-12-12 — Contributor accounts with MFA bound to node keys; shared credits ledger
+- **Type:** hardening (new opt-in feature, off by default)
+- **CVE / CWE / advisory:** none (addresses CWE-287, CWE-294, CWE-307, CWE-345, CWE-347, CWE-359, CWE-362, CWE-400,
+  CWE-636, CWE-639, CWE-770, CWE-862 by design)
+- **Severity:** n/a (no vulnerability fixed; `GATEWAY_CONTRIBUTOR_ACCOUNTS=off` by default)
+- **Affected:** `P2P-AI-Gateways/Go/internal/accounts/{tokens,service,server}.go`;
+  `P2P-AI-Gateways/Go/internal/gateway/{contributor_accounts,credits_shared,credits,node_approval,accounts_accept,config,admin_ui,server,logging}.go`;
+  `P2P-AI-Nodes/Go/{internal/node/contributor_proof.go,cmd/p2pnode/main.go}`
+- **What changed:** Sybil defence of public-network design 5. A new account scope `contribute` is granted only to a
+  multi-factor sign-in and only for a gateway audience. With it a person binds node keys to their account by an
+  Ed25519 signature over a gateway-issued, single-use, account-bound challenge that names the gateway id; one node, one
+  account; per-account cap; no new bindings and no self-unbind while an own node is quarantined. Approvals cannot book a
+  bound node's credits to another key; `require` refuses unbound public nodes. The credits ledger, previously refused
+  with replicas, now lives in Redis with optimistic per-record transactions, re-validates records read back, and fails
+  closed (no credit, cap applies) on Redis errors.
+- **Why it is secure now:** contribution identity needs AAL2 (NIST SP 800-63B, IA-2(1)) and proof of key possession
+  (CWE-287/347); replay is bounded (CWE-294); authorization is per account (NIST AC-3, CWE-639); replica balances cannot
+  be double-spent (CWE-362). Implemented controls, not a compliance assessment.
+- **Verification:** `go vet ./...` and `go test ./...` in P2P-AI-Gateways/Go, `go test -race` of the new tests,
+  `go test ./internal/node ./cmd/p2pnode` in P2P-AI-Nodes/Go. No new dependency (go.mod unchanged). HistoryTest run
+  folders listed in [features/contributor-accounts.md](features/contributor-accounts.md) section 8.
+
+## 2026-12-12 — Reach mode switch: one ceiling over NAT-traversal features (PRC-B-38)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-20, CWE-441, CWE-636, CWE-1188, CWE-200, CWE-532, CWE-79
+- **Severity:** n/a (new opt-in control; no vulnerability fixed)
+- **Affected:** Go gateway (`reach_mode.go`, `config.go`, `admin_ui.go`, `reach_stats.go`, `server.go`), Go node
+  (`internal/node/reach_mode.go`, `config.go`, `discovery.go`, `upstreams.go`), reach dialer (`internal/reach/netscope.go`,
+  `punch.go`, `cmd/p2preach/relaycmds.go`), desktop (`connectivity.rs`, `reach_ops.rs`, `Connectivity.tsx`)
+- **What changed:** `GATEWAY_REACH_MODE` and node.json `reach_mode` (auto | public | off) turn the relay tunnel, punching,
+  TURN, router mapping, advertised relays and (off) LAN discovery, the offered relay and the rendezvous off in one place.
+  Unknown words fail closed. The mode never turns anything on; `auto` keeps the old behaviour. Turned-off settings are
+  logged and reported by name only. Dialer log lines gain `net=lan|wan` (no addresses).
+- **Why it is secure now:** least functionality with a single, auditable switch (NIST CM-7, SC-7), allow-listed
+  configuration (NIST CM-6), audit of what the switch changed (NIST AU-12), no address disclosure (CWE-532).
+- **Verification:** gateway `go test ./internal/gateway` (incl. `TestReachMode*`), node `go test ./internal/node
+  ./internal/reach ./cmd/p2preach`, desktop `cargo test` and `ui-smoke.mjs`; HistoryTest runs listed in the PRC-B-38 row
+  of `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md`.
 ## 2026-12-12 — codex-linux: owner opt-in for an installed Codex CLI, checked every call
 - **Type:** hardening (new opt-in, off by default)
 - **CVE / CWE / advisory:** CVE-2026-87766 (bubblewrap, bundled copy refused); CWE-426, CWE-732, CWE-88, CWE-59, CWE-400
@@ -15,6 +73,23 @@
 - **Verification:** [2026-12-12_125014Z_codexbox-linux_0aac111](../HistoryTest/runs/2026-12-12_125014Z_codexbox-linux_0aac111/RUN.md),
   [2026-12-12_125015Z_codexbox-linux_0aac111](../HistoryTest/runs/2026-12-12_125015Z_codexbox-linux_0aac111/RUN.md) (e2e 7/7),
   [2026-12-12_125028Z_node-go_0aac111](../HistoryTest/runs/2026-12-12_125028Z_node-go_0aac111/RUN.md), all pass.
+## 2026-12-12 - Supervised head driver and signed-plan routing (PRC-B-21, PRC-C-07)
+- **Type:** hardening (new opt-in feature, off by default)
+- **CVE / CWE / advisory:** none (controls for CWE-78, CWE-59, CWE-294, CWE-347, CWE-367, CWE-400, CWE-526, CWE-117, CWE-284)
+- **Severity:** n/a (off by default)
+- **Affected:** `internal/gateway/{head_driver.go,config.go,server.go}`
+- **What changed:** the gateway can run the head driver child (no shell, allow-listed binary, empty env, bounded restarts, deadline) and route a model with an approved signed plan to it; plans are verified at approval and at use; trust-level mismatch, unsigned, tampered and expired plans are refused.
+- **Why it is secure now:** NIST CM-7, SC-13, AC-3, AC-4, AC-6. Accepted risk: the pool is in memory and plans must be pre-approved; head stderr is discarded. No third-party dependencies.
+- **Verification:** `go test ./internal/gateway -run 'TestHeadDriver|TestHeadHelper'` and `go test ./...` in P2P-AI-Gateways/Go; results on the roadmap B page. No HistoryTest run archived.
+
+## 2026-12-12 - Encrypted backups and hardened job outputs (PRC-B-11, PRC-B-57)
+- **Type:** hardening (opt-in)
+- **CVE / CWE / advisory:** none (CWE-22, CWE-73, CWE-312, CWE-327, CWE-329, CWE-345, CWE-639, CWE-770)
+- **Severity:** n/a (new opt-in controls)
+- **Affected:** `internal/backupcrypt`, `cmd/p2p-backupcrypt`, `internal/gateway/job_artifacts.go`
+- **What changed:** backups can be sealed with AES-256-GCM (random nonce per chunk, authenticated header, key id, key never logged); job outputs are registered with strict names, caps and owner/project ACL.
+- **Why it is secure now:** NIST SC-28, CP-9(8), SC-13, SI-7, AC-3; tampering and wrong keys are refused with one generic error. Residual: the plain backup exists until deleted; key loss is unrecoverable (accepted, documented). No third-party dependencies, so no CVE lookup applies.
+- **Verification:** `go test ./internal/backupcrypt`, `go test ./internal/gateway -run JobOutputs`, `python3 -I scripts/test_backup_runbook.py`; see roadmap B page for results.
 
 ## 2026-12-12 — Embodied network: verified pack commons, deny-by-default remote-hands scopes, receipt log verifier
 - **Type:** hardening (new opt-in features, off by default)

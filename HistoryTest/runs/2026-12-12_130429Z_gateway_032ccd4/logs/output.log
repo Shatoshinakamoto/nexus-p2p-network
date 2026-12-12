@@ -1,0 +1,183 @@
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:33 plan signing on (gateway_id=gw-1 plan_public_key_hex=1d4c5c83ec44388dddd4231b1b3bbf610620bbfed2164da7a8e7714e5b5e9706)
+2026/12/12 08:04:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:33 node attach: peer e06bdb2cbdf7105eb46f812738631b1108a2d10d authenticated from 127.0.0.1
+2026/12/12 08:04:33 node attach: peer e06bdb2cbdf7105eb46f812738631b1108a2d10d routed as docker-live-node-e06bdb (cluster edge)
+2026/12/12 08:04:33 node attach: peer 74b9a7e18ed5e0cca81239a3cab9c0c1ce64d783 authenticated from 127.0.0.1
+2026/12/12 08:04:33 node attach: peer 74b9a7e18ed5e0cca81239a3cab9c0c1ce64d783 routed as docker-live-node-74b9a7 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust3387453036\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.92s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:34 plan signing on (gateway_id=gw-1 plan_public_key_hex=b6568b6a74b5e4b0ee704c025724efbdc08d147b160cfb66a74f707122860cfe)
+2026/12/12 08:04:34 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:34 node attach: peer 8f7a41e6bedd4e4288ab70b28687c079519f019d authenticated from 127.0.0.1
+2026/12/12 08:04:34 node attach: peer 8f7a41e6bedd4e4288ab70b28687c079519f019d routed as docker-live-node-8f7a41 (cluster edge)
+2026/12/12 08:04:34 node attach: peer 295502eede03d5d794a7024dfe7b26cd62eee83e authenticated from 127.0.0.1
+2026/12/12 08:04:34 node attach: peer 295502eede03d5d794a7024dfe7b26cd62eee83e routed as docker-live-node-295502 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust663158847\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.76s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:36 plan signing on (gateway_id=gw-1 plan_public_key_hex=b60488f08c7161f9d6624ff42de0c056be35291222bcc422fc0afc5dcf31892c)
+2026/12/12 08:04:36 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:36 node attach: peer f366f15e918dd1464418dc84fbfc38060b8a4fcb authenticated from 127.0.0.1
+2026/12/12 08:04:36 node attach: peer f366f15e918dd1464418dc84fbfc38060b8a4fcb routed as docker-live-node-f366f1 (cluster edge)
+2026/12/12 08:04:36 node attach: peer 8b68090601c26c15871e5de62f0e9dbc250d0459 authenticated from 127.0.0.1
+2026/12/12 08:04:36 node attach: peer 8b68090601c26c15871e5de62f0e9dbc250d0459 routed as docker-live-node-8b6809 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust2207553066\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.71s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:38 plan signing on (gateway_id=gw-1 plan_public_key_hex=b7741d30a8af7192644d2f8442af5016d03a892a9d8b06be59125a123359db75)
+2026/12/12 08:04:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:38 node attach: peer a2f616e79f7dcfe6fa1483fad154172557edad47 authenticated from 127.0.0.1
+2026/12/12 08:04:38 node attach: peer a2f616e79f7dcfe6fa1483fad154172557edad47 routed as docker-live-node-a2f616 (cluster edge)
+2026/12/12 08:04:38 node attach: peer fcbd88fbe46cc16b0047785eaf80d49483aaba46 authenticated from 127.0.0.1
+2026/12/12 08:04:38 node attach: peer fcbd88fbe46cc16b0047785eaf80d49483aaba46 routed as docker-live-node-fcbd88 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust913630042\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.58s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:39 plan signing on (gateway_id=gw-1 plan_public_key_hex=2bc428d220ddc4a09fdb260d5b8634267eb578eaf9a16b1a6cdad1f0a1c0d58d)
+2026/12/12 08:04:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:40 node attach: peer a4469fdba9f6466922c77146af862772fd881c97 authenticated from 127.0.0.1
+2026/12/12 08:04:40 node attach: peer a4469fdba9f6466922c77146af862772fd881c97 routed as docker-live-node-a4469f (cluster edge)
+2026/12/12 08:04:40 node attach: peer fbd4b1416bb516ec92555e09be3b4dac7c13a55b authenticated from 127.0.0.1
+2026/12/12 08:04:40 node attach: peer fbd4b1416bb516ec92555e09be3b4dac7c13a55b routed as docker-live-node-fbd4b1 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust4212971190\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (2.36s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:42 plan signing on (gateway_id=gw-1 plan_public_key_hex=e14d8b20da9fed83b816313c50cc224eb5af3aaac31bb890144ea52a7396a559)
+2026/12/12 08:04:42 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:42 node attach: peer 8797ac30e4e19d5a6e29d73fb5e11a42d090d3ab authenticated from 127.0.0.1
+2026/12/12 08:04:42 node attach: peer 8797ac30e4e19d5a6e29d73fb5e11a42d090d3ab routed as docker-live-node-8797ac (cluster edge)
+2026/12/12 08:04:42 node attach: peer 66c24c6e6cb23c2b5aea51b6ec78a7dac0118602 authenticated from 127.0.0.1
+2026/12/12 08:04:42 node attach: peer 66c24c6e6cb23c2b5aea51b6ec78a7dac0118602 routed as docker-live-node-66c24c (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust1725952562\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.57s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:43 plan signing on (gateway_id=gw-1 plan_public_key_hex=5ff2bb25f77961fbef2ef0025258f6be6edb16bb61a1f72a66858b2cd8e2d51e)
+2026/12/12 08:04:43 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:43 node attach: peer 3157edf2bf2c54b12d68da6df51b694b2f95e81b authenticated from 127.0.0.1
+2026/12/12 08:04:43 node attach: peer 3157edf2bf2c54b12d68da6df51b694b2f95e81b routed as docker-live-node-3157ed (cluster edge)
+2026/12/12 08:04:43 node attach: peer 25a6e902a1861682b54a556c15f2d7310f7f8616 authenticated from 127.0.0.1
+2026/12/12 08:04:43 node attach: peer 25a6e902a1861682b54a556c15f2d7310f7f8616 routed as docker-live-node-25a6e9 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust4058058242\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.89s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:45 plan signing on (gateway_id=gw-1 plan_public_key_hex=d5967c6b831c05da2ea7b16114b44a05ec4cce6a0bb1544a5ce8f55c30284ee5)
+2026/12/12 08:04:45 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:45 node attach: peer a74880c3b52f04cb6bcf47aed14a902ea64295c3 authenticated from 127.0.0.1
+2026/12/12 08:04:45 node attach: peer a74880c3b52f04cb6bcf47aed14a902ea64295c3 routed as docker-live-node-a74880 (cluster edge)
+2026/12/12 08:04:45 node attach: peer f513a01082d4f496ac3f3db18b614c4a906aa742 authenticated from 127.0.0.1
+2026/12/12 08:04:45 node attach: peer f513a01082d4f496ac3f3db18b614c4a906aa742 routed as docker-live-node-f513a0 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust4067075261\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.89s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:47 plan signing on (gateway_id=gw-1 plan_public_key_hex=662c1f23a0ffb32f271bf0cf520a50e230d8e0082c0fff946a3fdb52c04fa17f)
+2026/12/12 08:04:47 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:47 node attach: peer 9a02eee59e55c08ee49ad6143b3a7e49cae893b7 authenticated from 127.0.0.1
+2026/12/12 08:04:47 node attach: peer 9a02eee59e55c08ee49ad6143b3a7e49cae893b7 routed as docker-live-node-9a02ee (cluster edge)
+2026/12/12 08:04:47 node attach: peer a645247ebbcdf78d1d5b9705539f907483fd9451 authenticated from 127.0.0.1
+2026/12/12 08:04:47 node attach: peer a645247ebbcdf78d1d5b9705539f907483fd9451 routed as docker-live-node-a64524 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust2459819738\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.70s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:49 plan signing on (gateway_id=gw-1 plan_public_key_hex=506547c06c698d6926b3d4d058903a5a80eb82284d5076b5794a2344aa466aa1)
+2026/12/12 08:04:49 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:49 node attach: peer 57597702f1f46e52ed4dfe41fad75430a26b300e authenticated from 127.0.0.1
+2026/12/12 08:04:49 node attach: peer 57597702f1f46e52ed4dfe41fad75430a26b300e routed as docker-live-node-575977 (cluster edge)
+2026/12/12 08:04:49 node attach: peer 00e7bc5bf9900a3c8b90cb368a08d76183574bf0 authenticated from 127.0.0.1
+2026/12/12 08:04:49 node attach: peer 00e7bc5bf9900a3c8b90cb368a08d76183574bf0 routed as docker-live-node-00e7bc (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust2260488940\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.60s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:50 plan signing on (gateway_id=gw-1 plan_public_key_hex=8e870311ca5b1b21d79c7e19d39a142e2f4886aa40352911b9835a77f2d6b5f3)
+2026/12/12 08:04:50 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:51 node attach: peer 1bd23cb96f18cad93a14ad7111f4cfe7df0a3459 authenticated from 127.0.0.1
+2026/12/12 08:04:51 node attach: peer 1bd23cb96f18cad93a14ad7111f4cfe7df0a3459 routed as docker-live-node-1bd23c (cluster edge)
+2026/12/12 08:04:51 node attach: peer 708f63d32ca0e24c8417c58f98c6b98f15baf26a authenticated from 127.0.0.1
+2026/12/12 08:04:51 node attach: peer 708f63d32ca0e24c8417c58f98c6b98f15baf26a routed as docker-live-node-708f63 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust2741555100\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.81s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:52 plan signing on (gateway_id=gw-1 plan_public_key_hex=2523f6207c74ab3bb575e7b69813bc38419abfe82c91519c01983bae91833b0b)
+2026/12/12 08:04:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:52 node attach: peer 81edfe8818ebde993f21ddcac8e5373a73336e2c authenticated from 127.0.0.1
+2026/12/12 08:04:52 node attach: peer 81edfe8818ebde993f21ddcac8e5373a73336e2c routed as docker-live-node-81edfe (cluster edge)
+2026/12/12 08:04:52 node attach: peer 1eafa962330e768a17892d63be7192c1839f2dfa authenticated from 127.0.0.1
+2026/12/12 08:04:52 node attach: peer 1eafa962330e768a17892d63be7192c1839f2dfa routed as docker-live-node-1eafa9 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust1463995171\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.43s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:54 plan signing on (gateway_id=gw-1 plan_public_key_hex=dca1238853e11d252e81bc1faf6d295b1c94fa06b3f21d8b702421c5ddb036f5)
+2026/12/12 08:04:54 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:54 node attach: peer 70f04573573c64dcd80b558d4f81dc3d61da6c88 authenticated from 127.0.0.1
+2026/12/12 08:04:54 node attach: peer 70f04573573c64dcd80b558d4f81dc3d61da6c88 routed as docker-live-node-70f045 (cluster edge)
+2026/12/12 08:04:54 node attach: peer 82f77e9666b36cdd388ecb9f7417f780b52436ce authenticated from 127.0.0.1
+2026/12/12 08:04:54 node attach: peer 82f77e9666b36cdd388ecb9f7417f780b52436ce routed as docker-live-node-82f77e (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust1952549238\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.31s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:55 plan signing on (gateway_id=gw-1 plan_public_key_hex=02508046e0e5a811796fa4bfafc45b89032670746428cd0cded88db5314f1a9f)
+2026/12/12 08:04:55 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:55 node attach: peer 380f83aab85645b01b06dea71e019aac8a545079 authenticated from 127.0.0.1
+2026/12/12 08:04:55 node attach: peer 380f83aab85645b01b06dea71e019aac8a545079 routed as docker-live-node-380f83 (cluster edge)
+2026/12/12 08:04:55 node attach: peer 66d068617eb164abaa61cabdd779a8a018acc8a8 authenticated from 127.0.0.1
+2026/12/12 08:04:55 node attach: peer 66d068617eb164abaa61cabdd779a8a018acc8a8 routed as docker-live-node-66d068 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust4029082563\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.87s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:57 plan signing on (gateway_id=gw-1 plan_public_key_hex=07f3bd2d5cd5c3a9ccefa0bbd35d5ced875d9fd1ba69de7ab6408bdc5ad030ad)
+2026/12/12 08:04:57 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:57 node attach: peer 6e00b675d7520ac16ad144b9dced6680a6e1c32f authenticated from 127.0.0.1
+2026/12/12 08:04:57 node attach: peer 6e00b675d7520ac16ad144b9dced6680a6e1c32f routed as docker-live-node-6e00b6 (cluster edge)
+2026/12/12 08:04:57 node attach: peer d8a7bbfb2f18436a2b0fb9707626b0f997b2b0e6 authenticated from 127.0.0.1
+2026/12/12 08:04:57 node attach: peer d8a7bbfb2f18436a2b0fb9707626b0f997b2b0e6 routed as docker-live-node-d8a7bb (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust3445015644\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.48s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:04:58 plan signing on (gateway_id=gw-1 plan_public_key_hex=82a847be4e000eeebeec564d14677fcc599e913a3852eb93c833d81d5db0e7e5)
+2026/12/12 08:04:58 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:04:58 node attach: peer f73e16bda2c93e35d0193e7bd2608f2360255883 authenticated from 127.0.0.1
+2026/12/12 08:04:58 node attach: peer f73e16bda2c93e35d0193e7bd2608f2360255883 routed as docker-live-node-f73e16 (cluster edge)
+2026/12/12 08:04:58 node attach: peer af50b2c2d3e46a65c8f40e1a6dee4a433cea8086 authenticated from 127.0.0.1
+2026/12/12 08:04:58 node attach: peer af50b2c2d3e46a65c8f40e1a6dee4a433cea8086 routed as docker-live-node-af50b2 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust170319493\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.44s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:05:00 plan signing on (gateway_id=gw-1 plan_public_key_hex=45fdb6a07432320c80fe643ffc578c215caafee06962ea03c8c6c57d532a6686)
+2026/12/12 08:05:00 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:05:00 node attach: peer 0117c76313cf8a3198f9e73d1a98a5713666d674 authenticated from 127.0.0.1
+2026/12/12 08:05:00 node attach: peer 0117c76313cf8a3198f9e73d1a98a5713666d674 routed as docker-live-node-0117c7 (cluster edge)
+2026/12/12 08:05:00 node attach: peer 8aa5939dd76f099a8461c50b2ad474b1f39b01cd authenticated from 127.0.0.1
+2026/12/12 08:05:00 node attach: peer 8aa5939dd76f099a8461c50b2ad474b1f39b01cd routed as docker-live-node-8aa593 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust201749826\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.91s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:05:02 plan signing on (gateway_id=gw-1 plan_public_key_hex=6b8ea80d45dcc1625281f1b1bb6fd29176b1dafd0eb4373baf5e99b16acfe90a)
+2026/12/12 08:05:02 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:05:02 node attach: peer 6d9cd0c2b3800f57586d3ff1067f07aeef33b036 authenticated from 127.0.0.1
+2026/12/12 08:05:02 node attach: peer 6d9cd0c2b3800f57586d3ff1067f07aeef33b036 routed as docker-live-node-6d9cd0 (cluster edge)
+2026/12/12 08:05:02 node attach: peer 62ca6e52f5cd07b184d0303cb315760ca60c3978 authenticated from 127.0.0.1
+2026/12/12 08:05:02 node attach: peer 62ca6e52f5cd07b184d0303cb315760ca60c3978 routed as docker-live-node-62ca6e (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust3776846194\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (2.02s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:05:04 plan signing on (gateway_id=gw-1 plan_public_key_hex=c37cff86639d75e7452b2b97bb4b59b82d00c2cea14e583d2f42c1763b8c1857)
+2026/12/12 08:05:04 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:05:04 node attach: peer 16cc640051ac0436e9db7e6d975f746427b7f08a authenticated from 127.0.0.1
+2026/12/12 08:05:04 node attach: peer 16cc640051ac0436e9db7e6d975f746427b7f08a routed as docker-live-node-16cc64 (cluster edge)
+2026/12/12 08:05:04 node attach: peer 977db25251218593f7fe6165ea393e37b6c4b348 authenticated from 127.0.0.1
+2026/12/12 08:05:04 node attach: peer 977db25251218593f7fe6165ea393e37b6c4b348 routed as docker-live-node-977db2 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust2359190309\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (1.70s)
+=== RUN   TestPlacementFiltersByTrust
+2026/12/12 08:05:05 plan signing on (gateway_id=gw-1 plan_public_key_hex=629bac6431ce1d50e6db2e50816a183062b1ab013e1ad7064989c8374b962729)
+2026/12/12 08:05:05 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 08:05:05 node attach: peer 807575ebc713a91bafebdb066e9b1befcee918d8 authenticated from 127.0.0.1
+2026/12/12 08:05:05 node attach: peer 807575ebc713a91bafebdb066e9b1befcee918d8 routed as docker-live-node-807575 (cluster edge)
+2026/12/12 08:05:05 node attach: peer 8d00f61d820847b284f5ee6712c5c51fe9340733 authenticated from 127.0.0.1
+2026/12/12 08:05:05 node attach: peer 8d00f61d820847b284f5ee6712c5c51fe9340733 routed as docker-live-node-8d00f6 (cluster edge)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestPlacementFiltersByTrust960419434\001\plans.jsonl: The process cannot access the file because it is being used by another process.
+--- FAIL: TestPlacementFiltersByTrust (2.63s)
+FAIL
+FAIL	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	36.558s
+FAIL

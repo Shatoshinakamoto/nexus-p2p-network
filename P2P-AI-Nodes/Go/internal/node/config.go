@@ -236,6 +236,11 @@ type Config struct {
 	// are here and adds those whose signed advert and certificate pin check out (discovery_lan.go). With it,
 	// discovery_directories may be empty.
 	DiscoveryLAN bool `json:"discovery_lan"`
+	// ReachMode (PRC-B-38, 2026-12-12, reach_mode.go): auto (default) | public | off. A ceiling over the reach blocks
+	// and discovery_lan: public drops relayed and punched paths, off also LAN discovery. ReachModeOff is filled with
+	// the key names it turned off (never read from JSON).
+	ReachMode    string   `json:"reach_mode"`
+	ReachModeOff []string `json:"-"`
 	// SelfTraining (selftrain.go, ADR-023 slice S2a): the operator's opt-in to idle-time self-training with its
 	// caps. Default off; see docs/features/network-self-training.md section 4.1.
 	SelfTraining SelfTrainingConfig `json:"self_training"`
@@ -383,6 +388,10 @@ func ParseConfig(data []byte) (Config, error) {
 		return c, cfgErr("invalid json")
 	}
 	c.GatewayPublicKeyHex = strings.ToLower(c.GatewayPublicKeyHex)
+	// SECURITY: reach mode first, so every later check sees only the reach settings it allows (reach_mode.go, CM-7).
+	if err := applyReachMode(&c); err != nil {
+		return c, err
+	}
 	auto := c.Discovery == "auto"
 	if auto {
 		// SECURITY: auto mode chooses the gateway from verified adverts, so a fixed gateway or a token would
@@ -676,6 +685,7 @@ func LoadConfig(file string) (Config, error) {
 		return c, err
 	}
 	abs, _ := filepath.Abs(file)
+	defer func() { logReachMode(c) }() // PRC-B-38: name the reach keys reach_mode turned off, once
 	baseDir := filepath.Dir(abs)
 	if !filepath.IsAbs(c.IdentityKeyFile) {
 		c.IdentityKeyFile = filepath.Join(baseDir, c.IdentityKeyFile)

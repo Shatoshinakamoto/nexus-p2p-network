@@ -27,6 +27,9 @@ func TestPlacementFiltersByTrust(t *testing.T) {
 	a := slicesNode(t, ae, slice(d, 10, 0, 6))
 	b := slicesNode(t, ae, slice(d, 10, 4, 10))
 	g := ae.gw
+	// Close the plan journal before TempDir cleanup: Windows cannot delete a file that is still open
+	// (PC run 2026-12-12_130429Z_gateway_032ccd4 failed 20/20 on cleanup without this).
+	defer g.plans.journal.Close()
 	for _, p := range []string{a.peer, b.peer} {
 		if _, ok := g.Reg.TrustOfPeer(p); !ok {
 			t.Fatalf("peer %s not registered", p)

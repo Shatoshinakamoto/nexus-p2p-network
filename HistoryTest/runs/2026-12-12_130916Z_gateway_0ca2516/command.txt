@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Gateways/Go`, as an argument list (no shell)
+bash -c go test ./internal/backupcrypt ./internal/gateway -run "JobOutputs|Roundtrip|RoundTrip|Nonces" -v 2>&1 | tail -30; python3 -I ../../scripts/test_backup_runbook.py

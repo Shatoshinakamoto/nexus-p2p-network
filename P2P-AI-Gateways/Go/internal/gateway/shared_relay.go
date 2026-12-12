@@ -207,8 +207,10 @@ type relayRequest struct {
 	Peer   string `json:"peer"`
 	Origin string `json:"origin"`
 	RID    string `json:"rid,omitempty"`
-	At     int64  `json:"at"` // caller clock, unix ms
-	Body   Map    `json:"body"`
+	// TP is the caller's W3C traceparent (its node.attempt span), sent only with GATEWAY_RELAY_TRACE_JOIN (PRC-B-41).
+	TP   string `json:"tp,omitempty"`
+	At   int64  `json:"at"` // caller clock, unix ms
+	Body Map    `json:"body"`
 }
 
 // relayHead / relayEnd are the payloads of the head and end records.
@@ -327,6 +329,9 @@ func (rl *replicaRelay) start() {
 	if rl.g.attach != nil {
 		go rl.queueLoop()
 		go rl.stopLoop()
+		if rl.g.attach.ns != nil {
+			rl.g.attach.ns.start() // shared node sessions ride on the relay's answer stream (shared_node_sessions.go)
+		}
 	}
 	log.Printf("replica relay: on (replica %s)", rl.id)
 }
@@ -726,6 +731,13 @@ func (rl *replicaRelay) dispatch(ctx context.Context, n *Node, body Map, origin 
 	}
 	req := relayRequest{V: 1, Job: job, From: rl.id, Peer: peer, Origin: origin, RID: requestID(ctx),
 		At: time.Now().UnixMilli(), Body: body}
+	if rl.g.Cfg.RelayTraceJoin {
+		// PRC-B-41: the home replica's spans join this trace. The value is formatted from binary ids (CWE-113) and
+		// travels inside the MAC (CWE-345).
+		if c, ok := spanFrom(ctx); ok && c.sc.valid() {
+			req.TP = c.sc.traceparent()
+		}
+	}
 	raw, err := json.Marshal(req)
 	if err != nil || int64(len(raw)) > rl.maxRequestBytes() {
 		done()
@@ -1048,6 +1060,16 @@ func (rl *replicaRelay) serve(req *relayRequest, w *relayWriter) {
 	if req.RID != "" && relayReqIDRe.MatchString(req.RID) {
 		// The caller's request id, so the node's log lines tie to the caller's access log (NIST AU-3).
 		ctx = context.WithValue(ctx, reqInfoKey{}, &reqInfo{id: req.RID, start: time.Now()})
+	}
+	if rl.g.Cfg.RelayTraceJoin && req.TP != "" {
+		// PRC-B-41: continue the caller's trace (strict parse, CWE-20; the request passed its MAC check in take).
+		if parent, ok := parseTraceparent(req.TP); ok {
+			var srv *span
+			ctx, srv = rl.g.tracer.startContinued(ctx, "relay.serve", parent)
+			srv.setStr("p2p.node.name", n.Name)
+			srv.setStr("p2p.node.transport", "attached")
+			defer srv.finish()
+		}
 	}
 	rl.mu.Lock()
 	rl.serving[req.Job] = cancel
