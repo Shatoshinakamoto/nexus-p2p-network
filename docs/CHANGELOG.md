@@ -1,3 +1,11 @@
+## 2026-12-12 - Site advertisement reaches the test stack's directory; send errors are reported (PC finding, docker-hub-site)
+
+### Fixed
+- docker-hub-site failed 3 checks since 2026-11-17: the decentralized gateway refuses to post its advertisement to a private address (867b57a0b), every Compose address is private, and the error was swallowed (`last_status` 0). New opt-in `DGW_DISCOVERY_PRIVATE_ALLOW` (INSECURE — DEV ONLY) lets the advert POST alone reach the listed private ranges (never loopback, nothing wider than /16 or /48); `deploy/compose.hub-site.yml` sets it to the stack's own /24. Production behaviour is unchanged. [decentralized-gateway](features/decentralized-gateway.md), [compose-hub-site](configuration/compose-hub-site.md)
+
+### Added
+- A failed advertisement send is kept as a fixed reason word (`last_error` in `/v1/admin/decentralized`, e.g. `address_not_allowed`, `connection_refused`, `tls_name_mismatch`, `http_<status>`) and logged once per directory and reason (`decentralized/gateway/src/advertiser.ts`, tests `tests/advert_send.test.ts`).
+
 ## 2026-12-12 - Windows PC test-all: reserved TCP ports in punch tests, unused C++ test helper
 
 ### Fixed

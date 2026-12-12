@@ -1,3 +1,12 @@
+## 2026-12-12 - Explicit private-range exception for the advert POST in test stacks; send errors logged
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-918, CWE-183, CWE-117, CWE-532, CWE-779
+- **Severity:** low (functional regression in a test stack; no exposure)
+- **Affected:** decentralized/gateway/src/advertiser.ts, allow.ts, config.ts; deploy/compose.hub-site.yml
+- **What changed:** `DGW_DISCOVERY_PRIVATE_ALLOW` (off by default, labelled INSECURE — DEV ONLY) admits only listed private ranges at connect time for the advert POST; loopback is always refused and over-broad ranges are refused at config. Send failures are recorded as fixed reason words (no error message text) and logged once per change.
+- **Why it is secure now:** SSRF protection (CWE-918, OWASP API7) stays deny-by-default in production; the exception is explicit, narrow and scoped to one request type; logs carry no attacker-controlled text (CWE-117) and do not flood (CWE-779); NIST AU-3 content.
+- **Verification:** `npm test` in decentralized/gateway incl. tests/advert_send.test.ts; HistoryTest run in the follow-up commit.
+
 ## 2026-12-12 - --no-pull manifest lookup in the Ollama 0.40 layout
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-22, CWE-59, CWE-78

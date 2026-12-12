@@ -28,6 +28,11 @@ export interface DecentralizedConfig {
   termsUrl: string;
   contact: string;
   intervalSec: number;
+  /**
+   * DGW_DISCOVERY_PRIVATE_ALLOW (INSECURE — DEV ONLY): private IPs/CIDRs the advertisement POST may connect to, for a
+   * test stack whose directory has a private Compose address. Empty (the default) = every private address is refused.
+   */
+  discoveryPrivateAllow: string[];
   /** DGW_PROJECTS_DIR: data folder for projects, files and memory. Empty = projects off (404). Independent of discovery. */
   projectsDir: string;
   /** DGW_PEER_DIRECTORIES: directories read for the admin overview of other gateways. Empty = no peer view. */
@@ -55,7 +60,7 @@ export interface DecentralizedConfig {
 }
 
 export const defaultDConfig = (): DecentralizedConfig => ({ advertise: false, directories: [], keyFile: "", publicUrl: "", attachUrl: "",
-  region: "", termsUrl: "", contact: "", intervalSec: 600, projectsDir: "", peerDirectories: [], peerStateFile: "", webDir: "", adminAllow: [], federation: null, adminTotpFile: "", missions: null, adviceModel: "", nodeAttach: null, accounts: null, hub: null });
+  region: "", termsUrl: "", contact: "", intervalSec: 600, discoveryPrivateAllow: [], projectsDir: "", peerDirectories: [], peerStateFile: "", webDir: "", adminAllow: [], federation: null, adminTotpFile: "", missions: null, adviceModel: "", nodeAttach: null, accounts: null, hub: null });
 
 /** Reads DGW_* from env. @throws DConfigError. `allowPrivate` is for tests only and never comes from the environment. */
 export function dConfigFromEnv(env: Record<string, string | undefined> = process.env, allowPrivate = false): DecentralizedConfig {
@@ -94,6 +99,12 @@ export function dConfigFromEnv(env: Record<string, string | undefined> = process
   const n = Number(g("DISCOVERY_INTERVAL_SEC") || 600);
   if (!Number.isInteger(n) || n < 60 || n > 1800) throw new DConfigError("DGW_DISCOVERY_INTERVAL_SEC must be 60-1800");
   c.intervalSec = n;
+  // SECURITY-WARNING: an explicit, narrow exception for test stacks only (docker-hub-site). It applies to the advert
+  // POST alone (not peer reads, probes or advert verification), only to the listed ranges, never to loopback, and
+  // ranges wider than /16 (IPv4) or /48 (IPv6) are refused (CWE-918, CWE-183).
+  c.discoveryPrivateAllow = g("DISCOVERY_PRIVATE_ALLOW").split(",").map((x) => x.trim()).filter(Boolean);
+  if (c.discoveryPrivateAllow.length > 8) throw new DConfigError("DGW_DISCOVERY_PRIVATE_ALLOW lists at most 8 ranges");
+  try { new AllowList(c.discoveryPrivateAllow, "DGW_DISCOVERY_PRIVATE_ALLOW", false, [16, 48]); } catch (e) { throw new DConfigError((e as Error).message); }
   return c;
 }
 
