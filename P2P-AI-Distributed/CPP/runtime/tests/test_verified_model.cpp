@@ -38,7 +38,8 @@ static void write_file(const fs::path& p, const std::string& d) {
   std::ofstream f(p, std::ios::binary | std::ios::trunc);
   f.write(d.data(), static_cast<std::streamsize>(d.size()));
 }
-static std::string read_path(const fs::path& p) {
+// Used only by the POSIX TOCTOU case below (#ifndef _WIN32); [[maybe_unused]] keeps the Windows -Werror build green.
+[[maybe_unused]] static std::string read_path(const fs::path& p) {
   std::ifstream f(p, std::ios::binary);
   return std::string((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
 }

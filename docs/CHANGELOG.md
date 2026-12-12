@@ -1,3 +1,9 @@
+## 2026-12-12 - Windows PC test-all: reserved TCP ports in punch tests, unused C++ test helper
+
+### Fixed
+- Go node `internal/reach` test helper `tcpAgent` (punch_tcp_test.go): the TCP listener must take the OS-chosen UDP punch port number, and on Windows that number can sit in a reserved TCP range (Hyper-V/WSL excluded ports), so `TestPunchTCPMappedCandidate` failed at random with "bind: ... forbidden by its access permissions". The helper now starts a fresh agent on a new port (at most 8 tries) only for that refusal; any other listen failure still fails. The product already turns the TCP path off on such a port (QUIC and relay unchanged); unchanged.
+- `P2P-AI-Distributed/CPP/runtime/tests/test_verified_model.cpp`: `read_path` is used only by the POSIX TOCTOU case, so the Windows MinGW `-Werror` build stopped on `-Wunused-function`; it is `[[maybe_unused]]` now.
+
 ## 2026-12-12 - PC-RS-3 passed: shared VRAM and relay trace joining across replicas
 
 ### Changed
