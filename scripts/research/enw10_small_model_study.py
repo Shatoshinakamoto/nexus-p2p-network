@@ -13,6 +13,9 @@ Conditions (same model, same tasks, greedy decoding):
     commons    the same, plus the commons skill for this goal (the consensus step list, ENW-3) as a hint.
     replay     no model: the skill's steps are clicked as written; a step whose control is missing fails the task
                (what a node gets from the commons without any model).
+    hybrid     code replays the skill and checks each step against the live screen (as nexus pack-import does);
+               only when the next step's control is missing (the app changed) does the model pick one control,
+               told which step it replaces; then replay continues with the rest of the skill.
     Drift: in about a third of the tasks the app "updated" after the skill was published: one control on the skill's
     path was renamed. This is the realistic case where the commons is stale and the model must adapt.
 
@@ -234,6 +237,43 @@ def run_model(url, model, app, goal_text, goal, graph, hint):
     return {"ok": False, "steps": steps, "seconds": round(secs, 2), "tokens": toks, "path": path, "unmatched": raw}
 
 
+def run_hybrid(url, model, app, goal_text, goal, graph, skill):
+    """Replay with a model fallback for steps whose control is gone (ENW-10 hybrid condition)."""
+    s, steps, secs, toks, path, raw, calls = "main", 0, 0.0, 0, [], [], 0
+    budget = 2 * len(skill) + 2
+    i = 0
+    sys_msg = ("You operate a desktop app through its accessibility tree. Answer with exactly one control from the "
+               "list, written exactly as shown. No other words.")
+    while steps < budget and i < len(skill):
+        want = skill[i]
+        if want in graph[s]:
+            c = want
+        else:
+            controls = list(graph[s].keys())
+            user = (f"App: {app}\nGoal: {goal_text}\nScreen: {s}\nControls:\n" + "\n".join(controls) +
+                    f"\nThe shared skill's next step is {want}, but that control is not on this screen (the app was "
+                    "updated). Which control on this screen does the same thing?")
+            t0 = time.monotonic()
+            text, n = chat(url, model, [{"role": "system", "content": sys_msg}, {"role": "user", "content": user}])
+            secs += time.monotonic() - t0
+            toks += n
+            calls += 1
+            c = pick(text, controls)
+            if c is None:
+                raw.append(text.strip()[:60])
+                steps += 1
+                path.append("?")
+                continue
+        steps += 1
+        path.append(c)
+        s = graph[s][c]
+        i += 1
+        if s.startswith("goal:"):
+            break
+    return {"ok": s == goal, "steps": steps, "seconds": round(secs, 2), "tokens": toks, "path": path, "unmatched": raw,
+            "model_calls": calls}
+
+
 def run_replay(graph, skill, goal):
     s = "main"
     for i, c in enumerate(skill):
@@ -250,6 +290,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--selfcheck", action="store_true")
+    ap.add_argument("--conditions", default="alone,commons,hybrid", help="model conditions to run (comma list)")
     a = ap.parse_args()
     tasks = TASKS[: a.limit] if a.limit else TASKS
     rows = []
@@ -259,14 +300,19 @@ def main():
         graph = drifted(app, skill, i) if drift else APPS[app]
         row = {"task": i, "app": app, "goal": text, "optimal": len(skill), "drift": drift, "skill": skill,
                "replay": run_replay(graph, skill, goal)}
+        conds = a.conditions.split(",")
         if not a.selfcheck:
-            row["alone"] = run_model(a.url, a.model, app, text, goal, graph, None)
-            row["commons"] = run_model(a.url, a.model, app, text, goal, graph, skill)
+            if "alone" in conds:
+                row["alone"] = run_model(a.url, a.model, app, text, goal, graph, None)
+            if "commons" in conds:
+                row["commons"] = run_model(a.url, a.model, app, text, goal, graph, skill)
+            if "hybrid" in conds:
+                row["hybrid"] = run_hybrid(a.url, a.model, app, text, goal, graph, skill)
         rows.append(row)
         print(json.dumps({k: row[k] for k in row if k in ("task", "drift")} |
-                         {c: row[c]["ok"] for c in ("replay", "alone", "commons") if c in row}), flush=True)
+                         {c: row[c]["ok"] for c in ("replay", "alone", "commons", "hybrid") if c in row}), flush=True)
     summary = {}
-    for c in ("replay", "alone", "commons"):
+    for c in ("replay", "alone", "commons", "hybrid"):
         rs = [r[c] for r in rows if c in r]
         if not rs:
             continue
