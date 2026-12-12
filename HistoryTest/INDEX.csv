@@ -2049,3 +2049,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_203957Z_gateway_af32330,2026-12-12T20:39:57Z,gateway,af32330,,cloud container,pass,22,0,6,Shared uploads short renewed writer lease (PC-RS-1 finding): race run of internal/uploads + whole gateway module
 2026-12-12_204056Z_scripts_50b1e7e,2026-12-12T20:40:56Z,scripts,50b1e7e,,cloud container,pass,87,0,0,p2p.py --no-pull manifests-v2 lookup + smoke unknown-model check
 2026-12-12_204307Z_gateway_ecb0cbf,2026-12-12T20:43:07Z,gateway,ecb0cbf,,user PC (Windows),partial,17,0,,PC pass at ecb0cbfe: rejected POST sizes after the drain fix; PC-RS-1 shared uploads on one host
+2026-12-12_204740Z_gateway_ecb0cbf,2026-12-12T20:47:40Z,gateway,ecb0cbf,,user PC (Windows),pass,19,0,,PC-RS-3 at ecb0cbfe: shared VRAM reservations and relay trace joining across two replicas (mock model server)

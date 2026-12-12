@@ -1,3 +1,8 @@
+## 2026-12-12 - PC-RS-3 passed: shared VRAM and relay trace joining across replicas
+
+### Changed
+- PC-RS-3 ticked (19/19 on the owner's PC, mock model server, [record](../HistoryTest/runs/2026-12-12_204740Z_gateway_ecb0cbf/RUN.md)); the real-GPU part is PC-RS-3a. [gateway-replicas.md](features/gateway-replicas.md) section 3.4 notes Jaeger 2.x's `/api/v3` query paths.
+
 ## 2026-12-12 - docker-p2p smoke: unknown-model check matches the gateway; --no-pull finds Ollama 0.40 manifests (PC findings, Docker Desktop)
 
 ### Fixed

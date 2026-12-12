@@ -1,0 +1,11 @@
+id: 2026-12-12_204740Z_gateway_ecb0cbf
+verdict: pass
+verdict_reason: not recorded
+passed: 19
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: ecb0cbfe
+machine: pc
