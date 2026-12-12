@@ -108,9 +108,15 @@ func Drive(ctx context.Context, api ArtexAPI, cfg DriveConfig) (*lab.Report, err
 	if cfg.Mode == "dynamic" && strings.TrimSpace(cfg.TargetURL) != "" {
 		target = cfg.TargetURL
 	}
+	// fallbackLoc anchors a finding that carries no ARTEX asset: the mounted source path for a static
+	// review (so it is not mislabelled "127.0.0.1"), the loopback target for a dynamic run (PC e2e).
+	fallbackLoc := target
+	if cfg.Mode == "static" && strings.TrimSpace(cfg.TargetPath) != "" {
+		fallbackLoc = cfg.TargetPath
+	}
 	// incompleteReport builds the fail-closed empty report used when the run could not finish.
 	incompleteReport := func(note string) *lab.Report {
-		rep := BuildReport(cfg.Mode, target, nil, note, cfg.MaxFindings)
+		rep := BuildReport(cfg.Mode, target, fallbackLoc, nil, note, cfg.MaxFindings)
 		rep.Incomplete = true
 		return rep
 	}
@@ -157,7 +163,7 @@ func Drive(ctx context.Context, api ArtexAPI, cfg DriveConfig) (*lab.Report, err
 		// and return nil so the runner keeps the report. With NO findings, nothing was assessed, so
 		// return an error too (fail-closed, CWE-754).
 		note := "ARTEX task did not finish within the lab budget; only partial findings are reported — the target was not fully assessed."
-		rep := BuildReport(cfg.Mode, target, findings, note, cfg.MaxFindings)
+		rep := BuildReport(cfg.Mode, target, fallbackLoc, findings, note, cfg.MaxFindings)
 		rep.Incomplete = true
 		if len(rep.Findings) == 0 {
 			return rep, errors.New("artex hit the lab budget before assessing the target")
@@ -172,10 +178,10 @@ func Drive(ctx context.Context, api ArtexAPI, cfg DriveConfig) (*lab.Report, err
 			status = st.Status
 		}
 		note := "ARTEX task ended without success (status: " + status + "); results are partial — the target was not fully assessed."
-		rep := BuildReport(cfg.Mode, target, findings, note, cfg.MaxFindings)
+		rep := BuildReport(cfg.Mode, target, fallbackLoc, findings, note, cfg.MaxFindings)
 		rep.Incomplete = true
 		return rep, errors.New(note)
 	default:
-		return BuildReport(cfg.Mode, target, findings, "ARTEX task completed (status: "+st.Status+").", cfg.MaxFindings), nil
+		return BuildReport(cfg.Mode, target, fallbackLoc, findings, "ARTEX task completed (status: "+st.Status+").", cfg.MaxFindings), nil
 	}
 }

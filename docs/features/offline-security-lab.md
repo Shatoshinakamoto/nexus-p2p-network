@@ -170,16 +170,27 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
   unreachable by an unprivileged agent, so the PostgreSQL socket/data dirs are now forced to `0700` and the DB uses
   **scram-sha-256 password auth** (not trust) with a UTF-8 locale. Reports are now **fail-closed**: an errored,
   failed or timed-out run is written but marked `incomplete` (warning banner in `report.md`, SARIF
-  `executionSuccessful=false`) and exits non-zero, so a failed scan can never read as clean. **What is NOT yet
-  verified by a full PC run of these fixes (next step):** ARTEX starting under mode A with the password DB, passing
-  its self-test, authenticating and driving a task through the tool-calling bridge, a real target app under
-  `dynamic`, findings exporting, and the full gateway→node→lab e2e. Until that evidence exists ARTEX is **not
-  claimed runnable** as a lab engine and stays off by default.
+  `executionSuccessful=false`) and exits non-zero, so a failed scan can never read as clean. **PC-verified
+  (increments 4–5):** under mode A ARTEX passes its isolation self-test on the password DB, starts, authenticates,
+  and its agents drive a task through the JSON tool-calling bridge — `qwen2.5-coder:7b` read a sample app via the
+  shell tool and recorded a real high-severity SQL-injection, and partial findings export to `findings.json` + SARIF
+  + `report.md` at the time limit. ARTEX is therefore runnable as a lab engine, and still off by default. **Still
+  not verified by a full PC run:** the end-to-end gateway→node→lab-runner container path with canaries, and a task
+  that ends by itself before the time limit.
   Its AGPL-3.0 compliance and the no-network/no-Docker-socket (degraded `ARTEX_SANDBOX=off`) hardening are in design
   [§8.3 / §8.3.1 / §8.3.3](offline-security-lab-design.md#83-artex-engine-l1-allowed-build-in-progress).
 - ARTEX `dynamic` mode **runs your app** inside the sealed container (the native engine never runs your code); it is
   contained by the no-egress seal and the pre/post canaries, an accepted trade recorded in the security log. The lab
   broker is **chat-only**, so an engine that relies on native tool-calling may degrade over it.
+- **Model quality drives ARTEX's results.** The bridge carries tool calls as prompted JSON over the chat-only broker,
+  so a small local model can stall — in PC increment 5 `qwen2.5-coder:7b` repeated a `wait` call ARTEX rejects
+  instead of reporting, and did not reproduce the SQL-injection a scripted driver did. For useful ARTEX findings,
+  point the lab broker at a stronger tool-calling model (`P2P_LAB_ARTEX_INFER_MODEL`); a weak model does not make a
+  target "clean" — a run that reports nothing is still the empty report, not a clean assessment.
+- **Report verdict vs. exit code.** A run that hits the lab budget **with** findings is written, marked `incomplete`,
+  and exits `0` so the partial report is kept, not discarded; a budget hit with **no** findings, an ARTEX failure, or
+  an unreadable findings list exits non-zero. Always read the `incomplete` flag / banner, not just the exit code:
+  `incomplete` means the target was not fully assessed regardless of the exit status.
 - Remote-gateway labs are a follow-up; `--offline-lab` requires your own gateway today.
 - Writing code to these standards does not make the system "compliant"; formal compliance requires assessment.
 

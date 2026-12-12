@@ -34,19 +34,24 @@ func severityToLevel(sev string) string {
 }
 
 // findingLocation renders a stable "location" for an ARTEX finding from its first asset, so the
-// SARIF/Markdown has something to anchor to. ARTEX findings are about a running target, not a source
-// line, so this is an asset label (e.g. "GET http://127.0.0.1:8080/x"), not a file path.
-func findingLocation(f ArtexFinding) string {
+// SARIF/Markdown has something to anchor to. For a dynamic run the asset label is a request
+// (e.g. "GET http://127.0.0.1:8080/x"); for a static run it is a source path. fallback is used when
+// the finding carries no asset: the source path for static, the loopback host for dynamic — never a
+// misleading "127.0.0.1" on a source-review finding (PC e2e: static findings showed 127.0.0.1).
+func findingLocation(f ArtexFinding, fallback string) string {
 	for _, a := range f.Assets {
 		if strings.TrimSpace(a.Label) != "" {
 			return a.Label
 		}
 	}
+	if strings.TrimSpace(fallback) != "" {
+		return fallback
+	}
 	return "127.0.0.1"
 }
 
-// toLabFinding converts one ARTEX finding.
-func toLabFinding(f ArtexFinding) lab.Finding {
+// toLabFinding converts one ARTEX finding. fallbackLoc anchors a finding that carries no asset.
+func toLabFinding(f ArtexFinding, fallbackLoc string) lab.Finding {
 	rule := strings.TrimSpace(f.VulnClass)
 	if rule == "" {
 		rule = strings.TrimSpace(f.Name)
@@ -57,6 +62,14 @@ func toLabFinding(f ArtexFinding) lab.Finding {
 	msg := strings.TrimSpace(f.Name)
 	if msg == "" {
 		msg = strings.TrimSpace(f.Summary)
+	}
+	// Keep the summary when it adds detail beyond the name (PC e2e: the summary was being dropped).
+	if s := strings.TrimSpace(f.Summary); s != "" && s != msg {
+		if msg == "" {
+			msg = s
+		} else {
+			msg += " — " + s
+		}
 	}
 	// Pull a CWE id from whichever field carries one.
 	cwe := cweRe.FindString(f.VulnClass + " " + f.Name + " " + f.Summary)
@@ -69,7 +82,7 @@ func toLabFinding(f ArtexFinding) lab.Finding {
 		Severity: severityToLevel(f.Severity),
 		CWE:      cwe,
 		Message:  msg,
-		File:     findingLocation(f),
+		File:     findingLocation(f, fallbackLoc),
 		Line:     0,
 		Evidence: evidence,
 		Source:   "artex",
@@ -80,7 +93,7 @@ func toLabFinding(f ArtexFinding) lab.Finding {
 // recorded in the engine label (e.g. "artex (dynamic)"); target is the loopback target or the source
 // path; modelNote is an optional note (e.g. the ARTEX task's final status when the budget was hit).
 // maxFindings caps how many are kept (CWE-770).
-func BuildReport(engineMode, target string, findings []ArtexFinding, modelNote string, maxFindings int) *lab.Report {
+func BuildReport(engineMode, target, fallbackLoc string, findings []ArtexFinding, modelNote string, maxFindings int) *lab.Report {
 	if maxFindings <= 0 {
 		maxFindings = 2000
 	}
@@ -95,11 +108,17 @@ func BuildReport(engineMode, target string, findings []ArtexFinding, modelNote s
 		Tools:     []string{"artex"},
 		ModelNote: modelNote,
 	}
+	// A finding with no asset is anchored to fallbackLoc: the source path for a static review, the
+	// loopback target for a dynamic run — so a static finding is not mislabelled "127.0.0.1".
+	loc := strings.TrimSpace(fallbackLoc)
+	if loc == "" {
+		loc = strings.TrimSpace(target)
+	}
 	for _, f := range findings {
 		if len(rep.Findings) >= maxFindings {
 			break
 		}
-		rep.Findings = append(rep.Findings, toLabFinding(f))
+		rep.Findings = append(rep.Findings, toLabFinding(f, loc))
 	}
 	return rep
 }

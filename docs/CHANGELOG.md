@@ -1,3 +1,22 @@
+## 2026-12-12 - Offline security lab: ARTEX engine, increment 6 (finding quality)
+
+PC increment 5 surfaced two finding-quality faults (ARTEX ran and reported, but the report read poorly). Fixed in
+`internal/labartex/convert.go`:
+
+### Fixed
+- **Static findings were mislabelled `127.0.0.1`.** A source-review finding that carries no ARTEX request asset is now
+  anchored to the mounted source path (`/work/target`), not the loopback host, so a `static` report points at the
+  file, not a network address it never touched. `dynamic` findings still fall back to the loopback target.
+  `BuildReport` takes an explicit fallback location (`driver.go` passes the source path for `static`, the target URL
+  for `dynamic`).
+- **ARTEX's finding summary was dropped.** The converter kept only the finding name; it now appends ARTEX's `summary`
+  to the message when it adds detail, so the one-line finding carries the "why", not just the title.
+
+### Documented
+- The two honest ARTEX limitations PC increment 5 confirmed: small local models can stall on the chat-only bridge
+  (point the broker at a stronger tool-calling model), and the report `incomplete` flag — not the exit code — is the
+  authoritative "not fully assessed" signal. See `docs/features/offline-security-lab.md` §7 and `SECURITY-LOG.md`.
+
 ## 2026-12-12 - Offline security lab: ARTEX engine, database password file moved
 
 ### Fixed

@@ -175,7 +175,7 @@ func TestBuildReportConversion(t *testing.T) {
 		{VulnClass: "reflected-xss", Severity: "medium", Summary: "reflected in q"},
 		{VulnClass: "info-leak", Severity: "low", Summary: "version banner"},
 	}
-	rep := BuildReport("dynamic", "127.0.0.1:8080", findings, "task hit budget", 2000)
+	rep := BuildReport("dynamic", "127.0.0.1:8080", "127.0.0.1:8080", findings, "task hit budget", 2000)
 	if rep.Engine != "artex (dynamic)" {
 		t.Fatalf("engine label: %q", rep.Engine)
 	}
@@ -204,9 +204,29 @@ func TestBuildReportCapsFindings(t *testing.T) {
 	for i := 0; i < 50; i++ {
 		findings = append(findings, ArtexFinding{VulnClass: "x", Severity: "low"})
 	}
-	rep := BuildReport("static", "src", findings, "", 10)
+	rep := BuildReport("static", "src", "src", findings, "", 10)
 	if len(rep.Findings) != 10 {
 		t.Fatalf("not capped: %d", len(rep.Findings))
+	}
+}
+
+// A static finding with no ARTEX asset must be anchored to the source path, not "127.0.0.1", and its
+// summary must be preserved in the message (PC e2e: static findings showed 127.0.0.1 + dropped summary).
+func TestBuildReportStaticLocationAndSummary(t *testing.T) {
+	findings := []ArtexFinding{
+		{VulnClass: "hardcoded-secret", Name: "Hardcoded API key", Severity: "high",
+			Summary: "AWS key committed in config.go"}, // no Assets
+	}
+	rep := BuildReport("static", "the user's own code", "/work/target/config.go", findings, "", 10)
+	if len(rep.Findings) != 1 {
+		t.Fatalf("findings: %d", len(rep.Findings))
+	}
+	f := rep.Findings[0]
+	if f.File != "/work/target/config.go" {
+		t.Fatalf("static location not anchored to source: %q", f.File)
+	}
+	if !strings.Contains(f.Message, "Hardcoded API key") || !strings.Contains(f.Message, "AWS key committed") {
+		t.Fatalf("summary dropped from message: %q", f.Message)
 	}
 }
 

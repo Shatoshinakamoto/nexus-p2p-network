@@ -1,3 +1,22 @@
+## 2026-12-12 — Offline lab ARTEX engine, increment 6: finding quality + two accepted risks
+- **Type:** hardening (finding accuracy) + accepted risk
+- **CVE / CWE / advisory:** none (CWE-209 information-exposure-through-message considered for the location label)
+- **Severity:** n/a (opt-in engine, off by default; no new attack surface — the lab remains network-sealed)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/convert.go`, `internal/labartex/driver.go`
+- **What changed:** a `static` ARTEX finding with no request asset is now anchored to the mounted source path, not a
+  misleading `127.0.0.1`, and ARTEX's `summary` is preserved in the finding message. `BuildReport` takes an explicit
+  fallback location.
+- **Accepted risk 1 — model quality.** The chat-only broker + prompted-JSON bridge mean a weak local model can stall
+  and report nothing. Mitigation: a run that reports nothing is not treated as clean (the empty report stands), and
+  the docs tell operators to point `P2P_LAB_ARTEX_INFER_MODEL` at a stronger tool-calling model. Not a confidentiality
+  or integrity risk; it only limits assessment depth.
+- **Accepted risk 2 — verdict vs. exit code.** A budget hit with partial findings exits `0` (keeps the partial
+  report) but is marked `incomplete`; the `incomplete` flag / banner, not the exit code, is the authoritative "not
+  fully assessed" signal. Documented in the feature page and `report.md` banner so a partial run cannot be read as a
+  clean pass (fail-closed intent preserved, CWE-754).
+- **Verification:** `go test ./internal/labartex` (added `TestBuildReportStaticLocationAndSummary`); see the
+  HistoryTest run of this commit (area `labartex`).
+
 ## 2026-12-12 — Offline lab ARTEX engine: temporary database password file
 - **Type:** patch
 - **CVE / CWE / advisory:** none (CWE-377, CWE-59, CWE-214 considered)
