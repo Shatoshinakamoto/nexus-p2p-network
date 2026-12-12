@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6a3623765307c9d343178a821da85a053be86b0b6b4f64ba088c3cd6607b1f4e",
+   "size": 1358
+  },
+  "command.txt": {
+   "sha256": "87880c1d0229e392d22bcdc3dde6ce307baa861118af617434f9d50ccd0df6c5",
+   "size": 234
+  },
+  "environment.md": {
+   "sha256": "db2c2ad4e5e7593ff3f572d290085067037d51d931716904c7838e66c52c1f14",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "d24e119ecca7740725059e565f2b415454f607c70a10dd0d924d95d541d36869",
+   "size": 15608
+  },
+  "results/summary.txt": {
+   "sha256": "011372a2c334390a1cb09efa4ecde961eb9a7deb1d9cc666faa00bd36ba945ac",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "816ab9cc3e8d840292200ed8589e0af9693f1952bdce7364c5394af28f7d8f49",
+  "run_id": "2026-12-12_191249Z_gateway_72e270e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8928ae01d8ccca9d7f8b7e10f5484b52f37d8e34",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T19:32:50Z",
+  "dirty": false,
+  "duration_s": 203.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_193250Z_gateway_8928ae0",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 73,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway Go + desktop core/app checks after Windows local-ci fixes",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

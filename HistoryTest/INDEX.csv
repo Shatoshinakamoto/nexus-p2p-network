@@ -2039,3 +2039,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_191158Z_embodied-trust_fcbc1cf,2026-12-12T19:11:58Z,embodied-trust,fcbc1cf,,cloud container,pass,105,0,0,ENW-13/5/15 trust signals: gateway full suite + node packages
 2026-12-12_191214Z_gateway_1a77907,2026-12-12T19:12:14Z,gateway,1a77907,,cloud container,pass,,,,admin_replicas_e2e.py with one shared node key per deployment
 2026-12-12_191249Z_gateway_72e270e,2026-12-12T19:12:49Z,gateway,72e270e,,user PC (Windows),pass,15,0,,PC-RS-4: replica crash mid-chat with GATEWAY_NODE_SESSIONS=failover (owner's PC)
+2026-12-12_193250Z_gateway_8928ae0,2026-12-12T19:32:50Z,gateway,8928ae0,,cloud container,pass,73,0,6,Gateway Go + desktop core/app checks after Windows local-ci fixes
