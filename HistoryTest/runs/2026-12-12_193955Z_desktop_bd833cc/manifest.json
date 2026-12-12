@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e225e4eb948ae61fe1120c3ef4cd55b091e5d5ba4a067565f95d307192a65dbc",
+   "size": 1794
+  },
+  "command.txt": {
+   "sha256": "92066ff1bda586cd496f2f4b968564c9b32cbb614a8312634bd737997ee603d0",
+   "size": 112
+  },
+  "environment.md": {
+   "sha256": "901b87c8c0530cf3136423837fcbc9372f5d52ffe40c1627a05b4da65be938e3",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "74adaca6920121f7f75a3ca609810fdc5bf1208cfaeb3dde04faa48388b20484",
+   "size": 12175
+  },
+  "results/summary.txt": {
+   "sha256": "c64d2003fea8fc447f73e89af9a4af0b122a52167b9555f4d97af69ab47f4c73",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b8ad7f4e41754596f3c0488b91daf71b72b4f1e9efe0a06f198ab4601b1564c3",
+  "run_id": "2026-12-12_193753Z_trial-merge-720_90f7683"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "bd833cccf2f4a950efff2776b7c546ccdd60623c",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T19:39:55Z",
+  "dirty": false,
+  "duration_s": 0.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_193955Z_desktop_bd833cc",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 63,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, local-ci desktop failure",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop app: tsc --noEmit and unit tests after the LocalBoards checkbox fix",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
