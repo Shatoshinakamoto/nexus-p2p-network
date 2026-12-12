@@ -52,7 +52,7 @@ breaking things before you hit it, lend a body you don't have, and prove afterwa
 
 | Id | Idea | Why it was not possible before | Status |
 |---|---|---|---|
-| ENW-1 | **Commons federation**: members send pack heads (not bodies) to the hub, which relays them to other members; bodies are fetched on demand from the publishing gateway. Same three opt-ins as experience sharing. | packs did not exist as signed, verifiable, structure-only units | open |
+| ENW-1 | **Commons federation**: members send pack heads (not bodies) to the hub, which relays them to other members; bodies are fetched on demand from the publishing gateway. Same three opt-ins as experience sharing. | `embodied_federation.go`: `GATEWAY_EMBODIED_FEDERATION=share|accept|both` + `GATEWAY_EMBODIED_FEDERATION_HUB=on`, heads verified at hub and receiver, `GET /v1/embodied/federated` with fetch links, never re-shared | done 2026-12-12 |
 | ENW-2 | **Body directory**: a node advertises a coarse body schema (EMB-29): OS family, apps + version labels, devices (camera, printer, arm, phone), sandbox kind; menus only, no device names. "Who can open a `.dwg` in AutoCAD 2026 in a VM?" becomes a query. | `GET /v1/embodied/bodies?capability=&app=&os=` in `embodied_hands.go`: menus, app ids and device kinds only, no owners | done 2026-12-12 |
 | ENW-3 | **Consensus skills**: when k publishers' skills for the same app version agree step by step, the commons offers the agreed steps as one skill with a combined score; disagreeing steps are marked. | skills were private scripts with no comparable structure | design |
 | ENW-4 | **Split-knowledge errands**: a remote node gets one step and vault *handles*, never the whole errand or the values; the person's own node resolves handles at the last moment. No helper ever sees the full picture. | agents shipped the whole context to whoever did the work | design |
@@ -122,7 +122,7 @@ flowchart LR
 2. EMB-46 log on the master + public verifier (done 2026-12-12).
 3. EMB-43/47/ENW-2/6/12 scope grammar, revocation list, gateway relay, body directory and provider helper (done
    2026-12-12). The real executor is the nexus desktop's (ENW-PC-3).
-4. ENW-1 commons federation, ENW-16 master view, ENW-10 measurement.
+4. ENW-1 commons federation (done 2026-12-12), ENW-16 master view, ENW-10 measurement.
 5. Design rows as the one-machine faculties they depend on land in nexus-engine.
 
 ## 7. Evidence

@@ -1,3 +1,12 @@
+## 2026-12-12 - Commons federation shares verified pack heads only (ENW-1)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-347, CWE-807, CWE-918, CWE-20, CWE-400, CWE-770, CWE-532; NIST CM-7, AC-4
+- **Severity:** new opt-in feature, not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_federation.go`, `federation_hub.go` (route), `federation_member.go` (heartbeat call, command case), `nexus_fabric_config.go`, `server.go`
+- **What changed:** three off-by-default switches; heads verified with the shared `embodiedpack` verifier at the hub and again at the receiver; origin and trust stamped by the hub; learned heads kept apart, memory only and never re-shared; source URLs validated as plain https and never fetched by the gateway; per-call, per-minute, per-origin and total caps.
+- **Why it is secure now:** a federation can only spread signed, verifiable structure, with provenance it cannot fake. Not a compliance claim.
+- **Verification:** `go test ./internal/gateway/ -run 'TestEmbodiedFed|TestFederationMember|TestExperience'` pass; full suite in the plan's evidence run.
+
 ## 2026-12-12 - Remote hands: deny-by-default relay and gated provider (EMB-43, ENW-6, EMB-47)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-347, CWE-294, CWE-636, CWE-639, CWE-359, CWE-20, CWE-117, CWE-400, CWE-770; NIST AC-3, AC-6, SC-8, AU-3; OWASP LLM06

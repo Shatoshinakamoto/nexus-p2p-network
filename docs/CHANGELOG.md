@@ -1,3 +1,8 @@
+## 2026-12-12 - Embodied commons federation: pack heads through the hub (ENW-1)
+
+### Added
+- `embodied_federation.go`: `GATEWAY_EMBODIED_FEDERATION=off|share|accept|both` (member) and `GATEWAY_EMBODIED_FEDERATION_HUB=off|on` (hub). Members send their own pack heads (`POST /v1/member/embodied`), the hub verifies and relays them as `fed_embodied_heads`, accepting members store them apart and list them at `GET /v1/embodied/federated` with a fetch link. Bodies stay on the publishing gateway. Page: [features/embodied-commons.md](features/embodied-commons.md) section 9.
+
 ## 2026-12-12 - Embodied remote hands relay, body directory and provider helper (EMB-43, ENW-2, ENW-6, EMB-47)
 
 ### Added

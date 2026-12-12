@@ -562,6 +562,8 @@ func (h *fedHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		e = h.commandResult(w, r, ip)
 	case m == "POST" && p == "/v1/member/experience":
 		e = h.experience(w, r, ip)
+	case m == "POST" && p == "/v1/member/embodied":
+		e = h.embodiedHeads(w, r, ip) // ENW-1 embodied pack heads (embodied_federation.go)
 	case m == "POST" && p == "/v1/member/boards":
 		e = h.boards(w, r, ip) // NR-11 shared boards (federation_boards.go)
 	case m == "POST" && p == "/v1/member/coord":

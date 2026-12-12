@@ -109,6 +109,12 @@ type FabricConfig struct {
 	// EmbodiedHands (off|on, default off; GATEWAY_EMBODIED_HANDS): EMB-43/ENW-2 remote hands relay and body
 	// directory, /v1/embodied/hands*, /v1/embodied/bodies (embodied_hands.go). Off: the routes answer 404.
 	EmbodiedHands string
+	// EmbodiedFederation (off|share|accept|both, default off; GATEWAY_EMBODIED_FEDERATION): ENW-1 member side of commons
+	// federation: share sends this gateway's own pack heads to the hub, accept stores heads other members shared
+	// (GET /v1/embodied/federated). Needs GATEWAY_EMBODIED_COMMONS=on. EmbodiedFederationHub (off|on;
+	// GATEWAY_EMBODIED_FEDERATION_HUB): the hub relays heads (POST /v1/member/embodied). embodied_federation.go.
+	EmbodiedFederation    string
+	EmbodiedFederationHub string
 	// NexusCouncil (off|on, default off; GATEWAY_NEXUS_COUNCIL): ADR-038 E9c network councils, POST /v1/nexus/council
 	// (nexus_council.go). Off: the route answers 404.
 	NexusCouncil string
@@ -196,6 +202,8 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.EmbodiedCommonsDir = strings.TrimSpace(g("EMBODIED_COMMONS_DIR", ""))
 	f.EmbodiedWarnK = intv("EMBODIED_WARN_K", 5)
 	f.EmbodiedHands = strings.ToLower(strings.TrimSpace(g("EMBODIED_HANDS", "off")))
+	f.EmbodiedFederation = strings.ToLower(strings.TrimSpace(g("EMBODIED_FEDERATION", "off")))
+	f.EmbodiedFederationHub = strings.ToLower(strings.TrimSpace(g("EMBODIED_FEDERATION_HUB", "off")))
 	f.NexusCouncil = strings.ToLower(strings.TrimSpace(g("NEXUS_COUNCIL", "off")))
 	f.NexusSwarm = strings.ToLower(strings.TrimSpace(g("NEXUS_SWARM", "off")))
 	f.NexusTrainingGrants = strings.ToLower(strings.TrimSpace(g("NEXUS_TRAINING_GRANTS", "off")))
@@ -316,6 +324,9 @@ func (f FabricConfig) validate() error {
 	default:
 		// SECURITY: fail closed at start on an unknown word (CWE-20).
 		return errors.New("GATEWAY_NXM_PLANS must be off or on")
+	}
+	if err := f.validateEmbodiedFed(); err != nil {
+		return err
 	}
 	if err := f.validateFitCardKeys(); err != nil {
 		return err

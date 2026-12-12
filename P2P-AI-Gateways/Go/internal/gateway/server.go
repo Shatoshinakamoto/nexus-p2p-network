@@ -103,6 +103,7 @@ type Gateway struct {
 	rv              *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
 	commons         *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
 	hands           *embodiedHands   // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
+	embFed          *embodiedFed     // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
 	toolShares      *shareStore      // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
 	shares          *settingsShares  // /v1/settings-shares/* (settings_shares.go); nil unless GATEWAY_SETTINGS_SHARES is open or keys
 	audit           auditLog         // admin changes and refused admin requests (admin_observe.go)
@@ -585,6 +586,11 @@ func New(cfg Config) *Gateway {
 			g.commons = c
 			log.Printf("embodied commons on (GATEWAY_EMBODIED_COMMONS=on)")
 		}
+	}
+	if cfg.Fabric.embodiedFedShare() || cfg.Fabric.embodiedFedAccept() || cfg.Fabric.embodiedFedHubOn() {
+		// ENW-1 commons federation: pack heads through the hub (embodied_federation.go). Memory only.
+		g.embFed = newEmbodiedFed()
+		log.Printf("embodied commons federation on (GATEWAY_EMBODIED_FEDERATION=%s, hub=%s)", cfg.Fabric.EmbodiedFederation, cfg.Fabric.EmbodiedFederationHub)
 	}
 	if cfg.Fabric.embodiedHandsOn() {
 		// EMB-43/ENW-2 remote hands relay + body directory (embodied_hands.go). Memory only, by design.
@@ -1460,6 +1466,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.handleSelfTrain(w, r, ip)
 	case isEmbodiedRoute(p):
 		return g.handleEmbodied(w, r, ip)
+	case isEmbodiedFedRoute(p):
+		return g.handleEmbodiedFed(w, r, ip) // ENW-1 heads learned from other members (embodied_federation.go)
 	case isEmbodiedHandsRoute(p):
 		return g.handleEmbodiedHands(w, r, ip) // EMB-43/ENW-2 remote hands (embodied_hands.go)
 	case isToolShareRoute(p):
