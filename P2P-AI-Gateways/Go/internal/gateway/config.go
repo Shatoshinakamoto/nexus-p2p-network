@@ -118,6 +118,10 @@ type Config struct {
 	// agent run that ends completed with its last test result passing adds a bonus of this percent of the model
 	// tokens it used, split over the small-model, top-tier and tools-node contributors that worked on it.
 	CreditsSolvedBonusPct float64
+	// CreditsNexusSaved (GATEWAY_CREDITS_NEXUS_SAVED, default false; owner decision 2026-12-12, opt-in) also credits
+	// prompt tokens a NEXUS node reports it saved by packing the prompt, like served tokens, capped by the request's
+	// own size so the most one request can earn does not rise (credits.go nexusSavedCredit). Needs GATEWAY_CREDITS.
+	CreditsNexusSaved bool
 	// Contributor accounts (contributor_accounts.go, PRC-B-31; docs/features/contributor-accounts.md):
 	// ContributorAccounts (GATEWAY_CONTRIBUTOR_ACCOUNTS, default "off") is off|on|require: "on" lets people who signed
 	// in with an account (MFA-only scope "contribute") bind node keys to it, and a bound node's credits go to that
@@ -1208,6 +1212,11 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.CreditsHoldDays = num("CREDITS_HOLD_DAYS", c.CreditsHoldDays)
 	c.CreditsFile = g("CREDITS_FILE", "")
 	c.CreditsSolvedBonusPct = num("CREDITS_SOLVED_BONUS_PCT", c.CreditsSolvedBonusPct)
+	// SECURITY: NEXUS-saved tokens earn nothing unless set to a true word (fail closed; owner decision 2026-12-12).
+	switch strings.ToLower(g("CREDITS_NEXUS_SAVED", "false")) {
+	case "1", "true", "yes", "on":
+		c.CreditsNexusSaved = true
+	}
 	// SECURITY: read verbatim and allow-listed in Validate (CWE-20).
 	c.ContributorTermsVersion = g("CONTRIBUTOR_TERMS_VERSION", "")
 	// SECURITY: exact allow-list in Validate; anything else is an error, never "on" (CWE-20).
@@ -1813,6 +1822,8 @@ func (c *Config) validateRules() error {
 		return errors.New("GATEWAY_CREDITS_SOLVED_BONUS_PCT must be 0..50")
 	case c.CreditsSolvedBonusPct > 0 && !c.Credits:
 		return errors.New("GATEWAY_CREDITS_SOLVED_BONUS_PCT needs GATEWAY_CREDITS=on")
+	case c.CreditsNexusSaved && !c.Credits:
+		return errors.New("GATEWAY_CREDITS_NEXUS_SAVED needs GATEWAY_CREDITS=on")
 	// SECURITY: credits reward only audited work from nodes an admin approved for a named contributor (design 5).
 	case c.Credits && (!c.Reputation || !c.NodeRequireApproval):
 		return errors.New("GATEWAY_CREDITS needs GATEWAY_REPUTATION=on and GATEWAY_NODE_REQUIRE_APPROVAL=true")

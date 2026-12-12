@@ -119,8 +119,10 @@ because nothing was added.
 - **The saved ledger is in memory and per replica.** It restarts at zero when the gateway restarts, and
   `replica_only` is always true.
 - **NEXUS savings are what nodes reported.** The gateway validates the receipt's shape and bounds but cannot prove
-  the numbers. Whether those savings should earn contributor credits is an open owner decision; for now they are
-  shown only.
+  the numbers. The owner decided on 2026-12-12 that they earn contributor credits only as an opt-in:
+  `GATEWAY_CREDITS_NEXUS_SAVED` (default off), bounded so one request never earns more than with it off
+  ([contributor-credits.md](contributor-credits.md) section 2). The usage page itself only shows them, and the
+  tool-output reducer savings never earn credits (they are the gateway's own work, not a node's).
 - **Cached prompt tokens are not measured.** They need nodes to report cache hits.
 - **The tool-output token figure is an estimate** (bytes / 4). It under-counts on dense logs (see section 2).
 
