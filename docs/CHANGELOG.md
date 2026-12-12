@@ -1,3 +1,9 @@
+## 2026-12-12 - Fix: rejected POSTs no longer end in a reset on Windows; replica e2e script shares one node key
+
+### Fixed
+- Error answers (`sendErr`) first read up to 64 KiB of an unread request body, with a 1 s read deadline, so net/http keeps the connection instead of closing it with unread data (Windows turned that into a TCP reset: 23 of 1,200 rejected POSTs in the PC pass). Not for 413, not for bodies declared larger than 64 KiB. Test `reject_drain_test.go`; [run](../HistoryTest/runs/2026-12-12_190915Z_gateway_1a77907/RUN.md).
+- `scripts/admin_replicas_e2e.py` gave each gateway its own node key, which replicas sharing Redis now refuse (exit 2 on the PC); Redis-backed replicas share one key file. [Run](../HistoryTest/runs/2026-12-12_191214Z_gateway_1a77907/RUN.md): 24 passed.
+
 ## 2026-12-12 - Fix: relayed jobs earn contributor credits (PC-RS-4 finding)
 
 ### Fixed

@@ -1,3 +1,12 @@
+## 2026-12-12 — Bounded drain of unread request bodies on error answers
+- **Type:** hardening (availability)
+- **CVE / CWE / advisory:** none; CWE-400 / CWE-770 bounds kept
+- **Severity:** low (clients saw a connection reset instead of a 401/429; no data exposure)
+- **Affected:** P2P-AI-Gateways/Go `server.go` (`sendErr`, new `drainRejected`)
+- **What changed:** before an error answer the gateway reads at most 64 KiB of a still-unread body, with a 1 s read deadline; 413 answers and bodies declared larger than 64 KiB are not read (net/http closes those connections, as before).
+- **Why it is secure now:** a refused client gets its 401/429 reliably and the connection is reused; the extra work per rejected request is bounded in bytes and time, so a slow or large body cannot hold a handler (NIST SC-5). Nothing read is kept or logged (CWE-532).
+- **Verification:** `reject_drain_test.go` (fails without the fix: the connection closed after a rejected `Expect: 100-continue` POST; drain bounds); whole gateway module [HistoryTest/runs/2026-12-12_190915Z_gateway_1a77907](../HistoryTest/runs/2026-12-12_190915Z_gateway_1a77907/RUN.md). Found in the PC pass ([record](../HistoryTest/runs/2026-12-12_191249Z_gateway_72e270e/RUN.md)); re-check on Windows in the next PC pass.
+
 ## 2026-12-12 - Gap reports are k-anonymous counts (ENW-7, ENW-8)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-20, CWE-359, CWE-294, CWE-770

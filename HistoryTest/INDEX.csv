@@ -2034,3 +2034,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_184416Z_embodied-network_71f013d,2026-12-12T18:44:16Z,embodied-network,71f013d,,cloud container,pass,45,0,0,"Embodied network final cloud run (clean tree): EMB-43/44/47, ENW-1/2/4/6/7/8/12"
 2026-12-12_185550Z_embodied-hands-smoke_dbce501,2026-12-12T18:55:50Z,embodied-hands-smoke,dbce501,,cloud container,pass,12,0,0,"Remote hands real-process smoke: local gateway + p2phands dry run to done, exec run stopped by the dead-man lease"
 2026-12-12_190238Z_gateway_4c6370c,2026-12-12T19:02:38Z,gateway,4c6370c,,cloud container,pass,21,0,6,Relayed jobs earn contributor credits exactly once (PC-RS-4 finding): whole gateway module
+2026-12-12_190915Z_gateway_1a77907,2026-12-12T19:09:15Z,gateway,1a77907,,cloud container,pass,21,0,6,Rejected POSTs keep their connection + relayed credits: whole gateway module
+2026-12-12_191214Z_gateway_1a77907,2026-12-12T19:12:14Z,gateway,1a77907,,cloud container,pass,,,,admin_replicas_e2e.py with one shared node key per deployment
+2026-12-12_191249Z_gateway_72e270e,2026-12-12T19:12:49Z,gateway,72e270e,,user PC (Windows),pass,15,0,,PC-RS-4: replica crash mid-chat with GATEWAY_NODE_SESSIONS=failover (owner's PC)
