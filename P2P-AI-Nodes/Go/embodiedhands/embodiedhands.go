@@ -24,7 +24,10 @@
 // https gateways unless AllowHTTP is set for local tests (SC-8); the API key travels only in the Authorization
 // header and is never logged (CWE-532).
 //
-// Dependencies: Go standard library and the sibling embodiedscope package.
+// Physical tasks (robot.move) run a simulator rehearsal first through the owner's Rehearser (ENW-15) and are refused
+// without a passing one; witness checks for other nodes' results live in witness.go (ENW-5).
+//
+// Dependencies: Go standard library and the sibling embodiedscope and embodiedwitness packages.
 package embodiedhands
 
 import (
@@ -41,6 +44,7 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness"
 )
 
 const maxResponse = 1 << 20
@@ -56,6 +60,17 @@ var (
 // ErrStopped is returned by the gate when the requester cancelled, the scope expired or the provider is gone.
 var ErrStopped = errors.New("stopped")
 
+// ErrNoRehearsal and ErrRehearsalFailed are the report words for physical tasks without a passing rehearsal.
+var (
+	ErrNoRehearsal     = errors.New("no_rehearsal")
+	ErrRehearsalFailed = errors.New("rehearsal_failed")
+)
+
+// Rehearser runs a task in a simulator twin before the real device moves (ENW-15) and returns the run record.
+type Rehearser interface {
+	Rehearse(ctx context.Context, t Task) (embodiedwitness.Rehearsal, error)
+}
+
 // ErrGateway is returned by the gate when the task status cannot be read: no status, no step (fail closed).
 var ErrGateway = errors.New("gateway_unreachable")
 
@@ -68,6 +83,8 @@ type Advert struct {
 	Sandboxes    []string `json:"sandboxes"`
 	Devices      []string `json:"devices"`
 	TTLSeconds   int      `json:"ttl_s,omitempty"`
+	// Witness offers checks of other nodes' results (ENW-5); set it only together with Provider.Witness.
+	Witness bool `json:"witness,omitempty"`
 }
 
 // Task is one admitted task handed to the executor. Pack and Skill name the commons skill to run (empty when the
@@ -110,6 +127,11 @@ type Provider struct {
 	HTTP *http.Client
 	// Now is the clock; nil = time.Now.
 	Now func() time.Time
+	// Rehearser runs a physical task (embodiedwitness.IsPhysical) in a simulator twin first (ENW-15). Nil = physical
+	// tasks are refused with "no_rehearsal": no device ever moves without a rehearsal.
+	Rehearser Rehearser
+	// Witness, when set, lets this provider answer witness checks (ENW-5, see witness.go).
+	Witness *Witness
 
 	id string
 }
@@ -181,6 +203,9 @@ func (p *Provider) Register(ctx context.Context) error {
 	if p.Advert.NodeKey != p.Policy.Node {
 		return errors.New("advert node_key must equal the policy's node key")
 	}
+	if err := p.checkWitnessSetup(); err != nil {
+		return err
+	}
 	var out struct {
 		ID string `json:"id"`
 	}
@@ -250,7 +275,15 @@ func (p *Provider) Serve(ctx context.Context) error {
 }
 
 func (p *Provider) report(ctx context.Context, tid, status, word, digest string, steps int) {
+	p.reportR(ctx, tid, status, word, digest, steps, nil)
+}
+
+// reportR is report with an optional rehearsal record (ENW-15).
+func (p *Provider) reportR(ctx context.Context, tid, status, word, digest string, steps int, reh *embodiedwitness.Rehearsal) {
 	body := map[string]any{"status": status, "steps": steps}
+	if reh != nil {
+		body["rehearsal"] = reh
+	}
 	if word != "" {
 		body["error"] = word
 	}
@@ -336,13 +369,32 @@ func (p *Provider) handle(ctx context.Context, wt wireTask) {
 	if wt.Task != nil && packRe.MatchString(wt.Task.Pack) && skillRe.MatchString(wt.Task.Skill) {
 		task.Pack, task.Skill = wt.Task.Pack, wt.Task.Skill
 	}
+	// ENW-15: a physical task is rehearsed in the simulator twin first; no passing rehearsal, no move.
+	var reh *embodiedwitness.Rehearsal
+	if embodiedwitness.IsPhysical(task.Scope.Capability) {
+		if p.Rehearser == nil {
+			p.report(ctx, wt.ID, "refused", ErrNoRehearsal.Error(), "", 0)
+			return
+		}
+		r, err := p.Rehearser.Rehearse(ctx, task)
+		// SECURITY: a malformed record counts as a failed rehearsal (fail closed, CWE-636).
+		if err != nil || r.Check() != nil {
+			p.report(ctx, wt.ID, "refused", ErrRehearsalFailed.Error(), "", 0)
+			return
+		}
+		if r.Result != "pass" {
+			p.reportR(ctx, wt.ID, "refused", ErrRehearsalFailed.Error(), "", 0, &r)
+			return
+		}
+		reh = &r
+	}
 	digest, err := p.Executor.Run(ctx, task, gate)
 	switch {
 	case stopErr != nil:
-		p.report(ctx, wt.ID, "stopped", word(stopErr), digest, steps)
+		p.reportR(ctx, wt.ID, "stopped", word(stopErr), digest, steps, reh)
 	case err != nil:
-		p.report(ctx, wt.ID, "failed", word(err), digest, steps)
+		p.reportR(ctx, wt.ID, "failed", word(err), digest, steps, reh)
 	default:
-		p.report(ctx, wt.ID, "done", "", digest, steps)
+		p.reportR(ctx, wt.ID, "done", "", digest, steps, reh)
 	}
 }

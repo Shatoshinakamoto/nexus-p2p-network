@@ -7,6 +7,15 @@
 - **Why it is secure now:** a refused client gets its 401/429 reliably and the connection is reused; the extra work per rejected request is bounded in bytes and time, so a slow or large body cannot hold a handler (NIST SC-5). Nothing read is kept or logged (CWE-532).
 - **Verification:** `reject_drain_test.go` (fails without the fix: the connection closed after a rejected `Expect: 100-continue` POST; drain bounds); whole gateway module [HistoryTest/runs/2026-12-12_190915Z_gateway_1a77907](../HistoryTest/runs/2026-12-12_190915Z_gateway_1a77907/RUN.md). Found in the PC pass ([record](../HistoryTest/runs/2026-12-12_191249Z_gateway_72e270e/RUN.md)); re-check on Windows in the next PC pass.
 
+## 2026-12-12 - Remote-hands reputation only from checkable evidence (ENW-13, ENW-5, ENW-15)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-345, CWE-347, CWE-639, CWE-284, CWE-918, CWE-400, CWE-770
+- **Severity:** new feature under the existing opt-in remote-hands switch; no CVSS/EPSS; KEV: no
+- **Affected:** gateway `embodied_trust.go`, `embodied_hands.go`, `nexus_fabric_config.go`, `server.go`; nodes `embodiedwitness`, `embodiedhands/witness.go`, `embodiedhands.go`
+- **What changed:** reputation counts only receipts proven in a log tree signed by a pinned key, minus disputes and rejecting witnesses. Witness verdicts are Ed25519-signed by the witness node and come from independent owners and nodes. The witness HTTPS checker refuses non-public addresses at connect time. A physical done needs a passing rehearsal, and the provider helper refuses physical tasks without a rehearser.
+- **Why it is secure now:** self-reports can no longer raise a score, a single party cannot both do and witness work, and a robot never moves before a passing rehearsal. Not a compliance claim.
+- **Verification:** gateway `go test ./internal/gateway -run 'Trust|Hands'` and nodes `go test ./embodiedwitness ./embodiedhands` pass. See the HistoryTest run in the plan.
+
 ## 2026-12-12 - Gap reports are k-anonymous counts (ENW-7, ENW-8)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-20, CWE-359, CWE-294, CWE-770
