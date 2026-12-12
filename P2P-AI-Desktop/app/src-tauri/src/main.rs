@@ -2339,7 +2339,9 @@ fn agent_local(dir: &str) -> Option<(String, PathBuf)> {
     if dir.trim().is_empty() {
         return None;
     }
-    setup_dir(dir).ok().and_then(|d| p2p_desktop_core::agents::local_gateway(&d))
+    setup_dir(dir)
+        .ok()
+        .and_then(|d| p2p_desktop_core::agents::local_gateway(&d))
 }
 
 /// Reads the Coding agents page. Nothing is run: programs are only looked for on PATH.
