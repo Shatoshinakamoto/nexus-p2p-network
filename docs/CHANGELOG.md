@@ -1,3 +1,23 @@
+## 2026-12-12 - Offline lab: operator setting to require per-run approval for tools such as REA
+
+### Added
+- `GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL` (gateway, empty by default; up to 16 lab catalogue tool ids): tools that
+  normally run without approval (for example `rea`) need the owner's `approve_tools` approval on this gateway. It only
+  adds gates. The list travels in the signed job as `lab.require_approval`; the runner sets
+  `P2P_LAB_REQUIRE_APPROVAL` itself, `p2plab` treats those tools as `per-run`, the attestation carries
+  `require_approval`, and the gateway refuses a report whose list differs (422). `POST /v1/labs` returns
+  `require_approval` when set. Admin settings row, compose pass-through, docs
+  ([features/offline-security-lab.md](features/offline-security-lab.md) section 2.2,
+  [configuration/volunteer-compose.md](configuration/volunteer-compose.md), [commands/p2plab.md](commands/p2plab.md)).
+
+### Changed
+- Owner's decision (Pheonix, 2026-12-12): REA's read-only release audit keeps running without a per-run approval by
+  default, like `checksec`; the setting above is the way to require one.
+
+### Fixed
+- Desktop app: `LocalBoards.tsx` passed an event handler to `Checkbox`, whose `onChange` gives a boolean, so
+  `npm run check` failed (TS2339) on main and on PR 725's local-ci. It now takes the boolean.
+
 ## 2026-12-12 - Offline lab B5 part 2: per-run tool approvals, HAR recordings in labs, WhatWeb, REA and Hadolint
 
 ### Added

@@ -61,9 +61,13 @@ type LabSpec struct {
 	// whose catalogue entry needs a per-run approval run only when named here. Sorted, unique, at most
 	// MaxLabApprovedTools, each matching labToolIDRe. The gateway checked them against its operator allow-list.
 	ApprovedTools []string
+	// RequireApproval are catalogue tool ids the gateway operator made per-run on top of the catalogue's own
+	// per-run tools (GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL, 2026-12-12; e.g. rea). Same shape and limits as
+	// ApprovedTools. It can only add an approval gate: the lab engine never lets it lift one.
+	RequireApproval []string
 }
 
-// MaxLabApprovedTools caps the per-run approvals of one lab job (CWE-770).
+// MaxLabApprovedTools caps the per-run approvals of one lab job, and the operator's required list (CWE-770).
 const MaxLabApprovedTools = 16
 
 // labToolIDRe is the catalogue's tool id pattern (internal/lab catalog.go), repeated here because the runner
@@ -77,7 +81,7 @@ func parseLabSpec(v any) (*LabSpec, error) {
 		return nil, invalid("lab must be an object")
 	}
 	for k := range m {
-		if k != "engine" && k != "approve_tools" {
+		if k != "engine" && k != "approve_tools" && k != "require_approval" {
 			return nil, invalid("lab has an unknown field")
 		}
 	}
@@ -90,25 +94,42 @@ func parseLabSpec(v any) (*LabSpec, error) {
 		return nil, invalid("lab.engine is invalid")
 	}
 	spec := &LabSpec{Engine: e}
-	if raw, present := m["approve_tools"]; present {
-		// SECURITY: a bounded list of plain tool ids, no duplicates; anything else refuses the job (CWE-20,
-		// CWE-770). An approval is a name only: the lab engine still applies every other catalogue gate.
-		list, ok := raw.([]any)
-		if !ok || len(list) > MaxLabApprovedTools {
-			return nil, invalid("lab.approve_tools must be a list of at most 16 tool ids")
-		}
-		seen := map[string]bool{}
-		for _, x := range list {
-			id, ok := x.(string)
-			if !ok || !labToolIDRe.MatchString(id) || seen[id] {
-				return nil, invalid("lab.approve_tools holds an invalid or repeated tool id")
-			}
-			seen[id] = true
-			spec.ApprovedTools = append(spec.ApprovedTools, id)
-		}
-		sort.Strings(spec.ApprovedTools)
+	var err error
+	if spec.ApprovedTools, err = parseLabToolIDs(m, "approve_tools"); err != nil {
+		return nil, err
+	}
+	if spec.RequireApproval, err = parseLabToolIDs(m, "require_approval"); err != nil {
+		return nil, err
 	}
 	return spec, nil
+}
+
+// parseLabToolIDs reads one optional tool id list of the lab spec (approve_tools or require_approval) and returns
+// it sorted, or nil when the key is absent.
+//
+// Security: a bounded list of plain tool ids, no duplicates; anything else refuses the job (CWE-20, CWE-770). An
+// id is a name only: the lab engine looks it up in its own catalogue and still applies every other gate.
+func parseLabToolIDs(m map[string]any, key string) ([]string, error) {
+	raw, present := m[key]
+	if !present {
+		return nil, nil
+	}
+	list, ok := raw.([]any)
+	if !ok || len(list) > MaxLabApprovedTools {
+		return nil, invalid("lab." + key + " must be a list of at most 16 tool ids")
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, x := range list {
+		id, ok := x.(string)
+		if !ok || !labToolIDRe.MatchString(id) || seen[id] {
+			return nil, invalid("lab." + key + " holds an invalid or repeated tool id")
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	sort.Strings(out)
+	return out, nil
 }
 
 // Lab is the lab mode of one runner. Nil on an ordinary runner.
@@ -291,6 +312,13 @@ func (s *Server) runLab(job *Job, run func() (*Evidence, error)) (*Evidence, map
 	} else {
 		delete(job.Env, "P2P_LAB_APPROVED_TOOLS")
 	}
+	// SECURITY: the operator's extra approval gates also come only from the signed spec; a job env value is
+	// dropped, so a job can neither add nor remove them (AC-3, AC-6).
+	if len(job.Lab.RequireApproval) > 0 {
+		job.Env["P2P_LAB_REQUIRE_APPROVAL"] = strings.Join(job.Lab.RequireApproval, ",")
+	} else {
+		delete(job.Env, "P2P_LAB_REQUIRE_APPROVAL")
+	}
 	if l.InferSocket != "" {
 		job.Env["P2P_LAB_INFER_SOCKET"] = l.InferSocket
 	} else {
@@ -318,7 +346,8 @@ func (s *Server) runLab(job *Job, run func() (*Evidence, error)) (*Evidence, map
 	a := labattest.Attestation{V: 1, JobID: job.JobID, Pubkey: l.PublicKeyHex(), Backend: "container", Image: l.ImageDigest,
 		Engine: job.Lab.Engine, Inputs: inputs, Profile: l.Profile, PreOK: pre.OK, PreCanaries: pre.SHA256(),
 		PostOK: post.OK, PostCanaries: post.SHA256(), Status: ev.Status, ApprovedTools: job.Lab.ApprovedTools,
-		Started: start.Format(time.RFC3339), Ended: l.now().UTC().Format(time.RFC3339)}
+		RequireApproval: job.Lab.RequireApproval,
+		Started:         start.Format(time.RFC3339), Ended: l.now().UTC().Format(time.RFC3339)}
 	att := l.Sign(a)
 	att["preflight"], att["postflight"] = pre, post
 	return ev, att, "", nil

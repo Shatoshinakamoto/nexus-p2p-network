@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -513,6 +514,11 @@ type Config struct {
 	// 2026-12-12) is which lab catalogue tools that need a per-run approval (dynamic tools, password audit) a caller
 	// may approve in POST /v1/labs `approve_tools`. Empty refuses every approval (deny by default, NIST AC-6).
 	OfflineLabApprovable []string
+	// OfflineLabRequireApproval (GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL, default empty; tool ids, 2026-12-12) makes
+	// lab catalogue tools that normally run without approval (rea, checksec, the scanners) need a per-run approval
+	// on this gateway. It only adds gates: a catalogue per-run tool stays per-run whatever this says. A tool listed
+	// here also has to be in OfflineLabApprovable, or no caller can approve it and it never runs.
+	OfflineLabRequireApproval []string
 	// APIDialects (GATEWAY_API_DIALECTS, default "anthropic,responses"; "none" = off) lists the extra client dialects
 	// served on the chat path (api_dialects.go): anthropic = POST /v1/messages (+ /count_tokens), responses =
 	// POST /v1/responses. Same auth, rate limits and caps as /v1/chat/completions; a dialect not listed is 404.
@@ -1437,6 +1443,10 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.OfflineLabPerKeyDay = int(num("OFFLINE_LAB_PER_KEY_DAY", float64(c.OfflineLabPerKeyDay)))
 	// SECURITY: read as a list, allow-listed in Validate (labToolIDRe or "all"); empty approves nothing (CWE-20).
 	c.OfflineLabApprovable = splitList(strings.ToLower(g("OFFLINE_LAB_APPROVABLE", "")))
+	// SECURITY: tool ids only (no "all"), allow-listed in Validate; sorted so the signed job and the attestation
+	// compare exactly (CWE-20, NIST AU-10).
+	c.OfflineLabRequireApproval = splitList(strings.ToLower(g("OFFLINE_LAB_REQUIRE_APPROVAL", "")))
+	sort.Strings(c.OfflineLabRequireApproval)
 	c.NetTools = strings.ToLower(strings.TrimSpace(g("NET_TOOLS", c.NetTools)))
 	c.NetAllowedHosts = splitList(g("NET_ALLOWED_HOSTS", ""))
 	c.NetMaxTextBytes = int(num("NET_MAX_TEXT_BYTES", float64(c.NetMaxTextBytes)))

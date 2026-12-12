@@ -1331,5 +1331,16 @@ func validRunConfig(c *Config) error {
 			return errors.New(`GATEWAY_OFFLINE_LAB_APPROVABLE must be "all" or a list of lab tool ids`)
 		}
 	}
+	// SECURITY: at most maxLabApprovals plain tool ids with no repeats, so the signed list fits the runner's own
+	// cap (CWE-20, CWE-770); anything else stops start-up (fail closed).
+	if len(c.OfflineLabRequireApproval) > maxLabApprovals {
+		return fmt.Errorf("GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL lists at most %d tools", maxLabApprovals)
+	}
+	for i, id := range c.OfflineLabRequireApproval {
+		// "all" is refused on purpose: it would need an approval for every tool, more than one request can give.
+		if id == "all" || !labToolIDRe.MatchString(id) || (i > 0 && c.OfflineLabRequireApproval[i-1] == id) {
+			return errors.New("GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL must be a list of lab tool ids, each once")
+		}
+	}
 	return nil
 }

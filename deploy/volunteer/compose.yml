@@ -270,6 +270,10 @@ services:
       # Lab tools a caller may approve per run (approve_tools; dynamic tools such as whatweb need it). SECURITY: empty
       # by default = no gated tool can run (deny by default, NIST AC-6, CM-7); "all" or a comma list of catalogue ids.
       GATEWAY_OFFLINE_LAB_APPROVABLE: ${GATEWAY_OFFLINE_LAB_APPROVABLE:-}
+      # Lab tools that normally run without approval (e.g. rea) but need one per run on this gateway. SECURITY: empty
+      # by default (the catalogue decides); it only ever adds approval gates (NIST AC-6). List them in
+      # GATEWAY_OFFLINE_LAB_APPROVABLE too, or no caller can approve them and they never run.
+      GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL: ${GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL:-}
       # ADR-032: share with the P2P-AI master gateway (setup.sh --master; default off = opt in, ADR-037; off = nothing is sent to it).
       # Dormant until a master address ships. The member link's own Ed25519 key, created owner-only on first start.
       GATEWAY_MASTER: ${P2P_MASTER:-off}

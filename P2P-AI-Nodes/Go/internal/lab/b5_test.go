@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -590,4 +591,62 @@ func keys(m map[string]Finding) []string {
 		k = append(k, x)
 	}
 	return k
+}
+
+// TestSelectOperatorRequiredApproval covers P2P_LAB_REQUIRE_APPROVAL (GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL,
+// 2026-12-12): by default rea runs like checksec; when the gateway operator lists it, rea needs the owner's per-run
+// approval, and the plan says why. The setting only adds gates: it never lets a catalogue per-run tool run.
+func TestSelectOperatorRequiredApproval(t *testing.T) {
+	cat, err := LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	prof := ProfileTarget(t.TempDir())
+	prof.Binaries = []string{"app"}
+	all := func(n string) (string, error) { return "/usr/bin/" + n, nil }
+	opt := SelectOptions{MaxCost: "high", LookPath: all, DataPath: func(string) string { return "/opt/x" }}
+	item := func(p Plan, id string) PlanItem {
+		for _, it := range p.Items {
+			if it.ID == id {
+				return it
+			}
+		}
+		t.Fatalf("no plan item %s", id)
+		return PlanItem{}
+	}
+	// Default (the owner's choice): rea runs without an approval.
+	if it := item(SelectTools(cat, prof, opt), "rea"); !it.Run || it.Approval != "none" {
+		t.Fatalf("default rea: %+v", it)
+	}
+	// Operator requires it: off until approved, with the reason and the raised approval in the plan.
+	opt.RequireApproval = map[string]bool{"rea": true}
+	it := item(SelectTools(cat, prof, opt), "rea")
+	if it.Run || it.Approval != "per-run" || !strings.Contains(it.Reason, "GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL") {
+		t.Fatalf("required rea without approval: %+v", it)
+	}
+	// Other tools are not touched by rea's gate.
+	if it := item(SelectTools(cat, prof, opt), "checksec"); !it.Run {
+		t.Fatalf("checksec gated by rea's setting: %+v", it)
+	}
+	// Approved for this run: it runs, on the owner's approval.
+	opt.Approved = map[string]bool{"rea": true}
+	if it := item(SelectTools(cat, prof, opt), "rea"); !it.Run || !strings.Contains(it.Reason, "approved for this run") {
+		t.Fatalf("approved rea: %+v", it)
+	}
+	// SECURITY: listing a catalogue per-run tool never lifts its gate (it is already per-run).
+	opt.Approved = nil
+	opt.RequireApproval = map[string]bool{"whatweb": true}
+	opt.Dynamic, opt.DynamicTarget = true, "the replica"
+	if it := item(SelectTools(cat, prof, opt), "whatweb"); it.Run || it.Approval != "per-run" {
+		t.Fatalf("whatweb ran without approval: %+v", it)
+	}
+}
+
+func TestRequireApprovalFromEnv(t *testing.T) {
+	t.Setenv("P2P_LAB_REQUIRE_APPROVAL", "rea,Bad Id,../x")
+	t.Setenv("P2P_LAB_APPROVED_TOOLS", "")
+	o := DefaultSelectOptions()
+	if !reflect.DeepEqual(o.RequireApproval, map[string]bool{"rea": true}) || o.Approved != nil {
+		t.Fatalf("env: %+v %+v", o.RequireApproval, o.Approved)
+	}
 }

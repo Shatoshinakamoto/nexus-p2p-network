@@ -3,7 +3,8 @@
 //
 // Security checks covered: deny by default (GATEWAY_OFFLINE_LAB_APPROVABLE empty approves nothing, NIST AC-6);
 // bounded, pattern-checked, duplicate-free ids (CWE-20, CWE-770); start-up refuses a bad allow-list (fail closed);
-// the runner's signed attestation must name exactly the approved tools (NIST AU-10, AC-3).
+// the runner's signed attestation must name exactly the approved tools (NIST AU-10, AC-3); the operator's extra
+// approval gates (GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL, 2026-12-12) are validated, signed and attested the same way.
 // Dependencies: Go standard library, the nodes module's labattest package.
 package gateway
 
@@ -101,7 +102,7 @@ func TestVerifyLabAttestationApprovals(t *testing.T) {
 		return Map{"result": Map{"lab_attestation": Map(labattest.Sign(priv, labattest.Attestation{V: 1, JobID: "lab-1",
 			Engine: "native", PreOK: true, PostOK: true, Pubkey: pubHex, ApprovedTools: tools}))}}
 	}
-	if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", []string{"nmap", "whatweb"}, signed([]string{"nmap", "whatweb"})); e != nil {
+	if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", []string{"nmap", "whatweb"}, nil, signed([]string{"nmap", "whatweb"})); e != nil {
 		t.Fatalf("matching approvals refused: %v", e)
 	}
 	for name, c := range map[string]struct{ want, got []string }{
@@ -110,8 +111,82 @@ func TestVerifyLabAttestationApprovals(t *testing.T) {
 		"none asked":         {nil, []string{"whatweb"}},
 		"none attested":      {[]string{"whatweb"}, nil},
 	} {
-		if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", c.want, signed(c.got)); e == nil {
+		if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", c.want, nil, signed(c.got)); e == nil {
 			t.Errorf("%s: accepted", name)
+		}
+	}
+}
+
+// TestOfflineLabRequireApprovalConfig covers GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL (2026-12-12): off by default,
+// read lower-cased and sorted, tool ids only (no "all"), each once, at most maxLabApprovals; anything else stops
+// start-up (CWE-20, CWE-770, fail closed).
+func TestOfflineLabRequireApprovalConfig(t *testing.T) {
+	if DefaultConfig().OfflineLabRequireApproval != nil {
+		t.Fatal("the default must add no approval gates")
+	}
+	env := map[string]string{"GATEWAY_ADMIN_KEY": adminKey, "GATEWAY_ENROLL_TOKEN": enroll,
+		"GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL": " REA , checksec "}
+	c, err := ConfigFromEnv(func(k string) string { return env[k] })
+	if err != nil || !reflect.DeepEqual(c.OfflineLabRequireApproval, []string{"checksec", "rea"}) {
+		t.Fatalf("env: %v %v", err, c.OfflineLabRequireApproval)
+	}
+	many := make([]string, maxLabApprovals+1)
+	for i := range many {
+		many[i] = fmt.Sprintf("t%02d", i)
+	}
+	for _, bad := range [][]string{{"all"}, {"Rea"}, {"a b"}, {"../x"}, {"rea", "rea"}, many} {
+		c := DefaultConfig()
+		c.OfflineLabRequireApproval = bad
+		if err := validRunConfig(&c); err == nil || !strings.Contains(err.Error(), "GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL") {
+			t.Errorf("%v: %v", bad, err)
+		}
+	}
+	for _, good := range [][]string{nil, {"rea"}, {"checksec", "rea"}, many[:maxLabApprovals]} {
+		c := DefaultConfig()
+		c.OfflineLabRequireApproval = good
+		if err := validRunConfig(&c); err != nil {
+			t.Errorf("%v: %v", good, err)
+		}
+	}
+}
+
+// TestLabJobSpecRequireApproval: the signed lab object carries the operator's extra gates only when set, so the
+// default job keeps the shape older runners accept, and approvals and gates stay separate lists.
+func TestLabJobSpecRequireApproval(t *testing.T) {
+	g := labGateway()
+	if got := g.labJobSpec("native", nil); !reflect.DeepEqual(got, Map{"engine": "native"}) {
+		t.Fatalf("default spec: %v", got)
+	}
+	g.Cfg.OfflineLabRequireApproval = []string{"rea"}
+	got := g.labJobSpec("native", []string{"rea"})
+	want := Map{"engine": "native", "approve_tools": []any{"rea"}, "require_approval": []any{"rea"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("spec: %v", got)
+	}
+}
+
+// SECURITY: the signed record must show exactly this gateway's extra approval gates, so a runner that dropped
+// (or invented) them cannot return a report as if they applied (NIST AU-10, AC-6).
+func TestVerifyLabAttestationRequireApproval(t *testing.T) {
+	pub, priv, _ := ed25519.GenerateKey(nil)
+	pubHex := hex.EncodeToString(pub)
+	g := &Gateway{attach: &nodeAttach{peers: map[string]*attachedPeer{
+		"peer1": {peerID: "peer1", sandbox: &sandboxCaps{Lab: &labCaps{Pubkey: pubHex}}},
+	}}}
+	signed := func(req []string) Map {
+		return Map{"result": Map{"lab_attestation": Map(labattest.Sign(priv, labattest.Attestation{V: 1, JobID: "lab-1",
+			Engine: "native", PreOK: true, PostOK: true, Pubkey: pubHex, RequireApproval: req}))}}
+	}
+	if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", nil, []string{"rea"}, signed([]string{"rea"})); e != nil {
+		t.Fatalf("matching gates refused: %v", e)
+	}
+	for name, c := range map[string]struct{ want, got []string }{
+		"runner dropped them": {[]string{"rea"}, nil},
+		"runner dropped one":  {[]string{"checksec", "rea"}, []string{"rea"}},
+		"runner added one":    {nil, []string{"rea"}},
+	} {
+		if _, e := g.verifyLabAttestation("peer1", "lab-1", "native", nil, c.want, signed(c.got)); e == nil || e.status != 422 {
+			t.Errorf("%s: %v", name, e)
 		}
 	}
 }

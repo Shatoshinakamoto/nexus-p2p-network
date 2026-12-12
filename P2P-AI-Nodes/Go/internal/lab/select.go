@@ -16,7 +16,8 @@ package lab
 // Security controls: deterministic and explainable (NIST AU-3: the report records what ran and why); deny by
 // default for approval-gated tools -- a per-run tool is selected only when the owner named it in the lab request's
 // approve_tools, which the runner passes as P2P_LAB_APPROVED_TOOLS from the gateway-signed job and signs into the
-// attestation (NIST AC-6, AU-10; OWASP LLM06); dynamic tools are never selected while the lab has no running
+// attestation (NIST AC-6, AU-10; OWASP LLM06); the gateway operator can make more tools per-run
+// (P2P_LAB_REQUIRE_APPROVAL, same path), which only adds gates; dynamic tools are never selected while the lab has no running
 // target (since B5 part 2 the target can be the recorded-capture replica on loopback); executables are resolved
 // with exec.LookPath on bare names only (CWE-426 mitigated by the image's fixed PATH).
 // Dependencies: Go standard library only.
@@ -68,6 +69,10 @@ type SelectOptions struct {
 	DynamicTarget string
 	// Approved are the catalogue ids the owner approved for this run (P2P_LAB_APPROVED_TOOLS); nil = none.
 	Approved map[string]bool
+	// RequireApproval are catalogue ids the gateway operator made per-run on top of the catalogue's own per-run
+	// tools (GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL -> signed lab.require_approval -> P2P_LAB_REQUIRE_APPROVAL, set
+	// by the runner). It can only add a gate, never remove one; nil = the catalogue decides alone.
+	RequireApproval map[string]bool
 	// MaxCost is the most expensive cost class allowed: low | medium | high.
 	MaxCost string
 	// LookPath resolves an executable name (exec.LookPath in production; a fake in tests).
@@ -83,11 +88,13 @@ func DefaultSelectOptions() SelectOptions {
 		maxCost = "high"
 	}
 	return SelectOptions{Dynamic: false, MaxCost: maxCost, LookPath: exec.LookPath, DataPath: envDataPath,
-		Approved: approvedFromEnv(os.Getenv("P2P_LAB_APPROVED_TOOLS"))}
+		Approved:        approvedFromEnv(os.Getenv("P2P_LAB_APPROVED_TOOLS")),
+		RequireApproval: approvedFromEnv(os.Getenv("P2P_LAB_REQUIRE_APPROVAL"))}
 }
 
-// approvedFromEnv reads the runner-set approval list: comma-separated catalogue ids. Ids that do not match the
-// catalogue pattern are ignored (the runner already refused them; CWE-20). At most 16 are read.
+// approvedFromEnv reads a runner-set tool id list (P2P_LAB_APPROVED_TOOLS or P2P_LAB_REQUIRE_APPROVAL):
+// comma-separated catalogue ids. Ids that do not match the catalogue pattern are ignored (the runner already
+// refused them; CWE-20). At most 16 are read.
 func approvedFromEnv(v string) map[string]bool {
 	if v == "" {
 		return nil
@@ -147,8 +154,14 @@ func SelectTools(cat *Catalog, prof Profile, opt SelectOptions) Plan {
 	}
 	for _, e := range cat.Tools {
 		run, reason := decide(e, prof, opt)
+		// The plan shows the approval that applied to this run: the operator's setting can raise "none" to
+		// "per-run" (never the other way).
+		approval := e.Approval
+		if opt.RequireApproval[e.ID] {
+			approval = "per-run"
+		}
 		plan.Items = append(plan.Items, PlanItem{ID: e.ID, Name: e.Name, Kind: e.Kind, Phase: e.Phase, Run: run,
-			Reason: reason, Detects: e.Detects, Approval: e.Approval})
+			Reason: reason, Detects: e.Detects, Approval: approval})
 	}
 	sort.SliceStable(plan.Items, func(i, j int) bool {
 		a, b := plan.Items[i], plan.Items[j]
@@ -217,9 +230,14 @@ func decide(e CatalogEntry, prof Profile, opt SelectOptions) (bool, string) {
 		return false, "cost " + e.Cost + " is above this run's budget (" + opt.MaxCost + ")"
 	}
 	// SECURITY: deny by default. A per-run tool runs only when the owner approved it for this run in the lab
-	// request (approve_tools), passed by the runner from the signed job (NIST AC-6; OWASP LLM06).
-	if e.Approval == "per-run" {
+	// request (approve_tools), passed by the runner from the signed job (NIST AC-6; OWASP LLM06). The gateway
+	// operator can make any other tool per-run too (RequireApproval); that only ever adds this gate.
+	byOperator := e.Approval != "per-run" && opt.RequireApproval[e.ID]
+	if e.Approval == "per-run" || byOperator {
 		if !opt.Approved[e.ID] {
+			if byOperator {
+				return false, "this gateway's operator requires a per-run approval for it (GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL); name it in approve_tools"
+			}
 			return false, "needs a per-run approval from the owner (approve_tools in the lab request)"
 		}
 		why += "; approved for this run by the owner"

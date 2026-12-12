@@ -60,6 +60,7 @@ Messages on stderr are fixed text and never quote the capture (CWE-209).
 | `P2P_LAB_MAX_COST` | `low` \| `medium` \| `high` | `high` | Most expensive catalogue cost class allowed in this run; dearer tools are skipped with a reason. | Bounds run time (CWE-400) |
 | `P2P_LAB_SEMGREP_RULES` | absolute, clean path | `/opt/p2p-lab/semgrep-rules` | Folder of semgrep rules ([files/lab-semgrep-rules.md](../files/lab-semgrep-rules.md)). Missing = semgrep skipped with a reason. | Relative or unclean paths are ignored (CWE-22); semgrep never uses the Registry |
 | `P2P_LAB_APPROVED_TOOLS` | comma list of catalogue ids (at most 16 read) | empty | The tools the owner approved for this lab (`approve_tools` in `POST /v1/labs`). Only `per-run` tools need it. Added 2026-12-12. | The runner sets it from the gateway-signed job and overrides any value a job sets; it signs the same list into the attestation (NIST AC-6, AU-10). Malformed ids are ignored |
+| `P2P_LAB_REQUIRE_APPROVAL` | comma list of catalogue ids (at most 16 read) | empty | Tools that are `none` in the catalogue but need a per-run approval in this lab, because the gateway operator set `GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL` (e.g. `rea`). Added 2026-12-12. | Only adds gates: a `per-run` tool stays `per-run`. The runner sets it from the gateway-signed job, overrides any job value and signs it into the attestation (NIST AC-6, AU-10). Malformed ids are ignored |
 | `P2P_LAB_TRIVY_CACHE` | absolute, clean path containing `db/trivy.db` | `/opt/p2p-lab/trivy-cache` | trivy's offline database. Missing = trivy skipped with a reason. | Same path rules; trivy runs with `--skip-db-update --offline-scan` |
 | `TMPDIR` | path | system default | Base for the tools' scratch folder when it is outside the target. | Each tool gets a private 0700 folder inside it, removed after the tool ends |
 
@@ -70,7 +71,7 @@ order: status (`planned` entries are listed, never run) → phase (dynamic tools
 since 2026-12-12 the recorded-capture replica of a `.har` input, which `scan` starts on `127.0.0.1:<free port>` for
 the length of the scan; binary tools need built binaries) → match against the target profile → executable on `PATH`
 → helper commands (`requires`, e.g. gosec needs `go`) → offline data sets → cost budget → approval (`per-run` tools
-run only when `P2P_LAB_APPROVED_TOOLS` names them). The first gate that fails is the reason shown in the plan. `plan`
+run only when `P2P_LAB_APPROVED_TOOLS` names them; tools in `P2P_LAB_REQUIRE_APPROVAL` are treated as `per-run` too). The first gate that fails is the reason shown in the plan. `plan`
 starts no replica; it reports what would run against it.
 
 Each selected tool then runs:

@@ -1,3 +1,24 @@
+## 2026-12-12 — Operator-required per-run approval for lab tools (REA default unchanged)
+- **Type:** hardening (an optional, stricter setting)
+- **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-345, CWE-770; NIST SP 800-53 AC-3, AC-6, AU-10.
+- **Severity:** not applicable (no vulnerability fixed); KEV listed: no.
+- **Affected:** gateway `internal/gateway/labs.go` (`labJobSpec`, `verifyLabAttestation`), `config.go`, `runs.go`,
+  `admin_ui.go` (`GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL`); nodes `labattest/labattest.go` (`require_approval`),
+  `internal/sandbox/lab.go` (`lab.require_approval`, `P2P_LAB_REQUIRE_APPROVAL`), `internal/lab/select.go`;
+  `deploy/volunteer/compose.yml`.
+- **What changed:** the owner chose to let REA's read-only `audit-release-exposure` run without a per-run approval
+  by default (it reads built files only, like `checksec`), with an option to require one. A gateway operator can now
+  list tools that need the owner's per-run approval on that gateway, on top of the catalogue's own `per-run` tools.
+- **Why it is secure now:** the setting can only add approval gates: the selector treats a listed tool as `per-run`
+  and never lifts a catalogue `per-run` gate (NIST AC-6). The list is validated at start-up (tool ids only, each
+  once, at most 16, not `all`; a bad value stops the gateway, CWE-20, CWE-770), travels only in the signed job, and
+  the runner overrides any `P2P_LAB_REQUIRE_APPROVAL` a job sets, so a job can neither add nor drop gates (AC-3). The
+  runner signs the list into the attestation and the gateway refuses a report whose list differs from its setting,
+  so a runner that ignored the gates cannot pass a report off as gated (AU-10, CWE-345). Older runners refuse the
+  unknown key, so the setting fails closed on them.
+- **Verification:** see the run folders listed under "Test evidence" in
+  [features/offline-security-lab.md](features/offline-security-lab.md) (added with this change).
+
 ## 2026-12-12 — Per-run lab tool approvals and HAR recordings in lab scans (B5, part 2)
 - **Type:** hardening (a new capability built with its controls)
 - **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-200, CWE-345, CWE-522, CWE-532, CWE-770, CWE-918;

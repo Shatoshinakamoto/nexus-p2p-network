@@ -131,6 +131,13 @@ sequenceDiagram
 - The runner overrides any `P2P_LAB_APPROVED_TOOLS` a job tries to set, and the attestation's `approved_tools` is
   signed with the runner's lab key, so neither the node nor the job can widen the list unseen.
 - Planned tools never run, approved or not.
+- The operator can also make tools that normally run without approval need one per run:
+  `GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL` (empty by default; for example `rea`). The list travels in the signed job as
+  `lab.require_approval`, the runner sets `P2P_LAB_REQUIRE_APPROVAL` itself and signs it into the attestation's
+  `require_approval`, and the gateway refuses a report whose list differs from its setting (422). It only adds gates:
+  a catalogue `per-run` tool stays `per-run` whatever the setting says. List the same tools in
+  `GATEWAY_OFFLINE_LAB_APPROVABLE`, or no caller can approve them and they never run. Owner decision 2026-12-12:
+  REA's read-only release audit runs without approval by default (like `checksec`), with this setting as the option.
 
 Two problems this found in the first lab version (fixed 2026-12-12, [SECURITY-LOG](../SECURITY-LOG.md)):
 `semgrep --config auto` needs the Semgrep Registry (no network in the lab, so it could never work), and gosec without
@@ -151,7 +158,7 @@ built-in secret rules' matching line, bandit's quoted password); all three repor
 | Secrets / source leaked in the report or to the model | All three report files are redacted (`redact.go`, since 2026-12-12: credential findings keep their location only, token-shaped values and machine paths are removed everywhere) and markup is escaped (CWE-79); model triage sends rule ids, counts and the tool plan only, never source | CWE-532, CWE-200, CWE-79 |
 | A tool fails and the report reads "no findings" | Every tool result is checked (empty, unreadable, over the cap, timed out, or the tool's own "incomplete" signal) and reported as a tool error; tools missing a helper (`requires`) or offline data are skipped with a reason in the tool plan | NIST SI-11, AU-3 |
 | A catalogue entry asks for the network, a shell, or autonomy it should not have | Strict catalogue validation at every start (no `needs_network`, dynamic = loopback only, `per-run` approval forced for dynamic/destructive/password-audit tools, `{url}` for dynamic tools only, built-ins only from the engine's own list, bare executable names, allow-listed placeholders and env profiles) | NIST AC-6, CM-7, SC-7; CWE-78, CWE-88; OWASP LLM06 |
-| A gated tool runs without the owner's say-so, or the approval is widened in transit | Deny by default at three points: the operator allow-list (`GATEWAY_OFFLINE_LAB_APPROVABLE`), the runner's own validation (it sets `P2P_LAB_APPROVED_TOOLS`, never the job), and the selector; the approved list is signed into the attestation and the gateway refuses a report whose list differs; the gateway logs who approved what | NIST AC-6, AU-2, AU-10; OWASP LLM06 |
+| A gated tool runs without the owner's say-so, or the approval is widened in transit | Deny by default at three points: the operator allow-list (`GATEWAY_OFFLINE_LAB_APPROVABLE`), the runner's own validation (it sets `P2P_LAB_APPROVED_TOOLS`, never the job), and the selector; the approved list is signed into the attestation and the gateway refuses a report whose list differs; the gateway logs who approved what; the operator can add gates for tools that run unapproved by default (`GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL`, signed and attested the same way, never able to remove a gate) | NIST AC-6, AU-2, AU-10; OWASP LLM06 |
 | A dynamic tool reaches beyond the lab | Its only target is `{url}`, which exists only while the replica serves on `127.0.0.1` (Listen refuses other addresses); the lab has no network; WhatWeb runs at aggression 1, one thread, no redirects | NIST SC-7; CWE-918 |
 | A HAR recording leaks the owner's session into the report | The hardened replica loader never decodes request headers or cookies and redacts `Set-Cookie` values; the passive checks report names, paths and flags only, never values or body text; third-party origins are dropped | CWE-522, CWE-532, CWE-200 |
 | A tool reads the driver's secrets or another tool's state | Each tool gets a fresh environment (PATH only inherited) and a private 0700 HOME/TMPDIR removed afterwards | CWE-526, NIST AC-6 |
@@ -263,6 +270,8 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
 | `POST /v1/labs` returns 404 | `GATEWAY_OFFLINE_LAB` off or `GATEWAY_EXEC` off | set up with `--offline-lab` (it sets both), or set the env and restart the gateway |
 | `lab_field_not_allowed` | the request body has a field outside the allow-list (e.g. a URL) | send only `engine`, `inputs`, `wall_s`, `authorization`, `max_findings`, `approve_tools`; targets are `file_id` or `project_id`+`path` |
 | 403 `lab_tool_not_approvable` | `approve_tools` names a tool the operator did not allow | add it to `GATEWAY_OFFLINE_LAB_APPROVABLE` (or leave it out of the request) |
+| rea (or another tool) skipped with "this gateway's operator requires a per-run approval for it" | `GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL` lists it | send `"approve_tools": ["rea"]` (and make sure `GATEWAY_OFFLINE_LAB_APPROVABLE` allows it), or remove it from the setting |
+| 422 "the attested required approvals differ from this gateway's" | the runner did not pass on the operator's `require_approval` list (an older runner image refuses the key outright) | do not trust that report; rebuild the lab runner image from this release |
 | whatweb: "needs a per-run approval from the owner" in the tool plan | no `approve_tools` in the request | send `"approve_tools": ["whatweb"]` with a `.har` input |
 | whatweb: "dynamic phase: needs the app running on loopback" | no `.har` recording among the inputs, or the replica could not start (see `tool_errors`) | upload a HAR saved "with content" from your own app |
 | 422 `lab_attestation_invalid` after approving tools | the runner's signed approval list differs from the request (tampering, or a runner fault) | do not trust that report; rebuild the lab runner image from this release |
