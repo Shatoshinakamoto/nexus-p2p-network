@@ -251,6 +251,10 @@ def main() -> int:
             if redis_on:
                 # SECURITY: plaintext redis:// to loopback only (TEST ONLY; production uses rediss://).
                 more |= {"GATEWAY_REDIS_URL": f"redis://127.0.0.1:{redis.port}/0", "GATEWAY_REDIS_PREFIX": PREFIX}
+                # Replicas of one deployment share one node signing key (shared_nodes.go refuses a replica whose key
+                # differs from the deployment's; PC run 2026-12-12 exited 2 with one key per gateway). The file is
+                # created by the first replica (0600, inside the run's private work folder) and read by the others.
+                more |= {"GATEWAY_NODE_KEY_FILE": str(work / "deployment-node.key")}
             more |= extra or {}
             g["proc"] = start(gid, [str(gw_bin)], gw_env(gid, g["port"], g["node_port"], more))
             g["url"] = f"http://127.0.0.1:{g['port']}"

@@ -1088,7 +1088,33 @@ func send(w http.ResponseWriter, status int, body any, extra map[string]string) 
 	w.Write(data)
 }
 
+// rejectDrainBytes and rejectDrainWait bound how much of an unread request body an error answer reads first (see
+// drainRejected).
+const (
+	rejectDrainBytes = 64 << 10
+	rejectDrainWait  = time.Second
+)
+
+// drainRejected reads what is left of a small request body before an error answer is written. A request refused
+// before its body was read (a bad key, a lockout, a rate limit) otherwise leaves unread bytes on the socket in some
+// cases (a client that sent "Expect: 100-continue", a body still arriving), net/http then closes the connection, and
+// Windows turns a close with unread data into a TCP reset: the client saw "connection reset" instead of the 401/429
+// (PC run 2026-12-12: 23 of 1,200 rejected POSTs on loopback). A 413 is not drained: its body is the problem.
+// SECURITY: bounded in bytes (rejectDrainBytes) and time (a read deadline of rejectDrainWait where the connection
+// supports one), so a slow or large body cannot hold the handler (CWE-400, CWE-770); a body declared larger than the
+// cap is not read at all (net/http closes that connection, as before). Nothing read is kept or logged.
+func drainRejected(w http.ResponseWriter, r *http.Request, status int) {
+	if r == nil || r.Body == nil || r.Body == http.NoBody || status == http.StatusRequestEntityTooLarge ||
+		r.ContentLength == 0 || r.ContentLength > rejectDrainBytes {
+		return
+	}
+	// Not every writer supports deadlines (tests, the relay's writer): their bodies are in memory and bounded already.
+	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(rejectDrainWait))
+	_, _ = io.CopyN(io.Discard, r.Body, rejectDrainBytes)
+}
+
 func sendErr(w http.ResponseWriter, r *http.Request, e *apiErr) {
+	drainRejected(w, r, e.status)
 	var body any = Map{"error": Map{"message": e.msg, "type": e.code, "code": e.code}}
 	if strings.HasPrefix(r.URL.Path, "/api/") {
 		body = Map{"error": e.msg}
