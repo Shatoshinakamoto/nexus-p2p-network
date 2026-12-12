@@ -190,6 +190,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-12 13:56:11 | accounts | `d41c19c` | pass | [Email verification: accounts package vet, tests and race detector](runs/2026-12-12_135611Z_accounts_d41c19c/RUN.md) |
 | 2026-12-12 13:55:12 | status-schema | `9654735` | invalid | [INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Cross-node status schema static test (PRC-E-10)](runs/2026-12-12_135512Z_status-schema_9654735/RUN.md) |
 | 2026-12-12 13:55:12 | skip-gate | `9654735` | invalid | [INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Skip gate script tests (PRC-E-09)](runs/2026-12-12_135512Z_skip-gate_9654735/RUN.md) |
+| 2026-12-12 13:50:31 | gateway | `8768397` | pass | [PRC-C-01 and PRC-C-04: native TLS end to end on Windows](runs/2026-12-12_135031Z_gateway_8768397/RUN.md) |
 | 2026-12-12 13:49:39 | deploy | `9fc1930` | pass | [node entrypoint + volunteer hardware (concurrency from Ollama)](runs/2026-12-12_134939Z_deploy_9fc1930/RUN.md) |
 | 2026-12-12 13:49:38 | p2p-runner | `9fc1930` | pass | [p2p.py runner incl. --backend gpu (docker faked)](runs/2026-12-12_134938Z_p2p-runner_9fc1930/RUN.md) |
 | 2026-12-12 13:48:00 | gateway | `21aeec0` | pass | [PRC-B-39 after merging main: gateway module vet and full tests](runs/2026-12-12_134800Z_gateway_21aeec0/RUN.md) |
