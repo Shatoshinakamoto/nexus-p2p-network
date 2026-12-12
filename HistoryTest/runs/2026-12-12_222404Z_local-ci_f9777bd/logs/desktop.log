@@ -1,0 +1,1085 @@
+
+==> [2026-12-12T22:42:38Z] step 1: npm ci --no-fund
+
+added 70 packages, and audited 77 packages in 20s
+
+found 0 vulnerabilities
+exit 0
+
+==> [2026-12-12T22:42:58Z] step 2: npm run check
+
+> p2p-ai-desktop@0.1.0 check
+> tsc --noEmit
+
+exit 0
+
+==> [2026-12-12T22:43:00Z] step 3: npm test
+
+> p2p-ai-desktop@0.1.0 test
+> node --test tests/model.test.ts tests/view.test.ts tests/licence-detect.test.ts tests/licence-profiles.test.ts tests/local-boards.test.ts
+
+✔ licence texts are identified by stable phrases, fail closed otherwise (0.8913ms)
+✔ every registry id has a fingerprint (0.1822ms)
+✔ manifests resolve through the registry; expressions stay unknown (0.9872ms)
+✔ disagreeing files are a conflict and suggest nothing (0.1514ms)
+✔ paths are reduced to base names and unrelated files are ignored (0.9071ms)
+✔ suggestions never pre-tick use-restricted or NC terms for a permissive project (0.1632ms)
+✔ oversized text is truncated, not parsed whole (0.3756ms)
+✔ safe keys (0.8189ms)
+✔ a profile round-trips with its detected project licence (0.9413ms)
+✔ corrupt and planted records fail closed (0.2496ms)
+✔ evidence is bounded and cleaned (0.2788ms)
+✔ profile list holds only safe names, sorted and bounded (0.8898ms)
+✔ storage errors never throw (0.1864ms)
+✔ add, rename, complete, move, delete a card (1.2547ms)
+✔ reorder columns, ends stay put (0.2148ms)
+✔ empty text and unknown ids change nothing; text is cleaned (0.6606ms)
+✔ card cap per board (1.5569ms)
+✔ save and load round trip; storage-less and oversized saves refuse (2.3922ms)
+✔ hostile stored text fails closed or is cleaned (0.4052ms)
+✔ another schema is refused (1.2093ms)
+✔ layout shows only the role's options, without the role switch (0.7188ms)
+✔ a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings (0.1691ms)
+✔ requires switches options off and toRequest drops them (0.8097ms)
+✔ hidden, default and unknown values never reach the request (0.1447ms)
+✔ opens options must be confirmed (0.187ms)
+✔ form input becomes the option's type (0.1777ms)
+✔ API key cap box: empty is the default, only whole numbers pass (0.1895ms)
+✔ live setup log keeps only the newest lines (0.1654ms)
+✔ host line says what is missing (0.3199ms)
+✔ Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark (0.3541ms)
+✔ ADR-032: the STUN servers option offers the TandemForge template, and only valid presets (0.3096ms)
+✔ ADR-037: the master switch is off by default (opt in) and warns while off (0.1784ms)
+✔ a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations (0.2061ms)
+✔ ADR-037 P2: the container engine sits right after the role, in every role (0.1782ms)
+✔ ADR-037 P3a: the node's work choice sits in the models group, only where a node runs (0.1872ms)
+✔ ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed (0.2103ms)
+✔ ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it (0.3527ms)
+✔ a big PC meets the baseline and the Windows VM (0.2362ms)
+✔ unknown facts block nothing (0.1651ms)
+✔ Docker cannot run on Windows without virtualization, and the reason is named (0.1311ms)
+✔ the Windows VM needs its own memory plus 4 GB, and never runs on a Mac (0.1852ms)
+✔ choice values are gated: GPU profiles, GPU vendor, Codex on Windows only (0.2498ms)
+✔ unified memory counts three quarters of the main memory as GPU memory (0.0762ms)
+✔ fitToHardware puts unrunnable values back and toRequest drops them (0.2314ms)
+✔ Show anyway: with no gating facts nothing is dropped or put back (0.1021ms)
+✔ a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway (0.8944ms)
+✔ the Connectivity page is built and offered in every role (ADR-026 phase 5) (0.1495ms)
+✔ theme preference is allow-listed (0.1091ms)
+✔ container tone follows state and health (0.1487ms)
+✔ durations and compact numbers read well (0.2186ms)
+✔ the log filter is a plain, case-insensitive substring test with a line cap (0.6885ms)
+✔ the Account page (ADR-030 A3) is built and offered in every role, in the bottom group (0.3247ms)
+ℹ tests 52
+ℹ suites 0
+ℹ pass 52
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.4865
+exit 0
+
+==> [2026-12-12T22:43:00Z] step 4: npm run build
+
+> p2p-ai-desktop@0.1.0 build
+> tsc --noEmit && vite build
+
+[36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2108 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.86 kB │ gzip:   0.52 kB
+dist/assets/index-BZN1KBJ-.css   25.62 kB │ gzip:   6.01 kB
+dist/assets/index-8skvd7FR.js   519.57 kB │ gzip: 153.89 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-tooltip/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-tooltip/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+[39m
+[33m[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-visually-hidden/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-visually-hidden/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+[39m
+[33m[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-primitive/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-primitive/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+[39m
+[33m[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-portal/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-portal/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+[39m
+[33m[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-presence/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-presence/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+[39m
+[33m[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-focus-scope/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-focus-scope/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+[39m
+[33m[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+[39m
+[33m[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-popper/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-popper/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+[39m
+[33m[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-arrow/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-arrow/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+[39m
+[33m[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/context.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/context.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+[39m
+[33m[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/Icon.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/Icon.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+[39m
+[32m✓ built in 613ms[39m
+exit 0
+
+==> [2026-12-12T22:43:02Z] step 5: npm audit --omit=dev
+found 0 vulnerabilities
+exit 0
+
+==> [2026-12-12T22:43:03Z] step 6: cargo fmt --
+exit 0
+
+==> [2026-12-12T22:43:03Z] step 7: cargo clippy --all-targets
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+    Checking windows-link v0.2.1
+   Compiling siphasher v1.0.4
+   Compiling fastrand v2.5.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling cfg-if v1.0.5
+   Compiling zmij v1.0.23
+   Compiling smallvec v1.16.5
+   Compiling thiserror v2.0.21
+   Compiling memchr v2.8.3
+   Compiling version_check v0.9.5
+   Compiling serde v1.0.229
+   Compiling parking_lot_core v0.9.12
+   Compiling time-core v0.1.9
+   Compiling num-conv v0.2.2
+   Compiling typeid v1.0.3
+   Compiling strsim v0.11.1
+   Compiling ident_case v1.0.1
+   Compiling litemap v0.8.3
+   Compiling shlex v2.0.1
+   Compiling phf_shared v0.13.1
+   Compiling utf_types v1.0.0
+   Compiling writeable v0.6.4
+   Compiling find-msvc-tools v0.1.15
+   Compiling itoa v1.0.19
+   Compiling erased-serde v0.4.11
+   Compiling scopeguard v1.2.0
+   Compiling utf8_iter v1.1.0
+   Compiling phf_generator v0.13.1
+   Compiling cc v1.11.2
+   Compiling new_debug_unreachable v1.0.6
+   Compiling lock_api v0.4.14
+   Compiling generic-array v0.14.7
+   Compiling anyhow v1.0.104
+   Compiling precomputed-hash v0.1.1
+   Compiling phf_codegen v0.13.1
+   Compiling serde_json v1.0.157
+   Compiling getrandom v0.4.3
+   Compiling windows-sys v0.61.2
+   Compiling winnow v1.0.5
+   Compiling autocfg v1.5.1
+    Checking log v0.4.35
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling bitflags v2.13.2
+   Compiling dtoa v1.0.11
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling percent-encoding v2.3.2
+   Compiling dtoa-short v0.3.5
+   Compiling selectors v0.38.0
+   Compiling tendril v0.5.1
+   Compiling aho-corasick v1.1.5
+    Checking windows-strings v0.5.1
+    Checking windows-result v0.4.1
+   Compiling regex-syntax v0.8.11
+   Compiling alloc-no-stdlib v3.0.0
+   Compiling indexmap v1.9.3
+   Compiling parking_lot v0.12.5
+   Compiling form_urlencoded v1.2.3
+   Compiling camino v1.2.6
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling string_cache_codegen v0.6.1
+   Compiling alloc-stdlib v0.3.0
+   Compiling servo_arc v0.4.3
+   Compiling string_cache v0.9.0
+   Compiling deranged v0.5.9
+   Compiling schemars v0.8.22
+   Compiling rustc-hash v2.1.3
+   Compiling semver v1.0.28
+   Compiling serde_spanned v1.1.3
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling uuid v1.29.2
+   Compiling hashbrown v0.12.3
+   Compiling web-time v1.1.0
+   Compiling hashbrown v0.17.1
+   Compiling equivalent v1.0.3
+   Compiling fnv v1.0.7
+   Compiling bit-vec v0.8.0
+   Compiling toml v1.2.1+spec-1.1.0
+   Compiling powerfmt v0.2.1
+   Compiling cfb v0.14.0
+   Compiling bit-set v0.8.0
+   Compiling brotli-decompressor v6.3.2
+   Compiling quick-xml v0.42.0
+   Compiling foldhash v0.2.0
+    Checking bytes v1.12.1
+   Compiling web_atoms v0.2.6
+   Compiling indexmap v2.14.2
+   Compiling dunce v1.0.5
+   Compiling base64 v0.23.1
+   Compiling tauri-utils v2.10.2
+   Compiling dyn-clone v1.0.20
+   Compiling winapi-util v0.1.11
+   Compiling time v0.3.55
+   Compiling serde-untagged v0.1.9
+   Compiling same-file v1.0.6
+   Compiling infer v0.22.0
+    Checking windows-threading v0.2.1
+   Compiling simd-adler32 v0.3.10
+   Compiling regex-automata v0.4.18
+   Compiling walkdir v2.5.0
+   Compiling ctor v1.0.14
+   Compiling glob v0.3.4
+    Checking http v1.5.0
+   Compiling brotli v9.1.2
+   Compiling rustc_version v0.4.1
+   Compiling ring v0.17.14
+   Compiling time-macros v0.2.32
+   Compiling typenum v1.20.1
+   Compiling option-ext v0.2.0
+   Compiling adler2 v2.0.1
+   Compiling crc32fast v1.5.5
+    Checking raw-window-handle v0.6.2
+    Checking zeroize v1.9.1
+   Compiling dirs-sys v0.5.0
+   Compiling embed-resource v3.0.12
+   Compiling crossbeam-utils v0.8.23
+   Compiling heck v0.5.0
+   Compiling dirs v7.0.0
+   Compiling miniz_oxide v0.9.1
+   Compiling cookie v0.18.3
+   Compiling tauri-winres v0.3.7
+   Compiling static_vcruntime v3.0.0
+   Compiling serde_derive_internals v0.29.1
+   Compiling synstructure v0.14.0
+   Compiling darling_core v0.24.1
+   Compiling crypto-common v0.1.7
+   Compiling flate2 v1.1.11
+   Compiling block-buffer v0.10.4
+   Compiling regex v1.13.1
+    Checking rustls-pki-types v1.16.0
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+    Checking getrandom v0.2.17
+    Checking windows-version v0.1.7
+   Compiling libc v0.2.191
+    Checking pin-project-lite v0.2.17
+   Compiling windows_x86_64_gnu v0.52.6
+   Compiling httparse v1.10.1
+    Checking untrusted v0.9.0
+    Checking once_cell v1.21.4
+    Checking crossbeam-channel v0.5.17
+   Compiling png v0.18.1
+   Compiling digest v0.10.7
+   Compiling tauri-runtime v2.12.2
+    Checking tracing-core v0.1.36
+   Compiling rustls v0.23.46
+   Compiling wry v0.57.2
+   Compiling cpufeatures v0.2.17
+   Compiling byteorder v1.5.0
+    Checking tracing v0.1.44
+   Compiling sha2 v0.10.9
+    Checking subtle v2.6.1
+   Compiling getrandom v0.3.4
+   Compiling muda v0.20.0
+    Checking unicode-segmentation v1.13.3
+   Compiling tauri-runtime-wry v2.12.3
+   Compiling ico v0.6.0
+    Checking softbuffer v0.4.8
+    Checking windows-targets v0.52.6
+    Checking webpki-roots v1.0.12
+    Checking keyring-core v1.1.0
+    Checking utf8-zero v0.8.1
+   Compiling rfd v0.15.4
+    Checking ureq-proto v0.7.1
+   Compiling p2p-desktop-core v0.1.0 (D:\p2p-ai-ci\local-ci\wt\Shatoshinakamoto__nexus-p2p-network\P2P-AI-Desktop\core)
+    Checking windows-sys v0.59.0
+    Checking tokio v1.54.1
+    Checking window-vibrancy v0.8.1
+    Checking mime v0.3.18
+   Compiling phf_macros v0.13.1
+   Compiling windows-implement v0.60.2
+   Compiling windows-interface v0.59.3
+   Compiling derive_more-impl v2.1.1
+   Compiling cssparser-macros v0.7.1
+   Compiling schemars_derive v0.8.22
+   Compiling webview2-com-macros v0.8.1
+   Compiling serialize-to-javascript-impl v0.1.2
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_repr v0.1.21
+    Checking windows-native-keyring-store v1.1.0
+    Checking keyring v4.2.0
+    Checking windows-core v0.62.2
+    Checking rustls-webpki v0.103.17
+   Compiling phf v0.13.1
+   Compiling darling_macro v0.24.1
+    Checking windows-collections v0.3.2
+    Checking windows-numerics v0.3.1
+    Checking windows-future v0.3.2
+   Compiling cssparser v0.37.0
+   Compiling derive_more v2.1.1
+    Checking windows v0.62.2
+   Compiling markup5ever v0.39.0
+   Compiling darling v0.24.1
+   Compiling html5ever v0.39.0
+   Compiling serde_with_macros v3.24.0
+   Compiling dom_query v0.28.0
+   Compiling zerofrom v0.1.8
+   Compiling webview2-com-sys v0.39.1
+   Compiling yoke v0.8.4
+    Checking ureq v3.5.2
+    Checking zerovec v0.11.9
+    Checking zerotrie v0.2.5
+   Compiling jsonptr v0.7.1
+   Compiling cargo-platform v0.1.9
+   Compiling plist v1.10.3
+   Compiling cargo_toml v1.0.1
+    Checking dpi v0.1.2
+    Checking keyboard-types v0.8.3
+    Checking serialize-to-javascript v0.1.2
+   Compiling serde_with v3.24.0
+   Compiling cargo_metadata v0.19.2
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+    Checking icu_locale_core v2.4.0
+   Compiling json-patch v4.2.0
+    Checking icu_provider v2.4.0
+    Checking icu_normalizer v2.4.0
+    Checking icu_properties v2.4.0
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking url v2.5.9
+    Checking urlpattern v0.6.0
+   Compiling tauri-build v2.7.4
+   Compiling tauri-codegen v2.7.4
+   Compiling tauri v2.12.5
+   Compiling tauri-macros v2.7.4
+   Compiling p2p-desktop v0.1.0 (D:\p2p-ai-ci\local-ci\wt\Shatoshinakamoto__nexus-p2p-network\P2P-AI-Desktop\app\src-tauri)
+    Checking tao v0.37.2
+    Checking webview2-com v0.39.1
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 08s
+exit 0
+
+==> [2026-12-12T22:44:12Z] step 8: cargo test
+   Compiling windows-link v0.2.1
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.3
+   Compiling smallvec v1.16.5
+   Compiling siphasher v1.0.4
+   Compiling writeable v0.6.4
+   Compiling litemap v0.8.3
+   Compiling utf_types v1.0.0
+   Compiling itoa v1.0.19
+   Compiling log v0.4.35
+   Compiling stable_deref_trait v1.2.1
+   Compiling num-conv v0.2.2
+   Compiling regex-syntax v0.8.11
+   Compiling time-core v0.1.9
+   Compiling serde_core v1.0.229
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling zmij v1.0.23
+   Compiling winnow v1.0.5
+   Compiling deranged v0.5.9
+   Compiling bytes v1.12.1
+   Compiling powerfmt v0.2.1
+   Compiling zerofrom v0.1.8
+   Compiling thiserror v2.0.21
+   Compiling scopeguard v1.2.0
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling base64 v0.23.1
+   Compiling typeid v1.0.3
+   Compiling phf_shared v0.13.1
+   Compiling utf8_iter v1.1.0
+   Compiling yoke v0.8.4
+   Compiling parking_lot_core v0.9.12
+   Compiling lock_api v0.4.14
+   Compiling fnv v1.0.7
+   Compiling web-time v1.1.0
+   Compiling alloc-no-stdlib v3.0.0
+   Compiling hashbrown v0.17.1
+   Compiling equivalent v1.0.3
+   Compiling windows-sys v0.61.2
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling phf_generator v0.13.1
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling aho-corasick v1.1.5
+   Compiling parking_lot v0.12.5
+   Compiling quick-xml v0.42.0
+   Compiling phf_codegen v0.13.1
+   Compiling string_cache_codegen v0.6.1
+   Compiling alloc-stdlib v0.3.0
+   Compiling dunce v1.0.5
+   Compiling serde_json v1.0.157
+   Compiling getrandom v0.4.3
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling phf_macros v0.13.1
+   Compiling http v1.5.0
+   Compiling string_cache v0.9.0
+   Compiling brotli-decompressor v6.3.2
+   Compiling serde_spanned v1.1.3
+   Compiling form_urlencoded v1.2.3
+   Compiling selectors v0.38.0
+   Compiling uuid v1.29.2
+   Compiling anyhow v1.0.104
+   Compiling indexmap v2.14.2
+   Compiling toml v1.2.1+spec-1.1.0
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling windows-result v0.4.1
+   Compiling windows-strings v0.5.1
+   Compiling web_atoms v0.2.6
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling ctor v1.0.14
+   Compiling glob v0.3.4
+   Compiling windows-core v0.62.2
+   Compiling jsonptr v0.7.1
+   Compiling cfb v0.14.0
+   Compiling time v0.3.55
+   Compiling erased-serde v0.4.11
+   Compiling regex-automata v0.4.18
+   Compiling phf v0.13.1
+   Compiling brotli v9.1.2
+   Compiling option-ext v0.2.0
+   Compiling icu_provider v2.4.0
+   Compiling serde v1.0.229
+   Compiling cssparser v0.37.0
+   Compiling percent-encoding v2.3.2
+   Compiling winapi-util v0.1.11
+   Compiling serde-untagged v0.1.9
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling infer v0.22.0
+   Compiling cargo_metadata v0.19.2
+   Compiling same-file v1.0.6
+   Compiling json-patch v4.2.0
+   Compiling serde_with v3.24.0
+   Compiling walkdir v2.5.0
+   Compiling windows-threading v0.2.1
+   Compiling typenum v1.20.1
+   Compiling windows-numerics v0.3.1
+   Compiling windows-future v0.3.2
+   Compiling windows-collections v0.3.2
+   Compiling time-macros v0.2.32
+   Compiling raw-window-handle v0.6.2
+   Compiling zeroize v1.9.1
+   Compiling embed-resource v3.0.12
+   Compiling dirs-sys v0.5.0
+   Compiling webview2-com-sys v0.39.1
+   Compiling heck v0.5.0
+   Compiling markup5ever v0.39.0
+   Compiling windows v0.62.2
+   Compiling generic-array v0.14.7
+   Compiling dirs v7.0.0
+   Compiling tauri-winres v0.3.7
+   Compiling idna_adapter v1.2.2
+   Compiling crc32fast v1.5.5
+   Compiling idna v1.1.0
+   Compiling html5ever v0.39.0
+   Compiling plist v1.10.3
+   Compiling dpi v0.1.2
+   Compiling cargo_toml v1.0.1
+   Compiling regex v1.13.1
+   Compiling byteorder v1.5.0
+   Compiling url v2.5.9
+   Compiling flate2 v1.1.11
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling dom_query v0.28.0
+   Compiling crossbeam-utils v0.8.23
+   Compiling urlpattern v0.6.0
+   Compiling schemars v0.8.22
+   Compiling rustls-pki-types v1.16.0
+   Compiling bitflags v2.13.2
+   Compiling getrandom v0.2.17
+   Compiling windows-version v0.1.7
+   Compiling cpufeatures v0.2.17
+   Compiling untrusted v0.9.0
+   Compiling once_cell v1.21.4
+   Compiling pin-project-lite v0.2.17
+   Compiling ring v0.17.14
+   Compiling sha2 v0.10.9
+   Compiling tauri-utils v2.10.2
+   Compiling crossbeam-channel v0.5.17
+   Compiling png v0.18.1
+   Compiling semver v1.0.28
+   Compiling tracing-core v0.1.36
+   Compiling httparse v1.10.1
+   Compiling libc v0.2.191
+   Compiling windows_x86_64_gnu v0.52.6
+   Compiling subtle v2.6.1
+   Compiling unicode-segmentation v1.13.3
+   Compiling ureq-proto v0.7.1
+   Compiling windows-targets v0.52.6
+   Compiling webpki-roots v1.0.12
+   Compiling keyboard-types v0.8.3
+   Compiling tracing v0.1.44
+   Compiling keyring-core v1.1.0
+   Compiling utf8-zero v0.8.1
+   Compiling softbuffer v0.4.8
+   Compiling serialize-to-javascript v0.1.2
+   Compiling windows-sys v0.59.0
+   Compiling windows-native-keyring-store v1.1.0
+   Compiling getrandom v0.3.4
+   Compiling ico v0.6.0
+   Compiling tokio v1.54.1
+   Compiling window-vibrancy v0.8.1
+   Compiling mime v0.3.18
+   Compiling keyring v4.2.0
+   Compiling rustls-webpki v0.103.17
+   Compiling muda v0.20.0
+   Compiling cookie v0.18.3
+   Compiling rustls v0.23.46
+   Compiling rfd v0.15.4
+   Compiling ureq v3.5.2
+   Compiling p2p-desktop-core v0.1.0 (D:\p2p-ai-ci\local-ci\wt\Shatoshinakamoto__nexus-p2p-network\P2P-AI-Desktop\core)
+   Compiling tauri-build v2.7.4
+   Compiling tauri-codegen v2.7.4
+   Compiling tauri v2.12.5
+   Compiling tauri-macros v2.7.4
+   Compiling p2p-desktop v0.1.0 (D:\p2p-ai-ci\local-ci\wt\Shatoshinakamoto__nexus-p2p-network\P2P-AI-Desktop\app\src-tauri)
+   Compiling tao v0.37.2
+   Compiling webview2-com v0.39.1
+   Compiling wry v0.57.2
+   Compiling tauri-runtime v2.12.2
+   Compiling tauri-runtime-wry v2.12.3
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 37s
+     Running unittests src\main.rs (target\debug\deps\p2p_desktop-d519ed391e7df542.exe)
+
+running 4 tests
+test tests::verbatim_windows_paths_become_plain ... ok
+test tests::setup_dir_must_hold_our_files ... ok
+test tests::pump_sends_masked_bounded_lines ... ok
+test tests::output_masks_secret_shapes_and_is_bounded ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+
+==> [2026-12-12T22:45:51Z] step 9: {python} -I scripts/setup_bundle.py
+setup_bundle: list is current
+exit 0
+
+==> [2026-12-12T22:45:51Z] step 10: cargo test
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling version_check v0.9.5
+   Compiling cfg-if v1.0.5
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling typenum v1.20.1
+   Compiling zeroize v1.9.1
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling untrusted v0.9.0
+   Compiling itoa v1.0.19
+   Compiling httparse v1.10.1
+   Compiling rustls v0.23.46
+   Compiling bytes v1.12.1
+   Compiling zmij v1.0.23
+   Compiling log v0.4.35
+   Compiling subtle v2.6.1
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.229
+   Compiling base64 v0.23.1
+   Compiling regex-syntax v0.8.11
+   Compiling once_cell v1.21.4
+   Compiling getrandom v0.2.17
+   Compiling rustls-pki-types v1.16.0
+   Compiling p2p-desktop-core v0.1.0 (D:\p2p-ai-ci\local-ci\wt\Shatoshinakamoto__nexus-p2p-network\P2P-AI-Desktop\core)
+   Compiling percent-encoding v2.3.2
+   Compiling cpufeatures v0.2.17
+   Compiling utf8-zero v0.8.1
+   Compiling generic-array v0.14.7
+   Compiling cc v1.11.2
+   Compiling webpki-roots v1.0.12
+   Compiling aho-corasick v1.1.5
+   Compiling http v1.5.0
+   Compiling ring v0.17.14
+   Compiling regex-automata v0.4.18
+   Compiling ureq-proto v0.7.1
+   Compiling syn v3.0.10
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling regex v1.13.1
+   Compiling serde_derive v1.0.229
+   Compiling rustls-webpki v0.103.17
+   Compiling ureq v3.5.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 03s
+     Running unittests src\lib.rs (target\debug\deps\p2p_desktop_core-69d85810021f3b60.exe)
+
+running 120 tests
+test account::tests::errors_name_no_secrets ... ok
+test builtin::tests::auto_picks_builtin_without_a_fitting_container_engine ... ok
+test bundle::tests::default_root_shape ... ok
+test account::tests::callback_parsing ... ok
+test account::tests::pkce_and_tokens ... ok
+test account::tests::home_url_allow_list ... ok
+test builtin::tests::sums_are_strict ... ok
+test account::tests::env_prefill ... ok
+test builtin::tests::node_config_refuses_bad_values ... ok
+test contributor::tests::actions_are_allow_listed ... ok
+test contributor::tests::parse_refusals_and_junk ... ok
+test builtin::tests::node_config_is_built_from_checked_values ... ok
+test contributor::tests::parse_status_output ... ok
+test control::tests::node_names_follow_the_gateway ... ok
+test builtin::tests::info_reports_missing_programs ... ok
+test control::tests::node_state_body_allows_three_states_only ... ok
+test control::tests::pull_answer_is_bounded_and_cleaned ... ok
+test contributor::tests::contribute_scope_is_allowed_alone ... ok
+test control::tests::pull_body_needs_a_target_and_valid_ids ... ok
+test control::tests::pull_inputs_follow_the_gateway ... ok
+test engine::tests::allow_list_only ... ok
+test engine::tests::env_file_before_process_environment ... ok
+test engine::tests::env_file_last_line_wins_and_bad_values_fall_back ... ok
+test engine::tests::fixed_commands ... ok
+test connectivity::tests::reach_setup_reads_the_relay_offer_and_pinned_relays ... ok
+test experimental_control::tests::mission_ids_follow_the_gateway ... ok
+test experimental_control::tests::switch_answers_parse_and_fail_closed ... ok
+test experimental_control::tests::unknown_actions_are_refused_before_sending ... ok
+test federation::tests::bodies_are_allow_listed ... ok
+test federation::tests::names_follow_the_gateway ... ok
+test federation::tests::lists_are_bounded_and_cleaned ... ok
+test connectivity::tests::natcheck_args_are_fixed_and_opt_in ... ok
+test federation::tests::token_file_holds_only_the_token ... ok
+test file_history::tests::changes_are_allow_listed_cleaned_and_clamped ... ok
+test connectivity::tests::setup_reads_only_allowed_values ... ok
+test file_history::tests::copies_keep_only_copy_ids ... ok
+test file_history::tests::ids_and_arguments_are_fixed_or_pattern_checked ... ok
+test gwsettings::tests::managed_keys_reads_only_the_gateway_block ... ok
+test gwsettings::tests::merge_sets_removes_and_refuses ... ok
+test gwsettings::tests::render_and_parse_round_trip ... ok
+test gwsettings::tests::values_that_compose_would_read_differently_are_refused ... ok
+test gwsettings::tests::managed_keys_covers_the_real_compose_security_settings ... ok
+test control::tests::rebalance_answer_is_bounded_and_cleaned ... ok
+test connectivity::tests::named_stun_servers_alone_allow_the_check ... ok
+test bundle::tests::refuses_foreign_folder_relative_path_and_bad_paths ... ok
+test hardware::tests::parsers ... ok
+test hardware::tests::unified_memory_counts_as_vram ... ok
+test hardware::tests::a_default_choice_may_not_need_hardware ... ok
+test connectivity::tests::tcp_direct_path_lines ... ok
+test connectivity::tests::node_side_log_gives_the_path ... ok
+test connectivity::tests::turn_path_is_known ... ok
+test connectivity::tests::relay_offer_counts_gateways_dials_and_keeps_only_a_pinned_url ... ok
+test insight::tests::agent_runs_parse_summaries ... ok
+test connectivity::tests::per_link_stats ... ok
+test connectivity::tests::lan_path_is_told_apart ... ok
+test insight::tests::experimental_with_and_without_self_training ... ok
+test insight::tests::explain_body_checks_values ... ok
+test insight::tests::explain_parses_scores_and_reasons ... ok
+test insight::tests::model_and_setting_names_are_allow_listed ... ok
+test insight::tests::federation_parts_are_optional ... ok
+test insight::tests::missions_parse_and_sort_states ... ok
+test insight::tests::off_maps_missing_features ... ok
+test keys::tests::update_body_is_allow_listed ... ok
+test insight::tests::settings_and_checks ... ok
+test connectivity::tests::gateway_agent_log_becomes_state ... ok
+test connectivity::tests::natcheck_json_is_read_and_bounded ... ok
+test master_list::tests::canonical_sorts_keys_and_escapes_like_json_stringify ... ok
+test hardware::tests::off_options_and_unknown_facts_never_block ... ok
+test master_list::tests::strict_parse_refuses_duplicates_floats_and_big_integers ... ok
+test network::tests::local_setup_with_a_pin ... ok
+test network::tests::gateway_only_has_no_node ... ok
+test network::tests::malformed_values_are_dropped_with_a_note ... ok
+test hardware::tests::baseline_blocks_everything ... ok
+test network::tests::remote_gateway_with_a_ca_file ... ok
+test hardware::tests::choice_needs ... ok
+test connectivity::tests::link_ids_are_checked_and_bounded ... ok
+test master_list::tests::servers_are_shape_checked ... ok
+test node_local::tests::exec_args_are_fixed ... ok
+test node_local::tests::only_the_two_setup_addresses_are_asked ... ok
+test node_local::tests::served_models_are_read_from_env ... ok
+test observe::tests::a_404_names_an_older_gateway ... ok
+test node_local::tests::status_parses_and_fails_closed ... ok
+test observe::tests::jobs_and_audit_parse_and_clamp ... ok
+test observe::tests::model_catalog_parses_and_fails_closed ... ok
+test observe::tests::model_catalog_parses_licence_detection ... ok
+test observe::tests::overview_is_bounded_and_fails_closed ... ok
+test observe::tests::ps_reads_lines_and_arrays_and_drops_bad_names ... ok
+test observe::tests::service_names_are_allow_listed ... ok
+test observe::tests::tool_stats_newest_first_and_bounded ... ok
+test operator::tests::setup_reads_the_env ... ok
+test operator::tests::status_parses_only_the_operator_part ... ok
+test operator::tests::setup_refuses_bad_values ... ok
+test operator::tests::store_body_escapes ... ok
+test operator::tests::scopes_are_allow_listed ... ok
+test reach_ops::tests::drops_unpinned_url_and_rejects_junk ... ok
+test reach_ops::tests::parses_and_cleans ... ok
+test reach_ops::tests::reach_mode_is_checked ... ok
+test master_list::tests::source_from_env ... ok
+test security::tests::egress_lines_are_read_newest_first ... ok
+test security::tests::probes_follow_the_setup ... ok
+test hardware::tests::virtualization_off_is_named ... ok
+test setup_info::tests::summary_lists_what_applies_and_never_a_secret_value ... ok
+test virt::tests::nested_edit_keeps_other_lines ... ok
+test virt::tests::reasons_come_only_from_known_codes ... ok
+test node_local::tests::activity_list_is_parsed_cleaned_and_bounded ... ok
+test hardware::tests::vm_fits_a_big_pc_and_not_a_small_one ... ok
+test hardware::tests::bad_needs_are_refused ... ok
+test security::tests::probe_output_is_read_and_fails_closed ... ok
+test node_local::tests::ollama_answers_are_bounded_and_digests_checked ... ok
+test experimental_control::tests::dossiers_are_cleaned_and_bounded ... ok
+test bundle::tests::folder_choice_round_trip ... ok
+test contributor::tests::target_reads_node_json ... ok
+test setup_info::tests::read_secret_takes_only_listed_names_and_plain_files ... ok
+test gwsettings::tests::read_and_write_in_a_folder ... ok
+test builtin::tests::prepare_then_runner_env_round_trip ... ok
+test bundle::tests::edited_file_an_old_bundle_dropped_is_kept ... ok
+test bundle::tests::first_install_then_update_keeps_generated_and_edited_files ... ok
+test builtin::tests::installs_bundled_programs ... ok
+test bundle::tests::embedded_bundle_has_the_setup ... ok
+test virt::tests::unknown_and_foreign_actions_are_refused ... ok
+
+test result: ok. 120 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s
+
+     Running tests\account_live.rs (target\debug\deps\account_live-026ffbd1adf5fbb7.exe)
+
+running 1 test
+test native_sign_in_against_the_real_account_service ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\bundle_live.rs (target\debug\deps\bundle_live-19185b0403cfaf00.exe)
+
+running 1 test
+test extracted_setup_runs_and_updates_keep_its_keys ... ignored, needs bash and Docker or Podman; set P2P_BUNDLE_LIVE_DIR
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\current_setup.rs (target\debug\deps\current_setup-e298708f8a8abc97.exe)
+
+running 14 tests
+test website_and_windows_choices_come_back ... ok
+test split_model_choices_come_back ... ok
+test edited_or_foreign_files_fail_closed ... ok
+test node_role_and_gateway_sandbox_come_back ... ok
+test engine_comes_back_and_bad_values_are_dropped ... ok
+test roles_and_values_come_back ... ok
+test stun_mode_comes_back_and_public_list_is_not_typed ... ok
+test windows_auto_comes_back_even_when_the_vm_was_left_out ... ok
+test join_auto_comes_back_without_the_old_pick ... ok
+test dev_orchestrator_comes_back ... ok
+test serve_public_network_comes_back ... ok
+test master_opt_out_and_stun_servers_come_back ... ok
+test windows_jobs_comes_back_and_drops_the_vm ... ok
+test open_enrollment_comes_back_for_the_own_gateway ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests\experimental_live.rs (target\debug\deps\experimental_live-be1b90c9ec2be048.exe)
+
+running 1 test
+test controls ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR, P2P_LIVE_MISSION)
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\fabric_boards.rs (target\debug\deps\fabric_boards-861ca17c82cfdf8e.exe)
+
+running 5 tests
+test board_names_follow_the_gateway_allow_list ... ok
+test an_unknown_mode_is_shown_as_unknown ... ok
+test a_board_with_a_bad_name_or_shape_is_refused ... ok
+test a_list_is_read_into_fixed_types ... ok
+test a_board_keeps_only_clean_tasks ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\federation_live.rs (target\debug\deps\federation_live-4d5f326edd91c6b4.exe)
+
+running 2 tests
+test manage ... ignored, needs a live hub and member gateway (P2P_LIVE_HUB_DIR, P2P_LIVE_MEMBER_DIR)
+test setup ... ignored, needs a live hub gateway (P2P_LIVE_HUB_DIR, P2P_LIVE_TOKEN_PATH)
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\file_history_live.rs (target\debug\deps\file_history_live-08bbcd4d19cb1f8e.exe)
+
+running 1 test
+test real_node_history_parses ... ignored, needs answers captured from a real node: P2P_LIVE_FILES_DIR
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\gateway_admin.rs (target\debug\deps\gateway_admin-46c4399c1de58afb.exe)
+
+running 4 tests
+test api_port_from_env ... ok
+test peer_ids_and_bodies ... ok
+test attached_answer_is_typed_and_bounded ... ok
+test setup_folder_checks_and_no_key_in_output ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.16s
+
+     Running tests\gateway_keys.rs (target\debug\deps\gateway_keys-0ecf14ca53930b74.exe)
+
+running 3 tests
+test names_ids_and_bodies ... ok
+test keys_and_usage_are_joined_and_bounded ... ok
+test key_file_is_new_and_owner_only ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\host_check.rs (target\debug\deps\host_check-de7fd0580ce8c3a6.exe)
+
+running 2 tests
+test versions_are_plain_and_short ... ok
+test local_listener_answers_or_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+
+     Running tests\join_file.rs (target\debug\deps\join_file-89e1de0e56c2fe8e.exe)
+
+running 9 tests
+test utc_times ... ok
+test the_folder_must_be_absolute_and_exist ... ok
+test bad_fields_are_refused_without_echoing_them ... ok
+test relay_fields_are_checked ... ok
+test a_dev_orchestrator_slot_invitation_has_no_token_and_is_never_a_main_gateway ... ok
+test rendezvous_only_gateway_is_accepted ... ok
+test rendezvous_comes_with_relays_and_becomes_an_argument ... ok
+test relays_come_with_a_relay_name_and_become_an_argument ... ok
+test a_good_file_becomes_node_arguments_with_the_token_in_a_private_file ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests\join_issue.rs (target\debug\deps\join_issue-505e600fc84049e6.exe)
+
+running 6 tests
+test utc_round_trip ... ok
+test pin_matches_openssl ... ok
+test issues_a_file_the_importer_accepts ... ok
+test a_dev_orchestrator_issues_owner_files_and_slot_invitations ... ok
+test a_gateway_behind_nat_gets_its_relay_name_and_relay ... ok
+test refuses_what_a_volunteer_could_not_use ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests\master_list_vectors.rs (target\debug\deps\master_list_vectors-87a57d58d00aec50.exe)
+
+running 4 tests
+test time_windows_are_enforced ... ok
+test page_view_and_setup_preset ... ok
+test registry_signed_list_verifies ... ok
+test tampered_or_foreign_lists_are_refused ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests\master_stuns_live.rs (target\debug\deps\master_stuns_live-215cb0a4565ef351.exe)
+
+running 1 test
+test live_registry_list_is_fetched_and_verified ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\natcheck_live.rs (target\debug\deps\natcheck_live-af9ad3c05b955a24.exe)
+
+running 1 test
+test natcheck_runs_with_the_app_options_and_is_read ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\network_live.rs (target\debug\deps\network_live-40daa07589658b75.exe)
+
+running 1 test
+test real_env_gives_a_complete_link ... ignored, needs a .env written by setup.sh: P2P_LIVE_ENV
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\ollama.rs (target\debug\deps\ollama-275b2f35f6be9c0b.exe)
+
+running 7 tests
+test the_digest_check_is_exact ... ok
+test the_lock_parses_into_two_entries ... ok
+test the_lock_matches_the_published_release ... ok
+test a_realistic_broken_lock_is_refused ... ok
+test entry_for_answers_by_os_name ... ok
+test lock_lines_and_comments_are_skipped_and_shape_is_checked ... ok
+test every_field_shape_is_enforced ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\options_list.rs (target\debug\deps\options_list-fc2cfbb791896298.exe)
+
+running 13 tests
+test the_token_is_passed_only_as_a_file_path ... ok
+test shipped_list_loads_and_defaults_give_only_the_role ... ok
+test every_choice_value_becomes_its_flag ... ok
+test injection_and_option_smuggling_are_refused ... ok
+test stun_servers_preset_and_refusals ... ok
+test options_are_limited_to_their_roles ... ok
+test bools_numbers_and_requires ... ok
+test force_is_added_only_when_asked ... ok
+test every_opens_option_needs_a_second_confirmation ... ok
+test recommended_values_are_the_all_in_one_layout ... ok
+test master_switch_and_its_warning ... ok
+test broken_presets_fail_closed ... ok
+test broken_lists_fail_closed ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+     Running tests\pull_live.rs (target\debug\deps\pull_live-ddb1b32af5a73697.exe)
+
+running 3 tests
+test failed_pull_returns_each_target ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR)
+test second_pull_while_one_runs_gets_a_plain_message ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR)
+test slow_local_pull_outlasts_the_short_timeout ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR)
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\security_live.rs (target\debug\deps\security_live-06ae1a9638a13cd7.exe)
+
+running 1 test
+test real_probes_and_egress_parse ... ignored, needs output captured from a real stack: P2P_LIVE_SECURITY_DIR
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\slot_board.rs (target\debug\deps\slot_board-108abab5fa6d5bf8.exe)
+
+running 3 tests
+test a_board_is_read_into_fixed_types ... ok
+test hostile_answers_are_cut_down ... ok
+test hostile_blocked_entries_are_cut_down ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\split_info.rs (target\debug\deps\split_info-08d8518c37804307.exe)
+
+running 6 tests
+test helper_path_and_args_are_fixed ... ok
+test log_lines_keeps_the_end_and_bounds_each_line ... ok
+test no_state_is_not_configured ... ok
+test reads_state_and_cleans_logs ... ok
+test foreign_or_damaged_state_is_ignored ... ok
+test reads_engine_choice_and_last_run ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\winjobs.rs (target\debug\deps\winjobs-68548b33f720c40d.exe)
+
+running 7 tests
+test actions_map_to_fixed_arguments_only ... ok
+test action_result_is_read_strictly ... ok
+test check_answer_is_read_strictly ... ok
+test runner_settings_are_fixed_and_loopback_only ... ok
+test runner_settings_refused_when_not_asked_or_unsafe ... ok
+test port_defaults_and_info ... ok
+test gateway_key_is_checked_and_own_gateway_found ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests p2p_desktop_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0

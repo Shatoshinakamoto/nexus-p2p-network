@@ -1,0 +1,81 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1c5bb0bfead7a63d64dbb2b20fb4fbf21d28ec918474cdf929a3f25f3dadf8bc",
+   "size": 2186
+  },
+  "command.txt": {
+   "sha256": "0c3891e142a75e0380d8fc70df3e878ad45007baa8d2498fc46cac86607597ba",
+   "size": 45
+  },
+  "environment.md": {
+   "sha256": "f5e6161784b601b33ff8f279922323e901ee199175756844cbdbdbee1f0b7909",
+   "size": 129
+  },
+  "logs/desktop.log": {
+   "sha256": "f53b92ffac5c006933abe64a07d5f3a22786d721d8b2dc924d450925f87f96c9",
+   "size": 47377
+  },
+  "logs/scripts.log": {
+   "sha256": "31d8bc4fd85a4600e77de143dbcbe0280ee801f9fb1537e697d0c83d3578b8a9",
+   "size": 1208
+  },
+  "logs/test-all.log": {
+   "sha256": "1edd8d23bf1bc4687a70f2840b013ea0a42df005d453ce128d4fa11fd55aff5a",
+   "size": 186984
+  },
+  "logs/volunteer-setup-ps1.log": {
+   "sha256": "042685a88ce1fc6b1881b3c9d7d1f35bfd0cccdc63186b3b275e0985f7802822",
+   "size": 777
+  },
+  "results/summary.json": {
+   "sha256": "e1f395380fe25e22604888bef32a36d291ed5ee451e290fca71788f4e5e217a7",
+   "size": 745
+  },
+  "results/summary.txt": {
+   "sha256": "6e3a66d717391eb9a68119b8e676a60764ea17f76313dc02a4d90f0571a36e50",
+   "size": 359
+  }
+ },
+ "previous": {
+  "manifest_sha256": "bb02a9284341325f4315fc5ec2ec622633ff1f82521dd24d7ac22772136bace3",
+  "run_id": "2026-12-12_223228Z_decentralized-gateway_7b95bfe"
+ },
+ "run": {
+  "area": "local-ci",
+  "branch_or_pr": "main",
+  "collected_utc": "2026-12-12T23:20:01Z",
+  "commit": "f9777bd960dacb86c9ae8bda4c7b5b343c2eb380",
+  "count_unit": "",
+  "date_utc": "2026-12-12T22:24:04Z",
+  "dirty": false,
+  "duration_s": 1518.0,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_222404Z_local-ci_f9777bd",
+  "kind": "integration",
+  "machine": "pc",
+  "passed": 4,
+  "record": "imported",
+  "redactions": {
+   "logs/scripts.log": {
+    "username": 2
+   },
+   "logs/test-all.log": {
+    "username": 62
+   }
+  },
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PC local-ci full pass on main f9777bd9 (4/4 green: test-all, desktop, volunteer-setup-ps1, scripts)",
+  "verdict": "pass",
+  "verdict_reason": "Pheonix: finish idle threads without skipping required PC runs; this is the full PC pass after the cloud-first merges"
+ },
+ "schema": 1
+}

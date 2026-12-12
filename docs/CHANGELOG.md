@@ -1,3 +1,8 @@
+## 2026-12-12 - Full PC pass on main recorded
+
+### Changed
+- The Windows PC local-ci pass on main f9777bd9 is green on all 4 checks (test-all, desktop, volunteer setup.ps1, scripts) and archived as [HistoryTest/runs/2026-12-12_222404Z_local-ci_f9777bd](../HistoryTest/runs/2026-12-12_222404Z_local-ci_f9777bd/RUN.md); linked from [dev-orchestrator.md](features/dev-orchestrator.md) section 8.
+
 ## 2026-12-12 - Site advertisement reaches the test stack's directory; send errors are reported (PC finding, docker-hub-site)
 
 ### Fixed
