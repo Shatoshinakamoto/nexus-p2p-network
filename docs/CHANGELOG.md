@@ -1,3 +1,11 @@
+## 2026-12-12 - Fix: refused request bodies are drained up to the listener's body cap
+
+### Fixed
+- The first drain bound (64 KiB) still lost answers to larger refused POSTs on Windows (PC: 63/300 at 300 KB). `drainRejected` now reads a refused body whole when its declared length is within `GATEWAY_MAX_BODY_BYTES` (node listener: the event bound), with a read deadline of 1 s plus 1 s per MiB (at most 10 s, never more than 16 MiB); a body declared larger is not read and the answer says `Connection: close`. Tests: `reject_drain_test.go` (66 KB, 300 KB, 2 MiB on one kept connection); [run](../HistoryTest/runs/2026-12-12_192638Z_gateway_d0a64ea/RUN.md).
+
+### Changed
+- PC-RS-2's recovery target for `GATEWAY_NODE_SESSIONS=shared` now reads "heartbeat timeout plus one sign-in (about 35 s)"; about 10 s is the `failover` figure. [gateway-replicas.md](features/gateway-replicas.md) section 6.
+
 ## 2026-12-12 - Fix: rejected POSTs no longer end in a reset on Windows; replica e2e script shares one node key
 
 ### Fixed

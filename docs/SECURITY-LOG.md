@@ -1,3 +1,12 @@
+## 2026-12-12 — Refused-body drain bound raised to the listener's body cap
+- **Type:** hardening (availability)
+- **CVE / CWE / advisory:** none; CWE-400 / CWE-770 bounds kept
+- **Severity:** low
+- **Affected:** P2P-AI-Gateways/Go `server.go` (`drainRejected`, `withDrainCap`, `handle`), `node_attach.go` (`ServeHTTP`)
+- **What changed:** an error answer reads the refused body up to the listener's own body cap (GATEWAY_MAX_BODY_BYTES; node listener max(cap, event bound); hard ceiling 16 MiB) instead of 64 KiB; read deadline 1 s + 1 s/MiB, at most 10 s; a larger declared body is not read and gets `Connection: close`.
+- **Why it is secure now:** the bytes read are the same any client may send to an accepted route; time is bounded by the deadline; per-IP limits and the lockout still count each refused request (NIST SC-5). Nothing read is kept or logged (CWE-532).
+- **Verification:** `reject_drain_test.go`; whole gateway module [HistoryTest/runs/2026-12-12_192638Z_gateway_d0a64ea](../HistoryTest/runs/2026-12-12_192638Z_gateway_d0a64ea/RUN.md). Windows re-check pending in the PC pass.
+
 ## 2026-12-12 — Bounded drain of unread request bodies on error answers
 - **Type:** hardening (availability)
 - **CVE / CWE / advisory:** none; CWE-400 / CWE-770 bounds kept

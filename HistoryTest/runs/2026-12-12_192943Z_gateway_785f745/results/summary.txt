@@ -1,0 +1,11 @@
+id: 2026-12-12_192943Z_gateway_785f745
+verdict: partial
+verdict_reason: not recorded
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 785f7454b
+machine: pc
