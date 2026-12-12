@@ -2043,3 +2043,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1,2026-12-12T19:27:53Z,embodied-v2-consensus-body,213e3e1,,cloud container,pass,118,0,0,"Pack v2 reader + commons checks, consensus (ENW-3/EMB-45), owner bodies (ENW-9); full gateway suite"
 2026-12-12_192943Z_gateway_785f745,2026-12-12T19:29:43Z,gateway,785f745,,user PC (Windows),partial,,,,"PC pass at 785f7454: rejected POSTs, relayed credits, shared-credit spend, replica e2e, PC-RS-2"
 2026-12-12_193250Z_gateway_8928ae0,2026-12-12T19:32:50Z,gateway,8928ae0,,cloud container,pass,73,0,6,Gateway Go + desktop core/app checks after Windows local-ci fixes
+2026-12-12_194540Z_enw10-small-model_93958c4,2026-12-12T19:45:40Z,enw10-small-model,93958c4,,cloud container,pass,,,,"ENW-10: Qwen2.5 1.5B and 3B (Q4_K_M) on the native NEXUS runtime, alone vs commons skills, 24 simulated app tasks"
+2026-12-12_201247Z_enw10-small-model_5970811,2026-12-12T20:12:47Z,enw10-small-model,5970811,,cloud container,pass,,,,"ENW-10 hybrid: replay commons skills, model only for steps an app update removed (Qwen2.5 1.5B, 3B)"
