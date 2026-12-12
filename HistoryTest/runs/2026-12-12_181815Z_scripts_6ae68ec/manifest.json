@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4669a843ddeafa8c6bcf83aef636965dde110922a193956295971591d6eb7aec",
+   "size": 1351
+  },
+  "command.txt": {
+   "sha256": "725ce0daaac3b65965cba79d94819a5c77dde19b2ae4f67a0beb4c9b68ce1f78",
+   "size": 276
+  },
+  "environment.md": {
+   "sha256": "ff0e8c5c65d018b4c426a9fbc97f0d0b23037e54cc76df8b11d4676c58920cd0",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "85da452aee64cea8861ebdc1bcdaee9389d1ae1779aa89c0f85071b6822e1be9",
+   "size": 296
+  },
+  "results/summary.txt": {
+   "sha256": "79433fd431ef9a558dc385df79098fbabcf86bcce6d0c409bff173e85e75fe59",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1c8d22c6c5b3e7b90d23d90f682d34133c57c0c0d04715e4bdc189ca9cd9f2cf",
+  "run_id": "2026-12-12_181504Z_node-go_8d253de"
+ },
+ "run": {
+  "area": "scripts",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "6ae68ec8d10189b0d75b1e7db155b6801862bb1e",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T18:18:15Z",
+  "dirty": false,
+  "duration_s": 21.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_181815Z_scripts_6ae68ec",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 27,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "DCO check tests + local CI config tests + traceability --check",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
