@@ -6,6 +6,20 @@
 - `TestLoadFeedKeys`: the 0644 refusal is a Unix-only expectation (Windows uses the DACL check).
 - Desktop `LocalBoards.tsx`: `Checkbox` `onChange` passes a boolean (`npm run check` failed).
 - `cargo fmt` in `P2P-AI-Desktop/core` (`reach_ops.rs`) and a refreshed `setup-bundle.list`.
+## 2026-12-12 - Fix: refused request bodies are drained up to the listener's body cap
+
+### Fixed
+- The first drain bound (64 KiB) still lost answers to larger refused POSTs on Windows (PC: 63/300 at 300 KB). `drainRejected` now reads a refused body whole when its declared length is within `GATEWAY_MAX_BODY_BYTES` (node listener: the event bound), with a read deadline of 1 s plus 1 s per MiB (at most 10 s, never more than 16 MiB); a body declared larger is not read and the answer says `Connection: close`. Tests: `reject_drain_test.go` (66 KB, 300 KB, 2 MiB on one kept connection); [run](../HistoryTest/runs/2026-12-12_192638Z_gateway_d0a64ea/RUN.md).
+
+### Changed
+- PC-RS-2's recovery target for `GATEWAY_NODE_SESSIONS=shared` now reads "heartbeat timeout plus one sign-in (about 35 s)"; about 10 s is the `failover` figure. [gateway-replicas.md](features/gateway-replicas.md) section 6.
+
+## 2026-12-12 - Pack v2 in the commons, consensus skills and recipes, owner bodies (ENW-11, EMB-45, ENW-14, ENW-3, ENW-9)
+
+### Added
+- `embodiedpack` reads `nexus-embodb-pack-v2`: head `app_fps`, segments recipes/sounds/vocal, `CheckContent` (recipe value guard, signed speaker consent). Vector `testdata/pack-v2-vector.json` from nexus-engine a8a4640a.
+- Commons: v2 content checks at publish, `?fp=` filter, voice segments dropped from downloads once consent expires, `GET /v1/embodied/consensus` (ENW-3, EMB-45). Page: [features/embodied-commons.md](features/embodied-commons.md) sections 11-12.
+- `embodiedbody` package and gateway `embodied_body.go`: owner-signed body certs, node-signed event signals, pull proofs (ENW-9). Page: [features/embodied-body.md](features/embodied-body.md).
 
 ## 2026-12-12 - Fix: rejected POSTs no longer end in a reset on Windows; replica e2e script shares one node key
 

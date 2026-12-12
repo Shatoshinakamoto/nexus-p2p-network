@@ -1,3 +1,30 @@
+## 2026-12-12 — Refused-body drain bound raised to the listener's body cap
+- **Type:** hardening (availability)
+- **CVE / CWE / advisory:** none; CWE-400 / CWE-770 bounds kept
+- **Severity:** low
+- **Affected:** P2P-AI-Gateways/Go `server.go` (`drainRejected`, `withDrainCap`, `handle`), `node_attach.go` (`ServeHTTP`)
+- **What changed:** an error answer reads the refused body up to the listener's own body cap (GATEWAY_MAX_BODY_BYTES; node listener max(cap, event bound); hard ceiling 16 MiB) instead of 64 KiB; read deadline 1 s + 1 s/MiB, at most 10 s; a larger declared body is not read and gets `Connection: close`.
+- **Why it is secure now:** the bytes read are the same any client may send to an accepted route; time is bounded by the deadline; per-IP limits and the lockout still count each refused request (NIST SC-5). Nothing read is kept or logged (CWE-532).
+- **Verification:** `reject_drain_test.go`; whole gateway module [HistoryTest/runs/2026-12-12_192638Z_gateway_d0a64ea](../HistoryTest/runs/2026-12-12_192638Z_gateway_d0a64ea/RUN.md). Windows re-check pending in the PC pass.
+
+## 2026-12-12 - Pack v2 consent and value checks; private owner bodies (ENW-14, EMB-45, ENW-9)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-359, CWE-347, CWE-345, CWE-287, CWE-294, CWE-20, CWE-436, CWE-770
+- **Severity:** new features under existing opt-in switches; no CVSS/EPSS; KEV: no
+- **Affected:** nodes `embodiedpack/v2.go`, `embodiedbody`, `embodiedhands/body.go`; gateway `embodied_commons.go`, `embodied_consensus.go`, `embodied_body.go`
+- **What changed:**
+  - Voice-derived items need the speaker's Ed25519 consent with the use `share`. It is checked at publish and again at download.
+  - Recipes refuse personal values (`@`, 6+ digit runs, malformed vault handles).
+  - v2 segments are decoded strictly: no unknown, duplicate or wrong-case keys.
+  - Consensus lists nothing under k distinct publishers and shows no identities.
+  - Body signals reach only nodes in an owner-signed cert. Pulling needs proof of the node key. Receivers act only on their own owner's certs.
+- **Why it is secure now:**
+  - No voice is shared without the speaker's current signed yes.
+  - Recipes cannot carry values.
+  - A stranger cannot join or read a person's body.
+  - This is not a compliance claim.
+- **Verification:** `go test ./embodiedpack ./embodiedbody ./embodiedhands` and the gateway `-run 'Commons|Consensus|Body|Trust|Hands'` tests pass. See the plan's evidence section.
+
 ## 2026-12-12 — Bounded drain of unread request bodies on error answers
 - **Type:** hardening (availability)
 - **CVE / CWE / advisory:** none; CWE-400 / CWE-770 bounds kept

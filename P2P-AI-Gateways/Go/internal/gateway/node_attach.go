@@ -430,6 +430,8 @@ func (g *Gateway) NodePublicKeyHex() string {
 // (found by scripts/volunteer_compare.sh). The peer bucket is still bounded (NIST SC-5), and
 // a request without a live session never reaches it.
 func (a *nodeAttach) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// An error answer reads a refused body up to the node events' bound first (drainRejected, server.go).
+	r = withDrainCap(r, max(a.g.Cfg.MaxBodyBytes, attachEventMinBytes))
 	defer func() {
 		if rec := recover(); rec != nil {
 			log.Printf("node attach: internal error") // details are not returned (CWE-209)

@@ -1089,29 +1089,59 @@ func send(w http.ResponseWriter, status int, body any, extra map[string]string) 
 	w.Write(data)
 }
 
-// rejectDrainBytes and rejectDrainWait bound how much of an unread request body an error answer reads first (see
-// drainRejected).
+// rejectDrainBytes is the drain bound when the listener set none (drainCapKey); rejectDrainMax is the hard ceiling;
+// rejectDrainBase and rejectDrainRate give the drain's time bound: rejectDrainBase plus one second per
+// rejectDrainRate bytes, at most rejectDrainMaxWait.
 const (
-	rejectDrainBytes = 64 << 10
-	rejectDrainWait  = time.Second
+	rejectDrainBytes   = 64 << 10
+	rejectDrainMax     = 16 << 20
+	rejectDrainBase    = time.Second
+	rejectDrainRate    = 1 << 20
+	rejectDrainMaxWait = 10 * time.Second
 )
 
-// drainRejected reads what is left of a small request body before an error answer is written. A request refused
-// before its body was read (a bad key, a lockout, a rate limit) otherwise leaves unread bytes on the socket in some
-// cases (a client that sent "Expect: 100-continue", a body still arriving), net/http then closes the connection, and
-// Windows turns a close with unread data into a TCP reset: the client saw "connection reset" instead of the 401/429
-// (PC run 2026-12-12: 23 of 1,200 rejected POSTs on loopback). A 413 is not drained: its body is the problem.
-// SECURITY: bounded in bytes (rejectDrainBytes) and time (a read deadline of rejectDrainWait where the connection
-// supports one), so a slow or large body cannot hold the handler (CWE-400, CWE-770); a body declared larger than the
-// cap is not read at all (net/http closes that connection, as before). Nothing read is kept or logged.
+// drainCapKey carries the listener's body cap (GATEWAY_MAX_BODY_BYTES) to drainRejected. Set by g.handle and the
+// node listener.
+type drainCapKey struct{}
+
+// withDrainCap returns r with the drain bound n set.
+func withDrainCap(r *http.Request, n int64) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), drainCapKey{}, n))
+}
+
+// drainRejected reads what is left of the request body before an error answer is written. A request refused before
+// its body was read (a bad key, a lockout, a rate limit) otherwise leaves unread bytes on the socket; net/http then
+// closes the connection (it discards at most 256 KiB itself, and nothing after "Expect: 100-continue"), and Windows
+// turns a close with unread data into a TCP reset: the client sees "connection reset" instead of the 401/429 (PC
+// runs 2026-12-12: 23 of 1,200 rejected POSTs; with a first 64 KiB bound still 25/900 at 64 KB and 63/300 at 300 KB).
+// The whole body is read when its declared length is within the listener's own body cap: a long-context chat is
+// rejected cleanly too.
+//
+// SECURITY: bounded in bytes by the listener's body cap (GATEWAY_MAX_BODY_BYTES, the same bytes any client may send
+// to an accepted route; at most 16 MiB) and in time by a read deadline (1 s plus 1 s per MiB, at most 10 s), so a slow
+// or large body cannot hold the handler (CWE-400, CWE-770, NIST SC-5); the per-IP limits and the lockout still count
+// every rejected request. A body declared larger than the cap is not read: the answer says "Connection: close" and
+// net/http closes, as for any oversized body. A 413 is never drained. Nothing read is kept or logged (CWE-532).
 func drainRejected(w http.ResponseWriter, r *http.Request, status int) {
-	if r == nil || r.Body == nil || r.Body == http.NoBody || status == http.StatusRequestEntityTooLarge ||
-		r.ContentLength == 0 || r.ContentLength > rejectDrainBytes {
+	if r == nil || r.Body == nil || r.Body == http.NoBody || status == http.StatusRequestEntityTooLarge || r.ContentLength == 0 {
 		return
 	}
+	limit := int64(rejectDrainBytes)
+	if v, ok := r.Context().Value(drainCapKey{}).(int64); ok && v > limit {
+		limit = min(v, rejectDrainMax)
+	}
+	if r.ContentLength > limit {
+		w.Header().Set("Connection", "close") // not read: tell the client the connection ends with this answer
+		return
+	}
+	n := limit
+	if r.ContentLength > 0 {
+		n = r.ContentLength
+	}
+	wait := min(rejectDrainBase+time.Duration(n/rejectDrainRate)*time.Second, rejectDrainMaxWait)
 	// Not every writer supports deadlines (tests, the relay's writer): their bodies are in memory and bounded already.
-	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(rejectDrainWait))
-	_, _ = io.CopyN(io.Discard, r.Body, rejectDrainBytes)
+	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(wait))
+	_, _ = io.CopyN(io.Discard, r.Body, n)
 }
 
 func sendErr(w http.ResponseWriter, r *http.Request, e *apiErr) {
@@ -1141,6 +1171,7 @@ func (g *Gateway) handle(rw http.ResponseWriter, r *http.Request) {
 	w := &statusWriter{ResponseWriter: rw}
 	// Request id (logging.go): generated here, returned to the client and sent to HTTP nodes.
 	r, ri := withReqInfo(r)
+	r = withDrainCap(r, g.Cfg.MaxBodyBytes) // an error answer reads a refused body up to the API's own cap (drainRejected)
 	w.Header().Set("X-Request-Id", ri.id)
 	// Request trace (tracing.go): nil span unless GATEWAY_TRACING=otlp and this request is sampled.
 	r, sp := g.tracer.startRequest(r, route)

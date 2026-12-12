@@ -5,6 +5,10 @@
 //
 // It is a public package of the node module because the gateway is a separate module (same layout as labattest).
 //
+// Format v2 (pack_v2.rs, rows ENW-11, EMB-45, ENW-14) adds head `app_fps` and segments recipes/sounds/vocal; v2.go
+// checks those fields and, with CheckContent, the v2 segment contents (no values in recipes, signed speaker consent
+// for anything voice-derived).
+//
 // Format, as written by the Rust crate (JSON):
 //
 //	{"head": "<JSON text>", "public_key": hex64, "signature": hex128, "segments": {"atlas": "<JSON text>", ...}}
@@ -43,8 +47,11 @@ import (
 )
 
 const (
-	// Format is the only pack format label accepted.
+	// Format is the v1 pack format label (atlas + skills).
 	Format = "nexus-embodb-pack-v1"
+	// FormatV2 adds app fingerprints in the head (ENW-11) and the recipes, sounds and vocal segments (EMB-45,
+	// ENW-14); nexus-engine crates/nexus-embodb/src/pack_v2.rs. Both formats are accepted; see v2.go.
+	FormatV2 = "nexus-embodb-pack-v2"
 	// MerkleScheme is the only Merkle scheme label accepted.
 	MerkleScheme = "sha256-rfc6962-v1"
 	// MaxPackBytes is the Rust format's own limit on a pack file (64 MiB). Callers may use a smaller one.
@@ -57,8 +64,12 @@ const (
 	skew = 5 * time.Minute
 )
 
-// Segments lists the segment names a pack may carry, in Merkle order (pack.rs SEGMENTS).
-var Segments = []string{"atlas", "skills"}
+// Segments lists every segment name a pack may carry, in Merkle order (pack_v2.rs). A v1 pack may carry only
+// SegmentsV1.
+var Segments = []string{"atlas", "recipes", "skills", "sounds", "vocal"}
+
+// SegmentsV1 are the segments of format v1 (pack.rs SEGMENTS).
+var SegmentsV1 = []string{"atlas", "skills"}
 
 var (
 	appRe = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,64}$`)
@@ -88,6 +99,8 @@ type Head struct {
 	Segments     []SegmentRef `json:"segments"`
 	MerkleScheme string       `json:"merkle_scheme"`
 	MerkleRoot   string       `json:"merkle_root"`
+	// AppFPs (v2 only, omitted when empty) pin what "app version" means: one fingerprint per listed app (ENW-11).
+	AppFPs []AppFP `json:"app_fps,omitempty"`
 }
 
 // SegmentRef is one segment entry of the head.
@@ -191,7 +204,11 @@ func parseHead(text string, now time.Time) (*Head, error) {
 	if err := enc.Encode(&h); err != nil || strings.TrimSuffix(buf.String(), "\n") != text {
 		return nil, ErrBad
 	}
-	if h.Format != Format || h.MerkleScheme != MerkleScheme {
+	if (h.Format != Format && h.Format != FormatV2) || h.MerkleScheme != MerkleScheme {
+		return nil, ErrBad
+	}
+	// SECURITY: a v1 head may not carry v2 fields, so a v1-only reader never meets them (CWE-436).
+	if h.Format == Format && len(h.AppFPs) > 0 {
 		return nil, ErrBad
 	}
 	// SECURITY: a head stamped in the future is refused (replay of pre-dated packs; same skew as the Rust reader).
@@ -211,6 +228,9 @@ func parseHead(text string, now time.Time) (*Head, error) {
 	leaves := make([]leaf, 0, len(h.Segments))
 	for _, r := range h.Segments {
 		pos := indexOf(Segments, r.Name)
+		if h.Format == Format && indexOf(SegmentsV1, r.Name) < 0 {
+			return nil, ErrBad
+		}
 		if pos < 0 || pos <= last || r.Bytes > MaxPackBytes || !hex64.MatchString(r.SHA256) {
 			return nil, ErrBad
 		}
@@ -219,6 +239,9 @@ func parseHead(text string, now time.Time) (*Head, error) {
 		var a [32]byte
 		copy(a[:], d)
 		leaves = append(leaves, leaf{r.Name, a})
+	}
+	if err := checkAppFPs(h.Apps, h.AppFPs); err != nil {
+		return nil, err
 	}
 	if len(leaves) == 0 || !hex64.MatchString(h.MerkleRoot) {
 		return nil, ErrBad
@@ -333,7 +356,16 @@ func indexOf(l []string, s string) int {
 //
 // Errors: ErrBad when the inputs would not make a valid pack (checked by parsing the result).
 func Sign(priv ed25519.PrivateKey, createdAt int64, apps []string, segs map[string]string) ([]byte, error) {
-	h := Head{Format: Format, CreatedAt: createdAt, Apps: apps, MerkleScheme: MerkleScheme}
+	return sign(priv, Head{Format: Format, CreatedAt: createdAt, Apps: apps, MerkleScheme: MerkleScheme}, segs)
+}
+
+// SignV2 is Sign for format v2: optional app fingerprints and any of the five segments (tests and tools).
+func SignV2(priv ed25519.PrivateKey, createdAt int64, apps []string, fps []AppFP, segs map[string]string) ([]byte, error) {
+	return sign(priv, Head{Format: FormatV2, CreatedAt: createdAt, Apps: apps, MerkleScheme: MerkleScheme, AppFPs: fps}, segs)
+}
+
+func sign(priv ed25519.PrivateKey, h Head, segs map[string]string) ([]byte, error) {
+	createdAt := h.CreatedAt
 	var ls []leaf
 	for _, n := range Segments {
 		t, ok := segs[n]

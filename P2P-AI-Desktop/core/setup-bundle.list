@@ -215,8 +215,12 @@
 644 P2P-AI-Gateways/Go/internal/gateway/edit_lint.go
 644 P2P-AI-Gateways/Go/internal/gateway/edit_tools.go
 644 P2P-AI-Gateways/Go/internal/gateway/edit_tools_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_body.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_body_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_commons_test.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_consensus.go
+644 P2P-AI-Gateways/Go/internal/gateway/embodied_consensus_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_federation.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_federation_test.go
 644 P2P-AI-Gateways/Go/internal/gateway/embodied_gaps.go
@@ -700,6 +704,9 @@
 644 P2P-AI-Nodes/Go/cmd/p2pweb/main.go
 644 P2P-AI-Nodes/Go/cmd/p2pweb/native.go
 644 P2P-AI-Nodes/Go/cmd/p2pweb/native_test.go
+644 P2P-AI-Nodes/Go/embodiedbody/embodiedbody.go
+644 P2P-AI-Nodes/Go/embodiedbody/embodiedbody_test.go
+644 P2P-AI-Nodes/Go/embodiedhands/body.go
 644 P2P-AI-Nodes/Go/embodiedhands/embodiedhands.go
 644 P2P-AI-Nodes/Go/embodiedhands/embodiedhands_test.go
 644 P2P-AI-Nodes/Go/embodiedhands/witness.go
@@ -709,7 +716,10 @@
 644 P2P-AI-Nodes/Go/embodiedpack/fuzz_test.go
 644 P2P-AI-Nodes/Go/embodiedpack/irreversible.go
 644 P2P-AI-Nodes/Go/embodiedpack/irreversible_test.go
+644 P2P-AI-Nodes/Go/embodiedpack/testdata/pack-v2-vector.json
 644 P2P-AI-Nodes/Go/embodiedpack/testdata/pack-vector.json
+644 P2P-AI-Nodes/Go/embodiedpack/v2.go
+644 P2P-AI-Nodes/Go/embodiedpack/v2_test.go
 644 P2P-AI-Nodes/Go/embodiedscope/embodiedscope.go
 644 P2P-AI-Nodes/Go/embodiedscope/embodiedscope_test.go
 644 P2P-AI-Nodes/Go/embodiedscope/fuzz_test.go
