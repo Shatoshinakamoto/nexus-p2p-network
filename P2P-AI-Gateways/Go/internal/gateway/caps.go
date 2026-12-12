@@ -272,16 +272,35 @@ func projectOf(r *http.Request) (string, *apiErr) {
 	return p, nil
 }
 
-// promptEstimate is the token estimate of a request before dispatch: the prompt (EstimateTokens) plus the output
-// limit the client asked for (num_predict, lowered to maxOut; absent = not counted), saturating (CWE-190).
+// Chat-template overhead in the pre-dispatch estimate (decided 2026-12-12 after the PC run of the gateway x Go node
+// matrix, run 2026-12-12_182647Z_gateway_72e270e): a model sees more than the message text. Each message is wrapped
+// in role markers (about 4 tokens in ChatML/Llama-3 style templates) and the reply is primed (about 3 tokens), and
+// any answer is at least one token. Without these, a one-word request "fit" a 5-token cap and then overshot it.
+// The values are deliberately conservative; the measured count still reconciles the ledger afterwards.
+const (
+	estPerMessageTokens = 4
+	estReplyPrimeTokens = 3
+	estMinOutputTokens  = 1
+)
+
+// promptEstimate is the token estimate of a request before dispatch: the prompt (EstimateTokens) plus chat-template
+// overhead (estPerMessageTokens per message + estReplyPrimeTokens) plus the output limit the client asked for
+// (num_predict, lowered to maxOut; absent or invalid = estMinOutputTokens), saturating (CWE-190).
 func promptEstimate(c *Canon, maxOut int) int64 {
 	est := int64(EstimateTokens(msgText(c.Messages)))
+	// SECURITY: len(c.Messages) is bounded by request validation; capSatAdd keeps the sum from wrapping (CWE-190).
+	est = capSatAdd(est, capSatMul(int64(len(c.Messages)), estPerMessageTokens))
+	est = capSatAdd(est, estReplyPrimeTokens)
+	out := int64(estMinOutputTokens)
 	if f, ok := c.Options["num_predict"].(float64); ok && f > 0 && f <= maxCapValue {
 		if maxOut > 0 && f > float64(maxOut) {
 			f = float64(maxOut) // capOutput will lower it to this
 		}
-		est = capSatAdd(est, int64(f))
+		if int64(f) > out {
+			out = int64(f)
+		}
 	}
+	est = capSatAdd(est, out)
 	if est < 0 {
 		est = 0
 	}
@@ -364,4 +383,15 @@ func (g *Gateway) capPrecheck(r *http.Request, key *APIKey, c *Canon) (string, *
 		return project, nil
 	}
 	return "", nil
+}
+
+// capSatMul multiplies two non-negative counts, saturating at MaxInt64 instead of wrapping (CWE-190).
+func capSatMul(a, b int64) int64 {
+	if a <= 0 || b <= 0 {
+		return 0
+	}
+	if a > math.MaxInt64/b {
+		return math.MaxInt64
+	}
+	return a * b
 }

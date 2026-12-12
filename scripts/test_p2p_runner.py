@@ -640,6 +640,56 @@ class DockerRestartTests(unittest.TestCase):
 
 
 
+class RootlessPodmanLimitsTests(unittest.TestCase):
+    """Rootless Podman without delegated cgroup controllers stops before any build (PC finding 2026-12-12)."""
+
+    @staticmethod
+    def fake_info(rootless: str, controllers: str | None):
+        def fake(args, **_kwargs):
+            fmt = args[-1]
+            if "Rootless" in fmt:
+                return rootless
+            if "CgroupControllers" in fmt:
+                return controllers
+            return None
+        return fake
+
+    def check(self, flavor: str, rootless: str, controllers: str | None):
+        with mock.patch.object(P2P, "tool_output", self.fake_info(rootless, controllers)), \
+                mock.patch.object(P2P.container_engine, "flavor", return_value=flavor):
+            return P2P.rootless_podman_limits_problem("podman")
+
+    def test_wsl_machine_without_controllers_is_refused(self):
+        problem = self.check("podman", "true", "")
+        self.assertIsNotNone(problem)
+        self.assertIn("memory, pids, cpu", problem)
+        self.assertIn("Docker Desktop", problem)
+
+    def test_partial_delegation_names_only_the_missing_ones(self):
+        problem = self.check("podman", "true", "cpuset cpu io")
+        self.assertIn("memory, pids", problem)
+        self.assertNotIn("cpu not", problem)
+
+    def test_full_delegation_rootful_and_docker_pass(self):
+        self.assertIsNone(self.check("podman", "true", "cpuset cpu io memory hugetlb pids"))
+        self.assertIsNone(self.check("podman", "false", ""))
+        self.assertIsNone(self.check("docker", "true", ""))
+
+    def test_unreadable_info_leaves_the_error_to_the_normal_steps(self):
+        self.assertIsNone(self.check("podman", "true", None))
+
+    def test_docker_command_stops_with_exit_3_before_building(self):
+        called = []
+        a = argparse.Namespace(command="docker-node", keep=False, report=None, logs=None)
+        err = io.StringIO()
+        with mock.patch.object(P2P, "rootless_podman_limits_problem", return_value="no controllers"), \
+                mock.patch.object(P2P, "docker_node", lambda *x, **k: called.append(1) or 0), \
+                contextlib.redirect_stderr(err):
+            self.assertEqual(P2P.docker_command(a), 3)
+        self.assertEqual(called, [])
+        self.assertIn("Cannot run docker-node: no controllers", err.getvalue())
+
+
 class LatencyBaselineTests(unittest.TestCase):
     """docker-p2p --latency-baseline (docs/commands/latency-baseline.md)."""
 

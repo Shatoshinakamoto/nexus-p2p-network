@@ -16,6 +16,14 @@
 ### Added
 - `embodied_federation.go`: `GATEWAY_EMBODIED_FEDERATION=off|share|accept|both` (member) and `GATEWAY_EMBODIED_FEDERATION_HUB=off|on` (hub). Members send their own pack heads (`POST /v1/member/embodied`), the hub verifies and relays them as `fed_embodied_heads`, accepting members store them apart and list them at `GET /v1/embodied/federated` with a fetch link. Bodies stay on the publishing gateway. Page: [features/embodied-commons.md](features/embodied-commons.md) section 9.
 
+## 2026-12-12 - Token-cap estimate counts chat-template tokens; p2p.py checks rootless Podman first (PC findings)
+
+### Changed
+- The gateway's token-cap pre-check estimate now adds 4 tokens per message, 3 reply-prime tokens and at least 1 output token (`promptEstimate` in `internal/gateway/caps.go`), so a tiny cap refuses a one-word request up front instead of letting it overshoot. Measured counts still reconcile after completion; the request after an overshoot is refused (tests `TestTinyCapRefusesOneWordRequest`, `TestRequestAfterOvershootIsRefused`). [request-and-project-caps](features/request-and-project-caps.md)
+- `scripts/p2p.py` `docker-*` commands and `stack-up` stop with exit 3 before building when rootless Podman lacks the memory, pids or cpu cgroup controllers (as `deploy/volunteer/setup.sh` already did). [container-engines](features/container-engines.md)
+
+### Fixed
+- `scripts/e2e_check.py` "monthly token cap enforced -> 429" passes when either of the two capped requests is refused; the PC run 182647Z_gateway_72e270e had the first one refused and read only the second.
 ## 2026-12-12 - Embodied remote hands relay, body directory and provider helper (EMB-43, ENW-2, ENW-6, EMB-47)
 
 ### Added

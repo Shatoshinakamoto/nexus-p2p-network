@@ -25,6 +25,14 @@
 - **Why it is secure now:** a federation can only spread signed, verifiable structure, with provenance it cannot fake. Not a compliance claim.
 - **Verification:** `go test ./internal/gateway/ -run 'TestEmbodiedFed|TestFederationMember|TestExperience'` pass; full suite in the plan's evidence run.
 
+## 2026-12-12 - Token-cap pre-check counts template tokens; rootless Podman limits checked before build
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-400, CWE-770; NIST SC-5, SC-6
+- **Severity:** low (a tiny token cap could be exceeded by one request; no data exposure)
+- **Affected:** P2P-AI-Gateways/Go/internal/gateway/caps.go, scripts/p2p.py, scripts/e2e_check.py
+- **What changed:** the cap estimate adds per-message template tokens, a reply prime and a 1-token output minimum (saturating arithmetic); p2p.py refuses to start test stacks on a rootless Podman that cannot enforce memory/pids/cpu limits.
+- **Why it is secure now:** quota admission is conservative (fail closed before dispatch, OWASP API4 resource consumption), and a stack never runs without its resource limits (fail closed, CWE-400).
+- **Verification:** gateway `go test ./...` all ok; `python3 -I scripts/test_p2p_runner.py` 82 OK; HistoryTest runs listed in the CHANGELOG entry's commit.
 ## 2026-12-12 - Remote hands: deny-by-default relay and gated provider (EMB-43, ENW-6, EMB-47)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-347, CWE-294, CWE-636, CWE-639, CWE-359, CWE-20, CWE-117, CWE-400, CWE-770; NIST AC-3, AC-6, SC-8, AU-3; OWASP LLM06
