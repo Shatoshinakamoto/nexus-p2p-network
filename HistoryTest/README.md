@@ -154,6 +154,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2026-12-12 22:32:28 | decentralized-gateway | `7b95bfe` | pass | [Decentralized gateway npm test incl. advert_send (private-range allow, send errors)](runs/2026-12-12_223228Z_decentralized-gateway_7b95bfe/RUN.md) |
 | 2026-12-12 22:29:29 | gateway | `089816a` | pass | [PC-RS-1 mid-part kill rerun at 089816ac: short renewed writer lease](runs/2026-12-12_222929Z_gateway_089816a/RUN.md) |
+| 2026-12-12 22:24:04 | local-ci | `f9777bd` | pass | [PC local-ci full pass on main f9777bd9 (4/4 green: test-all, desktop, volunteer-setup-ps1, scripts)](runs/2026-12-12_222404Z_local-ci_f9777bd/RUN.md) |
 | 2026-12-12 21:39:51 | node-go | `43feb23` | pass | [reach punch TCP tests (reserved-port retry) + C++ verified-model test syntax check](runs/2026-12-12_213951Z_node-go_43feb23/RUN.md) |
 | 2026-12-12 20:47:40 | gateway | `ecb0cbf` | pass | [PC-RS-3 at ecb0cbfe: shared VRAM reservations and relay trace joining across two replicas (mock model server)](runs/2026-12-12_204740Z_gateway_ecb0cbf/RUN.md) |
 | 2026-12-12 20:43:07 | gateway | `ecb0cbf` | partial | [PC pass at ecb0cbfe: rejected POST sizes after the drain fix; PC-RS-1 shared uploads on one host](runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md) |

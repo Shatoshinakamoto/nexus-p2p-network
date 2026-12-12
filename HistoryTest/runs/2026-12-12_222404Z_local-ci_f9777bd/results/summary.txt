@@ -1,0 +1,11 @@
+id: 2026-12-12_222404Z_local-ci_f9777bd
+verdict: pass
+verdict_reason: Pheonix: finish idle threads without skipping required PC runs; this is the full PC pass after the cloud-first merges
+passed: 4
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: 1518.0
+commit: f9777bd960dacb86c9ae8bda4c7b5b343c2eb380
+machine: pc
