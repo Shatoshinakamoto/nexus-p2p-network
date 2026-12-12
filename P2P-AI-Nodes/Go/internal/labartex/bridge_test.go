@@ -336,3 +336,40 @@ func TestAssistantToolCallsAndToolResultRendered(t *testing.T) {
 		t.Fatalf("tool result not rendered: %q", msgs[3].Content)
 	}
 }
+
+// TestBrokerCallsAreSerializedNotRejected fires several concurrent chat calls (as ARTEX's planner and
+// workers do) at a fast broker and asserts they all succeed — the bridge serializes them onto the
+// broker's one-at-a-time slot instead of letting them be rejected (PC e2e fault 2).
+func TestBrokerCallsAreSerializedNotRejected(t *testing.T) {
+	fb := newFakeBroker(t, "ok")
+	h := fb.bridge(t, "").Handler()
+	const n = 8 // planner + workers; well under maxQueuedCalls
+	codes := make(chan int, n)
+	for i := 0; i < n; i++ {
+		go func() {
+			rr := post(h, "", `{"messages":[{"role":"user","content":"hi"}],"max_tokens":8}`)
+			codes <- rr.Code
+		}()
+	}
+	for i := 0; i < n; i++ {
+		if c := <-codes; c != 200 {
+			t.Fatalf("concurrent call %d got %d, want 200", i, c)
+		}
+	}
+}
+
+// TestBrokerGateShedsLoadWhenFull asserts the bounded queue sheds load with 429 instead of growing
+// without limit (CWE-400), and that the in-flight counter is restored on that path.
+func TestBrokerGateShedsLoadWhenFull(t *testing.T) {
+	fb := newFakeBroker(t, "ok")
+	b := fb.bridge(t, "")
+	h := b.Handler()
+	b.queued.Store(maxQueuedCalls) // pretend the queue is already full
+	rr := post(h, "", `{"messages":[{"role":"user","content":"hi"}],"max_tokens":8}`)
+	if rr.Code != http.StatusTooManyRequests {
+		t.Fatalf("a full queue must shed load with 429, got %d: %s", rr.Code, rr.Body.String())
+	}
+	if got := b.queued.Load(); got != maxQueuedCalls {
+		t.Fatalf("queued counter leaked on the 429 path: got %d, want %d", got, maxQueuedCalls)
+	}
+}

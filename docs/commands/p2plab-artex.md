@@ -34,7 +34,9 @@ the environment the lab runner sets.
 
 1. Starts the **broker→OpenAI bridge** (`internal/labartex`) on a free loopback port, so ARTEX has a model. The
    bridge opens no network socket (it only dials the broker Unix socket), binds `127.0.0.1` only, requires a
-   per-run bearer token, and clamps to the broker's limits.
+   per-run bearer token, and clamps to the broker's limits. It **serializes** calls onto one in-flight slot (ARTEX
+   runs a planner and several workers that call concurrently; the broker answers one at a time) with a small bounded
+   queue that sheds load with HTTP 429 past the cap — the broker's own rate limit is unchanged.
 2. Starts a local **PostgreSQL** on a Unix socket only (`-h ''` disables TCP), for ARTEX's graph stores. The socket
    and data directories are forced to `0700` and the database is initialised with **scram-sha-256 password auth**
    (per-run CSPRNG password, via a `0600` pwfile removed immediately — never on the argv, CWE-214) and a **UTF-8**
@@ -47,7 +49,8 @@ the environment the lab runner sets.
    re-logged — CWE-532).
 5. Drives one ARTEX task (init → login → create task → set scope to `127.0.0.1` → wait within the budget →
    list findings) and writes the standard lab report (`findings.json` + SARIF 2.1.0 + redacted `report.md`) via
-   `internal/lab.WriteReport`.
+   `internal/lab.WriteReport`. ARTEX and PostgreSQL run under a process deadline that outlives the task budget by a
+   short grace, so a finding ARTEX records right up to the budget is still read and exported before they are stopped.
 
 ## Environment (set by the lab runner, never by the job)
 

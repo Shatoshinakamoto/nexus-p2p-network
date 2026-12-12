@@ -6,6 +6,26 @@
   ARTEX started. The file is now a new `0600` file with a random name directly under `/work`, still removed right after
   `initdb`.
 
+## 2026-12-12 - Offline security lab: ARTEX engine, increment 5 (ARTEX runs end-to-end; three run faults fixed)
+
+A PC run with increment 4 confirmed the milestone: in mode A ARTEX now passes its isolation self-test on the
+password-auth database, starts, and its agents drive through the JSON tool-calling bridge — `qwen2.5-coder:7b` read
+the sample app via the shell and recorded a real high-severity SQL-injection finding. The `initdb` pwfile fix that
+unblocked startup is the "database password file moved" entry above; the three run faults the milestone surfaced are
+fixed here.
+
+### Fixed
+- **Findings were lost at the time limit (CWE-754).** ARTEX was killed on the same timer as the task, before the
+  driver could read a finding it had recorded. ARTEX, PostgreSQL and the bridge now run under a process context that
+  outlives the task budget by a fixed 30 s grace, so the driver's post-budget findings read reaches a live ARTEX.
+  [cmd/p2plab-artex/main.go]
+- **The broker rejected most concurrent calls.** ARTEX runs a planner and several workers; the broker answers one at
+  a time, so most calls were refused. The bridge now serializes calls onto a single in-flight slot with a small
+  bounded queue (sheds load with 429 beyond the cap — CWE-400); the broker's 30/min rate limit is unchanged.
+  [internal/labartex/bridge.go]
+- **A startup failure wrote no report.** `cmd/p2plab-artex` now writes an `incomplete` report on any startup failure
+  (bridge, PostgreSQL, ARTEX, readiness) before exiting non-zero, so a crashed run cannot be read as clean.
+
 ## 2026-12-12 - Offline security lab: ARTEX engine, increment 4 (mode A runs; fail-closed reports)
 
 ### Fixed

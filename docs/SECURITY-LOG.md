@@ -9,6 +9,28 @@
   the `postgres` user, and removed as soon as `initdb` returns; the password is never on a command line.
 - **Verification:** see the HistoryTest runs of this commit (area `labartex`, machine `pc`).
 
+## 2026-12-12 — Offline lab ARTEX engine, increment 5: ARTEX runs end-to-end; three run faults fixed
+- **Type:** fail-closed correctness + resource-bound hardening (opt-in engine, off by default)
+- **CVE / CWE / advisory:** none (CWE-754 improper handling of unusual conditions, CWE-400 resource exhaustion
+  addressed; NIST SI-11, SC-5)
+- **Severity:** n/a (opt-in; off by default). A PC run confirmed ARTEX now starts in mode A on the password DB and
+  drove a task that recorded a real SQL-injection in the sample app; these fixes stop that finding being dropped and
+  stop a crashed run looking clean.
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `internal/labartex/bridge.go`
+- **What changed:** (1) ARTEX/PostgreSQL/bridge now run under a process context that outlives the task budget by a
+  fixed 30 s grace, so a finding ARTEX records right up to the budget is still exported instead of being lost when
+  the process is killed (CWE-754). (2) The bridge serializes broker calls onto one in-flight slot with a small
+  bounded queue and sheds load with 429 past the cap, so ARTEX's concurrent planner/worker calls queue instead of
+  being refused — the broker's 30/min rate limit is unchanged (CWE-400, SC-5). (3) A startup failure now writes an
+  `incomplete` report before exiting non-zero, so a crashed run is never read as clean.
+- **Why it is secure now:** no guard was loosened — the broker's allow-list, one-at-a-time answering and rate cap are
+  untouched; the changes only bound waiting and preserve fail-closed reporting (SI-11). The grace window is small and
+  fixed, so nothing runs unbounded.
+- **Verification:** `go test ./internal/labartex ./internal/lab ./internal/sandbox` pass (new tests cover the gate
+  serialize/shed path and fail-closed reporting); cross-OS build, dockerfile-pins and compose-hardening (45/0) pass in
+  the cloud. The live end-to-end — ARTEX's finding reaching the report under the time limit — is PC-verified; see that
+  HistoryTest run (a confirming run with these fixes is the next PC step).
+
 ## 2026-12-12 — Offline lab ARTEX engine, increment 4: mode A passes its isolation check; fail-closed reports
 - **Type:** hardening + fail-closed correctness fix (opt-in engine, off by default)
 - **CVE / CWE / advisory:** none (CWE-306 missing authentication, CWE-732/CWE-276 permissions, CWE-214 argv secret,

@@ -38785,7 +38785,11 @@ entry the lab job runs — the native Go `p2plab` stays native-only) that, insid
 5. drives ARTEX's API under the guardrail budgets to completion, then exports findings into the lab's standard
    `findings.json` + SARIF 2.1.0 + redacted `report.md` (reusing `internal/lab/report.go`'s shape), and stops.
 
-**Build status (be precise).** This PR covers increments 1–4.
+**Build status (be precise).** This PR covers increments 1–5. A PC run of increment 4 reached the milestone: in
+**mode A** ARTEX now passes its own isolation self-test on the password-auth database, starts, and its agents drive
+through the JSON tool-calling bridge — a real model (`qwen2.5-coder:7b`) read the sample app via the shell tool and
+recorded a genuine high-severity SQL-injection finding, all inside the sealed no-network container. Increment 5 fixes
+the three faults that run surfaced (see below); a confirming PC run of those fixes is the remaining step.
 
 *Increment 1* builds and tests the parts that do not need the heavy image: the run-mode settings and
 capability/attestation plumbing (runner + `info`), and the `internal/labartex` broker→OpenAI bridge (unit-tested
@@ -38848,11 +38852,24 @@ file-read tool refuses `/work/target` (the shell can read it).
 - **Tool-call history** is re-rendered in the JSON protocol in `bridge.go`; the **source goal** points agents at the
   shell for `/work/target`.
 
-What is **still unverified and needs a PC run of increment 4**: the rebuilt image, ARTEX starting under mode A with
-the password DB and passing its self-test, authenticating and driving a task through the tool-calling bridge, a real
-target app under `dynamic`, findings exporting, and the full gateway→node→lab e2e. Nothing in that list is claimed
-working until its HistoryTest evidence exists. Until then the `artex` engine is **not claimed runnable** and stays off
-by default (`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must opt it in).
+*Increment 5* fixes the three faults the increment-4 PC run surfaced (cloud-unit-tested; a confirming PC run is the
+remaining step):
+
+- **`initdb` pwfile:** the per-run password file is written outside the data dir (`os.CreateTemp` under `/work`,
+  O_EXCL) — `initdb` refuses a non-empty data dir, which had stopped PostgreSQL.
+- **Findings kept at the budget (CWE-754):** ARTEX/PostgreSQL/bridge run under a process context that outlives the
+  task budget by a fixed 30 s grace, so a finding recorded right at the deadline is still exported (it was being lost
+  when ARTEX was killed on the same timer).
+- **Broker concurrency (CWE-400):** the bridge serializes calls onto one in-flight slot with a small bounded queue
+  (ARTEX's planner + workers call concurrently; the broker answers one at a time), sheds load with 429 past the cap,
+  and leaves the broker's 30/min rate limit untouched.
+- **Startup failure** now writes an `incomplete` report before exiting non-zero.
+
+What is **still unverified and needs a confirming PC run of increment 5**: the SQL-injection finding actually landing
+in `report.md`/SARIF under the time limit with the grace window, a real target app under `dynamic`, and the full
+gateway→node→lab e2e with its canaries. Nothing in that list is claimed working until its HistoryTest evidence exists.
+Until then the `artex` engine is **not claimed fully verified** and stays off by default
+(`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must opt it in).
 
 #### 8.4 Model privacy
 
@@ -57670,7 +57687,9 @@ the environment the lab runner sets.
 
 1. Starts the **broker→OpenAI bridge** (`internal/labartex`) on a free loopback port, so ARTEX has a model. The
    bridge opens no network socket (it only dials the broker Unix socket), binds `127.0.0.1` only, requires a
-   per-run bearer token, and clamps to the broker's limits.
+   per-run bearer token, and clamps to the broker's limits. It **serializes** calls onto one in-flight slot (ARTEX
+   runs a planner and several workers that call concurrently; the broker answers one at a time) with a small bounded
+   queue that sheds load with HTTP 429 past the cap — the broker's own rate limit is unchanged.
 2. Starts a local **PostgreSQL** on a Unix socket only (`-h ''` disables TCP), for ARTEX's graph stores. The socket
    and data directories are forced to `0700` and the database is initialised with **scram-sha-256 password auth**
    (per-run CSPRNG password, via a `0600` pwfile removed immediately — never on the argv, CWE-214) and a **UTF-8**
@@ -57683,7 +57702,8 @@ the environment the lab runner sets.
    re-logged — CWE-532).
 5. Drives one ARTEX task (init → login → create task → set scope to `127.0.0.1` → wait within the budget →
    list findings) and writes the standard lab report (`findings.json` + SARIF 2.1.0 + redacted `report.md`) via
-   `internal/lab.WriteReport`.
+   `internal/lab.WriteReport`. ARTEX and PostgreSQL run under a process deadline that outlives the task budget by a
+   short grace, so a finding ARTEX records right up to the budget is still read and exported before they are stopped.
 
 ### Environment (set by the lab runner, never by the job)
 

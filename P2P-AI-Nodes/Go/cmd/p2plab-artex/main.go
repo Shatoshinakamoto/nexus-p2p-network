@@ -103,8 +103,29 @@ func run() error {
 			"ARTEX runs without its own agent isolation, contained only by the sealed no-network lab")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(wallS)*time.Second)
-	defer cancel()
+	// Two deadlines. procCtx bounds ARTEX, PostgreSQL and the bridge and outlives the task budget by a
+	// short grace, so the driver can still read a finding ARTEX recorded right up to the budget before
+	// those processes are killed; taskCtx is the actual task budget the driver waits on. Both are
+	// bounded (CWE-400); the grace is small and fixed. PC e2e fault: ARTEX was killed on the same timer
+	// as the task, so a recorded finding was lost before the driver could export it.
+	const procGrace = 30 * time.Second
+	procCtx, procCancel := context.WithTimeout(context.Background(), time.Duration(wallS)*time.Second+procGrace)
+	defer procCancel()
+	taskCtx, taskCancel := context.WithTimeout(procCtx, time.Duration(wallS)*time.Second)
+	defer taskCancel()
+
+	// SECURITY (fail-closed, CWE-754): a report must be written even if startup fails before the driver
+	// runs, so a crashed run can never be mistaken for a clean "nothing found". fail writes an
+	// incomplete report to out and returns the wrapped cause.
+	if err := os.MkdirAll(out, 0o700); err != nil {
+		return err
+	}
+	fail := func(reason string, cause error) error {
+		rep := &lab.Report{Engine: "artex (" + mode + ")", Target: targetDesc, Tools: []string{"artex"},
+			Incomplete: true, ModelNote: "ARTEX run did not start: " + reason + "; the target was not assessed."}
+		_ = lab.WriteReport(out, rep) // best effort; the returned error is the real cause
+		return fmt.Errorf("%s: %w", reason, cause)
+	}
 
 	// Per-run secrets. SECURITY: CSPRNG (NIST SC-13); never logged (CWE-532).
 	password, err := randHex(24)
@@ -130,30 +151,30 @@ func run() error {
 		return err
 	}
 	addrCh := make(chan string, 1)
-	go func() { _ = bridge.ListenAndServe(ctx, 0, addrCh) }()
+	go func() { _ = bridge.ListenAndServe(procCtx, 0, addrCh) }()
 	bridgeAddr := <-addrCh
 	bridgePort, err := portOf(bridgeAddr)
 	if err != nil {
-		return err
+		return fail("inference bridge did not start", err)
 	}
 	log.Printf("p2plab-artex: inference bridge on %s (mode %s)", bridgeAddr, mode)
 
 	// (2) local PostgreSQL on a unix socket only. The helper is image-specific; a failure here is a
 	// hard error (ARTEX cannot run without its store).
 	pgSockDir := "/work/artex-pg"
-	if err := startPostgres(ctx, pgSockDir, "artex", dbPassword); err != nil {
-		return fmt.Errorf("postgres: %w", err)
+	if err := startPostgres(procCtx, pgSockDir, "artex", dbPassword); err != nil {
+		return fail("postgres did not start", err)
 	}
 
 	// (3) dynamic mode: start the person's own app on loopback, if a command was given.
 	if mode == "dynamic" && strings.TrimSpace(os.Getenv("P2P_LAB_TARGET_CMD")) != "" {
-		startTargetApp(ctx, os.Getenv("P2P_LAB_TARGET_CMD"))
-		waitForListen(ctx, targetURL, 30*time.Second)
+		startTargetApp(procCtx, os.Getenv("P2P_LAB_TARGET_CMD"))
+		waitForListen(procCtx, targetURL, 30*time.Second)
 	}
 
 	// (4) ARTEX, sealed + degraded. Capture stderr to read its one-time setup token.
 	artexAddr := "127.0.0.1:8787"
-	setupToken, err := startArtex(ctx, artexBin, artexAddr, labartex.ArtexEnv(labartex.ArtexEnvInput{
+	setupToken, err := startArtex(procCtx, artexBin, artexAddr, labartex.ArtexEnv(labartex.ArtexEnvInput{
 		Addr:            artexAddr,
 		BridgeURL:       labartex.LoopbackURL(bridgePort),
 		BridgeToken:     bridgeToken,
@@ -166,15 +187,17 @@ func run() error {
 		AllowUnisolated: allowUnisolated, // mode B, dev-only; default false keeps ARTEX's isolation
 	}))
 	if err != nil {
-		return fmt.Errorf("start artex: %w", err)
+		return fail("artex server did not start", err)
 	}
 
-	// (5) drive one task and write the report.
+	// (5) drive one task and write the report. The driver runs under taskCtx (the budget); ARTEX and
+	// PostgreSQL keep running under procCtx for the grace period, so the driver's post-budget
+	// findings read (on a fresh short context) can still reach a live ARTEX.
 	client := labartex.NewArtexClient("http://" + artexAddr)
-	if err := client.WaitReady(ctx, 60*time.Second); err != nil {
-		return err
+	if err := client.WaitReady(taskCtx, 60*time.Second); err != nil {
+		return fail("artex did not become ready", err)
 	}
-	rep, driveErr := labartex.Drive(ctx, client, labartex.DriveConfig{
+	rep, driveErr := labartex.Drive(taskCtx, client, labartex.DriveConfig{
 		Mode:        mode,
 		SetupToken:  setupToken,
 		Password:    password,
@@ -191,10 +214,7 @@ func run() error {
 		rep = &lab.Report{Engine: "artex (" + mode + ")", Target: targetDesc, Tools: []string{"artex"},
 			Incomplete: true, ModelNote: "ARTEX engine produced no report; the target was not assessed."}
 	}
-	if err := os.MkdirAll(out, 0o700); err != nil {
-		return err
-	}
-	if err := lab.WriteReport(out, rep); err != nil {
+	if err := lab.WriteReport(out, rep); err != nil { // out already created above
 		return err
 	}
 	status := "completed"

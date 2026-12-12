@@ -41,6 +41,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -57,6 +58,12 @@ const (
 	defaultMaxTokens = 1024
 	// answerLimit bounds how much of the broker answer the bridge reads back (CWE-400).
 	answerLimit = 128 << 10
+	// maxQueuedCalls bounds how many broker calls may wait on the serialization gate at once. ARTEX
+	// runs a planner plus a few workers that call concurrently; the broker answers one at a time, so
+	// the bridge serializes them (one in flight) and lets a small number queue. Beyond this the bridge
+	// sheds load with 429 rather than growing an unbounded backlog (CWE-400). PC e2e fault: without
+	// serialization most of ARTEX's concurrent calls were rejected by the broker's one-at-a-time rule.
+	maxQueuedCalls = 12
 )
 
 // Bridge is a configured OpenAI-to-broker translator. Build one with New, then mount Handler on a
@@ -66,6 +73,10 @@ type Bridge struct {
 	brokerModel  string // reported as the model name in responses; cosmetic only
 	token        string // required bearer token, or "" to accept any Authorization
 	client       *http.Client
+	// gate serializes broker calls to one in flight (the broker answers one at a time); waiting is
+	// bounded by queued (CWE-400). ARTEX's concurrent agent calls queue here instead of being rejected.
+	gate   chan struct{}
+	queued atomic.Int64
 }
 
 // New builds a Bridge.
@@ -98,6 +109,7 @@ func New(brokerSocket, model, token string) (*Bridge, error) {
 		token:        token,
 		// The broker serializes calls and is slow; give a generous but finite timeout (CWE-400).
 		client: &http.Client{Timeout: 170 * time.Second, Transport: tr},
+		gate:   make(chan struct{}, 1), // one broker call in flight at a time
 	}, nil
 }
 
@@ -243,6 +255,24 @@ func (b *Bridge) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 	if maxTok > brokerMaxTokens {
 		maxTok = brokerMaxTokens // SECURITY: clamp to the broker's ceiling (CWE-770).
+	}
+
+	// Serialize to the broker's one-at-a-time limit: ARTEX's planner and workers call concurrently,
+	// and without this the broker rejects all but one. A small, bounded number may queue; beyond that
+	// the bridge sheds load rather than backlog without limit (CWE-400). The broker's own 30/min rate
+	// cap is unchanged and still applies — this only removes the needless concurrency rejections.
+	if b.queued.Add(1) > maxQueuedCalls {
+		b.queued.Add(-1)
+		writeErr(w, http.StatusTooManyRequests, "broker busy; too many queued calls")
+		return
+	}
+	defer b.queued.Add(-1)
+	select {
+	case b.gate <- struct{}{}:
+		defer func() { <-b.gate }()
+	case <-r.Context().Done():
+		writeErr(w, http.StatusServiceUnavailable, "request cancelled while queued for the broker")
+		return
 	}
 
 	content, err := b.callBroker(r.Context(), brokerRequest{Messages: bmsgs, MaxTokens: maxTok})
