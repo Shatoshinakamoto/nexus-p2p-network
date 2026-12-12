@@ -40,6 +40,10 @@
 //! Windows jobs on this computer (setup.sh --windows-jobs codex-elevated, ADR-037 P2) use [`winjobs`]: where the
 //! runner and the Codex helper are, what the helper answers, and the runner's fixed settings.
 //!
+//! The Usage page (B4, 2026-12-12) reads month totals, a year of daily totals and the tokens-saved ledger
+//! ([`usage`]), read-only, tokens only. The Coding agents page points Claude Code and Codex CLI on this computer at a
+//! gateway through separate files the agents load on request, with the key in one owner-only file ([`agents`]).
+//!
 //! Minimum hardware per option ([`hardware`], 2026-12-06): the facts of this computer and which choices it can run;
 //! the Setup page greys out the rest with the reason, and the shell refuses them again before setup runs.
 //!
@@ -47,6 +51,7 @@
 
 pub mod account;
 pub mod admin;
+pub mod agents;
 pub mod args;
 pub mod boards;
 pub mod builtin;
@@ -78,6 +83,7 @@ pub mod reach_ops;
 pub mod security;
 pub mod setup_info;
 pub mod split;
+pub mod usage;
 pub mod virt;
 pub mod winjobs;
 

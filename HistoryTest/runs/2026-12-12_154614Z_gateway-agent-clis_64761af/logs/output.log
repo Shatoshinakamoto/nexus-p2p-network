@@ -1,0 +1,5 @@
+=== RUN   TestAgentCLIsThroughGateway
+    agent_clis_test.go:33: set P2P_AGENT_CLI_BIN (folder with claude and codex) and P2P_AGENT_CONFIG_BIN (agents_config example)
+--- SKIP: TestAgentCLIsThroughGateway (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.055s

@@ -54,7 +54,8 @@ const maxErrorCodes = 64
 func classifyRoute(p string) string {
 	switch {
 	case p == "/v1/chat/completions" || p == "/api/chat" || p == "/api/generate" || p == "/v1/completions" ||
-		p == "/v1/embeddings" || p == "/api/embed" || p == "/api/embeddings":
+		p == "/v1/embeddings" || p == "/api/embed" || p == "/api/embeddings" ||
+		p == "/v1/messages" || p == "/v1/messages/count_tokens" || p == "/v1/responses":
 		return "inference"
 	case p == "/v1/models" || strings.HasPrefix(p, "/v1/models/") || p == "/api/tags" || p == "/api/version" ||
 		p == "/api/ps" || p == "/api/show":

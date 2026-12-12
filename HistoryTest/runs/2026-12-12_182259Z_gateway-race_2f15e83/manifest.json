@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c235e17dc9dae1d891e9b7d437ce226a75c85f6459682d81039a76b30b44cdb8",
+   "size": 1528
+  },
+  "command.txt": {
+   "sha256": "a5bd6013d548978ba1092ee5ba28e0be5c64514cbf3758b794a4e30eb373bcd6",
+   "size": 246
+  },
+  "environment.md": {
+   "sha256": "4e6e932f3bfe4672fc50ae9b8e9d95680a10f0c83845bd385b98b23f2f6caeb6",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "8551f9c3b8e4217f7151b253c8a853db05f9ab343691fb62c22b5ec2145f1dee",
+   "size": 1016
+  },
+  "results/summary.txt": {
+   "sha256": "a49b93053f5b2ee8ad35ada16c87d851dc27eeb469a5c0b210bc960b75c258d0",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "701571f70a8aa748f1aa7ba3aa1e7c840499ceda22e520ba1ac312cea88a53b4",
+  "run_id": "2026-12-12_181952Z_gateway_2f15e83"
+ },
+ "run": {
+  "area": "gateway-race",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "2f15e830f8f423d593390b3c92f96d95f73318ac",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T18:22:59Z",
+  "dirty": true,
+  "duration_s": 70.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_182259Z_gateway-race_2f15e83",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 20,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Credits tests under the race detector (NEXUS-saved opt-in)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

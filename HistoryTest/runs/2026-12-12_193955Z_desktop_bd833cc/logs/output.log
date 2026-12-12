@@ -1,0 +1,396 @@
+
+> p2p-ai-desktop@0.1.0 check
+> tsc --noEmit
+
+
+> p2p-ai-desktop@0.1.0 test
+> node --test tests/model.test.ts tests/view.test.ts tests/licence-detect.test.ts tests/licence-profiles.test.ts tests/local-boards.test.ts tests/usage.test.ts
+
+TAP version 13
+# Subtest: licence texts are identified by stable phrases, fail closed otherwise
+ok 1 - licence texts are identified by stable phrases, fail closed otherwise
+  ---
+  duration_ms: 0.721649
+  type: 'test'
+  ...
+# Subtest: every registry id has a fingerprint
+ok 2 - every registry id has a fingerprint
+  ---
+  duration_ms: 0.176067
+  type: 'test'
+  ...
+# Subtest: manifests resolve through the registry; expressions stay unknown
+ok 3 - manifests resolve through the registry; expressions stay unknown
+  ---
+  duration_ms: 2.010212
+  type: 'test'
+  ...
+# Subtest: disagreeing files are a conflict and suggest nothing
+ok 4 - disagreeing files are a conflict and suggest nothing
+  ---
+  duration_ms: 0.249963
+  type: 'test'
+  ...
+# Subtest: paths are reduced to base names and unrelated files are ignored
+ok 5 - paths are reduced to base names and unrelated files are ignored
+  ---
+  duration_ms: 0.174914
+  type: 'test'
+  ...
+# Subtest: suggestions never pre-tick use-restricted or NC terms for a permissive project
+ok 6 - suggestions never pre-tick use-restricted or NC terms for a permissive project
+  ---
+  duration_ms: 0.116751
+  type: 'test'
+  ...
+# Subtest: oversized text is truncated, not parsed whole
+ok 7 - oversized text is truncated, not parsed whole
+  ---
+  duration_ms: 0.440245
+  type: 'test'
+  ...
+# Subtest: safe keys
+ok 8 - safe keys
+  ---
+  duration_ms: 0.60383
+  type: 'test'
+  ...
+# Subtest: a profile round-trips with its detected project licence
+ok 9 - a profile round-trips with its detected project licence
+  ---
+  duration_ms: 0.881567
+  type: 'test'
+  ...
+# Subtest: corrupt and planted records fail closed
+ok 10 - corrupt and planted records fail closed
+  ---
+  duration_ms: 0.21065
+  type: 'test'
+  ...
+# Subtest: evidence is bounded and cleaned
+ok 11 - evidence is bounded and cleaned
+  ---
+  duration_ms: 0.215654
+  type: 'test'
+  ...
+# Subtest: profile list holds only safe names, sorted and bounded
+ok 12 - profile list holds only safe names, sorted and bounded
+  ---
+  duration_ms: 0.307633
+  type: 'test'
+  ...
+# Subtest: storage errors never throw
+ok 13 - storage errors never throw
+  ---
+  duration_ms: 0.220779
+  type: 'test'
+  ...
+# Subtest: add, rename, complete, move, delete a card
+ok 14 - add, rename, complete, move, delete a card
+  ---
+  duration_ms: 0.987
+  type: 'test'
+  ...
+# Subtest: reorder columns, ends stay put
+ok 15 - reorder columns, ends stay put
+  ---
+  duration_ms: 0.183825
+  type: 'test'
+  ...
+# Subtest: empty text and unknown ids change nothing; text is cleaned
+ok 16 - empty text and unknown ids change nothing; text is cleaned
+  ---
+  duration_ms: 0.60584
+  type: 'test'
+  ...
+# Subtest: card cap per board
+ok 17 - card cap per board
+  ---
+  duration_ms: 1.637223
+  type: 'test'
+  ...
+# Subtest: save and load round trip; storage-less and oversized saves refuse
+ok 18 - save and load round trip; storage-less and oversized saves refuse
+  ---
+  duration_ms: 2.571183
+  type: 'test'
+  ...
+# Subtest: hostile stored text fails closed or is cleaned
+ok 19 - hostile stored text fails closed or is cleaned
+  ---
+  duration_ms: 0.354858
+  type: 'test'
+  ...
+# Subtest: another schema is refused
+ok 20 - another schema is refused
+  ---
+  duration_ms: 2.382871
+  type: 'test'
+  ...
+# Subtest: layout shows only the role's options, without the role switch
+ok 21 - layout shows only the role's options, without the role switch
+  ---
+  duration_ms: 1.74049
+  type: 'test'
+  ...
+# Subtest: a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+ok 22 - a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+  ---
+  duration_ms: 0.15341
+  type: 'test'
+  ...
+# Subtest: requires switches options off and toRequest drops them
+ok 23 - requires switches options off and toRequest drops them
+  ---
+  duration_ms: 0.799041
+  type: 'test'
+  ...
+# Subtest: hidden, default and unknown values never reach the request
+ok 24 - hidden, default and unknown values never reach the request
+  ---
+  duration_ms: 0.108628
+  type: 'test'
+  ...
+# Subtest: opens options must be confirmed
+ok 25 - opens options must be confirmed
+  ---
+  duration_ms: 0.183701
+  type: 'test'
+  ...
+# Subtest: form input becomes the option's type
+ok 26 - form input becomes the option's type
+  ---
+  duration_ms: 0.239139
+  type: 'test'
+  ...
+# Subtest: API key cap box: empty is the default, only whole numbers pass
+ok 27 - API key cap box: empty is the default, only whole numbers pass
+  ---
+  duration_ms: 0.133917
+  type: 'test'
+  ...
+# Subtest: live setup log keeps only the newest lines
+ok 28 - live setup log keeps only the newest lines
+  ---
+  duration_ms: 0.184399
+  type: 'test'
+  ...
+# Subtest: host line says what is missing
+ok 29 - host line says what is missing
+  ---
+  duration_ms: 0.316834
+  type: 'test'
+  ...
+# Subtest: Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+ok 30 - Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+  ---
+  duration_ms: 0.32851
+  type: 'test'
+  ...
+# Subtest: ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+ok 31 - ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+  ---
+  duration_ms: 0.26756
+  type: 'test'
+  ...
+# Subtest: ADR-037: the master switch is off by default (opt in) and warns while off
+ok 32 - ADR-037: the master switch is off by default (opt in) and warns while off
+  ---
+  duration_ms: 0.113582
+  type: 'test'
+  ...
+# Subtest: a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+ok 33 - a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+  ---
+  duration_ms: 0.138227
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: the container engine sits right after the role, in every role
+ok 34 - ADR-037 P2: the container engine sits right after the role, in every role
+  ---
+  duration_ms: 0.105871
+  type: 'test'
+  ...
+# Subtest: ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+ok 35 - ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+  ---
+  duration_ms: 0.211214
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+ok 36 - ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+  ---
+  duration_ms: 0.231462
+  type: 'test'
+  ...
+# Subtest: ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+ok 37 - ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+  ---
+  duration_ms: 0.875715
+  type: 'test'
+  ...
+# Subtest: a big PC meets the baseline and the Windows VM
+ok 38 - a big PC meets the baseline and the Windows VM
+  ---
+  duration_ms: 0.25047
+  type: 'test'
+  ...
+# Subtest: unknown facts block nothing
+ok 39 - unknown facts block nothing
+  ---
+  duration_ms: 0.20842
+  type: 'test'
+  ...
+# Subtest: Docker cannot run on Windows without virtualization, and the reason is named
+ok 40 - Docker cannot run on Windows without virtualization, and the reason is named
+  ---
+  duration_ms: 0.079814
+  type: 'test'
+  ...
+# Subtest: the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+ok 41 - the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+  ---
+  duration_ms: 0.200453
+  type: 'test'
+  ...
+# Subtest: choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+ok 42 - choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+  ---
+  duration_ms: 0.213122
+  type: 'test'
+  ...
+# Subtest: unified memory counts three quarters of the main memory as GPU memory
+ok 43 - unified memory counts three quarters of the main memory as GPU memory
+  ---
+  duration_ms: 0.038247
+  type: 'test'
+  ...
+# Subtest: fitToHardware puts unrunnable values back and toRequest drops them
+ok 44 - fitToHardware puts unrunnable values back and toRequest drops them
+  ---
+  duration_ms: 0.180903
+  type: 'test'
+  ...
+# Subtest: Show anyway: with no gating facts nothing is dropped or put back
+ok 45 - Show anyway: with no gating facts nothing is dropped or put back
+  ---
+  duration_ms: 0.056183
+  type: 'test'
+  ...
+# Subtest: safe numbers: negatives, NaN and infinity become 0
+ok 46 - safe numbers: negatives, NaN and infinity become 0
+  ---
+  duration_ms: 0.867361
+  type: 'test'
+  ...
+# Subtest: levels split active days by quartiles; days with no tokens are level 0
+ok 47 - levels split active days by quartiles; days with no tokens are level 0
+  ---
+  duration_ms: 0.541761
+  type: 'test'
+  ...
+# Subtest: the calendar puts each UTC day in its week column and weekday row
+ok 48 - the calendar puts each UTC day in its week column and weekday row
+  ---
+  duration_ms: 0.414285
+  type: 'test'
+  ...
+# Subtest: a full year fits in at most 54 columns and month labels never sit in adjacent columns
+ok 49 - a full year fits in at most 54 columns and month labels never sit in adjacent columns
+  ---
+  duration_ms: 3.911419
+  type: 'test'
+  ...
+# Subtest: rows out of order, repeated, or not on a day boundary are dropped
+ok 50 - rows out of order, repeated, or not on a day boundary are dropped
+  ---
+  duration_ms: 0.213614
+  type: 'test'
+  ...
+# Subtest: the drawing stops at 54 columns even for a longer answer
+ok 51 - the drawing stops at 54 columns even for a longer answer
+  ---
+  duration_ms: 1.538874
+  type: 'test'
+  ...
+# Subtest: shares and dates
+ok 52 - shares and dates
+  ---
+  duration_ms: 0.360475
+  type: 'test'
+  ...
+# Subtest: the per-month table sums tokens, requests and active days by UTC month
+ok 53 - the per-month table sums tokens, requests and active days by UTC month
+  ---
+  duration_ms: 0.244262
+  type: 'test'
+  ...
+# Subtest: the Usage page is a built gateway page, hidden from a node-only computer
+ok 54 - the Usage page is a built gateway page, hidden from a node-only computer
+  ---
+  duration_ms: 0.32929
+  type: 'test'
+  ...
+# Subtest: a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+ok 55 - a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+  ---
+  duration_ms: 0.726793
+  type: 'test'
+  ...
+# Subtest: the Connectivity page is built and offered in every role (ADR-026 phase 5)
+ok 56 - the Connectivity page is built and offered in every role (ADR-026 phase 5)
+  ---
+  duration_ms: 0.152366
+  type: 'test'
+  ...
+# Subtest: theme preference is allow-listed
+ok 57 - theme preference is allow-listed
+  ---
+  duration_ms: 0.076512
+  type: 'test'
+  ...
+# Subtest: container tone follows state and health
+ok 58 - container tone follows state and health
+  ---
+  duration_ms: 0.081821
+  type: 'test'
+  ...
+# Subtest: durations and compact numbers read well
+ok 59 - durations and compact numbers read well
+  ---
+  duration_ms: 0.412255
+  type: 'test'
+  ...
+# Subtest: the log filter is a plain, case-insensitive substring test with a line cap
+ok 60 - the log filter is a plain, case-insensitive substring test with a line cap
+  ---
+  duration_ms: 0.60007
+  type: 'test'
+  ...
+# Subtest: the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+ok 61 - the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+  ---
+  duration_ms: 0.147794
+  type: 'test'
+  ...
+# Subtest: the Coding agents page is offered in every role (B4 agents matrix)
+ok 62 - the Coding agents page is offered in every role (B4 agents matrix)
+  ---
+  duration_ms: 0.080878
+  type: 'test'
+  ...
+# Subtest: agent context window: digits only, 8192..2000000 (CWE-20)
+ok 63 - agent context window: digits only, 8192..2000000 (CWE-20)
+  ---
+  duration_ms: 0.346395
+  type: 'test'
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 63
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 210.488408

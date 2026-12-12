@@ -1,0 +1,223 @@
+=== RUN   TestLoadKeepsOriginDropsTheRestAndRedacts
+--- PASS: TestLoadKeepsOriginDropsTheRestAndRedacts (0.00s)
+=== RUN   TestLoadLimitsAndBadInput
+--- PASS: TestLoadLimitsAndBadInput (0.00s)
+=== RUN   TestLoadWithoutHTMLPicksTheMostFrequentHost
+--- PASS: TestLoadWithoutHTMLPicksTheMostFrequentHost (0.00s)
+=== RUN   TestReplayAnswersFromTheCaptureOnly
+--- PASS: TestReplayAnswersFromTheCaptureOnly (0.00s)
+=== RUN   TestListenIsLoopbackOnly
+--- PASS: TestListenIsLoopbackOnly (0.00s)
+=== RUN   TestSummaryHasNamesNotValues
+--- PASS: TestSummaryHasNamesNotValues (0.00s)
+=== RUN   TestCookieAndLocationHelpers
+--- PASS: TestCookieAndLocationHelpers (0.00s)
+=== RUN   FuzzLoad
+=== RUN   FuzzLoad/seed#0
+=== RUN   FuzzLoad/seed#1
+--- PASS: FuzzLoad (0.00s)
+    --- PASS: FuzzLoad/seed#0 (0.00s)
+    --- PASS: FuzzLoad/seed#1 (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	0.021s
+=== RUN   TestReplicaFlagsAreChecked
+--- PASS: TestReplicaFlagsAreChecked (0.00s)
+=== RUN   TestReplicaSummaryHasNoSecrets
+--- PASS: TestReplicaSummaryHasNoSecrets (0.00s)
+=== RUN   TestReplicaServesThenStopsAtMaxWall
+--- PASS: TestReplicaServesThenStopsAtMaxWall (2.01s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	2.017s
+=== RUN   TestEmbeddedCatalogValid
+--- PASS: TestEmbeddedCatalogValid (0.00s)
+=== RUN   TestCatalogRefusesUnsafeEntries
+--- PASS: TestCatalogRefusesUnsafeEntries (0.00s)
+=== RUN   TestCatalogRefusesBadDocuments
+--- PASS: TestCatalogRefusesBadDocuments (0.00s)
+=== RUN   TestProfileTarget
+--- PASS: TestProfileTarget (0.00s)
+=== RUN   TestSelectToolsExplainsEveryChoice
+--- PASS: TestSelectToolsExplainsEveryChoice (0.00s)
+=== RUN   TestDecideGatesDynamicAndBinaryPhases
+--- PASS: TestDecideGatesDynamicAndBinaryPhases (0.00s)
+=== RUN   TestSelectNeverRunsApprovalOrDynamicTools
+--- PASS: TestSelectNeverRunsApprovalOrDynamicTools (0.01s)
+=== RUN   TestEnvDataPathRejectsRelativeAndMissing
+--- PASS: TestEnvDataPathRejectsRelativeAndMissing (0.00s)
+=== RUN   TestParsersOnRealToolOutput
+--- PASS: TestParsersOnRealToolOutput (0.00s)
+=== RUN   TestRelToTargetNeverLeaksOutsidePaths
+--- PASS: TestRelToTargetNeverLeaksOutsidePaths (0.00s)
+=== RUN   TestCappedWriter
+--- PASS: TestCappedWriter (0.00s)
+=== RUN   TestRealToolsOffline
+    catalog_test.go:437: semgrep: not installed, skipped
+    catalog_test.go:437: bandit: not installed, skipped
+    catalog_test.go:437: gosec: not installed, skipped
+    catalog_test.go:437: trivy-fs: not installed, skipped
+    catalog_test.go:459: gitleaks: 1 findings
+    catalog_test.go:459: flawfinder: 2 findings
+    catalog_test.go:459: shellcheck: 2 findings
+    catalog_test.go:462: real tools run: 3
+--- PASS: TestRealToolsOffline (0.40s)
+=== RUN   TestToolEnvIsMinimal
+--- PASS: TestToolEnvIsMinimal (0.00s)
+=== RUN   TestRunOnceReportsBrokenTools
+--- PASS: TestRunOnceReportsBrokenTools (0.01s)
+=== RUN   TestOutputHealth
+--- PASS: TestOutputHealth (0.00s)
+=== RUN   TestScratchDirOutsideTarget
+--- PASS: TestScratchDirOutsideTarget (0.00s)
+=== RUN   TestRedactFindings
+--- PASS: TestRedactFindings (0.00s)
+=== RUN   TestScanTree
+--- PASS: TestScanTree (0.00s)
+=== RUN   TestReportRedactsAndEscapes
+--- PASS: TestReportRedactsAndEscapes (0.00s)
+=== RUN   TestRunWritesReport
+p2plab: 7 findings over 3 files; report in /tmp/TestRunWritesReport4198086508/002
+--- PASS: TestRunWritesReport (0.07s)
+=== RUN   TestModelTriageSummaryHasNoSource
+--- PASS: TestModelTriageSummaryHasNoSource (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	0.520s
+=== RUN   TestCodexLinuxProbePasses
+    codex_linux_run_test.go:31: needs P2P_SANDBOX_TEST_CODEXBOX and a non-root user
+--- SKIP: TestCodexLinuxProbePasses (0.00s)
+=== RUN   TestCodexLinuxProbeRefusesOldBwrapWithoutOptIn
+    codex_linux_run_test.go:43: needs P2P_SANDBOX_TEST_CODEXBOX and a non-root user
+--- SKIP: TestCodexLinuxProbeRefusesOldBwrapWithoutOptIn (0.00s)
+=== RUN   TestCodexLinuxJobIsConfined
+    codex_linux_run_test.go:56: needs P2P_SANDBOX_TEST_CODEXBOX and a non-root user
+--- SKIP: TestCodexLinuxJobIsConfined (0.00s)
+=== RUN   TestCodexLinuxArgv
+--- PASS: TestCodexLinuxArgv (0.00s)
+=== RUN   TestCheckHelperPath
+--- PASS: TestCheckHelperPath (0.00s)
+=== RUN   TestBuildCodexRequestNarrowsToTheJob
+--- PASS: TestBuildCodexRequestNarrowsToTheJob (0.00s)
+=== RUN   TestBuildCodexRequestCapsReadRoots
+--- PASS: TestBuildCodexRequestCapsReadRoots (0.00s)
+=== RUN   TestInfoReportsBackendOnlyWhenSet
+--- PASS: TestInfoReportsBackendOnlyWhenSet (0.00s)
+=== RUN   TestHelperBackendByFileName
+--- PASS: TestHelperBackendByFileName (0.00s)
+=== RUN   TestConfinementNamesTheHelperBackend
+--- PASS: TestConfinementNamesTheHelperBackend (0.00s)
+=== RUN   TestConfinedJobWritesOnlyItsWorkspace
+--- PASS: TestConfinedJobWritesOnlyItsWorkspace (0.20s)
+=== RUN   TestConfinedJobCannotTouchTheWorkRoot
+--- PASS: TestConfinedJobCannotTouchTheWorkRoot (0.11s)
+=== RUN   TestConfinedSessionProcess
+2026/12/12 16:01:06 sandbox: session ses-confine opened (wall 600 s, idle 300 s)
+2026/12/12 16:01:06 sandbox: session ses-confine started p1
+2026/12/12 16:01:06 sandbox: session ses-confine started p2
+2026/12/12 16:01:06 sandbox: session ses-confine closed (closed, 2 processes)
+--- PASS: TestConfinedSessionProcess (0.08s)
+=== RUN   TestConfineHelperFailsClosed
+p2psandbox: confinement helper: bad arguments
+p2psandbox: confinement helper: bad arguments
+p2psandbox: confinement helper: bad arguments
+p2psandbox: confinement helper: bad arguments
+--- PASS: TestConfineHelperFailsClosed (0.03s)
+=== RUN   TestShmIsEmptiedAfterEachJob
+--- PASS: TestShmIsEmptiedAfterEachJob (0.07s)
+=== RUN   TestRunCanariesDetectsListener
+--- PASS: TestRunCanariesDetectsListener (0.03s)
+=== RUN   TestParseLabSpec
+--- PASS: TestParseLabSpec (0.00s)
+=== RUN   TestCheckLabJob
+--- PASS: TestCheckLabJob (0.00s)
+=== RUN   TestRunLabAttestation
+--- PASS: TestRunLabAttestation (0.00s)
+=== RUN   TestRunLabCanaryFailure
+--- PASS: TestRunLabCanaryFailure (0.00s)
+=== RUN   TestParseCanaryPorts
+--- PASS: TestParseCanaryPorts (0.00s)
+=== RUN   TestNativeProbePasses
+    native_linux_test.go:46: needs P2P_SANDBOX_TEST_NATIVEBOX and a non-root user
+--- SKIP: TestNativeProbePasses (0.00s)
+=== RUN   TestNativeJobIsConfinedAndReaped
+    native_linux_test.go:63: P2P_SANDBOX_TEST_NATIVEBOX not set
+--- SKIP: TestNativeJobIsConfinedAndReaped (0.00s)
+=== RUN   TestParseReadRoots
+--- PASS: TestParseReadRoots (0.00s)
+=== RUN   TestNativeArgvKeepsJobAfterDoubleDash
+--- PASS: TestNativeArgvKeepsJobAfterDoubleDash (0.00s)
+=== RUN   TestParseJobArgumentSizeLimit
+--- PASS: TestParseJobArgumentSizeLimit (0.00s)
+=== RUN   TestParseJobRefusesHostileSpecs
+--- PASS: TestParseJobRefusesHostileSpecs (0.01s)
+=== RUN   TestRunnerEvidenceAndArtifact
+--- PASS: TestRunnerEvidenceAndArtifact (0.01s)
+=== RUN   TestRunnerFailureStopsAndEnvironmentIsClean
+--- PASS: TestRunnerFailureStopsAndEnvironmentIsClean (0.01s)
+=== RUN   TestRunnerTimeoutKillsProcessGroupAndCapsOutput
+--- PASS: TestRunnerTimeoutKillsProcessGroupAndCapsOutput (5.01s)
+=== RUN   TestCollectNeverFollowsSymlinks
+--- PASS: TestCollectNeverFollowsSymlinks (0.01s)
+=== RUN   TestArtifactLimits
+--- PASS: TestArtifactLimits (0.01s)
+=== RUN   TestServerVerifiesEnvelopes
+2026/12/12 16:01:11 sandbox: job run-api succeeded in 3 ms (1 steps)
+--- PASS: TestServerVerifiesEnvelopes (0.01s)
+=== RUN   TestCopyKind
+--- PASS: TestCopyKind (0.00s)
+=== RUN   TestServerAfterJobTamperStops
+2026/12/12 16:01:11 sandbox: job run-t succeeded in 1 ms (1 steps)
+--- PASS: TestServerAfterJobTamperStops (0.00s)
+=== RUN   TestServerCancel
+2026/12/12 16:01:11 sandbox: job run-long cancelled by the gateway
+2026/12/12 16:01:11 sandbox: job run-long cancelled in 12 ms (1 steps)
+2026/12/12 16:01:11 sandbox: job run-early cancelled in 0 ms (0 steps)
+2026/12/12 16:01:11 sandbox: job run-after succeeded in 1 ms (1 steps)
+--- PASS: TestServerCancel (0.02s)
+=== RUN   TestEarlyCancelBounds
+--- PASS: TestEarlyCancelBounds (0.00s)
+=== RUN   TestCheckNoNetworkSeesInterfaces
+--- PASS: TestCheckNoNetworkSeesInterfaces (0.00s)
+=== RUN   TestInputsByReference
+--- PASS: TestInputsByReference (0.01s)
+=== RUN   TestServerSuppliesInputs
+2026/12/12 16:01:11 sandbox: job run-s1 succeeded in 1 ms (1 steps)
+--- PASS: TestServerSuppliesInputs (0.00s)
+=== RUN   TestWorkspaceSnapshot
+--- PASS: TestWorkspaceSnapshot (0.00s)
+=== RUN   TestServerWorkspaceSnapshot
+2026/12/12 16:01:11 sandbox: job run-w1 succeeded in 1 ms (1 steps)
+2026/12/12 16:01:11 sandbox: job run-w4 failed in 1 ms (1 steps)
+--- PASS: TestServerWorkspaceSnapshot (0.01s)
+=== RUN   TestParseSession
+--- PASS: TestParseSession (0.00s)
+=== RUN   TestRingKeepsNewestOutput
+--- PASS: TestRingKeepsNewestOutput (0.00s)
+=== RUN   TestServerSession
+2026/12/12 16:01:11 sandbox: session ses-api opened (wall 600 s, idle 300 s)
+2026/12/12 16:01:11 sandbox: session ses-api started p1
+2026/12/12 16:01:11 sandbox: session ses-api started p2
+2026/12/12 16:01:11 sandbox: session ses-api started p3
+2026/12/12 16:01:11 sandbox: session ses-api started p4
+2026/12/12 16:01:13 sandbox: session ses-api started p5
+2026/12/12 16:01:13 sandbox: session ses-api started p6
+2026/12/12 16:01:13 sandbox: session ses-api started p7
+2026/12/12 16:01:15 sandbox: session ses-api closed (closed, 7 processes)
+2026/12/12 16:01:15 sandbox: job run-y succeeded in 1 ms (1 steps)
+--- PASS: TestServerSession (4.05s)
+=== RUN   TestSessionTimersAndCancel
+2026/12/12 16:01:15 sandbox: session ses-idle opened (wall 60 s, idle 1 s)
+2026/12/12 16:01:15 sandbox: session ses-idle started p1
+2026/12/12 16:01:16 sandbox: session ses-idle closed (idle, 1 processes)
+2026/12/12 16:01:16 sandbox: session ses-wall opened (wall 1 s, idle 60 s)
+2026/12/12 16:01:17 sandbox: session ses-wall closed (wall, 0 processes)
+2026/12/12 16:01:17 sandbox: session ses-cancel opened (wall 60 s, idle 60 s)
+2026/12/12 16:01:17 sandbox: session ses-cancel closed (cancelled, 0 processes)
+2026/12/12 16:01:17 sandbox: session ses-timeout opened (wall 60 s, idle 60 s)
+2026/12/12 16:01:17 sandbox: session ses-timeout started p1
+2026/12/12 16:01:18 sandbox: session ses-timeout closed (closed, 1 processes)
+--- PASS: TestSessionTimersAndCancel (3.03s)
+=== RUN   TestServerSessionAfterCheckStops
+2026/12/12 16:01:18 sandbox: session ses-t opened (wall 600 s, idle 300 s)
+2026/12/12 16:01:18 sandbox: session ses-t closed (closed, 0 processes)
+--- PASS: TestServerSessionAfterCheckStops (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	12.743s

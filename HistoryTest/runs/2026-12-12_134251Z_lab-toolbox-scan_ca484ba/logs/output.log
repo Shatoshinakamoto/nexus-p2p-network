@@ -1,0 +1,33 @@
+== pip-audit deploy/requirements/sandbox-lab-toolbox.txt
+Found 6 known vulnerabilities in 2 packages
+Name    Version ID              Fix Versions
+------- ------- --------------- ------------
+mcp     1.29.0  CVE-2026-59951  1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-116685 1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-116684 1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-116686 1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-115563 1.30.0,2.2.0
+wcmatch 8.5.2   CVE-2026-132276 11.2
+pip-audit exit 1
+== govulncheck -mode=binary gosec (go1.27.5)
+No vulnerabilities found.
+govulncheck exit 0
+== govulncheck -mode=binary gitleaks (go1.27.5)
+=== Symbol Results ===
+
+Vulnerability #1: GO-2025-4020
+    DoS risk due to unrestricted RAR dictionary sizes in
+    github.com/nwaples/rardecode
+  More info: https://pkg.go.dev/vuln/GO-2025-4020
+  Module: github.com/nwaples/rardecode/v2
+    Found in: github.com/nwaples/rardecode/v2@v2.1.0
+    Fixed in: github.com/nwaples/rardecode/v2@v2.2.0
+    Vulnerable symbols found:
+      #1: rardecode.getOptions
+      #2: rardecode.packedFileReader.newArchiveFileFrom
+
+Your code is affected by 1 vulnerability from 1 module.
+This scan found no other vulnerabilities in packages you import or modules you
+require.
+Use '-show verbose' for more details.
+govulncheck exit 3

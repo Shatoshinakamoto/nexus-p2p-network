@@ -67,6 +67,17 @@ sequenceDiagram
   normal pending credit: it waits out the hold and a strike against that node voids it. `bonus` in `/v1/usage` is
   the all-time amount granted, and it does not count as served work. Example: 7,500 small + 2,500 top-tier tokens
   and 10 tool calls, at 10 %, give 213, 625 and 162 tokens.
+* **NEXUS-saved tokens (opt-in, `GATEWAY_CREDITS_NEXUS_SAVED`, default off; owner decision 2026-12-12).** A NEXUS
+  node packs a long prompt before the model reads it, so it reports fewer `prompt_eval_count` tokens and earns less
+  than an ordinary node for the same request, although the packing is the useful work. With the option on, the
+  prompt tokens it reports as saved (`nexus_tokens.saved` in its answer, the same number the usage page and
+  `GET /v1/usage` show as `nexus_tokens_saved`) are credited too, in the same pending entry as the served tokens.
+  Bounds (`nexusSavedCredit` in `credits.go`): only a NEXUS node (`model_engine` `nexus-proxy`) or a native `nexus/`
+  model counts; saved is at most the gateway's own estimate of the request's prompt plus 64; and prompt tokens plus
+  saved tokens stay under the same ceiling as before (twice the estimate plus 64). So turning it on never lets one
+  request earn more than the most it could already earn. `nexus_saved` in `/v1/usage` is the all-time amount
+  credited this way; it does not count as served work. Example: a 400-token prompt packed to 120 (saved 280) and a
+  100-token answer earns 120 + 100 = 220 with the option off and 220 + 280 = 500 with it on.
 
 ## 3. How it is secure
 
@@ -81,6 +92,7 @@ sequenceDiagram
 | One key reads another's earnings | a key sees only its own credits; admins see all | CWE-359 |
 | A node keeps working after the terms changed | an approval under another terms version does not count; the node is unrouted at its next sync | NIST AC-3 |
 | A node farms the solved-run bonus | "solved" is only the gateway-validated `is_error` of a test result plus a completed run; the pool is at most 50 % of tokens the run already earned within the usual bounds; grants wait out the hold and a strike voids them; per-run tallies are bounded (64 parties, 4,096 runs, 48 h) | CWE-345, CWE-20, CWE-770, CWE-190 |
+| A node claims huge savings to earn credits (opt-in NEXUS-saved credit) | off by default; only NEXUS nodes or native `nexus/` models; saved must be a whole number no larger than the reported original; capped at the request's own prompt estimate plus 64 and by the existing prompt ceiling, so the option never raises what one request can earn; held and voidable like all credit | CWE-20, CWE-345, NIST CM-7 |
 | Approval audit | approvals log the admin key id, contributor key id and terms version (no tokens or prompts) | NIST AU-2, CWE-532 |
 
 No money moves, so there is no payment data and no payout path to attack.
@@ -110,6 +122,7 @@ export GATEWAY_CONTRIBUTOR_TERMS_VERSION=2026-11 # optional
 | `GATEWAY_CREDITS` | bool | `false` | true words | Turns the ledger and credits on. Needs reputation and approval; refused with Redis. |
 | `GATEWAY_CREDITS_HOLD_DAYS` | number | `7` | 0.01 to 90 | How long served tokens wait before they can be spent. Longer gives checks more time to catch a bad node. |
 | `GATEWAY_CREDITS_FILE` | path | empty (memory only) | a writable path | Owner-only ledger file, saved by the maintenance loop. Needs `GATEWAY_CREDITS`. Not with `GATEWAY_REDIS_URL`. |
+| `GATEWAY_CREDITS_NEXUS_SAVED` | bool | `false` | `1`, `true`, `yes`, `on` (any case); anything else is off | Also credit prompt tokens a NEXUS node saved by packing, within the bounds in section 2. Needs `GATEWAY_CREDITS`. Secure value: `false` unless you want to reward packing; the bounds keep the per-request ceiling unchanged either way. |
 | `GATEWAY_CONTRIBUTOR_TERMS_VERSION` | string | empty (off) | 1 to 32 of `A-Z a-z 0-9 . _ -` | Terms version approvals must record. Needs approval. |
 
 Approval body fields (admin only): `contributor_key` (optional, id of an existing non-admin key) and `terms_version`
@@ -118,7 +131,8 @@ Approval body fields (admin only): `contributor_key` (optional, id of an existin
 ### Ledger file (`GATEWAY_CREDITS_FILE`)
 
 JSON, version 1: `{"version": 1, "records": {"<key id>": {"months": {...}, "pending": [{"node", "tokens", "at"}],
-"balance", "earned", "spent", "voided", "charged": {...}}}}`. Written by the gateway only; do not edit it by hand
+"balance", "earned", "spent", "voided", "bonus", "nexus_saved", "charged": {...}}}}` (`bonus` and `nexus_saved` are
+left out while 0). Written by the gateway only; do not edit it by hand
 (an invalid value stops start-up). Back it up with the approvals file. Who may change it: nobody but the gateway.
 
 ## 5. Dependencies
@@ -136,6 +150,9 @@ None new: Go standard library only.
   account's key is used and the admin cannot name another (built 2026-12-12, [contributor-accounts.md](contributor-accounts.md)).
 * A deleted contributor key keeps its ledger record; it can no longer spend it.
 * Trusted and private nodes' credits are not voided by checks (they have none).
+* NEXUS-saved credit: the saved number is the node's own report (bounded, not proven). Within the bounds a NEXUS node
+  can over-claim up to the prompt ceiling, which an ordinary node could already do with `prompt_eval_count`; the
+  holding period and checks apply as for all credit.
 * Solved-run bonus: the 21 : 63 : 16 split comes from a model, not from measured runs. A project whose tests are
   trivial makes "solved" cheap. Raise the bonus only after reviewing a month of runs (P11-8 test plan in arena
   chapter 09). Only tools nodes reached through the attach channel (`runHostTool`) are counted. Calls run in the
@@ -152,6 +169,8 @@ None new: Go standard library only.
 | Approve returns `terms_version must be the contributor terms in force` | missing or old version | send the current `GATEWAY_CONTRIBUTOR_TERMS_VERSION` |
 | A node gets no work after a restart | `terms_outdated` in the node list | approve it again with the new version |
 | `GATEWAY_CREDITS_SOLVED_BONUS_PCT needs GATEWAY_CREDITS=on` | bonus without credits | turn credits on, or set the bonus to 0 |
+| `GATEWAY_CREDITS_NEXUS_SAVED needs GATEWAY_CREDITS=on` | NEXUS-saved credit without credits | turn credits on, or remove the setting |
+| `nexus_saved` stays 0 with the option on | the node is not a NEXUS node (`model_engine` is not `nexus-proxy`) and the model is not `nexus/`, the node sent no valid `nexus_tokens`, its prompt count already reached the ceiling, or it has no contributor key | check the node's `model_engine` in `GET /v1/admin/nodes/attached` and the job's `nexus` field |
 | `bonus` stays 0 after runs | runs did not end completed with a passing last test, the nodes have no contributor key, or the bonus is 0 | check the run's last `run_tests` result and the approvals |
 | Credits stay pending | the holding period is not over, or a strike voided them (`voided` grows) | wait; check the node's `reputation` in `GET /v1/status` |
 
@@ -159,6 +178,11 @@ None new: Go standard library only.
 
 * Cloud sanity: `go test ./internal/gateway/` (`credits_test.go`), and `-race` on the credit, approval and enrollment
   tests.
+* NEXUS-saved credit (2026-12-12, cloud): whole gateway module 21 of 21 packages
+  ([HistoryTest/runs/2026-12-12_181952Z_gateway_2f15e83](../../HistoryTest/runs/2026-12-12_181952Z_gateway_2f15e83/RUN.md))
+  and the credit tests under `-race`, 20 of 20
+  ([HistoryTest/runs/2026-12-12_182259Z_gateway-race_2f15e83](../../HistoryTest/runs/2026-12-12_182259Z_gateway-race_2f15e83/RUN.md));
+  `credits_nexus_saved_test.go`.
 * PC, Windows: [HistoryTest/runs/2026-11-23_080511Z_reach-gateway_4a6d41d](../../HistoryTest/runs/2026-11-23_080511Z_reach-gateway_4a6d41d/RUN.md): the whole gateway package passed and the selected tests 23 of 23, all 7 credits and terms
   tests included. (The run's verdict is fail only because of reach harness failures on reserved Windows UDP ports,
   unrelated to this feature.)

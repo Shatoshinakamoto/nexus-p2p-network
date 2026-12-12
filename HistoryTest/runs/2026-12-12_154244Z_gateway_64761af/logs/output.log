@@ -1,0 +1,17 @@
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	0.049s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	0.008s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	1.305s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	0.064s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	0.148s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	0.022s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	173.237s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	0.003s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	0.005s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	0.816s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	0.170s

@@ -1,0 +1,14 @@
+src/unit17.c: In function ‘unit17’:
+src/unit17.c:2:16: error: ‘y’ undeclared (first use in this function)
+    2 |     return x + y;
+      |                ^
+src/unit17.c:2:16: note: each undeclared identifier is reported only once for each function it appears in
+src/unit17.c:3:1: warning: control reaches end of non-void function [-Wreturn-type]
+    3 | }
+      | ^
+make: *** [Makefile:9: obj/unit17.o] Error 1
+src/unit23.c: In function ‘unit23’:
+src/unit23.c:2:9: warning: unused variable ‘unused’ [-Wunused-variable]
+    2 |     int unused = 3;
+      |         ^~~~~~
+make: Target 'all' not remade because of errors.

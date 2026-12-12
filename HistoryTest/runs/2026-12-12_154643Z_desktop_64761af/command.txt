@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Desktop/app`, as an argument list (no shell)
+bash -c set -euo pipefail; npx tsc --noEmit; npm test; npm run build; node tests/ui-smoke.mjs /tmp/uishots-ht

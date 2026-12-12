@@ -67,10 +67,13 @@ func nexusReceiptOf(v any) Map {
 	return out
 }
 
-// nexusMonth is one key's NEXUS savings in the current month.
+// nexusMonth is one key's tokens-saved ledger in the current month: NEXUS packing (Saved of Original prompt tokens,
+// as the node reported them) and, since B4 (2026-12-12), ToolBytes: bytes of tool output the gateway's own
+// tool-output reducers kept out of the key's agent runs (tool_output_reducers.go, usage_summary.go).
 type nexusMonth struct {
 	Period          string
 	Saved, Original float64
+	ToolBytes       int64
 }
 
 // noteNexus records the NEXUS ledger and receipt of a served answer on its job and adds the savings to the key's
@@ -116,12 +119,20 @@ func (g *Gateway) noteNexus(j *job, n *Node, body, m Map) {
 	s.Original += t["original"].(float64)
 }
 
-// nexusUsage adds the key's NEXUS savings of this month to a usage report (only when there are any).
+// nexusUsage adds the key's savings of this month to a usage report (only the parts that have any): NEXUS packing,
+// and the tool-output reducers' bytes with their token estimate (B4, usage_summary.go).
 func (g *Gateway) nexusUsage(keyID string, r Map) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	if s := g.nexusSaved[keyID]; s != nil && s.Period == MonthKey() {
+	s := g.nexusSaved[keyID]
+	if s == nil || s.Period != MonthKey() {
+		return
+	}
+	if s.Saved > 0 || s.Original > 0 {
 		r["nexus_tokens_saved"], r["nexus_tokens_original"] = s.Saved, s.Original
+	}
+	if s.ToolBytes > 0 {
+		r["tool_output_bytes_saved"], r["tool_output_tokens_saved_est"] = s.ToolBytes, toolSavedTokens(s.ToolBytes)
 	}
 }
 

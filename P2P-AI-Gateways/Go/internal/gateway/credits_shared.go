@@ -74,7 +74,7 @@ func validRecord(r *contribRecord) bool {
 	if r == nil {
 		return false
 	}
-	ok := r.Balance >= 0 && r.Earned >= 0 && r.Spent >= 0 && r.Voided >= 0 && r.Bonus >= 0 &&
+	ok := r.Balance >= 0 && r.Earned >= 0 && r.Spent >= 0 && r.Voided >= 0 && r.Bonus >= 0 && r.NexusSaved >= 0 &&
 		len(r.Pending) <= maxPendingCredits && len(r.Months) <= 12 && len(r.Charged) <= maxChargedMonths
 	for _, p := range r.Pending {
 		ok = ok && p.Tokens >= 0 && len(p.Node) <= 64

@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Go`, as an argument list (no shell)
+env PATH=/tmp/toolbox-bin:/usr/local/go/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/ht-home GOTOOLCHAIN=auto go test ./internal/lab/ -count=1 -v

@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -118,6 +119,10 @@ type Config struct {
 	// agent run that ends completed with its last test result passing adds a bonus of this percent of the model
 	// tokens it used, split over the small-model, top-tier and tools-node contributors that worked on it.
 	CreditsSolvedBonusPct float64
+	// CreditsNexusSaved (GATEWAY_CREDITS_NEXUS_SAVED, default false; owner decision 2026-12-12, opt-in) also credits
+	// prompt tokens a NEXUS node reports it saved by packing the prompt, like served tokens, capped by the request's
+	// own size so the most one request can earn does not rise (credits.go nexusSavedCredit). Needs GATEWAY_CREDITS.
+	CreditsNexusSaved bool
 	// Contributor accounts (contributor_accounts.go, PRC-B-31; docs/features/contributor-accounts.md):
 	// ContributorAccounts (GATEWAY_CONTRIBUTOR_ACCOUNTS, default "off") is off|on|require: "on" lets people who signed
 	// in with an account (MFA-only scope "contribute") bind node keys to it, and a bound node's credits go to that
@@ -505,6 +510,24 @@ type Config struct {
 	OfflineLabPublic    bool
 	OfflineLabMaxWallS  int
 	OfflineLabPerKeyDay int
+	// OfflineLabApprovable (GATEWAY_OFFLINE_LAB_APPROVABLE, default empty = none; "all" or tool ids, B5 part 2
+	// 2026-12-12) is which lab catalogue tools that need a per-run approval (dynamic tools, password audit) a caller
+	// may approve in POST /v1/labs `approve_tools`. Empty refuses every approval (deny by default, NIST AC-6).
+	OfflineLabApprovable []string
+	// OfflineLabRequireApproval (GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL, default empty; tool ids, 2026-12-12) makes
+	// lab catalogue tools that normally run without approval (rea, checksec, the scanners) need a per-run approval
+	// on this gateway. It only adds gates: a catalogue per-run tool stays per-run whatever this says. A tool listed
+	// here also has to be in OfflineLabApprovable, or no caller can approve it and it never runs.
+	OfflineLabRequireApproval []string
+	// APIDialects (GATEWAY_API_DIALECTS, default "anthropic,responses"; "none" = off) lists the extra client dialects
+	// served on the chat path (api_dialects.go): anthropic = POST /v1/messages (+ /count_tokens), responses =
+	// POST /v1/responses. Same auth, rate limits and caps as /v1/chat/completions; a dialect not listed is 404.
+	APIDialects []string
+	// ToolOutputReducers (GATEWAY_TOOL_OUTPUT_REDUCERS, default off; "all" or a list of go_test, pytest,
+	// git_status, build_log, dedup) shortens what run_tests, run_command, run_python and git_status hand back to the
+	// model in agent runs (tool_output_reducers.go): passing-test, progress and repeated lines go, every error and
+	// failure line stays (a fail-safe sends the original when one would be lost). Changes only what the model reads.
+	ToolOutputReducers []string
 	// NetTools (GATEWAY_NET_TOOLS: "off" default, "admin" or "all") turns on the internet tools
 	// (net_tools.go, docs/features/web-fetch.md): web_fetch asks an approved node's web runner for
 	// one public page. "admin" = admin keys only, "all" = every key. Needs GATEWAY_NODE_LISTEN and
@@ -924,7 +947,7 @@ func DefaultConfig() Config {
 		UploadOwnerQuotaBytes: 10 << 30, UploadStagingQuotaBytes: 20 << 30, UploadMaxOpenSessions: 8,
 		ExportTTLSec: 604800, ExportMaxFiles: 1000,
 		Exec: "off", RunMaxRequestBytes: 12 << 20, RunMaxResultBytes: 24 << 20, RunMaxConcurrent: 4, RunProbe: "on",
-		OfflineLab: "off", OfflineLabEngines: []string{"native"}, OfflineLabMaxWallS: 1800, OfflineLabPerKeyDay: 10,
+		OfflineLab: "off", OfflineLabEngines: []string{"native"}, APIDialects: []string{apiAnthropic, apiResponses}, OfflineLabMaxWallS: 1800, OfflineLabPerKeyDay: 10,
 		NetTools: "off", NetMaxTextBytes: 64 << 10,
 		ModelIdleTTLSec: 900, NodeQuarantineSec: 30, NodeAckTimeoutSec: 5, JobFailoverMaxMoves: 1, KVCacheRatio: 0.025, DefaultContextTokens: 4096,
 		NodeTrust: "trusted", DefaultMinTrust: "trusted",
@@ -1199,6 +1222,11 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.CreditsHoldDays = num("CREDITS_HOLD_DAYS", c.CreditsHoldDays)
 	c.CreditsFile = g("CREDITS_FILE", "")
 	c.CreditsSolvedBonusPct = num("CREDITS_SOLVED_BONUS_PCT", c.CreditsSolvedBonusPct)
+	// SECURITY: NEXUS-saved tokens earn nothing unless set to a true word (fail closed; owner decision 2026-12-12).
+	switch strings.ToLower(g("CREDITS_NEXUS_SAVED", "false")) {
+	case "1", "true", "yes", "on":
+		c.CreditsNexusSaved = true
+	}
 	// SECURITY: read verbatim and allow-listed in Validate (CWE-20).
 	c.ContributorTermsVersion = g("CONTRIBUTOR_TERMS_VERSION", "")
 	// SECURITY: exact allow-list in Validate; anything else is an error, never "on" (CWE-20).
@@ -1403,12 +1431,22 @@ func parseEnv(get func(string) string) (Config, error) {
 	if v := splitList(g("OFFLINE_LAB_ENGINES", "")); len(v) > 0 {
 		c.OfflineLabEngines = v
 	}
+	if v := splitList(strings.ToLower(g("API_DIALECTS", ""))); len(v) > 0 {
+		c.APIDialects = v
+	}
+	c.ToolOutputReducers = parseToolReducers(g("TOOL_OUTPUT_REDUCERS", "off"))
 	switch strings.ToLower(g("OFFLINE_LAB_PUBLIC", "false")) {
 	case "1", "true", "yes", "on":
 		c.OfflineLabPublic = true
 	}
 	c.OfflineLabMaxWallS = int(num("OFFLINE_LAB_MAX_WALL_S", float64(c.OfflineLabMaxWallS)))
 	c.OfflineLabPerKeyDay = int(num("OFFLINE_LAB_PER_KEY_DAY", float64(c.OfflineLabPerKeyDay)))
+	// SECURITY: read as a list, allow-listed in Validate (labToolIDRe or "all"); empty approves nothing (CWE-20).
+	c.OfflineLabApprovable = splitList(strings.ToLower(g("OFFLINE_LAB_APPROVABLE", "")))
+	// SECURITY: tool ids only (no "all"), allow-listed in Validate; sorted so the signed job and the attestation
+	// compare exactly (CWE-20, NIST AU-10).
+	c.OfflineLabRequireApproval = splitList(strings.ToLower(g("OFFLINE_LAB_REQUIRE_APPROVAL", "")))
+	sort.Strings(c.OfflineLabRequireApproval)
 	c.NetTools = strings.ToLower(strings.TrimSpace(g("NET_TOOLS", c.NetTools)))
 	c.NetAllowedHosts = splitList(g("NET_ALLOWED_HOSTS", ""))
 	c.NetMaxTextBytes = int(num("NET_MAX_TEXT_BYTES", float64(c.NetMaxTextBytes)))
@@ -1800,6 +1838,8 @@ func (c *Config) validateRules() error {
 		return errors.New("GATEWAY_CREDITS_SOLVED_BONUS_PCT must be 0..50")
 	case c.CreditsSolvedBonusPct > 0 && !c.Credits:
 		return errors.New("GATEWAY_CREDITS_SOLVED_BONUS_PCT needs GATEWAY_CREDITS=on")
+	case c.CreditsNexusSaved && !c.Credits:
+		return errors.New("GATEWAY_CREDITS_NEXUS_SAVED needs GATEWAY_CREDITS=on")
 	// SECURITY: credits reward only audited work from nodes an admin approved for a named contributor (design 5).
 	case c.Credits && (!c.Reputation || !c.NodeRequireApproval):
 		return errors.New("GATEWAY_CREDITS needs GATEWAY_REPUTATION=on and GATEWAY_NODE_REQUIRE_APPROVAL=true")
@@ -2049,6 +2089,12 @@ func (c *Config) validateRules() error {
 		return err
 	}
 	if err := validRunConfig(c); err != nil {
+		return err
+	}
+	if err := validDialectConfig(c); err != nil {
+		return err
+	}
+	if err := validToolReducerConfig(c); err != nil {
 		return err
 	}
 	if err := validNetConfig(c); err != nil {

@@ -1979,10 +1979,17 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_133829Z_gateway_e7ca9e2,2026-12-12T13:38:29Z,gateway,e7ca9e2,,cloud container,pass,11,0,5,Go gateway suite: G5 workspace versions
 2026-12-12_133847Z_gateway_c6873cf,2026-12-12T13:38:47Z,gateway,c6873cf,,cloud container,fail,0,1,0,PRC-B-39 session revocation + revocation feed: gateway module vet and full tests
 2026-12-12_134105Z_node-go_e7ca9e2,2026-12-12T13:41:05Z,node-go,e7ca9e2,,cloud container,pass,23,0,7,Go node suite: G3 readings in /status
+2026-12-12_134111Z_lab-catalog_ca484ba,2026-12-12T13:41:11Z,lab-catalog,ca484ba,claude/project-thread-iq0mie,cloud container,pass,21,0,0,internal/lab unit tests with the toolbox's real tools on PATH
+2026-12-12_134152Z_offline-lab_ca484ba,2026-12-12T13:41:52Z,offline-lab,ca484ba,claude/project-thread-iq0mie,cloud container,pass,,,,"offline lab e2e with no network: catalogue, plan, scan with 6 toolbox tools, redaction, fail-closed guard"
 2026-12-12_134201Z_gateway_7497182,2026-12-12T13:42:01Z,gateway,7497182,,cloud container,pass,10,0,4,PRC-B-39 rerun after the sid test fix: gateway module vet and full tests
+2026-12-12_134233Z_offline-lab-main_b74b3d0,2026-12-12T13:42:33Z,offline-lab-main,b74b3d0,main,cloud container,fail,,,,baseline: the new e2e checks against main before the fix (expected to fail)
+2026-12-12_134251Z_lab-toolbox-scan_ca484ba,2026-12-12T13:42:51Z,lab-toolbox-scan,ca484ba,claude/project-thread-iq0mie,cloud container,partial,,,,"toolbox dependency scans: pip-audit (Python lock) and govulncheck (gosec, gitleaks)"
 2026-12-12_134438Z_gateway-race_7497182,2026-12-12T13:44:38Z,gateway-race,7497182,,cloud container,pass,2,0,0,PRC-B-39 race detector on accounts + feed/session tests
 2026-12-12_134635Z_p2p-runner_64d722e,2026-12-12T13:46:35Z,p2p-runner,64d722e,,cloud container,invalid,62,0,0,"INVALID (Ran on uncommitted working-tree changes (commit 64d722e lacks the tested --backend code); re-recorded at the commit that adds it.): p2p.py --backend gpu compose override (docker faked), PRC-A"
 2026-12-12_134800Z_gateway_21aeec0,2026-12-12T13:48:00Z,gateway,21aeec0,,cloud container,pass,11,0,6,PRC-B-39 after merging main: gateway module vet and full tests
+2026-12-12_134812Z_lab-catalog_25eb672,2026-12-12T13:48:12Z,lab-catalog,25eb672,claude/project-thread-iq0mie,cloud container,pass,21,0,0,"offline lab: tool catalogue, selector, runner health checks, redaction (go test ./internal/lab/) with real tools on PATH"
+2026-12-12_134830Z_offline-lab_25eb672,2026-12-12T13:48:30Z,offline-lab,25eb672,claude/project-thread-iq0mie,cloud container,pass,,,,offline lab e2e with no network (unshare -rn) and all six toolbox tools required
+2026-12-12_134850Z_lab-toolbox-scan_25eb672,2026-12-12T13:48:50Z,lab-toolbox-scan,25eb672,claude/project-thread-iq0mie,cloud container,fail,,,,"toolbox dependency scans after the rardecode fix: pip-audit (Python lock) and govulncheck (gosec, gitleaks)"
 2026-12-12_134938Z_p2p-runner_9fc1930,2026-12-12T13:49:38Z,p2p-runner,9fc1930,,cloud container,pass,62,0,0,p2p.py runner incl. --backend gpu (docker faked)
 2026-12-12_134939Z_deploy_9fc1930,2026-12-12T13:49:39Z,deploy,9fc1930,,cloud container,pass,48,0,0,node entrypoint + volunteer hardware (concurrency from Ollama)
 2026-12-12_135031Z_gateway_8768397,2026-12-12T13:50:31Z,gateway,8768397,,user PC (Windows),pass,13,0,0,PRC-C-01 and PRC-C-04: native TLS end to end on Windows
@@ -2003,10 +2010,12 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_141236Z_gateway-caps_9654735,2026-12-12T14:12:36Z,gateway-caps,9654735,,cloud container,invalid,11,0,6,"INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Gateway caps, tier prompt check, ETA (PRC-F-35, F-38, G-06, G-08)"
 2026-12-12_141343Z_contributor-e2e_aa93421,2026-12-12T14:13:43Z,contributor-e2e,aa93421,,cloud container,pass,,,,"Desktop contributor path with real account service, gateway and p2pnode"
 2026-12-12_141400Z_gateway_aa93421,2026-12-12T14:14:00Z,gateway,aa93421,,cloud container,pass,24,0,0,Gateway contributor tests incl. node-port routes
+2026-12-12_141416Z_gateway_8bb311c,2026-12-12T14:14:16Z,gateway,8bb311c,claude/project-thread-iq0mie,cloud container,pass,11,0,6,Go gateway full test suite with the Anthropic Messages and OpenAI Responses dialects
 2026-12-12_141454Z_node-go_aa93421,2026-12-12T14:14:54Z,node-go,aa93421,,cloud container,pass,3,0,0,Go node contributor action tests
 2026-12-12_141504Z_desktop-core_aa93421,2026-12-12T14:15:04Z,desktop-core,aa93421,,cloud container,pass,,,,Desktop core contributor module tests
 2026-12-12_141511Z_desktop-ui-smoke_aa93421,2026-12-12T14:15:11Z,desktop-ui-smoke,aa93421,,cloud container,pass,,,,Desktop UI smoke with contributor panel
 2026-12-12_141551Z_desktop-tauri_aa93421,2026-12-12T14:15:51Z,desktop-tauri,aa93421,,cloud container,pass,,,,Tauri shell cargo check with contributor commands
+2026-12-12_141707Z_gateway-dialects_8bb311c,2026-12-12T14:17:07Z,gateway-dialects,8bb311c,claude/project-thread-iq0mie,cloud container,pass,1,0,0,Gateway dialect conformance with the official anthropic 2.20.0 and openai 3.68.0 Python SDKs
 2026-12-12_141714Z_gateway_3994464,2026-12-12T14:17:14Z,gateway,3994464,,cloud container,pass,11,0,6,"Go gateway suite: caps, ETA, tier prompt check, zstd"
 2026-12-12_141817Z_gateway_08d93c5,2026-12-12T14:18:17Z,gateway,08d93c5,,cloud container,pass,1,0,0,Post-merge gateway contributor + node attach tests
 2026-12-12_141953Z_node-go_a0e1f03,2026-12-12T14:19:53Z,node-go,a0e1f03,,cloud container,pass,24,0,7,"Go node suite: zcodec, pull_on_assign, job-log fields"
@@ -2016,8 +2025,20 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_142220Z_distributed-cpp-sanitizers_a0e1f03,2026-12-12T14:22:20Z,distributed-cpp-sanitizers,a0e1f03,,cloud container,pass,,,,C++ runtime ASan+UBSan ctest
 2026-12-12_142758Z_gateway_fc02f96,2026-12-12T14:27:58Z,gateway,fc02f96,,cloud container,pass,11,0,6,Go gateway full suite after merging main into batch 4
 2026-12-12_144829Z_gateway_07e2b10,2026-12-12T14:48:29Z,gateway,07e2b10,,cloud container,pass,11,0,6,Gateway running-job failover (PRC-E-26/F-06): full go test ./...
+2026-12-12_145408Z_gateway_18edd1d,2026-12-12T14:54:08Z,gateway,18edd1d,PR 725 (claude/project-thread-iq0mie),cloud container,pass,11,0,6,Go gateway full test suite with the B3 tool-output reducers
+2026-12-12_145658Z_gateway-reducers_18edd1d,2026-12-12T14:56:58Z,gateway-reducers,18edd1d,PR 725 (claude/project-thread-iq0mie),cloud container,pass,9,0,0,"Tool-output reducers: unit, agent-run and corpus gate tests"
+2026-12-12_145707Z_gateway-reducers-tokens_18edd1d,2026-12-12T14:57:07Z,gateway-reducers-tokens,18edd1d,PR 725 (claude/project-thread-iq0mie),cloud container,pass,,,,Tool-output reducer corpus counted with a real tokenizer (o200k_base)
+2026-12-12_145713Z_gateway-reducers-fuzz_18edd1d,2026-12-12T14:57:13Z,gateway-reducers-fuzz,18edd1d,PR 725 (claude/project-thread-iq0mie),cloud container,pass,1,0,0,FuzzToolReducers for 45 s
 2026-12-12_151848Z_gateway_c701fbb,2026-12-12T15:18:48Z,gateway,c701fbb,,cloud container,pass,14,0,6,"Gateway suite after R-3 steps 1-3 (sched, federation, master leaf packages, import-boundary test)"
+2026-12-12_154244Z_gateway_64761af,2026-12-12T15:42:44Z,gateway,64761af,PR 725 (claude/project-thread-iq0mie),cloud container,pass,11,0,6,Go gateway full test suite with the B4 usage summary and tokens-saved ledger
+2026-12-12_154552Z_desktop-core_64761af,2026-12-12T15:45:52Z,desktop-core,64761af,PR 725 (claude/project-thread-iq0mie),cloud container,pass,,,,Desktop core cargo test with the B4 usage and agents modules
+2026-12-12_154614Z_gateway-agent-clis_64761af,2026-12-12T15:46:14Z,gateway-agent-clis,64761af,PR 725 (claude/project-thread-iq0mie),cloud container,invalid,0,0,1,"INVALID (The recorder's --env flag only writes environment.md lines; it does not set environment variables, so P2P_AGENT_CLI_BIN was unset and TestAgentCLIsThroughGateway SKIPPED. The real CLIs did no"
+2026-12-12_154630Z_gateway-agent-clis_64761af,2026-12-12T15:46:30Z,gateway-agent-clis,64761af,PR 725 (claude/project-thread-iq0mie),cloud container,pass,1,0,0,"Real Claude Code and Codex CLI, configured by the desktop core, answer through a test gateway (re-run with variables set"
+2026-12-12_154643Z_desktop_64761af,2026-12-12T15:46:43Z,desktop,64761af,PR 725 (claude/project-thread-iq0mie),cloud container,pass,57,0,0,"Desktop app type check, unit tests, build and ui-smoke with the Usage and Coding agents pages"
 2026-12-12_155731Z_gateway_7104787,2026-12-12T15:57:31Z,gateway,7104787,,cloud container,pass,17,0,6,"gateway split: registry, api and agent leaf slices (R-3 steps 4-6)"
+2026-12-12_160104Z_labreplica_5ca5db5,2026-12-12T16:01:04Z,labreplica,5ca5db5,PR 725 (claude/project-thread-iq0mie),cloud container,pass,76,0,5,"Recorded-capture replica unit tests, CLI tests and the existing lab packages"
+2026-12-12_160118Z_labreplica-fuzz_5ca5db5,2026-12-12T16:01:18Z,labreplica-fuzz,5ca5db5,PR 725 (claude/project-thread-iq0mie),cloud container,pass,1,0,0,FuzzLoad for 60 s: any HAR input loads safely or fails cleanly
+2026-12-12_160220Z_labreplica-e2e_5ca5db5,2026-12-12T16:02:20Z,labreplica-e2e,5ca5db5,PR 725 (claude/project-thread-iq0mie),cloud container,pass,12,0,0,Real browser records a live app; the replica serves it with no network
 2026-12-12_160316Z_traceability-chaos_2ac4c7e,2026-12-12T16:03:16Z,traceability-chaos,2ac4c7e,,cloud container,invalid,22,0,0,INVALID (Recorded on uncommitted changes; re-recorded at the commit that adds the code.): audit_traceability and load-soak chaos tests
 2026-12-12_160443Z_scripts_af72936,2026-12-12T16:04:43Z,scripts,af72936,,cloud container,pass,79,0,0,"traceability audit, load-soak chaos (docker faked), p2p runner incl. dev stack"
 2026-12-12_160444Z_sched-replay_af72936,2026-12-12T16:04:44Z,sched-replay,af72936,,cloud container,pass,4,0,0,sched-replay EV-1 + import boundaries
@@ -2026,6 +2047,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_161021Z_sched-replay_68a752d,2026-12-12T16:10:21Z,sched-replay,68a752d,,cloud container,pass,6,0,0,sched-replay EV-1..EV-4 + import boundaries
 2026-12-12_181504Z_node-go_8d253de,2026-12-12T18:15:04Z,node-go,8d253de,,cloud container,pass,24,0,7,Go node suite incl. TLS refusal log lines (PC finding)
 2026-12-12_181815Z_scripts_6ae68ec,2026-12-12T18:18:15Z,scripts,6ae68ec,,cloud container,pass,27,0,0,DCO check tests + local CI config tests + traceability --check
+2026-12-12_181952Z_gateway_2f15e83,2026-12-12T18:19:52Z,gateway,2f15e83,PR 725,cloud container,pass,21,0,0,Gateway package after NEXUS-saved credits opt-in
+2026-12-12_182259Z_gateway-race_2f15e83,2026-12-12T18:22:59Z,gateway-race,2f15e83,PR 725,cloud container,pass,20,0,0,Credits tests under the race detector (NEXUS-saved opt-in)
 2026-12-12_182616Z_embodied-hands_b823fc3,2026-12-12T18:26:16Z,embodied-hands,b823fc3,,cloud container,pass,32,0,0,"Remote hands relay + provider helper (EMB-43, ENW-2, ENW-6, EMB-47): full gateway suite + node packages"
 2026-12-12_183420Z_scripts_45796d6,2026-12-12T18:34:20Z,scripts,45796d6,,cloud container,pass,82,0,0,p2p.py rootless Podman cgroup pre-check + e2e_check syntax
 2026-12-12_183422Z_gateway_45796d6,2026-12-12T18:34:22Z,gateway,45796d6,,cloud container,pass,21,0,6,Gateway go test ./... after cap estimate template overhead
@@ -2039,7 +2062,17 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_191158Z_embodied-trust_fcbc1cf,2026-12-12T19:11:58Z,embodied-trust,fcbc1cf,,cloud container,pass,105,0,0,ENW-13/5/15 trust signals: gateway full suite + node packages
 2026-12-12_191214Z_gateway_1a77907,2026-12-12T19:12:14Z,gateway,1a77907,,cloud container,pass,,,,admin_replicas_e2e.py with one shared node key per deployment
 2026-12-12_191249Z_gateway_72e270e,2026-12-12T19:12:49Z,gateway,72e270e,,user PC (Windows),pass,15,0,,PC-RS-4: replica crash mid-chat with GATEWAY_NODE_SESSIONS=failover (owner's PC)
+2026-12-12_192358Z_lab-b5_4dcc5c6,2026-12-12T19:23:58Z,lab-b5,4dcc5c6,PR 725,cloud container,pass,92,0,5,"Lab B5 part 2: approvals, HAR passive checks, replica target, WhatWeb/REA/Hadolint (unit + real tools)"
+2026-12-12_192420Z_gateway_4dcc5c6,2026-12-12T19:24:20Z,gateway,4dcc5c6,PR 725,cloud container,pass,1600,0,14,"Gateway: /v1/labs approve_tools, GATEWAY_OFFLINE_LAB_APPROVABLE, attested approvals (whole package)"
 2026-12-12_192638Z_gateway_d0a64ea,2026-12-12T19:26:38Z,gateway,d0a64ea,,cloud container,pass,21,0,6,Refused bodies drained up to the listener cap: whole gateway module
+2026-12-12_192734Z_lab-b5_b0ab465,2026-12-12T19:27:34Z,lab-b5,b0ab465,PR 725,cloud container,pass,92,0,5,Lab B5 part 2 after the REA rule-id fix (unit + real WhatWeb/Hadolint/REA)
 2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1,2026-12-12T19:27:53Z,embodied-v2-consensus-body,213e3e1,,cloud container,pass,118,0,0,"Pack v2 reader + commons checks, consensus (ENW-3/EMB-45), owner bodies (ENW-9); full gateway suite"
+2026-12-12_192807Z_lab-toolbox-scan_b0ab465,2026-12-12T19:28:07Z,lab-toolbox-scan,b0ab465,PR 725,cloud container,pass,,,,"Toolbox additions: Dockerfile pins, REA lock install + npm audit, licence review (npm), cross-OS builds"
 2026-12-12_192943Z_gateway_785f745,2026-12-12T19:29:43Z,gateway,785f745,,user PC (Windows),partial,,,,"PC pass at 785f7454: rejected POSTs, relayed credits, shared-credit spend, replica e2e, PC-RS-2"
 2026-12-12_193250Z_gateway_8928ae0,2026-12-12T19:32:50Z,gateway,8928ae0,,cloud container,pass,73,0,6,Gateway Go + desktop core/app checks after Windows local-ci fixes
+2026-12-12_193339Z_merge-check_90f7683,2026-12-12T19:33:39Z,merge-check,90f7683,PR 725,cloud container,pass,1731,0,19,PR 725 after merging main f223af3b: gateway package + nodes lab/sandbox/labattest
+2026-12-12_193753Z_trial-merge-720_90f7683,2026-12-12T19:37:53Z,trial-merge-720,90f7683,"PR 725 + PR 720 (trial merge, not pushed)",cloud container,pass,125,0,5,"Trial merge of PR 720 head 80c43c2a into PR 725 (90f76833): code conflicts resolved, lab packages pass"
+2026-12-12_193955Z_desktop_bd833cc,2026-12-12T19:39:55Z,desktop,bd833cc,PR 725,cloud container,pass,63,0,0,Desktop app: tsc --noEmit and unit tests after the LocalBoards checkbox fix
+2026-12-12_195103Z_lab-require-approval_881746c,2026-12-12T19:51:03Z,lab-require-approval,881746c,PR 725,cloud container,pass,96,0,5,"Lab: operator-required per-run approval (nodes: lab selector, runner, attestation, replica)"
+2026-12-12_195116Z_gateway_881746c,2026-12-12T19:51:16Z,gateway,881746c,PR 725,cloud container,pass,1642,0,14,Gateway package after GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL
+2026-12-12_195554Z_merge-check_848eb73,2026-12-12T19:55:54Z,merge-check,848eb73,PR 725,cloud container,pass,1738,0,19,"After merging main 5db63ea6 (incl. PR 727): nodes lab packages, gateway package, desktop check+tests"

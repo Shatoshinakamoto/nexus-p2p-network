@@ -1,0 +1,2 @@
+# run in a folder outside the repository, as an argument list (no shell)
+python3 -I scripts/offline_lab_e2e.py

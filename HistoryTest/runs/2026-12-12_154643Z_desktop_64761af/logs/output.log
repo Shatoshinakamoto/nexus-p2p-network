@@ -1,0 +1,655 @@
+
+> p2p-ai-desktop@0.1.0 test
+> node --test tests/model.test.ts tests/view.test.ts tests/licence-detect.test.ts tests/licence-profiles.test.ts tests/usage.test.ts
+
+TAP version 13
+# Subtest: licence texts are identified by stable phrases, fail closed otherwise
+ok 1 - licence texts are identified by stable phrases, fail closed otherwise
+  ---
+  duration_ms: 1.275082
+  type: 'test'
+  ...
+# Subtest: every registry id has a fingerprint
+ok 2 - every registry id has a fingerprint
+  ---
+  duration_ms: 0.251711
+  type: 'test'
+  ...
+# Subtest: manifests resolve through the registry; expressions stay unknown
+ok 3 - manifests resolve through the registry; expressions stay unknown
+  ---
+  duration_ms: 1.520466
+  type: 'test'
+  ...
+# Subtest: disagreeing files are a conflict and suggest nothing
+ok 4 - disagreeing files are a conflict and suggest nothing
+  ---
+  duration_ms: 0.521891
+  type: 'test'
+  ...
+# Subtest: paths are reduced to base names and unrelated files are ignored
+ok 5 - paths are reduced to base names and unrelated files are ignored
+  ---
+  duration_ms: 0.446034
+  type: 'test'
+  ...
+# Subtest: suggestions never pre-tick use-restricted or NC terms for a permissive project
+ok 6 - suggestions never pre-tick use-restricted or NC terms for a permissive project
+  ---
+  duration_ms: 0.345682
+  type: 'test'
+  ...
+# Subtest: oversized text is truncated, not parsed whole
+ok 7 - oversized text is truncated, not parsed whole
+  ---
+  duration_ms: 1.183511
+  type: 'test'
+  ...
+# Subtest: safe keys
+ok 8 - safe keys
+  ---
+  duration_ms: 1.189428
+  type: 'test'
+  ...
+# Subtest: a profile round-trips with its detected project licence
+ok 9 - a profile round-trips with its detected project licence
+  ---
+  duration_ms: 1.440602
+  type: 'test'
+  ...
+# Subtest: corrupt and planted records fail closed
+ok 10 - corrupt and planted records fail closed
+  ---
+  duration_ms: 0.592377
+  type: 'test'
+  ...
+# Subtest: evidence is bounded and cleaned
+ok 11 - evidence is bounded and cleaned
+  ---
+  duration_ms: 0.475085
+  type: 'test'
+  ...
+# Subtest: profile list holds only safe names, sorted and bounded
+ok 12 - profile list holds only safe names, sorted and bounded
+  ---
+  duration_ms: 0.675225
+  type: 'test'
+  ...
+# Subtest: storage errors never throw
+ok 13 - storage errors never throw
+  ---
+  duration_ms: 0.303954
+  type: 'test'
+  ...
+# Subtest: another schema is refused
+ok 14 - another schema is refused
+  ---
+  duration_ms: 1.990961
+  type: 'test'
+  ...
+# Subtest: layout shows only the role's options, without the role switch
+ok 15 - layout shows only the role's options, without the role switch
+  ---
+  duration_ms: 3.0184
+  type: 'test'
+  ...
+# Subtest: a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+ok 16 - a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+  ---
+  duration_ms: 0.256227
+  type: 'test'
+  ...
+# Subtest: requires switches options off and toRequest drops them
+ok 17 - requires switches options off and toRequest drops them
+  ---
+  duration_ms: 1.239817
+  type: 'test'
+  ...
+# Subtest: hidden, default and unknown values never reach the request
+ok 18 - hidden, default and unknown values never reach the request
+  ---
+  duration_ms: 0.32231
+  type: 'test'
+  ...
+# Subtest: opens options must be confirmed
+ok 19 - opens options must be confirmed
+  ---
+  duration_ms: 0.443003
+  type: 'test'
+  ...
+# Subtest: form input becomes the option's type
+ok 20 - form input becomes the option's type
+  ---
+  duration_ms: 0.243405
+  type: 'test'
+  ...
+# Subtest: API key cap box: empty is the default, only whole numbers pass
+ok 21 - API key cap box: empty is the default, only whole numbers pass
+  ---
+  duration_ms: 0.497096
+  type: 'test'
+  ...
+# Subtest: live setup log keeps only the newest lines
+ok 22 - live setup log keeps only the newest lines
+  ---
+  duration_ms: 0.412079
+  type: 'test'
+  ...
+# Subtest: host line says what is missing
+ok 23 - host line says what is missing
+  ---
+  duration_ms: 0.610387
+  type: 'test'
+  ...
+# Subtest: Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+ok 24 - Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+  ---
+  duration_ms: 0.538571
+  type: 'test'
+  ...
+# Subtest: ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+ok 25 - ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+  ---
+  duration_ms: 0.497987
+  type: 'test'
+  ...
+# Subtest: ADR-037: the master switch is off by default (opt in) and warns while off
+ok 26 - ADR-037: the master switch is off by default (opt in) and warns while off
+  ---
+  duration_ms: 0.428422
+  type: 'test'
+  ...
+# Subtest: a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+ok 27 - a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+  ---
+  duration_ms: 0.370948
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: the container engine sits right after the role, in every role
+ok 28 - ADR-037 P2: the container engine sits right after the role, in every role
+  ---
+  duration_ms: 0.502678
+  type: 'test'
+  ...
+# Subtest: ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+ok 29 - ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+  ---
+  duration_ms: 0.34424
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+ok 30 - ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+  ---
+  duration_ms: 0.538529
+  type: 'test'
+  ...
+# Subtest: ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+ok 31 - ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+  ---
+  duration_ms: 2.195163
+  type: 'test'
+  ...
+# Subtest: a big PC meets the baseline and the Windows VM
+ok 32 - a big PC meets the baseline and the Windows VM
+  ---
+  duration_ms: 0.522318
+  type: 'test'
+  ...
+# Subtest: unknown facts block nothing
+ok 33 - unknown facts block nothing
+  ---
+  duration_ms: 0.5752
+  type: 'test'
+  ...
+# Subtest: Docker cannot run on Windows without virtualization, and the reason is named
+ok 34 - Docker cannot run on Windows without virtualization, and the reason is named
+  ---
+  duration_ms: 0.253424
+  type: 'test'
+  ...
+# Subtest: the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+ok 35 - the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+  ---
+  duration_ms: 0.430698
+  type: 'test'
+  ...
+# Subtest: choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+ok 36 - choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+  ---
+  duration_ms: 0.506041
+  type: 'test'
+  ...
+# Subtest: unified memory counts three quarters of the main memory as GPU memory
+ok 37 - unified memory counts three quarters of the main memory as GPU memory
+  ---
+  duration_ms: 0.238249
+  type: 'test'
+  ...
+# Subtest: fitToHardware puts unrunnable values back and toRequest drops them
+ok 38 - fitToHardware puts unrunnable values back and toRequest drops them
+  ---
+  duration_ms: 0.946808
+  type: 'test'
+  ...
+# Subtest: Show anyway: with no gating facts nothing is dropped or put back
+ok 39 - Show anyway: with no gating facts nothing is dropped or put back
+  ---
+  duration_ms: 0.178301
+  type: 'test'
+  ...
+# Subtest: safe numbers: negatives, NaN and infinity become 0
+ok 40 - safe numbers: negatives, NaN and infinity become 0
+  ---
+  duration_ms: 1.132448
+  type: 'test'
+  ...
+# Subtest: levels split active days by quartiles; days with no tokens are level 0
+ok 41 - levels split active days by quartiles; days with no tokens are level 0
+  ---
+  duration_ms: 1.038144
+  type: 'test'
+  ...
+# Subtest: the calendar puts each UTC day in its week column and weekday row
+ok 42 - the calendar puts each UTC day in its week column and weekday row
+  ---
+  duration_ms: 0.825463
+  type: 'test'
+  ...
+# Subtest: a full year fits in at most 54 columns and month labels never sit in adjacent columns
+ok 43 - a full year fits in at most 54 columns and month labels never sit in adjacent columns
+  ---
+  duration_ms: 8.986013
+  type: 'test'
+  ...
+# Subtest: rows out of order, repeated, or not on a day boundary are dropped
+ok 44 - rows out of order, repeated, or not on a day boundary are dropped
+  ---
+  duration_ms: 0.39504
+  type: 'test'
+  ...
+# Subtest: the drawing stops at 54 columns even for a longer answer
+ok 45 - the drawing stops at 54 columns even for a longer answer
+  ---
+  duration_ms: 1.286597
+  type: 'test'
+  ...
+# Subtest: shares and dates
+ok 46 - shares and dates
+  ---
+  duration_ms: 0.563537
+  type: 'test'
+  ...
+# Subtest: the per-month table sums tokens, requests and active days by UTC month
+ok 47 - the per-month table sums tokens, requests and active days by UTC month
+  ---
+  duration_ms: 0.516615
+  type: 'test'
+  ...
+# Subtest: the Usage page is a built gateway page, hidden from a node-only computer
+ok 48 - the Usage page is a built gateway page, hidden from a node-only computer
+  ---
+  duration_ms: 0.384945
+  type: 'test'
+  ...
+# Subtest: a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+ok 49 - a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+  ---
+  duration_ms: 1.462312
+  type: 'test'
+  ...
+# Subtest: the Connectivity page is built and offered in every role (ADR-026 phase 5)
+ok 50 - the Connectivity page is built and offered in every role (ADR-026 phase 5)
+  ---
+  duration_ms: 0.285207
+  type: 'test'
+  ...
+# Subtest: theme preference is allow-listed
+ok 51 - theme preference is allow-listed
+  ---
+  duration_ms: 0.100439
+  type: 'test'
+  ...
+# Subtest: container tone follows state and health
+ok 52 - container tone follows state and health
+  ---
+  duration_ms: 0.095405
+  type: 'test'
+  ...
+# Subtest: durations and compact numbers read well
+ok 53 - durations and compact numbers read well
+  ---
+  duration_ms: 0.23022
+  type: 'test'
+  ...
+# Subtest: the log filter is a plain, case-insensitive substring test with a line cap
+ok 54 - the log filter is a plain, case-insensitive substring test with a line cap
+  ---
+  duration_ms: 0.69464
+  type: 'test'
+  ...
+# Subtest: the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+ok 55 - the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+  ---
+  duration_ms: 0.184673
+  type: 'test'
+  ...
+# Subtest: the Coding agents page is offered in every role (B4 agents matrix)
+ok 56 - the Coding agents page is offered in every role (B4 agents matrix)
+  ---
+  duration_ms: 0.082258
+  type: 'test'
+  ...
+# Subtest: agent context window: digits only, 8192..2000000 (CWE-20)
+ok 57 - agent context window: digits only, 8192..2000000 (CWE-20)
+  ---
+  duration_ms: 0.367357
+  type: 'test'
+  ...
+1..57
+# tests 57
+# suites 0
+# pass 57
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 280.928079
+
+> p2p-ai-desktop@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2109 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.84 kB │ gzip:   0.51 kB
+dist/assets/index-CIGNHzoM.css   26.22 kB │ gzip:   6.12 kB
+dist/assets/index-lm3KeulG.js   532.05 kB │ gzip: 157.43 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-tooltip/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-tooltip/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-visually-hidden/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-visually-hidden/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-focus-scope/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-focus-scope/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-presence/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-presence/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-primitive/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-primitive/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-portal/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-portal/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-popper/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-popper/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-arrow/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-arrow/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/context.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/context.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/Icon.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/Icon.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+✓ built in 563ms
+[0.1 s] pass light: opens on Setup with the host line
+[0.0 s] pass light: the header shows the P2P-AI logo, loaded same-origin under the CSP
+[0.0 s] pass light: the window writes the carried setup files and opens them
+[0.2 s] pass light: Open loads the options list and draws the groups
+[31.9 s] pass light: an option that opens something asks twice; Cancel stops Show command
+[0.4 s] pass light: STUN servers: public by default; Your own takes the TandemForge template, Clear empties it (ADR-037 P1)
+[0.1 s] pass light: STUN servers: Use P2P-AI-Stuns fills the field from the master's verified list (ADR-032 phase 5)
+[0.2 s] pass light: master gateway sharing is off by default and the note shows what that costs (ADR-037 P1)
+[0.2 s] pass light: Select all ticks the Windows VM and its toolkits; unticking the VM switches them off again
+[1.6 s] pass light: Set up streams the live log and shows the result
+[0.0 s] pass light: Start streams Docker's lines into the live log (R2)
+[0.3 s] pass light: Sign-ins and keys: values listed, secrets masked until Show, Copy, never-shown keys (2026-11-17)
+[0.1 s] pass light: Status with nothing running says so
+[0.1 s] pass light: role Node shows Join and hides the gateway pages
+[0.2 s] pass light: Node: Models shows served, loaded and in-memory models; hostile names stay text (R3)
+[0.2 s] pass light: Node: Models shows the split model; Start asks first, then Stop (split sessions)
+[0.2 s] pass light: Node: Activity lists commands with outcomes, filters, keeps hostile text as text (R3)
+[0.3 s] pass light: Node: Security runs the isolation check, lists outgoing requests and refused commands (R3)
+[0.2 s] pass light: Node: Network shows the gateway link, joined state and certificate check; no gateway map (R6)
+[0.2 s] pass light: Node: Files and history lists copies and a day-grouped timeline; filter; hostile paths stay text (R4)
+[0.4 s] pass light: Gateway: join file, nodes with confirm, hostile name as text
+[0.1 s] pass light: Gateway: Task boards list and one board, read-only; board text stays text (NR-11)
+[0.4 s] pass light: Load a model on nodes asks first, then shows each target (admin port step 2)
+[0.3 s] pass light: API keys: bad cap refused, make, delete with confirm
+[0.3 s] pass light: API keys: Edit limits asks before public, then saves cap and trust (R2)
+[0.3 s] pass light: Gateway overview, live jobs and audit log render; hostile text stays text (R2)
+[0.2 s] pass light: Usage: month tiles, cached not measured, year heatmap, top models, tokens saved; hostile key stays text (B4)
+[0.7 s] pass light: Coding agents: key is write-only, bad context refused, Save writes one agent, Remove asks first; hostile file name stays text (B4)
+[0.5 s] pass light: Rebalance and node Drain ask first, then call the gateway (R2b)
+[0.2 s] pass light: Toolkit calls and Model catalog render; hostile tool name stays text (R2)
+[0.9 s] pass light: Why this node?, Agent runs, Missions, Federation, Experimental and Gateway settings render; hostile text stays text (R2)
+[0.9 s] pass light: Federation changes ask first: approve, move, cluster, token file, leave (admin port step 3)
+[0.8 s] pass light: Missions and Experimental controls ask first: pause, resume, stop, dossier, both switches (admin port step 4)
+[0.1 s] pass light: Gateway: Activity points to Live jobs and the Audit log and asks no node
+[0.1 s] pass light: Gateway: Security points to the Audit log and asks no node
+[0.1 s] pass light: Gateway: Network map shows hub, this gateway, member gateways and nodes; hostile names stay text (R6)
+[0.1 s] pass light: Gateway: Files and history asks no node and points to Toolkit calls
+[1.0 s] pass light: Containers and logs: table, log filter, script text stays text (R2)
+[0.5 s] pass light: Connectivity: agent state, NAT check opt-in public STUN, address hidden until Show (phase 5)
+[0.9 s] pass light: Account: sign in, profile as text, own password, sessions, gateway value and check, sign out (ADR-030 A3)
+[0.1 s] pass light: Home and Settings render (no planned pages are left)
+[0.0 s] pass light: no CSP violations, page errors or remote requests
+[0.1 s] pass dark: opens on Setup with the host line
+[0.0 s] pass dark: the header shows the P2P-AI logo, loaded same-origin under the CSP
+[0.0 s] pass dark: the window writes the carried setup files and opens them
+[0.2 s] pass dark: Open loads the options list and draws the groups
+[31.9 s] pass dark: an option that opens something asks twice; Cancel stops Show command
+[0.2 s] pass dark: STUN servers: public by default; Your own takes the TandemForge template, Clear empties it (ADR-037 P1)
+[0.1 s] pass dark: STUN servers: Use P2P-AI-Stuns fills the field from the master's verified list (ADR-032 phase 5)
+[0.0 s] pass dark: master gateway sharing is off by default and the note shows what that costs (ADR-037 P1)
+[0.2 s] pass dark: Select all ticks the Windows VM and its toolkits; unticking the VM switches them off again
+[1.6 s] pass dark: Set up streams the live log and shows the result
+[0.1 s] pass dark: Start streams Docker's lines into the live log (R2)
+[0.2 s] pass dark: Sign-ins and keys: values listed, secrets masked until Show, Copy, never-shown keys (2026-11-17)
+[0.0 s] pass dark: Status with nothing running says so
+[0.1 s] pass dark: role Node shows Join and hides the gateway pages
+[0.1 s] pass dark: Node: Models shows served, loaded and in-memory models; hostile names stay text (R3)
+[0.2 s] pass dark: Node: Models shows the split model; Start asks first, then Stop (split sessions)
+[0.1 s] pass dark: Node: Activity lists commands with outcomes, filters, keeps hostile text as text (R3)
+[0.2 s] pass dark: Node: Security runs the isolation check, lists outgoing requests and refused commands (R3)
+[0.1 s] pass dark: Node: Network shows the gateway link, joined state and certificate check; no gateway map (R6)
+[0.2 s] pass dark: Node: Files and history lists copies and a day-grouped timeline; filter; hostile paths stay text (R4)
+[0.4 s] pass dark: Gateway: join file, nodes with confirm, hostile name as text
+[0.1 s] pass dark: Gateway: Task boards list and one board, read-only; board text stays text (NR-11)
+[0.4 s] pass dark: Load a model on nodes asks first, then shows each target (admin port step 2)
+[0.3 s] pass dark: API keys: bad cap refused, make, delete with confirm
+[0.3 s] pass dark: API keys: Edit limits asks before public, then saves cap and trust (R2)
+[0.3 s] pass dark: Gateway overview, live jobs and audit log render; hostile text stays text (R2)
+[0.2 s] pass dark: Usage: month tiles, cached not measured, year heatmap, top models, tokens saved; hostile key stays text (B4)
+[0.6 s] pass dark: Coding agents: key is write-only, bad context refused, Save writes one agent, Remove asks first; hostile file name stays text (B4)
+[0.4 s] pass dark: Rebalance and node Drain ask first, then call the gateway (R2b)
+[0.1 s] pass dark: Toolkit calls and Model catalog render; hostile tool name stays text (R2)
+[0.7 s] pass dark: Why this node?, Agent runs, Missions, Federation, Experimental and Gateway settings render; hostile text stays text (R2)
+[0.9 s] pass dark: Federation changes ask first: approve, move, cluster, token file, leave (admin port step 3)
+[0.9 s] pass dark: Missions and Experimental controls ask first: pause, resume, stop, dossier, both switches (admin port step 4)
+[0.1 s] pass dark: Gateway: Activity points to Live jobs and the Audit log and asks no node
+[0.1 s] pass dark: Gateway: Security points to the Audit log and asks no node
+[0.2 s] pass dark: Gateway: Network map shows hub, this gateway, member gateways and nodes; hostile names stay text (R6)
+[0.0 s] pass dark: Gateway: Files and history asks no node and points to Toolkit calls
+[1.0 s] pass dark: Containers and logs: table, log filter, script text stays text (R2)
+[0.4 s] pass dark: Connectivity: agent state, NAT check opt-in public STUN, address hidden until Show (phase 5)
+[0.7 s] pass dark: Account: sign in, profile as text, own password, sessions, gateway value and check, sign out (ADR-030 A3)
+[0.1 s] pass dark: Home and Settings render (no planned pages are left)
+[0.0 s] pass dark: no CSP violations, page errors or remote requests
+pass  light: opens on Setup with the host line
+pass  light: the header shows the P2P-AI logo, loaded same-origin under the CSP
+pass  light: the window writes the carried setup files and opens them
+pass  light: Open loads the options list and draws the groups
+pass  light: an option that opens something asks twice; Cancel stops Show command
+pass  light: STUN servers: public by default; Your own takes the TandemForge template, Clear empties it (ADR-037 P1)
+pass  light: STUN servers: Use P2P-AI-Stuns fills the field from the master's verified list (ADR-032 phase 5)
+pass  light: master gateway sharing is off by default and the note shows what that costs (ADR-037 P1)
+pass  light: Select all ticks the Windows VM and its toolkits; unticking the VM switches them off again
+pass  light: Set up streams the live log and shows the result
+pass  light: Start streams Docker's lines into the live log (R2)
+pass  light: Sign-ins and keys: values listed, secrets masked until Show, Copy, never-shown keys (2026-11-17)
+pass  light: Status with nothing running says so
+pass  light: role Node shows Join and hides the gateway pages
+pass  light: Node: Models shows served, loaded and in-memory models; hostile names stay text (R3)
+pass  light: Node: Models shows the split model; Start asks first, then Stop (split sessions)
+pass  light: Node: Activity lists commands with outcomes, filters, keeps hostile text as text (R3)
+pass  light: Node: Security runs the isolation check, lists outgoing requests and refused commands (R3)
+pass  light: Node: Network shows the gateway link, joined state and certificate check; no gateway map (R6)
+pass  light: Node: Files and history lists copies and a day-grouped timeline; filter; hostile paths stay text (R4)
+pass  light: Gateway: join file, nodes with confirm, hostile name as text
+pass  light: Gateway: Task boards list and one board, read-only; board text stays text (NR-11)
+pass  light: Load a model on nodes asks first, then shows each target (admin port step 2)
+pass  light: API keys: bad cap refused, make, delete with confirm
+pass  light: API keys: Edit limits asks before public, then saves cap and trust (R2)
+pass  light: Gateway overview, live jobs and audit log render; hostile text stays text (R2)
+pass  light: Usage: month tiles, cached not measured, year heatmap, top models, tokens saved; hostile key stays text (B4)
+pass  light: Coding agents: key is write-only, bad context refused, Save writes one agent, Remove asks first; hostile file name stays text (B4)
+pass  light: Rebalance and node Drain ask first, then call the gateway (R2b)
+pass  light: Toolkit calls and Model catalog render; hostile tool name stays text (R2)
+pass  light: Why this node?, Agent runs, Missions, Federation, Experimental and Gateway settings render; hostile text stays text (R2)
+pass  light: Federation changes ask first: approve, move, cluster, token file, leave (admin port step 3)
+pass  light: Missions and Experimental controls ask first: pause, resume, stop, dossier, both switches (admin port step 4)
+pass  light: Gateway: Activity points to Live jobs and the Audit log and asks no node
+pass  light: Gateway: Security points to the Audit log and asks no node
+pass  light: Gateway: Network map shows hub, this gateway, member gateways and nodes; hostile names stay text (R6)
+pass  light: Gateway: Files and history asks no node and points to Toolkit calls
+pass  light: Containers and logs: table, log filter, script text stays text (R2)
+pass  light: Connectivity: agent state, NAT check opt-in public STUN, address hidden until Show (phase 5)
+pass  light: Account: sign in, profile as text, own password, sessions, gateway value and check, sign out (ADR-030 A3)
+pass  light: Home and Settings render (no planned pages are left)
+pass  light: no CSP violations, page errors or remote requests
+pass  dark: opens on Setup with the host line
+pass  dark: the header shows the P2P-AI logo, loaded same-origin under the CSP
+pass  dark: the window writes the carried setup files and opens them
+pass  dark: Open loads the options list and draws the groups
+pass  dark: an option that opens something asks twice; Cancel stops Show command
+pass  dark: STUN servers: public by default; Your own takes the TandemForge template, Clear empties it (ADR-037 P1)
+pass  dark: STUN servers: Use P2P-AI-Stuns fills the field from the master's verified list (ADR-032 phase 5)
+pass  dark: master gateway sharing is off by default and the note shows what that costs (ADR-037 P1)
+pass  dark: Select all ticks the Windows VM and its toolkits; unticking the VM switches them off again
+pass  dark: Set up streams the live log and shows the result
+pass  dark: Start streams Docker's lines into the live log (R2)
+pass  dark: Sign-ins and keys: values listed, secrets masked until Show, Copy, never-shown keys (2026-11-17)
+pass  dark: Status with nothing running says so
+pass  dark: role Node shows Join and hides the gateway pages
+pass  dark: Node: Models shows served, loaded and in-memory models; hostile names stay text (R3)
+pass  dark: Node: Models shows the split model; Start asks first, then Stop (split sessions)
+pass  dark: Node: Activity lists commands with outcomes, filters, keeps hostile text as text (R3)
+pass  dark: Node: Security runs the isolation check, lists outgoing requests and refused commands (R3)
+pass  dark: Node: Network shows the gateway link, joined state and certificate check; no gateway map (R6)
+pass  dark: Node: Files and history lists copies and a day-grouped timeline; filter; hostile paths stay text (R4)
+pass  dark: Gateway: join file, nodes with confirm, hostile name as text
+pass  dark: Gateway: Task boards list and one board, read-only; board text stays text (NR-11)
+pass  dark: Load a model on nodes asks first, then shows each target (admin port step 2)
+pass  dark: API keys: bad cap refused, make, delete with confirm
+pass  dark: API keys: Edit limits asks before public, then saves cap and trust (R2)
+pass  dark: Gateway overview, live jobs and audit log render; hostile text stays text (R2)
+pass  dark: Usage: month tiles, cached not measured, year heatmap, top models, tokens saved; hostile key stays text (B4)
+pass  dark: Coding agents: key is write-only, bad context refused, Save writes one agent, Remove asks first; hostile file name stays text (B4)
+pass  dark: Rebalance and node Drain ask first, then call the gateway (R2b)
+pass  dark: Toolkit calls and Model catalog render; hostile tool name stays text (R2)
+pass  dark: Why this node?, Agent runs, Missions, Federation, Experimental and Gateway settings render; hostile text stays text (R2)
+pass  dark: Federation changes ask first: approve, move, cluster, token file, leave (admin port step 3)
+pass  dark: Missions and Experimental controls ask first: pause, resume, stop, dossier, both switches (admin port step 4)
+pass  dark: Gateway: Activity points to Live jobs and the Audit log and asks no node
+pass  dark: Gateway: Security points to the Audit log and asks no node
+pass  dark: Gateway: Network map shows hub, this gateway, member gateways and nodes; hostile names stay text (R6)
+pass  dark: Gateway: Files and history asks no node and points to Toolkit calls
+pass  dark: Containers and logs: table, log filter, script text stays text (R2)
+pass  dark: Connectivity: agent state, NAT check opt-in public STUN, address hidden until Show (phase 5)
+pass  dark: Account: sign in, profile as text, own password, sessions, gateway value and check, sign out (ADR-030 A3)
+pass  dark: Home and Settings render (no planned pages are left)
+pass  dark: no CSP violations, page errors or remote requests
+
+84 passed, 0 failed

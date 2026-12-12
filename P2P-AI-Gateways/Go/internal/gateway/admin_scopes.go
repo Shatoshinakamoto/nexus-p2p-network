@@ -46,7 +46,7 @@ func (f FabricConfig) adminScopesOn() bool { return f.AdminScopes == "on" }
 
 // observeGETPaths are the exact read-only routes an observe key may GET.
 var observeGETPaths = map[string]bool{
-	"/v1/status": true, "/v1/admin/usage": true, "/v1/admin/usage/history": true, "/v1/admin/audit": true,
+	"/v1/status": true, "/v1/admin/usage": true, "/v1/admin/usage/history": true, "/v1/admin/usage/summary": true, "/v1/admin/audit": true,
 	"/v1/admin/jobs": true, "/v1/admin/nodes/attached": true, "/v1/admin/nodes/state": true,
 	"/v1/admin/scheduler/explain": true, "/v1/admin/fit": true, "/v1/admin/reach/stats": true, "/v1/admin/engine/shadow": true,
 	"/v1/admin/fabric/boards": true, "/v1/admin/routing/profiles": true, "/v1/admin/models/catalog": true,

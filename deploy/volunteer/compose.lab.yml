@@ -36,10 +36,15 @@ services:
   # The lab runner. Same container settings as compose.yml's `sandbox`; the image, the lab mode, the lab key, the
   # engines, the canary ports and the model-broker socket differ.
   lab-sandbox:
+    # The default image carries the built-in rules and gosec. For the catalogue's static toolbox (semgrep with the
+    # project's own rules, bandit, gosec + Go, gitleaks, flawfinder, shellcheck, checksec) set both
+    #   P2P_LAB_DOCKERFILE=deploy/Dockerfile.sandbox.lab-toolbox-debian13
+    #   P2P_LAB_IMAGE=p2p-ai/sandbox:lab-toolbox-debian13
+    # in .env (larger image; same hardening; docs/features/offline-security-lab.md, "Tool selection").
     image: ${P2P_LAB_IMAGE:-p2p-ai/sandbox:lab-debian12}
     build:
       context: ../..
-      dockerfile: deploy/Dockerfile.sandbox.lab-debian12
+      dockerfile: ${P2P_LAB_DOCKERFILE:-deploy/Dockerfile.sandbox.lab-debian12}
     profiles: [offline-lab]
     depends_on:
       # Own gateway: its public key must exist before the runner reads it.

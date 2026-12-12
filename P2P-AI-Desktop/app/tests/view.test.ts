@@ -8,7 +8,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bytesText, compact, containerTone, duration, filterLines, pagesFor, readThemePref, resolvePage } from "../src/view.ts";
+import { agentContext, bytesText, compact, containerTone, duration, effortLabel, filterLines, pagesFor, readThemePref, resolvePage } from "../src/view.ts";
 
 test("a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway", () => {
   const node = pagesFor("node").map((p) => p.id);
@@ -74,4 +74,20 @@ test("the Account page (ADR-030 A3) is built and offered in every role, in the b
     assert.ok(a && a.built && a.bottom && !a.gatewayOnly, role);
   }
   assert.equal(resolvePage("node", "account"), "account");
+});
+
+test("the Coding agents page is offered in every role (B4 agents matrix)", () => {
+  for (const role of ["node", "both", "gateway"] as const) {
+    const c = pagesFor(role).find((p) => p.id === "coding");
+    assert.ok(c && c.built && !c.gatewayOnly, role);
+  }
+});
+
+test("agent context window: digits only, 8192..2000000 (CWE-20)", () => {
+  assert.equal(agentContext("131072"), 131072);
+  assert.equal(agentContext(" 8192 "), 8192);
+  assert.equal(agentContext("2000000"), 2000000);
+  for (const bad of ["", "8191", "2000001", "-9000", "1e6", "131072.5", "0x20000", "12345678", "<b>1</b>"]) assert.equal(agentContext(bad), null, bad);
+  assert.equal(effortLabel("off"), "Off (no thinking)");
+  assert.equal(effortLabel("<i>x</i>"), "<i>x</i>"); // unknown values pass through as text, React renders them as text
 });

@@ -260,6 +260,17 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/tandemforge-accounts-e2e.md](commands/tandemforge-accounts-e2e.md) | `scripts/tandemforge_accounts_e2e.mjs`: TandemForge signs in with a real account service through its UI and reaches a real gateway with the account token (23 checks) |
 | [commands/hub-accounts-e2e.md](commands/hub-accounts-e2e.md) | `scripts/hub_accounts_e2e.py`: a federation hub announces its account service to a member and passes revocations on (13 checks) |
 | [commands/p2psandbox.md](commands/p2psandbox.md) | `p2psandbox`: the sandbox runner; every flag, variable, socket route and exit code |
+| [features/offline-security-lab.md](features/offline-security-lab.md) | Offline security lab (ADR-063, EXPERIMENTAL): no-network pentests of your own code; section 2.1 is the tool catalogue, profiler and explained tool selection (2026-12-12) |
+| [features/offline-security-lab-design.md](features/offline-security-lab-design.md) | Offline security lab design and ADR-063 decisions L1-L7 |
+| [commands/p2plab.md](commands/p2plab.md) | `p2plab`: the lab driver; `scan`, `plan`, `catalog` and `replica` modes, every variable, how tools are chosen and run, redaction, exit codes |
+| [commands/dialect-sdk-check.md](commands/dialect-sdk-check.md) | Conformance check of the gateway's Anthropic Messages and OpenAI Responses dialects with the official Python SDKs (development only) |
+| [commands/tool-reducer-bench.md](commands/tool-reducer-bench.md) | Capture the tool-output reducer corpus from real tool runs and count its tokens with a real tokenizer (keep-or-drop gate, development only) |
+| [commands/offline-lab-e2e.md](commands/offline-lab-e2e.md) | `scripts/offline_lab_e2e.py`: end-to-end check of the lab engine (report files, redaction, tool plan, `--offline` no-network run, `--require-tools`) and the fail-closed runner guard |
+| [commands/lab-replica-e2e.md](commands/lab-replica-e2e.md) | `scripts/lab_replica_e2e.py`: records a live local app with a real browser, then replays it with `p2plab replica` in a no-network namespace (cookie redacted, CSP kept, 404 for the rest) (B5) |
+| [files/pentest-tools-catalog.md](files/pentest-tools-catalog.md) | The lab tool catalogue JSON: every field, vocabulary and validation rule, all 30 entries with why and when they were added |
+| [files/lab-rea-lockfile.md](files/lab-rea-lockfile.md) | The REA (rea-agents 7.1.0) npm lock of the lab toolbox image: how its hashes cover the bundled packages, why optional packages are left out, advisories checked |
+| [files/lab-semgrep-rules.md](files/lab-semgrep-rules.md) | The lab's own Apache-2.0 semgrep rule pack (14 rules) and why Semgrep Registry rules are not bundled |
+| [files/lab-toolbox-requirements.md](files/lab-toolbox-requirements.md) | Pins of the lab toolbox image: semgrep/bandit hash lock, gosec/gitleaks Go tools module, advisories checked and accepted |
 | [commands/volunteer-setup.md](commands/volunteer-setup.md) | `deploy/volunteer/setup.sh`: one-command setup of the all-in-one volunteer stack, every option and exit code |
 | [commands/volunteer-setup-ps1.md](commands/volunteer-setup-ps1.md) | `deploy/volunteer/setup.ps1`: run the volunteer setup from PowerShell (finds Git Bash, passes options to `setup.sh`) |
 | [commands/isolation-probe.md](commands/isolation-probe.md) | `deploy/volunteer/isolation_probe.py`: proves from inside a container that its network reaches no LAN, router, host or metadata address |
@@ -284,6 +295,11 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/onboarding.md](features/onboarding.md) | Web app: the Getting started page for new accounts and its progress API |
 | [features/support-page.md](features/support-page.md) | Web app: the public "Support the network" page for compute contributors |
 | [features/health-endpoints.md](features/health-endpoints.md) | Web app: `/api/health` liveness versus `/api/health/inference` readiness |
+| [features/gateway-api-dialects.md](features/gateway-api-dialects.md) | Go gateway: Anthropic Messages (`/v1/messages`) and OpenAI Responses (`/v1/responses`) on the chat path, for Claude Code, Codex CLI and the vendor SDKs (EXPERIMENTAL) |
+| [features/tool-output-reducers.md](features/tool-output-reducers.md) | Go gateway, agent runs: opt-in reducers that shorten exec tool output for the model (go test, pytest, git status, build logs, repeats) and keep every failure line |
+| [features/usage-page.md](features/usage-page.md) | Desktop app + Go gateway: the Usage page (month tokens over every key, a year heatmap, top models) and the tokens-saved ledger, `GET /v1/admin/usage/summary` (B4) |
+| [features/coding-agents.md](features/coding-agents.md) | Desktop app: the Coding agents page that points Claude Code and Codex CLI at a P2P-AI gateway with their own settings files and an owner-only key file (B4) |
+| [features/recorded-capture-replica.md](features/recorded-capture-replica.md) | Offline lab: a HAR recording of the person's own web app served on loopback from memory (`internal/labreplica`, `p2plab replica`), credentials dropped, one origin only; in lab scans the built-in passive web checks and the target of approved dynamic tools (B5) |
 | [features/gateway-api-routes.md](features/gateway-api-routes.md) | Go gateway: live per-key model catalog and allow-lists, `/v1/completions`, embeddings, `/api/show`, `/api/ps`, admin `/api/pull` |
 | [features/gateway-admin-gui.md](features/gateway-admin-gui.md) | Go gateway: `/admin` operator GUI (cluster map, live jobs, node approvals, config wizard with presets) and its admin API |
 | [features/ci-security-scanning.md](features/ci-security-scanning.md) | CI gitleaks, trivy image and config scans, SHA-pinned Actions and scanners |

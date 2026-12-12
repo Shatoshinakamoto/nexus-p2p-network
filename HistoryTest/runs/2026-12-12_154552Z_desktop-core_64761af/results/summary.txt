@@ -1,0 +1,11 @@
+id: 2026-12-12_154552Z_desktop-core_64761af
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 10.6
+commit: 64761af9e97696c5ba2b51ecdd91f5659102d998
+machine: cloud

@@ -1,0 +1,107 @@
+
+running 80 tests
+test tests::t00 ... ok
+test tests::t02 ... ok
+test tests::t01 ... ok
+test tests::t04 ... ok
+test tests::t03 ... ok
+test tests::t06 ... ok
+test tests::t05 ... ok
+test tests::t07 ... ok
+test tests::t08 ... ok
+test tests::t09 ... ok
+test tests::t10 ... ok
+test tests::t12 ... ok
+test tests::t13 ... ok
+test tests::t11 ... FAILED
+test tests::t14 ... ok
+test tests::t15 ... ok
+test tests::t16 ... ok
+test tests::t17 ... ok
+test tests::t18 ... ok
+test tests::t19 ... ok
+test tests::t20 ... ok
+test tests::t21 ... ok
+test tests::t22 ... ok
+test tests::t23 ... ok
+test tests::t24 ... ok
+test tests::t25 ... ok
+test tests::t26 ... ok
+test tests::t27 ... FAILED
+test tests::t28 ... ok
+test tests::t30 ... ok
+test tests::t29 ... ok
+test tests::t31 ... ok
+test tests::t32 ... ok
+test tests::t33 ... ok
+test tests::t34 ... ok
+test tests::t35 ... ok
+test tests::t36 ... ok
+test tests::t37 ... ok
+test tests::t38 ... ok
+test tests::t39 ... ok
+test tests::t40 ... ok
+test tests::t41 ... ok
+test tests::t42 ... ok
+test tests::t43 ... ok
+test tests::t44 ... ok
+test tests::t45 ... ok
+test tests::t46 ... ok
+test tests::t47 ... ok
+test tests::t48 ... ok
+test tests::t49 ... ok
+test tests::t50 ... ok
+test tests::t51 ... ok
+test tests::t52 ... ok
+test tests::t53 ... ok
+test tests::t54 ... ok
+test tests::t55 ... ok
+test tests::t56 ... ok
+test tests::t57 ... ok
+test tests::t58 ... ok
+test tests::t59 ... ok
+test tests::t60 ... ok
+test tests::t61 ... ok
+test tests::t62 ... ok
+test tests::t63 ... ok
+test tests::t64 ... ok
+test tests::t65 ... ok
+test tests::t66 ... ok
+test tests::t67 ... ok
+test tests::t68 ... ok
+test tests::t70 ... ok
+test tests::t69 ... ok
+test tests::t71 ... ok
+test tests::t72 ... ok
+test tests::t73 ... ok
+test tests::t74 ... ok
+test tests::t75 ... ok
+test tests::t76 ... ok
+test tests::t77 ... ok
+test tests::t78 ... ok
+test tests::t79 ... ok
+
+failures:
+
+---- tests::t11 stdout ----
+
+thread 'tests::t11' (8045) panicked at src/lib.rs:54:9:
+assertion `left == right` failed
+  left: 12
+ right: 13
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::t27 stdout ----
+
+thread 'tests::t27' (8061) panicked at src/lib.rs:118:9:
+assertion `left == right` failed
+  left: 28
+ right: 29
+
+
+failures:
+    tests::t11
+    tests::t27
+
+test result: FAILED. 78 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

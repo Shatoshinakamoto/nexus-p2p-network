@@ -13,6 +13,7 @@
 package lab
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -23,13 +24,13 @@ import (
 )
 
 const (
-	maxFileBytes  = 2 << 20 // a source file larger than this is noted, not scanned
-	maxScanFiles  = 20000
+	maxFileBytes   = 2 << 20 // a source file larger than this is noted, not scanned
+	maxScanFiles   = 20000
 	defMaxFindings = 2000
 )
 
-// Finding is one result. Evidence is the matching line or tool output; Secret marks a finding
-// whose evidence must be redacted in the human report.
+// Finding is one result. Evidence is the matching line or tool output; Secret marks a finding about a
+// credential: its evidence and quoted values are removed before any report is written (redact.go).
 type Finding struct {
 	RuleID   string `json:"rule_id"`
 	Severity string `json:"severity"` // error | warning | note
@@ -39,23 +40,43 @@ type Finding struct {
 	Line     int    `json:"line"`
 	Evidence string `json:"evidence"`
 	Source   string `json:"source"` // "p2plab" or an external tool name
-	Secret   bool   `json:"-"`
+	Secret   bool   `json:"secret,omitempty"`
 }
 
 // Report is the whole result of one lab run.
 type Report struct {
-	Engine   string    `json:"engine"`
-	Target   string    `json:"target"`
-	Files    int       `json:"files_scanned"`
-	Tools    []string  `json:"tools"`
-	Findings []Finding `json:"findings"`
-	ModelNote string   `json:"model_note,omitempty"`
+	Engine    string    `json:"engine"`
+	Target    string    `json:"target"`
+	Files     int       `json:"files_scanned"`
+	Tools     []string  `json:"tools"`
+	Findings  []Finding `json:"findings"`
+	ModelNote string    `json:"model_note,omitempty"`
+	// Plan is every catalogue tool with whether it ran and why (select.go). It makes a quiet report honest:
+	// "no findings" is always read next to the list of what was and was not checked.
+	Plan *Plan `json:"tool_plan,omitempty"`
+	// ToolErrors lists tools that were selected but failed to start or run (name and a short reason only).
+	ToolErrors []string `json:"tool_errors,omitempty"`
 }
 
-// Run performs the lab for mode (only "scan" today) and writes the report.
+// Run performs the lab for mode and writes the report.
+//
+//	scan     profile the target, pick tools from the catalogue, run them, write the report (the lab job's step)
+//	plan     profile the target and print the tool plan as JSON; runs no tool (for people and the IDE)
+//	catalog  print the embedded tool catalogue as JSON
 func Run(mode string) error {
-	if mode != "scan" {
-		return fmt.Errorf("unknown mode %q (only scan)", mode)
+	switch mode {
+	case "scan", "plan", "catalog":
+	default:
+		return fmt.Errorf("unknown mode %q (scan, plan or catalog)", short(mode))
+	}
+	// SECURITY: the catalogue is validated before anything runs; a bad catalogue stops the lab (fail closed).
+	cat, err := LoadCatalog()
+	if err != nil {
+		return err
+	}
+	if mode == "catalog" {
+		_, err := os.Stdout.Write(EmbeddedCatalogJSON())
+		return err
 	}
 	ws, err := os.Getwd()
 	if err != nil {
@@ -84,24 +105,95 @@ func Run(mode string) error {
 		engine = "native"
 	}
 
-	rep := &Report{Engine: engine, Target: relOrDot(ws, target)}
+	// Profile the target and decide every catalogue tool, with a reason (select.go).
+	prof := ProfileTarget(target)
+	opt := DefaultSelectOptions()
+	// A HAR recording among the inputs gives dynamic tools a target: its replica on loopback (B5 part 2). In plan
+	// mode nothing is started; the plan says what would run against it.
+	var replica *runningReplica
+	var replicaErr string
+	if len(prof.Captures) > 0 {
+		if mode == "plan" {
+			opt.Dynamic, opt.DynamicTarget = true, "the recorded-capture replica of "+relToTarget(target, firstCapture(prof.Captures))+" on loopback"
+		} else if r, err := startReplica(firstCapture(prof.Captures)); err != nil {
+			replicaErr = "replica: " + err.Error()
+		} else {
+			replica = r
+			defer replica.stop()
+			opt.Dynamic = true
+			opt.DynamicTarget = "the recorded-capture replica of " + relToTarget(target, r.file) + " on loopback (" + r.url + ")"
+		}
+	}
+	plan := SelectTools(cat, prof, opt)
+	if mode == "plan" {
+		b, err := json.MarshalIndent(plan, "", "  ")
+		if err != nil {
+			return err
+		}
+		fmt.Println(string(b))
+		return nil
+	}
+
+	rep := &Report{Engine: engine, Target: relOrDot(ws, target), Plan: &plan}
 	files, fnd := scanTree(target, maxFindings)
 	rep.Files = files
 	rep.Findings = fnd
+	if replicaErr != "" {
+		rep.ToolErrors = append(rep.ToolErrors, replicaErr)
+	}
 
-	// External scanners, each only if on PATH; their findings add to ours (capped together).
-	for _, sc := range externalScanners() {
-		if !sc.available() {
+	// The selected external tools; their findings add to ours (capped together). A tool that fails is recorded,
+	// never fatal: the other results still stand.
+	if err := os.MkdirAll(out, 0o700); err != nil {
+		return err
+	}
+	tmp, err := scratchDir(target, out)
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	byID := map[string]CatalogEntry{}
+	for _, e := range cat.Tools {
+		byID[e.ID] = e
+	}
+	rc := runCtx{target: target, profile: prof, data: opt.DataPath, tmp: tmp}
+	if replica != nil {
+		rc.url = replica.url
+	}
+	for _, it := range plan.Items {
+		e := byID[it.ID]
+		// The built-in passive web checks run in-process over the HAR recordings (webpassive.go).
+		if it.Run && e.ID == "p2plab-web" {
+			rep.Tools = append(rep.Tools, e.ID)
+			fs, probs := passiveFromCaptures(target, prof.Captures)
+			for _, p := range probs {
+				rep.ToolErrors = append(rep.ToolErrors, e.ID+": "+p)
+			}
+			for _, f := range fs {
+				if len(rep.Findings) >= maxFindings {
+					break
+				}
+				rep.Findings = append(rep.Findings, f)
+			}
 			continue
 		}
-		rep.Tools = append(rep.Tools, sc.name)
-		for _, f := range sc.run(target) {
+		if !it.Run || e.Status != "runnable" {
+			continue
+		}
+		rep.Tools = append(rep.Tools, e.ID)
+		fs, probs := runTool(e, rc)
+		for _, p := range probs {
+			rep.ToolErrors = append(rep.ToolErrors, e.ID+": "+p)
+		}
+		for _, f := range fs {
 			if len(rep.Findings) >= maxFindings {
 				break
 			}
 			rep.Findings = append(rep.Findings, f)
 		}
 	}
+	// SECURITY: secret values and machine paths leave the findings before triage or any report (redact.go).
+	redactFindings(rep.Findings, target, tmp, ws)
 	sort.SliceStable(rep.Findings, func(i, j int) bool {
 		return sevRank(rep.Findings[i].Severity) < sevRank(rep.Findings[j].Severity)
 	})
@@ -117,14 +209,43 @@ func Run(mode string) error {
 		}
 	}
 
-	if err := os.MkdirAll(out, 0o700); err != nil {
-		return err
-	}
 	if err := writeReport(out, rep); err != nil {
 		return err
 	}
 	fmt.Printf("p2plab: %d findings over %d files; report in %s\n", len(rep.Findings), rep.Files, out)
 	return nil
+}
+
+// scratchDir makes the private directory (0700) the external tools work in: their HOME, caches and report
+// files. It is placed outside the target when it can be, so no tool scans another tool's files. In a lab job the
+// runner sets TMPDIR to a directory inside the workspace, which is the target; then the output directory is used
+// instead (it is writable on the lab's read-only root, and is the next thing collected). The directory is removed
+// when the scan ends, before the output is collected.
+func scratchDir(target, out string) (string, error) {
+	base := os.TempDir()
+	if inside(target, base) {
+		base = out
+	}
+	if inside(target, base) {
+		// Both are in the target: use TMPDIR anyway; each tool's directory exists only while it runs.
+		base = os.TempDir()
+	}
+	dir, err := os.MkdirTemp(base, ".p2plab-scratch-")
+	if err != nil {
+		return "", errors.New("no writable scratch directory (TMPDIR or P2P_LAB_OUT)")
+	}
+	return dir, nil
+}
+
+// inside reports whether p is target or below it (both made absolute first).
+func inside(target, p string) bool {
+	t, err1 := filepath.Abs(target)
+	q, err2 := filepath.Abs(p)
+	if err1 != nil || err2 != nil {
+		return true // unknown: treat as inside, the safer answer
+	}
+	r, err := filepath.Rel(t, q)
+	return err == nil && r != ".." && !strings.HasPrefix(r, "../")
 }
 
 func sevRank(s string) int {

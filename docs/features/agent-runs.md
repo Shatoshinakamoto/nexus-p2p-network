@@ -241,7 +241,7 @@ Each run has an append-only event log. Every event has the envelope of spec sect
 | `route.climbed` | `step`, `call`, `tool`, `direction` (`up` or `down`), `tier`: runs started with `X-P2P-Route: until-solved`, `until-solved-index` or `ladder-bounce` under `GATEWAY_ENGINE_ROUTING=auto` only. A test result moved the run's ladder rung; later model calls prefer that tier ([engine routing](engine-routing-and-auto-clusters.md), NR-5) |
 | `tool.approval_required` | `step`, `call`, `tool`, `approval_id`, `expires_at` (unix seconds) |
 | `tool.started` | `step`, `call`, `tool`, `approval` (`approved`, write calls only) |
-| `tool.completed` | `step`, `call`, `tool`, `is_error`, `bytes`, `too_large`; for `write_file` in runs that keep artifacts, `artifact_id` or `artifact_skipped` |
+| `tool.completed` | `step`, `call`, `tool`, `is_error`, `bytes`, `too_large`; for `write_file` in runs that keep artifacts, `artifact_id` or `artifact_skipped`; with `GATEWAY_TOOL_OUTPUT_REDUCERS`, `reduced_bytes` (tool-output bytes kept out of the conversation) and `reduce_fallback: true` when the fail-safe sent the original ([tool-output-reducers.md](tool-output-reducers.md)) |
 | `tool.failed` | `step`, `call`, `tool`, `code` (`policy_denied`, `invalid_arguments` (then also `field`, the argument at fault), `text_breaks_syntax` (the write guard refused a `write_file` text that cannot parse; nothing was written and no approval was asked), `forbidden_role`, `approval_rejected`, `approval_timeout`, `net_not_allowed`, `net_host_limit`, or the tool route's code such as `tool_in_progress`, `copy_stale`, `timeout`) |
 | `artifact.created` | `step`, `call`, `artifact_id`, `bytes`, `sha256`, `replaced` (true when it replaced the artifact of an earlier write of the same path); never the path |
 | `run.completed`, `run.failed`, `run.cancelled` | `steps`, `tool_calls`, `code` (failed only) |
@@ -543,6 +543,15 @@ tools, as before.
 same: a tool of the run that is not offered can still be called, a tool outside the run is still refused with
 `policy_denied`, and approvals, roles and budgets apply unchanged (NIST AC-3, AC-6, OWASP LLM06). Untrusted text (the
 task, the model's `suggest_tools` request) can only reorder that subset; at most 128 words are kept (CWE-770).
+
+## Shorter tool output for the model (opt-in)
+
+With `GATEWAY_TOOL_OUTPUT_REDUCERS` (default `off`), the model reads a shortened copy of what `run_tests`,
+`run_command`, `run_python` and `git_status` return. Passing-test, progress and repeated lines are dropped, and every
+error and failure line is kept; a fail-safe sends the original when one would be lost. The result gets
+`output_reduced`, and the run counts `reduced_tool_bytes` in its run object. On a corpus of real output this cut the
+tokens of those results by 56%. Details, the per-tool rules and the evidence:
+[tool-output-reducers.md](tool-output-reducers.md).
 
 ## Node affinity: keep a run's prompt cached
 

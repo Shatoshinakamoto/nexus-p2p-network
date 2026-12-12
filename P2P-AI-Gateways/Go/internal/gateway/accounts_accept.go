@@ -290,6 +290,7 @@ func accountRouteScope(method, p string) string {
 	read := method == http.MethodGet || method == http.MethodHead
 	switch {
 	case p == "/v1/chat/completions", p == "/v1/completions", p == "/v1/embeddings",
+		p == "/v1/messages", p == "/v1/messages/count_tokens", p == "/v1/responses", // B2 dialects (api_dialects.go)
 		p == "/api/chat", p == "/api/generate", p == "/api/embed", p == "/api/embeddings", p == "/api/show":
 		return "chat"
 	case read && (p == "/v1/models" || strings.HasPrefix(p, "/v1/models/") || p == "/api/tags" || p == "/api/ps" ||

@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Go`, as an argument list (no shell)
+go test -count=1 -v ./internal/labreplica/ ./cmd/p2plab/ ./internal/lab/ ./internal/sandbox/

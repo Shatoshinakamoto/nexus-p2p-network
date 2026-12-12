@@ -1,0 +1,31 @@
+
+running 40 tests
+............ 12/40
+tests::t11 --- FAILED
+.............. 27/40
+tests::t27 --- FAILED
+............
+failures:
+
+---- tests::t11 stdout ----
+
+thread 'tests::t11' (7945) panicked at src/lib.rs:54:9:
+assertion `left == right` failed
+  left: 12
+ right: 13
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::t27 stdout ----
+
+thread 'tests::t27' (7961) panicked at src/lib.rs:118:9:
+assertion `left == right` failed
+  left: 28
+ right: 29
+
+
+failures:
+    tests::t11
+    tests::t27
+
+test result: FAILED. 38 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

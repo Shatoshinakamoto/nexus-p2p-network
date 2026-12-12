@@ -1,0 +1,2 @@
+  external tools run: ['bandit', 'flawfinder', 'gitleaks', 'gosec', 'semgrep', 'shellcheck']; findings: 14; tool errors: 0
+PASS: native engine flagged eval/md5/InsecureSkipVerify, SARIF 2.1.0 ok, secret and target path absent from all three report files, tool plan present, catalog/plan modes ok, no tool errors with no network, required tools ran: semgrep,bandit,gosec,gitleaks,flawfinder,shellcheck; lab mode failed closed in a networked environment

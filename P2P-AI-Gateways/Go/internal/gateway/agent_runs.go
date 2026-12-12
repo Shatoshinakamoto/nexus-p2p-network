@@ -175,6 +175,9 @@ type agentRun struct {
 	Artifacts     []agentArtifact `json:"artifacts,omitempty"`
 	// Writes counts the write calls that succeeded (any write tool).
 	Writes int `json:"writes,omitempty"`
+	// ReducedBytes counts the tool-output bytes the reducers kept out of the model's conversation
+	// (GATEWAY_TOOL_OUTPUT_REDUCERS, tool_output_reducers.go); 0 when they are off.
+	ReducedBytes int `json:"reduced_tool_bytes,omitempty"`
 	// NetHosts are the hosts the run's owner approved for web_fetch in this run (net_tools.go; at
 	// most netMaxHostsPerRun, replaced, never changed in place). WebContent is set once a page's
 	// text is in the conversation: from then on nothing of this run is approved automatically
@@ -304,6 +307,10 @@ func (r *agentRun) view(withResult bool) Map {
 	}
 	if r.WebContent {
 		m["web_content"] = true
+	}
+	if r.ReducedBytes > 0 {
+		// Tool-output bytes the reducers kept out of the model's conversation (a count only, CWE-532).
+		m["reduced_tool_bytes"] = r.ReducedBytes
 	}
 	if r.Parent != nil {
 		m["parent"] = Map{"kind": r.Parent.Kind, "id": r.Parent.ID}

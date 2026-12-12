@@ -1,0 +1,616 @@
+{
+ "version": "2.1.0",
+ "runs": [
+  {
+   "results": [
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.go",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 58,
+         "endLine": 11,
+         "snippet": {
+          "text": "\tdb.Query(fmt.Sprintf(\"SELECT * FROM t WHERE id=%s\", id))"
+         },
+         "startColumn": 2,
+         "startLine": 11
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "SQL built with fmt.Sprintf or concatenation; use query placeholders (CWE-89)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.sql-sprintf"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.go",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 41,
+         "endLine": 12,
+         "snippet": {
+          "text": "\tdb.Exec(\"DELETE FROM t WHERE id=\" + id)"
+         },
+         "startColumn": 2,
+         "startLine": 12
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "SQL built with fmt.Sprintf or concatenation; use query placeholders (CWE-89)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.sql-sprintf"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.go",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 31,
+         "endLine": 13,
+         "snippet": {
+          "text": "\texec.Command(\"sh\", \"-c\", cmd).Run()"
+         },
+         "startColumn": 2,
+         "startLine": 13
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "exec.Command runs a shell with -c; pass the program and its arguments directly (CWE-78)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.exec-shell"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.go",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 43,
+         "endLine": 14,
+         "snippet": {
+          "text": "\t_ = &tls.Config{InsecureSkipVerify: true}"
+         },
+         "startColumn": 7,
+         "startLine": 14
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "TLS certificate verification turned off (InsecureSkipVerify) (CWE-295)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.insecure-skip-verify"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 41,
+         "endLine": 2,
+         "snippet": {
+          "text": "subprocess.run(\"ls \" + name, shell=True)"
+         },
+         "startColumn": 1,
+         "startLine": 2
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "subprocess call with shell=True runs a shell; pass a list of arguments instead (CWE-78)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.subprocess-shell-true"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 24,
+         "endLine": 3,
+         "snippet": {
+          "text": "os.system(\"rm \" + path)"
+         },
+         "startColumn": 1,
+         "startLine": 3
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "os.system / os.popen run a shell command string (CWE-78)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.os-system"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 17,
+         "endLine": 4,
+         "snippet": {
+          "text": "eval(user_input)"
+         },
+         "startColumn": 1,
+         "startLine": 4
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "eval/exec of a non-literal value runs arbitrary code (CWE-95)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.eval-exec"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 22,
+         "endLine": 5,
+         "snippet": {
+          "text": "cfg = yaml.load(text)"
+         },
+         "startColumn": 7,
+         "startLine": 5
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "yaml.load without SafeLoader can construct arbitrary objects; use yaml.safe_load (CWE-502)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.yaml-unsafe-load"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 25,
+         "endLine": 6,
+         "snippet": {
+          "text": "obj = pickle.loads(blob)"
+         },
+         "startColumn": 7,
+         "startLine": 6
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "pickle.load/loads on untrusted data runs arbitrary code (CWE-502)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.pickle-load"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 49,
+         "endLine": 7,
+         "snippet": {
+          "text": "cur.execute(\"SELECT * FROM t WHERE id=%s\" % uid)"
+         },
+         "startColumn": 1,
+         "startLine": 7
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "SQL built with string formatting or concatenation; use query parameters (CWE-89)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.sql-format"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 47,
+         "endLine": 8,
+         "snippet": {
+          "text": "cur.execute(f\"SELECT * FROM t WHERE id={uid}\")"
+         },
+         "startColumn": 1,
+         "startLine": 8
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "SQL built with string formatting or concatenation; use query parameters (CWE-89)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.sql-format"
+    },
+    {
+     "fingerprints": {
+      "matchBasedId/v1": "requires login"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "bad.py",
+         "uriBaseId": "%SRCROOT%"
+        },
+        "region": {
+         "endColumn": 32,
+         "endLine": 9,
+         "snippet": {
+          "text": "requests.get(url, verify=False)"
+         },
+         "startColumn": 1,
+         "startLine": 9
+        }
+       }
+      }
+     ],
+     "message": {
+      "text": "TLS certificate verification turned off (verify=False) (CWE-295)."
+     },
+     "properties": {},
+     "ruleId": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.requests-verify-false"
+    }
+   ],
+   "tool": {
+    "driver": {
+     "name": "Semgrep OSS",
+     "rules": [
+      {
+       "defaultConfiguration": {
+        "level": "warning"
+       },
+       "fullDescription": {
+        "text": "exec.Command runs a shell with -c; pass the program and its arguments directly (CWE-78)."
+       },
+       "help": {
+        "markdown": "exec.Command runs a shell with -c; pass the program and its arguments directly (CWE-78).",
+        "text": "exec.Command runs a shell with -c; pass the program and its arguments directly (CWE-78)."
+       },
+       "id": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.exec-shell",
+       "name": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.exec-shell",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-78: Improper Neutralization of Special Elements used in an OS Command",
+         "OWASP-A03:2021",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Semgrep Finding: home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.exec-shell"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "TLS certificate verification turned off (InsecureSkipVerify) (CWE-295)."
+       },
+       "help": {
+        "markdown": "TLS certificate verification turned off (InsecureSkipVerify) (CWE-295).",
+        "text": "TLS certificate verification turned off (InsecureSkipVerify) (CWE-295)."
+       },
+       "id": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.insecure-skip-verify",
+       "name": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.insecure-skip-verify",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-295: Improper Certificate Validation",
+         "OWASP-A02:2021",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Semgrep Finding: home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.insecure-skip-verify"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "SQL built with fmt.Sprintf or concatenation; use query placeholders (CWE-89)."
+       },
+       "help": {
+        "markdown": "SQL built with fmt.Sprintf or concatenation; use query placeholders (CWE-89).",
+        "text": "SQL built with fmt.Sprintf or concatenation; use query placeholders (CWE-89)."
+       },
+       "id": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.sql-sprintf",
+       "name": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.sql-sprintf",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-89: SQL Injection",
+         "OWASP-A03:2021",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Semgrep Finding: home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.go.sql-sprintf"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "eval/exec of a non-literal value runs arbitrary code (CWE-95)."
+       },
+       "help": {
+        "markdown": "eval/exec of a non-literal value runs arbitrary code (CWE-95).",
+        "text": "eval/exec of a non-literal value runs arbitrary code (CWE-95)."
+       },
+       "id": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.eval-exec",
+       "name": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.eval-exec",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-95: Eval Injection",
+         "OWASP-A03:2021",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Semgrep Finding: home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.eval-exec"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "os.system / os.popen run a shell command string (CWE-78)."
+       },
+       "help": {
+        "markdown": "os.system / os.popen run a shell command string (CWE-78).",
+        "text": "os.system / os.popen run a shell command string (CWE-78)."
+       },
+       "id": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.os-system",
+       "name": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.os-system",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-78: Improper Neutralization of Special Elements used in an OS Command",
+         "OWASP-A03:2021",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Semgrep Finding: home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.os-system"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "warning"
+       },
+       "fullDescription": {
+        "text": "pickle.load/loads on untrusted data runs arbitrary code (CWE-502)."
+       },
+       "help": {
+        "markdown": "pickle.load/loads on untrusted data runs arbitrary code (CWE-502).",
+        "text": "pickle.load/loads on untrusted data runs arbitrary code (CWE-502)."
+       },
+       "id": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.pickle-load",
+       "name": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.pickle-load",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-502: Deserialization of Untrusted Data",
+         "OWASP-A08:2021",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Semgrep Finding: home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.pickle-load"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "TLS certificate verification turned off (verify=False) (CWE-295)."
+       },
+       "help": {
+        "markdown": "TLS certificate verification turned off (verify=False) (CWE-295).",
+        "text": "TLS certificate verification turned off (verify=False) (CWE-295)."
+       },
+       "id": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.requests-verify-false",
+       "name": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.requests-verify-false",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-295: Improper Certificate Validation",
+         "OWASP-A02:2021",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Semgrep Finding: home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.requests-verify-false"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "SQL built with string formatting or concatenation; use query parameters (CWE-89)."
+       },
+       "help": {
+        "markdown": "SQL built with string formatting or concatenation; use query parameters (CWE-89).",
+        "text": "SQL built with string formatting or concatenation; use query parameters (CWE-89)."
+       },
+       "id": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.sql-format",
+       "name": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.sql-format",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-89: SQL Injection",
+         "OWASP-A03:2021",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Semgrep Finding: home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.sql-format"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "error"
+       },
+       "fullDescription": {
+        "text": "subprocess call with shell=True runs a shell; pass a list of arguments instead (CWE-78)."
+       },
+       "help": {
+        "markdown": "subprocess call with shell=True runs a shell; pass a list of arguments instead (CWE-78).",
+        "text": "subprocess call with shell=True runs a shell; pass a list of arguments instead (CWE-78)."
+       },
+       "id": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.subprocess-shell-true",
+       "name": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.subprocess-shell-true",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-78: Improper Neutralization of Special Elements used in an OS Command",
+         "OWASP-A03:2021",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Semgrep Finding: home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.subprocess-shell-true"
+       }
+      },
+      {
+       "defaultConfiguration": {
+        "level": "warning"
+       },
+       "fullDescription": {
+        "text": "yaml.load without SafeLoader can construct arbitrary objects; use yaml.safe_load (CWE-502)."
+       },
+       "help": {
+        "markdown": "yaml.load without SafeLoader can construct arbitrary objects; use yaml.safe_load (CWE-502).",
+        "text": "yaml.load without SafeLoader can construct arbitrary objects; use yaml.safe_load (CWE-502)."
+       },
+       "id": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.yaml-unsafe-load",
+       "name": "home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.yaml-unsafe-load",
+       "properties": {
+        "precision": "very-high",
+        "tags": [
+         "CWE-502: Deserialization of Untrusted Data",
+         "OWASP-A08:2021",
+         "security"
+        ]
+       },
+       "shortDescription": {
+        "text": "Semgrep Finding: home.user.P2P-AI.deploy.lab.semgrep-rules.p2p-lab.python.yaml-unsafe-load"
+       }
+      }
+     ],
+     "semanticVersion": "1.189.0"
+    }
+   }
+  }
+ ],
+ "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json"
+}

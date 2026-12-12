@@ -1,0 +1,177 @@
+# Offline security lab TOOLBOX runner image (ADR-063; docs/features/offline-security-lab.md, "Tool selection").
+#
+# The same lab runner as Dockerfile.sandbox.lab-debian12 (one gateway-signed `lab` job, no network at all, egress
+# canaries before and after, attested), plus the static-analysis tools of the lab tool catalogue
+# (P2P-AI-Nodes/Go/internal/lab/catalog/pentest-tools.catalog.json) so p2plab's selector can run them:
+#
+#   tool        version    licence        source in this image                     catalogue id
+#   semgrep     1.189.0    LGPL-2.1       PyPI, hash-locked (deploy/requirements/sandbox-lab-toolbox.txt); rules from
+#                                         deploy/lab/semgrep-rules only, never the Semgrep Registry   semgrep
+#   bandit      1.9.4      Apache-2.0     PyPI, hash-locked (same lock)                               bandit
+#   gosec       v2.30.0    Apache-2.0     built from source, go.sum-pinned (deploy/lab/gotools)       gosec
+#   go          1.27.5     BSD-3-Clause   the pinned golang image's toolchain (gosec type-checks with it)
+#   gitleaks    v8.30.1    MIT            built from source, go.sum-pinned (deploy/lab/gotools)       gitleaks
+#   flawfinder  Debian 13  GPL-2.0+       Debian snapshot (deploy/apt-install-pinned.sh)              flawfinder
+#   shellcheck  Debian 13  GPL-3.0+       Debian snapshot                                             shellcheck
+#   checksec    Debian 13  BSD-3-Clause   Debian snapshot (needs binutils, file)                      checksec
+#   whatweb     Debian 13  GPL-2.0+       Debian snapshot (Ruby program)                              whatweb
+#   hadolint    v2.16.1    GPL-3.0        the upstream image's static binary, digest-pinned           hadolint
+#   rea         7.1.0      MIT            npm rea-agents, hash-locked (deploy/lab/rea), no optional
+#                                         packages, install scripts never run                         rea
+#   node        22.23.5    MIT            the pinned node:22 image's binary (REA runs on it)
+#
+# Every tool runs as a separate program (never linked into project code); p2plab calls it with a fixed argv
+# from the catalogue, a fresh minimal environment and a private HOME (internal/lab/external.go). No tool in this
+# image needs the network: semgrep gets --metrics off and a local rule pack, Go gets GOPROXY=off and
+# GOTOOLCHAIN=local, REA gets no update check (env profile node-offline). The one dynamic tool here is WhatWeb at
+# aggression 1: it runs only with the owner's per-run approval (approve_tools in the lab request, signed into the
+# attestation) and only against the lab's own loopback target, the recorded-capture replica of a HAR input. Other
+# dynamic tools (nmap, sqlmap, ZAP, ...) are deliberately NOT here: they stay "planned" in the catalogue until a
+# real app runs inside the lab (NIST CM-7 least functionality). REA runs only its read-only
+# audit-release-exposure reader; its desktop capture, Frida instrumentation (an optional package, not installed)
+# and agent features are never started. trivy is not here either: its vulnerability database changes daily and
+# must be pinned before it can ship.
+#
+# Name: Debian 13 (trixie) is what python:3.13-slim is built on (docs/files/os-package-pinning.md); the older
+# lab-debian12 image is on the same base despite its name.
+#
+# Use it like the lab-debian12 image (deploy/volunteer/compose.lab.yml): set
+#   P2P_LAB_DOCKERFILE=deploy/Dockerfile.sandbox.lab-toolbox-debian13 P2P_LAB_IMAGE=p2p-ai/sandbox:lab-toolbox-debian13
+# The container MUST run with network_mode none, read-only root, cap_drop ALL, no-new-privileges, the default
+# seccomp profile, pids/memory/CPU limits and a tmpfs /work; the runner checks and fails closed otherwise.
+# Verify a build with: python3 -I scripts/offline_lab_e2e.py --offline \
+#   --require-tools semgrep,bandit,gosec,gitleaks,flawfinder,shellcheck,hadolint   (run inside the image; see the
+#   command doc). WhatWeb and REA are checked by `go test ./internal/lab/ -run TestRealB5ToolsOffline` on a
+#   machine that has them.
+
+# SECURITY: APT packages come from the Debian archive snapshot of this date, so every build installs the same
+# versions (deploy/apt-install-pinned.sh, docs/files/os-package-pinning.md; NIST CM-2, SLSA). Bump it at every
+# release (scripts/check-dockerfile-pins.py --bump-snapshot).
+ARG APT_SNAPSHOT=20261109T000000Z
+
+# The snapshot installer as a build stage, bind-mounted by RUN steps (works on Docker and on Podman with SELinux
+# enforcing). SECURITY: never copied into an image; this scratch stage holds only this one file.
+FROM scratch AS apt-installer
+COPY deploy/apt-install-pinned.sh /apt-install-pinned.sh
+
+# The Python lock as a stage too, for the same reason. SECURITY: never copied into an image.
+FROM scratch AS lab-lock
+COPY deploy/requirements/sandbox-lab-toolbox.txt /requirements.lock
+
+# Go build stage: Go 1.27.5 on Debian 13. 1.27.5 fixes standard-library advisories that govulncheck reports as
+# reachable in gosec and gitleaks when built with 1.27.4 (GO-2026-7037/7038/7039/7051/7052; checked 2026-12-12).
+# SECURITY: digest-pinned (CWE-494, SLSA; scripts/check-dockerfile-pins.py D1/D9).
+FROM docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS build
+# SECURITY: static binaries (no libc coupling), no build paths in them, go.mod/go.sum are read-only so the build
+# uses exactly the reviewed module hashes, GOSUMDB stays on for anything not yet cached, and the toolchain cannot
+# switch itself (CWE-494).
+ENV CGO_ENABLED=0 GOFLAGS="-trimpath -mod=readonly" GOTOOLCHAIN=local
+WORKDIR /src
+COPY P2P-AI-Nodes/Go/ ./nodes/
+COPY deploy/lab/gotools/ ./gotools/
+# The runner (p2psandbox) and the lab driver (p2plab) are the only project code in the image.
+RUN cd nodes \
+    && go build -ldflags="-s -w" -o /out/p2psandbox ./cmd/p2psandbox \
+    && go build -ldflags="-s -w" -o /out/p2plab ./cmd/p2plab
+# gosec and gitleaks from the pinned tools module. Both read their version from a link-time variable.
+RUN cd gotools \
+    && go build -ldflags="-s -w -X=main.Version=v2.30.0" -o /out/gosec github.com/securego/gosec/v2/cmd/gosec \
+    && go build -ldflags="-s -w -X=github.com/zricethezav/gitleaks/v8/version.Version=v8.30.1" \
+         -o /out/gitleaks github.com/zricethezav/gitleaks/v8 \
+    && /out/gosec --version && /out/gitleaks version
+# The Go toolchain for gosec's type-checking, without its tests, docs and API lists (smaller image; none of
+# them is needed to load packages).
+RUN cp -a /usr/local/go /out/go \
+    && rm -rf /out/go/test /out/go/doc /out/go/api /out/go/misc /out/go/pkg/tool/*/pprof /out/go/pkg/tool/*/trace
+
+# Python tools stage: semgrep and bandit into one virtual environment, on the same base as the runtime so the
+# venv's interpreter path is valid there.
+FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS pytools
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+# SECURITY: --require-hashes installs only files whose SHA-256 is in the reviewed lock; --no-deps stops pip from
+# adding anything the lock does not list; --only-binary keeps setup.py code from running at build time
+# (CWE-494, CWE-829; check-dockerfile-pins D4). pip itself is removed from the venv afterwards (CIS Docker 4.3).
+RUN --mount=type=bind,from=lab-lock,source=/requirements.lock,target=/tmp/requirements.lock \
+    python -m venv /opt/p2p-lab/venv \
+    && /opt/p2p-lab/venv/bin/pip install --no-deps --require-hashes --only-binary=:all: -r /tmp/requirements.lock \
+    && /opt/p2p-lab/venv/bin/semgrep --version && /opt/p2p-lab/venv/bin/bandit --version \
+    && /opt/p2p-lab/venv/bin/python -m pip uninstall -y pip
+
+# Hadolint: not packaged in Debian, and v2.16.1 publishes no checksum file for its release binaries, so the static
+# binary is taken from the upstream image. SECURITY: pinned by the multi-arch index digest (amd64 and arm64), so
+# the bytes cannot change under the tag (CWE-494, SLSA; check-dockerfile-pins D1/D9). Only /bin/hadolint is copied.
+FROM docker.io/hadolint/hadolint:v2.16.1@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d AS hadolint
+
+# REA stage: rea-agents from npm with the reviewed lock (deploy/lab/rea/package-lock.json, lockfile v3: the
+# rea-agents tarball's sha512 covers it and the 44 packages bundled inside it).
+FROM docker.io/library/node:22-trixie-slim@sha256:f0960f8dc047f358e3fb428f36ccba21732194fa5f0cac849f401e63e62fb9e6 AS reatools
+# SECURITY: no update check, no funding or audit calls during the build (they would phone the registry).
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false NPM_CONFIG_FUND=false NPM_CONFIG_AUDIT=false NO_UPDATE_NOTIFIER=1 CI=1
+WORKDIR /opt/p2p-lab/rea
+COPY deploy/lab/rea/package.json deploy/lab/rea/package-lock.json ./
+# SECURITY: npm ci installs exactly the lock and checks each tarball's integrity hash (check-dockerfile-pins D5);
+# --ignore-scripts runs no install script (CWE-829); --omit=optional leaves out Frida (dynamic instrumentation,
+# with a prebuilt native download) and the platform add-ons REA does not need for the release audit (NIST CM-7);
+# --omit=dev ships no development packages. The npm cache is removed so no tarball stays in the layer.
+RUN npm ci --ignore-scripts --omit=dev --omit=optional \
+    && node node_modules/rea-agents/scripts/rea.mjs --version \
+    && rm -rf /root/.npm
+
+# Runtime: the same pinned Debian 13 slim Python base as the other sandbox images.
+FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+ARG APT_SNAPSHOT
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
+# SECURITY: the four Debian tools from the dated snapshot, signature- and hash-checked by apt (CWE-494; NIST
+# SI-2, CM-2); the base image's own packages are upgraded to the same date. The script is bind-mounted, not
+# left in a layer. checksec pulls in binutils (readelf) and file, which it calls; whatweb pulls in Ruby.
+RUN --mount=type=bind,from=apt-installer,source=/apt-install-pinned.sh,target=/tmp/apt-install-pinned.sh \
+    APT_SNAPSHOT="$APT_SNAPSHOT" sh /tmp/apt-install-pinned.sh flawfinder shellcheck checksec whatweb
+# SECURITY: pip is removed: lab jobs have no network, and its vendored packages carried fixable findings in the
+# image scan (docs/files/image-vulnerability-review.md; CIS Docker 4.3, NIST CM-7).
+RUN python -m pip uninstall -y pip
+# SECURITY: the runner and its jobs run as UID 10002, a different user from the node (10001), so a job cannot
+# read the node's identity key or config; its group is the node's group (10001) for the 0660 socket (CWE-250).
+RUN groupadd --system --gid 10001 p2p \
+    && useradd --system --uid 10002 --gid 10001 --no-create-home --shell /usr/sbin/nologin p2psandbox \
+    && mkdir -p /work /run/p2p-sandbox \
+    && chown 10002:10001 /work /run/p2p-sandbox \
+    && chmod 0700 /work && chmod 0750 /run/p2p-sandbox
+# SECURITY: everything below is root-owned and read-only for the runner: a job cannot replace a tool, the rule
+# pack or the probe (NIST CM-5).
+COPY --from=build /out/p2psandbox /usr/local/bin/p2psandbox
+COPY --from=build /out/p2plab /usr/local/bin/p2plab
+COPY --from=build /out/gosec /usr/local/bin/gosec
+COPY --from=build /out/gitleaks /usr/local/bin/gitleaks
+COPY --from=build /out/go /usr/local/go
+COPY --from=pytools /opt/p2p-lab/venv /opt/p2p-lab/venv
+COPY --from=hadolint /bin/hadolint /usr/local/bin/hadolint
+# Node.js for REA: the official static-libstdc++ build needs only libc and libgcc, which the base has.
+COPY --from=reatools /usr/local/bin/node /usr/local/bin/node
+COPY --from=reatools /opt/p2p-lab/rea /opt/p2p-lab/rea
+# The project's own Apache-2.0 semgrep rule pack (Semgrep Registry rules may not be redistributed:
+# docs/files/lab-semgrep-rules.md). p2plab finds it at its default path (P2P_LAB_SEMGREP_RULES overrides).
+COPY deploy/lab/semgrep-rules/ /opt/p2p-lab/semgrep-rules/
+# The runner's job PATH is fixed (/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin), so the
+# toolchain and venv tools are linked into /usr/local/bin; go finds its GOROOT through the link.
+RUN ln -s /usr/local/go/bin/go /usr/local/bin/go \
+    && ln -s /opt/p2p-lab/venv/bin/semgrep /usr/local/bin/semgrep \
+    && ln -s /opt/p2p-lab/venv/bin/bandit /usr/local/bin/bandit \
+    && ln -s /opt/p2p-lab/rea/node_modules/rea-agents/scripts/rea.mjs /usr/local/bin/rea \
+    && go version && gosec --version >/dev/null && gitleaks version && semgrep --version && bandit --version \
+    && flawfinder --version && shellcheck --version >/dev/null && checksec --version \
+    && whatweb --version >/dev/null && hadolint --version && NO_UPDATE_NOTIFIER=1 CI=1 rea --version \
+    && p2plab catalog >/dev/null && echo "lab toolbox present"
+# Licences and notices of the bundled tools (GPL/LGPL tools are shipped unmodified as separate programs; their
+# Debian copyright files are under /usr/share/doc/<package>/copyright; the pip packages keep their licence files
+# in the venv's *.dist-info folders).
+COPY deploy/lab/NOTICE.md /usr/share/doc/p2p-lab-toolbox/NOTICE.md
+COPY deploy/probe-platform.sh /app/probe-platform.sh
+ENV P2P_SANDBOX_SOCKET=/run/p2p-sandbox/sandbox.sock \
+    P2P_SANDBOX_WORK_DIR=/work \
+    P2P_SANDBOX_PLATFORM=auto \
+    P2P_SANDBOX_IMAGE_TAG=lab-toolbox-debian13 \
+    P2P_SANDBOX_OFFLINE_LAB=on
+USER 10002:10001
+# SECURITY: exec form, so the runner is PID 1 and can kill every leftover job process after each job (it refuses
+# to start otherwise). Do not add an init wrapper (no `init: true`).
+ENTRYPOINT ["/usr/local/bin/p2psandbox"]

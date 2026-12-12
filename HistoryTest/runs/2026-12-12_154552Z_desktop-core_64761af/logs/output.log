@@ -1,0 +1,384 @@
+   Compiling p2p-desktop-core v0.1.0 (/home/user/P2P-AI/P2P-AI-Desktop/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.16s
+     Running unittests src/lib.rs (target/debug/deps/p2p_desktop_core-1aeb23b68e16522f)
+
+running 136 tests
+test account::tests::errors_name_no_secrets ... ok
+test account::tests::env_prefill ... ok
+test account::tests::home_url_allow_list ... ok
+test account::tests::callback_parsing ... ok
+test account::tests::pkce_and_tokens ... ok
+test agents::tests::claude_settings_hold_no_key_and_point_every_alias_at_the_model ... ok
+test agents::tests::codex_profile_has_marker_provider_and_auth_command ... ok
+test agents::tests::command_paths_have_no_shell_characters ... ok
+test agents::tests::launchers_start_the_agent_with_the_app_file ... ok
+test agents::tests::bad_choices_are_refused_before_any_file_is_written ... ok
+test agents::tests::models_are_allow_listed ... ok
+test agents::tests::a_codex_profile_the_app_did_not_write_is_never_touched ... ok
+test agents::tests::local_gateway_needs_a_gateway_setup ... ok
+test agents::tests::urls_are_https_or_loopback_http ... ok
+test builtin::tests::auto_picks_builtin_without_a_fitting_container_engine ... ok
+test builtin::tests::info_reports_missing_programs ... ok
+test builtin::tests::node_config_is_built_from_checked_values ... ok
+test builtin::tests::node_config_refuses_bad_values ... ok
+test agents::tests::apply_needs_a_key_then_writes_owner_only_files_and_view_reads_them_back ... ok
+test builtin::tests::prepare_then_runner_env_round_trip ... ok
+test builtin::tests::sums_are_strict ... ok
+test agents::tests::remove_deletes_only_what_the_app_wrote ... ok
+test bundle::tests::default_root_shape ... ok
+test builtin::tests::installs_bundled_programs ... ok
+test bundle::tests::edited_file_an_old_bundle_dropped_is_kept ... ok
+test builtin::tests::web_choices_set_the_node_and_the_web_runner ... ok
+test bundle::tests::refuses_foreign_folder_relative_path_and_bad_paths ... ok
+test bundle::tests::folder_choice_round_trip ... ok
+test bundle::tests::first_install_then_update_keeps_generated_and_edited_files ... ok
+test bundle::tests::refuses_links_on_the_way ... ok
+test connectivity::tests::lan_path_is_told_apart ... ok
+test connectivity::tests::gateway_agent_log_becomes_state ... ok
+test connectivity::tests::link_ids_are_checked_and_bounded ... ok
+test connectivity::tests::natcheck_args_are_fixed_and_opt_in ... ok
+test connectivity::tests::natcheck_json_is_read_and_bounded ... ok
+test connectivity::tests::node_side_log_gives_the_path ... ok
+test connectivity::tests::per_link_stats ... ok
+test connectivity::tests::reach_setup_reads_the_relay_offer_and_pinned_relays ... ok
+test connectivity::tests::named_stun_servers_alone_allow_the_check ... ok
+test connectivity::tests::tcp_direct_path_lines ... ok
+test connectivity::tests::turn_path_is_known ... ok
+test contributor::tests::actions_are_allow_listed ... ok
+test contributor::tests::contribute_scope_is_allowed_alone ... ok
+test contributor::tests::parse_refusals_and_junk ... ok
+test contributor::tests::parse_status_output ... ok
+test connectivity::tests::setup_reads_only_allowed_values ... ok
+test control::tests::node_names_follow_the_gateway ... ok
+test control::tests::node_state_body_allows_three_states_only ... ok
+test control::tests::pull_answer_is_bounded_and_cleaned ... ok
+test control::tests::pull_body_needs_a_target_and_valid_ids ... ok
+test control::tests::pull_inputs_follow_the_gateway ... ok
+test connectivity::tests::relay_offer_counts_gateways_dials_and_keeps_only_a_pinned_url ... ok
+test engine::tests::allow_list_only ... ok
+test engine::tests::env_file_before_process_environment ... ok
+test engine::tests::env_file_last_line_wins_and_bad_values_fall_back ... ok
+test engine::tests::fixed_commands ... ok
+test contributor::tests::target_reads_node_json ... ok
+test experimental_control::tests::mission_ids_follow_the_gateway ... ok
+test experimental_control::tests::switch_answers_parse_and_fail_closed ... ok
+test experimental_control::tests::unknown_actions_are_refused_before_sending ... ok
+test federation::tests::bodies_are_allow_listed ... ok
+test federation::tests::lists_are_bounded_and_cleaned ... ok
+test federation::tests::names_follow_the_gateway ... ok
+test federation::tests::token_file_holds_only_the_token ... ok
+test file_history::tests::changes_are_allow_listed_cleaned_and_clamped ... ok
+test file_history::tests::copies_keep_only_copy_ids ... ok
+test file_history::tests::ids_and_arguments_are_fixed_or_pattern_checked ... ok
+test control::tests::rebalance_answer_is_bounded_and_cleaned ... ok
+test gwsettings::tests::managed_keys_reads_only_the_gateway_block ... ok
+test gwsettings::tests::merge_sets_removes_and_refuses ... ok
+test gwsettings::tests::managed_keys_covers_the_real_compose_security_settings ... ok
+test gwsettings::tests::render_and_parse_round_trip ... ok
+test gwsettings::tests::values_that_compose_would_read_differently_are_refused ... ok
+test gwsettings::tests::read_and_write_in_a_folder ... ok
+test hardware::tests::a_default_choice_may_not_need_hardware ... ok
+test hardware::tests::baseline_blocks_everything ... ok
+test hardware::tests::choice_needs ... ok
+test hardware::tests::bad_needs_are_refused ... ok
+test hardware::tests::parsers ... ok
+test hardware::tests::unified_memory_counts_as_vram ... ok
+test experimental_control::tests::dossiers_are_cleaned_and_bounded ... ok
+test hardware::tests::off_options_and_unknown_facts_never_block ... ok
+test insight::tests::agent_runs_parse_summaries ... ok
+test insight::tests::experimental_with_and_without_self_training ... ok
+test insight::tests::explain_body_checks_values ... ok
+test insight::tests::explain_parses_scores_and_reasons ... ok
+test insight::tests::federation_parts_are_optional ... ok
+test insight::tests::missions_parse_and_sort_states ... ok
+test insight::tests::model_and_setting_names_are_allow_listed ... ok
+test insight::tests::off_maps_missing_features ... ok
+test insight::tests::settings_and_checks ... ok
+test keys::tests::update_body_is_allow_listed ... ok
+test master_list::tests::canonical_sorts_keys_and_escapes_like_json_stringify ... ok
+test master_list::tests::servers_are_shape_checked ... ok
+test master_list::tests::source_from_env ... ok
+test master_list::tests::strict_parse_refuses_duplicates_floats_and_big_integers ... ok
+test network::tests::gateway_only_has_no_node ... ok
+test network::tests::local_setup_with_a_pin ... ok
+test network::tests::malformed_values_are_dropped_with_a_note ... ok
+test network::tests::remote_gateway_with_a_ca_file ... ok
+test hardware::tests::vm_fits_a_big_pc_and_not_a_small_one ... ok
+test hardware::tests::virtualization_off_is_named ... ok
+test node_local::tests::exec_args_are_fixed ... ok
+test node_local::tests::activity_list_is_parsed_cleaned_and_bounded ... ok
+test node_local::tests::only_the_two_setup_addresses_are_asked ... ok
+test node_local::tests::served_models_are_read_from_env ... ok
+test observe::tests::a_404_names_an_older_gateway ... ok
+test node_local::tests::status_parses_and_fails_closed ... ok
+test observe::tests::jobs_and_audit_parse_and_clamp ... ok
+test observe::tests::model_catalog_parses_and_fails_closed ... ok
+test observe::tests::model_catalog_parses_licence_detection ... ok
+test observe::tests::ps_reads_lines_and_arrays_and_drops_bad_names ... ok
+test observe::tests::overview_is_bounded_and_fails_closed ... ok
+test observe::tests::service_names_are_allow_listed ... ok
+test observe::tests::tool_stats_newest_first_and_bounded ... ok
+test operator::tests::setup_reads_the_env ... ok
+test operator::tests::scopes_are_allow_listed ... ok
+test operator::tests::status_parses_only_the_operator_part ... ok
+test operator::tests::setup_refuses_bad_values ... ok
+test operator::tests::store_body_escapes ... ok
+test reach_ops::tests::drops_unpinned_url_and_rejects_junk ... ok
+test reach_ops::tests::parses_and_cleans ... ok
+test reach_ops::tests::reach_mode_is_checked ... ok
+test security::tests::egress_lines_are_read_newest_first ... ok
+test security::tests::probes_follow_the_setup ... ok
+test setup_info::tests::read_secret_takes_only_listed_names_and_plain_files ... ok
+test setup_info::tests::summary_lists_what_applies_and_never_a_secret_value ... ok
+test usage::tests::usage_fails_closed ... ok
+test usage::tests::usage_is_bounded_and_cleans_text ... ok
+test usage::tests::usage_reads_the_summary ... ok
+test virt::tests::nested_edit_keeps_other_lines ... ok
+test virt::tests::reasons_come_only_from_known_codes ... ok
+test virt::tests::unknown_and_foreign_actions_are_refused ... ok
+test security::tests::probe_output_is_read_and_fails_closed ... ok
+test node_local::tests::ollama_answers_are_bounded_and_digests_checked ... ok
+test bundle::tests::embedded_bundle_has_the_setup ... ok
+
+test result: ok. 136 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+     Running tests/account_live.rs (target/debug/deps/account_live-618a61533a34a0bc)
+
+running 1 test
+test native_sign_in_against_the_real_account_service ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bundle_live.rs (target/debug/deps/bundle_live-b497ab4d7e6a8447)
+
+running 1 test
+test extracted_setup_runs_and_updates_keep_its_keys ... ignored, needs bash and Docker or Podman; set P2P_BUNDLE_LIVE_DIR
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/current_setup.rs (target/debug/deps/current_setup-a818210ff834c595)
+
+running 14 tests
+test join_auto_comes_back_without_the_old_pick ... ok
+test engine_comes_back_and_bad_values_are_dropped ... ok
+test dev_orchestrator_comes_back ... ok
+test edited_or_foreign_files_fail_closed ... ok
+test node_role_and_gateway_sandbox_come_back ... ok
+test open_enrollment_comes_back_for_the_own_gateway ... ok
+test master_opt_out_and_stun_servers_come_back ... ok
+test roles_and_values_come_back ... ok
+test serve_public_network_comes_back ... ok
+test stun_mode_comes_back_and_public_list_is_not_typed ... ok
+test split_model_choices_come_back ... ok
+test website_and_windows_choices_come_back ... ok
+test windows_auto_comes_back_even_when_the_vm_was_left_out ... ok
+test windows_jobs_comes_back_and_drops_the_vm ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+     Running tests/experimental_live.rs (target/debug/deps/experimental_live-d140e74cba09b349)
+
+running 1 test
+test controls ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR, P2P_LIVE_MISSION)
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fabric_boards.rs (target/debug/deps/fabric_boards-e8537ce9c65bebe5)
+
+running 5 tests
+test an_unknown_mode_is_shown_as_unknown ... ok
+test a_list_is_read_into_fixed_types ... ok
+test board_names_follow_the_gateway_allow_list ... ok
+test a_board_with_a_bad_name_or_shape_is_refused ... ok
+test a_board_keeps_only_clean_tasks ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/federation_live.rs (target/debug/deps/federation_live-935ac49ef7c11b19)
+
+running 2 tests
+test manage ... ignored, needs a live hub and member gateway (P2P_LIVE_HUB_DIR, P2P_LIVE_MEMBER_DIR)
+test setup ... ignored, needs a live hub gateway (P2P_LIVE_HUB_DIR, P2P_LIVE_TOKEN_PATH)
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_history_live.rs (target/debug/deps/file_history_live-3bf6a0c13d0853c3)
+
+running 1 test
+test real_node_history_parses ... ignored, needs answers captured from a real node: P2P_LIVE_FILES_DIR
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gateway_admin.rs (target/debug/deps/gateway_admin-d965c7a2b76da213)
+
+running 4 tests
+test api_port_from_env ... ok
+test peer_ids_and_bodies ... ok
+test attached_answer_is_typed_and_bounded ... ok
+test setup_folder_checks_and_no_key_in_output ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/gateway_keys.rs (target/debug/deps/gateway_keys-4a9416e1b8c792af)
+
+running 3 tests
+test names_ids_and_bodies ... ok
+test keys_and_usage_are_joined_and_bounded ... ok
+test key_file_is_new_and_owner_only ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/host_check.rs (target/debug/deps/host_check-629d57e7b8089f9d)
+
+running 2 tests
+test versions_are_plain_and_short ... ok
+test local_listener_answers_or_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/join_file.rs (target/debug/deps/join_file-c34063e20748e9fe)
+
+running 9 tests
+test relay_fields_are_checked ... ok
+test a_dev_orchestrator_slot_invitation_has_no_token_and_is_never_a_main_gateway ... ok
+test bad_fields_are_refused_without_echoing_them ... ok
+test rendezvous_comes_with_relays_and_becomes_an_argument ... ok
+test the_folder_must_be_absolute_and_exist ... ok
+test utc_times ... ok
+test rendezvous_only_gateway_is_accepted ... ok
+test relays_come_with_a_relay_name_and_become_an_argument ... ok
+test a_good_file_becomes_node_arguments_with_the_token_in_a_private_file ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/join_issue.rs (target/debug/deps/join_issue-1f85cae8a79527bf)
+
+running 6 tests
+test pin_matches_openssl ... ok
+test a_dev_orchestrator_issues_owner_files_and_slot_invitations ... ok
+test utc_round_trip ... ok
+test issues_a_file_the_importer_accepts ... ok
+test a_gateway_behind_nat_gets_its_relay_name_and_relay ... ok
+test refuses_what_a_volunteer_could_not_use ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/master_list_vectors.rs (target/debug/deps/master_list_vectors-d0ab7c5a7821b624)
+
+running 4 tests
+test time_windows_are_enforced ... ok
+test tampered_or_foreign_lists_are_refused ... ok
+test registry_signed_list_verifies ... ok
+test page_view_and_setup_preset ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/master_stuns_live.rs (target/debug/deps/master_stuns_live-6eaad2df0334c4a4)
+
+running 1 test
+test live_registry_list_is_fetched_and_verified ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/natcheck_live.rs (target/debug/deps/natcheck_live-c3b3ed220a5a1154)
+
+running 1 test
+test natcheck_runs_with_the_app_options_and_is_read ... ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/network_live.rs (target/debug/deps/network_live-b7690c5ebc8fac18)
+
+running 1 test
+test real_env_gives_a_complete_link ... ignored, needs a .env written by setup.sh: P2P_LIVE_ENV
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ollama.rs (target/debug/deps/ollama-0106e65cbea8d062)
+
+running 7 tests
+test lock_lines_and_comments_are_skipped_and_shape_is_checked ... ok
+test entry_for_answers_by_os_name ... ok
+test a_realistic_broken_lock_is_refused ... ok
+test every_field_shape_is_enforced ... ok
+test the_digest_check_is_exact ... ok
+test the_lock_matches_the_published_release ... ok
+test the_lock_parses_into_two_entries ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/options_list.rs (target/debug/deps/options_list-b23c4d483429b99f)
+
+running 13 tests
+test every_choice_value_becomes_its_flag ... ok
+test bools_numbers_and_requires ... ok
+test every_opens_option_needs_a_second_confirmation ... ok
+test force_is_added_only_when_asked ... ok
+test injection_and_option_smuggling_are_refused ... ok
+test broken_presets_fail_closed ... ok
+test options_are_limited_to_their_roles ... ok
+test shipped_list_loads_and_defaults_give_only_the_role ... ok
+test master_switch_and_its_warning ... ok
+test stun_servers_preset_and_refusals ... ok
+test recommended_values_are_the_all_in_one_layout ... ok
+test broken_lists_fail_closed ... ok
+test the_token_is_passed_only_as_a_file_path ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+     Running tests/pull_live.rs (target/debug/deps/pull_live-6675c6ec17d9ec69)
+
+running 3 tests
+test failed_pull_returns_each_target ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR)
+test second_pull_while_one_runs_gets_a_plain_message ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR)
+test slow_local_pull_outlasts_the_short_timeout ... ignored, needs a live gateway (P2P_LIVE_GATEWAY_DIR)
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/security_live.rs (target/debug/deps/security_live-f70fc6f8abfa2e4b)
+
+running 1 test
+test real_probes_and_egress_parse ... ignored, needs output captured from a real stack: P2P_LIVE_SECURITY_DIR
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/slot_board.rs (target/debug/deps/slot_board-cd862d6d831ec491)
+
+running 3 tests
+test a_board_is_read_into_fixed_types ... ok
+test hostile_blocked_entries_are_cut_down ... ok
+test hostile_answers_are_cut_down ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/split_info.rs (target/debug/deps/split_info-98e2b4acd75db25f)
+
+running 6 tests
+test helper_path_and_args_are_fixed ... ok
+test log_lines_keeps_the_end_and_bounds_each_line ... ok
+test no_state_is_not_configured ... ok
+test reads_state_and_cleans_logs ... ok
+test reads_engine_choice_and_last_run ... ok
+test foreign_or_damaged_state_is_ignored ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/winjobs.rs (target/debug/deps/winjobs-a9cf5a639aea1aa9)
+
+running 7 tests
+test actions_map_to_fixed_arguments_only ... ok
+test action_result_is_read_strictly ... ok
+test check_answer_is_read_strictly ... ok
+test runner_settings_are_fixed_and_loopback_only ... ok
+test port_defaults_and_info ... ok
+test runner_settings_refused_when_not_asked_or_unsafe ... ok
+test gateway_key_is_checked_and_own_gateway_found ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests p2p_desktop_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

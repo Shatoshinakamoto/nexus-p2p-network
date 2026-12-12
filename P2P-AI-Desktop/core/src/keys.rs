@@ -192,6 +192,44 @@ pub fn key_file_text(name: &str, id: &str, secret: &str) -> String {
     )
 }
 
+/// True for a secret shaped like a gateway key: `p2p-` then at most 124 of `A-Z a-z 0-9 - _`.
+/// SECURITY: a value of any other shape is never written to a file or a config (CWE-20).
+pub fn secret_ok(secret: &str) -> bool {
+    secret.starts_with("p2p-")
+        && secret.len() > 4
+        && secret.len() <= 128
+        && secret[4..]
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+/// Asks the gateway for a new user key (`body` from [`create_body`]) and returns its id, its secret and the answer.
+///
+/// Shared by [`create`] (key file for a person) and the agents matrix (`agents.rs`, a key file for this computer's
+/// coding agents). Security: the id and the secret are checked before anything is written (CWE-20); the caller owns
+/// the secret and must not log it (CWE-532).
+pub(crate) fn create_secret(
+    a: &Admin,
+    body: String,
+) -> Result<(String, String, Value), AdminError> {
+    let ans = a
+        .send("POST", "/v1/admin/keys", Some(body))
+        .map_err(|e| match e {
+            AdminError::Status(400) => {
+                AdminError::Invalid("the gateway refused that name or limit")
+            }
+            other => other,
+        })?;
+    let v: Value = serde_json::from_str(&ans).map_err(|_| AdminError::Answer)?;
+    let id = v["id"].as_str().unwrap_or("").to_string();
+    let secret = v["key"].as_str().unwrap_or("").to_string();
+    // SECURITY: the secret must look like a gateway key before it is written anywhere (CWE-20).
+    if !key_id_ok(&id) || !secret_ok(&secret) {
+        return Err(AdminError::Answer);
+    }
+    Ok((id, secret, v))
+}
+
 /// Makes a user key and writes its secret to a new owner-only file at `path`. Returns the new key's row.
 ///
 /// The file is checked before the key is made, so a bad path makes no key. If writing fails after the key exists, the
@@ -217,26 +255,7 @@ pub fn create(
             "a file with that name exists already; choose a new name",
         ));
     }
-    let ans = a
-        .send("POST", "/v1/admin/keys", Some(body))
-        .map_err(|e| match e {
-            AdminError::Status(400) => {
-                AdminError::Invalid("the gateway refused that name or limit")
-            }
-            other => other,
-        })?;
-    let v: Value = serde_json::from_str(&ans).map_err(|_| AdminError::Answer)?;
-    let id = v["id"].as_str().unwrap_or("").to_string();
-    let secret = v["key"].as_str().unwrap_or("").to_string();
-    // SECURITY: the secret must look like a gateway key before it is written anywhere (CWE-20).
-    let secret_ok = secret.starts_with("p2p-")
-        && secret.len() <= 128
-        && secret[4..]
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
-    if !key_id_ok(&id) || !secret_ok {
-        return Err(AdminError::Answer);
-    }
+    let (id, secret, v) = create_secret(a, body)?;
     if let Err(e) = write_owner_only(path, &key_file_text(name, &id, &secret)) {
         // Roll back: a key nobody holds is only a risk.
         let _ = delete(a, &id);

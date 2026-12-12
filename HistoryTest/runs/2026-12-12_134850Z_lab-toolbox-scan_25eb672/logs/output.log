@@ -1,0 +1,17 @@
+== pip-audit deploy/requirements/sandbox-lab-toolbox.txt
+Found 6 known vulnerabilities in 2 packages
+Name    Version ID              Fix Versions
+------- ------- --------------- ------------
+mcp     1.29.0  CVE-2026-59951  1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-116685 1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-116684 1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-116686 1.30.0,2.2.0
+mcp     1.29.0  CVE-2026-115563 1.30.0,2.2.0
+wcmatch 8.5.2   CVE-2026-132276 11.2
+pip-audit exit 1
+== govulncheck -mode=binary gosec (go1.27.5)
+No vulnerabilities found.
+govulncheck exit 0
+== govulncheck -mode=binary gitleaks (go1.27.5)
+No vulnerabilities found.
+govulncheck exit 0

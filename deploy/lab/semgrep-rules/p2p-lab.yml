@@ -1,0 +1,149 @@
+# deploy/lab/semgrep-rules/p2p-lab.yml -- the offline security lab's own Semgrep rule pack (ADR-063).
+#
+# Purpose: Semgrep in the lab runs only on local rules (`--config <dir>`, `--metrics off`); `--config auto`
+# would log in to the Semgrep Registry, which a lab with no network cannot reach. Semgrep-maintained Registry
+# rules are licensed for internal business use only (Semgrep Rules License v1.0), so they are NOT bundled
+# into images we distribute. These rules are this project's own work (Apache-2.0, like the repo) and cover the
+# same weaknesses as the lab's built-in line rules, with AST matching so they produce fewer false positives.
+# An operator may mount their own rule pack instead (P2P_LAB_SEMGREP_RULES); docs/files/pentest-tools-catalog.md.
+#
+# Each rule: a stable id (p2p-lab.<lang>.<name>), severity, a message that names the risk, and metadata.cwe in
+# the "CWE-n: title" form so the lab's SARIF reader picks the CWE up. Keep rules precise: a rule that fires on
+# safe code trains people to ignore the report. Every rule has a positive and a negative test fixture in
+# P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/ (run: semgrep --test is not used; the Go test runs the pack).
+rules:
+  # ---- Python ----
+  - id: p2p-lab.python.subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: subprocess call with shell=True runs a shell; pass a list of arguments instead (CWE-78).
+    metadata: {cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command"], owasp: ["A03:2021"]}
+    pattern: subprocess.$FUNC(..., shell=True, ...)
+  - id: p2p-lab.python.os-system
+    languages: [python]
+    severity: ERROR
+    message: os.system / os.popen run a shell command string (CWE-78).
+    metadata: {cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command"], owasp: ["A03:2021"]}
+    pattern-either:
+      - pattern: os.system($X)
+      - pattern: os.popen($X, ...)
+  - id: p2p-lab.python.eval-exec
+    languages: [python]
+    severity: ERROR
+    message: eval/exec of a non-literal value runs arbitrary code (CWE-95).
+    metadata: {cwe: ["CWE-95: Eval Injection"], owasp: ["A03:2021"]}
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: exec($X)
+      - pattern-not: eval("...")
+      - pattern-not: exec("...")
+  - id: p2p-lab.python.yaml-unsafe-load
+    languages: [python]
+    severity: WARNING
+    message: yaml.load without SafeLoader can construct arbitrary objects; use yaml.safe_load (CWE-502).
+    metadata: {cwe: ["CWE-502: Deserialization of Untrusted Data"], owasp: ["A08:2021"]}
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+      - pattern-not: yaml.load(..., Loader=SafeLoader, ...)
+  - id: p2p-lab.python.pickle-load
+    languages: [python]
+    severity: WARNING
+    message: pickle.load/loads on untrusted data runs arbitrary code (CWE-502).
+    metadata: {cwe: ["CWE-502: Deserialization of Untrusted Data"], owasp: ["A08:2021"]}
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+  - id: p2p-lab.python.sql-format
+    languages: [python]
+    severity: ERROR
+    message: SQL built with string formatting or concatenation; use query parameters (CWE-89).
+    metadata: {cwe: ["CWE-89: SQL Injection"], owasp: ["A03:2021"]}
+    pattern-either:
+      - pattern: $CUR.execute("..." % ...)
+      - pattern: $CUR.execute("..." + ...)
+      - pattern: $CUR.execute(f"...")
+      - pattern: $CUR.execute("...".format(...))
+  - id: p2p-lab.python.requests-verify-false
+    languages: [python]
+    severity: ERROR
+    message: TLS certificate verification turned off (verify=False) (CWE-295).
+    metadata: {cwe: ["CWE-295: Improper Certificate Validation"], owasp: ["A02:2021"]}
+    pattern: requests.$M(..., verify=False, ...)
+  # ---- JavaScript / TypeScript ----
+  - id: p2p-lab.js.eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: eval / new Function of a non-literal value runs arbitrary code (CWE-95).
+    metadata: {cwe: ["CWE-95: Eval Injection"], owasp: ["A03:2021"]}
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: new Function(..., $X)
+      - pattern-not: eval("...")
+  - id: p2p-lab.js.child-process-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: child_process exec/execSync run a shell command string; use execFile/spawn with an argument list (CWE-78).
+    metadata: {cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command"], owasp: ["A03:2021"]}
+    pattern-either:
+      - pattern: require('child_process').exec($CMD, ...)
+      - pattern: require('child_process').execSync($CMD, ...)
+      - patterns:
+          - pattern-inside: |
+              $CP = require('child_process');
+              ...
+          - pattern-either:
+              - pattern: $CP.exec($CMD, ...)
+              - pattern: $CP.execSync($CMD, ...)
+  - id: p2p-lab.js.innerhtml
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: assigning to innerHTML/outerHTML can introduce XSS; use textContent or a sanitiser (CWE-79).
+    metadata: {cwe: ["CWE-79: Cross-site Scripting"], owasp: ["A03:2021"]}
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = $X
+          - pattern: $EL.outerHTML = $X
+      - pattern-not: $EL.innerHTML = "..."
+  - id: p2p-lab.js.tls-reject-unauthorized-false
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: TLS certificate verification turned off (rejectUnauthorized false) (CWE-295).
+    metadata: {cwe: ["CWE-295: Improper Certificate Validation"], owasp: ["A02:2021"]}
+    pattern: "{..., rejectUnauthorized: false, ...}"
+  # ---- Go ----
+  - id: p2p-lab.go.exec-shell
+    languages: [go]
+    severity: WARNING
+    message: exec.Command runs a shell with -c; pass the program and its arguments directly (CWE-78).
+    metadata: {cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command"], owasp: ["A03:2021"]}
+    pattern-either:
+      - pattern: exec.Command("sh", "-c", ...)
+      - pattern: exec.Command("bash", "-c", ...)
+      - pattern: exec.Command("/bin/sh", "-c", ...)
+      - pattern: exec.CommandContext($CTX, "sh", "-c", ...)
+      - pattern: exec.CommandContext($CTX, "bash", "-c", ...)
+  - id: p2p-lab.go.sql-sprintf
+    languages: [go]
+    severity: ERROR
+    message: SQL built with fmt.Sprintf or concatenation; use query placeholders (CWE-89).
+    metadata: {cwe: ["CWE-89: SQL Injection"], owasp: ["A03:2021"]}
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$Q(fmt.Sprintf(...), ...)
+          - pattern: $DB.$Q("..." + $X, ...)
+          - pattern: $DB.$Q($CTX, fmt.Sprintf(...), ...)
+          - pattern: $DB.$Q($CTX, "..." + $X, ...)
+      # Only the database/sql query and exec methods, so a log call with Sprintf is not flagged.
+      - metavariable-regex:
+          metavariable: $Q
+          regex: ^(Query|QueryRow|QueryContext|QueryRowContext|Exec|ExecContext|Prepare|PrepareContext)$
+  - id: p2p-lab.go.insecure-skip-verify
+    languages: [go]
+    severity: ERROR
+    message: TLS certificate verification turned off (InsecureSkipVerify) (CWE-295).
+    metadata: {cwe: ["CWE-295: Improper Certificate Validation"], owasp: ["A02:2021"]}
+    pattern: "tls.Config{..., InsecureSkipVerify: true, ...}"

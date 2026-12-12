@@ -1,0 +1,11 @@
+id: 2026-12-12_134812Z_lab-catalog_25eb672
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 21
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 11.9
+commit: 25eb672347668fae5f730a23d5e164ac236b81f7
+machine: cloud

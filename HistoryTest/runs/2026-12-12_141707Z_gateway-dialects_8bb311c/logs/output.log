@@ -1,0 +1,62 @@
+=== RUN   TestDialectsWithOfficialSDKs
+2026/12/12 14:17:10 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:17:10 INFO request request_id=req-a1123119ddf387bc method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 14:17:10 INFO request request_id=req-229a68744bd7e710 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:17:10 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:17:10 node attach: peer 8674358eced304eeb90005be541ea0db98c0adbe authenticated from 127.0.0.1
+2026/12/12 14:17:10 node attach: peer 8674358eced304eeb90005be541ea0db98c0adbe routed as docker-live-node-867435 (cluster edge)
+2026/12/12 14:17:10 INFO request request_id=req-22317d844180f8b8 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:17:10 INFO request request_id=req-11bb104b370f4188 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:17:12 INFO request request_id=req-49be89dd4c618e22 method=POST route=inference path=/v1/messages status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-0ff566c29d4413f3 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 14:17:12 INFO request request_id=req-6d253f729bad20a1 method=POST route=inference path=/v1/messages status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-c4e15c383cad8be7 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 14:17:12 INFO request request_id=req-318d75753e6cd623 method=POST route=inference path=/v1/messages status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-fcba3acff8573b0a model=m node=n1 tier=mid node_attempts=1
+2026/12/12 14:17:12 INFO request request_id=req-9131844bf2aca658 method=POST route=inference path=/v1/messages status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-f979c3c708ee0f81 model=m node=n1 tier=mid node_attempts=1 ttft_ms=0
+2026/12/12 14:17:12 INFO request request_id=req-3b28884e8af3acdc method=POST route=inference path=/v1/messages status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-8af0628f7ca20893 model=m node=n1 tier=mid node_attempts=1 ttft_ms=0
+2026/12/12 14:17:12 INFO request request_id=req-5d383c1122c66f1b method=POST route=inference path=/v1/messages status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-4d82c6f6d3139210 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 14:17:12 INFO request request_id=req-e16bcb8e034593ac method=POST route=inference path=/v1/messages/count_tokens status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136
+2026/12/12 14:17:12 WARN request request_id=req-4a919f62b3c61758 method=POST route=inference path=/v1/messages status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 error_code=invalid_request
+2026/12/12 14:17:12 WARN request request_id=req-4a5e311dac798586 method=POST route=inference path=/v1/messages status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/12 14:17:12 INFO request request_id=req-92e2cb34250eb22b method=POST route=inference path=/v1/responses status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-d410541ce1855c36 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 14:17:12 INFO request request_id=req-943ee137b85b921e method=POST route=inference path=/v1/responses status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-e203806ed755dfe7 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 14:17:12 INFO request request_id=req-ce7d74f8ab5bd85f method=POST route=inference path=/v1/responses status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-d335bbf03fc8d440 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 14:17:12 INFO request request_id=req-28a87b143e745df2 method=POST route=inference path=/v1/responses status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-0af3554930ce7956 model=m node=n1 tier=mid node_attempts=1 ttft_ms=0
+2026/12/12 14:17:12 INFO request request_id=req-3820f4d2417c9084 method=POST route=inference path=/v1/responses status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-a3ab48339794fbd5 model=m node=n1 tier=mid node_attempts=1 ttft_ms=0
+2026/12/12 14:17:12 INFO request request_id=req-1e1f916d223ef202 method=POST route=inference path=/v1/responses status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-88785c08bc9267ba model=m node=n1 tier=mid node_attempts=1 ttft_ms=0
+2026/12/12 14:17:12 WARN request request_id=req-ba2b9d819e7edf3e method=POST route=inference path=/v1/responses status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 error_code=invalid_request
+2026/12/12 14:17:12 INFO request request_id=req-ca24355437bf8e22 method=POST route=inference path=/v1/responses status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb90a409136 job_id=job-e99f278b646cefc6 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 14:17:12 INFO request request_id=req-1fe062dd564d89e7 method=POST route=inference path=/v1/messages status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ka4bf4c2c92 job_id=job-a71af3a5faa19ac0 model=m node=docker-live-node-867435 tier=edge node_attempts=1
+2026/12/12 14:17:12 INFO request request_id=req-4808d2f18006e205 method=POST route=inference path=/v1/messages status=200 duration_ms=10 client_ip=127.0.0.1 key_id=ka4bf4c2c92 job_id=job-37582e91c4569647 model=m node=docker-live-node-867435 tier=edge node_attempts=1 ttft_ms=9
+2026/12/12 14:17:12 INFO request request_id=req-840ba0132133a393 method=POST route=inference path=/v1/responses status=200 duration_ms=3 client_ip=127.0.0.1 key_id=ka4bf4c2c92 job_id=job-ae3fadb2818e1146 model=m node=docker-live-node-867435 tier=edge node_attempts=1
+2026/12/12 14:17:12 INFO request request_id=req-5ee943feed7eebe8 method=POST route=inference path=/v1/responses status=200 duration_ms=9 client_ip=127.0.0.1 key_id=ka4bf4c2c92 job_id=job-ce9a682a7d69db9a model=m node=docker-live-node-867435 tier=edge node_attempts=1 ttft_ms=8
+    api_dialects_sdk_test.go:44: 
+        anthropic 2.20.0, openai 3.68.0
+        ok anthropic text
+        ok anthropic stop_reason+usage
+        ok anthropic tool_use
+        ok anthropic tool_result round trip
+        ok anthropic stream text
+        ok anthropic stream stop_reason+usage
+        ok anthropic stream tool_use
+        ok anthropic server tool left out
+        ok anthropic count_tokens
+        ok anthropic image refused
+        ok anthropic bad key
+        ok responses text
+        ok responses usage
+        ok responses function_call
+        ok responses function_call_output round trip
+        ok responses stream text
+        ok responses stream usage
+        ok responses stream function_call
+        ok responses raw stream order
+        ok responses previous_response_id refused
+        ok responses built-in tool left out
+        ok anthropic thinking block
+        ok anthropic stream thinking
+        ok responses reasoning item
+        ok responses stream reasoning
+        PASS 25 checks
+        
+--- PASS: TestDialectsWithOfficialSDKs (3.09s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	3.127s

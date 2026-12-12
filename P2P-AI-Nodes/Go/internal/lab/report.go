@@ -5,18 +5,22 @@ package lab
 // land in the collect folder, which the runner zips and the gateway stores for the owner only.
 //
 // Security: the Markdown report escapes every target-derived string (CWE-79/CWE-116 for the
-// reader) and redacts the evidence of a secret finding, keeping only its location (CWE-532); the
-// raw SARIF keeps the location but not the secret value either.
+// reader). Before any file is written, redact.go removes the evidence and quoted values of credential
+// findings and token-shaped values everywhere, in all three files (CWE-532).
 
 import (
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 )
 
+// writeReport writes the three report files. It redacts first (redact.go), so every engine that builds a Report
+// gets the same protection even if it did not call redactFindings itself (CWE-532).
 func writeReport(out string, rep *Report) error {
+	redactFindings(rep.Findings)
 	if err := writeJSONFile(filepath.Join(out, "findings.json"), rep); err != nil {
 		return err
 	}
@@ -48,8 +52,8 @@ func sarif(rep *Report) map[string]any {
 			msg += " (" + f.CWE + ")"
 		}
 		results = append(results, map[string]any{
-			"ruleId": f.Source + "/" + f.RuleID,
-			"level":  level,
+			"ruleId":  f.Source + "/" + f.RuleID,
+			"level":   level,
 			"message": map[string]any{"text": msg},
 			"locations": []any{map[string]any{"physicalLocation": map[string]any{
 				"artifactLocation": map[string]any{"uri": f.File},
@@ -103,8 +107,11 @@ func markdown(rep *Report) string {
 		b.WriteString("\n\n")
 	}
 
+	writePlan(&b, rep)
+
 	if len(rep.Findings) == 0 {
-		b.WriteString("No findings from the configured checks.\n")
+		b.WriteString("No findings from the tools that ran. This is not proof of safety: see the tool plan above for\n")
+		b.WriteString("what was and was not checked.\n")
 		return b.String()
 	}
 	b.WriteString("## Findings\n\n")
@@ -126,6 +133,45 @@ func markdown(rep *Report) string {
 			mdText(f.Severity), mdText(f.Source+"/"+f.RuleID), mdText(f.CWE), mdText(loc), mdText(detail))
 	}
 	return b.String()
+}
+
+// writePlan renders the tool plan (select.go): what ran, what was skipped and why, and tools that failed.
+// SECURITY: plan text is engine-generated (tool names, language names, counts, fixed manifest names), but it is
+// escaped like everything else (CWE-79, CWE-116).
+func writePlan(b *strings.Builder, rep *Report) {
+	if rep.Plan == nil {
+		return
+	}
+	b.WriteString("## Tool plan\n\n")
+	if len(rep.Plan.Languages) > 0 {
+		langs := make([]string, 0, len(rep.Plan.Languages))
+		for l, n := range rep.Plan.Languages {
+			langs = append(langs, fmt.Sprintf("%s %d", l, n))
+		}
+		sort.Strings(langs)
+		fmt.Fprintf(b, "Target profile: %s", mdText(strings.Join(langs, ", ")))
+		if len(rep.Plan.Ecosystems) > 0 {
+			fmt.Fprintf(b, "; packages: %s", mdText(strings.Join(rep.Plan.Ecosystems, ", ")))
+		}
+		if len(rep.Plan.IaC) > 0 {
+			fmt.Fprintf(b, "; infrastructure: %s", mdText(strings.Join(rep.Plan.IaC, ", ")))
+		}
+		fmt.Fprintf(b, "; binaries: %d.\n\n", rep.Plan.Binaries)
+	}
+	b.WriteString("| Tool | Kind | Ran | Why |\n|---|---|---|---|\n")
+	for _, it := range rep.Plan.Items {
+		ran := "no"
+		if it.Run {
+			ran = "yes"
+		}
+		fmt.Fprintf(b, "| %s | %s | %s | %s |\n", mdText(it.ID), mdText(it.Kind), ran, mdText(it.Reason))
+	}
+	b.WriteString("\n")
+	if len(rep.ToolErrors) > 0 {
+		b.WriteString("Tools that were selected but failed: ")
+		b.WriteString(mdText(strings.Join(rep.ToolErrors, "; ")))
+		b.WriteString("\n\n")
+	}
 }
 
 // mdText escapes the Markdown table and HTML metacharacters of a one-line string so nothing in the

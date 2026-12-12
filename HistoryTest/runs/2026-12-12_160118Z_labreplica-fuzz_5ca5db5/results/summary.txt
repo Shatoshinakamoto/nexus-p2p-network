@@ -1,0 +1,11 @@
+id: 2026-12-12_160118Z_labreplica-fuzz_5ca5db5
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 61.5
+commit: 5ca5db5fdfb1e6c0bd41dcb0ea4cc01a2817b54f
+machine: cloud

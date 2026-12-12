@@ -6,7 +6,7 @@
 //! which writes a join file for a volunteer, `nodes` and `set_approval`, which list, approve and revoke the nodes
 //! attached to this gateway, and `keys`, `create_key` and `delete_key`, which manage people's API keys, all through
 //! the gateway's admin API on 127.0.0.1. Redesign R2 adds read-only views: `containers` and `container_logs` (this
-//! setup's Compose project only) and `gateway_overview`, `gateway_jobs`, `gateway_audit`, `gateway_tools` and `gateway_models` (admin API reads); Start
+//! setup's Compose project only) and `gateway_overview`, `gateway_usage` (Usage page, B4), `gateway_jobs`, `gateway_audit`, `gateway_tools` and `gateway_models` (admin API reads); Start
 //! and Stop now stream their output to the live log like Set up.
 //!
 //! Trust boundaries: the webview (untrusted input to every command), the setup folder the person picks, join files
@@ -2313,6 +2313,124 @@ async fn gateway_overview(dir: String) -> Result<observe::Overview, String> {
     admin_read(dir, observe::overview).await
 }
 
+/// The Usage page (B4): this month's tokens over every key, a year of daily totals, the week's top models and the
+/// tokens-saved ledger. Read-only, admin key in Rust, tokens only (no prices).
+#[tauri::command]
+async fn gateway_usage(dir: String) -> Result<p2p_desktop_core::usage::Usage, String> {
+    admin_read(dir, p2p_desktop_core::usage::usage).await
+}
+
+/// The Coding agents page (B4, core agents.rs): the agents found on PATH, what the app wrote for each, whether a key
+/// is saved (never the key), and this setup's own gateway address when the open folder is a gateway setup.
+#[derive(Serialize)]
+struct AgentsPage {
+    view: p2p_desktop_core::agents::AgentsView,
+    local_url: Option<String>,
+}
+
+/// The paths of the Coding agents page: the data folder in use, CODEX_HOME or ~/.codex, PATH.
+fn agent_paths(app: &tauri::AppHandle) -> Result<p2p_desktop_core::agents::Paths, String> {
+    let (root, _) = current_root(app)?;
+    p2p_desktop_core::agents::Paths::for_this_computer(&root).map_err(|e| e.to_string())
+}
+
+/// This setup's own gateway (address, CA), when `dir` is a gateway setup folder.
+fn agent_local(dir: &str) -> Option<(String, PathBuf)> {
+    if dir.trim().is_empty() {
+        return None;
+    }
+    setup_dir(dir).ok().and_then(|d| p2p_desktop_core::agents::local_gateway(&d))
+}
+
+/// Reads the Coding agents page. Nothing is run: programs are only looked for on PATH.
+#[tauri::command]
+async fn agents_view(app: tauri::AppHandle, dir: String) -> Result<AgentsPage, String> {
+    let p = agent_paths(&app)?;
+    tauri::async_runtime::spawn_blocking(move || AgentsPage {
+        view: p2p_desktop_core::agents::view(&p),
+        local_url: agent_local(&dir).map(|(u, _)| u),
+    })
+    .await
+    .map_err(|_| "reading the agents stopped unexpectedly".to_string())
+}
+
+/// Writes one agent's files (its own settings or profile file and a launcher). The core allow-lists every value; the
+/// CA of this setup's gateway is trusted only when the address is that gateway's (CWE-295).
+#[tauri::command]
+async fn agents_apply(
+    app: tauri::AppHandle,
+    dir: String,
+    agent: String,
+    url: String,
+    model: String,
+    effort: String,
+    context: u32,
+) -> Result<p2p_desktop_core::agents::AgentRow, String> {
+    let p = agent_paths(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let url = url.trim().trim_end_matches('/').to_string();
+        let ca = agent_local(&dir).and_then(|(u, ca)| (u == url).then_some(ca));
+        let c = p2p_desktop_core::agents::Choice {
+            agent,
+            gateway_url: url,
+            model: model.trim().to_string(),
+            effort,
+            context_tokens: context,
+            ca_file: ca,
+        };
+        p2p_desktop_core::agents::apply(&p, &c).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "writing the agent's files stopped unexpectedly".to_string())?
+}
+
+/// Deletes the app's files for one agent (a Codex profile the app did not write is left alone).
+#[tauri::command]
+async fn agents_remove(app: tauri::AppHandle, agent: String) -> Result<(), String> {
+    let p = agent_paths(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        p2p_desktop_core::agents::remove(&p, &agent).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "removing the agent's files stopped unexpectedly".to_string())?
+}
+
+/// Saves the key the agents use. SECURITY: the key goes to the owner-only key file only; it is never returned,
+/// logged or put in an error (CWE-522, CWE-532).
+#[tauri::command]
+async fn agents_save_key(app: tauri::AppHandle, key: String) -> Result<(), String> {
+    let p = agent_paths(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        p2p_desktop_core::agents::save_key(&p, &key).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "saving the key stopped unexpectedly".to_string())?
+}
+
+/// Deletes the saved key.
+#[tauri::command]
+async fn agents_forget_key(app: tauri::AppHandle) -> Result<(), String> {
+    let p = agent_paths(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        p2p_desktop_core::agents::forget_key(&p).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "deleting the key stopped unexpectedly".to_string())?
+}
+
+/// Makes a key named "coding agents" on this setup's own gateway and saves it, without it reaching the webview.
+#[tauri::command]
+async fn agents_make_key(app: tauri::AppHandle, dir: String) -> Result<(), String> {
+    let p = agent_paths(&app)?;
+    let d = setup_dir(&dir)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let a = Admin::from_setup(&d).map_err(|e| e.to_string())?;
+        p2p_desktop_core::agents::make_key(&a, &p).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|_| "making the key stopped unexpectedly".to_string())?
+}
+
 /// The gateway's newest jobs (Live jobs page). Read-only.
 #[tauri::command]
 async fn gateway_jobs(dir: String) -> Result<observe::Jobs, String> {
@@ -2634,6 +2752,13 @@ fn main() {
             follow_logs,
             stop_logs,
             gateway_overview,
+            gateway_usage,
+            agents_view,
+            agents_apply,
+            agents_remove,
+            agents_save_key,
+            agents_forget_key,
+            agents_make_key,
             gateway_jobs,
             gateway_audit,
             gateway_tools,

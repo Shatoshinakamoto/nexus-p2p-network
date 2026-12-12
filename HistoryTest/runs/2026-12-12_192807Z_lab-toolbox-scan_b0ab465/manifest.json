@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "801f11cd810edee3f978e215c988f288423492e1c8011e81b3cdc5f0773929f8",
+   "size": 2189
+  },
+  "command.txt": {
+   "sha256": "47e79528d310ab6942f542c5fda632c7aa304f9201094315696291b292a8e589",
+   "size": 1211
+  },
+  "environment.md": {
+   "sha256": "fc8f913c7ff281108360fa8091b911d8aec55e6300dcb4cecbbe0fe5ea84db12",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "cd15894b9b7e43ffc3367020196406f4cedb61de20de7fb6061ced546bde24ec",
+   "size": 493
+  },
+  "results/summary.txt": {
+   "sha256": "e26bed16a7c79d7ba466c08a19eedb1469ce3afc0d6ff3b460e5a3f5fbca2dd1",
+   "size": 297
+  }
+ },
+ "previous": {
+  "manifest_sha256": "dc33a496ad3fba2965f47c5a0001ae43a730c3075915d26501d0e2913b8c6ca6",
+  "run_id": "2026-12-12_192734Z_lab-b5_b0ab465"
+ },
+ "run": {
+  "area": "lab-toolbox-scan",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "b0ab46546fd9d81067b8b996d1fad835b487e553",
+  "count_unit": "",
+  "date_utc": "2026-12-12T19:28:07Z",
+  "dirty": true,
+  "duration_s": 24.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_192807Z_lab-toolbox-scan_b0ab465",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, B5 part 2",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Toolbox additions: Dockerfile pins, REA lock install + npm audit, licence review (npm), cross-OS builds",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

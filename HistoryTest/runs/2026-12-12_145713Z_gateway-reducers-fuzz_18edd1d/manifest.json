@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c1af0195fb7a99e8601e31752753cd01ddeab0b1543c8aa5a9b2262ca8a64b3e",
+   "size": 1766
+  },
+  "command.txt": {
+   "sha256": "dc211f270e52315c7cb67f1f9f21a3f0c3f800a59a265d2ab7bb1d7f3b798243",
+   "size": 153
+  },
+  "environment.md": {
+   "sha256": "c84c50087b4f1b2e498674aa32066018f64734735bdfd39bfd752ec0f1d4e6cd",
+   "size": 211
+  },
+  "logs/output.log": {
+   "sha256": "7af0987a28f1ba7a05857d7beb9478fc53689cc34ac4d97feedbbb876c5e736f",
+   "size": 1432
+  },
+  "results/summary.txt": {
+   "sha256": "c930eff00c7209c486e70f2d659ad172879146b709557b0f9a8777b2c6ca0d7f",
+   "size": 265
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ebc9724fa5fefa0cec0e063dea11e583df8f4a66cf3674958d1f111580b7e2bf",
+  "run_id": "2026-12-12_145707Z_gateway-reducers-tokens_18edd1d"
+ },
+ "run": {
+  "area": "gateway-reducers-fuzz",
+  "branch_or_pr": "PR 725 (claude/project-thread-iq0mie)",
+  "collected_utc": "",
+  "commit": "18edd1da5081d535d194af1e8a2617196fc605ce",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:57:13Z",
+  "dirty": false,
+  "duration_s": 48.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_145713Z_gateway-reducers-fuzz_18edd1d",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, build batch B3",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "FuzzToolReducers for 45 s",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

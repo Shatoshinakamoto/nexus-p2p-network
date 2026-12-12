@@ -1,0 +1,22 @@
+======================================================================
+FAIL: test_case_07 (test_money.Money.test_case_07)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/test_money.py", line 27, in test_case_07
+    self.assertEqual(7 * 2, 15)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: 14 != 15
+
+======================================================================
+FAIL: test_case_19 (test_money.Money.test_case_19)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/test_money.py", line 63, in test_case_19
+    self.assertEqual(19 * 2, 39)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 38 != 39
+
+----------------------------------------------------------------------
+Ran 40 tests in 0.001s
+
+FAILED (failures=2)

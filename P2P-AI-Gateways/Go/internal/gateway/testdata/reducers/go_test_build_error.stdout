@@ -1,0 +1,185 @@
+=== RUN   TestAdd01
+    calc_test.go:9: adding 1 and 2
+--- PASS: TestAdd01 (0.00s)
+=== RUN   TestAdd02
+    calc_test.go:16: adding 2 and 4
+--- PASS: TestAdd02 (0.00s)
+=== RUN   TestAdd03
+    calc_test.go:23: adding 3 and 6
+--- PASS: TestAdd03 (0.00s)
+=== RUN   TestAdd04
+    calc_test.go:30: adding 4 and 8
+--- PASS: TestAdd04 (0.00s)
+=== RUN   TestAdd05
+    calc_test.go:37: adding 5 and 10
+--- PASS: TestAdd05 (0.00s)
+=== RUN   TestAdd06
+    calc_test.go:44: adding 6 and 12
+--- PASS: TestAdd06 (0.00s)
+=== RUN   TestAdd07
+    calc_test.go:51: adding 7 and 14
+--- PASS: TestAdd07 (0.00s)
+=== RUN   TestAdd08
+    calc_test.go:58: adding 8 and 16
+--- PASS: TestAdd08 (0.00s)
+=== RUN   TestAdd09
+    calc_test.go:65: adding 9 and 18
+--- PASS: TestAdd09 (0.00s)
+=== RUN   TestAdd10
+    calc_test.go:72: adding 10 and 20
+--- PASS: TestAdd10 (0.00s)
+=== RUN   TestAdd11
+    calc_test.go:79: adding 11 and 22
+--- PASS: TestAdd11 (0.00s)
+=== RUN   TestAdd12
+    calc_test.go:86: adding 12 and 24
+--- PASS: TestAdd12 (0.00s)
+=== RUN   TestDivByZero
+    calc_test.go:97: expected error: division by zero
+--- PASS: TestDivByZero (0.00s)
+=== RUN   TestPercent
+=== RUN   TestPercent/50_of_100
+    calc_test.go:106: checking 50/100
+=== RUN   TestPercent/1_of_4
+    calc_test.go:106: checking 1/4
+=== RUN   TestPercent/100_of_100
+    calc_test.go:106: checking 100/100
+=== RUN   TestPercent/3_of_10
+    calc_test.go:106: checking 3/10
+=== RUN   TestPercent/0_of_5
+    calc_test.go:106: checking 0/5
+--- PASS: TestPercent (0.00s)
+    --- PASS: TestPercent/50_of_100 (0.00s)
+    --- PASS: TestPercent/1_of_4 (0.00s)
+    --- PASS: TestPercent/100_of_100 (0.00s)
+    --- PASS: TestPercent/3_of_10 (0.00s)
+    --- PASS: TestPercent/0_of_5 (0.00s)
+PASS
+ok  	example.com/shop/calc	0.003s
+FAIL	example.com/shop/inventory [build failed]
+=== RUN   TestTitle
+=== RUN   TestTitle/word00
+    strutil_test.go:12: title of "word00" is "Word00"
+=== RUN   TestTitle/word01
+    strutil_test.go:12: title of "word01" is "Word01"
+=== RUN   TestTitle/word02
+    strutil_test.go:12: title of "word02" is "Word02"
+=== RUN   TestTitle/word03
+    strutil_test.go:12: title of "word03" is "Word03"
+=== RUN   TestTitle/word04
+    strutil_test.go:12: title of "word04" is "Word04"
+=== RUN   TestTitle/word05
+    strutil_test.go:12: title of "word05" is "Word05"
+=== RUN   TestTitle/word06
+    strutil_test.go:12: title of "word06" is "Word06"
+=== RUN   TestTitle/word07
+    strutil_test.go:12: title of "word07" is "Word07"
+=== RUN   TestTitle/word08
+    strutil_test.go:12: title of "word08" is "Word08"
+=== RUN   TestTitle/word09
+    strutil_test.go:12: title of "word09" is "Word09"
+=== RUN   TestTitle/word10
+    strutil_test.go:12: title of "word10" is "Word10"
+=== RUN   TestTitle/word11
+    strutil_test.go:12: title of "word11" is "Word11"
+=== RUN   TestTitle/word12
+    strutil_test.go:12: title of "word12" is "Word12"
+=== RUN   TestTitle/word13
+    strutil_test.go:12: title of "word13" is "Word13"
+=== RUN   TestTitle/word14
+    strutil_test.go:12: title of "word14" is "Word14"
+=== RUN   TestTitle/word15
+    strutil_test.go:12: title of "word15" is "Word15"
+=== RUN   TestTitle/word16
+    strutil_test.go:12: title of "word16" is "Word16"
+=== RUN   TestTitle/word17
+    strutil_test.go:12: title of "word17" is "Word17"
+=== RUN   TestTitle/word18
+    strutil_test.go:12: title of "word18" is "Word18"
+=== RUN   TestTitle/word19
+    strutil_test.go:12: title of "word19" is "Word19"
+=== RUN   TestTitle/word20
+    strutil_test.go:12: title of "word20" is "Word20"
+=== RUN   TestTitle/word21
+    strutil_test.go:12: title of "word21" is "Word21"
+=== RUN   TestTitle/word22
+    strutil_test.go:12: title of "word22" is "Word22"
+=== RUN   TestTitle/word23
+    strutil_test.go:12: title of "word23" is "Word23"
+=== RUN   TestTitle/word24
+    strutil_test.go:12: title of "word24" is "Word24"
+=== RUN   TestTitle/word25
+    strutil_test.go:12: title of "word25" is "Word25"
+=== RUN   TestTitle/word26
+    strutil_test.go:12: title of "word26" is "Word26"
+=== RUN   TestTitle/word27
+    strutil_test.go:12: title of "word27" is "Word27"
+=== RUN   TestTitle/word28
+    strutil_test.go:12: title of "word28" is "Word28"
+=== RUN   TestTitle/word29
+    strutil_test.go:12: title of "word29" is "Word29"
+--- PASS: TestTitle (0.00s)
+    --- PASS: TestTitle/word00 (0.00s)
+    --- PASS: TestTitle/word01 (0.00s)
+    --- PASS: TestTitle/word02 (0.00s)
+    --- PASS: TestTitle/word03 (0.00s)
+    --- PASS: TestTitle/word04 (0.00s)
+    --- PASS: TestTitle/word05 (0.00s)
+    --- PASS: TestTitle/word06 (0.00s)
+    --- PASS: TestTitle/word07 (0.00s)
+    --- PASS: TestTitle/word08 (0.00s)
+    --- PASS: TestTitle/word09 (0.00s)
+    --- PASS: TestTitle/word10 (0.00s)
+    --- PASS: TestTitle/word11 (0.00s)
+    --- PASS: TestTitle/word12 (0.00s)
+    --- PASS: TestTitle/word13 (0.00s)
+    --- PASS: TestTitle/word14 (0.00s)
+    --- PASS: TestTitle/word15 (0.00s)
+    --- PASS: TestTitle/word16 (0.00s)
+    --- PASS: TestTitle/word17 (0.00s)
+    --- PASS: TestTitle/word18 (0.00s)
+    --- PASS: TestTitle/word19 (0.00s)
+    --- PASS: TestTitle/word20 (0.00s)
+    --- PASS: TestTitle/word21 (0.00s)
+    --- PASS: TestTitle/word22 (0.00s)
+    --- PASS: TestTitle/word23 (0.00s)
+    --- PASS: TestTitle/word24 (0.00s)
+    --- PASS: TestTitle/word25 (0.00s)
+    --- PASS: TestTitle/word26 (0.00s)
+    --- PASS: TestTitle/word27 (0.00s)
+    --- PASS: TestTitle/word28 (0.00s)
+    --- PASS: TestTitle/word29 (0.00s)
+=== RUN   TestReverse01
+--- PASS: TestReverse01 (0.00s)
+=== RUN   TestReverse02
+--- PASS: TestReverse02 (0.00s)
+=== RUN   TestReverse03
+--- PASS: TestReverse03 (0.00s)
+=== RUN   TestReverse04
+--- PASS: TestReverse04 (0.00s)
+=== RUN   TestReverse05
+--- PASS: TestReverse05 (0.00s)
+=== RUN   TestReverse06
+--- PASS: TestReverse06 (0.00s)
+=== RUN   TestReverse07
+--- PASS: TestReverse07 (0.00s)
+=== RUN   TestReverse08
+--- PASS: TestReverse08 (0.00s)
+=== RUN   TestReverse09
+--- PASS: TestReverse09 (0.00s)
+=== RUN   TestReverse10
+--- PASS: TestReverse10 (0.00s)
+=== RUN   TestReverse11
+--- PASS: TestReverse11 (0.00s)
+=== RUN   TestReverse12
+--- PASS: TestReverse12 (0.00s)
+=== RUN   TestReverse13
+--- PASS: TestReverse13 (0.00s)
+=== RUN   TestReverse14
+--- PASS: TestReverse14 (0.00s)
+=== RUN   TestReverse15
+--- PASS: TestReverse15 (0.00s)
+PASS
+ok  	example.com/shop/strutil	0.004s
+?   	example.com/shop/util	[no test files]
+FAIL

@@ -1,0 +1,10 @@
+{
+  "name": "p2p-lab-rea",
+  "private": true,
+  "version": "0.0.0",
+  "description": "REA (morluto/rea, MIT) for the offline lab toolbox image; installed with npm ci --ignore-scripts --omit=optional. See docs/files/lab-rea-lockfile.md.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "rea-agents": "7.1.0"
+  }
+}

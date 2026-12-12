@@ -1,0 +1,19 @@
+--- FAIL: TestPercent (0.00s)
+    --- FAIL: TestPercent/50_of_100 (0.00s)
+        calc_test.go:106: checking 50/100
+        calc_test.go:108: Percent(50, 100) = 0, want 50
+    --- FAIL: TestPercent/1_of_4 (0.00s)
+        calc_test.go:106: checking 1/4
+        calc_test.go:108: Percent(1, 4) = 0, want 25
+    --- FAIL: TestPercent/3_of_10 (0.00s)
+        calc_test.go:106: checking 3/10
+        calc_test.go:108: Percent(3, 10) = 0, want 30
+FAIL
+FAIL	example.com/shop/calc	0.003s
+--- FAIL: TestTakeTooMany (0.00s)
+    inventory_test.go:16: Take(pear, 3) on a stock of 1 = true, want false (stock now -2)
+FAIL
+FAIL	example.com/shop/inventory	0.003s
+ok  	example.com/shop/strutil	0.003s
+?   	example.com/shop/util	[no test files]
+FAIL

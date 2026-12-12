@@ -6,6 +6,7 @@
 //
 //	GET /v1/admin/audit           newest-first admin changes and refused admin requests on this replica
 //	GET /v1/admin/usage/history   hourly token and request totals (up to 7 days) with the top keys
+//	GET /v1/admin/usage/summary   month totals, a year of daily totals and the tokens-saved ledger (usage_summary.go)
 //
 // Trust boundaries: every admin request (method, path, client address, key id and result); the client
 // address is the TCP peer, never a forwarded header, so the allow-list cannot be spoofed by a client.
@@ -16,7 +17,8 @@
 //     (NIST AU-2, AU-3, AU-12; ASVS V7.1; CWE-778). The trail holds method, path, key id, address and
 //     status only: never request bodies, key secrets, tokens or prompts (CWE-532). Two bounded rings keep
 //     a flood of refused requests from pushing out the record of real changes (CWE-770).
-//   - Usage history holds counters only (key id, tokens, requests), in memory, bounded (CWE-770).
+//   - Usage history holds counters only (key id, tokens, requests), in memory, bounded (CWE-770). The daily totals
+//     (usage_summary.go) hold gateway-wide counts only, no key or model names, at most usageDays days.
 //   - Admin source allow-list (GATEWAY_ADMIN_ALLOW_CIDRS): when set, admin API paths answer 403 to any other
 //     address before the key is checked (NIST AC-3(7), SC-7; CWE-284). It narrows access and never widens it.
 //
@@ -143,6 +145,9 @@ type usageHistory struct {
 	dirty   atomic.Bool
 	mu      sync.Mutex
 	buckets map[int64]*usageBucket // hour start (unix) -> totals
+	// days holds gateway-wide totals per UTC day for the desktop Usage page's year heatmap (usage_summary.go).
+	// SECURITY: counts only, no key or model names, at most usageDays entries (CWE-359, CWE-770).
+	days map[int64]*dayTotals
 }
 
 type usageBucket struct {
@@ -151,7 +156,9 @@ type usageBucket struct {
 	byModel          map[string]int64 // nil until a request names a model
 }
 
-func newUsageHistory() *usageHistory { return &usageHistory{buckets: map[int64]*usageBucket{}} }
+func newUsageHistory() *usageHistory {
+	return &usageHistory{buckets: map[int64]*usageBucket{}, days: map[int64]*dayTotals{}}
+}
 
 // addTo counts tokens of key id (and of model, when not empty) in b, folding keys and models past the per-bucket
 // limits into "other".
@@ -200,6 +207,7 @@ func (h *usageHistory) add(id, model string, tokens int) {
 		}
 	}
 	addTo(b, id, model, tokens)
+	h.addDay(hour, tokens) // the year view's daily totals (usage_summary.go)
 	if h.collect.Load() {
 		if h.pending == nil {
 			h.pending = map[int64]*usageBucket{}
@@ -359,6 +367,8 @@ type adminHistoryFile struct {
 	Changes []auditEvent       `json:"changes"`
 	Denied  []auditEvent       `json:"denied"`
 	Fed     []auditEvent       `json:"federation,omitempty"`
+	// Days are the daily totals (since 2026-12-12, usage_summary.go); older files have none, older gateways ignore it.
+	Days map[int64]dayRow `json:"days,omitempty"`
 }
 
 type usageRow struct {
@@ -430,6 +440,7 @@ func (g *Gateway) loadAdminHistory() {
 			h.buckets[t] = &usageBucket{tokens: r.Tokens, requests: r.Requests, byKey: r.ByKey, byModel: byModel}
 		}
 	}
+	h.loadDays(f.Days, now)
 	h.mu.Unlock()
 }
 
@@ -482,6 +493,7 @@ func (g *Gateway) saveAdminHistory() {
 		}
 		f.Usage[t] = usageRow{Tokens: b.tokens, Requests: b.requests, ByKey: by, ByModel: bm}
 	}
+	f.Days = g.usageHist.saveDays()
 	g.usageHist.mu.Unlock()
 	b, err := json.Marshal(f)
 	if err == nil {

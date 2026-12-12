@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3b4c9c13cb9cbe6f16eb5da230586c21e1b159bd098397f2ca1f2954b98b789d",
+   "size": 2559
+  },
+  "command.txt": {
+   "sha256": "0a79535c0aa01a46fb9b353e71c495584e2d77d74a5ea1a1b1080342c3d0b0c2",
+   "size": 153
+  },
+  "environment.md": {
+   "sha256": "c224a53ec47624531ba0b81b0826738b4934e63ffd2cf99585f8c8da947e2a32",
+   "size": 368
+  },
+  "logs/output.log": {
+   "sha256": "9c019796199650553e2d339d6f7a1f22062e92d78a5b9848812c66fa56a8ee2e",
+   "size": 289
+  },
+  "results/summary.txt": {
+   "sha256": "1875d4937bf687132033b74676ebc72ea30c8627f598c4f97ebc3c26ada5f5ea",
+   "size": 258
+  }
+ },
+ "previous": {
+  "manifest_sha256": "108b79cee7d8aafc3771e95de6cf717cd4a89bfb2b500612db588bd2d0650128",
+  "run_id": "2026-12-12_154552Z_desktop-core_64761af"
+ },
+ "run": {
+  "area": "gateway-agent-clis",
+  "branch_or_pr": "PR 725 (claude/project-thread-iq0mie)",
+  "collected_utc": "",
+  "commit": "64761af9e97696c5ba2b51ecdd91f5659102d998",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T15:46:14Z",
+  "dirty": false,
+  "duration_s": 1.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_154614Z_gateway-agent-clis_64761af",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, build batch B4",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Real Claude Code and Codex CLI, configured by the desktop core, answer through a test gateway",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "16bef47253551b3e029fdcc53a92611040be288e9e09f602c7c77be93964b953",
+   "size": 2234
+  },
+  "command.txt": {
+   "sha256": "a519eaf9dcec71487e574d2e4c63427e1ec91eb2871650acfe1e92994839a6c0",
+   "size": 226
+  },
+  "environment.md": {
+   "sha256": "839d26b4033e52369bc5ef6e59652c431aef0f948932b1b7255c0aa6e24152b1",
+   "size": 289
+  },
+  "logs/output.log": {
+   "sha256": "684001ca0768e63a4a71db67b44dc19e7008772b178941dd6f70c3f8bbea7906",
+   "size": 8111
+  },
+  "results/summary.txt": {
+   "sha256": "755aa3e12a913b65ce6e0f75e4f2516cec02ea6417f072af7076eb7926b7fe01",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d3e61b9272e1b1a70b33b59ccd723bd4305f64bc18934da1df038f5d5bc523ca",
+  "run_id": "2026-12-12_145408Z_gateway_18edd1d"
+ },
+ "run": {
+  "area": "gateway-reducers",
+  "branch_or_pr": "PR 725 (claude/project-thread-iq0mie)",
+  "collected_utc": "",
+  "commit": "18edd1da5081d535d194af1e8a2617196fc605ce",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T14:56:58Z",
+  "dirty": false,
+  "duration_s": 2.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_145658Z_gateway-reducers_18edd1d",
+  "kind": "eval",
+  "machine": "cloud",
+  "passed": 9,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, build batch B3",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Tool-output reducers: unit, agent-run and corpus gate tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -109,5 +109,21 @@ func findingSummary(rep *Report) string {
 	for _, k := range keys {
 		fmt.Fprintf(&b, "- %s: %d (%s)\n", k, m[k].count, m[k].sev)
 	}
+	// The tool plan tells the model what was NOT checked, so it does not read silence as safety. Plan text is
+	// engine-generated (tool ids and fixed reasons), never target content.
+	if rep.Plan != nil {
+		var ran, skipped []string
+		for _, it := range rep.Plan.Items {
+			if it.Run {
+				ran = append(ran, it.ID)
+			} else if !strings.HasPrefix(it.Reason, "planned:") {
+				skipped = append(skipped, it.ID+" ("+it.Reason+")")
+			}
+		}
+		fmt.Fprintf(&b, "Tools run: %s.\n", strings.Join(ran, ", "))
+		if len(skipped) > 0 {
+			fmt.Fprintf(&b, "Not run: %s.\n", strings.Join(skipped, "; "))
+		}
+	}
 	return b.String()
 }

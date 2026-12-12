@@ -19,7 +19,7 @@
 | `.dockerignore` | the build context rules (keeps `.env`, keys and `gateway-settings.env` out of images) |
 | `deploy/volunteer/` (all tracked files) | Compose files, `setup.sh`, `setup.ps1`, `options.json`, `images.lock`, probes, Windows VM files |
 | `deploy/Dockerfile.{node.go,gateway.go,egress,web,ollama-guard,compose-broker,ingress,windows-vm,sandbox,sandbox.*}` | every image the volunteer Compose files and setup.sh build |
-| `deploy/apt-install-pinned.sh`, `ollama_guard.py`, `probe-platform.sh`, `node-native-entrypoint.sh`, `deploy/ingress/`, `deploy/requirements/`, `deploy/desktop-commander/`, `deploy/toolkits/` | files those Dockerfiles copy |
+| `deploy/apt-install-pinned.sh`, `ollama_guard.py`, `probe-platform.sh`, `node-native-entrypoint.sh`, `deploy/ingress/`, `deploy/requirements/`, `deploy/lab/` (offline lab toolbox: semgrep rules, Go tools module, notice; added 2026-12-12), `deploy/desktop-commander/`, `deploy/toolkits/` | files those Dockerfiles copy |
 | `P2P-AI-Nodes/Go/`, `P2P-AI-Gateways/Go/` | the only node and gateway (ADR-031, ADR-034) |
 | `P2P-AI-Web/TypeScript/` | the optional website overlay (`compose.website.yml`) |
 

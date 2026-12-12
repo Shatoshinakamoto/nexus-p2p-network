@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7a4a4cb722308231c48f43894c4b809cddfc601b18ab4844d5ba5206cd2007a8",
+   "size": 1963
+  },
+  "command.txt": {
+   "sha256": "c9a305a99a58e2bef27bdf83ebe374ffddd89e532b41fbfddf7684780878bdc2",
+   "size": 221
+  },
+  "environment.md": {
+   "sha256": "7a6fc2f300d5b43cfed28754cceb34b946622a5982929cc4a1ee942fb8075857",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "acb616e1bcc93f27c2208057447e27df75910480c18a1c510f3c93918cf43e0e",
+   "size": 2275
+  },
+  "results/summary.txt": {
+   "sha256": "9e7a9e9457e116619c5b29adc27c3f6cdd53076837bcac61434a116c438742a5",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ef688efb8862a98e593efd237291439715862b7b2fc992b113806faa02ba954c",
+  "run_id": "2026-12-12_134251Z_lab-toolbox-scan_ca484ba"
+ },
+ "run": {
+  "area": "lab-catalog",
+  "branch_or_pr": "claude/project-thread-iq0mie",
+  "collected_utc": "",
+  "commit": "25eb672347668fae5f730a23d5e164ac236b81f7",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:48:12Z",
+  "dirty": false,
+  "duration_s": 11.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_134812Z_lab-catalog_25eb672",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 21,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread (B1)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "offline lab: tool catalogue, selector, runner health checks, redaction (go test ./internal/lab/) with real tools on PATH",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

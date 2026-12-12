@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "16676e91b6bdfd092ee23cd25afad5d7330d6523a0009d203a554f9d532a0797",
+   "size": 2038
+  },
+  "command.txt": {
+   "sha256": "63bcc427188d051f398ff6526f859808cada12ea9caf8829f2b25de5ae510ef5",
+   "size": 190
+  },
+  "environment.md": {
+   "sha256": "0421a61f577b814267559cafc25124808b812f7a0d0c857e98150bfd4efa3aa8",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "ba3f262f72622f6597f3bb6a3c377a3007ab11ee30ced117224b8dc9f9082259",
+   "size": 35604
+  },
+  "results/summary.txt": {
+   "sha256": "f4976e7a189bd97e08f6eddcb0db5e4ff8d5cd995c57834caf958a06af302032",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f0ef929cc8ff5c98427f251754e7810a565f56096fa4f89c9b9f51c08eccd5d6",
+  "run_id": "2026-12-12_154630Z_gateway-agent-clis_64761af"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "PR 725 (claude/project-thread-iq0mie)",
+  "collected_utc": "",
+  "commit": "64761af9e97696c5ba2b51ecdd91f5659102d998",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T15:46:43Z",
+  "dirty": false,
+  "duration_s": 93.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_154643Z_desktop_64761af",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 57,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, build batch B4",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop app type check, unit tests, build and ui-smoke with the Usage and Coding agents pages",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

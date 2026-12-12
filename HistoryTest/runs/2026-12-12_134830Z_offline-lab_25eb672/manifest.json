@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9e7b8f76426fa3212d2187a013af985db611a6a2ac37f431bde1fbaaa814b27c",
+   "size": 1816
+  },
+  "command.txt": {
+   "sha256": "2c73994769b168efab5e08e660e24787b78dd0bf7521ba0234e1047f61ebf484",
+   "size": 270
+  },
+  "environment.md": {
+   "sha256": "f16a74ebd9a61a0b4ae4263df9195a95508ed974cebf823d73c72ac0fc0df055",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "44adf6cee37acd4e91f61ebbfa050e5b8476fb93179a28b4812480427a3a2186",
+   "size": 452
+  },
+  "results/summary.txt": {
+   "sha256": "95330923628700ee86b971d50ece53ff65534b9627f5cfecd3e40877f31119ed",
+   "size": 292
+  }
+ },
+ "previous": {
+  "manifest_sha256": "09b041bb3e1cfd47322531b9db8c08373af59da7d7e109b63ea2c3c47c350411",
+  "run_id": "2026-12-12_134812Z_lab-catalog_25eb672"
+ },
+ "run": {
+  "area": "offline-lab",
+  "branch_or_pr": "claude/project-thread-iq0mie",
+  "collected_utc": "",
+  "commit": "25eb672347668fae5f730a23d5e164ac236b81f7",
+  "count_unit": "",
+  "date_utc": "2026-12-12T13:48:30Z",
+  "dirty": false,
+  "duration_s": 14.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_134830Z_offline-lab_25eb672",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread (B1)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "offline lab e2e with no network (unshare -rn) and all six toolbox tools required",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

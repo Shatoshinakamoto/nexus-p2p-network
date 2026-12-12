@@ -1,0 +1,21 @@
+fixture                        before    after  saving
+go_test_verbose_fail             2672      488   81.7%
+go_test_fail                      485      485    0.0%
+go_test_panic                    2829      519   81.7%
+go_test_build_error              2576      265   89.7%
+pytest_q_fail                    1691      886   47.6%
+pytest_v_fail                    6138      984   84.0%
+pytest_collect_error              355      355    0.0%
+pytest_pass_small                 177      177    0.0%
+unittest_fail                     391      391    0.0%
+cargo_test_fail                   401      401    0.0%
+cargo_test_verbose_fail          1118      483   56.8%
+npm_node_test_fail               2621      841   67.9%
+make_gcc_error                   1208      490   59.4%
+git_status_untracked             5760      270   95.3%
+git_status_small                  137      137    0.0%
+grep_listing                     3186     3186    0.0%
+retry_log                        7833     7002   10.6%
+TOTAL (o200k_base)              39578    17360   56.1%
+TOTAL (gateway bytes/4)         27746    12270   55.8%
+gate: met (>= 20% fewer tokens, no fixture grows, every must_keep line kept)

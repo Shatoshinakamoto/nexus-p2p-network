@@ -1,0 +1,11 @@
+id: 2026-12-12_134233Z_offline-lab-main_b74b3d0
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 1
+duration_s: 3.8
+commit: b74b3d07
+machine: cloud

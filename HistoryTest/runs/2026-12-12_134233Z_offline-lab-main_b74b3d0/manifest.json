@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "073b3c40c08a0473b606dedd4957f3461240a01b9a9e8ca80b6f8cf7dcc2e243",
+   "size": 1837
+  },
+  "command.txt": {
+   "sha256": "541323cfa39878b4c370ee8f0dc3b7cb0afa88ba726b9c0b212354d41016a7b9",
+   "size": 111
+  },
+  "environment.md": {
+   "sha256": "456aff2f5616dcefe25c906f72f0fc26841f9ccf65be20f40bd96e5061b8cc38",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "741a91f972d6347506c4fac3c0011f57f7d3f16f2141af0607d0243df32542c5",
+   "size": 289
+  },
+  "results/summary.txt": {
+   "sha256": "691609b6dec20ea39f6c7f79de12ca6b6d2d5e1a1ea52dc30f2c00ada792a762",
+   "size": 264
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b512e222b23e3e4b4c944a3c5c79b82891c8d984dd7f835c659e763426097916",
+  "run_id": "2026-12-12_134152Z_offline-lab_ca484ba"
+ },
+ "run": {
+  "area": "offline-lab-main",
+  "branch_or_pr": "main",
+  "collected_utc": "",
+  "commit": "b74b3d07",
+  "count_unit": "",
+  "date_utc": "2026-12-12T13:42:33Z",
+  "dirty": false,
+  "duration_s": 3.8,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "ca484ba9",
+  "id": "2026-12-12_134233Z_offline-lab-main_b74b3d0",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread (B1)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "baseline: the new e2e checks against main before the fix (expected to fail)",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

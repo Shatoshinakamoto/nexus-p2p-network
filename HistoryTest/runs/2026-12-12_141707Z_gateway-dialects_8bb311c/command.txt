@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Gateways/Go`, as an argument list (no shell)
+go test ./internal/gateway/ -run TestDialectsWithOfficialSDKs -count=1 -v

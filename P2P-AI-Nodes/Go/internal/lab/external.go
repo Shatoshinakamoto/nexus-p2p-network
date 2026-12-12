@@ -1,100 +1,486 @@
 package lab
 
-// external.go -- optional external scanners the lab engine runs when they are on the image's PATH
-// (ADR-063). Absence is never an error (the native checks always run). Each scanner is run on a
-// fixed argv with the target path last (no shell, CWE-78), with a wall-clock timeout, its output
-// bounded (CWE-400), and offline (the lab has no network, so a scanner's update check simply
-// fails and the scan runs on its bundled rules).
+// external.go -- runs the catalogue's external tools and reads their output (ADR-063; catalog.go, select.go).
+// Absence of a tool is never an error (the built-in rules always run); select.go decides what runs and why.
 //
-// Security: argv is a fixed slice, never a shell string; the target path is a single argument; the
-// child inherits the sandbox's limits; output is read with a cap and parsed defensively.
+// How: the catalogue entry gives a fixed argv with allow-listed placeholders. runTool expands them ({target},
+// {report}, {semgrep_rules}, {trivy_cache}, {binary}, {files:<Language>}), runs the executable with the target as
+// its working directory and a wall-clock timeout, keeps a bounded copy of stdout (or of the report file the tool
+// wrote), and hands it to the entry's parser. Every finding's path is made relative to the target.
+//
+// Offline by construction: semgrep only ever gets a local rule pack (never --config auto, which logs in to the
+// Semgrep Registry) with --metrics off, and trivy runs with --skip-db-update on a database baked into the image.
+// The lab has no network, so a tool that tried to fetch would fail; the catalogue makes that impossible to ask.
+//
+// Security: argv is a fixed slice, never a shell string; each placeholder expands to exactly one argument (or, for
+// {files:<Language>}, one argument per file) (CWE-78, CWE-88); output is read through a size-capped writer so a
+// noisy tool cannot exhaust memory (CWE-400); report files are written into a private temporary directory (0700)
+// and read with a cap (CWE-377); parsers read each tool's JSON defensively, a missing field gives a less detailed
+// finding, never a panic (CWE-20); secret-kind tools mark findings as secrets so evidence is redacted (CWE-532).
+// Dependencies: Go standard library only.
 
 import (
-	"strconv"
-	"strings"
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
 	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
 	"time"
 )
 
 const (
 	scannerTimeout = 10 * time.Minute
 	scannerMaxOut  = 16 << 20
+	// maxBinaryRuns bounds per-binary tools (checksec) to the profile's kept binaries.
+	maxBinaryRuns = maxBinariesKept
 )
 
-type scanner struct {
-	name string
-	bin  string
-	args func(target string) []string
-	// parse turns the scanner's stdout into findings.
-	parse func(out []byte) []Finding
+// runCtx is what a tool run needs besides its catalogue entry.
+type runCtx struct {
+	target  string
+	profile Profile
+	data    func(string) string
+	tmp     string // private temporary directory for report files
+	url     string // loopback URL of the running target (the replica), "" when none; dynamic tools only
 }
 
-func (s scanner) available() bool {
-	_, err := exec.LookPath(s.bin)
-	return err == nil
+// cappedWriter keeps at most max bytes and silently drops the rest (CWE-400); cut records that it did.
+type cappedWriter struct {
+	buf bytes.Buffer
+	max int
+	cut bool
 }
 
-func (s scanner) run(target string) []Finding {
+func (w *cappedWriter) Write(p []byte) (int, error) {
+	room := w.max - w.buf.Len()
+	if len(p) > room {
+		w.cut = true
+		if room > 0 {
+			w.buf.Write(p[:room])
+		}
+	} else {
+		w.buf.Write(p)
+	}
+	return len(p), nil
+}
+
+// runTool runs one catalogue entry and returns its findings (Source = the entry id) and any problems in plain
+// words. A problem never hides the findings that were read: both are returned, and the caller records both.
+func runTool(e CatalogEntry, rc runCtx) ([]Finding, []string) {
+	if !argvHas(e.Argv, "{binary}") {
+		fs, err := runOnce(e, rc, "")
+		if err != nil {
+			return fs, []string{err.Error()}
+		}
+		return fs, nil
+	}
+	var all []Finding
+	var probs []string
+	for i, bin := range rc.profile.Binaries {
+		if i >= maxBinaryRuns {
+			break
+		}
+		fs, err := runOnce(e, rc, bin)
+		all = append(all, fs...)
+		if err != nil {
+			probs = append(probs, relToTarget(rc.target, bin)+": "+err.Error())
+			if errors.Is(err, errNotStarted) {
+				break // the same executable will not start for the next binary either
+			}
+		}
+	}
+	return all, probs
+}
+
+// errNotStarted marks a tool that could not be started at all.
+var errNotStarted = errors.New("could not start the tool")
+
+// runOnce runs the tool once (for one binary when argv has {binary}).
+//
+// Each run gets its own private directory (0700) under the lab's scratch directory: the tool's HOME, TMPDIR,
+// caches and report file live there and are removed when it returns, so tools cannot see each other's state.
+// A non-nil error with findings means the findings are real but the tool says its run was incomplete.
+func runOnce(e CatalogEntry, rc runCtx, binary string) ([]Finding, error) {
+	dir, err := os.MkdirTemp(rc.tmp, e.ID+"-")
+	if err != nil {
+		return nil, errors.New("no private directory for the tool")
+	}
+	defer os.RemoveAll(dir)
+	report := ""
+	if e.Output == "file" {
+		report = filepath.Join(dir, "report.out")
+	}
+	argv, err := expandArgv(e.Argv, rc, binary, report)
+	if err != nil {
+		return nil, err
+	}
+	env, err := toolEnv(e, dir)
+	if err != nil {
+		return nil, err
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), scannerTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, s.bin, s.args(target)...)
-	var buf bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &buf, &bytes.Buffer{}
-	// A scanner exits non-zero when it finds something; the output still parses, so the error is
-	// ignored and only the (bounded) stdout matters.
-	_ = cmd.Run()
-	b := buf.Bytes()
-	if len(b) > scannerMaxOut {
-		b = b[:scannerMaxOut]
+	// SECURITY: exec of a bare catalogue name resolved on the image's fixed PATH, argv as a slice (CWE-78).
+	cmd := exec.CommandContext(ctx, e.Bin, argv...)
+	cmd.Dir = rc.target
+	// SECURITY: a fresh, minimal environment: the tool does not inherit the lab driver's variables (such as the
+	// model broker socket path) and cannot read another tool's settings (NIST AC-6, CWE-526).
+	cmd.Env = env
+	out := &cappedWriter{max: scannerMaxOut}
+	cmd.Stdout, cmd.Stderr = out, &cappedWriter{max: 64 << 10}
+	// Scanners exit non-zero when they find something; the output still parses, so the exit status is only used
+	// to explain an unreadable result.
+	exit := 0
+	if err := cmd.Run(); err != nil {
+		var ee *exec.ExitError
+		if !errors.As(err, &ee) {
+			return nil, errNotStarted
+		}
+		exit = ee.ExitCode()
 	}
-	return s.parse(b)
+	if ctx.Err() != nil {
+		return nil, fmt.Errorf("stopped after the %s time limit", scannerTimeout)
+	}
+	b, cut := out.buf.Bytes(), out.cut
+	if report != "" {
+		b, cut = readCapped(report, scannerMaxOut)
+	}
+	// SECURITY: an empty or unreadable result is a failure in plain words, never "no findings" (NIST SI-11).
+	if cut {
+		return nil, fmt.Errorf("output was larger than %d MiB and was not read", scannerMaxOut>>20)
+	}
+	if len(bytes.TrimSpace(b)) == 0 || !json.Valid(b) {
+		return nil, fmt.Errorf("produced no readable output (exit status %d)", exit)
+	}
+	fs := parseOutput(e.Parser, b)
+	for i := range fs {
+		fs[i].Source = e.ID
+		fs[i].File = relToTarget(rc.target, fs[i].File)
+		if e.Kind == "secrets" {
+			fs[i].Secret = true
+		}
+	}
+	// SECURITY: tools name files by absolute path and quote secret values; cut both now (redact.go).
+	redactFindings(fs, rc.target, rc.tmp)
+	if warn := outputHealth(e.Parser, b); warn != "" {
+		return fs, errors.New(warn)
+	}
+	return fs, nil
 }
 
-func externalScanners() []scanner {
-	return []scanner{
-		{name: "semgrep", bin: "semgrep", args: func(t string) []string {
-			return []string{"--quiet", "--json", "--timeout", "0", "--config", "auto", t}
-		}, parse: parseSemgrep},
-		{name: "bandit", bin: "bandit", args: func(t string) []string {
-			return []string{"-r", "-f", "json", "-q", t}
-		}, parse: parseBandit},
-		{name: "gosec", bin: "gosec", args: func(t string) []string {
-			return []string{"-fmt=json", "-quiet", t + "/..."}
-		}, parse: parseGosec},
-		{name: "trivy", bin: "trivy", args: func(t string) []string {
-			return []string{"fs", "--quiet", "--offline-scan", "--format", "json", t}
-		}, parse: parseTrivy},
+// toolEnv builds a tool's whole environment from scratch.
+//
+// Only PATH comes from the lab driver (the runner fixed it; the job cannot change it). HOME, TMPDIR and the XDG
+// directories point into the tool's private directory, so nothing is written outside it. The env profile named
+// by the catalogue adds fixed values compiled in here; the catalogue cannot set a variable itself (CWE-454).
+//
+// go-offline (gosec): GOPROXY=off and GOSUMDB=off so Go never tries the network; GOTOOLCHAIN=local so it never
+// tries to download another Go; GOFLAGS is left unset so go.mod is read-only (default) or vendor/ is used, and
+// the person's files are never rewritten; Go caches live in the private directory and are deleted afterwards.
+func toolEnv(e CatalogEntry, dir string) ([]string, error) {
+	tmp := filepath.Join(dir, "tmp")
+	if err := os.Mkdir(tmp, 0o700); err != nil {
+		return nil, errors.New("no private temporary directory for the tool")
 	}
+	env := []string{"PATH=" + os.Getenv("PATH"), "HOME=" + dir, "TMPDIR=" + tmp, "LANG=C.UTF-8", "LC_ALL=C.UTF-8",
+		"XDG_CACHE_HOME=" + filepath.Join(dir, "cache"), "XDG_CONFIG_HOME=" + filepath.Join(dir, "config"),
+		"NO_COLOR=1"}
+	switch e.Env {
+	case "node-offline":
+		// REA (Node.js): no update check against the npm registry and no interactive prompts. The lab has no
+		// network anyway; these keep the tool from trying (NIST CM-7).
+		env = append(env, "NO_UPDATE_NOTIFIER=1", "CI=1", "npm_config_update_notifier=false", "npm_config_offline=true")
+	case "go-offline":
+		env = append(env, "GOPROXY=off", "GOSUMDB=off", "GOTOOLCHAIN=local",
+			"GOCACHE="+filepath.Join(dir, "gocache"), "GOMODCACHE="+filepath.Join(dir, "gomod"),
+			"GOPATH="+filepath.Join(dir, "gopath"))
+	}
+	return env, nil
 }
 
-// The parsers below each read the tool's own JSON shape defensively: any field that is missing or
-// the wrong type simply yields a less detailed finding, never a panic (CWE-20).
+// expandArgv substitutes the allow-listed placeholders (validated in catalog.go).
+func expandArgv(tmpl []string, rc runCtx, binary, report string) ([]string, error) {
+	var out []string
+	for _, a := range tmpl {
+		if lang, ok := strings.CutPrefix(strings.Trim(a, "{}"), "files:"); ok && strings.HasPrefix(a, "{files:") {
+			files := rc.profile.FilesOf(lang)
+			if len(files) == 0 {
+				return nil, errors.New("no " + lang + " files")
+			}
+			out = append(out, files...)
+			continue
+		}
+		if strings.Contains(a, "{url}") && rc.url == "" {
+			// SECURITY: a dynamic tool never runs without the lab's own loopback target (NIST SC-7).
+			return nil, errors.New("no running target on loopback")
+		}
+		r := strings.NewReplacer("{target}", rc.target, "{report}", report, "{binary}", binary,
+			"{semgrep_rules}", rc.data("semgrep-rules"), "{trivy_cache}", rc.data("trivy-db"), "{url}", rc.url)
+		out = append(out, r.Replace(a))
+	}
+	return out, nil
+}
 
-func parseSemgrep(out []byte) []Finding {
+// readCapped reads at most max bytes of a tool's report file; cut is true when the file was larger.
+func readCapped(path string, max int64) ([]byte, bool) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, false
+	}
+	defer f.Close()
+	b, _ := io.ReadAll(io.LimitReader(f, max+1))
+	if int64(len(b)) > max {
+		return b[:max], true
+	}
+	return b, false
+}
+
+// relToTarget turns a tool's path into one relative to the target ("./a.c", "/abs/target/a.c" -> "a.c").
+func relToTarget(target, p string) string {
+	p = strings.TrimPrefix(p, "file://")
+	if filepath.IsAbs(p) {
+		if r, err := filepath.Rel(target, p); err == nil && !strings.HasPrefix(r, "..") {
+			return filepath.ToSlash(r)
+		}
+		return filepath.Base(p) // never leak paths outside the target into the report
+	}
+	return filepath.ToSlash(filepath.Clean(p))
+}
+
+// parseOutput dispatches to the parser named in the catalogue.
+func parseOutput(parser string, b []byte) []Finding {
+	switch parser {
+	case "sarif":
+		return parseSARIF(b)
+	case "bandit":
+		return parseBandit(b)
+	case "gosec":
+		return parseGosec(b)
+	case "trivy":
+		return parseTrivy(b)
+	case "shellcheck":
+		return parseShellcheck(b)
+	case "checksec":
+		return parseChecksec(b)
+	case "whatweb":
+		return parseWhatWeb(b)
+	case "rea-exposure":
+		return parseREAExposure(b)
+	case "hadolint":
+		return parseHadolint(b)
+	}
+	return nil
+}
+
+// outputHealth reads the tool's own account of its run and returns a plain-words problem, or "". Only counts are
+// reported, never the tool's error text (it can quote the person's code or paths; CWE-209, CWE-532).
+func outputHealth(parser string, b []byte) string {
+	switch parser {
+	case "gosec":
+		var doc struct {
+			Errors map[string]json.RawMessage `json:"Golang errors"`
+			Stats  struct {
+				Files int `json:"files"`
+			} `json:"Stats"`
+		}
+		if json.Unmarshal(b, &doc) != nil {
+			return ""
+		}
+		if n := len(doc.Errors); n > 0 {
+			if doc.Stats.Files == 0 {
+				return "Go could not load the code, so nothing was checked (missing go command, a newer go version " +
+					"in go.mod, or dependencies that are not vendored)"
+			}
+			return fmt.Sprintf("Go could not fully load %d package(s), results there may be incomplete (dependencies "+
+				"not vendored or cached; the lab has no network)", n)
+		}
+	case "bandit":
+		var doc struct {
+			Errors []json.RawMessage `json:"errors"`
+		}
+		if json.Unmarshal(b, &doc) == nil && len(doc.Errors) > 0 {
+			return fmt.Sprintf("could not read %d file(s); they were not checked", len(doc.Errors))
+		}
+	case "sarif":
+		var doc struct {
+			Runs []struct {
+				Invocations []struct {
+					OK            *bool `json:"executionSuccessful"`
+					Notifications []struct {
+						Level string `json:"level"`
+					} `json:"toolExecutionNotifications"`
+				} `json:"invocations"`
+			} `json:"runs"`
+		}
+		if json.Unmarshal(b, &doc) != nil {
+			return ""
+		}
+		failed, errs := false, 0
+		for _, r := range doc.Runs {
+			for _, inv := range r.Invocations {
+				failed = failed || (inv.OK != nil && !*inv.OK)
+				for _, n := range inv.Notifications {
+					if n.Level == "error" {
+						errs++
+					}
+				}
+			}
+		}
+		switch {
+		case failed:
+			return "the tool reported that its run did not succeed"
+		case errs > 0:
+			return fmt.Sprintf("the tool reported %d error(s) while running; some files may not have been checked", errs)
+		}
+	}
+	return ""
+}
+
+var reCWE = regexp.MustCompile(`CWE-([0-9]{1,5})`)
+
+// parseSARIF reads SARIF 2.1.0 from any tool: rule id, level (or the rule's default level), message, the first
+// location and its snippet. The CWE comes from the rule's relationships, its tags, or the message text.
+func parseSARIF(out []byte) []Finding {
+	type rule struct {
+		ID            string `json:"id"`
+		DefaultConfig struct {
+			Level string `json:"level"`
+		} `json:"defaultConfiguration"`
+		Relationships []struct {
+			Target struct {
+				ID string `json:"id"`
+			} `json:"target"`
+		} `json:"relationships"`
+		Properties struct {
+			Tags []string `json:"tags"`
+		} `json:"properties"`
+	}
 	var doc struct {
-		Results []struct {
-			CheckID string `json:"check_id"`
-			Path    string `json:"path"`
-			Start   struct{ Line int `json:"line"` } `json:"start"`
-			Extra   struct {
-				Message  string `json:"message"`
-				Severity string `json:"severity"`
-				Metadata struct {
-					CWE any `json:"cwe"`
-				} `json:"metadata"`
-			} `json:"extra"`
-		} `json:"results"`
+		Runs []struct {
+			Tool struct {
+				Driver struct {
+					Rules []rule `json:"rules"`
+				} `json:"driver"`
+			} `json:"tool"`
+			Results []struct {
+				RuleID  string `json:"ruleId"`
+				Level   string `json:"level"`
+				Message struct {
+					Text string `json:"text"`
+				} `json:"message"`
+				Locations []struct {
+					Physical struct {
+						Artifact struct {
+							URI string `json:"uri"`
+						} `json:"artifactLocation"`
+						Region struct {
+							StartLine int `json:"startLine"`
+							Snippet   struct {
+								Text string `json:"text"`
+							} `json:"snippet"`
+						} `json:"region"`
+					} `json:"physicalLocation"`
+				} `json:"locations"`
+			} `json:"results"`
+		} `json:"runs"`
 	}
 	if json.Unmarshal(out, &doc) != nil {
 		return nil
 	}
 	var f []Finding
-	for _, r := range doc.Results {
-		f = append(f, Finding{RuleID: r.CheckID, Severity: mapSeverity(r.Extra.Severity), CWE: firstCWE(r.Extra.Metadata.CWE),
-			Message: r.Extra.Message, File: r.Path, Line: r.Start.Line, Source: "semgrep"})
+	for _, run := range doc.Runs {
+		rules := map[string]rule{}
+		for _, r := range run.Tool.Driver.Rules {
+			rules[r.ID] = r
+		}
+		for _, res := range run.Results {
+			r := rules[res.RuleID]
+			level := res.Level
+			if level == "" {
+				level = r.DefaultConfig.Level
+			}
+			cwe := ""
+			for _, rel := range r.Relationships {
+				if m := reCWE.FindString(rel.Target.ID); m != "" {
+					cwe = m
+					break
+				}
+			}
+			for _, t := range r.Properties.Tags {
+				if m := reCWE.FindString(t); cwe == "" && m != "" {
+					cwe = m
+				}
+			}
+			if m := reCWE.FindString(res.Message.Text); cwe == "" && m != "" {
+				cwe = m
+			}
+			fd := Finding{RuleID: res.RuleID, Severity: mapSeverity(level), CWE: cwe, Message: res.Message.Text}
+			if len(res.Locations) > 0 {
+				loc := res.Locations[0].Physical
+				fd.File, fd.Line, fd.Evidence = loc.Artifact.URI, loc.Region.StartLine, loc.Region.Snippet.Text
+			}
+			f = append(f, fd)
+		}
+	}
+	return f
+}
+
+// parseShellcheck reads `shellcheck -f json1`.
+func parseShellcheck(out []byte) []Finding {
+	var doc struct {
+		Comments []struct {
+			File    string `json:"file"`
+			Line    int    `json:"line"`
+			Level   string `json:"level"`
+			Code    int    `json:"code"`
+			Message string `json:"message"`
+		} `json:"comments"`
+	}
+	if json.Unmarshal(out, &doc) != nil {
+		return nil
+	}
+	var f []Finding
+	for _, c := range doc.Comments {
+		sev := map[string]string{"error": "error", "warning": "warning"}[c.Level]
+		if sev == "" {
+			sev = "note"
+		}
+		f = append(f, Finding{RuleID: "SC" + strconv.Itoa(c.Code), Severity: sev, Message: c.Message, File: c.File, Line: c.Line})
+	}
+	return f
+}
+
+// parseChecksec reads `checksec --output=json --file=X`: {"X": {"relro":"full","canary":"yes",...}}. Each missing
+// protection becomes one warning on that binary (CWE-693).
+func parseChecksec(out []byte) []Finding {
+	var doc map[string]map[string]string
+	if json.Unmarshal(out, &doc) != nil {
+		return nil
+	}
+	checks := []struct{ key, good, id, msg string }{
+		{"pie", "yes", "no-pie", "Binary is not position-independent (PIE): ASLR cannot randomise its code."},
+		{"nx", "yes", "no-nx", "Stack is executable (NX off)."},
+		{"canary", "yes", "no-canary", "No stack canary: stack buffer overflows are easier to exploit."},
+		{"relro", "full", "partial-relro", "RELRO is not full: GOT entries stay writable."},
+		{"fortify_source", "yes", "no-fortify", "FORTIFY_SOURCE not used: unchecked libc calls."},
+	}
+	var f []Finding
+	for file, props := range doc {
+		for _, c := range checks {
+			v, ok := props[c.key]
+			if !ok || v == c.good {
+				continue
+			}
+			f = append(f, Finding{RuleID: c.id, Severity: "warning", CWE: "CWE-693", Message: c.msg, File: file,
+				Evidence: c.key + "=" + v})
+		}
 	}
 	return f
 }
@@ -193,18 +579,6 @@ func mapSeverity(s string) string {
 	default:
 		return "note"
 	}
-}
-
-func firstCWE(v any) string {
-	switch t := v.(type) {
-	case []any:
-		if len(t) > 0 {
-			return anyToStr(t[0])
-		}
-	case string:
-		return t
-	}
-	return ""
 }
 
 func anyToStr(v any) string {

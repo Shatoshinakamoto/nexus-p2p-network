@@ -1,0 +1,432 @@
+{
+  "schema": "p2p-reducer-corpus/v1",
+  "workspace": "/workspace",
+  "tools": {
+    "go": "go version go1.24.7 linux/amd64",
+    "python3": "Python 3.13.18",
+    "pytest": "pytest 9.1.1",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "node": "v22.23.5",
+    "npm": "10.9.9",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.43.0"
+  },
+  "fixtures": [
+    {
+      "name": "go_test_verbose_fail",
+      "tool": "run_command",
+      "args": {
+        "argv": [
+          "go",
+          "test",
+          "-v",
+          "-count=1",
+          "./..."
+        ]
+      },
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-count=1",
+        "./..."
+      ],
+      "exit_code": 1,
+      "must_keep": [
+        "--- FAIL: TestPercent ",
+        "--- FAIL: TestPercent/1_of_4 ",
+        "Percent(1, 4) = 0, want 25",
+        "Percent(50, 100) = 0, want 50",
+        "--- FAIL: TestPercent/3_of_10 ",
+        "Percent(3, 10) = 0, want 30",
+        "--- FAIL: TestTakeTooMany ",
+        "Take(pear, 3) on a stock of 1 = true, want false (stock now -2)",
+        "FAIL\texample.com/shop/calc",
+        "FAIL\texample.com/shop/inventory"
+      ]
+    },
+    {
+      "name": "go_test_fail",
+      "tool": "run_tests",
+      "args": {
+        "framework": "go"
+      },
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 1,
+      "must_keep": [
+        "--- FAIL: TestPercent ",
+        "Percent(50, 100) = 0, want 50",
+        "Percent(1, 4) = 0, want 25",
+        "Percent(3, 10) = 0, want 30",
+        "--- FAIL: TestTakeTooMany ",
+        "Take(pear, 3) on a stock of 1 = true, want false (stock now -2)",
+        "FAIL\texample.com/shop/calc",
+        "FAIL\texample.com/shop/inventory"
+      ]
+    },
+    {
+      "name": "go_test_panic",
+      "tool": "run_command",
+      "args": {
+        "argv": [
+          "go",
+          "test",
+          "-v",
+          "-count=1",
+          "./..."
+        ]
+      },
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-count=1",
+        "./..."
+      ],
+      "exit_code": 1,
+      "must_keep": [
+        "--- FAIL: TestNilStock ",
+        "panic: assignment to entry in nil map",
+        "inventory/inventory.go:8",
+        "inventory/inventory_test.go:7",
+        "FAIL\texample.com/shop/inventory"
+      ]
+    },
+    {
+      "name": "go_test_build_error",
+      "tool": "run_command",
+      "args": {
+        "argv": [
+          "go",
+          "test",
+          "-v",
+          "-count=1",
+          "./..."
+        ]
+      },
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-count=1",
+        "./..."
+      ],
+      "exit_code": 1,
+      "must_keep": [
+        "inventory/inventory.go:6:2: declared and not used: left",
+        "inventory/inventory.go:7:9: undefined: checkLeft",
+        "FAIL\texample.com/shop/inventory [build failed]"
+      ]
+    },
+    {
+      "name": "pytest_q_fail",
+      "tool": "run_tests",
+      "args": {
+        "framework": "pytest"
+      },
+      "argv": [
+        "python3",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 1,
+      "must_keep": [
+        "def test_discount(price, pct, want):",
+        "assert 95 == 96",
+        "assert 109 == 110",
+        "tests/test_cart.py:8: AssertionError",
+        "FAILED tests/test_cart.py::test_discount[117-19-96] - assert 95 == 96",
+        "FAILED tests/test_cart.py::test_discount[131-17-110] - assert 109 == 110",
+        "2 failed, 60 passed, 1 skipped, 1 warning"
+      ]
+    },
+    {
+      "name": "pytest_v_fail",
+      "tool": "run_command",
+      "args": {
+        "argv": [
+          "python3",
+          "-m",
+          "pytest",
+          "-v",
+          "-p",
+          "no:cacheprovider"
+        ]
+      },
+      "argv": [
+        "python3",
+        "-m",
+        "pytest",
+        "-v",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 1,
+      "must_keep": [
+        "tests/test_cart.py::test_discount[117-19-96] FAILED",
+        "tests/test_cart.py::test_discount[131-17-110] FAILED",
+        "assert 95 == 96",
+        "assert 109 == 110",
+        "tests/test_cart.py:10: AssertionError",
+        "FAILED tests/test_cart.py::test_discount[117-19-96] - assert 95 == 96",
+        "2 failed, 120 passed, 1 skipped, 1 warning"
+      ]
+    },
+    {
+      "name": "pytest_collect_error",
+      "tool": "run_tests",
+      "args": {
+        "framework": "pytest"
+      },
+      "argv": [
+        "python3",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 2,
+      "must_keep": [
+        "ERROR collecting tests/test_broken.py",
+        "ModuleNotFoundError: No module named 'shop.missing'",
+        "ERROR tests/test_broken.py",
+        "Interrupted: 1 error during collection"
+      ]
+    },
+    {
+      "name": "pytest_pass_small",
+      "tool": "run_tests",
+      "args": {
+        "framework": "pytest"
+      },
+      "argv": [
+        "python3",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "exit_code": 0,
+      "must_keep": [
+        "10 passed"
+      ]
+    },
+    {
+      "name": "unittest_fail",
+      "tool": "run_tests",
+      "args": {
+        "framework": "unittest"
+      },
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-q"
+      ],
+      "exit_code": 1,
+      "must_keep": [
+        "FAIL: test_case_07 (test_money.Money.test_case_07)",
+        "AssertionError: 14 != 15",
+        "FAIL: test_case_19 (test_money.Money.test_case_19)",
+        "AssertionError: 38 != 39",
+        "FAILED (failures=2)"
+      ]
+    },
+    {
+      "name": "cargo_test_fail",
+      "tool": "run_tests",
+      "args": {
+        "framework": "cargo"
+      },
+      "argv": [
+        "cargo",
+        "test",
+        "--offline",
+        "--quiet"
+      ],
+      "exit_code": 101,
+      "must_keep": [
+        "tests::t11 --- FAILED",
+        "panicked at src/lib.rs:54:9:",
+        "panicked at src/lib.rs:118:9:",
+        "assertion `left == right` failed",
+        "left: 12",
+        "right: 13",
+        "left: 28",
+        "right: 29",
+        "test result: FAILED. 38 passed; 2 failed"
+      ]
+    },
+    {
+      "name": "cargo_test_verbose_fail",
+      "tool": "run_command",
+      "args": {
+        "argv": [
+          "cargo",
+          "test",
+          "--offline"
+        ]
+      },
+      "argv": [
+        "cargo",
+        "test",
+        "--offline"
+      ],
+      "exit_code": 101,
+      "must_keep": [
+        "test tests::t11 ... FAILED",
+        "test tests::t27 ... FAILED",
+        "panicked at src/lib.rs:54:9:",
+        "assertion `left == right` failed",
+        "test result: FAILED. 78 passed; 2 failed",
+        "error: test failed, to rerun pass `--lib`"
+      ]
+    },
+    {
+      "name": "npm_node_test_fail",
+      "tool": "run_tests",
+      "args": {
+        "framework": "npm"
+      },
+      "argv": [
+        "npm",
+        "test",
+        "--silent"
+      ],
+      "exit_code": 1,
+      "must_keep": [
+        "not ok 10 - adds item 9",
+        "not ok 34 - adds item 33",
+        "Expected values to be strictly equal:",
+        "10 !== 11",
+        "34 !== 35",
+        "# fail 2"
+      ]
+    },
+    {
+      "name": "make_gcc_error",
+      "tool": "run_command",
+      "args": {
+        "argv": [
+          "make",
+          "-k"
+        ]
+      },
+      "argv": [
+        "make",
+        "-k"
+      ],
+      "exit_code": 2,
+      "must_keep": [
+        "src/unit17.c:2:16: error: ",
+        "undeclared (first use in this function)",
+        "src/unit23.c:2:9: warning: unused variable",
+        "make: *** [Makefile:9: obj/unit17.o] Error 1",
+        "make: Target 'all' not remade because of errors."
+      ]
+    },
+    {
+      "name": "git_status_untracked",
+      "tool": "git_status",
+      "args": {},
+      "argv": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "core.pager=cat",
+        "status",
+        "--porcelain=v1",
+        "--branch",
+        "--untracked-files=all"
+      ],
+      "exit_code": 0,
+      "must_keep": [
+        "## main",
+        "UU src/conflict.txt",
+        " M src/app.py",
+        "A  src/new_module.py",
+        "R  docs/old.md -> docs/renamed.md",
+        "?? notes.txt"
+      ]
+    },
+    {
+      "name": "git_status_small",
+      "tool": "git_status",
+      "args": {},
+      "argv": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "core.pager=cat",
+        "status",
+        "--porcelain=v1",
+        "--branch",
+        "--untracked-files=all"
+      ],
+      "exit_code": 0,
+      "must_keep": [
+        "## main",
+        " M src/app.py",
+        "?? notes.txt"
+      ]
+    },
+    {
+      "name": "grep_listing",
+      "tool": "run_command",
+      "args": {
+        "argv": [
+          "grep",
+          "-rn",
+          "--include=*.py",
+          "def ",
+          "."
+        ]
+      },
+      "argv": [
+        "grep",
+        "-rn",
+        "--include=*.py",
+        "def ",
+        "."
+      ],
+      "exit_code": 0,
+      "must_keep": [
+        "./pkg/mod07.py:5:def handler_07_1(request):",
+        "./pkg/mod29.py:21:def handler_29_5(request):"
+      ]
+    },
+    {
+      "name": "retry_log",
+      "tool": "run_command",
+      "args": {
+        "argv": [
+          "python3",
+          "fetch.py"
+        ]
+      },
+      "argv": [
+        "python3",
+        "fetch.py"
+      ],
+      "exit_code": 1,
+      "must_keep": [
+        "Traceback (most recent call last):",
+        "KeyError: 'checksum'",
+        "WARNING: cache miss for key 'models/index'; using the slow path"
+      ]
+    }
+  ]
+}
