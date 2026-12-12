@@ -1,0 +1,11 @@
+id: 2026-12-12_192120Z_labartex_80c43c2
+verdict: partial
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 26.5
+commit: 80c43c2a76b1ca9ce35ce2dd44a4e3f6ce668850
+machine: pc

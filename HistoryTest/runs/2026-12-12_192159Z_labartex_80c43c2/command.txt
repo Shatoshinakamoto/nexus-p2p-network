@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+python C:/Users/[REDACTED:username]/AppData/Local/Temp/claude/s/780026439499/scratchpad/smoke/smoke_a.py p2p-lab-artex:inc3 C:/Users/[REDACTED:username]/AppData/Local/Temp/claude/s/780026439499/scratchpad/broker/broker script:C:/Users/[REDACTED:username]/AppData/Local/Temp/claude/s/780026439499/scratchpad/smoke/script1.json 120

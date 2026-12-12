@@ -1,0 +1,75 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b90f77c0a6864d6932625ea50b8297b5711f977fc8d10245033c78148b37eb2d",
+   "size": 2064
+  },
+  "artifacts/main.go": {
+   "sha256": "331d71bc90eb02bafa2f440e41220740f0c76b4f8de5f1e978e9a4db834c8b7a",
+   "size": 5546
+  },
+  "artifacts/script1.json": {
+   "sha256": "34d500a38c70ed9db2741d4f16d2ac7bc9eecc53ca9f814e4cb6fd5c424524af",
+   "size": 597
+  },
+  "artifacts/smoke_a.py": {
+   "sha256": "b9adab3cfa4c3272a676b2bff55df337a3a8b81ef829ca7f55b366fd9b76227d",
+   "size": 5978
+  },
+  "command.txt": {
+   "sha256": "bbd0773da40a7643d8e602c47c82e466a679bf4c2649c7ca3e96ace4b1d83d27",
+   "size": 393
+  },
+  "environment.md": {
+   "sha256": "fbb127b429c59986124be687f43eee5aa56109bf479a738bdd155644a232ce17",
+   "size": 454
+  },
+  "logs/output.log": {
+   "sha256": "8286d100498a5cbf5c6dd0f745443142be0501894e2c356854a84e49f90d78c4",
+   "size": 26321
+  },
+  "results/summary.txt": {
+   "sha256": "4dc5f6b00b5ecfa1bba008c201bb9ca7a9a3dbe235a68f3a4db957abab2675a3",
+   "size": 290
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1198b3e1bc6195dabbedb9da27a71f9876b14574ba9c59f0264b61b10f25a1f0",
+  "run_id": "2026-12-12_192120Z_labartex_80c43c2"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "720",
+  "collected_utc": "",
+  "commit": "80c43c2a76b1ca9ce35ce2dd44a4e3f6ce668850",
+  "count_unit": "",
+  "date_utc": "2026-12-12T19:21:59Z",
+  "dirty": false,
+  "duration_s": 126.7,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_192159Z_labartex_80c43c2",
+  "kind": "e2e",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "email": 1,
+    "username": 2
+   }
+  },
+  "requested_by": "ADR-063 increment 3 PC validation",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "DIAGNOSTIC mode A with scripted answers: tool loop past goal setting, and budget expiry",
+  "verdict": "partial",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

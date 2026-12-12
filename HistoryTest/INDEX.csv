@@ -1926,3 +1926,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_182522Z_labartex_1bd8883,2026-12-12T18:25:22Z,labartex,1bd8883,claude/artex-engine-179707757131193,user PC (Windows),pass,,,,"Rebuild the ARTEX lab image with the bring-up fixes (Podman, rootless, cached)"
 2026-12-12_182637Z_labartex_1bd8883,2026-12-12T18:26:37Z,labartex,1bd8883,claude/artex-engine-179707757131193,user PC (Windows),fail,,,,"ARTEX lab bring-up smoke, static mode, with the bring-up fixes"
 2026-12-12_190146Z_labartex_215835a,2026-12-12T19:01:46Z,labartex,215835a,720,cloud container,pass,48,0,0,ARTEX lab engine increment 3: cloud checks (vet/test/cross-OS build/pins/hardening)
+2026-12-12_191922Z_labartex_80c43c2,2026-12-12T19:19:22Z,labartex,80c43c2,720,user PC (Windows),pass,,,,"ARTEX lab image build, increment 3 (mode A)"
+2026-12-12_192009Z_labartex_80c43c2,2026-12-12T19:20:09Z,labartex,80c43c2,720,user PC (Windows),fail,,,,"Mode A bring-up, local model qwen2.5:3b"
+2026-12-12_192032Z_labartex_80c43c2,2026-12-12T19:20:32Z,labartex,80c43c2,720,user PC (Windows),pass,,,,"DIAGNOSTIC mode A with PostgreSQL socket folder tightened to 0700, qwen2.5:3b"
+2026-12-12_192120Z_labartex_80c43c2,2026-12-12T19:21:20Z,labartex,80c43c2,720,user PC (Windows),partial,,,,"DIAGNOSTIC mode A, socket folder 0700 and UTF-8 locale, qwen2.5-coder:7b"
+2026-12-12_192159Z_labartex_80c43c2,2026-12-12T19:21:59Z,labartex,80c43c2,720,user PC (Windows),partial,,,,"DIAGNOSTIC mode A with scripted answers: tool loop past goal setting, and budget expiry"
