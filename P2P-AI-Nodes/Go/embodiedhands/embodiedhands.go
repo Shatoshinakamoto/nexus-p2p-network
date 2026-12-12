@@ -132,6 +132,8 @@ type Provider struct {
 	Rehearser Rehearser
 	// Witness, when set, lets this provider answer witness checks (ENW-5, see witness.go).
 	Witness *Witness
+	// Body, when set, joins this node to its owner's body for signals (ENW-9, see body.go).
+	Body *Body
 
 	id string
 }

@@ -151,3 +151,43 @@ refusals, caps, relay-off handling); run folder in the plan's evidence section.
 most reported first. One entry per key per row (a newer report replaces), 200 reports per key per day, 20,000
 entries per gateway, 90 days, memory only. No text fields and no reporter ids anywhere (CWE-20, CWE-359, CWE-294,
 CWE-770). Code: `embodied_gaps.go`, tests `embodied_gaps_test.go`.
+
+## 11. Pack v2: app fingerprints, recipes, sounds and vocal gestures (ENW-11, EMB-45, ENW-14)
+
+The commons accepts `nexus-embodb-pack-v2` (nexus-engine `crates/nexus-embodb/src/pack_v2.rs`) as well as v1. The
+Go reader `P2P-AI-Nodes/Go/embodiedpack` (`v2.go`) verifies the Rust-written vector
+`testdata/pack-v2-vector.json` byte for byte, including the speaker consent signature.
+
+- **App fingerprints (ENW-11).** A v2 head may name, for each app, a version label and either the SHA-256 of the
+  app's main binary or a package id. Summaries show `app_fps`. Use `GET /v1/embodied/packs?fp=<value>` to find
+  packs for exactly that build. A v1 head with `app_fps`, or with any v2 segment, is refused.
+- **Content checks at publish.** `embodiedpack.CheckContent` reads the v2 segments strictly. Unknown,
+  duplicate or wrong-case keys are refused, as are out-of-range vocal programs. Failure codes:
+  - `recipe_has_values_or_bad_step`: a recipe has a title or step with `@`, a run of 6 or more digits, a malformed
+    `{vault:name}` handle, or a `needs` entry outside its `doc_kinds` (EMB-45, CWE-359; a heuristic guard).
+  - `needs_consent`, `consent_not_share`, `consent_expired`, `bad_signature`: a voice-derived sound or gesture lacks
+    a valid Ed25519 consent signed by the speaker (`nexus-voice-consent-v1`, with the use `share`). An item that is
+    not voice-derived must carry no consent (ENW-14, EMB-47).
+- **Consent expiry after publish.** When a speaker's consent has expired, downloads leave out the `sounds` and
+  `vocal` segments. The rest of the pack still verifies, because the head is unchanged.
+
+## 12. Consensus skills and recipes (ENW-3, EMB-45)
+
+`GET /v1/embodied/consensus?kind=skills|recipes[&app=][&name=]` (code: `embodied_consensus.go`) groups skills and
+recipes by app, app fingerprint and name. It counts distinct publisher keys, using the newest pack of each publisher.
+
+- An entry is listed only when at least k distinct publishers published it (`GATEWAY_EMBODIED_WARN_K`, default 5).
+  For recipes this is EMB-45's k-anonymity rule.
+- Each step position shows the most common step, how many publishers agree (`agree` of `of`), and `agreed` (at
+  least k agree). Positions where fewer than k agree are marked `disputed`.
+- `agreed: true` means every step reached k. `score` is the mean commons score of the publishers whose whole list
+  matches the majority.
+- Skills are compared by action kind, target and the expected screens before and after each step. Recipes are
+  compared by step text, needs and checkpoint.
+- No publisher keys or uploader ids appear in the answer (CWE-359).
+
+**Limits.** Distinct publisher keys can belong to one person (Sybil). The per-key publish caps and k raise the cost
+of faking agreement but do not remove it. Consensus is a signal: nodes still import only from keys their owner
+trusts (ENW-R4).
+
+Evidence: see the plan's evidence section (run `embodied-v2-consensus-body`).

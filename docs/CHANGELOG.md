@@ -6,6 +6,13 @@
 ### Changed
 - PC-RS-2's recovery target for `GATEWAY_NODE_SESSIONS=shared` now reads "heartbeat timeout plus one sign-in (about 35 s)"; about 10 s is the `failover` figure. [gateway-replicas.md](features/gateway-replicas.md) section 6.
 
+## 2026-12-12 - Pack v2 in the commons, consensus skills and recipes, owner bodies (ENW-11, EMB-45, ENW-14, ENW-3, ENW-9)
+
+### Added
+- `embodiedpack` reads `nexus-embodb-pack-v2`: head `app_fps`, segments recipes/sounds/vocal, `CheckContent` (recipe value guard, signed speaker consent). Vector `testdata/pack-v2-vector.json` from nexus-engine a8a4640a.
+- Commons: v2 content checks at publish, `?fp=` filter, voice segments dropped from downloads once consent expires, `GET /v1/embodied/consensus` (ENW-3, EMB-45). Page: [features/embodied-commons.md](features/embodied-commons.md) sections 11-12.
+- `embodiedbody` package and gateway `embodied_body.go`: owner-signed body certs, node-signed event signals, pull proofs (ENW-9). Page: [features/embodied-body.md](features/embodied-body.md).
+
 ## 2026-12-12 - Fix: rejected POSTs no longer end in a reset on Windows; replica e2e script shares one node key
 
 ### Fixed

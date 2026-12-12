@@ -93,7 +93,8 @@ func (f FabricConfig) embodiedCommonsOn() bool { return f.EmbodiedCommons == "on
 
 // isEmbodiedRoute reports whether p is a commons route.
 func isEmbodiedRoute(p string) bool {
-	return p == "/v1/embodied/packs" || p == "/v1/embodied/warnings" || p == "/v1/embodied/gaps" || strings.HasPrefix(p, "/v1/embodied/packs/")
+	return p == "/v1/embodied/packs" || p == "/v1/embodied/warnings" || p == "/v1/embodied/gaps" || p == "/v1/embodied/consensus" ||
+		strings.HasPrefix(p, "/v1/embodied/packs/")
 }
 
 // commonsPack is one stored pack. Uploader is a key id: shown only to that key and to admins.
@@ -107,7 +108,11 @@ type commonsPack struct {
 	Segments   []string `json:"segments"`
 	Uploader   string   `json:"uploader"`
 	AddedAt    int64    `json:"added_at"`
-	raw        []byte
+	// AppFPs are the v2 head's app version fingerprints (ENW-11), copied for listing and the fp filter.
+	AppFPs []embodiedpack.AppFP `json:"app_fps,omitempty"`
+	raw    []byte
+	// cons are the pack's skills and recipes reduced to comparable step lists (ENW-3/EMB-45, embodied_consensus.go).
+	cons []consItem
 }
 
 // commonsVote is one key's latest report for one pack and app version. ok is the vote: more successes than
@@ -223,6 +228,7 @@ func (c *embodiedCommons) votesOf(id string) map[voteKey]bool {
 func (c *embodiedCommons) addLocked(p *commonsPack) {
 	c.packs[p.ID] = p
 	c.totalBytes += len(p.raw)
+	p.cons = consensusItems(p)
 	u := c.uploadersOf[p.Publisher]
 	if u == nil {
 		u = map[string]bool{}
@@ -307,6 +313,9 @@ func (c *embodiedCommons) summaryLocked(p *commonsPack, k *APIKey) Map {
 		"bytes": p.Bytes, "segments": p.Segments, "added_at": p.AddedAt,
 		"score": wilson(ok, ok+fail), "ok_votes": ok, "fail_votes": fail, "versions": vs,
 		"warning": c.warningLocked(p) != nil,
+	}
+	if len(p.AppFPs) > 0 {
+		m["app_fps"] = p.AppFPs
 	}
 	if k != nil && (k.Role == "admin" || k.ID == p.Uploader) {
 		m["mine"] = k.ID == p.Uploader
@@ -396,6 +405,8 @@ func (g *Gateway) handleEmbodied(w http.ResponseWriter, r *http.Request, ip stri
 		return g.commonsList(w, r, k)
 	case p == "/v1/embodied/warnings" && m == http.MethodGet:
 		return g.commonsWarnings(w, r)
+	case p == "/v1/embodied/consensus" && m == http.MethodGet:
+		return g.commonsConsensus(w, r) // ENW-3, EMB-45 (embodied_consensus.go)
 	case p == "/v1/embodied/gaps" && m == http.MethodPost && g.gaps != nil:
 		return g.gapsReport(w, r, k) // ENW-7/ENW-8 (embodied_gaps.go)
 	case p == "/v1/embodied/gaps" && m == http.MethodGet && g.gaps != nil:
@@ -446,6 +457,15 @@ func (g *Gateway) commonsPublish(w http.ResponseWriter, r *http.Request, k *APIK
 	if err != nil {
 		return newErr(400, "the pack is malformed, tampered or too large", "bad_pack")
 	}
+	// SECURITY: v2 segment contents are served to strangers: recipes must carry no values and every voice-derived
+	// item needs the speaker's signed, unexpired consent to share (EMB-45, ENW-14, EMB-47; CWE-359, NIST AC-3).
+	if _, err := embodiedpack.CheckContent(v, now); err != nil {
+		code := err.Error()
+		if errors.Is(err, embodiedpack.ErrBad) {
+			code = "bad_pack"
+		}
+		return newErr(400, "a v2 segment failed its content check ("+code+")", code)
+	}
 	// Store the canonical re-encoding of the verified values, never the caller's bytes.
 	names := make([]string, 0, len(v.Pack.Segments))
 	for n := range v.Pack.Segments {
@@ -494,7 +514,8 @@ func (g *Gateway) commonsPublish(w http.ResponseWriter, r *http.Request, k *APIK
 		return newErr(507, "the commons on this gateway is full", "storage_full")
 	}
 	p := &commonsPack{ID: id, Publisher: v.Publisher, Apps: v.Head.Apps, AppVersion: in.AppVersion,
-		CreatedAt: v.Head.CreatedAt, Bytes: len(raw), Segments: names, Uploader: k.ID, AddedAt: now.UnixMilli(), raw: raw}
+		CreatedAt: v.Head.CreatedAt, Bytes: len(raw), Segments: names, Uploader: k.ID, AddedAt: now.UnixMilli(), raw: raw,
+		AppFPs: v.Head.AppFPs}
 	if c.dir != "" {
 		if err := writeFileAtomic(filepath.Join(c.dir, "packs", id+".json"), raw); err != nil {
 			return newErr(500, "could not store the pack", "internal_error")
@@ -516,7 +537,11 @@ func ok200(w http.ResponseWriter, body any) *apiErr { send(w, 200, body, nil); r
 // commonsList handles GET /v1/embodied/packs?app=&publisher=&limit=.
 func (g *Gateway) commonsList(w http.ResponseWriter, r *http.Request, k *APIKey) *apiErr {
 	q := r.URL.Query()
-	app, pub := q.Get("app"), strings.ToLower(q.Get("publisher"))
+	app, pub, fp := q.Get("app"), strings.ToLower(q.Get("publisher")), q.Get("fp")
+	// ENW-11: filter by an app version fingerprint value (64 hex or a package id).
+	if fp != "" && !regexp.MustCompile(`^[A-Za-z0-9._+-]{1,128}$`).MatchString(fp) {
+		return newErr(400, "bad fp", "invalid_request")
+	}
 	if app != "" && !commonsAppRe.MatchString(app) {
 		return newErr(400, "bad app", "invalid_request")
 	}
@@ -540,6 +565,9 @@ func (g *Gateway) commonsList(w http.ResponseWriter, r *http.Request, k *APIKey)
 			continue
 		}
 		if app != "" && !containsString(p.Apps, app) {
+			continue
+		}
+		if fp != "" && !packHasFP(p, fp) {
 			continue
 		}
 		out = append(out, c.summaryLocked(p, k))
@@ -594,7 +622,7 @@ func (g *Gateway) commonsDownload(w http.ResponseWriter, r *http.Request, id str
 		var names []string
 		for _, n := range strings.Split(s, ",") {
 			if !containsString(embodiedpack.Segments, n) {
-				return newErr(400, "segments must name atlas and/or skills", "invalid_request")
+				return newErr(400, "segments must name atlas, recipes, skills, sounds or vocal", "invalid_request")
 			}
 			names = append(names, n)
 		}
@@ -604,6 +632,22 @@ func (g *Gateway) commonsDownload(w http.ResponseWriter, r *http.Request, id str
 		}
 		if raw, err = v.Subset(names...); err != nil {
 			return newErr(500, "could not build the subset", "internal_error")
+		}
+	}
+	// SECURITY: a speaker's consent can expire after publish; voice-derived segments are then no longer served
+	// (ENW-14, NIST AC-3). The rest of the pack still verifies because the head is unchanged.
+	if v, err := embodiedpack.Parse(raw, commonsMaxPackBytes, time.Now().Add(24*time.Hour)); err == nil {
+		if _, err := embodiedpack.CheckContent(v, time.Now()); err != nil {
+			var keep []string
+			for n := range v.Pack.Segments {
+				if n != "sounds" && n != "vocal" {
+					keep = append(keep, n)
+				}
+			}
+			sort.Strings(keep)
+			if raw, err = v.Subset(keep...); err != nil {
+				return newErr(500, "could not build the subset", "internal_error")
+			}
 		}
 	}
 	send(w, 200, raw, map[string]string{"Content-Disposition": `attachment; filename="` + id + `.json"`})

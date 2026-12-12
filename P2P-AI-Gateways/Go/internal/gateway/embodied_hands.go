@@ -82,7 +82,7 @@ func (f FabricConfig) embodiedHandsOn() bool { return f.EmbodiedHands == "on" }
 
 func isEmbodiedHandsRoute(p string) bool {
 	return p == "/v1/embodied/hands" || p == "/v1/embodied/bodies" || strings.HasPrefix(p, "/v1/embodied/hands/") ||
-		strings.HasPrefix(p, "/v1/embodied/reputation/")
+		strings.HasPrefix(p, "/v1/embodied/reputation/") || p == "/v1/embodied/body/signals"
 }
 
 type handsAdvert struct {
@@ -140,6 +140,8 @@ type embodiedHands struct {
 	// rep is the reputation book per node key and logKeys the pinned receipt-log keys (embodied_trust.go).
 	rep     map[string][]*repOutcome
 	logKeys []string
+	// body relays owner-body signals (embodied_body.go, ENW-9).
+	body *bodyRelay
 }
 
 func newEmbodiedHands() *embodiedHands {
@@ -245,6 +247,9 @@ func (g *Gateway) handleEmbodiedHands(w http.ResponseWriter, r *http.Request, ip
 		return g.handsBodies(w, r)
 	}
 	if r, done := g.handsTrustRoute(w, r, k, p, m); done {
+		return r
+	}
+	if r, done := g.handsBodyRoute(w, r, k, p, m); done {
 		return r
 	}
 	if sm := handsTaskPathRe.FindStringSubmatch(p); sm != nil {
