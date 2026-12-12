@@ -1,0 +1,11 @@
+id: 2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 118
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 191.1
+commit: 213e3e1fab1c501183e16992290e10d3c66d4864
+machine: cloud

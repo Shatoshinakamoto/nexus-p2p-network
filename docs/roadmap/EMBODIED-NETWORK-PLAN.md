@@ -127,6 +127,7 @@ flowchart LR
 
 ## 7. Evidence
 
+- [HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1](../../HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1/RUN.md): pack v2 reader vs the Rust vector, commons v2 checks, consensus (ENW-3/EMB-45/ENW-11/ENW-14), owner bodies (ENW-9), full gateway suite (pass).
 - [HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf](../../HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf/RUN.md): ENW-13/5/15 (gateway full suite, node packages; pass). The 190751Z run before it is marked invalid (taken during a rebase).
 - [HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae](../../HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae/RUN.md): full gateway suite + `embodiedpack`, `embodiedscope`, `receiptlog` (pass).
 - [HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae](../../HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae/RUN.md): Rust `nexus-embodb pack-verify` accepts the Go subset (pass).

@@ -153,6 +153,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-12 19:29:43 | gateway | `785f745` | partial | [PC pass at 785f7454: rejected POSTs, relayed credits, shared-credit spend, replica e2e, PC-RS-2](runs/2026-12-12_192943Z_gateway_785f745/RUN.md) |
+| 2026-12-12 19:27:53 | embodied-v2-consensus-body | `213e3e1` | pass | [Pack v2 reader + commons checks, consensus (ENW-3/EMB-45), owner bodies (ENW-9); full gateway suite](runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1/RUN.md) |
 | 2026-12-12 19:26:38 | gateway | `d0a64ea` | pass | [Refused bodies drained up to the listener cap: whole gateway module](runs/2026-12-12_192638Z_gateway_d0a64ea/RUN.md) |
 | 2026-12-12 19:12:49 | gateway | `72e270e` | pass | [PC-RS-4: replica crash mid-chat with GATEWAY_NODE_SESSIONS=failover (owner's PC)](runs/2026-12-12_191249Z_gateway_72e270e/RUN.md) |
 | 2026-12-12 19:12:14 | gateway | `1a77907` | pass | [admin_replicas_e2e.py with one shared node key per deployment](runs/2026-12-12_191214Z_gateway_1a77907/RUN.md) |

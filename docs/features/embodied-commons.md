@@ -190,4 +190,4 @@ recipes by app, app fingerprint and name. It counts distinct publisher keys, usi
 of faking agreement but do not remove it. Consensus is a signal: nodes still import only from keys their owner
 trusts (ENW-R4).
 
-Evidence: see the plan's evidence section (run `embodied-v2-consensus-body`).
+Evidence: [HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1](../../HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1/RUN.md) (pass).

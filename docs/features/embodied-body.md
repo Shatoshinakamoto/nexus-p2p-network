@@ -86,4 +86,4 @@ Go standard library only. No new modules, so there are no new CVEs to check (202
 
 ## 8. Test evidence
 
-See the plan's evidence section (run `embodied-v2-consensus-body`).
+[HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1](../../HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1/RUN.md) (pass).
