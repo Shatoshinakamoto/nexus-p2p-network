@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e66f504d43d9d47907d2d2c2a27b23893ef5b3a01105fe8d63f0a824f81cf90c",
+   "size": 1452
+  },
+  "command.txt": {
+   "sha256": "52a2d55f1fedcfc4bfcee568337aa545088bafd9afcddc4a68b0716ae48fdfb8",
+   "size": 92
+  },
+  "environment.md": {
+   "sha256": "d8ac5cb43da4c88d92b49494b7205ac744b9d9d32ae540a87bbba3dc9cf6e6e9",
+   "size": 211
+  },
+  "logs/output.log": {
+   "sha256": "5d849744465766a7cdf2a2c4d6ee509924d6ebe61f44f5f9414c1f8eef01c133",
+   "size": 38180
+  },
+  "results/summary.txt": {
+   "sha256": "37eabc77df91ff458d2072e4358f28c28415766c52c2232a52325e1e600d7dac",
+   "size": 266
+  }
+ },
+ "previous": {
+  "manifest_sha256": "62f0cf6ec065c3c1b49c25d7f2ac18e3e56d344058666a03b4f7bb63093cad53",
+  "run_id": "2026-12-12_213951Z_node-go_43feb23"
+ },
+ "run": {
+  "area": "decentralized-gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7b95bfe0c62e7cc2ef248d15337f0058ed61b820",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T22:32:28Z",
+  "dirty": false,
+  "duration_s": 33.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_223228Z_decentralized-gateway_7b95bfe",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 86,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Decentralized gateway npm test incl. advert_send (private-range allow, send errors)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
