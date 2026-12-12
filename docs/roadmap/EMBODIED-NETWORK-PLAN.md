@@ -133,6 +133,7 @@ flowchart LR
 - P2P-AI-Private [HistoryTest/runs/2026-12-12_182850Z_registry_8ae3fd1]: master registry suite with the EMB-47 revocation list, 96/96 (pass).
 - [HistoryTest/runs/2026-12-12_183612Z_embodied-federation_0d39593](../../HistoryTest/runs/2026-12-12_183612Z_embodied-federation_0d39593/RUN.md): ENW-1 full gateway suite (pass; see its note about the tree).
 - [HistoryTest/runs/2026-12-12_184416Z_embodied-network_71f013d](../../HistoryTest/runs/2026-12-12_184416Z_embodied-network_71f013d/RUN.md): final clean run, full gateway suite + embodied tests (ENW-1/2/6/7/8/12, EMB-43/47) + node packages (pass).
+- [HistoryTest/runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501](../../HistoryTest/runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501/RUN.md): real processes on one box: gateway + `p2phands` dry run to done; exec executor stopped by the dead-man lease after 4 steps (pass).
 - P2P-AI-Private HistoryTest/runs/2026-12-12_184055Z_web-embodied_edae2aa: ENW-16 page, tsc ok, vitest 322/322, default build carries no Embodied code (pass).
 - P2P-AI-Private `HistoryTest/runs/2026-12-12_120615Z_registry_dd6c67b`: registry 91/91 incl. the receipt log (pass).
 

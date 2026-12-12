@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7905605b7471cf8835a98de90036216091fc0480a71b2d754bded223bacdd903",
+   "size": 1884
+  },
+  "command.txt": {
+   "sha256": "5a42c34676d7759ca21e28d38ad826db3007a3417914389c99b3171692f23271",
+   "size": 360
+  },
+  "environment.md": {
+   "sha256": "85e2bfccb29341faed2274f7e54359c33885a697be4908053b4f79e66cfb5c3c",
+   "size": 210
+  },
+  "logs/output.log": {
+   "sha256": "a8bcf4563a24032b44bcb7f5b1243f63068e35cee9e64eae802df54783de7b59",
+   "size": 2226
+  },
+  "results/summary.txt": {
+   "sha256": "3c2ea606e2d7d46cc23ca348b8fe9a5e7a7dd2765b081dea7719d5d8a007ced1",
+   "size": 229
+  }
+ },
+ "previous": {
+  "manifest_sha256": "26adb87c60759faa62daff5a203af2d454669637e73b93500ac54c9e7f4d8b06",
+  "run_id": "2026-12-12_184416Z_embodied-network_71f013d"
+ },
+ "run": {
+  "area": "embodied-hands-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "dbce501",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T18:55:50Z",
+  "dirty": false,
+  "duration_s": 25.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_185550Z_embodied-hands-smoke_dbce501",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 12,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Remote hands real-process smoke: local gateway + p2phands dry run to done, exec run stopped by the dead-man lease",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

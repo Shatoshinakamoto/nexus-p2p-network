@@ -2032,3 +2032,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_183612Z_embodied-federation_0d39593,2026-12-12T18:36:12Z,embodied-federation,0d39593,,cloud container,pass,22,0,0,ENW-1 commons federation: full gateway suite + embodied node packages
 2026-12-12_184032Z_embodied-network_f1c003b,2026-12-12T18:40:32Z,embodied-network,f1c003b,,cloud container,pass,44,0,0,"Embodied network final cloud run: ENW-1, ENW-2, ENW-6, ENW-12, EMB-43, EMB-47 (gateway + node packages)"
 2026-12-12_184416Z_embodied-network_71f013d,2026-12-12T18:44:16Z,embodied-network,71f013d,,cloud container,pass,45,0,0,"Embodied network final cloud run (clean tree): EMB-43/44/47, ENW-1/2/4/6/7/8/12"
+2026-12-12_185550Z_embodied-hands-smoke_dbce501,2026-12-12T18:55:50Z,embodied-hands-smoke,dbce501,,cloud container,pass,12,0,0,"Remote hands real-process smoke: local gateway + p2phands dry run to done, exec run stopped by the dead-man lease"
