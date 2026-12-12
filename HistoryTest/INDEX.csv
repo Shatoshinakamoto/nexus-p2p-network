@@ -1938,3 +1938,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_194446Z_labartex_23cfb08,2026-12-12T19:44:46Z,labartex,23cfb08,720,user PC (Windows),fail,,,,"Mode A, increment 4 plus password file fix, qwen2.5-coder:7b"
 2026-12-12_195216Z_labartex_23cfb08,2026-12-12T19:52:16Z,labartex,23cfb08,720,user PC (Windows),fail,,,,"Mode A, increment 4 plus password file fix, qwen2.5:3b"
 2026-12-12_200619Z_labartex_82c353e,2026-12-12T20:06:19Z,labartex,82c353e,720,cloud container,pass,52,0,0,"ARTEX lab engine increment 5: cloud checks (process-grace, broker-gate, fail-closed startup)"
+2026-12-12_200903Z_labartex_761e338,2026-12-12T20:09:03Z,labartex,761e338,720,user PC (Windows),pass,,,,"ARTEX lab image build, increment 5"
+2026-12-12_200949Z_labartex_761e338,2026-12-12T20:09:49Z,labartex,761e338,720,user PC (Windows),fail,,,,"Mode A, unchanged increment 5 image, static, qwen2.5-coder:7b, 300 s"
+2026-12-12_201512Z_labartex_761e338,2026-12-12T20:15:12Z,labartex,761e338,720,user PC (Windows),pass,,,,"Mode A, unchanged increment 5 image, SCRIPTED finding: is it exported after the time limit"
+2026-12-12_201648Z_labartex_761e338,2026-12-12T20:16:48Z,labartex,761e338,720,user PC (Windows),pass,,,,"Mode A, unchanged increment 5 image, static, qwen2.5-coder:7b, 300 s, second run"
+2026-12-12_202158Z_labartex_761e338,2026-12-12T20:21:58Z,labartex,761e338,720,user PC (Windows),fail,,,,"Mode A, unchanged increment 5 image, DYNAMIC, qwen2.5-coder:7b, 300 s"

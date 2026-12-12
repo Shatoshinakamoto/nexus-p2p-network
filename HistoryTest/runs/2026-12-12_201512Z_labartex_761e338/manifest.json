@@ -1,0 +1,76 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6eee48ec9165a48da37af9b1b1caf13543d539580e1aaab473649c0ddbb8d93a",
+   "size": 2041
+  },
+  "artifacts/main.go": {
+   "sha256": "331d71bc90eb02bafa2f440e41220740f0c76b4f8de5f1e978e9a4db834c8b7a",
+   "size": 5546
+  },
+  "artifacts/script_find.json": {
+   "sha256": "dc66132651be6105eb6d1019713a7d953976a8a35935e4c074fb4f17f337e015",
+   "size": 797
+  },
+  "artifacts/smoke_inc5.py": {
+   "sha256": "68932798d2acf8901bb6d571031ab86dbe3f431eff2bc6bb343acc33082ddaa3",
+   "size": 6920
+  },
+  "command.txt": {
+   "sha256": "6a998c3e5ece5f7fa0b4f1dfc207cfdc3d1dfc5f379fefcc2de944cf017722f3",
+   "size": 406
+  },
+  "environment.md": {
+   "sha256": "e8d5708bb45dafbca1803f2a04911d8debd12c5af148228dde8df46df22b4bdf",
+   "size": 302
+  },
+  "logs/output.log": {
+   "sha256": "0bcaef35025b5217fd53f5aebeb2b6689bd1182537e1cf3f17d25756a8c93e02",
+   "size": 24699
+  },
+  "results/summary.txt": {
+   "sha256": "385e49b58b66b8fb1d8c524b8804b50ca9639c3e0de8fecaddf321e9a02e654d",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c169c75bf47587d62f76892d49ec286d4ec4f5ad18a9424c9dd5cd342ceb99ff",
+  "run_id": "2026-12-12_200949Z_labartex_761e338"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "720",
+  "collected_utc": "",
+  "commit": "761e338debc843e52f2f963d7d6c0b5eab8ffffb",
+  "count_unit": "",
+  "date_utc": "2026-12-12T20:15:12Z",
+  "dirty": false,
+  "duration_s": 81.6,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_201512Z_labartex_761e338",
+  "kind": "e2e",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "email": 1,
+    "password": 1,
+    "username": 2
+   }
+  },
+  "requested_by": "ADR-063 increment 5 PC validation",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Mode A, unchanged increment 5 image, SCRIPTED finding: is it exported after the time limit",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
