@@ -1931,3 +1931,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_192032Z_labartex_80c43c2,2026-12-12T19:20:32Z,labartex,80c43c2,720,user PC (Windows),pass,,,,"DIAGNOSTIC mode A with PostgreSQL socket folder tightened to 0700, qwen2.5:3b"
 2026-12-12_192120Z_labartex_80c43c2,2026-12-12T19:21:20Z,labartex,80c43c2,720,user PC (Windows),partial,,,,"DIAGNOSTIC mode A, socket folder 0700 and UTF-8 locale, qwen2.5-coder:7b"
 2026-12-12_192159Z_labartex_80c43c2,2026-12-12T19:21:59Z,labartex,80c43c2,720,user PC (Windows),partial,,,,"DIAGNOSTIC mode A with scripted answers: tool loop past goal setting, and budget expiry"
+2026-12-12_193943Z_labartex_1cefc4f,2026-12-12T19:39:43Z,labartex,1cefc4f,720,cloud container,pass,48,0,0,ARTEX lab engine increment 4: cloud checks (fail-closed reports + mode-A DB hardening)

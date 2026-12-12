@@ -1,0 +1,4 @@
+PASS p2p-node-lab: mem_limit set
+PASS p2p-node-lab: pids_limit set
+PASS p2p-node-lab: published ports bind loopback only
+compose-hardening-check: 45 passed, 0 failed
