@@ -1932,3 +1932,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_192120Z_labartex_80c43c2,2026-12-12T19:21:20Z,labartex,80c43c2,720,user PC (Windows),partial,,,,"DIAGNOSTIC mode A, socket folder 0700 and UTF-8 locale, qwen2.5-coder:7b"
 2026-12-12_192159Z_labartex_80c43c2,2026-12-12T19:21:59Z,labartex,80c43c2,720,user PC (Windows),partial,,,,"DIAGNOSTIC mode A with scripted answers: tool loop past goal setting, and budget expiry"
 2026-12-12_193943Z_labartex_1cefc4f,2026-12-12T19:39:43Z,labartex,1cefc4f,720,cloud container,pass,48,0,0,ARTEX lab engine increment 4: cloud checks (fail-closed reports + mode-A DB hardening)
+2026-12-12_194240Z_labartex_5c60400,2026-12-12T19:42:40Z,labartex,5c60400,720,user PC (Windows),pass,,,,"ARTEX lab image build, increment 4"
+2026-12-12_194322Z_labartex_5c60400,2026-12-12T19:43:22Z,labartex,5c60400,720,user PC (Windows),fail,,,,"Mode A, unchanged increment 4 image, qwen2.5-coder:7b"
+2026-12-12_194411Z_labartex_23cfb08,2026-12-12T19:44:11Z,labartex,23cfb08,720,user PC (Windows),pass,,,,"ARTEX lab image build, increment 4 plus password file fix (candidate)"
+2026-12-12_194446Z_labartex_23cfb08,2026-12-12T19:44:46Z,labartex,23cfb08,720,user PC (Windows),fail,,,,"Mode A, increment 4 plus password file fix, qwen2.5-coder:7b"
+2026-12-12_195216Z_labartex_23cfb08,2026-12-12T19:52:16Z,labartex,23cfb08,720,user PC (Windows),fail,,,,"Mode A, increment 4 plus password file fix, qwen2.5:3b"

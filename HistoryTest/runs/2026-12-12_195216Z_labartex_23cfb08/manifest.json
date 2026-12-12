@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "68cc606d523581dca4b6f565418f4eeefbda2124f72056275bd77080d960b16c",
+   "size": 1991
+  },
+  "artifacts/main.go": {
+   "sha256": "331d71bc90eb02bafa2f440e41220740f0c76b4f8de5f1e978e9a4db834c8b7a",
+   "size": 5546
+  },
+  "artifacts/smoke_inc4.py": {
+   "sha256": "556c82a52cc068a185d87f5e9eb6e4d901594ba9ce14cea0ae303bbaa2125d4e",
+   "size": 5740
+  },
+  "command.txt": {
+   "sha256": "280998d62ed66fc4da8cabd77489074963f5ec728f76d785a1b7c5730efa7ce5",
+   "size": 303
+  },
+  "environment.md": {
+   "sha256": "d747d062746782d363a9ab548fb007b5a0b4e59d023d42b88b020cd359cdd265",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "a58032937bb4f8344b0c1855ba607f89b10812a8bc6c30184aaaea9b6b62cf14",
+   "size": 226347
+  },
+  "results/summary.txt": {
+   "sha256": "e244d354837801d025876551eace8a93d5c9a9604c43df0b906f1070c77ff13e",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea9ba1d3ce561d93af62fa0121215bf22b3bd1731fc81f4c5ba21854d8ce8cdb",
+  "run_id": "2026-12-12_194446Z_labartex_23cfb08"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "720",
+  "collected_utc": "",
+  "commit": "23cfb08bc13d64ffc67920edd9ed3443cfd5bea8",
+  "count_unit": "",
+  "date_utc": "2026-12-12T19:52:16Z",
+  "dirty": false,
+  "duration_s": 246.3,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_195216Z_labartex_23cfb08",
+  "kind": "e2e",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "password": 1
+   }
+  },
+  "requested_by": "ADR-063 increment 4 PC validation",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Mode A, increment 4 plus password file fix, qwen2.5:3b",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}
