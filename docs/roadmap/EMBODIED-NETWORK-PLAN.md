@@ -131,6 +131,9 @@ flowchart LR
 - [HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae](../../HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae/RUN.md): Rust `nexus-embodb pack-verify` accepts the Go subset (pass).
 - [HistoryTest/runs/2026-12-12_182616Z_embodied-hands_b823fc3](../../HistoryTest/runs/2026-12-12_182616Z_embodied-hands_b823fc3/RUN.md): full gateway suite + 11 `TestHands*` relay/e2e tests + `embodiedhands`, `embodiedpack`, `embodiedscope` (incl. master revocation vector), `receiptlog` (pass).
 - P2P-AI-Private [HistoryTest/runs/2026-12-12_182850Z_registry_8ae3fd1]: master registry suite with the EMB-47 revocation list, 96/96 (pass).
+- [HistoryTest/runs/2026-12-12_183612Z_embodied-federation_0d39593](../../HistoryTest/runs/2026-12-12_183612Z_embodied-federation_0d39593/RUN.md): ENW-1 full gateway suite (pass; see its note about the tree).
+- [HistoryTest/runs/2026-12-12_184416Z_embodied-network_71f013d](../../HistoryTest/runs/2026-12-12_184416Z_embodied-network_71f013d/RUN.md): final clean run, full gateway suite + embodied tests (ENW-1/2/6/7/8/12, EMB-43/47) + node packages (pass).
+- P2P-AI-Private HistoryTest/runs/2026-12-12_184055Z_web-embodied_edae2aa: ENW-16 page, tsc ok, vitest 322/322, default build carries no Embodied code (pass).
 - P2P-AI-Private `HistoryTest/runs/2026-12-12_120615Z_registry_dd6c67b`: registry 91/91 incl. the receipt log (pass).
 
 Feature pages: [embodied-commons](../features/embodied-commons.md), [remote-hands scope](../features/embodied-remote-hands-scope.md),
