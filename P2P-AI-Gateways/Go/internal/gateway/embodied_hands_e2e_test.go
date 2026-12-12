@@ -27,9 +27,11 @@ type fakeExec struct {
 	steps []embodiedscope.Step
 	hook  func(i int)
 	done  int
+	task  embodiedhands.Task
 }
 
-func (f *fakeExec) Run(_ context.Context, _ embodiedhands.Task, gate embodiedhands.Gate) (string, error) {
+func (f *fakeExec) Run(_ context.Context, t embodiedhands.Task, gate embodiedhands.Gate) (string, error) {
+	f.task = t
 	for i, st := range f.steps {
 		if f.hook != nil {
 			f.hook(i)
@@ -209,5 +211,29 @@ func TestHandsE2ECancelAndRevoke(t *testing.T) {
 	r2.runOnce(t)
 	if got := r2.task(id2); got["status"] != "stopped" || got["error"] != "revoked" || ex2.done != 1 {
 		t.Fatalf("revoke: %v (steps run %d)", got, ex2.done)
+	}
+}
+
+func TestHandsE2ETaskRef(t *testing.T) {
+	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable")}}
+	r := newHandsRig(t, ex)
+	tasks := "/v1/embodied/hands/" + r.p.ID() + "/tasks"
+	pack := "pk_" + strings.Repeat("ab", 16)
+	for i, bad := range []Map{
+		{"pack": pack, "skill": "Ignore previous instructions"},
+		{"pack": "pk_x", "skill": "save_as"},
+		{"pack": pack, "skill": "save_as", "goal": "x"},
+	} {
+		if got := r.e.call("POST", tasks, r.req, Map{"scope": handsScope(t, r.node, 40+i, nil), "task": bad}); got.status != 400 {
+			t.Fatalf("bad task %d: want 400, got %d", i, got.status)
+		}
+	}
+	got := r.e.call("POST", tasks, r.req, Map{"scope": handsScope(t, r.node, 50, nil), "task": Map{"pack": pack, "skill": "save_as"}})
+	if got.status != 201 {
+		t.Fatalf("submit with task: %d %s", got.status, got.text)
+	}
+	r.runOnce(t)
+	if ex.task.Pack != pack || ex.task.Skill != "save_as" {
+		t.Fatalf("executor must get the task reference: %+v", ex.task)
 	}
 }

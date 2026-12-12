@@ -44,7 +44,7 @@ sequenceDiagram
 | `POST /v1/embodied/hands` | provider | `{node_key, os, capabilities, apps, sandboxes, devices, ttl_s}` -> `hp_…` |
 | `DELETE /v1/embodied/hands/{hp}` | provider (owner key) | stop; queued and running tasks become `stopped` |
 | `GET /v1/embodied/bodies` | any key | directory: menus and node public keys only |
-| `POST /v1/embodied/hands/{hp}/tasks` | requester | `{scope: {scope, sig}}` -> `ht_…` (queued) |
+| `POST /v1/embodied/hands/{hp}/tasks` | requester | `{scope: {scope, sig}, task?: {pack: pk_…, skill: name}}` -> `ht_…` (queued). The optional task names a commons skill; never free text |
 | `GET /v1/embodied/hands/{hp}/tasks?wait_s=0..30` | provider | long poll; also its liveness signal |
 | `POST /v1/embodied/hands/{hp}/tasks/{ht}` | provider | final report, once |
 | `POST /v1/embodied/hands/tasks/{ht}/heartbeat` | requester | lease heartbeat |
@@ -104,6 +104,9 @@ curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
   --data @signed-scope-body.json https://gw.example.org/v1/embodied/hands/hp_0123456789abcdef/tasks
 curl -sS -X POST -H "Authorization: Bearer $KEY" https://gw.example.org/v1/embodied/hands/tasks/ht_0123456789abcdef/heartbeat
 ```
+
+Command line: [p2phands](../commands/p2phands.md) (`keygen`, `serve` with a `dry` or `exec` executor, `request`).
+Smoke test: `bash scripts/embodied_hands_smoke.sh`.
 
 ## 5. Dependencies
 

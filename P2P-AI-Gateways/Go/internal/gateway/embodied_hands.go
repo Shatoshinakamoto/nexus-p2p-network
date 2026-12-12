@@ -73,6 +73,7 @@ var (
 	handsOSRe           = regexp.MustCompile(`^(windows|macos|linux|android|ios|other)(:[a-z0-9._-]{1,24})?$`)
 	handsDeviceRe       = regexp.MustCompile(`^(camera|microphone|speaker|printer|scanner|robot_arm|phone|display|gpu|keyboard_mouse):[a-z0-9._-]{1,32}$`)
 	handsErrWordRe      = regexp.MustCompile(`^[a-z][a-z0-9_]{0,31}$`)
+	handsSkillRe        = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]{0,63}$`)
 	handsFinal          = map[string]bool{"done": true, "refused": true, "failed": true, "stopped": true}
 )
 
@@ -108,6 +109,9 @@ type handsTask struct {
 	Provider   string
 	Requester  string
 	ScopeText  []byte
+	// Skill names what to run: a commons pack id and a skill name in it (optional). Remote hands run known skills
+	// from packs the provider already trusts, never free-text goals from a stranger (OWASP LLM01).
+	Pack, Skill string
 	ScopeID    string
 	Capability string
 	NotAfter   time.Time
@@ -401,8 +405,18 @@ func (g *Gateway) handsSubmit(w http.ResponseWriter, r *http.Request, k *APIKey,
 	if e != nil {
 		return e
 	}
-	if len(body) != 1 || body["scope"] == nil {
-		return newErr(400, "body must be {scope: {scope, sig}}", "invalid_request")
+	if body["scope"] == nil || len(body) > 2 || (len(body) == 2 && body["task"] == nil) {
+		return newErr(400, "body must be {scope: {scope, sig}, task?: {pack, skill}}", "invalid_request")
+	}
+	// SECURITY: the optional task is a pack id and a skill name in fixed patterns, never free text (CWE-20, LLM01).
+	var pack, skill string
+	if tv, has := body["task"]; has {
+		tm, isMap := tv.(Map)
+		pack, _ = tm["pack"].(string)
+		skill, _ = tm["skill"].(string)
+		if !isMap || len(tm) != 2 || !commonsPathRe.MatchString("/v1/embodied/packs/"+pack) || !handsSkillRe.MatchString(skill) {
+			return newErr(400, "task must be {pack: pk_<32 hex>, skill: 1-64 of a-z 0-9 _ . -}", "invalid_request")
+		}
 	}
 	raw, err := json.Marshal(body["scope"])
 	if err != nil {
@@ -451,7 +465,7 @@ func (g *Gateway) handsSubmit(w http.ResponseWriter, r *http.Request, k *APIKey,
 	if len(p.queue) >= handsQueue {
 		return newErr(429, "this provider is busy", "provider_busy")
 	}
-	t := &handsTask{ID: "ht_" + randHex(8), Provider: p.ID, Requester: k.ID, ScopeText: raw, ScopeID: s.ID,
+	t := &handsTask{ID: "ht_" + randHex(8), Provider: p.ID, Requester: k.ID, ScopeText: raw, ScopeID: s.ID, Pack: pack, Skill: skill,
 		Capability: s.Capability, NotAfter: time.UnixMilli(s.NotAfter), Status: "queued", Created: now, Updated: now, LastBeat: now}
 	if len(h.scopeIDs) > 100_000 {
 		h.scopeIDs = map[string]bool{} // bounded; scopes live at most 30 minutes, so old ids cannot come back valid
@@ -500,6 +514,9 @@ func (g *Gateway) handsPoll(w http.ResponseWriter, r *http.Request, k *APIKey, h
 			t.Status, t.Updated = "running", h.now()
 			v := t.view()
 			v["scope"] = json.RawMessage(t.ScopeText)
+			if t.Skill != "" {
+				v["task"] = Map{"pack": t.Pack, "skill": t.Skill}
+			}
 			data = append(data, v)
 		}
 		p.queue = rest

@@ -1,3 +1,9 @@
+## 2026-12-12 - p2phands command and skill task references for remote hands (EMB-43, ENW-6)
+
+### Added
+- `P2P-AI-Nodes/Go/cmd/p2phands` (`keygen`, `serve` with `dry` or `exec` executor and a line protocol for NEXUS's executor, `request` with heartbeats and a dead-man test switch). Page: [commands/p2phands.md](commands/p2phands.md). Smoke script `scripts/embodied_hands_smoke.sh`.
+- Remote-hands submit takes an optional `task: {pack, skill}` (commons skill reference, never free text), relayed to the provider's executor.
+
 ## 2026-12-12 - Embodied gap reports and bounty board (ENW-7, ENW-8)
 
 ### Added

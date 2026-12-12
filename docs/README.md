@@ -164,6 +164,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/settings-shares-relay.md](features/settings-shares-relay.md) | Go gateway: opt-in relay for NEXUS settings share codes (end-to-end encrypted, expiry, use limit, revoke; `GATEWAY_SETTINGS_SHARES`) |
 | [features/tool-shares.md](features/tool-shares.md) | Go gateway: N6 tool shares, a member lends picked local tools to a project's agent runs (`peer` tools, `GATEWAY_TOOL_SHARES`) |
 | [features/embodied-commons.md](features/embodied-commons.md) | Go gateway: embodied skill and atlas commons (EMB-40..42): signed NEXUS packs, replay votes, app-update warnings (`GATEWAY_EMBODIED_COMMONS`) |
+| [commands/p2phands.md](commands/p2phands.md) | `p2phands`: remote-hands keys, provider (dry or exec executor) and requester from a terminal (EMB-43, ENW-6) |
 | [features/embodied-hands.md](features/embodied-hands.md) | Go gateway + provider helper: remote hands relay, body directory, lease heartbeats and dead-man stop (EMB-43, ENW-2, ENW-6; `GATEWAY_EMBODIED_HANDS`) |
 | [features/embodied-remote-hands-scope.md](features/embodied-remote-hands-scope.md) | Go library `embodiedscope`: deny-by-default remote-hands scopes, owner offers, leases, no irreversible intents, master revocation list (EMB-43/47) |
 | [features/receipt-log-verifier.md](features/receipt-log-verifier.md) | Go library `receiptlog`: verifies the Private master's receipt transparency log (signed tree heads, RFC 9162 proofs; EMB-46) |

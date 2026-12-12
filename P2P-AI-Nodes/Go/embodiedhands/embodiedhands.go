@@ -49,6 +49,8 @@ var (
 	providerIDRe = regexp.MustCompile(`^hp_[0-9a-f]{16}$`)
 	taskIDRe     = regexp.MustCompile(`^ht_[0-9a-f]{16}$`)
 	hex64Re      = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	packRe       = regexp.MustCompile(`^pk_[0-9a-f]{32}$`)
+	skillRe      = regexp.MustCompile(`^[a-z0-9][a-z0-9_.-]{0,63}$`)
 )
 
 // ErrStopped is returned by the gate when the requester cancelled, the scope expired or the provider is gone.
@@ -68,10 +70,19 @@ type Advert struct {
 	TTLSeconds   int      `json:"ttl_s,omitempty"`
 }
 
-// Task is one admitted task handed to the executor.
+// Task is one admitted task handed to the executor. Pack and Skill name the commons skill to run (empty when the
+// requester gave none); the executor must look the skill up in packs its owner already trusts and refuse otherwise.
 type Task struct {
 	ID    string
 	Scope embodiedscope.Scope
+	Pack  string
+	Skill string
+}
+
+// TaskRef is the optional task of a submit: a commons pack id and a skill name.
+type TaskRef struct {
+	Pack  string `json:"pack"`
+	Skill string `json:"skill"`
 }
 
 // Gate admits one step. The executor must call it before every effect and stop on any error.
@@ -198,6 +209,7 @@ type wireTask struct {
 	Scope  json.RawMessage `json:"scope"`
 	Beat   int64           `json:"last_beat_ms"`
 	Steps  int             `json:"steps"`
+	Task   *TaskRef        `json:"task"`
 }
 
 // PollOnce waits up to waitS seconds for tasks and handles each one in turn. It returns how many tasks it handled.
@@ -320,7 +332,11 @@ func (p *Provider) handle(ctx context.Context, wt wireTask) {
 		steps++
 		return nil
 	}
-	digest, err := p.Executor.Run(ctx, Task{ID: wt.ID, Scope: sess.Scope()}, gate)
+	task := Task{ID: wt.ID, Scope: sess.Scope()}
+	if wt.Task != nil && packRe.MatchString(wt.Task.Pack) && skillRe.MatchString(wt.Task.Skill) {
+		task.Pack, task.Skill = wt.Task.Pack, wt.Task.Skill
+	}
+	digest, err := p.Executor.Run(ctx, task, gate)
 	switch {
 	case stopErr != nil:
 		p.report(ctx, wt.ID, "stopped", word(stopErr), digest, steps)
