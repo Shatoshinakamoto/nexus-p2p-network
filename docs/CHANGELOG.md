@@ -1,3 +1,8 @@
+## 2026-12-12 - Go node logs why it refuses the gateway certificate (PC finding, PRC-C-01/C-04)
+
+### Fixed
+- The Go node wrote nothing when it refused the gateway's TLS certificate (wrong CA, no CA file, wrong pin), so an operator could not tell why it stayed offline; only the gateway logged `tls: bad certificate`. It now logs one line `tls: refused gateway certificate host=... reason=... served_leaf_sha256=... hint="..."` per gateway and reason, at most every 5 minutes, with no pins, paths or keys (`P2P-AI-Nodes/Go/internal/node/tls_reject_log.go`, tests in `tls_reject_log_test.go`; [node-gateway-tls](features/node-gateway-tls.md#7-troubleshooting)).
+
 ## 2026-12-12 - Scheduler replay EV-2 to EV-4 (PRC-G-29a/b/c)
 
 ### Added
