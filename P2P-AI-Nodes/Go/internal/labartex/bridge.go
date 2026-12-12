@@ -101,19 +101,55 @@ func New(brokerSocket, model, token string) (*Bridge, error) {
 }
 
 // openAIMessage is one chat message in an OpenAI request. Content may be a plain string or an array
-// of content parts; the bridge flattens the text parts and ignores the rest.
+// of content parts; the bridge flattens the text parts and ignores the rest. tool_calls (on an
+// assistant turn) and tool_call_id (on a tool turn) are kept so the bridge can re-render a tool
+// conversation as plain text for the chat-only broker (see renderHistory).
 type openAIMessage struct {
-	Role    string          `json:"role"`
-	Content json.RawMessage `json:"content"`
+	Role       string           `json:"role"`
+	Content    json.RawMessage  `json:"content"`
+	Name       string           `json:"name,omitempty"`
+	ToolCalls  []openAIToolCall `json:"tool_calls,omitempty"`
+	ToolCallID string           `json:"tool_call_id,omitempty"`
 }
 
-// openAIRequest is the subset of the OpenAI chat-completions request the bridge understands. Any
-// other field (tools, functions, temperature, stream, ...) is accepted and ignored: the chat-only
-// broker supports none of them, and silently dropping them is safer than honoring them.
+// openAIToolCall is one function tool-call the model asked for (or that the client is replaying back
+// as prior history). Arguments is a JSON string, as in the OpenAI API.
+type openAIToolCall struct {
+	ID       string `json:"id"`
+	Type     string `json:"type"`
+	Function struct {
+		Name      string `json:"name"`
+		Arguments string `json:"arguments"`
+	} `json:"function"`
+}
+
+// openAITool is one tool the client (ARTEX) offers the model. Only type:"function" is understood.
+type openAITool struct {
+	Type     string `json:"type"`
+	Function struct {
+		Name        string          `json:"name"`
+		Description string          `json:"description"`
+		Parameters  json.RawMessage `json:"parameters"`
+	} `json:"function"`
+}
+
+// openAIRequest is the subset of the OpenAI chat-completions request the bridge understands.
+//
+// tools are supported through *prompted* tool-calling: because the offline-lab broker is chat-only
+// (it carries messages + max_tokens and nothing else, by design — a guard we do not widen), the
+// bridge, not the broker, does the whole tool protocol. When tools are present it injects a text
+// instruction telling the model how to emit a tool call as JSON, forwards plain chat to the broker,
+// and parses any tool call back out into a real OpenAI tool_calls response. This keeps the broker's
+// surface unchanged and contains every bit of tool translation inside the sealed container. It is
+// best-effort and model-dependent (not native function-calling); documented as such.
+//
+// temperature, top_p, etc. are still accepted and ignored.
 type openAIRequest struct {
-	Messages  []openAIMessage `json:"messages"`
-	MaxTokens *int            `json:"max_tokens"`
-	Stream    bool            `json:"stream"`
+	Messages   []openAIMessage `json:"messages"`
+	MaxTokens  *int            `json:"max_tokens"`
+	Stream     bool            `json:"stream"`
+	Tools      []openAITool    `json:"tools,omitempty"`
+	ToolChoice json.RawMessage `json:"tool_choice,omitempty"`
 }
 
 // brokerRequest is the broker's /v1/lab/chat body (allow-list: messages + max_tokens only).
@@ -189,6 +225,14 @@ func (b *Bridge) handleChat(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	// SECURITY: prompted tool-calling stays entirely in the bridge; the broker still sees only chat
+	// (messages + max_tokens). When the client offered tools, prepend a text instruction that teaches
+	// the model the JSON tool-call protocol, then re-cap to the broker's message ceiling (CWE-770).
+	if len(req.Tools) > 0 {
+		if instr := toolInstruction(req.Tools); instr != "" {
+			bmsgs = capMessages(append([]brokerMessage{{Role: "system", Content: instr}}, bmsgs...))
+		}
+	}
 	maxTok := defaultMaxTokens
 	if req.MaxTokens != nil {
 		maxTok = *req.MaxTokens
@@ -205,6 +249,29 @@ func (b *Bridge) handleChat(w http.ResponseWriter, r *http.Request) {
 		// 502: the upstream (broker) failed. No broker detail is leaked beyond a short reason.
 		writeErr(w, http.StatusBadGateway, "broker call failed: "+err.Error())
 		return
+	}
+
+	// If tools were offered and the model emitted a recognizable tool call, return it as a real
+	// OpenAI tool_calls response so ARTEX's agent loop advances; otherwise return plain content.
+	if len(req.Tools) > 0 {
+		if tc, ok := extractToolCall(content, req.Tools); ok {
+			writeJSON(w, http.StatusOK, map[string]any{
+				"id":      "labchat-" + randID(),
+				"object":  "chat.completion",
+				"created": time.Now().Unix(),
+				"model":   b.brokerModel,
+				"choices": []map[string]any{{
+					"index": 0,
+					"message": map[string]any{
+						"role":       "assistant",
+						"content":    nil,
+						"tool_calls": []openAIToolCall{tc},
+					},
+					"finish_reason": "tool_calls",
+				}},
+			})
+			return
+		}
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{
@@ -233,13 +300,98 @@ func toBrokerMessages(in []openAIMessage) ([]brokerMessage, error) {
 	out := make([]brokerMessage, 0, len(in))
 	for _, m := range in {
 		role := coerceRole(m.Role)
-		content := flattenContent(m.Content)
+		content := renderContent(m)
 		if len(content) > brokerMaxContent {
 			content = content[:brokerMaxContent] // SECURITY: cap before the broker has to (CWE-400).
 		}
 		out = append(out, brokerMessage{Role: role, Content: content})
 	}
 	return out, nil
+}
+
+// renderContent turns one OpenAI message — including a prior assistant turn that carried tool_calls,
+// or a tool-result turn — into plain text the chat-only broker can carry, so a multi-step ARTEX agent
+// conversation survives the round trip. SECURITY: this only re-serializes untrusted text as text; it
+// never executes anything (CWE-20).
+func renderContent(m openAIMessage) string {
+	text := flattenContent(m.Content)
+	switch m.Role {
+	case "tool", "function":
+		// A tool result the client is feeding back. Label it so the model knows what it is.
+		name := m.Name
+		if name == "" {
+			name = m.ToolCallID
+		}
+		if name == "" {
+			name = "tool"
+		}
+		return "[result of tool " + name + "]\n" + text
+	case "assistant":
+		if len(m.ToolCalls) > 0 {
+			var b strings.Builder
+			if text != "" {
+				b.WriteString(text)
+				b.WriteByte('\n')
+			}
+			for _, tc := range m.ToolCalls {
+				b.WriteString("[called tool ")
+				b.WriteString(tc.Function.Name)
+				b.WriteString(" with ")
+				b.WriteString(tc.Function.Arguments)
+				b.WriteString("]\n")
+			}
+			return strings.TrimRight(b.String(), "\n")
+		}
+	}
+	return text
+}
+
+// toolInstruction builds the system text that teaches the model the bridge's JSON tool-call protocol.
+// It lists each offered tool with its description and JSON-schema parameters. SECURITY: tool names and
+// schemas come from ARTEX (untrusted) and are only ever embedded as text in a prompt (CWE-20); the
+// whole instruction is length-bounded (CWE-400).
+func toolInstruction(tools []openAITool) string {
+	var b strings.Builder
+	b.WriteString("You can use tools. To call one, reply with ONLY a single JSON object and nothing else:\n")
+	b.WriteString(`{"tool": "<name>", "arguments": { ... }}` + "\n")
+	b.WriteString("Call exactly one tool per reply, or answer in plain text if no tool is needed. Available tools:\n")
+	for _, t := range tools {
+		if t.Function.Name == "" {
+			continue
+		}
+		b.WriteString("- ")
+		b.WriteString(t.Function.Name)
+		if t.Function.Description != "" {
+			b.WriteString(": ")
+			b.WriteString(t.Function.Description)
+		}
+		if len(t.Function.Parameters) > 0 && len(t.Function.Parameters) < 2000 {
+			b.WriteString(" (arguments schema: ")
+			b.Write(t.Function.Parameters)
+			b.WriteString(")")
+		}
+		b.WriteByte('\n')
+		if b.Len() > brokerMaxContent {
+			break // SECURITY: never let the instruction exceed the broker's content cap (CWE-400).
+		}
+	}
+	s := b.String()
+	if len(s) > brokerMaxContent {
+		s = s[:brokerMaxContent]
+	}
+	return s
+}
+
+// capMessages keeps msgs within the broker's message ceiling, preserving the leading system
+// instruction (index 0) and the most recent turns. SECURITY: bounds the broker's work (CWE-770).
+func capMessages(msgs []brokerMessage) []brokerMessage {
+	if len(msgs) <= brokerMaxMessages {
+		return msgs
+	}
+	out := make([]brokerMessage, 0, brokerMaxMessages)
+	out = append(out, msgs[0])                     // the injected system instruction
+	tail := msgs[len(msgs)-(brokerMaxMessages-1):] // the most recent turns
+	return append(out, tail...)
 }
 
 // coerceRole maps any OpenAI role to one the broker accepts. tool/function results and the
@@ -282,6 +434,103 @@ func flattenContent(raw json.RawMessage) string {
 		return b.String()
 	}
 	return ""
+}
+
+// extractToolCall tries to parse a tool call out of a model answer produced under the prompted
+// protocol in toolInstruction. It returns the first JSON object whose tool name matches one of the
+// offered tools. SECURITY: the scan is bounded in both input length and attempts (CWE-400, CWE-1333 —
+// no regex backtracking); the parsed name is checked against an allow-list, so the model cannot
+// invent a tool ARTEX did not offer (CWE-20).
+func extractToolCall(answer string, tools []openAITool) (openAIToolCall, bool) {
+	allowed := make(map[string]bool, len(tools))
+	for _, t := range tools {
+		if t.Function.Name != "" {
+			allowed[t.Function.Name] = true
+		}
+	}
+	if len(allowed) == 0 {
+		return openAIToolCall{}, false
+	}
+	// Bound the region we scan and how many candidate objects we try.
+	const scanLimit = 32 << 10
+	s := answer
+	if len(s) > scanLimit {
+		s = s[:scanLimit]
+	}
+	attempts := 0
+	for i := 0; i < len(s); i++ {
+		if s[i] != '{' {
+			continue
+		}
+		attempts++
+		if attempts > 64 {
+			break
+		}
+		var cand struct {
+			Tool     string `json:"tool"`
+			Name     string `json:"name"`
+			Function *struct {
+				Name      string          `json:"name"`
+				Arguments json.RawMessage `json:"arguments"`
+			} `json:"function"`
+			Arguments  json.RawMessage `json:"arguments"`
+			Args       json.RawMessage `json:"args"`
+			Parameters json.RawMessage `json:"parameters"`
+		}
+		dec := json.NewDecoder(strings.NewReader(s[i:]))
+		if err := dec.Decode(&cand); err != nil {
+			continue
+		}
+		name := cand.Tool
+		if name == "" {
+			name = cand.Name
+		}
+		if name == "" && cand.Function != nil {
+			name = cand.Function.Name
+		}
+		if name == "" || !allowed[name] {
+			continue
+		}
+		argsRaw := firstRaw(cand.Arguments, cand.Args, cand.Parameters)
+		if len(argsRaw) == 0 && cand.Function != nil {
+			argsRaw = cand.Function.Arguments
+		}
+		return openAIToolCall{
+			ID:   "call_" + randID(),
+			Type: "function",
+			Function: struct {
+				Name      string `json:"name"`
+				Arguments string `json:"arguments"`
+			}{Name: name, Arguments: compactArgs(argsRaw)},
+		}, true
+	}
+	return openAIToolCall{}, false
+}
+
+// firstRaw returns the first non-empty raw JSON value.
+func firstRaw(vals ...json.RawMessage) json.RawMessage {
+	for _, v := range vals {
+		if len(v) > 0 {
+			return v
+		}
+	}
+	return nil
+}
+
+// compactArgs renders a tool-call arguments value as the JSON string the OpenAI schema expects.
+// Empty or unparseable arguments become "{}" so ARTEX always gets valid JSON.
+func compactArgs(raw json.RawMessage) string {
+	if len(raw) == 0 {
+		return "{}"
+	}
+	var buf bytes.Buffer
+	if err := json.Compact(&buf, raw); err != nil {
+		return "{}"
+	}
+	if buf.Len() > brokerMaxContent {
+		return "{}"
+	}
+	return buf.String()
 }
 
 // callBroker posts the request to the broker over its Unix socket and returns the answer content.

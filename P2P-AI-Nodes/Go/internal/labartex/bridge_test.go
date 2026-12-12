@@ -219,3 +219,115 @@ func TestListenAndServeBindsLoopbackOnly(t *testing.T) {
 		t.Fatal("server did not shut down")
 	}
 }
+
+// --- prompted tool-calling (increment 3) ---
+
+// decodeChoices0 pulls choice 0's message out of a bridge response.
+func decodeChoices0(t *testing.T, body []byte) (role string, content any, toolCalls []openAIToolCall, finish string) {
+	t.Helper()
+	var out struct {
+		Choices []struct {
+			Message struct {
+				Role      string           `json:"role"`
+				Content   any              `json:"content"`
+				ToolCalls []openAIToolCall `json:"tool_calls"`
+			} `json:"message"`
+			FinishReason string `json:"finish_reason"`
+		} `json:"choices"`
+	}
+	if err := json.Unmarshal(body, &out); err != nil || len(out.Choices) != 1 {
+		t.Fatalf("decode choices: %v body=%s", err, string(body))
+	}
+	c := out.Choices[0]
+	return c.Message.Role, c.Message.Content, c.Message.ToolCalls, c.FinishReason
+}
+
+func TestToolCallExtractedFromAnswer(t *testing.T) {
+	// The model replies with only a tool-call JSON; the bridge must surface it as tool_calls.
+	fb := newFakeBroker(t, `{"tool":"read_file","arguments":{"path":"/work/app.py"}}`)
+	h := fb.bridge(t, "").Handler()
+	body := `{"messages":[{"role":"user","content":"scan it"}],` +
+		`"tools":[{"type":"function","function":{"name":"read_file","description":"read a file","parameters":{"type":"object"}}}]}`
+	rr := post(h, "", body)
+	if rr.Code != 200 {
+		t.Fatalf("code %d body %s", rr.Code, rr.Body.String())
+	}
+	_, content, tcs, finish := decodeChoices0(t, rr.Body.Bytes())
+	if finish != "tool_calls" || content != nil || len(tcs) != 1 {
+		t.Fatalf("no tool_calls returned: %s", rr.Body.String())
+	}
+	if tcs[0].Function.Name != "read_file" || !strings.Contains(tcs[0].Function.Arguments, `"path":"/work/app.py"`) {
+		t.Fatalf("bad tool call: %+v", tcs[0])
+	}
+	// The broker must have been handed an injected system instruction as the first message, and still
+	// only the two allow-list fields.
+	if len(fb.lastReq.Messages) < 2 || fb.lastReq.Messages[0].Role != "system" ||
+		!strings.Contains(fb.lastReq.Messages[0].Content, "read_file") {
+		t.Fatalf("tool instruction not injected: %+v", fb.lastReq.Messages)
+	}
+}
+
+func TestToolCallWithSurroundingTextAndFence(t *testing.T) {
+	fb := newFakeBroker(t, "Sure, let me look.\n```json\n{\"name\":\"list_dir\",\"arguments\":{\"dir\":\".\"}}\n```\n")
+	h := fb.bridge(t, "").Handler()
+	body := `{"messages":[{"role":"user","content":"go"}],` +
+		`"tools":[{"type":"function","function":{"name":"list_dir"}}]}`
+	rr := post(h, "", body)
+	_, _, tcs, finish := decodeChoices0(t, rr.Body.Bytes())
+	if finish != "tool_calls" || len(tcs) != 1 || tcs[0].Function.Name != "list_dir" {
+		t.Fatalf("fenced tool call not parsed: %s", rr.Body.String())
+	}
+}
+
+func TestUnknownToolFallsBackToContent(t *testing.T) {
+	// The model names a tool that was not offered: do not fabricate a tool_call, return plain text.
+	fb := newFakeBroker(t, `{"tool":"rm_rf","arguments":{"path":"/"}}`)
+	h := fb.bridge(t, "").Handler()
+	body := `{"messages":[{"role":"user","content":"go"}],` +
+		`"tools":[{"type":"function","function":{"name":"read_file"}}]}`
+	rr := post(h, "", body)
+	role, content, tcs, finish := decodeChoices0(t, rr.Body.Bytes())
+	if role != "assistant" || finish != "stop" || len(tcs) != 0 {
+		t.Fatalf("unknown tool should not be returned: %s", rr.Body.String())
+	}
+	if content == nil || !strings.Contains(content.(string), "rm_rf") {
+		t.Fatalf("expected the raw answer as content: %v", content)
+	}
+}
+
+func TestNoToolsMeansNoToolParsing(t *testing.T) {
+	// Without tools offered, a JSON-looking answer stays plain content.
+	fb := newFakeBroker(t, `{"tool":"read_file","arguments":{}}`)
+	h := fb.bridge(t, "").Handler()
+	rr := post(h, "", `{"messages":[{"role":"user","content":"hi"}]}`)
+	_, content, tcs, finish := decodeChoices0(t, rr.Body.Bytes())
+	if finish != "stop" || len(tcs) != 0 || content == nil {
+		t.Fatalf("tool parsing ran without tools: %s", rr.Body.String())
+	}
+}
+
+func TestAssistantToolCallsAndToolResultRendered(t *testing.T) {
+	fb := newFakeBroker(t, "done")
+	h := fb.bridge(t, "").Handler()
+	body := `{"messages":[` +
+		`{"role":"user","content":"start"},` +
+		`{"role":"assistant","content":"","tool_calls":[{"id":"c1","type":"function","function":{"name":"read_file","arguments":"{\"path\":\"a\"}"}}]},` +
+		`{"role":"tool","tool_call_id":"c1","name":"read_file","content":"file body"}` +
+		`],"tools":[{"type":"function","function":{"name":"read_file"}}]}`
+	rr := post(h, "", body)
+	if rr.Code != 200 {
+		t.Fatalf("code %d body %s", rr.Code, rr.Body.String())
+	}
+	// first message is the injected instruction; then the three rendered turns.
+	msgs := fb.lastReq.Messages
+	if len(msgs) != 4 {
+		t.Fatalf("expected instruction + 3 turns, got %d: %+v", len(msgs), msgs)
+	}
+	if !strings.Contains(msgs[2].Content, "called tool read_file") {
+		t.Fatalf("assistant tool_calls not rendered: %q", msgs[2].Content)
+	}
+	if msgs[3].Role != "user" || !strings.Contains(msgs[3].Content, "result of tool read_file") ||
+		!strings.Contains(msgs[3].Content, "file body") {
+		t.Fatalf("tool result not rendered: %q", msgs[3].Content)
+	}
+}

@@ -38735,21 +38735,53 @@ Settings (ADR-063 numbering, all default to the safe/recommended value):
 - Gateway: the existing `GATEWAY_OFFLINE_LAB_ENGINES` allow-list already gates whether `artex` jobs route at all;
   native-only is "do not list `artex`". No new gateway setting is needed for the mode.
 
+##### Isolation modes A and B (how ARTEX gets past its own isolation check)
+
+The PC image smoke (2026-12-12) found that ARTEX refuses to start unless it can run as root and drop its agents to a
+separate unprivileged user (its fail-closed isolation check). Pheonix chose (2026-12-12): **go with A, and also
+support B for developer local runs only — not as a public-network feature.**
+
+- **A — keep the guards (default).** The `artex` lab container runs as **container-root under a user namespace**
+  (rootless Podman maps container-root to an unprivileged host UID), so ARTEX starts, performs its own setuid-drop of
+  its agents, and the driver drops PostgreSQL to the unprivileged `postgres` user (Postgres refuses to run as root).
+  The relaxations are tightly bounded and defensible: only `CAP_SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL`
+  are added back (no `NET_*`/`SYS_*`); `no-new-privileges` stays **on** (it blocks privilege *gain* via `execve`, not
+  the setuid *drop* these do); the container still has **no network at all** (`network_mode: none` + pre/post egress
+  canaries); and this container holds **no node identity key** (the node/broker is a separate container), so running
+  as root here exposes none. Compose profile `offline-lab-artex` (`deploy/volunteer/compose.lab.yml`); the one added
+  capability set is an accepted risk recorded in `compose-hardening-check.py`, the SECURITY-LOG and
+  [commands/compose-hardening-check.md](docs/commands/compose-hardening-check.md).
+- **B — unisolated, developer local test only (NOT a public feature).** `P2P_LAB_ARTEX_ALLOW_UNISOLATED=1` on the
+  runner sets ARTEX's own `ARTEX_ALLOW_UNISOLATED=1`, so ARTEX skips its root-based agent isolation and the lab's
+  sealed no-network container is the sole backstop. ARTEX labels this development-only; its in-process agents can then
+  read ARTEX's own keys/DB inside the container. Per Pheonix's instruction this is **strictly a developer local-test
+  capability**: it is honored only as a direct runner env var a developer sets on their own machine, it is **never a
+  lab job field**, and the shipped public-network build (`deploy/volunteer/*`, the `offline-lab-artex` profile) never
+  sets it. The core no-network seal + canaries still apply, so nothing can leave the container even in B.
+
 #### 8.3.3 ARTEX in the sealed lab: orchestration and build status
 
 Because ARTEX is server-only (section 8.3), the `artex` engine image ships its **own** lab driver (the `p2plab`
 entry the lab job runs — the native Go `p2plab` stays native-only) that, inside the one no-network container:
 
 1. starts a **local PostgreSQL** on a Unix socket (no TCP), for ARTEX's graph stores;
-2. starts the **broker→OpenAI bridge** (`internal/labartex`, built in increment 1): a loopback-only
-   `127.0.0.1:<port>` server exposing `POST /v1/chat/completions`, translating each call to the chat-only Unix-socket
-   broker and back. ARTEX is pointed at it with `ARTEX_LLM_BASE_URL` + `ARTEX_LLM_PRIVATE_ENDPOINTS`, and an optional
-   minted bearer token. The bridge opens **no network socket** (it only dials the broker socket), binds loopback only,
-   clamps to the broker's limits, and coerces roles to the broker's allow-list;
+2. starts the **broker→OpenAI bridge** (`internal/labartex`): a loopback-only `127.0.0.1:<port>` server exposing
+   `POST /v1/chat/completions`, translating each call to the chat-only Unix-socket broker and back. ARTEX is pointed
+   at it with `ARTEX_LLM_BASE_URL` + `ARTEX_LLM_PRIVATE_ENDPOINTS`, and an optional minted bearer token. The bridge
+   opens **no network socket** (it only dials the broker socket), binds loopback only, clamps to the broker's limits,
+   and coerces roles to the broker's allow-list. It also carries **tool calls** for ARTEX's agents by *prompted*
+   tool-calling done entirely in the bridge (increment 3): when the request offers `tools` it injects a text
+   instruction, forwards plain chat to the broker, and parses any tool call back into a real `tool_calls` response —
+   so the broker stays chat-only (its allow-list is **not** widened) and all tool translation lives in the sealed
+   container. It is best-effort and model-dependent, not native function-calling;
 3. starts `./artex` with `ARTEX_SANDBOX=off`, the Docker-socket runner / egress proxy / MITM proxy / DNS enrichment /
-   update check all off, scope pinned to `127.0.0.1`;
+   update check all off, scope pinned to `127.0.0.1`. In mode A the driver runs as container-root (userns) so ARTEX
+   can perform its own setuid-drop of its agents, and PostgreSQL (step 1) is dropped to the unprivileged `postgres`
+   user with `runuser` (Postgres refuses to run as root);
 4. in `dynamic` mode, starts the person's own app on loopback and creates an ARTEX task whose goal/scope is that
-   loopback target; in `static` mode, creates a source-review task over the target with no running app;
+   loopback target; in `static` mode, creates a source-review task over the target with no running app. Either way the
+   task goal names the **absolute path of the target source** inside the container (`P2P_LAB_TARGET_PATH`, increment
+   3) so ARTEX can read it, not just a label;
 5. drives ARTEX's API under the guardrail budgets to completion, then exports findings into the lab's standard
    `findings.json` + SARIF 2.1.0 + redacted `report.md` (reusing `internal/lab/report.go`'s shape), and stops.
 
@@ -38777,19 +38809,29 @@ to end**:
 - `deploy/Dockerfile.sandbox.lab-artex-debian12` — the multi-stage image (fork source pinned by commit + PostgreSQL +
   the driver as `p2plab`), shipping the ARTEX `LICENSE` and a source pointer under `/usr/share/doc/artex/`.
 
-**PC verification (2026-12-12).** The image builds, and in a smoke with the real seal PostgreSQL (Unix socket only) and
-the bridge start. ARTEX then exits: besides `ARTEX_SANDBOX`, it has a separate fail-closed isolation self-test that
-passes only when the server is root and can drop agent processes to another user. The lab runs as UID 10002 with no
-capabilities, so it cannot pass. `ARTEX_ALLOW_UNISOLATED=1` would skip it, is labelled development-only by ARTEX, and
-is **not** set; accepting it, or giving the lab another shape, is an open decision. Also open from reading ARTEX's
-source: its agents act through native tool calls, which the bridge drops and the chat-only broker cannot carry; and
-`static` mode passes ARTEX only a label, never the path of the target source.
+**PC verification (2026-12-12, increment 2).** The image builds; in a smoke with the real seal PostgreSQL (Unix
+socket only) and the bridge start, but ARTEX exits at its fail-closed isolation self-test (it needs to be root and
+drop its agents to another user; the lab ran as UID 10002). Reading ARTEX's source also showed two gaps: its agents
+act through native tool calls the bridge then dropped, and `static` mode passed ARTEX only a label, not the source
+path. Pheonix decided these (2026-12-12): **mode A** (give ARTEX what it needs inside the seal) as the default, with
+**mode B** available for developer local runs only (section 8.3.2, "Isolation modes A and B").
 
-What is **still unverified**: ARTEX coming
-up in degraded mode and answering the driver, a real target app running under `dynamic`, findings exporting, and the
-full gateway→node→lab e2e. Nothing in that list is claimed working until its HistoryTest evidence exists. Until then
-the `artex` engine is **not runnable** and stays off by default (`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must
-opt it in).
+*Increment 3* resolves all three in code (cloud-unit-tested; the live run is PC-verified separately):
+
+- **Isolation mode A (default):** `deploy/Dockerfile.sandbox.lab-artex-debian12` runs as container-root and the
+  `offline-lab-artex` compose profile runs it under a user namespace with only the setuid-drop capabilities added,
+  `network_mode: none` and `no-new-privileges` kept on; `cmd/p2plab-artex` runs PostgreSQL dropped to `postgres`
+  (`runuser`) and lets ARTEX isolate its own agents.
+- **Isolation mode B (developer local only):** `P2P_LAB_ARTEX_ALLOW_UNISOLATED=1` on the runner → ARTEX's
+  `ARTEX_ALLOW_UNISOLATED=1`; off by default, never a job field, never set by the shipped public build.
+- **Tool calls:** prompted tool-calling in `internal/labartex/bridge.go` (broker unchanged).
+- **Source path:** `P2P_LAB_TARGET_PATH` threaded into the task goal (`driver.go`, `cmd/p2plab-artex`).
+
+What is **still unverified and needs the PC**: the rebuilt image, ARTEX actually starting under mode A and answering
+the driver through the tool-calling bridge, a real target app under `dynamic`, findings exporting, and the full
+gateway→node→lab e2e. Nothing in that list is claimed working until its HistoryTest evidence exists. Until then the
+`artex` engine is **not runnable** and stays off by default (`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must opt
+it in).
 
 #### 8.4 Model privacy
 
@@ -39083,11 +39125,17 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
   built so far (code, cloud-unit-tested):** the run-mode settings/attestation plumbing, the loopback broker→OpenAI
   bridge, the ARTEX API client/finding-converter/driver and env hardening (`internal/labartex`), the `p2plab-artex`
   image entry ([command page](docs/commands/p2plab-artex.md)), and the ARTEX lab image Dockerfile
-  (`deploy/Dockerfile.sandbox.lab-artex-debian12`, fork pinned by commit, AGPL source/licence shipped). **The
-  image builds, but ARTEX refuses to start in the non-root lab (its isolation self-test, design §8.3.3). What is NOT
-  yet verified:** ARTEX coming up in
-  degraded mode and answering the driver, a real target app under `dynamic`, findings exporting, and the full
-  gateway→node→lab e2e. Until that evidence exists ARTEX is **not runnable** as a lab engine and stays off by default.
+  (`deploy/Dockerfile.sandbox.lab-artex-debian12`, fork pinned by commit, AGPL source/licence shipped). The PC image
+  smoke found ARTEX refuses to start unless it can isolate its own agents as root, so (increment 3, Pheonix's choice)
+  it now runs as **mode A** by default — container-root under a user namespace with only setuid-drop capabilities,
+  `no-new-privileges` kept on, no network, PostgreSQL dropped to a non-root user — with **mode B**
+  (`P2P_LAB_ARTEX_ALLOW_UNISOLATED=1`, ARTEX's isolation off) a **developer local-test only** switch, never a job
+  field or a public-network feature. The bridge also now carries ARTEX's tool calls (best-effort prompted
+  tool-calling; the broker stays chat-only), and `static` mode passes the source path. The image and compose profile
+  pass the Dockerfile-pin and compose-hardening checks. **What is NOT yet verified (needs the Windows PC / a real
+  image build):** ARTEX actually starting under mode A and answering the driver through the tool-calling bridge, a
+  real target app under `dynamic`, findings exporting, and the full gateway→node→lab e2e. Until that evidence exists
+  ARTEX is **not runnable** as a lab engine and stays off by default.
   Its AGPL-3.0 compliance and the no-network/no-Docker-socket (degraded `ARTEX_SANDBOX=off`) hardening are in design
   [§8.3 / §8.3.1 / §8.3.3](docs/features/offline-security-lab-design.md#83-artex-engine-l1-allowed-build-in-progress).
 - ARTEX `dynamic` mode **runs your app** inside the sealed container (the native engine never runs your code); it is
@@ -52134,6 +52182,7 @@ Running mode, for each container: `CapDrop` contains `ALL`, not privileged, no u
 | `CAP_ALLOWLIST` | (empty) | No service needs a capability | 2026-11-08, this thread's PR |
 | `READ_WRITE_ALLOWLIST` | `p2p-runtime-tests` | The C++ test binary may write scratch files next to itself (test profile only) | 2026-11-08 |
 | `SERVICE_CAP_ALLOWLIST` | `windows`, `windows-prepare`: `SETUID`, `SETGID` | dockur/windows's passt and dnsmasq change to their own unprivileged users; without these two they stop (found in the cloud test, 2026-11-12). Requested by Pheonix ("with Windows" release). Accepted risk: [SECURITY-LOG.md](docs/SECURITY-LOG.md) 2026-11-12 "Windows VM container" | 2026-11-12, thread "Prebundle dev MCP tools and context pooling" |
+| `SERVICE_CAP_ALLOWLIST` | `lab-sandbox-artex`: `SETUID`, `SETGID`, `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETPCAP`, `KILL` | ARTEX offline-lab engine, mode A (ADR-063 §8.3.2/8.3.3): the runner runs as container-root under a user namespace so ARTEX can setuid-drop its own agents and the driver can drop PostgreSQL to `postgres`; these are the capabilities those drops and the per-run file ownership need. No `NET_*`/`SYS_*`; `no-new-privileges` stays on; `network_mode: none`; no node key in this container. Accepted risk: [SECURITY-LOG.md](docs/SECURITY-LOG.md) 2026-12-12 "ARTEX engine, increment 3" | 2026-12-12, thread "Plan sandbox-only local pentest runs" |
 | `DEVICE_ALLOWLIST` | `/dev/kfd`, `/dev/dri` | AMD ROCm and GPU render nodes for Ollama (`deploy/gpu/amd.yml`, the volunteer stack's GPU overlay) | 2026-11-12, same thread |
 | `DEVICE_ALLOWLIST` + `KVM_SERVICES` | `/dev/kvm` for `windows`, `windows-prepare` only | hardware virtualization for the Windows VM ([features/volunteer-windows-vm.md](docs/features/volunteer-windows-vm.md)); any other service with `/dev/kvm` fails | 2026-11-12, same thread |
 | `READ_WRITE_ALLOWLIST` | `windows`, `windows-prepare` | dockur writes its runtime files into `/run`, `/var` and `/etc` at start; the VM, not the container, runs the work | 2026-11-12, same thread |
@@ -57615,11 +57664,25 @@ the environment the lab runner sets.
 | `P2P_LAB_INFER_MODEL` | model label | `p2p-lab-broker` | Model name reported to ARTEX via the bridge. | Cosmetic; the broker chooses the real model |
 | `P2P_LAB_OUT` | absolute path | `/work/out` | Folder the report is written to. | Written as data (mode 0700), never rendered |
 | `P2P_LAB_TARGET` | short label | `your own code` | Target name/path, used in the task description and report. | Escaped in the report (CWE-79) |
+| `P2P_LAB_TARGET_PATH` | absolute path | `/work/target` | Where the target's OWN source sits in the container; named in the task goal so ARTEX reads it there (static review). | Fixed runner path, never caller-supplied |
 | `P2P_LAB_TARGET_URL` | loopback URL | `http://127.0.0.1:8080` | `dynamic` mode: where the person's app listens. | Must be loopback; scope is pinned to `127.0.0.1` regardless |
 | `P2P_LAB_TARGET_CMD` | shell command | empty | `dynamic` mode: optional command to start the app inside the lab. | Executes the person's **own** code; only safe because the container has no egress + canaries (design §8.3) |
 | `P2P_LAB_MAX_FINDINGS` | integer 1–10000 | 2000 | Cap on findings kept. | Bounds memory/output (CWE-400, CWE-770) |
 | `P2P_LAB_MAX_WALL_S` | integer 1–86400 | 1800 | Wall-clock budget for the whole run. | Hard deadline; cancels ARTEX and returns partial findings (CWE-400) |
 | `P2P_LAB_ARTEX_BIN` | absolute path | `/usr/local/bin/artex` | Path to the ARTEX binary in the image. | Fixed by the image |
+| `P2P_LAB_ARTEX_ALLOW_UNISOLATED` | `1` to enable | unset (off) | **Mode B — DEVELOPER LOCAL TEST ONLY.** Sets ARTEX's `ARTEX_ALLOW_UNISOLATED=1` so ARTEX skips its own root-based agent isolation. | **SECURITY-WARNING:** dev-only; ARTEX's in-process agents can then read ARTEX's keys/DB inside the container. Never set by a lab job or the shipped public build; the sealed no-network container is the sole backstop. Default A keeps ARTEX's isolation |
+
+### Isolation modes
+
+- **A (default, "keep guards"):** ARTEX keeps its own agent isolation. The container runs as container-root under a
+  user namespace (unprivileged on the host), with only the setuid-drop capabilities, `no-new-privileges` on and no
+  network; ARTEX drops its agents to a user and the driver drops PostgreSQL to `postgres`. This is how the
+  `offline-lab-artex` compose profile runs it.
+- **B (developer local test only):** `P2P_LAB_ARTEX_ALLOW_UNISOLATED=1`. Not a public-network feature — see the table
+  note. Only a developer sets it, on their own machine.
+
+The bridge carries ARTEX's tool calls by best-effort *prompted* tool-calling (the chat-only broker is unchanged), so
+ARTEX's agents can act even though the broker itself does no function-calling.
 
 ### Output
 
@@ -66325,7 +66388,24 @@ Two services:
 - `p2p-node-lab`: a second node of this volunteer (name `<P2P_NODE_NAME>-lab`, its own identity key in the volume
   `node_lab_data`), the same image and hardening as `p2p-node`, connected to the runner through the volume
   `lab_sandbox_sock`. It also serves the chat-only model broker on `lab_infer_sock` (so a lab engine can use a local
-  model with no network of its own) and reaches Ollama (network `backend`) for it; the lab runner never does.
+  model with no network of its own) and reaches Ollama (network `backend`) for it; the lab runner never does. In
+  profiles `[offline-lab, offline-lab-artex]`, so it serves whichever runner is up.
+
+**ARTEX runner (profile `offline-lab-artex`, ADR-063 §8.3.3).** An alternative runner `lab-sandbox-artex`, built from
+`deploy/Dockerfile.sandbox.lab-artex-debian12`, runs the arm's-length ARTEX engine. Enable **either** `offline-lab`
+**or** `offline-lab-artex`, never both (they share the job socket). It keeps the same no-network seal and canaries,
+but ARTEX must run as root to isolate its own agents, so this runner is **container-root under a user namespace**
+(run it under rootless Podman): `cap_drop: ALL` then only `SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL`
+added, `no-new-privileges` kept on, `network_mode: none`, read-only root with a tmpfs `/work`. The driver drops
+PostgreSQL to the non-root `postgres` user and lets ARTEX drop its agents (mode A). Mode B
+(`P2P_LAB_ARTEX_ALLOW_UNISOLATED`) is a developer-only local switch and is **not** set here. It passes the
+compose-hardening check ([commands/compose-hardening-check.md](docs/commands/compose-hardening-check.md)).
+
+Its own variables (besides the shared `P2P_LAB_*` below): `P2P_LAB_ARTEX_IMAGE` (default
+`p2p-ai/sandbox:lab-artex-debian12`), `P2P_LAB_ARTEX_IMAGE_DIGEST`, `P2P_LAB_ARTEX_MEM_GB` (default `4`),
+`P2P_LAB_ARTEX_CPUS` (default `2`), `P2P_LAB_ARTEX_WORK_MB` (default `6144`), `P2P_LAB_ARTEX_MAX_WALL_S` (default
+`1800`). ARTEX needs a model, so set `P2P_LAB_INFER_SOCKET` (the broker). There is **no** compose variable for mode B:
+a developer who needs it sets `P2P_LAB_ARTEX_ALLOW_UNISOLATED=1` on the runner by hand on their own machine.
 
 | Key | Type | Default | Allowed | Required | Description | Security |
 |---|---|---|---|---|---|---|

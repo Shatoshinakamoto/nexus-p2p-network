@@ -13,6 +13,35 @@
   root server that drops agent processes to another user, and the lab runs as UID 10002 with no capabilities. Its
   opt-out (`ARTEX_ALLOW_UNISOLATED=1`) is not set. The `artex` engine stays **not runnable** and off by default.
 
+## 2026-12-12 - Offline security lab: ARTEX engine, increment 3 (make ARTEX run in the sealed lab)
+
+### Added
+- **Isolation mode A (default):** ARTEX needs to run as root to isolate its own agents, so the ARTEX lab image runs
+  as container-root under a user namespace with only setuid-drop capabilities
+  (`SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL`), `no-new-privileges` kept on and `network_mode: none`;
+  `cmd/p2plab-artex` drops PostgreSQL to the non-root `postgres` user (`runuser`) and lets ARTEX drop its own agents.
+  New compose profile `offline-lab-artex` in `deploy/volunteer/compose.lab.yml`. [deploy/Dockerfile.sandbox.lab-artex-debian12,
+  deploy/volunteer/compose.lab.yml, cmd/p2plab-artex/main.go]
+- **Isolation mode B (developer local test only):** runner flag `P2P_LAB_ARTEX_ALLOW_UNISOLATED=1` sets ARTEX's own
+  `ARTEX_ALLOW_UNISOLATED=1` (skips its root-based isolation). Off by default, **never** a lab job field and **never**
+  set by the shipped public-network build — only a developer sets it on their own machine (Pheonix's scope). The
+  sealed no-network container is the sole backstop in B. [internal/labartex/supervise.go, cmd/p2plab-artex/main.go]
+- **Tool calls for ARTEX's agents:** `internal/labartex/bridge.go` now carries `tools`/`tool_calls`/tool-result turns
+  by best-effort *prompted* tool-calling done entirely in the bridge — the chat-only broker's allow-list is **not**
+  widened. Unknown tool names are never fabricated (allow-list checked). [internal/labartex/bridge.go, bridge_test.go]
+- **Static-mode source path:** the task goal now names the absolute container path of the target source
+  (`P2P_LAB_TARGET_PATH`, default `/work/target`) so ARTEX reads it, not just a label. [internal/labartex/driver.go,
+  cmd/p2plab-artex/main.go]
+- `compose-hardening-check.py`: `lab-sandbox-artex` added to the per-service capability allow-list with justification
+  (accepted risk; see docs/commands/compose-hardening-check.md and SECURITY-LOG). The service passes every hardening
+  check (cap_drop ALL + allow-listed caps, no-new-privileges on, read-only root, no network, limits set).
+
+### Note
+- Increment 3 is cloud-unit-tested (bridge tool-calling, driver source path, mode-B env, hardening + pin checks). The
+  live run — ARTEX starting under mode A and answering the driver, a real `dynamic` target, findings exporting, the
+  full gateway→node→lab e2e — is **PC-verified separately** and not claimed working until that HistoryTest evidence
+  exists. ARTEX stays off by default; the no-network seal is unchanged.
+
 ## 2026-12-12 - Offline security lab: ARTEX engine, increment 2 (image + server orchestration, code)
 
 ### Added

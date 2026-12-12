@@ -272,7 +272,24 @@ Two services:
 - `p2p-node-lab`: a second node of this volunteer (name `<P2P_NODE_NAME>-lab`, its own identity key in the volume
   `node_lab_data`), the same image and hardening as `p2p-node`, connected to the runner through the volume
   `lab_sandbox_sock`. It also serves the chat-only model broker on `lab_infer_sock` (so a lab engine can use a local
-  model with no network of its own) and reaches Ollama (network `backend`) for it; the lab runner never does.
+  model with no network of its own) and reaches Ollama (network `backend`) for it; the lab runner never does. In
+  profiles `[offline-lab, offline-lab-artex]`, so it serves whichever runner is up.
+
+**ARTEX runner (profile `offline-lab-artex`, ADR-063 §8.3.3).** An alternative runner `lab-sandbox-artex`, built from
+`deploy/Dockerfile.sandbox.lab-artex-debian12`, runs the arm's-length ARTEX engine. Enable **either** `offline-lab`
+**or** `offline-lab-artex`, never both (they share the job socket). It keeps the same no-network seal and canaries,
+but ARTEX must run as root to isolate its own agents, so this runner is **container-root under a user namespace**
+(run it under rootless Podman): `cap_drop: ALL` then only `SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL`
+added, `no-new-privileges` kept on, `network_mode: none`, read-only root with a tmpfs `/work`. The driver drops
+PostgreSQL to the non-root `postgres` user and lets ARTEX drop its agents (mode A). Mode B
+(`P2P_LAB_ARTEX_ALLOW_UNISOLATED`) is a developer-only local switch and is **not** set here. It passes the
+compose-hardening check ([commands/compose-hardening-check.md](../commands/compose-hardening-check.md)).
+
+Its own variables (besides the shared `P2P_LAB_*` below): `P2P_LAB_ARTEX_IMAGE` (default
+`p2p-ai/sandbox:lab-artex-debian12`), `P2P_LAB_ARTEX_IMAGE_DIGEST`, `P2P_LAB_ARTEX_MEM_GB` (default `4`),
+`P2P_LAB_ARTEX_CPUS` (default `2`), `P2P_LAB_ARTEX_WORK_MB` (default `6144`), `P2P_LAB_ARTEX_MAX_WALL_S` (default
+`1800`). ARTEX needs a model, so set `P2P_LAB_INFER_SOCKET` (the broker). There is **no** compose variable for mode B:
+a developer who needs it sets `P2P_LAB_ARTEX_ALLOW_UNISOLATED=1` on the runner by hand on their own machine.
 
 | Key | Type | Default | Allowed | Required | Description | Security |
 |---|---|---|---|---|---|---|

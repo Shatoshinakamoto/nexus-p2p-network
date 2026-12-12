@@ -19,8 +19,11 @@
 //	P2P_LAB_INFER_MODEL   model label to report to ARTEX (default p2p-lab-broker)
 //	P2P_LAB_OUT           output folder for the report (default /work/out)
 //	P2P_LAB_TARGET        short label of the target (its name/path), for the task + report
+//	P2P_LAB_TARGET_PATH   absolute path to the target's OWN source inside the lab (default /work/target)
 //	P2P_LAB_TARGET_URL    dynamic mode: where the person's app listens on loopback (default http://127.0.0.1:8080)
 //	P2P_LAB_TARGET_CMD    dynamic mode: optional command to start that app inside the lab
+//	P2P_LAB_ARTEX_ALLOW_UNISOLATED  "1" = mode B, DEVELOPER LOCAL TEST ONLY (SECURITY-WARNING below);
+//	                      turns off ARTEX's own agent isolation. Never set by a job or the public build.
 //	P2P_LAB_MAX_FINDINGS  cap on findings kept, 1-10000 (default 2000)
 //	P2P_LAB_MAX_WALL_S    wall-clock budget for the ARTEX task (default 1800)
 //	P2P_LAB_ARTEX_BIN     path to the ARTEX binary (default /usr/local/bin/artex)
@@ -84,9 +87,21 @@ func run() error {
 	out := envOr("P2P_LAB_OUT", "/work/out")
 	targetDesc := envOr("P2P_LAB_TARGET", "your own code")
 	targetURL := envOr("P2P_LAB_TARGET_URL", "http://127.0.0.1:8080")
+	targetPath := envOr("P2P_LAB_TARGET_PATH", "/work/target")
 	artexBin := envOr("P2P_LAB_ARTEX_BIN", "/usr/local/bin/artex")
 	maxFindings := atoiDefault(os.Getenv("P2P_LAB_MAX_FINDINGS"), 2000, 1, 10000)
 	wallS := atoiDefault(os.Getenv("P2P_LAB_MAX_WALL_S"), 1800, 1, 86400)
+
+	// Mode B (DEVELOPER LOCAL TEST ONLY). SECURITY-WARNING: P2P_LAB_ARTEX_ALLOW_UNISOLATED=1 turns off
+	// ARTEX's own root-based agent isolation and relies on the sealed no-network container alone.
+	// It is honored ONLY as a direct runner env var set by a developer on their own machine; it is NOT
+	// a lab job field and the public-network build (deploy/volunteer/*) never sets it, so the public
+	// network cannot reach this path. Default A keeps ARTEX's isolation on.
+	allowUnisolated := os.Getenv("P2P_LAB_ARTEX_ALLOW_UNISOLATED") == "1"
+	if allowUnisolated {
+		log.Printf("p2plab-artex: SECURITY-WARNING: ARTEX unisolated mode (B) enabled — DEVELOPER LOCAL TEST ONLY; " +
+			"ARTEX runs without its own agent isolation, contained only by the sealed no-network lab")
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(wallS)*time.Second)
 	defer cancel()
@@ -131,14 +146,15 @@ func run() error {
 	// (4) ARTEX, sealed + degraded. Capture stderr to read its one-time setup token.
 	artexAddr := "127.0.0.1:8787"
 	setupToken, err := startArtex(ctx, artexBin, artexAddr, labartex.ArtexEnv(labartex.ArtexEnvInput{
-		Addr:        artexAddr,
-		BridgeURL:   labartex.LoopbackURL(bridgePort),
-		BridgeToken: bridgeToken,
-		Model:       model,
-		PGSocketDir: pgSockDir,
-		PGDBName:    "artex",
-		PGUser:      "artex", // the superuser startPostgres gives initdb
-		StateDir:    "/work/artex-state",
+		Addr:            artexAddr,
+		BridgeURL:       labartex.LoopbackURL(bridgePort),
+		BridgeToken:     bridgeToken,
+		Model:           model,
+		PGSocketDir:     pgSockDir,
+		PGDBName:        "artex",
+		PGUser:          "artex", // the superuser startPostgres gives initdb
+		StateDir:        "/work/artex-state",
+		AllowUnisolated: allowUnisolated, // mode B, dev-only; default false keeps ARTEX's isolation
 	}))
 	if err != nil {
 		return fmt.Errorf("start artex: %w", err)
@@ -155,6 +171,7 @@ func run() error {
 		Password:    password,
 		TargetURL:   targetURL,
 		TargetDesc:  targetDesc,
+		TargetPath:  targetPath,
 		MaxFindings: maxFindings,
 		PollEvery:   5 * time.Second,
 	})
@@ -217,28 +234,55 @@ func startArtex(ctx context.Context, bin, addr string, env []string) (string, er
 	}
 }
 
+// pgRunUser is the unprivileged OS user PostgreSQL runs as. SECURITY: PostgreSQL refuses to run as
+// root, and in mode A the driver IS root (so ARTEX can do its own agent isolation), so the pg tools
+// are dropped to this user. The user is created by the Debian postgresql package.
+const pgRunUser = "postgres"
+
 // startPostgres initialises (first run) and starts a local PostgreSQL that listens on a unix socket
 // in sockDir only (no TCP). It is image-specific (expects initdb/pg_ctl/createdb on PATH).
-// SECURITY: listen_addresses=” means the database is never on the network, even loopback TCP.
+//
+// SECURITY: listen_addresses=” means the database is never on the network, even loopback TCP. When
+// this driver runs as root (mode A, so ARTEX can isolate its own agents), PostgreSQL must NOT run as
+// root; the pg tools are dropped to pgRunUser with `runuser` and the data/socket dirs are chowned to
+// it. When the driver is already non-root (mode B, or a local non-root run) the tools run as-is. The
+// `runuser` wrapper is used instead of a syscall credential so this file still cross-compiles.
 func startPostgres(ctx context.Context, sockDir, db string) error {
 	dataDir := "/work/pgdata"
 	if err := os.MkdirAll(sockDir, 0o700); err != nil {
 		return err
 	}
-	if _, err := os.Stat(dataDir + "/PG_VERSION"); errors.Is(err, os.ErrNotExist) {
-		if err := os.MkdirAll(dataDir, 0o700); err != nil {
-			return err
+	if err := os.MkdirAll(dataDir, 0o700); err != nil {
+		return err
+	}
+	asRoot := os.Geteuid() == 0 // -1 on platforms without euid (e.g. Windows): never "root"
+	if asRoot {
+		// Hand the dirs to the pg user so the dropped tools can read/write them (NIST AC-6, CWE-250).
+		if err := runCmd(ctx, "chown", "-R", pgRunUser+":"+pgRunUser, dataDir, sockDir); err != nil {
+			return fmt.Errorf("chown pg dirs: %w", err)
 		}
-		if err := runCmd(ctx, "initdb", "-D", dataDir, "-U", "artex", "--auth=trust"); err != nil {
+	}
+	// pgArgv prepends `runuser -u <pgRunUser> --` when we are root, else runs the tool directly.
+	pgArgv := func(args ...string) []string {
+		if asRoot {
+			return append([]string{"runuser", "-u", pgRunUser, "--"}, args...)
+		}
+		return args
+	}
+	if _, err := os.Stat(dataDir + "/PG_VERSION"); errors.Is(err, os.ErrNotExist) {
+		a := pgArgv("initdb", "-D", dataDir, "-U", "artex", "--auth=trust")
+		if err := runCmd(ctx, a[0], a[1:]...); err != nil {
 			return err
 		}
 	}
 	// -h '' disables TCP; -k sets the unix socket directory.
-	if err := runCmd(ctx, "pg_ctl", "-D", dataDir, "-w", "-o", "-k "+sockDir+" -h ''", "start"); err != nil {
+	a := pgArgv("pg_ctl", "-D", dataDir, "-w", "-o", "-k "+sockDir+" -h ''", "start")
+	if err := runCmd(ctx, a[0], a[1:]...); err != nil {
 		return err
 	}
 	// Create the database (ignore "already exists").
-	_ = runCmd(ctx, "createdb", "-h", sockDir, "-U", "artex", db)
+	a = pgArgv("createdb", "-h", sockDir, "-U", "artex", db)
+	_ = runCmd(ctx, a[0], a[1:]...)
 	return nil
 }
 

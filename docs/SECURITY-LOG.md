@@ -12,6 +12,36 @@
 - **Verification:** `go test ./internal/labartex` passes; image build passes; smoke with the real seal stops at ARTEX's
   isolation check: HistoryTest/runs/2026-12-12_182637Z_labartex_1bd8883.
 
+## 2026-12-12 — Offline lab ARTEX engine, increment 3: isolation modes A/B, tool-calling, source path
+- **Type:** hardening (opt-in capability code, off by default) + one documented accepted risk (mode B, dev-only)
+- **CVE / CWE / advisory:** none (CWE-20, CWE-250, CWE-269, CWE-400, CWE-732, CWE-770, CWE-918 addressed by design;
+  NIST SC-7, AC-6, CM-3/CM-5; CIS Docker 5.25 kept)
+- **Severity:** n/a (ARTEX still PC-unverified end to end; artex engine opt-in behind `GATEWAY_OFFLINE_LAB_ENGINES`
+  and a runner image that carries it)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/{bridge.go,driver.go,supervise.go}` (+ tests),
+  `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `deploy/Dockerfile.sandbox.lab-artex-debian12`,
+  `deploy/volunteer/compose.lab.yml`, `scripts/compose-hardening-check.py`
+- **What changed:** made ARTEX able to run inside the sealed lab after the PC smoke showed it refuses to start unless
+  it can isolate its own agents as root. (1) **Mode A (default):** the ARTEX lab container runs as container-root
+  under a user namespace (so container-root is an unprivileged host UID), with `cap_drop: ALL` then only
+  `SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL` added back, `no-new-privileges` **kept on** (it blocks
+  privilege gain via execve, not the setuid *drop* these do — CIS Docker 5.25), `network_mode: none` + egress canaries
+  kept; the driver drops PostgreSQL to the non-root `postgres` user and ARTEX drops its own agents (NIST AC-6). This
+  container holds no node identity key (separate container), so root here exposes none. (2) **Mode B
+  (`P2P_LAB_ARTEX_ALLOW_UNISOLATED=1`):** turns ARTEX's own isolation off; dev-only, never a job field, never set by
+  the public build. (3) bridge now carries tool calls by prompted tool-calling without widening the chat-only broker
+  (CWE-20: model-named tools are allow-list-checked, never fabricated). (4) static-mode source path passed to ARTEX.
+- **Why it is secure now:** the added capabilities are only those ARTEX's and Postgres's setuid *drops* need; no
+  `NET_*`/`SYS_*`; the core no-network seal + canaries are untouched; `no-new-privileges` stays on; `read_only` root
+  with a tmpfs `/work`. The one new allow-list entry in `compose-hardening-check.py` is a reviewed, documented
+  accepted risk (NIST CM-3). Mode B is a clearly-labelled dev-only path contained by the sealed container.
+- **Accepted risk (mode B, dev-only):** with `ARTEX_ALLOW_UNISOLATED=1` ARTEX's in-process agents can read ARTEX's own
+  keys/DB inside the container. Accepted only for a developer's own local test run, because the container has no
+  egress and the canaries fail the job on any attempt to leave (NIST SC-7, SI-4). Not shippable on the public network.
+- **Verification:** `go vet` + `go test ./internal/labartex/ ./internal/lab/ ./internal/sandbox/`; `go build` GOOS
+  linux/windows/darwin; `check-dockerfile-pins.py` clean; `compose-hardening-check.py` PASS for `lab-sandbox-artex`
+  (all checks). HistoryTest folder linked from the PR. The ARTEX live end-to-end is **not** verified here (PC).
+
 ## 2026-12-12 — Offline lab ARTEX engine, increment 2: image + server orchestration (code)
 - **Type:** hardening (opt-in capability code, off by default) — the degraded-mode accepted risk from increment 1
   is now implemented but not yet exercised

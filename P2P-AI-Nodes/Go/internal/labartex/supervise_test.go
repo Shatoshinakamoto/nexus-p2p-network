@@ -49,6 +49,23 @@ func TestArtexEnvHardening(t *testing.T) {
 	}
 }
 
+func TestArtexEnvUnisolatedOptIn(t *testing.T) {
+	// Default A: the flag is absent (asserted in TestArtexEnvHardening). Mode B: it is present, and
+	// only then. SECURITY: dev-only opt-out, never on by default.
+	base := ArtexEnvInput{
+		Addr: "127.0.0.1:8787", BridgeURL: "http://127.0.0.1:1/v1", BridgeToken: "t",
+		Model: "m", PGSocketDir: "/run/pg", PGDBName: "artex", PGUser: "artex", StateDir: "/work/s",
+	}
+	if strings.Contains(strings.Join(ArtexEnv(base), "\n"), "ARTEX_ALLOW_UNISOLATED") {
+		t.Fatal("default env must not disable isolation")
+	}
+	b := base
+	b.AllowUnisolated = true
+	if !strings.Contains(strings.Join(ArtexEnv(b), "\n"), "ARTEX_ALLOW_UNISOLATED=1") {
+		t.Fatal("mode B did not set ARTEX_ALLOW_UNISOLATED=1")
+	}
+}
+
 func TestLoopbackHelpers(t *testing.T) {
 	if LoopbackURL(9000) != "http://127.0.0.1:9000/v1" {
 		t.Fatalf("LoopbackURL: %q", LoopbackURL(9000))

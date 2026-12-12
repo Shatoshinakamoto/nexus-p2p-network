@@ -40,6 +40,13 @@ type ArtexEnvInput struct {
 	PGDBName    string // database name
 	PGUser      string // database role, the superuser initdb created (not the OS user)
 	StateDir    string // writable folder for ARTEX's key and skill folders, outside its data folder
+	// AllowUnisolated, when true, sets ARTEX_ALLOW_UNISOLATED=1 so ARTEX runs without its own
+	// root-based agent isolation (mode "B"). SECURITY-WARNING: this is a DEVELOPER-ONLY local-test
+	// path. ARTEX labels it development-only; its in-process agents can then read ARTEX's own keys and
+	// database inside the container. It is NEVER set from a gateway job or the public-network build —
+	// only by a developer running the lab manually on their own machine (see cmd/p2plab-artex). The
+	// core no-network seal + egress canaries still apply, so nothing can leave the sealed container.
+	AllowUnisolated bool
 }
 
 // ArtexEnv returns the environment variables for the ARTEX process in the lab. SECURITY: this is the
@@ -76,6 +83,12 @@ func ArtexEnv(in ArtexEnvInput) []string {
 		"ARTEX_SKILL_DIR=" + in.StateDir + "/skills",
 		// Loopback HTTP listener; the traffic-recording proxy is disabled by the driver's -proxy "".
 		"ARTEX_ADDR=" + in.Addr,
+	}
+	// Mode B (developer local test only): turn off ARTEX's own root-based agent isolation. Default A
+	// never sets this, so ARTEX keeps its isolation and the lab provides the privileges it needs.
+	// SECURITY-WARNING: dev-only; the sealed no-network container is the sole backstop here.
+	if in.AllowUnisolated {
+		env = append(env, "ARTEX_ALLOW_UNISOLATED=1")
 	}
 	return env
 }

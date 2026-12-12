@@ -104,14 +104,31 @@ RUN set -eu; \
     [ "$#" -eq 1 ] && [ -x "$1/initdb" ] && [ -x "$1/pg_ctl" ]; \
     ln -s "$1/initdb" "$1/pg_ctl" /usr/local/bin/
 
-# SECURITY: the runner and its job run as UID 10002, a different user from the node (10001), so a job
-# cannot read the node's identity key; the shared group (10001) only lets the node reach the 0660
-# sockets (CWE-250). PostgreSQL here runs as this same unprivileged user against a data dir under /work.
+# PRIVILEGE MODEL (ADR-063 section 8.3.3, mode A "keep guards"): unlike the native lab image, this
+# image runs the runner as container-root. ARTEX insists on starting as root so it can drop its own
+# agents to a separate unprivileged user (its fail-closed isolation check); running it unprivileged
+# makes it refuse to start. So the lab driver (p2plab-artex) runs as root, starts PostgreSQL dropped
+# to the unprivileged `postgres` user (Postgres refuses to run as root), and starts ARTEX as root so
+# ARTEX can isolate its agents.
+# SECURITY: this is safe ONLY because the artex lab container is started under a USER NAMESPACE (rootless
+# Podman maps container-root to an unprivileged host UID), with no network at all (network_mode none +
+# the runner's pre/post egress canaries), and — unlike the native image — it holds NO node identity key
+# (the node/broker is a separate container), so the 10002-vs-10001 key split does not apply here. The
+# container must be started as deploy/volunteer/compose.lab.yml's `offline-lab-artex` profile does it
+# (userns, network none, cap_add SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL only,
+# no-new-privileges stays ON — it blocks privilege GAIN via execve, not the setuid() DROP ARTEX and
+# runuser do with CAP_SETUID — read-only root with a tmpfs /work, pid/mem/cpu caps).
+# NIST SC-7 (no network), AC-6 (ARTEX drops to least privilege), CM-5 (binaries root-owned, read-only).
 RUN groupadd --system --gid 10001 p2p \
     && useradd --system --uid 10002 --gid 10001 --no-create-home --shell /usr/sbin/nologin p2psandbox \
-    && mkdir -p /work /run/p2p-sandbox /work/artex-data /work/artex-pg /work/pgdata \
-    && chown -R 10002:10001 /work /run/p2p-sandbox \
-    && chmod 0700 /work && chmod 0750 /run/p2p-sandbox
+    && mkdir -p /work /run/p2p-sandbox /work/artex-data /work/artex-pg /work/pgdata /work/artex-state /work/target \
+    && chown -R 10002:10001 /run/p2p-sandbox \
+    && chmod 0750 /run/p2p-sandbox \
+    && chmod 0755 /work \
+    && chmod 0775 /work/artex-data /work/artex-pg /work/pgdata /work/artex-state /work/target
+# SECURITY: /work is root-owned and world-traversable (0755) so the dropped `postgres` and ARTEX agent
+# users can reach the subdirs the driver chowns to them at runtime; the subdirs themselves are 0775 and
+# re-owned per run. No secrets live under /work (CWE-732).
 
 # SECURITY: root-owned, read-only to the runner: a job cannot replace a binary (NIST CM-5).
 COPY --from=labtools /out/p2psandbox /usr/local/bin/p2psandbox
@@ -137,7 +154,12 @@ ENV P2P_SANDBOX_SOCKET=/run/p2p-sandbox/sandbox.sock \
     P2P_SANDBOX_LAB_ENGINES=artex \
     P2P_SANDBOX_LAB_ARTEX_MODE=dynamic \
     P2P_LAB_ARTEX_BIN=/usr/local/bin/artex
-USER 10002:10001
+# Run as container-root (see the PRIVILEGE MODEL note above): mode A needs the driver to be root so
+# ARTEX can drop its own agents, and Postgres is dropped to `postgres` by the driver. SECURITY: this
+# is container-root only — under the required user namespace it is an unprivileged host UID, the
+# container has no network and no node key, and ARTEX re-drops to an unprivileged user. Do NOT run this
+# image without the userns + no-network profile in compose.lab.yml (`offline-lab-artex`).
+USER 0:0
 # SECURITY: exec form so the runner is PID 1 and can reap every leftover job process after each job
 # (it refuses to start otherwise). No init wrapper.
 ENTRYPOINT ["/usr/local/bin/p2psandbox"]

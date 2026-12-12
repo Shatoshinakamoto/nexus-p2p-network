@@ -55,11 +55,25 @@ the environment the lab runner sets.
 | `P2P_LAB_INFER_MODEL` | model label | `p2p-lab-broker` | Model name reported to ARTEX via the bridge. | Cosmetic; the broker chooses the real model |
 | `P2P_LAB_OUT` | absolute path | `/work/out` | Folder the report is written to. | Written as data (mode 0700), never rendered |
 | `P2P_LAB_TARGET` | short label | `your own code` | Target name/path, used in the task description and report. | Escaped in the report (CWE-79) |
+| `P2P_LAB_TARGET_PATH` | absolute path | `/work/target` | Where the target's OWN source sits in the container; named in the task goal so ARTEX reads it there (static review). | Fixed runner path, never caller-supplied |
 | `P2P_LAB_TARGET_URL` | loopback URL | `http://127.0.0.1:8080` | `dynamic` mode: where the person's app listens. | Must be loopback; scope is pinned to `127.0.0.1` regardless |
 | `P2P_LAB_TARGET_CMD` | shell command | empty | `dynamic` mode: optional command to start the app inside the lab. | Executes the person's **own** code; only safe because the container has no egress + canaries (design §8.3) |
 | `P2P_LAB_MAX_FINDINGS` | integer 1–10000 | 2000 | Cap on findings kept. | Bounds memory/output (CWE-400, CWE-770) |
 | `P2P_LAB_MAX_WALL_S` | integer 1–86400 | 1800 | Wall-clock budget for the whole run. | Hard deadline; cancels ARTEX and returns partial findings (CWE-400) |
 | `P2P_LAB_ARTEX_BIN` | absolute path | `/usr/local/bin/artex` | Path to the ARTEX binary in the image. | Fixed by the image |
+| `P2P_LAB_ARTEX_ALLOW_UNISOLATED` | `1` to enable | unset (off) | **Mode B — DEVELOPER LOCAL TEST ONLY.** Sets ARTEX's `ARTEX_ALLOW_UNISOLATED=1` so ARTEX skips its own root-based agent isolation. | **SECURITY-WARNING:** dev-only; ARTEX's in-process agents can then read ARTEX's keys/DB inside the container. Never set by a lab job or the shipped public build; the sealed no-network container is the sole backstop. Default A keeps ARTEX's isolation |
+
+## Isolation modes
+
+- **A (default, "keep guards"):** ARTEX keeps its own agent isolation. The container runs as container-root under a
+  user namespace (unprivileged on the host), with only the setuid-drop capabilities, `no-new-privileges` on and no
+  network; ARTEX drops its agents to a user and the driver drops PostgreSQL to `postgres`. This is how the
+  `offline-lab-artex` compose profile runs it.
+- **B (developer local test only):** `P2P_LAB_ARTEX_ALLOW_UNISOLATED=1`. Not a public-network feature — see the table
+  note. Only a developer sets it, on their own machine.
+
+The bridge carries ARTEX's tool calls by best-effort *prompted* tool-calling (the chat-only broker is unchanged), so
+ARTEX's agents can act even though the broker itself does no function-calling.
 
 ## Output
 
