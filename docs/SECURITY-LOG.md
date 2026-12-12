@@ -1,3 +1,12 @@
+## 2026-12-12 - Commons refuses skills that target irreversible actions (ENW-12)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-20, CWE-636; OWASP LLM06 (excessive agency)
+- **Severity:** not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Nodes/Go/embodiedpack/irreversible.go`, `P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go`
+- **What changed:** publish checks the skills segment; a step whose target label holds an irreversible verb or phrase is refused; an unreadable segment fails closed.
+- **Why it is secure now:** automatic replay of shared skills cannot press Send/Pay/Delete by design of the commons. English labels only (accepted risk, documented); executors and remote-hands gates remain the main control. Not a compliance claim.
+- **Verification:** `go test ./embodiedpack/` and `go test ./internal/gateway/ -run TestCommons` pass.
+
 ## 2026-12-12 - Commons federation shares verified pack heads only (ENW-1)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-347, CWE-807, CWE-918, CWE-20, CWE-400, CWE-770, CWE-532; NIST CM-7, AC-4

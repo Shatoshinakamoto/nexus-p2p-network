@@ -451,6 +451,17 @@ func (g *Gateway) commonsPublish(w http.ResponseWriter, r *http.Request, k *APIK
 	if len(names) == 0 {
 		return newErr(400, "a published pack must carry at least one segment", "bad_pack")
 	}
+	// SECURITY: ENW-12, a commons skill is replayed automatically by others, so no step may target an irreversible
+	// action (send, pay, delete, credentials). Unreadable skills fail closed (CWE-20, OWASP LLM06).
+	if seg, has := v.Pack.Segments["skills"]; has {
+		bad, err := embodiedpack.IrreversibleSkills(seg)
+		if err != nil {
+			return newErr(400, "the skills segment is not readable", "bad_pack")
+		}
+		if len(bad) > 0 {
+			return newErr(400, "a skill has a step that targets an irreversible action (send, pay, delete, credentials); remove it from the pack", "irreversible_step")
+		}
+	}
 	raw, err := v.Subset(names...)
 	if err != nil {
 		return newErr(400, "the pack is malformed", "bad_pack")

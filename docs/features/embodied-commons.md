@@ -85,6 +85,11 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 
 ## 6. Limitations & known risks
 
+- ENW-12 skill check: a pack whose skills segment has a step targeting an irreversible label (send, pay, purchase,
+  delete, publish, password, ...; list `embodiedpack.IrreversibleWords`) is refused with `irreversible_step`. It reads
+  English labels only; icon-only or translated buttons pass this check, which is why executors still classify every
+  step from the saga journal and remote hands refuse irreversible steps whatever a skill says.
+
 - Federation (ENW-1, section 9) shares heads only; fetching a body from another gateway needs a key there.
 - `app_version` is the uploader's label, not signed in the pack; ENW-11 moves a version fingerprint into the head
   (format change agreed with the nexus thread first).

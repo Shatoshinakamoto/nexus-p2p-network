@@ -1,3 +1,8 @@
+## 2026-12-12 - Commons refuses skills with irreversible steps (ENW-12)
+
+### Added
+- `embodiedpack.IrreversibleSkills` (P2P-AI-Nodes/Go/embodiedpack/irreversible.go): finds skills whose steps target send/pay/delete/publish/credential labels. The gateway commons refuses such packs at publish (`irreversible_step`).
+
 ## 2026-12-12 - Embodied commons federation: pack heads through the hub (ENW-1)
 
 ### Added
