@@ -1,0 +1,72 @@
+model files (sha256):
+qwen2.5-1.5b-instruct-q4_k_m.gguf 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e
+qwen2.5-3b-instruct-q4_k_m.gguf 626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d
+runtime: nexus-engine fed9d9eef target/release/nexus-runtime serve (direct GGUF)
+{"task": 0, "drift": false, "replay": true, "alone": false, "commons": true}
+{"task": 1, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 2, "drift": true, "replay": false, "alone": false, "commons": false}
+{"task": 3, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 4, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 5, "drift": true, "replay": false, "alone": true, "commons": false}
+{"task": 6, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 7, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 8, "drift": true, "replay": false, "alone": false, "commons": false}
+{"task": 9, "drift": false, "replay": true, "alone": false, "commons": false}
+{"task": 10, "drift": false, "replay": true, "alone": false, "commons": true}
+{"task": 11, "drift": true, "replay": false, "alone": false, "commons": false}
+{"task": 12, "drift": false, "replay": true, "alone": true, "commons": false}
+{"task": 13, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 14, "drift": true, "replay": false, "alone": false, "commons": false}
+{"task": 15, "drift": false, "replay": true, "alone": false, "commons": false}
+{"task": 16, "drift": false, "replay": true, "alone": true, "commons": false}
+{"task": 17, "drift": true, "replay": false, "alone": false, "commons": false}
+{"task": 18, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 19, "drift": false, "replay": true, "alone": false, "commons": true}
+{"task": 20, "drift": true, "replay": false, "alone": false, "commons": false}
+{"task": 21, "drift": false, "replay": true, "alone": false, "commons": false}
+{"task": 22, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 23, "drift": true, "replay": false, "alone": true, "commons": false}
+condition/part          n  ok  rate   s/task  steps
+replay/all              24  16  0.667    0.00   2.92
+replay/no_drift         16  16  1.000    0.00   3.56
+replay/drift             8   0  0.000    0.00   1.62
+alone/all               24  12  0.500    7.20   5.79
+alone/no_drift          16  10  0.625    6.89   4.94
+alone/drift              8   2  0.250    7.83   7.50
+commons/all             24  11  0.458   16.64   6.62
+commons/no_drift        16  11  0.688   14.37   5.69
+commons/drift            8   0  0.000   21.19   8.50
+{"task": 0, "drift": false, "replay": true, "alone": false, "commons": false}
+{"task": 1, "drift": false, "replay": true, "alone": false, "commons": true}
+{"task": 2, "drift": true, "replay": false, "alone": true, "commons": true}
+{"task": 3, "drift": false, "replay": true, "alone": true, "commons": false}
+{"task": 4, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 5, "drift": true, "replay": false, "alone": true, "commons": true}
+{"task": 6, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 7, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 8, "drift": true, "replay": false, "alone": false, "commons": false}
+{"task": 9, "drift": false, "replay": true, "alone": false, "commons": false}
+{"task": 10, "drift": false, "replay": true, "alone": false, "commons": false}
+{"task": 11, "drift": true, "replay": false, "alone": false, "commons": false}
+{"task": 12, "drift": false, "replay": true, "alone": true, "commons": false}
+{"task": 13, "drift": false, "replay": true, "alone": false, "commons": true}
+{"task": 14, "drift": true, "replay": false, "alone": true, "commons": true}
+{"task": 15, "drift": false, "replay": true, "alone": false, "commons": false}
+{"task": 16, "drift": false, "replay": true, "alone": false, "commons": true}
+{"task": 17, "drift": true, "replay": false, "alone": true, "commons": false}
+{"task": 18, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 19, "drift": false, "replay": true, "alone": true, "commons": true}
+{"task": 20, "drift": true, "replay": false, "alone": true, "commons": false}
+{"task": 21, "drift": false, "replay": true, "alone": false, "commons": false}
+{"task": 22, "drift": false, "replay": true, "alone": true, "commons": false}
+{"task": 23, "drift": true, "replay": false, "alone": true, "commons": false}
+condition/part          n  ok  rate   s/task  steps
+replay/all              24  16  0.667    0.00   2.92
+replay/no_drift         16  16  1.000    0.00   3.56
+replay/drift             8   0  0.000    0.00   1.62
+alone/all               24  14  0.583   12.10   4.62
+alone/no_drift          16   8  0.500   13.67   5.00
+alone/drift              8   6  0.750    8.96   3.88
+commons/all             24  11  0.458   30.34   6.54
+commons/no_drift        16   8  0.500   29.58   6.25
+commons/drift            8   3  0.375   31.87   7.12

@@ -168,6 +168,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/embodied-hands.md](features/embodied-hands.md) | Go gateway + provider helper: remote hands relay, body directory, lease heartbeats and dead-man stop (EMB-43, ENW-2, ENW-6; `GATEWAY_EMBODIED_HANDS`) |
 | [features/embodied-trust.md](features/embodied-trust.md) | Remote-hands trust: receipt-backed reputation, independent signed witnesses, physical rehearsal (ENW-13, ENW-5, ENW-15) |
 | [features/embodied-body.md](features/embodied-body.md) | One owner, one body: signed body cert and event signals between a person's own nodes (ENW-9) |
+| [research/enw10-small-model-study.md](research/enw10-small-model-study.md) | ENW-10 measurement: small local models with and without commons skills; replay plus model-on-drift wins (88 % vs 58 % at 3B) |
 | [features/embodied-remote-hands-scope.md](features/embodied-remote-hands-scope.md) | Go library `embodiedscope`: deny-by-default remote-hands scopes, owner offers, leases, no irreversible intents, master revocation list (EMB-43/47) |
 | [features/receipt-log-verifier.md](features/receipt-log-verifier.md) | Go library `receiptlog`: verifies the Private master's receipt transparency log (signed tree heads, RFC 9162 proofs; EMB-46) |
 | [roadmap/EMBODIED-NETWORK-PLAN.md](roadmap/EMBODIED-NETWORK-PLAN.md) | Plan: embodied-capable decentralised network (EMB-40..47, ENW-1..16), safety rules, PC checks |

@@ -1,3 +1,8 @@
+## 2026-12-12 - ENW-10 measured: commons skills for small models
+
+### Added
+- `scripts/research/enw10_small_model_study.py` and [research/enw10-small-model-study.md](research/enw10-small-model-study.md): Qwen2.5 1.5B/3B on the native NEXUS runtime, 24 simulated app tasks (8 with app-update drift). Replay plus model-on-drift reaches 88 % at 3B, against 58 % for the model alone; pasting skills into the prompt lowers success.
+
 ## 2026-12-12 - PC (Windows) local-ci fixes after the runner reset
 
 ### Fixed
