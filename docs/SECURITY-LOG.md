@@ -22,7 +22,7 @@
 - **Affected:** P2P-AI-Gateways/Go `internal/uploads/manager.go` (`PutPart`, new `renewWriter`), only with `GATEWAY_UPLOAD_SHARED=on`
 - **What changed:** writer lease 15 min -> 90 s, renewed every 30 s while the part body streams; a renewal only extends a lease that still exists (an abort or sweep is never undone); the renewer stops before the write takes the lock again.
 - **Why it is secure now:** a live write still makes the session busy on every replica (no abort, purge or completion under it, CWE-367); a dead writer frees the session within 90 s. Opening the session early never lets bad data through: the finishing write re-checks its lease under the shared lock and Complete verifies every part and the whole-file SHA-256 (NIST SI-7).
-- **Verification:** `TestSharedUploadWriterLeaseRenewsAndLapsesSoon` (fails with the old 15-minute lease); [HistoryTest/runs/2026-12-12_203957Z_gateway_af32330](../HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md). Finding from the PC pass ([record](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md)); re-check with PC-RS-1a.
+- **Verification:** `TestSharedUploadWriterLeaseRenewsAndLapsesSoon` (fails with the old 15-minute lease); [HistoryTest/runs/2026-12-12_203957Z_gateway_af32330](../HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md). Finding from the PC pass ([record](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md)); PC re-run 17/17, completion 89 s after the kill ([record](../HistoryTest/runs/2026-12-12_222929Z_gateway_089816a/RUN.md)).
 
 ## 2026-12-12 — Accepted risk: refused bodies above the body cap may reset on Windows
 - **Type:** accepted risk

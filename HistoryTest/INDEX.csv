@@ -2051,4 +2051,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_204307Z_gateway_ecb0cbf,2026-12-12T20:43:07Z,gateway,ecb0cbf,,user PC (Windows),partial,17,0,,PC pass at ecb0cbfe: rejected POST sizes after the drain fix; PC-RS-1 shared uploads on one host
 2026-12-12_204740Z_gateway_ecb0cbf,2026-12-12T20:47:40Z,gateway,ecb0cbf,,user PC (Windows),pass,19,0,,PC-RS-3 at ecb0cbfe: shared VRAM reservations and relay trace joining across two replicas (mock model server)
 2026-12-12_213951Z_node-go_43feb23,2026-12-12T21:39:51Z,node-go,43feb23,,cloud container,pass,1,0,0,reach punch TCP tests (reserved-port retry) + C++ verified-model test syntax check
+2026-12-12_222929Z_gateway_089816a,2026-12-12T22:29:29Z,gateway,089816a,,user PC (Windows),pass,17,0,,PC-RS-1 mid-part kill rerun at 089816ac: short renewed writer lease
 2026-12-12_223228Z_decentralized-gateway_7b95bfe,2026-12-12T22:32:28Z,decentralized-gateway,7b95bfe,,cloud container,pass,86,0,0,"Decentralized gateway npm test incl. advert_send (private-range allow, send errors)"

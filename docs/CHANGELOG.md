@@ -5,6 +5,10 @@
 
 ### Added
 - A failed advertisement send is kept as a fixed reason word (`last_error` in `/v1/admin/decentralized`, e.g. `address_not_allowed`, `connection_refused`, `tls_name_mismatch`, `http_<status>`) and logged once per directory and reason (`decentralized/gateway/src/advertiser.ts`, tests `tests/advert_send.test.ts`).
+## 2026-12-12 - PC-RS-1 re-run: a killed replica frees the upload in 89 s
+
+### Changed
+- PC re-run of the mid-part kill at 089816ac: 17/17, completion 89 s after the kill (was 903 s) ([record](../HistoryTest/runs/2026-12-12_222929Z_gateway_089816a/RUN.md)). PC-RS-1a now also checks lease renewal during a slow part.
 
 ## 2026-12-12 - Windows PC test-all: reserved TCP ports in punch tests, unused C++ test helper
 
