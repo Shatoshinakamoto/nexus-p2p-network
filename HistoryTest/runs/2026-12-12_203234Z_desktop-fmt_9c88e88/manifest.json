@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f9437f01c682384e7640f83b007af07fc9da9e2c47602daeb06f8961ec9f66b4",
+   "size": 1703
+  },
+  "command.txt": {
+   "sha256": "1bd00348a151806be881645fa3d05a8600433f6dcd19b4d445a7bb4e5e8704c3",
+   "size": 230
+  },
+  "environment.md": {
+   "sha256": "d3c3cd27fa31a58d17f5a831bd6c3f8a24c49778286a8e2ccbe11c60561831a3",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "075595684b8f327f774eb02e3540aa9cf8af348827b937a20232b406a0fec769",
+   "size": 37
+  },
+  "results/summary.txt": {
+   "sha256": "08285e5df1cbc3511a8cc3e3a6e0c212afb941dbe70cca2f76d3b05d91151b78",
+   "size": 291
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f1defaecada74ba10b078d933218d70069a8f90fb60238e5bc98c03191527e5d",
+  "run_id": "2026-12-12_195554Z_merge-check_848eb73"
+ },
+ "run": {
+  "area": "desktop-fmt",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "9c88e88c0c3653f3ccab6edde3e5168ed5b480f6",
+  "count_unit": "",
+  "date_utc": "2026-12-12T20:32:34Z",
+  "dirty": false,
+  "duration_s": 0.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_203234Z_desktop-fmt_9c88e88",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop Rust formatting: cargo fmt --check in core and app/src-tauri",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

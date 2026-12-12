@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Desktop`, as an argument list (no shell)
+bash -c set -euo pipefail; (cd core && cargo fmt -- --check) && (cd app/src-tauri && cargo fmt -- --check) && echo "both crates: cargo fmt --check clean"

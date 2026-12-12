@@ -1,0 +1,11 @@
+id: 2026-12-12_203234Z_desktop-fmt_9c88e88
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.4
+commit: 9c88e88c0c3653f3ccab6edde3e5168ed5b480f6
+machine: cloud
