@@ -1985,6 +1985,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_134800Z_gateway_21aeec0,2026-12-12T13:48:00Z,gateway,21aeec0,,cloud container,pass,11,0,6,PRC-B-39 after merging main: gateway module vet and full tests
 2026-12-12_134938Z_p2p-runner_9fc1930,2026-12-12T13:49:38Z,p2p-runner,9fc1930,,cloud container,pass,62,0,0,p2p.py runner incl. --backend gpu (docker faked)
 2026-12-12_134939Z_deploy_9fc1930,2026-12-12T13:49:39Z,deploy,9fc1930,,cloud container,pass,48,0,0,node entrypoint + volunteer hardware (concurrency from Ollama)
+2026-12-12_135031Z_gateway_8768397,2026-12-12T13:50:31Z,gateway,8768397,,user PC (Windows),pass,13,0,0,PRC-C-01 and PRC-C-04: native TLS end to end on Windows
 2026-12-12_135512Z_skip-gate_9654735,2026-12-12T13:55:12Z,skip-gate,9654735,,cloud container,invalid,24,0,0,INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Skip gate script tests (PRC-E-09)
 2026-12-12_135512Z_status-schema_9654735,2026-12-12T13:55:12Z,status-schema,9654735,,cloud container,invalid,9,0,0,INVALID (Recorded on uncommitted working-tree changes (commit 9654735 lacks the tested code); re-recorded at 3994464.): Cross-node status schema static test (PRC-E-10)
 2026-12-12_135611Z_accounts_d41c19c,2026-12-12T13:56:11Z,accounts,d41c19c,,cloud container,pass,39,0,0,"Email verification: accounts package vet, tests and race detector"
