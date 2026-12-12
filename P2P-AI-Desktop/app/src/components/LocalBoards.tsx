@@ -35,7 +35,7 @@ export function LocalBoardsPanel() {
   return (
     <Panel title="My boards" note="Goal, task and roadmap boards kept only on this computer (nothing is sent anywhere). Turn on Edit mode to change them. Separate from the gateway's boards above.">
       <div className="flex flex-wrap items-end gap-2">
-        <Checkbox label="Edit mode" checked={edit} onChange={(e) => setEdit(e.target.checked)} />
+        <Checkbox label="Edit mode" checked={edit} onChange={setEdit} />
         {store.boards.length > 0 && (
           <Select aria-label="Board" value={board?.id ?? ""} onChange={(e) => setSel(e.target.value)}>
             {store.boards.map((b) => <option key={b.id} value={b.id}>{b.name} ({b.kind})</option>)}
