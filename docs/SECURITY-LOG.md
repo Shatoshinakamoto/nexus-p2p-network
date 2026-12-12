@@ -1,3 +1,17 @@
+## 2026-12-12 — Offline lab ARTEX engine: bring-up fixes; ARTEX's isolation check kept fail-closed
+- **Type:** patch
+- **CVE / CWE / advisory:** none (CWE-250, CWE-426, CWE-552 considered; NIST AC-4, CM-5)
+- **Severity:** n/a (engine not runnable, off by default)
+- **Affected:** `deploy/Dockerfile.sandbox.lab-artex-debian12`, `P2P-AI-Nodes/Go/internal/labartex`,
+  `P2P-AI-Nodes/Go/cmd/p2plab-artex`
+- **What changed:** bring-up faults fixed (see the changelog). ARTEX's scope call used a payload ARTEX refuses; it now
+  sends the loopback entries in the shape ARTEX reads. ARTEX's signing keys are kept outside its browsable data folder.
+- **Why it is secure now:** no guard was disabled. ARTEX refuses to start as a non-root server unless
+  `ARTEX_ALLOW_UNISOLATED=1` is set; the driver does not set it and a unit test asserts that. Whether the lab seal may
+  stand in for that check is an open decision, separate from the accepted `ARTEX_SANDBOX=off` trade.
+- **Verification:** `go test ./internal/labartex` passes; image build passes; smoke with the real seal stops at ARTEX's
+  isolation check: HistoryTest/runs/2026-12-12_182637Z_labartex_1bd8883.
+
 ## 2026-12-12 — Offline lab ARTEX engine, increment 2: image + server orchestration (code)
 - **Type:** hardening (opt-in capability code, off by default) — the degraded-mode accepted risk from increment 1
   is now implemented but not yet exercised

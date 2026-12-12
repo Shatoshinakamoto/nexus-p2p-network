@@ -1,3 +1,18 @@
+## 2026-12-12 - Offline security lab: ARTEX engine, PC image build and bring-up fixes
+
+### Fixed
+- `deploy/Dockerfile.sandbox.lab-artex-debian12`: `initdb` and `pg_ctl` are linked into `/usr/local/bin`; Debian keeps
+  them off `PATH`, so PostgreSQL never started.
+- `internal/labartex`: the PostgreSQL DSN names the `artex` role; the bridge token goes to ARTEX as `OPENAI_API_KEY`
+  (its `openai` provider reads no other key variable); ARTEX's key and skill folders are under `/work/artex-state`;
+  scope is sent as one `{kind,value,reason}` per entry; the driver waits for ARTEX's listener before its first call.
+  Of these, the key, scope and wait fixes are checked against ARTEX's source and fakes only, not a live ARTEX.
+
+### Known issue
+- The image builds and PostgreSQL and the bridge start, but **ARTEX refuses to start**: its isolation self-test needs a
+  root server that drops agent processes to another user, and the lab runs as UID 10002 with no capabilities. Its
+  opt-out (`ARTEX_ALLOW_UNISOLATED=1`) is not set. The `artex` engine stays **not runnable** and off by default.
+
 ## 2026-12-12 - Offline security lab: ARTEX engine, increment 2 (image + server orchestration, code)
 
 ### Added

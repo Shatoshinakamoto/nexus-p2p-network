@@ -1,0 +1,13 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	3.103s
+p2plab: 6 findings over 3 files; report in C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport1944531079\002
+--- FAIL: TestRunWritesReport (1.58s)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport1944531079\001: The process cannot access the file because it is being used by another process.
+p2plab: 6 findings over 3 files; report in C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport2629867989\002
+--- FAIL: TestRunWritesReport (1.25s)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport2629867989\001: The process cannot access the file because it is being used by another process.
+p2plab: 6 findings over 3 files; report in C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport684805277\002
+--- FAIL: TestRunWritesReport (1.94s)
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport684805277\001: The process cannot access the file because it is being used by another process.
+FAIL
+FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	5.489s
+FAIL

@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7bf3f38931f323e15fadbddeda9b6e35f4be8f96ecac4de95035960cca15dd04",
+   "size": 1785
+  },
+  "artifacts/main.go": {
+   "sha256": "447ac4f6a1570c16008d7cb7b335d067d2c3a6ceeef29e6344dafd4d0f375443",
+   "size": 3786
+  },
+  "artifacts/smoke.py": {
+   "sha256": "4f37ceda156267166f87f5bc24a450c3d65fccbfb638e50632d2c3494bf0031f",
+   "size": 3808
+  },
+  "command.txt": {
+   "sha256": "2517ff7b9873d3c026891636b34f391b2783ec6ac8005a0895e1e08f7dacf988",
+   "size": 295
+  },
+  "environment.md": {
+   "sha256": "a69e17b9c2b9ae165799f27ea2760695fd7562959b851493d8b2e3cd4d8431df",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "99f896404a49128df6616d52bc441f58d5bf97b7c276e0fd8a607102df12570a",
+   "size": 228
+  },
+  "results/summary.txt": {
+   "sha256": "1af8d4c0027aaba34ffc86f6496f623bfce08139152a73c4c79243a393c7be19",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f883e3dedc9549ebd253cfe3a7d15f6a49b3cd2b1e4267fad99126e28d12adaf",
+  "run_id": "2026-12-12_181317Z_labartex_c69b129"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "claude/artex-engine-179707757131193",
+  "collected_utc": "",
+  "commit": "c69b129859f0f33c35b8cf2566c33d942e9e8142",
+  "count_unit": "",
+  "date_utc": "2026-12-12T18:23:10Z",
+  "dirty": false,
+  "duration_s": 2.7,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_182310Z_labartex_c69b129",
+  "kind": "e2e",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "ADR-063 increment 2 PC verification",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX lab bring-up smoke, static mode, unmodified image (baseline)",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

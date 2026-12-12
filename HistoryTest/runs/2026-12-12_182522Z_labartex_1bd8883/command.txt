@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+podman build --cpu-quota 200000 -f deploy/Dockerfile.sandbox.lab-artex-debian12 -t p2p-lab-artex:fix1 .

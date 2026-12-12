@@ -416,7 +416,15 @@ to end**:
 - `deploy/Dockerfile.sandbox.lab-artex-debian12` — the multi-stage image (fork source pinned by commit + PostgreSQL +
   the driver as `p2plab`), shipping the ARTEX `LICENSE` and a source pointer under `/usr/share/doc/artex/`.
 
-What is **still unverified and needs the Windows PC / a real image build**: the image actually building, ARTEX coming
+**PC verification (2026-12-12).** The image builds, and in a smoke with the real seal PostgreSQL (Unix socket only) and
+the bridge start. ARTEX then exits: besides `ARTEX_SANDBOX`, it has a separate fail-closed isolation self-test that
+passes only when the server is root and can drop agent processes to another user. The lab runs as UID 10002 with no
+capabilities, so it cannot pass. `ARTEX_ALLOW_UNISOLATED=1` would skip it, is labelled development-only by ARTEX, and
+is **not** set; accepting it, or giving the lab another shape, is an open decision. Also open from reading ARTEX's
+source: its agents act through native tool calls, which the bridge drops and the chat-only broker cannot carry; and
+`static` mode passes ARTEX only a label, never the path of the target source.
+
+What is **still unverified**: ARTEX coming
 up in degraded mode and answering the driver, a real target app running under `dynamic`, findings exporting, and the
 full gateway→node→lab e2e. Nothing in that list is claimed working until its HistoryTest evidence exists. Until then
 the `artex` engine is **not runnable** and stays off by default (`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must

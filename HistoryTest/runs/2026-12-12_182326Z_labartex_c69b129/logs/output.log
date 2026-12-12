@@ -1,0 +1,16 @@
+2026/12/12 18:23:42 stand-in broker ready, model qwen2.5:3b
+
+2026/12/12 18:23:48 p2plab-artex: inference bridge on 127.0.0.1:38967 (mode static)
+p2plab-artex: postgres: exec: "initdb": executable file not found in $PATH
+== p2plab exit code 1
+ls: cannot access '/work/out': No such file or directory
+/work:
+total 0
+drwxrwxrwx. 5 root       root 100 Dec 12 18:23 .
+drwxr-xr-x. 1 root       root  17 Dec 12 18:23 ..
+drwxr-xr-x. 2 p2psandbox p2p   40 Dec 12 18:23 artex-data
+drwxr-xr-x. 2 p2psandbox p2p   40 Dec 12 18:23 artex-pg
+drwxr-xr-x. 2 p2psandbox p2p   40 Dec 12 18:23 pgdata
+== broker log
+2026/12/12 18:23:42 stand-in broker ready, model qwen2.5:3b
+

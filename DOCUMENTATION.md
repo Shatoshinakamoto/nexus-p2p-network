@@ -38777,7 +38777,15 @@ to end**:
 - `deploy/Dockerfile.sandbox.lab-artex-debian12` — the multi-stage image (fork source pinned by commit + PostgreSQL +
   the driver as `p2plab`), shipping the ARTEX `LICENSE` and a source pointer under `/usr/share/doc/artex/`.
 
-What is **still unverified and needs the Windows PC / a real image build**: the image actually building, ARTEX coming
+**PC verification (2026-12-12).** The image builds, and in a smoke with the real seal PostgreSQL (Unix socket only) and
+the bridge start. ARTEX then exits: besides `ARTEX_SANDBOX`, it has a separate fail-closed isolation self-test that
+passes only when the server is root and can drop agent processes to another user. The lab runs as UID 10002 with no
+capabilities, so it cannot pass. `ARTEX_ALLOW_UNISOLATED=1` would skip it, is labelled development-only by ARTEX, and
+is **not** set; accepting it, or giving the lab another shape, is an open decision. Also open from reading ARTEX's
+source: its agents act through native tool calls, which the bridge drops and the chat-only broker cannot carry; and
+`static` mode passes ARTEX only a label, never the path of the target source.
+
+What is **still unverified**: ARTEX coming
 up in degraded mode and answering the driver, a real target app running under `dynamic`, findings exporting, and the
 full gateway→node→lab e2e. Nothing in that list is claimed working until its HistoryTest evidence exists. Until then
 the `artex` engine is **not runnable** and stays off by default (`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must
@@ -39075,8 +39083,9 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
   built so far (code, cloud-unit-tested):** the run-mode settings/attestation plumbing, the loopback broker→OpenAI
   bridge, the ARTEX API client/finding-converter/driver and env hardening (`internal/labartex`), the `p2plab-artex`
   image entry ([command page](docs/commands/p2plab-artex.md)), and the ARTEX lab image Dockerfile
-  (`deploy/Dockerfile.sandbox.lab-artex-debian12`, fork pinned by commit, AGPL source/licence shipped). **What is
-  NOT yet verified (needs a real image build / the Windows PC):** the image actually building, ARTEX coming up in
+  (`deploy/Dockerfile.sandbox.lab-artex-debian12`, fork pinned by commit, AGPL source/licence shipped). **The
+  image builds, but ARTEX refuses to start in the non-root lab (its isolation self-test, design §8.3.3). What is NOT
+  yet verified:** ARTEX coming up in
   degraded mode and answering the driver, a real target app under `dynamic`, findings exporting, and the full
   gateway→node→lab e2e. Until that evidence exists ARTEX is **not runnable** as a lab engine and stays off by default.
   Its AGPL-3.0 compliance and the no-network/no-Docker-socket (degraded `ARTEX_SANDBOX=off`) hardening are in design
@@ -39126,7 +39135,20 @@ ARTEX engine increment 2 (2026-12-12, commit `0b0d196`):
   `check-dockerfile-pins.py` (clean) logs attached. **pass**.
 
 The full gateway→node→lab-runner container path (with a real no-network container and live egress canaries), and the
-ARTEX **image build + server orchestration + live end-to-end** (ARTEX coming up in degraded mode, answering the
+ARTEX image build and bring-up smoke on the PC (2026-12-12, commits `c69b129` and `1bd8883`):
+
+- [runs/2026-12-12_181317Z_labartex_c69b129](HistoryTest/runs/2026-12-12_181317Z_labartex_c69b129) and
+  [runs/2026-12-12_182522Z_labartex_1bd8883](HistoryTest/runs/2026-12-12_182522Z_labartex_1bd8883) — image
+  builds before and after the fixes. **pass**.
+- [runs/2026-12-12_182326Z_labartex_c69b129](HistoryTest/runs/2026-12-12_182326Z_labartex_c69b129) — smoke
+  before the fixes: `initdb` not found. **fail**.
+- [runs/2026-12-12_182637Z_labartex_1bd8883](HistoryTest/runs/2026-12-12_182637Z_labartex_1bd8883) — smoke
+  after the fixes: PostgreSQL and the bridge start; ARTEX's isolation self-test stops it. **fail**, no report.
+- [runs/2026-12-12_182515Z_labartex_1bd8883](HistoryTest/runs/2026-12-12_182515Z_labartex_1bd8883) — unit
+  tests on Windows: `internal/labartex` passes; `internal/lab` `TestRunWritesReport` fails in temp-folder cleanup
+  (package not changed here). **fail**.
+
+ARTEX **server orchestration + live end-to-end** (ARTEX coming up in degraded mode, answering the
 driver, a real target app under `dynamic`, findings exporting), are PC / heavy-image-build runs tracked as
 follow-ups. ARTEX end-to-end is **not** verified yet and ARTEX is not claimed runnable.
 
@@ -57551,9 +57573,9 @@ no-network container** and drives one task, instead of exec-ing a CLI. No ARTEX 
 (design §8.3.1); the driver talks to ARTEX only over loopback.
 
 > **Status:** the driver, API client, converter and env assembly are unit-tested
-> ([`internal/labartex`](P2P-AI-Nodes/Go/internal/labartex)), but the image build and a live end-to-end run
-> are **not yet verified** (they need a real image build and the Windows PC). Until that evidence exists the `artex`
-> engine is not runnable and stays off by default.
+> ([`internal/labartex`](P2P-AI-Nodes/Go/internal/labartex)), and the image builds. In a live smoke PostgreSQL and
+> the bridge start, then **ARTEX refuses to start**: its isolation self-test needs a root server, and the lab runs as
+> UID 10002. No task or report has been produced yet. The `artex` engine is not runnable and stays off by default.
 
 A person never calls `p2plab-artex` directly. The lab runner (`p2psandbox` in lab mode) sets its argv and
 environment and runs it with no network. It is documented here so a reviewer can audit it and reproduce a run.
@@ -57625,6 +57647,13 @@ P2P_LAB_ENGINE=artex P2P_LAB_ARTEX_MODE=static \
   P2P_LAB_INFER_SOCKET=/run/p2p-lab-infer/infer.sock \
   P2P_LAB_OUT=/work/out p2plab-artex
 ```
+
+### Troubleshooting
+
+- `agent isolation self-test failed ... Startup is fail-closed`: expected today. ARTEX wants to run as root and drop
+  its agent processes to another user, which the sealed, capability-free lab cannot give it. Do not set
+  `ARTEX_ALLOW_UNISOLATED=1` to get past it; that is an open design decision (design §8.3.3).
+- `initdb: executable file not found`: the image predates the 2026-12-12 fix; rebuild it.
 
 ### Dependencies
 

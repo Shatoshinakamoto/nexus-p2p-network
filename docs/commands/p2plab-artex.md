@@ -13,9 +13,9 @@ no-network container** and drives one task, instead of exec-ing a CLI. No ARTEX 
 (design §8.3.1); the driver talks to ARTEX only over loopback.
 
 > **Status:** the driver, API client, converter and env assembly are unit-tested
-> ([`internal/labartex`](../../P2P-AI-Nodes/Go/internal/labartex)), but the image build and a live end-to-end run
-> are **not yet verified** (they need a real image build and the Windows PC). Until that evidence exists the `artex`
-> engine is not runnable and stays off by default.
+> ([`internal/labartex`](../../P2P-AI-Nodes/Go/internal/labartex)), and the image builds. In a live smoke PostgreSQL and
+> the bridge start, then **ARTEX refuses to start**: its isolation self-test needs a root server, and the lab runs as
+> UID 10002. No task or report has been produced yet. The `artex` engine is not runnable and stays off by default.
 
 A person never calls `p2plab-artex` directly. The lab runner (`p2psandbox` in lab mode) sets its argv and
 environment and runs it with no network. It is documented here so a reviewer can audit it and reproduce a run.
@@ -87,6 +87,13 @@ P2P_LAB_ENGINE=artex P2P_LAB_ARTEX_MODE=static \
   P2P_LAB_INFER_SOCKET=/run/p2p-lab-infer/infer.sock \
   P2P_LAB_OUT=/work/out p2plab-artex
 ```
+
+## Troubleshooting
+
+- `agent isolation self-test failed ... Startup is fail-closed`: expected today. ARTEX wants to run as root and drop
+  its agent processes to another user, which the sealed, capability-free lab cannot give it. Do not set
+  `ARTEX_ALLOW_UNISOLATED=1` to get past it; that is an open design decision (design §8.3.3).
+- `initdb: executable file not found`: the image predates the 2026-12-12 fix; rebuild it.
 
 ## Dependencies
 

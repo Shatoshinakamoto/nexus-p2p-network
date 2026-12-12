@@ -158,8 +158,9 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
   built so far (code, cloud-unit-tested):** the run-mode settings/attestation plumbing, the loopback broker→OpenAI
   bridge, the ARTEX API client/finding-converter/driver and env hardening (`internal/labartex`), the `p2plab-artex`
   image entry ([command page](../commands/p2plab-artex.md)), and the ARTEX lab image Dockerfile
-  (`deploy/Dockerfile.sandbox.lab-artex-debian12`, fork pinned by commit, AGPL source/licence shipped). **What is
-  NOT yet verified (needs a real image build / the Windows PC):** the image actually building, ARTEX coming up in
+  (`deploy/Dockerfile.sandbox.lab-artex-debian12`, fork pinned by commit, AGPL source/licence shipped). **The
+  image builds, but ARTEX refuses to start in the non-root lab (its isolation self-test, design §8.3.3). What is NOT
+  yet verified:** ARTEX coming up in
   degraded mode and answering the driver, a real target app under `dynamic`, findings exporting, and the full
   gateway→node→lab e2e. Until that evidence exists ARTEX is **not runnable** as a lab engine and stays off by default.
   Its AGPL-3.0 compliance and the no-network/no-Docker-socket (degraded `ARTEX_SANDBOX=off`) hardening are in design
@@ -209,6 +210,19 @@ ARTEX engine increment 2 (2026-12-12, commit `0b0d196`):
   `check-dockerfile-pins.py` (clean) logs attached. **pass**.
 
 The full gateway→node→lab-runner container path (with a real no-network container and live egress canaries), and the
-ARTEX **image build + server orchestration + live end-to-end** (ARTEX coming up in degraded mode, answering the
+ARTEX image build and bring-up smoke on the PC (2026-12-12, commits `c69b129` and `1bd8883`):
+
+- [runs/2026-12-12_181317Z_labartex_c69b129](../../HistoryTest/runs/2026-12-12_181317Z_labartex_c69b129) and
+  [runs/2026-12-12_182522Z_labartex_1bd8883](../../HistoryTest/runs/2026-12-12_182522Z_labartex_1bd8883) — image
+  builds before and after the fixes. **pass**.
+- [runs/2026-12-12_182326Z_labartex_c69b129](../../HistoryTest/runs/2026-12-12_182326Z_labartex_c69b129) — smoke
+  before the fixes: `initdb` not found. **fail**.
+- [runs/2026-12-12_182637Z_labartex_1bd8883](../../HistoryTest/runs/2026-12-12_182637Z_labartex_1bd8883) — smoke
+  after the fixes: PostgreSQL and the bridge start; ARTEX's isolation self-test stops it. **fail**, no report.
+- [runs/2026-12-12_182515Z_labartex_1bd8883](../../HistoryTest/runs/2026-12-12_182515Z_labartex_1bd8883) — unit
+  tests on Windows: `internal/labartex` passes; `internal/lab` `TestRunWritesReport` fails in temp-folder cleanup
+  (package not changed here). **fail**.
+
+ARTEX **server orchestration + live end-to-end** (ARTEX coming up in degraded mode, answering the
 driver, a real target app under `dynamic`, findings exporting), are PC / heavy-image-build runs tracked as
 follow-ups. ARTEX end-to-end is **not** verified yet and ARTEX is not claimed runnable.
