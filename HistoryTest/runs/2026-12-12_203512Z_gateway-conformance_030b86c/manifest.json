@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ffb44b0b7b410708cd414314339dae856360a4ec81c470eca9ada94fb87c0e8e",
+   "size": 1394
+  },
+  "command.txt": {
+   "sha256": "1fdde05c1c312596d95c46734c6349a960fe13c44c1ed68238a8caaca5dd2481",
+   "size": 147
+  },
+  "environment.md": {
+   "sha256": "947dbff85e54682cbfa39ae5105065c4195ea9289e4968356bb8cdf35b2d61df",
+   "size": 209
+  },
+  "logs/output.log": {
+   "sha256": "898758a9e2ed3853db533d6b4a1e7a98da4bc2a621e7fdf0e42f68e9bfa2eb8e",
+   "size": 5937
+  },
+  "results/summary.txt": {
+   "sha256": "0d23c1070952858fb8eaf201bf3d60f07bd96430fa9997509eb58b4709d21c07",
+   "size": 260
+  }
+ },
+ "previous": {
+  "manifest_sha256": "68520f1852206d2ac85d6612b506eb461cb1805556d849aea221c6f5874caca9",
+  "run_id": "2026-12-12_201247Z_enw10-small-model_5970811"
+ },
+ "run": {
+  "area": "gateway-conformance",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "030b86c35ca3f69b634f95994c1a77c28327339e",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T20:35:12Z",
+  "dirty": false,
+  "duration_s": 7.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_203512Z_gateway-conformance_030b86c",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway conformance (Go profile) after the capped-key case update",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

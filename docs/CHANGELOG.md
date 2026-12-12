@@ -7,6 +7,13 @@
 ## Fixed
 - Gateway: a chat for a model that no registered node at the request's trust level lists answered `503 no_capacity` (retryable) when no model catalog was set; it now answers `404 model_not_found`, as with a catalog and as the docker-p2p smoke expects. A model that a busy, draining, quarantined or offline node lists stays 503 (`internal/gateway/model_known.go`, tests `TestKnowsModelTrustAndState`, `TestUnknownModelIs404WithoutCatalog`). [gateway-scheduler](features/gateway-scheduler.md)
 - `scripts/p2p.py docker-p2p --no-pull` looked only under `manifests/registry.ollama.ai`; Ollama 0.40.22 on Windows writes `manifests-v2/ollama.com`. Both layouts are searched now and the copy is written in the layout the stack's Ollama reads. [p2p-docker-smoke](commands/p2p-docker-smoke.md)
+## 2026-12-12 - Gateway conformance: capped-key case follows the new cap estimate
+
+### Fixed
+- `P2P-AI-Gateways/conformance/cases.json`: the capped key's monthly token cap is 12 (was 5). Since the cap estimate
+  counts chat-template tokens (one message = prompt + 4 + 3 + 1), a one-word request is estimated at 9 tokens and a
+  cap of 5 refused it before dispatch, so `quota.first-request` and `usage.own` failed on every machine (PC run on
+  main 5db63ea6). The cases still check one admitted request that overshoots (10 used, 2 left) and a 429 after it.
 
 ## 2026-12-12 - ENW-10 measured: commons skills for small models
 

@@ -153,6 +153,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-12 20:40:56 | scripts | `50b1e7e` | pass | [p2p.py --no-pull manifests-v2 lookup + smoke unknown-model check](runs/2026-12-12_204056Z_scripts_50b1e7e/RUN.md) |
+| 2026-12-12 20:35:12 | gateway-conformance | `030b86c` | pass | [Gateway conformance (Go profile) after the capped-key case update](runs/2026-12-12_203512Z_gateway-conformance_030b86c/RUN.md) |
 | 2026-12-12 20:12:47 | enw10-small-model | `5970811` | pass | [ENW-10 hybrid: replay commons skills, model only for steps an app update removed (Qwen2.5 1.5B, 3B)](runs/2026-12-12_201247Z_enw10-small-model_5970811/RUN.md) |
 | 2026-12-12 19:45:40 | enw10-small-model | `93958c4` | pass | [ENW-10: Qwen2.5 1.5B and 3B (Q4_K_M) on the native NEXUS runtime, alone vs commons skills, 24 simulated app tasks](runs/2026-12-12_194540Z_enw10-small-model_93958c4/RUN.md) |
 | 2026-12-12 19:32:50 | gateway | `8928ae0` | pass | [Gateway Go + desktop core/app checks after Windows local-ci fixes](runs/2026-12-12_193250Z_gateway_8928ae0/RUN.md) |
