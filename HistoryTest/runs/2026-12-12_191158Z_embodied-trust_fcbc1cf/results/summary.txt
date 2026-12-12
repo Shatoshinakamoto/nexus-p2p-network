@@ -1,0 +1,11 @@
+id: 2026-12-12_191158Z_embodied-trust_fcbc1cf
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 105
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 177.5
+commit: fcbc1cff1f127a35425ed6c496e47db539fab202
+machine: cloud

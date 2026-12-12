@@ -156,7 +156,9 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-12 19:26:38 | gateway | `d0a64ea` | pass | [Refused bodies drained up to the listener cap: whole gateway module](runs/2026-12-12_192638Z_gateway_d0a64ea/RUN.md) |
 | 2026-12-12 19:12:49 | gateway | `72e270e` | pass | [PC-RS-4: replica crash mid-chat with GATEWAY_NODE_SESSIONS=failover (owner's PC)](runs/2026-12-12_191249Z_gateway_72e270e/RUN.md) |
 | 2026-12-12 19:12:14 | gateway | `1a77907` | pass | [admin_replicas_e2e.py with one shared node key per deployment](runs/2026-12-12_191214Z_gateway_1a77907/RUN.md) |
+| 2026-12-12 19:11:58 | embodied-trust | `fcbc1cf` | pass | [ENW-13/5/15 trust signals: gateway full suite + node packages](runs/2026-12-12_191158Z_embodied-trust_fcbc1cf/RUN.md) |
 | 2026-12-12 19:09:15 | gateway | `1a77907` | pass | [Rejected POSTs keep their connection + relayed credits: whole gateway module](runs/2026-12-12_190915Z_gateway_1a77907/RUN.md) |
+| 2026-12-12 19:07:51 | embodied-trust | `202a040` | invalid | [INVALID (Ran during an unfinished git rebase: the tree held the ENW-13/5/15 changes on top of 202a040, so the commit in the folder name does not match the code tested. Re-run on the committed code fol](runs/2026-12-12_190751Z_embodied-trust_202a040/RUN.md) |
 | 2026-12-12 19:02:38 | gateway | `4c6370c` | pass | [Relayed jobs earn contributor credits exactly once (PC-RS-4 finding): whole gateway module](runs/2026-12-12_190238Z_gateway_4c6370c/RUN.md) |
 | 2026-12-12 18:55:50 | embodied-hands-smoke | `dbce501` | pass | [Remote hands real-process smoke: local gateway + p2phands dry run to done, exec run stopped by the dead-man lease](runs/2026-12-12_185550Z_embodied-hands-smoke_dbce501/RUN.md) |
 | 2026-12-12 18:44:16 | embodied-network | `71f013d` | pass | [Embodied network final cloud run (clean tree): EMB-43/44/47, ENW-1/2/4/6/7/8/12](runs/2026-12-12_184416Z_embodied-network_71f013d/RUN.md) |

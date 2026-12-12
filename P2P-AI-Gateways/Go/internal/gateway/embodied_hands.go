@@ -81,7 +81,8 @@ var (
 func (f FabricConfig) embodiedHandsOn() bool { return f.EmbodiedHands == "on" }
 
 func isEmbodiedHandsRoute(p string) bool {
-	return p == "/v1/embodied/hands" || p == "/v1/embodied/bodies" || strings.HasPrefix(p, "/v1/embodied/hands/")
+	return p == "/v1/embodied/hands" || p == "/v1/embodied/bodies" || strings.HasPrefix(p, "/v1/embodied/hands/") ||
+		strings.HasPrefix(p, "/v1/embodied/reputation/")
 }
 
 type handsAdvert struct {
@@ -91,6 +92,8 @@ type handsAdvert struct {
 	Apps         []string `json:"apps"`
 	Sandboxes    []string `json:"sandboxes"`
 	Devices      []string `json:"devices"`
+	// Witness: the owner also offers to check other nodes' results against a done-criterion (ENW-5).
+	Witness bool `json:"witness"`
 }
 
 type handsProvider struct {
@@ -105,23 +108,27 @@ type handsProvider struct {
 }
 
 type handsTask struct {
-	ID         string
-	Provider   string
-	Requester  string
-	ScopeText  []byte
+	ID        string
+	Provider  string
+	Requester string
+	ScopeText []byte
 	// Skill names what to run: a commons pack id and a skill name in it (optional). Remote hands run known skills
 	// from packs the provider already trusts, never free-text goals from a stranger (OWASP LLM01).
 	Pack, Skill string
-	ScopeID    string
-	Capability string
-	NotAfter   time.Time
-	Status     string // queued, running, done, refused, failed, stopped, cancelled, expired
-	Error      string
-	Receipt    string
-	Steps      int
-	Created    time.Time
-	Updated    time.Time
-	LastBeat   time.Time
+	ScopeID     string
+	Capability  string
+	NotAfter    time.Time
+	Status      string // queued, running, done, refused, failed, stopped, cancelled, expired
+	Error       string
+	Receipt     string
+	Steps       int
+	Created     time.Time
+	Updated     time.Time
+	LastBeat    time.Time
+	// NodeKey and ProvOwner are copied at submit so reputation and witness rules still work after the provider
+	// leaves (embodied_trust.go).
+	NodeKey, ProvOwner string
+	trust              handsTrust
 }
 
 type embodiedHands struct {
@@ -130,6 +137,9 @@ type embodiedHands struct {
 	tasks     map[string]*handsTask
 	scopeIDs  map[string]bool
 	now       func() time.Time
+	// rep is the reputation book per node key and logKeys the pinned receipt-log keys (embodied_trust.go).
+	rep     map[string][]*repOutcome
+	logKeys []string
 }
 
 func newEmbodiedHands() *embodiedHands {
@@ -199,12 +209,14 @@ func (t *handsTask) view() Map {
 	if t.Receipt != "" {
 		m["receipt_digest"] = t.Receipt
 	}
+	t.trustView(m)
 	return m
 }
 
 func (p *handsProvider) view(owner bool) Map {
 	m := Map{"id": p.ID, "node_key": p.Advert.NodeKey, "os": p.Advert.OS, "capabilities": p.Advert.Capabilities,
-		"apps": p.Advert.Apps, "sandboxes": p.Advert.Sandboxes, "devices": p.Advert.Devices, "busy": len(p.queue) >= handsQueue}
+		"apps": p.Advert.Apps, "sandboxes": p.Advert.Sandboxes, "devices": p.Advert.Devices, "busy": len(p.queue) >= handsQueue,
+		"witness": p.Advert.Witness}
 	if owner {
 		m["expires_ms"] = p.Expires.UnixMilli()
 	}
@@ -231,6 +243,9 @@ func (g *Gateway) handleEmbodiedHands(w http.ResponseWriter, r *http.Request, ip
 		return g.handsRegister(w, r, k)
 	case p == "/v1/embodied/bodies" && m == http.MethodGet:
 		return g.handsBodies(w, r)
+	}
+	if r, done := g.handsTrustRoute(w, r, k, p, m); done {
+		return r
 	}
 	if sm := handsTaskPathRe.FindStringSubmatch(p); sm != nil {
 		switch {
@@ -297,7 +312,7 @@ func (g *Gateway) handsRegister(w http.ResponseWriter, r *http.Request, k *APIKe
 	bad := func(msg string) *apiErr { return newErr(400, msg, "invalid_request") }
 	for f := range body {
 		switch f {
-		case "node_key", "os", "capabilities", "apps", "sandboxes", "devices", "ttl_s":
+		case "node_key", "os", "capabilities", "apps", "sandboxes", "devices", "ttl_s", "witness":
 		default:
 			return bad("unknown field " + safeField(f))
 		}
@@ -320,6 +335,13 @@ func (g *Gateway) handsRegister(w http.ResponseWriter, r *http.Request, k *APIKe
 	a.Devices, ok4 = handsStrList(body["devices"], handsMaxList, handsDeviceRe.MatchString)
 	if !ok1 || !ok2 || !ok3 || !ok4 || len(a.Capabilities) == 0 || len(a.Sandboxes) == 0 {
 		return bad("capabilities and sandboxes come from the embodiedscope menus (at least one each); apps and devices at most 16, no duplicates")
+	}
+	if v, has := body["witness"]; has {
+		b, isBool := v.(bool)
+		if !isBool {
+			return bad("witness must be true or false")
+		}
+		a.Witness = b
 	}
 	ttl := handsDefaultTTL
 	if v, has := body["ttl_s"]; has {
@@ -371,7 +393,9 @@ func (g *Gateway) handsBodies(w http.ResponseWriter, r *http.Request) *apiErr {
 			(osF != "" && p.Advert.OS != osF && !strings.HasPrefix(p.Advert.OS, osF+":")) {
 			continue
 		}
-		out = append(out, p.view(false))
+		v := p.view(false)
+		v["reputation"] = h.reputationLocked(p.Advert.NodeKey)
+		out = append(out, v)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i]["id"].(string) < out[j]["id"].(string) })
 	return ok(w, Map{"object": "list", "data": out})
@@ -466,6 +490,7 @@ func (g *Gateway) handsSubmit(w http.ResponseWriter, r *http.Request, k *APIKey,
 		return newErr(429, "this provider is busy", "provider_busy")
 	}
 	t := &handsTask{ID: "ht_" + randHex(8), Provider: p.ID, Requester: k.ID, ScopeText: raw, ScopeID: s.ID, Pack: pack, Skill: skill,
+		NodeKey: p.Advert.NodeKey, ProvOwner: p.Owner,
 		Capability: s.Capability, NotAfter: time.UnixMilli(s.NotAfter), Status: "queued", Created: now, Updated: now, LastBeat: now}
 	if len(h.scopeIDs) > 100_000 {
 		h.scopeIDs = map[string]bool{} // bounded; scopes live at most 30 minutes, so old ids cannot come back valid
@@ -546,7 +571,7 @@ func (g *Gateway) handsReport(w http.ResponseWriter, r *http.Request, k *APIKey,
 	}
 	for f := range body {
 		switch f {
-		case "status", "error", "receipt_digest", "steps":
+		case "status", "error", "receipt_digest", "steps", "rehearsal":
 		default:
 			return newErr(400, "unknown field "+safeField(f), "invalid_request")
 		}
@@ -573,7 +598,14 @@ func (g *Gateway) handsReport(w http.ResponseWriter, r *http.Request, k *APIKey,
 	if t.Status != "running" {
 		return newErr(409, "the task is not running (it may have been cancelled or expired)", "not_running")
 	}
+	// ENW-15: a physical task's "done" needs a passing simulator rehearsal named in the report.
+	reh, e := handsRehearsalFrom(body["rehearsal"], t.Capability, st)
+	if e != nil {
+		return e
+	}
 	t.Status, t.Error, t.Receipt, t.Steps, t.Updated = st, errW, rec, steps, h.now()
+	t.trust.Rehearsal = reh
+	h.recordOutcomeLocked(t)
 	log.Printf("embodied hands: provider %s reported task %s %s", hp, tid, st)
 	return ok(w, t.view())
 }

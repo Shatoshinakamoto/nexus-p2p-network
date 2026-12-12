@@ -109,6 +109,10 @@ type FabricConfig struct {
 	// EmbodiedHands (off|on, default off; GATEWAY_EMBODIED_HANDS): EMB-43/ENW-2 remote hands relay and body
 	// directory, /v1/embodied/hands*, /v1/embodied/bodies (embodied_hands.go). Off: the routes answer 404.
 	EmbodiedHands string
+	// EmbodiedReceiptLogKeys (GATEWAY_EMBODIED_RECEIPT_LOG_KEYS, optional): 1-8 pinned 64-hex Ed25519 keys of the
+	// receipt transparency log (EMB-46). Remote-hands reputation counts a task only after its receipt is proven to be
+	// in a tree signed by one of them (ENW-13, embodied_trust.go). Empty: no proof can be attached, scores stay 0.
+	EmbodiedReceiptLogKeys string
 	// EmbodiedFederation (off|share|accept|both, default off; GATEWAY_EMBODIED_FEDERATION): ENW-1 member side of commons
 	// federation: share sends this gateway's own pack heads to the hub, accept stores heads other members shared
 	// (GET /v1/embodied/federated). Needs GATEWAY_EMBODIED_COMMONS=on. EmbodiedFederationHub (off|on;
@@ -202,6 +206,7 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.EmbodiedCommonsDir = strings.TrimSpace(g("EMBODIED_COMMONS_DIR", ""))
 	f.EmbodiedWarnK = intv("EMBODIED_WARN_K", 5)
 	f.EmbodiedHands = strings.ToLower(strings.TrimSpace(g("EMBODIED_HANDS", "off")))
+	f.EmbodiedReceiptLogKeys = strings.TrimSpace(g("EMBODIED_RECEIPT_LOG_KEYS", ""))
 	f.EmbodiedFederation = strings.ToLower(strings.TrimSpace(g("EMBODIED_FEDERATION", "off")))
 	f.EmbodiedFederationHub = strings.ToLower(strings.TrimSpace(g("EMBODIED_FEDERATION_HUB", "off")))
 	f.NexusCouncil = strings.ToLower(strings.TrimSpace(g("NEXUS_COUNCIL", "off")))
@@ -326,6 +331,9 @@ func (f FabricConfig) validate() error {
 		return errors.New("GATEWAY_NXM_PLANS must be off or on")
 	}
 	if err := f.validateEmbodiedFed(); err != nil {
+		return err
+	}
+	if err := f.validateEmbodiedTrust(); err != nil {
 		return err
 	}
 	if err := f.validateFitCardKeys(); err != nil {

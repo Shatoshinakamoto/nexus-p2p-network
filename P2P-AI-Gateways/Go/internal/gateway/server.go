@@ -597,6 +597,7 @@ func New(cfg Config) *Gateway {
 	if cfg.Fabric.embodiedHandsOn() {
 		// EMB-43/ENW-2 remote hands relay + body directory (embodied_hands.go). Memory only, by design.
 		g.hands = newEmbodiedHands()
+		g.hands.logKeys, _ = parseReceiptLogKeys(cfg.Fabric.EmbodiedReceiptLogKeys) // validated at start
 		log.Printf("embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)")
 	}
 	if cfg.Fabric.toolSharesOn() {
