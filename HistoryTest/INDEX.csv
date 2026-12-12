@@ -2074,3 +2074,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_202158Z_labartex_761e338,2026-12-12T20:21:58Z,labartex,761e338,720,user PC (Windows),fail,,,,"Mode A, unchanged increment 5 image, DYNAMIC, qwen2.5-coder:7b, 300 s"
 2026-12-12_203512Z_gateway-conformance_030b86c,2026-12-12T20:35:12Z,gateway-conformance,030b86c,,cloud container,pass,10,0,0,Gateway conformance (Go profile) after the capped-key case update
 2026-12-12_203757Z_labartex_7db2e65,2026-12-12T20:37:57Z,labartex,7db2e65,,cloud container,pass,3,0,0,labartex
+2026-12-12_204056Z_scripts_50b1e7e,2026-12-12T20:40:56Z,scripts,50b1e7e,,cloud container,pass,87,0,0,p2p.py --no-pull manifests-v2 lookup + smoke unknown-model check

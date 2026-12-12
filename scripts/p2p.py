@@ -1206,34 +1206,62 @@ def default_models_dir() -> Path:
     return Path(configured) if configured else Path.home() / ".ollama" / "models"
 
 
-def model_manifest_files(models_dir: Path, model: str) -> tuple[str, str, list[str]]:
+# Where Ollama keeps manifests, newest layout first. Ollama 0.40.x on Windows writes
+# manifests-v2/ollama.com/<namespace>/<name>/<tag> (PC run 2026-12-12); older versions and the stack's
+# own Ollama use manifests/registry.ollama.ai/... . Fixed names, never taken from input (CWE-22).
+MANIFEST_ROOTS = ("manifests-v2", "manifests")
+DEFAULT_REGISTRY_HOSTS = ("ollama.com", "registry.ollama.ai")
+# The layout the copy writes into the run's volume: the one the stack's Ollama is known to read.
+SEED_MANIFEST_ROOT = "manifests"
+SEED_REGISTRY_HOST = "registry.ollama.ai"
+
+
+def model_manifest_files(models_dir: Path, model: str) -> tuple[str, str, list[str], str]:
     """Find ``model`` in an Ollama models folder and list what has to be copied.
 
     ``model`` is ``name[:tag]`` as Ollama takes it (``granite4:3b``, ``user/model:tag``,
-    ``host/ns/model:tag``). Returns ``(manifest_dir, tag, blob_files)``: the manifest's folder relative to
-    ``manifests/``, its tag (file name), and the ``sha256-<hex>`` blob files the manifest names.
+    ``host/ns/model:tag``). Returns ``(manifest_dir, tag, blob_files, source_manifest)``: the folder the
+    manifest goes to in the run's volume, relative to ``manifests/`` (always the registry.ollama.ai layout
+    for a default-host name), its tag (file name), the ``sha256-<hex>`` blob files the manifest names, and
+    the manifest's path relative to ``models_dir`` where it was found. Both layouts are searched:
+    ``manifests-v2/ollama.com/...`` (Ollama 0.40 and newer) and ``manifests/registry.ollama.ai/...``.
     Raises ValueError with a plain message when the model is missing or the folder looks wrong.
 
-    Security: every name part is allow-listed (no "..", no separators; CWE-22); the manifest is read with
-    a size cap (CWE-400) and must be a regular file, not a symbolic link (CWE-59); every digest must be
-    ``sha256:<64 hex>``. The blobs' contents are checked against those digests inside the copy container,
-    after the copy, so a file changed between this check and the copy is still caught (CWE-367, NIST SI-7).
+    Security: every name part is allow-listed (no "..", no separators; CWE-22); the folder and host names
+    searched are fixed constants; the manifest is read with a size cap (CWE-400) and must be a regular
+    file, not a symbolic link (CWE-59); every digest must be ``sha256:<64 hex>``. The blobs' contents are
+    checked against those digests inside the copy container, after the copy, so a file changed between
+    this check and the copy is still caught (CWE-367, NIST SI-7).
     """
     name, _, tag = model.partition(":")
     tag = tag or "latest"
     parts = name.split("/")
+    explicit_host = len(parts) == 3
     if len(parts) == 1:
-        parts = ["registry.ollama.ai", "library"] + parts
-    elif len(parts) == 2:
-        parts = ["registry.ollama.ai"] + parts
+        parts = ["library"] + parts
+    if len(parts) == 2:
+        parts = [SEED_REGISTRY_HOST] + parts
     if len(parts) != 3 or not all(MODEL_PART_RE.fullmatch(x) for x in parts + [tag]):
         raise ValueError(f"model name {model!r} is not an Ollama name this runner can copy")
-    manifest = models_dir / "manifests" / Path(*parts) / tag
-    try:
-        info = manifest.lstat()
-    except OSError:
-        raise ValueError(f"{model} is not in {models_dir} (no manifests/{'/'.join(parts)}/{tag}); "
-                         "pull it there first or drop --no-pull") from None
+    hosts = (parts[0],) if explicit_host else DEFAULT_REGISTRY_HOSTS
+    tried = []
+    manifest = info = None
+    for root in MANIFEST_ROOTS:
+        for host in hosts:
+            rel = Path(root, host, parts[1], parts[2], tag)
+            tried.append(rel.as_posix())
+            try:
+                info = (models_dir / rel).lstat()
+            except OSError:
+                continue
+            manifest = models_dir / rel
+            break
+        if manifest is not None:
+            break
+    if manifest is None or info is None:
+        raise ValueError(f"{model} is not in {models_dir} (looked for {', '.join(tried)}); "
+                         "pull it there first or drop --no-pull")
+    source_manifest = manifest.relative_to(models_dir).as_posix()
     if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_MANIFEST_BYTES:
         raise ValueError(f"the manifest of {model} is not a regular file of at most 1 MiB")
     try:
@@ -1255,18 +1283,18 @@ def model_manifest_files(models_dir: Path, model: str) -> tuple[str, str, list[s
             raise ValueError(f"{model}: blob {blob} is not a regular file")
         if blob not in blobs:
             blobs.append(blob)
-    return "/".join(parts), tag, blobs
+    return "/".join(parts), tag, blobs, source_manifest
 
 
 # The copy script run inside the throw-away copy container. Fixed text; the paths arrive as separate
 # arguments ($1, $2, then the blob names), never through a shell string built here (CWE-78).
 SEED_SCRIPT = (
-    'set -eu; dir="$1"; tag="$2"; shift 2; '
+    'set -eu; dir="$1"; tag="$2"; src="$3"; shift 3; '
     'mkdir -p "/dst/models/blobs" "/dst/models/manifests/$dir"; '
     'for b in "$@"; do cp "/seed/blobs/$b" "/dst/models/blobs/$b.part"; '
     'printf "%s  %s\\n" "${b#sha256-}" "/dst/models/blobs/$b.part" | sha256sum -c --quiet -; '
     'mv "/dst/models/blobs/$b.part" "/dst/models/blobs/$b"; done; '
-    'cp "/seed/manifests/$dir/$tag" "/dst/models/manifests/$dir/$tag"'
+    'cp "/seed/$src" "/dst/models/manifests/$dir/$tag"'
 )
 
 
@@ -1279,7 +1307,7 @@ def seed_model(base: list[str], env: dict, project: str, models_dir: Path, model
     changed file never reaches Ollama (NIST SI-7, CWE-494). Returns 0 on success.
     """
     try:
-        manifest_dir, tag, blobs = model_manifest_files(models_dir, model)
+        manifest_dir, tag, blobs, source_manifest = model_manifest_files(models_dir, model)
     except ValueError as exc:
         print("--no-pull: " + str(exc), file=sys.stderr, flush=True)
         return 2
@@ -1298,7 +1326,7 @@ def seed_model(base: list[str], env: dict, project: str, models_dir: Path, model
                 "--security-opt", "no-new-privileges:true", "--read-only",
                 "--mount", f"type=bind,src={models_dir},dst=/seed,readonly",
                 "--mount", f"type=volume,src={volume},dst=/dst",
-                "--entrypoint", "sh", image, "-c", SEED_SCRIPT, "sh", manifest_dir, tag, *blobs], env=env)
+                "--entrypoint", "sh", image, "-c", SEED_SCRIPT, "sh", manifest_dir, tag, source_manifest, *blobs], env=env)
     if code:
         return code
     # Load it once, as p2p-model-init does after a pull, so the first test request does not wait for it.

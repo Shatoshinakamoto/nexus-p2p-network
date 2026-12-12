@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+sh -c python3 -I scripts/test_p2p_runner.py && python3 -I scripts/test_compose_smoke.py && python3 -m py_compile deploy/smoke.py && echo smoke compiles
