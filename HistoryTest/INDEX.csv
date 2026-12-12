@@ -1925,3 +1925,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_182515Z_labartex_1bd8883,2026-12-12T18:25:15Z,labartex,1bd8883,claude/artex-engine-179707757131193,user PC (Windows),fail,0,3,0,"labartex, lab and sandbox unit tests after the bring-up fixes (Windows)"
 2026-12-12_182522Z_labartex_1bd8883,2026-12-12T18:25:22Z,labartex,1bd8883,claude/artex-engine-179707757131193,user PC (Windows),pass,,,,"Rebuild the ARTEX lab image with the bring-up fixes (Podman, rootless, cached)"
 2026-12-12_182637Z_labartex_1bd8883,2026-12-12T18:26:37Z,labartex,1bd8883,claude/artex-engine-179707757131193,user PC (Windows),fail,,,,"ARTEX lab bring-up smoke, static mode, with the bring-up fixes"
+2026-12-12_190146Z_labartex_215835a,2026-12-12T19:01:46Z,labartex,215835a,720,cloud container,pass,48,0,0,ARTEX lab engine increment 3: cloud checks (vet/test/cross-OS build/pins/hardening)
