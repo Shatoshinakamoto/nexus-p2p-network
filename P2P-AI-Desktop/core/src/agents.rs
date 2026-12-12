@@ -783,12 +783,15 @@ mod tests {
         d
     }
 
+    /// Test paths under `dir`. `windows` follows the build target, as the app does (`cfg!(windows)`): the
+    /// file-writing tests then exercise the real command form of the system they run on (the Unix form needs a real
+    /// `/bin/cat`, which Windows lacks; the Windows form is PowerShell).
     fn paths(dir: &Path, bin: Option<&Path>) -> Paths {
         Paths {
             root: dir.join("data").join("agents"),
             codex_home: dir.join("home").join(".codex"),
             path_var: bin.map(|b| b.as_os_str().to_owned()),
-            windows: false,
+            windows: cfg!(windows),
         }
     }
 
@@ -954,29 +957,41 @@ mod tests {
 
     #[test]
     fn codex_profile_has_marker_provider_and_auth_command() {
-        let t = render_codex(
-            &Choice {
-                effort: "off".into(),
-                ..choice("codex")
-            },
-            Path::new("/d/agents/network.key"),
-            false,
-        )
-        .unwrap();
-        assert_eq!(t.lines().next(), Some(MARKER));
-        assert!(t.contains("model = \"qwen2.5-coder:7b\"\n"));
-        assert!(t.contains("model_provider = \"p2p-network\"\n"));
-        assert!(t.contains("model_reasoning_effort = \"none\"\n"));
-        assert!(t.contains("[model_providers.p2p-network]\n"));
-        assert!(t.contains("base_url = \"https://gw.example.org:8443/v1\"\n"));
-        assert!(t.contains("wire_api = \"responses\"\n"));
-        assert!(t.contains("[model_providers.p2p-network.auth]\n"));
-        assert!(t.contains("args = [\"/d/agents/network.key\"]\n"));
+        // The Unix form names a real `cat` at a fixed path, so it can only be rendered where one exists (Unix).
+        #[cfg(unix)]
+        {
+            let t = render_codex(
+                &Choice {
+                    effort: "off".into(),
+                    ..choice("codex")
+                },
+                Path::new("/d/agents/network.key"),
+                false,
+            )
+            .unwrap();
+            assert_eq!(t.lines().next(), Some(MARKER));
+            assert!(t.contains("model = \"qwen2.5-coder:7b\"\n"));
+            assert!(t.contains("model_provider = \"p2p-network\"\n"));
+            assert!(t.contains("model_reasoning_effort = \"none\"\n"));
+            assert!(t.contains("[model_providers.p2p-network]\n"));
+            assert!(t.contains("base_url = \"https://gw.example.org:8443/v1\"\n"));
+            assert!(t.contains("wire_api = \"responses\"\n"));
+            assert!(t.contains("[model_providers.p2p-network.auth]\n"));
+            assert!(t.contains("args = [\"/d/agents/network.key\"]\n"));
+            assert!(
+                !t.contains("env_key") && !t.contains("bearer"),
+                "no other credential source"
+            );
+        }
+        let w = render_codex(&choice("codex"), Path::new("C:\\D\\network.key"), true).unwrap();
+        // The Windows form carries the same profile shape and no other credential source.
+        assert_eq!(w.lines().next(), Some(MARKER));
+        assert!(w.contains("model_provider = \"p2p-network\"\n"));
+        assert!(w.contains("[model_providers.p2p-network.auth]\n"));
         assert!(
-            !t.contains("env_key") && !t.contains("bearer"),
+            !w.contains("env_key") && !w.contains("bearer"),
             "no other credential source"
         );
-        let w = render_codex(&choice("codex"), Path::new("C:\\D\\network.key"), true).unwrap();
         assert!(w.contains("command = \"powershell.exe\""));
         assert!(w.contains("ReadAllText('C:\\\\D\\\\network.key')"), "{w}");
         assert!(w.contains("model_reasoning_effort = \"medium\""));
@@ -1004,7 +1019,12 @@ mod tests {
         let d = tmp();
         let bin = d.join("bin");
         std::fs::create_dir_all(&bin).unwrap();
-        std::fs::write(bin.join("claude"), "").unwrap();
+        // The program name the app looks for on this system (`claude` on Unix, `claude.exe`/`.cmd` on Windows).
+        std::fs::write(
+            bin.join(programs("claude-code", cfg!(windows))[0].as_str()),
+            "",
+        )
+        .unwrap();
         let p = paths(&d, Some(&bin));
         assert_eq!(
             apply(&p, &choice("claude-code")),

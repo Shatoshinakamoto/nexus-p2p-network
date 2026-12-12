@@ -14,6 +14,12 @@
 - Owner's decision (Pheonix, 2026-12-12): REA's read-only release audit keeps running without a per-run approval by
   default, like `checksec`; the setting above is the way to require one.
 
+### Fixed
+- Desktop core `agents` tests failed on Windows (3 tests: "no cat program at /bin/cat"): they always rendered the
+  Unix command form, which names a real `/bin/cat`. The file-writing tests now use the build target's form, as the
+  app does (`cfg!(windows)`), and the Unix-only render check runs on Unix only. App code unchanged.
+- `app/src-tauri/src/main.rs`: one Coding agents line was not `rustfmt`-formatted (local-ci/desktop `cargo fmt`).
+
 ## 2026-12-12 - Offline lab B5 part 2: per-run tool approvals, HAR recordings in labs, WhatWeb, REA and Hadolint
 
 ### Added
