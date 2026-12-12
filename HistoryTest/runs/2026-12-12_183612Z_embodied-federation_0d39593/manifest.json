@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b010e96cf49b1b1fe16184367aea02239926d2f89464c39f9344e73771499902",
+   "size": 1619
+  },
+  "command.txt": {
+   "sha256": "9d7cad74d3d17859b0339ae4e1751b1901a6017a3404ffb9323fb26ea7ebcc8b",
+   "size": 456
+  },
+  "environment.md": {
+   "sha256": "dc2dc32b3484ee6dd0d15c9f6aba5b59cdf00179320f78c6faa3951fbe05b56f",
+   "size": 209
+  },
+  "logs/output.log": {
+   "sha256": "83cbf28f457d9587189b2ee661c76489295b3dafbb6d4ebce67a6cc51cd1b059",
+   "size": 1349
+  },
+  "results/summary.txt": {
+   "sha256": "bcc50e43f40c70c857bd363cb38f54aa49389f3b0296b547f013cf5e2a558290",
+   "size": 229
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c6419d62f2bddb136070e0afa1782617f81dfef8bf3f0c80ac8d1757fc75cc79",
+  "run_id": "2026-12-12_182616Z_embodied-hands_b823fc3"
+ },
+ "run": {
+  "area": "embodied-federation",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0d39593",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T18:36:12Z",
+  "dirty": false,
+  "duration_s": 193.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_183612Z_embodied-federation_0d39593",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 22,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-1 commons federation: full gateway suite + embodied node packages",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

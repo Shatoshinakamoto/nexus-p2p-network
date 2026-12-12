@@ -1,0 +1,40 @@
+== 1. dry provider, requester beats: expect done
+task ht_d31c42067459bce7 queued (scope sc_4a3386ee7a2efdc59d24dc83fdf8aa74)
+2026-12-12T18:55:56Z status=running steps=0 error=<nil>
+2026-12-12T18:55:58Z status=done steps=3 error=<nil>
+provider hp_fe669b4a7da6787c node c7d2614ed40dfc3017305939fd86df7f632d19a0acb6ca75df698048f90e730c offering desktop.app [notepad] in [vm]
+task ht_d31c42067459bce7: step 1 navigate in notepad allowed (dry run, nothing done)
+task ht_d31c42067459bce7: step 2 click in notepad allowed (dry run, nothing done)
+task ht_d31c42067459bce7: step 3 click in notepad allowed (dry run, nothing done)
+handled 1 task(s)
+== 2. exec provider, heartbeats stop after 1 s, lease 10 s: expect stopped lease_lapsed
+task ht_f7b96586d9e6fd20 queued (scope sc_19e19a7726c7b15244038b5568f9894e)
+2026-12-12T18:56:01Z status=running steps=0 error=<nil>
+2026-12-12T18:56:03Z status=running steps=0 error=<nil>
+2026-12-12T18:56:05Z status=running steps=0 error=<nil>
+2026-12-12T18:56:07Z status=running steps=0 error=<nil>
+2026-12-12T18:56:09Z status=running steps=0 error=<nil>
+2026-12-12T18:56:11Z status=running steps=0 error=<nil>
+2026-12-12T18:56:13Z status=stopped steps=4 error=lease_lapsed
+p2phands: task ended with stopped
+provider hp_90291e7bbec6670b node c7d2614ed40dfc3017305939fd86df7f632d19a0acb6ca75df698048f90e730c offering desktop.app [notepad] in [vm]
+executor: step 1 done (skill=save_as)
+executor: step 2 done (skill=save_as)
+executor: step 3 done (skill=save_as)
+executor: step 4 done (skill=save_as)
+handled 1 task(s)
+== smoke passed
+--- PASS: TestHandsE2EDone (0.01s)
+--- PASS: TestHandsE2EPolicyRefuses (0.00s)
+--- PASS: TestHandsE2EIrreversibleRefused (0.00s)
+--- PASS: TestHandsE2EDeadManStop (0.00s)
+--- PASS: TestHandsE2EHeartbeatKeepsLease (0.00s)
+--- PASS: TestHandsE2ECancelAndRevoke (0.01s)
+--- PASS: TestHandsE2ETaskRef (0.00s)
+--- PASS: TestHandsOffAndConfig (0.00s)
+--- PASS: TestHandsRegisterAndDirectory (0.00s)
+--- PASS: TestHandsTaskLifecycle (0.21s)
+--- PASS: TestHandsCancelCapsExpiry (0.01s)
+--- PASS: TestHandsStopEndsQueuedTasks (0.00s)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.287s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	0.004s

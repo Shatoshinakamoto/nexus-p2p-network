@@ -1,0 +1,11 @@
+id: 2026-12-12_183612Z_embodied-federation_0d39593
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 22
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 193.6
+commit: 0d39593
+machine: cloud

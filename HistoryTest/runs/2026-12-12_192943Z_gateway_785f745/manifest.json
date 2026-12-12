@@ -1,0 +1,54 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "706a81ce80c00dfd4ddf77c5f4c3bce08a77308d8246ab47bd804b10c55f8223",
+   "size": 2292
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "53335a7099efa9c003cdd54e43d795c91bf72c86159c57bda51e1867bb104cfa",
+   "size": 128
+  },
+  "results/summary.txt": {
+   "sha256": "247f13b73d7706b05e3dce45bdb9894370c08641151b6096b6dda629ce194fbb",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f876a059a150a61d1a60db9b345acc95c272cb9a9a8ea6abb45568664aceece5",
+  "run_id": "2026-12-12_192638Z_gateway_d0a64ea"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-12T19:29:43Z",
+  "commit": "785f7454b",
+  "count_unit": "",
+  "date_utc": "2026-12-12T19:29:43Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_192943Z_gateway_785f745",
+  "kind": "manual",
+  "machine": "pc",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "PC pass session (relayed by the coordinator)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PC pass at 785f7454: rejected POSTs, relayed credits, shared-credit spend, replica e2e, PC-RS-2",
+  "verdict": "partial",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

@@ -796,8 +796,9 @@ func (m *fedMember) heartbeat(ctx context.Context) error {
 	m.lastHeartbeat, m.lastCapacity = m.now(), rec
 	m.mu.Unlock()
 	m.inventoryAnswer(data, invRoot)
-	m.shareExperience(ctx, tok) // opt-in; at most one small call every ten minutes (experience_share.go)
-	m.syncBoards(ctx, tok)      // NR-11 shared boards, opt-in, at most every 15 s (federation_boards.go)
+	m.shareExperience(ctx, tok)    // opt-in; at most one small call every ten minutes (experience_share.go)
+	m.shareEmbodiedHeads(ctx, tok) // ENW-1 pack heads, opt-in, at most every 10 min (embodied_federation.go)
+	m.syncBoards(ctx, tok)         // NR-11 shared boards, opt-in, at most every 15 s (federation_boards.go)
 	for i, raw := range hb.Commands {
 		if i >= fedCommandsPerHeartbeat {
 			// SECURITY: bounded work per heartbeat (CWE-770); the rest are not run.
@@ -860,8 +861,10 @@ func (m *fedMember) handle(raw []byte, hubID string) {
 		m.acceptAccounts(cid, body)
 	case "fed_acct_sessions":
 		m.acceptAccountSessions(cid, body)
+	case "fed_embodied_heads":
+		m.acceptEmbodiedHeads(cid, body) // ENW-1, stores checked heads apart (embodied_federation.go)
 	default:
-		m.refuse(cid, "", "unsupported_command", "this member runs only fed_infer, fed_cancel, fed_experience, fed_accounts and fed_acct_sessions")
+		m.refuse(cid, "", "unsupported_command", "this member runs only fed_infer, fed_cancel, fed_experience, fed_accounts, fed_acct_sessions and fed_embodied_heads")
 	}
 }
 

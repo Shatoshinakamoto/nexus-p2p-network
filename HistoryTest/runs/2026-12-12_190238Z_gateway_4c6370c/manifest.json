@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5e711fa4d08ef58a39be9cc76a596da72931ba2f12df0cd9e9d00e6248460707",
+   "size": 1623
+  },
+  "command.txt": {
+   "sha256": "b77673a8bb4039f977184778bb4ecc187f655d768c55fa75bfb8ab5fb436f538",
+   "size": 135
+  },
+  "environment.md": {
+   "sha256": "50f48413a41783f654ef9668837102573233321475f1504009772bf92b6b9402",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "d177aeaa4ea5efe8e9538bc622e7c40241affcad6573df362c9b0403a9247b7e",
+   "size": 1982
+  },
+  "results/summary.txt": {
+   "sha256": "9884cc856533d096b1f8861512d45c2094eece658b610bbd6a30cb758f415e60",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "00e49ee4e311f576010e5fee0ea6f067e38a20e1f998282f1cd2777b8df29d17",
+  "run_id": "2026-12-12_185550Z_embodied-hands-smoke_dbce501"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "4c6370cdeb184daf722d0ba5f922b8335c8f8803",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T19:02:38Z",
+  "dirty": true,
+  "duration_s": 213.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_190238Z_gateway_4c6370c",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 21,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Relayed jobs earn contributor credits exactly once (PC-RS-4 finding): whole gateway module",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

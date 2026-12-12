@@ -254,6 +254,94 @@
   Dockerfiles); moving them to 1.27.5 is a separate change.
 - **Owner acceptance:** the project owner accepted this residual risk (mcp 1.29.0, wcmatch 8.5.2) and the six licence
   exceptions of the same change (`docs/files/licence-exceptions.txt`) on 2026-12-12.
+## 2026-12-12 — Refused-body drain bound raised to the listener's body cap
+- **Type:** hardening (availability)
+- **CVE / CWE / advisory:** none; CWE-400 / CWE-770 bounds kept
+- **Severity:** low
+- **Affected:** P2P-AI-Gateways/Go `server.go` (`drainRejected`, `withDrainCap`, `handle`), `node_attach.go` (`ServeHTTP`)
+- **What changed:** an error answer reads the refused body up to the listener's own body cap (GATEWAY_MAX_BODY_BYTES; node listener max(cap, event bound); hard ceiling 16 MiB) instead of 64 KiB; read deadline 1 s + 1 s/MiB, at most 10 s; a larger declared body is not read and gets `Connection: close`.
+- **Why it is secure now:** the bytes read are the same any client may send to an accepted route; time is bounded by the deadline; per-IP limits and the lockout still count each refused request (NIST SC-5). Nothing read is kept or logged (CWE-532).
+- **Verification:** `reject_drain_test.go`; whole gateway module [HistoryTest/runs/2026-12-12_192638Z_gateway_d0a64ea](../HistoryTest/runs/2026-12-12_192638Z_gateway_d0a64ea/RUN.md). Windows re-check pending in the PC pass.
+
+## 2026-12-12 - Pack v2 consent and value checks; private owner bodies (ENW-14, EMB-45, ENW-9)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-359, CWE-347, CWE-345, CWE-287, CWE-294, CWE-20, CWE-436, CWE-770
+- **Severity:** new features under existing opt-in switches; no CVSS/EPSS; KEV: no
+- **Affected:** nodes `embodiedpack/v2.go`, `embodiedbody`, `embodiedhands/body.go`; gateway `embodied_commons.go`, `embodied_consensus.go`, `embodied_body.go`
+- **What changed:**
+  - Voice-derived items need the speaker's Ed25519 consent with the use `share`. It is checked at publish and again at download.
+  - Recipes refuse personal values (`@`, 6+ digit runs, malformed vault handles).
+  - v2 segments are decoded strictly: no unknown, duplicate or wrong-case keys.
+  - Consensus lists nothing under k distinct publishers and shows no identities.
+  - Body signals reach only nodes in an owner-signed cert. Pulling needs proof of the node key. Receivers act only on their own owner's certs.
+- **Why it is secure now:**
+  - No voice is shared without the speaker's current signed yes.
+  - Recipes cannot carry values.
+  - A stranger cannot join or read a person's body.
+  - This is not a compliance claim.
+- **Verification:** `go test ./embodiedpack ./embodiedbody ./embodiedhands` and the gateway `-run 'Commons|Consensus|Body|Trust|Hands'` tests pass. See the plan's evidence section.
+
+## 2026-12-12 — Bounded drain of unread request bodies on error answers
+- **Type:** hardening (availability)
+- **CVE / CWE / advisory:** none; CWE-400 / CWE-770 bounds kept
+- **Severity:** low (clients saw a connection reset instead of a 401/429; no data exposure)
+- **Affected:** P2P-AI-Gateways/Go `server.go` (`sendErr`, new `drainRejected`)
+- **What changed:** before an error answer the gateway reads at most 64 KiB of a still-unread body, with a 1 s read deadline; 413 answers and bodies declared larger than 64 KiB are not read (net/http closes those connections, as before).
+- **Why it is secure now:** a refused client gets its 401/429 reliably and the connection is reused; the extra work per rejected request is bounded in bytes and time, so a slow or large body cannot hold a handler (NIST SC-5). Nothing read is kept or logged (CWE-532).
+- **Verification:** `reject_drain_test.go` (fails without the fix: the connection closed after a rejected `Expect: 100-continue` POST; drain bounds); whole gateway module [HistoryTest/runs/2026-12-12_190915Z_gateway_1a77907](../HistoryTest/runs/2026-12-12_190915Z_gateway_1a77907/RUN.md). Found in the PC pass ([record](../HistoryTest/runs/2026-12-12_191249Z_gateway_72e270e/RUN.md)); re-check on Windows in the next PC pass.
+
+## 2026-12-12 - Remote-hands reputation only from checkable evidence (ENW-13, ENW-5, ENW-15)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-345, CWE-347, CWE-639, CWE-284, CWE-918, CWE-400, CWE-770
+- **Severity:** new feature under the existing opt-in remote-hands switch; no CVSS/EPSS; KEV: no
+- **Affected:** gateway `embodied_trust.go`, `embodied_hands.go`, `nexus_fabric_config.go`, `server.go`; nodes `embodiedwitness`, `embodiedhands/witness.go`, `embodiedhands.go`
+- **What changed:** reputation counts only receipts proven in a log tree signed by a pinned key, minus disputes and rejecting witnesses. Witness verdicts are Ed25519-signed by the witness node and come from independent owners and nodes. The witness HTTPS checker refuses non-public addresses at connect time. A physical done needs a passing rehearsal, and the provider helper refuses physical tasks without a rehearser.
+- **Why it is secure now:** self-reports can no longer raise a score, a single party cannot both do and witness work, and a robot never moves before a passing rehearsal. Not a compliance claim.
+- **Verification:** gateway `go test ./internal/gateway -run 'Trust|Hands'` and nodes `go test ./embodiedwitness ./embodiedhands` pass. See the HistoryTest run in the plan.
+
+## 2026-12-12 - Gap reports are k-anonymous counts (ENW-7, ENW-8)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-20, CWE-359, CWE-294, CWE-770
+- **Severity:** new feature under the existing opt-in commons switch; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_gaps.go`, `embodied_commons.go` (route), `server.go`
+- **What changed:** reports hold menu words and bounded counts only; rows appear only at k distinct reporters; one entry per key per row; medians; daily and total caps.
+- **Why it is secure now:** no single node's report is visible and no free text can travel. Not a compliance claim.
+- **Verification:** `go test ./internal/gateway -run 'TestEmbodiedGaps|TestCommons'` pass.
+
+## 2026-12-12 - Commons refuses skills that target irreversible actions (ENW-12)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-20, CWE-636; OWASP LLM06 (excessive agency)
+- **Severity:** not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Nodes/Go/embodiedpack/irreversible.go`, `P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go`
+- **What changed:** publish checks the skills segment; a step whose target label holds an irreversible verb or phrase is refused; an unreadable segment fails closed.
+- **Why it is secure now:** automatic replay of shared skills cannot press Send/Pay/Delete by design of the commons. English labels only (accepted risk, documented); executors and remote-hands gates remain the main control. Not a compliance claim.
+- **Verification:** `go test ./embodiedpack/` and `go test ./internal/gateway/ -run TestCommons` pass.
+
+## 2026-12-12 - Commons federation shares verified pack heads only (ENW-1)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-347, CWE-807, CWE-918, CWE-20, CWE-400, CWE-770, CWE-532; NIST CM-7, AC-4
+- **Severity:** new opt-in feature, not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_federation.go`, `federation_hub.go` (route), `federation_member.go` (heartbeat call, command case), `nexus_fabric_config.go`, `server.go`
+- **What changed:** three off-by-default switches; heads verified with the shared `embodiedpack` verifier at the hub and again at the receiver; origin and trust stamped by the hub; learned heads kept apart, memory only and never re-shared; source URLs validated as plain https and never fetched by the gateway; per-call, per-minute, per-origin and total caps.
+- **Why it is secure now:** a federation can only spread signed, verifiable structure, with provenance it cannot fake. Not a compliance claim.
+- **Verification:** `go test ./internal/gateway/ -run 'TestEmbodiedFed|TestFederationMember|TestExperience'` pass; full suite in the plan's evidence run.
+
+## 2026-12-12 - Token-cap pre-check counts template tokens; rootless Podman limits checked before build
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-400, CWE-770; NIST SC-5, SC-6
+- **Severity:** low (a tiny token cap could be exceeded by one request; no data exposure)
+- **Affected:** P2P-AI-Gateways/Go/internal/gateway/caps.go, scripts/p2p.py, scripts/e2e_check.py
+- **What changed:** the cap estimate adds per-message template tokens, a reply prime and a 1-token output minimum (saturating arithmetic); p2p.py refuses to start test stacks on a rootless Podman that cannot enforce memory/pids/cpu limits.
+- **Why it is secure now:** quota admission is conservative (fail closed before dispatch, OWASP API4 resource consumption), and a stack never runs without its resource limits (fail closed, CWE-400).
+- **Verification:** gateway `go test ./...` all ok; `python3 -I scripts/test_p2p_runner.py` 82 OK; HistoryTest runs listed in the CHANGELOG entry's commit.
+## 2026-12-12 - Remote hands: deny-by-default relay and gated provider (EMB-43, ENW-6, EMB-47)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-347, CWE-294, CWE-636, CWE-639, CWE-359, CWE-20, CWE-117, CWE-400, CWE-770; NIST AC-3, AC-6, SC-8, AU-3; OWASP LLM06
+- **Severity:** new opt-in feature, not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_hands.go`, `nexus_fabric_config.go`, `server.go`; `P2P-AI-Nodes/Go/embodiedhands`, `P2P-AI-Nodes/Go/embodiedscope`
+- **What changed:** remote-hands tasks relay only signed scopes naming the provider's node and offered capability/app/sandbox, once per scope id; the provider re-verifies, admits by the owner's local policy and revocation list, and reads task status before every step (no status = no step); leases renew only from newer requester heartbeats; reports are fixed words and digests; tasks visible only to requester and provider owner; all lists and queues bounded. The revocation list format was aligned with the master's canonical form.
+- **Why it is secure now:** deny by default with per-task consent, dead-man stop and fail-closed reads. Not a compliance claim.
+- **Verification:** `go test ./internal/gateway/ -run 'TestHands|TestCommons'` and `go test ./embodiedhands/ ./embodiedscope/` pass; run folder in the plan's evidence section.
 
 ## 2026-12-12 - Opt-in and bounded destructive chaos modes in load-soak.sh (PRC-E-17)
 - **Type:** hardening

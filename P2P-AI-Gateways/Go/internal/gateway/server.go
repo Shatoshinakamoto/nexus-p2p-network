@@ -102,6 +102,9 @@ type Gateway struct {
 	acct            acctLive         // the hub-announced home and revocations (accounts_accept.go, phase A2b)
 	rv              *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
 	commons         *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
+	hands           *embodiedHands   // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
+	gaps            *embodiedGaps    // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
+	embFed          *embodiedFed     // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
 	toolShares      *shareStore      // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
 	shares          *settingsShares  // /v1/settings-shares/* (settings_shares.go); nil unless GATEWAY_SETTINGS_SHARES is open or keys
 	audit           auditLog         // admin changes and refused admin requests (admin_observe.go)
@@ -582,8 +585,20 @@ func New(cfg Config) *Gateway {
 			}
 		} else {
 			g.commons = c
+			g.gaps = newEmbodiedGaps(cfg.Fabric.EmbodiedWarnK)
 			log.Printf("embodied commons on (GATEWAY_EMBODIED_COMMONS=on)")
 		}
+	}
+	if cfg.Fabric.embodiedFedShare() || cfg.Fabric.embodiedFedAccept() || cfg.Fabric.embodiedFedHubOn() {
+		// ENW-1 commons federation: pack heads through the hub (embodied_federation.go). Memory only.
+		g.embFed = newEmbodiedFed()
+		log.Printf("embodied commons federation on (GATEWAY_EMBODIED_FEDERATION=%s, hub=%s)", cfg.Fabric.EmbodiedFederation, cfg.Fabric.EmbodiedFederationHub)
+	}
+	if cfg.Fabric.embodiedHandsOn() {
+		// EMB-43/ENW-2 remote hands relay + body directory (embodied_hands.go). Memory only, by design.
+		g.hands = newEmbodiedHands()
+		g.hands.logKeys, _ = parseReceiptLogKeys(cfg.Fabric.EmbodiedReceiptLogKeys) // validated at start
+		log.Printf("embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)")
 	}
 	if cfg.Fabric.toolSharesOn() {
 		// N6 tool shares: a signed-in desktop lends its own MCP tools to agent runs in its projects (tool_share.go).
@@ -1074,7 +1089,63 @@ func send(w http.ResponseWriter, status int, body any, extra map[string]string) 
 	w.Write(data)
 }
 
+// rejectDrainBytes is the drain bound when the listener set none (drainCapKey); rejectDrainMax is the hard ceiling;
+// rejectDrainBase and rejectDrainRate give the drain's time bound: rejectDrainBase plus one second per
+// rejectDrainRate bytes, at most rejectDrainMaxWait.
+const (
+	rejectDrainBytes   = 64 << 10
+	rejectDrainMax     = 16 << 20
+	rejectDrainBase    = time.Second
+	rejectDrainRate    = 1 << 20
+	rejectDrainMaxWait = 10 * time.Second
+)
+
+// drainCapKey carries the listener's body cap (GATEWAY_MAX_BODY_BYTES) to drainRejected. Set by g.handle and the
+// node listener.
+type drainCapKey struct{}
+
+// withDrainCap returns r with the drain bound n set.
+func withDrainCap(r *http.Request, n int64) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), drainCapKey{}, n))
+}
+
+// drainRejected reads what is left of the request body before an error answer is written. A request refused before
+// its body was read (a bad key, a lockout, a rate limit) otherwise leaves unread bytes on the socket; net/http then
+// closes the connection (it discards at most 256 KiB itself, and nothing after "Expect: 100-continue"), and Windows
+// turns a close with unread data into a TCP reset: the client sees "connection reset" instead of the 401/429 (PC
+// runs 2026-12-12: 23 of 1,200 rejected POSTs; with a first 64 KiB bound still 25/900 at 64 KB and 63/300 at 300 KB).
+// The whole body is read when its declared length is within the listener's own body cap: a long-context chat is
+// rejected cleanly too.
+//
+// SECURITY: bounded in bytes by the listener's body cap (GATEWAY_MAX_BODY_BYTES, the same bytes any client may send
+// to an accepted route; at most 16 MiB) and in time by a read deadline (1 s plus 1 s per MiB, at most 10 s), so a slow
+// or large body cannot hold the handler (CWE-400, CWE-770, NIST SC-5); the per-IP limits and the lockout still count
+// every rejected request. A body declared larger than the cap is not read: the answer says "Connection: close" and
+// net/http closes, as for any oversized body. A 413 is never drained. Nothing read is kept or logged (CWE-532).
+func drainRejected(w http.ResponseWriter, r *http.Request, status int) {
+	if r == nil || r.Body == nil || r.Body == http.NoBody || status == http.StatusRequestEntityTooLarge || r.ContentLength == 0 {
+		return
+	}
+	limit := int64(rejectDrainBytes)
+	if v, ok := r.Context().Value(drainCapKey{}).(int64); ok && v > limit {
+		limit = min(v, rejectDrainMax)
+	}
+	if r.ContentLength > limit {
+		w.Header().Set("Connection", "close") // not read: tell the client the connection ends with this answer
+		return
+	}
+	n := limit
+	if r.ContentLength > 0 {
+		n = r.ContentLength
+	}
+	wait := min(rejectDrainBase+time.Duration(n/rejectDrainRate)*time.Second, rejectDrainMaxWait)
+	// Not every writer supports deadlines (tests, the relay's writer): their bodies are in memory and bounded already.
+	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(wait))
+	_, _ = io.CopyN(io.Discard, r.Body, n)
+}
+
 func sendErr(w http.ResponseWriter, r *http.Request, e *apiErr) {
+	drainRejected(w, r, e.status)
 	var body any = Map{"error": Map{"message": e.msg, "type": e.code, "code": e.code}}
 	if strings.HasPrefix(r.URL.Path, "/api/") {
 		body = Map{"error": e.msg}
@@ -1104,6 +1175,7 @@ func (g *Gateway) handle(rw http.ResponseWriter, r *http.Request) {
 	w := &statusWriter{ResponseWriter: rw}
 	// Request id (logging.go): generated here, returned to the client and sent to HTTP nodes.
 	r, ri := withReqInfo(r)
+	r = withDrainCap(r, g.Cfg.MaxBodyBytes) // an error answer reads a refused body up to the API's own cap (drainRejected)
 	w.Header().Set("X-Request-Id", ri.id)
 	// Request trace (tracing.go): nil span unless GATEWAY_TRACING=otlp and this request is sampled.
 	r, sp := g.tracer.startRequest(r, route)
@@ -1458,6 +1530,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.handleSelfTrain(w, r, ip)
 	case isEmbodiedRoute(p):
 		return g.handleEmbodied(w, r, ip)
+	case isEmbodiedFedRoute(p):
+		return g.handleEmbodiedFed(w, r, ip) // ENW-1 heads learned from other members (embodied_federation.go)
+	case isEmbodiedHandsRoute(p):
+		return g.handleEmbodiedHands(w, r, ip) // EMB-43/ENW-2 remote hands (embodied_hands.go)
 	case isToolShareRoute(p):
 		return g.handleToolShares(w, r, ip)
 	case isContributorRoute(p):

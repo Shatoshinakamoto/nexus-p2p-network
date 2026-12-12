@@ -182,6 +182,79 @@
 - gitleaks build dependency rardecode/v2 raised to v2.2.0 (GO-2025-4020), with mholt/archives v0.1.5; govulncheck
   shows no vulnerabilities in the gosec and gitleaks builds. mcp 1.29.0 and wcmatch 8.5.2 (pinned by semgrep) are
   accepted risk ([SECURITY-LOG](SECURITY-LOG.md)).
+## 2026-12-12 - Fix: refused request bodies are drained up to the listener's body cap
+
+### Fixed
+- The first drain bound (64 KiB) still lost answers to larger refused POSTs on Windows (PC: 63/300 at 300 KB). `drainRejected` now reads a refused body whole when its declared length is within `GATEWAY_MAX_BODY_BYTES` (node listener: the event bound), with a read deadline of 1 s plus 1 s per MiB (at most 10 s, never more than 16 MiB); a body declared larger is not read and the answer says `Connection: close`. Tests: `reject_drain_test.go` (66 KB, 300 KB, 2 MiB on one kept connection); [run](../HistoryTest/runs/2026-12-12_192638Z_gateway_d0a64ea/RUN.md).
+
+### Changed
+- PC-RS-2's recovery target for `GATEWAY_NODE_SESSIONS=shared` now reads "heartbeat timeout plus one sign-in (about 35 s)"; about 10 s is the `failover` figure. [gateway-replicas.md](features/gateway-replicas.md) section 6.
+
+## 2026-12-12 - Pack v2 in the commons, consensus skills and recipes, owner bodies (ENW-11, EMB-45, ENW-14, ENW-3, ENW-9)
+
+### Added
+- `embodiedpack` reads `nexus-embodb-pack-v2`: head `app_fps`, segments recipes/sounds/vocal, `CheckContent` (recipe value guard, signed speaker consent). Vector `testdata/pack-v2-vector.json` from nexus-engine a8a4640a.
+- Commons: v2 content checks at publish, `?fp=` filter, voice segments dropped from downloads once consent expires, `GET /v1/embodied/consensus` (ENW-3, EMB-45). Page: [features/embodied-commons.md](features/embodied-commons.md) sections 11-12.
+- `embodiedbody` package and gateway `embodied_body.go`: owner-signed body certs, node-signed event signals, pull proofs (ENW-9). Page: [features/embodied-body.md](features/embodied-body.md).
+
+## 2026-12-12 - Fix: rejected POSTs no longer end in a reset on Windows; replica e2e script shares one node key
+
+### Fixed
+- Error answers (`sendErr`) first read up to 64 KiB of an unread request body, with a 1 s read deadline, so net/http keeps the connection instead of closing it with unread data (Windows turned that into a TCP reset: 23 of 1,200 rejected POSTs in the PC pass). Not for 413, not for bodies declared larger than 64 KiB. Test `reject_drain_test.go`; [run](../HistoryTest/runs/2026-12-12_190915Z_gateway_1a77907/RUN.md).
+- `scripts/admin_replicas_e2e.py` gave each gateway its own node key, which replicas sharing Redis now refuse (exit 2 on the PC); Redis-backed replicas share one key file. [Run](../HistoryTest/runs/2026-12-12_191214Z_gateway_1a77907/RUN.md): 24 passed.
+
+## 2026-12-12 - Fix: relayed jobs earn contributor credits (PC-RS-4 finding)
+
+### Fixed
+- A chat that entered at a gateway replica without the node (replica relay, or failover home-less dispatch) earned the node's contributor nothing; `contributorOf` skipped relayed nodes and the node's own replica never books relayed jobs. It is now booked once, on the replica with the user request, in the shared ledger. Test `credits_relay_test.go` (never zero, never twice; local, relayed and streamed relayed chats); [run](../HistoryTest/runs/2026-12-12_190238Z_gateway_4c6370c/RUN.md). Docs: [contributor-credits.md](features/contributor-credits.md).
+
+## 2026-12-12 - Remote-hands trust: reputation, witnesses, rehearsal (ENW-13, ENW-5, ENW-15)
+
+### Added
+- Gateway `embodied_trust.go`: receipt-log inclusion proofs per task, requester disputes, independent witness asks and signed verdicts, `GET /v1/embodied/reputation/{node}` (also in the body directory). Setting `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS`.
+- Physical `done` reports (`robot.move`) need a passing simulator rehearsal `{sim, run, result}`.
+- Node packages: `embodiedwitness` (statement signing, criteria, rehearsal), `embodiedhands` `Rehearser`, `Witness`, `WitnessOnce`, SSRF-guarded `HTTPSChecker`. Page: [features/embodied-trust.md](features/embodied-trust.md).
+
+## 2026-12-12 - p2phands command and skill task references for remote hands (EMB-43, ENW-6)
+
+### Added
+- `P2P-AI-Nodes/Go/cmd/p2phands` (`keygen`, `serve` with `dry` or `exec` executor and a line protocol for NEXUS's executor, `request` with heartbeats and a dead-man test switch). Page: [commands/p2phands.md](commands/p2phands.md). Smoke script `scripts/embodied_hands_smoke.sh`.
+- Remote-hands submit takes an optional `task: {pack, skill}` (commons skill reference, never free text), relayed to the provider's executor.
+
+## 2026-12-12 - Embodied gap reports and bounty board (ENW-7, ENW-8)
+
+### Added
+- `embodied_gaps.go`: `POST/GET /v1/embodied/gaps` with kinds `cannot_do` (app, version, intent) and `a11y` (control counts), listed only at k distinct reporters with medians. Page: [features/embodied-commons.md](features/embodied-commons.md) section 10.
+
+### Changed
+- Plan: EMB-44 and ENW-4 network sides marked done (remote hands with `rehearsal.vm`; scopes carry handles only); ENW-16 done in P2P-AI-Private.
+
+## 2026-12-12 - Commons refuses skills with irreversible steps (ENW-12)
+
+### Added
+- `embodiedpack.IrreversibleSkills` (P2P-AI-Nodes/Go/embodiedpack/irreversible.go): finds skills whose steps target send/pay/delete/publish/credential labels. The gateway commons refuses such packs at publish (`irreversible_step`).
+
+## 2026-12-12 - Embodied commons federation: pack heads through the hub (ENW-1)
+
+### Added
+- `embodied_federation.go`: `GATEWAY_EMBODIED_FEDERATION=off|share|accept|both` (member) and `GATEWAY_EMBODIED_FEDERATION_HUB=off|on` (hub). Members send their own pack heads (`POST /v1/member/embodied`), the hub verifies and relays them as `fed_embodied_heads`, accepting members store them apart and list them at `GET /v1/embodied/federated` with a fetch link. Bodies stay on the publishing gateway. Page: [features/embodied-commons.md](features/embodied-commons.md) section 9.
+
+## 2026-12-12 - Token-cap estimate counts chat-template tokens; p2p.py checks rootless Podman first (PC findings)
+
+### Changed
+- The gateway's token-cap pre-check estimate now adds 4 tokens per message, 3 reply-prime tokens and at least 1 output token (`promptEstimate` in `internal/gateway/caps.go`), so a tiny cap refuses a one-word request up front instead of letting it overshoot. Measured counts still reconcile after completion; the request after an overshoot is refused (tests `TestTinyCapRefusesOneWordRequest`, `TestRequestAfterOvershootIsRefused`). [request-and-project-caps](features/request-and-project-caps.md)
+- `scripts/p2p.py` `docker-*` commands and `stack-up` stop with exit 3 before building when rootless Podman lacks the memory, pids or cpu cgroup controllers (as `deploy/volunteer/setup.sh` already did). [container-engines](features/container-engines.md)
+
+### Fixed
+- `scripts/e2e_check.py` "monthly token cap enforced -> 429" passes when either of the two capped requests is refused; the PC run 182647Z_gateway_72e270e had the first one refused and read only the second.
+## 2026-12-12 - Embodied remote hands relay, body directory and provider helper (EMB-43, ENW-2, ENW-6, EMB-47)
+
+### Added
+- Gateway `embodied_hands.go` (`GATEWAY_EMBODIED_HANDS=on`, off by default): provider adverts, `GET /v1/embodied/bodies` directory, signed-scope task submit, provider long poll, requester heartbeat/cancel, provider final report. Page: [features/embodied-hands.md](features/embodied-hands.md).
+- Node library `P2P-AI-Nodes/Go/embodiedhands`: provider that re-verifies scopes, admits by the owner's policy and the master revocation list, and gates every executor step (lease from heartbeats, cancel, expiry, revocation).
+
+### Changed
+- `embodiedscope` revocation list wire format is now `{list, sig}` with sorted keys so it matches the P2P-AI-Private master (`GET /v1/embodied/revocations`); a vector from the master is checked by `TestMasterVector`.
 
 ## 2026-12-12 - DCO sign-off for contributions (PRC-G-09, PRC-G-10, R-017)
 

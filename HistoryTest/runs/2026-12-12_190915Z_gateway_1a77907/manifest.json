@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3810355c9a56da6cc11b2710056a51c99ceae8d9ba685fc11cb0b577de54fed1",
+   "size": 1512
+  },
+  "command.txt": {
+   "sha256": "b77673a8bb4039f977184778bb4ecc187f655d768c55fa75bfb8ab5fb436f538",
+   "size": 135
+  },
+  "environment.md": {
+   "sha256": "05432dabe8b121374488a418ddf077032e99757c4700e3df3138995d7d468eaa",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "65560fbc0435577fd9031d1b4a62288a14dc00b28faf406200e6cda249e0dde7",
+   "size": 1982
+  },
+  "results/summary.txt": {
+   "sha256": "00ab9dd3915220f7809d554652cb317442363d3e220e3461f3eae3b5e7262a87",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "62db16b3c36f63037571a8d48f1a4a638cb220f75d0d85484d629e066afc3960",
+  "run_id": "2026-12-12_190238Z_gateway_4c6370c"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1a77907e4127537742e08ae6e26620749ed8a2d3",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T19:09:15Z",
+  "dirty": false,
+  "duration_s": 179.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_190915Z_gateway_1a77907",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 21,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Rejected POSTs keep their connection + relayed credits: whole gateway module",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
