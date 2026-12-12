@@ -2026,3 +2026,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_161021Z_sched-replay_68a752d,2026-12-12T16:10:21Z,sched-replay,68a752d,,cloud container,pass,6,0,0,sched-replay EV-1..EV-4 + import boundaries
 2026-12-12_181504Z_node-go_8d253de,2026-12-12T18:15:04Z,node-go,8d253de,,cloud container,pass,24,0,7,Go node suite incl. TLS refusal log lines (PC finding)
 2026-12-12_181815Z_scripts_6ae68ec,2026-12-12T18:18:15Z,scripts,6ae68ec,,cloud container,pass,27,0,0,DCO check tests + local CI config tests + traceability --check
+2026-12-12_182616Z_embodied-hands_b823fc3,2026-12-12T18:26:16Z,embodied-hands,b823fc3,,cloud container,pass,32,0,0,"Remote hands relay + provider helper (EMB-43, ENW-2, ENW-6, EMB-47): full gateway suite + node packages"
