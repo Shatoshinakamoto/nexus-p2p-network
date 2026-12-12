@@ -41305,6 +41305,14 @@ Runs for per-run approvals, HAR recordings, WhatWeb, REA and Hadolint (B5 part 2
 - [runs/2026-12-12_192807Z_lab-toolbox-scan_b0ab465](HistoryTest/runs/2026-12-12_192807Z_lab-toolbox-scan_b0ab465)
   — Dockerfile pins, the REA lock installed as the image does it with `npm audit` (0), the npm licence review, and
   builds for linux, windows and darwin. **pass**.
+- Operator-required approvals (`GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL`, 2026-12-12):
+  [runs/2026-12-12_195103Z_lab-require-approval_881746c](HistoryTest/runs/2026-12-12_195103Z_lab-require-approval_881746c)
+  — `internal/lab`, `internal/sandbox`, `labattest`, `internal/labreplica`: rea runs unapproved by default, is skipped
+  with the reason when required, runs once approved, and a catalogue per-run gate is never lifted; the runner's
+  `require_approval` validation, env override and signed attestation. **pass** (96 passed, 5 skipped: the real-tool
+  checks, as WhatWeb, Hadolint and REA were not on PATH for this run).
+  [runs/2026-12-12_195116Z_gateway_881746c](HistoryTest/runs/2026-12-12_195116Z_gateway_881746c) — the gateway
+  package: setting read and start-up validation, signed spec, attestation mismatch refused (422). **pass** (1642).
 - [runs/2026-12-12_193339Z_merge-check_90f7683](HistoryTest/runs/2026-12-12_193339Z_merge-check_90f7683) —
   after merging main: the gateway package and the nodes lab packages. **pass** (1731).
 - [runs/2026-12-12_193753Z_trial-merge-720_90f7683](HistoryTest/runs/2026-12-12_193753Z_trial-merge-720_90f7683)

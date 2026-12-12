@@ -16,8 +16,10 @@
   runner signs the list into the attestation and the gateway refuses a report whose list differs from its setting,
   so a runner that ignored the gates cannot pass a report off as gated (AU-10, CWE-345). Older runners refuse the
   unknown key, so the setting fails closed on them.
-- **Verification:** see the run folders listed under "Test evidence" in
-  [features/offline-security-lab.md](features/offline-security-lab.md) (added with this change).
+- **Verification:** `go test -count=1 -v ./internal/lab/ ./internal/sandbox/ ./labattest/ ./internal/labreplica/`
+  (nodes) and `go test -count=1 -v ./internal/gateway/` (gateway), plus builds for windows and darwin:
+  `HistoryTest/runs/2026-12-12_195103Z_lab-require-approval_881746c` (pass, 96 passed, 5 real-tool skips) and
+  `HistoryTest/runs/2026-12-12_195116Z_gateway_881746c` (pass, 1642). gitleaks on both run folders: no leaks.
 
 ## 2026-12-12 — Per-run lab tool approvals and HAR recordings in lab scans (B5, part 2)
 - **Type:** hardening (a new capability built with its controls)

@@ -2072,3 +2072,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_193339Z_merge-check_90f7683,2026-12-12T19:33:39Z,merge-check,90f7683,PR 725,cloud container,pass,1731,0,19,PR 725 after merging main f223af3b: gateway package + nodes lab/sandbox/labattest
 2026-12-12_193753Z_trial-merge-720_90f7683,2026-12-12T19:37:53Z,trial-merge-720,90f7683,"PR 725 + PR 720 (trial merge, not pushed)",cloud container,pass,125,0,5,"Trial merge of PR 720 head 80c43c2a into PR 725 (90f76833): code conflicts resolved, lab packages pass"
 2026-12-12_193955Z_desktop_bd833cc,2026-12-12T19:39:55Z,desktop,bd833cc,PR 725,cloud container,pass,63,0,0,Desktop app: tsc --noEmit and unit tests after the LocalBoards checkbox fix
+2026-12-12_195103Z_lab-require-approval_881746c,2026-12-12T19:51:03Z,lab-require-approval,881746c,PR 725,cloud container,pass,96,0,5,"Lab: operator-required per-run approval (nodes: lab selector, runner, attestation, replica)"
+2026-12-12_195116Z_gateway_881746c,2026-12-12T19:51:16Z,gateway,881746c,PR 725,cloud container,pass,1642,0,14,Gateway package after GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL
