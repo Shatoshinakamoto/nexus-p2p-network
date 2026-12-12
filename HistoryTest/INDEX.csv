@@ -1937,3 +1937,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_194411Z_labartex_23cfb08,2026-12-12T19:44:11Z,labartex,23cfb08,720,user PC (Windows),pass,,,,"ARTEX lab image build, increment 4 plus password file fix (candidate)"
 2026-12-12_194446Z_labartex_23cfb08,2026-12-12T19:44:46Z,labartex,23cfb08,720,user PC (Windows),fail,,,,"Mode A, increment 4 plus password file fix, qwen2.5-coder:7b"
 2026-12-12_195216Z_labartex_23cfb08,2026-12-12T19:52:16Z,labartex,23cfb08,720,user PC (Windows),fail,,,,"Mode A, increment 4 plus password file fix, qwen2.5:3b"
+2026-12-12_200619Z_labartex_82c353e,2026-12-12T20:06:19Z,labartex,82c353e,720,cloud container,pass,52,0,0,"ARTEX lab engine increment 5: cloud checks (process-grace, broker-gate, fail-closed startup)"
