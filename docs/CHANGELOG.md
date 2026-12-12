@@ -1,3 +1,11 @@
+## 2026-12-12 - Offline security lab: ARTEX engine, database password file moved
+
+### Fixed
+- **PostgreSQL starts again in the ARTEX lab.** `cmd/p2plab-artex` wrote its temporary password file into
+  `/work/pgdata` before `initdb`, and `initdb` refuses a data folder that is not empty, so increment 4 stopped before
+  ARTEX started. The file is now a new `0600` file with a random name directly under `/work`, still removed right after
+  `initdb`.
+
 ## 2026-12-12 - Offline security lab: ARTEX engine, increment 4 (mode A runs; fail-closed reports)
 
 ### Fixed

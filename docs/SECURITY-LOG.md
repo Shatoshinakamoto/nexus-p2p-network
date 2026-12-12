@@ -1,3 +1,14 @@
+## 2026-12-12 — Offline lab ARTEX engine: temporary database password file
+- **Type:** patch
+- **CVE / CWE / advisory:** none (CWE-377, CWE-59, CWE-214 considered)
+- **Severity:** n/a (opt-in engine, off by default; the fault stopped the lab, it exposed nothing)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`
+- **What changed:** the per-run PostgreSQL password file is created with `os.CreateTemp` in `/work`, not in the data
+  folder, which `initdb` requires to be empty.
+- **Why it is secure now:** the file is created exclusively (no planted file is followed or reused), mode 0600, owned by
+  the `postgres` user, and removed as soon as `initdb` returns; the password is never on a command line.
+- **Verification:** see the HistoryTest runs of this commit (area `labartex`, machine `pc`).
+
 ## 2026-12-12 — Offline lab ARTEX engine, increment 4: mode A passes its isolation check; fail-closed reports
 - **Type:** hardening + fail-closed correctness fix (opt-in engine, off by default)
 - **CVE / CWE / advisory:** none (CWE-306 missing authentication, CWE-732/CWE-276 permissions, CWE-214 argv secret,

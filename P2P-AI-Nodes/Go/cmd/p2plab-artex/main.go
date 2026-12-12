@@ -304,7 +304,7 @@ func startPostgres(ctx context.Context, sockDir, db, dbPassword string) error {
 		// password is supplied through a 0600 pwfile that is removed immediately, never on the argv
 		// (so it cannot leak via the process list, CWE-214). UTF-8 encoding+locale so ARTEX can seed
 		// its record_fact tool (SQL_ASCII, the initdb default in a C-locale image, breaks it).
-		pwPath, err := writePwFile(dataDir, dbPassword, asRoot)
+		pwPath, err := writePwFile("/work", dbPassword, asRoot)
 		if err != nil {
 			return err
 		}
@@ -328,11 +328,21 @@ func startPostgres(ctx context.Context, sockDir, db, dbPassword string) error {
 }
 
 // writePwFile writes the PostgreSQL superuser password to a 0600 file for initdb --pwfile, so it is
-// never passed on the command line (CWE-214). When running as root it is placed in dataDir and
-// chowned to the pg user (initdb runs as that user via runuser and must be able to read it).
-func writePwFile(dataDir, password string, asRoot bool) (string, error) {
-	p := dataDir + "/.pwfile"
-	if err := os.WriteFile(p, []byte(password+"\n"), 0o600); err != nil {
+// never passed on the command line (CWE-214). When running as root it is chowned to the pg user
+// (initdb runs as that user via runuser and must be able to read it).
+//
+// dir must NOT be the data directory: initdb refuses a data directory that holds any file, even a
+// dot file. SECURITY: os.CreateTemp makes a new 0600 file with an unpredictable name and O_EXCL, so
+// nothing planted at a known path is followed or reused (CWE-377, CWE-59).
+func writePwFile(dir, password string, asRoot bool) (string, error) {
+	f, err := os.CreateTemp(dir, ".pgpw-*")
+	if err != nil {
+		return "", err
+	}
+	p := f.Name()
+	_, werr := f.WriteString(password + "\n")
+	if err := errors.Join(werr, f.Close()); err != nil {
+		_ = os.Remove(p)
 		return "", err
 	}
 	if asRoot {
