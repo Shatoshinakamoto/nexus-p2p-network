@@ -2069,6 +2069,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1,2026-12-12T19:27:53Z,embodied-v2-consensus-body,213e3e1,,cloud container,pass,118,0,0,"Pack v2 reader + commons checks, consensus (ENW-3/EMB-45), owner bodies (ENW-9); full gateway suite"
 2026-12-12_192807Z_lab-toolbox-scan_b0ab465,2026-12-12T19:28:07Z,lab-toolbox-scan,b0ab465,PR 725,cloud container,pass,,,,"Toolbox additions: Dockerfile pins, REA lock install + npm audit, licence review (npm), cross-OS builds"
 2026-12-12_192943Z_gateway_785f745,2026-12-12T19:29:43Z,gateway,785f745,,user PC (Windows),partial,,,,"PC pass at 785f7454: rejected POSTs, relayed credits, shared-credit spend, replica e2e, PC-RS-2"
+2026-12-12_193250Z_gateway_8928ae0,2026-12-12T19:32:50Z,gateway,8928ae0,,cloud container,pass,73,0,6,Gateway Go + desktop core/app checks after Windows local-ci fixes
 2026-12-12_193339Z_merge-check_90f7683,2026-12-12T19:33:39Z,merge-check,90f7683,PR 725,cloud container,pass,1731,0,19,PR 725 after merging main f223af3b: gateway package + nodes lab/sandbox/labattest
 2026-12-12_193753Z_trial-merge-720_90f7683,2026-12-12T19:37:53Z,trial-merge-720,90f7683,"PR 725 + PR 720 (trial merge, not pushed)",cloud container,pass,125,0,5,"Trial merge of PR 720 head 80c43c2a into PR 725 (90f76833): code conflicts resolved, lab packages pass"
 2026-12-12_193955Z_desktop_bd833cc,2026-12-12T19:39:55Z,desktop,bd833cc,PR 725,cloud container,pass,63,0,0,Desktop app: tsc --noEmit and unit tests after the LocalBoards checkbox fix

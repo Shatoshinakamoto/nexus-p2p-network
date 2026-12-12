@@ -51,6 +51,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -158,7 +159,9 @@ func checkHeadBinary(bin string, allow []string) error {
 	if err != nil || !st.Mode().IsRegular() { // Lstat: a symlink is not a regular file (CWE-59)
 		return errors.New("the head driver binary must be an existing regular file (not a symlink)")
 	}
-	if st.Mode().Perm()&0o022 != 0 {
+	// SECURITY: a binary others can rewrite would let them replace the head driver (CWE-732). Windows has no
+	// Unix mode bits (Go reports 0666 for every file); there the folder ACL protects it, as in licence_facts.go.
+	if runtime.GOOS != "windows" && st.Mode().Perm()&0o022 != 0 {
 		return errors.New("the head driver binary must not be group or world writable")
 	}
 	return nil

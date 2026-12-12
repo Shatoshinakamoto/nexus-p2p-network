@@ -14,10 +14,6 @@
 - Owner's decision (Pheonix, 2026-12-12): REA's read-only release audit keeps running without a per-run approval by
   default, like `checksec`; the setting above is the way to require one.
 
-### Fixed
-- Desktop app: `LocalBoards.tsx` passed an event handler to `Checkbox`, whose `onChange` gives a boolean, so
-  `npm run check` failed (TS2339) on main and on PR 725's local-ci. It now takes the boolean.
-
 ## 2026-12-12 - Offline lab B5 part 2: per-run tool approvals, HAR recordings in labs, WhatWeb, REA and Hadolint
 
 ### Added
@@ -44,7 +40,7 @@
 ### Changed
 - The catalogue's `rea` entry is no longer a planned per-run reverse-engineering entry: it is a runnable binary-phase
   entry that runs only REA's read-only release audit (like `checksec`), so it needs no per-run approval (owner's OK
-  requested with PR 725).
+  given 2026-12-12, with an operator setting to require one; see the entry above).
 - `scripts/licence_review.py`: reviews `deploy/lab/rea/package-lock.json` (component `sandbox-lab-rea`, optional
   packages skipped because the image installs with `--omit=optional`); deprecated SPDX `+` ids map to `-or-later`.
   `commander` 2.0.0 (inside REA, MIT per its Readme) added to the licence exceptions. `dependency-licences.md`
@@ -202,6 +198,14 @@
 - gitleaks build dependency rardecode/v2 raised to v2.2.0 (GO-2025-4020), with mholt/archives v0.1.5; govulncheck
   shows no vulnerabilities in the gosec and gitleaks builds. mcp 1.29.0 and wcmatch 8.5.2 (pinned by semgrep) are
   accepted risk ([SECURITY-LOG](SECURITY-LOG.md)).
+## 2026-12-12 - PC (Windows) local-ci fixes after the runner reset
+
+### Fixed
+- Gateway head driver config check: the group/world-writable binary check now skips Windows (no Unix mode bits,
+  Go reports 0666; the folder ACL protects it, same as `licence_facts.go`). It refused every head driver on Windows.
+- `TestLoadFeedKeys`: the 0644 refusal is a Unix-only expectation (Windows uses the DACL check).
+- Desktop `LocalBoards.tsx`: `Checkbox` `onChange` passes a boolean (`npm run check` failed).
+- `cargo fmt` in `P2P-AI-Desktop/core` (`reach_ops.rs`) and a refreshed `setup-bundle.list`.
 ## 2026-12-12 - Fix: refused request bodies are drained up to the listener's body cap
 
 ### Fixed

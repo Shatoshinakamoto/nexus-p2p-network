@@ -157,6 +157,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-12 19:39:55 | desktop | `bd833cc` | pass | [Desktop app: tsc --noEmit and unit tests after the LocalBoards checkbox fix](runs/2026-12-12_193955Z_desktop_bd833cc/RUN.md) |
 | 2026-12-12 19:37:53 | trial-merge-720 | `90f7683` | pass | [Trial merge of PR 720 head 80c43c2a into PR 725 (90f76833): code conflicts resolved, lab packages pass](runs/2026-12-12_193753Z_trial-merge-720_90f7683/RUN.md) |
 | 2026-12-12 19:33:39 | merge-check | `90f7683` | pass | [PR 725 after merging main f223af3b: gateway package + nodes lab/sandbox/labattest](runs/2026-12-12_193339Z_merge-check_90f7683/RUN.md) |
+| 2026-12-12 19:32:50 | gateway | `8928ae0` | pass | [Gateway Go + desktop core/app checks after Windows local-ci fixes](runs/2026-12-12_193250Z_gateway_8928ae0/RUN.md) |
 | 2026-12-12 19:29:43 | gateway | `785f745` | partial | [PC pass at 785f7454: rejected POSTs, relayed credits, shared-credit spend, replica e2e, PC-RS-2](runs/2026-12-12_192943Z_gateway_785f745/RUN.md) |
 | 2026-12-12 19:28:07 | lab-toolbox-scan | `b0ab465` | pass | [Toolbox additions: Dockerfile pins, REA lock install + npm audit, licence review (npm), cross-OS builds](runs/2026-12-12_192807Z_lab-toolbox-scan_b0ab465/RUN.md) |
 | 2026-12-12 19:27:53 | embodied-v2-consensus-body | `213e3e1` | pass | [Pack v2 reader + commons checks, consensus (ENW-3/EMB-45), owner bodies (ENW-9); full gateway suite](runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1/RUN.md) |
