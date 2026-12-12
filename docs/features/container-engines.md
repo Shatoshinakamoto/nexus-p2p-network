@@ -126,7 +126,9 @@ No new third-party packages were added.
 * **Rootless Podman must be able to set resource limits** (added 2026-11-22). The stack's memory, CPU and process
   limits are part of its isolation (CWE-400), and rootless Podman can set them only with the `memory`, `pids` and
   `cpu` cgroup controllers delegated (cgroup v2 with systemd user delegation). Setup checks `podman info`
-  (`Host.CgroupControllers`) and stops with exit 3 otherwise. This rules out:
+  (`Host.CgroupControllers`) and stops with exit 3 otherwise. Since 2026-12-12 `scripts/p2p.py` makes the same
+  check before every `docker-*` command and `stack-up`, before any image is built (PC finding: `docker-p2p` built
+  every image on Podman's WSL machine and then failed with `crun: open memory.max`). This rules out:
   * **Podman's WSL machine on Windows** (the default of Podman Desktop): its processes sit in a `non-systemd`
     cgroup with no controllers (`cgroupfs`, controllers `[]`); containers failed with `crun: open memory.max`
     (PC run 2026-11-22). On Windows use Docker Desktop or a Hyper-V podman machine (below).

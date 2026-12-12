@@ -1,3 +1,12 @@
+## 2026-12-12 - Token-cap estimate counts chat-template tokens; p2p.py checks rootless Podman first (PC findings)
+
+### Changed
+- The gateway's token-cap pre-check estimate now adds 4 tokens per message, 3 reply-prime tokens and at least 1 output token (`promptEstimate` in `internal/gateway/caps.go`), so a tiny cap refuses a one-word request up front instead of letting it overshoot. Measured counts still reconcile after completion; the request after an overshoot is refused (tests `TestTinyCapRefusesOneWordRequest`, `TestRequestAfterOvershootIsRefused`). [request-and-project-caps](features/request-and-project-caps.md)
+- `scripts/p2p.py` `docker-*` commands and `stack-up` stop with exit 3 before building when rootless Podman lacks the memory, pids or cpu cgroup controllers (as `deploy/volunteer/setup.sh` already did). [container-engines](features/container-engines.md)
+
+### Fixed
+- `scripts/e2e_check.py` "monthly token cap enforced -> 429" passes when either of the two capped requests is refused; the PC run 182647Z_gateway_72e270e had the first one refused and read only the second.
+
 ## 2026-12-12 - DCO sign-off for contributions (PRC-G-09, PRC-G-10, R-017)
 
 ### Added

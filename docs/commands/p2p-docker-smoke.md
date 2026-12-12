@@ -58,7 +58,7 @@ From the repository root:
 | `--logs` | directory path | none | a directory, not a symbolic link | Save every container log of the run to `DIR/<project>.log` before cleanup, secrets redacted, owner-only. See [p2p-test-report.md](p2p-test-report.md). |
 
 Exit code: 0 when every stage passes; otherwise the exit code of the first failing step (2 for a bad option,
-or for a passing run whose `--report` could not be written).
+or for a passing run whose `--report` could not be written); 3 before any build when rootless Podman lacks the `memory`, `pids` or `cpu` cgroup controllers, for example Podman's WSL machine on Windows: use Docker Desktop there, see [container-engines](../features/container-engines.md)). Every `docker-*` command and `stack-up` make this check.
 
 The runner creates a random Compose project, unique networks/volumes, and fresh per-run gateway credentials
 in a temporary secret file. It asks Docker to allocate ephemeral loopback-only ingress ports and discovers

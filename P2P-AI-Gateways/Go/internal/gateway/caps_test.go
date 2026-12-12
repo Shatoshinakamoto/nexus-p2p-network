@@ -112,20 +112,20 @@ func TestProjectTokenCapPrecheck(t *testing.T) {
 	e := setup(t, nil)
 	e.addNode("n1", 24, nil)
 	id, k := capKey(e, Map{})
-	// Prompt ~ 3 tokens + max_tokens 100 = estimate ~103 > cap 50: refused before any node work.
+	// Estimate = prompt 3 + template 4 (one message) + 3 (reply prime) + max_tokens 100 = 110 > cap 50: refused.
 	mustStatus(t, e.call("PATCH", "/v1/admin/keys/"+id, adminKey, Map{"project_monthly_token_cap": 50}), 200, "set")
 	r := e.call("POST", "/v1/chat/completions", k, chat("hello there", Map{"max_tokens": 100}), "X-P2P-Project", projA)
 	mustStatus(t, r, 429, "estimate does not fit")
 	eq(t, e.gw.Reg.Nodes != nil, true, "sanity")
 	// A request that fits is served, and reconciled with the measured count afterwards.
-	mustStatus(t, e.call("PATCH", "/v1/admin/keys/"+id, adminKey, Map{"project_monthly_token_cap": 120}), 200, "raise")
+	mustStatus(t, e.call("PATCH", "/v1/admin/keys/"+id, adminKey, Map{"project_monthly_token_cap": 130}), 200, "raise")
 	mustStatus(t, e.call("POST", "/v1/chat/completions", k, chat("hello there", Map{"max_tokens": 100}), "X-P2P-Project", projA), 200, "fits")
 	tok, req := e.gw.Keys.projectUsed(id, projA)
 	eq(t, req, int64(1), "request counted")
 	eq(t, tok, int64(15), "measured 10+5 tokens reconciled")
-	// 15 used + 103 estimate = 118 <= 120 fits; then 30 + 103 = 133 > 120 does not.
+	// 15 used + 110 estimate = 125 <= 130 fits; then 30 + 110 = 140 > 130 does not.
 	mustStatus(t, e.call("POST", "/v1/chat/completions", k, chat("hello there", Map{"max_tokens": 100}), "X-P2P-Project", projA), 200, "second fits")
-	mustStatus(t, e.call("POST", "/v1/chat/completions", k, chat("hello there", Map{"max_tokens": 100}), "X-P2P-Project", projA), 429, "third: 133 > 120")
+	mustStatus(t, e.call("POST", "/v1/chat/completions", k, chat("hello there", Map{"max_tokens": 100}), "X-P2P-Project", projA), 429, "third: 140 > 130")
 }
 
 func TestKeyTokenPrecheck(t *testing.T) {
@@ -178,11 +178,17 @@ func TestCapCheckEdgeCases(t *testing.T) {
 	eq(t, capSatAdd(math.MinInt64, -1), int64(math.MinInt64), "sat down")
 	// promptEstimate ignores negative, NaN-like and absurd num_predict.
 	c := &Canon{Messages: []Map{{"role": "user", "content": "abcdefgh"}}, Options: Map{"num_predict": -4.0}}
-	eq(t, promptEstimate(c, 4096), int64(2), "negative num_predict ignored")
+	// 2 (text) + 4 (one message) + 3 (reply prime) + 1 (minimum answer) = 10.
+	eq(t, promptEstimate(c, 4096), int64(10), "negative num_predict ignored")
 	c.Options = Map{"num_predict": math.NaN()}
-	eq(t, promptEstimate(c, 4096), int64(2), "NaN ignored")
+	eq(t, promptEstimate(c, 4096), int64(10), "NaN ignored")
 	c.Options = Map{"num_predict": 1e300}
-	eq(t, promptEstimate(c, 4096), int64(2), "huge ignored")
+	eq(t, promptEstimate(c, 4096), int64(10), "huge ignored")
+	// Template overhead grows per message; num_predict replaces the 1-token minimum.
+	// Text is "abcd abcd" (msgText joins with a space: 9 chars, 3 tokens) + 2*4 + 3 + 20.
+	c = &Canon{Messages: []Map{{"role": "system", "content": "abcd"}, {"role": "user", "content": "abcd"}}, Options: Map{"num_predict": 20.0}}
+	eq(t, promptEstimate(c, 4096), int64(3+8+3+20), "two messages + num_predict")
+	eq(t, capSatMul(math.MaxInt64, 4), int64(math.MaxInt64), "mul saturates")
 	// A negative token count never reduces project usage.
 	ks := NewKeyStore("adm", 0, "")
 	ks.recordProject("kx", "p", -50, -50)
@@ -238,4 +244,31 @@ func TestProjectBoundAndPersistence(t *testing.T) {
 	tok, req := ks2.projectUsed("kx", "p0")
 	eq(t, tok, int64(4), "persisted with the state file")
 	eq(t, req, int64(2), "persisted requests")
+}
+
+// TestTinyCapRefusesOneWordRequest is the PC finding of 2026-12-12 (run 182647Z_gateway_72e270e): with a 5-token
+// cap, a one-word chat ("again") must not fit, because template overhead and the answer alone exceed 5 tokens.
+func TestTinyCapRefusesOneWordRequest(t *testing.T) {
+	e := setup(t, nil)
+	e.addNode("n1", 24, nil)
+	k := e.userKey(5)
+	mustStatus(t, e.call("POST", "/v1/chat/completions", k, chat("Say a long sentence about the sea.", nil)), 429, "first refused by estimate")
+	mustStatus(t, e.call("POST", "/v1/chat/completions", k, chat("again", nil)), 429, "one word refused too")
+}
+
+// TestRequestAfterOvershootIsRefused: when a served request's measured count overshoots the cap (the estimate is
+// only an estimate), the ledger is past the ceiling and the next request is refused before dispatch.
+func TestRequestAfterOvershootIsRefused(t *testing.T) {
+	e := setup(t, nil)
+	e.addNode("n1", 24, nil)
+	// The fake node reports 10 prompt + 5 completion = 15 tokens; a cap of 12 admits the estimate (1 + 4 + 3 + 1 = 9)
+	// but the measured 15 overshoots it.
+	k := e.userKey(12)
+	mustStatus(t, e.call("POST", "/v1/chat/completions", k, chat("hi", nil)), 200, "estimate fits, served")
+	mustStatus(t, e.call("POST", "/v1/chat/completions", k, chat("hi", nil)), 429, "after overshoot: refused")
+	// Pure decision as well: used already above the cap refuses even a zero estimate.
+	cap := int64(12)
+	if capCheck(&APIKey{MonthlyCap: &cap}, 15, 0, 0, false, 0, 0, false) == nil {
+		t.Fatal("used > cap must refuse")
+	}
 }

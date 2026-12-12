@@ -174,6 +174,41 @@ def tool_output(args: list[str], *, env=None, timeout: float = 30) -> str | None
     return result.stdout.strip() if result.returncode == 0 else None
 
 
+# Cgroup controllers a rootless Podman must have delegated before a stack with resource limits can start.
+REQUIRED_CGROUP_CONTROLLERS = ("memory", "pids", "cpu")
+
+
+def rootless_podman_limits_problem(cmd: str | None = None) -> str | None:
+    """Return why this rootless Podman cannot start the test stacks, or None when it can (or is not Podman).
+
+    Rootless Podman sets the containers' memory, process and CPU limits only when the memory, pids and
+    cpu cgroup controllers are delegated to the user. Podman's WSL machine on Windows has none, so the
+    build finishes and then the first container fails with "crun: open memory.max" (PC run 2026-12-12).
+    This asks ``podman info`` first, the same check deploy/volunteer/setup.sh makes, so the run stops
+    before minutes of image builds.
+
+    Security: the limits are part of each stack's isolation (CWE-400, NIST SC-6); stopping is the
+    fail-closed answer, never starting without them. Only two named ``info`` fields are read (CWE-200).
+    If ``podman info`` itself fails, None is returned and the normal steps report the engine error.
+    """
+    cmd = cmd or ctr()
+    if container_engine.flavor(cmd) != "podman":
+        return None
+    if tool_output([cmd, "info", "--format", "{{.Host.Security.Rootless}}"], timeout=20) != "true":
+        return None
+    out = tool_output([cmd, "info", "--format", "{{range .Host.CgroupControllers}}{{.}} {{end}}"], timeout=20)
+    if out is None:
+        return None
+    have = set(out.split())
+    missing = [c for c in REQUIRED_CGROUP_CONTROLLERS if c not in have]
+    if not missing:
+        return None
+    return ("this rootless Podman cannot set the stack's resource limits (cgroup controller(s) "
+            + ", ".join(missing) + " not delegated), so containers fail with \"crun: open memory.max\". "
+            "On Windows, Podman's WSL machine has none: use Docker Desktop (P2P_CONTAINER_ENGINE=docker). "
+            "On Linux, use cgroup v2 with systemd's user delegation. See docs/features/container-engines.md")
+
+
 def docker_engine_info() -> dict | None:
     """Return a few facts about the Docker daemon, or None when it cannot be reached.
 
@@ -2211,6 +2246,12 @@ def docker_command(a: argparse.Namespace) -> int:
     code = 2  # stays 2 if the test raises; main() then prints the error
     report_written = True
     try:
+        # Stop before any image build when rootless Podman cannot apply the stacks' limits (PC finding 2026-12-12).
+        problem = rootless_podman_limits_problem()
+        if problem:
+            print("Cannot run " + a.command + ": " + problem, file=sys.stderr)
+            code = 3
+            return code
         if a.command == "docker-node":
             code = docker_node(a.keep, logs_dir)
         elif a.command == "docker-p2p":
@@ -2387,6 +2428,10 @@ def main() -> int:
                    "--nodes", a.nodes, "--model", a.model, "--ollama-url", a.ollama_url]
             return run(cmd, env=environment())
         if a.command == "stack-up":
+            problem = rootless_podman_limits_problem()
+            if problem:
+                print("Cannot run stack-up: " + problem, file=sys.stderr)
+                return 3
             return stack("up")
         if a.command == "stack-down":
             return stack("down")

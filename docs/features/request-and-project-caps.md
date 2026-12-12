@@ -23,7 +23,7 @@ flowchart LR
   D --> M[RecordModel: measured counts]
   D --> Q[recordProject: project counters]
 ```
-- Estimate = `EstimateTokens(prompt)` + the output limit the client asked for (`max_tokens`/`num_predict`, lowered to `GATEWAY_MAX_OUTPUT_TOKENS`; absent = not counted). The check refuses when used + estimate is above a token cap, or when the request count has reached a request cap.
+- Estimate = `EstimateTokens(prompt)` + 4 per message (chat-template role and separator tokens) + 3 (reply prime) + the output limit the client asked for (`max_tokens`/`num_predict`, lowered to `GATEWAY_MAX_OUTPUT_TOKENS`), or at least 1 output token when none is asked for. The template part was added 2026-12-12 after a PC run (182647Z_gateway_72e270e) showed a one-word request passing a 5-token cap and then measuring far above it; all additions saturate (no overflow). The check refuses when used + estimate is above a token cap, or when the request count has reached a request cap.
 - After completion the existing metering records the measured counts (estimate fallback when a node reports none); project counters are updated with the same numbers. That is the reconciliation: the estimate only gates admission, it is never billed.
 - A key that has a credits record keeps the existing credit logic for tokens (credits may cover overage); its request and project caps still apply.
 - Persistence: key caps are fields of the key record (state file / Redis, as the token cap). Project counters are stored in the key store's usage map under `<key id>|p|<project>` and saved in `GATEWAY_STATE_FILE` with the other counters. With shared state (Redis) the key-level request count is shared; **project counters are per replica**.
@@ -47,7 +47,7 @@ Send `null` to switch a cap off. `GET /v1/admin/keys` and the PATCH answer show 
 None new (Go standard library). CVE check: not applicable, no dependency added (2026-12-12).
 
 ## 6. Limitations and known risks
-- Estimate is ceil(bytes/4) plus the requested output; it can be wrong either way. The output part is an upper bound, so a request near the cap may be refused although it would have finished under it. Mitigation: raise the cap or send a smaller `max_tokens`.
+- Estimate is ceil(bytes/4) plus template overhead plus the requested output; it can be wrong either way. The output part is an upper bound, so a request near the cap may be refused although it would have finished under it. Mitigation: raise the cap or send a smaller `max_tokens`.
 - Requests in flight at the same moment are not reserved; the count rises when they finish, so a burst can pass a request cap by up to the key's concurrency limit.
 - Project counters are per replica with Redis. Combo model tries each count as a request.
 - Changing the token-cap check from "used >= cap" to "used + estimate > cap" means a key with few tokens left can be refused earlier than before (test `TestChatWithAttachmentResolves` was changed from a 1-token cap to 1000 for this reason).
