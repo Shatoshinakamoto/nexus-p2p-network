@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2b0999eb74ef28098fe29c96707b9353e6181ca837c73bada4788cd8d02c2775",
+   "size": 1349
+  },
+  "command.txt": {
+   "sha256": "4c6ad129aa0b00d240fb690048040b95c4feccb01a6f2e9ef2f5078440afc607",
+   "size": 122
+  },
+  "environment.md": {
+   "sha256": "9ad16f0ae31e6484ef4500bc2a9c5cfd4c1f296a77e3bc2716904b069f3797f3",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "2ab9ec1d551d4ef520fcb25eed08273e4d613150b8d3f85b530a4cac92534c4a",
+   "size": 101
+  },
+  "results/summary.txt": {
+   "sha256": "417d3848ac7106159ea01bf488c92dcd0c6e53bd15ccfa390d698f6a68a0a5ed",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e10f9c0b1ea2cd9e3afbbb686a1d09f8f5d539901c31d6ba040b698149ef5d47",
+  "run_id": "2026-12-12_160444Z_sched-replay_af72936"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "af729368ac0d9061b6216c27ab3dbc6b1ae51c29",
+  "count_unit": "",
+  "date_utc": "2026-12-12T16:04:46Z",
+  "dirty": false,
+  "duration_s": 0.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_160446Z_desktop_af72936",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "desktop app npm test (local boards logic)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

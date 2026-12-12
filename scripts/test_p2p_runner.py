@@ -909,5 +909,177 @@ class E2EAndBrowserStageTests(unittest.TestCase):
         self.assertIn("http://p2p-ollama:11434/api/tags", seen["env"]["E2E_OLLAMA_PROBES"])
 
 
+class DevStackTests(unittest.TestCase):
+    """dev up|down|status (PRC-G-26): the generated plan and the commands, with docker faked."""
+
+    def test_plan_is_hardened_and_shares_one_store(self):
+        doc = P2P.dev_compose_plan()
+        store = P2P.DEV_STORE_VOLUME
+        self.assertEqual(list(k for k in doc["volumes"] if k == store), [store])
+        for name, svc in doc["services"].items():
+            self.assertIs(svc["privileged"], False, name)
+            self.assertEqual(svc["cap_drop"], ["ALL"], name)
+            self.assertIn("no-new-privileges:true", svc["security_opt"], name)
+            self.assertTrue(svc["read_only"], name)
+            self.assertTrue(any(v.startswith(store + ":") and v.endswith(":rw") for v in svc["volumes"]), name)
+            for port in svc.get("ports", []):
+                self.assertTrue(port.startswith("127.0.0.1:"), port)
+            if name != "projects-init":
+                self.assertEqual(svc["user"], P2P.DEV_UID_GID, name)
+        self.assertEqual(doc["services"]["projects-init"]["network_mode"], "none")
+        self.assertNotIn("/var/run/docker.sock", json.dumps(doc))
+
+    def test_no_secret_values_in_plan(self):
+        text = json.dumps(P2P.dev_compose_plan())
+        self.assertIn("${GATEWAY_ADMIN_KEY:?", text)
+        self.assertNotIn("0.0.0.0:8080:", text)
+
+    def test_bad_port_and_lang_rejected(self):
+        for kw in ({"port": 80}, {"port": 70000}, {"node_lang": "x;rm"}):
+            with self.assertRaises(ValueError):
+                P2P.dev_compose_plan(**kw)
+
+    def _args(self, action, **kw):
+        base = dict(dev_action=action, dry_run=False, port=8080, node_lang="python", env_file=None, purge=False,
+                    service=None, argv=[], launch_file=None, force=False, debug_port=None)
+        base.update(kw)
+        return argparse.Namespace(**base)
+
+    def test_dry_run_starts_nothing(self):
+        out = io.StringIO()
+        with mock.patch.object(P2P, "run") as run, contextlib.redirect_stdout(out):
+            self.assertEqual(P2P.dev_command(self._args("up", dry_run=True)), 0)
+        run.assert_not_called()
+        self.assertIn("p2p-ai-dev", out.getvalue())
+
+    def test_up_down_status_call_compose(self):
+        calls = []
+        def fake(args, **_kw):
+            calls.append(list(args))
+            return 0
+        with mock.patch.object(P2P, "run", fake), mock.patch.object(P2P, "ctr", lambda: "docker"), \
+                mock.patch.object(P2P.container_engine, "compose", lambda _c=None: ["docker", "compose"]):
+            for action, purge in (("up", False), ("down", False), ("down", True), ("status", False)):
+                self.assertEqual(P2P.dev_command(self._args(action, purge=purge)), 0)
+        self.assertIn("--wait", calls[0])
+        self.assertNotIn("--volumes", calls[1])
+        self.assertIn("--volumes", calls[2])
+        self.assertEqual(calls[3][-1], "ps")
+        self.assertTrue(all("p2p-ai-dev" in c for c in calls))
+
+    def test_missing_env_file_is_refused(self):
+        self.assertEqual(P2P.dev_command(self._args("up", env_file=Path("/nonexistent/x.env"))), 2)
+
+    # --- dev debug / dev exec (PRC-H-11) ---
+    def _fake_engine(self, calls):
+        def fake(args, **_kw):
+            calls.append(list(args))
+            return 0
+        return (mock.patch.object(P2P, "run", fake), mock.patch.object(P2P, "ctr", lambda: "docker"),
+                mock.patch.object(P2P.container_engine, "compose", lambda _c=None: ["docker", "compose"]),
+                contextlib.redirect_stderr(io.StringIO()))
+
+    def test_normal_plan_has_no_debugger(self):
+        text = json.dumps(P2P.dev_compose_plan())
+        for word in ("dlv", "debugpy", "2345", "5678", "SYS_PTRACE", "dev-debug"):
+            self.assertNotIn(word, text)
+
+    def test_debug_overlay_is_loopback_only_and_pinned(self):
+        for svc, port in (("gateway", 2345), ("tools-node", 5678)):
+            doc = P2P.dev_debug_overlay(P2P.dev_compose_plan(), svc, port + 1)
+            s = doc["services"][svc]
+            self.assertIn(f"127.0.0.1:{port + 1}:{port}", s["ports"])
+            for pr in s["ports"]:
+                self.assertTrue(pr.startswith("127.0.0.1:"), pr)
+            self.assertIs(s["privileged"], False)
+            self.assertEqual(s["cap_drop"], ["ALL"])
+            self.assertTrue(s["read_only"])
+            self.assertTrue(s["image"].endswith("dev-debug"))
+            self.assertTrue(set(s["build"]["args"].values()) <= {P2P.DEBUG_DELVE_VERSION, P2P.DEBUG_DEBUGPY_VERSION})
+        self.assertEqual(P2P.dev_debug_overlay(P2P.dev_compose_plan(), "gateway", 2345)["services"]["gateway"]["cap_add"],
+                         ["SYS_PTRACE"])
+        self.assertNotIn("cap_add", P2P.dev_debug_overlay(P2P.dev_compose_plan(), "tools-node", 5678)["services"]["tools-node"])
+
+    def test_debug_overlay_rejects_bad_input(self):
+        with self.assertRaises(ValueError):
+            P2P.dev_debug_overlay(P2P.dev_compose_plan(), "ide", 2345)
+        with self.assertRaises(ValueError):
+            P2P.dev_debug_overlay(P2P.dev_compose_plan(), "gateway", 80)
+        with self.assertRaises(ValueError):
+            P2P.dev_debug_overlay(P2P.dev_compose_plan(node_lang="go"), "tools-node", 5678)
+
+    def test_launch_config(self):
+        go = P2P.dev_launch_config("gateway", 2345)["configurations"][0]
+        self.assertEqual((go["request"], go["host"], go["port"]), ("attach", "127.0.0.1", 2345))
+        py = P2P.dev_launch_config("tools-node", 5678)["configurations"][0]
+        self.assertEqual(py["connect"], {"host": "127.0.0.1", "port": 5678})
+
+    def test_debug_writes_launch_file_and_refuses_overwrite(self):
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "launch.json"
+            calls = []
+            m1, m2, m3, m4 = self._fake_engine(calls)
+            with m1, m2, m3, m4:
+                self.assertEqual(P2P.dev_command(self._args("debug", service="gateway", launch_file=str(target))), 0)
+                self.assertEqual(json.loads(target.read_text())["configurations"][0]["port"], 2345)
+                self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+                n = len(calls)
+                target.write_text("keep")
+                self.assertEqual(P2P.dev_command(self._args("debug", service="gateway", launch_file=str(target))), 2)
+                self.assertEqual(target.read_text(), "keep")
+                self.assertEqual(len(calls), n)          # nothing started when the path is refused
+                self.assertEqual(P2P.dev_command(self._args("debug", service="gateway", launch_file=str(target),
+                                                            force=True)), 0)
+                self.assertIn("configurations", target.read_text())
+            self.assertIn("up", calls[0])
+            self.assertEqual(calls[0][-1], "gateway")
+
+    def test_debug_refuses_symlink_and_missing_args(self):
+        with tempfile.TemporaryDirectory() as d:
+            real = Path(d) / "real"
+            real.write_text("keep")
+            link = Path(d) / "link.json"
+            link.symlink_to(real)
+            with mock.patch.object(P2P, "run") as run, contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(P2P.dev_command(self._args("debug", service="gateway", launch_file=str(link),
+                                                            force=True)), 2)
+                self.assertEqual(P2P.dev_command(self._args("debug", service="gateway")), 2)
+                self.assertEqual(P2P.dev_command(self._args("debug", service="ide", launch_file=str(real))), 2)
+            run.assert_not_called()
+            self.assertEqual(real.read_text(), "keep")
+
+    def test_debug_python_builds_base_image_first_and_warns(self):
+        with tempfile.TemporaryDirectory() as d:
+            calls = []
+            m1, m2, m3, _ = self._fake_engine(calls)
+            err = io.StringIO()
+            with m1, m2, m3, contextlib.redirect_stderr(err):
+                self.assertEqual(P2P.dev_command(self._args("debug", service="tools-node",
+                                                            launch_file=str(Path(d) / "l.json"))), 0)
+            self.assertEqual(calls[0][:2], ["docker", "build"])
+            self.assertIn("CODE EXECUTION", err.getvalue())
+
+    def test_exec_passes_argv_list_without_shell(self):
+        calls = []
+        m1, m2, m3, m4 = self._fake_engine(calls)
+        with m1, m2, m3, m4:
+            self.assertEqual(P2P.dev_command(self._args("exec", service="gateway",
+                                                        argv=["--", "ls", "-l", "a; rm -rf /"])), 0)
+            self.assertEqual(P2P.dev_command(self._args("exec", service="projects-init", argv=["ls"])), 2)
+            self.assertEqual(P2P.dev_command(self._args("exec", service="gateway", argv=["--"])), 2)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][calls[0].index("gateway"):], ["gateway", "ls", "-l", "a; rm -rf /"])
+        self.assertNotIn("--privileged", calls[0])
+        self.assertNotIn("sh", calls[0][calls[0].index("gateway"):])
+
+    def test_cli_parses_exec_remainder(self):
+        with mock.patch.object(P2P, "dev_command", lambda a: print(a.service, a.argv) or 0), \
+                mock.patch.object(sys, "argv", ["p2p.py", "dev", "exec", "gateway", "--", "ls", "-l"]), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(P2P.main(), 0)
+        self.assertIn("gateway", out.getvalue())
+        self.assertIn("'ls', '-l'", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

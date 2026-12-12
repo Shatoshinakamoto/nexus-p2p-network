@@ -1,0 +1,28 @@
+# DEBUG variant of the Go gateway image, used only by `python scripts/p2p.py dev debug gateway` (PRC-H-11).
+# Build context: repository root. NOT for production or any shared host: it runs the gateway under the delve
+# debugger, and a debugger client gets code execution in the container (no authentication in the protocol).
+# SECURITY: opt-in only; the normal dev stack uses deploy/Dockerfile.gateway. The plan publishes the port on the
+# host's 127.0.0.1 only. Same pinned base images as deploy/Dockerfile.gateway (SLSA, NIST CM-2).
+FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
+# Pinned delve version, passed by p2p.py (DEBUG_DELVE_VERSION); latest stable on 2026-12-12, no OSV advisory then.
+ARG DELVE_VERSION
+# SECURITY: module download is verified by the Go checksum database (go.sum / sumdb, CWE-494).
+RUN test -n "$DELVE_VERSION" && CGO_ENABLED=0 go install "github.com/go-delve/delve/cmd/dlv@${DELVE_VERSION}"
+WORKDIR /src/P2P-AI-Gateways/Go
+COPY P2P-AI-Nodes/Go/ /src/P2P-AI-Nodes/Go/
+COPY P2P-AI-Gateways/Go/ ./
+# Debug build: optimisations and inlining off (-N -l), symbols kept, no -trimpath so source paths map to /src.
+RUN CGO_ENABLED=0 go build -gcflags="all=-N -l" -o /out/gateway ./cmd/gateway
+
+FROM docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+RUN adduser -D -H -u 10001 p2p \
+ && mkdir -p /data /pub && chown 10001:10001 /data /pub && chmod 0700 /data && chmod 0755 /pub
+COPY --from=build /out/gateway /usr/local/bin/gateway
+COPY --from=build /go/bin/dlv /usr/local/bin/dlv
+# SECURITY: non-root, like the normal image.
+USER 10001:10001
+# 2345: delve. Listens on the container's interfaces so the published port works; the compose plan binds the
+# host side to 127.0.0.1 only. One client at a time (--accept-multiclient=false). The gateway starts when
+# the IDE attaches and continues.
+EXPOSE 8080 8090 2345
+ENTRYPOINT ["dlv", "exec", "/usr/local/bin/gateway", "--headless", "--listen=0.0.0.0:2345", "--api-version=2", "--accept-multiclient=false"]

@@ -68,9 +68,13 @@
         },
         {
           "name": "scripts",
-          "comment": "Unit tests of the scripts folder itself, local_ci.py included.",
+          "comment": "Unit tests of the scripts folder itself, local_ci.py included, then the traceability matrix audit (PRC-H-08): --check exits 1 when a cited file, test name or HistoryTest run is missing or has a failing/invalid verdict, so a broken reference fails this check. Read-only, no network.",
           "timeout_min": 15,
-          "steps": [{"run": ["{python}", "-I", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_local_ci.py"], "if_file": "scripts/test_local_ci.py"}]
+          "steps": [
+            {"run": ["{python}", "-I", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_local_ci.py"], "if_file": "scripts/test_local_ci.py"},
+            {"run": ["{python}", "-I", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_audit_traceability.py"], "if_file": "scripts/test_audit_traceability.py"},
+            {"run": ["{python}", "-I", "scripts/audit_traceability.py", "--check"], "if_file": "scripts/audit_traceability.py"}
+          ]
         }
       ]
     },

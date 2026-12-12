@@ -179,6 +179,15 @@
   Re-check at every semgrep bump. Follow-up: the other images still build with Go 1.27.4 (golang:1.27.4 pins in 30+
   Dockerfiles); moving them to 1.27.5 is a separate change.
 
+## 2026-12-12 - Opt-in and bounded destructive chaos modes in load-soak.sh (PRC-E-17)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-250, CWE-400, CWE-20, CWE-78; NIST SC-5, CM-7
+- **Severity:** not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `scripts/load-soak.sh`, `deploy/compose.chaos-disk.yml`
+- **What changed:** daemon restart, disk-full and memory-exhaustion chaos each need `--chaos X` plus an `--allow-*` flag; sizes are bounded; the disk fill targets a size-bounded tmpfs, never the host root; destructive modes refuse a remote daemon, a stack that is not the `compose.load.yml` project, and (daemon) any foreign running container; a refused run runs no `compose down -v`.
+- **Why it is secure now:** explicit double opt-in and a blast radius limited to the throwaway project. Not a compliance claim.
+- **Verification:** `python3 -I scripts/test_load_soak_chaos.py` (11 tests, docker faked, OK). The first version of the test found that the EXIT trap would `down -v` a refused project; fixed with `stack_ok`. Live run not done (PRC-H-09).
+
 ## 2026-12-12 - Import-boundary test for the gateway sub-packages (ADR-051 R-3)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none. CWE-1057 (data access outside the intended layer); NIST AC-6, SC-3

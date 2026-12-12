@@ -16,8 +16,20 @@ lacks; **OWNER** = owner decision. No code was written in this pass; evidence is
 - [ ] PRC-H-04 (PC) IDE checks of IDE ROADMAP I8g: I6a live Open VSX install, I6b webview, I7 side-by-side TandemForge real-model run, X in a real VSCodium (I6, I7 and X are built, PRC-F-12 to PRC-F-14).
 - [ ] PRC-H-05 (BUILD) Tier prompt check: retry the tier once before stopping the climb, and a stronger check than the keyword heuristic (Jidoka "retry or escalate").
 - [ ] PRC-H-06 (BUILD) Enrolment: attest a node's hardware claims (today they are self-reported).
+- [x] PRC-H-07 (BUILD) Traceability matrix: checkable references for the 10 rows with none (R-004, R-022, R-023, R-035, R-052, R-060, R-062, R-064, R-065, R-067), and `scripts/audit_traceability.py` checks a cited test name sits in the cited file. Built 2026-12-12: `docs/REQUIREMENTS_TRACEABILITY.md`, `scripts/audit_traceability.py` (`path::TestName` syntax, run verdict must be pass or partial, so invalid and fail runs are flagged), `scripts/test_audit_traceability.py` 14/14 OK; `python3 -I scripts/audit_traceability.py --out docs/audits/traceability-audit-2026-12-12.md`: 54 rows, 138 references, 0 broken, 0 rows without a reference. Not built: a check that the status symbol agrees with the run (PRC-H-13). R-023 has no implementation (design only), so it cites only the open items and stays 📄 (PRC-H-12).
+- [x] PRC-H-08 (BUILD) Run `scripts/audit_traceability.py --check` from the local CI so a new broken reference fails the run. Built 2026-12-12: `scripts/local-ci.json` (P2P-AI `scripts` check now also runs `test_audit_traceability.py` and `audit_traceability.py --check`), `scripts/test_local_ci.py` (`test_shipped_config_runs_traceability_check`); `python3 -I -m unittest discover -s scripts -p test_local_ci.py` 26/26 OK; `--check` exit 0 on the current matrix, exit 1 on a broken reference (unit test `test_cli_check_and_out_inside_root`).
+- [ ] PRC-H-12 (BUILD) R-023: a gateway-side tool executor (separately sandboxed) does not exist; the matrix row is design only and has no source or test to cite.
+- [ ] PRC-H-13 (BUILD) Audit check that a row's status symbol agrees with its cited run (for example a ✅ row citing only a `partial` run); today only the run verdict is checked.
+- [ ] PRC-H-09 (PC) Live chaos run on the owner's PC: `scripts/load-soak.sh --chaos daemon|disk|memory` with the `--allow-*` flags (dry-run first), archived in HistoryTest; also check `deploy/compose.chaos-disk.yml` with `docker compose config` and that the memory stress really gets node-b OOM-killed (the `head | tr` stress is untested on a real node image).
+- [x] PRC-H-10 (BUILD) G-17: boards on the Develop tab (D25, D26, engine thread); the desktop "My boards" are local only. Built 2026-12-12 in nexus-engine f1ff7a60 (opt-in "Edit boards" on the Plan tab's four boards; claude-ui 479 pass, run bc6d7511). Remaining: PRC-H-15 (PC) screen check of Edit mode on Windows; D26 ADE/IDE app stays design-only (PRC-H-16).
+- [ ] PRC-H-15 (PC) G-17: screen check of the Develop tab Edit boards mode on the owner's PC.
+- [ ] PRC-H-16 (BUILD) G-17 / D26: the ADE/IDE app part of the Develop-tab design (design only today).
+- [x] PRC-H-11 (BUILD) G-08: debug inside the dev stack. Built 2026-12-12: scripts/p2p.py (`dev debug`, `dev exec`), deploy/Dockerfile.debug.gateway, deploy/Dockerfile.debug.node-python, docs/commands/p2p-dev.md, 9 new tests in scripts/test_p2p_runner.py; `python3 -I scripts/test_p2p_runner.py` 77 OK (docker faked, images not built live).
+- [ ] PRC-H-14 (PC) G-08: build and start `dev debug gateway`, attach from the IDE on the PC with the written launch.json, hit a breakpoint; same for `tools-node`.
 
 ## Rows closed (13): remaining work
+
+(Fourth pass, 2026-12-12: NEXT_TODO 110 and NEXUS-NODES-RESTRUCTURE 13 closed; see the end of this page.)
 
 - NEXT_TODO 95 (project/session APIs ... failover) and 101 (file-to-artifact tests ... cross-node recovery): job failover and the fake-node artifact test are built (PRC-E-26); remaining PRC-E-27 (PC), PRC-A-12 (PC), PRC-B-59 (HW).
 - NEXT_TODO 285 (shared result format, skip gate): remaining PRC-A-25 (OWNER), PRC-H-01.
@@ -38,3 +50,11 @@ lacks; **OWNER** = owner decision. No code was written in this pass; evidence is
 - production-readiness Build (CI off, PRC-A-25), Tests (no 24 h soak or two-machine run, PRC-F-03), AuthN/Z (apps not signing in through the account service), Transport (no WAN run with real certificates, PRC-A-12), Inference (sharded path not routed, PRC-G-04).
 - NEXUS-NODES-RESTRUCTURE 13 and G-08: `p2p.py dev up` not built (PRC-G-26, PRC-G-27).
 - G-01 (PRC-G-22, PRC-G-23), G-02 (D6 probe PRC-G-24), G-04 (PRC-G-25), G-17 (editable boards PRC-G-28), G-26 (replay harness PRC-G-29): the goal itself is not delivered.
+
+## Fourth pass (2026-12-12): closed 2, left 5
+
+Evidence: [scripts run](../../HistoryTest/runs/2026-12-12_160443Z_scripts_af72936/RUN.md), [sched-replay run](../../HistoryTest/runs/2026-12-12_160444Z_sched-replay_af72936/RUN.md), [desktop run](../../HistoryTest/runs/2026-12-12_160446Z_desktop_af72936/RUN.md).
+- Closed: NEXT_TODO 110 (per-row audit built, `scripts/audit_traceability.py`; remaining PRC-H-07, PRC-H-08) and NEXUS-NODES-RESTRUCTURE 13 (`p2p.py dev up` built; remaining PRC-G-27).
+- NEXT_TODO 137: closed in the fifth pass; every matrix row now has a reference; remaining PRC-H-12, PRC-H-13.
+- NEXT_TODO 414: chaos modes built but never run live (PRC-H-09).
+- G-08: live run PRC-G-27; debug path PRC-H-11. G-17: PC screen check PRC-G-28b; Develop-tab boards PRC-H-10. G-26: EV-1 built; EV-2 to EV-4 PRC-G-29a to PRC-G-29c.

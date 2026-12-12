@@ -2038,3 +2038,9 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_160104Z_labreplica_5ca5db5,2026-12-12T16:01:04Z,labreplica,5ca5db5,PR 725 (claude/project-thread-iq0mie),cloud container,pass,76,0,5,"Recorded-capture replica unit tests, CLI tests and the existing lab packages"
 2026-12-12_160118Z_labreplica-fuzz_5ca5db5,2026-12-12T16:01:18Z,labreplica-fuzz,5ca5db5,PR 725 (claude/project-thread-iq0mie),cloud container,pass,1,0,0,FuzzLoad for 60 s: any HAR input loads safely or fails cleanly
 2026-12-12_160220Z_labreplica-e2e_5ca5db5,2026-12-12T16:02:20Z,labreplica-e2e,5ca5db5,PR 725 (claude/project-thread-iq0mie),cloud container,pass,12,0,0,Real browser records a live app; the replica serves it with no network
+2026-12-12_160316Z_traceability-chaos_2ac4c7e,2026-12-12T16:03:16Z,traceability-chaos,2ac4c7e,,cloud container,invalid,22,0,0,INVALID (Recorded on uncommitted changes; re-recorded at the commit that adds the code.): audit_traceability and load-soak chaos tests
+2026-12-12_160443Z_scripts_af72936,2026-12-12T16:04:43Z,scripts,af72936,,cloud container,pass,79,0,0,"traceability audit, load-soak chaos (docker faked), p2p runner incl. dev stack"
+2026-12-12_160444Z_sched-replay_af72936,2026-12-12T16:04:44Z,sched-replay,af72936,,cloud container,pass,4,0,0,sched-replay EV-1 + import boundaries
+2026-12-12_160446Z_desktop_af72936,2026-12-12T16:04:46Z,desktop,af72936,,cloud container,pass,,,,desktop app npm test (local boards logic)
+2026-12-12_161019Z_scripts_68a752d,2026-12-12T16:10:19Z,scripts,68a752d,,cloud container,pass,77,0,0,"audit_traceability tests + --check, p2p runner incl. dev debug/exec"
+2026-12-12_161021Z_sched-replay_68a752d,2026-12-12T16:10:21Z,sched-replay,68a752d,,cloud container,pass,6,0,0,sched-replay EV-1..EV-4 + import boundaries

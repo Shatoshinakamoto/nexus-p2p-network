@@ -1,0 +1,11 @@
+id: 2026-12-12_160316Z_traceability-chaos_2ac4c7e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 22
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 0.5
+commit: 2ac4c7e7976e0f1ca411695b0a7c8b89bc2024d5
+machine: cloud

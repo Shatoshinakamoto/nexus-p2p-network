@@ -1,0 +1,14 @@
+error: --out must be inside --root
+..........error: matrix unreadable or too large
+.
+----------------------------------------------------------------------
+Ran 11 tests in 0.023s
+
+OK
+1 rows, 1 references, 1 broken -> /tmp/tmpe_brj7iy/docs/audits/r.md
+1 rows, 1 references, 1 broken -> /tmp/tmpe_brj7iy/docs/audits/r.md
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.351s
+
+OK

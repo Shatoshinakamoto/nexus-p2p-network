@@ -132,6 +132,51 @@
   shows no vulnerabilities in the gosec and gitleaks builds. mcp 1.29.0 and wcmatch 8.5.2 (pinned by semgrep) are
   accepted risk ([SECURITY-LOG](SECURITY-LOG.md)).
 
+## 2026-12-12 - Scheduler replay EV-2 to EV-4 (PRC-G-29a/b/c)
+
+### Added
+- EV-2: `replay.ESSearcher`/`replay.Search` (seeded (1+lambda)-ES, accept only on a held-out tail); `sched-replay search`.
+- EV-3: `internal/sched/costmodel` (least-squares latency model, JSON, held-out error, `Predictor` stub, not wired); `sched-replay costmodel`.
+- EV-4: `Reloads` metric in the replay harness; `internal/sched/evict` (LRU vs Belady vs learned); `sched-replay evict`.
+- Nothing is applied to the live gateway; a measured PC trial is PRC-G-29d.
+
+## 2026-12-12 - Traceability references and local CI gate (PRC-H-07, PRC-H-08)
+
+### Added
+- `scripts/audit_traceability.py`: `path::TestName` references (the test must be in the cited file); `test_audit_traceability.py` now 14 tests.
+- Local CI: the P2P-AI `scripts` check runs `audit_traceability.py --check` (and its tests); `test_local_ci.py` checks the wiring.
+- Matrix: references for R-004, R-022, R-023, R-035, R-052, R-060, R-062, R-064, R-065, R-067 (R-023 has no implementation and stays design only). Audit report regenerated: 54 rows, 138 references, 0 broken.
+
+## 2026-12-12 - `p2p.py dev debug` and `dev exec` (PRC-H-11, G-08)
+
+### Added
+- `dev debug gateway|tools-node --launch-file PATH [--force] [--debug-port N]`: opt-in delve (v1.27.2) / debugpy (1.8.22) variant of one dev service, port on host `127.0.0.1` only, VS Code attach config written without overwriting unless `--force`. `dev exec SERVICE -- ARGV` (no shell). New `deploy/Dockerfile.debug.gateway`, `deploy/Dockerfile.debug.node-python`. Page: [commands/p2p-dev.md](commands/p2p-dev.md). 9 new tests in `DevStackTests`.
+
+## 2026-12-12 - Traceability audit script and destructive chaos modes (PRC-E-25, PRC-E-17)
+
+### Added
+- `scripts/audit_traceability.py` (+ `test_audit_traceability.py`, 11 tests): checks every path, symbol, test and HistoryTest run cited in `docs/REQUIREMENTS_TRACEABILITY.md`; generated report `docs/audits/traceability-audit-2026-12-12.md`. [Command page](commands/audit-traceability.md).
+- `scripts/load-soak.sh --chaos daemon|disk|memory` with `--allow-daemon-restart`, `--allow-disk-fill`, `--allow-memory-stress`, `--chaos-disk-mb`, `--chaos-mem-limit-mb`, `--chaos-stress-mb` and `--dry-run`; `deploy/compose.chaos-disk.yml` (node-b `/data` as a bounded tmpfs); `scripts/test_load_soak_chaos.py` (11 tests, docker faked). [Command page](commands/load-test.md#destructive-chaos-modes).
+
+### Changed
+- `load-soak.sh` cleanup no longer runs `compose down -v` when a destructive-mode safety check refused the run.
+- Matrix: R-002, R-009, R-021 mark removed Python/Rust gateway references as history; audit-log pass 4.
+
+## 2026-12-12 - EV-1 scheduler weight replay harness (PRC-G-29)
+
+### Added
+- `internal/sched/replay` (deterministic offline simulator, strict bounded parsers, EV-2 `Searcher` stub) and `cmd/sched-replay` (`--trace`, `--weights`, `--fleet`, `--baseline`, `--json`). Docs: [feature](features/sched-replay.md), [command](commands/sched-replay.md). No gateway file changed.
+
+## 2026-12-12 - `scripts/p2p.py dev up|down|status` (NX-5, PRC-G-26)
+
+### Added
+- `dev up|down|status` generates a Compose project with one named project-store volume (`p2p-projects`) mounted read-write only into the gateway, tools node and IDE containers; non-root, no privileged, loopback-only port, `--dry-run` prints the plan. Page: [commands/p2p-dev.md](commands/p2p-dev.md). `DevStackTests` in `scripts/test_p2p_runner.py`.
+
+## 2026-12-12 - Desktop: editable "My boards" goal, task and roadmap boards (PRC-G-28, G-17)
+
+### Added
+- `P2P-AI-Desktop/app/src/localBoards.ts`, `src/components/LocalBoards.tsx`, `tests/local-boards.test.ts`: local boards with opt-in edit mode, schema-versioned, size-capped, validated on load; shown under the Task boards panel in `pages/Nodes.tsx`. See [desktop-local-boards](features/desktop-local-boards.md). `npm test` now includes the new test file.
+
 ## 2026-12-12 - `internal/agent` leaf slice: tool-argument checks and helpers (ADR-051 R-3, PRC-F-28d1)
 
 ### Changed

@@ -1,0 +1,22 @@
+# DEBUG variant of the Python node image, used only by `python scripts/p2p.py dev debug tools-node` (PRC-H-11).
+# Build on top of the normal image p2p-ai/node:python (deploy/Dockerfile.node.python); p2p.py builds that first.
+# NOT for production: debugpy gives a connected client code execution in the container (no authentication).
+# SECURITY: opt-in only; the plan publishes the port on the host's 127.0.0.1 only (SC-7).
+ARG NODE_IMAGE=p2p-ai/node:python
+FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS dbg
+# Pinned debugpy version, passed by p2p.py (DEBUG_DEBUGPY_VERSION); latest stable on 2026-12-12, no OSV advisory then.
+ARG DEBUGPY_VERSION
+# TODO(security): lock debugpy with --require-hashes like deploy/requirements/node.txt.
+RUN test -n "$DEBUGPY_VERSION" && pip install --no-cache-dir --only-binary=:all: --target /debug "debugpy==${DEBUGPY_VERSION}"
+
+FROM ${NODE_IMAGE}
+USER 0:0
+COPY --from=dbg /debug /debug
+# The entrypoint execs "python -m p2pnode"; wrap it with debugpy. --listen on all container interfaces so the
+# published port works (host side is 127.0.0.1 only). Execution is not paused: the IDE attaches to a running node.
+RUN sed -i 's|node_cmd="python -m p2pnode"|node_cmd="python -m debugpy --listen 0.0.0.0:5678 -m p2pnode"|' /app/node-native-entrypoint.sh \
+ && grep -q 'debugpy --listen' /app/node-native-entrypoint.sh
+ENV PYTHONPATH=/debug
+EXPOSE 5678
+# SECURITY: back to the unprivileged service user.
+USER 10001:10001
