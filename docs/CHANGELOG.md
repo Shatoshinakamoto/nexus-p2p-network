@@ -1,3 +1,11 @@
+## 2026-12-12 - Gateway conformance: capped-key case follows the new cap estimate
+
+### Fixed
+- `P2P-AI-Gateways/conformance/cases.json`: the capped key's monthly token cap is 12 (was 5). Since the cap estimate
+  counts chat-template tokens (one message = prompt + 4 + 3 + 1), a one-word request is estimated at 9 tokens and a
+  cap of 5 refused it before dispatch, so `quota.first-request` and `usage.own` failed on every machine (PC run on
+  main 5db63ea6). The cases still check one admitted request that overshoots (10 used, 2 left) and a 429 after it.
+
 ## 2026-12-12 - ENW-10 measured: commons skills for small models
 
 ### Added
