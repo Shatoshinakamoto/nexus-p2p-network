@@ -1,6 +1,6 @@
 package gateway
 
-// reject_drain_test.go -- error answers read a small unread request body first (server.go drainRejected; PC finding
+// reject_drain_test.go -- error answers read an unread request body (up to the listener cap) first (server.go drainRejected; PC finding
 // 2026-12-12: on Windows some rejected POSTs ended in a TCP reset instead of the 401/429, because net/http closed the
 // connection with the body unread). With "Expect: 100-continue" (the case that always closed) the connection now
 // stays open: a second request on the same socket gets its answer. A body declared larger than the cap is not read
@@ -62,6 +62,39 @@ func TestRejectedPostKeepsTheConnection(t *testing.T) {
 	}
 }
 
+// A refused body larger than the first 64 KiB bound (a long-context chat) keeps the connection too (PC run at
+// 785f7454: 63/300 resets at 300 KB).
+func TestRejectedLargePostKeepsTheConnection(t *testing.T) {
+	e := setup(t, nil)
+	u, _ := url.Parse(e.srv.URL)
+	for _, size := range []int{66 << 10, 300 << 10, 2 << 20} {
+		c, err := net.DialTimeout("tcp", u.Host, 5*time.Second)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = c.SetDeadline(time.Now().Add(10 * time.Second))
+		br := bufio.NewReader(c)
+		body := `{"model":"m","messages":[{"role":"user","content":"` + strings.Repeat("x", size) + `"}]}`
+		go fmt.Fprintf(c, "POST /api/chat HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer bad-key\r\nContent-Type: application/json\r\n"+
+			"Content-Length: %d\r\n\r\n%s", len(body), body)
+		resp, err := http.ReadResponse(br, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _ = bufio.NewReader(resp.Body).ReadString(0)
+		resp.Body.Close()
+		if resp.StatusCode != 401 || resp.Close {
+			t.Fatalf("%d bytes: status %d, close %v (want 401 and a kept connection)", size, resp.StatusCode, resp.Close)
+		}
+		fmt.Fprint(c, "GET /health HTTP/1.1\r\nHost: x\r\n\r\n")
+		if resp, err = http.ReadResponse(br, nil); err != nil || resp.StatusCode != 200 {
+			t.Fatalf("%d bytes: second request on the same connection: %v", size, err)
+		}
+		resp.Body.Close()
+		c.Close()
+	}
+}
+
 func TestDrainRejectedIsBounded(t *testing.T) {
 	big := strings.NewReader(strings.Repeat("x", 4*rejectDrainBytes))
 	r, _ := http.NewRequest("POST", "http://x/", big)
@@ -89,3 +122,29 @@ type nilWriter struct{}
 func (nilWriter) Header() http.Header         { return http.Header{} }
 func (nilWriter) Write(p []byte) (int, error) { return len(p), nil }
 func (nilWriter) WriteHeader(int)             {}
+
+// With the listener's cap set, a body within it is read whole and one declared above it is not read and the answer
+// closes the connection.
+func TestDrainRejectedFollowsTheListenerCap(t *testing.T) {
+	within := strings.NewReader(strings.Repeat("x", 300<<10))
+	r, _ := http.NewRequest("POST", "http://x/", within)
+	r = withDrainCap(r, 1<<20)
+	drainRejected(nilWriter{}, r, 401)
+	if within.Len() != 0 {
+		t.Fatalf("%d bytes left of a body within the cap", within.Len())
+	}
+	over := strings.NewReader(strings.Repeat("x", 2<<20))
+	r2, _ := http.NewRequest("POST", "http://x/", over)
+	r2 = withDrainCap(r2, 1<<20)
+	h := http.Header{}
+	drainRejected(hdrWriter{h}, r2, 401)
+	if over.Len() != 2<<20 || h.Get("Connection") != "close" {
+		t.Fatalf("a body over the cap: read %d bytes, Connection %q", 2<<20-over.Len(), h.Get("Connection"))
+	}
+}
+
+type hdrWriter struct{ h http.Header }
+
+func (w hdrWriter) Header() http.Header         { return w.h }
+func (w hdrWriter) Write(p []byte) (int, error) { return len(p), nil }
+func (w hdrWriter) WriteHeader(int)             {}
