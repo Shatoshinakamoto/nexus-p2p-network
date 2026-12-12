@@ -41296,6 +41296,11 @@ Runs for per-run approvals, HAR recordings, WhatWeb, REA and Hadolint (B5 part 2
 - [runs/2026-12-12_192807Z_lab-toolbox-scan_b0ab465](HistoryTest/runs/2026-12-12_192807Z_lab-toolbox-scan_b0ab465)
   — Dockerfile pins, the REA lock installed as the image does it with `npm audit` (0), the npm licence review, and
   builds for linux, windows and darwin. **pass**.
+- [runs/2026-12-12_193339Z_merge-check_90f7683](HistoryTest/runs/2026-12-12_193339Z_merge-check_90f7683) —
+  after merging main: the gateway package and the nodes lab packages. **pass** (1731).
+- [runs/2026-12-12_193753Z_trial-merge-720_90f7683](HistoryTest/runs/2026-12-12_193753Z_trial-merge-720_90f7683)
+  — a local trial merge with the ARTEX engine PR 720 (both edit `runLab` and `report.go`; both sides kept): lab,
+  sandbox, labartex, labreplica and labattest. **pass** (125).
 
 The toolbox image itself (`deploy/Dockerfile.sandbox.lab-toolbox-debian13`) has not been built yet: Docker Hub
 rate-limited the cloud container, so the image build and an in-image e2e are PC steps.
