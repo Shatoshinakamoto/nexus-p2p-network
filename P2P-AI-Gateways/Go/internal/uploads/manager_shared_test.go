@@ -334,3 +334,100 @@ func (r *sliceReader) Read(p []byte) (int, error) {
 	r.b = r.b[n:]
 	return n, nil
 }
+
+// TestSharedUploadWriterLeaseRenewsAndLapsesSoon covers the PC-RS-1 finding (2026-12-12): a
+// replica killed mid-part left a 15-minute writer lease, so completion on the other replica
+// answered 409 busy for 15 minutes. Now a live write renews a short lease while it streams
+// (the session stays busy everywhere, CWE-367), and a dead writer's lease lapses within
+// writerLease, after which completion goes ahead (CWE-636).
+func TestSharedUploadWriterLeaseRenewsAndLapsesSoon(t *testing.T) {
+	if writerLease > 2*time.Minute {
+		t.Fatalf("writerLease %v: a dead replica would block completion too long", writerLease)
+	}
+	old := writerRenewEvery
+	writerRenewEvery = 10 * time.Millisecond
+	t.Cleanup(func() { writerRenewEvery = old })
+
+	a, b, _, dir := sharedPair(t)
+	content := textContent(100 << 10) // 2 parts
+	s, err := a.Create(CreateRequest{OwnerID: "k1", Filename: "notes.txt", Size: int64(len(content)), SHA256: digest(content)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	p1, p2 := content[:s.PartSize], content[s.PartSize:]
+	if _, err := b.PutPart("k1", s.ID, 1, bytesReader(p1), digest(p1)); err != nil {
+		t.Fatal(err)
+	}
+
+	// 1. A live, slow write on A: A's renewals push its lease forward (A's clock jumps 10 min
+	// so a renewal is visible in whole seconds), and B, even past the first lease, sees busy.
+	sr := &slowReader{data: append([]byte(nil), p2...), started: make(chan struct{}), release: make(chan struct{})}
+	res := make(chan error, 1)
+	go func() {
+		_, err := a.PutPart("k1", s.ID, 2, sr, digest(p2))
+		res <- err
+	}()
+	<-sr.started
+	jump := time.Now().Add(10 * time.Minute)
+	a.mu.Lock()
+	a.now = func() time.Time { return jump }
+	a.mu.Unlock()
+	renewed := false
+	for i := 0; i < 200 && !renewed; i++ {
+		time.Sleep(10 * time.Millisecond)
+		b.mu.Lock()
+		b.syncReadLocked()
+		for _, exp := range b.sessions[s.ID].Writers {
+			if exp >= jump.Add(writerLease).Unix()-1 {
+				renewed = true
+			}
+		}
+		b.mu.Unlock()
+	}
+	if !renewed {
+		t.Fatal("a streaming write did not renew its lease")
+	}
+	b.mu.Lock()
+	b.now = func() time.Time { return time.Now().Add(writerLease + time.Minute) }
+	b.mu.Unlock()
+	if _, err := b.Complete("k1", s.ID, nil); !errors.Is(err, ErrBusy) {
+		t.Fatalf("complete on B during A's renewed write: %v", err)
+	}
+	close(sr.release)
+	if err := <-res; err != nil {
+		t.Fatalf("A's part write: %v", err)
+	}
+	a.mu.Lock()
+	a.now = time.Now
+	a.mu.Unlock()
+
+	// 2. A writer that died right after taking its lease (no renewals): B answers busy now,
+	// and completes once writerLease has passed, not after 15 minutes.
+	a.mu.Lock()
+	h, err := a.beginWriteLocked()
+	if err != nil {
+		a.mu.Unlock()
+		t.Fatal(err)
+	}
+	a.sessions[s.ID].Writers = map[string]int64{"dead-replica": a.now().Add(writerLease).Unix()}
+	if err := a.saveLocked(); err != nil {
+		t.Fatal(err)
+	}
+	a.endWriteLocked(h)
+	a.mu.Unlock()
+	b.mu.Lock()
+	b.now = time.Now
+	b.mu.Unlock()
+	if _, err := b.Complete("k1", s.ID, nil); !errors.Is(err, ErrBusy) {
+		t.Fatalf("complete on B with a fresh dead lease: %v", err)
+	}
+	b.mu.Lock()
+	b.now = func() time.Time { return time.Now().Add(writerLease + 2*time.Second) }
+	b.mu.Unlock()
+	got, err := b.Complete("k1", s.ID, func(as Assembled) (string, error) {
+		return "f", os.Rename(as.Path, filepath.Join(dir, "final"))
+	})
+	if err != nil || got.State != StateCompleted {
+		t.Fatalf("complete on B after the dead lease lapsed: %+v %v", got, err)
+	}
+}
