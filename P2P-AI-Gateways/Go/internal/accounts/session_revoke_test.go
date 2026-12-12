@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -107,7 +108,8 @@ func TestLoadFeedKeys(t *testing.T) {
 	if err != nil || len(keys) != 2 || keys[0].Aud != "gw-a" || keys[1].Aud != "gw-b" {
 		t.Fatalf("good file: %v %+v", err, keys)
 	}
-	if _, err := LoadFeedKeys(writeFeedFile(t, good, 0o644), "http://accounts.test", adminKey, ""); err == nil {
+	// Windows: mode bits do not change the DACL checkPrivateFile reads (covered by perms_windows_test.go).
+	if _, err := LoadFeedKeys(writeFeedFile(t, good, 0o644), "http://accounts.test", adminKey, ""); err == nil && runtime.GOOS != "windows" {
 		t.Fatal("world-readable feed key file accepted")
 	}
 	for name, body := range map[string]string{

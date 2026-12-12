@@ -1,3 +1,12 @@
+## 2026-12-12 - PC (Windows) local-ci fixes after the runner reset
+
+### Fixed
+- Gateway head driver config check: the group/world-writable binary check now skips Windows (no Unix mode bits,
+  Go reports 0666; the folder ACL protects it, same as `licence_facts.go`). It refused every head driver on Windows.
+- `TestLoadFeedKeys`: the 0644 refusal is a Unix-only expectation (Windows uses the DACL check).
+- Desktop `LocalBoards.tsx`: `Checkbox` `onChange` passes a boolean (`npm run check` failed).
+- `cargo fmt` in `P2P-AI-Desktop/core` (`reach_ops.rs`) and a refreshed `setup-bundle.list`.
+
 ## 2026-12-12 - Fix: rejected POSTs no longer end in a reset on Windows; replica e2e script shares one node key
 
 ### Fixed

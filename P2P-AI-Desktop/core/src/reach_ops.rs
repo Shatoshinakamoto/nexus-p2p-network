@@ -152,9 +152,18 @@ mod tests {
     #[test]
     fn reach_mode_is_checked() {
         // PRC-B-38: the mode is one of three words and mode_off holds only setting names.
-        let st = parse_reach_stats(r#"{"mode":"public","mode_off":["GATEWAY_REACH_SERVE","<b>x</b>","gateway_lower"]}"#).unwrap();
-        assert_eq!((st.mode.as_str(), st.mode_off.clone()), ("public", vec!["GATEWAY_REACH_SERVE".to_string()]));
-        assert_eq!(parse_reach_stats(r#"{"mode":"sometimes"}"#).unwrap().mode, "");
+        let st = parse_reach_stats(
+            r#"{"mode":"public","mode_off":["GATEWAY_REACH_SERVE","<b>x</b>","gateway_lower"]}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            (st.mode.as_str(), st.mode_off.clone()),
+            ("public", vec!["GATEWAY_REACH_SERVE".to_string()])
+        );
+        assert_eq!(
+            parse_reach_stats(r#"{"mode":"sometimes"}"#).unwrap().mode,
+            ""
+        );
         // An older gateway sends neither key.
         let old = parse_reach_stats(r#"{"relay_offer":null,"rendezvous":null}"#).unwrap();
         assert!(old.mode.is_empty() && old.mode_off.is_empty());
