@@ -2046,4 +2046,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_194540Z_enw10-small-model_93958c4,2026-12-12T19:45:40Z,enw10-small-model,93958c4,,cloud container,pass,,,,"ENW-10: Qwen2.5 1.5B and 3B (Q4_K_M) on the native NEXUS runtime, alone vs commons skills, 24 simulated app tasks"
 2026-12-12_201247Z_enw10-small-model_5970811,2026-12-12T20:12:47Z,enw10-small-model,5970811,,cloud container,pass,,,,"ENW-10 hybrid: replay commons skills, model only for steps an app update removed (Qwen2.5 1.5B, 3B)"
 2026-12-12_203512Z_gateway-conformance_030b86c,2026-12-12T20:35:12Z,gateway-conformance,030b86c,,cloud container,pass,10,0,0,Gateway conformance (Go profile) after the capped-key case update
+2026-12-12_203957Z_gateway_af32330,2026-12-12T20:39:57Z,gateway,af32330,,cloud container,pass,22,0,6,Shared uploads short renewed writer lease (PC-RS-1 finding): race run of internal/uploads + whole gateway module
 2026-12-12_204056Z_scripts_50b1e7e,2026-12-12T20:40:56Z,scripts,50b1e7e,,cloud container,pass,87,0,0,p2p.py --no-pull manifests-v2 lookup + smoke unknown-model check
+2026-12-12_204307Z_gateway_ecb0cbf,2026-12-12T20:43:07Z,gateway,ecb0cbf,,user PC (Windows),partial,17,0,,PC pass at ecb0cbfe: rejected POST sizes after the drain fix; PC-RS-1 shared uploads on one host

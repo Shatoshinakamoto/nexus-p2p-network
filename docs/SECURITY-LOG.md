@@ -6,6 +6,23 @@
 - **What changed:** two fixed manifest folders and hosts (constants, never input) are searched; the found relative path reaches the copy container as a separate argument, never through a shell string; all name parts stay allow-listed.
 - **Why it is secure now:** path parts allow-listed (CWE-22), symlinked manifests/blobs refused (CWE-59), argv only (CWE-78), blob digests still checked inside the container (NIST SI-7).
 - **Verification:** `python3 -I scripts/test_p2p_runner.py` 84 OK; HistoryTest run in the follow-up commit.
+## 2026-12-12 — Shared uploads: short renewed writer lease
+- **Type:** hardening (availability)
+- **CVE / CWE / advisory:** none; CWE-367, CWE-636, CWE-770
+- **Severity:** low (a dead replica could hold a finished upload as busy for 15 minutes)
+- **Affected:** P2P-AI-Gateways/Go `internal/uploads/manager.go` (`PutPart`, new `renewWriter`), only with `GATEWAY_UPLOAD_SHARED=on`
+- **What changed:** writer lease 15 min -> 90 s, renewed every 30 s while the part body streams; a renewal only extends a lease that still exists (an abort or sweep is never undone); the renewer stops before the write takes the lock again.
+- **Why it is secure now:** a live write still makes the session busy on every replica (no abort, purge or completion under it, CWE-367); a dead writer frees the session within 90 s. Opening the session early never lets bad data through: the finishing write re-checks its lease under the shared lock and Complete verifies every part and the whole-file SHA-256 (NIST SI-7).
+- **Verification:** `TestSharedUploadWriterLeaseRenewsAndLapsesSoon` (fails with the old 15-minute lease); [HistoryTest/runs/2026-12-12_203957Z_gateway_af32330](../HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md). Finding from the PC pass ([record](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md)); re-check with PC-RS-1a.
+
+## 2026-12-12 — Accepted risk: refused bodies above the body cap may reset on Windows
+- **Type:** accepted risk
+- **CVE / CWE / advisory:** none; CWE-400, CWE-770
+- **Severity:** low (the client loses the 413 text, not data; the request was refused either way)
+- **Affected:** P2P-AI-Gateways/Go `server.go` (`drainRejected`)
+- **What changed:** nothing; documented after the PC check at ecb0cbfe: 0 resets from 2 B to 3.9 MiB, 298/300 dropped connections at 4.1 MiB (over the default 4 MiB `GATEWAY_MAX_BODY_BYTES`).
+- **Why it is accepted:** reading an over-cap body to the end would let any client make the gateway read unbounded data (CWE-400). The answer carries `Connection: close`; Windows drops unread received data with a reset. Clients should check the size before sending, or send `Expect: 100-continue`, which gets the refusal before the body.
+- **Verification:** [HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md).
 
 ## 2026-12-12 — Refused-body drain bound raised to the listener's body cap
 - **Type:** hardening (availability)

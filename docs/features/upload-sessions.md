@@ -289,9 +289,13 @@ sequenceDiagram
 ```
 
 Reads check the version (one small Redis read) and reload only when another replica changed the index. A part write
-records a writer lease in the session (15 min) and a completion records a completion lease (30 min), so another
-replica treats the session as busy (no abort, purge, sweep or second completion) until the work ends or the lease
-expires (a replica died mid-write). Start-up orphan cleanup runs under the lock and leaves another replica's assembly
+records a writer lease in the session (90 s, renewed every 30 s while the body streams) and a completion records a
+completion lease (30 min), so another replica treats the session as busy (no abort, purge, sweep or second completion)
+until the work ends or the lease expires (a replica died mid-write). Until 2026-12-12 the writer lease was a single
+15-minute lease, so a replica killed mid-part blocked completion on the others for 15 minutes (PC-RS-1, completed at
+903 s); now a dead writer frees the session within 90 s. A renewal only extends a lease that still exists, and the
+finishing write re-checks its lease under the lock, so a lapsed lease never stores a part into a completed or aborted
+session. Test: `TestSharedUploadWriterLeaseRenewsAndLapsesSoon`. Start-up orphan cleanup runs under the lock and leaves another replica's assembly
 file and part temp files alone.
 
 **How it is secure.**
@@ -333,5 +337,8 @@ A replica refusing to start with `shared upload storage`: it could not take the 
 sessions busy and expire, completion lease keeps the assembly file, fail closed, lost lock never replaces the index)
 and `internal/gateway/shared_files_test.go` (two replicas: upload parts alternating, complete on one, download and
 delete on the other, owner checks, concurrent uploads on both lose nothing, Redis lock renew/lost/release, config):
-[run](../../HistoryTest/runs/2026-12-12_132714Z_gateway_3ec0670/RUN.md) (81 passed, race detector), [whole module](../../HistoryTest/runs/2026-12-12_132751Z_gateway_3ec0670/RUN.md). A run on a real
-shared NFS volume with two hosts is PC-RS-1 on the PC list.
+[run](../../HistoryTest/runs/2026-12-12_132714Z_gateway_3ec0670/RUN.md) (81 passed, race detector), [whole module](../../HistoryTest/runs/2026-12-12_132751Z_gateway_3ec0670/RUN.md). Writer lease renewal:
+[run](../../HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md). PC-RS-1 on the owner's PC (one host, two
+containers, Docker volume, Redis 7.4 over TLS + ACL): 17/17,
+[record](../../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md). A run on a real shared NFS/SMB volume with
+two hosts is PC-RS-1a on the PC list.

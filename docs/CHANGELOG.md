@@ -14,6 +14,14 @@
   counts chat-template tokens (one message = prompt + 4 + 3 + 1), a one-word request is estimated at 9 tokens and a
   cap of 5 refused it before dispatch, so `quota.first-request` and `usage.own` failed on every machine (PC run on
   main 5db63ea6). The cases still check one admitted request that overshoots (10 used, 2 left) and a 429 after it.
+## 2026-12-12 - Fix: a replica killed mid-part no longer blocks upload completion for 15 minutes
+
+### Fixed
+- Shared uploads (`GATEWAY_UPLOAD_SHARED`): a part write held one 15-minute writer lease, so after a replica died mid-part the other replicas answered 409 busy on completion for 15 minutes (PC-RS-1, completed at 903 s). The lease is now 90 s and the writing replica renews it every 30 s while the body streams; a dead writer's lease lapses within 90 s. Test `TestSharedUploadWriterLeaseRenewsAndLapsesSoon`; [run](../HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md).
+
+### Changed
+- PC-RS-1 ticked for one host (17/17, [record](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md)); the two-host NFS/SMB run is PC-RS-1a.
+- Documented: a refused POST declared larger than `GATEWAY_MAX_BODY_BYTES` is not read, so Windows clients may see a reset instead of the 413 (PC: 298/300 at 4.1 MiB; 0 resets up to 3.9 MiB).
 
 ## 2026-12-12 - ENW-10 measured: commons skills for small models
 
