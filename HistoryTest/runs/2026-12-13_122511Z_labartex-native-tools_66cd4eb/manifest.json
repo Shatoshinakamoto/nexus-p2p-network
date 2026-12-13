@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "388b52629adea834aab2a2003cdc658a90046dfb0c1e914952744de3ac9f7ad9",
+   "size": 1991
+  },
+  "command.txt": {
+   "sha256": "aa292a12b8b4b7580f91facee8f9bee91de1a136ed020e405c8cdbc36c09022e",
+   "size": 155
+  },
+  "environment.md": {
+   "sha256": "d913a3f4561b58ea0f7e33f5d01ace570e46424b2cae8b70be1e7d96f8fe3b89",
+   "size": 211
+  },
+  "logs/go-vet.log": {
+   "sha256": "47018c8c66fbe5e135d2f3bf53334b3adbfa61eb598e7228db9f8ce2256b5acc",
+   "size": 11
+  },
+  "logs/output.log": {
+   "sha256": "d12926d3999039c2d9e9c79a5cddd63ff9955f7c298a1ae623e9a4f75fa6e971",
+   "size": 292
+  },
+  "results/summary.txt": {
+   "sha256": "614a1f2f84830ec8836abe3a78ebe18c90f7373c1eee27a48e652c675cba40f3",
+   "size": 264
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a1b0e87b5a870b4e54f9f1ee672f2b5904707fd45c68d3d69b45c613f2b55907",
+  "run_id": "2026-12-13_084615Z_labartex_f2b96ed"
+ },
+ "run": {
+  "area": "labartex-native-tools",
+  "branch_or_pr": "720",
+  "collected_utc": "",
+  "commit": "66cd4ebb3bdff263c5047d6bc113f8105ef22fb1",
+  "count_unit": "packages",
+  "date_utc": "2026-12-13T12:25:11Z",
+  "dirty": true,
+  "duration_s": 0.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_122511Z_labartex-native-tools_66cd4eb",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "offline-security-lab thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX offline-lab native tool-calling (opt-in, off by default)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

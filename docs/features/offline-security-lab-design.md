@@ -510,6 +510,40 @@ gateway→node→lab e2e with its canaries. Nothing in that list is claimed work
 Until then the `artex` engine is **not claimed fully verified** and stays off by default
 (`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must opt it in).
 
+### 8.3.4 Native tool-calling for agent engines (opt-in, off by default)
+
+The lab inference broker (`internal/node/lab_broker*.go`) was built deliberately **chat-only**: it read
+`message.content` from the model and dropped any `message.tool_calls`. That is the right default for the native
+tree-scanner engine, which only needs chat triage. But a tool-calling agent model (e.g. gpt-oss:20b) returns its
+plan as `tool_calls` with empty `content`, so ARTEX received empty answers through the bridge — the real cause of
+the earlier zero-finding agent runs, a broker limitation rather than a hard model limit.
+
+*Native tool-calling* carries model tool declarations and tool calls through the broker and the in-container
+`labartex` OpenAI bridge, so an agent engine gets the function-call channel it drives through. The widening is
+narrow and gated:
+
+- **Off by default, enabled in two places.** The node/broker reads `lab_infer_tools` (from
+  `P2P_NODE_LAB_INFER_TOOLS`, which the entrypoint rejects without a lab inference socket); the runner reads
+  `P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS` (rejected on an image that does not carry the `artex` engine). Both come
+  from the single compose var `P2P_LAB_ARTEX_NATIVE_TOOLS` (default `0`). The flag is a runner/node capability,
+  **never a lab job field**, so a caller cannot request it; it is surfaced in the lab `info` advert as
+  `artex_native_tools` and carried in the runner-signed attestation, so the gateway records whether a given lab
+  ran with native tools on.
+- **The broker never executes a tool.** It relays the model's structured tool-call output between ARTEX and
+  Ollama as opaque JSON; no tool is parsed, dispatched or run by the broker or the bridge. ARTEX itself runs its
+  agent tools inside the sealed, no-network container exactly as before.
+- **Bounded (CWE-400/CWE-20).** ≤64 tool declarations, ≤128 KiB of tool JSON, ≤32 tool calls per reply, tool
+  names ≤128 bytes; over-long conversations are trimmed (leading system + first task turn kept, recent tail
+  kept) rather than rejected, so a long agent run does not stall. When native tools are off, the broker's strict
+  two-key message guard is unchanged and a `tools` field is an `unknown_field` error.
+- **Graceful fallback.** If native tools are on but the broker refuses the `tools` field (HTTP 400), the bridge
+  falls back to the existing prompted tool-call path, so a mismatch degrades rather than fails.
+
+This widens a deliberate safety guard, so it is logged as an accepted, reviewed change (SECURITY-LOG 2026-12-13
+"native tool-calling on the chat-only inference broker"; NIST CM-7, CM-3). A **fair live run** (gpt-oss:20b in the
+container producing a real finding) is the remaining PC step; until its HistoryTest evidence exists the feature is
+not claimed to make ARTEX find anything, and `artex` stays off by default.
+
 ### 8.4 Model privacy
 
 The target's code and responses reach the model node through the broker or the agent loop. On a private network that

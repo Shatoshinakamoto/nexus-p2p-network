@@ -141,6 +141,13 @@ type Config struct {
 	LabInferSocket string `json:"lab_infer_socket"`
 	// LabInferModel is the local model the broker answers with (required with lab_infer_socket).
 	LabInferModel string `json:"lab_infer_model"`
+	// LabInferTools, off by default, lets the broker carry native tool-calling for a tool-using lab
+	// engine (ARTEX): the request may offer bounded tool definitions and the answer may carry the
+	// model's tool_calls. SECURITY: the broker only RELAYS these as data to/from the node's own model
+	// server; it never executes a tool, opens no new socket, and keeps all size/count bounds (ADR-063
+	// §8.3; CWE-20, CWE-770). When false the broker is strictly chat-only (a "tools" field is refused).
+	// Meaningful only with lab_infer_socket set.
+	LabInferTools bool `json:"lab_infer_tools"`
 	// SandboxAddr is the loopback TCP address of a p2psandbox runner on the same computer, for a node
 	// that runs natively on Windows next to a Windows runner (ADR-036: the Windows runner listens on
 	// TCP, default 127.0.0.1:7400). Only 127.0.0.1:<1024-65535>; cannot be combined with
@@ -558,6 +565,10 @@ func ParseConfig(data []byte) (Config, error) {
 		if !labModelRe.MatchString(c.LabInferModel) || strings.Contains(c.LabInferModel, "//") {
 			return c, cfgErr("lab_infer_model must be a model name (letters, digits, . _ : / -, at most 128)")
 		}
+	} else if c.LabInferTools {
+		// Tools only make sense with a broker; refuse a dangling flag so the setting is never silently
+		// ignored (fail-closed configuration, CWE-665).
+		return c, cfgErr("lab_infer_tools needs lab_infer_socket (and lab_infer_model)")
 	}
 	if c.SandboxSocket != "" {
 		// SECURITY: an absolute path the operator chose; a Unix socket path is at most ~108 bytes.

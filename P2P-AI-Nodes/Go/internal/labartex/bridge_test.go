@@ -20,10 +20,13 @@ import (
 // canned answer. It also enforces the real broker's allow-list so a test fails if the bridge forwards
 // a bad field.
 type fakeBroker struct {
-	sock    string
-	lastReq brokerRequest
-	answer  string
-	srv     *http.Server
+	sock       string
+	lastReq    brokerRequest
+	lastRaw    map[string]any // the full decoded request (for native-path assertions)
+	answer     string
+	srv        *http.Server
+	allowTools bool  // when false, a "tools" field is refused 400 (mimics lab_infer_tools off)
+	toolCalls  []any // when set and tools are allowed, returned as the answer's tool_calls
 }
 
 func newFakeBroker(t *testing.T, answer string) *fakeBroker {
@@ -43,15 +46,23 @@ func newFakeBroker(t *testing.T, answer string) *fakeBroker {
 			http.Error(w, "bad", http.StatusBadRequest)
 			return
 		}
-		for k := range raw { // the real broker refuses any key but these two
+		for k := range raw { // the real broker's allow-list
+			if k == "tools" && fb.allowTools {
+				continue
+			}
 			if k != "messages" && k != "max_tokens" {
 				http.Error(w, "unknown field "+k, http.StatusBadRequest)
 				return
 			}
 		}
+		fb.lastRaw = raw
 		_ = json.Unmarshal(body, &fb.lastReq)
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{"content": fb.answer})
+		resp := map[string]any{"content": fb.answer}
+		if fb.allowTools && len(fb.toolCalls) > 0 {
+			resp["tool_calls"] = fb.toolCalls
+		}
+		_ = json.NewEncoder(w).Encode(resp)
 	})
 	fb.srv = &http.Server{Handler: mux}
 	go func() { _ = fb.srv.Serve(ln) }()
@@ -433,5 +444,87 @@ func TestCapMessagesShortUnchanged(t *testing.T) {
 	msgs := []brokerMessage{{Role: "system", Content: "s"}, {Role: "user", Content: "u"}}
 	if got := capMessages(msgs); len(got) != 2 || got[1].Content != "u" {
 		t.Fatalf("short conversation was altered: %+v", got)
+	}
+}
+
+// TestNativeToolCallForwardedAndReturned: with NativeTools on and a tools-capable broker, the bridge
+// forwards tools natively and maps the model's native tool_calls back to an OpenAI tool_calls answer.
+func TestNativeToolCallForwardedAndReturned(t *testing.T) {
+	fb := newFakeBroker(t, "")
+	fb.allowTools = true
+	fb.toolCalls = []any{map[string]any{"function": map[string]any{"name": "Shell", "arguments": map[string]any{"cmd": "ls"}}}}
+	b := fb.bridge(t, "")
+	b.NativeTools = true
+	h := b.Handler()
+	body := `{"messages":[{"role":"user","content":"scan"}],` +
+		`"tools":[{"type":"function","function":{"name":"Shell","description":"run","parameters":{"type":"object"}}}],` +
+		`"max_tokens":32}`
+	rr := post(h, "", body)
+	if rr.Code != 200 {
+		t.Fatalf("native call: %d %s", rr.Code, rr.Body)
+	}
+	// The broker must have received native tools + messages (not the prompted text instruction).
+	if _, ok := fb.lastRaw["tools"]; !ok {
+		t.Fatalf("broker did not receive native tools: %v", fb.lastRaw)
+	}
+	var out struct {
+		Choices []struct {
+			Message struct {
+				ToolCalls []openAIToolCall `json:"tool_calls"`
+			} `json:"message"`
+			FinishReason string `json:"finish_reason"`
+		} `json:"choices"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if len(out.Choices) != 1 || out.Choices[0].FinishReason != "tool_calls" ||
+		len(out.Choices[0].Message.ToolCalls) != 1 || out.Choices[0].Message.ToolCalls[0].Function.Name != "Shell" {
+		t.Fatalf("native tool_calls not returned to ARTEX: %s", rr.Body)
+	}
+	if out.Choices[0].Message.ToolCalls[0].Function.Arguments == "" {
+		t.Fatal("tool-call arguments lost")
+	}
+}
+
+// TestNativeFallsBackToPromptedWhenBrokerRefuses: if the broker has tools disabled (400 on a tools
+// field), a NativeTools bridge falls back to the prompted path for that call rather than failing.
+func TestNativeFallsBackToPromptedWhenBrokerRefuses(t *testing.T) {
+	fb := newFakeBroker(t, `{"tool": "Shell", "arguments": {"cmd": "ls"}}`) // prompted JSON answer
+	fb.allowTools = false                                                  // broker refuses a tools field
+	b := fb.bridge(t, "")
+	b.NativeTools = true
+	h := b.Handler()
+	body := `{"messages":[{"role":"user","content":"scan"}],` +
+		`"tools":[{"type":"function","function":{"name":"Shell","description":"run","parameters":{}}}],"max_tokens":16}`
+	rr := post(h, "", body)
+	if rr.Code != 200 {
+		t.Fatalf("fallback call: %d %s", rr.Code, rr.Body)
+	}
+	// The prompted path parsed the JSON tool call out of the plain answer.
+	if !strings.Contains(rr.Body.String(), `"tool_calls"`) || !strings.Contains(rr.Body.String(), "Shell") {
+		t.Fatalf("prompted fallback did not produce a tool call: %s", rr.Body)
+	}
+	// The broker must NOT still hold a tools key from a (rejected) native attempt as its last accepted
+	// request: the accepted request is the prompted one, which carries no tools field.
+	if _, ok := fb.lastRaw["tools"]; ok {
+		t.Fatalf("prompted fallback still sent tools: %v", fb.lastRaw)
+	}
+}
+
+// TestNativeOffUsesPrompted: with NativeTools off, tools still go through the prompted path (the broker
+// never sees a tools field), preserving the default behaviour.
+func TestNativeOffUsesPrompted(t *testing.T) {
+	fb := newFakeBroker(t, "no tool needed")
+	b := fb.bridge(t, "") // NativeTools stays false
+	h := b.Handler()
+	body := `{"messages":[{"role":"user","content":"hi"}],` +
+		`"tools":[{"type":"function","function":{"name":"Shell"}}],"max_tokens":16}`
+	rr := post(h, "", body)
+	if rr.Code != 200 {
+		t.Fatalf("prompted call: %d %s", rr.Code, rr.Body)
+	}
+	if _, ok := fb.lastRaw["tools"]; ok {
+		t.Fatal("NativeTools off must not send a tools field to the broker")
 	}
 }

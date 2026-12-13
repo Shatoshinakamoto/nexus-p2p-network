@@ -500,7 +500,7 @@ fi
 # SECURITY: opt-in (NIST CM-7), Go node only, fail closed otherwise. The socket path is checked
 # against an allow-list pattern before it is written into node.json (CWE-73, no JSON injection), and
 # the model tag against its own pattern (the Go config re-checks both and forbids "//"; CWE-20).
-lab_infer_socket_line="" lab_infer_model_line=""
+lab_infer_socket_line="" lab_infer_model_line="" lab_infer_tools_line=""
 if [ -n "${P2P_NODE_LAB_INFER_SOCKET:-}" ]; then
     [ "$lang" = "go" ] || die "P2P_NODE_LAB_INFER_SOCKET is supported by the Go node only (P2P_NODE_LANG=go)"
     check P2P_NODE_LAB_INFER_SOCKET "$P2P_NODE_LAB_INFER_SOCKET" '/[A-Za-z0-9._/-]{1,99}'
@@ -508,6 +508,16 @@ if [ -n "${P2P_NODE_LAB_INFER_SOCKET:-}" ]; then
     check P2P_NODE_LAB_INFER_MODEL "$P2P_NODE_LAB_INFER_MODEL" '[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}'
     lab_infer_socket_line="  \"lab_infer_socket\": \"$P2P_NODE_LAB_INFER_SOCKET\","
     lab_infer_model_line="  \"lab_infer_model\": \"$P2P_NODE_LAB_INFER_MODEL\","
+    # SECURITY: opt-in (NIST CM-7), fail closed. Native tool-calling widens the chat-only broker so
+    # an agent engine can exchange model tool calls; off unless an operator sets it to 1, and the
+    # Go config rejects it without a socket (CWE-20). The broker still never executes a tool.
+    case "${P2P_NODE_LAB_INFER_TOOLS:-0}" in
+        0) : ;;
+        1) lab_infer_tools_line="  \"lab_infer_tools\": true," ;;
+        *) die "P2P_NODE_LAB_INFER_TOOLS must be 0 or 1" ;;
+    esac
+elif [ -n "${P2P_NODE_LAB_INFER_TOOLS:-}" ]; then
+    die "P2P_NODE_LAB_INFER_TOOLS needs P2P_NODE_LAB_INFER_SOCKET"
 fi
 
 # ---- Workspace tools (Go node only, off unless an operator names a Node.js binary).
@@ -658,6 +668,7 @@ umask 077
     if [ -n "$compose_line" ]; then printf '%s\n' "$compose_line"; fi
     if [ -n "$lab_infer_socket_line" ]; then printf '%s\n' "$lab_infer_socket_line"; fi
     if [ -n "$lab_infer_model_line" ]; then printf '%s\n' "$lab_infer_model_line"; fi
+    if [ -n "$lab_infer_tools_line" ]; then printf '%s\n' "$lab_infer_tools_line"; fi
     if [ -n "$mcp_line" ]; then printf '%s\n' "$mcp_line"; fi
     if [ -n "$st_line" ]; then printf '%s\n' "$st_line"; fi
     printf '  "serve_master": %s,\n' "$serve_master"

@@ -73,11 +73,21 @@ type Bridge struct {
 	brokerModel  string // reported as the model name in responses; cosmetic only
 	token        string // required bearer token, or "" to accept any Authorization
 	client       *http.Client
+	// NativeTools, when true, forwards ARTEX's tool definitions and tool-call history to the broker in
+	// the model server's NATIVE tool-calling shape and returns the model's tool_calls verbatim, instead
+	// of the prompted-JSON protocol. It is set by the runner (P2P_LAB_ARTEX_NATIVE_TOOLS) and needs a
+	// broker started with lab_infer_tools; if the broker has tools disabled it answers 400 and the
+	// bridge falls back to the prompted path for that call, so a mismatch never hard-fails.
+	NativeTools bool
 	// gate serializes broker calls to one in flight (the broker answers one at a time); waiting is
 	// bounded by queued (CWE-400). ARTEX's concurrent agent calls queue here instead of being rejected.
 	gate   chan struct{}
 	queued atomic.Int64
 }
+
+// nativeMaxTools caps how many tool definitions the bridge forwards natively, mirroring the broker's
+// own ceiling so a normal request is not rejected (CWE-770). A larger set falls back to prompted.
+const nativeMaxTools = 64
 
 // New builds a Bridge.
 //
@@ -273,6 +283,26 @@ func (b *Bridge) handleChat(w http.ResponseWriter, r *http.Request) {
 	case <-r.Context().Done():
 		writeErr(w, http.StatusServiceUnavailable, "request cancelled while queued for the broker")
 		return
+	}
+
+	// Native tool-calling path (broker started with lab_infer_tools): forward ARTEX's tools and the
+	// tool-call history to the broker in the model server's native shape and return the model's
+	// tool_calls verbatim. If the broker has tools disabled it answers 400, and we fall back to the
+	// prompted path below for this call, so a broker/bridge flag mismatch never hard-fails.
+	if b.NativeTools && len(req.Tools) > 0 {
+		if body, berr := nativeBrokerBody(req, maxTok); berr == nil {
+			reply, cerr := b.callBrokerRaw(r.Context(), body)
+			if cerr == nil {
+				b.writeNative(w, reply)
+				return
+			}
+			var he brokerHTTPError
+			if !errors.As(cerr, &he) || he.status != http.StatusBadRequest {
+				writeErr(w, http.StatusBadGateway, "broker call failed: "+cerr.Error())
+				return
+			}
+			// broker refused tools (400): fall through to the prompted path for this call.
+		}
 	}
 
 	content, err := b.callBroker(r.Context(), brokerRequest{Messages: bmsgs, MaxTokens: maxTok})
@@ -595,36 +625,243 @@ func compactArgs(raw json.RawMessage) string {
 	return buf.String()
 }
 
-// callBroker posts the request to the broker over its Unix socket and returns the answer content.
+// brokerReply is the broker's answer: assistant text plus any native tool calls (present only on the
+// native path when the model called a tool). ToolCalls are kept raw and re-shaped for ARTEX by the
+// caller; they are DATA, never executed here.
+type brokerReply struct {
+	Content   string            `json:"content"`
+	ToolCalls []json.RawMessage `json:"tool_calls"`
+}
+
+// brokerHTTPError carries a non-200 broker status so the native path can tell "tools refused" (400)
+// from a real upstream failure and fall back to the prompted path only in the former case.
+type brokerHTTPError struct{ status int }
+
+func (e brokerHTTPError) Error() string { return fmt.Sprintf("broker status %d", e.status) }
+
+// callBrokerRaw posts an already-marshalled body to the broker over its pinned Unix socket and decodes
+// {content, tool_calls}. SECURITY: the transport dials only the broker socket (CWE-918); the response
+// is size-bounded (CWE-400).
+func (b *Bridge) callBrokerRaw(ctx context.Context, body []byte) (brokerReply, error) {
+	// The host in the URL is ignored by the pinned Unix-socket transport.
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "http://lab/v1/lab/chat", bytes.NewReader(body))
+	if err != nil {
+		return brokerReply{}, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := b.client.Do(req)
+	if err != nil {
+		return brokerReply{}, errors.New("broker unreachable")
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return brokerReply{}, brokerHTTPError{status: resp.StatusCode}
+	}
+	var out brokerReply
+	if err := json.NewDecoder(io.LimitReader(resp.Body, answerLimit+1024)).Decode(&out); err != nil {
+		return brokerReply{}, errors.New("broker answer invalid")
+	}
+	if len(out.Content) > answerLimit {
+		out.Content = out.Content[:answerLimit]
+	}
+	if len(out.ToolCalls) > brokerMaxMessages { // a sane bound; the broker already caps at 32
+		out.ToolCalls = out.ToolCalls[:brokerMaxMessages]
+	}
+	return out, nil
+}
+
+// callBroker posts a chat-only request and returns the answer content (prompted path).
 func (b *Bridge) callBroker(ctx context.Context, br brokerRequest) (string, error) {
 	body, err := json.Marshal(br)
 	if err != nil {
 		return "", err
 	}
-	// The host in the URL is ignored by the pinned Unix-socket transport.
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "http://lab/v1/lab/chat", bytes.NewReader(body))
-	if err != nil {
-		return "", err
+	rep, err := b.callBrokerRaw(ctx, body)
+	return rep.Content, err
+}
+
+// ---- native tool-calling translation (OpenAI <-> the broker's model-native shape) ----
+
+// nativeBrokerBody builds the broker request for the native tool-calling path: messages and tool
+// definitions in the model server's own shape, plus max_tokens. SECURITY: bounded to the broker's own
+// limits here (message count via capNativeMessages, content length, tool count) so a normal request is
+// not rejected, and only these keys are sent (CWE-20, CWE-400, CWE-770).
+func nativeBrokerBody(req openAIRequest, maxTok int) ([]byte, error) {
+	msgs := capNativeMessages(openAIMsgsToNative(req.Messages))
+	body := map[string]any{"messages": msgs, "max_tokens": maxTok}
+	if tools := openAIToolsToNative(req.Tools); len(tools) > 0 {
+		body["tools"] = tools
 	}
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := b.client.Do(req)
-	if err != nil {
-		return "", errors.New("broker unreachable")
+	return json.Marshal(body)
+}
+
+// openAIToolsToNative maps OpenAI function-tool definitions to the model-native shape
+// ({type:"function", function:{name, description, parameters}}); capped at nativeMaxTools (CWE-770).
+func openAIToolsToNative(tools []openAITool) []map[string]any {
+	out := make([]map[string]any, 0, len(tools))
+	for _, t := range tools {
+		if t.Function.Name == "" {
+			continue
+		}
+		fn := map[string]any{"name": t.Function.Name}
+		if t.Function.Description != "" {
+			fn["description"] = t.Function.Description
+		}
+		if len(t.Function.Parameters) > 0 && json.Valid(t.Function.Parameters) {
+			fn["parameters"] = t.Function.Parameters
+		}
+		out = append(out, map[string]any{"type": "function", "function": fn})
+		if len(out) >= nativeMaxTools {
+			break
+		}
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("broker status %d", resp.StatusCode)
+	return out
+}
+
+// openAIMsgsToNative maps OpenAI chat messages to the broker's native message shape, preserving the
+// tool-call history a tool-using agent needs: an assistant turn keeps its tool_calls (arguments parsed
+// from the OpenAI JSON-string into an object), and a tool-result turn becomes role:"tool" with the
+// tool name. SECURITY: content is flattened to text and capped to the broker ceiling (CWE-400); only
+// whitelisted keys are emitted and roles are coerced to the broker's allow-list (CWE-20).
+func openAIMsgsToNative(msgs []openAIMessage) []map[string]any {
+	out := make([]map[string]any, 0, len(msgs))
+	for _, m := range msgs {
+		content := flattenContent(m.Content)
+		if len(content) > brokerMaxContent {
+			content = content[:brokerMaxContent]
+		}
+		switch m.Role {
+		case "tool", "function":
+			nm := map[string]any{"role": "tool", "content": content}
+			name := m.Name
+			if name == "" {
+				name = m.ToolCallID
+			}
+			if name != "" {
+				if len(name) > 128 {
+					name = name[:128]
+				}
+				nm["tool_name"] = name
+			}
+			out = append(out, nm)
+		case "assistant":
+			nm := map[string]any{"role": "assistant", "content": content}
+			if len(m.ToolCalls) > 0 {
+				calls := make([]map[string]any, 0, len(m.ToolCalls))
+				for _, tc := range m.ToolCalls {
+					if tc.Function.Name == "" {
+						continue
+					}
+					var args any = map[string]any{}
+					if s := strings.TrimSpace(tc.Function.Arguments); s != "" && json.Valid([]byte(s)) {
+						_ = json.Unmarshal([]byte(s), &args)
+					}
+					calls = append(calls, map[string]any{"function": map[string]any{"name": tc.Function.Name, "arguments": args}})
+					if len(calls) >= brokerMaxMessages {
+						break
+					}
+				}
+				if len(calls) > 0 {
+					nm["tool_calls"] = calls
+				}
+			}
+			out = append(out, nm)
+		case "system", "developer":
+			out = append(out, map[string]any{"role": "system", "content": content})
+		default: // user and anything unexpected: carry as user context
+			out = append(out, map[string]any{"role": "user", "content": content})
+		}
 	}
-	var out struct {
-		Content string `json:"content"`
+	return out
+}
+
+// capNativeMessages bounds the native message slice to the broker's ceiling, keeping the head (leading
+// system turns + the first task turn) and the recent tail — the same middle-drop as capMessages, so a
+// long agent conversation keeps its task context (CWE-770).
+func capNativeMessages(msgs []map[string]any) []map[string]any {
+	if len(msgs) <= brokerMaxMessages {
+		return msgs
 	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, answerLimit+1024)).Decode(&out); err != nil {
-		return "", errors.New("broker answer invalid")
+	head := 0
+	for head < len(msgs) {
+		if r, _ := msgs[head]["role"].(string); r != "system" {
+			break
+		}
+		head++
 	}
-	if len(out.Content) > answerLimit {
-		out.Content = out.Content[:answerLimit]
+	if head < len(msgs) {
+		head++ // keep the first non-system turn: the task
 	}
-	return out.Content, nil
+	if head > brokerMaxMessages/2 {
+		head = brokerMaxMessages / 2
+	}
+	tailN := brokerMaxMessages - head
+	out := make([]map[string]any, 0, brokerMaxMessages)
+	out = append(out, msgs[:head]...)
+	out = append(out, msgs[len(msgs)-tailN:]...)
+	return out
+}
+
+// nativeToolCallsToOpenAI maps the model server's native tool calls ({function:{name, arguments:
+// object}}) back to OpenAI tool_calls ({id, type:"function", function:{name, arguments:"<json>"}}) so
+// ARTEX's agent loop advances. SECURITY: each call is data; arguments are compacted and size-bounded
+// (CWE-400); malformed or nameless entries are skipped (CWE-20).
+func nativeToolCallsToOpenAI(raw []json.RawMessage) []openAIToolCall {
+	out := make([]openAIToolCall, 0, len(raw))
+	for _, r := range raw {
+		var c struct {
+			Function struct {
+				Name      string          `json:"name"`
+				Arguments json.RawMessage `json:"arguments"`
+			} `json:"function"`
+		}
+		if json.Unmarshal(r, &c) != nil || c.Function.Name == "" {
+			continue
+		}
+		out = append(out, openAIToolCall{
+			ID:   "call_" + randID(),
+			Type: "function",
+			Function: struct {
+				Name      string `json:"name"`
+				Arguments string `json:"arguments"`
+			}{Name: c.Function.Name, Arguments: compactArgs(c.Function.Arguments)},
+		})
+	}
+	return out
+}
+
+// writeNative returns the broker's native answer to ARTEX as an OpenAI chat completion: the model's
+// tool_calls (re-shaped) when it called a tool, else plain content.
+func (b *Bridge) writeNative(w http.ResponseWriter, reply brokerReply) {
+	if tcs := nativeToolCallsToOpenAI(reply.ToolCalls); len(tcs) > 0 {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"id":      "labchat-" + randID(),
+			"object":  "chat.completion",
+			"created": time.Now().Unix(),
+			"model":   b.brokerModel,
+			"choices": []map[string]any{{
+				"index": 0,
+				"message": map[string]any{
+					"role":       "assistant",
+					"content":    nil,
+					"tool_calls": tcs,
+				},
+				"finish_reason": "tool_calls",
+			}},
+		})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"id":      "labchat-" + randID(),
+		"object":  "chat.completion",
+		"created": time.Now().Unix(),
+		"model":   b.brokerModel,
+		"choices": []map[string]any{{
+			"index":         0,
+			"message":       map[string]any{"role": "assistant", "content": reply.Content},
+			"finish_reason": "stop",
+		}},
+	})
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {

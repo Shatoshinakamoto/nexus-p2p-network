@@ -1,3 +1,39 @@
+## 2026-12-13 — Offline lab: native tool-calling on the chat-only inference broker (opt-in, off by default)
+- **Type:** hardening (narrow, gated capability widening)
+- **CVE / CWE / advisory:** none (CWE-20 input validation, CWE-74/CWE-502 injection/deserialization,
+  CWE-400 resource exhaustion, CWE-269 privilege considered)
+- **Severity:** n/a (opt-in, off by default; sealed no-network container; broker never executes a tool)
+- **Affected:** `P2P-AI-Nodes/Go/internal/node/lab_broker.go`, `.../lab_broker_unix.go`, `.../config.go`,
+  `.../internal/labartex/bridge.go`, `.../cmd/p2plab-artex/main.go`, `.../cmd/p2psandbox/main.go`,
+  `.../internal/sandbox/lab.go`, `deploy/node-native-entrypoint.sh`, `deploy/volunteer/compose.lab.yml`
+- **What changed:** the lab inference broker was deliberately chat-only (it read `message.content` and dropped
+  any model `tool_calls`), which starved tool-calling agent models (e.g. gpt-oss:20b) of the function-call
+  channel ARTEX drives through, yielding empty answers. A new opt-in path carries model tool declarations and
+  tool calls through the broker and the in-container `labartex` OpenAI bridge. It is **off by default**, enabled
+  only when an operator sets `P2P_NODE_LAB_INFER_TOOLS=1` (node/broker) **and**
+  `P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS=1` (runner), both wired to one compose var `P2P_LAB_ARTEX_NATIVE_TOOLS`
+  (default `0`). The runner setting is rejected on an image that does not carry the artex engine; the node
+  setting is rejected without a lab inference socket (fail closed). The widened payload is bounded: ≤64 tool
+  declarations, ≤128 KiB of tool JSON, ≤32 tool calls per reply, tool names ≤128 bytes, conversation trimmed
+  (head+tail) not rejected. Tool-call objects are relayed as opaque JSON — **the broker never parses, executes
+  or dispatches a tool**; it only passes the model's structured output between ARTEX and Ollama. When native
+  tools are off the broker's strict 2-key message guard is unchanged and a `tools` field is an `unknown_field`
+  error. The flag is a runner/node capability only — **never a lab job field**, so a caller cannot request it —
+  and it is surfaced in the lab `info` advert and the runner-signed attestation (`artex_native_tools`) so the
+  gateway records whether a given lab ran with it.
+- **Why it is secure now:** the capability is additive and gated three ways (compose default off, per-component
+  env, artex-image + socket preconditions), bounded against resource exhaustion (CWE-400), and never turns the
+  broker into a tool executor — the sandbox's no-network netns, egress canaries, Landlock confinement and
+  runner-signed attestation (ADR-063 §8.3) are all unchanged. Widening the broker is itself documented as an
+  accepted, reviewed change rather than a silent relaxation (NIST CM-7, CM-3).
+- **Verification:** `go test ./internal/node ./internal/labartex ./internal/sandbox ./internal/lab`,
+  `go vet ./...`, `go build ./...`, `bash -n deploy/node-native-entrypoint.sh`, compose YAML load — all pass.
+  New unit tests: `TestLabBrokerToolsDisabledByDefault`, `TestLabBrokerToolsEnabled`, `TestLabInferConfig`
+  (dangling-flag rejection), `TestNativeToolCallForwardedAndReturned`,
+  `TestNativeFallsBackToPromptedWhenBrokerRefuses`, `TestNativeOffUsesPrompted`. HistoryTest run folder:
+  recorded with this change (see docs/features/offline-security-lab.md test-evidence). A live fair-model run
+  (gpt-oss:20b in the container) is pending on the owner's PC.
+
 ## 2026-12-13 — Offline lab ARTEX engine: read-widening of the target source for dropped agents
 - **Type:** hardening (narrow, gated permission widening) + fix
 - **CVE / CWE / advisory:** none (CWE-732 incorrect permission assignment, CWE-59 link following, CWE-250/CWE-269

@@ -213,6 +213,15 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	// Native tool-calling: when the runner sets P2P_LAB_ARTEX_NATIVE_TOOLS=1 (and the lab node's broker
+	// was started with lab_infer_tools), the bridge forwards ARTEX's tools to the model natively instead
+	// of the prompted-JSON protocol — capable models (e.g. gpt-oss:20b) emit native tool calls that the
+	// prompted path cannot read. If the broker has tools disabled the bridge falls back per call, so the
+	// flag is safe to set. SECURITY: tool defs/calls are relayed as data; nothing is executed here.
+	if os.Getenv("P2P_LAB_ARTEX_NATIVE_TOOLS") == "1" {
+		bridge.NativeTools = true
+		log.Printf("p2plab-artex: native tool-calling enabled (broker must have lab_infer_tools on)")
+	}
 	addrCh := make(chan string, 1)
 	go func() { _ = bridge.ListenAndServe(procCtx, 0, addrCh) }()
 	bridgeAddr := <-addrCh

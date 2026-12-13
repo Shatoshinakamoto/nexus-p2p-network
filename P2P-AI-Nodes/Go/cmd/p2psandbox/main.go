@@ -514,6 +514,25 @@ func setupLab(native, allowNet bool, kind string, runner *sandbox.Runner) (*sand
 	} else if strings.TrimSpace(os.Getenv("P2P_SANDBOX_LAB_ARTEX_MODE")) != "" {
 		return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_MODE is set but this image does not carry the artex engine (add it to P2P_SANDBOX_LAB_ENGINES)"}
 	}
+	// SECURITY (ADR-063 §8.3.4, CWE-20): native tool-calling widens the deliberately chat-only
+	// inference broker so an agent engine (ARTEX) can receive and emit model tool calls. It is
+	// opt-in, off by default, meaningful only for an artex-carrying image, and the broker still
+	// never executes a tool — it only relays the model's structured output. Rejected when set on
+	// an image without the artex engine, so the setting cannot silently widen a non-agent lab.
+	artexNativeTools := false
+	if v := strings.TrimSpace(os.Getenv("P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS")); v != "" {
+		switch v {
+		case "1", "true":
+			if !carriesArtex {
+				return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS is set but this image does not carry the artex engine (add it to P2P_SANDBOX_LAB_ENGINES)"}
+			}
+			artexNativeTools = true
+		case "0", "false":
+			artexNativeTools = false
+		default:
+			return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS must be 1 or 0"}
+		}
+	}
 	infer := os.Getenv("P2P_SANDBOX_LAB_INFER_SOCKET")
 	if infer != "" && (!strings.HasPrefix(infer, "/") || len(infer) > 100) {
 		return nil, cfgError{"P2P_SANDBOX_LAB_INFER_SOCKET must be an absolute path of at most 100 bytes"}
@@ -532,7 +551,7 @@ func setupLab(native, allowNet bool, kind string, runner *sandbox.Runner) (*sand
 	if !imageDigestRe.MatchString(digest) {
 		digest = ""
 	}
-	l := &sandbox.Lab{Key: key, Engines: engines, ArtexMode: artexMode, InferSocket: infer, CanaryPorts: ports, ImageDigest: digest,
+	l := &sandbox.Lab{Key: key, Engines: engines, ArtexMode: artexMode, ArtexNativeTools: artexNativeTools, InferSocket: infer, CanaryPorts: ports, ImageDigest: digest,
 		Profile: sandbox.LabProfile(map[string]any{"backend": "container", "network": "none", "confinement": runner.Confinement(),
 			"landlock_abi": runner.ConfineABI, "sessions": false, "max_wall_s": runner.Limits.MaxWallS, "infer": infer != ""})}
 	if r := l.Check(); !r.OK {

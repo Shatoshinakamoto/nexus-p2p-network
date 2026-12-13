@@ -104,6 +104,10 @@ type Lab struct {
 	// ArtexMode is the run mode for the "artex" engine on this runner (one of LabArtexModes), set
 	// only when Engines carries "artex". Reported in info and attested; never chosen by a job.
 	ArtexMode string
+	// ArtexNativeTools turns on native tool-calling for the "artex" engine: the in-lab bridge forwards
+	// ARTEX's tools to the (bounded) broker natively instead of the prompted-JSON protocol. A runner
+	// setting, never a job field; reported in info and attested.
+	ArtexNativeTools bool
 	// InferSocket is the path of the node's chat-only model broker inside the container, or "".
 	InferSocket string
 	// CanaryPorts are host-loopback ports that must be closed before a lab starts.
@@ -222,6 +226,9 @@ func (l *Lab) Info() map[string]any {
 	if l.ArtexMode != "" {
 		info["artex_mode"] = l.ArtexMode
 	}
+	if l.ArtexNativeTools {
+		info["artex_native_tools"] = true
+	}
 	return info
 }
 
@@ -285,6 +292,13 @@ func (s *Server) runLab(job *Job, run func() (*Evidence, error)) (*Evidence, map
 		job.Env["P2P_LAB_ARTEX_MODE"] = l.ArtexMode
 	} else {
 		delete(job.Env, "P2P_LAB_ARTEX_MODE")
+	}
+	// Native tool-calling for the artex engine is a runner setting too (never a job field): it only
+	// turns on the native tool path in the in-lab bridge, which still talks only to the bounded broker.
+	if job.Lab.Engine == "artex" && l.ArtexNativeTools {
+		job.Env["P2P_LAB_ARTEX_NATIVE_TOOLS"] = "1"
+	} else {
+		delete(job.Env, "P2P_LAB_ARTEX_NATIVE_TOOLS")
 	}
 	if l.InferSocket != "" {
 		job.Env["P2P_LAB_INFER_SOCKET"] = l.InferSocket

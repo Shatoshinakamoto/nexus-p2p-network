@@ -1,3 +1,27 @@
+## 2026-12-13 - Offline security lab: native tool-calling for agent engines (opt-in, off by default)
+
+The lab inference broker was deliberately chat-only and dropped any model `tool_calls`, which starved
+tool-calling agent models (e.g. gpt-oss:20b) of the function-call channel ARTEX drives through — the root cause
+of the earlier empty-answer runs, not a hard model limit. This adds an opt-in native tool-calling path, bounded
+and off by default, so a fair agent-model test is possible.
+
+### Added
+- **Native tool-calling through the lab broker and bridge.** When enabled, the node's chat-only Unix-socket
+  broker and the in-container `labartex` OpenAI bridge carry model tool declarations and tool calls, so an agent
+  engine (ARTEX) can use function calls. Off unless `P2P_NODE_LAB_INFER_TOOLS=1` (node) **and**
+  `P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS=1` (runner), both from one compose var `P2P_LAB_ARTEX_NATIVE_TOOLS`
+  (default `0`). New node config key `lab_infer_tools`; new lab capability/attestation field
+  `artex_native_tools`; new env `P2P_LAB_ARTEX_NATIVE_TOOLS` on `cmd/p2plab-artex`. The broker **never executes
+  a tool** — it relays the model's structured output only. Bounded: ≤64 tool decls, ≤128 KiB tool JSON, ≤32
+  tool calls/reply; conversation trimmed (head+tail) not rejected. Rejected on a non-artex image or without a
+  lab inference socket (fail closed). [`internal/node/lab_broker*.go`, `config.go`, `internal/labartex/bridge.go`,
+  `cmd/p2plab-artex/main.go`, `cmd/p2psandbox/main.go`, `internal/sandbox/lab.go`, `deploy/node-native-entrypoint.sh`,
+  `deploy/volunteer/compose.lab.yml`]
+
+### Security
+- See SECURITY-LOG 2026-12-13 "native tool-calling on the chat-only inference broker" — gated, bounded,
+  non-executing widening (NIST CM-7, CM-3; CWE-20/74/400 considered).
+
 ## 2026-12-13 - Offline security lab: ARTEX report honesty + a container-path e2e gate
 
 After the fourth container run proved the full path works but the local 7B/14B models could not drive ARTEX to a
