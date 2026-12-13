@@ -34,7 +34,7 @@ profiles `offline-lab` + `offline-lab-artex`). Bring the stack up first, then ru
 | `--ca-cert` | PEM file | `$GATEWAY_CA_CERT` or off | CA bundle to verify the gateway's https certificate (self-signed loopback stack) | Verification stays **on**; this adds a trusted CA, it never disables checking |
 | `--out` | folder | off | Writes `report.zip` + `response.json` there (for a HistoryTest run folder) | Only written after the key-leak check passes |
 | `--require-finding` | none | off | Also fail unless ARTEX recorded ≥ 1 finding | Model-dependent — a small local model can report nothing (see the feature page limitations); leave off for a path-only check |
-| `--allow-incomplete` | none | off | Accept a **partial** run (ARTEX started and assessed the target but hit the time budget) as a pass | A run where ARTEX **never started** still FAILS even with this on (fail-closed, CWE-754) |
+| `--allow-incomplete` | none | off | Accept a **partial** run (ARTEX hit the budget but **did record ≥1 finding**) as a pass | A partial with **0 findings assessed nothing** and still FAILS even with this on; a run where ARTEX never started also still FAILS (fail-closed, CWE-754) |
 
 ## What it does
 
@@ -50,8 +50,8 @@ profiles `offline-lab` + `offline-lab-artex`). Bring the stack up first, then ru
    the driver writes the three files even when it fails (fail-closed), so the script reads the report's `model_note`
    and the lab `status`:
    - **complete** — ARTEX finished and the target was assessed → PASS.
-   - **partial** — ARTEX started and assessed the target but ran out of the budget → PASS only with `--allow-incomplete`,
-     otherwise FAIL with a hint to raise `--wall-s`.
+   - **partial** — ARTEX ran out of the budget. Only a pass if it **recorded ≥1 finding** (so it really did assess
+     the target) **and** `--allow-incomplete` is set; a partial with **0 findings** assessed nothing and FAILS.
    - **not_started** — ARTEX never started / assessed nothing (server would not come up, login failed, workspace
      unreadable), or the lab `status` was `failed` → **always FAIL**, even though the archive looks complete.
 

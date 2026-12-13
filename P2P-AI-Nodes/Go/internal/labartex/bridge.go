@@ -325,9 +325,6 @@ func toBrokerMessages(in []openAIMessage) ([]brokerMessage, error) {
 	if len(in) == 0 {
 		return nil, errors.New("messages is required and must be non-empty")
 	}
-	if len(in) > brokerMaxMessages {
-		return nil, fmt.Errorf("too many messages (max %d)", brokerMaxMessages)
-	}
 	out := make([]brokerMessage, 0, len(in))
 	for _, m := range in {
 		role := coerceRole(m.Role)
@@ -337,7 +334,12 @@ func toBrokerMessages(in []openAIMessage) ([]brokerMessage, error) {
 		}
 		out = append(out, brokerMessage{Role: role, Content: content})
 	}
-	return out, nil
+	// SECURITY (CWE-770): bound the message count to the broker's ceiling. A long ARTEX agent
+	// conversation routinely exceeds it; rejecting the call (the old behaviour) failed the whole task,
+	// so we TRIM instead — capMessages keeps the task context (the leading system/task turns) and the
+	// most recent turns. PC e2e fault: once ARTEX's history passed 64 messages every call was rejected
+	// with "too many messages", so the planner's later steps never reached the model.
+	return capMessages(out), nil
 }
 
 // renderContent turns one OpenAI message — including a prior assistant turn that carried tool_calls,
@@ -419,16 +421,39 @@ func toolInstruction(tools []openAITool) string {
 	return s
 }
 
-// capMessages keeps msgs within the broker's message ceiling, preserving the leading system
-// instruction (index 0) and the most recent turns. SECURITY: bounds the broker's work (CWE-770).
+// capMessages keeps msgs within the broker's message ceiling by dropping the MIDDLE of the
+// conversation, never the head or the tail. The head is the persistent context ARTEX needs for the
+// whole run — its system prompt(s), the bridge's injected tool instruction, and the first turn that
+// states the task — and the tail is the most recent turns. SECURITY: bounds the broker's work
+// (CWE-770).
+//
+// PC e2e fault: the old version kept ONLY msgs[0] plus the newest turns, so on a long agent
+// conversation ARTEX's system prompt and task statement (after index 0, or index 0 itself once the
+// tool instruction was prepended) were dropped, the planner lost the task, and the run looped without
+// scanning anything (0 findings, 0 files). Keeping a proper head fixes that.
 func capMessages(msgs []brokerMessage) []brokerMessage {
 	if len(msgs) <= brokerMaxMessages {
 		return msgs
 	}
+	// Head: all leading consecutive system messages (persistent instructions + the injected tool
+	// instruction), plus the first non-system turn (the task statement).
+	head := 0
+	for head < len(msgs) && msgs[head].Role == "system" {
+		head++
+	}
+	if head < len(msgs) {
+		head++ // also keep the first non-system turn: the task
+	}
+	// Never let the head crowd out recent turns: cap it to half the ceiling so at least half the
+	// budget is always the most recent exchange.
+	if head > brokerMaxMessages/2 {
+		head = brokerMaxMessages / 2
+	}
+	tailN := brokerMaxMessages - head // head+tailN == brokerMaxMessages < len(msgs): no overlap
 	out := make([]brokerMessage, 0, brokerMaxMessages)
-	out = append(out, msgs[0])                     // the injected system instruction
-	tail := msgs[len(msgs)-(brokerMaxMessages-1):] // the most recent turns
-	return append(out, tail...)
+	out = append(out, msgs[:head]...)              // the task context
+	out = append(out, msgs[len(msgs)-tailN:]...)    // the most recent turns
+	return out
 }
 
 // coerceRole maps any OpenAI role to one the broker accepts. tool/function results and the

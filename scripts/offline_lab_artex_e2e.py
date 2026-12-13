@@ -284,13 +284,22 @@ def main() -> int:
         #  - partial -> the target WAS assessed but the run hit the budget; a real but incomplete result.
         #    Fail by default (not a clean pass); accept only with --allow-incomplete.
         #  - complete -> pass.
+        nfind = summary.get("findings", 0)
         if outcome == "not_started":
             failures.append(f"ARTEX did not start / assessed nothing -- the run is not a pass "
                             f"(lab status={status or 'unknown'}; note: {note!r})")
-        elif outcome == "partial" and not args.allow_incomplete:
-            failures.append(f"ARTEX started but did not finish within the budget (partial result); "
-                            f"re-run with a larger --wall-s, or pass --allow-incomplete to accept a "
-                            f"partial (note: {note!r})")
+        elif outcome == "partial":
+            # A "partial" is only meaningful if ARTEX actually assessed something: a budget-hit run with
+            # ZERO findings assessed nothing (e.g. 0 files scanned), so it is NOT an acceptable partial
+            # even with --allow-incomplete (CWE-754, no false pass). Only a partial WITH findings can be
+            # accepted, and only when --allow-incomplete is set.
+            if nfind == 0:
+                failures.append(f"ARTEX ran but assessed nothing (partial, 0 findings) -- not a pass; "
+                                f"the target was not actually reviewed (note: {note!r})")
+            elif not args.allow_incomplete:
+                failures.append(f"ARTEX found {nfind} finding(s) but did not finish within the budget "
+                                f"(partial); re-run with a larger --wall-s, or pass --allow-incomplete "
+                                f"to accept a partial with findings (note: {note!r})")
         if args.require_finding and summary.get("findings", 0) == 0:
             failures.append("no findings recorded (model-dependent; --require-finding was set)")
     elif not failures:

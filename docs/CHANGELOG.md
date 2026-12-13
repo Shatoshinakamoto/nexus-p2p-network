@@ -1,3 +1,24 @@
+## 2026-12-13 - Offline security lab: ARTEX bridge keeps the task context (from the third PC e2e)
+
+The third container run proved the whole path works on the unmodified branch — ARTEX starts, the isolation
+self-test, egress canaries and signed attestation all pass, and the report returns before the time limit. But every
+run came back with 0 findings / 0 files scanned: the planner lost the task. Two bridge bugs, now fixed:
+
+### Fixed
+- **Long ARTEX conversations were rejected, not trimmed.** `internal/labartex/bridge.go` `toBrokerMessages` returned
+  HTTP 400 ("too many messages") once ARTEX's history passed the broker's 64-message ceiling, failing the whole
+  task. It now trims to the ceiling (the broker's hard limit is unchanged).
+- **Trimming dropped the task.** `capMessages` kept only message index 0 plus the newest turns, so ARTEX's system
+  prompt and the task statement were dropped on a long conversation and the planner looped without scanning
+  anything. It now keeps a proper **head** (the leading system messages + the first task turn) **and** the recent
+  **tail**, dropping only the middle. New unit tests pin both behaviours.
+- **e2e verdict tightened.** A budget-hit "partial" with **0 findings** assessed nothing, so it no longer passes even
+  with `--allow-incomplete`; only a partial that recorded ≥1 finding can be accepted. [`scripts/offline_lab_artex_e2e.py`]
+
+Still open after these fixes: with the local 7B/14B models on the PC the planner stalls before scanning (model /
+tool-calling-depth limit, not the container path). If a rerun still finds nothing, the remaining choice is a stronger
+model vs. a gate that verifies only the container path — an owner decision, not a code fix.
+
 ## 2026-12-13 - Offline security lab: ARTEX engine runs end-to-end (from the second PC e2e)
 
 The second full gateway→node→lab-runner container run got ARTEX to start — the runner accepted container-root, the

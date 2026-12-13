@@ -373,3 +373,65 @@ func TestBrokerGateShedsLoadWhenFull(t *testing.T) {
 		t.Fatalf("queued counter leaked on the 429 path: got %d, want %d", got, maxQueuedCalls)
 	}
 }
+
+// TestLongConversationTrimmedNotRejected checks the PC e2e fix: an ARTEX conversation longer than the
+// broker's 64-message ceiling must be TRIMMED and still answered, not rejected (which failed the whole
+// task). The leading system prompt and the task turn must survive, and the broker must get <= 64.
+func TestLongConversationTrimmedNotRejected(t *testing.T) {
+	fb := newFakeBroker(t, "ok")
+	h := fb.bridge(t, "").Handler()
+	var sb strings.Builder
+	sb.WriteString(`{"messages":[`)
+	sb.WriteString(`{"role":"system","content":"SYSTEM_PROMPT"},`)
+	sb.WriteString(`{"role":"user","content":"TASK_STATEMENT"}`)
+	for i := 0; i < 200; i++ { // far past brokerMaxMessages
+		sb.WriteString(`,{"role":"assistant","content":"step"},{"role":"user","content":"more"}`)
+	}
+	sb.WriteString(`],"max_tokens":16}`)
+	rr := post(h, "", sb.String())
+	if rr.Code != 200 {
+		t.Fatalf("long conversation must be trimmed and answered, got %d: %s", rr.Code, rr.Body.String())
+	}
+	if n := len(fb.lastReq.Messages); n == 0 || n > brokerMaxMessages {
+		t.Fatalf("broker got %d messages, want 1..%d", n, brokerMaxMessages)
+	}
+	// The task context (head) must survive the trim.
+	if fb.lastReq.Messages[0].Content != "SYSTEM_PROMPT" {
+		t.Fatalf("system prompt was dropped by the trim: %+v", fb.lastReq.Messages[0])
+	}
+	if fb.lastReq.Messages[1].Content != "TASK_STATEMENT" {
+		t.Fatalf("task statement was dropped by the trim: %+v", fb.lastReq.Messages[1])
+	}
+}
+
+// TestCapMessagesKeepsHeadAndTail pins capMessages: it drops the MIDDLE, keeping the leading system
+// run plus the first task turn (head) and the most recent turns (tail), and never exceeds the ceiling.
+func TestCapMessagesKeepsHeadAndTail(t *testing.T) {
+	msgs := []brokerMessage{
+		{Role: "system", Content: "sysA"},
+		{Role: "system", Content: "sysB"},
+		{Role: "user", Content: "TASK"},
+	}
+	for i := 0; i < brokerMaxMessages*2; i++ {
+		msgs = append(msgs, brokerMessage{Role: "assistant", Content: "mid"})
+	}
+	msgs = append(msgs, brokerMessage{Role: "user", Content: "NEWEST"})
+	got := capMessages(msgs)
+	if len(got) != brokerMaxMessages {
+		t.Fatalf("capped length = %d, want %d", len(got), brokerMaxMessages)
+	}
+	if got[0].Content != "sysA" || got[1].Content != "sysB" || got[2].Content != "TASK" {
+		t.Fatalf("head not preserved: %+v", got[:3])
+	}
+	if got[len(got)-1].Content != "NEWEST" {
+		t.Fatalf("newest turn not preserved: %+v", got[len(got)-1])
+	}
+}
+
+// TestCapMessagesShortUnchanged: a conversation within the ceiling is returned as-is.
+func TestCapMessagesShortUnchanged(t *testing.T) {
+	msgs := []brokerMessage{{Role: "system", Content: "s"}, {Role: "user", Content: "u"}}
+	if got := capMessages(msgs); len(got) != 2 || got[1].Content != "u" {
+		t.Fatalf("short conversation was altered: %+v", got)
+	}
+}
