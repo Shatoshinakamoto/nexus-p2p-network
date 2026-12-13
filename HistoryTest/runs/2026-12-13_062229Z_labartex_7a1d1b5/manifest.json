@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "55886189cff59f513d145d80c80c40069e2355edf663caf682d95223f0e177c5",
+   "size": 1592
+  },
+  "command.txt": {
+   "sha256": "56c7402892bb293bb197ebbbe7d8c894ecea55e34e003331daeb2970e5b01b87",
+   "size": 236
+  },
+  "environment.md": {
+   "sha256": "564b34464dac72ed3192732db690ad09cc043288a1e5504790a0e516f0d94055",
+   "size": 281
+  },
+  "logs/output.log": {
+   "sha256": "591bd3f49d2cc3bb34ce101c13f9fde64f8beb18044aa6d6b090667ea3aa0e58",
+   "size": 263
+  },
+  "logs/sticky-bit.patch": {
+   "sha256": "7cb401aa982af3bd3c808d19c7913aefdf358e1f67342a6f6985326ababe8cd3",
+   "size": 521
+  },
+  "results/summary.txt": {
+   "sha256": "05522130520409cb02ed289f5ff9c2e5543795ec69b180bbf89597621a57e28d",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a74875a5206d760b4c375d9e48a921083fbfa9fd53935c4d1c53bb8719788780",
+  "run_id": "2026-12-13_062033Z_labartex_7a1d1b5"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7a1d1b5bec87ffa0817694ce812a164da7df7c8e",
+  "count_unit": "",
+  "date_utc": "2026-12-13T06:22:29Z",
+  "dirty": false,
+  "duration_s": 606.2,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_062229Z_labartex_7a1d1b5",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX full container e2e with a local one-line sticky-bit fix, static, 600 s",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

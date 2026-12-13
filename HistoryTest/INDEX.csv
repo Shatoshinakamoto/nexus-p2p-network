@@ -2076,3 +2076,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_203757Z_labartex_7db2e65,2026-12-12T20:37:57Z,labartex,7db2e65,,cloud container,pass,3,0,0,labartex
 2026-12-12_204056Z_scripts_50b1e7e,2026-12-12T20:40:56Z,scripts,50b1e7e,,cloud container,pass,87,0,0,p2p.py --no-pull manifests-v2 lookup + smoke unknown-model check
 2026-12-13_061342Z_labartex_9e44104,2026-12-13T06:13:42Z,labartex,9e44104,,cloud container,pass,3,0,0,labartex
+2026-12-13_061626Z_labartex_7a1d1b5,2026-12-13T06:16:26Z,labartex,7a1d1b5,,user PC (Windows),pass,,,,ARTEX lab image rebuild for the second full container e2e
+2026-12-13_062033Z_labartex_7a1d1b5,2026-12-13T06:20:33Z,labartex,7a1d1b5,,user PC (Windows),pass,,,,"ARTEX full container e2e after the fixes, static, 600 s"
+2026-12-13_062229Z_labartex_7a1d1b5,2026-12-13T06:22:29Z,labartex,7a1d1b5,,user PC (Windows),fail,,,,"ARTEX full container e2e with a local one-line sticky-bit fix, static, 600 s"
+2026-12-13_063501Z_labartex_7a1d1b5,2026-12-13T06:35:01Z,labartex,7a1d1b5,,user PC (Windows),pass,,,,"ARTEX full container e2e with two local fixes (sticky bit, wall budget), static, 600 s"
+2026-12-13_064446Z_labartex_7a1d1b5,2026-12-13T06:44:46Z,labartex,7a1d1b5,,user PC (Windows),fail,,,,ARTEX full container e2e at 7a1d1b5b: overall result and container logs

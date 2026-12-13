@@ -1,0 +1,13 @@
+diff --git a/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go b/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
+index abaa59aa1..f66f573c4 100644
+--- a/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
++++ b/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
+@@ -119,7 +119,7 @@ func run() error {
+ 				return fmt.Errorf("make %s traversable: %w", d, err)
+ 			}
+ 		}
+-		if err := os.Chmod(tmpDir, 0o1777); err != nil {
++		if err := os.Chmod(tmpDir, 0o777|os.ModeSticky); err != nil {
+ 			return fmt.Errorf("make %s traversable: %w", tmpDir, err)
+ 		}
+ 	}

@@ -1,0 +1,21 @@
+{"time":"2026-12-13T06:33:53.671321765Z","level":"INFO","msg":"master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master"}
+{"time":"2026-12-13T06:33:53.671380075Z","level":"INFO","msg":"p2p-gateway listening on 0.0.0.0:8080"}
+{"time":"2026-12-13T06:33:53.676408107Z","level":"INFO","msg":"node attachment listening on [::]:8090 (gateway_id=lab-e2e-gw gateway_public_key_hex=2146a77d810b04bdec48d3b6d73ab99bc002d5b36f16ba7a84c804729dd0f44f)"}
+{"time":"2026-12-13T06:33:53.682622809Z","level":"INFO","msg":"tls certificate loaded (subject=\"gateway\" not_after=2027-12-13T06:19:51Z)"}
+{"time":"2026-12-13T06:33:55.29354311Z","level":"INFO","msg":"node attach: peer e2a58166465badfb216380fc255fff76167422e6 authenticated from [REDACTED:private-ip]"}
+{"time":"2026-12-13T06:33:55.747990961Z","level":"INFO","msg":"node attach: peer e2a58166465badfb216380fc255fff76167422e6 routed as lab-e2e-e2a581 (cluster edge)"}
+{"time":"2026-12-13T06:33:55.748136423Z","level":"INFO","msg":"workspace sync: keep-list of 0 copy(ies) sent to peer e2a58166465badfb216380fc255fff76167422e6"}
+{"time":"2026-12-13T06:33:55.780672Z","level":"INFO","msg":"node attach: peer 05bfdb68abb0beb81d7e0a93cfe5ac25921ed6d8 authenticated from [REDACTED:private-ip]"}
+{"time":"2026-12-13T06:33:55.794855475Z","level":"INFO","msg":"run probe: peer lab-e2e-e2a581 passed; toolchains unconfirmed 0 of 1, tools unconfirmed 0, os confirmed true"}
+{"time":"2026-12-13T06:33:56.223729465Z","level":"INFO","msg":"node attach: peer 05bfdb68abb0beb81d7e0a93cfe5ac25921ed6d8 routed as lab-e2e-lab-05bfdb (cluster edge)"}
+{"time":"2026-12-13T06:33:56.223797774Z","level":"INFO","msg":"workspace sync: keep-list of 0 copy(ies) sent to peer 05bfdb68abb0beb81d7e0a93cfe5ac25921ed6d8"}
+{"time":"2026-12-13T06:33:56.227907317Z","level":"INFO","msg":"run probe: peer lab-e2e-lab-05bfdb failed (refused); toolchains unconfirmed 0 of 0, tools unconfirmed 0, os confirmed false"}
+{"time":"2026-12-13T06:34:15.491090706Z","level":"INFO","msg":"node attach: peer 05bfdb68abb0beb81d7e0a93cfe5ac25921ed6d8 (lab-e2e-lab-05bfdb) closed its held heartbeat; out of routing until it heartbeats again"}
+{"time":"2026-12-13T06:34:15.838133939Z","level":"INFO","msg":"node attach: peer 05bfdb68abb0beb81d7e0a93cfe5ac25921ed6d8 authenticated from [REDACTED:private-ip]"}
+{"time":"2026-12-13T06:34:16.448176201Z","level":"INFO","msg":"node attach: peer 05bfdb68abb0beb81d7e0a93cfe5ac25921ed6d8 routed as lab-e2e-lab-05bfdb (cluster edge)"}
+{"time":"2026-12-13T06:34:16.448376483Z","level":"INFO","msg":"workspace sync: keep-list of 0 copy(ies) sent to peer 05bfdb68abb0beb81d7e0a93cfe5ac25921ed6d8"}
+{"time":"2026-12-13T06:34:16.453538628Z","level":"INFO","msg":"run probe: peer lab-e2e-lab-05bfdb failed (refused); toolchains unconfirmed 0 of 0, tools unconfirmed 0, os confirmed false"}
+{"time":"2026-12-13T06:35:03.615002867Z","level":"INFO","msg":"request","request_id":"req-675eca80d8cf591c","method":"POST","route":"files","path":"/v1/files","status":201,"duration_ms":0,"client_ip":"[REDACTED:private-ip]","key_id":"admin-root"}
+{"time":"2026-12-13T06:44:07.700689718Z","level":"INFO","msg":"lab: job lab-06f5eb7cd3b819cc key admin-root peer lab-e2e-lab-05bfdb engine artex status failed in 542066 ms"}
+{"time":"2026-12-13T06:44:07.700925374Z","level":"INFO","msg":"request","request_id":"req-d68df4048d75388a","method":"POST","route":"other","path":"/v1/labs","status":200,"duration_ms":542066,"client_ip":"[REDACTED:private-ip]","key_id":"admin-root"}
+{"time":"2026-12-13T06:44:09.710620653Z","level":"INFO","msg":"request","request_id":"req-bda089181a802021","method":"GET","route":"files","path":"/v1/artifacts/bcb255549837032ae6f760c7accac882/download","status":200,"duration_ms":0,"client_ip":"[REDACTED:private-ip]","key_id":"admin-root"}

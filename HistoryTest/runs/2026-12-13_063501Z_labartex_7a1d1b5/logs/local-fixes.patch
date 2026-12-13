@@ -1,0 +1,26 @@
+diff --git a/P2P-AI-Gateways/Go/internal/gateway/labs.go b/P2P-AI-Gateways/Go/internal/gateway/labs.go
+index 0c940c0db..0c900d50a 100644
+--- a/P2P-AI-Gateways/Go/internal/gateway/labs.go
++++ b/P2P-AI-Gateways/Go/internal/gateway/labs.go
+@@ -127,7 +127,7 @@ func (g *Gateway) handleLabs(w http.ResponseWriter, r *http.Request, ip string)
+ 	// P2P_LAB_OUT) and the runner collects it from there. SECURITY: the lab runner confines a job with
+ 	// Landlock to its own workspace (NIST AC-6), so the report MUST be written inside it, never at a
+ 	// fixed absolute path; "out" is a clean workspace-relative path the runner validates (CWE-22).
+-	rr.body["env"] = Map{"P2P_LAB_MAX_FINDINGS": fmt.Sprint(rr.maxFindings), "P2P_LAB_OUT": "out"}
++	rr.body["env"] = Map{"P2P_LAB_MAX_FINDINGS": fmt.Sprint(rr.maxFindings), "P2P_LAB_OUT": "out", "P2P_LAB_MAX_WALL_S": fmt.Sprint(max(rr.wallS-60, 30))}
+ 	// Collect the report folder; a missing file is skipped, so a crashed run that wrote only a partial
+ 	// (incomplete) report still returns what there is (fail-closed on the reader's side).
+ 	rr.body["collect"] = []any{"out"}
+diff --git a/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go b/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
+index abaa59aa1..f66f573c4 100644
+--- a/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
++++ b/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
+@@ -119,7 +119,7 @@ func run() error {
+ 				return fmt.Errorf("make %s traversable: %w", d, err)
+ 			}
+ 		}
+-		if err := os.Chmod(tmpDir, 0o1777); err != nil {
++		if err := os.Chmod(tmpDir, 0o777|os.ModeSticky); err != nil {
+ 			return fmt.Errorf("make %s traversable: %w", tmpDir, err)
+ 		}
+ 	}
