@@ -251,6 +251,25 @@ func TestBuildReportExtractsFileLine(t *testing.T) {
 	}
 }
 
+// When ARTEX names the vulnerability class but omits a "CWE-nnn" id (seen with gpt-oss:20b on the PC),
+// the converter fills the CWE column from a conservative name->id map; an explicit id always wins.
+func TestCWENameFallbackFillsMissingId(t *testing.T) {
+	findings := []ArtexFinding{
+		{VulnClass: "os_command_injection", Name: "Command injection at /ping", Severity: "high"},
+		{VulnClass: "sqli", Name: "SQL injection at /user", Severity: "critical"},
+		{VulnClass: "credential", Name: "Hard-coded API key", Severity: "high"},
+		{VulnClass: "sql-injection (CWE-89)", Name: "explicit wins", Severity: "high"}, // explicit id present
+		{VulnClass: "business-logic", Name: "no standard class", Severity: "low"},      // no confident map
+	}
+	rep := BuildReport("static", "the user's own code", "/work/target", findings, "", 10)
+	want := []string{"CWE-78", "CWE-89", "CWE-798", "CWE-89", ""}
+	for i, w := range want {
+		if rep.Findings[i].CWE != w {
+			t.Fatalf("finding %d CWE = %q, want %q", i, rep.Findings[i].CWE, w)
+		}
+	}
+}
+
 // The REAL regression this guards against (PC run, 2026-12-13): ARTEX's status text stays "running"
 // while its agents work, so an idle timer keyed on the status alone cut a busy scan short after the
 // grace and reported a partial run "complete". WaitForTask must keep running while the activity probe

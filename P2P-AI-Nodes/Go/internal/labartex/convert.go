@@ -19,6 +19,58 @@ import (
 // cweRe matches a CWE identifier anywhere in ARTEX text. RE2, linear time (CWE-1333).
 var cweRe = regexp.MustCompile(`CWE-[0-9]{1,5}`)
 
+// cweByName maps a well-known vulnerability-class NAME to its CWE id. It is used ONLY as a fallback
+// when ARTEX's finding text carries no explicit "CWE-nnn" (some models name the class instead of the
+// id, so the CWE column came back empty — PC run, 2026-12-13). Every entry is a standard, unambiguous
+// MITRE CWE mapping; a name not listed here yields no id rather than a guess, so the CWE column is only
+// ever filled with a correct value (CLAUDE.md: never fabricate CWE ids). Ordered most-specific-first so
+// e.g. "sql injection" is matched before a bare "injection" and "os command injection" before "command
+// injection". SECURITY: pure substring lookup over untrusted text; it only labels a finding (CWE-20).
+var cweByName = []struct{ needle, cwe string }{
+	{"os command injection", "CWE-78"},
+	{"command injection", "CWE-78"},
+	{"sql injection", "CWE-89"},
+	{"sqli", "CWE-89"},
+	{"cross-site scripting", "CWE-79"},
+	{"xss", "CWE-79"},
+	{"path traversal", "CWE-22"},
+	{"directory traversal", "CWE-22"},
+	{"server-side request forgery", "CWE-918"},
+	{"ssrf", "CWE-918"},
+	{"xml external entit", "CWE-611"}, // entity / entities
+	{"xxe", "CWE-611"},
+	{"insecure deserialization", "CWE-502"},
+	{"deserialization of untrusted data", "CWE-502"},
+	{"open redirect", "CWE-601"},
+	{"cross-site request forgery", "CWE-352"},
+	{"csrf", "CWE-352"},
+	{"code injection", "CWE-94"},
+	{"hard-coded credential", "CWE-798"},
+	{"hardcoded credential", "CWE-798"},
+	{"hard-coded password", "CWE-798"},
+	{"hardcoded password", "CWE-798"},
+	{"hard-coded api key", "CWE-798"},
+	{"hardcoded api key", "CWE-798"},
+	{"hard-coded secret", "CWE-798"},
+	{"hardcoded secret", "CWE-798"},
+	{"hard-coded key", "CWE-798"},
+	{"unrestricted file upload", "CWE-434"},
+	{"missing authorization", "CWE-862"},
+	{"missing authentication", "CWE-306"},
+}
+
+// cweFromName returns the CWE id for a known vulnerability-class name in text, or "" when none is a
+// confident match. Fallback only — the explicit "CWE-nnn" form (cweRe) is always preferred.
+func cweFromName(text string) string {
+	t := strings.ToLower(text)
+	for _, e := range cweByName {
+		if strings.Contains(t, e.needle) {
+			return e.cwe
+		}
+	}
+	return ""
+}
+
 // srcRefRe matches a "<file>.<ext>:<line>" source reference (e.g. "app.py:12", "src/db/user.py:88").
 // ARTEX anchors findings to endpoints, not files, but in a static source review it often cites the
 // file and line in its evidence/report text; this lets the lab report point at the real location
@@ -102,8 +154,13 @@ func toLabFinding(f ArtexFinding, fallbackLoc string) lab.Finding {
 			msg += " — " + s
 		}
 	}
-	// Pull a CWE id from whichever field carries one.
-	cwe := cweRe.FindString(f.VulnClass + " " + f.Name + " " + f.Summary)
+	// Pull a CWE id from whichever field carries one; if the model named the class instead of the id,
+	// fall back to a conservative name->id map (never a guess) so the CWE column is still filled.
+	fields := f.VulnClass + " " + f.Name + " " + f.Summary
+	cwe := cweRe.FindString(fields)
+	if cwe == "" {
+		cwe = cweFromName(fields)
+	}
 	evidence := strings.TrimSpace(f.Evidence)
 	if evidence == "" {
 		evidence = strings.TrimSpace(f.Summary)

@@ -1,3 +1,24 @@
+## 2026-12-13 - Offline security lab: ARTEX idle grace tuned + CWE-name fallback
+
+Follow-ups to the activity-based idle fix, from the confirming PC run (gpt-oss:20b found all three
+planted flaws, container path clean — but ended `partial` because the 300s grace was ~46s past the
+wall budget, and the CWE column was empty because the model named classes without ids).
+
+### Changed
+- Default idle grace is now mode-aware: 120s for a static review (its real inter-call gap is ≤~32s, so
+  it settles well inside the budget to reach `complete`) and 300s for dynamic. Still overridable by
+  `P2P_LAB_ARTEX_IDLE_GRACE_S`. [`cmd/p2plab-artex/main.go`]
+
+### Added
+- CWE name→id fallback in the ARTEX converter: when a finding carries no explicit `CWE-nnn`, a
+  conservative map fills the id from a well-known class name (e.g. "SQL injection"→CWE-89); an unlisted
+  name yields no id rather than a guess (CLAUDE.md: never fabricate a CWE). [`internal/labartex/convert.go`]
+
+### Notes
+- A static review that stays busy to the wall budget still ends `partial` with all findings exported — a
+  correct, non-failing outcome; `complete` depends on the scan going quiet before the budget, which the
+  120s grace makes reliable for a normal static run.
+
 ## 2026-12-13 - Offline security lab: ARTEX idle-settle made activity-based (regression fix)
 
 The confirming PC run (gpt-oss:20b) showed the idle-settle shipped in the previous entry was keyed on

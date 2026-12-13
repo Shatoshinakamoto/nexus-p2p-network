@@ -281,7 +281,19 @@ func run() error {
 	// The activity probe (the bridge's model-call traffic) is what makes "idle" mean genuinely idle: the
 	// timer resets on any model call and never settles while a worker is mid-call or queued, so a busy
 	// scan is never cut short (CWE-754). Without the probe the driver would run to the budget.
-	idleGraceS := atoiDefault(os.Getenv("P2P_LAB_ARTEX_IDLE_GRACE_S"), 300, 0, 86400)
+	// Default idle grace is mode-aware. A static source review churns in a tight loop once it has
+	// recorded its findings — ARTEX cannot formally close a static goal offline (its acceptance wants
+	// recorded network traffic the lab has none of), so it keeps re-checking with only short gaps
+	// between model calls (observed max ~32 s across PC runs). A 120 s default settles such a run well
+	// before the wall budget so it reaches `complete`, while staying far above the real inter-call gap;
+	// a 300 s default was ~46 s too long and let a finished static scan end `partial` (PC run 3). A
+	// dynamic run may legitimately pause longer while probing a slow app, so it keeps the 300 s default.
+	// P2P_LAB_ARTEX_IDLE_GRACE_S overrides either (0 disables idle-settle; the run then goes to budget).
+	defaultIdleGraceS := 300
+	if mode == "static" {
+		defaultIdleGraceS = 120
+	}
+	idleGraceS := atoiDefault(os.Getenv("P2P_LAB_ARTEX_IDLE_GRACE_S"), defaultIdleGraceS, 0, 86400)
 	if idleGraceS > 0 {
 		client.SetIdleGrace(time.Duration(idleGraceS) * time.Second)
 		client.SetActivityProbe(bridge.Activity)

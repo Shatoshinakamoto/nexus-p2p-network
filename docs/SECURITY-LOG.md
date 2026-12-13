@@ -1,3 +1,22 @@
+## 2026-12-13 — Offline lab ARTEX engine: idle grace tuned + CWE-name fallback
+- **Type:** hardening (report accuracy) + tuning
+- **CVE / CWE / advisory:** none (CWE-1078 accurate classification; CWE-400 bounded)
+- **Severity:** n/a (opt-in engine, off by default)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/convert.go`, `cmd/p2plab-artex/main.go`
+- **What changed:** (1) the default idle grace is now mode-aware (120 s static, 300 s dynamic) so a
+  finished static review settles inside the wall budget and reports `complete` instead of `partial`,
+  without an operator having to tune `.env`; still overridable and still bounded by the budget. (2) the
+  ARTEX converter fills the CWE column from a conservative vulnerability-class name→id map when the
+  model emitted a class name without a `CWE-nnn` id; a name not in the map yields no id, never a
+  guessed one, so the column stays accurate (CLAUDE.md: no fabricated CWE ids).
+- **Why it is secure now:** both are additive and bounded; neither loosens a security control. The
+  CWE map only labels findings more accurately (it is applied as a fallback after the explicit id).
+- **Verification:** `go test ./internal/labartex/` incl. `TestCWENameFallbackFillsMissingId`; the
+  confirming container e2e (gpt-oss:20b, all three flaws, `complete`) runs on the PC and is the gate.
+- **Accepted-risk note:** a static review that stays busy right to the wall budget still ends `partial`
+  (with all findings exported — a correct, non-failing outcome); reaching `complete` depends on the
+  scan going quiet before the budget, which the 120 s grace makes reliable for a normal static run.
+
 ## 2026-12-13 — Offline lab ARTEX engine: idle-settle made activity-based (fixes a regression)
 - **Type:** fix (correctness / fail-closed liveness)
 - **CVE / CWE / advisory:** none (CWE-754 fail-closed; CWE-400 bounded wait)

@@ -571,8 +571,21 @@ busy flag (`Bridge.Activity`), and `WaitForTask` resets its grace on any new mod
 while a call is in flight or queued. Idle-settle now runs only when this activity probe is wired; otherwise the driver
 runs to the wall budget rather than trusting elapsed time (CWE-754). A settle therefore means no worker is running or
 waiting — so a settle with findings is legitimately complete. The idle grace is now configurable end-to-end
-(`P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S` → compose), a runner-only knob (not attested). A confirming PC run of the
-unmodified branch with this fix is the last step before PR 720 leaves draft.
+(`P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S` → compose), a runner-only knob (not attested).
+
+**PC run 4 (2026-12-13, activity-based idle confirmed; grace tuned).** On the unmodified branch the activity-based
+idle timer worked as intended: ARTEX was **not** cut off (agents worked ~25 min; the last model call was ~46 s before
+the wall budget), and all three planted flaws (command injection, SQL injection, hard-coded key) landed in both
+`report.md` and the SARIF file with no false positives, Postgres stopped cleanly, exit 0. The run still ended
+`partial` only because the 300 s idle grace would have settled it ~46 s *after* the budget. Two follow-ups: (a) the
+default idle grace is now **mode-aware** — 120 s for a static review (its real inter-call gap is ≤~32 s, so 120 s has
+ample margin and settles well inside the budget to reach `complete`) and 300 s for dynamic; still overridable by env.
+(b) The converter now fills the CWE column from a conservative vulnerability-class **name → id** map when the model
+named the class without a `CWE-nnn` id (gpt-oss:20b did this), never guessing an id for an unlisted name. A static
+review that stays busy right up to the wall budget still ends `partial` with all findings exported (a correct,
+non-failing outcome); reaching `complete` depends on the scan going quiet before the budget, which the 120 s grace
+makes reliable for a normal static run. A confirming PC run of the unmodified branch with these two changes is the
+last step before PR 720 leaves draft.
 
 ### 8.4 Model privacy
 
