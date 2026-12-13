@@ -1,0 +1,11 @@
+id: 2026-12-13_070221Z_labartex_e1bf9ff
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 1
+duration_s: 19.8
+commit: e1bf9ff8c7c063663b08d67e0fceb7b0d07ed3db
+machine: pc

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2084d3b175f991181e5f63f06bb96478df85e8f762f816ed77a103eaa4835799",
+   "size": 1371
+  },
+  "command.txt": {
+   "sha256": "1afe4fe00a82abaf78886ff873a3376dc0898056cb2dcd15db03f0db606a5d74",
+   "size": 182
+  },
+  "environment.md": {
+   "sha256": "9301759bc323f3c02b474d0bab6ed21afb715f4fd5c890f5bd667c9507d85ad5",
+   "size": 169
+  },
+  "logs/output.log": {
+   "sha256": "a950fae76ef6e5d13cafbf4834bfd97e5c4a89b3ebb894e519c56d2d9ced4f69",
+   "size": 7214
+  },
+  "results/summary.txt": {
+   "sha256": "9f47689ca2ec56a20483001e4558c09b9f6a2c89a8cf2f2ea2ffb8516024377a",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "40e488200a914bbad098f0a4dcf91847ec1f35ead2f921bad484bb398c122d95",
+  "run_id": "2026-12-13_065533Z_labartex_7a1d1b5"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e1bf9ff8c7c063663b08d67e0fceb7b0d07ed3db",
+  "count_unit": "",
+  "date_utc": "2026-12-13T06:58:08Z",
+  "dirty": false,
+  "duration_s": 41.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_065808Z_labartex_e1bf9ff",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX lab image rebuild for the third full container e2e",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

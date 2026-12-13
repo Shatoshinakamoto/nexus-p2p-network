@@ -1,0 +1,11 @@
+id: 2026-12-13_080426Z_labartex_e1bf9ff
+verdict: fail
+verdict_reason: No run produced a finding, so the gate for PR 720 is not met.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: e1bf9ff8c7c063663b08d67e0fceb7b0d07ed3db
+machine: pc

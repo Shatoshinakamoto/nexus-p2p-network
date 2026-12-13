@@ -1,0 +1,7 @@
+RESULT: FAIL
+  - ARTEX started but did not finish within the budget (partial result); re-run with a larger --wall-s, or pass --allow-incomplete to accept a partial (note: 'ARTEX task did not finish within the lab budget; only partial findings are reported — the target was not fully assessed.')
+[1/4] gateway https://localhost:8080  mode static  wall_s 1200
+[2/4] uploaded target app.py -> file 3e9523b8...
+[3/4] lab finished in 1144s  engine=artex  status=failed  attestation=present
+      captured report + response into HistoryTest\tmp\artex-e2e-trim
+[4/4] outcome=partial  report summary: {"engine": "artex (static)", "incomplete": true, "findings": 0, "model_note": "ARTEX task did not finish within the lab budget; only partial findings are reported \u2014 the target was not fully assessed.", "executionSuccessful": false}
