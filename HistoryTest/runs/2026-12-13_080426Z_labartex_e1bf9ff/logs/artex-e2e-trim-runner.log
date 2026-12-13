@@ -1,0 +1,6 @@
+2026/12/13 07:44:11 p2psandbox: running as container-root (userns-remapped, P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1); not host root
+2026/12/13 07:44:11 p2psandbox: jobs confined with Landlock ABI 10
+2026/12/13 07:44:11 p2psandbox: offline lab using an ephemeral in-process signing key (set P2P_SANDBOX_LAB_KEY_FILE for a fixed one)
+2026/12/13 07:44:11 p2psandbox: offline lab mode on (engines artex, artex mode static, model broker true)
+2026/12/13 07:44:11 p2psandbox 0.4.0: serving on /run/p2p-sandbox/sandbox.sock
+2026/12/13 08:03:57 sandbox: job lab-29c8e4ade4af904f failed in 1142022 ms (1 steps)

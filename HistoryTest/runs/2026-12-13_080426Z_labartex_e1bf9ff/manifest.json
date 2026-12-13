@@ -1,0 +1,163 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "24c1c0e483f6c15113cc42bb17ab9f0057c477468f4012ed2321dffd94021c15",
+   "size": 3508
+  },
+  "command.txt": {
+   "sha256": "781b30bf5a24eb1bdcd1deb3655e6e30172a023af0004b4481f8493ff7d6caf6",
+   "size": 57
+  },
+  "environment.md": {
+   "sha256": "3453462325b9be760d4a21f5d4225fd5898167be8f111365178460eacee4a6b2",
+   "size": 190
+  },
+  "logs/artex-e2e-1200-gateway.log": {
+   "sha256": "cadcb1d45693a438d3e2e521aa486b3e2138c6a1d7a7a199e0cd0015968348c0",
+   "size": 2911
+  },
+  "logs/artex-e2e-1200-node-lab.log": {
+   "sha256": "664291a270e1c8d0e459e3bafa5360525758ae8c62bb4a9c573d574b733f740b",
+   "size": 584
+  },
+  "logs/artex-e2e-1200-report.zip": {
+   "sha256": "7d774f5a81ce3203e0dcecfc7b1ba18fc206a5333d662fb4fb9b20bf3363b764",
+   "size": 1326
+  },
+  "logs/artex-e2e-1200-response.json": {
+   "sha256": "dd6bd7407109407c28dfdf9a40d8583891d9e78cca02398173512a9f899eee24",
+   "size": 9677
+  },
+  "logs/artex-e2e-1200-runner.log": {
+   "sha256": "ad712ca7e3a517875084dcbfbd5ff2bb23ddfd90f2317ad76f5a92ea62a2d86d",
+   "size": 595
+  },
+  "logs/artex-e2e-1200b-gateway.log": {
+   "sha256": "980f51f040293d41a72aa60a99d7595335420f4b440210938ab715f1f5ca158a",
+   "size": 4553
+  },
+  "logs/artex-e2e-1200b-node-lab.log": {
+   "sha256": "00982dd798a71ccb56714b0cd7b869cac9538c9278af9aca737911e5f573bb97",
+   "size": 9399
+  },
+  "logs/artex-e2e-1200b-report.zip": {
+   "sha256": "3044d67f059b6000f528338dd06769188096e549c9f0319908b004f6530e69fb",
+   "size": 1335
+  },
+  "logs/artex-e2e-1200b-response.json": {
+   "sha256": "014a05d224e0fe8b46327249eaa3a49f35b248ca121ec81b89b7c244cb1cda7c",
+   "size": 29996
+  },
+  "logs/artex-e2e-1200b-runner.log": {
+   "sha256": "14e7bdcd089d1b168d5ad7b8f667497aee5a540d4257f14ef65b963ac18bba43",
+   "size": 680
+  },
+  "logs/artex-e2e-14b-gateway.log": {
+   "sha256": "76f013a44eeef9acf8c05d4fa7cda064fe442ed6c4d7bff6014da52983e70c41",
+   "size": 3238
+  },
+  "logs/artex-e2e-14b-node-lab.log": {
+   "sha256": "25fd9156a92e10ee432772e353114eb4b2b5db77f36c35d32342fcadd8659f42",
+   "size": 2304
+  },
+  "logs/artex-e2e-14b-report.zip": {
+   "sha256": "3044d67f059b6000f528338dd06769188096e549c9f0319908b004f6530e69fb",
+   "size": 1335
+  },
+  "logs/artex-e2e-14b-response.json": {
+   "sha256": "109350693606a2978fc07e213c9387959765aa69439257c9bc6349f84e6c212a",
+   "size": 13036
+  },
+  "logs/artex-e2e-14b-runner.log": {
+   "sha256": "45813475fb25da749688597ffbd68049a648aad20d018abac9170b91b6db0875",
+   "size": 597
+  },
+  "logs/artex-e2e-trim-gateway.log": {
+   "sha256": "5ead0d74f49404220af62adda86d46f20ddb066c70e50fed80c12e2a1c33c2b4",
+   "size": 3419
+  },
+  "logs/artex-e2e-trim-node-lab.log": {
+   "sha256": "e27c2edc6d8899b8bafbaa7630c6280f28db20d840334d7adebcb1b2254c2cd7",
+   "size": 22319
+  },
+  "logs/artex-e2e-trim-report.zip": {
+   "sha256": "3044d67f059b6000f528338dd06769188096e549c9f0319908b004f6530e69fb",
+   "size": 1335
+  },
+  "logs/artex-e2e-trim-response.json": {
+   "sha256": "c26e8a987b90a0c7da49fcc1f5da01b5ff3554993fc1d3db3602f1b49d1d3ccf",
+   "size": 10295
+  },
+  "logs/artex-e2e-trim-runner.log": {
+   "sha256": "72dfacd41c9c784b50863f793a0188eedb33def036891ee461cdd74ee796e273",
+   "size": 597
+  },
+  "logs/bridge-trim.patch": {
+   "sha256": "a3e3e3ef61c84154936fb01cd3391ac04d1dd08eb68b31bc6d39532700bdff9b",
+   "size": 957
+  },
+  "results/summary.txt": {
+   "sha256": "d5608408bb2d8d9694bcc72ae61c065e8af1c0e243cd63804bdca72a37cada1f",
+   "size": 331
+  }
+ },
+ "previous": {
+  "manifest_sha256": "24f1a46385441d5d69e9bd4786e4092f5cbbd7ba3b29136d1ce5ef9381cf670f",
+  "run_id": "2026-12-13_074451Z_labartex_e1bf9ff"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-13T08:04:26Z",
+  "commit": "e1bf9ff8c7c063663b08d67e0fceb7b0d07ed3db",
+  "count_unit": "",
+  "date_utc": "2026-12-13T08:04:26Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_080426Z_labartex_e1bf9ff",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/artex-e2e-1200-gateway.log": {
+    "private-ip": 5
+   },
+   "logs/artex-e2e-1200-response.json": {
+    "password": 1
+   },
+   "logs/artex-e2e-1200b-gateway.log": {
+    "private-ip": 8
+   },
+   "logs/artex-e2e-1200b-response.json": {
+    "password": 1
+   },
+   "logs/artex-e2e-14b-gateway.log": {
+    "private-ip": 5
+   },
+   "logs/artex-e2e-14b-response.json": {
+    "password": 1
+   },
+   "logs/artex-e2e-trim-gateway.log": {
+    "private-ip": 5
+   },
+   "logs/artex-e2e-trim-response.json": {
+    "password": 1
+   }
+  },
+  "requested_by": "ARTEX offline lab thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX full container e2e at e1bf9ff8: overall result and container logs",
+  "verdict": "fail",
+  "verdict_reason": "No run produced a finding, so the gate for PR 720 is not met."
+ },
+ "schema": 1
+}

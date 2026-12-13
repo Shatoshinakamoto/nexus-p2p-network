@@ -1,0 +1,24 @@
+{"time":"2026-12-13T07:01:34.776753756Z","level":"INFO","msg":"master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master"}
+{"time":"2026-12-13T07:01:34.777738258Z","level":"INFO","msg":"p2p-gateway listening on 0.0.0.0:8080"}
+{"time":"2026-12-13T07:01:34.790101008Z","level":"INFO","msg":"node attachment listening on [::]:8090 (gateway_id=lab-e2e-gw gateway_public_key_hex=8b68743942e47f7a932cc5da4114855c11b91441a23ae26a8fd13077eb8e8b1c)"}
+{"time":"2026-12-13T07:01:34.797971831Z","level":"INFO","msg":"tls certificate loaded (subject=\"gateway\" not_after=2027-12-13T07:01:31Z)"}
+{"time":"2026-12-13T07:01:40.636952331Z","level":"INFO","msg":"node attach: peer 9186cae2a06556fa17198d906d92c2fd35779e1c authenticated from [REDACTED:private-ip]"}
+{"time":"2026-12-13T07:01:41.205691453Z","level":"INFO","msg":"node attach: peer 9186cae2a06556fa17198d906d92c2fd35779e1c routed as lab-e2e-lab-9186ca (cluster edge)"}
+{"time":"2026-12-13T07:01:41.206222546Z","level":"INFO","msg":"workspace sync: keep-list of 0 copy(ies) sent to peer 9186cae2a06556fa17198d906d92c2fd35779e1c"}
+{"time":"2026-12-13T07:01:41.212102671Z","level":"INFO","msg":"run probe: peer lab-e2e-lab-9186ca failed (refused); toolchains unconfirmed 0 of 0, tools unconfirmed 0, os confirmed false"}
+{"time":"2026-12-13T07:01:41.264864904Z","level":"INFO","msg":"node attach: peer f23530ee66af564f36c73f2061693fcfc661be7a authenticated from [REDACTED:private-ip]"}
+{"time":"2026-12-13T07:01:41.799490601Z","level":"INFO","msg":"node attach: peer f23530ee66af564f36c73f2061693fcfc661be7a routed as lab-e2e-f23530 (cluster edge)"}
+{"time":"2026-12-13T07:01:41.799586372Z","level":"INFO","msg":"workspace sync: keep-list of 0 copy(ies) sent to peer f23530ee66af564f36c73f2061693fcfc661be7a"}
+{"time":"2026-12-13T07:01:41.846299085Z","level":"INFO","msg":"run probe: peer lab-e2e-f23530 passed; toolchains unconfirmed 0 of 1, tools unconfirmed 0, os confirmed true"}
+{"time":"2026-12-13T07:02:23.876963323Z","level":"INFO","msg":"request","request_id":"req-fe51d84d52cd57a1","method":"POST","route":"files","path":"/v1/files","status":201,"duration_ms":0,"client_ip":"[REDACTED:private-ip]","key_id":"admin-root"}
+{"time":"2026-12-13T07:02:39.411424517Z","level":"INFO","msg":"lab: job lab-11bc18a4dbb56dbb key admin-root peer lab-e2e-lab-9186ca engine artex status failed in 13527 ms"}
+{"time":"2026-12-13T07:02:39.411591794Z","level":"INFO","msg":"request","request_id":"req-fde8c62554ab8f10","method":"POST","route":"other","path":"/v1/labs","status":200,"duration_ms":13527,"client_ip":"[REDACTED:private-ip]","key_id":"admin-root"}
+{"time":"2026-12-13T07:02:41.430953463Z","level":"INFO","msg":"request","request_id":"req-e06d69949c16a0ba","method":"GET","route":"files","path":"/v1/artifacts/4058dc1e4f999e90c38c5397580a463f/download","status":200,"duration_ms":0,"client_ip":"[REDACTED:private-ip]","key_id":"admin-root"}
+{"time":"2026-12-13T07:02:59.828007619Z","level":"INFO","msg":"request","request_id":"req-aa2b2ed580379dbb","method":"POST","route":"files","path":"/v1/files","status":201,"duration_ms":1,"client_ip":"[REDACTED:private-ip]","key_id":"admin-root"}
+{"time":"2026-12-13T07:16:49.795677353Z","level":"INFO","msg":"node attach: unloading idle model embeddinggemma:latest from peer 9186cae2a06556fa17198d906d92c2fd35779e1c"}
+{"time":"2026-12-13T07:16:49.795742797Z","level":"INFO","msg":"node attach: unloading idle model embeddinggemma:latest from peer f23530ee66af564f36c73f2061693fcfc661be7a"}
+{"time":"2026-12-13T07:17:04.7954226Z","level":"INFO","msg":"node attach: unloading idle model qwen2.5-coder:7b from peer 9186cae2a06556fa17198d906d92c2fd35779e1c"}
+{"time":"2026-12-13T07:17:04.795532237Z","level":"INFO","msg":"node attach: unloading idle model qwen2.5-coder:7b from peer f23530ee66af564f36c73f2061693fcfc661be7a"}
+{"time":"2026-12-13T07:22:03.898376746Z","level":"INFO","msg":"lab: job lab-2d170692b301339e key admin-root peer lab-e2e-lab-9186ca engine artex status failed in 1142062 ms"}
+{"time":"2026-12-13T07:22:03.898635064Z","level":"INFO","msg":"request","request_id":"req-ebec6b0c9fc8a71f","method":"POST","route":"other","path":"/v1/labs","status":200,"duration_ms":1142063,"client_ip":"[REDACTED:private-ip]","key_id":"admin-root"}
+{"time":"2026-12-13T07:22:05.916747195Z","level":"INFO","msg":"request","request_id":"req-7df12aff467ca70e","method":"GET","route":"files","path":"/v1/artifacts/7ead8e2cdc5e5cee13220bc8ac511dd0/download","status":200,"duration_ms":0,"client_ip":"[REDACTED:private-ip]","key_id":"admin-root"}

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6f2631fec576f01c2c387c223a6c7575cd406463071991dea7747b7ebeada1ca",
+   "size": 1479
+  },
+  "command.txt": {
+   "sha256": "11c79250267fdab7b21efdf1caf13bef56e1370390e3c698d3ea078bf17b2ecf",
+   "size": 241
+  },
+  "environment.md": {
+   "sha256": "b30407221af2ecbfdc7f9f5f703d834bd4fc90a24894ec2023eee9b961e8817a",
+   "size": 281
+  },
+  "logs/bridge-trim.patch": {
+   "sha256": "a3e3e3ef61c84154936fb01cd3391ac04d1dd08eb68b31bc6d39532700bdff9b",
+   "size": 957
+  },
+  "logs/output.log": {
+   "sha256": "87ccdb00c11978273daddb886723eaaa53c809dfcff73f4df38ec7c7fba54c17",
+   "size": 837
+  },
+  "results/summary.txt": {
+   "sha256": "3c351f98b68567d79c51dd69fa58f00b1d587adb55730bd5365c8f49c44d6399",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8d3bdd5dd49582f5d005ebdb6d9553d9ab61a1a8dbc92ff73f759af4d16cb456",
+  "run_id": "2026-12-13_072333Z_labartex_e1bf9ff"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e1bf9ff8c7c063663b08d67e0fceb7b0d07ed3db",
+  "count_unit": "",
+  "date_utc": "2026-12-13T07:44:51Z",
+  "dirty": false,
+  "duration_s": 1148.3,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_074451Z_labartex_e1bf9ff",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX full container e2e with a local bridge fix (trim instead of reject), static, 1200 s",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

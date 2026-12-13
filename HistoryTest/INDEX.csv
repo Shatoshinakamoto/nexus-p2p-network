@@ -2077,3 +2077,9 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_204056Z_scripts_50b1e7e,2026-12-12T20:40:56Z,scripts,50b1e7e,,cloud container,pass,87,0,0,p2p.py --no-pull manifests-v2 lookup + smoke unknown-model check
 2026-12-13_061342Z_labartex_9e44104,2026-12-13T06:13:42Z,labartex,9e44104,,cloud container,pass,3,0,0,labartex
 2026-12-13_065533Z_labartex_7a1d1b5,2026-12-13T06:55:33Z,labartex,7a1d1b5,claude/artex-engine-179707757131193,cloud container,pass,3,0,1,ARTEX second-e2e code fixes: cloud unit/vet/build + hardening
+2026-12-13_065808Z_labartex_e1bf9ff,2026-12-13T06:58:08Z,labartex,e1bf9ff,,user PC (Windows),pass,,,,ARTEX lab image rebuild for the third full container e2e
+2026-12-13_070221Z_labartex_e1bf9ff,2026-12-13T07:02:21Z,labartex,e1bf9ff,,user PC (Windows),fail,,,,"ARTEX full container e2e at e1bf9ff8, branch unchanged, static, 1200 s"
+2026-12-13_070257Z_labartex_e1bf9ff,2026-12-13T07:02:57Z,labartex,e1bf9ff,,user PC (Windows),fail,,,,"ARTEX full container e2e at e1bf9ff8, branch unchanged, static, 1200 s, second attempt"
+2026-12-13_072333Z_labartex_e1bf9ff,2026-12-13T07:23:33Z,labartex,e1bf9ff,,user PC (Windows),fail,,,,"ARTEX full container e2e at e1bf9ff8, branch unchanged, static, 1200 s, model qwen2.5:14b"
+2026-12-13_074451Z_labartex_e1bf9ff,2026-12-13T07:44:51Z,labartex,e1bf9ff,,user PC (Windows),fail,,,,"ARTEX full container e2e with a local bridge fix (trim instead of reject), static, 1200 s"
+2026-12-13_080426Z_labartex_e1bf9ff,2026-12-13T08:04:26Z,labartex,e1bf9ff,,user PC (Windows),fail,,,,ARTEX full container e2e at e1bf9ff8: overall result and container logs
