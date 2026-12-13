@@ -1,3 +1,53 @@
+## 2026-12-13 — Offline lab ARTEX engine: gate fixes from the gpt-oss:20b PC run
+- **Type:** hardening + fix
+- **CVE / CWE / advisory:** none (CWE-732 permissions, CWE-20 input validation / tool allow-list,
+  CWE-250/CWE-269 privilege, CWE-400 resource exhaustion, CWE-404 resource cleanup considered)
+- **Severity:** n/a (opt-in engine, off by default; sealed no-network container)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go` (+ `cleanup_linux.go`, `cleanup_other.go`),
+  `internal/labartex/{bridge.go,convert.go,driver.go,artexclient.go}`,
+  `internal/node/{lab_broker.go,lab_broker_unix.go,config.go}`, `deploy/node-native-entrypoint.sh`,
+  `deploy/volunteer/compose.lab.yml`, `scripts/offline_lab_artex_e2e.py`
+- **What changed:** a fair PC run (gpt-oss:20b) proved ARTEX can drive to real findings but surfaced
+  six issues the branch did not yet fix:
+  1. **Agent read access (CWE-732).** `grantAgentRead` added only OTHER read bits, but ARTEX's dropped
+     agents share the group that owns the workspace, and the kernel applies GROUP bits (ignoring the
+     more-permissive OTHER bits) when the process GID matches — so the agents still got "permission
+     denied" and reviewed nothing. Now adds GROUP read/traverse as well (still under the target tree
+     only; scratch and output stay 0700; never write/exec-on-file; no symlink follow).
+  2. **Model context window (CWE-400 headroom).** ARTEX's ~48-tool system prompt (~16k tokens)
+     overflowed a 16k context, truncating answers. The broker now requests `num_ctx` (new, bounded
+     `lab_infer_num_ctx`; auto-defaults to 32768 only on the native-tools/ARTEX path). A host Ollama
+     behind ollama-guard with a FORCED `GUARD_NUM_CTX` still overrides this downward — documented.
+  3. **Leftover processes (CWE-404).** A worker-spawned background helper kept the job's output pipe
+     open, so the runner recorded a spurious exit code after a clean finish. The driver now sweeps
+     leftover processes before exit, GATED on being container PID 1 (`cleanup_linux.go`), so it can
+     never signal a developer's unrelated processes in a local mode-B run (CWE-250 guard).
+  4. **Native tool-name allow-list (CWE-20, NIST AC-4).** The native tool-calling path returned the
+     model's tool calls without checking the names; it now drops any call naming a tool ARTEX did not
+     offer, restoring the allow-list the prompted path already enforced (the guard Pheonix asked be
+     kept).
+  5. **Unattended operator tool.** The driver now disables ARTEX's `ask_operator` tool after login
+     (`PUT /api/tools/ask_operator` enabled=false), since it would otherwise pause a worker until the
+     wall budget waiting for a human who is not there. Best-effort, non-fatal.
+  6. **Finding locations.** Static-review findings anchored at the source folder with line 0; the
+     converter now extracts a `file:line` from the finding's evidence/report text (bounded RE2) when
+     ARTEX cites one, falling back to the endpoint/folder otherwise.
+  Also: `scripts/offline_lab_artex_e2e.py --strip-comments` uploads a comment- and docstring-free copy
+  of the vulnerable fixture (the on-disk fixture, which NAMES each planted flaw per CLAUDE.md, is
+  unchanged) so a run measures what ARTEX finds without the answers in the prose.
+- **Why it is secure now:** every change is additive and bounded; the sealed no-network netns, egress
+  canaries, Landlock confinement, runner-signed attestation and no-real-root rule are all unchanged.
+  The permission widening stays confined to the person's own source inside the sealed container; the
+  PID-1 reaper is gated so it cannot escape a dev machine; the tool allow-list re-closes a gap in the
+  native path; disabling `ask_operator` removes a liveness trap, not a control.
+- **Verification:** `go test ./internal/labartex ./internal/node ./internal/sandbox ./internal/lab
+  ./cmd/p2psandbox`; `go vet ./...`; cross-build linux/windows/darwin; `bash -n` entrypoint; compose
+  YAML load; `compose-hardening-check.py --profile offline-lab-artex` 45 passed / 0 failed. New tests:
+  `TestBuildReportExtractsFileLine`, `TestNativeToolCallAllowListDropsUnknown`, ask_operator assertion
+  in `TestDriveDynamicHappyPath`, `lab_infer_num_ctx` cases in `TestLabInferConfig`. HistoryTest run
+  folder recorded with this change. The confirming clean run of the unmodified branch (gpt-oss:20b,
+  `--strip-comments`) is the remaining PC step before PR 720 leaves draft.
+
 ## 2026-12-13 — Offline lab: native tool-calling on the chat-only inference broker (opt-in, off by default)
 - **Type:** hardening (narrow, gated capability widening)
 - **CVE / CWE / advisory:** none (CWE-20 input validation, CWE-74/CWE-502 injection/deserialization,

@@ -39,6 +39,15 @@ func (n *Node) startLabBroker() error {
 		return err
 	}
 	model := n.Cfg.LabInferModel
+	// Effective context window the broker asks the model server for. An explicit lab_infer_num_ctx wins;
+	// otherwise the native-tool-calling (ARTEX) path defaults to labArtexDefaultNumCtx so ARTEX's large
+	// tool prompt is not truncated, while the plain chat-only lab leaves it at the model's own default.
+	// SECURITY: a bounded, operator-reachable sizing value (validated in config.go, CWE-400); the host
+	// ollama-guard can still cap it downward when GUARD_NUM_CTX is forced.
+	numCtx := n.Cfg.LabInferNumCtx
+	if numCtx == 0 && n.Cfg.LabInferTools {
+		numCtx = labArtexDefaultNumCtx
+	}
 	b := &labBroker{now: time.Now, tools: n.Cfg.LabInferTools, chat: func(ctx context.Context, msgs, tools []any, maxTok int) (labChatResult, error) {
 		var sb strings.Builder
 		var toolCalls []any
@@ -49,6 +58,11 @@ func (n *Node) startLabBroker() error {
 		payload := map[string]any{"messages": msgs}
 		if len(tools) > 0 {
 			payload["tools"] = tools
+		}
+		// Ask the model server for a context window big enough for the engine's prompt. StreamCtx maps
+		// options.context_tokens to Ollama's num_ctx; 0 leaves the model default in place.
+		if numCtx > 0 {
+			payload["options"] = map[string]any{"context_tokens": float64(numCtx)}
 		}
 		err := n.Ol.StreamCtx(ctx, model, payload, maxTok, func(c map[string]any) bool {
 			if m, ok := c["message"].(map[string]any); ok {

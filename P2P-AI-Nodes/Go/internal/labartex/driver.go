@@ -12,6 +12,7 @@ package labartex
 import (
 	"context"
 	"errors"
+	"log"
 	"strings"
 	"time"
 
@@ -23,6 +24,7 @@ import (
 type ArtexAPI interface {
 	Init(ctx context.Context, setupToken, password string) error
 	Login(ctx context.Context, password string) error
+	DisableTool(ctx context.Context, key string) error
 	CreateTask(ctx context.Context, description, goal string) (string, error)
 	SetTaskScope(ctx context.Context, taskID string, scope []string) error
 	WaitForTask(ctx context.Context, taskID string, interval time.Duration) (*TaskStatus, error)
@@ -128,6 +130,11 @@ func Drive(ctx context.Context, api ArtexAPI, cfg DriveConfig) (*lab.Report, err
 	_ = api.Init(ctx, cfg.SetupToken, cfg.Password)
 	if err := api.Login(ctx, cfg.Password); err != nil {
 		return incompleteReport("ARTEX engine login failed; nothing was assessed."), err
+	}
+	// Disable the interactive operator tool: the lab is unattended, so ask_operator would only pause a
+	// worker until the wall budget. Best-effort (a 404 on an older ARTEX is harmless); never fatal.
+	if err := api.DisableTool(ctx, "ask_operator"); err != nil {
+		log.Printf("labartex: could not disable ask_operator (non-fatal): %v", err)
 	}
 	desc, goal := goalFor(cfg.Mode, cfg.TargetURL, cfg.TargetDesc, cfg.TargetPath)
 	taskID, err := api.CreateTask(ctx, desc, goal)

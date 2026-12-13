@@ -64,7 +64,12 @@ import (
 )
 
 func main() {
-	if err := run(); err != nil {
+	err := run()
+	// Final sweep BEFORE exit: when we are the container's PID 1, kill any process an ARTEX worker left
+	// running (e.g. a backgrounded target app) so none keeps the job's output pipe open and makes the
+	// runner record a spurious exit code. No-op off Linux and when not PID 1 (see cleanup_linux.go).
+	reapLeftovers()
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "p2plab-artex:", err)
 		os.Exit(1)
 	}
@@ -521,10 +526,13 @@ func envOr(k, def string) string {
 	return def
 }
 
-// grantAgentRead walks the target source tree at root and ADDS, for OTHERS only, read on regular
-// files (o+r) and read+traverse on directories (o+rx), leaving owner and group bits untouched. Any
-// path equal to one of skip (absolute dir paths) is left alone and its whole subtree is not descended,
-// so the lab's own scratch and output directories keep their tight 0700.
+// grantAgentRead walks the target source tree at root and ADDS read on regular files (g+r, o+r) and
+// read+traverse on directories (g+rx, o+rx), for GROUP and OTHERS, leaving owner and write/execute-on-
+// file bits untouched. The group bits matter because ARTEX drops its agents to a user whose group owns
+// the workspace tree: when a process's GID matches a file's group, the kernel uses the GROUP permission
+// bits and ignores the (more permissive) OTHER bits, so o+r alone left the agents locked out. Any path
+// equal to one of skip (absolute dir paths) is left alone and its whole subtree is not descended, so the
+// lab's own scratch and output directories keep their tight 0700.
 //
 // Parameters: root is the directory to widen (the target's own source); skip is the set of directories
 // to leave at their current mode (the scratch and report-output trees). Returns the first error from
@@ -564,9 +572,9 @@ func grantAgentRead(root string, skip ...string) error {
 		}
 		mode := info.Mode().Perm()
 		if d.IsDir() {
-			mode |= 0o005 // o+rx: others may list and traverse
+			mode |= 0o055 // g+rx, o+rx: group (the agents' own group) and others may list and traverse
 		} else {
-			mode |= 0o004 // o+r: others may read
+			mode |= 0o044 // g+r, o+r: group (the agents' own group) and others may read
 		}
 		return os.Chmod(p, mode)
 	})

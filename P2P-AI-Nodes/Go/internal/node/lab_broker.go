@@ -51,6 +51,11 @@ const (
 	labBrokerMaxToolsBytes = 128 << 10 // total serialized tool definitions (CWE-400)
 	labBrokerMaxToolCalls  = 32        // at most this many tool calls carried in/out (CWE-770)
 	labBrokerMaxToolName   = 128       // cap on a tool/function/tool_name string (CWE-20)
+	// labArtexDefaultNumCtx is the model context window the broker asks for on the native-tool-calling
+	// (ARTEX) path when the operator set no explicit lab_infer_num_ctx. ARTEX's system prompt carries
+	// ~48 tool schemas (~16k tokens); an 8k/16k context truncates it and the model answers empty, so a
+	// larger window is needed for the engine to work at all. The plain chat-only lab does not set this.
+	labArtexDefaultNumCtx = 32768
 )
 
 // labChatResult is the broker's answer: the assistant text plus any native tool calls the model made
@@ -68,7 +73,7 @@ type labChatFunc func(ctx context.Context, msgs []any, tools []any, maxTokens in
 // labBroker is the handler behind the lab socket.
 type labBroker struct {
 	chat  labChatFunc
-	tools bool // native tool-calling enabled (lab_infer_tools); when false the chat-only guard is strict
+	tools bool       // native tool-calling enabled (lab_infer_tools); when false the chat-only guard is strict
 	mu    sync.Mutex // one call at a time
 	rmu   sync.Mutex
 	win   time.Time
@@ -269,4 +274,3 @@ func (b *labBroker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(resp)
 }
-

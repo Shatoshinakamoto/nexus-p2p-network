@@ -15,7 +15,7 @@ talks to the gateway's loopback listener. TEST ONLY; not shipped.
 ```text
 python3 -I scripts/offline_lab_artex_e2e.py --gateway <url> --admin-key <key> \
     [--mode static|dynamic] [--wall-s <seconds>] [--max-findings <n>] [--ca-cert <pem>] \
-    [--out <folder>] [--require-finding] [--allow-incomplete]
+    [--out <folder>] [--require-finding] [--allow-incomplete] [--gate findings|container-path] [--strip-comments]
 ```
 
 The script assumes the stack is already up (a gateway with `GATEWAY_OFFLINE_LAB=on` and `GATEWAY_EXEC=admin`, and a
@@ -33,6 +33,7 @@ profiles `offline-lab` + `offline-lab-artex`). Bring the stack up first, then ru
 | `--max-findings` | integer | `50` | Cap on findings kept | CWE-770 |
 | `--ca-cert` | PEM file | `$GATEWAY_CA_CERT` or off | CA bundle to verify the gateway's https certificate (self-signed loopback stack) | Verification stays **on**; this adds a trusted CA, it never disables checking |
 | `--out` | folder | off | Writes `report.zip` + `response.json` there (for a HistoryTest run folder) | Only written after the key-leak check passes |
+| `--strip-comments` | none | off | Upload a comment- and docstring-free copy of the fixture so the run shows what ARTEX finds without the planted-flaw names in the prose | Edits the uploaded **copy** only (the on-disk fixture, which documents each flaw per CLAUDE.md, is unchanged); parses with `ast` and fails closed on a syntax error, so it can never silently upload the commented original |
 | `--require-finding` | none | off | Also fail unless ARTEX recorded ≥ 1 finding | Model-dependent — a small local model can report nothing (see the feature page limitations); leave off for a path-only check |
 | `--allow-incomplete` | none | off | Accept a **partial** run (ARTEX hit the budget but **did record ≥1 finding**) as a pass | A partial with **0 findings assessed nothing** and still FAILS even with this on; a run where ARTEX never started also still FAILS (fail-closed, CWE-754) |
 | `--gate` | `findings`/`container-path` | `findings` | `findings`: require a complete run (or a partial with ≥1 finding + `--allow-incomplete`). `container-path`: pass once ARTEX **started** and a signed report returned over the full path, **regardless of finding count** | `container-path` verifies the gateway→node→lab container slice only — the security-critical envelope — and is for merging ARTEX experimental/off by default; it does **not** claim the model found anything. `not_started` still FAILS under both |

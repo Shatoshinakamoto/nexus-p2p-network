@@ -22,9 +22,14 @@ type fakeAPI struct {
 	waitErr     error
 	status      string
 	loginErr    error
+	disabled    []string
 }
 
 func (f *fakeAPI) Init(ctx context.Context, s, p string) error { f.inited = true; return nil }
+func (f *fakeAPI) DisableTool(ctx context.Context, key string) error {
+	f.disabled = append(f.disabled, key)
+	return nil
+}
 func (f *fakeAPI) Login(ctx context.Context, p string) error {
 	if f.loginErr != nil {
 		return f.loginErr
@@ -69,6 +74,10 @@ func TestDriveDynamicHappyPath(t *testing.T) {
 	}
 	if rep.Engine != "artex (dynamic)" || len(rep.Findings) != 1 {
 		t.Fatalf("report: %+v", rep)
+	}
+	// The unattended lab must turn off the interactive operator tool so a worker cannot stall on it.
+	if len(f.disabled) != 1 || f.disabled[0] != "ask_operator" {
+		t.Fatalf("ask_operator not disabled: %v", f.disabled)
 	}
 }
 

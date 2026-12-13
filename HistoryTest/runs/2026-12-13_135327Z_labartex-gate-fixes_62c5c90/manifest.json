@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "28e660240a175716b0dd6928fd97d91823f60a90c3f688e8c4d3ff3f0e96a6da",
+   "size": 2091
+  },
+  "command.txt": {
+   "sha256": "e14ab6e0567f63e93473e6e3e60e873209f2acc0c78ab1d06c1cfced274fd372",
+   "size": 172
+  },
+  "environment.md": {
+   "sha256": "628c027da6195585961851a3b67e7ff55de7be1f3153ac6f1677c81277aec115",
+   "size": 209
+  },
+  "logs/go-vet.log": {
+   "sha256": "de046286397a16fedc7ea4090c353a1a08270d43e5d4b08a3de1bd5baac51b84",
+   "size": 6
+  },
+  "logs/output.log": {
+   "sha256": "8ae974f13aa2d1af60b333d8df267f275ce7fc4fdb1523c2d715866be652f0e8",
+   "size": 365
+  },
+  "results/summary.txt": {
+   "sha256": "02c8cbf77bb0977d97422c91bc05363a196d088b8bb6ecac5246774e8084c00c",
+   "size": 262
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c04e9d6678794cc9faf482442348e68e098e9a5f8a4d1b0a86ac89187b3417c7",
+  "run_id": "2026-12-13_122511Z_labartex-native-tools_66cd4eb"
+ },
+ "run": {
+  "area": "labartex-gate-fixes",
+  "branch_or_pr": "720",
+  "collected_utc": "",
+  "commit": "62c5c9064d31158fe0031883f777fc84215d0a03",
+  "count_unit": "packages",
+  "date_utc": "2026-12-13T13:53:27Z",
+  "dirty": true,
+  "duration_s": 3.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_135327Z_labartex-gate-fixes_62c5c90",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 5,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "offline-security-lab thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX gate fixes (grantAgentRead group bits, num_ctx, PID-1 reaper, tool allow-list, ask_operator off, file:line, --stri",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

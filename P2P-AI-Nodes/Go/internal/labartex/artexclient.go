@@ -185,6 +185,17 @@ func (c *ArtexClient) SetTaskScope(ctx context.Context, taskID string, scope []s
 	return nil
 }
 
+// DisableTool disables an ARTEX tool by key via PUT /api/tools/{key} with enabled=false. Used to turn
+// off ask_operator in the unattended lab: that tool pauses a worker intent until a human answers a
+// captcha/OTP prompt, and no human is present, so it would only stall the run until the wall budget.
+// SECURITY: this narrows ARTEX's own capability (NIST AC-6, fail-safe for an unattended run); a key the
+// server does not know returns 404, which the caller treats as non-fatal. Best-effort.
+func (c *ArtexClient) DisableTool(ctx context.Context, key string) error {
+	// enabled=false with an empty agent list: a disabled, unbound tool is never offered to an agent.
+	return c.do(ctx, http.MethodPut, "/api/tools/"+url.PathEscape(key),
+		map[string]any{"enabled": false, "agents": []string{}}, nil)
+}
+
 // TaskStatus is the subset of GET /api/tasks/{id} this driver needs.
 type TaskStatus struct {
 	ID     string `json:"id"`

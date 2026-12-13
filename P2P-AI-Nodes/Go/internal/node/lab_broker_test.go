@@ -49,7 +49,9 @@ func TestLabBrokerChatOnly(t *testing.T) {
 
 func TestLabBrokerRateLimit(t *testing.T) {
 	now := time.Unix(1000, 0)
-	b := &labBroker{now: func() time.Time { return now }, chat: func(context.Context, []any, []any, int) (labChatResult, error) { return labChatResult{Content: "x"}, nil }}
+	b := &labBroker{now: func() time.Time { return now }, chat: func(context.Context, []any, []any, int) (labChatResult, error) {
+		return labChatResult{Content: "x"}, nil
+	}}
 	ok := `{"messages":[{"role":"user","content":"hi"}]}`
 	for i := 0; i < labBrokerPerMinute; i++ {
 		if rr := brokerCall(b, ok); rr.Code != 200 {
@@ -128,7 +130,10 @@ func TestLabInferConfig(t *testing.T) {
 	}
 	for _, bad := range []string{`,"lab_infer_socket":"rel.sock","lab_infer_model":"m"}`, `,"lab_infer_socket":"/x.sock","lab_infer_model":"http://evil"}`,
 		`,"lab_infer_socket":"/x.sock"}`,
-		`,"lab_infer_tools":true}`} { // tools without a broker is refused (fail-closed config)
+		`,"lab_infer_tools":true}`,    // tools without a broker is refused (fail-closed config)
+		`,"lab_infer_num_ctx":32768}`, // num_ctx without a broker is refused
+		`,"lab_infer_socket":"/x.sock","lab_infer_model":"m","lab_infer_num_ctx":1024}`,     // too small
+		`,"lab_infer_socket":"/x.sock","lab_infer_model":"m","lab_infer_num_ctx":999999}`} { // too large
 		if _, err := ParseConfig([]byte(base + bad)); err == nil || !strings.Contains(err.Error(), "lab_infer") {
 			t.Fatalf("accepted %s: %v", bad, err)
 		}
@@ -136,5 +141,9 @@ func TestLabInferConfig(t *testing.T) {
 	// tools WITH a broker is valid.
 	if _, err := ParseConfig([]byte(base + `,"lab_infer_socket":"/run/lab/infer.sock","lab_infer_model":"gpt-oss:20b","lab_infer_tools":true}`)); err != nil {
 		t.Fatalf("valid tools config: %v", err)
+	}
+	// num_ctx WITH a broker, in range, is valid.
+	if _, err := ParseConfig([]byte(base + `,"lab_infer_socket":"/run/lab/infer.sock","lab_infer_model":"gpt-oss:20b","lab_infer_num_ctx":32768}`)); err != nil {
+		t.Fatalf("valid num_ctx config: %v", err)
 	}
 }

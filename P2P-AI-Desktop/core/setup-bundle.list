@@ -680,6 +680,8 @@
 644 P2P-AI-Nodes/Go/cmd/p2pegress/socket.go
 644 P2P-AI-Nodes/Go/cmd/p2pegress/socket_test.go
 644 P2P-AI-Nodes/Go/cmd/p2phands/main.go
+644 P2P-AI-Nodes/Go/cmd/p2plab-artex/cleanup_linux.go
+644 P2P-AI-Nodes/Go/cmd/p2plab-artex/cleanup_other.go
 644 P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
 644 P2P-AI-Nodes/Go/cmd/p2plab/main.go
 644 P2P-AI-Nodes/Go/cmd/p2pnode/logjson.go

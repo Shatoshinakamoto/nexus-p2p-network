@@ -234,6 +234,11 @@ services:
       # P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS. SECURITY: opt-in (NIST CM-7); the broker relays model
       # tool calls but never executes a tool.
       P2P_NODE_LAB_INFER_TOOLS: ${P2P_LAB_ARTEX_NATIVE_TOOLS:-0}
+      # Model context window the broker asks for. Empty = default (the broker still asks for 32768 on
+      # the ARTEX native-tools path, see internal/node/lab_broker). ARTEX's ~48-tool prompt (~16k
+      # tokens) truncates on a small context, so a stronger context is required for the ARTEX engine.
+      # NOTE: a host Ollama behind ollama-guard with a forced GUARD_NUM_CTX overrides this downward.
+      P2P_NODE_LAB_INFER_NUM_CTX: ${P2P_LAB_INFER_NUM_CTX:-}
       P2P_NODE_MCP_NODE_PATH: ${P2P_NODE_MCP_NODE_PATH:-}
       P2P_NODE_MCP_READ_ONLY: ${P2P_NODE_MCP_READ_ONLY:-}
     secrets: [enroll_token]

@@ -540,9 +540,18 @@ narrow and gated:
   falls back to the existing prompted tool-call path, so a mismatch degrades rather than fails.
 
 This widens a deliberate safety guard, so it is logged as an accepted, reviewed change (SECURITY-LOG 2026-12-13
-"native tool-calling on the chat-only inference broker"; NIST CM-7, CM-3). A **fair live run** (gpt-oss:20b in the
-container producing a real finding) is the remaining PC step; until its HistoryTest evidence exists the feature is
-not claimed to make ARTEX find anything, and `artex` stays off by default.
+"native tool-calling on the chat-only inference broker"; NIST CM-7, CM-3).
+
+**PC run (2026-12-13, gpt-oss:20b).** A fair run on the owner's PC proved the point: with native tool-calling on,
+gpt-oss:20b drove ARTEX to all three planted flaws (5 findings, `complete`) in the sealed container, 62 of 85 broker
+calls carrying native tool calls. The model was never the limit. The run also surfaced six issues the branch did not
+yet fix, all now addressed (SECURITY-LOG 2026-12-13 "ARTEX engine: gate fixes from the gpt-oss:20b PC run"):
+group-not-just-other read bits for the dropped agents; a larger model context window for ARTEX's ~48-tool prompt
+(`lab_infer_num_ctx`, auto-32768 on this path); a PID-1 process sweep so a worker's background helper cannot hold the
+job pipe and skew the exit code; a native tool-name allow-list; disabling `ask_operator` in the unattended lab; and
+`file:line` finding locations. The confirming clean run of the **unmodified** branch (gpt-oss:20b, with the e2e's new
+`--strip-comments` so the fixture's planted-flaw comments do not give the answer away) is the remaining PC step; until
+that HistoryTest evidence exists the engine is not claimed verified and `artex` stays off by default.
 
 ### 8.4 Model privacy
 

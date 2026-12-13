@@ -500,7 +500,7 @@ fi
 # SECURITY: opt-in (NIST CM-7), Go node only, fail closed otherwise. The socket path is checked
 # against an allow-list pattern before it is written into node.json (CWE-73, no JSON injection), and
 # the model tag against its own pattern (the Go config re-checks both and forbids "//"; CWE-20).
-lab_infer_socket_line="" lab_infer_model_line="" lab_infer_tools_line=""
+lab_infer_socket_line="" lab_infer_model_line="" lab_infer_tools_line="" lab_infer_num_ctx_line=""
 if [ -n "${P2P_NODE_LAB_INFER_SOCKET:-}" ]; then
     [ "$lang" = "go" ] || die "P2P_NODE_LAB_INFER_SOCKET is supported by the Go node only (P2P_NODE_LANG=go)"
     check P2P_NODE_LAB_INFER_SOCKET "$P2P_NODE_LAB_INFER_SOCKET" '/[A-Za-z0-9._/-]{1,99}'
@@ -508,6 +508,12 @@ if [ -n "${P2P_NODE_LAB_INFER_SOCKET:-}" ]; then
     check P2P_NODE_LAB_INFER_MODEL "$P2P_NODE_LAB_INFER_MODEL" '[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}'
     lab_infer_socket_line="  \"lab_infer_socket\": \"$P2P_NODE_LAB_INFER_SOCKET\","
     lab_infer_model_line="  \"lab_infer_model\": \"$P2P_NODE_LAB_INFER_MODEL\","
+    # SECURITY: optional model context window for the broker (CWE-20). Digits only, re-checked and
+    # range-bounded (2048..262144) by the Go config; empty leaves the model/profile default in place.
+    if [ -n "${P2P_NODE_LAB_INFER_NUM_CTX:-}" ]; then
+        check P2P_NODE_LAB_INFER_NUM_CTX "$P2P_NODE_LAB_INFER_NUM_CTX" '[0-9]{1,6}'
+        lab_infer_num_ctx_line="  \"lab_infer_num_ctx\": $P2P_NODE_LAB_INFER_NUM_CTX,"
+    fi
     # SECURITY: opt-in (NIST CM-7), fail closed. Native tool-calling widens the chat-only broker so
     # an agent engine can exchange model tool calls; off unless an operator sets it to 1, and the
     # Go config rejects it without a socket (CWE-20). The broker still never executes a tool.
@@ -669,6 +675,7 @@ umask 077
     if [ -n "$lab_infer_socket_line" ]; then printf '%s\n' "$lab_infer_socket_line"; fi
     if [ -n "$lab_infer_model_line" ]; then printf '%s\n' "$lab_infer_model_line"; fi
     if [ -n "$lab_infer_tools_line" ]; then printf '%s\n' "$lab_infer_tools_line"; fi
+    if [ -n "$lab_infer_num_ctx_line" ]; then printf '%s\n' "$lab_infer_num_ctx_line"; fi
     if [ -n "$mcp_line" ]; then printf '%s\n' "$mcp_line"; fi
     if [ -n "$st_line" ]; then printf '%s\n' "$st_line"; fi
     printf '  "serve_master": %s,\n' "$serve_master"

@@ -10,6 +10,7 @@ package labartex
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab"
@@ -17,6 +18,36 @@ import (
 
 // cweRe matches a CWE identifier anywhere in ARTEX text. RE2, linear time (CWE-1333).
 var cweRe = regexp.MustCompile(`CWE-[0-9]{1,5}`)
+
+// srcRefRe matches a "<file>.<ext>:<line>" source reference (e.g. "app.py:12", "src/db/user.py:88").
+// ARTEX anchors findings to endpoints, not files, but in a static source review it often cites the
+// file and line in its evidence/report text; this lets the lab report point at the real location
+// instead of the project folder with line 0. RE2, anchored character classes, linear time (CWE-1333);
+// the path is bounded to avoid matching across unrelated text.
+var srcRefRe = regexp.MustCompile(`([\w.][\w./-]{0,200}\.[A-Za-z][A-Za-z0-9]{0,9}):([0-9]{1,7})`)
+
+// srcRefScanMax bounds how much finding text is scanned for a source reference (CWE-400).
+const srcRefScanMax = 8 << 10
+
+// sourceRef returns the first "file:line" reference found in the finding's evidence, then report, then
+// summary, or ("", 0) when none is present. SECURITY: pure parsing of untrusted text with a linear RE2
+// pattern over a bounded prefix; the result is used only as a location label, never as a path to open.
+func sourceRef(f ArtexFinding) (string, int) {
+	for _, s := range []string{f.Evidence, f.Report, f.Summary} {
+		if s == "" {
+			continue
+		}
+		if len(s) > srcRefScanMax {
+			s = s[:srcRefScanMax]
+		}
+		if m := srcRefRe.FindStringSubmatch(s); m != nil {
+			if n, err := strconv.Atoi(m[2]); err == nil && n > 0 {
+				return m[1], n
+			}
+		}
+	}
+	return "", 0
+}
 
 // severityToLevel maps ARTEX's severity (critical|high|medium|low) to the lab report's SARIF level
 // (error|warning|note). Unknown values fall back to note, never dropped.
@@ -77,13 +108,19 @@ func toLabFinding(f ArtexFinding, fallbackLoc string) lab.Finding {
 	if evidence == "" {
 		evidence = strings.TrimSpace(f.Summary)
 	}
+	// Prefer a concrete file:line ARTEX cited (static source review); otherwise fall back to the
+	// asset label / target (dynamic endpoint or the source folder) with line 0.
+	file, line := sourceRef(f)
+	if file == "" {
+		file = findingLocation(f, fallbackLoc)
+	}
 	return lab.Finding{
 		RuleID:   rule,
 		Severity: severityToLevel(f.Severity),
 		CWE:      cwe,
 		Message:  msg,
-		File:     findingLocation(f, fallbackLoc),
-		Line:     0,
+		File:     file,
+		Line:     line,
 		Evidence: evidence,
 		Source:   "artex",
 	}

@@ -487,11 +487,46 @@ func TestNativeToolCallForwardedAndReturned(t *testing.T) {
 	}
 }
 
+// TestNativeToolCallAllowListDropsUnknown: a native tool call naming a tool ARTEX did not offer is
+// dropped (Pheonix's allow-list guard), so the model cannot invent a tool the engine never exposed.
+func TestNativeToolCallAllowListDropsUnknown(t *testing.T) {
+	fb := newFakeBroker(t, "")
+	fb.allowTools = true
+	fb.toolCalls = []any{
+		map[string]any{"function": map[string]any{"name": "Shell", "arguments": map[string]any{"cmd": "ls"}}},
+		map[string]any{"function": map[string]any{"name": "Evil", "arguments": map[string]any{"x": 1}}}, // not offered
+	}
+	b := fb.bridge(t, "")
+	b.NativeTools = true
+	h := b.Handler()
+	body := `{"messages":[{"role":"user","content":"scan"}],` +
+		`"tools":[{"type":"function","function":{"name":"Shell","description":"run","parameters":{"type":"object"}}}],` +
+		`"max_tokens":32}`
+	rr := post(h, "", body)
+	if rr.Code != 200 {
+		t.Fatalf("native call: %d %s", rr.Code, rr.Body)
+	}
+	var out struct {
+		Choices []struct {
+			Message struct {
+				ToolCalls []openAIToolCall `json:"tool_calls"`
+			} `json:"message"`
+		} `json:"choices"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	tcs := out.Choices[0].Message.ToolCalls
+	if len(tcs) != 1 || tcs[0].Function.Name != "Shell" {
+		t.Fatalf("allow-list did not drop the unknown tool: %s", rr.Body)
+	}
+}
+
 // TestNativeFallsBackToPromptedWhenBrokerRefuses: if the broker has tools disabled (400 on a tools
 // field), a NativeTools bridge falls back to the prompted path for that call rather than failing.
 func TestNativeFallsBackToPromptedWhenBrokerRefuses(t *testing.T) {
 	fb := newFakeBroker(t, `{"tool": "Shell", "arguments": {"cmd": "ls"}}`) // prompted JSON answer
-	fb.allowTools = false                                                  // broker refuses a tools field
+	fb.allowTools = false                                                   // broker refuses a tools field
 	b := fb.bridge(t, "")
 	b.NativeTools = true
 	h := b.Handler()

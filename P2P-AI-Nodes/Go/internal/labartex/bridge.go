@@ -293,7 +293,7 @@ func (b *Bridge) handleChat(w http.ResponseWriter, r *http.Request) {
 		if body, berr := nativeBrokerBody(req, maxTok); berr == nil {
 			reply, cerr := b.callBrokerRaw(r.Context(), body)
 			if cerr == nil {
-				b.writeNative(w, reply)
+				b.writeNative(w, reply, req.Tools)
 				return
 			}
 			var he brokerHTTPError
@@ -481,8 +481,8 @@ func capMessages(msgs []brokerMessage) []brokerMessage {
 	}
 	tailN := brokerMaxMessages - head // head+tailN == brokerMaxMessages < len(msgs): no overlap
 	out := make([]brokerMessage, 0, brokerMaxMessages)
-	out = append(out, msgs[:head]...)              // the task context
-	out = append(out, msgs[len(msgs)-tailN:]...)    // the most recent turns
+	out = append(out, msgs[:head]...)            // the task context
+	out = append(out, msgs[len(msgs)-tailN:]...) // the most recent turns
 	return out
 }
 
@@ -804,9 +804,11 @@ func capNativeMessages(msgs []map[string]any) []map[string]any {
 
 // nativeToolCallsToOpenAI maps the model server's native tool calls ({function:{name, arguments:
 // object}}) back to OpenAI tool_calls ({id, type:"function", function:{name, arguments:"<json>"}}) so
-// ARTEX's agent loop advances. SECURITY: each call is data; arguments are compacted and size-bounded
-// (CWE-400); malformed or nameless entries are skipped (CWE-20).
-func nativeToolCallsToOpenAI(raw []json.RawMessage) []openAIToolCall {
+// ARTEX's agent loop advances. allowed is the set of tool names ARTEX actually offered; a call naming
+// any other tool is dropped. SECURITY: each call is data; arguments are compacted and size-bounded
+// (CWE-400); malformed or nameless entries are skipped, and the name is checked against the offered
+// allow-list so the model cannot invent a tool the engine never exposed (CWE-20, NIST AC-4).
+func nativeToolCallsToOpenAI(raw []json.RawMessage, allowed map[string]bool) []openAIToolCall {
 	out := make([]openAIToolCall, 0, len(raw))
 	for _, r := range raw {
 		var c struct {
@@ -816,6 +818,10 @@ func nativeToolCallsToOpenAI(raw []json.RawMessage) []openAIToolCall {
 			} `json:"function"`
 		}
 		if json.Unmarshal(r, &c) != nil || c.Function.Name == "" {
+			continue
+		}
+		// SECURITY: drop any tool the engine did not offer (allow-list; Pheonix's guard, 2026-12-13).
+		if len(allowed) > 0 && !allowed[c.Function.Name] {
 			continue
 		}
 		out = append(out, openAIToolCall{
@@ -831,9 +837,16 @@ func nativeToolCallsToOpenAI(raw []json.RawMessage) []openAIToolCall {
 }
 
 // writeNative returns the broker's native answer to ARTEX as an OpenAI chat completion: the model's
-// tool_calls (re-shaped) when it called a tool, else plain content.
-func (b *Bridge) writeNative(w http.ResponseWriter, reply brokerReply) {
-	if tcs := nativeToolCallsToOpenAI(reply.ToolCalls); len(tcs) > 0 {
+// tool_calls (re-shaped, filtered to the offered tools) when it called an allowed tool, else plain
+// content. tools is the set ARTEX offered on this request; a call to any other tool is dropped.
+func (b *Bridge) writeNative(w http.ResponseWriter, reply brokerReply, tools []openAITool) {
+	allowed := make(map[string]bool, len(tools))
+	for _, t := range tools {
+		if t.Function.Name != "" {
+			allowed[t.Function.Name] = true
+		}
+	}
+	if tcs := nativeToolCallsToOpenAI(reply.ToolCalls, allowed); len(tcs) > 0 {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"id":      "labchat-" + randID(),
 			"object":  "chat.completion",

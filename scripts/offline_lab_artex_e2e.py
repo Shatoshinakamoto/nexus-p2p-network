@@ -80,9 +80,47 @@ def _multipart(fields: dict[str, str], filename: str, data: bytes) -> tuple[byte
     return buf.getvalue(), f"multipart/form-data; boundary={boundary}"
 
 
-def upload_target(gw: str, key: str) -> str:
-    """Upload the vulnerable fixture and return its 32-hex file id. Raises on failure."""
+def strip_py_comments(src: bytes) -> bytes:
+    """Return src with every comment AND docstring removed, preserving executable code.
+
+    Why: the on-disk fixture carries comments (``# CWE-89 ...``) and docstrings that NAME every planted
+    flaw, required by CLAUDE.md for the humans who maintain it. Uploading that as-is would let ARTEX
+    read the answers out of the prose, so --strip-comments uploads a copy with the giveaways gone to
+    measure what the model finds on its own. SECURITY: this edits only the uploaded COPY, never the
+    fixture on disk, and only ever removes comments and standalone string literals — the vulnerable
+    code (string-built SQL, shell=True, the hard-coded key) is untouched. It parses with ast and
+    re-emits with ast.unparse, which drops comments and lets us delete docstring statements; on any
+    syntax error it raises (fail closed), so a malformed strip can never silently upload the original.
+    """
+    import ast
+
+    tree = ast.parse(src)
+    for node in ast.walk(tree):
+        # A docstring is the first statement of a module/class/function and is a bare string literal.
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            body = getattr(node, "body", [])
+            if (body and isinstance(body[0], ast.Expr)
+                    and isinstance(body[0].value, ast.Constant)
+                    and isinstance(body[0].value.value, str)):
+                # Replace the docstring with a no-op `pass` only if it would otherwise empty the body;
+                # otherwise just drop it, so the code structure and semantics are preserved.
+                if len(body) == 1:
+                    body[0] = ast.Expr(value=ast.Constant(value=...))  # Ellipsis: valid, says nothing
+                else:
+                    del body[0]
+    ast.fix_missing_locations(tree)
+    return ast.unparse(tree).encode("utf-8") + b"\n"
+
+
+def upload_target(gw: str, key: str, strip_comments: bool = False) -> str:
+    """Upload the vulnerable fixture and return its 32-hex file id. Raises on failure.
+
+    When strip_comments is set, the uploaded copy has its comments removed (strip_py_comments) so the
+    run shows what ARTEX finds without the answers written in the fixture's comments.
+    """
     data = TARGET.read_bytes()
+    if strip_comments:
+        data = strip_py_comments(data)
     body, ctype = _multipart({"purpose": "chat_input"}, "app.py", data)
     status, raw, _ = _req("POST", gw + "/v1/files", key, body=body, ctype=ctype, timeout=60)
     if status not in (200, 201):  # the gateway returns 201 Created for a new upload
@@ -198,6 +236,9 @@ def main() -> int:
     ap.add_argument("--ca-cert", default=os.environ.get("GATEWAY_CA_CERT", ""),
                     help="PEM CA bundle to verify the gateway's https certificate (for a self-signed loopback stack)")
     ap.add_argument("--out", default="", help="folder to write the captured report into (for HistoryTest)")
+    ap.add_argument("--strip-comments", action="store_true",
+                    help="upload a comment-free copy of the fixture (the on-disk fixture is unchanged) "
+                         "so the result shows what ARTEX finds without the planted-flaw comments")
     ap.add_argument("--require-finding", action="store_true",
                     help="also fail unless ARTEX recorded at least one finding (model-dependent)")
     ap.add_argument("--allow-incomplete", action="store_true",
@@ -231,8 +272,9 @@ def main() -> int:
     print(f"[1/4] gateway {gw}  mode {args.mode}  wall_s {args.wall_s}")
 
     try:
-        fid = upload_target(gw, key)
-        print(f"[2/4] uploaded target app.py -> file {fid[:8]}...")
+        fid = upload_target(gw, key, strip_comments=args.strip_comments)
+        stripped = " (comments stripped)" if args.strip_comments else ""
+        print(f"[2/4] uploaded target app.py{stripped} -> file {fid[:8]}...")
         t0 = time.time()
         out = run_lab(gw, key, fid, args.wall_s, args.max_findings)
         dt = int(time.time() - t0)

@@ -230,6 +230,27 @@ func TestBuildReportStaticLocationAndSummary(t *testing.T) {
 	}
 }
 
+// A static finding that cites a concrete file:line in its evidence should anchor there, not at the
+// source folder with line 0 (PC e2e: static findings showed folder:0). Falls back otherwise.
+func TestBuildReportExtractsFileLine(t *testing.T) {
+	findings := []ArtexFinding{
+		{VulnClass: "sql-injection", Name: "SQLi", Severity: "high",
+			Evidence: "unsanitized input flows into the query at app.py:59 (string concatenation)"},
+		{VulnClass: "cmd-injection", Name: "no ref", Severity: "medium",
+			Evidence: "shell call with user input"}, // no file:line -> fallback
+	}
+	rep := BuildReport("static", "the user's own code", "/work/target", findings, "", 10)
+	if len(rep.Findings) != 2 {
+		t.Fatalf("findings: %d", len(rep.Findings))
+	}
+	if rep.Findings[0].File != "app.py" || rep.Findings[0].Line != 59 {
+		t.Fatalf("file:line not extracted: %q:%d", rep.Findings[0].File, rep.Findings[0].Line)
+	}
+	if rep.Findings[1].File != "/work/target" || rep.Findings[1].Line != 0 {
+		t.Fatalf("fallback location wrong: %q:%d", rep.Findings[1].File, rep.Findings[1].Line)
+	}
+}
+
 // WaitReady must ride out refused/failed calls while ARTEX opens its listener, and give up in time.
 func TestWaitReady(t *testing.T) {
 	var n atomic.Int32

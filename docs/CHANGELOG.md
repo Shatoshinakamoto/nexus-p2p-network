@@ -1,3 +1,35 @@
+## 2026-12-13 - Offline security lab: ARTEX gate fixes from the gpt-oss:20b PC run
+
+A fair run on the owner's PC proved gpt-oss:20b can drive the ARTEX engine to all the planted findings
+(5 findings, complete) inside the sealed no-network container — the model was never the limit. It also
+surfaced six issues the branch did not yet fix.
+
+### Fixed
+- **ARTEX agents could not read the source (CWE-732).** `grantAgentRead` added only OTHER read bits,
+  but the dropped agents share the owning group, and group bits win over other bits when the GID
+  matches — so every read was denied and the review found nothing. Now grants GROUP read/traverse too,
+  under the target tree only. [`cmd/p2plab-artex/main.go`]
+- **Context window too small.** ARTEX's ~48-tool prompt (~16k tokens) truncated on a 16k context; the
+  broker now requests `num_ctx` (new `lab_infer_num_ctx`, auto-default 32768 on the ARTEX path).
+  [`internal/node/lab_broker*.go`, `config.go`, entrypoint, compose]
+- **Spurious exit code.** A worker-spawned background process kept the job's output pipe open after a
+  clean finish; the driver now sweeps leftovers before exit, gated on being container PID 1.
+  [`cmd/p2plab-artex/cleanup_linux.go`]
+- **Native tool-name allow-list (CWE-20).** The native path now drops any tool call naming a tool
+  ARTEX did not offer, matching the prompted path. [`internal/labartex/bridge.go`]
+- **`ask_operator` disabled in the lab.** The driver turns it off after login so a worker cannot stall
+  waiting for an absent human. [`internal/labartex/{driver.go,artexclient.go}`]
+- **Finding locations.** Static findings now show `file:line` extracted from ARTEX's evidence when
+  present, not the source folder with line 0. [`internal/labartex/convert.go`]
+
+### Added
+- **`offline_lab_artex_e2e.py --strip-comments`** uploads a comment- and docstring-free copy of the
+  vulnerable fixture so a run shows what ARTEX finds without the planted-flaw names in the prose; the
+  on-disk fixture (which documents each flaw per CLAUDE.md) is unchanged.
+
+### Security
+- See SECURITY-LOG 2026-12-13 "ARTEX engine: gate fixes from the gpt-oss:20b PC run".
+
 ## 2026-12-13 - Offline security lab: native tool-calling for agent engines (opt-in, off by default)
 
 The lab inference broker was deliberately chat-only and dropped any model `tool_calls`, which starved
