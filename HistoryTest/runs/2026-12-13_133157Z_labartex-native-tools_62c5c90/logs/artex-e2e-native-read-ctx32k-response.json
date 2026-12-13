@@ -1,0 +1,75 @@
+{
+  "attestation": {
+    "ended": "2026-12-13T13:30:56Z",
+    "isolation_profile": "459f3c93e4fe4199afcb6ef0be02df24f42adfc77148607037a8bedf16f1056d",
+    "postflight_canaries": "c90d6d8156481192418481c376bb8d1df3cdfa45367fd2bc32b91c3591cc00f7",
+    "postflight_ok": true,
+    "preflight_canaries": "e3a4aadb8273d62ae53db0fa6b0ef3541dfde4d73b54d530d915e01d02ea1582",
+    "preflight_ok": true,
+    "runner_pubkey": "dd8fa52dbaf258e8cef2fce24012b0fd1514be690a27601a98e90bfcd1ea06bc",
+    "started": "2026-12-13T13:19:47Z",
+    "target_inputs": [
+      "84c87151a8326cb205ee26d64226989e93469f5b010e292b8bbbdd376bc6319a",
+      "84c87151a8326cb205ee26d64226989e93469f5b010e292b8bbbdd376bc6319a"
+    ]
+  },
+  "authorization": "own_code",
+  "engine": "artex",
+  "evidence": {
+    "artifact": {
+      "bytes": 2525,
+      "download_path": "/v1/artifacts/b7834207b3c4da5db68618faa1124629/download",
+      "files": [
+        {
+          "bytes": 2356,
+          "path": "out/findings.json",
+          "sha256": "ab68589daa0c1f52aee67ac9699e5b70e3fbb412e9b1fc2405c97b0a47909f5b"
+        },
+        {
+          "bytes": 3193,
+          "path": "out/findings.sarif",
+          "sha256": "0bc0891931cc90eef98de88c2a87883c0b1acbcc96e69be91745ea62602edd54"
+        },
+        {
+          "bytes": 1819,
+          "path": "out/report.md",
+          "sha256": "577c2115ef36217cee696b0b6dce20d0a0679bc4a0537721fb530d2ed0252760"
+        }
+      ],
+      "id": "b7834207b3c4da5db68618faa1124629",
+      "name": "lab-26a5514a6ce3a0ec.zip",
+      "sha256": "eb7b157ff584388bd5044ae00134b9bd1df808df045f382e177037a746360b3f",
+      "skipped": 0,
+      "state": "available",
+      "truncated": false
+    },
+    "duration_ms": 668953,
+    "job_id": "lab-26a5514a6ce3a0ec",
+    "runner_version": "0.4.0",
+    "started_at": "2026-12-13T13:19:47Z",
+    "status": "failed",
+    "steps": [
+      {
+        "argv": [
+          "p2plab",
+          "scan"
+        ],
+        "cwd": "",
+        "duration_ms": 0,
+        "exit_code": -1,
+        "index": 0,
+        "stderr": "2026/12/13 13:19:47 p2plab-artex: native tool-calling enabled (broker must have lab_infer_tools on)\n2026/12/13 13:19:47 p2plab-artex: inference bridge on 127.0.0.1:39957 (mode static)\nThe files belonging to this database system will be owned by user \"postgres\".\nThis user must also own the server process.\n\nThe database cluster will be initialized with locale \"C.UTF-8\".\nThe default text search configuration will be set to \"english\".\n\nData page checksums are disabled.\n\nfixing permissions on existing directory /work/job-3414794406/.p2plab-artex/pgdata ... ok\ncreating subdirectories ... ok\nselecting dynamic shared memory implementation ... posix\nselecting default max_connections ... 100\nselecting default shared_buffers ... 128MB\nselecting default time zone ... Etc/UTC\ncreating configuration files ... ok\nrunning bootstrap script ... ok\nperforming post-bootstrap initialization ... ok\nsyncing data to disk ... ok\n\nSuccess. You can now start the database server using:\n\n    pg_ctl -D /work/job-3414794406/.p2plab-artex/pgdata -l logfile start\n\nwaiting for server to start....2026-12-13 13:19:47.993 UTC [118] LOG:  starting PostgreSQL 15.19 (Debian 15.19-0+deb12u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit\n2026-12-13 13:19:47.993 UTC [118] LOG:  listening on Unix socket \"/work/job-3414794406/.p2plab-artex/pg/.s.PGSQL.5432\"\n2026-12-13 13:19:47.995 UTC [121] LOG:  database system was shut down at 2026-12-13 13:19:47 UTC\n2026-12-13 13:19:48.000 UTC [118] LOG:  database system is ready to accept connections\n done\nserver started\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 INFO [config] snapshot {\"version\":\"dev\",\"config_file\":\"/work/job-3414794406/config.json\",\"config_file_found\":false,\"pg_dsn\":\"postgres://artex:[REDACTED:password]@/artex?host=/work/job-3414794406/.p2plab-artex/pg\\u0026sslmode=disable\",\"pg_dsn_source\":\"environment variable ARTEX_PG_DSN\",\"data_dir\":\"/work/job-3414794406/.p2plab-artex/data\",\"skill_dir\":\"/work/job-3414794406/.p2plab-artex/state/skills\",\"key_dir\":\"/work/job-3414794406/.p2plab-artex/state/keys\",\"addr\":\"127.0.0.1:8787\",\"proxy\":\"\",\"noise_profile\":\"off\",\"untrusted_boundary\":true,\"trusted_proxies\":[]}\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [exec] run-directory permissions: reused=0 migrated=0 elapsed=0s\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [exec] agent processes run as uid 10001 gid 10001; the run directories under /work/job-3414794406/.p2plab-artex/data/tasks are shared with that group\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [isolation] self-test passed: agent processes and file tools run as the executor and cannot reach the server's secrets\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [pg] database config source: environment variable ARTEX_PG_DSN\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 INFO [secrets] new secret key written path=/work/job-3414794406/.p2plab-artex/state/keys/secret.key\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 INFO [secrets] at-rest encryption ready backfilled_plaintext_values=1\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 INFO [egress] noise profile active profile=off\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 INFO [enrich] DNS enrichment resolvers resolvers=udp:1.1.1.1:53,udp:1.0.0.1:53\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [mcp] browser MCP capture proxy configuration removed\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [security] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [security] !! SECURITY POSTURE WARNING\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [security] !! EGRESS ENFORCEMENT IS OFF (EGRESS_MODE=unset/off): outbound connections from agent commands are not restricted by egress-guard. Enable docker-compose.egress.yml with EGRESS_MODE=enforce and populate egress-guard/lists/scope-domains.txt.\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [security] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [sandbox] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [sandbox] !! WARNING: SANDBOX IS OFF (ARTEX_SANDBOX=off) \u2014 EXPLICIT DEGRADED MODE.\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [sandbox] !! Agent commands will execute locally on the panel container instead of\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [sandbox] !! isolated per-task artex-worker containers. Do not use with untrusted targets.\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [sandbox] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [auth] new JWT key written to /work/job-3414794406/.p2plab-artex/state/keys/jwt.key\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [auth] no admin password is set. The setup token for the /setup page was printed on the server console (stderr); it is not kept in this log\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [tools] refreshed orchestration/platform tool schemas to code defaults (one-time)\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [reporter] seeded the 'report writer' agent + finding trigger\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [facts] record_fact now publishes the current contract texts (one-time)\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 [engine] LLM configured from env: openai / p2p-lab-broker\n2026/12/13 13:19:48 [artex] 2026/12/13 13:19:48 INFO ARTEX backend listening version=dev addr=127.0.0.1:8787 data=/work/job-3414794406/.p2plab-artex/data workers=3\n2026/12/13 13:19:49 [artex] 2026/12/13 13:19:49 [task] created task #1 description=\"offline lab (static) \u2014 your own code\" goal=\"Review the source of the user's own project (your own code) for security weaknesses. The project's source is on disk at /work/job-3414794406; read it with the shell tool (e.g. `ls`, `cat`, `grep` under /work/job-3414794406), not the file-read tool. You have no network. Do not attempt to reach any host. Record findings with evidence and stop.\"\n2026/12/13 13:19:49 [artex] 2026/12/13 13:19:49 [seed] task 1: could not parse a target host/IP from \"offline lab (static) \u2014 your own code Review the source of the user's own project (your own code) for security weaknesses. The project's source is on disk at /work/job-3414794406; read it with the shell tool (e.g. `ls`, `cat`, `grep` under /work/job-3414794406), not the file-read tool. You have no network. Do not attempt to reach any host. Record findings with evidence and stop.\"; no site created (configure scope manually)\n2026/12/13 13:20:03 [artex] 2026/12/13 13:20:03 [planner] task 1 planning\u2026 (trigger: edge)\n2026/12/13 13:20:15 [artex] 2026/12/13 13:20:15 WARN [capability] shadow flag on add_intent summary=\"Scan the source tree at /work/job-3414794406 for hardcoded secrets, insecure coding patterns, and deprecated dependencies, serving goal #2\" reason=\"intent declares no capability gains (shadow capability ledger #613)\"\n2026/12/13 13:20:15 [artex] 2026/12/13 13:20:15 [worker work#1] task 1 claimed intent #3\n2026/12/13 13:20:20 [artex] 2026/12/13 13:20:20 [planner] task 1 planning finished\n2026/12/13 13:20:34 [artex] 2026/12/13 13:20:34 [work work#1 \u00b7 #3] idle turn (thinking only, no body text, no tools), injecting rerun instruction (1/2)\n2026/12/13 13:20:39 [artex] 2026/12/13 13:20:39 [worker work#1] task 1 intent #3 finished: done (wrote back facts=1 assets=0 findings=0)\n2026/12/13 13:20:40 [artex] 2026/12/13 13:20:40 [planner] task 1 planning\u2026 (trigger: edge)\n2026/12/13 13:21:01 [artex] 2026/12/13 13:21:01 [planner] task 1 planning error: planning made no dispatchable progress: open_goals=1 ready=0 running=0; terminal=completed. No valid wait was registered. Use add_intent for a useful non-duplicate authorized step, or report_planning_wait with existing prerequisite IDs. Do not mark unmet goals complete.\n2026/12/13 13:21:32 [artex] 2026/12/13 13:21:32 [planner] task 1 planning\u2026 (trigger: recovery)\n2026/12/13 13:22:22 [artex] 2026/12/13 13:22:22 WARN [capability] shadow flag on add_intent summary=\"Scan the source tree at /work/job-3414794406 for hardcoded secrets, insecure coding patterns, and deprecated dependencies, serving goal #2\" reason=\"intent declares no capability gains (shadow capability ledger #613)\"\n2026/12/13 13:22:22 [artex] 2026/12/13 13:22:22 [worker work#2] task 1 claimed intent #5\n2026/12/13 13:22:31 [artex] 2026/12/13 13:22:31 INFO [triage] skip client=false store=true\n2026/12/13 13:22:49 [artex] 2026/12/13 13:22:49 [planner] task 1 planning finished\n2026/12/13 13:23:56 [artex] 2026/12/13 13:23:56 INFO [triage] skip client=false store=true\n2026/12/13 13:23:57 [artex] 2026/12/13 13:23:57 [planner] task 1 quiet: work in flight, goals unchanged, edge round skipped\n2026/12/13 13:23:59 [artex] 2026/12/13 13:23:59 [worker work#2] task 1 intent #5 finished: done (wrote back facts=3 assets=0 findings=1)\n2026/12/13 13:24:00 [artex] 2026/12/13 13:24:00 [planner] task 1 planning\u2026 (trigger: edge)\n2026-12-13 13:24:48.042 UTC [119] LOG:  checkpoint starting: time\n2026/12/13 13:25:50 [artex] 2026/12/13 13:25:50 [planner] task 1 planning error: planning made no dispatchable progress: open_goals=1 ready=0 running=0; terminal=completed. No valid wait was registered. Use add_intent for a useful non-duplicate authorized step, or report_planning_wait with existing prerequisite IDs. Do not mark unmet goals complete.\n2026/12/13 13:26:20 [artex] 2026/12/13 13:26:20 [planner] task 1 planning\u2026 (trigger: recovery)\n2026/12/13 13:27:09 [artex] 2026/12/13 13:27:09 INFO [triage] skip client=false store=true\n2026-12-13 13:27:27.693 UTC [119] LOG:  checkpoint complete: wrote 1596 buffers (9.7%); 1 WAL file(s) added, 0 removed, 0 recycled; write=159.638 s, sync=0.004 s, total=159.652 s; sync files=822, longest=0.001 s, average=0.001 s; distance=9384 kB, estimate=9384 kB\n2026/12/13 13:27:53 [artex] 2026/12/13 13:27:53 INFO [triage] skip client=false store=true\n2026-12-13 13:29:48.793 UTC [119] LOG:  checkpoint starting: time\n2026/12/13 13:29:52 [artex] 2026/12/13 13:29:52 INFO [triage] skip client=false store=true\n2026-12-13 13:30:01.522 UTC [119] LOG:  checkpoint complete: wrote 129 buffers (0.8%); 0 WAL file(s) added, 0 removed, 0 recycled; write=12.729 s, sync=0.001 s, total=12.730 s; sync files=88, longest=0.001 s, average=0.000 s; distance=471 kB, estimate=8493 kB\n2026/12/13 13:30:53 [artex] 2026/12/13 13:30:53 [planner] task 1 judged all goals met: \"all 1 goals are met (last triggered by goal 2)\"\n",
+        "stderr_bytes": 10603,
+        "stdout": "p2plab-artex: completed \u2014 5 findings; report in /work/job-3414794406/out\n",
+        "stdout_bytes": 75,
+        "timed_out": false,
+        "truncated": false
+      }
+    ]
+  },
+  "id": "lab-26a5514a6ce3a0ec",
+  "object": "run",
+  "peer": "lab-e2e-lab-34decf",
+  "status": "failed",
+  "verification": "self_reported"
+}
