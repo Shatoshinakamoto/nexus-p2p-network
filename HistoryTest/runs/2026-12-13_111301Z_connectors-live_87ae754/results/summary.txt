@@ -1,0 +1,11 @@
+id: 2026-12-13_111301Z_connectors-live_87ae754
+verdict: pass
+verdict_reason: Sign-in, live tool list and disconnect all worked.
+passed: 6
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 87ae75495
+machine: pc
