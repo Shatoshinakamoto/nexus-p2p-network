@@ -431,3 +431,20 @@ func TestConnectorRoutes(t *testing.T) {
 		t.Fatalf("audit events: %d", found)
 	}
 }
+
+// TestGrantedScopes: GitHub's token response separates scopes with commas, RFC 6749 with spaces; both display as a list.
+func TestGrantedScopes(t *testing.T) {
+	for in, want := range map[string]string{
+		"read:org,repo":      "read:org|repo",
+		"repo read:org":      "repo|read:org",
+		" repo , read:org  ": "repo|read:org",
+		"":                   "",
+	} {
+		if got := strings.Join(grantedScopes(in), "|"); got != want {
+			t.Errorf("%q: got %q, want %q", in, got, want)
+		}
+	}
+	if n := len(grantedScopes(strings.Repeat("a,", 100))); n != connectorMaxScopes {
+		t.Errorf("not capped: %d", n)
+	}
+}

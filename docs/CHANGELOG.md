@@ -1,3 +1,9 @@
+## 2026-12-13 - Connector scopes from GitHub shown as separate items
+
+### Fixed
+- Gateway connector status: granted scopes are split on commas as well as spaces. GitHub answers `read:org,repo`,
+  which showed as one item in the first live GitHub sign-in on Pheonix's PC (display only; no access decision uses it).
+
 ## 2026-12-12 - Head driver: context overflow answers 400 naming the limit; PC results ticked
 
 ### Changed

@@ -1,0 +1,11 @@
+id: 2026-12-13_111430Z_gateway_2da7165
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 21
+failed: 0
+skipped: 6
+count_unit: packages
+exit_code: 0
+duration_s: 181.6
+commit: 2da7165750c54dc08f5902451994d850a11eb9d2
+machine: cloud
