@@ -1,0 +1,70 @@
+node-native-entrypoint: starting go node lab-e2e-lab
+2026/12/13 13:59:24 lab broker: serving model "gpt-oss:20b" to offline labs on /run/p2p-lab-infer/infer.sock
+node: model class small (embeddinggemma:latest, 0.308B parameters), measured from the backend
+2026/12/13 13:59:25 workspace sync: prune removed 0 copy(ies), kept 0, skipped 0 busy
+auto-loaded gpt-oss:20b
+2026/12/13 14:00:29 lab broker: 3 messages, 3 tools, 0 answer bytes, 1 tool_calls, 5779 ms
+2026/12/13 14:00:34 lab broker: 5 messages, 3 tools, 0 answer bytes, 1 tool_calls, 4257 ms
+2026/12/13 14:00:39 lab broker: 7 messages, 3 tools, 307 answer bytes, 0 tool_calls, 5133 ms
+2026/12/13 14:00:53 lab broker: 3 messages, 48 tools, 419 answer bytes, 0 tool_calls, 13215 ms
+2026/12/13 14:01:03 lab broker: 3 messages, 48 tools, 0 answer bytes, 1 tool_calls, 9853 ms
+2026/12/13 14:01:06 lab broker: 5 messages, 48 tools, 18 answer bytes, 0 tool_calls, 2765 ms
+2026/12/13 14:01:11 lab broker: 3 messages, 45 tools, 0 answer bytes, 1 tool_calls, 5161 ms
+2026/12/13 14:01:12 lab broker: 5 messages, 45 tools, 0 answer bytes, 1 tool_calls, 1003 ms
+2026/12/13 14:01:29 lab broker: 7 messages, 45 tools, 0 answer bytes, 1 tool_calls, 16881 ms
+2026/12/13 14:01:30 lab broker: model call failed after 1489 ms
+2026/12/13 14:01:32 lab broker: 9 messages, 45 tools, 0 answer bytes, 1 tool_calls, 1294 ms
+2026/12/13 14:01:33 lab broker: 11 messages, 45 tools, 0 answer bytes, 1 tool_calls, 1177 ms
+2026/12/13 14:01:34 lab broker: model call failed after 1150 ms
+2026/12/13 14:01:36 lab broker: 13 messages, 45 tools, 0 answer bytes, 1 tool_calls, 996 ms
+2026/12/13 14:01:37 lab broker: 15 messages, 45 tools, 253 answer bytes, 0 tool_calls, 944 ms
+2026/12/13 14:01:58 lab broker: 3 messages, 48 tools, 0 answer bytes, 1 tool_calls, 20484 ms
+2026/12/13 14:02:00 lab broker: 5 messages, 48 tools, 0 answer bytes, 1 tool_calls, 1394 ms
+2026/12/13 14:02:00 lab broker: 7 messages, 48 tools, 0 answer bytes, 1 tool_calls, 782 ms
+2026/12/13 14:02:02 lab broker: 9 messages, 48 tools, 0 answer bytes, 1 tool_calls, 1144 ms
+2026/12/13 14:02:25 lab broker: 11 messages, 48 tools, 0 answer bytes, 0 tool_calls, 23070 ms
+2026/12/13 14:02:45 lab broker: 11 messages, 48 tools, 0 answer bytes, 1 tool_calls, 19313 ms
+2026/12/13 14:02:46 lab broker: 13 messages, 48 tools, 0 answer bytes, 1 tool_calls, 1387 ms
+2026/12/13 14:02:47 lab broker: 15 messages, 48 tools, 0 answer bytes, 1 tool_calls, 760 ms
+2026/12/13 14:02:48 lab broker: model call failed after 838 ms
+2026/12/13 14:02:49 lab broker: 17 messages, 48 tools, 0 answer bytes, 1 tool_calls, 1222 ms
+2026/12/13 14:02:55 lab broker: 3 messages, 23 tools, 0 answer bytes, 1 tool_calls, 5945 ms
+2026/12/13 14:03:07 lab broker: 3 messages, 23 tools, 0 answer bytes, 1 tool_calls, 11818 ms
+2026/12/13 14:03:08 lab broker: model call failed after 1272 ms
+2026/12/13 14:03:14 lab broker: 3 messages, 23 tools, 0 answer bytes, 1 tool_calls, 5568 ms
+2026/12/13 14:03:16 lab broker: 5 messages, 23 tools, 0 answer bytes, 1 tool_calls, 2065 ms
+2026/12/13 14:03:19 lab broker: 5 messages, 23 tools, 0 answer bytes, 1 tool_calls, 2864 ms
+2026/12/13 14:03:40 lab broker: 19 messages, 48 tools, 0 answer bytes, 1 tool_calls, 20703 ms
+2026/12/13 14:03:43 lab broker: 5 messages, 23 tools, 0 answer bytes, 1 tool_calls, 2994 ms
+2026/12/13 14:03:44 lab broker: 7 messages, 23 tools, 0 answer bytes, 1 tool_calls, 1747 ms
+2026/12/13 14:03:47 lab broker: 7 messages, 23 tools, 0 answer bytes, 1 tool_calls, 2820 ms
+2026/12/13 14:03:48 lab broker: 21 messages, 48 tools, 0 answer bytes, 1 tool_calls, 1052 ms
+2026/12/13 14:03:49 lab broker: 7 messages, 23 tools, 0 answer bytes, 1 tool_calls, 1142 ms
+2026/12/13 14:04:00 lab broker: 9 messages, 23 tools, 0 answer bytes, 1 tool_calls, 10538 ms
+2026/12/13 14:04:07 lab broker: 9 messages, 23 tools, 0 answer bytes, 1 tool_calls, 6802 ms
+2026/12/13 14:04:17 lab broker: 23 messages, 48 tools, 0 answer bytes, 1 tool_calls, 9861 ms
+2026/12/13 14:04:25 lab broker: 9 messages, 23 tools, 0 answer bytes, 1 tool_calls, 8548 ms
+2026/12/13 14:04:27 lab broker: 11 messages, 23 tools, 79 answer bytes, 0 tool_calls, 1569 ms
+2026/12/13 14:04:29 lab broker: 11 messages, 23 tools, 0 answer bytes, 1 tool_calls, 2610 ms
+2026/12/13 14:04:30 lab broker: 25 messages, 48 tools, 0 answer bytes, 1 tool_calls, 731 ms
+2026/12/13 14:04:31 lab broker: 11 messages, 23 tools, 0 answer bytes, 1 tool_calls, 877 ms
+2026/12/13 14:04:31 lab broker: 13 messages, 23 tools, 0 answer bytes, 1 tool_calls, 496 ms
+2026/12/13 14:04:32 lab broker: 27 messages, 48 tools, 0 answer bytes, 1 tool_calls, 769 ms
+2026/12/13 14:04:33 lab broker: 13 messages, 23 tools, 211 answer bytes, 0 tool_calls, 1238 ms
+2026/12/13 14:04:35 lab broker: 15 messages, 23 tools, 0 answer bytes, 1 tool_calls, 1332 ms
+2026/12/13 14:04:47 lab broker: 29 messages, 48 tools, 0 answer bytes, 1 tool_calls, 12560 ms
+2026/12/13 14:05:01 lab broker: 17 messages, 23 tools, 0 answer bytes, 1 tool_calls, 14103 ms
+2026/12/13 14:05:02 lab broker: 31 messages, 48 tools, 0 answer bytes, 0 tool_calls, 912 ms
+2026/12/13 14:05:04 lab broker: 19 messages, 23 tools, 72 answer bytes, 0 tool_calls, 1613 ms
+2026/12/13 14:05:05 lab broker: 31 messages, 48 tools, 0 answer bytes, 0 tool_calls, 579 ms
+2026/12/13 14:05:07 lab broker: 31 messages, 48 tools, 0 answer bytes, 1 tool_calls, 1031 ms
+2026/12/13 14:05:28 lab broker: 33 messages, 48 tools, 9474 answer bytes, 0 tool_calls, 21299 ms
+2026/12/13 14:05:54 lab broker: 3 messages, 48 tools, 33 answer bytes, 0 tool_calls, 26085 ms
+2026/12/13 14:06:57 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 32173 ms
+2026/12/13 14:07:16 lab broker: 3 messages, 48 tools, 199 answer bytes, 0 tool_calls, 17990 ms
+2026/12/13 14:07:39 lab broker: 3 messages, 48 tools, 218 answer bytes, 0 tool_calls, 23595 ms
+2026/12/13 14:08:32 lab broker: 3 messages, 48 tools, 274 answer bytes, 0 tool_calls, 21748 ms
+2026/12/13 14:08:45 lab broker: 3 messages, 48 tools, 372 answer bytes, 0 tool_calls, 13269 ms
+auto-loaded embeddinggemma:latest
+auto-loaded gpt-oss:20b
+auto-loaded embeddinggemma:latest

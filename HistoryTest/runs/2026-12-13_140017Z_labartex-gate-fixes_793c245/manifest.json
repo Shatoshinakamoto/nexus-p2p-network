@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7c6f09ee2fcc41b22847b8ede4622c03ec80730967c92b80b13b871c3d314457",
+   "size": 1489
+  },
+  "command.txt": {
+   "sha256": "5e425c71d597277aea419512321b9b7fa75095443967e7478540fd8b7bce07fc",
+   "size": 258
+  },
+  "environment.md": {
+   "sha256": "41596290d5539c59bf6b4fb951f58f28a81b36051ecbbd5cfb8ad4dc2ee3de90",
+   "size": 346
+  },
+  "logs/output.log": {
+   "sha256": "85578ec23c3aeb8ab73adb99ff97b3df4059e4eb86c764ffae678542f464e22e",
+   "size": 875
+  },
+  "results/summary.txt": {
+   "sha256": "2fc0bf48b059fe4439c1d187230859ea2838ad4ac1fb98ce4b30206800287e97",
+   "size": 299
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1cfe3f2ac55b337ccdc5e795edd6f36d903add9cf0f580803575a00f79fb3360",
+  "run_id": "2026-12-13_135727Z_labartex-gate-fixes_793c245"
+ },
+ "run": {
+  "area": "labartex-gate-fixes",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "793c245746daee97531d27577248cbbc6b406698",
+  "count_unit": "",
+  "date_utc": "2026-12-13T14:00:17Z",
+  "dirty": false,
+  "duration_s": 1748.7,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_140017Z_labartex-gate-fixes_793c245",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gate run: ARTEX full container e2e at 793c2457, branch unchanged, hints stripped, gpt-oss:20b, static, 1800 s",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

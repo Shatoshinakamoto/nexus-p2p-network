@@ -1,0 +1,113 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c09cc7e1951139ed0f747edd9d1d447c28a94aa4d1fa7c23faa25d4813056a73",
+   "size": 2858
+  },
+  "command.txt": {
+   "sha256": "5c71294c5b83d0214d7f602e5831a00802dbcf5326975ff395f89f0fb9017b1c",
+   "size": 25
+  },
+  "environment.md": {
+   "sha256": "2ca90123f95c305f7f6e60003cc695980c4b51b2a9d821bc21a74f25c710059e",
+   "size": 257
+  },
+  "logs/artex-e2e-gate-gateway.log": {
+   "sha256": "2c87011a7b490cff632f640b573a16f9033f254d5c15721e65c60dbeaba37805",
+   "size": 3248
+  },
+  "logs/artex-e2e-gate-node-lab.log": {
+   "sha256": "73276022150d88ea1b99118f6fc713eb57865964c6bfcf7f99f8296d6c5100be",
+   "size": 6102
+  },
+  "logs/artex-e2e-gate-report.zip": {
+   "sha256": "79edb0ff85937c4ed8ba897c0aa913e9b1dc637d15165c3b96f89e144e80be56",
+   "size": 2267
+  },
+  "logs/artex-e2e-gate-response.json": {
+   "sha256": "66c26afa352e15b0c6bba6ef57690ae042782938cd00183da01cb6e1e449c461",
+   "size": 13192
+  },
+  "logs/artex-e2e-gate-runner.log": {
+   "sha256": "2ca287e5313192ca1e9cf4dbed58c4db5bb0a8fdd285cb6c5f8734abfb71af53",
+   "size": 597
+  },
+  "logs/gate-findings.sarif": {
+   "sha256": "c3bf98d70b0de9f42f74592e65a6bf43faf1c13fb9437b656fb1a636fa7fd226",
+   "size": 1995
+  },
+  "logs/gate-report.md": {
+   "sha256": "cd70666716b0356c19b7126f7a5be03056f9b1029a3d0ca8448352b26c542a5b",
+   "size": 1436
+  },
+  "logs/target-stripped.py": {
+   "sha256": "e1d301642639e07f34a7084ef0ee8385eb6efd9e8487e30c5fc00ea30277b76b",
+   "size": 2077
+  },
+  "logs/transcripts.jsonl": {
+   "sha256": "fe130647c61095a927a3ad8726ebd4c30a969caf2b47fe182b7d16147551415f",
+   "size": 195565
+  },
+  "logs/watch.log": {
+   "sha256": "6ed04c987ec018eb0d5a838a6ecf760d79391680bc0fbab3b448cde33ef2f1f9",
+   "size": 45121
+  },
+  "results/summary.txt": {
+   "sha256": "c839421c88abe5a7dac1596c21d9d7422507ded02c3859815dc18beec5ddd938",
+   "size": 389
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c52508ba1616d06367ae32d00e245d09a2d1246354fb6ceba4d3405ac7f469fb",
+  "run_id": "2026-12-13_140017Z_labartex-gate-fixes_793c245"
+ },
+ "run": {
+  "area": "labartex-gate-fixes",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-13T14:30:33Z",
+  "commit": "793c245746daee97531d27577248cbbc6b406698",
+  "count_unit": "",
+  "date_utc": "2026-12-13T14:30:33Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_143033Z_labartex-gate-fixes_793c245",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/artex-e2e-gate-gateway.log": {
+    "private-ip": 5
+   },
+   "logs/artex-e2e-gate-response.json": {
+    "password": 1
+   },
+   "logs/gate-report.md": {
+    "token": 1
+   },
+   "logs/target-stripped.py": {
+    "email": 2,
+    "token": 1
+   },
+   "logs/transcripts.jsonl": {
+    "email": 4,
+    "private-ip": 8,
+    "token": 11
+   }
+  },
+  "requested_by": "ARTEX offline lab thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX gate run at 793c2457: overall result, logs, report and transcripts",
+  "verdict": "partial",
+  "verdict_reason": "Real findings on the unmodified branch, but the script's default gate fails a run that does not complete."
+ },
+ "schema": 1
+}
