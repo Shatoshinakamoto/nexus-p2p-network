@@ -125,6 +125,41 @@ def download_artifact(gw: str, key: str, out: dict) -> bytes | None:
     return raw
 
 
+# Classification of an offline-lab run from its report, so the e2e verdict is honest about WHAT
+# happened (CLAUDE.md: never report a false pass). Three outcomes:
+#   "complete"  -- ARTEX finished and the target was fully assessed.
+#   "partial"   -- ARTEX STARTED and assessed the target but ran out of the time budget; the result is
+#                  real but incomplete. Acceptable only with --allow-incomplete.
+#   "not_started" -- ARTEX never started / never assessed anything (an infrastructure failure, e.g. the
+#                  server would not come up, login failed, or the workspace was unreadable). Always a FAIL.
+# The distinction is drawn from the driver's model_note, which states the reason a run is incomplete.
+_NOT_STARTED_MARKERS = (
+    "did not start",          # cmd/p2plab-artex fail(): "ARTEX run did not start: ..."
+    "nothing was assessed",   # driver: login/create/scope failures
+    "login failed",
+    "produced no report",
+)
+_PARTIAL_MARKERS = (
+    "lab budget",             # "ARTEX task did not finish within the lab budget ..."
+    "did not finish",
+    "ended without success",  # finished but failed/errored/cancelled, with partial findings
+    "only partial",
+)
+
+
+def classify_run(summary: dict) -> str:
+    """Return 'complete' | 'partial' | 'not_started' from a report summary (incomplete + model_note)."""
+    if not summary.get("incomplete"):
+        return "complete"
+    note = (summary.get("model_note") or "").lower()
+    if any(m in note for m in _NOT_STARTED_MARKERS):
+        return "not_started"
+    if any(m in note for m in _PARTIAL_MARKERS):
+        return "partial"
+    # Incomplete for a reason we do not recognise: treat as not_started (fail-closed, CLAUDE.md).
+    return "not_started"
+
+
 def check_report(zip_bytes: bytes) -> tuple[bool, list[str], dict]:
     """Confirm the archive carries the three report files; return (ok, members, summary)."""
     zf = zipfile.ZipFile(io.BytesIO(zip_bytes))
@@ -141,6 +176,9 @@ def check_report(zip_bytes: bytes) -> tuple[bool, list[str], dict]:
         summary["engine"] = rep.get("engine")
         summary["incomplete"] = rep.get("incomplete", False)
         summary["findings"] = len(rep.get("findings") or [])
+        # The driver's model_note says WHY a run is incomplete; it is how we tell "ARTEX never started"
+        # (a hard infrastructure failure) from "ARTEX ran but hit the time budget" (a partial result).
+        summary["model_note"] = rep.get("model_note", "")
     if sarif:
         sar = json.loads(zf.read(sarif))
         runs = sar.get("runs") or [{}]
@@ -162,6 +200,10 @@ def main() -> int:
     ap.add_argument("--out", default="", help="folder to write the captured report into (for HistoryTest)")
     ap.add_argument("--require-finding", action="store_true",
                     help="also fail unless ARTEX recorded at least one finding (model-dependent)")
+    ap.add_argument("--allow-incomplete", action="store_true",
+                    help="accept a run where ARTEX STARTED and assessed the target but did not finish "
+                         "within the budget (a partial result) as a pass; a run where ARTEX never "
+                         "started still fails")
     args = ap.parse_args()
 
     key = args.admin_key.strip()
@@ -213,7 +255,13 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         failures.append(f"artifact download failed: {exc}")
 
+    # The lab's own status is a first signal: a "failed" status must NEVER read as a pass on its own
+    # (that was the false-pass bug — the script ignored status entirely). We still look at the report
+    # to tell WHY it failed (ARTEX did not start vs. only hit the budget).
+    status = str(ev.get("status") or "").lower()
+
     summary: dict = {}
+    outcome = "unknown"
     if zip_bytes:
         # SECURITY: never write a captured report that contains the admin key (CWE-532).
         if key.encode() in zip_bytes:
@@ -228,20 +276,41 @@ def main() -> int:
             (od / "report.zip").write_bytes(zip_bytes)
             (od / "response.json").write_text(json.dumps(out, indent=2, sort_keys=True))
             print(f"      captured report + response into {od}")
+        outcome = classify_run(summary)
+        note = summary.get("model_note") or ""
+        # Honest verdict (CLAUDE.md: never a false pass):
+        #  - not_started -> always FAIL: ARTEX never assessed the target, so a signed, well-formed but
+        #    EMPTY report must not pass just because the files are present and the attestation is valid.
+        #  - partial -> the target WAS assessed but the run hit the budget; a real but incomplete result.
+        #    Fail by default (not a clean pass); accept only with --allow-incomplete.
+        #  - complete -> pass.
+        if outcome == "not_started":
+            failures.append(f"ARTEX did not start / assessed nothing -- the run is not a pass "
+                            f"(lab status={status or 'unknown'}; note: {note!r})")
+        elif outcome == "partial" and not args.allow_incomplete:
+            failures.append(f"ARTEX started but did not finish within the budget (partial result); "
+                            f"re-run with a larger --wall-s, or pass --allow-incomplete to accept a "
+                            f"partial (note: {note!r})")
         if args.require_finding and summary.get("findings", 0) == 0:
             failures.append("no findings recorded (model-dependent; --require-finding was set)")
     elif not failures:
         failures.append("the run returned no report artifact")
 
-    print(f"[4/4] report summary: {json.dumps(summary.get('members') and {k: v for k, v in summary.items() if k != 'members'} or summary)}")
+    # A failed lab status with no report, or that we could not classify as a genuine partial, is a FAIL.
+    if status == "failed" and outcome not in ("partial",) and not failures:
+        failures.append(f"lab status was 'failed' and the run did not complete (outcome={outcome})")
+
+    print(f"[4/4] outcome={outcome}  report summary: "
+          f"{json.dumps({k: v for k, v in summary.items() if k != 'members'})}")
     if failures:
         print("RESULT: FAIL", file=sys.stderr)
         for f in failures:
             print("  - " + f, file=sys.stderr)
         return 1
-    print("RESULT: PASS -- full gateway->node->lab-artex container path verified "
+    kind = "PASS" if outcome == "complete" else "PASS (partial, --allow-incomplete)"
+    print(f"RESULT: {kind} -- full gateway->node->lab-artex container path verified "
           f"(canaries passed, signed attestation, report with {summary.get('findings', '?')} finding(s), "
-          f"incomplete={summary.get('incomplete')})")
+          f"outcome={outcome}, incomplete={summary.get('incomplete')})")
     return 0
 
 

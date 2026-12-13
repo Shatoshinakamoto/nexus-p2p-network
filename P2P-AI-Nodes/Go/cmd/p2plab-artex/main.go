@@ -49,6 +49,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log"
 	"net"
 	"os"
@@ -100,8 +101,14 @@ func run() error {
 	}
 	// Child processes (PostgreSQL, ARTEX) must put temp files inside the workspace too, or Landlock
 	// denies them; point TMPDIR at a workspace folder before anything is launched.
+	// SECURITY (CWE-732): the sticky bit MUST be expressed as os.ModeSticky, not the octal 0o1000 bit.
+	// Go's os.FileMode does NOT map 0o1000 to sticky (sticky is a high bit, 1<<20); passing a bare
+	// 0o1777 silently drops the sticky bit and yields a plain 0o777 world-writable dir with NO sticky,
+	// so a dropped user could delete another's temp files. PC e2e fault: ARTEX refused its tmp dir for
+	// exactly this reason. os.ModeSticky|0o777 sets the sticky bit correctly.
+	const stickyWorld = os.ModeSticky | 0o777
 	tmpDir := filepath.Join(scratch, "tmp")
-	if err := os.MkdirAll(tmpDir, 0o1777); err != nil {
+	if err := os.MkdirAll(tmpDir, stickyWorld); err != nil {
 		return err
 	}
 	_ = os.Setenv("TMPDIR", tmpDir)
@@ -119,7 +126,7 @@ func run() error {
 				return fmt.Errorf("make %s traversable: %w", d, err)
 			}
 		}
-		if err := os.Chmod(tmpDir, 0o1777); err != nil {
+		if err := os.Chmod(tmpDir, stickyWorld); err != nil { // sticky world-writable (see stickyWorld)
 			return fmt.Errorf("make %s traversable: %w", tmpDir, err)
 		}
 	}
@@ -158,6 +165,23 @@ func run() error {
 	// incomplete report to out and returns the wrapped cause.
 	if err := os.MkdirAll(out, 0o700); err != nil {
 		return err
+	}
+	// SECURITY (NIST AC-6, CWE-732): in mode A the driver is container-root and ARTEX drops its agents
+	// to an unprivileged user (uid 10001). The runner places the target's own source 0600/0700 owned by
+	// the (container-root) job owner, so those dropped agents get "Permission denied" and review nothing
+	// — a run that assessed NOTHING would otherwise look like a clean pass. As root, grant OTHERS the
+	// minimum needed to OPEN the source for review: read on files, read+traverse on directories, under
+	// the target tree ONLY. Our own scaffolding is explicitly skipped and left at 0700: the scratch tree
+	// (DB socket, Postgres data, the temporary password file, ARTEX's state/data) and the report output
+	// dir, so the dropped agents can read the person's code but neither the lab's secrets nor the report
+	// they must not touch. Only read/search bits are ever ADDED, never write, and only under targetPath.
+	// This is safe only because the whole container is sealed and has no network (section 8.3). Not done
+	// when already non-root (mode B / local run): the agents share the driver's user and can read already.
+	// PC e2e fault: with the source at 0600 and agents at uid 10001, every read was denied -> 0 findings.
+	if os.Geteuid() == 0 {
+		if err := grantAgentRead(targetPath, scratch, out); err != nil {
+			return fmt.Errorf("grant ARTEX agents read access to the target source: %w", err)
+		}
 	}
 	fail := func(reason string, cause error) error {
 		rep := &lab.Report{Engine: "artex (" + mode + ")", Target: targetDesc, Tools: []string{"artex"},
@@ -486,6 +510,57 @@ func envOr(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// grantAgentRead walks the target source tree at root and ADDS, for OTHERS only, read on regular
+// files (o+r) and read+traverse on directories (o+rx), leaving owner and group bits untouched. Any
+// path equal to one of skip (absolute dir paths) is left alone and its whole subtree is not descended,
+// so the lab's own scratch and output directories keep their tight 0700.
+//
+// Parameters: root is the directory to widen (the target's own source); skip is the set of directories
+// to leave at their current mode (the scratch and report-output trees). Returns the first error from
+// stat/chmod, or a walk error (fail-closed: if we cannot make the source readable, the caller fails
+// the run rather than silently assessing nothing).
+//
+// SECURITY: only the read and search bits are ever set, never write or execute-on-files, and only
+// under root (CWE-732, NIST AC-6). Symlinks, sockets, pipes and devices are not followed or chmod'd
+// (CWE-59). This widening is acceptable ONLY inside the sealed, no-network lab container, where the
+// sole other local users are ARTEX's own dropped agents and the Postgres role, all contained by the
+// netns and the egress canaries (ADR-063 section 8.3). Caller gates this on being container-root.
+func grantAgentRead(root string, skip ...string) error {
+	skipSet := make(map[string]bool, len(skip))
+	for _, s := range skip {
+		if s != "" {
+			skipSet[filepath.Clean(s)] = true
+		}
+	}
+	return filepath.WalkDir(root, func(p string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if skipSet[filepath.Clean(p)] {
+			if d.IsDir() {
+				return fs.SkipDir // do not descend into or widen the lab's own scratch/out
+			}
+			return nil
+		}
+		// SECURITY (CWE-59): never follow or alter a symlink, socket, pipe or device; only regular
+		// files and directories carry source the review needs to open.
+		if d.Type()&(fs.ModeSymlink|fs.ModeSocket|fs.ModeNamedPipe|fs.ModeDevice|fs.ModeIrregular) != 0 {
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		mode := info.Mode().Perm()
+		if d.IsDir() {
+			mode |= 0o005 // o+rx: others may list and traverse
+		} else {
+			mode |= 0o004 // o+r: others may read
+		}
+		return os.Chmod(p, mode)
+	})
 }
 
 // resolveUnder returns p if it is absolute, else base/p. Used so a relative P2P_LAB_OUT (the

@@ -1,3 +1,27 @@
+## 2026-12-13 — Offline lab ARTEX engine: read-widening of the target source for dropped agents
+- **Type:** hardening (narrow, gated permission widening) + fix
+- **CVE / CWE / advisory:** none (CWE-732 incorrect permission assignment, CWE-59 link following, CWE-250/CWE-269
+  privilege considered; CWE-754 for the false-pass fix)
+- **Severity:** n/a (opt-in engine, off by default; sealed no-network container)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `P2P-AI-Gateways/Go/internal/gateway/labs.go`,
+  `scripts/offline_lab_artex_e2e.py`, `deploy/volunteer/compose.lab.yml`
+- **What changed:** in mode A (container-root) the driver now grants OTHERS read (regular files) / read+traverse
+  (directories) on the **target source tree only** so ARTEX's dropped agents (uid 10001) can open the code they
+  review; the lab's own scratch (Postgres socket/data, the temporary DB password file, ARTEX state/data) and the
+  report-output directory are explicitly skipped and stay `0700`. Only read/search bits are ever added (never write),
+  symlinks/sockets/pipes/devices are not followed or altered, and the widening is confined to the target tree. The
+  temp dir's sticky bit is now set correctly (`os.ModeSticky`, not the dropped `0o1777`). The gateway sends the
+  engine driver a wall budget under the runner's hard kill so the report is exported, not lost. The e2e check no
+  longer reports a false pass: a run where ARTEX never started (an empty but well-formed, signed report) now FAILS.
+- **Why it is secure now:** the only other local users in the container are ARTEX's own dropped agents and the
+  Postgres role, all inside a netns with no network and bracketed by egress canaries (ADR-063 §8.3); read access to
+  the person's *own* source is the whole point of a review, while the lab's secrets and the report stay owner-only.
+  The false-pass fix restores fail-closed reporting (CWE-754): an incomplete/▸not-assessed run can no longer read as
+  clean. No guard was disabled; the sealed-container and no-real-root controls are unchanged.
+- **Verification:** `go test ./cmd/p2plab-artex ./internal/labartex ./internal/lab` and `./internal/gateway -run Lab`
+  pass; cross-OS build clean; `py_compile -I` on the e2e script clean. Live container re-verification is running on
+  the PC; PR 720 stays draft until a real report with findings returns.
+
 ## 2026-12-13 — Offline lab ARTEX engine: gated container-root for the lab runner
 - **Type:** hardening (narrow, gated relaxation of a root guard) + fix
 - **CVE / CWE / advisory:** none (CWE-250 improper privilege, CWE-269 improper privilege management, CWE-22/CWE-732

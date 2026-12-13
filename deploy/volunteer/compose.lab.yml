@@ -175,7 +175,13 @@ services:
       - lab_sandbox_sock:/run/p2p-sandbox:z
       - lab_infer_sock:/run/p2p-lab-infer:ro,z
     healthcheck:
-      test: ["CMD", "python3", "-c", "(s:=__import__('socket')).socket(s.AF_UNIX).connect('/run/p2p-sandbox/sandbox.sock')"]
+      # SECURITY/robustness: the ARTEX lab image is debian-slim and has NO python3 (only the native
+      # lab image, python:slim-based, does), so the python probe above showed this service "unhealthy"
+      # while it worked fine. `test -S` is a POSIX shell built-in present in this image's /bin/sh, so it
+      # needs no extra package. It checks the runner's job socket EXISTS and is a socket (the runner
+      # creates it once it is listening); CMD-SHELL runs one `sh -c` string so Podman's space-splitting
+      # of the exec CMD form does not apply. PC e2e fault: python3 missing -> perpetual "unhealthy".
+      test: ["CMD-SHELL", "test -S /run/p2p-sandbox/sandbox.sock"]
       interval: 5s
       timeout: 4s
       retries: 20

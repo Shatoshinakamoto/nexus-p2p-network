@@ -2076,3 +2076,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_203757Z_labartex_7db2e65,2026-12-12T20:37:57Z,labartex,7db2e65,,cloud container,pass,3,0,0,labartex
 2026-12-12_204056Z_scripts_50b1e7e,2026-12-12T20:40:56Z,scripts,50b1e7e,,cloud container,pass,87,0,0,p2p.py --no-pull manifests-v2 lookup + smoke unknown-model check
 2026-12-13_061342Z_labartex_9e44104,2026-12-13T06:13:42Z,labartex,9e44104,,cloud container,pass,3,0,0,labartex
+2026-12-13_065533Z_labartex_7a1d1b5,2026-12-13T06:55:33Z,labartex,7a1d1b5,claude/artex-engine-179707757131193,cloud container,pass,3,0,1,ARTEX second-e2e code fixes: cloud unit/vet/build + hardening

@@ -1,3 +1,36 @@
+## 2026-12-13 - Offline security lab: ARTEX engine runs end-to-end (from the second PC e2e)
+
+The second full gateway→node→lab-runner container run got ARTEX to start — the runner accepted container-root, the
+node reached the job socket, and the egress canaries and signed attestation passed — but four code bugs still stopped
+a real report (the run finished in 3s with an empty, incomplete report; a later run with local fixes had ARTEX run
+for 9 minutes and return a report). Fixed on the branch:
+
+### Fixed
+- **ARTEX refused its temp dir (sticky bit lost).** `cmd/p2plab-artex` created/chmod'd its workspace `TMPDIR` with
+  the octal `0o1777`, but Go's `os.FileMode` does not map the `0o1000` bit to the sticky bit (sticky is a high
+  `os.ModeSticky` bit), so the dir came out plain `0o777` with **no** sticky bit and ARTEX refused it. Now uses
+  `os.ModeSticky | 0o777`. [`cmd/p2plab-artex/main.go`]
+- **Finished report lost at the time limit.** The gateway sent no `P2P_LAB_MAX_WALL_S`, so the ARTEX driver planned
+  for its 1800s default while the runner killed the job at `wall_s`; the completed report never came back. The
+  gateway now sends the driver a budget a margin (60s, capped at half) **under** the runner's hard kill, so the
+  driver exports the report before the kill. [`P2P-AI-Gateways/Go/internal/gateway/labs.go`]
+- **ARTEX's agents could not read the code to review.** In mode A ARTEX drops its agents to uid 10001, but the
+  runner places the target source `0600`/`0700` owned by the job owner, so every read was denied → 0 findings. As
+  container-root the driver now grants OTHERS read (files) / read+traverse (dirs) on the **target source tree only**,
+  skipping the lab's own scratch (DB socket, Postgres data, password file, ARTEX state) and the report output, which
+  stay `0700`. Safe only inside the sealed, no-network container. [`cmd/p2plab-artex/main.go`]
+- **False pass in the e2e check.** `offline_lab_artex_e2e.py` reported PASS even when the lab `status` was `failed`,
+  because the driver still writes the three report files (fail-closed), so the archive looked complete. The script
+  now classifies the run from the report's `model_note` into **complete** / **partial** (ARTEX started but hit the
+  budget) / **not_started** (infrastructure failure), fails on `not_started` and on a `failed` status, and accepts a
+  genuine partial only with `--allow-incomplete`. [`scripts/offline_lab_artex_e2e.py`]
+- **Lab runner healthcheck.** The ARTEX image is `debian:bookworm-slim` with no `python3`, so the python socket
+  probe kept the service "unhealthy" while it worked. Now a shell `test -S` on the job socket. [`compose.lab.yml`]
+
+Known operational note (not a code change here): after a quick lab-runner restart the gateway still holds the old
+(ephemeral) runner signing key and rejects results with `lab_attestation_invalid` until the lab node re-advertises;
+restart the lab node after the runner. The ephemeral per-run key is deliberate (no key at rest).
+
 ## 2026-12-13 - Offline security lab: ARTEX engine full container path fixed (from the first PC e2e)
 
 The first full gateway→node→lab-runner container run (PR 733 evidence) found the container path did not
