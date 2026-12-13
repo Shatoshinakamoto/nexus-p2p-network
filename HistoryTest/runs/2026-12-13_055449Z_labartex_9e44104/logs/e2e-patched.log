@@ -1,0 +1,3 @@
+FAIL: /v1/labs HTTP 503: b'{"error":{"code":"no_lab_runner","message":"no offline-lab runner is available (needs a lab runner carrying the artex engine)","type":"no_lab_runner"}}'
+[1/4] gateway https://localhost:8080  mode static  wall_s 600
+[2/4] uploaded target app.py -> file 0127ac73...

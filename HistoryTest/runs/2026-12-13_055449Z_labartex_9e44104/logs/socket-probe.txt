@@ -1,0 +1,5 @@
+Stand-in test: a process as container root (0:0, umask 0117, as p2psandbox does) made a socket in the lab_sandbox_sock volume;
+a container as the node's UID and group (10001:10001) tried to connect.
+  folder:  drwxr-x--- 10002 10001
+  socket:  srw-rw---- 0 0
+  connect as 10001:10001: [Errno 13] Permission denied

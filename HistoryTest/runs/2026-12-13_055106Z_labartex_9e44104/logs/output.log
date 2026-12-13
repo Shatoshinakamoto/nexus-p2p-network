@@ -1,0 +1,2 @@
+FAIL: upload failed: HTTP 400: b'Client sent an HTTP request to an HTTPS server.\n'
+[1/4] gateway http://127.0.0.1:8080  mode static  wall_s 600

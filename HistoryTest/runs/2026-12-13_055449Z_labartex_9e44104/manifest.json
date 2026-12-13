@@ -1,0 +1,102 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0255c56b5c5b8044f629f1fcf33fac0056a2312eede0c354492b7952a01e2e0d",
+   "size": 3414
+  },
+  "command.txt": {
+   "sha256": "2a723a10ca8ec395eb827e87d6d3f5a4cc20f38de89a1b72665e12b3e367a81d",
+   "size": 182
+  },
+  "environment.md": {
+   "sha256": "196bdaa86a59292b48894b40ad5b5417383bd1e756be4be3f61e1c119cc8681b",
+   "size": 336
+  },
+  "logs/compose-up-unchanged.log": {
+   "sha256": "fb8402289ba4abd69b0da586ae7afcd8f930bbb1db545e188e11eeb1f0a5fd27",
+   "size": 2942
+  },
+  "logs/compose.e2e-local.yml": {
+   "sha256": "2b7553064dc7ebb4ad455c5ee30ba92ddf243420fff227805234b25fd5ab85e2",
+   "size": 477
+  },
+  "logs/e2e-201.patch": {
+   "sha256": "759ceb0c73fa4d4bba0bdccaee1ca9a63650e07db999f7d6e0984fe8eab0753c",
+   "size": 684
+  },
+  "logs/e2e-patched.log": {
+   "sha256": "5ae83b83f188985ad78e48249ed717b063e3a4b1eb23a40823c28cb14880e1d4",
+   "size": 291
+  },
+  "logs/gateway.log": {
+   "sha256": "232402c3be3d768ed81a7affaab340efa3c894cb969dda470c27389bdde1b08b",
+   "size": 3446
+  },
+  "logs/lab-sandbox-artex.log": {
+   "sha256": "a3e299f0e2b39bb5ad3a39502aa8dcbc1986afe9f9bfc51df1cae438e1aca646",
+   "size": 26289
+  },
+  "logs/landlock-probe.txt": {
+   "sha256": "addde90640c1921f4092f7de1662d49cf7ee4005aefbde51d00f57cd4d80f29f",
+   "size": 237
+  },
+  "logs/ollama-guard.log": {
+   "sha256": "103ab55d2403f171d334b2df4c958d3c661707f86cf025c1ef1a1ff070e3026c",
+   "size": 1634
+  },
+  "logs/p2p-node-lab.log": {
+   "sha256": "19fb42e10773d90641aac63ae47571e886e4d9a34d9dbf009a1d620a591a7ded",
+   "size": 376
+  },
+  "logs/ps.txt": {
+   "sha256": "e45770b0a3b76bb991ad92653b6ba262adbab2cd5b625458050ef887977fcd7f",
+   "size": 647
+  },
+  "logs/socket-probe.txt": {
+   "sha256": "2cf5dcb219217f3f93bb364771b9783dd985e98a70135cd15e71ce5f6dd50b93",
+   "size": 314
+  },
+  "results/summary.txt": {
+   "sha256": "8ccc283d6dcf36ce6879a2fc9c97e0fa93cde6f52a4bbcb82312fcd1efd86492",
+   "size": 316
+  }
+ },
+ "previous": {
+  "manifest_sha256": "093cfb210a57ee23af2d43cc86152e5520edf8930ff4caaebdc24465e62e9b05",
+  "run_id": "2026-12-13_055123Z_labartex_9e44104"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-13T05:54:50Z",
+  "commit": "9e441045419d6ed1e221902b277215256ce04259",
+  "count_unit": "",
+  "date_utc": "2026-12-13T05:54:49Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_055449Z_labartex_9e44104",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/gateway.log": {
+    "private-ip": 5
+   }
+  },
+  "requested_by": "ARTEX offline lab thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX full container e2e: the lab runner refuses to start, no lab ran",
+  "verdict": "fail",
+  "verdict_reason": "No lab ran, so the gate for PR 720 is not met."
+ },
+ "schema": 1
+}

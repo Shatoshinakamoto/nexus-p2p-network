@@ -1,0 +1,8 @@
+
+unconfined:
+write /work/pgdata ok
+confined (as the runner starts a job step):
+write own job folder ok
+touch: cannot touch '/work/pgdata/b': Permission denied
+mkdir: cannot create directory '/work/artex-state': File exists
+helper exit 1

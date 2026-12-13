@@ -1,0 +1,11 @@
+id: 2026-12-13_055449Z_labartex_9e44104
+verdict: fail
+verdict_reason: No lab ran, so the gate for PR 720 is not met.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 9e441045419d6ed1e221902b277215256ce04259
+machine: pc
