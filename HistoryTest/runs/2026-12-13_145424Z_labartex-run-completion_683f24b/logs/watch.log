@@ -1,0 +1,35 @@
+14:48:14 /work/job-2060376260/app.py read=2026-12-13 14:48:10.079239929 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:48:14 total 0 14:48:24 /work/job-2060376260/app.py read=2026-12-13 14:48:10.079239929 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:48:24 total 0 14:48:33 /work/job-2060376260/app.py read=2026-12-13 14:48:10.079239929 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:48:33 total 12 12 exp1-planner.jsonl 14:48:42 /work/job-2060376260/app.py read=2026-12-13 14:48:10.079239929 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:48:42 total 12 12 exp1-planner.jsonl 14:48:51 /work/job-2060376260/app.py read=2026-12-13 14:48:10.079239929 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:48:51 total 24 16 exp1-planner.jsonl  8 exp1-worker-i3.jsonl 14:49:00 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:49:00 total 28 16 exp1-planner.jsonl 12 exp1-worker-i3.jsonl 14:49:10 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:49:10 total 32 16 exp1-planner.jsonl 16 exp1-worker-i3.jsonl 14:49:19 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:49:19 total 40 16 exp1-planner.jsonl 24 exp1-worker-i3.jsonl 14:49:28 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:49:28 total 44 16 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:49:37 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:49:37 total 56 28 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:49:46 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:49:46 total 60 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:49:55 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:49:55 total 60 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:50:07 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:50:07 total 64  4 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:50:16 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:50:16 total 64  4 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:50:26 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:50:26 total 64  4 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:50:35 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:50:35 total 68  8 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:50:45 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:50:45 total 72 12 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:50:54 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:50:54 total 76 16 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:51:03 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:51:03 total 76 16 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:51:14 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:51:14 total 76 16 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:51:23 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:51:23 total 76 16 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:51:32 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:51:32 total 76 16 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:51:42 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:51:42 total 76 16 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:51:51 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:51:51 total 76 16 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:52:01 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:52:01 total 76 16 conv-1.jsonl 32 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:52:11 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:52:11 total 88 16 conv-1.jsonl 44 exp1-planner.jsonl 28 exp1-worker-i3.jsonl 14:52:21 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:52:21 total 96 16 conv-1.jsonl 44 exp1-planner.jsonl 28 exp1-worker-i3.jsonl  8 exp1-worker-i8.jsonl 14:52:31 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:52:31 total 96 16 conv-1.jsonl 44 exp1-planner.jsonl 28 exp1-worker-i3.jsonl  8 exp1-worker-i8.jsonl 14:52:40 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:52:40 total 116 16 conv-1.jsonl 48 exp1-planner.jsonl  8 exp1-worker-i10.jsonl 28 exp1-worker-i3.jsonl  8 exp1-worker-i8.jsonl  8 exp1-worker-i9.jsonl 14:52:50 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:52:50 total 120 16 conv-1.jsonl 48 exp1-planner.jsonl  8 exp1-worker-i10.jsonl 28 exp1-worker-i3.jsonl 12 exp1-worker-i8.jsonl  8 exp1-worker-i9.jsonl 14:52:59 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:52:59 total 120 16 conv-1.jsonl 48 exp1-planner.jsonl  8 exp1-worker-i10.jsonl 28 exp1-worker-i3.jsonl 12 exp1-worker-i8.jsonl  8 exp1-worker-i9.jsonl 14:53:09 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:53:09 total 124 16 conv-1.jsonl 48 exp1-planner.jsonl 12 exp1-worker-i10.jsonl 28 exp1-worker-i3.jsonl 12 exp1-worker-i8.jsonl  8 exp1-worker-i9.jsonl 14:53:18 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:53:18 total 128 16 conv-1.jsonl 48 exp1-planner.jsonl 12 exp1-worker-i10.jsonl 28 exp1-worker-i3.jsonl 12 exp1-worker-i8.jsonl 12 exp1-worker-i9.jsonl 14:53:27 /work/job-2060376260/app.py read=2026-12-13 14:48:56.806661415 +0000 written=2026-12-13 14:48:10.080917833 +0000
+14:53:27 total 128 16 conv-1.jsonl 48 exp1-planner.jsonl 12 exp1-worker-i10.jsonl 28 exp1-worker-i3.jsonl 12 exp1-worker-i8.jsonl 12 exp1-worker-i9.jsonl 

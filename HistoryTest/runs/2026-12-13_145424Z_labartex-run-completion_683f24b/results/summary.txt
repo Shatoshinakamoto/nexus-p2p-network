@@ -1,0 +1,11 @@
+id: 2026-12-13_145424Z_labartex-run-completion_683f24b
+verdict: partial
+verdict_reason: Exit code and Postgres are fixed, but complete is not true for this run.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 683f24bfb6da724554b64ec44b7a888cdd7f1e4f
+machine: pc
