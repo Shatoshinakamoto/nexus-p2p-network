@@ -309,6 +309,56 @@ never decides trust for a node. Limits, privacy rules and storage are in
 | `GET` | `/v1/embodied/packs/{id}/pack` | key | The verified pack, re-encoded from verified values, `?segments=skills` for a subset | |
 | `POST` | `/v1/embodied/packs/{id}/replays` | key | Replay counts `{app_version, ok, fail}`; one vote per key and app version, the latest replaces the earlier one | |
 | `GET` | `/v1/embodied/warnings` | key | App-update early warnings, `?app=`; listed only once at least k distinct keys reported (`GATEWAY_EMBODIED_WARN_K`, default 5, minimum 3) | |
+| `GET` | `/v1/embodied/consensus` | key | Consensus skills or recipes, `?kind=skills\|recipes&app=&name=`: grouped by app, app fingerprint and name over the newest pack of each distinct publisher; listed only with at least k publishers (`GATEWAY_EMBODIED_WARN_K`); per-step `agree` of `of`, `agreed`, `disputed`; never publisher keys or uploader ids (ENW-3, EMB-45) | [embodied-commons.md](../features/embodied-commons.md) section 12 |
+| `POST` | `/v1/embodied/gaps` | key | Gap report: `{kind: cannot_do, app, app_version, intent}` (ENW-8) or `{kind: a11y, app, app_version, controls, unlabeled, unreachable}` (ENW-7); counts and menu words only, no free text; one entry per key per row, 200 per key per day | [embodied-commons.md](../features/embodied-commons.md) section 10 |
+| `GET` | `/v1/embodied/gaps` | key | Bounty board, `?kind=&app=`: rows with at least k distinct reporters, most reported first, with `reporters` and medians; never reporter ids | |
+| `GET` | `/v1/embodied/federated` | key | Pack heads learned from other federation members, `?app=&publisher=` (64 hex); `from`, `from_trust` stamped by the hub and a `fetch` link when the origin gave an https source; the gateway never fetches it | `GATEWAY_EMBODIED_FEDERATION=accept\|both`; [embodied-commons.md](../features/embodied-commons.md) section 9 |
+
+## Remote hands, bodies and trust (EMB-43, ENW-2, ENW-5, ENW-6, ENW-9, Go gateway only)
+
+Off by default: every route answers 404 unless `GATEWAY_EMBODIED_HANDS=on`. Every route needs a key; writes count
+against the key's rate limit. The gateway is only a relay: a provider (a body owner's node) advertises a menu, a
+requester submits an Ed25519-signed scope, and the provider re-verifies and admits the scope with its own owner policy
+before it runs anything. Tasks name a commons skill, never free text. State is kept in memory only, so a gateway
+restart ends every task (fail safe). Ids: provider `hp_` + 16 hex, task `ht_` + 16 hex, node key 64 hex. Guides:
+[embodied-hands.md](../features/embodied-hands.md), [embodied-trust.md](../features/embodied-trust.md),
+[embodied-body.md](../features/embodied-body.md).
+
+| Method | Path | Auth | What it does | Needs / more |
+|---|---|---|---|---|
+| `POST` | `/v1/embodied/hands` | key (provider) | Advertise a body `{node_key, os, capabilities, apps, sandboxes, devices, witness?, ttl_s?}` (allow-listed words; `ttl_s` 60 to 28,800, default 2 h; 4 open providers per key); answers `hp_...` | `GATEWAY_EMBODIED_HANDS=on`; [embodied-hands.md](../features/embodied-hands.md) |
+| `DELETE` | `/v1/embodied/hands/{hp}` | the provider's key | Stop advertising; queued and running tasks become `stopped` | |
+| `GET` | `/v1/embodied/bodies` | key | Directory of live providers, `?capability=&app=&os=`: menus, node public keys and reputation only | |
+| `POST` | `/v1/embodied/hands/{hp}/tasks` | key (requester) | Submit `{scope: {scope, sig}, task?: {pack: pk_..., skill}}`; the gateway checks the scope's signature, node key, offered capability, app and sandbox, replay and caps; answers `ht_...` (queued) | |
+| `GET` | `/v1/embodied/hands/{hp}/tasks` | the provider's key | Long poll for the next task with its exact signed scope, `?wait_s=0..30`; also the provider's liveness signal (dropped after 90 s without a poll) | |
+| `POST` | `/v1/embodied/hands/{hp}/tasks/{ht}` | the provider's key | Final report, once: `{status: done\|refused\|failed\|stopped, receipt_digest?, steps?, error?, rehearsal?}` | |
+| `GET` | `/v1/embodied/hands/tasks/{ht}` | the requester or the provider's owner | Task status, `last_beat_ms`, `receipt_digest`, `steps`; other keys get 404 | |
+| `DELETE` | `/v1/embodied/hands/tasks/{ht}` | the requester | Cancel the task | |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/heartbeat` | the requester | Lease heartbeat (at most one a second); the provider stops when the lease runs out | |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/logged` | the requester or the provider's owner | `{sth, index, proof}`: proves the task's receipt digest is in a signed transparency log (pinned `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS`, RFC 9162 inclusion) | [embodied-trust.md](../features/embodied-trust.md) |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/dispute` | the requester | `{reason: not_done\|wrong_result\|damage\|other}`; once per done task, within 7 days | |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/witness` | the requester | Ask an independent witness provider `{witness: hp_..., criterion}`; one pending ask, at most 3 witnesses per task | |
+| `GET` | `/v1/embodied/hands/{hp}/witness` | the witness provider's key | Pending checks for this witness | |
+| `POST` | `/v1/embodied/hands/{hp}/witness/{ht}` | the witness provider's key | Signed verdict `{verdict: confirmed\|rejected, sig}`; the gateway verifies the Ed25519 signature with the witness node key | |
+| `GET` | `/v1/embodied/reputation/{node_key}` | key | Counts and score (Wilson lower bound of good tasks) of one node key (64 hex) | |
+| `POST` | `/v1/embodied/body/signals` | key | Send a body signal `{cert: {text, sig}, signal: {text, sig}}`: the owner-signed body cert and the sender node's signed signal are both verified (freshness, nonce, sender in the cert) before it is queued for the other nodes of that body | [embodied-body.md](../features/embodied-body.md) |
+| `POST` | `/v1/embodied/hands/{hp}/signals` | the provider's key | Pull queued signals for this body node `{ts, sig, owner}` (`sig` by the node key over the pull proof); the node verifies each signal again | |
+
+## Contributor accounts (PRC-B-31, Go gateway only)
+
+Off by default: every route answers 404 unless `GATEWAY_CONTRIBUTOR_ACCOUNTS=on` or `require` (needs
+`GATEWAY_ACCOUNTS_ACCEPT=on` and `GATEWAY_NODE_REQUIRE_APPROVAL=true`). The contributor routes take only an account
+sign-in token that carries the MFA-only scope `contribute`; plain API keys, even admin keys, get 403. The node
+attachment listener serves the same four contributor routes, so `p2pnode --contributor` works with the node's own
+`gateway_url`. Guide: [contributor-accounts.md](../features/contributor-accounts.md) section 2.1.
+
+| Method | Path | Auth | What it does | Needs / more |
+|---|---|---|---|---|
+| `POST` | `/v1/contributor/challenge` | account token with `contribute` | Single-use challenge (256 random bits, 10 minutes, bound to this account) plus `gateway_id` and the `p2pnode --contributor-proof` line to sign it; 429 when too many are open | `GATEWAY_CONTRIBUTOR_ACCOUNTS` |
+| `POST` | `/v1/contributor/nodes` | account token with `contribute` | Bind a node `{challenge, peer_id, public_key_hex, signature_hex}`; the challenge is used up first, then the key must hash to `peer_id` and the Ed25519 signature must verify; 409 when bound elsewhere or at `GATEWAY_CONTRIBUTOR_MAX_NODES` | |
+| `GET` | `/v1/contributor/nodes` | account token with `contribute` | Own nodes, credits and combined score | |
+| `GET` | `/v1/contributor/score` | account token with `contribute` | Same answer as `GET /v1/contributor/nodes` | |
+| `DELETE` | `/v1/contributor/nodes/{peer_id}` | account token with `contribute` | Unbind an own node (40 hex); 409 while it is quarantined; 404 for a node that is not yours (same answer as not bound) | |
 
 ## Administration
 
@@ -326,6 +376,9 @@ also limit them to listed networks. Every change is written to the audit log.
 | `DELETE` | `/v1/admin/keys/{id}` | admin or `key_issuer` | Revoke a key; answers what data the key still holds. A `key_issuer` key may revoke only the `user` keys it created; any other id answers 404 | |
 | `GET` | `/v1/admin/keys/{id}/data` | admin | What a key (also a deleted one, or `admin-root`) holds: uploads, files, artifacts, projects, memberships | [retention-and-data-deletion.md](../features/retention-and-data-deletion.md) |
 | `DELETE` | `/v1/admin/keys/{id}/data` | admin | Delete all of it | |
+| `GET` | `/v1/admin/accounts/feed` | admin | Revocation feed state of each pinned account home: `home`, `applied`, `last_sync`, `last_error`, plus `enabled` and `max_stale_sec`; never tokens or keys (PRC-B-39) | `GATEWAY_ACCOUNTS_ACCEPT=on`; [gateway-universal-accounts.md](../features/gateway-universal-accounts.md) |
+| `GET` | `/v1/admin/contributors` | admin | Every contributor account key with its bound nodes and score | `GATEWAY_CONTRIBUTOR_ACCOUNTS`; [contributor-accounts.md](../features/contributor-accounts.md) |
+| `DELETE` | `/v1/admin/contributors/nodes/{peer_id}` | admin | Unbind any node (40 hex), also a quarantined one; written to the log with the admin key id | `GATEWAY_CONTRIBUTOR_ACCOUNTS` |
 | `GET` | `/v1/admin/projects` | admin | Every project's metadata, `?owner=&orphaned=1&limit=&offset=` | |
 | `POST` | `/v1/admin/projects/{id}/owner` | admin | Give a project to another user key `{owner_key_id}` | |
 | `GET` | `/v1/admin/usage` | admin | Usage per key | |
@@ -365,6 +418,7 @@ also limit them to listed networks. Every change is written to the audit log.
 | `GET` | `/v1/admin/models/catalog` | admin | The operator's model allow-list and provisioning in progress | `MODEL_CATALOG_FILE`; [model-catalog.md](../features/model-catalog.md) |
 | `POST` | `/v1/admin/plans` | admin | Sign a sharded-inference plan (stages over layers) for stage workers | `PLAN_KEY_FILE`; [gateway-plan-signing.md](../features/gateway-plan-signing.md) |
 | `POST` | `/v1/admin/plans/auto` | admin | Build and sign a plan from the `.nxm` slices attached nodes advertise `{model_sha256, name?, ttl_s?, max_stages?}`; 409 `no_slices`, `slices_gap`, `slices_conflict`, `single_node` | `NXM_PLANS=on` + `PLAN_KEY_FILE`; [nxm-auto-plans.md](../features/nxm-auto-plans.md) |
+| `POST` | `/v1/admin/head-driver/plans` | admin | Approve a signed two-stage plan for the gateway-supervised head `{plan_b64, trust?}` (`public` default, `trusted` or `private`; any other field is refused); the plan is decoded canonically and its signature, gateway id and stages are checked; answers `{approved, plan_id, model, expires_at_s}` | `GATEWAY_HEAD_DRIVER=on` + `PLAN_KEY_FILE`; [gateway-head-driver.md](../features/gateway-head-driver.md) |
 | `GET` | `/v1/admin/plans/key` | admin | The plan-signing public key and trust line for stage-worker trust files | `PLAN_KEY_FILE` |
 | `GET` | `/v1/admin/federation` | admin | This gateway's federation member state and counters | `FEDERATION`; [federation-member.md](../features/federation-member.md) |
 | `POST` | `/v1/admin/federation/leave` | admin | Leave the federation now and stay out after restarts | `FEDERATION` |
