@@ -1,0 +1,75 @@
+{
+  "attestation": {
+    "ended": "2026-12-13T06:20:41Z",
+    "isolation_profile": "459f3c93e4fe4199afcb6ef0be02df24f42adfc77148607037a8bedf16f1056d",
+    "postflight_canaries": "e3a4aadb8273d62ae53db0fa6b0ef3541dfde4d73b54d530d915e01d02ea1582",
+    "postflight_ok": true,
+    "preflight_canaries": "e3a4aadb8273d62ae53db0fa6b0ef3541dfde4d73b54d530d915e01d02ea1582",
+    "preflight_ok": true,
+    "runner_pubkey": "76c62dce1443453594d2b036de2bfc4d6cb818b59e4f9e0af3b3b8d0ee91e164",
+    "started": "2026-12-13T06:20:38Z",
+    "target_inputs": [
+      "84c87151a8326cb205ee26d64226989e93469f5b010e292b8bbbdd376bc6319a",
+      "84c87151a8326cb205ee26d64226989e93469f5b010e292b8bbbdd376bc6319a"
+    ]
+  },
+  "authorization": "own_code",
+  "engine": "artex",
+  "evidence": {
+    "artifact": {
+      "bytes": 1279,
+      "download_path": "/v1/artifacts/96785389be107877187b3cf84f33cc00/download",
+      "files": [
+        {
+          "bytes": 256,
+          "path": "out/findings.json",
+          "sha256": "8e4e5f4f48972223719d89a89879df82440007f98ee3f62085b5736ec11568f9"
+        },
+        {
+          "bytes": 428,
+          "path": "out/findings.sarif",
+          "sha256": "e1b6044223d8534a2ca7efeda8594390547a5a74c2e0b13a0c8d9a9142811800"
+        },
+        {
+          "bytes": 827,
+          "path": "out/report.md",
+          "sha256": "986f3d5ad1472878a227d6b3822dbb4d42fffedc2831e6abdc8ff19b8281b512"
+        }
+      ],
+      "id": "96785389be107877187b3cf84f33cc00",
+      "name": "lab-4805be89e6653f1d.zip",
+      "sha256": "e21b684dea1eee13982d41c7cdd3b48671afc87cf4dda1e0fb06a006b98f6fbc",
+      "skipped": 0,
+      "state": "available",
+      "truncated": false
+    },
+    "duration_ms": 2952,
+    "job_id": "lab-4805be89e6653f1d",
+    "runner_version": "0.4.0",
+    "started_at": "2026-12-13T06:20:38Z",
+    "status": "failed",
+    "steps": [
+      {
+        "argv": [
+          "p2plab",
+          "scan"
+        ],
+        "cwd": "",
+        "duration_ms": 0,
+        "exit_code": 1,
+        "index": 0,
+        "stderr": "2026/12/13 06:20:38 p2plab-artex: inference bridge on 127.0.0.1:41743 (mode static)\nThe files belonging to this database system will be owned by user \"postgres\".\nThis user must also own the server process.\n\nThe database cluster will be initialized with locale \"C.UTF-8\".\nThe default text search configuration will be set to \"english\".\n\nData page checksums are disabled.\n\nfixing permissions on existing directory /work/job-3635241597/.p2plab-artex/pgdata ... ok\ncreating subdirectories ... ok\nselecting dynamic shared memory implementation ... posix\nselecting default max_connections ... 100\nselecting default shared_buffers ... 128MB\nselecting default time zone ... Etc/UTC\ncreating configuration files ... ok\nrunning bootstrap script ... ok\nperforming post-bootstrap initialization ... ok\nsyncing data to disk ... ok\n\nSuccess. You can now start the database server using:\n\n    pg_ctl -D /work/job-3635241597/.p2plab-artex/pgdata -l logfile start\n\nwaiting for server to start....2026-12-13 06:20:38.882 UTC [92] LOG:  starting PostgreSQL 15.19 (Debian 15.19-0+deb12u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit\n2026-12-13 06:20:38.882 UTC [92] LOG:  listening on Unix socket \"/work/job-3635241597/.p2plab-artex/pg/.s.PGSQL.5432\"\n2026-12-13 06:20:38.884 UTC [95] LOG:  database system was shut down at 2026-12-13 06:20:38 UTC\n2026-12-13 06:20:38.887 UTC [92] LOG:  database system is ready to accept connections\n done\nserver started\n2026/12/13 06:20:39 [artex] 2026/12/13 06:20:39 INFO [config] snapshot {\"version\":\"dev\",\"config_file\":\"/work/job-3635241597/config.json\",\"config_file_found\":false,\"pg_dsn\":\"postgres://artex:[REDACTED:password]@/artex?host=/work/job-3635241597/.p2plab-artex/pg\\u0026sslmode=disable\",\"pg_dsn_source\":\"environment variable ARTEX_PG_DSN\",\"data_dir\":\"/work/job-3635241597/.p2plab-artex/data\",\"skill_dir\":\"/work/job-3635241597/.p2plab-artex/state/skills\",\"key_dir\":\"/work/job-3635241597/.p2plab-artex/state/keys\",\"addr\":\"127.0.0.1:8787\",\"proxy\":\"\",\"noise_profile\":\"off\",\"untrusted_boundary\":true,\"trusted_proxies\":[]}\n2026/12/13 06:20:39 [artex] 2026/12/13 06:20:39 [exec] run-directory permissions: reused=0 migrated=0 elapsed=0s\n2026/12/13 06:20:39 [artex] 2026/12/13 06:20:39 ERROR [config] prepare exec privilege failed err=\"prepare the background-task output directory: /work/job-3635241597/.p2plab-artex/tmp/norma (owner 0:10001, mode drwxr-xr-x) cannot hold background-task output while agent processes run as uid 10001 gid 10001: its parent directory (owner 0:10001, mode drwxrwxrwx) is writable by the executor and not sticky: the executor can rename the directory and put another in its place; remove the directory or set TMPDIR to a directory the executor cannot write\"\np2plab-artex: artex server did not start: ARTEX exited or closed its log before printing a setup token (see its [artex] lines)\n",
+        "stderr_bytes": 2860,
+        "stdout": "",
+        "stdout_bytes": 0,
+        "timed_out": false,
+        "truncated": false
+      }
+    ]
+  },
+  "id": "lab-4805be89e6653f1d",
+  "object": "run",
+  "peer": "lab-e2e-lab-05bfdb",
+  "status": "failed",
+  "verification": "self_reported"
+}

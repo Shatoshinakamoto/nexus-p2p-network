@@ -1,0 +1,3 @@
+FAIL: /v1/labs HTTP 422: b'{"error":{"code":"unprocessable","message":"lab_attestation_invalid: the signature did not verify","type":"unprocessable"}}'
+[1/4] gateway https://localhost:8080  mode static  wall_s 600
+[2/4] uploaded target app.py -> file 58ff7932...

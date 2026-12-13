@@ -1,0 +1,119 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8924c095b6c8e2a1164f3d1ab87e89a46180b63da1e67aaa2d8556fe5e08160d",
+   "size": 3208
+  },
+  "command.txt": {
+   "sha256": "eecf20c032c1691339a05d5ee106fb19f6030b74adf44206dbf6805f38cc2cfd",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "97458b30b1421681fafbcdd74ba53ee75fac16d5a0c4ffc716b8761070dbf8e8",
+   "size": 176
+  },
+  "logs/gateway-run1-run2.log": {
+   "sha256": "20218abb657786b532707a74217382ed2f452184af5fb7a459e5b7f6c5d599d2",
+   "size": 3603
+  },
+  "logs/gateway-run3.log": {
+   "sha256": "b9079a026cfed5c5c7f6353654fbc8cd89f37eb70d55ba386a20c4c0e337df45",
+   "size": 3804
+  },
+  "logs/health-and-access-probe.txt": {
+   "sha256": "3dcb3106e75bbd6591cf2c4370170c5abddde5e99a7de661d1417bfaceec42c7",
+   "size": 801
+  },
+  "logs/lab-runner-run2.log": {
+   "sha256": "9ad6b1fcac538e7fa86b3c481e756e0063e632a742122f4779c6ac8daf4a2b56",
+   "size": 599
+  },
+  "logs/lab-runner-run3.log": {
+   "sha256": "c9345f9df38c956a5e3f71033e3da209ed4d941e78795fd6b41ca06340f9f16c",
+   "size": 683
+  },
+  "logs/lab-runner-unchanged.log": {
+   "sha256": "4256f2091a1347e7230ce673a21fb6cdbac2359edfe04ec2cef62d41886a553b",
+   "size": 594
+  },
+  "logs/local-fixes.patch": {
+   "sha256": "fb44e6c816446b7952da03cc1f7683ce7da9f93b51d27b3b6d3c0b926a2b85f8",
+   "size": 1635
+  },
+  "logs/node-lab-run2.log": {
+   "sha256": "60c4e124fb8690616adef7d45f966d16b29a2bf500a7a7027eb8faffaa0b654b",
+   "size": 4718
+  },
+  "logs/report-run3.zip": {
+   "sha256": "3044d67f059b6000f528338dd06769188096e549c9f0319908b004f6530e69fb",
+   "size": 1335
+  },
+  "logs/report.zip": {
+   "sha256": "e21b684dea1eee13982d41c7cdd3b48671afc87cf4dda1e0fb06a006b98f6fbc",
+   "size": 1279
+  },
+  "logs/response-run3.json": {
+   "sha256": "6d32a4dfcf2526c57308ef723732f07593444421e5cfa3dea43eefc85cb63ceb",
+   "size": 11518
+  },
+  "logs/response.json": {
+   "sha256": "b8a277ad5a889ad7452f693908f2a47996d2ae57f4f4300cb2f5994d21c56c86",
+   "size": 5298
+  },
+  "logs/sticky-bit.patch": {
+   "sha256": "7cb401aa982af3bd3c808d19c7913aefdf358e1f67342a6f6985326ababe8cd3",
+   "size": 521
+  },
+  "results/summary.txt": {
+   "sha256": "032ec7adbb50e1c3cb6e3ccb33aa9e321d28bc53f43a5ebb01dd593ae360eb72",
+   "size": 351
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d84584c1892cf0fbeee788f8f6e1da7d6d8a97ffa1164dd8e3c513829bfdb118",
+  "run_id": "2026-12-13_063501Z_labartex_7a1d1b5"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-13T06:44:47Z",
+  "commit": "7a1d1b5bec87ffa0817694ce812a164da7df7c8e",
+  "count_unit": "",
+  "date_utc": "2026-12-13T06:44:46Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_064446Z_labartex_7a1d1b5",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/gateway-run1-run2.log": {
+    "private-ip": 7
+   },
+   "logs/gateway-run3.log": {
+    "private-ip": 6
+   },
+   "logs/response-run3.json": {
+    "password": 1
+   },
+   "logs/response.json": {
+    "password": 1
+   }
+  },
+  "requested_by": "ARTEX offline lab thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX full container e2e at 7a1d1b5b: overall result and container logs",
+  "verdict": "fail",
+  "verdict_reason": "ARTEX does not start on the unmodified branch, so the gate for PR 720 is not met."
+ },
+ "schema": 1
+}

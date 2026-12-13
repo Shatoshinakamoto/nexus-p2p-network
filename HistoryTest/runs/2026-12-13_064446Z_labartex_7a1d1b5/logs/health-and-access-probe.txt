@@ -1,0 +1,9 @@
+== healthcheck
+04Z","End":"2026-12-13T06:44:05.434087725Z","ExitCode":1,"Output":""},{"Start":"2026-12-13T06:44:10.817723709Z","End":"2026-12-13T06:44:10.826387743Z","ExitCode":1,"Output":""},{"Start":"2026-12-13T06:44:16.193832549Z","End":"2026-12-13T06:44:16.207680831Z","ExitCode":1,"Output":""},{"Start":"2026-12-13T06:44:22.195417485Z","End":"2026-12-13T06:44:22.203936236Z","ExitCode":1,"Output":""},{"Start":"2026-12-13T06:44:27.459127119Z","End":"2026-12-13T06:44:27.470235317Z","ExitCode":1,"Output":""}]}
+
+python3: not in this image
+== agent access to a job folder laid out as the driver leaves it (0711, owner 0:10001; file modes 0600 and 0644)
+uid=10001 gid=10001(p2p) groups=10001(p2p)
+ls: cannot open directory '/work/probe': Permission denied
+cat: /work/probe/a600: Permission denied
+x
