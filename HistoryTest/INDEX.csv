@@ -2057,3 +2057,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_234635Z_gateway_84b8a27,2026-12-12T23:46:35Z,gateway,84b8a27,,cloud container,pass,21,0,6,Gateway go test ./... with head-driver context-limit 400
 2026-12-13_111301Z_connectors-live_87ae754,2026-12-13T11:13:01Z,connectors-live,87ae754,claude/project-thread-3srx2a,user PC (Windows),pass,6,0,,"PC live: GitHub connector sign-in, tools and disconnect"
 2026-12-13_111430Z_gateway_2da7165,2026-12-13T11:14:30Z,gateway,2da7165,claude/project-thread-3srx2a,cloud container,pass,21,0,6,Gateway suite after the connector scope split
+2026-12-13_112654Z_docs_d2eddff,2026-12-13T11:26:54Z,docs,d2eddff,,cloud container,pass,15,0,0,API docs coverage check + its unit tests + docs bundle check
