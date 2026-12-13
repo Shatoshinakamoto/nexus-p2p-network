@@ -1,0 +1,11 @@
+id: 2026-12-13_151330Z_labartex-idle-activity_11d1717
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 1
+duration_s: 1746.9
+commit: 11d17172ad68126cd1cb23cc5dcb72a7fb5e8521
+machine: pc

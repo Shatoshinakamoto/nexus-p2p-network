@@ -1,0 +1,11 @@
+id: 2026-12-13_154656Z_labartex-idle-activity_11d1717
+verdict: partial
+verdict_reason: Everything asked for except a complete outcome.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 11d17172ad68126cd1cb23cc5dcb72a7fb5e8521
+machine: pc

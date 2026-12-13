@@ -1,0 +1,106 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d3d06b8bc27ed72d6d90fa174e1c19f378def2afc4f84682783d432bd7d9dd7e",
+   "size": 2908
+  },
+  "command.txt": {
+   "sha256": "2a7be7b0b5db336c324fe9d336d48273e8583942f76b7696e36ec994a60802c5",
+   "size": 25
+  },
+  "environment.md": {
+   "sha256": "cc9a199932520530369883aea7c3fa55fca8a8055c993029f0c294b8f9f8c972",
+   "size": 260
+  },
+  "logs/artex-e2e-idle-gateway.log": {
+   "sha256": "8e7c9728a27e524678f1e9c220c99ec9109db199b6224fb79b2d886bdbe72259",
+   "size": 3413
+  },
+  "logs/artex-e2e-idle-node-lab.log": {
+   "sha256": "6df0b44de88e681ce17d4601b64792c0c3c197060ce023d9eab28a4bb7112b75",
+   "size": 18504
+  },
+  "logs/artex-e2e-idle-report.zip": {
+   "sha256": "da76c957d28b6b304f574808f91ec3d758264065b5c991b6f0cf69234458bffe",
+   "size": 2664
+  },
+  "logs/artex-e2e-idle-response.json": {
+   "sha256": "edd25dece6f0411f81391f8d3ea3da02130cb74b4557004fd14a21fdca946549",
+   "size": 23360
+  },
+  "logs/artex-e2e-idle-runner.log": {
+   "sha256": "c499a0e8605cd88a5246d3aa5849e04114d5e9e32e6e82b15374f104358f41d5",
+   "size": 600
+  },
+  "logs/idle-findings.sarif": {
+   "sha256": "841950875b53c0df222053af960eb90fe7d04dec67c6068039b27931755c8e7f",
+   "size": 2140
+  },
+  "logs/idle-report.md": {
+   "sha256": "1c188ad5f5ee056e5765e6b19706e0c7fd964846619469cfbc6a8bed52054025",
+   "size": 1715
+  },
+  "logs/transcripts.jsonl": {
+   "sha256": "55151391ff24efc0f17baf37bcfe592b9585a027135701875dbdc82911a0aa28",
+   "size": 583556
+  },
+  "logs/watch.log": {
+   "sha256": "9fac33facc817e9ae8243b06a5b6db1aa327420f9f2e60580ecdc59cbe875bcc",
+   "size": 77613
+  },
+  "results/summary.txt": {
+   "sha256": "a2d29a18d9e010eade182647c2a6231777597e63e09c72869a452db8dfc020e2",
+   "size": 334
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7adf444eb921103ff500eec1c2cee9e63e393dd7244645914903ed110f44f596",
+  "run_id": "2026-12-13_151330Z_labartex-idle-activity_11d1717"
+ },
+ "run": {
+  "area": "labartex-idle-activity",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-13T15:46:56Z",
+  "commit": "11d17172ad68126cd1cb23cc5dcb72a7fb5e8521",
+  "count_unit": "",
+  "date_utc": "2026-12-13T15:46:56Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_154656Z_labartex-idle-activity_11d1717",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/artex-e2e-idle-gateway.log": {
+    "private-ip": 5
+   },
+   "logs/artex-e2e-idle-response.json": {
+    "password": 1
+   },
+   "logs/idle-report.md": {
+    "token": 1
+   },
+   "logs/transcripts.jsonl": {
+    "email": 28,
+    "private-ip": 13,
+    "secret": 1,
+    "token": 46
+   }
+  },
+  "requested_by": "ARTEX offline lab thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX rerun with the idle timer fixed at 11d17172: overall result, logs, report and transcripts",
+  "verdict": "partial",
+  "verdict_reason": "Everything asked for except a complete outcome."
+ },
+ "schema": 1
+}
