@@ -40859,9 +40859,14 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
   (increments 4–5):** under mode A ARTEX passes its isolation self-test on the password DB, starts, authenticates,
   and its agents drive a task through the JSON tool-calling bridge — `qwen2.5-coder:7b` read a sample app via the
   shell tool and recorded a real high-severity SQL-injection, and partial findings export to `findings.json` + SARIF
-  + `report.md` at the time limit. ARTEX is therefore runnable as a lab engine, and still off by default. **Still
-  not verified by a full PC run:** the end-to-end gateway→node→lab-runner container path with canaries, and a task
-  that ends by itself before the time limit.
+  + `report.md` at the time limit. ARTEX is therefore runnable as a lab engine, and still off by default. **Full
+  container path (in progress):** the first full gateway→node→lab-runner container run found that path did not yet
+  work end-to-end (the earlier milestone drove ARTEX directly, not through the sealed runner) — the runner refused
+  container-root, the node could not reach the job socket, the driver wrote outside its Landlock workspace, the
+  gateway collected no report, and Podman rejected some tmpfs options. All five are fixed (gateway `collect` +
+  `P2P_LAB_OUT`, a userns-gated container-root allowance, runner group `0:10001`, workspace-relative driver paths,
+  trimmed tmpfs options) and are being re-verified on the PC. **Still not verified by a full PC run:** that the whole
+  container path now passes with live canaries, and a task that ends by itself before the time limit.
   Its AGPL-3.0 compliance and the no-network/no-Docker-socket (degraded `ARTEX_SANDBOX=off`) hardening are in design
   [§8.3 / §8.3.1 / §8.3.3](docs/features/offline-security-lab-design.md#83-artex-engine-l1-allowed-build-in-progress).
 - ARTEX `dynamic` mode **runs your app** inside the sealed container (the native engine never runs your code); it is
@@ -61002,6 +61007,7 @@ There are no other flags. Unknown flags exit 2.
 | `P2P_SANDBOX_CONFINE` | no | `auto`, `require`, `off` | `auto` | Landlock job confinement ([../features/sandbox-runner.md](docs/features/sandbox-runner.md#job-confinement)): jobs may write only inside their workspace. `auto` turns it on when the kernel supports it (Linux 5.13+ with Landlock enabled) and logs a warning otherwise; `require` refuses to start (exit 2) without it, the secure choice when every host supports it; `off` runs jobs unconfined (**not recommended**: a job can then replace the runner's socket or leave files for a later job). The runner checks the helper end to end at start-up |
 | `P2P_SANDBOX_ALLOW_NETWORK` | no | `0`, `1` | `0` | **Dangerous.** `1` lets the runner start when its namespace has a network interface. It then reports `network: "present"` and gateways send it no jobs. **INSECURE, DEV ONLY** |
 | `P2P_SANDBOX_REQUIRE_PID1` | no | `0`, `1` | `1` (`0` with `linux-native`) | `0` only for tests outside a container. Not PID 1 means leftover job processes cannot be killed after each job |
+| `P2P_SANDBOX_ALLOW_CONTAINER_ROOT` | no | `0`, `1` | `0` | Lab ([../features/offline-security-lab.md](docs/features/offline-security-lab.md)), **ARTEX image only.** `1` permits running as **container**-root, but only when `/proc/self/uid_map` shows uid 0 is remapped by a user namespace to a non-zero host uid (so it is **not** real host root); otherwise the runner still refuses (fail closed). ARTEX needs container-root to drop its own agents to a separate user. The native image never sets this. **Never run the container as real root** |
 | `P2P_SANDBOX_BACKEND` | no | `container`, `linux-native`, `codex-linux` | `container` | How steps are isolated. `codex-linux` (ADR-039 M11, [../features/codex-linux-sandbox.md](docs/features/codex-linux-sandbox.md)) works like `linux-native` but every step runs through `p2p-codexbox-linux exec` (OpenAI Codex's sandbox: system bubblewrap, seccomp, no_new_privs) and the record says `backend: "codex-linux"`. `linux-native` (built-in native sandbox, ADR-057, [../features/native-sandbox.md](docs/features/native-sandbox.md)): no container; every step runs through `p2p-nativebox exec` (Landlock, seccomp, namespaces, rlimits). The network-interface check is replaced by the helper's start-up probe (fail closed), the runner becomes a child subreaper, `P2P_SANDBOX_PLATFORM=auto` reports `os.family: linux` and the CPU only (image name `p2p-sandbox-native`), and the record says `isolation: "host-os"`, `backend: "linux-native"`, so gateways send code only with `GATEWAY_ACCEPT_HOST_RUNNERS`. Not with `P2P_SANDBOX_COPY_KIND=universal`. Anything else exits 2 |
 | `P2P_SANDBOX_NATIVEBOX` | with `linux-native` | absolute path named `p2p-nativebox` | none | The helper. Must be a regular file not writable by group or others (CWE-426, CWE-732), else exit 2 |
 | `P2P_SANDBOX_CODEXBOX` | with `codex-linux` | absolute path named `p2p-codexbox-linux` | none | The Codex helper ([p2p-codexbox-linux.md](docs/commands/p2p-codexbox-linux.md)). Same file rules as `P2P_SANDBOX_NATIVEBOX`; its start-up probe must pass, else exit 2 |
@@ -69106,10 +69112,14 @@ Two services:
 **or** `offline-lab-artex`, never both (they share the job socket). It keeps the same no-network seal and canaries,
 but ARTEX must run as root to isolate its own agents, so this runner is **container-root under a user namespace**
 (run it under rootless Podman): `cap_drop: ALL` then only `SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL`
-added, `no-new-privileges` kept on, `network_mode: none`, read-only root with a tmpfs `/work`. The driver drops
-PostgreSQL to the non-root `postgres` user and lets ARTEX drop its agents (mode A). Mode B
-(`P2P_LAB_ARTEX_ALLOW_UNISOLATED`) is a developer-only local switch and is **not** set here. It passes the
-compose-hardening check ([commands/compose-hardening-check.md](docs/commands/compose-hardening-check.md)).
+added, `no-new-privileges` kept on, `network_mode: none`, read-only root with a tmpfs `/work`. It runs as
+`user: "0:10001"` — container-root uid (which the runner permits only because it verifies uid 0 is userns-remapped,
+via `P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1`) with the node's group `10001`, so the job socket the runner creates is
+reachable by the lab node (the same shared-group mechanism the native `lab-sandbox` uses). The driver drops
+PostgreSQL to the non-root `postgres` user, writes everything inside its Landlock-confined job workspace, and lets
+ARTEX drop its agents (mode A). Mode B (`P2P_LAB_ARTEX_ALLOW_UNISOLATED`) is a developer-only local switch and is
+**not** set here. It passes the compose-hardening check
+([commands/compose-hardening-check.md](docs/commands/compose-hardening-check.md)).
 
 Its own variables (besides the shared `P2P_LAB_*` below): `P2P_LAB_ARTEX_IMAGE` (default
 `p2p-ai/sandbox:lab-artex-debian12`), `P2P_LAB_ARTEX_IMAGE_DIGEST`, `P2P_LAB_ARTEX_MEM_GB` (default `4`),

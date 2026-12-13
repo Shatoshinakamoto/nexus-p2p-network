@@ -32,6 +32,7 @@ import io
 import json
 import os
 import pathlib
+import ssl
 import sys
 import time
 import urllib.error
@@ -42,6 +43,10 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TARGET = ROOT / "scripts" / "testdata" / "offline-lab-target" / "app.py"
 
+# Set from --ca-cert: a verifying TLS context for a stack that serves https with its own CA. We NEVER
+# disable verification (CLAUDE.md); without a CA, an https URL uses the system trust store.
+_TLS_CTX: ssl.SSLContext | None = None
+
 
 def _req(method: str, url: str, key: str, *, body: bytes | None = None,
          ctype: str | None = None, timeout: float = 30.0) -> tuple[int, bytes, dict]:
@@ -50,8 +55,10 @@ def _req(method: str, url: str, key: str, *, body: bytes | None = None,
     req.add_header("Authorization", "Bearer " + key)  # SECURITY: key only in the header, never logged
     if ctype:
         req.add_header("Content-Type", ctype)
+    # SECURITY: pass the verifying context for https; never a context that skips verification.
+    ctx = _TLS_CTX if url.lower().startswith("https") else None
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 -- fixed loopback URL
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:  # noqa: S310 -- fixed loopback URL
             return resp.status, resp.read(), dict(resp.headers)
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read(), dict(exc.headers or {})
@@ -78,7 +85,7 @@ def upload_target(gw: str, key: str) -> str:
     data = TARGET.read_bytes()
     body, ctype = _multipart({"purpose": "chat_input"}, "app.py", data)
     status, raw, _ = _req("POST", gw + "/v1/files", key, body=body, ctype=ctype, timeout=60)
-    if status != 200:
+    if status not in (200, 201):  # the gateway returns 201 Created for a new upload
         raise RuntimeError(f"upload failed: HTTP {status}: {raw[:400]!r}")
     fid = (json.loads(raw).get("id") or json.loads(raw).get("file_id") or "")
     if not fid:
@@ -150,6 +157,8 @@ def main() -> int:
                     help="informational only; the runner sets the mode via P2P_SANDBOX_LAB_ARTEX_MODE")
     ap.add_argument("--wall-s", type=int, default=600)
     ap.add_argument("--max-findings", type=int, default=50)
+    ap.add_argument("--ca-cert", default=os.environ.get("GATEWAY_CA_CERT", ""),
+                    help="PEM CA bundle to verify the gateway's https certificate (for a self-signed loopback stack)")
     ap.add_argument("--out", default="", help="folder to write the captured report into (for HistoryTest)")
     ap.add_argument("--require-finding", action="store_true",
                     help="also fail unless ARTEX recorded at least one finding (model-dependent)")
@@ -164,6 +173,13 @@ def main() -> int:
         return 2
 
     gw = args.gateway.rstrip("/")
+    if args.ca_cert:
+        if not pathlib.Path(args.ca_cert).is_file():
+            print(f"ERROR: --ca-cert not found: {args.ca_cert}", file=sys.stderr)
+            return 2
+        # SECURITY: a verifying context that trusts the given CA; verification stays ON (CLAUDE.md).
+        global _TLS_CTX
+        _TLS_CTX = ssl.create_default_context(cafile=args.ca_cert)
     print(f"[1/4] gateway {gw}  mode {args.mode}  wall_s {args.wall_s}")
 
     try:

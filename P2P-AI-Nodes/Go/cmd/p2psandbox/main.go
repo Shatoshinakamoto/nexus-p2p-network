@@ -48,6 +48,10 @@
 //	P2P_SANDBOX_LAB_INFER_SOCKET     lab: absolute path of the node's chat-only model broker socket inside this container
 //	                                 (default none: engines run without a model)
 //	P2P_SANDBOX_LAB_CANARY_PORTS     lab: host-loopback ports that must be closed, ',' list (default 11434,8080,8000,7400,3000)
+//	P2P_SANDBOX_ALLOW_CONTAINER_ROOT 0 (default) | 1  -- lab (ARTEX image only): permit running as container-root
+//	                                 BUT ONLY when a user namespace remaps uid 0 to a non-zero host uid (so it is NOT
+//	                                 real host root). The ARTEX engine must be container-root to drop its own agents to
+//	                                 a separate user; the native image never sets this. Fails closed if uid 0 is real root.
 //
 // Exit codes: 0 clean stop or --check ok, 1 runtime failure, 2 invalid configuration or an
 // unsafe environment (root, network, not PID 1), 3 the sandbox detected tampering and stopped.
@@ -75,6 +79,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -205,6 +210,53 @@ func run() int {
 	return 0
 }
 
+// containerRootAllowed reports whether running as (container) root is explicitly permitted AND safe:
+// P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1 is set (only the sealed ARTEX lab image sets it) AND this
+// process's uid 0 is remapped by a user namespace to a non-zero host uid, so "root" here is NOT real
+// host root. SECURITY (CWE-250, CIS Docker 4.1/5.25): the root refusal stays for real root; it is
+// lifted only for a userns-remapped container-root, which the ARTEX engine needs to drop its own
+// agents to a separate user. Fails closed: any doubt about the uid_map means not allowed.
+func containerRootAllowed() bool {
+	if os.Getenv("P2P_SANDBOX_ALLOW_CONTAINER_ROOT") != "1" {
+		return false
+	}
+	return uid0IsRemapped()
+}
+
+// uid0IsRemapped reports whether /proc/self/uid_map maps container uid 0 to a non-zero host uid (a
+// user namespace). An identity map (host uid 0) or an unreadable/absent map returns false (fail
+// closed): we only trust that we are not host root when the kernel says uid 0 is remapped.
+func uid0IsRemapped() bool {
+	data, err := os.ReadFile("/proc/self/uid_map")
+	if err != nil {
+		return false
+	}
+	return uid0RemappedFrom(string(data))
+}
+
+// uid0RemappedFrom is the pure parse of a uid_map body, split out so it can be unit-tested. Each line
+// is "containerStart hostStart count"; the row that covers container uid 0 decides, and uid 0 is
+// remapped iff that row's host start is not 0. No covering row, or an unparsable map, means not
+// remapped (fail closed).
+func uid0RemappedFrom(data string) bool {
+	for _, line := range strings.Split(data, "\n") {
+		f := strings.Fields(line)
+		if len(f) != 3 {
+			continue
+		}
+		cStart, e1 := strconv.Atoi(f[0])
+		hStart, e2 := strconv.Atoi(f[1])
+		count, e3 := strconv.Atoi(f[2])
+		if e1 != nil || e2 != nil || e3 != nil || count <= 0 {
+			continue
+		}
+		if cStart <= 0 && 0 < cStart+count {
+			return hStart != 0
+		}
+	}
+	return false
+}
+
 // setup validates everything and opens the socket. code >= 0 means "exit with code".
 func setup(checkOnly bool) (*sandbox.Server, net.Listener, int) {
 	die := func(code int, err error) (*sandbox.Server, net.Listener, int) {
@@ -214,9 +266,15 @@ func setup(checkOnly bool) (*sandbox.Server, net.Listener, int) {
 	if !sandbox.Supported() {
 		return die(2, errors.New("the sandbox runner needs Linux"))
 	}
-	// SECURITY: never as root (CWE-250, CIS Docker 4.1).
+	// SECURITY: never as REAL root (CWE-250, CIS Docker 4.1). The one exception is a user-namespace
+	// remapped container-root in the sealed ARTEX lab image (P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1), where
+	// uid 0 is not host root and ARTEX needs container-root to drop its agents to a separate user.
 	if os.Geteuid() == 0 {
-		return die(2, errors.New("refusing to run as root; run as a dedicated non-root UID"))
+		if !containerRootAllowed() {
+			return die(2, errors.New("refusing to run as root; run as a dedicated non-root UID "+
+				"(the ARTEX lab image sets P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1 and runs in a userns that remaps uid 0)"))
+		}
+		log.Printf("p2psandbox: running as container-root (userns-remapped, P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1); not host root")
 	}
 	backend, nativeBox, err := readBackend()
 	if err != nil {

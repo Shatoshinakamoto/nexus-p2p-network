@@ -1,3 +1,29 @@
+## 2026-12-13 - Offline security lab: ARTEX engine full container path fixed (from the first PC e2e)
+
+The first full gateway→node→lab-runner container run (PR 733 evidence) found the container path did not
+work end-to-end — a gap none of the earlier direct-driver runs could show. Five fixes:
+
+### Fixed
+- **No report ever returned (gateway).** `POST /v1/labs` set no `collect` and no `P2P_LAB_OUT`, so the lab runner
+  produced no report artifact. The gateway now sets `P2P_LAB_OUT=out` (workspace-relative) and collects `out/`, so
+  the signed report returns for **both** the native and ARTEX engines. [P2P-AI-Gateways `internal/gateway/labs.go`]
+- **The ARTEX runner refused to start (root).** `p2psandbox` refuses to run as root, but the ARTEX container is
+  container-root (ARTEX needs it to drop its own agents). The runner now permits container-root **only** when
+  `P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1` (set by the ARTEX image alone) **and** `/proc/self/uid_map` shows uid 0 is
+  remapped by a user namespace to a non-zero host uid — so it is never real host root (fails closed otherwise).
+  [`cmd/p2psandbox/main.go`, unit-tested]
+- **The node could not reach the job socket.** As container-root the socket was `root:root 0660`; the ARTEX runner
+  now runs as `user: "0:10001"` (the node's group), matching the native lab-sandbox's shared-group mechanism.
+  [`deploy/volunteer/compose.lab.yml`]
+- **The driver wrote outside the confined workspace.** The runner confines a job to its own workspace with Landlock,
+  but `p2plab-artex` wrote fixed `/work/pgdata`, `/work/out`, etc. It now bases the report, PostgreSQL data/socket,
+  ARTEX state/data and `TMPDIR` under the job workspace (a `.p2plab-artex` scratch folder), and — as container-root —
+  opens the search bit on the workspace so the dropped PostgreSQL/ARTEX-agent users can traverse to their 0700 leaf
+  dirs. [`cmd/p2plab-artex/main.go`]
+- **Compose tmpfs options Podman rejects.** The ARTEX runner's `/work` and `/tmp` tmpfs mounts dropped the
+  `uid=/gid=/mode=` options Podman will not parse (the runner is root and owns the default tmpfs anyway).
+- **e2e script:** accepts HTTP 201 for the upload and verifies https with a `--ca-cert` (verification never disabled).
+
 ## 2026-12-13 - Offline security lab: ARTEX engine full-path container e2e harness
 
 ### Added

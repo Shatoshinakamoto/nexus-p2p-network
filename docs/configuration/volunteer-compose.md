@@ -281,10 +281,14 @@ Two services:
 **or** `offline-lab-artex`, never both (they share the job socket). It keeps the same no-network seal and canaries,
 but ARTEX must run as root to isolate its own agents, so this runner is **container-root under a user namespace**
 (run it under rootless Podman): `cap_drop: ALL` then only `SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL`
-added, `no-new-privileges` kept on, `network_mode: none`, read-only root with a tmpfs `/work`. The driver drops
-PostgreSQL to the non-root `postgres` user and lets ARTEX drop its agents (mode A). Mode B
-(`P2P_LAB_ARTEX_ALLOW_UNISOLATED`) is a developer-only local switch and is **not** set here. It passes the
-compose-hardening check ([commands/compose-hardening-check.md](../commands/compose-hardening-check.md)).
+added, `no-new-privileges` kept on, `network_mode: none`, read-only root with a tmpfs `/work`. It runs as
+`user: "0:10001"` — container-root uid (which the runner permits only because it verifies uid 0 is userns-remapped,
+via `P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1`) with the node's group `10001`, so the job socket the runner creates is
+reachable by the lab node (the same shared-group mechanism the native `lab-sandbox` uses). The driver drops
+PostgreSQL to the non-root `postgres` user, writes everything inside its Landlock-confined job workspace, and lets
+ARTEX drop its agents (mode A). Mode B (`P2P_LAB_ARTEX_ALLOW_UNISOLATED`) is a developer-only local switch and is
+**not** set here. It passes the compose-hardening check
+([commands/compose-hardening-check.md](../commands/compose-hardening-check.md)).
 
 Its own variables (besides the shared `P2P_LAB_*` below): `P2P_LAB_ARTEX_IMAGE` (default
 `p2p-ai/sandbox:lab-artex-debian12`), `P2P_LAB_ARTEX_IMAGE_DIGEST`, `P2P_LAB_ARTEX_MEM_GB` (default `4`),

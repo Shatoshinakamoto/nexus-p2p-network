@@ -26,9 +26,9 @@ package gateway
 // Dependencies: Go standard library; the node module's labattest package for the attestation verifier.
 
 import (
-	"net/http"
 	"fmt"
 	"log"
+	"net/http"
 	"strings"
 	"sync"
 	"time"
@@ -122,8 +122,15 @@ func (g *Gateway) handleLabs(w http.ResponseWriter, r *http.Request, ip string) 
 	// The one step: the lab driver. The engine and broker are set by the runner, not here.
 	rr.body["steps"] = []any{Map{"argv": []any{labattest.Entry, "scan"}, "timeout_s": rr.wallS}}
 	rr.body["wall_s"] = rr.wallS
-	// p2plab reads the target from the workspace; inputs are placed under the workspace root.
-	rr.body["env"] = Map{"P2P_LAB_MAX_FINDINGS": fmt.Sprint(rr.maxFindings)}
+	// p2plab reads the target from the workspace; inputs are placed under the workspace root. The
+	// engine writes its report under "out/" IN the workspace (both the native and ARTEX engines honour
+	// P2P_LAB_OUT) and the runner collects it from there. SECURITY: the lab runner confines a job with
+	// Landlock to its own workspace (NIST AC-6), so the report MUST be written inside it, never at a
+	// fixed absolute path; "out" is a clean workspace-relative path the runner validates (CWE-22).
+	rr.body["env"] = Map{"P2P_LAB_MAX_FINDINGS": fmt.Sprint(rr.maxFindings), "P2P_LAB_OUT": "out"}
+	// Collect the report folder; a missing file is skipped, so a crashed run that wrote only a partial
+	// (incomplete) report still returns what there is (fail-closed on the reader's side).
+	rr.body["collect"] = []any{"out"}
 
 	// Placement on a lab runner carrying the engine (startRun honours rr.labEngine).
 	var peerID, name, cid string
@@ -293,4 +300,3 @@ func (a *nodeAttach) labPubkey(peerID string) string {
 	}
 	return p.sandbox.Lab.Pubkey
 }
-

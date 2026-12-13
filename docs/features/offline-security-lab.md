@@ -174,9 +174,14 @@ No new third-party Go modules are added to the gateway or node; the gateway/runn
   (increments 4–5):** under mode A ARTEX passes its isolation self-test on the password DB, starts, authenticates,
   and its agents drive a task through the JSON tool-calling bridge — `qwen2.5-coder:7b` read a sample app via the
   shell tool and recorded a real high-severity SQL-injection, and partial findings export to `findings.json` + SARIF
-  + `report.md` at the time limit. ARTEX is therefore runnable as a lab engine, and still off by default. **Still
-  not verified by a full PC run:** the end-to-end gateway→node→lab-runner container path with canaries, and a task
-  that ends by itself before the time limit.
+  + `report.md` at the time limit. ARTEX is therefore runnable as a lab engine, and still off by default. **Full
+  container path (in progress):** the first full gateway→node→lab-runner container run found that path did not yet
+  work end-to-end (the earlier milestone drove ARTEX directly, not through the sealed runner) — the runner refused
+  container-root, the node could not reach the job socket, the driver wrote outside its Landlock workspace, the
+  gateway collected no report, and Podman rejected some tmpfs options. All five are fixed (gateway `collect` +
+  `P2P_LAB_OUT`, a userns-gated container-root allowance, runner group `0:10001`, workspace-relative driver paths,
+  trimmed tmpfs options) and are being re-verified on the PC. **Still not verified by a full PC run:** that the whole
+  container path now passes with live canaries, and a task that ends by itself before the time limit.
   Its AGPL-3.0 compliance and the no-network/no-Docker-socket (degraded `ARTEX_SANDBOX=off`) hardening are in design
   [§8.3 / §8.3.1 / §8.3.3](offline-security-lab-design.md#83-artex-engine-l1-allowed-build-in-progress).
 - ARTEX `dynamic` mode **runs your app** inside the sealed container (the native engine never runs your code); it is

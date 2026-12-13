@@ -1,3 +1,26 @@
+## 2026-12-13 — Offline lab ARTEX engine: gated container-root for the lab runner
+- **Type:** hardening (narrow, gated relaxation of a root guard) + fix
+- **CVE / CWE / advisory:** none (CWE-250 improper privilege, CWE-269 improper privilege management, CWE-22/CWE-732
+  for the workspace paths considered)
+- **Severity:** n/a (opt-in engine, off by default; the container has no network and is userns-mapped)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2psandbox/main.go`, `cmd/p2plab-artex/main.go`,
+  `deploy/volunteer/compose.lab.yml`, `P2P-AI-Gateways/Go/internal/gateway/labs.go`
+- **What changed:** the sandbox runner still refuses to run as **real** root. For the ARTEX lab image it now permits
+  **container-root** — but only when `P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1` (set by that image alone) **and**
+  `/proc/self/uid_map` shows uid 0 is remapped by a user namespace to a non-zero host uid. If the map is absent,
+  unparsable, or an identity map (real root), it still refuses (fails closed). The ARTEX runner runs as `0:10001`
+  (the node's group) so the job socket is reachable; `p2plab-artex` writes only inside the Landlock-confined job
+  workspace; the gateway collects the report from that workspace.
+- **Why it is secure now:** this is the faithful implementation of the owner-approved mode A (ARTEX as container-root
+  under a userns). Container-root here is **not** host root (verified against the kernel's uid_map, not merely
+  assumed); `no-new-privileges` stays on, caps are the minimal setuid-drop set, the container has no network, and the
+  egress canaries run before and after. The guard that matters — never real host root (CWE-250, CIS Docker 4.1) — is
+  intact; only the userns-remapped case the engine needs is allowed, and only for the image that opts in.
+- **Verification:** `go test ./cmd/p2psandbox` (new `TestUID0RemappedFrom` pins the userns detection incl. the
+  fail-closed cases); node + gateway suites, cross-OS build, compose-hardening 45/0 pass in the cloud. The live
+  container path is being re-verified on the PC (the prior run, PR 733, surfaced these faults); PR 720 stays draft
+  until that passes.
+
 ## 2026-12-12 — Offline lab ARTEX engine, increment 6: finding quality + two accepted risks
 - **Type:** hardening (finding accuracy) + accepted risk
 - **CVE / CWE / advisory:** none (CWE-209 information-exposure-through-message considered for the location label)

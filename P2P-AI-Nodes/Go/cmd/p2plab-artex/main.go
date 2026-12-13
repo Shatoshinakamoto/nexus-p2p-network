@@ -17,9 +17,9 @@
 //	P2P_LAB_ARTEX_MODE    dynamic (default) | static
 //	P2P_LAB_INFER_SOCKET  the chat-only broker Unix socket (required: ARTEX needs a model)
 //	P2P_LAB_INFER_MODEL   model label to report to ARTEX (default p2p-lab-broker)
-//	P2P_LAB_OUT           output folder for the report (default /work/out)
+//	P2P_LAB_OUT           output folder for the report, relative to the job workspace (default "out")
 //	P2P_LAB_TARGET        short label of the target (its name/path), for the task + report
-//	P2P_LAB_TARGET_PATH   absolute path to the target's OWN source inside the lab (default /work/target)
+//	P2P_LAB_TARGET_PATH   absolute path to the target's OWN source inside the lab (default: the job workspace)
 //	P2P_LAB_TARGET_URL    dynamic mode: where the person's app listens on loopback (default http://127.0.0.1:8080)
 //	P2P_LAB_TARGET_CMD    dynamic mode: optional command to start that app inside the lab
 //	P2P_LAB_ARTEX_ALLOW_UNISOLATED  "1" = mode B, DEVELOPER LOCAL TEST ONLY (SECURITY-WARNING below);
@@ -53,6 +53,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -84,10 +85,48 @@ func run() error {
 		return errors.New("P2P_LAB_INFER_SOCKET is required (ARTEX needs the model broker)")
 	}
 	model := envOr("P2P_LAB_INFER_MODEL", "p2p-lab-broker")
-	out := envOr("P2P_LAB_OUT", "/work/out")
+	// SECURITY: the lab runner confines this job with Landlock to its own workspace (the CWD it set),
+	// so EVERY path we write must live under it, never a fixed /work/... path (NIST AC-6, CWE-22). The
+	// job's inputs (the target's own source) are placed at the workspace root; our scaffolding (the
+	// database, ARTEX's state and data, temp) goes in a single dot-folder so it does not clutter the
+	// source the review reads. PC e2e fault: fixed /work paths were outside the workspace and denied.
+	base, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	scratch := filepath.Join(base, ".p2plab-artex")
+	if err := os.MkdirAll(scratch, 0o700); err != nil {
+		return err
+	}
+	// Child processes (PostgreSQL, ARTEX) must put temp files inside the workspace too, or Landlock
+	// denies them; point TMPDIR at a workspace folder before anything is launched.
+	tmpDir := filepath.Join(scratch, "tmp")
+	if err := os.MkdirAll(tmpDir, 0o1777); err != nil {
+		return err
+	}
+	_ = os.Setenv("TMPDIR", tmpDir)
+	// In mode A the driver is container-root and drops PostgreSQL and ARTEX's agents to other users.
+	// The runner makes the job workspace 0700 (owner only), so those dropped users cannot even traverse
+	// down to the dirs we chown to them. As root, open just the SEARCH bit (o+x, not read) on the
+	// workspace root and our scratch folder so they can traverse to their own 0700 leaf dirs; the leaf
+	// dirs (DB socket, data) stay 0700 owned by the dropped user, so the path is traversable but not
+	// listable (NIST AC-6, CWE-732). Not done when already non-root (mode B / local run): not needed.
+	if os.Geteuid() == 0 {
+		// 0711: owner full, others search-only (cannot list). tmpDir stays 1777 (sticky world-writable)
+		// so dropped users can create their own temp files without seeing each other's.
+		for _, d := range []string{base, scratch} {
+			if err := os.Chmod(d, 0o711); err != nil {
+				return fmt.Errorf("make %s traversable: %w", d, err)
+			}
+		}
+		if err := os.Chmod(tmpDir, 0o1777); err != nil {
+			return fmt.Errorf("make %s traversable: %w", tmpDir, err)
+		}
+	}
+	out := resolveUnder(base, envOr("P2P_LAB_OUT", "out"))
 	targetDesc := envOr("P2P_LAB_TARGET", "your own code")
 	targetURL := envOr("P2P_LAB_TARGET_URL", "http://127.0.0.1:8080")
-	targetPath := envOr("P2P_LAB_TARGET_PATH", "/work/target")
+	targetPath := envOr("P2P_LAB_TARGET_PATH", base)
 	artexBin := envOr("P2P_LAB_ARTEX_BIN", "/usr/local/bin/artex")
 	maxFindings := atoiDefault(os.Getenv("P2P_LAB_MAX_FINDINGS"), 2000, 1, 10000)
 	wallS := atoiDefault(os.Getenv("P2P_LAB_MAX_WALL_S"), 1800, 1, 86400)
@@ -161,8 +200,9 @@ func run() error {
 
 	// (2) local PostgreSQL on a unix socket only. The helper is image-specific; a failure here is a
 	// hard error (ARTEX cannot run without its store).
-	pgSockDir := "/work/artex-pg"
-	if err := startPostgres(procCtx, pgSockDir, "artex", dbPassword); err != nil {
+	pgSockDir := filepath.Join(scratch, "pg")
+	pgDataDir := filepath.Join(scratch, "pgdata")
+	if err := startPostgres(procCtx, pgSockDir, pgDataDir, scratch, "artex", dbPassword); err != nil {
 		return fail("postgres did not start", err)
 	}
 
@@ -174,7 +214,7 @@ func run() error {
 
 	// (4) ARTEX, sealed + degraded. Capture stderr to read its one-time setup token.
 	artexAddr := "127.0.0.1:8787"
-	setupToken, err := startArtex(procCtx, artexBin, artexAddr, labartex.ArtexEnv(labartex.ArtexEnvInput{
+	setupToken, err := startArtex(procCtx, artexBin, artexAddr, filepath.Join(scratch, "data"), labartex.ArtexEnv(labartex.ArtexEnvInput{
 		Addr:            artexAddr,
 		BridgeURL:       labartex.LoopbackURL(bridgePort),
 		BridgeToken:     bridgeToken,
@@ -183,7 +223,7 @@ func run() error {
 		PGDBName:        "artex",
 		PGUser:          "artex", // the superuser startPostgres gives initdb
 		PGPassword:      dbPassword,
-		StateDir:        "/work/artex-state",
+		StateDir:        filepath.Join(scratch, "state"),
 		AllowUnisolated: allowUnisolated, // mode B, dev-only; default false keeps ARTEX's isolation
 	}))
 	if err != nil {
@@ -230,9 +270,14 @@ func run() error {
 
 // startArtex launches ARTEX with env (its traffic proxy disabled) and returns the setup token it
 // prints to stderr. SECURITY: the token line is matched and consumed; it is not re-logged (CWE-532).
-func startArtex(ctx context.Context, bin, addr string, env []string) (string, error) {
+func startArtex(ctx context.Context, bin, addr, dataDir string, env []string) (string, error) {
+	// ARTEX's data folder must be inside the Landlock-confined workspace (CWE-22, NIST AC-6); the
+	// runner-created dataDir is under the job workspace, never a fixed /work path.
+	if err := os.MkdirAll(dataDir, 0o700); err != nil {
+		return "", err
+	}
 	// -proxy "" disables ARTEX's recording MITM proxy (not usable with no network).
-	cmd := exec.CommandContext(ctx, bin, "-addr", addr, "-data", "/work/artex-data", "-proxy", "")
+	cmd := exec.CommandContext(ctx, bin, "-addr", addr, "-data", dataDir, "-proxy", "")
 	cmd.Env = append(os.Environ(), env...)
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
@@ -287,8 +332,7 @@ const pgRunUser = "postgres"
 // root; the pg tools are dropped to pgRunUser with `runuser` and the data/socket dirs are chowned to
 // it. When the driver is already non-root (mode B, or a local non-root run) the tools run as-is. The
 // `runuser` wrapper is used instead of a syscall credential so this file still cross-compiles.
-func startPostgres(ctx context.Context, sockDir, db, dbPassword string) error {
-	dataDir := "/work/pgdata"
+func startPostgres(ctx context.Context, sockDir, dataDir, pwDir, db, dbPassword string) error {
 	if err := os.MkdirAll(sockDir, 0o700); err != nil {
 		return err
 	}
@@ -324,7 +368,7 @@ func startPostgres(ctx context.Context, sockDir, db, dbPassword string) error {
 		// password is supplied through a 0600 pwfile that is removed immediately, never on the argv
 		// (so it cannot leak via the process list, CWE-214). UTF-8 encoding+locale so ARTEX can seed
 		// its record_fact tool (SQL_ASCII, the initdb default in a C-locale image, breaks it).
-		pwPath, err := writePwFile("/work", dbPassword, asRoot)
+		pwPath, err := writePwFile(pwDir, dbPassword, asRoot)
 		if err != nil {
 			return err
 		}
@@ -442,6 +486,16 @@ func envOr(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// resolveUnder returns p if it is absolute, else base/p. Used so a relative P2P_LAB_OUT (the
+// gateway sends "out") lands inside the Landlock-confined job workspace, while an operator may still
+// pass an absolute path for a local developer run.
+func resolveUnder(base, p string) string {
+	if filepath.IsAbs(p) {
+		return p
+	}
+	return filepath.Join(base, p)
 }
 
 func atoiDefault(s string, def, lo, hi int) int {

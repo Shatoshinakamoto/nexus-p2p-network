@@ -135,8 +135,10 @@ services:
     # (CIS Docker 5.25, CWE-269). If a future ARTEX genuinely needs it off, that is a documented change.
     security_opt: ["no-new-privileges:true"]
     read_only: true
-    # Container-root (userns-mapped to an unprivileged host UID). See the Dockerfile PRIVILEGE MODEL note.
-    user: "0:0"
+    # Container-root (userns-mapped to an unprivileged host UID; see the Dockerfile PRIVILEGE MODEL note),
+    # with the NODE'S group (10001) so the job socket the runner creates (root:10001 0660) is reachable by
+    # the lab node — the same shared-group mechanism the native lab-sandbox uses (user "10002:10001").
+    user: "0:10001"
     init: false
     pids_limit: 1024
     # ARTEX (a Go server + Postgres + in-process agents) needs more room than the native scanner.
@@ -145,14 +147,20 @@ services:
     cpus: ${P2P_LAB_ARTEX_CPUS:-2}
     ulimits: { core: 0 }
     tmpfs:
-      # Root-owned (uid=0) so the driver can create and then chown per-run subdirs to the postgres and
-      # ARTEX agent users; world-traversable (0755) so those dropped users can reach them. Thrown away.
-      - /work:rw,exec,nosuid,nodev,size=${P2P_LAB_ARTEX_WORK_MB:-6144}m,uid=0,gid=0,mode=0755
-      - /tmp:rw,nosuid,nodev,noexec,size=128m,uid=0,gid=0,mode=0755
+      # Thrown-away writable space. Only size is set: Podman rejects uid=/gid= tmpfs options, and the
+      # runner is container-root here so it owns the default (root) tmpfs and chowns per-run subdirs to
+      # the postgres and ARTEX agent users itself (cmd/p2plab-artex opens only the search bit on the
+      # workspace so those dropped users can traverse to their own 0700 leaf dirs).
+      - /work:rw,exec,nosuid,nodev,size=${P2P_LAB_ARTEX_WORK_MB:-6144}m
+      - /tmp:rw,nosuid,nodev,noexec,size=128m
     environment:
       P2P_SANDBOX_GATEWAY_ID: ${P2P_GATEWAY_ID:?Set P2P_GATEWAY_ID in .env}
       P2P_SANDBOX_GATEWAY_PUBKEY_FILE: ${P2P_GATEWAY_PUBKEY_PATH:-/keys/gateway_public_key_hex}
       P2P_SANDBOX_OFFLINE_LAB: "on"
+      # ARTEX must run as container-root to drop its own agents to a separate user; the runner permits
+      # this ONLY because the container is userns-mapped (uid 0 is not host root) and it verifies the
+      # uid_map itself. The native image never sets this. SECURITY: see cmd/p2psandbox containerRootAllowed.
+      P2P_SANDBOX_ALLOW_CONTAINER_ROOT: "1"
       # Only the artex engine in this image.
       P2P_SANDBOX_LAB_ENGINES: artex
       # A (default) | static; dynamic also runs the person's own app on loopback.
