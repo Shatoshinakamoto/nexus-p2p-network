@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "aac7ab07006340ce6b9662d0a4bf95d731c3a94ef91474bc59e06f2bfdb1349b",
+   "size": 1372
+  },
+  "command.txt": {
+   "sha256": "1afe4fe00a82abaf78886ff873a3376dc0898056cb2dcd15db03f0db606a5d74",
+   "size": 182
+  },
+  "environment.md": {
+   "sha256": "e9a6e8cb1086aa7ee4c45a4c618a83f6d2eada7723be119cda852a26bd3d97a9",
+   "size": 169
+  },
+  "logs/output.log": {
+   "sha256": "fb0869b2f5cfeda10860aba4d75323c176fdad4b6824cd811805fca9dc2ffd7f",
+   "size": 7214
+  },
+  "results/summary.txt": {
+   "sha256": "18fceeca61554915165f1f478d404768b1b6ce305fa27b61d90e24eab8e03b49",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "913b425b6f2c5fcd8b12745469e1d2e8008e6819acb2c07bbfc8cbd4e2c40a7d",
+  "run_id": "2026-12-13_080904Z_labartex_e1bf9ff"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f2b96ed1ff75c1586fd68cb558d2b39a81933307",
+  "count_unit": "",
+  "date_utc": "2026-12-13T08:11:29Z",
+  "dirty": false,
+  "duration_s": 61.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_081129Z_labartex_f2b96ed",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX lab image rebuild for the fourth full container e2e",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
