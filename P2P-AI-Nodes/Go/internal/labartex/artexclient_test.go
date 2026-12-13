@@ -251,6 +251,24 @@ func TestBuildReportExtractsFileLine(t *testing.T) {
 	}
 }
 
+// WaitForTask must settle (not wait out the whole budget) when the task stops advancing, so a static
+// review whose goal never closes still returns promptly with Settled set.
+func TestWaitForTaskIdleSettles(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": "t1", "status": "running", "done": false})
+	}))
+	defer srv.Close()
+	c := NewArtexClient(srv.URL)
+	c.SetIdleGrace(50 * time.Millisecond)
+	st, err := c.WaitForTask(context.Background(), "t1", 10*time.Millisecond)
+	if err != nil {
+		t.Fatalf("settle should return nil error, got %v", err)
+	}
+	if st == nil || !st.Settled {
+		t.Fatalf("task should have settled: %+v", st)
+	}
+}
+
 // WaitReady must ride out refused/failed calls while ARTEX opens its listener, and give up in time.
 func TestWaitReady(t *testing.T) {
 	var n atomic.Int32

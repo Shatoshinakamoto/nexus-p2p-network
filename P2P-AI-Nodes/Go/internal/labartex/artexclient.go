@@ -37,10 +37,16 @@ const artexRespLimit = 8 << 20 // cap any ARTEX JSON response (CWE-400)
 
 // ArtexClient talks to a running ARTEX server over its loopback API.
 type ArtexClient struct {
-	base  string // e.g. http://127.0.0.1:8787
-	token string
-	http  *http.Client
+	base      string // e.g. http://127.0.0.1:8787
+	token     string
+	http      *http.Client
+	idleGrace time.Duration // see SetIdleGrace / WaitForTask; 0 disables idle-settle
 }
+
+// SetIdleGrace sets how long WaitForTask will keep polling after the task status last changed before
+// it treats the task as settled (stopped progressing) rather than waiting out the whole budget. 0
+// disables the behaviour (the default), so WaitForTask only returns on a done status or ctx deadline.
+func (c *ArtexClient) SetIdleGrace(d time.Duration) { c.idleGrace = d }
 
 // NewArtexClient builds a client for baseURL (no trailing slash needed).
 func NewArtexClient(baseURL string) *ArtexClient {
@@ -201,6 +207,11 @@ type TaskStatus struct {
 	ID     string `json:"id"`
 	Status string `json:"status"`
 	Done   bool   `json:"done"`
+	// Settled is set by WaitForTask (never from JSON) when the task stopped advancing for the idle
+	// grace without reaching a done status. A static source review cannot close ARTEX's goal (that
+	// needs network traffic it has none of offline), so it would otherwise idle until the budget; the
+	// driver treats a settle WITH findings as a finished review (see Drive).
+	Settled bool `json:"-"`
 }
 
 // GetTask reads a task's current status.
@@ -255,11 +266,26 @@ func (c *ArtexClient) WaitForTask(ctx context.Context, taskID string, interval t
 	t := time.NewTicker(interval)
 	defer t.Stop()
 	var lastGood *TaskStatus // remembered so the deadline path can still return a status to export
+	// Idle-settle tracking: when the status string stops changing for c.idleGrace, the task has
+	// stopped advancing. A static source review cannot close ARTEX's goal (no network traffic to
+	// attach), so it would otherwise sit idle until the whole budget elapses; settling lets the driver
+	// export what was found promptly. Bounded by ctx regardless (CWE-400).
+	lastStatus := ""
+	lastChange := time.Now()
 	for {
 		st, err := c.GetTask(ctx, taskID)
 		if err == nil {
 			lastGood = st
 			if taskDone(st) {
+				return st, nil
+			}
+			if st.Status != lastStatus {
+				lastStatus = st.Status
+				lastChange = time.Now()
+			} else if c.idleGrace > 0 && time.Since(lastChange) >= c.idleGrace {
+				// The task has not advanced for the idle grace: treat it as settled, not done. The
+				// caller decides completeness from whether any findings were recorded.
+				st.Settled = true
 				return st, nil
 			}
 		}

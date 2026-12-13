@@ -243,6 +243,9 @@ func run() error {
 	if err := startPostgres(procCtx, pgSockDir, pgDataDir, scratch, "artex", dbPassword); err != nil {
 		return fail("postgres did not start", err)
 	}
+	// Stop the daemonized postmaster before we exit so it cannot keep the job's output pipe open and
+	// make the runner record a spurious exit code (PC e2e fault). Deferred so it runs on every path.
+	defer stopPostgres(pgDataDir)
 
 	// (3) dynamic mode: start the person's own app on loopback, if a command was given.
 	if mode == "dynamic" && strings.TrimSpace(os.Getenv("P2P_LAB_TARGET_CMD")) != "" {
@@ -272,6 +275,13 @@ func run() error {
 	// PostgreSQL keep running under procCtx for the grace period, so the driver's post-budget
 	// findings read (on a fresh short context) can still reach a live ARTEX.
 	client := labartex.NewArtexClient("http://" + artexAddr)
+	// Idle-settle: if ARTEX stops advancing for this long before the budget, finish and export rather
+	// than sitting idle to the deadline. A static source review cannot close ARTEX's goal (no network
+	// traffic to attach), so without this it would idle until the budget (PC e2e). 0 disables it.
+	idleGraceS := atoiDefault(os.Getenv("P2P_LAB_ARTEX_IDLE_GRACE_S"), 300, 0, 86400)
+	if idleGraceS > 0 {
+		client.SetIdleGrace(time.Duration(idleGraceS) * time.Second)
+	}
 	if err := client.WaitReady(taskCtx, 60*time.Second); err != nil {
 		return fail("artex did not become ready", err)
 	}
@@ -427,6 +437,25 @@ func startPostgres(ctx context.Context, sockDir, dataDir, pwDir, db, dbPassword 
 	a = pgArgv("createdb", "-h", sockDir, "-U", "artex", db)
 	_ = runCmdEnv(ctx, []string{"PGPASSWORD=" + dbPassword}, a[0], a[1:]...)
 	return nil
+}
+
+// stopPostgres shuts the local PostgreSQL down. `pg_ctl start` launches the postmaster as a DAEMON, so
+// it is NOT a child of this process and does not die when the driver's context is cancelled; left
+// running it keeps the job's inherited stdout/stderr pipe open, so the lab runner never sees EOF and
+// records a spurious exit code even after a clean finish (PC e2e fault). This is called just before the
+// driver exits. SECURITY: best-effort cleanup (CWE-404); runs on a fresh short context (the run's own
+// context is already cancelled by then) and, as root, through `runuser` as the unprivileged pg user so
+// shutdown never runs as root. `-m immediate` so it never blocks on connections.
+func stopPostgres(dataDir string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	args := []string{"pg_ctl", "-D", dataDir, "-m", "immediate", "-w", "-t", "10", "stop"}
+	if os.Geteuid() == 0 {
+		args = append([]string{"runuser", "-u", pgRunUser, "--"}, args...)
+	}
+	if err := runCmd(ctx, args[0], args[1:]...); err != nil {
+		log.Printf("p2plab-artex: PostgreSQL shutdown (non-fatal): %v", err)
+	}
 }
 
 // writePwFile writes the PostgreSQL superuser password to a 0600 file for initdb --pwfile, so it is

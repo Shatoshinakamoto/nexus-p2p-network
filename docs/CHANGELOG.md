@@ -1,3 +1,25 @@
+## 2026-12-13 - Offline security lab: ARTEX run-completion fixes (PC run 2)
+
+A second fair PC run confirmed gpt-oss:20b finds all three planted flaws even with the fixture's
+hint comments stripped and no local patches — but the run still ended `partial` with a spurious exit
+code. Two fixes so a good run reads as a pass.
+
+### Fixed
+- **Spurious exit code −1.** `pg_ctl start` daemonizes the postmaster, so it outlived the driver and
+  kept the job's output pipe open (the PID-1 reaper does not apply — PID 1 in the lab is the runner,
+  not this driver). The driver now explicitly stops PostgreSQL (`pg_ctl … -m immediate stop`) before
+  exit. [`cmd/p2plab-artex/main.go`]
+- **Static run idled to the budget.** ARTEX will not close its goal for a source-only review (that
+  needs recorded network traffic it has none of offline), so the task sat idle until the wall budget
+  and reported `partial`. `WaitForTask` now settles when the task stops advancing for an idle grace
+  (`P2P_LAB_ARTEX_IDLE_GRACE_S`, default 300s, 0 disables); the driver treats a settle **with**
+  findings as a complete static review and a settle with none as incomplete (fail-closed).
+  [`internal/labartex/{artexclient.go,driver.go}`, `cmd/p2plab-artex/main.go`]
+
+### Security
+- See SECURITY-LOG 2026-12-13 "ARTEX run-completion fixes". Both are bounded cleanup/liveness fixes;
+  no guard changed.
+
 ## 2026-12-13 - Offline security lab: ARTEX gate fixes from the gpt-oss:20b PC run
 
 A fair run on the owner's PC proved gpt-oss:20b can drive the ARTEX engine to all the planted findings

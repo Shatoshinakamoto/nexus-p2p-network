@@ -553,6 +553,17 @@ job pipe and skew the exit code; a native tool-name allow-list; disabling `ask_o
 `--strip-comments` so the fixture's planted-flaw comments do not give the answer away) is the remaining PC step; until
 that HistoryTest evidence exists the engine is not claimed verified and `artex` stays off by default.
 
+**PC run 2 (2026-12-13, unmodified branch).** With the fixture's hint comments stripped and no local patches,
+gpt-oss:20b again found all three planted flaws (no false positives), ARTEX passing its isolation self-test with no
+manual chmod. The run still ended `partial` with a spurious exit −1, from two issues now fixed: (a) `pg_ctl start`
+daemonizes PostgreSQL, which outlived the driver and held the job's output pipe, so the driver now stops PostgreSQL
+before exit (the PID-1 reaper does not catch it — PID 1 in the lab is the runner, not the driver); and (b) ARTEX will
+not close its goal for a source-only review (its acceptance wants recorded network traffic, which an offline review
+has none of), so `WaitForTask` now **settles** when the task stops advancing for an idle grace
+(`P2P_LAB_ARTEX_IDLE_GRACE_S`, default 300s) and the driver treats a settle with findings as a complete static review
+(with none, incomplete — fail-closed). A confirming PC run of the unmodified branch with these fixes is the last step
+before PR 720 leaves draft.
+
 ### 8.4 Model privacy
 
 The target's code and responses reach the model node through the broker or the agent loop. On a private network that

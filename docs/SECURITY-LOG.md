@@ -1,3 +1,32 @@
+## 2026-12-13 — Offline lab ARTEX engine: run-completion fixes (PC run 2)
+- **Type:** fix (fail-closed cleanup + liveness)
+- **CVE / CWE / advisory:** none (CWE-404 resource cleanup, CWE-400 bounded wait, CWE-754 fail-closed)
+- **Severity:** n/a (opt-in engine, off by default)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `internal/labartex/{artexclient.go,driver.go}`
+- **What changed:** a second fair PC run (gpt-oss:20b, fixture hints stripped, no local patches) found
+  all three planted flaws but still ended `partial` with exit −1. Two fixes:
+  (1) **PostgreSQL left running (CWE-404).** `pg_ctl start` daemonizes the postmaster; it is not a
+  child of the driver and survives context cancellation, keeping the job's output pipe open so the
+  runner records a spurious exit code. (The PID-1 reaper added earlier does not catch it — PID 1 in the
+  lab container is the runner `p2psandbox`, not this driver.) The driver now stops PostgreSQL with
+  `pg_ctl … -m immediate stop` before exit, as the unprivileged pg user when root, on a fresh bounded
+  context.
+  (2) **Static run idled to the budget.** ARTEX refuses to close its goal for a source-only review
+  (its goal-acceptance wants recorded network traffic, which an offline static review never has), so
+  the task sat idle ~20 min until the wall budget and reported `partial`. `WaitForTask` now settles
+  when the task status stops changing for an idle grace (`P2P_LAB_ARTEX_IDLE_GRACE_S`, default 300s, 0
+  disables); the driver treats a settle **with** findings as a complete static review and a settle with
+  **no** findings as incomplete (fail-closed, CWE-754) — never a false "clean".
+- **Why it is secure now:** both are bounded, additive, and change no security control — the no-network
+  netns, canaries, Landlock, attestation and no-real-root rule are untouched. The idle-settle is
+  bounded by the wall budget regardless (CWE-400) and only ever yields a "complete" verdict when ARTEX
+  actually recorded findings; absent findings it stays incomplete, so a stuck run cannot read as clean.
+- **Verification:** `go test ./internal/labartex ./internal/node ./internal/sandbox ./internal/lab
+  ./cmd/p2psandbox`; `go vet`; cross-build linux/windows/darwin. New tests
+  `TestDriveSettleWithFindingsIsComplete`, `TestDriveSettleNoFindingsIncomplete`,
+  `TestWaitForTaskIdleSettles`. HistoryTest run folder recorded with this change. The confirming clean
+  PC run of the unmodified branch is the remaining step before PR 720 leaves draft.
+
 ## 2026-12-13 — Offline lab ARTEX engine: gate fixes from the gpt-oss:20b PC run
 - **Type:** hardening + fix
 - **CVE / CWE / advisory:** none (CWE-732 permissions, CWE-20 input validation / tool allow-list,

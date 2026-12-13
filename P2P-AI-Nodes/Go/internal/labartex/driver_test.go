@@ -23,6 +23,7 @@ type fakeAPI struct {
 	status      string
 	loginErr    error
 	disabled    []string
+	settled     bool
 }
 
 func (f *fakeAPI) Init(ctx context.Context, s, p string) error { f.inited = true; return nil }
@@ -46,7 +47,7 @@ func (f *fakeAPI) SetTaskScope(ctx context.Context, id string, scope []string) e
 	return nil
 }
 func (f *fakeAPI) WaitForTask(ctx context.Context, id string, iv time.Duration) (*TaskStatus, error) {
-	return &TaskStatus{ID: id, Status: f.status}, f.waitErr
+	return &TaskStatus{ID: id, Status: f.status, Settled: f.settled}, f.waitErr
 }
 func (f *fakeAPI) ListFindings(ctx context.Context, id string) ([]ArtexFinding, error) {
 	return f.findings, f.findingsErr
@@ -105,6 +106,35 @@ func TestDriveBudgetStillReports(t *testing.T) {
 	// Partial, so fail-closed marks it incomplete even though it is not a hard error.
 	if !rep.Incomplete {
 		t.Fatal("budget-hit report must be marked incomplete")
+	}
+}
+
+// A static review that settles (ARTEX stopped advancing, never closed its goal) WITH findings is a
+// finished review, not a failure: complete, not incomplete, no error.
+func TestDriveSettleWithFindingsIsComplete(t *testing.T) {
+	f := &fakeAPI{status: "running", settled: true,
+		findings: []ArtexFinding{{VulnClass: "sqli", Severity: "critical"}}}
+	rep, err := Drive(context.Background(), f, DriveConfig{Mode: "static", Password: "p", TargetDesc: "proj"})
+	if err != nil {
+		t.Fatalf("settle with findings should not error: %v", err)
+	}
+	if rep.Incomplete {
+		t.Fatal("settle WITH findings must be complete, not incomplete")
+	}
+	if len(rep.Findings) != 1 || !strings.Contains(rep.ModelNote, "settled") {
+		t.Fatalf("settle report wrong: %+v", rep)
+	}
+}
+
+// A settle with NO findings cannot be claimed as a clean assessment: incomplete, but not a hard error.
+func TestDriveSettleNoFindingsIncomplete(t *testing.T) {
+	f := &fakeAPI{status: "running", settled: true}
+	rep, err := Drive(context.Background(), f, DriveConfig{Mode: "static", Password: "p", TargetDesc: "proj"})
+	if err != nil {
+		t.Fatalf("settle with no findings is not a hard error: %v", err)
+	}
+	if !rep.Incomplete {
+		t.Fatal("settle with no findings must be incomplete")
 	}
 }
 

@@ -13,6 +13,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"strconv"
 	"strings"
 	"time"
 
@@ -174,6 +175,22 @@ func Drive(ctx context.Context, api ArtexAPI, cfg DriveConfig) (*lab.Report, err
 		rep.Incomplete = true
 		if len(rep.Findings) == 0 {
 			return rep, errors.New("artex hit the lab budget before assessing the target")
+		}
+		return rep, nil
+	case st != nil && st.Settled:
+		// ARTEX stopped advancing without formally closing its goal. In a static source review it often
+		// cannot close the goal at all — that needs recorded network traffic, which an offline review
+		// has none of — so a settle WITH findings is a finished review, not a failure. With NO findings
+		// we cannot claim the target was assessed, so stay incomplete (fail-closed, CWE-754) but do not
+		// treat it as a hard error (it ran; it simply found nothing to report).
+		note := "ARTEX stopped after recording " + strconv.Itoa(len(findings)) +
+			" finding(s) (it did not formally close its goal — expected for a static review, which has " +
+			"no network traffic to attach). Treated as a settled review."
+		rep := BuildReport(cfg.Mode, target, fallbackLoc, findings, note, cfg.MaxFindings)
+		if len(rep.Findings) == 0 {
+			rep.Incomplete = true
+			rep.ModelNote = "ARTEX stopped without recording any finding and did not formally close its " +
+				"goal; the target was not confirmed assessed."
 		}
 		return rep, nil
 	case !taskSucceeded(st):
