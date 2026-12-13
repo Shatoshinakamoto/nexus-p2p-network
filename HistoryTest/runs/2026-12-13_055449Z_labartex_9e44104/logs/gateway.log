@@ -1,0 +1,24 @@
+{"time":"2026-12-13T05:50:14.352932681Z","level":"INFO","msg":"master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master"}
+{"time":"2026-12-13T05:50:14.353132099Z","level":"INFO","msg":"p2p-gateway listening on 0.0.0.0:8080"}
+{"time":"2026-12-13T05:50:14.357884669Z","level":"INFO","msg":"node attachment listening on [::]:8090 (gateway_id=lab-e2e-gw gateway_public_key_hex=f891b536449831dc3ae53d8c6a8e740aea048038e11975a6b77cc4413a9f7e93)"}
+{"time":"2026-12-13T05:50:14.365776964Z","level":"INFO","msg":"tls certificate loaded (subject=\"gateway\" not_after=2027-12-13T05:47:09Z)"}
+{"time":"2026-12-13T05:50:19.455601272Z","level":"INFO","msg":"http: TLS handshake error from 127.0.0.1:46595: EOF"}
+{"time":"2026-12-13T05:50:20.660587209Z","level":"INFO","msg":"node attach: peer 80ad8070c5177aa2a2b45cd4b2a552de33b8545f authenticated from [REDACTED:private-ip]"}
+{"time":"2026-12-13T05:50:21.159896133Z","level":"INFO","msg":"node attach: peer 9f471bc7d5511f5e2bc934dfb02655106e51a5ce authenticated from [REDACTED:private-ip]"}
+{"time":"2026-12-13T05:50:21.346681347Z","level":"INFO","msg":"node attach: peer 80ad8070c5177aa2a2b45cd4b2a552de33b8545f routed as lab-e2e-lab-80ad80 (cluster edge)"}
+{"time":"2026-12-13T05:50:21.346742914Z","level":"INFO","msg":"workspace sync: keep-list of 0 copy(ies) sent to peer 80ad8070c5177aa2a2b45cd4b2a552de33b8545f"}
+{"time":"2026-12-13T05:50:21.748723405Z","level":"INFO","msg":"node attach: peer 9f471bc7d5511f5e2bc934dfb02655106e51a5ce routed as lab-e2e-9f471b (cluster edge)"}
+{"time":"2026-12-13T05:50:21.748790322Z","level":"INFO","msg":"workspace sync: keep-list of 0 copy(ies) sent to peer 9f471bc7d5511f5e2bc934dfb02655106e51a5ce"}
+{"time":"2026-12-13T05:50:21.780291197Z","level":"INFO","msg":"run probe: peer lab-e2e-9f471b passed; toolchains unconfirmed 0 of 1, tools unconfirmed 0, os confirmed true"}
+{"time":"2026-12-13T05:50:24.555112698Z","level":"INFO","msg":"http: TLS handshake error from 127.0.0.1:46665: EOF"}
+{"time":"2026-12-13T05:50:29.635404322Z","level":"INFO","msg":"http: TLS handshake error from 127.0.0.1:39075: EOF"}
+{"time":"2026-12-13T05:50:34.693008862Z","level":"INFO","msg":"http: TLS handshake error from 127.0.0.1:35303: EOF"}
+{"time":"2026-12-13T05:50:39.807645455Z","level":"INFO","msg":"http: TLS handshake error from 127.0.0.1:35849: EOF"}
+{"time":"2026-12-13T05:50:44.880456146Z","level":"INFO","msg":"http: TLS handshake error from 127.0.0.1:36491: EOF"}
+{"time":"2026-12-13T05:50:49.985492346Z","level":"INFO","msg":"http: TLS handshake error from 127.0.0.1:32973: EOF"}
+{"time":"2026-12-13T05:50:55.052139952Z","level":"INFO","msg":"http: TLS handshake error from 127.0.0.1:41933: EOF"}
+{"time":"2026-12-13T05:51:00.140056474Z","level":"INFO","msg":"http: TLS handshake error from 127.0.0.1:40921: EOF"}
+{"time":"2026-12-13T05:51:05.239512024Z","level":"INFO","msg":"http: TLS handshake error from 127.0.0.1:41223: EOF"}
+{"time":"2026-12-13T05:51:06.348841222Z","level":"INFO","msg":"http: TLS handshake error from [REDACTED:private-ip]:58424: client sent an HTTP request to an HTTPS server"}
+{"time":"2026-12-13T05:51:06.387815699Z","level":"INFO","msg":"http: TLS handshake error from [REDACTED:private-ip]:58428: client sent an HTTP request to an HTTPS server"}
+{"time":"2026-12-13T05:51:06.782152512Z","level":"INFO","msg":"http: TLS handshake error from [REDACTED:private-ip]:58432: client sent an HTTP request to an HTTPS server"}

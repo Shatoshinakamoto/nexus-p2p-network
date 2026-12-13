@@ -1,0 +1,2 @@
+FAIL: upload failed: HTTP 201: b'{"bytes":4760,"created_at":1797141085,"filename":"app.py","id":"4124c815dd9ab92788bf68327d0bfda1","mime_type":"text/x-python; charset=utf-8","object":"file","purpose":"chat_input","scan_status":"not_scanned","session_id":"","sha256":"84c87151a8326cb205ee26d64226989e93469f5b010e292b8bbbdd376bc6319a","source":"upload","state":"available","workspace_id":""}'
+[1/4] gateway https://localhost:8080  mode static  wall_s 600

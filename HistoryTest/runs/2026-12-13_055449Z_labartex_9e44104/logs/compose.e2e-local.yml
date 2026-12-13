@@ -1,0 +1,8 @@
+# TEST-ONLY overlay for the PC container e2e (not committed to the product).
+# Same tmpfs mounts as compose.lab.yml, minus uid=/gid=, which Podman refuses. SECURITY: size, mode and
+# noexec/nosuid/nodev are unchanged; a tmpfs is owned by container root by default, as uid=0,gid=0 asked.
+services:
+  lab-sandbox-artex:
+    tmpfs: !override
+      - /work:rw,exec,nosuid,nodev,size=${P2P_LAB_ARTEX_WORK_MB:-6144}m,mode=0755
+      - /tmp:rw,nosuid,nodev,noexec,size=128m,mode=0755

@@ -1,0 +1,5 @@
+node-native-entrypoint: starting go node lab-e2e-lab
+2026/12/13 05:50:20 lab broker: serving model "qwen2.5-coder:7b" to offline labs on /run/p2p-lab-infer/infer.sock
+node: model class small (qwen2.5-coder:7b, 7.616B parameters), measured from the backend
+2026/12/13 05:50:21 workspace sync: prune removed 0 copy(ies), kept 0, skipped 0 busy
+auto-loaded embeddinggemma:latest

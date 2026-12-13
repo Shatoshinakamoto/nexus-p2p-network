@@ -1,0 +1,13 @@
+diff --git a/scripts/offline_lab_artex_e2e.py b/scripts/offline_lab_artex_e2e.py
+index b54757ac6..41ff85b27 100644
+--- a/scripts/offline_lab_artex_e2e.py
++++ b/scripts/offline_lab_artex_e2e.py
+@@ -78,7 +78,7 @@ def upload_target(gw: str, key: str) -> str:
+     data = TARGET.read_bytes()
+     body, ctype = _multipart({"purpose": "chat_input"}, "app.py", data)
+     status, raw, _ = _req("POST", gw + "/v1/files", key, body=body, ctype=ctype, timeout=60)
+-    if status != 200:
++    if status not in (200, 201):
+         raise RuntimeError(f"upload failed: HTTP {status}: {raw[:400]!r}")
+     fid = (json.loads(raw).get("id") or json.loads(raw).get("file_id") or "")
+     if not fid:

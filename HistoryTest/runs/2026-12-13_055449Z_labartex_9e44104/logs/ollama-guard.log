@@ -1,0 +1,37 @@
+ollama-guard: listening on 0.0.0.0:11434, upstream host.docker.internal:11434
+ollama-guard: GET /api/version ok 21 bytes
+ollama-guard: GET /api/tags ok 27985 bytes
+ollama-guard: GET /api/ps ok 805 bytes
+ollama-guard: POST /api/show ok 40824 bytes
+ollama-guard: refused POST 400 (upstream refused or answered unexpectedly)
+ollama-guard: GET /api/tags ok 27985 bytes
+ollama-guard: GET /api/ps ok 805 bytes
+ollama-guard: POST /api/show ok 40824 bytes
+ollama-guard: refused POST 400 (upstream refused or answered unexpectedly)
+ollama-guard: GET /api/version ok 21 bytes
+ollama-guard: POST /api/embed ok 9694 bytes
+ollama-guard: POST /api/embed ok 9694 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: POST /api/show ok 27710 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: POST /api/show ok 27710 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/version ok 21 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/version ok 21 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/version ok 21 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/version ok 21 bytes
+ollama-guard: GET /api/ps ok 1219 bytes
+ollama-guard: GET /api/ps ok 1219 bytes

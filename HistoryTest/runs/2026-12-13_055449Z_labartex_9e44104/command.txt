@@ -1,0 +1,1 @@
+SSL_CERT_FILE=<stack>/gateway/ca.pem GATEWAY_ADMIN_KEY=<from the secrets file> python -I scripts/offline_lab_artex_e2e.py --gateway https://localhost:8080 --mode static --wall-s 600
