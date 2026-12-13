@@ -1,0 +1,33 @@
+node-native-entrypoint: starting go node lab-e2e-lab
+2026/12/13 10:51:54 lab broker: serving model "gpt-oss:20b" to offline labs on /run/p2p-lab-infer/infer.sock
+node: model class small (gpt-oss:20b, 20.915B parameters), measured from the backend
+2026/12/13 10:51:54 workspace sync: prune removed 0 copy(ies), kept 0, skipped 0 busy
+auto-loaded gpt-oss:20b
+2026/12/13 10:53:14 lab broker: 4 messages, 103 answer bytes, 25421 ms
+2026/12/13 10:53:16 lab broker: 6 messages, 76 answer bytes, 2105 ms
+2026/12/13 10:53:17 lab broker: 8 messages, 27 answer bytes, 817 ms
+2026/12/13 10:53:29 lab broker: 4 messages, 0 answer bytes, 10918 ms
+2026/12/13 10:53:36 lab broker: 4 messages, 0 answer bytes, 6080 ms
+2026/12/13 10:53:39 lab broker: 4 messages, 166 answer bytes, 2910 ms
+2026/12/13 10:53:41 lab broker: 6 messages, 18 answer bytes, 1422 ms
+2026/12/13 10:53:47 lab broker: 4 messages, 64 answer bytes, 5663 ms
+2026/12/13 10:53:56 lab broker: 4 messages, 0 answer bytes, 8248 ms
+2026/12/13 10:53:59 lab broker: 4 messages, 0 answer bytes, 3140 ms
+2026/12/13 10:54:04 lab broker: 4 messages, 0 answer bytes, 3197 ms
+2026/12/13 10:54:11 lab broker: 4 messages, 0 answer bytes, 7217 ms
+2026/12/13 10:54:14 lab broker: 4 messages, 0 answer bytes, 2260 ms
+2026/12/13 10:54:17 lab broker: 4 messages, 0 answer bytes, 2214 ms
+2026/12/13 10:54:56 lab broker: 4 messages, 0 answer bytes, 8542 ms
+2026/12/13 10:55:00 lab broker: 4 messages, 0 answer bytes, 3582 ms
+2026/12/13 10:55:05 lab broker: 4 messages, 0 answer bytes, 3591 ms
+2026/12/13 10:55:12 lab broker: 4 messages, 0 answer bytes, 6933 ms
+2026/12/13 10:55:14 lab broker: 4 messages, 0 answer bytes, 1959 ms
+2026/12/13 10:55:17 lab broker: 4 messages, 0 answer bytes, 1932 ms
+2026/12/13 10:55:57 lab broker: 4 messages, 0 answer bytes, 8539 ms
+2026/12/13 10:56:01 lab broker: 4 messages, 0 answer bytes, 3584 ms
+2026/12/13 10:56:05 lab broker: 4 messages, 0 answer bytes, 3567 ms
+2026/12/13 10:56:13 lab broker: 4 messages, 0 answer bytes, 7722 ms
+2026/12/13 10:56:16 lab broker: 4 messages, 0 answer bytes, 2680 ms
+2026/12/13 10:56:20 lab broker: 4 messages, 0 answer bytes, 2865 ms
+auto-loaded embeddinggemma:latest
+auto-loaded gpt-oss:20b

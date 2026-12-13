@@ -1,0 +1,11 @@
+node-native-entrypoint: starting go node lab-e2e-lab
+2026/12/13 10:47:05 lab broker: serving model "gpt-oss:20b" to offline labs on /run/p2p-lab-infer/infer.sock
+node: model class small (embeddinggemma:latest, 0.308B parameters), measured from the backend
+2026/12/13 10:47:06 workspace sync: prune removed 0 copy(ies), kept 0, skipped 0 busy
+auto-loaded gpt-oss:20b
+2026/12/13 10:48:16 lab broker: 4 messages, 0 answer bytes, 10654 ms
+2026/12/13 10:48:22 lab broker: 4 messages, 0 answer bytes, 5482 ms
+2026/12/13 10:48:28 lab broker: 4 messages, 0 answer bytes, 5628 ms
+2026/12/13 10:48:39 lab broker: 5 messages, 0 answer bytes, 10741 ms
+2026/12/13 10:48:44 lab broker: 5 messages, 0 answer bytes, 4136 ms
+2026/12/13 10:48:51 lab broker: 5 messages, 0 answer bytes, 6317 ms

@@ -1,0 +1,11 @@
+id: 2026-12-13_113238Z_labartex_66cd4eb
+verdict: fail
+verdict_reason: No finding, so the findings gate is not met. The model has not had a fair test yet.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 66cd4ebb3bdff263c5047d6bc113f8105ef22fb1
+machine: pc

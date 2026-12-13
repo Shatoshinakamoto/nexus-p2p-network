@@ -1,0 +1,75 @@
+{
+  "attestation": {
+    "ended": "2026-12-13T10:48:57Z",
+    "isolation_profile": "459f3c93e4fe4199afcb6ef0be02df24f42adfc77148607037a8bedf16f1056d",
+    "postflight_canaries": "e3a4aadb8273d62ae53db0fa6b0ef3541dfde4d73b54d530d915e01d02ea1582",
+    "postflight_ok": true,
+    "preflight_canaries": "e3a4aadb8273d62ae53db0fa6b0ef3541dfde4d73b54d530d915e01d02ea1582",
+    "preflight_ok": true,
+    "runner_pubkey": "246774f3fed9cd9577970784cf20a27623728fb3dc902e56e436184bb1d5ed67",
+    "started": "2026-12-13T10:48:04Z",
+    "target_inputs": [
+      "84c87151a8326cb205ee26d64226989e93469f5b010e292b8bbbdd376bc6319a",
+      "84c87151a8326cb205ee26d64226989e93469f5b010e292b8bbbdd376bc6319a"
+    ]
+  },
+  "authorization": "own_code",
+  "engine": "artex",
+  "evidence": {
+    "artifact": {
+      "bytes": 1313,
+      "download_path": "/v1/artifacts/a547e5cfc0faa8ac66889940e679cff8/download",
+      "files": [
+        {
+          "bytes": 284,
+          "path": "out/findings.json",
+          "sha256": "0007c94a026c358419bd148d981451e7b2b442c8570aea7bf02890671ba104c3"
+        },
+        {
+          "bytes": 428,
+          "path": "out/findings.sarif",
+          "sha256": "e1b6044223d8534a2ca7efeda8594390547a5a74c2e0b13a0c8d9a9142811800"
+        },
+        {
+          "bytes": 836,
+          "path": "out/report.md",
+          "sha256": "cbd9735827524fda05e0e0b9686e9278de948774c5fedb39815d0ba6eb968a10"
+        }
+      ],
+      "id": "a547e5cfc0faa8ac66889940e679cff8",
+      "name": "lab-0458cef0ccd17aeb.zip",
+      "sha256": "97afd6dfe453740c17d200cb441d5cbde86e62f294727948aeebdd4b25b71946",
+      "skipped": 0,
+      "state": "available",
+      "truncated": false
+    },
+    "duration_ms": 53512,
+    "job_id": "lab-0458cef0ccd17aeb",
+    "runner_version": "0.4.0",
+    "started_at": "2026-12-13T10:48:04Z",
+    "status": "failed",
+    "steps": [
+      {
+        "argv": [
+          "p2plab",
+          "scan"
+        ],
+        "cwd": "",
+        "duration_ms": 0,
+        "exit_code": 1,
+        "index": 0,
+        "stderr": "2026/12/13 10:48:04 p2plab-artex: inference bridge on 127.0.0.1:43333 (mode static)\nThe files belonging to this database system will be owned by user \"postgres\".\nThis user must also own the server process.\n\nThe database cluster will be initialized with locale \"C.UTF-8\".\nThe default text search configuration will be set to \"english\".\n\nData page checksums are disabled.\n\nfixing permissions on existing directory /work/job-1295225575/.p2plab-artex/pgdata ... ok\ncreating subdirectories ... ok\nselecting dynamic shared memory implementation ... posix\nselecting default max_connections ... 100\nselecting default shared_buffers ... 128MB\nselecting default time zone ... Etc/UTC\ncreating configuration files ... ok\nrunning bootstrap script ... ok\nperforming post-bootstrap initialization ... ok\nsyncing data to disk ... ok\n\nSuccess. You can now start the database server using:\n\n    pg_ctl -D /work/job-1295225575/.p2plab-artex/pgdata -l logfile start\n\nwaiting for server to start....2026-12-13 10:48:04.771 UTC [99] LOG:  starting PostgreSQL 15.19 (Debian 15.19-0+deb12u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit\n2026-12-13 10:48:04.772 UTC [99] LOG:  listening on Unix socket \"/work/job-1295225575/.p2plab-artex/pg/.s.PGSQL.5432\"\n2026-12-13 10:48:04.773 UTC [102] LOG:  database system was shut down at 2026-12-13 10:48:04 UTC\n2026-12-13 10:48:04.777 UTC [99] LOG:  database system is ready to accept connections\n done\nserver started\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 INFO [config] snapshot {\"version\":\"dev\",\"config_file\":\"/work/job-1295225575/config.json\",\"config_file_found\":false,\"pg_dsn\":\"postgres://artex:[REDACTED:password]@/artex?host=/work/job-1295225575/.p2plab-artex/pg\\u0026sslmode=disable\",\"pg_dsn_source\":\"environment variable ARTEX_PG_DSN\",\"data_dir\":\"/work/job-1295225575/.p2plab-artex/data\",\"skill_dir\":\"/work/job-1295225575/.p2plab-artex/state/skills\",\"key_dir\":\"/work/job-1295225575/.p2plab-artex/state/keys\",\"addr\":\"127.0.0.1:8787\",\"proxy\":\"\",\"noise_profile\":\"off\",\"untrusted_boundary\":true,\"trusted_proxies\":[]}\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [exec] run-directory permissions: reused=0 migrated=0 elapsed=0s\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [exec] agent processes run as uid 10001 gid 10001; the run directories under /work/job-1295225575/.p2plab-artex/data/tasks are shared with that group\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [isolation] self-test passed: agent processes and file tools run as the executor and cannot reach the server's secrets\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [pg] database config source: environment variable ARTEX_PG_DSN\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 INFO [secrets] new secret key written path=/work/job-1295225575/.p2plab-artex/state/keys/secret.key\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 INFO [secrets] at-rest encryption ready backfilled_plaintext_values=1\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 INFO [egress] noise profile active profile=off\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 INFO [enrich] DNS enrichment resolvers resolvers=udp:1.1.1.1:53,udp:1.0.0.1:53\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [mcp] browser MCP capture proxy configuration removed\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [security] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [security] !! SECURITY POSTURE WARNING\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [security] !! EGRESS ENFORCEMENT IS OFF (EGRESS_MODE=unset/off): outbound connections from agent commands are not restricted by egress-guard. Enable docker-compose.egress.yml with EGRESS_MODE=enforce and populate egress-guard/lists/scope-domains.txt.\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [security] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [sandbox] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [sandbox] !! WARNING: SANDBOX IS OFF (ARTEX_SANDBOX=off) \u2014 EXPLICIT DEGRADED MODE.\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [sandbox] !! Agent commands will execute locally on the panel container instead of\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [sandbox] !! isolated per-task artex-worker containers. Do not use with untrusted targets.\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [sandbox] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [auth] new JWT key written to /work/job-1295225575/.p2plab-artex/state/keys/jwt.key\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [auth] no admin password is set. The setup token for the /setup page was printed on the server console (stderr); it is not kept in this log\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [tools] refreshed orchestration/platform tool schemas to code defaults (one-time)\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [reporter] seeded the 'report writer' agent + finding trigger\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [facts] record_fact now publishes the current contract texts (one-time)\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [engine] LLM configured from env: openai / p2p-lab-broker\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 INFO ARTEX backend listening version=dev addr=127.0.0.1:8787 data=/work/job-1295225575/.p2plab-artex/data workers=3\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [task] created task #1 description=\"offline lab (static) \u2014 your own code\" goal=\"Review the source of the user's own project (your own code) for security weaknesses. The project's source is on disk at /work/job-1295225575; read it with the shell tool (e.g. `ls`, `cat`, `grep` under /work/job-1295225575), not the file-read tool. You have no network. Do not attempt to reach any host. Record findings with evidence and stop.\"\n2026/12/13 10:48:05 [artex] 2026/12/13 10:48:05 [seed] task 1: could not parse a target host/IP from \"offline lab (static) \u2014 your own code Review the source of the user's own project (your own code) for security weaknesses. The project's source is on disk at /work/job-1295225575; read it with the shell tool (e.g. `ls`, `cat`, `grep` under /work/job-1295225575), not the file-read tool. You have no network. Do not attempt to reach any host. Record findings with evidence and stop.\"; no site created (configure scope manually)\n2026/12/13 10:48:28 [artex] 2026/12/13 10:48:28 [goals] task 1: goal decomposer produced no structured set_goals tool call; retrying once with stricter instruction\n2026/12/13 10:48:51 [artex] 2026/12/13 10:48:51 [goals] task 1 goal decomposition failed: goal decomposition did not produce a structured set_goals tool call after retry\np2plab-artex: artex run incomplete: ARTEX task ended without success (status: failed); results are partial \u2014 the target was not fully assessed.\n",
+        "stderr_bytes": 7024,
+        "stdout": "p2plab-artex: INCOMPLETE (target not fully assessed) \u2014 0 findings; report in /work/job-1295225575/out\n",
+        "stdout_bytes": 104,
+        "timed_out": false,
+        "truncated": false
+      }
+    ]
+  },
+  "id": "lab-0458cef0ccd17aeb",
+  "object": "run",
+  "peer": "lab-e2e-lab-d1f331",
+  "status": "failed",
+  "verification": "self_reported"
+}

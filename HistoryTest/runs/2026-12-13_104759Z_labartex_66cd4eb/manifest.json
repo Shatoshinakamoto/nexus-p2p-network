@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ea351319f5354e64202a07ffac4fc723f65038f8178438c461ac332572587d39",
+   "size": 1426
+  },
+  "command.txt": {
+   "sha256": "a1d6541bfa4b1aba3eaf4e2b06af2fef7bc6168dcf7671960cef6f2824abfb51",
+   "size": 243
+  },
+  "environment.md": {
+   "sha256": "7badc638f878913d07b61586aa20c201e107fc33904b162d26d2f86e5c4a3ff2",
+   "size": 276
+  },
+  "logs/output.log": {
+   "sha256": "97bcc9f8cbb3b1249ba5afd7c0cb9f30a7f0b557b83ac66a8cb5341881c1ae08",
+   "size": 769
+  },
+  "results/summary.txt": {
+   "sha256": "51ceb89bfc6946992ce6e7dd84397eb08b7cfe68af86b4237fd07814ea2478ef",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f624789065a636eac5edd0841938ade2aacc1f477da6caf5ff118878a55058fc",
+  "run_id": "2026-12-13_104536Z_labartex_66cd4eb"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "66cd4ebb3bdff263c5047d6bc113f8105ef22fb1",
+  "count_unit": "",
+  "date_utc": "2026-12-13T10:47:59Z",
+  "dirty": false,
+  "duration_s": 59.8,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_104759Z_labartex_66cd4eb",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX full container e2e at 66cd4ebb, branch unchanged, gpt-oss:20b, static, 1800 s",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

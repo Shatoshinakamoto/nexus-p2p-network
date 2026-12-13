@@ -1,0 +1,130 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "85353116fb49b1b7dfb5a14e944ba1add508757a714aee77bb98bd647deaa154",
+   "size": 3127
+  },
+  "command.txt": {
+   "sha256": "5ff1ef17fbc177853c3c2ea4c8fe97c28b3af9deca7546533aa5017cfd30c43d",
+   "size": 41
+  },
+  "environment.md": {
+   "sha256": "2065136de9c02017ba9cd2e3ca5daf4772e7e108d9c9e19e98e3e9f32acb20e3",
+   "size": 217
+  },
+  "logs/artex-e2e-gptoss-gateway.log": {
+   "sha256": "1a5a9fead02ff2291f960575eb25a17e0b40c2fb5e4fe3501f0191c0d562abb7",
+   "size": 2909
+  },
+  "logs/artex-e2e-gptoss-node-lab.log": {
+   "sha256": "a74ed370f8d827954ee6b8c08886a3aa0a13e6009e1573d1f4314d628a7a8b3d",
+   "size": 776
+  },
+  "logs/artex-e2e-gptoss-patched-gateway.log": {
+   "sha256": "b06b27a4633b01dde93afc12c89f299a7ae6098f421709bf350245c8bd50a87a",
+   "size": 3581
+  },
+  "logs/artex-e2e-gptoss-patched-node-lab.log": {
+   "sha256": "e488afcd86c93ffa85d1bd6e272c20804bdc1394e5652fe4d5d1a63e2b52e8f0",
+   "size": 2192
+  },
+  "logs/artex-e2e-gptoss-patched-report.zip": {
+   "sha256": "26085f9021381b479c9fedf1b9b1659f4139ea8aa529edebdbe7ee04a82c3328",
+   "size": 1322
+  },
+  "logs/artex-e2e-gptoss-patched-response.json": {
+   "sha256": "7283e50e8b7f255907f6bba8bffe8f0d48c952606778f8b03cb2dab20ee0bef2",
+   "size": 12834
+  },
+  "logs/artex-e2e-gptoss-patched-runner.log": {
+   "sha256": "8829a67f152f4bccb2171d630d61cb047f35385e2b7f81fa8a89b43f497ca3d8",
+   "size": 597
+  },
+  "logs/artex-e2e-gptoss-report.zip": {
+   "sha256": "97afd6dfe453740c17d200cb441d5cbde86e62f294727948aeebdd4b25b71946",
+   "size": 1313
+  },
+  "logs/artex-e2e-gptoss-response.json": {
+   "sha256": "c31a9afd1cfa362acaf4148590bde114c4acb44c0a82f029f0266578340e009e",
+   "size": 9616
+  },
+  "logs/artex-e2e-gptoss-runner.log": {
+   "sha256": "f5885b2eeb320150fcd5b2ff008a3d215186a9fdd6575e5bf89de19a7407a391",
+   "size": 595
+  },
+  "logs/broker-tool-calls.patch": {
+   "sha256": "981dd985780631d46c705e19d2abf67f54c7012cc36d2f3e2b374f8bb66dcc29",
+   "size": 1993
+  },
+  "logs/replay-native-tools.txt": {
+   "sha256": "3311824bcc4a30104484f3c586cd381f50eb6c9a969def2b925fde3611f1bc06",
+   "size": 1268
+  },
+  "logs/replay-planner-prompt.txt": {
+   "sha256": "bcd7eb3c6450c100ef79510f9e056b4609845e142a9e3bfbba57fc46db0b274a",
+   "size": 4173
+  },
+  "logs/transcripts.jsonl": {
+   "sha256": "14ec9bbebdf39d4a04552948a7df522008db6a762817c1fc72e2cb824c366e82",
+   "size": 86954
+  },
+  "logs/watch.log": {
+   "sha256": "06696b11b77ad88979af3a5f2d65de3f8552cc750447928a689699fed79b8deb",
+   "size": 36869
+  },
+  "results/summary.txt": {
+   "sha256": "6661fca89be5e59fafc74eadb39fee98e704d6dd80d95ba9a4b6902320f1850f",
+   "size": 353
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1d250ffad5d4d86ec990064855e4460e805a204d5201f30c49532abd15a97033",
+  "run_id": "2026-12-13_105243Z_labartex_66cd4eb"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-13T11:32:38Z",
+  "commit": "66cd4ebb3bdff263c5047d6bc113f8105ef22fb1",
+  "count_unit": "",
+  "date_utc": "2026-12-13T11:32:38Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_113238Z_labartex_66cd4eb",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/artex-e2e-gptoss-gateway.log": {
+    "private-ip": 5
+   },
+   "logs/artex-e2e-gptoss-patched-gateway.log": {
+    "private-ip": 5
+   },
+   "logs/artex-e2e-gptoss-patched-response.json": {
+    "password": 1
+   },
+   "logs/artex-e2e-gptoss-response.json": {
+    "password": 1
+   },
+   "logs/transcripts.jsonl": {
+    "private-ip": 7
+   }
+  },
+  "requested_by": "ARTEX offline lab thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX container e2e with gpt-oss:20b at 66cd4ebb: overall result, logs and prompt replays",
+  "verdict": "fail",
+  "verdict_reason": "No finding, so the findings gate is not met. The model has not had a fair test yet."
+ },
+ "schema": 1
+}
