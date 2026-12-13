@@ -1,3 +1,11 @@
+## 2026-12-13 - API reference covers every route again (34 were missing)
+
+### Added
+- [docs/api/gateway.md](api/gateway.md): remote hands, bodies and trust routes (`/v1/embodied/hands/*`, `/v1/embodied/bodies`, `/v1/embodied/body/signals`, `/v1/embodied/reputation/{node_key}`); commons consensus, gap reports and federated heads; contributor account routes (`/v1/contributor/*`); admin `/v1/admin/accounts/feed`, `/v1/admin/contributors`, `/v1/admin/contributors/nodes/{peer_id}` and `/v1/admin/head-driver/plans`.
+- [docs/api/node-port.md](api/node-port.md): federation hub route `POST /v1/member/embodied` (ENW-1).
+- [docs/api/node-local.md](api/node-local.md): new section listing the gateway routes `p2pnode --contributor` and `p2phands` call.
+- `python3 -I scripts/check_api_docs.py` reports 0 missing of 493 routes again. Docs only; no code changed.
+
 ## 2026-12-13 - Connector scopes from GitHub shown as separate items
 
 ### Fixed
