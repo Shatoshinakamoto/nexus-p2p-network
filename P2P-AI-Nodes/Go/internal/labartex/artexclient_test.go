@@ -251,21 +251,85 @@ func TestBuildReportExtractsFileLine(t *testing.T) {
 	}
 }
 
-// WaitForTask must settle (not wait out the whole budget) when the task stops advancing, so a static
-// review whose goal never closes still returns promptly with Settled set.
-func TestWaitForTaskIdleSettles(t *testing.T) {
+// The REAL regression this guards against (PC run, 2026-12-13): ARTEX's status text stays "running"
+// while its agents work, so an idle timer keyed on the status alone cut a busy scan short after the
+// grace and reported a partial run "complete". WaitForTask must keep running while the activity probe
+// reports model-call traffic (even with the status unchanged) and settle only once that traffic stops.
+func TestWaitForTaskStaysAliveDuringActivityThenSettles(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Status never changes: the only progress signal is the activity probe.
 		_ = json.NewEncoder(w).Encode(map[string]any{"id": "t1", "status": "running", "done": false})
 	}))
 	defer srv.Close()
 	c := NewArtexClient(srv.URL)
 	c.SetIdleGrace(50 * time.Millisecond)
-	st, err := c.WaitForTask(context.Background(), "t1", 10*time.Millisecond)
+	// Simulate a worker making model calls for ~150 ms (count rises), then going quiet (count frozen).
+	start := time.Now()
+	var frozen int64 = -1
+	c.SetActivityProbe(func() (int64, bool) {
+		elapsed := time.Since(start)
+		if elapsed < 150*time.Millisecond {
+			return int64(elapsed / (10 * time.Millisecond)), false // rising: a worker is active
+		}
+		if frozen < 0 {
+			frozen = int64(elapsed / (10 * time.Millisecond))
+		}
+		return frozen, false // quiet: no more model calls
+	})
+	// A budget well past the active window so a settle, not the deadline, must end the wait.
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	st, err := c.WaitForTask(ctx, "t1", 10*time.Millisecond)
 	if err != nil {
-		t.Fatalf("settle should return nil error, got %v", err)
+		t.Fatalf("a quiet task should settle, not hit the budget: %v", err)
 	}
 	if st == nil || !st.Settled {
-		t.Fatalf("task should have settled: %+v", st)
+		t.Fatalf("task should have settled once activity stopped: %+v", st)
+	}
+	// It must not have settled during the active window + before the grace elapsed afterwards.
+	if waited := time.Since(start); waited < 150*time.Millisecond {
+		t.Fatalf("settled too early (%v): it was cut off while the worker was still active", waited)
+	}
+}
+
+// While the probe reports a call in flight or queued (busy), WaitForTask must NEVER settle, even if
+// the activity count and status are unchanged — a worker is mid-call. Here it only ends at the budget.
+func TestWaitForTaskNeverSettlesWhileBusy(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": "t1", "status": "running", "done": false})
+	}))
+	defer srv.Close()
+	c := NewArtexClient(srv.URL)
+	c.SetIdleGrace(30 * time.Millisecond)
+	c.SetActivityProbe(func() (int64, bool) { return 7, true }) // always busy, count never changes
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	st, err := c.WaitForTask(ctx, "t1", 10*time.Millisecond)
+	if err == nil {
+		t.Fatal("a busy task must not settle; it should run to the budget")
+	}
+	if st != nil && st.Settled {
+		t.Fatal("settled while a worker was in flight")
+	}
+}
+
+// Without an activity probe, idle-settle is disabled (CWE-754: the status text is not a reliable
+// idleness signal), so WaitForTask runs to the budget rather than settling on elapsed time alone.
+func TestWaitForTaskNoProbeNeverSettles(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": "t1", "status": "running", "done": false})
+	}))
+	defer srv.Close()
+	c := NewArtexClient(srv.URL)
+	c.SetIdleGrace(20 * time.Millisecond) // set, but no probe
+	ctx, cancel := context.WithTimeout(context.Background(), 150*time.Millisecond)
+	defer cancel()
+	st, err := c.WaitForTask(ctx, "t1", 10*time.Millisecond)
+	if err == nil {
+		t.Fatal("without an activity probe the task must run to the budget, not settle")
+	}
+	if st != nil && st.Settled {
+		t.Fatal("settled without an activity probe")
 	}
 }
 

@@ -37,6 +37,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -108,6 +109,12 @@ type Lab struct {
 	// ARTEX's tools to the (bounded) broker natively instead of the prompted-JSON protocol. A runner
 	// setting, never a job field; reported in info and attested.
 	ArtexNativeTools bool
+	// ArtexIdleGraceS, when > 0, overrides the ARTEX driver's idle-settle grace (seconds): how long a
+	// static review may go with no model-call activity before the driver exports what was found and
+	// stops, instead of idling to the wall budget. 0 leaves the driver's built-in default (300 s). An
+	// operational tuning knob, never a job field; it only trades an early export for running to budget,
+	// and the run is bounded by the budget either way (CWE-400), so it is not part of the attestation.
+	ArtexIdleGraceS int
 	// InferSocket is the path of the node's chat-only model broker inside the container, or "".
 	InferSocket string
 	// CanaryPorts are host-loopback ports that must be closed before a lab starts.
@@ -299,6 +306,13 @@ func (s *Server) runLab(job *Job, run func() (*Evidence, error)) (*Evidence, map
 		job.Env["P2P_LAB_ARTEX_NATIVE_TOOLS"] = "1"
 	} else {
 		delete(job.Env, "P2P_LAB_ARTEX_NATIVE_TOOLS")
+	}
+	// The ARTEX idle-settle grace is a runner tuning knob, never a job field: clear any job-supplied
+	// value and set it only from the runner config so a job cannot change how long a scan may run.
+	if job.Lab.Engine == "artex" && l.ArtexIdleGraceS > 0 {
+		job.Env["P2P_LAB_ARTEX_IDLE_GRACE_S"] = strconv.Itoa(l.ArtexIdleGraceS)
+	} else {
+		delete(job.Env, "P2P_LAB_ARTEX_IDLE_GRACE_S")
 	}
 	if l.InferSocket != "" {
 		job.Env["P2P_LAB_INFER_SOCKET"] = l.InferSocket

@@ -275,12 +275,16 @@ func run() error {
 	// PostgreSQL keep running under procCtx for the grace period, so the driver's post-budget
 	// findings read (on a fresh short context) can still reach a live ARTEX.
 	client := labartex.NewArtexClient("http://" + artexAddr)
-	// Idle-settle: if ARTEX stops advancing for this long before the budget, finish and export rather
-	// than sitting idle to the deadline. A static source review cannot close ARTEX's goal (no network
-	// traffic to attach), so without this it would idle until the budget (PC e2e). 0 disables it.
+	// Idle-settle: if ARTEX stops doing real work for this long before the budget, finish and export
+	// rather than sitting idle to the deadline. A static source review cannot close ARTEX's goal (no
+	// network traffic to attach), so without this it would idle until the budget (PC e2e). 0 disables it.
+	// The activity probe (the bridge's model-call traffic) is what makes "idle" mean genuinely idle: the
+	// timer resets on any model call and never settles while a worker is mid-call or queued, so a busy
+	// scan is never cut short (CWE-754). Without the probe the driver would run to the budget.
 	idleGraceS := atoiDefault(os.Getenv("P2P_LAB_ARTEX_IDLE_GRACE_S"), 300, 0, 86400)
 	if idleGraceS > 0 {
 		client.SetIdleGrace(time.Duration(idleGraceS) * time.Second)
+		client.SetActivityProbe(bridge.Activity)
 	}
 	if err := client.WaitReady(taskCtx, 60*time.Second); err != nil {
 		return fail("artex did not become ready", err)

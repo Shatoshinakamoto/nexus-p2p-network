@@ -533,6 +533,21 @@ func setupLab(native, allowNet bool, kind string, runner *sandbox.Runner) (*sand
 			return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS must be 1 or 0"}
 		}
 	}
+	// ARTEX idle-settle grace (seconds): operational tuning for how long a static review may go with no
+	// model-call activity before the driver exports and stops, instead of running to the wall budget. 0
+	// (default) keeps the driver's built-in 300 s. Meaningful only for an artex-carrying image; rejected
+	// otherwise so it cannot silently do nothing. Bounds mirror the driver (1..86400 s, or 0 to default).
+	artexIdleGraceS := 0
+	if v := strings.TrimSpace(os.Getenv("P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S")); v != "" {
+		if !carriesArtex {
+			return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S is set but this image does not carry the artex engine (add it to P2P_SANDBOX_LAB_ENGINES)"}
+		}
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 || n > 86400 {
+			return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S must be an integer 0..86400 (seconds; 0 = default)"}
+		}
+		artexIdleGraceS = n
+	}
 	infer := os.Getenv("P2P_SANDBOX_LAB_INFER_SOCKET")
 	if infer != "" && (!strings.HasPrefix(infer, "/") || len(infer) > 100) {
 		return nil, cfgError{"P2P_SANDBOX_LAB_INFER_SOCKET must be an absolute path of at most 100 bytes"}
@@ -551,7 +566,7 @@ func setupLab(native, allowNet bool, kind string, runner *sandbox.Runner) (*sand
 	if !imageDigestRe.MatchString(digest) {
 		digest = ""
 	}
-	l := &sandbox.Lab{Key: key, Engines: engines, ArtexMode: artexMode, ArtexNativeTools: artexNativeTools, InferSocket: infer, CanaryPorts: ports, ImageDigest: digest,
+	l := &sandbox.Lab{Key: key, Engines: engines, ArtexMode: artexMode, ArtexNativeTools: artexNativeTools, ArtexIdleGraceS: artexIdleGraceS, InferSocket: infer, CanaryPorts: ports, ImageDigest: digest,
 		Profile: sandbox.LabProfile(map[string]any{"backend": "container", "network": "none", "confinement": runner.Confinement(),
 			"landlock_abi": runner.ConfineABI, "sessions": false, "max_wall_s": runner.Limits.MaxWallS, "infer": infer != ""})}
 	if r := l.Check(); !r.OK {

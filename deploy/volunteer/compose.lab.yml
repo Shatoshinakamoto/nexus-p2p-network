@@ -169,6 +169,12 @@ services:
       # (0). The broker still never executes a tool; it only relays the model's structured output.
       # SECURITY: opt-in widening of the chat-only broker (NIST CM-7); see cmd/p2psandbox.
       P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS: ${P2P_LAB_ARTEX_NATIVE_TOOLS:-0}
+      # Idle-settle grace (seconds): how long a static review may go with NO model-call activity before
+      # the driver exports what was found and stops, instead of running to the wall budget. 0 (default)
+      # keeps the driver's built-in 300 s. The timer resets on real model-call traffic and never fires
+      # while a worker is mid-call, so raising it only lets a quiet run wait longer; the wall budget
+      # bounds the run regardless (CWE-400). Raise it if a slow model leaves long gaps between calls.
+      P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S: ${P2P_LAB_ARTEX_IDLE_GRACE_S:-0}
       P2P_SANDBOX_LAB_INFER_SOCKET: ${P2P_LAB_INFER_SOCKET:-/run/p2p-lab-infer/infer.sock}
       P2P_SANDBOX_LAB_CANARY_PORTS: ${P2P_LAB_CANARY_PORTS:-11434,8080,8000,7400,3000}
       P2P_SANDBOX_MAX_WALL_S: ${P2P_LAB_ARTEX_MAX_WALL_S:-1800}

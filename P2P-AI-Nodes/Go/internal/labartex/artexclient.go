@@ -40,13 +40,25 @@ type ArtexClient struct {
 	base      string // e.g. http://127.0.0.1:8787
 	token     string
 	http      *http.Client
-	idleGrace time.Duration // see SetIdleGrace / WaitForTask; 0 disables idle-settle
+	idleGrace time.Duration        // see SetIdleGrace / WaitForTask; 0 disables idle-settle
+	activity  func() (int64, bool) // see SetActivityProbe; nil disables idle-settle (run to budget)
 }
 
-// SetIdleGrace sets how long WaitForTask will keep polling after the task status last changed before
-// it treats the task as settled (stopped progressing) rather than waiting out the whole budget. 0
+// SetIdleGrace sets how long WaitForTask keeps polling after the task last showed any real progress
+// before it treats the task as settled (stopped working) rather than waiting out the whole budget. 0
 // disables the behaviour (the default), so WaitForTask only returns on a done status or ctx deadline.
 func (c *ArtexClient) SetIdleGrace(d time.Duration) { c.idleGrace = d }
+
+// SetActivityProbe gives WaitForTask a real "is a worker still working" signal: a function returning a
+// monotonic activity count (model calls begun) and whether any call is in flight or queued right now.
+// The ARTEX lab driver wires this to the in-lab bridge's Bridge.Activity.
+//
+// SECURITY (CWE-754): idle-settle ONLY runs when an activity probe is set. Without one WaitForTask
+// never settles early and runs to the budget, because ARTEX's status text alone is not a reliable
+// idleness signal (it stays constant while agents work); keying the timer on it cut busy scans short
+// and let a partial run be reported "complete". With the probe, the timer resets on any activity and
+// refuses to settle while the bridge is busy, so a settle means the run genuinely stopped working.
+func (c *ArtexClient) SetActivityProbe(f func() (int64, bool)) { c.activity = f }
 
 // NewArtexClient builds a client for baseURL (no trailing slash needed).
 func NewArtexClient(baseURL string) *ArtexClient {
@@ -207,10 +219,12 @@ type TaskStatus struct {
 	ID     string `json:"id"`
 	Status string `json:"status"`
 	Done   bool   `json:"done"`
-	// Settled is set by WaitForTask (never from JSON) when the task stopped advancing for the idle
-	// grace without reaching a done status. A static source review cannot close ARTEX's goal (that
-	// needs network traffic it has none of offline), so it would otherwise idle until the budget; the
-	// driver treats a settle WITH findings as a finished review (see Drive).
+	// Settled is set by WaitForTask (never from JSON) when the task stopped doing any real work for the
+	// idle grace — no new model-call activity and nothing in flight or queued — without reaching a done
+	// status. A static source review cannot close ARTEX's goal (that needs network traffic it has none
+	// of offline), so it would otherwise idle until the budget; the driver treats a settle WITH findings
+	// as a finished review (see Drive). Because the settle requires genuine inactivity (the activity
+	// probe), it means no worker is running or waiting — so a settle with findings really is complete.
 	Settled bool `json:"-"`
 }
 
@@ -266,11 +280,19 @@ func (c *ArtexClient) WaitForTask(ctx context.Context, taskID string, interval t
 	t := time.NewTicker(interval)
 	defer t.Stop()
 	var lastGood *TaskStatus // remembered so the deadline path can still return a status to export
-	// Idle-settle tracking: when the status string stops changing for c.idleGrace, the task has
-	// stopped advancing. A static source review cannot close ARTEX's goal (no network traffic to
-	// attach), so it would otherwise sit idle until the whole budget elapses; settling lets the driver
-	// export what was found promptly. Bounded by ctx regardless (CWE-400).
+	// Idle-settle tracking. The task is "advancing" when EITHER ARTEX's status text changes OR the
+	// bridge reports new model-call activity (the activity probe). The timer resets on any such
+	// advance and will NOT settle while a model call is in flight or queued (busy). A static source
+	// review cannot close ARTEX's goal (no network traffic to attach), so without this it would sit
+	// idle until the whole budget elapses; settling only on GENUINE inactivity lets the driver export
+	// what was found without cutting a working scan short. Bounded by ctx regardless (CWE-400).
+	//
+	// SECURITY (CWE-754): idle-settle is active only when an activity probe is set. The previous
+	// version keyed the timer on the status text alone — which stays constant while agents work — so
+	// 300 s of busy work read as "idle", cut the scan off mid-run, and reported a partial result as
+	// complete. With the probe, a settle means the run truly stopped working (no activity, not busy).
 	lastStatus := ""
+	var lastActivity int64 = -1
 	lastChange := time.Now()
 	for {
 		st, err := c.GetTask(ctx, taskID)
@@ -279,14 +301,36 @@ func (c *ArtexClient) WaitForTask(ctx context.Context, taskID string, interval t
 			if taskDone(st) {
 				return st, nil
 			}
-			if st.Status != lastStatus {
-				lastStatus = st.Status
-				lastChange = time.Now()
-			} else if c.idleGrace > 0 && time.Since(lastChange) >= c.idleGrace {
-				// The task has not advanced for the idle grace: treat it as settled, not done. The
-				// caller decides completeness from whether any findings were recorded.
-				st.Settled = true
-				return st, nil
+		}
+		// Sample real activity (model calls begun) and whether a worker is mid-call or queued.
+		var act int64
+		busy := false
+		if c.activity != nil {
+			act, busy = c.activity()
+		}
+		advanced := false
+		if st != nil && st.Status != lastStatus {
+			lastStatus = st.Status
+			advanced = true
+		}
+		if c.activity != nil && act != lastActivity {
+			lastActivity = act
+			advanced = true
+		}
+		if advanced || busy {
+			lastChange = time.Now()
+		}
+		// Settle only with a real activity probe (CWE-754), a positive grace, no in-flight/queued work,
+		// and no advance for the whole grace. The caller decides completeness from the findings; because
+		// we only reach here when the run is genuinely idle, a settle with findings is a finished review.
+		if c.idleGrace > 0 && c.activity != nil && !busy && time.Since(lastChange) >= c.idleGrace {
+			s := st
+			if s == nil {
+				s = lastGood
+			}
+			if s != nil {
+				s.Settled = true
+				return s, nil
 			}
 		}
 		select {

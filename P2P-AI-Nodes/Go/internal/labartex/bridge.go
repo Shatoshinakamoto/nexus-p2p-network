@@ -83,6 +83,24 @@ type Bridge struct {
 	// bounded by queued (CWE-400). ARTEX's concurrent agent calls queue here instead of being rejected.
 	gate   chan struct{}
 	queued atomic.Int64
+	// served is a monotonic count of broker calls the bridge has begun forwarding (one per gated
+	// attempt, success or not); inFlight is how many are talking to the broker right now. Together with
+	// queued they are the lab driver's real "a worker is active" signal: the idle-settle timer in
+	// WaitForTask (artexclient.go) resets on any increase in served and refuses to settle while a call
+	// is in flight or queued. SECURITY (CWE-754): a settle must mean genuine inactivity, never merely
+	// elapsed time — an earlier version keyed the timer on ARTEX's status text alone, which stays
+	// constant while workers churn, so it cut a busy scan short and marked a partial run "complete".
+	served   atomic.Int64
+	inFlight atomic.Int64
+}
+
+// Activity reports a monotonic count of broker calls the bridge has begun serving and whether any
+// call is in flight or waiting on the gate right now. The ARTEX lab driver passes this to the client
+// (SetActivityProbe) so WaitForTask treats real model-call traffic — not elapsed wall time — as the
+// signal that a worker is still working (CWE-754, fail-closed against a premature settle). Safe for
+// concurrent use.
+func (b *Bridge) Activity() (served int64, busy bool) {
+	return b.served.Load(), b.inFlight.Load() > 0 || b.queued.Load() > 0
 }
 
 // nativeMaxTools caps how many tool definitions the bridge forwards natively, mirroring the broker's
@@ -279,7 +297,12 @@ func (b *Bridge) handleChat(w http.ResponseWriter, r *http.Request) {
 	defer b.queued.Add(-1)
 	select {
 	case b.gate <- struct{}{}:
-		defer func() { <-b.gate }()
+		// A call now holds the gate and is actively talking to the broker: count it as activity so the
+		// driver's idle timer sees a working ARTEX, and track it as in-flight so the timer will not
+		// settle mid-call (CWE-754). served is monotonic; inFlight is released on every return path.
+		b.served.Add(1)
+		b.inFlight.Add(1)
+		defer func() { b.inFlight.Add(-1); <-b.gate }()
 	case <-r.Context().Done():
 		writeErr(w, http.StatusServiceUnavailable, "request cancelled while queued for the broker")
 		return

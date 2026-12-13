@@ -561,8 +561,18 @@ before exit (the PID-1 reaper does not catch it — PID 1 in the lab is the runn
 not close its goal for a source-only review (its acceptance wants recorded network traffic, which an offline review
 has none of), so `WaitForTask` now **settles** when the task stops advancing for an idle grace
 (`P2P_LAB_ARTEX_IDLE_GRACE_S`, default 300s) and the driver treats a settle with findings as a complete static review
-(with none, incomplete — fail-closed). A confirming PC run of the unmodified branch with these fixes is the last step
-before PR 720 leaves draft.
+(with none, incomplete — fail-closed).
+
+**PC run 3 (2026-12-13, idle-settle regression).** The confirming run exposed that the idle-settle just described was
+keyed on ARTEX's *status text*, which stays `running` the whole time its agents work — so the 300s grace behaved as a
+fixed cut-off: the scan was stopped mid-run with only 1 of 3 flaws recorded and then wrongly reported `complete`. The
+fix makes the idle timer measure **real work**: the in-lab bridge exposes a monotonic model-call activity count and a
+busy flag (`Bridge.Activity`), and `WaitForTask` resets its grace on any new model-call activity and never settles
+while a call is in flight or queued. Idle-settle now runs only when this activity probe is wired; otherwise the driver
+runs to the wall budget rather than trusting elapsed time (CWE-754). A settle therefore means no worker is running or
+waiting — so a settle with findings is legitimately complete. The idle grace is now configurable end-to-end
+(`P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S` → compose), a runner-only knob (not attested). A confirming PC run of the
+unmodified branch with this fix is the last step before PR 720 leaves draft.
 
 ### 8.4 Model privacy
 

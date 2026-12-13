@@ -1,3 +1,30 @@
+## 2026-12-13 - Offline security lab: ARTEX idle-settle made activity-based (regression fix)
+
+The confirming PC run (gpt-oss:20b) showed the idle-settle shipped in the previous entry was keyed on
+ARTEX's status text, which never changes while agents work — so the 300s grace became a fixed cut-off
+that stopped a scan mid-run (1 of 3 planted flaws) and wrongly reported it `complete`. The timer now
+measures real work.
+
+### Fixed
+- **Idle timer cut busy scans short.** The in-lab bridge now exposes a monotonic model-call activity
+  count and a busy flag (`Bridge.Activity`), and `WaitForTask` resets its grace on any new activity and
+  never settles while a call is in flight or queued. A scan runs until genuinely idle or the wall
+  budget. Idle-settle runs only when the activity probe is wired; otherwise the driver runs to the
+  budget (no settling on elapsed time alone). This closes a false-clean path (CWE-754): a cut-off scan
+  can no longer read as a complete assessment. [`internal/labartex/{artexclient.go,bridge.go}`,
+  `cmd/p2plab-artex/main.go`]
+
+### Added
+- `P2P_LAB_ARTEX_IDLE_GRACE_S` is now configurable end-to-end: runner env
+  `P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S` (rejected on a non-artex image) → the lab runner injects it →
+  compose `${P2P_LAB_ARTEX_IDLE_GRACE_S:-0}` on the `lab-sandbox-artex` service. A runner-only
+  operational knob (never a job field, not attested). [`internal/sandbox/lab.go`,
+  `cmd/p2psandbox/main.go`, `deploy/volunteer/compose.lab.yml`]
+
+### Security
+- See SECURITY-LOG 2026-12-13 "ARTEX idle-settle made activity-based". Additive and bounded; loosens no
+  security control. Observed-but-unexplained local Ollama HTTP 500s are tracked as a model-server flake.
+
 ## 2026-12-13 - Offline security lab: ARTEX run-completion fixes (PC run 2)
 
 A second fair PC run confirmed gpt-oss:20b finds all three planted flaws even with the fixture's

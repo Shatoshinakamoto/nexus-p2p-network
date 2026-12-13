@@ -112,6 +112,29 @@ func TestChatTranslatesAndAnswers(t *testing.T) {
 	}
 }
 
+// Activity must count each broker call the bridge forwards (the driver's idle timer uses it as the
+// "a worker is working" signal) and report not-busy once the call has returned.
+func TestActivityCountsBrokerCalls(t *testing.T) {
+	fb := newFakeBroker(t, "ok")
+	b := fb.bridge(t, "")
+	h := b.Handler()
+	if n, busy := b.Activity(); n != 0 || busy {
+		t.Fatalf("fresh bridge should report no activity: %d busy=%v", n, busy)
+	}
+	for i := 1; i <= 3; i++ {
+		if rr := post(h, "", `{"messages":[{"role":"user","content":"hi"}],"max_tokens":8}`); rr.Code != 200 {
+			t.Fatalf("call %d: code %d", i, rr.Code)
+		}
+		n, busy := b.Activity()
+		if n != int64(i) {
+			t.Fatalf("after %d calls activity=%d, want %d", i, n, i)
+		}
+		if busy {
+			t.Fatalf("no call is in flight after the handler returned, but busy=true")
+		}
+	}
+}
+
 func TestMaxTokensClampedToBrokerCeiling(t *testing.T) {
 	fb := newFakeBroker(t, "ok")
 	h := fb.bridge(t, "").Handler()

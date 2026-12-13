@@ -1,3 +1,41 @@
+## 2026-12-13 — Offline lab ARTEX engine: idle-settle made activity-based (fixes a regression)
+- **Type:** fix (correctness / fail-closed liveness)
+- **CVE / CWE / advisory:** none (CWE-754 fail-closed; CWE-400 bounded wait)
+- **Severity:** n/a (opt-in engine, off by default)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/{artexclient.go,bridge.go}`,
+  `cmd/p2plab-artex/main.go`, `internal/sandbox/lab.go`, `cmd/p2psandbox/main.go`,
+  `deploy/volunteer/compose.lab.yml`
+- **What changed:** the confirming PC run (gpt-oss:20b) showed the idle-settle added in the previous
+  entry was **wrong**: `WaitForTask` reset its timer only when ARTEX's *status text* changed, but that
+  text stays `running` the whole time agents work. So the 300 s grace acted as a fixed cut-off: the run
+  was stopped mid-scan with only 1 of 3 planted flaws recorded and then wrongly reported `complete`.
+  Fix: the timer now keys on **real work**. The in-lab bridge (`Bridge.Activity`) exposes a monotonic
+  count of model calls it has forwarded plus a busy flag (any call in flight or queued). `WaitForTask`
+  resets its grace on any new model-call activity and **never settles while the bridge is busy**, so a
+  working scan runs until it is genuinely idle (or the wall budget). Idle-settle now runs **only** when
+  this activity probe is wired (`SetActivityProbe`); without it the driver runs to the budget rather
+  than trusting elapsed time. A settle therefore means no worker is running or waiting, so a settle
+  with findings is legitimately complete and one with none stays incomplete (fail-closed). The idle
+  grace is now configurable end-to-end (`P2P_LAB_ARTEX_IDLE_GRACE_S` →
+  `P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S` → compose `${P2P_LAB_ARTEX_IDLE_GRACE_S}`), a runner-only
+  operational knob (never a job field, not attested — it only trades an early export for running to
+  budget, bounded by the wall budget either way).
+- **Why it is secure now:** the change is additive and bounded (CWE-400); it loosens no security
+  control (the no-network seal, canaries, attestation, Landlock, chat-only broker guard, and
+  container-privilege hardening are all unchanged). It removes a *false-clean* path (CWE-754): a
+  cut-off scan can no longer be presented as a complete assessment.
+- **Verification:** `go test ./internal/labartex/ ./internal/sandbox/ ./internal/node/ ./internal/lab/
+  ./cmd/p2psandbox/` (incl. new `TestActivityCountsBrokerCalls`,
+  `TestWaitForTaskStaysAliveDuringActivityThenSettles`, `TestWaitForTaskNeverSettlesWhileBusy`,
+  `TestWaitForTaskNoProbeNeverSettles`); `go vet ./...`; cross-build linux/windows/darwin;
+  `compose-hardening-check.py --profile offline-lab-artex` 45/0. Cloud evidence
+  HistoryTest `2026-12-13_<ts>Z_labartex-idle-activity_<sha>`. The full container e2e (gpt-oss:20b,
+  all three flaws, clean completion) is the merge gate and runs on the PC.
+- **Accepted-risk note:** a model that leaves gaps between calls longer than the idle grace could still
+  settle early; the grace is configurable for that case, and the wall budget bounds the run regardless.
+  (Separately observed on the PC: intermittent HTTP 500s from the local Ollama with no logged cause —
+  tracked as an operational flake of the model server, not this engine; retries keep the run alive.)
+
 ## 2026-12-13 — Offline lab ARTEX engine: run-completion fixes (PC run 2)
 - **Type:** fix (fail-closed cleanup + liveness)
 - **CVE / CWE / advisory:** none (CWE-404 resource cleanup, CWE-400 bounded wait, CWE-754 fail-closed)
