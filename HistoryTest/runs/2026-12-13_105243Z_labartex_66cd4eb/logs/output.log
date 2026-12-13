@@ -1,0 +1,7 @@
+RESULT: FAIL
+  - ARTEX ran but assessed nothing (partial, 0 findings) -- not a pass; the target was not actually reviewed (note: 'ARTEX task did not finish within the lab budget; only partial findings are reported — the target was not fully assessed.')
+[1/4] gateway https://localhost:8080  mode static  wall_s 1800
+[2/4] uploaded target app.py -> file 19bd8f0b...
+[3/4] lab finished in 1744s  engine=artex  status=failed  attestation=present
+      captured report + response into HistoryTest\tmp\artex-e2e-gptoss-patched
+[4/4] outcome=partial  report summary: {"engine": "artex (static)", "incomplete": true, "findings": 0, "model_note": "ARTEX task did not finish within the lab budget; only partial findings are reported \u2014 the target was not fully assessed.", "executionSuccessful": false}

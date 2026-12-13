@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0b2c1fa844e855ba09d379be10531cfd2c27201b3a9946c4e6ad1b6481da1a69",
+   "size": 1372
+  },
+  "command.txt": {
+   "sha256": "1afe4fe00a82abaf78886ff873a3376dc0898056cb2dcd15db03f0db606a5d74",
+   "size": 182
+  },
+  "environment.md": {
+   "sha256": "9607d81a232b0995450957dc938814739c27b085ed2428f8b3e1f6146904bc36",
+   "size": 169
+  },
+  "logs/output.log": {
+   "sha256": "d563b4a226e1e3bf4fcb7da74ada247de0f15cad6c1b979afdeddc3456537262",
+   "size": 7214
+  },
+  "results/summary.txt": {
+   "sha256": "99eb7fc06f0171c3c8c9992bedc1a9d381637f901467085e091370d2a3018920",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a1b0e87b5a870b4e54f9f1ee672f2b5904707fd45c68d3d69b45c613f2b55907",
+  "run_id": "2026-12-13_084615Z_labartex_f2b96ed"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "66cd4ebb3bdff263c5047d6bc113f8105ef22fb1",
+  "count_unit": "",
+  "date_utc": "2026-12-13T10:45:36Z",
+  "dirty": false,
+  "duration_s": 35.6,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_104536Z_labartex_66cd4eb",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX lab image rebuild for the gpt-oss:20b container e2e",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

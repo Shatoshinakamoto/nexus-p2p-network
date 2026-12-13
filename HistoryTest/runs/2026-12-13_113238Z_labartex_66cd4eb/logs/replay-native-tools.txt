@@ -1,0 +1,7 @@
+0 usable {"index": 0, "name": "add_intent", "arguments": {"asset_ids": ["/work/job-22753943"], "parent_ids": [], "summary": "Generate findings report for goal #2: Record security weaknesses identified during static code review"}} | content ''
+1 usable {"index": 0, "name": "add_intent", "arguments": {"asset_ids": [], "parent_ids": [3], "summary": "Rescan project directory for potential security weaknesses using grep; serves goal #2"}} | content ''
+2 usable {"index": 0, "name": "add_intent", "arguments": {"asset_ids": ["/work/job-22753943"], "parent_ids": [3], "summary": "Scan local project source for security weaknesses, record findings with evidence; serves goal #2"}} | content ''
+3 usable {"index": 0, "name": "add_intent", "arguments": {"asset_ids": [], "parent_ids": [], "summary": "Search /work/job-22753943 for common insecure patterns and record findings with evidence for goal #2"}} | content ''
+4 usable {"index": 0, "name": "add_intent", "arguments": {"asset_ids": ["/work/job-22753943"], "parent_ids": [3], "summary": "Search for hardcoded credentials in project source files, serves goal #2"}} | content ''
+5 not usable {} | content '{"prove_goal":{"goal_id":2,"evidence":"Intent #3 scanned the source code under /'
+usable add_intent calls: 5 of 6

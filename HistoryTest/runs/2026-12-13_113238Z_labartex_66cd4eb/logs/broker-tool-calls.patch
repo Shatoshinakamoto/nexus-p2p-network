@@ -1,0 +1,59 @@
+diff --git a/P2P-AI-Nodes/Go/internal/node/lab_broker_unix.go b/P2P-AI-Nodes/Go/internal/node/lab_broker_unix.go
+index 9f7ea8c7b..4f50d5945 100644
+--- a/P2P-AI-Nodes/Go/internal/node/lab_broker_unix.go
++++ b/P2P-AI-Nodes/Go/internal/node/lab_broker_unix.go
+@@ -6,6 +6,7 @@ package node
+ 
+ import (
+ 	"context"
++	"encoding/json"
+ 	"errors"
+ 	"log"
+ 	"net"
+@@ -46,6 +47,12 @@ func (n *Node) startLabBroker() error {
+ 				if s, ok := m["content"].(string); ok {
+ 					sb.WriteString(s)
+ 				}
++				// Some models (gpt-oss) answer the prompted JSON protocol with a native tool call, which Ollama
++				// moves out of content. SECURITY: rendered as inert text only; the broker offers and runs no
++				// tools, and the bridge still checks the name against its allow-list (CWE-20).
++				if sb.Len() == 0 {
++					sb.WriteString(nativeCallText(m["tool_calls"]))
++				}
+ 			}
+ 			return sb.Len() <= labBrokerMaxAnswer
+ 		})
+@@ -56,3 +63,33 @@ func (n *Node) startLabBroker() error {
+ 	log.Printf("lab broker: serving model %q to offline labs on %s", model, sock)
+ 	return nil
+ }
++
++// nativeCallText renders the first native tool call as the bridge's {"tool","arguments"} JSON text, or "".
++// It drops a namespace prefix ("tool.x" -> "x") and unwraps arguments that repeat the whole protocol object.
++func nativeCallText(v any) string {
++	calls, _ := v.([]any)
++	if len(calls) == 0 {
++		return ""
++	}
++	call, _ := calls[0].(map[string]any)
++	fn, _ := call["function"].(map[string]any)
++	name, _ := fn["name"].(string)
++	args, _ := fn["arguments"].(map[string]any)
++	name = name[strings.LastIndex(name, ".")+1:]
++	if t, ok := args["tool"].(string); ok {
++		if inner, ok := args["arguments"].(map[string]any); ok {
++			name, args = t, inner
++		}
++	}
++	if name == "" {
++		return ""
++	}
++	if args == nil {
++		args = map[string]any{}
++	}
++	out, err := json.Marshal(map[string]any{"tool": name, "arguments": args})
++	if err != nil || len(out) > labBrokerMaxAnswer {
++		return ""
++	}
++	return string(out)
++}
