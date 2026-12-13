@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+python -I scripts/offline_lab_artex_e2e.py --gateway https://localhost:8080 --ca-cert HistoryTest/tmp/e2e-ca.pem --mode static --strip-comments --wall-s 1800 --out HistoryTest/tmp/artex-e2e-idle

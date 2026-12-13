@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": false
+        }
+      ],
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/work/job-4248105938"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "OS Command Injection via /ping endpoint — Unvalidated host parameter in /ping endpoint allows OS command injection via subprocess.run with shell=True."
+          },
+          "ruleId": "artex/os_command_injection"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/work/job-4248105938"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SQL injection via unsanitized id parameter — Unsanitized 'id' GET parameter concatenated into SQL query, enabling injection."
+          },
+          "ruleId": "artex/sqli"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/work/job-4248105938"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Hardcoded AWS Secret Key — Hardcoded AWS secret key embedded in source code"
+          },
+          "ruleId": "artex/credential"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/Shatoshinakamoto/nexus-p2p-network",
+          "name": "p2p-ai-offline-lab",
+          "rules": []
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}
