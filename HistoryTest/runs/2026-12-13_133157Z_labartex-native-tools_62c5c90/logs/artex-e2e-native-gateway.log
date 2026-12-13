@@ -1,0 +1,14 @@
+{"time":"2026-12-13T12:31:17.636582295Z","level":"INFO","msg":"master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master"}
+{"time":"2026-12-13T12:31:17.636684037Z","level":"INFO","msg":"p2p-gateway listening on 0.0.0.0:8080"}
+{"time":"2026-12-13T12:31:17.641714196Z","level":"INFO","msg":"node attachment listening on [::]:8090 (gateway_id=lab-e2e-gw gateway_public_key_hex=19ee3e5711b4a8e7af956f9ba38141b943cd4d6a2d6074f845393f686170f560)"}
+{"time":"2026-12-13T12:31:17.652393214Z","level":"INFO","msg":"tls certificate loaded (subject=\"gateway\" not_after=2027-12-13T12:31:14Z)"}
+{"time":"2026-12-13T12:31:18.500929526Z","level":"INFO","msg":"node attach: peer f1efe54c9ea1f92e926e9036a974cce69551d8d2 authenticated from [REDACTED:private-ip]"}
+{"time":"2026-12-13T12:31:19.001562471Z","level":"INFO","msg":"node attach: peer f1efe54c9ea1f92e926e9036a974cce69551d8d2 routed as lab-e2e-lab-f1efe5 (cluster edge)"}
+{"time":"2026-12-13T12:31:19.001736971Z","level":"INFO","msg":"workspace sync: keep-list of 0 copy(ies) sent to peer f1efe54c9ea1f92e926e9036a974cce69551d8d2"}
+{"time":"2026-12-13T12:31:19.006117881Z","level":"INFO","msg":"run probe: peer lab-e2e-lab-f1efe5 failed (refused); toolchains unconfirmed 0 of 0, tools unconfirmed 0, os confirmed false"}
+{"time":"2026-12-13T12:31:24.568317491Z","level":"INFO","msg":"node attach: peer ed1206ed065557b99cccd081b8be76c15e58ac59 authenticated from [REDACTED:private-ip]"}
+{"time":"2026-12-13T12:31:25.072553126Z","level":"INFO","msg":"node attach: peer ed1206ed065557b99cccd081b8be76c15e58ac59 routed as lab-e2e-ed1206 (cluster edge)"}
+{"time":"2026-12-13T12:31:25.072758037Z","level":"INFO","msg":"workspace sync: keep-list of 0 copy(ies) sent to peer ed1206ed065557b99cccd081b8be76c15e58ac59"}
+{"time":"2026-12-13T12:31:25.107866771Z","level":"INFO","msg":"run probe: peer lab-e2e-ed1206 passed; toolchains unconfirmed 0 of 1, tools unconfirmed 0, os confirmed true"}
+{"time":"2026-12-13T12:32:15.251281123Z","level":"INFO","msg":"request","request_id":"req-0921170f82bc41c3","method":"POST","route":"files","path":"/v1/files","status":201,"duration_ms":0,"client_ip":"[REDACTED:private-ip]","key_id":"admin-root"}
+{"time":"2026-12-13T12:37:06.791197773Z","level":"ERROR","msg":"request","request_id":"req-75e1a1dc346d05c4","method":"POST","route":"other","path":"/v1/labs","status":503,"duration_ms":289485,"client_ip":"[REDACTED:private-ip]","key_id":"admin-root","error_code":"no_capacity"}

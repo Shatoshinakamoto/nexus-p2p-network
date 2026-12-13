@@ -1,0 +1,16 @@
+diff --git a/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go b/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
+index a5441ed22..56058c483 100644
+--- a/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
++++ b/P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go
+@@ -564,9 +564,9 @@ func grantAgentRead(root string, skip ...string) error {
+ 		}
+ 		mode := info.Mode().Perm()
+ 		if d.IsDir() {
+-			mode |= 0o005 // o+rx: others may list and traverse
++			mode |= 0o055 // go+rx: the source is group-owned by the agents, and group rights win over others
+ 		} else {
+-			mode |= 0o004 // o+r: others may read
++			mode |= 0o044 // go+r
+ 		}
+ 		return os.Chmod(p, mode)
+ 	})

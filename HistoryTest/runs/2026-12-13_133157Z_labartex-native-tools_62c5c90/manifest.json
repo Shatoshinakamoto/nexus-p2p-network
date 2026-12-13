@@ -1,0 +1,202 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "efc752de36b65383bd172fc9635f4f7ca0e41d22d618cca06a8b8e0a62da98ec",
+   "size": 3892
+  },
+  "command.txt": {
+   "sha256": "0bc1e751c65ff74c10cd203b8d221323ab5052753eedf5a6604f60f03e9aae27",
+   "size": 48
+  },
+  "environment.md": {
+   "sha256": "6884dcb9ad8c34588d013e80029f2c1e7d276ac5be7f9c439e858ed8847d822f",
+   "size": 238
+  },
+  "logs/artex-e2e-native-gateway.log": {
+   "sha256": "c1175788b4348777b21cae2112eee91a86dafdc0f8d98183f19d26248f4738bc",
+   "size": 2475
+  },
+  "logs/artex-e2e-native-node-lab.log": {
+   "sha256": "7c238799f19d7355599d9265e45d0523aa1a1168e8fa738b7382b36cecb68afc",
+   "size": 1290
+  },
+  "logs/artex-e2e-native-read-32k-gateway.log": {
+   "sha256": "27de8e2d16399262fa2cca814ea52ab200a93475010ae38cdaa3449d290d37a9",
+   "size": 2193
+  },
+  "logs/artex-e2e-native-read-32k-node-lab.log": {
+   "sha256": "62f9ba4be92018d78122a213fb781a2c86caf8f1d776b1df446c1e78563c2820",
+   "size": 1360
+  },
+  "logs/artex-e2e-native-read-32k-runner.log": {
+   "sha256": "ae58f8fff447f6e99dbc8f3972840e27c29ec1b4530aa5bdfaeed48e03443272",
+   "size": 512
+  },
+  "logs/artex-e2e-native-read-ctx32k-gateway.log": {
+   "sha256": "d1aafd0b42189b8c14586ea0e05d1f7ad0b17a64cd433aa0300ba8d64d08a640",
+   "size": 2913
+  },
+  "logs/artex-e2e-native-read-ctx32k-node-lab.log": {
+   "sha256": "78e7fa6f9e0d95463a7505106a939f9be13d432990f5c782aa4d68cbeda8297e",
+   "size": 8464
+  },
+  "logs/artex-e2e-native-read-ctx32k-report.zip": {
+   "sha256": "eb7b157ff584388bd5044ae00134b9bd1df808df045f382e177037a746360b3f",
+   "size": 2525
+  },
+  "logs/artex-e2e-native-read-ctx32k-response.json": {
+   "sha256": "fcadb27718d89ef6b012f08bd3d0ffa1dc1b25c54cd3ce420c9a71f084896be5",
+   "size": 13222
+  },
+  "logs/artex-e2e-native-read-ctx32k-runner.log": {
+   "sha256": "cb3265f83d40510b79a27eb6fba4eb7bb026ea5d5c7ea85aeb07c5d63a803148",
+   "size": 596
+  },
+  "logs/artex-e2e-native-read-gateway.log": {
+   "sha256": "890fee8f495e2ab5a7759321227ab1c8694d6b4e54f936b93c0e2212c3dff888",
+   "size": 3582
+  },
+  "logs/artex-e2e-native-read-node-lab.log": {
+   "sha256": "f0cd3a6b84a7cb60a57a8b2ce1017b0fc05ad8aee8b6de183894712146cb725a",
+   "size": 5350
+  },
+  "logs/artex-e2e-native-read-report.zip": {
+   "sha256": "26085f9021381b479c9fedf1b9b1659f4139ea8aa529edebdbe7ee04a82c3328",
+   "size": 1322
+  },
+  "logs/artex-e2e-native-read-response.json": {
+   "sha256": "6af5326f1c4e589bcc81e0832fb52eff22a7e5c392b28f0b7c77dced21af7d69",
+   "size": 14200
+  },
+  "logs/artex-e2e-native-read-runner.log": {
+   "sha256": "78d32916c3f195a246bf649f059a6410126c2e57a20a6a1662433edc17053d2f",
+   "size": 597
+  },
+  "logs/artex-e2e-native-runner.log": {
+   "sha256": "9adbc805e75b65552484e3a506a202b1773a0d5a24e25c08550ebe4c5b043e35",
+   "size": 1024
+  },
+  "logs/ollama-token-counts.txt": {
+   "sha256": "197a0a749e11c950dbda26c2981153f8f5a79599fd51ed3feee3d03623720194",
+   "size": 1337
+  },
+  "logs/run4-findings.sarif": {
+   "sha256": "0bc0891931cc90eef98de88c2a87883c0b1acbcc96e69be91745ea62602edd54",
+   "size": 3193
+  },
+  "logs/run4-report.md": {
+   "sha256": "8baf2c79665ff138daf1ac4fb700b24505dfa65b96b90ecd08dbcb590610a73a",
+   "size": 1807
+  },
+  "logs/source-group-read.patch": {
+   "sha256": "5af1eebf3065821bef0f8fc6bb8ffbfec4d82b2311a9936811469182fddb73d7",
+   "size": 631
+  },
+  "logs/transcripts-run1.jsonl": {
+   "sha256": "b2d62565e3eb1f0a200825935f860c7ce7be463e087edeaba658993429be86d6",
+   "size": 32577
+  },
+  "logs/transcripts-run2.jsonl": {
+   "sha256": "ee8c1b7a5a2189e4a1367cc821b3be7b0b579243a2c9b3af2075786cb0c1d739",
+   "size": 151078
+  },
+  "logs/transcripts-run3.jsonl": {
+   "sha256": "5fd350c7f25443695b4a5322b12bdcd6e7499a541ef353c620eef70b27c3ff57",
+   "size": 58758
+  },
+  "logs/transcripts-run4.jsonl": {
+   "sha256": "d1e30772a38f445e5dcaf658629c05e662a5793c0686d459a7d69ecfdc789a2d",
+   "size": 261090
+  },
+  "logs/watch-run1.log": {
+   "sha256": "eff75765d0f92eec5d352d91665eb118046bf101bb81139f46d0de20c3267326",
+   "size": 5972
+  },
+  "logs/watch-run2.log": {
+   "sha256": "2bef3a014709a7bda0757913f696dff4fada913b84e1518a4c79ff4df0fdaf1b",
+   "size": 41245
+  },
+  "logs/watch-run3.log": {
+   "sha256": "2f6149e8c434c61eddc849028d062c9237157baaca79bf26afd6175739d0c7f1",
+   "size": 5008
+  },
+  "logs/watch-run4.log": {
+   "sha256": "f57f29dae7ed651b01ed89b2b4fe1a5ef49bc3bc10116d8d768c281d32a78ad4",
+   "size": 17506
+  },
+  "results/summary.txt": {
+   "sha256": "e8b47ed14770c8191cac9ae1a4736f79d43e46f3ea9cfed075b1bd141775a182",
+   "size": 433
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4198203fcbb8735264a600f8b353eec66c82bf86ee22b55674871e3bdcc450e6",
+  "run_id": "2026-12-13_131942Z_labartex-native-tools_62c5c90"
+ },
+ "run": {
+  "area": "labartex-native-tools",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-13T13:31:57Z",
+  "commit": "62c5c9064d31158fe0031883f777fc84215d0a03",
+  "count_unit": "",
+  "date_utc": "2026-12-13T13:31:57Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_133157Z_labartex-native-tools_62c5c90",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/artex-e2e-native-gateway.log": {
+    "private-ip": 4
+   },
+   "logs/artex-e2e-native-read-32k-gateway.log": {
+    "private-ip": 3
+   },
+   "logs/artex-e2e-native-read-ctx32k-gateway.log": {
+    "private-ip": 5
+   },
+   "logs/artex-e2e-native-read-ctx32k-response.json": {
+    "password": 1
+   },
+   "logs/artex-e2e-native-read-gateway.log": {
+    "private-ip": 5
+   },
+   "logs/artex-e2e-native-read-response.json": {
+    "password": 1
+   },
+   "logs/run4-report.md": {
+    "token": 3
+   },
+   "logs/transcripts-run1.jsonl": {
+    "private-ip": 2
+   },
+   "logs/transcripts-run2.jsonl": {
+    "private-ip": 10
+   },
+   "logs/transcripts-run3.jsonl": {
+    "private-ip": 3
+   },
+   "logs/transcripts-run4.jsonl": {
+    "email": 6,
+    "private-ip": 9,
+    "token": 29
+   }
+  },
+  "requested_by": "ARTEX offline lab thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX with gpt-oss:20b and native tools at 62c5c906: overall result, logs and transcripts",
+  "verdict": "fail",
+  "verdict_reason": "The unmodified branch does not pass, and run 4 still failed the script's status check. The findings themselves are real reports of the planted faults."
+ },
+ "schema": 1
+}

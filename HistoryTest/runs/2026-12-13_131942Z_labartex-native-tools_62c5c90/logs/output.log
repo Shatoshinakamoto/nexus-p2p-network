@@ -1,0 +1,7 @@
+RESULT: FAIL
+  - lab status was 'failed' and the run did not complete (outcome=complete)
+[1/4] gateway https://localhost:8080  mode static  wall_s 1800
+[2/4] uploaded target app.py -> file f4cb84f7...
+[3/4] lab finished in 671s  engine=artex  status=failed  attestation=present
+      captured report + response into HistoryTest\tmp\artex-e2e-native-read-ctx32k
+[4/4] outcome=complete  report summary: {"engine": "artex (static)", "incomplete": false, "findings": 5, "model_note": "ARTEX task completed (status: done).", "executionSuccessful": true}

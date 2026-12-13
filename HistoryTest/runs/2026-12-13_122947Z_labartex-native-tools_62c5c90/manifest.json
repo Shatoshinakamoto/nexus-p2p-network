@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1d86c516c989ec44e70f16fa0e18649613e366da2b4e588af6c7f20173a5bcb6",
+   "size": 1407
+  },
+  "command.txt": {
+   "sha256": "735ce30f0b570f88e7542e1de502fc6aa3bd23e7d1d61922466501fa56afe6d5",
+   "size": 144
+  },
+  "environment.md": {
+   "sha256": "cb33b5b85b359df2785d97c3e8b12d643a5503493f0810deab2f44427f0b9c5a",
+   "size": 182
+  },
+  "logs/output.log": {
+   "sha256": "c56e36da4ca60086e2535aa160abec063c8c5c5574d61bb230b6030b9671b1e4",
+   "size": 2356
+  },
+  "results/summary.txt": {
+   "sha256": "00f76f329c9fcf18315c5b158e875641ab67ea264aa1ca3f3c530cd743d8f947",
+   "size": 299
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1f82ddcb9bf5e4e6946b835e111a851592bcc08ea7475919a89235f40e23d973",
+  "run_id": "2026-12-13_122908Z_labartex-native-tools_62c5c90"
+ },
+ "run": {
+  "area": "labartex-native-tools",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "62c5c9064d31158fe0031883f777fc84215d0a03",
+  "count_unit": "",
+  "date_utc": "2026-12-13T12:29:47Z",
+  "dirty": false,
+  "duration_s": 27.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_122947Z_labartex-native-tools_62c5c90",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Node image rebuild at 62c5c906 (holds the lab broker)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

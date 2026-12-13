@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e8fe79d4cd6507538f2fa68ea52df611086eeaad7728492932186d10cd70cdb4",
+   "size": 1504
+  },
+  "command.txt": {
+   "sha256": "b3ee64cf661cfe48e1f06b2ddb87ae2a871a84752e415f516ea65371e0859379",
+   "size": 255
+  },
+  "environment.md": {
+   "sha256": "5f866e2c6351f1f70f307098900788980a17d358d4ea81a38cedc6bab0691aaa",
+   "size": 414
+  },
+  "logs/output.log": {
+   "sha256": "7262e6b0b6a9055139f561b30efab157782c84f8bb457391e7864051e8eb0dc0",
+   "size": 549
+  },
+  "results/summary.txt": {
+   "sha256": "af7be4bf3cfd107f00df004726e275ebfec9824c5273581245de86f747de2317",
+   "size": 300
+  }
+ },
+ "previous": {
+  "manifest_sha256": "866da410fa5b0f61267633997efa1bb549d36debdb4b9069a3426dcea3ffb167",
+  "run_id": "2026-12-13_131126Z_labartex-native-tools_62c5c90"
+ },
+ "run": {
+  "area": "labartex-native-tools",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "62c5c9064d31158fe0031883f777fc84215d0a03",
+  "count_unit": "",
+  "date_utc": "2026-12-13T13:19:42Z",
+  "dirty": false,
+  "duration_s": 675.7,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_131942Z_labartex-native-tools_62c5c90",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "LOCAL PERMISSION FIX, 32K context setting: ARTEX full container e2e at 62c5c906, native tools on, gpt-oss:20b, static, 1",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

@@ -1,0 +1,60 @@
+node-native-entrypoint: starting go node lab-e2e-lab
+2026/12/13 12:38:19 lab broker: serving model "gpt-oss:20b" to offline labs on /run/p2p-lab-infer/infer.sock
+node: model class small (gpt-oss:20b, 20.915B parameters), measured from the backend
+2026/12/13 12:38:20 workspace sync: prune removed 0 copy(ies), kept 0, skipped 0 busy
+2026/12/13 12:39:24 lab broker: 3 messages, 3 tools, 0 answer bytes, 1 tool_calls, 6954 ms
+2026/12/13 12:39:27 lab broker: 5 messages, 3 tools, 0 answer bytes, 1 tool_calls, 3337 ms
+2026/12/13 12:39:33 lab broker: 7 messages, 3 tools, 13 answer bytes, 0 tool_calls, 5273 ms
+2026/12/13 12:39:49 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 15157 ms
+2026/12/13 12:40:00 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 10591 ms
+2026/12/13 12:40:11 lab broker: 3 messages, 48 tools, 89 answer bytes, 0 tool_calls, 10601 ms
+2026/12/13 12:40:25 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 13871 ms
+2026/12/13 12:40:32 lab broker: 3 messages, 48 tools, 739 answer bytes, 0 tool_calls, 6529 ms
+2026/12/13 12:41:15 lab broker: 3 messages, 48 tools, 236 answer bytes, 0 tool_calls, 11472 ms
+2026/12/13 12:41:26 lab broker: 3 messages, 48 tools, 0 answer bytes, 1 tool_calls, 11239 ms
+2026/12/13 12:41:28 lab broker: 5 messages, 48 tools, 0 answer bytes, 1 tool_calls, 2117 ms
+2026/12/13 12:41:29 lab broker: 7 messages, 48 tools, 0 answer bytes, 1 tool_calls, 1180 ms
+2026/12/13 12:41:33 lab broker: 9 messages, 48 tools, 0 answer bytes, 0 tool_calls, 3482 ms
+2026/12/13 12:41:38 lab broker: 3 messages, 46 tools, 0 answer bytes, 1 tool_calls, 5155 ms
+2026/12/13 12:41:40 lab broker: 9 messages, 48 tools, 0 answer bytes, 1 tool_calls, 2300 ms
+2026/12/13 12:41:41 lab broker: 5 messages, 46 tools, 0 answer bytes, 1 tool_calls, 980 ms
+2026/12/13 12:41:43 lab broker: 11 messages, 48 tools, 0 answer bytes, 0 tool_calls, 1990 ms
+2026/12/13 12:41:55 lab broker: 3 messages, 46 tools, 0 answer bytes, 1 tool_calls, 11981 ms
+2026/12/13 12:41:56 lab broker: 7 messages, 46 tools, 0 answer bytes, 1 tool_calls, 786 ms
+2026/12/13 12:41:58 lab broker: 11 messages, 48 tools, 0 answer bytes, 0 tool_calls, 1850 ms
+2026/12/13 12:41:59 lab broker: 5 messages, 46 tools, 0 answer bytes, 1 tool_calls, 964 ms
+2026/12/13 12:42:00 lab broker: 9 messages, 46 tools, 0 answer bytes, 1 tool_calls, 759 ms
+2026/12/13 12:42:00 lab broker: 7 messages, 46 tools, 0 answer bytes, 1 tool_calls, 687 ms
+2026/12/13 12:42:02 lab broker: 11 messages, 48 tools, 0 answer bytes, 0 tool_calls, 1886 ms
+2026/12/13 12:42:04 lab broker: 11 messages, 46 tools, 63 answer bytes, 0 tool_calls, 1477 ms
+2026/12/13 12:42:04 lab broker: 9 messages, 46 tools, 0 answer bytes, 1 tool_calls, 709 ms
+2026/12/13 12:42:05 lab broker: 11 messages, 46 tools, 0 answer bytes, 1 tool_calls, 640 ms
+2026/12/13 12:42:07 lab broker: 13 messages, 46 tools, 0 answer bytes, 1 tool_calls, 1814 ms
+2026/12/13 12:42:08 lab broker: 15 messages, 46 tools, 0 answer bytes, 1 tool_calls, 661 ms
+2026/12/13 12:42:10 lab broker: model call failed after 2165 ms
+2026/12/13 12:42:11 lab broker: 17 messages, 46 tools, 0 answer bytes, 1 tool_calls, 1056 ms
+2026/12/13 12:42:13 lab broker: 19 messages, 46 tools, 0 answer bytes, 1 tool_calls, 1168 ms
+2026/12/13 12:42:14 lab broker: 21 messages, 46 tools, 70 answer bytes, 0 tool_calls, 1566 ms
+2026/12/13 12:42:24 lab broker: 3 messages, 48 tools, 0 answer bytes, 1 tool_calls, 9218 ms
+2026/12/13 12:42:30 lab broker: 5 messages, 48 tools, 0 answer bytes, 0 tool_calls, 5558 ms
+2026/12/13 12:42:34 lab broker: 5 messages, 48 tools, 0 answer bytes, 1 tool_calls, 3672 ms
+2026/12/13 12:42:38 lab broker: 7 messages, 48 tools, 0 answer bytes, 0 tool_calls, 4130 ms
+2026/12/13 12:42:43 lab broker: 7 messages, 48 tools, 0 answer bytes, 0 tool_calls, 3925 ms
+2026/12/13 12:42:47 lab broker: 7 messages, 48 tools, 0 answer bytes, 0 tool_calls, 3918 ms
+2026/12/13 12:42:59 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 11043 ms
+2026/12/13 12:43:05 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 6007 ms
+2026/12/13 12:43:12 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 6002 ms
+2026/12/13 12:43:55 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 12597 ms
+2026/12/13 12:44:04 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 7843 ms
+2026/12/13 12:44:13 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 7808 ms
+2026/12/13 12:44:24 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 11734 ms
+2026/12/13 12:44:32 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 6862 ms
+2026/12/13 12:44:40 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 6862 ms
+2026/12/13 12:45:23 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 12211 ms
+2026/12/13 12:45:31 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 7391 ms
+2026/12/13 12:45:39 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 7448 ms
+2026/12/13 12:45:50 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 11002 ms
+2026/12/13 12:45:57 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 6141 ms
+2026/12/13 12:46:04 lab broker: 3 messages, 48 tools, 0 answer bytes, 0 tool_calls, 6115 ms
+auto-loaded embeddinggemma:latest
+auto-loaded gpt-oss:20b
