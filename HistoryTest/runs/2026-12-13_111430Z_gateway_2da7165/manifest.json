@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "81443e8a7d2dd804137057ec90d86cda843c89d7259000d5a1601449d81a2ce7",
+   "size": 1374
+  },
+  "command.txt": {
+   "sha256": "680341a7fbb413a314257dd1b85785aef47bc4b00a5030aebfd194746ffb681f",
+   "size": 103
+  },
+  "environment.md": {
+   "sha256": "92fcc6e1e85799f448cb03d675e925612ac17e8ffa6f881a6290f4a827262176",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "7830a490d959b6888efec50be89df431e6b0bfef85769d8babb44f70b5e51bd3",
+   "size": 1982
+  },
+  "results/summary.txt": {
+   "sha256": "94ca2a42bfa1c6e5156a0bf9e2b8c24b96008fa822b33cf14015511c31d7cf86",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6c7bcb8f411c3ed58be89c2ad0c7634661e1243d4d1fc56f6a012bc6230cf04f",
+  "run_id": "2026-12-12_234635Z_gateway_84b8a27"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-3srx2a",
+  "collected_utc": "",
+  "commit": "2da7165750c54dc08f5902451994d850a11eb9d2",
+  "count_unit": "packages",
+  "date_utc": "2026-12-13T11:14:30Z",
+  "dirty": false,
+  "duration_s": 181.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_111430Z_gateway_2da7165",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 21,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway suite after the connector scope split",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

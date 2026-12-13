@@ -2055,3 +2055,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_222929Z_gateway_089816a,2026-12-12T22:29:29Z,gateway,089816a,,user PC (Windows),pass,17,0,,PC-RS-1 mid-part kill rerun at 089816ac: short renewed writer lease
 2026-12-12_223228Z_decentralized-gateway_7b95bfe,2026-12-12T22:32:28Z,decentralized-gateway,7b95bfe,,cloud container,pass,86,0,0,"Decentralized gateway npm test incl. advert_send (private-range allow, send errors)"
 2026-12-12_234635Z_gateway_84b8a27,2026-12-12T23:46:35Z,gateway,84b8a27,,cloud container,pass,21,0,6,Gateway go test ./... with head-driver context-limit 400
+2026-12-13_111430Z_gateway_2da7165,2026-12-13T11:14:30Z,gateway,2da7165,claude/project-thread-3srx2a,cloud container,pass,21,0,6,Gateway suite after the connector scope split
