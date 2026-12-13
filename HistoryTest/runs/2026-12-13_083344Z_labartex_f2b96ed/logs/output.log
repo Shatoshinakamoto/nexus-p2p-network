@@ -1,0 +1,7 @@
+RESULT: FAIL
+  - ARTEX ran but assessed nothing (partial, 0 findings) -- not a pass; the target was not actually reviewed (note: 'ARTEX task ended without success (status: failed); results are partial — the target was not fully assessed.')
+[1/4] gateway https://localhost:8080  mode static  wall_s 300
+[2/4] uploaded target app.py -> file 0fcc30cb...
+[3/4] lab finished in 10s  engine=artex  status=failed  attestation=present
+      captured report + response into HistoryTest\tmp\artex-e2e4-short
+[4/4] outcome=partial  report summary: {"engine": "artex (static)", "incomplete": true, "findings": 0, "model_note": "ARTEX task ended without success (status: failed); results are partial \u2014 the target was not fully assessed.", "executionSuccessful": false}

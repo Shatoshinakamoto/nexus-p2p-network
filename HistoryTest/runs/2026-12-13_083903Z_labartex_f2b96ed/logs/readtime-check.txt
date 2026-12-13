@@ -1,0 +1,3 @@
+tmpfs /work tmpfs rw,context="system_u:object_r:container_file_t:s0:c529,c558",nosuid,nodev,relatime,size=6291456k,nr_inodes=182872,mode=755,uid=1000,gid=1000,inode64 0 0
+2026-12-13 08:33:43.519435407 +0000
+2026-12-13 08:33:44.524417397 +0000
