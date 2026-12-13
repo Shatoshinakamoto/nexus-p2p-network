@@ -1,0 +1,11 @@
+id: 2026-12-13_162134Z_labartex-grace-cwe_bcfcfcc
+verdict: pass
+verdict_reason: Every condition of the default gate was met on the unmodified branch.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: bcfcfcc18c1227fe4b91d09340272e7654502529
+machine: pc

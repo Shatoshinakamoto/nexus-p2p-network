@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "912bca9062596b289318cba768781f240ce97023c93ffd61b8149ed8a443879c",
+   "size": 1382
+  },
+  "command.txt": {
+   "sha256": "1afe4fe00a82abaf78886ff873a3376dc0898056cb2dcd15db03f0db606a5d74",
+   "size": 182
+  },
+  "environment.md": {
+   "sha256": "b122dfedff1285ac138a2cee6c02851d0be904ddc78742b492fd132b95d2560f",
+   "size": 179
+  },
+  "logs/output.log": {
+   "sha256": "51c4c63c25d88e6ede30f6677ffbd741a4c54def3baef7d32190d6d4e731518a",
+   "size": 7214
+  },
+  "results/summary.txt": {
+   "sha256": "8069e688a476fa4f85d078c8449de3d39187625b603e28d895480780d3e4996d",
+   "size": 297
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e1f0efecf786d139afeb5c45518eb70e820834df370f0bda96445a2377f91367",
+  "run_id": "2026-12-13_155356Z_labartex-grace-cwe_473d5c2"
+ },
+ "run": {
+  "area": "labartex-grace-cwe",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "bcfcfcc18c1227fe4b91d09340272e7654502529",
+  "count_unit": "",
+  "date_utc": "2026-12-13T15:56:26Z",
+  "dirty": false,
+  "duration_s": 100.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_155626Z_labartex-grace-cwe_bcfcfcc",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX lab image rebuild at bcfcfcc1",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

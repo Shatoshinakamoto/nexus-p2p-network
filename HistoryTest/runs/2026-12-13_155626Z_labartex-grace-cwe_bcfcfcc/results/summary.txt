@@ -1,0 +1,11 @@
+id: 2026-12-13_155626Z_labartex-grace-cwe_bcfcfcc
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 100.2
+commit: bcfcfcc18c1227fe4b91d09340272e7654502529
+machine: pc

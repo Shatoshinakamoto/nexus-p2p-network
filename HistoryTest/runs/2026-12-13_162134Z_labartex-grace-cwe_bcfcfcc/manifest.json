@@ -1,0 +1,105 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "84b51b7b4e59f41f6118b28b70c964c0ec33b3dfe503fda5bd5b33bc5f2fddcf",
+   "size": 2844
+  },
+  "command.txt": {
+   "sha256": "ec85ba268565674ced00e02166c8cf8da2a645f165c1ac14405426c94d1ce80a",
+   "size": 25
+  },
+  "environment.md": {
+   "sha256": "e5504c7718af380489ddfa063b362c2a06d68acbf6bdf7ddd9e86e1f25a5ae59",
+   "size": 256
+  },
+  "logs/artex-e2e-grace-gateway.log": {
+   "sha256": "9d2b587580afdd8eee4ebfe76991ad210fdd7cfe85e963f76eda2f30f7ea8d2f",
+   "size": 3586
+  },
+  "logs/artex-e2e-grace-node-lab.log": {
+   "sha256": "c27e42b4ee94b82509ee685b835f03b0f546223c412371217b64d5f81b89b722",
+   "size": 15566
+  },
+  "logs/artex-e2e-grace-report.zip": {
+   "sha256": "8d0ebcd639faf606c209095e6743ac61e75e838fcbf488bac755a877ae0865d1",
+   "size": 2318
+  },
+  "logs/artex-e2e-grace-response.json": {
+   "sha256": "19d62ae156147115659ba39d65a7cdf65e5f0d287dc91fce1b981a2d693c5857",
+   "size": 19301
+  },
+  "logs/artex-e2e-grace-runner.log": {
+   "sha256": "aa59f72c5d65fd613058fb8de330128fda73f18269e98e866be4ec0588dc260e",
+   "size": 600
+  },
+  "logs/grace-findings.sarif": {
+   "sha256": "fa489fcda7408a3a8cebbd33b3e5e078ec1d72d144fd6ed865032beec5e1427d",
+   "size": 2138
+  },
+  "logs/grace-report.md": {
+   "sha256": "4b43025577ded92979dab5aa25cca6dfefe5f76e9f047b1cd688705b804199de",
+   "size": 1329
+  },
+  "logs/transcripts.jsonl": {
+   "sha256": "0eead3f051acd21d7b06a62c98c7c137d01a6a129490a9af88f31c99a5889e83",
+   "size": 353465
+  },
+  "logs/watch.log": {
+   "sha256": "7d0f73f21358d44f1cc98a3c3a53c5bcd5f1a1510e7dc7588fc12854b3b4c78f",
+   "size": 36934
+  },
+  "results/summary.txt": {
+   "sha256": "eecf1ebcccdf107fa3e97973cd89e9151f1ee6410227446e80933be1556d749c",
+   "size": 349
+  }
+ },
+ "previous": {
+  "manifest_sha256": "684eb8e1a6c785999140c872d3945eb152eedb81b617b58d9f9bb7047fcc7a15",
+  "run_id": "2026-12-13_160010Z_labartex-grace-cwe_bcfcfcc"
+ },
+ "run": {
+  "area": "labartex-grace-cwe",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-13T16:21:35Z",
+  "commit": "bcfcfcc18c1227fe4b91d09340272e7654502529",
+  "count_unit": "",
+  "date_utc": "2026-12-13T16:21:34Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_162134Z_labartex-grace-cwe_bcfcfcc",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/artex-e2e-grace-gateway.log": {
+    "private-ip": 5
+   },
+   "logs/artex-e2e-grace-response.json": {
+    "password": 1
+   },
+   "logs/grace-report.md": {
+    "token": 1
+   },
+   "logs/transcripts.jsonl": {
+    "email": 17,
+    "private-ip": 10,
+    "token": 38
+   }
+  },
+  "requested_by": "ARTEX offline lab thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX full container e2e at bcfcfcc1: overall result, logs, report and transcripts",
+  "verdict": "pass",
+  "verdict_reason": "Every condition of the default gate was met on the unmodified branch."
+ },
+ "schema": 1
+}
