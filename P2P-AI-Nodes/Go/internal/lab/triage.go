@@ -105,7 +105,12 @@ func findingSummary(rep *Report) string {
 		return m[keys[i]].count > m[keys[j]].count
 	})
 	var b strings.Builder
-	fmt.Fprintf(&b, "Target: %s. %d findings across %d files.\n", rep.Target, len(rep.Findings), rep.Files)
+	// Only name the file count for the native tree-scanner; an agent-driven engine (ARTEX) has none.
+	if rep.ScansFileTree() {
+		fmt.Fprintf(&b, "Target: %s. %d findings across %d files.\n", rep.Target, len(rep.Findings), rep.Files)
+	} else {
+		fmt.Fprintf(&b, "Target: %s. %d findings.\n", rep.Target, len(rep.Findings))
+	}
 	for _, k := range keys {
 		fmt.Fprintf(&b, "- %s: %d (%s)\n", k, m[k].count, m[k].sev)
 	}

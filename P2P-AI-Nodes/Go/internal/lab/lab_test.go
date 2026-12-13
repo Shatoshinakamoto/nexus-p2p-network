@@ -172,3 +172,24 @@ func TestModelTriageSummaryHasNoSource(t *testing.T) {
 		t.Fatal("summary missing rule id")
 	}
 }
+
+// TestArtexReportOmitsFilesScanned checks the PC e2e correction: an agent-driven engine (ARTEX) does
+// not tree-scan, so the report must NOT print a misleading "Files scanned: 0" line, while the native
+// engine still does. Also pins Report.ScansFileTree.
+func TestArtexReportOmitsFilesScanned(t *testing.T) {
+	artex := &Report{Engine: "artex (static)", Target: "myapp", Files: 0}
+	if artex.ScansFileTree() {
+		t.Fatal("ARTEX engine must not be treated as a file-tree scanner")
+	}
+	md := markdown(artex)
+	if strings.Contains(md, "Files scanned") {
+		t.Fatalf("ARTEX report must omit the Files-scanned line, got:\n%s", md)
+	}
+	nat := &Report{Engine: "native", Target: "src", Files: 0}
+	if !nat.ScansFileTree() {
+		t.Fatal("native engine must be treated as a file-tree scanner")
+	}
+	if !strings.Contains(markdown(nat), "Files scanned: 0") {
+		t.Fatal("native report must keep the Files-scanned line even at 0")
+	}
+}

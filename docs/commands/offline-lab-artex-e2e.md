@@ -35,6 +35,7 @@ profiles `offline-lab` + `offline-lab-artex`). Bring the stack up first, then ru
 | `--out` | folder | off | Writes `report.zip` + `response.json` there (for a HistoryTest run folder) | Only written after the key-leak check passes |
 | `--require-finding` | none | off | Also fail unless ARTEX recorded ≥ 1 finding | Model-dependent — a small local model can report nothing (see the feature page limitations); leave off for a path-only check |
 | `--allow-incomplete` | none | off | Accept a **partial** run (ARTEX hit the budget but **did record ≥1 finding**) as a pass | A partial with **0 findings assessed nothing** and still FAILS even with this on; a run where ARTEX never started also still FAILS (fail-closed, CWE-754) |
+| `--gate` | `findings`/`container-path` | `findings` | `findings`: require a complete run (or a partial with ≥1 finding + `--allow-incomplete`). `container-path`: pass once ARTEX **started** and a signed report returned over the full path, **regardless of finding count** | `container-path` verifies the gateway→node→lab container slice only — the security-critical envelope — and is for merging ARTEX experimental/off by default; it does **not** claim the model found anything. `not_started` still FAILS under both |
 
 ## What it does
 

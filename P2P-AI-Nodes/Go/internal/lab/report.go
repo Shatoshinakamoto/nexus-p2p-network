@@ -95,7 +95,11 @@ func markdown(rep *Report) string {
 	}
 	fmt.Fprintf(&b, "- Engine: `%s`\n", mdCode(rep.Engine))
 	fmt.Fprintf(&b, "- Target: `%s`\n", mdCode(rep.Target))
-	fmt.Fprintf(&b, "- Files scanned: %d\n", rep.Files)
+	// Only the native tree-scanner has a meaningful file count; omit the line for an agent-driven
+	// engine (ARTEX) rather than print a misleading "0" (CLAUDE.md: no misleading output).
+	if rep.ScansFileTree() {
+		fmt.Fprintf(&b, "- Files scanned: %d\n", rep.Files)
+	}
 	tools := append([]string{"p2plab"}, rep.Tools...)
 	fmt.Fprintf(&b, "- Tools: %s\n\n", mdText(strings.Join(tools, ", ")))
 

@@ -1,3 +1,23 @@
+## 2026-12-13 - Offline security lab: ARTEX report honesty + a container-path e2e gate
+
+After the fourth container run proved the full path works but the local 7B/14B models could not drive ARTEX to a
+finding (its planner loops on an invalid call from turn one, before reading any code — a model limit, not the path),
+two honesty/ergonomics changes so the gate can be set correctly:
+
+### Fixed
+- **ARTEX reports no longer claim "Files scanned: 0".** `Report.Files` is the native tree-scanner's count and does
+  not apply to the agent-driven ARTEX engine, which left it 0 and the report printed a misleading "Files scanned: 0".
+  `report.md` and the triage prompt now omit the file count for an agent-driven engine (`Report.ScansFileTree`); the
+  native engine is unchanged. [`internal/lab/lab.go`, `report.go`, `triage.go`]
+
+### Added
+- **`--gate container-path` for the e2e check.** `offline_lab_artex_e2e.py` can now gate on the container path alone:
+  it passes once ARTEX **started** and a signed report returned over the full gateway→node→lab slice, regardless of
+  the finding count (the model-dependent part). `not_started` still fails under both gates. The default `findings`
+  gate is unchanged (requires a complete run, or a partial with ≥1 finding + `--allow-incomplete`). This exists so
+  ARTEX can be merged experimental/off by default on the proven container path without claiming the local model found
+  anything.
+
 ## 2026-12-13 - Offline security lab: ARTEX bridge keeps the task context (from the third PC e2e)
 
 The third container run proved the whole path works on the unmodified branch — ARTEX starts, the isolation

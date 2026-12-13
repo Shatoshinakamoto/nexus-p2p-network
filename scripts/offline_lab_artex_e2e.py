@@ -204,6 +204,12 @@ def main() -> int:
                     help="accept a run where ARTEX STARTED and assessed the target but did not finish "
                          "within the budget (a partial result) as a pass; a run where ARTEX never "
                          "started still fails")
+    ap.add_argument("--gate", choices=["findings", "container-path"], default="findings",
+                    help="findings (default): require a complete run, or a partial WITH >=1 finding "
+                         "(with --allow-incomplete). container-path: pass once ARTEX STARTED and a "
+                         "signed report returned over the full gateway->node->lab path, regardless of "
+                         "finding count -- verifies the container path only (ARTEX stays experimental; "
+                         "model quality is a separate, swappable concern). 'not_started' still fails.")
     args = ap.parse_args()
 
     key = args.admin_key.strip()
@@ -286,12 +292,21 @@ def main() -> int:
         #  - complete -> pass.
         nfind = summary.get("findings", 0)
         if outcome == "not_started":
+            # ARTEX never started / assessed nothing: a hard failure under BOTH gates (the container
+            # path includes ARTEX coming up and returning a signed report).
             failures.append(f"ARTEX did not start / assessed nothing -- the run is not a pass "
                             f"(lab status={status or 'unknown'}; note: {note!r})")
+        elif args.gate == "container-path":
+            # Container-path gate: ARTEX started and a signed report returned over the full
+            # gateway->node->lab path (engine, attestation and report files were already asserted
+            # above). The finding count depends on the model and is out of scope here, so a 'partial' or
+            # 'complete' with 0 findings PASSES. This gate is for merging ARTEX as experimental/off by
+            # default; it does NOT claim the model found anything.
+            pass
         elif outcome == "partial":
-            # A "partial" is only meaningful if ARTEX actually assessed something: a budget-hit run with
-            # ZERO findings assessed nothing (e.g. 0 files scanned), so it is NOT an acceptable partial
-            # even with --allow-incomplete (CWE-754, no false pass). Only a partial WITH findings can be
+            # findings gate: a "partial" is only meaningful if ARTEX actually assessed something -- a
+            # budget-hit run with ZERO findings assessed nothing, so it is NOT an acceptable partial even
+            # with --allow-incomplete (CWE-754, no false pass). Only a partial WITH findings can be
             # accepted, and only when --allow-incomplete is set.
             if nfind == 0:
                 failures.append(f"ARTEX ran but assessed nothing (partial, 0 findings) -- not a pass; "
