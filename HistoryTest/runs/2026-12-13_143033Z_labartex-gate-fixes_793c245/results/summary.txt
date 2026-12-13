@@ -1,0 +1,11 @@
+id: 2026-12-13_143033Z_labartex-gate-fixes_793c245
+verdict: partial
+verdict_reason: Real findings on the unmodified branch, but the script's default gate fails a run that does not complete.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 793c245746daee97531d27577248cbbc6b406698
+machine: pc

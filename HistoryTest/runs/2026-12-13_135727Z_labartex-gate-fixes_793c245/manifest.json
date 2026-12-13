@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "66540bc26287072e8bf2e9c106a8ce83fa80b8d4d1cb39ff2b30844abaf8a337",
+   "size": 1401
+  },
+  "command.txt": {
+   "sha256": "735ce30f0b570f88e7542e1de502fc6aa3bd23e7d1d61922466501fa56afe6d5",
+   "size": 144
+  },
+  "environment.md": {
+   "sha256": "ec3dd6c25de08d7e86327eae5069ae3ce3a1195f94a110ea9b46b8ea7af186cb",
+   "size": 180
+  },
+  "logs/output.log": {
+   "sha256": "85a15c24a6d366effc3e84dadf8ec874d886961e6699500e1fcf47c27a345b31",
+   "size": 2356
+  },
+  "results/summary.txt": {
+   "sha256": "73888a8179348ee2b18e69f98d51d1b4f022339a08650f9cab1c9964d0cfb351",
+   "size": 297
+  }
+ },
+ "previous": {
+  "manifest_sha256": "075de842c434840e8e409a27bd74518ac5fbef73bc3b569615e453c4c6acd498",
+  "run_id": "2026-12-13_135635Z_labartex-gate-fixes_793c245"
+ },
+ "run": {
+  "area": "labartex-gate-fixes",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "793c245746daee97531d27577248cbbc6b406698",
+  "count_unit": "",
+  "date_utc": "2026-12-13T13:57:27Z",
+  "dirty": false,
+  "duration_s": 44.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_135727Z_labartex-gate-fixes_793c245",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Node image rebuild at 793c2457 (holds the lab broker)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

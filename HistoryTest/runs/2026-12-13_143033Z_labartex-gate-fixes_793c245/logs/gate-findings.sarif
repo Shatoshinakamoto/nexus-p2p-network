@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": false
+        }
+      ],
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/work/job-4291217592"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Command Injection — Command injection vulnerability in /ping?… (CWE-78)"
+          },
+          "ruleId": "artex/CWE-78"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/work/job-4291217592"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SQL Injection — SQL injection vulnerability in /user?uid= endpoint? (CWE-89)"
+          },
+          "ruleId": "artex/CWE-89"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "/work/job-4291217592"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Hardcoded API Key — Hardcoded API key present in source code (CWE-798)"
+          },
+          "ruleId": "artex/CWE-798"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/Shatoshinakamoto/nexus-p2p-network",
+          "name": "p2p-ai-offline-lab",
+          "rules": []
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

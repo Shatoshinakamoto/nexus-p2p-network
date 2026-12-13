@@ -1,0 +1,43 @@
+[1/2] STEP 1/4: FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
+[1/2] STEP 2/4: WORKDIR /src
+--> Using cache 4c6db75568228c722e5a15c79cb11364fc59c6f7743f9ba38079d8338d3a0024
+--> 4c6db7556822
+[1/2] STEP 3/4: COPY P2P-AI-Nodes/Go/ ./
+--> Using cache d68a5bd29a623ffff76cf44900b5d96aa8bb72a6bbad234d427b27e4987c888e
+--> d68a5bd29a62
+[1/2] STEP 4/4: RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2pnode ./cmd/p2pnode
+go: downloading golang.org/x/net v0.62.0
+go: downloading github.com/pion/logging v0.2.4
+go: downloading github.com/pion/turn/v4 v4.1.4
+go: downloading github.com/quic-go/quic-go v0.65.0
+go: downloading github.com/klauspost/compress v1.20.5
+go: downloading github.com/pion/randutil v0.1.0
+go: downloading github.com/pion/stun/v3 v3.1.7
+go: downloading github.com/pion/transport/v4 v4.1.3
+go: downloading golang.org/x/sys v0.50.0
+go: downloading github.com/pion/dtls/v3 v3.1.16
+go: downloading github.com/wlynxg/anet v0.0.5
+go: downloading golang.org/x/crypto v0.59.0
+go: downloading github.com/pion/transport/v5 v5.0.0
+--> def6b46f06e5
+[2/2] STEP 1/9: FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+[2/2] STEP 2/9: RUN rm -rf /usr/local/lib/node_modules /opt/yarn-v*         /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack         /usr/local/bin/yarn /usr/local/bin/yarnpkg /usr/local/bin/docker-entrypoint.sh  && deluser node  && adduser -D -H -u 10001 p2p && mkdir -p /data && chown 10001:10001 /data && chmod 0700 /data
+--> Using cache d9113583f60efd7a416e758290eee114d5872844448a2a3a5e33dc08447f3652
+--> d9113583f60e
+[2/2] STEP 3/9: COPY --from=build /out/p2pnode /usr/local/bin/p2pnode
+--> 3c0c97d586c1
+[2/2] STEP 4/9: COPY deploy/node-native-entrypoint.sh /app/node-native-entrypoint.sh
+--> 505b4686fa1d
+[2/2] STEP 5/9: COPY deploy/probe-platform.sh /app/probe-platform.sh
+--> 101ae5efb514
+[2/2] STEP 6/9: ENV P2P_NODE_LANG=go
+--> d6a85156b70b
+[2/2] STEP 7/9: USER 10001:10001
+--> b1e9422ddd38
+[2/2] STEP 8/9: ENTRYPOINT ["/bin/sh", "/app/node-native-entrypoint.sh"]
+--> 4047a2564166
+[2/2] STEP 9/9: CMD ["run"]
+[2/2] COMMIT p2p-ai/node:go
+--> 4d66d1767fbe
+Successfully tagged localhost/p2p-ai/node:go
+4d66d1767fbebde1591d10bf7e5e2e7cea58e25206f5e8be4c469c2fbdcf0666

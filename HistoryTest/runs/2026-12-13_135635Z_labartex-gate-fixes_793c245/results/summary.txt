@@ -1,0 +1,11 @@
+id: 2026-12-13_135635Z_labartex-gate-fixes_793c245
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 51.0
+commit: 793c245746daee97531d27577248cbbc6b406698
+machine: pc
