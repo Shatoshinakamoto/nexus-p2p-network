@@ -1,0 +1,105 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "61b1a0a08eedb04160e35f005fa506406e09c43149022d7b16c71d0320e04c94",
+   "size": 2833
+  },
+  "command.txt": {
+   "sha256": "e3b486d594e1c227e14940ce1593f3f5a3d3a0936bd699a962effb31a3c6be14",
+   "size": 25
+  },
+  "environment.md": {
+   "sha256": "925fc4d63e9d4400146e3387f36c72a208c182af44754d0e709045c934c1891f",
+   "size": 261
+  },
+  "logs/artex-e2e-completion-gateway.log": {
+   "sha256": "44519e83ce3334755c8aeb9a36c6ab3691bcf3cc5b267b7da21dad2495719a1c",
+   "size": 2912
+  },
+  "logs/artex-e2e-completion-node-lab.log": {
+   "sha256": "f8a0cd87d415a9e01fc48690b610e76bd259289a95b37e3f1036656a104329be",
+   "size": 5660
+  },
+  "logs/artex-e2e-completion-report.zip": {
+   "sha256": "2d249c5c9e5d98ae08380ab0da771b8d60751be0d6e5787071872856d96e9038",
+   "size": 1763
+  },
+  "logs/artex-e2e-completion-response.json": {
+   "sha256": "407b9ca89678463e638b27901727d62fe624d7e8d80efddd544215fec47ed487",
+   "size": 12457
+  },
+  "logs/artex-e2e-completion-runner.log": {
+   "sha256": "7c7527beffe0c41cdfdcdb5fdea2776149572c254b11dc78d6e6340f22c01247",
+   "size": 599
+  },
+  "logs/completion-findings.sarif": {
+   "sha256": "5af2d185ff490ea4a215d8a5c665023bdbc4223c516c02abbf064908a425783c",
+   "size": 954
+  },
+  "logs/completion-report.md": {
+   "sha256": "fd60747a7ea507605f80311bbe1575e2bec04c133c8a48db19327d4e3cf33315",
+   "size": 786
+  },
+  "logs/transcripts.jsonl": {
+   "sha256": "cb816b5fbf9ff5454571bfaf2d45443031827b9d1a88faf89cd7bfdb6a203b3f",
+   "size": 123141
+  },
+  "logs/watch.log": {
+   "sha256": "7f71f6b0e2eb1cad870942bd5e2ccc612d339af42e25f094c9bd3c4bac7a840d",
+   "size": 7026
+  },
+  "results/summary.txt": {
+   "sha256": "59811357fc82a11432b8f6e0894dffd0b8bc3bc1347e36dabd3889b875267d30",
+   "size": 360
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8850003f0fc7e60bb973bc1ea22d0673905d560db8e837b9c454ffe1774dfec3",
+  "run_id": "2026-12-13_144805Z_labartex-run-completion_683f24b"
+ },
+ "run": {
+  "area": "labartex-run-completion",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-13T14:54:24Z",
+  "commit": "683f24bfb6da724554b64ec44b7a888cdd7f1e4f",
+  "count_unit": "",
+  "date_utc": "2026-12-13T14:54:24Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_145424Z_labartex-run-completion_683f24b",
+  "kind": "other",
+  "machine": "pc",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/artex-e2e-completion-gateway.log": {
+    "private-ip": 5
+   },
+   "logs/artex-e2e-completion-response.json": {
+    "password": 1
+   },
+   "logs/completion-report.md": {
+    "token": 1
+   },
+   "logs/transcripts.jsonl": {
+    "email": 10,
+    "private-ip": 3,
+    "token": 14
+   }
+  },
+  "requested_by": "ARTEX offline lab thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX confirming run at 683f24bf: overall result, logs, report and transcripts",
+  "verdict": "partial",
+  "verdict_reason": "Exit code and Postgres are fixed, but complete is not true for this run."
+ },
+ "schema": 1
+}

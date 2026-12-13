@@ -1,0 +1,11 @@
+id: 2026-12-13_144445Z_labartex-run-completion_683f24b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 42.2
+commit: 683f24bfb6da724554b64ec44b7a888cdd7f1e4f
+machine: pc

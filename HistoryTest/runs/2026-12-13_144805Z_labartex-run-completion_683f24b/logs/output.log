@@ -1,0 +1,6 @@
+[1/4] gateway https://localhost:8080  mode static  wall_s 1800
+[2/4] uploaded target app.py (comments stripped) -> file 82aba706...
+[3/4] lab finished in 326s  engine=artex  status=succeeded  attestation=present
+      captured report + response into HistoryTest\tmp\artex-e2e-completion
+[4/4] outcome=complete  report summary: {"engine": "artex (static)", "incomplete": false, "findings": 1, "model_note": "ARTEX stopped after recording 1 finding(s) (it did not formally close its goal \u2014 expected for a static review, which has no network traffic to attach). Treated as a settled review.", "executionSuccessful": true}
+RESULT: PASS -- full gateway->node->lab-artex container path verified (canaries passed, signed attestation, report with 1 finding(s), outcome=complete, incomplete=False)
