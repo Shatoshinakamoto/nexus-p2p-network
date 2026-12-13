@@ -1,3 +1,16 @@
+## 2026-12-13 - Offline security lab: ARTEX engine full-path container e2e harness
+
+### Added
+- `scripts/offline_lab_artex_e2e.py`: the full gateway→node→lab-runner **container** end-to-end check for the ARTEX
+  engine (ADR-063). It uploads a target to a running gateway, starts an `engine: artex` lab through `POST /v1/labs`,
+  and asserts the whole sealed path worked — a lab runner picked the job up in a no-network container, the egress
+  canaries passed (the gateway returns no report without a signed runner attestation), and a report archive
+  (`findings.json` + `findings.sarif` + redacted `report.md`) came back. PC/container-host check, not a cloud one.
+- `scripts/testdata/offline-lab-target/app.py`: a small, intentionally vulnerable fixture (planted CWE-89, CWE-78,
+  CWE-798 with a fake key) that the e2e has the lab review inside the seal. Ships in no image or installer.
+- Docs: [commands/offline-lab-artex-e2e.md](commands/offline-lab-artex-e2e.md),
+  [files/offline-lab-target.md](files/offline-lab-target.md); indexed in the docs README.
+
 ## 2026-12-12 - Offline security lab: ARTEX engine, increment 6 (finding quality)
 
 PC increment 5 surfaced two finding-quality faults (ARTEX ran and reported, but the report read poorly). Fixed in
