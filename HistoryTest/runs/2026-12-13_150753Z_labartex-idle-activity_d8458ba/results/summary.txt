@@ -1,0 +1,11 @@
+id: 2026-12-13_150753Z_labartex-idle-activity_d8458ba
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 5
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 0.5
+commit: d8458bad2ba91ee93b7c46065bc99bebc06795d9
+machine: cloud
