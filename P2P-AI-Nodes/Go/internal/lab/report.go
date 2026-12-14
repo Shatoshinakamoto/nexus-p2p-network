@@ -135,8 +135,10 @@ func markdown(rep *Report) string {
 			// SECURITY (fail-closed, CWE-754): never imply "clean" for an incomplete run.
 			b.WriteString("No findings were recorded, but this run did not complete — treat the target as **not assessed**, not clean.\n")
 		} else {
-			b.WriteString("No findings from the tools that ran. This is not proof of safety: see the tool plan above for\n")
-			b.WriteString("what was and was not checked.\n")
+			// Keeps PR 720's wording for a complete run and adds the tool-plan caveat: a quiet report is not proof
+			// of safety, so the reader is pointed at what was and was not checked (NIST AU-3).
+			b.WriteString("No findings from the configured checks. This is not proof of safety: see the tool plan above\n")
+			b.WriteString("for what was and was not checked.\n")
 		}
 		return b.String()
 	}

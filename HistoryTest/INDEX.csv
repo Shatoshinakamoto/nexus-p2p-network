@@ -2131,3 +2131,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-13_144208Z_labartex-run-completion_793c245,2026-12-13T14:42:08Z,labartex-run-completion,793c245,720,cloud container,pass,5,0,0,ARTEX run-completion fixes: stop PostgreSQL before exit + idle-settle for static reviews
 2026-12-13_150753Z_labartex-idle-activity_d8458ba,2026-12-13T15:07:53Z,labartex-idle-activity,d8458ba,720,cloud container,pass,5,0,0,ARTEX idle-settle keyed on real model-call activity (regression fix)
 2026-12-13_155356Z_labartex-grace-cwe_473d5c2,2026-12-13T15:53:56Z,labartex-grace-cwe,473d5c2,720,cloud container,pass,4,0,0,ARTEX static idle grace 120s + CWE name->id fallback
+2026-12-14_044934Z_merge-check_e47f38d,2026-12-14T04:49:34Z,merge-check,e47f38d,PR 725,cloud container,fail,153,1,5,After merging main with ARTEX PR 720 (0a35079e): nodes lab/sandbox/labartex/labattest/labreplica + gateway package

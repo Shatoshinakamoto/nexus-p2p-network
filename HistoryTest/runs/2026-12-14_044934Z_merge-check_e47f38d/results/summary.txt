@@ -1,0 +1,11 @@
+id: 2026-12-14_044934Z_merge-check_e47f38d
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 153
+failed: 1
+skipped: 5
+count_unit: tests
+exit_code: 1
+duration_s: 14.3
+commit: e47f38de97d615c50737b058464f3c0f827171f5
+machine: cloud
