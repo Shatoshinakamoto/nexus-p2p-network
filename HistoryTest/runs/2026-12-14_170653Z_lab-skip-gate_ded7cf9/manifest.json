@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "512c1d22448567110bc3beb3eedd3b3d853cb69c15c8c49d2c432e0406eb274e",
+   "size": 2549
+  },
+  "command.txt": {
+   "sha256": "a6dc5973fffbdd5f082ec21fac6d92ed507567113695e88199c6b5f808375502",
+   "size": 180
+  },
+  "environment.md": {
+   "sha256": "cf32ba8849e58d518c6cb69c2e622164293064eec4e9c207d3c0f59fe6bd0128",
+   "size": 134
+  },
+  "logs/gate-evidence.txt": {
+   "sha256": "85cc17f3dead87842ebf3dcfbd29becb1456ad20ea2ee98b9ea3b9d53cb849db",
+   "size": 1236
+  },
+  "results/gate-evidence.txt": {
+   "sha256": "85cc17f3dead87842ebf3dcfbd29becb1456ad20ea2ee98b9ea3b9d53cb849db",
+   "size": 1236
+  },
+  "results/summary.txt": {
+   "sha256": "7521c8e8f85fb63b2412fa35da9fd31804ba8fe43c6bd0c97a7beb81dc79162d",
+   "size": 257
+  }
+ },
+ "previous": {
+  "manifest_sha256": "31a36e428cd544f4f10e9e5a506a05e10c23ad633a6cf1352d629b408b2f6743",
+  "run_id": "2026-12-14_045011Z_merge-check_ca01420"
+ },
+ "run": {
+  "area": "lab-skip-gate",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-14T17:06:53Z",
+  "commit": "ded7cf97c4d634ed5c59a6cda77483537fbdf3fa",
+  "count_unit": "",
+  "date_utc": "2026-12-14T17:06:53Z",
+  "dirty": true,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-14_170653Z_lab-skip-gate_ded7cf9",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": 1102,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "PRC-H-01 (BUILD)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-H-01 skip gate wired into local runners: gate controls on real reports",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

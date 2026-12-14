@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e1064e2c4fa2efd0c280b40f1954b215ba57a4c88aefe467e62328adb11f7458",
+   "size": 2515
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "b0e55ee11a484634065731ce61ce75e4f750630253962b22f74f8fd88c3ee77c",
+   "size": 211
+  },
+  "logs/gateway-all.json": {
+   "sha256": "4605e03646e1b029ee4e328b0be1e0a2c5957168a219fa3e94030436909da086",
+   "size": 8176973
+  },
+  "results/summary.txt": {
+   "sha256": "8777a6cbd30aaffc6163d93facfd8a5f995def747c9fd75cf4fb5206943abe74",
+   "size": 261
+  }
+ },
+ "previous": {
+  "manifest_sha256": "cdba31144d1ffa48ad1113eddc4155932ad30c056fa5aac17f8247a6fa40be6a",
+  "run_id": "2026-12-14_202459Z_full-runner-gate_8fcca5b"
+ },
+ "run": {
+  "area": "gateway-tier-check",
+  "branch_or_pr": "main (direct commits)",
+  "collected_utc": "2026-12-14T20:50:14Z",
+  "commit": "4d97fdad5",
+  "count_unit": "",
+  "date_utc": "2026-12-14T20:50:10Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-14_205010Z_gateway-tier-check_4d97fda",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/gateway-all.json": {
+    "username": 3
+   }
+  },
+  "requested_by": "PRC-H-05 (BUILD)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-H-05 tier prompt check: retry once + content coverage",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

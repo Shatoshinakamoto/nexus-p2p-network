@@ -1,0 +1,11 @@
+id: 2026-12-14_205010Z_gateway-tier-check_4d97fda
+verdict: pass
+verdict_reason: not recorded
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 4d97fdad5
+machine: pc
