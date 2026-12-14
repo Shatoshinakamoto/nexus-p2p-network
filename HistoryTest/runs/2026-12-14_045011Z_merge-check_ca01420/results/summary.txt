@@ -1,0 +1,11 @@
+id: 2026-12-14_045011Z_merge-check_ca01420
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1798
+failed: 0
+skipped: 19
+count_unit: tests
+exit_code: 0
+duration_s: 203.9
+commit: ca014204cdf72d6ccfa021d46fbc89b2ef2220fb
+machine: cloud
