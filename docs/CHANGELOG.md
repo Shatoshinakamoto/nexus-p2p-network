@@ -14,6 +14,22 @@
 - The runner runs each tool once and gates on the same report, so there is no second test run to disagree with the run that passed.
 - Two pre-existing gofmt issues remain outside this change: `internal/egress/proxy_test.go` and `internal/node/nexus_receipt_test.go`.
 
+## 2026-12-14 - Tier prompt check: retry once, stronger content coverage (PRC-H-05)
+
+`docs/features/tier-prompt-check.md` gains a second, stronger check and the lower tier gets one retry before the climb stops, closing PRC-H-05.
+
+### Added
+- `prompt_check.go`: `contentCoverage()` and a small closed `stopWords` list. When the prompt carries at least `contentWordsFloor` (12) content words after stop-word removal, the note must also carry at least `contentWordRatio` (0.8) of them, so a note that re-uses common keywords but drops the actual ask is refused. A short prompt (< 12 content words) keeps the old keyword rule alone. The content check is defence in depth (CWE-693): two independent signals, and the stop-word list can only make the check stricter, never looser.
+- `server.go` `preStages`: a failed check re-sends the same lower tier once before the climb stops (PRC-H-05), re-accumulating token counters/ETA. Bounded to one extra lower-tier call per rung.
+- `gateway_test.go` `mockNode`: per-hit `replies` sequence so a test can answer drifted first and on-topic second.
+- `scripts/required-tests.txt`: 1107 ids (the 5 new PRC-H-05 tests added, now gated too).
+
+### Changed
+- `docs/features/tier-prompt-check.md`: documents the retry and content coverage, and the new limitations (short prompts keep the keyword rule alone; one retry only).
+
+### Tests
+New: `TestContentCoverage`, `TestTierPromptCheckRetriesOnce`, `TestTierPromptCheckRetryStillStops`, `TestTierPromptCheckShortPromptStillPasses`, `TestTierPromptCheckBoilerplateIsRefused`. Full gateway suite 21/21 packages ok, `go vet` clean, gofmt clean. Full runner `test-all.ps1` exit 0 with `GATE PASSED: 1102 required pattern(s)` (before this change; the gate now checks 1107).
+
 ## 2026-12-13 - Offline security lab: ARTEX idle grace tuned + CWE-name fallback
 
 Follow-ups to the activity-based idle fix, from the confirming PC run (gpt-oss:20b found all three

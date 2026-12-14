@@ -8,6 +8,16 @@
 - **Verification:** gate on real reports — clean: pass, 1102/1102, exit 0; one required Python test forced skipped: `SKIPPED: ...`, exit 1; required Go test renamed: exit 1; required Go test removed: exit 1; empty required list: exit 2. Gate unit tests: 24/24 OK. The 4 lab tests pass (`go test ./internal/lab/`), full node Go suite is green (933 pass, 0 fail, 27 skip), gateway Go 1970 pass, clients Go 27 pass, node Python 1037 passed / 53 skipped; `test-all.ps1` end-to-end run: see the HistoryTest run linked below.
 - **Accepted-risk note:** the gate trusts the report it is given; it cannot tell a real pass from an edited report, which is why it is wired to the runner's own captured report rather than a file a test can write.
 
+## 2026-12-14 — Tier prompt check: retry once, stronger content coverage (PRC-H-05)
+- **Type:** hardening (false-positive reduction on the Jidoka check) + feature
+- **CVE / CWE / advisory:** none fixed. CWE-693 (protection mechanism failure: the keyword heuristic alone could be passed by boilerplate), CWE-754 (a drifted note stopping the line without a retry), CWE-20 (bounded work); NIST SC-4, SA-11, ASVS V5.3.
+- **Severity:** not scored (no live vulnerability; a check-quality improvement).
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/prompt_check.go` (`contentCoverage`, `stopWords`, `contentWordsFloor`, `contentWordRatio`), `P2P-AI-Gateways/Go/internal/gateway/server.go` (`preStages` retry), `P2P-AI-Gateways/Go/internal/gateway/gateway_test.go` (`mockNode.replies`), `scripts/required-tests.txt` (1107 ids).
+- **What changed:** (1) a stronger check — when the prompt has at least 12 content words (after a small closed stop-word list), the note must carry at least 0.8 of them, so a keyword-boilerplate note that drops the actual ask is refused; short prompts keep the keyword rule alone. (2) a retry — a failed check re-sends the same lower tier once before the climb stops, so a transient first answer costs one extra call and only a second failure stops the climb. Both bounded; no prompt/note text logged (CWE-532).
+- **Why it is secure now:** the check now has two independent signals (keyword set + content-word coverage), and the stop path is reachable after one retry instead of immediately, so a single transient answer no longer ends the climb. The check still only removes untrusted content and never logs text.
+- **Verification:** new tests `TestContentCoverage`, `TestTierPromptCheckRetriesOnce`, `TestTierPromptCheckRetryStillStops`, `TestTierPromptCheckShortPromptStillPasses`, `TestTierPromptCheckBoilerplateIsRefused` all pass; full gateway suite 21/21 packages ok, `go vet` clean, gofmt clean; the 5 new ids pass `check_required_tests.py` (in `scripts/required-tests.txt`, now 1107).
+- **Accepted-risk note:** the content-word check needs a prompt with >= 12 content words; shorter prompts keep the keyword rule alone, so a short-prompt drift is caught by the keyword heuristic only. The retry is one extra lower-tier call per rung (bounded), and it still stops on the second failure.
+
 ## 2026-12-13 — Offline lab ARTEX engine: idle grace tuned + CWE-name fallback
 - **Type:** hardening (report accuracy) + tuning
 - **CVE / CWE / advisory:** none (CWE-1078 accurate classification; CWE-400 bounded)
