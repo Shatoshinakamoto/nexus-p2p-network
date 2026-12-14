@@ -175,9 +175,17 @@ const PS_PRELUDE = "$ErrorActionPreference = 'Stop'; $p = $env:P2P_NODE_KEY_PATH
   "$ac = [System.Security.AccessControl.AccessControlSections]::Access; " +
   "$fs = New-Object System.Security.AccessControl.FileSecurity; " +
   "$fs.SetSecurityDescriptorSddlForm(\"D:P(A;;FA;;;$u)(A;;FA;;;SY)\", $ac); ";
+// SECURITY: the ACL is read with [System.IO.File]::GetAccessControl (a .NET call) instead of the
+  // Get-Acl cmdlet. Get-Acl lives in the Microsoft.PowerShell.Security module and needs an auto-import;
+  // when the node is started from a shell whose PSModulePath also lists PowerShell 7 modules, the
+  // Windows PowerShell 5.1 host fails with CouldNotAutoloadMatchingModule and every keyfile check
+  // would report "permissions can't be checked". The .NET call needs no module and is identical output.
 const PS_CHECK = "$ErrorActionPreference = 'Stop'; $p = $env:P2P_NODE_KEY_PATH; " +
   "$u = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value; " +
-  "$sd = New-Object System.Security.AccessControl.RawSecurityDescriptor((Get-Acl -LiteralPath $p).Sddl); " +
+  // Owner as well as Access: the SDDL must carry the owner, or the OWNER line is empty and the
+  // parser refuses it (it needs a S-1-5-... SID). No cmdlet, so no module autoload under 5.1.
+  "$sddl = [System.IO.File]::GetAccessControl($p, [System.Security.AccessControl.AccessControlSections]::Access -bor [System.Security.AccessControl.AccessControlSections]::Owner).GetSecurityDescriptorSddlForm('All'); " +
+  "$sd = New-Object System.Security.AccessControl.RawSecurityDescriptor($sddl); " +
   "\"USER $u\"; \"OWNER $($sd.Owner.Value)\"; " +
   "if ($null -eq $sd.DiscretionaryAcl) { 'NULLDACL' } else { foreach ($a in $sd.DiscretionaryAcl) { " +
   "if ($a -is [System.Security.AccessControl.KnownAce]) { \"ACE $($a.AceType) $($a.SecurityIdentifier.Value)\" } else { \"ACE $($a.AceType)\" } } }";
