@@ -443,7 +443,7 @@ func (h *headDriver) serve(ctx context.Context, rq headRequest) (*headAnswer, *a
 	}
 	ans, perr := h.readAnswer()
 	if perr != nil {
-		if perr.code == "head_driver_error" { // protocol-level ERR: the head lives on and keeps its layers
+		if perr.code == "head_driver_error" || perr.code == "context_length_exceeded" { // protocol-level ERR: the head lives on and keeps its layers
 			return nil, perr
 		}
 		return nil, h.crashed("read")
@@ -496,10 +496,47 @@ func (h *headDriver) readAnswer() (*headAnswer, *apiErr) {
 			return nil, proto
 		}
 		// SECURITY: the detail is logged as printable ASCII only and never returned to the client (CWE-117, CWE-209).
-		h.log.Info("head driver refused a request", "class", f[2], "detail", headASCII(string(d)))
+		detail := headASCII(string(d))
+		h.log.Info("head driver refused a request", "class", f[2], "detail", detail)
+		if headContextFull(detail) {
+			// A request larger than the split model's context is the client's to fix, so it gets a 400 that names
+			// the limit (PC run 2026-12-12: a plain 502 hid it). The number is the operator's own --n-ctx setting;
+			// nothing from the head's detail text reaches the client (CWE-209).
+			return nil, newErr(400, "prompt plus max_tokens is larger than the distributed model's context window ("+
+				strconv.Itoa(headNCtx(h.cfg.Args))+" tokens); shorten the prompt or lower max_tokens", "context_length_exceeded")
+		}
 		return nil, newErr(502, "the distributed head could not serve this request", "head_driver_error")
 	}
 	return nil, proto
+}
+
+// headDefaultNCtx is the head binary's --n-ctx default (P2P-AI-Distributed/CPP stage_head.hpp StageHeadConfig).
+const headDefaultNCtx = 512
+
+// headContextFull reports whether a head ERR detail is the C++ runtime's context-size refusal
+// ("session failed [ResourceExhausted]: context", "... exceeds the context size", "context full").
+// Only the code tag and a fixed word are matched; the detail itself is never echoed (CWE-209).
+func headContextFull(detail string) bool {
+	return strings.Contains(detail, "[ResourceExhausted]") && strings.Contains(detail, "context")
+}
+
+// headNCtx is the --n-ctx value in the operator's fixed head arguments (GATEWAY_HEAD_DRIVER_ARGS), or the head's
+// default. Only a whole number 16-32768 (the head's own range) is used, so the message never carries odd text.
+func headNCtx(args []string) int {
+	for i, a := range args {
+		v := ""
+		if a == "--n-ctx" && i+1 < len(args) {
+			v = args[i+1]
+		} else if strings.HasPrefix(a, "--n-ctx=") {
+			v = strings.TrimPrefix(a, "--n-ctx=")
+		}
+		if v != "" {
+			if n, err := strconv.Atoi(v); err == nil && n >= 16 && n <= 32768 {
+				return n
+			}
+		}
+	}
+	return headDefaultNCtx
 }
 
 func headASCII(s string) string {

@@ -53,6 +53,10 @@ func TestHeadHelperProcess(t *testing.T) {
 			os.Exit(3)
 		case "err":
 			fmt.Printf("P2PHEAD1 ERR 2 11\nplan refuse")
+		case "ctxfull":
+			// The C++ head's own words for a request over its --n-ctx (stage_head_main.cpp answer_err).
+			d := "session failed [ResourceExhausted]: context"
+			fmt.Printf("P2PHEAD1 ERR 1 %d\n%s", len(d), d)
 		default:
 			txt := fmt.Sprintf("echo:%d:%d", pr, mt)
 			fmt.Printf("P2PHEAD1 OK %d 3 1 5\n%s", len(txt), txt)
@@ -270,6 +274,30 @@ func TestHeadDriverErrAnswerKeepsProcess(t *testing.T) {
 	if e.h.crashes != 0 {
 		t.Fatal("a refused request is not a crash")
 	}
+}
+
+// TestHeadDriverContextFullIs400 (PC run 2026-12-12, PRC-C-11b note): a request over the head's context answers
+// 400 context_length_exceeded naming the operator's --n-ctx, not a plain 502; the head is not restarted.
+func TestHeadDriverContextFullIs400(t *testing.T) {
+	e := newHeadTest(t, "ctxfull", 1)
+	if _, ae := e.h.Approve(e.plan(t, "m1", 120), ""); ae != nil {
+		t.Fatal(ae)
+	}
+	_, ae := e.h.serve(context.Background(), headReq("m1", TrustPublic))
+	if ae == nil || ae.status != 400 || ae.code != "context_length_exceeded" {
+		t.Fatalf("context overflow = %+v, want 400 context_length_exceeded", ae)
+	}
+	if !strings.Contains(ae.msg, "(512 tokens)") || strings.Contains(ae.msg, "ResourceExhausted") {
+		t.Fatalf("message must name the default limit and no head text: %q", ae.msg)
+	}
+	if e.h.crashes != 0 {
+		t.Fatal("a context refusal is not a crash")
+	}
+	eq(t, headNCtx([]string{"--mode", "serve", "--n-ctx", "2048"}), 2048, "separate value")
+	eq(t, headNCtx([]string{"--n-ctx=4096"}), 4096, "joined value")
+	eq(t, headNCtx([]string{"--n-ctx", "99999999"}), 512, "out of range -> default")
+	eq(t, headNCtx([]string{"--n-ctx", "1e3"}), 512, "not a number -> default")
+	eq(t, headContextFull("session failed [Internal]: context"), false, "other codes stay 502")
 }
 
 func TestHeadDriverConfigChecks(t *testing.T) {

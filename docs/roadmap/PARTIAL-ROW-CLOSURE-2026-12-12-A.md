@@ -29,8 +29,8 @@ credential. No code was built in this pass and no tests were run; nothing here i
 - [ ] PRC-A-12 (PC) Two-host LAN/WAN TLS stages 2-3 (also covers the TLS verification row).
 - [ ] PRC-A-13 (PC) Linux Docker Engine host run of `p2p-network-check.py` and the `docker-p2p` port/isolation assertions (rows: network-check probes, no published host ports, canary preflight, exact network membership, ephemeral ports).
 - [ ] PRC-A-14 (BUILD) `--backend gpu` Compose reservations (GPU work: needs the owner's yes first; also keeps the `--keep/--backend` options row partial).
-- [ ] PRC-A-15 (PC) Real-model Docker streaming run (OpenAI and Ollama-compatible).
-- [ ] PRC-A-16 (PC) Real-model Docker cancellation run.
+- [x] PRC-A-15 (PC) Real-model Docker streaming run (OpenAI and Ollama-compatible). **Passed on the PC 2026-12-12**, run `2026-12-12_222645Z_docker_089816a` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): real-model streaming on OpenAI (`/v1/chat/completions`, `/v1/completions` SSE) and Ollama (`/api/chat`, `/api/generate` NDJSON) routes.
+- [x] PRC-A-16 (PC) Real-model Docker cancellation run. **Passed on the PC 2026-12-12**, run `2026-12-12_222645Z_docker_089816a` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): real-model cancellation: 6 abandoned streams each released their slot within 8 s (per-key limit 4), then a normal request completed.
 - [ ] PRC-A-17 (PC) Real-model `--real-model` load run.
 - [ ] PRC-A-18 (PC) 24 h soak.
 - [ ] PRC-A-19 (PC) Playwright run across the other node images plus streaming/job-record browser assertions.

@@ -1,0 +1,54 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a9f8045ef740265db1e2f2e3123822075fc464b29e4dbaf16666e7313429e4c9",
+   "size": 1759
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "3d85171d62905a0b14d01aa6ea7510c9731d0a885124b0b9b68433c1bf9fe50e",
+   "size": 128
+  },
+  "results/summary.txt": {
+   "sha256": "113d6647a901243fa4a2fab2c20654a2cc4caaf0160082f3eea4dc46425fb090",
+   "size": 228
+  }
+ },
+ "previous": {
+  "manifest_sha256": "62f0cf6ec065c3c1b49c25d7f2ac18e3e56d344058666a03b4f7bb63093cad53",
+  "run_id": "2026-12-12_213951Z_node-go_43feb23"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-12T22:29:29Z",
+  "commit": "089816ac",
+  "count_unit": "",
+  "date_utc": "2026-12-12T22:29:29Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_222929Z_gateway_089816a",
+  "kind": "manual",
+  "machine": "pc",
+  "passed": 17,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "PC pass session (relayed by the coordinator)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PC-RS-1 mid-part kill rerun at 089816ac: short renewed writer lease",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

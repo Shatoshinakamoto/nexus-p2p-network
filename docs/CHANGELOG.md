@@ -417,6 +417,56 @@ fixed here.
   out-of-the-box behaviour that the lab forbids (Docker-socket worker/egress-proxy containers, MITM proxy, DNS
   enrichment, update check) and must run without. [features/offline-security-lab.md](features/offline-security-lab.md)
   threat-model and limitations updated to match. No code change; the lab envelope is unchanged.
+## 2026-12-13 - API reference covers every route again (34 were missing)
+
+### Added
+- [docs/api/gateway.md](api/gateway.md): remote hands, bodies and trust routes (`/v1/embodied/hands/*`, `/v1/embodied/bodies`, `/v1/embodied/body/signals`, `/v1/embodied/reputation/{node_key}`); commons consensus, gap reports and federated heads; contributor account routes (`/v1/contributor/*`); admin `/v1/admin/accounts/feed`, `/v1/admin/contributors`, `/v1/admin/contributors/nodes/{peer_id}` and `/v1/admin/head-driver/plans`.
+- [docs/api/node-port.md](api/node-port.md): federation hub route `POST /v1/member/embodied` (ENW-1).
+- [docs/api/node-local.md](api/node-local.md): new section listing the gateway routes `p2pnode --contributor` and `p2phands` call.
+- `python3 -I scripts/check_api_docs.py` reports 0 missing of 493 routes again. Docs only; no code changed. Evidence: [HistoryTest/runs/2026-12-13_112654Z_docs_d2eddff](../HistoryTest/runs/2026-12-13_112654Z_docs_d2eddff/RUN.md) (pass; check 0 missing, its 15 unit tests, bundle current).
+
+## 2026-12-13 - Connector scopes from GitHub shown as separate items
+
+### Fixed
+- Gateway connector status: granted scopes are split on commas as well as spaces. GitHub answers `read:org,repo`,
+  which showed as one item in the first live GitHub sign-in on Pheonix's PC (display only; no access decision uses it).
+
+## 2026-12-12 - Head driver: context overflow answers 400 naming the limit; PC results ticked
+
+### Changed
+- A request over the distributed head's context (`--n-ctx`, default 512) answered a plain 502 `head_driver_error`; it now answers 400 `context_length_exceeded` with the limit from `GATEWAY_HEAD_DRIVER_ARGS`, and the head keeps running (`internal/gateway/head_driver.go`, test `TestHeadDriverContextFullIs400`). [gateway-head-driver](features/gateway-head-driver.md)
+
+### Verified
+- PC pass 2026-12-12 (archive `pc-pass-runs-2026-12-12e.zip`): PRC-C-11b head driver 19/19, PRC-B-30 docker-hub-site 68/0, PRC-B-19 docker-sharded, PRC-B-04b docker-multi, PRC-B-03 / PRC-A-15 / PRC-A-16 docker-p2p streaming and cancellation ticked on the roadmap pages.
+
+## 2026-12-12 - Full PC pass on main recorded
+
+### Changed
+- The Windows PC local-ci pass on main f9777bd9 is green on all 4 checks (test-all, desktop, volunteer setup.ps1, scripts) and archived as [HistoryTest/runs/2026-12-12_222404Z_local-ci_f9777bd](../HistoryTest/runs/2026-12-12_222404Z_local-ci_f9777bd/RUN.md); linked from [dev-orchestrator.md](features/dev-orchestrator.md) section 8.
+
+## 2026-12-12 - Site advertisement reaches the test stack's directory; send errors are reported (PC finding, docker-hub-site)
+
+### Fixed
+- docker-hub-site failed 3 checks since 2026-11-17: the decentralized gateway refuses to post its advertisement to a private address (867b57a0b), every Compose address is private, and the error was swallowed (`last_status` 0). New opt-in `DGW_DISCOVERY_PRIVATE_ALLOW` (INSECURE — DEV ONLY) lets the advert POST alone reach the listed private ranges (never loopback, nothing wider than /16 or /48); `deploy/compose.hub-site.yml` sets it to the stack's own /24. Production behaviour is unchanged. [decentralized-gateway](features/decentralized-gateway.md), [compose-hub-site](configuration/compose-hub-site.md)
+
+### Added
+- A failed advertisement send is kept as a fixed reason word (`last_error` in `/v1/admin/decentralized`, e.g. `address_not_allowed`, `connection_refused`, `tls_name_mismatch`, `http_<status>`) and logged once per directory and reason (`decentralized/gateway/src/advertiser.ts`, tests `tests/advert_send.test.ts`).
+## 2026-12-12 - PC-RS-1 re-run: a killed replica frees the upload in 89 s
+
+### Changed
+- PC re-run of the mid-part kill at 089816ac: 17/17, completion 89 s after the kill (was 903 s) ([record](../HistoryTest/runs/2026-12-12_222929Z_gateway_089816a/RUN.md)). PC-RS-1a now also checks lease renewal during a slow part.
+
+## 2026-12-12 - Windows PC test-all: reserved TCP ports in punch tests, unused C++ test helper
+
+### Fixed
+- Go node `internal/reach` test helper `tcpAgent` (punch_tcp_test.go): the TCP listener must take the OS-chosen UDP punch port number, and on Windows that number can sit in a reserved TCP range (Hyper-V/WSL excluded ports), so `TestPunchTCPMappedCandidate` failed at random with "bind: ... forbidden by its access permissions". The helper now starts a fresh agent on a new port (at most 8 tries) only for that refusal; any other listen failure still fails. The product already turns the TCP path off on such a port (QUIC and relay unchanged); unchanged.
+- `P2P-AI-Distributed/CPP/runtime/tests/test_verified_model.cpp`: `read_path` is used only by the POSIX TOCTOU case, so the Windows MinGW `-Werror` build stopped on `-Wunused-function`; it is `[[maybe_unused]]` now.
+
+## 2026-12-12 - PC-RS-3 passed: shared VRAM and relay trace joining across replicas
+
+### Changed
+- PC-RS-3 ticked (19/19 on the owner's PC, mock model server, [record](../HistoryTest/runs/2026-12-12_204740Z_gateway_ecb0cbf/RUN.md)); the real-GPU part is PC-RS-3a. [gateway-replicas.md](features/gateway-replicas.md) section 3.4 notes Jaeger 2.x's `/api/v3` query paths.
+
 ## 2026-12-12 - docker-p2p smoke: unknown-model check matches the gateway; --no-pull finds Ollama 0.40 manifests (PC findings, Docker Desktop)
 
 ### Fixed
@@ -433,6 +483,14 @@ fixed here.
   counts chat-template tokens (one message = prompt + 4 + 3 + 1), a one-word request is estimated at 9 tokens and a
   cap of 5 refused it before dispatch, so `quota.first-request` and `usage.own` failed on every machine (PC run on
   main 5db63ea6). The cases still check one admitted request that overshoots (10 used, 2 left) and a 429 after it.
+## 2026-12-12 - Fix: a replica killed mid-part no longer blocks upload completion for 15 minutes
+
+### Fixed
+- Shared uploads (`GATEWAY_UPLOAD_SHARED`): a part write held one 15-minute writer lease, so after a replica died mid-part the other replicas answered 409 busy on completion for 15 minutes (PC-RS-1, completed at 903 s). The lease is now 90 s and the writing replica renews it every 30 s while the body streams; a dead writer's lease lapses within 90 s. Test `TestSharedUploadWriterLeaseRenewsAndLapsesSoon`; [run](../HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md).
+
+### Changed
+- PC-RS-1 ticked for one host (17/17, [record](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md)); the two-host NFS/SMB run is PC-RS-1a.
+- Documented: a refused POST declared larger than `GATEWAY_MAX_BODY_BYTES` is not read, so Windows clients may see a reset instead of the 413 (PC: 298/300 at 4.1 MiB; 0 resets up to 3.9 MiB).
 
 ## 2026-12-12 - ENW-10 measured: commons skills for small models
 

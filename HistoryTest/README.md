@@ -157,11 +157,22 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-13 14:42:08 | labartex-run-completion | `793c245` | pass | [ARTEX run-completion fixes: stop PostgreSQL before exit + idle-settle for static reviews](runs/2026-12-13_144208Z_labartex-run-completion_793c245/RUN.md) |
 | 2026-12-13 13:53:27 | labartex-gate-fixes | `62c5c90` | pass | [ARTEX gate fixes (grantAgentRead group bits, num_ctx, PID-1 reaper, tool allow-list, ask_operator off, file:line, --stri](runs/2026-12-13_135327Z_labartex-gate-fixes_62c5c90/RUN.md) |
 | 2026-12-13 12:25:11 | labartex-native-tools | `66cd4eb` | pass | [ARTEX offline-lab native tool-calling (opt-in, off by default)](runs/2026-12-13_122511Z_labartex-native-tools_66cd4eb/RUN.md) |
+| 2026-12-13 11:26:54 | docs | `d2eddff` | pass | [API docs coverage check + its unit tests + docs bundle check](runs/2026-12-13_112654Z_docs_d2eddff/RUN.md) |
+| 2026-12-13 11:14:30 | gateway | `2da7165` | pass | [Gateway suite after the connector scope split](runs/2026-12-13_111430Z_gateway_2da7165/RUN.md) |
+| 2026-12-13 11:13:01 | connectors-live | `87ae754` | pass | [PC live: GitHub connector sign-in, tools and disconnect](runs/2026-12-13_111301Z_connectors-live_87ae754/RUN.md) |
 | 2026-12-13 08:46:15 | labartex | `f2b96ed` | pass | [ARTEX report honesty + container-path e2e gate (cloud)](runs/2026-12-13_084615Z_labartex_f2b96ed/RUN.md) |
 | 2026-12-13 08:09:04 | labartex | `e1bf9ff` | pass | [ARTEX bridge trim/cap fix (third-e2e): keep task context](runs/2026-12-13_080904Z_labartex_e1bf9ff/RUN.md) |
 | 2026-12-13 06:55:33 | labartex | `7a1d1b5` | pass | [ARTEX second-e2e code fixes: cloud unit/vet/build + hardening](runs/2026-12-13_065533Z_labartex_7a1d1b5/RUN.md) |
 | 2026-12-13 06:13:42 | labartex | `9e44104` | pass | [labartex](runs/2026-12-13_061342Z_labartex_9e44104/RUN.md) |
+| 2026-12-12 23:46:35 | gateway | `84b8a27` | pass | [Gateway go test ./... with head-driver context-limit 400](runs/2026-12-12_234635Z_gateway_84b8a27/RUN.md) |
+| 2026-12-12 22:32:28 | decentralized-gateway | `7b95bfe` | pass | [Decentralized gateway npm test incl. advert_send (private-range allow, send errors)](runs/2026-12-12_223228Z_decentralized-gateway_7b95bfe/RUN.md) |
+| 2026-12-12 22:29:29 | gateway | `089816a` | pass | [PC-RS-1 mid-part kill rerun at 089816ac: short renewed writer lease](runs/2026-12-12_222929Z_gateway_089816a/RUN.md) |
+| 2026-12-12 22:24:04 | local-ci | `f9777bd` | pass | [PC local-ci full pass on main f9777bd9 (4/4 green: test-all, desktop, volunteer-setup-ps1, scripts)](runs/2026-12-12_222404Z_local-ci_f9777bd/RUN.md) |
+| 2026-12-12 21:39:51 | node-go | `43feb23` | pass | [reach punch TCP tests (reserved-port retry) + C++ verified-model test syntax check](runs/2026-12-12_213951Z_node-go_43feb23/RUN.md) |
+| 2026-12-12 20:47:40 | gateway | `ecb0cbf` | pass | [PC-RS-3 at ecb0cbfe: shared VRAM reservations and relay trace joining across two replicas (mock model server)](runs/2026-12-12_204740Z_gateway_ecb0cbf/RUN.md) |
+| 2026-12-12 20:43:07 | gateway | `ecb0cbf` | partial | [PC pass at ecb0cbfe: rejected POST sizes after the drain fix; PC-RS-1 shared uploads on one host](runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md) |
 | 2026-12-12 20:40:56 | scripts | `50b1e7e` | pass | [p2p.py --no-pull manifests-v2 lookup + smoke unknown-model check](runs/2026-12-12_204056Z_scripts_50b1e7e/RUN.md) |
+| 2026-12-12 20:39:57 | gateway | `af32330` | pass | [Shared uploads short renewed writer lease (PC-RS-1 finding): race run of internal/uploads + whole gateway module](runs/2026-12-12_203957Z_gateway_af32330/RUN.md) |
 | 2026-12-12 20:37:57 | labartex | `7db2e65` | pass | [labartex](runs/2026-12-12_203757Z_labartex_7db2e65/RUN.md) |
 | 2026-12-12 20:35:12 | gateway-conformance | `030b86c` | pass | [Gateway conformance (Go profile) after the capped-key case update](runs/2026-12-12_203512Z_gateway-conformance_030b86c/RUN.md) |
 | 2026-12-12 20:21:58 | labartex | `761e338` | fail | [Mode A, unchanged increment 5 image, DYNAMIC, qwen2.5-coder:7b, 300 s](runs/2026-12-12_202158Z_labartex_761e338/RUN.md) |

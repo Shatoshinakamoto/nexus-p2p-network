@@ -246,12 +246,19 @@ type Manager struct {
 	held   sharedindex.Held
 }
 
-// Shared-mode lease lengths. A part write is bounded by the HTTP server's read timeouts far
-// below writerLease; an assembly of the largest file is bounded by disk speed.
+// Shared-mode lease lengths. A part write holds a short lease that the writing replica renews
+// every writerRenewEvery while the body streams (PC-RS-1 finding, 2026-12-12): when that replica
+// dies mid-part, the other replicas see the session free again within writerLease (90 s), not
+// after the 15 minutes a single long lease used to block completion for. An assembly of the
+// largest file is bounded by disk speed and keeps one long lease.
 const (
-	writerLease   = 15 * time.Minute
+	writerLease   = 90 * time.Second
 	completeLease = 30 * time.Minute
 )
+
+// writerRenewEvery is how often a streaming part write renews its lease; a third of the lease,
+// so two missed renewals (a slow lock round) still leave it valid. A variable for tests only.
+var writerRenewEvery = 30 * time.Second
 
 var (
 	idPattern = regexp.MustCompile(`^[0-9a-f]{32}$`)
@@ -777,7 +784,17 @@ func (m *Manager) PutPart(owner, id string, n int, body io.Reader, sha string) (
 			}
 		}
 	}
+	// SECURITY: renew this write's lease while the body streams, so a live slow upload keeps
+	// the session busy on every replica (CWE-367) while a dead replica's lease lapses within
+	// writerLease (CWE-636: fail open for the session, never for the data, because Complete
+	// still verifies every part and the whole-file digest). stopRenew must run before m.mu is
+	// taken again below: the renewer itself takes m.mu.
+	stopRenew := func() {}
+	if token != "" {
+		stopRenew = m.renewWriter(id, token)
+	}
 	fail := func(e error) (*Session, error) {
+		stopRenew()
 		m.mu.Lock()
 		defer m.mu.Unlock()
 		h2, lerr := m.beginWriteLocked()
@@ -822,6 +839,7 @@ func (m *Manager) PutPart(owner, id string, n int, body io.Reader, sha string) (
 		return fail(fmt.Errorf("closing part: %w", err))
 	}
 
+	stopRenew()
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	h2, err := m.beginWriteLocked()
@@ -868,6 +886,46 @@ func (m *Manager) PutPart(owner, id string, n int, body io.Reader, sha string) (
 		return nil, err
 	}
 	return cur.clone(), nil
+}
+
+// renewWriter starts renewing the shared-mode write lease token of session id every
+// writerRenewEvery and returns the function that stops it (idempotent; it waits for a renewal in
+// progress, so the caller must not hold m.mu when calling it).
+//
+// A renewal that cannot take the shared lock or save is skipped: the lease then lapses on its
+// own, which only makes the session look free to the other replicas sooner. The finishing write
+// re-checks its token under the lock (current), so a lapsed lease never stores a part into a
+// session that was completed, aborted or swept meanwhile.
+func (m *Manager) renewWriter(id, token string) func() {
+	stop := make(chan struct{})
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		t := time.NewTicker(writerRenewEvery)
+		defer t.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-t.C:
+			}
+			m.mu.Lock()
+			if h, err := m.beginWriteLocked(); err == nil {
+				// SECURITY: only an existing lease of this write is extended; a lease removed by
+				// an abort or sweep is never brought back (CWE-367).
+				if cur, ok := m.sessions[id]; ok && cur.State == StateOpen {
+					if _, had := cur.Writers[token]; had {
+						cur.Writers[token] = m.now().Add(writerLease).Unix()
+						_ = m.saveLocked()
+					}
+				}
+				m.endWriteLocked(h)
+			}
+			m.mu.Unlock()
+		}
+	}()
+	var once sync.Once
+	return func() { once.Do(func() { close(stop); <-done }) }
 }
 
 // Complete assembles and verifies the caller's session and finalizes it.

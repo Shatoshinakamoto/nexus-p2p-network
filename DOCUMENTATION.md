@@ -9632,6 +9632,56 @@ never decides trust for a node. Limits, privacy rules and storage are in
 | `GET` | `/v1/embodied/packs/{id}/pack` | key | The verified pack, re-encoded from verified values, `?segments=skills` for a subset | |
 | `POST` | `/v1/embodied/packs/{id}/replays` | key | Replay counts `{app_version, ok, fail}`; one vote per key and app version, the latest replaces the earlier one | |
 | `GET` | `/v1/embodied/warnings` | key | App-update early warnings, `?app=`; listed only once at least k distinct keys reported (`GATEWAY_EMBODIED_WARN_K`, default 5, minimum 3) | |
+| `GET` | `/v1/embodied/consensus` | key | Consensus skills or recipes, `?kind=skills\|recipes&app=&name=`: grouped by app, app fingerprint and name over the newest pack of each distinct publisher; listed only with at least k publishers (`GATEWAY_EMBODIED_WARN_K`); per-step `agree` of `of`, `agreed`, `disputed`; never publisher keys or uploader ids (ENW-3, EMB-45) | [embodied-commons.md](docs/features/embodied-commons.md) section 12 |
+| `POST` | `/v1/embodied/gaps` | key | Gap report: `{kind: cannot_do, app, app_version, intent}` (ENW-8) or `{kind: a11y, app, app_version, controls, unlabeled, unreachable}` (ENW-7); counts and menu words only, no free text; one entry per key per row, 200 per key per day | [embodied-commons.md](docs/features/embodied-commons.md) section 10 |
+| `GET` | `/v1/embodied/gaps` | key | Bounty board, `?kind=&app=`: rows with at least k distinct reporters, most reported first, with `reporters` and medians; never reporter ids | |
+| `GET` | `/v1/embodied/federated` | key | Pack heads learned from other federation members, `?app=&publisher=` (64 hex); `from`, `from_trust` stamped by the hub and a `fetch` link when the origin gave an https source; the gateway never fetches it | `GATEWAY_EMBODIED_FEDERATION=accept\|both`; [embodied-commons.md](docs/features/embodied-commons.md) section 9 |
+
+### Remote hands, bodies and trust (EMB-43, ENW-2, ENW-5, ENW-6, ENW-9, Go gateway only)
+
+Off by default: every route answers 404 unless `GATEWAY_EMBODIED_HANDS=on`. Every route needs a key; writes count
+against the key's rate limit. The gateway is only a relay: a provider (a body owner's node) advertises a menu, a
+requester submits an Ed25519-signed scope, and the provider re-verifies and admits the scope with its own owner policy
+before it runs anything. Tasks name a commons skill, never free text. State is kept in memory only, so a gateway
+restart ends every task (fail safe). Ids: provider `hp_` + 16 hex, task `ht_` + 16 hex, node key 64 hex. Guides:
+[embodied-hands.md](docs/features/embodied-hands.md), [embodied-trust.md](docs/features/embodied-trust.md),
+[embodied-body.md](docs/features/embodied-body.md).
+
+| Method | Path | Auth | What it does | Needs / more |
+|---|---|---|---|---|
+| `POST` | `/v1/embodied/hands` | key (provider) | Advertise a body `{node_key, os, capabilities, apps, sandboxes, devices, witness?, ttl_s?}` (allow-listed words; `ttl_s` 60 to 28,800, default 2 h; 4 open providers per key); answers `hp_...` | `GATEWAY_EMBODIED_HANDS=on`; [embodied-hands.md](docs/features/embodied-hands.md) |
+| `DELETE` | `/v1/embodied/hands/{hp}` | the provider's key | Stop advertising; queued and running tasks become `stopped` | |
+| `GET` | `/v1/embodied/bodies` | key | Directory of live providers, `?capability=&app=&os=`: menus, node public keys and reputation only | |
+| `POST` | `/v1/embodied/hands/{hp}/tasks` | key (requester) | Submit `{scope: {scope, sig}, task?: {pack: pk_..., skill}}`; the gateway checks the scope's signature, node key, offered capability, app and sandbox, replay and caps; answers `ht_...` (queued) | |
+| `GET` | `/v1/embodied/hands/{hp}/tasks` | the provider's key | Long poll for the next task with its exact signed scope, `?wait_s=0..30`; also the provider's liveness signal (dropped after 90 s without a poll) | |
+| `POST` | `/v1/embodied/hands/{hp}/tasks/{ht}` | the provider's key | Final report, once: `{status: done\|refused\|failed\|stopped, receipt_digest?, steps?, error?, rehearsal?}` | |
+| `GET` | `/v1/embodied/hands/tasks/{ht}` | the requester or the provider's owner | Task status, `last_beat_ms`, `receipt_digest`, `steps`; other keys get 404 | |
+| `DELETE` | `/v1/embodied/hands/tasks/{ht}` | the requester | Cancel the task | |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/heartbeat` | the requester | Lease heartbeat (at most one a second); the provider stops when the lease runs out | |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/logged` | the requester or the provider's owner | `{sth, index, proof}`: proves the task's receipt digest is in a signed transparency log (pinned `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS`, RFC 9162 inclusion) | [embodied-trust.md](docs/features/embodied-trust.md) |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/dispute` | the requester | `{reason: not_done\|wrong_result\|damage\|other}`; once per done task, within 7 days | |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/witness` | the requester | Ask an independent witness provider `{witness: hp_..., criterion}`; one pending ask, at most 3 witnesses per task | |
+| `GET` | `/v1/embodied/hands/{hp}/witness` | the witness provider's key | Pending checks for this witness | |
+| `POST` | `/v1/embodied/hands/{hp}/witness/{ht}` | the witness provider's key | Signed verdict `{verdict: confirmed\|rejected, sig}`; the gateway verifies the Ed25519 signature with the witness node key | |
+| `GET` | `/v1/embodied/reputation/{node_key}` | key | Counts and score (Wilson lower bound of good tasks) of one node key (64 hex) | |
+| `POST` | `/v1/embodied/body/signals` | key | Send a body signal `{cert: {text, sig}, signal: {text, sig}}`: the owner-signed body cert and the sender node's signed signal are both verified (freshness, nonce, sender in the cert) before it is queued for the other nodes of that body | [embodied-body.md](docs/features/embodied-body.md) |
+| `POST` | `/v1/embodied/hands/{hp}/signals` | the provider's key | Pull queued signals for this body node `{ts, sig, owner}` (`sig` by the node key over the pull proof); the node verifies each signal again | |
+
+### Contributor accounts (PRC-B-31, Go gateway only)
+
+Off by default: every route answers 404 unless `GATEWAY_CONTRIBUTOR_ACCOUNTS=on` or `require` (needs
+`GATEWAY_ACCOUNTS_ACCEPT=on` and `GATEWAY_NODE_REQUIRE_APPROVAL=true`). The contributor routes take only an account
+sign-in token that carries the MFA-only scope `contribute`; plain API keys, even admin keys, get 403. The node
+attachment listener serves the same four contributor routes, so `p2pnode --contributor` works with the node's own
+`gateway_url`. Guide: [contributor-accounts.md](docs/features/contributor-accounts.md) section 2.1.
+
+| Method | Path | Auth | What it does | Needs / more |
+|---|---|---|---|---|
+| `POST` | `/v1/contributor/challenge` | account token with `contribute` | Single-use challenge (256 random bits, 10 minutes, bound to this account) plus `gateway_id` and the `p2pnode --contributor-proof` line to sign it; 429 when too many are open | `GATEWAY_CONTRIBUTOR_ACCOUNTS` |
+| `POST` | `/v1/contributor/nodes` | account token with `contribute` | Bind a node `{challenge, peer_id, public_key_hex, signature_hex}`; the challenge is used up first, then the key must hash to `peer_id` and the Ed25519 signature must verify; 409 when bound elsewhere or at `GATEWAY_CONTRIBUTOR_MAX_NODES` | |
+| `GET` | `/v1/contributor/nodes` | account token with `contribute` | Own nodes, credits and combined score | |
+| `GET` | `/v1/contributor/score` | account token with `contribute` | Same answer as `GET /v1/contributor/nodes` | |
+| `DELETE` | `/v1/contributor/nodes/{peer_id}` | account token with `contribute` | Unbind an own node (40 hex); 409 while it is quarantined; 404 for a node that is not yours (same answer as not bound) | |
 
 ### Administration
 
@@ -9649,6 +9699,9 @@ also limit them to listed networks. Every change is written to the audit log.
 | `DELETE` | `/v1/admin/keys/{id}` | admin or `key_issuer` | Revoke a key; answers what data the key still holds. A `key_issuer` key may revoke only the `user` keys it created; any other id answers 404 | |
 | `GET` | `/v1/admin/keys/{id}/data` | admin | What a key (also a deleted one, or `admin-root`) holds: uploads, files, artifacts, projects, memberships | [retention-and-data-deletion.md](docs/features/retention-and-data-deletion.md) |
 | `DELETE` | `/v1/admin/keys/{id}/data` | admin | Delete all of it | |
+| `GET` | `/v1/admin/accounts/feed` | admin | Revocation feed state of each pinned account home: `home`, `applied`, `last_sync`, `last_error`, plus `enabled` and `max_stale_sec`; never tokens or keys (PRC-B-39) | `GATEWAY_ACCOUNTS_ACCEPT=on`; [gateway-universal-accounts.md](docs/features/gateway-universal-accounts.md) |
+| `GET` | `/v1/admin/contributors` | admin | Every contributor account key with its bound nodes and score | `GATEWAY_CONTRIBUTOR_ACCOUNTS`; [contributor-accounts.md](docs/features/contributor-accounts.md) |
+| `DELETE` | `/v1/admin/contributors/nodes/{peer_id}` | admin | Unbind any node (40 hex), also a quarantined one; written to the log with the admin key id | `GATEWAY_CONTRIBUTOR_ACCOUNTS` |
 | `GET` | `/v1/admin/projects` | admin | Every project's metadata, `?owner=&orphaned=1&limit=&offset=` | |
 | `POST` | `/v1/admin/projects/{id}/owner` | admin | Give a project to another user key `{owner_key_id}` | |
 | `GET` | `/v1/admin/usage` | admin | Usage per key | |
@@ -9688,6 +9741,7 @@ also limit them to listed networks. Every change is written to the audit log.
 | `GET` | `/v1/admin/models/catalog` | admin | The operator's model allow-list and provisioning in progress | `MODEL_CATALOG_FILE`; [model-catalog.md](docs/features/model-catalog.md) |
 | `POST` | `/v1/admin/plans` | admin | Sign a sharded-inference plan (stages over layers) for stage workers | `PLAN_KEY_FILE`; [gateway-plan-signing.md](docs/features/gateway-plan-signing.md) |
 | `POST` | `/v1/admin/plans/auto` | admin | Build and sign a plan from the `.nxm` slices attached nodes advertise `{model_sha256, name?, ttl_s?, max_stages?}`; 409 `no_slices`, `slices_gap`, `slices_conflict`, `single_node` | `NXM_PLANS=on` + `PLAN_KEY_FILE`; [nxm-auto-plans.md](docs/features/nxm-auto-plans.md) |
+| `POST` | `/v1/admin/head-driver/plans` | admin | Approve a signed two-stage plan for the gateway-supervised head `{plan_b64, trust?}` (`public` default, `trusted` or `private`; any other field is refused); the plan is decoded canonically and its signature, gateway id and stages are checked; answers `{approved, plan_id, model, expires_at_s}` | `GATEWAY_HEAD_DRIVER=on` + `PLAN_KEY_FILE`; [gateway-head-driver.md](docs/features/gateway-head-driver.md) |
 | `GET` | `/v1/admin/plans/key` | admin | The plan-signing public key and trust line for stage-worker trust files | `PLAN_KEY_FILE` |
 | `GET` | `/v1/admin/federation` | admin | This gateway's federation member state and counters | `FEDERATION`; [federation-member.md](docs/features/federation-member.md) |
 | `POST` | `/v1/admin/federation/leave` | admin | Leave the federation now and stay out after restarts | `FEDERATION` |
@@ -9948,6 +10002,17 @@ A deterministic Ollama stand-in for Compose tests: no model download, no GPU. Ne
 | `POST` | `/api/chat` · `/api/generate` | Answer "hi there"; a prompt with `[mock-slow-stream]` streams slowly for cancellation tests |
 | `GET` | `/mock/stats` | Counters the smoke tests read (slow streams, generations per model) |
 
+### Gateway routes that node tools call
+
+Two node-side tools call gateway routes on their own. They serve nothing: each is a client of the gateway, listed here
+so every route literal in the node source is accounted for. The routes themselves are documented on
+[gateway.md](docs/api/gateway.md).
+
+| Tool | Calls | Why | Secrets |
+|---|---|---|---|
+| `p2pnode --contributor` (`P2P-AI-Nodes/Go/internal/node/contributor_bind.go`) | `POST /v1/contributor/challenge`, `POST /v1/contributor/nodes`, `GET /v1/contributor/score`, `DELETE /v1/contributor/nodes/{peer_id}` | Bind or unbind this node's existing key to a contributor account and print the combined score ([contributor-accounts.md](docs/features/contributor-accounts.md) section 4.1). Signs the challenge with the node's own identity key, which never leaves the machine | The 5-minute account token with scope `contribute`; never printed |
+| `p2phands serve` and `p2phands request` (`P2P-AI-Nodes/Go/cmd/p2phands/main.go`; the provider side goes through the `P2P-AI-Nodes/Go/embodiedhands` package) | Provider: `POST /v1/embodied/hands`, `DELETE /v1/embodied/hands/{hp}`, `GET /v1/embodied/hands/{hp}/tasks`, `POST /v1/embodied/hands/{hp}/tasks/{ht}`, `GET /v1/embodied/hands/tasks/{ht}`, and when enabled `GET /v1/embodied/hands/{hp}/witness`, `POST /v1/embodied/hands/{hp}/witness/{ht}`, `POST /v1/embodied/body/signals`, `POST /v1/embodied/hands/{hp}/signals`. Requester: `POST /v1/embodied/hands/{hp}/tasks`, `GET /v1/embodied/hands/tasks/{ht}`, `POST /v1/embodied/hands/tasks/{ht}/heartbeat` | Provider and requester sides of remote hands ([p2phands.md](docs/commands/p2phands.md), [embodied-hands.md](docs/features/embodied-hands.md)) | Gateway key from `P2P_HANDS_KEY_FILE` (mode 0600); https only unless `--allow-http` (**INSECURE — DEV ONLY**) |
+
 ### Test evidence
 
 * Node suites per language (`scripts/test-all.sh`), the sandbox session e2e ([sandbox-session-e2e.md](docs/commands/sandbox-session-e2e.md)),
@@ -10078,6 +10143,7 @@ The member calls the hub, the same way a node calls a gateway.
 | `POST` | `/v1/member/heartbeat` | member session | Send capacity; the answer carries signed `fed_infer` and `fed_cancel` commands |
 | `POST` | `/v1/member/command_result` | member session | Results and streamed output of a federated request |
 | `POST` | `/v1/member/experience` | member session | Share experience records with the hub (`GATEWAY_FEDERATION_HUB_EXPERIENCE`) |
+| `POST` | `/v1/member/embodied` | member session, approved member | Share embodied pack heads `{accept, heads[]}` (at most 32 heads, 16 KiB each, one call per minute); the hub verifies each head, stamps `from` and `from_trust` from its member file and relays them as a signed `fed_embodied_heads` command to accepting members, storing nothing; 403 `embodied_relay_off` unless `GATEWAY_EMBODIED_FEDERATION_HUB=on` ([embodied-commons.md](docs/features/embodied-commons.md) section 9, ENW-1) |
 | `POST` | `/v1/member/boards` | member session, approved member at trust `trusted` | Exchange shared task boards `{boards: [{name, digest, envelope?}]}` (at most 8 per call, one call per 5 s); each envelope is Ed25519-signed; the hub answers with its merged boards (`GATEWAY_FABRIC_BOARDS=shared` on both sides, [sync-fabric.md](docs/features/sync-fabric.md)) |
 | `POST` | `/v1/member/coord` | member session, approved member at trust `trusted` | One coordinator-queue operation for one of the member's keys `{op: list\|join\|view\|wait\|renew\|release, key_id, resource?, ticket?, units?, note?, timeout_s?}`; only resources created with `"shared": true`, acting only in the member's `fm:<member>:` namespace; 403 `coord_off` unless `GATEWAY_COORD_QUEUES_FEDERATION=on` ([coordinator-queues.md](docs/features/coordinator-queues.md), CWF-17) |
 | `POST` | `/v1/member/leave` | member session | Leave the federation |
@@ -18405,6 +18471,7 @@ Add the discovery settings to advertise:
 | `DGW_DISCOVERY_REGION`, `_TERMS_URL`, `_CONTACT` | empty | Optional labels shown to nodes. |
 | `DGW_DISCOVERY_ENROLLMENT` | `closed` | Only `closed` (token enrollment) in this gateway. |
 | `DGW_DISCOVERY_INTERVAL_SEC` | `600` | 60-1800. |
+| `DGW_DISCOVERY_PRIVATE_ALLOW` | empty | **INSECURE — DEV ONLY** (test stacks). Comma list of at most 8 private IPs/CIDRs (IPv4 /16 or narrower, IPv6 /48 or narrower) that the advertisement POST may connect to when a directory name resolves there. Only the advert POST uses it: peer reads, probes and advert verification still refuse private addresses, and loopback is refused even when listed. Empty = every private address refused (production). Added 2026-12-12 for docker-hub-site, whose directory has a private Compose address. |
 
 ### 5. Dependencies
 `p2p-gateway` and `p2p-decentralized-protocol` (this repository, `file:` links); dev: `typescript`, `@types/node` as in the other TypeScript packages. `npm audit`: 0 vulnerabilities on 2026-11-09.
@@ -18421,6 +18488,7 @@ Add the discovery settings to advertise:
 - `configuration error: DGW_...`: the named setting is missing or invalid.
 - `discovery key file must not be readable by group or others`: `chmod 600` the file.
 - Probe answers 404: discovery is off.
+- Directory never lists this gateway: read `last_error` per directory in `GET /v1/admin/decentralized` or the log line `discovery: advertisement to "..." failed: <reason>`. `address_not_allowed` = the directory resolves to a private address, which production refuses; a test stack sets `DGW_DISCOVERY_PRIVATE_ALLOW` to its own subnet. `tls_untrusted_certificate` / `tls_name_mismatch` = the directory's certificate is not trusted for that name. `http_<status>` = the directory refused the advert.
 
 ### Federation member (TypeScript)
 
@@ -21670,6 +21738,7 @@ None added: Go standard library only.
 - Hubs behind NAT as extra upstreams (section 2.10): `HistoryTest/runs/2026-12-07_095909Z_node-go_347a3a9` (Go node and p2pegress: gofmt, vet, all tests pass), `HistoryTest/runs/2026-12-07_100004Z_volunteer_347a3a9` (setup upstreams 10/10 incl. `test_nat_upstreams`, options, API docs), `HistoryTest/runs/2026-12-07_100021Z_volunteer_347a3a9` (all 12 volunteer setup suites pass).
 - Swarm places (section 2.11): `HistoryTest/runs/2026-12-07_111820Z_gateway_64f7e89` (Go gateway gofmt, vet and all packages pass); with the E10 grant gate after main (PR 701) was merged in: `HistoryTest/runs/2026-12-07_112340Z_gateway_ad33bc2` (gofmt, vet and all packages pass)
 - Head-only option (section 2.11, `GATEWAY_ORCH_SWARM_COUNT=head`): `HistoryTest/runs/2026-12-07_121312Z_gateway_d5de86c` (gateway, pass; `2026-12-07_120818Z_gateway_ccde12a` failed only on the missing admin settings schema entry, fixed), `HistoryTest/runs/2026-12-07_121140Z_node-go_ccde12a` (Go node, pass), `HistoryTest/runs/2026-12-07_121550Z_volunteer_d5de86c` (12 setup suites + API docs pass; bundle list stale from main) and `HistoryTest/runs/2026-12-07_121634Z_volunteer_b29571b` (bundle check pass); NEXUS side nexus-engine `HistoryTest/runs/2026-12-07_115929Z_runtime-swarm-grants_1162f0c`; after main (PRs 705, 706) was merged in: `HistoryTest/runs/2026-12-07_121655Z_gateway_4d84a3a` (gateway + bundle check, pass).
+- Full PC pass after all ADR-039 work and the Windows test fixes on main (PRs 721, 727, 730, 731): `HistoryTest/runs/2026-12-12_222404Z_local-ci_f9777bd` (main f9777bd9, 4/4 pass: test-all, desktop, volunteer setup.ps1, scripts). Installed Codex CLI opt-in: `HistoryTest/runs/2026-12-12_125014Z_codexbox-linux_0aac111`, `HistoryTest/runs/2026-12-12_125015Z_codexbox-linux_0aac111` (e2e 7/7, codex-cli 0.177.3), `HistoryTest/runs/2026-12-12_125028Z_node-go_0aac111`.
 
 
 <!-- source: docs/features/discovery-advertise.md -->
@@ -26569,13 +26638,14 @@ Go standard library only; no CVE lookup applies. The child is the repo's own `p2
 - Streaming, tools, attachments are refused with 400 `unsupported_for_distributed`. One request at a time.
 - The pool is in memory; a gateway restart needs plans approved again.
 - A plan consumed when the restart cap refuses the request is lost (fail closed).
-- Not run with a real model or two machines: see PRC-C-11b (PC) in the roadmap.
+- Run with a real model on ONE host (two containers, CPU) on 2026-12-12, 19/19 (PRC-C-11b, run `2026-12-12_225256Z_head-driver_089816a` in the PC pass archive). A two-machine run is still open (PRC-A-07, PRC-E-15).
+- The context window is the head's `--n-ctx` (default 512). A request whose prompt plus `max_tokens` does not fit gets 400 `context_length_exceeded` naming that number (read from `GATEWAY_HEAD_DRIVER_ARGS`); raise `--n-ctx` on the head AND the tail worker together.
 
 ### 7. Troubleshooting
-`head_driver_crashed`: run the argv by hand and read the head's stderr (discarded by the gateway). `plan_unsigned`: the plan was signed by another key or altered. `plan_expired`: sign a new one (ttl up to 3600 s). `plan_trust_mismatch`: re-approve a plan placed at the needed level. Start refused: check ALLOW, file mode and that `GATEWAY_PLAN_KEY_FILE` is set.
+`context_length_exceeded`: shorten the prompt, lower `max_tokens`, or raise `--n-ctx` on both stages. `head_driver_error`: the head refused for another reason; the gateway log line `head driver refused a request` has the head's detail. `head_driver_crashed`: run the argv by hand and read the head's stderr (discarded by the gateway). `plan_unsigned`: the plan was signed by another key or altered. `plan_expired`: sign a new one (ttl up to 3600 s). `plan_trust_mismatch`: re-approve a plan placed at the needed level. Start refused: check ALLOW, file mode and that `GATEWAY_PLAN_KEY_FILE` is set.
 
 ### 8. Test evidence
-`go test ./internal/gateway -run 'TestHeadDriver|TestHeadHelper'` (fake head-driver helper process; see roadmap B page). HistoryTest run: not archived by this change (recorder not run).
+`go test ./internal/gateway -run 'TestHeadDriver|TestHeadHelper'` (fake head-driver helper process; see roadmap B page). HistoryTest run: not archived by this change (recorder not run). PC real-model run: `2026-12-12_225256Z_head-driver_089816a` (19/19). Context-limit answer: `TestHeadDriverContextFullIs400`.
 
 
 <!-- source: docs/features/gateway-metrics.md -->
@@ -27060,7 +27130,7 @@ nodes).
 With the switch on, a relayed job's forward request carries the caller's W3C `traceparent` (its `node.attempt`
 span) inside the HMAC. The home replica starts a `relay.serve` SERVER span as its child and records `node.ack_wait`,
 `node.generate` and the `backend.*` spans under it, so one trace shows the whole path. The caller's sampling decision
-is kept. Client `traceparent` headers never reach this path. See [request-tracing.md](docs/features/request-tracing.md).
+is kept. Client `traceparent` headers never reach this path. See [request-tracing.md](docs/features/request-tracing.md). Checked live on the PC (PC-RS-3, [record](HistoryTest/runs/2026-12-12_204740Z_gateway_ecb0cbf/RUN.md)): one trace per relayed job in Jaeger 2.23.0, no orphan spans, no prompt or key in any span. Jaeger 2.x answers 404 on the old `/api/services`; query `/api/v3/services` and `/api/v3/traces` instead.
 
 #### 3.5 Option C step 2 as built: failover (2026-12-12, `GATEWAY_NODE_SESSIONS=failover`, PRC-B-01a)
 
@@ -40551,6 +40621,83 @@ gateway→node→lab e2e with its canaries. Nothing in that list is claimed work
 Until then the `artex` engine is **not claimed fully verified** and stays off by default
 (`GATEWAY_OFFLINE_LAB_ENGINES` / the runner image must opt it in).
 
+#### 8.3.4 Native tool-calling for agent engines (opt-in, off by default)
+
+The lab inference broker (`internal/node/lab_broker*.go`) was built deliberately **chat-only**: it read
+`message.content` from the model and dropped any `message.tool_calls`. That is the right default for the native
+tree-scanner engine, which only needs chat triage. But a tool-calling agent model (e.g. gpt-oss:20b) returns its
+plan as `tool_calls` with empty `content`, so ARTEX received empty answers through the bridge — the real cause of
+the earlier zero-finding agent runs, a broker limitation rather than a hard model limit.
+
+*Native tool-calling* carries model tool declarations and tool calls through the broker and the in-container
+`labartex` OpenAI bridge, so an agent engine gets the function-call channel it drives through. The widening is
+narrow and gated:
+
+- **Off by default, enabled in two places.** The node/broker reads `lab_infer_tools` (from
+  `P2P_NODE_LAB_INFER_TOOLS`, which the entrypoint rejects without a lab inference socket); the runner reads
+  `P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS` (rejected on an image that does not carry the `artex` engine). Both come
+  from the single compose var `P2P_LAB_ARTEX_NATIVE_TOOLS` (default `0`). The flag is a runner/node capability,
+  **never a lab job field**, so a caller cannot request it; it is surfaced in the lab `info` advert as
+  `artex_native_tools` and carried in the runner-signed attestation, so the gateway records whether a given lab
+  ran with native tools on.
+- **The broker never executes a tool.** It relays the model's structured tool-call output between ARTEX and
+  Ollama as opaque JSON; no tool is parsed, dispatched or run by the broker or the bridge. ARTEX itself runs its
+  agent tools inside the sealed, no-network container exactly as before.
+- **Bounded (CWE-400/CWE-20).** ≤64 tool declarations, ≤128 KiB of tool JSON, ≤32 tool calls per reply, tool
+  names ≤128 bytes; over-long conversations are trimmed (leading system + first task turn kept, recent tail
+  kept) rather than rejected, so a long agent run does not stall. When native tools are off, the broker's strict
+  two-key message guard is unchanged and a `tools` field is an `unknown_field` error.
+- **Graceful fallback.** If native tools are on but the broker refuses the `tools` field (HTTP 400), the bridge
+  falls back to the existing prompted tool-call path, so a mismatch degrades rather than fails.
+
+This widens a deliberate safety guard, so it is logged as an accepted, reviewed change (SECURITY-LOG 2026-12-13
+"native tool-calling on the chat-only inference broker"; NIST CM-7, CM-3).
+
+**PC run (2026-12-13, gpt-oss:20b).** A fair run on the owner's PC proved the point: with native tool-calling on,
+gpt-oss:20b drove ARTEX to all three planted flaws (5 findings, `complete`) in the sealed container, 62 of 85 broker
+calls carrying native tool calls. The model was never the limit. The run also surfaced six issues the branch did not
+yet fix, all now addressed (SECURITY-LOG 2026-12-13 "ARTEX engine: gate fixes from the gpt-oss:20b PC run"):
+group-not-just-other read bits for the dropped agents; a larger model context window for ARTEX's ~48-tool prompt
+(`lab_infer_num_ctx`, auto-32768 on this path); a PID-1 process sweep so a worker's background helper cannot hold the
+job pipe and skew the exit code; a native tool-name allow-list; disabling `ask_operator` in the unattended lab; and
+`file:line` finding locations. The confirming clean run of the **unmodified** branch (gpt-oss:20b, with the e2e's new
+`--strip-comments` so the fixture's planted-flaw comments do not give the answer away) is the remaining PC step; until
+that HistoryTest evidence exists the engine is not claimed verified and `artex` stays off by default.
+
+**PC run 2 (2026-12-13, unmodified branch).** With the fixture's hint comments stripped and no local patches,
+gpt-oss:20b again found all three planted flaws (no false positives), ARTEX passing its isolation self-test with no
+manual chmod. The run still ended `partial` with a spurious exit −1, from two issues now fixed: (a) `pg_ctl start`
+daemonizes PostgreSQL, which outlived the driver and held the job's output pipe, so the driver now stops PostgreSQL
+before exit (the PID-1 reaper does not catch it — PID 1 in the lab is the runner, not the driver); and (b) ARTEX will
+not close its goal for a source-only review (its acceptance wants recorded network traffic, which an offline review
+has none of), so `WaitForTask` now **settles** when the task stops advancing for an idle grace
+(`P2P_LAB_ARTEX_IDLE_GRACE_S`, default 300s) and the driver treats a settle with findings as a complete static review
+(with none, incomplete — fail-closed).
+
+**PC run 3 (2026-12-13, idle-settle regression).** The confirming run exposed that the idle-settle just described was
+keyed on ARTEX's *status text*, which stays `running` the whole time its agents work — so the 300s grace behaved as a
+fixed cut-off: the scan was stopped mid-run with only 1 of 3 flaws recorded and then wrongly reported `complete`. The
+fix makes the idle timer measure **real work**: the in-lab bridge exposes a monotonic model-call activity count and a
+busy flag (`Bridge.Activity`), and `WaitForTask` resets its grace on any new model-call activity and never settles
+while a call is in flight or queued. Idle-settle now runs only when this activity probe is wired; otherwise the driver
+runs to the wall budget rather than trusting elapsed time (CWE-754). A settle therefore means no worker is running or
+waiting — so a settle with findings is legitimately complete. The idle grace is now configurable end-to-end
+(`P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S` → compose), a runner-only knob (not attested).
+
+**PC run 4 (2026-12-13, activity-based idle confirmed; grace tuned).** On the unmodified branch the activity-based
+idle timer worked as intended: ARTEX was **not** cut off (agents worked ~25 min; the last model call was ~46 s before
+the wall budget), and all three planted flaws (command injection, SQL injection, hard-coded key) landed in both
+`report.md` and the SARIF file with no false positives, Postgres stopped cleanly, exit 0. The run still ended
+`partial` only because the 300 s idle grace would have settled it ~46 s *after* the budget. Two follow-ups: (a) the
+default idle grace is now **mode-aware** — 120 s for a static review (its real inter-call gap is ≤~32 s, so 120 s has
+ample margin and settles well inside the budget to reach `complete`) and 300 s for dynamic; still overridable by env.
+(b) The converter now fills the CWE column from a conservative vulnerability-class **name → id** map when the model
+named the class without a `CWE-nnn` id (gpt-oss:20b did this), never guessing an id for an unlisted name. A static
+review that stays busy right up to the wall budget still ends `partial` with all findings exported (a correct,
+non-failing outcome); reaching `complete` depends on the scan going quiet before the budget, which the 120 s grace
+makes reliable for a normal static run. A confirming PC run of the unmodified branch with these two changes is the
+last step before PR 720 leaves draft.
+
 #### 8.4 Model privacy
 
 The target's code and responses reach the model node through the broker or the agent loop. On a private network that
@@ -50372,9 +50519,13 @@ sequenceDiagram
 ```
 
 Reads check the version (one small Redis read) and reload only when another replica changed the index. A part write
-records a writer lease in the session (15 min) and a completion records a completion lease (30 min), so another
-replica treats the session as busy (no abort, purge, sweep or second completion) until the work ends or the lease
-expires (a replica died mid-write). Start-up orphan cleanup runs under the lock and leaves another replica's assembly
+records a writer lease in the session (90 s, renewed every 30 s while the body streams) and a completion records a
+completion lease (30 min), so another replica treats the session as busy (no abort, purge, sweep or second completion)
+until the work ends or the lease expires (a replica died mid-write). Until 2026-12-12 the writer lease was a single
+15-minute lease, so a replica killed mid-part blocked completion on the others for 15 minutes (PC-RS-1, completed at
+903 s); now a dead writer frees the session within 90 s. A renewal only extends a lease that still exists, and the
+finishing write re-checks its lease under the lock, so a lapsed lease never stores a part into a completed or aborted
+session. Test: `TestSharedUploadWriterLeaseRenewsAndLapsesSoon`. Start-up orphan cleanup runs under the lock and leaves another replica's assembly
 file and part temp files alone.
 
 **How it is secure.**
@@ -50416,8 +50567,11 @@ A replica refusing to start with `shared upload storage`: it could not take the 
 sessions busy and expire, completion lease keeps the assembly file, fail closed, lost lock never replaces the index)
 and `internal/gateway/shared_files_test.go` (two replicas: upload parts alternating, complete on one, download and
 delete on the other, owner checks, concurrent uploads on both lose nothing, Redis lock renew/lost/release, config):
-[run](HistoryTest/runs/2026-12-12_132714Z_gateway_3ec0670/RUN.md) (81 passed, race detector), [whole module](HistoryTest/runs/2026-12-12_132751Z_gateway_3ec0670/RUN.md). A run on a real
-shared NFS volume with two hosts is PC-RS-1 on the PC list.
+[run](HistoryTest/runs/2026-12-12_132714Z_gateway_3ec0670/RUN.md) (81 passed, race detector), [whole module](HistoryTest/runs/2026-12-12_132751Z_gateway_3ec0670/RUN.md). Writer lease renewal:
+[run](HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md). PC-RS-1 on the owner's PC (one host, two
+containers, Docker volume, Redis 7.4 over TLS + ACL): 17/17,
+[record](HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md). A run on a real shared NFS/SMB volume with
+two hosts is PC-RS-1a on the PC list.
 
 
 <!-- source: docs/features/volunteer-all-in-one.md -->
@@ -56976,7 +57130,8 @@ talks to the gateway's loopback listener. TEST ONLY; not shipped.
 
 ```text
 python3 -I scripts/offline_lab_artex_e2e.py --gateway <url> --admin-key <key> \
-    [--mode static|dynamic] [--wall-s <seconds>] [--max-findings <n>] [--out <folder>] [--require-finding]
+    [--mode static|dynamic] [--wall-s <seconds>] [--max-findings <n>] [--ca-cert <pem>] \
+    [--out <folder>] [--require-finding] [--allow-incomplete] [--gate findings|container-path] [--strip-comments]
 ```
 
 The script assumes the stack is already up (a gateway with `GATEWAY_OFFLINE_LAB=on` and `GATEWAY_EXEC=admin`, and a
@@ -56992,8 +57147,12 @@ profiles `offline-lab` + `offline-lab-artex`). Bring the stack up first, then ru
 | `--mode` | `static`/`dynamic` | `static` | Informational; the **runner** sets the real mode via `P2P_SANDBOX_LAB_ARTEX_MODE`. `static` reviews the uploaded source and needs no target-run command | `dynamic` runs the target app inside the seal |
 | `--wall-s` | seconds | `600` | Lab wall-clock budget; the HTTP call waits this long plus a margin | Bounded run (CWE-400) |
 | `--max-findings` | integer | `50` | Cap on findings kept | CWE-770 |
+| `--ca-cert` | PEM file | `$GATEWAY_CA_CERT` or off | CA bundle to verify the gateway's https certificate (self-signed loopback stack) | Verification stays **on**; this adds a trusted CA, it never disables checking |
 | `--out` | folder | off | Writes `report.zip` + `response.json` there (for a HistoryTest run folder) | Only written after the key-leak check passes |
+| `--strip-comments` | none | off | Upload a comment- and docstring-free copy of the fixture so the run shows what ARTEX finds without the planted-flaw names in the prose | Edits the uploaded **copy** only (the on-disk fixture, which documents each flaw per CLAUDE.md, is unchanged); parses with `ast` and fails closed on a syntax error, so it can never silently upload the commented original |
 | `--require-finding` | none | off | Also fail unless ARTEX recorded ≥ 1 finding | Model-dependent — a small local model can report nothing (see the feature page limitations); leave off for a path-only check |
+| `--allow-incomplete` | none | off | Accept a **partial** run (ARTEX hit the budget but **did record ≥1 finding**) as a pass | A partial with **0 findings assessed nothing** and still FAILS even with this on; a run where ARTEX never started also still FAILS (fail-closed, CWE-754) |
+| `--gate` | `findings`/`container-path` | `findings` | `findings`: require a complete run (or a partial with ≥1 finding + `--allow-incomplete`). `container-path`: pass once ARTEX **started** and a signed report returned over the full path, **regardless of finding count** | `container-path` verifies the gateway→node→lab container slice only — the security-critical envelope — and is for merging ARTEX experimental/off by default; it does **not** claim the model found anything. `not_started` still FAILS under both |
 
 ### What it does
 
@@ -57005,10 +57164,19 @@ profiles `offline-lab` + `offline-lab-artex`). Bring the stack up first, then ru
    attestation is the canary proof).
 4. Downloads the report artifact and confirms it contains `findings.json`, `findings.sarif` and `report.md`; records
    the engine label, finding count, the `incomplete` flag and the SARIF `executionSuccessful`.
+5. **Classifies the run honestly** (CLAUDE.md: never a false pass). A signed, well-formed report is **not** enough —
+   the driver writes the three files even when it fails (fail-closed), so the script reads the report's `model_note`
+   and the lab `status`:
+   - **complete** — ARTEX finished and the target was assessed → PASS.
+   - **partial** — ARTEX ran out of the budget. Only a pass if it **recorded ≥1 finding** (so it really did assess
+     the target) **and** `--allow-incomplete` is set; a partial with **0 findings** assessed nothing and FAILS.
+   - **not_started** — ARTEX never started / assessed nothing (server would not come up, login failed, workspace
+     unreadable), or the lab `status` was `failed` → **always FAIL**, even though the archive looks complete.
 
 ### Exit codes
 
-`0` the full container path verified · `1` a check failed · `2` setup/usage error (missing key or fixture).
+`0` the path verified (complete, or partial with `--allow-incomplete`) · `1` a check failed (incl. `not_started` or a
+`failed` lab status) · `2` setup/usage error (missing key or fixture).
 
 ### Example
 
@@ -60251,13 +60419,15 @@ the environment the lab runner sets.
 | `P2P_LAB_ARTEX_MODE` | `dynamic` \| `static` | `dynamic` | `dynamic` runs the person's app on loopback and lets ARTEX exercise it; `static` is source review only, no running app. | Validated allow-list; any other value is rejected |
 | `P2P_LAB_INFER_SOCKET` | absolute path, ≤ 100 bytes | — (required) | The node's chat-only model-broker Unix socket. ARTEX needs a model, so this is required. | The only path to a model; chat text only, no network (CWE-918) |
 | `P2P_LAB_INFER_MODEL` | model label | `p2p-lab-broker` | Model name reported to ARTEX via the bridge. | Cosmetic; the broker chooses the real model |
+| `P2P_LAB_ARTEX_NATIVE_TOOLS` | `1` \| `0` | `0` (off) | Carries model tool declarations and tool calls through the broker/bridge so a tool-calling agent model can drive ARTEX with function calls. The runner sets it from `P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS`. | Opt-in widening of the chat-only broker (NIST CM-7); the broker **never executes a tool**, only relays the model's structured output; payload bounded (≤64 tool decls, ≤128 KiB JSON, ≤32 calls/reply, CWE-400) |
 | `P2P_LAB_OUT` | absolute path | `/work/out` | Folder the report is written to. | Written as data (mode 0700), never rendered |
 | `P2P_LAB_TARGET` | short label | `your own code` | Target name/path, used in the task description and report. | Escaped in the report (CWE-79) |
 | `P2P_LAB_TARGET_PATH` | absolute path | `/work/target` | Where the target's OWN source sits in the container; named in the task goal so ARTEX reads it there (static review). | Fixed runner path, never caller-supplied |
 | `P2P_LAB_TARGET_URL` | loopback URL | `http://127.0.0.1:8080` | `dynamic` mode: where the person's app listens. | Must be loopback; scope is pinned to `127.0.0.1` regardless |
 | `P2P_LAB_TARGET_CMD` | shell command | empty | `dynamic` mode: optional command to start the app inside the lab. | Executes the person's **own** code; only safe because the container has no egress + canaries (design §8.3) |
 | `P2P_LAB_MAX_FINDINGS` | integer 1–10000 | 2000 | Cap on findings kept. | Bounds memory/output (CWE-400, CWE-770) |
-| `P2P_LAB_MAX_WALL_S` | integer 1–86400 | 1800 | Wall-clock budget for the whole run. | Hard deadline; cancels ARTEX and returns partial findings (CWE-400) |
+| `P2P_LAB_ARTEX_IDLE_GRACE_S` | integer 0–86400 | 120 (static) / 300 (dynamic) | If ARTEX stops doing **real work** for this long before the budget, the driver finishes and exports rather than idling to the deadline. "Real work" is measured from the in-lab bridge's model-call activity, **not** ARTEX's status text (which stays `running` while agents work): the grace resets on any new model call and never fires while a call is in flight or queued, so a busy scan is never cut short. A static source review cannot close ARTEX's goal (no network traffic to attach), so without this it idles until `P2P_LAB_MAX_WALL_S`. `0` disables it. The runner sets it from `P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S` (compose `${P2P_LAB_ARTEX_IDLE_GRACE_S:-0}`). | Idle-settle runs only with the activity probe wired; otherwise the driver runs to the budget (CWE-754: elapsed time alone is not idleness). A settle means no worker is running/waiting, so a settle **with** findings is a complete static review and one with none stays incomplete (fail-closed, CWE-754); bounded by the wall budget regardless (CWE-400) |
+| `P2P_LAB_MAX_WALL_S` | integer 1–86400 | 1800 | The driver's own task budget. In the deployed stack the **gateway sets this to a margin (60s, capped at half) UNDER the runner's hard `wall_s` kill**, so the driver can export its report before the runner kills the job; the 1800 default applies only to a bare local run. | Hard deadline; cancels ARTEX and returns partial findings (CWE-400). A finished report is lost if this is ≥ the runner's kill, which is why the gateway subtracts a margin |
 | `P2P_LAB_ARTEX_BIN` | absolute path | `/usr/local/bin/artex` | Path to the ARTEX binary in the image. | Fixed by the image |
 | `P2P_LAB_ARTEX_ALLOW_UNISOLATED` | `1` to enable | unset (off) | **Mode B — DEVELOPER LOCAL TEST ONLY.** Sets ARTEX's `ARTEX_ALLOW_UNISOLATED=1` so ARTEX skips its own root-based agent isolation. | **SECURITY-WARNING:** dev-only; ARTEX's in-process agents can then read ARTEX's keys/DB inside the container. Never set by a lab job or the shipped public build; the sealed no-network container is the sole backstop. Default A keeps ARTEX's isolation |
 
@@ -66159,6 +66329,7 @@ A test-only Compose overlay that adds the **Federation Hub site** (the decentral
 | `site.environment.DGW_DISCOVERY_ADVERTISE`, `DGW_DISCOVERY_DIRECTORIES` | `on`, `https://directory:8787` | yes | The site signs an advertisement and publishes it to the stack's directory. |
 | `site.environment.DGW_DISCOVERY_KEY_FILE` | `/data/discovery.key` | yes | The discovery signing key, created owner-only on first start on `site_data`, apart from every other key. |
 | `site.environment.DGW_DISCOVERY_PUBLIC_URL`, `DGW_DISCOVERY_INTERVAL_SEC` | `https://site:8080`, `60` | yes | The endpoints the advertisement names, and how often it is published (the minimum). |
+| `site.environment.DGW_DISCOVERY_PRIVATE_ALLOW` | `172.29.71.0/24` | test only | **INSECURE — DEV ONLY.** Lets the advert POST reach the stack's own directory, whose address is private; without it the gateway refuses the connection (CWE-918) and the directory never lists the site (PC run 2026-12-12). Must match the network's subnet. A real deployment leaves it unset. |
 | `site.environment.NODE_EXTRA_CA_CERTS` | `/fedca/ca.pem` | test only | Node adds the run's CA to its trusted roots so TLS to the directory stays verified (CWE-295). A real directory has a public certificate; leave it out there. |
 | `site.depends_on` | `directory: service_healthy` | yes | The first advertisement goes out once the directory answers. |
 | `site.mem_limit`, `memswap_limit`, `cpus`, `pids_limit` | `512m`, `512m`, `2`, `256` | yes | Resource limits (CWE-400). |
@@ -69133,6 +69304,9 @@ a developer who needs it sets `P2P_LAB_ARTEX_ALLOW_UNISOLATED=1` on the runner b
 | `P2P_LAB_IMAGE_DIGEST` | digest | empty | `sha256:` and 64 hex | no | the digest the runner reports | lets the gateway check the tool claims (CWE-345) |
 | `P2P_LAB_ENGINES` | list | `native` | `native`, `artex` (comma list) | no | engines this runner may use; the gateway's own allow-list caps it | ARTEX opt-in, arm's-length |
 | `P2P_LAB_ARTEX_MODE` | enum | `dynamic` | `dynamic`, `static` | no | run mode for the `artex` engine (rejected unless `artex` is in `P2P_LAB_ENGINES`); `dynamic` runs ARTEX + your app on loopback, `static` reviews source only | mode is attested, never chosen by a job; both run only inside the no-egress envelope (ADR-063 §8.3.2) |
+| `P2P_LAB_ARTEX_NATIVE_TOOLS` | enum | `0` | `0`, `1` | no | carries model tool-calls through the broker/bridge so a tool-calling agent model can drive the `artex` engine; wired to both the runner (`P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS`) and the node broker (`P2P_NODE_LAB_INFER_TOOLS`) | off by default (NIST CM-7); rejected on a non-artex image or without a broker socket; the broker never executes a tool, only relays structured output; bounded (CWE-400); the native path drops any tool call naming a tool ARTEX did not offer (CWE-20); attested as `artex_native_tools` (ADR-063 §8.3.4) |
+| `P2P_LAB_ARTEX_IDLE_GRACE_S` | integer | `0` (driver default: 120s static / 300s dynamic) | `0`–`86400` | no | how long a static `artex` review may go with **no model-call activity** before the driver exports what was found and stops, instead of running to the wall budget; wired to the runner as `P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S` | runner-only operational knob, never a job field, not attested; the grace is measured from bridge model-call activity (resets on each call, never fires mid-call), so raising it only lets a quiet run wait longer; the wall budget bounds the run regardless (CWE-400); rejected on a non-artex image |
+| `P2P_LAB_INFER_NUM_CTX` | int | empty | `0` (default) or `2048`–`262144` | no | model context window the broker asks for; empty leaves the model/profile default, except the broker still asks for 32768 on the ARTEX native-tools path (its ~16k-token tool prompt truncates on a small context) | bounded so a typo cannot request an enormous KV cache (CWE-20/CWE-400); a host Ollama behind `ollama-guard` with a forced `GUARD_NUM_CTX`/`P2P_HOST_OLLAMA_NUM_CTX` overrides it downward, so raise that for an ARTEX lab |
 | `P2P_LAB_INFER_MODEL` | model tag | first of `P2P_NODE_MODELS` | one model tag, no comma, no `//` | no | the model the broker answers with | a single local model only (CWE-20) |
 | `P2P_LAB_INFER_SOCKET` | path | `/run/p2p-lab-infer/infer.sock` | absolute path ≤ 100 bytes | no | the broker socket (runner connects, node serves); empty disables model triage | chat only (CWE-918) |
 | `P2P_LAB_CANARY_PORTS` | list | `11434,8080,8000,7400,3000` | comma list of ports 1–65535 | no | host-loopback ports the egress canaries must find closed | fails the job if any is reachable (NIST SI-6) |
@@ -90783,8 +90957,8 @@ credential. No code was built in this pass and no tests were run; nothing here i
 - [ ] PRC-A-12 (PC) Two-host LAN/WAN TLS stages 2-3 (also covers the TLS verification row).
 - [ ] PRC-A-13 (PC) Linux Docker Engine host run of `p2p-network-check.py` and the `docker-p2p` port/isolation assertions (rows: network-check probes, no published host ports, canary preflight, exact network membership, ephemeral ports).
 - [ ] PRC-A-14 (BUILD) `--backend gpu` Compose reservations (GPU work: needs the owner's yes first; also keeps the `--keep/--backend` options row partial).
-- [ ] PRC-A-15 (PC) Real-model Docker streaming run (OpenAI and Ollama-compatible).
-- [ ] PRC-A-16 (PC) Real-model Docker cancellation run.
+- [x] PRC-A-15 (PC) Real-model Docker streaming run (OpenAI and Ollama-compatible). **Passed on the PC 2026-12-12**, run `2026-12-12_222645Z_docker_089816a` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): real-model streaming on OpenAI (`/v1/chat/completions`, `/v1/completions` SSE) and Ollama (`/api/chat`, `/api/generate` NDJSON) routes.
+- [x] PRC-A-16 (PC) Real-model Docker cancellation run. **Passed on the PC 2026-12-12**, run `2026-12-12_222645Z_docker_089816a` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): real-model cancellation: 6 abandoned streams each released their slot within 8 s (per-key limit 4), then a normal request completed.
 - [ ] PRC-A-17 (PC) Real-model `--real-model` load run.
 - [ ] PRC-A-18 (PC) 24 h soak.
 - [ ] PRC-A-19 (PC) Playwright run across the other node images plus streaming/job-record browser assertions.
@@ -90844,9 +91018,11 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 - [x] PRC-B-01 (BUILD) Move every attached-node session and command queue into Redis (design option C); the relay covers any-replica-serves-any-node today, option C is a larger redesign and optional. Built 2026-12-12 as option C step 1: `GATEWAY_NODE_SESSIONS=shared` records pending hellos and sessions (token digests only) in Redis and forwards any node call to the replica holding its session, so any replica serves any node call and the node port needs no source-IP affinity ([gateway-replicas.md](docs/features/gateway-replicas.md) section 3.2); [race run](HistoryTest/runs/2026-12-12_132714Z_gateway_3ec0670/RUN.md) 81/0, [module run](HistoryTest/runs/2026-12-12_132751Z_gateway_3ec0670/RUN.md) 10/10 packages. The command queue itself stays on the holder (reachable from every replica); moving it is PRC-B-01a.
 - [x] PRC-B-01a (BUILD, optional) Option C step 2: command queues and job events in Redis, so a holder's crash keeps in-flight jobs (today they fail and the node signs in again elsewhere within about 10 s). Built 2026-12-12: `GATEWAY_NODE_SESSIONS=failover` (session takeover from sealed records, home-less relayed chat jobs through `P:nsess:cmdq`/`P:nsess:jev`, numbered node events `event_seq_v1`; [gateway-replicas.md](docs/features/gateway-replicas.md) section 3.5, `shared_node_failover.go`, NODE-SPEC section 3); [race run](HistoryTest/runs/2026-12-12_135948Z_gateway_17b20d2/RUN.md) 18/0, [gateway module](HistoryTest/runs/2026-12-12_140034Z_gateway_17b20d2/RUN.md), [Go node module](HistoryTest/runs/2026-12-12_140326Z_node-go_17b20d2/RUN.md). Live run: PC-RS-4.
-- [ ] PC-RS-1 (PC) Two hosts (or two containers on the PC) with one real Redis 7 over TLS and one shared NFS/SMB volume, `GATEWAY_UPLOAD_SHARED=on`: upload parts alternating replicas through a load balancer, complete on one, download on the other; stop one replica mid-part and check the lease expiry.
+- [x] PC-RS-1 (PC) Two hosts (or two containers on the PC) with one real Redis 7 over TLS and one shared NFS/SMB volume, `GATEWAY_UPLOAD_SHARED=on`: upload parts alternating replicas through a load balancer, complete on one, download on the other; stop one replica mid-part and check the lease expiry. Done 2026-12-12 at ecb0cbfe on ONE host (two gateway containers on the owner's PC, a shared Docker volume, Redis 7.4 over TLS with an ACL user): 17/17 ([record](HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md)). Finding fixed: after a replica was killed mid-part, completion answered 409 busy until the 15-minute writer lease expired (903 s); the lease is now 90 s, renewed every 30 s while a part streams (af32330e, [run](HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md)). Re-run at 089816ac: 17/17, completion 89 s after the kill (was 903 s) ([record](HistoryTest/runs/2026-12-12_222929Z_gateway_089816a/RUN.md)). The two-host and NFS/SMB parts moved to PC-RS-1a.
+- [ ] PC-RS-1a (PC/multi-host) PC-RS-1 on two hosts with one shared NFS or SMB volume (rename and fsync semantics of a network file system), and the mid-part kill again: the surviving replica completes within about 90 s of the kill. Also stream one slow part for over 2 minutes (for example 64 MiB parts with a client rate limit) and check the other replica answers 409 busy on completion the whole time (the lease is renewed while data arrives).
 - [x] PC-RS-2 (PC) Two replicas with `GATEWAY_REPLICA_RELAY` + `GATEWAY_NODE_SESSIONS=shared` behind a real round-robin L4/L7 load balancer on the node port (no affinity), one real node (Go node + Ollama): chat on both replicas, no re-auth loop in the node log; kill the holder, the node re-attaches on the other replica within the heartbeat timeout plus one sign-in (about 35 s with the defaults; reworded 2026-12-12 from "about 10 s", which is the `failover` mode's figure, measured about 12 s in PC-RS-4). Done 2026-12-12 at 785f7454: node calls split 1038/1037 with one sign-in; re-attach about 25 s, chats again after about 35 s ([record](HistoryTest/runs/2026-12-12_192943Z_gateway_785f745/RUN.md)). Faster recovery is what `failover` is for; shared mode keeps its conservative detection (a false "stopped" there forces a new sign-in).
-- [ ] PC-RS-3 (PC) Same setup with `GATEWAY_RELAY_SHARED_VRAM=on` and `GATEWAY_RELAY_TRACE_JOIN=on` + Jaeger: concurrent long-context requests on both replicas never over-commit the node's GPU; one trace shows relay.serve and node.generate under the caller's node.attempt.
+- [x] PC-RS-3 (PC) Same setup with `GATEWAY_RELAY_SHARED_VRAM=on` and `GATEWAY_RELAY_TRACE_JOIN=on` + Jaeger: concurrent long-context requests on both replicas never over-commit the node's GPU; one trace shows relay.serve and node.generate under the caller's node.attempt. Done 2026-12-12 at ecb0cbfe on the owner's PC: 19/19 ([record](HistoryTest/runs/2026-12-12_204740Z_gateway_ecb0cbf/RUN.md)). Switch on: two 5 GB models at once on an 8 GB node, one per replica -> one served, the other 503 no_capacity, peak 5/8 GB, no reservation left; switch off over-commits (10 GB), as expected. relay.serve is a child of node.attempt in Jaeger 2.23.0, no orphans, no prompt or key in spans. Mock model server and a declared GPU size: the real-card part is PC-RS-3a.
+- [ ] PC-RS-3a (PC/GPU) PC-RS-3's shared-VRAM check with a real Go node + Ollama on a real GPU (two models that do not fit together): no out-of-memory or model eviction on the card while both replicas ask at once. Under the GPU display-safety rule (small models, bounded runs).
 - [x] PC-RS-4 (PC) Two replicas with `GATEWAY_NODE_SESSIONS=failover`, real Redis 7 over TLS, a real load balancer on the node port, one real Go node + Ollama: start a long streamed chat on replica B while the node's session is on A, kill A (`kill -9`) mid-answer; the answer on B completes with the full text, the node log shows no new sign-in, B logs `took over peer`; repeat with a non-streamed chat. Done 2026-12-12 on the owner's PC at 72e270e4c: 15/15 pass, about 12 s to finish, no new sign-in ([record](HistoryTest/runs/2026-12-12_191249Z_gateway_72e270e/RUN.md); one machine, no TLS to Redis). Findings fixed: relayed credits (202a0407), e2e script key, Windows resets on rejected POSTs.
 
 #### Manual test procedure (MASTER-TODO line 103)
@@ -90855,13 +91031,13 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 #### Streaming/generate/cancel in the Docker test (MASTER-TODO line 107)
 
-- [ ] PRC-B-03 (PC) Real-model Docker smoke run for streaming, `/api/generate` and cancellation (`commands/p2p-docker-smoke.md`).
+- [x] PRC-B-03 (PC) Real-model Docker smoke run for streaming, `/api/generate` and cancellation (`commands/p2p-docker-smoke.md`). **Passed on the PC 2026-12-12**, run `2026-12-12_222645Z_docker_089816a` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): docker-p2p on Docker Desktop, real Qwen2.5 0.5B: SSE + NDJSON streaming on all four routes, `/api/generate` (stream and not), 6 abandoned streams freed their slots within 8 s and a normal request completed after them; 35/35 smoke, e2e_check 18/18.
 
 #### Multi-node Docker test (MASTER-TODO line 112)
 
 - [x] PRC-B-04 (BUILD) Add an overload phase (node at its in-flight limit) and a three-or-more-node phase to `scripts/p2p.py docker-multi`.
   Built 2026-12-12: deploy/smoke_multi.py phases `overload` (node B held at its limit by one slow stream; second model B request must be 503 `no_capacity`, model A still served, model B served again after the stream is dropped) and `three-nodes` (node C, model C only on node C, model A spread over three Ollamas); deploy/compose.multi.yml (GATEWAY_NODE_MAX_INFLIGHT=1 on the gateway, node-c and mock-ollama-c under profile multi3); scripts/p2p.py docker_multi (new phases, node C started late, teardown covers multi3); scripts/test_p2p_runner.py updated. `python3 -m unittest scripts.test_p2p_runner` PASS (56 tests, runner logic with faked docker). The live Docker run was NOT done.
-- [ ] PRC-B-04b (PC) Live `python scripts/p2p.py docker-multi` run on the PC covering the overload and three-nodes phases (also confirm GATEWAY_NODE_MAX_INFLIGHT=1 does not disturb the earlier phases).
+- [x] PRC-B-04b (PC) Live `python scripts/p2p.py docker-multi` run on the PC covering the overload and three-nodes phases (also confirm GATEWAY_NODE_MAX_INFLIGHT=1 does not disturb the earlier phases). **Passed on the PC 2026-12-12**, run `2026-12-12_222635Z_docker_ecb0cbf` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): docker-multi 42 PASS incl. the overload phase (model A still served while node B is overloaded) and the three-nodes phase (8 requests answered by the three nodes together); earlier phases also passed.
 
 #### Fuzzing of decoders (C++ runtime, Go gateway) (MASTER-TODO line 115)
 
@@ -90915,7 +91091,7 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 #### Head-side stage driver (MASTER-TODO line 220)
 
-- [ ] PRC-B-19 (PC) First run of `scripts/p2p.py docker-sharded` with the real model on the maintainer's PC.
+- [x] PRC-B-19 (PC) First run of `scripts/p2p.py docker-sharded` with the real model on the maintainer's PC. **Passed on the PC 2026-12-12**, run `2026-12-12_222636Z_docker_ecb0cbf-2` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): docker-sharded 20 PASS with a real 0.5B model split across 2 containers on one host (the two-machine run stays PRC-A-07).
 - [ ] PRC-B-20 (HW) Real-model run on two machines.
 - [x] PRC-B-21 (BUILD) Gateway starting the head driver for the distributed tier.
   Built 2026-12-12: `internal/gateway/head_driver.go`, `head_driver_test.go` (fake head-driver helper process), edits in `config.go`, `server.go`; feature page `features/gateway-head-driver.md`. `go test ./internal/gateway -run 'TestHeadDriver|TestHeadHelper'` PASS (7 tests: success, crash/restart cap, crash at start, ERR answer, tampered/unsigned/expired plans, trust mismatch, config); full `go test ./...` in P2P-AI-Gateways/Go PASS. Real two-stage run still open: PRC-C-11b.
@@ -90947,7 +91123,7 @@ No code was built in this pass and no tests were run; nothing here is new test e
 
 #### Federation Hub (MASTER-TODO line 244)
 
-- [ ] PRC-B-30 (PC) PC run of the hub-site Compose stack with images built from the Dockerfiles.
+- [x] PRC-B-30 (PC) PC run of the hub-site Compose stack with images built from the Dockerfiles. **Passed on the PC 2026-12-12**, run `2026-12-12_234004Z_docker_db8810a` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): docker-hub-site with images rebuilt, 68 PASS / 0 FAIL after the directory fix db8810a3 (earlier run 2026-12-12_222637Z_docker_089816a failed 3: advert refused at connect time, fixed by DGW_DISCOVERY_PRIVATE_ALLOW).
 
 #### Malicious-output and Sybil defences (MASTER-TODO line 252)
 
@@ -91083,7 +91259,7 @@ the code and tests already in the repo.
 - [ ] PRC-C-06 (OWNER) R-036: the reference demo site was unreadable; owner to confirm the `/support` page is acceptable or supply the reference.
 - [x] PRC-C-07 (BUILD) R-050: route a plan-signed (`POST /v1/admin/plans`) job through routing, not only the head driver test path (ties to R-007).
   Built 2026-12-12: `internal/gateway/head_driver.go`, `head_driver_test.go` (fake head-driver helper process), edits in `config.go`, `server.go`; feature page `features/gateway-head-driver.md`. `go test ./internal/gateway -run 'TestHeadDriver|TestHeadHelper'` PASS (7 tests: success, crash/restart cap, crash at start, ERR answer, tampered/unsigned/expired plans, trust mismatch, config); full `go test ./...` in P2P-AI-Gateways/Go PASS. Chat routing via `Gateway.infer` hook (`serveChat`) and `POST /v1/admin/head-driver/plans`; the HTTP hook is covered by build and the full suite, the driver by the unit tests. Real two-stage run still open: PRC-C-11b.
-- [ ] PRC-C-11b (PC) R-007/R-050: real two-stage run through the gateway-started head driver (`GATEWAY_HEAD_DRIVER=on`, real model, signed plan approved, chat answered) on the owner's PC, recorded in HistoryTest.
+- [x] PRC-C-11b (PC) R-007/R-050: real two-stage run through the gateway-started head driver (`GATEWAY_HEAD_DRIVER=on`, real model, signed plan approved, chat answered) on the owner's PC, recorded in HistoryTest. **Passed on the PC 2026-12-12**, run `2026-12-12_225256Z_head-driver_089816a` (PC pass archive `pc-pass-runs-2026-12-12e.zip`): 19/19: one host, 2 containers, CPU, Qwen2.5-0.5B Q4_0, head started by the gateway; coherent answer, engine `distributed`; single-use plan, `plan_unsigned`, 403 `plan_trust_mismatch`; head killed mid-answer -> 502 `head_driver_crashed`, restarts stop at the cap with 503 `head_driver_unavailable` and serve again after the cool-down; no prompts or keys in logs. The tail log names the plan's session id; the head's start line maps plan_id to that session_id (criterion reworded). Two-machine run stays PRC-A-07/PRC-E-15.
 - [ ] PRC-C-08 (PC) R-051: run the mTLS two-stage head and worker on Windows (today POSIX only, skipped on MinGW) and on two machines.
 - [ ] PRC-C-09 (PC) R-055: Docker run on Linux Docker Engine plus a current green CI run recorded.
 - [ ] PRC-C-10 (PC) R-055: real browser (Playwright) run through the P2P route.

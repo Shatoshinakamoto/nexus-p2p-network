@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a47942101aa4e297faa8e4528924a7349e39e6d2395157a69e1e75d0645b4732",
+   "size": 1378
+  },
+  "command.txt": {
+   "sha256": "1cc06413e4fd97a3d9fea13ff8731444c7f2a6a9db71360fdacbd985b3eaeaaa",
+   "size": 121
+  },
+  "environment.md": {
+   "sha256": "259f80768674e2f45c22248228b323edfc0aeab68cdcdbcf86bd66d7c182416a",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "8c24470bd8833a6c4c58f8eeec3652b45d9a62334359ae0d90c953a7755e6585",
+   "size": 1982
+  },
+  "results/summary.txt": {
+   "sha256": "da1b008e976fc1b24bbad5996ebb3bb2c35d13655fc3c28bbe1cd41e5e757803",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "bb02a9284341325f4315fc5ec2ec622633ff1f82521dd24d7ac22772136bace3",
+  "run_id": "2026-12-12_223228Z_decentralized-gateway_7b95bfe"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "84b8a27e7ba869e6511bff6365148472b3023312",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T23:46:35Z",
+  "dirty": false,
+  "duration_s": 171.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_234635Z_gateway_84b8a27",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 21,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway go test ./... with head-driver context-limit 400",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
