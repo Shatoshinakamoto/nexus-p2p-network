@@ -1,0 +1,78 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "71b3b1cc638fa8bb94eecfc9319d02028a893702fc4ac495875a8cf9669026f9",
+   "size": 2469
+  },
+  "command.txt": {
+   "sha256": "285c387763783dc5c27b2ad73dcfc3b4e8cf434e7ce0ea2bdc64dfc65f41981a",
+   "size": 148
+  },
+  "environment.md": {
+   "sha256": "a86e5f5c23248ad46487392e30ed29d7e45cd278cf54ced96c3111799b588f70",
+   "size": 198
+  },
+  "logs/gobuild.log": {
+   "sha256": "0773664b008b7e7e54811379125c0071ebfea061a644359714339fcfb0f05b7c",
+   "size": 30
+  },
+  "logs/gotest.log": {
+   "sha256": "0233152a9fb8aca8b9fa432bf6981ef285798ea0b3ff5fc1deb02a4f38cfdaf8",
+   "size": 217
+  },
+  "logs/govet.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "logs/hardening.log": {
+   "sha256": "d764b9e51a3ee7e39fe19dc756049282d1a6bfca9d3cb72bbd01a65bbce9f6e7",
+   "size": 45
+  },
+  "logs/output.log": {
+   "sha256": "37833a3ccd2a7bff4133c93894ae0e3c1aa69414a2e0c930bbaaddb859714fd2",
+   "size": 217
+  },
+  "logs/pins.log": {
+   "sha256": "b43feb62562322b45a85e2e493505034cee1979944f2e6693945097c5a3e1155",
+   "size": 91
+  },
+  "results/summary.txt": {
+   "sha256": "dd90fc9086bdbf76a7fda0ecd1bd005212ebb9eb4824ed22ea0f389aff7463e8",
+   "size": 257
+  }
+ },
+ "previous": {
+  "manifest_sha256": "988c5816145d4365889858561c6c6142c9955a311ef7a46e6db3e355c4f9a9c3",
+  "run_id": "2026-12-12_195216Z_labartex_23cfb08"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "720",
+  "collected_utc": "",
+  "commit": "82c353e2678c3ae94dcbf84bfb1ac161a710ee91",
+  "count_unit": "",
+  "date_utc": "2026-12-12T20:06:19Z",
+  "dirty": false,
+  "duration_s": 13.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_200619Z_labartex_82c353e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 52,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "offline-security-lab thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX lab engine increment 5: cloud checks (process-grace, broker-gate, fail-closed startup)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

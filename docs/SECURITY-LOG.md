@@ -1,3 +1,432 @@
+## 2026-12-13 — Offline lab ARTEX engine: idle grace tuned + CWE-name fallback
+- **Type:** hardening (report accuracy) + tuning
+- **CVE / CWE / advisory:** none (CWE-1078 accurate classification; CWE-400 bounded)
+- **Severity:** n/a (opt-in engine, off by default)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/convert.go`, `cmd/p2plab-artex/main.go`
+- **What changed:** (1) the default idle grace is now mode-aware (120 s static, 300 s dynamic) so a
+  finished static review settles inside the wall budget and reports `complete` instead of `partial`,
+  without an operator having to tune `.env`; still overridable and still bounded by the budget. (2) the
+  ARTEX converter fills the CWE column from a conservative vulnerability-class name→id map when the
+  model emitted a class name without a `CWE-nnn` id; a name not in the map yields no id, never a
+  guessed one, so the column stays accurate (CLAUDE.md: no fabricated CWE ids).
+- **Why it is secure now:** both are additive and bounded; neither loosens a security control. The
+  CWE map only labels findings more accurately (it is applied as a fallback after the explicit id).
+- **Verification:** `go test ./internal/labartex/` incl. `TestCWENameFallbackFillsMissingId`; the
+  confirming container e2e (gpt-oss:20b, all three flaws, `complete`) runs on the PC and is the gate.
+- **Accepted-risk note:** a static review that stays busy right to the wall budget still ends `partial`
+  (with all findings exported — a correct, non-failing outcome); reaching `complete` depends on the
+  scan going quiet before the budget, which the 120 s grace makes reliable for a normal static run.
+
+## 2026-12-13 — Offline lab ARTEX engine: idle-settle made activity-based (fixes a regression)
+- **Type:** fix (correctness / fail-closed liveness)
+- **CVE / CWE / advisory:** none (CWE-754 fail-closed; CWE-400 bounded wait)
+- **Severity:** n/a (opt-in engine, off by default)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/{artexclient.go,bridge.go}`,
+  `cmd/p2plab-artex/main.go`, `internal/sandbox/lab.go`, `cmd/p2psandbox/main.go`,
+  `deploy/volunteer/compose.lab.yml`
+- **What changed:** the confirming PC run (gpt-oss:20b) showed the idle-settle added in the previous
+  entry was **wrong**: `WaitForTask` reset its timer only when ARTEX's *status text* changed, but that
+  text stays `running` the whole time agents work. So the 300 s grace acted as a fixed cut-off: the run
+  was stopped mid-scan with only 1 of 3 planted flaws recorded and then wrongly reported `complete`.
+  Fix: the timer now keys on **real work**. The in-lab bridge (`Bridge.Activity`) exposes a monotonic
+  count of model calls it has forwarded plus a busy flag (any call in flight or queued). `WaitForTask`
+  resets its grace on any new model-call activity and **never settles while the bridge is busy**, so a
+  working scan runs until it is genuinely idle (or the wall budget). Idle-settle now runs **only** when
+  this activity probe is wired (`SetActivityProbe`); without it the driver runs to the budget rather
+  than trusting elapsed time. A settle therefore means no worker is running or waiting, so a settle
+  with findings is legitimately complete and one with none stays incomplete (fail-closed). The idle
+  grace is now configurable end-to-end (`P2P_LAB_ARTEX_IDLE_GRACE_S` →
+  `P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S` → compose `${P2P_LAB_ARTEX_IDLE_GRACE_S}`), a runner-only
+  operational knob (never a job field, not attested — it only trades an early export for running to
+  budget, bounded by the wall budget either way).
+- **Why it is secure now:** the change is additive and bounded (CWE-400); it loosens no security
+  control (the no-network seal, canaries, attestation, Landlock, chat-only broker guard, and
+  container-privilege hardening are all unchanged). It removes a *false-clean* path (CWE-754): a
+  cut-off scan can no longer be presented as a complete assessment.
+- **Verification:** `go test ./internal/labartex/ ./internal/sandbox/ ./internal/node/ ./internal/lab/
+  ./cmd/p2psandbox/` (incl. new `TestActivityCountsBrokerCalls`,
+  `TestWaitForTaskStaysAliveDuringActivityThenSettles`, `TestWaitForTaskNeverSettlesWhileBusy`,
+  `TestWaitForTaskNoProbeNeverSettles`); `go vet ./...`; cross-build linux/windows/darwin;
+  `compose-hardening-check.py --profile offline-lab-artex` 45/0. Cloud evidence
+  HistoryTest `2026-12-13_<ts>Z_labartex-idle-activity_<sha>`. The full container e2e (gpt-oss:20b,
+  all three flaws, clean completion) is the merge gate and runs on the PC.
+- **Accepted-risk note:** a model that leaves gaps between calls longer than the idle grace could still
+  settle early; the grace is configurable for that case, and the wall budget bounds the run regardless.
+  (Separately observed on the PC: intermittent HTTP 500s from the local Ollama with no logged cause —
+  tracked as an operational flake of the model server, not this engine; retries keep the run alive.)
+
+## 2026-12-13 — Offline lab ARTEX engine: run-completion fixes (PC run 2)
+- **Type:** fix (fail-closed cleanup + liveness)
+- **CVE / CWE / advisory:** none (CWE-404 resource cleanup, CWE-400 bounded wait, CWE-754 fail-closed)
+- **Severity:** n/a (opt-in engine, off by default)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `internal/labartex/{artexclient.go,driver.go}`
+- **What changed:** a second fair PC run (gpt-oss:20b, fixture hints stripped, no local patches) found
+  all three planted flaws but still ended `partial` with exit −1. Two fixes:
+  (1) **PostgreSQL left running (CWE-404).** `pg_ctl start` daemonizes the postmaster; it is not a
+  child of the driver and survives context cancellation, keeping the job's output pipe open so the
+  runner records a spurious exit code. (The PID-1 reaper added earlier does not catch it — PID 1 in the
+  lab container is the runner `p2psandbox`, not this driver.) The driver now stops PostgreSQL with
+  `pg_ctl … -m immediate stop` before exit, as the unprivileged pg user when root, on a fresh bounded
+  context.
+  (2) **Static run idled to the budget.** ARTEX refuses to close its goal for a source-only review
+  (its goal-acceptance wants recorded network traffic, which an offline static review never has), so
+  the task sat idle ~20 min until the wall budget and reported `partial`. `WaitForTask` now settles
+  when the task status stops changing for an idle grace (`P2P_LAB_ARTEX_IDLE_GRACE_S`, default 300s, 0
+  disables); the driver treats a settle **with** findings as a complete static review and a settle with
+  **no** findings as incomplete (fail-closed, CWE-754) — never a false "clean".
+- **Why it is secure now:** both are bounded, additive, and change no security control — the no-network
+  netns, canaries, Landlock, attestation and no-real-root rule are untouched. The idle-settle is
+  bounded by the wall budget regardless (CWE-400) and only ever yields a "complete" verdict when ARTEX
+  actually recorded findings; absent findings it stays incomplete, so a stuck run cannot read as clean.
+- **Verification:** `go test ./internal/labartex ./internal/node ./internal/sandbox ./internal/lab
+  ./cmd/p2psandbox`; `go vet`; cross-build linux/windows/darwin. New tests
+  `TestDriveSettleWithFindingsIsComplete`, `TestDriveSettleNoFindingsIncomplete`,
+  `TestWaitForTaskIdleSettles`. HistoryTest run folder recorded with this change. The confirming clean
+  PC run of the unmodified branch is the remaining step before PR 720 leaves draft.
+
+## 2026-12-13 — Offline lab ARTEX engine: gate fixes from the gpt-oss:20b PC run
+- **Type:** hardening + fix
+- **CVE / CWE / advisory:** none (CWE-732 permissions, CWE-20 input validation / tool allow-list,
+  CWE-250/CWE-269 privilege, CWE-400 resource exhaustion, CWE-404 resource cleanup considered)
+- **Severity:** n/a (opt-in engine, off by default; sealed no-network container)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go` (+ `cleanup_linux.go`, `cleanup_other.go`),
+  `internal/labartex/{bridge.go,convert.go,driver.go,artexclient.go}`,
+  `internal/node/{lab_broker.go,lab_broker_unix.go,config.go}`, `deploy/node-native-entrypoint.sh`,
+  `deploy/volunteer/compose.lab.yml`, `scripts/offline_lab_artex_e2e.py`
+- **What changed:** a fair PC run (gpt-oss:20b) proved ARTEX can drive to real findings but surfaced
+  six issues the branch did not yet fix:
+  1. **Agent read access (CWE-732).** `grantAgentRead` added only OTHER read bits, but ARTEX's dropped
+     agents share the group that owns the workspace, and the kernel applies GROUP bits (ignoring the
+     more-permissive OTHER bits) when the process GID matches — so the agents still got "permission
+     denied" and reviewed nothing. Now adds GROUP read/traverse as well (still under the target tree
+     only; scratch and output stay 0700; never write/exec-on-file; no symlink follow).
+  2. **Model context window (CWE-400 headroom).** ARTEX's ~48-tool system prompt (~16k tokens)
+     overflowed a 16k context, truncating answers. The broker now requests `num_ctx` (new, bounded
+     `lab_infer_num_ctx`; auto-defaults to 32768 only on the native-tools/ARTEX path). A host Ollama
+     behind ollama-guard with a FORCED `GUARD_NUM_CTX` still overrides this downward — documented.
+  3. **Leftover processes (CWE-404).** A worker-spawned background helper kept the job's output pipe
+     open, so the runner recorded a spurious exit code after a clean finish. The driver now sweeps
+     leftover processes before exit, GATED on being container PID 1 (`cleanup_linux.go`), so it can
+     never signal a developer's unrelated processes in a local mode-B run (CWE-250 guard).
+  4. **Native tool-name allow-list (CWE-20, NIST AC-4).** The native tool-calling path returned the
+     model's tool calls without checking the names; it now drops any call naming a tool ARTEX did not
+     offer, restoring the allow-list the prompted path already enforced (the guard Pheonix asked be
+     kept).
+  5. **Unattended operator tool.** The driver now disables ARTEX's `ask_operator` tool after login
+     (`PUT /api/tools/ask_operator` enabled=false), since it would otherwise pause a worker until the
+     wall budget waiting for a human who is not there. Best-effort, non-fatal.
+  6. **Finding locations.** Static-review findings anchored at the source folder with line 0; the
+     converter now extracts a `file:line` from the finding's evidence/report text (bounded RE2) when
+     ARTEX cites one, falling back to the endpoint/folder otherwise.
+  Also: `scripts/offline_lab_artex_e2e.py --strip-comments` uploads a comment- and docstring-free copy
+  of the vulnerable fixture (the on-disk fixture, which NAMES each planted flaw per CLAUDE.md, is
+  unchanged) so a run measures what ARTEX finds without the answers in the prose.
+- **Why it is secure now:** every change is additive and bounded; the sealed no-network netns, egress
+  canaries, Landlock confinement, runner-signed attestation and no-real-root rule are all unchanged.
+  The permission widening stays confined to the person's own source inside the sealed container; the
+  PID-1 reaper is gated so it cannot escape a dev machine; the tool allow-list re-closes a gap in the
+  native path; disabling `ask_operator` removes a liveness trap, not a control.
+- **Verification:** `go test ./internal/labartex ./internal/node ./internal/sandbox ./internal/lab
+  ./cmd/p2psandbox`; `go vet ./...`; cross-build linux/windows/darwin; `bash -n` entrypoint; compose
+  YAML load; `compose-hardening-check.py --profile offline-lab-artex` 45 passed / 0 failed. New tests:
+  `TestBuildReportExtractsFileLine`, `TestNativeToolCallAllowListDropsUnknown`, ask_operator assertion
+  in `TestDriveDynamicHappyPath`, `lab_infer_num_ctx` cases in `TestLabInferConfig`. HistoryTest run
+  folder recorded with this change. The confirming clean run of the unmodified branch (gpt-oss:20b,
+  `--strip-comments`) is the remaining PC step before PR 720 leaves draft.
+
+## 2026-12-13 — Offline lab: native tool-calling on the chat-only inference broker (opt-in, off by default)
+- **Type:** hardening (narrow, gated capability widening)
+- **CVE / CWE / advisory:** none (CWE-20 input validation, CWE-74/CWE-502 injection/deserialization,
+  CWE-400 resource exhaustion, CWE-269 privilege considered)
+- **Severity:** n/a (opt-in, off by default; sealed no-network container; broker never executes a tool)
+- **Affected:** `P2P-AI-Nodes/Go/internal/node/lab_broker.go`, `.../lab_broker_unix.go`, `.../config.go`,
+  `.../internal/labartex/bridge.go`, `.../cmd/p2plab-artex/main.go`, `.../cmd/p2psandbox/main.go`,
+  `.../internal/sandbox/lab.go`, `deploy/node-native-entrypoint.sh`, `deploy/volunteer/compose.lab.yml`
+- **What changed:** the lab inference broker was deliberately chat-only (it read `message.content` and dropped
+  any model `tool_calls`), which starved tool-calling agent models (e.g. gpt-oss:20b) of the function-call
+  channel ARTEX drives through, yielding empty answers. A new opt-in path carries model tool declarations and
+  tool calls through the broker and the in-container `labartex` OpenAI bridge. It is **off by default**, enabled
+  only when an operator sets `P2P_NODE_LAB_INFER_TOOLS=1` (node/broker) **and**
+  `P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS=1` (runner), both wired to one compose var `P2P_LAB_ARTEX_NATIVE_TOOLS`
+  (default `0`). The runner setting is rejected on an image that does not carry the artex engine; the node
+  setting is rejected without a lab inference socket (fail closed). The widened payload is bounded: ≤64 tool
+  declarations, ≤128 KiB of tool JSON, ≤32 tool calls per reply, tool names ≤128 bytes, conversation trimmed
+  (head+tail) not rejected. Tool-call objects are relayed as opaque JSON — **the broker never parses, executes
+  or dispatches a tool**; it only passes the model's structured output between ARTEX and Ollama. When native
+  tools are off the broker's strict 2-key message guard is unchanged and a `tools` field is an `unknown_field`
+  error. The flag is a runner/node capability only — **never a lab job field**, so a caller cannot request it —
+  and it is surfaced in the lab `info` advert and the runner-signed attestation (`artex_native_tools`) so the
+  gateway records whether a given lab ran with it.
+- **Why it is secure now:** the capability is additive and gated three ways (compose default off, per-component
+  env, artex-image + socket preconditions), bounded against resource exhaustion (CWE-400), and never turns the
+  broker into a tool executor — the sandbox's no-network netns, egress canaries, Landlock confinement and
+  runner-signed attestation (ADR-063 §8.3) are all unchanged. Widening the broker is itself documented as an
+  accepted, reviewed change rather than a silent relaxation (NIST CM-7, CM-3).
+- **Verification:** `go test ./internal/node ./internal/labartex ./internal/sandbox ./internal/lab`,
+  `go vet ./...`, `go build ./...`, `bash -n deploy/node-native-entrypoint.sh`, compose YAML load — all pass.
+  New unit tests: `TestLabBrokerToolsDisabledByDefault`, `TestLabBrokerToolsEnabled`, `TestLabInferConfig`
+  (dangling-flag rejection), `TestNativeToolCallForwardedAndReturned`,
+  `TestNativeFallsBackToPromptedWhenBrokerRefuses`, `TestNativeOffUsesPrompted`. HistoryTest run folder:
+  recorded with this change (see docs/features/offline-security-lab.md test-evidence). A live fair-model run
+  (gpt-oss:20b in the container) is pending on the owner's PC.
+
+## 2026-12-13 — Offline lab ARTEX engine: read-widening of the target source for dropped agents
+- **Type:** hardening (narrow, gated permission widening) + fix
+- **CVE / CWE / advisory:** none (CWE-732 incorrect permission assignment, CWE-59 link following, CWE-250/CWE-269
+  privilege considered; CWE-754 for the false-pass fix)
+- **Severity:** n/a (opt-in engine, off by default; sealed no-network container)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `P2P-AI-Gateways/Go/internal/gateway/labs.go`,
+  `scripts/offline_lab_artex_e2e.py`, `deploy/volunteer/compose.lab.yml`
+- **What changed:** in mode A (container-root) the driver now grants OTHERS read (regular files) / read+traverse
+  (directories) on the **target source tree only** so ARTEX's dropped agents (uid 10001) can open the code they
+  review; the lab's own scratch (Postgres socket/data, the temporary DB password file, ARTEX state/data) and the
+  report-output directory are explicitly skipped and stay `0700`. Only read/search bits are ever added (never write),
+  symlinks/sockets/pipes/devices are not followed or altered, and the widening is confined to the target tree. The
+  temp dir's sticky bit is now set correctly (`os.ModeSticky`, not the dropped `0o1777`). The gateway sends the
+  engine driver a wall budget under the runner's hard kill so the report is exported, not lost. The e2e check no
+  longer reports a false pass: a run where ARTEX never started (an empty but well-formed, signed report) now FAILS.
+- **Why it is secure now:** the only other local users in the container are ARTEX's own dropped agents and the
+  Postgres role, all inside a netns with no network and bracketed by egress canaries (ADR-063 §8.3); read access to
+  the person's *own* source is the whole point of a review, while the lab's secrets and the report stay owner-only.
+  The false-pass fix restores fail-closed reporting (CWE-754): an incomplete/▸not-assessed run can no longer read as
+  clean. No guard was disabled; the sealed-container and no-real-root controls are unchanged.
+- **Verification:** `go test ./cmd/p2plab-artex ./internal/labartex ./internal/lab` and `./internal/gateway -run Lab`
+  pass; cross-OS build clean; `py_compile -I` on the e2e script clean. Live container re-verification is running on
+  the PC; PR 720 stays draft until a real report with findings returns.
+
+## 2026-12-13 — Offline lab ARTEX engine: gated container-root for the lab runner
+- **Type:** hardening (narrow, gated relaxation of a root guard) + fix
+- **CVE / CWE / advisory:** none (CWE-250 improper privilege, CWE-269 improper privilege management, CWE-22/CWE-732
+  for the workspace paths considered)
+- **Severity:** n/a (opt-in engine, off by default; the container has no network and is userns-mapped)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2psandbox/main.go`, `cmd/p2plab-artex/main.go`,
+  `deploy/volunteer/compose.lab.yml`, `P2P-AI-Gateways/Go/internal/gateway/labs.go`
+- **What changed:** the sandbox runner still refuses to run as **real** root. For the ARTEX lab image it now permits
+  **container-root** — but only when `P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1` (set by that image alone) **and**
+  `/proc/self/uid_map` shows uid 0 is remapped by a user namespace to a non-zero host uid. If the map is absent,
+  unparsable, or an identity map (real root), it still refuses (fails closed). The ARTEX runner runs as `0:10001`
+  (the node's group) so the job socket is reachable; `p2plab-artex` writes only inside the Landlock-confined job
+  workspace; the gateway collects the report from that workspace.
+- **Why it is secure now:** this is the faithful implementation of the owner-approved mode A (ARTEX as container-root
+  under a userns). Container-root here is **not** host root (verified against the kernel's uid_map, not merely
+  assumed); `no-new-privileges` stays on, caps are the minimal setuid-drop set, the container has no network, and the
+  egress canaries run before and after. The guard that matters — never real host root (CWE-250, CIS Docker 4.1) — is
+  intact; only the userns-remapped case the engine needs is allowed, and only for the image that opts in.
+- **Verification:** `go test ./cmd/p2psandbox` (new `TestUID0RemappedFrom` pins the userns detection incl. the
+  fail-closed cases); node + gateway suites, cross-OS build, compose-hardening 45/0 pass in the cloud. The live
+  container path is being re-verified on the PC (the prior run, PR 733, surfaced these faults); PR 720 stays draft
+  until that passes.
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 6: finding quality + two accepted risks
+- **Type:** hardening (finding accuracy) + accepted risk
+- **CVE / CWE / advisory:** none (CWE-209 information-exposure-through-message considered for the location label)
+- **Severity:** n/a (opt-in engine, off by default; no new attack surface — the lab remains network-sealed)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/convert.go`, `internal/labartex/driver.go`
+- **What changed:** a `static` ARTEX finding with no request asset is now anchored to the mounted source path, not a
+  misleading `127.0.0.1`, and ARTEX's `summary` is preserved in the finding message. `BuildReport` takes an explicit
+  fallback location.
+- **Accepted risk 1 — model quality.** The chat-only broker + prompted-JSON bridge mean a weak local model can stall
+  and report nothing. Mitigation: a run that reports nothing is not treated as clean (the empty report stands), and
+  the docs tell operators to point `P2P_LAB_ARTEX_INFER_MODEL` at a stronger tool-calling model. Not a confidentiality
+  or integrity risk; it only limits assessment depth.
+- **Accepted risk 2 — verdict vs. exit code.** A budget hit with partial findings exits `0` (keeps the partial
+  report) but is marked `incomplete`; the `incomplete` flag / banner, not the exit code, is the authoritative "not
+  fully assessed" signal. Documented in the feature page and `report.md` banner so a partial run cannot be read as a
+  clean pass (fail-closed intent preserved, CWE-754).
+- **Verification:** `go test ./internal/labartex` (added `TestBuildReportStaticLocationAndSummary`); see the
+  HistoryTest run of this commit (area `labartex`).
+
+## 2026-12-12 — Offline lab ARTEX engine: temporary database password file
+- **Type:** patch
+- **CVE / CWE / advisory:** none (CWE-377, CWE-59, CWE-214 considered)
+- **Severity:** n/a (opt-in engine, off by default; the fault stopped the lab, it exposed nothing)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`
+- **What changed:** the per-run PostgreSQL password file is created with `os.CreateTemp` in `/work`, not in the data
+  folder, which `initdb` requires to be empty.
+- **Why it is secure now:** the file is created exclusively (no planted file is followed or reused), mode 0600, owned by
+  the `postgres` user, and removed as soon as `initdb` returns; the password is never on a command line.
+- **Verification:** see the HistoryTest runs of this commit (area `labartex`, machine `pc`).
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 5: ARTEX runs end-to-end; three run faults fixed
+- **Type:** fail-closed correctness + resource-bound hardening (opt-in engine, off by default)
+- **CVE / CWE / advisory:** none (CWE-754 improper handling of unusual conditions, CWE-400 resource exhaustion
+  addressed; NIST SI-11, SC-5)
+- **Severity:** n/a (opt-in; off by default). A PC run confirmed ARTEX now starts in mode A on the password DB and
+  drove a task that recorded a real SQL-injection in the sample app; these fixes stop that finding being dropped and
+  stop a crashed run looking clean.
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `internal/labartex/bridge.go`
+- **What changed:** (1) ARTEX/PostgreSQL/bridge now run under a process context that outlives the task budget by a
+  fixed 30 s grace, so a finding ARTEX records right up to the budget is still exported instead of being lost when
+  the process is killed (CWE-754). (2) The bridge serializes broker calls onto one in-flight slot with a small
+  bounded queue and sheds load with 429 past the cap, so ARTEX's concurrent planner/worker calls queue instead of
+  being refused — the broker's 30/min rate limit is unchanged (CWE-400, SC-5). (3) A startup failure now writes an
+  `incomplete` report before exiting non-zero, so a crashed run is never read as clean.
+- **Why it is secure now:** no guard was loosened — the broker's allow-list, one-at-a-time answering and rate cap are
+  untouched; the changes only bound waiting and preserve fail-closed reporting (SI-11). The grace window is small and
+  fixed, so nothing runs unbounded.
+- **Verification:** `go test ./internal/labartex ./internal/lab ./internal/sandbox` pass (new tests cover the gate
+  serialize/shed path and fail-closed reporting); cross-OS build, dockerfile-pins and compose-hardening (45/0) pass in
+  the cloud. The live end-to-end — ARTEX's finding reaching the report under the time limit — is PC-verified; see that
+  HistoryTest run (a confirming run with these fixes is the next PC step).
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 4: mode A passes its isolation check; fail-closed reports
+- **Type:** hardening + fail-closed correctness fix (opt-in engine, off by default)
+- **CVE / CWE / advisory:** none (CWE-306 missing authentication, CWE-732/CWE-276 permissions, CWE-214 argv secret,
+  CWE-754 improper check of unusual conditions addressed; NIST AC-6, IA-5, SI-11)
+- **Severity:** n/a (artex engine opt-in; off by default). Fixes a correctness/safety fault where a failed scan could
+  read as clean.
+- **Affected:** `P2P-AI-Nodes/Go/internal/lab/lab.go`, `internal/lab/report.go`, `internal/labartex/driver.go`,
+  `internal/labartex/supervise.go`, `cmd/p2plab-artex/main.go`, `deploy/Dockerfile.sandbox.lab-artex-debian12`
+- **What changed:** (1) ARTEX's database is no longer trust-authed: PostgreSQL is initialised with scram-sha-256 and a
+  per-run CSPRNG password (0600 pwfile, removed after initdb, never on the argv), and the socket/data dirs are forced
+  to 0700 at runtime and shipped 0700 in the image. This is what lets ARTEX's own isolation self-test pass in mode A
+  without the dev-only `ARTEX_ALLOW_UNISOLATED` opt-out. (2) Reports carry an `incomplete` flag; an errored, failed or
+  timed-out run is marked incomplete in `report.md` (warning banner, no "clean" wording) and SARIF
+  (`executionSuccessful=false`), and the driver always writes a report then exits non-zero — a failed scan can no
+  longer look clean. (3) UTF-8 database so ARTEX can seed its tools.
+- **Why it is secure now:** least privilege and authentication on the DB (AC-6, IA-5) replace trust auth; the no-network
+  seal, egress canaries and `ARTEX_SANDBOX=off` trade are unchanged; fail-closed reporting (SI-11, CWE-754) means an
+  incomplete security assessment is never presented as a pass. No guard was disabled; mode B stays dev-only and unset.
+- **Verification:** `go test ./internal/labartex ./internal/lab ./internal/sandbox` pass (new tests cover fail-closed
+  reports, the password DSN, the JSON tool-call history and the shell source goal); cross-OS build, dockerfile-pins and
+  `compose-hardening-check --profile offline-lab-artex` (45/0) pass in the cloud. Live mode-A bring-up (ARTEX self-test
+  passing, authenticating and driving a task) is verified separately on the PC — see that HistoryTest run; not claimed
+  from cloud evidence.
+
+## 2026-12-12 — Offline lab ARTEX engine: bring-up fixes; ARTEX's isolation check kept fail-closed
+- **Type:** patch
+- **CVE / CWE / advisory:** none (CWE-250, CWE-426, CWE-552 considered; NIST AC-4, CM-5)
+- **Severity:** n/a (engine not runnable, off by default)
+- **Affected:** `deploy/Dockerfile.sandbox.lab-artex-debian12`, `P2P-AI-Nodes/Go/internal/labartex`,
+  `P2P-AI-Nodes/Go/cmd/p2plab-artex`
+- **What changed:** bring-up faults fixed (see the changelog). ARTEX's scope call used a payload ARTEX refuses; it now
+  sends the loopback entries in the shape ARTEX reads. ARTEX's signing keys are kept outside its browsable data folder.
+- **Why it is secure now:** no guard was disabled. ARTEX refuses to start as a non-root server unless
+  `ARTEX_ALLOW_UNISOLATED=1` is set; the driver does not set it and a unit test asserts that. Whether the lab seal may
+  stand in for that check is an open decision, separate from the accepted `ARTEX_SANDBOX=off` trade.
+- **Verification:** `go test ./internal/labartex` passes; image build passes; smoke with the real seal stops at ARTEX's
+  isolation check: HistoryTest/runs/2026-12-12_182637Z_labartex_1bd8883.
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 3: isolation modes A/B, tool-calling, source path
+- **Type:** hardening (opt-in capability code, off by default) + one documented accepted risk (mode B, dev-only)
+- **CVE / CWE / advisory:** none (CWE-20, CWE-250, CWE-269, CWE-400, CWE-732, CWE-770, CWE-918 addressed by design;
+  NIST SC-7, AC-6, CM-3/CM-5; CIS Docker 5.25 kept)
+- **Severity:** n/a (ARTEX still PC-unverified end to end; artex engine opt-in behind `GATEWAY_OFFLINE_LAB_ENGINES`
+  and a runner image that carries it)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/{bridge.go,driver.go,supervise.go}` (+ tests),
+  `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `deploy/Dockerfile.sandbox.lab-artex-debian12`,
+  `deploy/volunteer/compose.lab.yml`, `scripts/compose-hardening-check.py`
+- **What changed:** made ARTEX able to run inside the sealed lab after the PC smoke showed it refuses to start unless
+  it can isolate its own agents as root. (1) **Mode A (default):** the ARTEX lab container runs as container-root
+  under a user namespace (so container-root is an unprivileged host UID), with `cap_drop: ALL` then only
+  `SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL` added back, `no-new-privileges` **kept on** (it blocks
+  privilege gain via execve, not the setuid *drop* these do — CIS Docker 5.25), `network_mode: none` + egress canaries
+  kept; the driver drops PostgreSQL to the non-root `postgres` user and ARTEX drops its own agents (NIST AC-6). This
+  container holds no node identity key (separate container), so root here exposes none. (2) **Mode B
+  (`P2P_LAB_ARTEX_ALLOW_UNISOLATED=1`):** turns ARTEX's own isolation off; dev-only, never a job field, never set by
+  the public build. (3) bridge now carries tool calls by prompted tool-calling without widening the chat-only broker
+  (CWE-20: model-named tools are allow-list-checked, never fabricated). (4) static-mode source path passed to ARTEX.
+- **Why it is secure now:** the added capabilities are only those ARTEX's and Postgres's setuid *drops* need; no
+  `NET_*`/`SYS_*`; the core no-network seal + canaries are untouched; `no-new-privileges` stays on; `read_only` root
+  with a tmpfs `/work`. The one new allow-list entry in `compose-hardening-check.py` is a reviewed, documented
+  accepted risk (NIST CM-3). Mode B is a clearly-labelled dev-only path contained by the sealed container.
+- **Accepted risk (mode B, dev-only):** with `ARTEX_ALLOW_UNISOLATED=1` ARTEX's in-process agents can read ARTEX's own
+  keys/DB inside the container. Accepted only for a developer's own local test run, because the container has no
+  egress and the canaries fail the job on any attempt to leave (NIST SC-7, SI-4). Not shippable on the public network.
+- **Verification:** `go vet` + `go test ./internal/labartex/ ./internal/lab/ ./internal/sandbox/`; `go build` GOOS
+  linux/windows/darwin; `check-dockerfile-pins.py` clean; `compose-hardening-check.py` PASS for `lab-sandbox-artex`
+  (all checks). HistoryTest folder linked from the PR. The ARTEX live end-to-end is **not** verified here (PC).
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 2: image + server orchestration (code)
+- **Type:** hardening (opt-in capability code, off by default) — the degraded-mode accepted risk from increment 1
+  is now implemented but not yet exercised
+- **CVE / CWE / advisory:** none (CWE-20, CWE-78, CWE-79, CWE-88, CWE-200, CWE-250, CWE-400, CWE-494, CWE-532,
+  CWE-668, CWE-770, CWE-918 addressed by design; AGPL-3.0 licence hygiene per design §8.3.1; NIST CM-2/CM-5, SLSA)
+- **Severity:** n/a (ARTEX still not runnable — image build + e2e unverified; artex engine is opt-in behind
+  `GATEWAY_OFFLINE_LAB_ENGINES` and a runner image that carries it)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/{artexclient,convert,driver,supervise}.go` (+ tests),
+  `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `P2P-AI-Nodes/Go/internal/lab/report.go` (exported `WriteReport`),
+  `deploy/Dockerfile.sandbox.lab-artex-debian12`
+- **What changed:** implemented the ARTEX lab driver that brings ARTEX up inside the one no-network container and
+  drives a single task. The driver talks to ARTEX only over loopback; no ARTEX code is linked into our Go
+  (separate AGPL-3.0 program, design §8.3.1). Controls: ARTEX runs with `ARTEX_SANDBOX=off`, recording proxy /
+  update check / DNS enrichment off, scope pinned to `127.0.0.1`/`localhost` and a goal the caller cannot influence
+  (CWE-918, CWE-20); PostgreSQL listens on a Unix socket only (`-h ''` = no TCP, CWE-668); the per-run admin
+  password and ARTEX setup token use a CSPRNG and are never logged (CWE-532); the API client bounds response bodies
+  and the whole run is bounded by a wall-clock budget (CWE-400, CWE-770); ARTEX findings and any model answer are
+  escaped/redacted in the report (CWE-79, CWE-532). The image clones the fork at a **pinned commit**, builds it
+  unmodified, installs APT packages from a dated Debian snapshot (CWE-494, NIST CM-2), runs as UID 10002 with
+  root-owned read-only binaries (NIST CM-5), and ships ARTEX `LICENSE` + a corresponding-source pointer (AGPL-3.0).
+- **Why it is secure now:** every ARTEX network/socket behaviour the lab forbids is turned off in code, and the
+  no-egress seal + pre/post canaries remain the backstop; the driver cannot be steered at a non-loopback target.
+  Degraded mode is acceptable **only** inside that seal (NIST SC-7, IR-4, SI-4). `dynamic` mode executes the
+  person's own app, contained by the seal (accepted risk carried from increment 1).
+- **Verification:** `go vet` + `go test ./internal/labartex/ ./internal/lab/ ./internal/sandbox/`; `go build` for
+  GOOS linux/windows/darwin; `scripts/check-dockerfile-pins.py` clean (0 violations). HistoryTest run folder linked
+  from the PR. The ARTEX **image build and live end-to-end are NOT verified** here and are not claimed working —
+  they are flagged for a real image build / the Windows PC.
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 1: run modes + broker bridge
+- **Type:** hardening (new opt-in capability, off by default) + one documented accepted risk
+- **CVE / CWE / advisory:** none (CWE-20, CWE-200, CWE-208, CWE-400, CWE-668, CWE-770, CWE-918 addressed by design;
+  AGPL-3.0 licence hygiene per design §8.3.1)
+- **Severity:** n/a (ARTEX not yet runnable; artex engine is opt-in behind `GATEWAY_OFFLINE_LAB_ENGINES` and a runner
+  image that carries it)
+- **Affected:** `P2P-AI-Nodes/Go/internal/sandbox/lab.go`, `cmd/p2psandbox/main.go`,
+  `P2P-AI-Nodes/Go/internal/labartex/{bridge.go,serve.go}` (+ tests)
+- **What changed:** added the ARTEX engine's run mode as an attested runner setting
+  (`P2P_SANDBOX_LAB_ARTEX_MODE` → `P2P_LAB_ARTEX_MODE` in the job, `artex_mode` in the lab advert), and
+  `internal/labartex`, a loopback-only HTTP bridge that lets an arm's-length ARTEX reach the chat-only model broker
+  as an OpenAI-compatible endpoint. The bridge binds `127.0.0.1` only (CWE-668), opens no network socket — it only
+  dials the broker's Unix socket (CWE-918) — bounds the body and clamps to the broker's message/content/token limits
+  (CWE-400, CWE-770), coerces OpenAI roles to the broker's `system|user|assistant` allow-list (CWE-20), and gates on
+  an optional constant-time-compared bearer token (CWE-208, NIST AC-3).
+- **Why it is secure now:** the mode is chosen by the operator and attested, never by a caller; the bridge cannot be
+  redirected to the network (its HTTP transport is pinned to the broker Unix socket) and is loopback-bound. ARTEX
+  itself runs only inside the no-network lab envelope.
+- **Accepted risk (to be exercised in increment 2):** ARTEX cannot run without the Docker socket except in its
+  `ARTEX_SANDBOX=off` degraded mode (it runs agent tools in-process rather than in per-task worker containers). This
+  is accepted **only because** the whole lab container has no egress and the pre/post egress canaries fail the job on
+  any attempt to leave (NIST SC-7, IR-4, SI-4); the lab envelope replaces ARTEX's own worker/egress-proxy isolation.
+  The `dynamic` mode also executes the person's own app inside the seal (the native engine never runs code). Recorded
+  in design §8.3 / §8.3.3.
+- **Verification:** `go test ./internal/labartex/ ./internal/sandbox/`; `go build` for GOOS linux/windows/darwin.
+  HistoryTest run folder linked from the PR. ARTEX end-to-end is **not** verified here and is not claimed working.
+## 2026-12-12 - Explicit private-range exception for the advert POST in test stacks; send errors logged
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-918, CWE-183, CWE-117, CWE-532, CWE-779
+- **Severity:** low (functional regression in a test stack; no exposure)
+- **Affected:** decentralized/gateway/src/advertiser.ts, allow.ts, config.ts; deploy/compose.hub-site.yml
+- **What changed:** `DGW_DISCOVERY_PRIVATE_ALLOW` (off by default, labelled INSECURE — DEV ONLY) admits only listed private ranges at connect time for the advert POST; loopback is always refused and over-broad ranges are refused at config. Send failures are recorded as fixed reason words (no error message text) and logged once per change.
+- **Why it is secure now:** SSRF protection (CWE-918, OWASP API7) stays deny-by-default in production; the exception is explicit, narrow and scoped to one request type; logs carry no attacker-controlled text (CWE-117) and do not flood (CWE-779); NIST AU-3 content.
+- **Verification:** `npm test` in decentralized/gateway incl. tests/advert_send.test.ts; HistoryTest run in the follow-up commit.
+
+## 2026-12-12 - --no-pull manifest lookup in the Ollama 0.40 layout
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-22, CWE-59, CWE-78
+- **Severity:** low (functional fix; no exposure)
+- **Affected:** scripts/p2p.py (`model_manifest_files`, `SEED_SCRIPT`, `seed_model`)
+- **What changed:** two fixed manifest folders and hosts (constants, never input) are searched; the found relative path reaches the copy container as a separate argument, never through a shell string; all name parts stay allow-listed.
+- **Why it is secure now:** path parts allow-listed (CWE-22), symlinked manifests/blobs refused (CWE-59), argv only (CWE-78), blob digests still checked inside the container (NIST SI-7).
+- **Verification:** `python3 -I scripts/test_p2p_runner.py` 84 OK; HistoryTest run in the follow-up commit.
+## 2026-12-12 — Shared uploads: short renewed writer lease
+- **Type:** hardening (availability)
+- **CVE / CWE / advisory:** none; CWE-367, CWE-636, CWE-770
+- **Severity:** low (a dead replica could hold a finished upload as busy for 15 minutes)
+- **Affected:** P2P-AI-Gateways/Go `internal/uploads/manager.go` (`PutPart`, new `renewWriter`), only with `GATEWAY_UPLOAD_SHARED=on`
+- **What changed:** writer lease 15 min -> 90 s, renewed every 30 s while the part body streams; a renewal only extends a lease that still exists (an abort or sweep is never undone); the renewer stops before the write takes the lock again.
+- **Why it is secure now:** a live write still makes the session busy on every replica (no abort, purge or completion under it, CWE-367); a dead writer frees the session within 90 s. Opening the session early never lets bad data through: the finishing write re-checks its lease under the shared lock and Complete verifies every part and the whole-file SHA-256 (NIST SI-7).
+- **Verification:** `TestSharedUploadWriterLeaseRenewsAndLapsesSoon` (fails with the old 15-minute lease); [HistoryTest/runs/2026-12-12_203957Z_gateway_af32330](../HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md). Finding from the PC pass ([record](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md)); PC re-run 17/17, completion 89 s after the kill ([record](../HistoryTest/runs/2026-12-12_222929Z_gateway_089816a/RUN.md)).
+
+## 2026-12-12 — Accepted risk: refused bodies above the body cap may reset on Windows
+- **Type:** accepted risk
+- **CVE / CWE / advisory:** none; CWE-400, CWE-770
+- **Severity:** low (the client loses the 413 text, not data; the request was refused either way)
+- **Affected:** P2P-AI-Gateways/Go `server.go` (`drainRejected`)
+- **What changed:** nothing; documented after the PC check at ecb0cbfe: 0 resets from 2 B to 3.9 MiB, 298/300 dropped connections at 4.1 MiB (over the default 4 MiB `GATEWAY_MAX_BODY_BYTES`).
+- **Why it is accepted:** reading an over-cap body to the end would let any client make the gateway read unbounded data (CWE-400). The answer carries `Connection: close`; Windows drops unread received data with a reset. Clients should check the size before sending, or send `Expect: 100-continue`, which gets the refusal before the body.
+- **Verification:** [HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md).
+
 ## 2026-12-12 — Operator-required per-run approval for lab tools (REA default unchanged)
 - **Type:** hardening (an optional, stricter setting)
 - **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-345, CWE-770; NIST SP 800-53 AC-3, AC-6, AU-10.

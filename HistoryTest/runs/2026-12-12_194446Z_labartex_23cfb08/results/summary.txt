@@ -1,0 +1,11 @@
+id: 2026-12-12_194446Z_labartex_23cfb08
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 1
+duration_s: 427.0
+commit: 23cfb08bc13d64ffc67920edd9ed3443cfd5bea8
+machine: pc

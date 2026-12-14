@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3a6b2a475264d4ed6883e7363f424842216bbcacd9a97acc39902325a7c5d3ee",
+   "size": 2134
+  },
+  "command.txt": {
+   "sha256": "5e9cb93f3068389e267d2fdf415688e5d7ba3856836c61358e5d19ab08cd9913",
+   "size": 122
+  },
+  "environment.md": {
+   "sha256": "9d45f33c9f201316dd2529aaea30878183d1036f422bc390789098e24f045a6d",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "0f4631a8bd986061455de20bc846fba758811370be435d6ef9097f4f7130fdb0",
+   "size": 147
+  },
+  "results/summary.txt": {
+   "sha256": "2474c5c0953c638da852e282c3b52b7e7e34241cbed2ad3e28c600c5aee4635a",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "913b425b6f2c5fcd8b12745469e1d2e8008e6819acb2c07bbfc8cbd4e2c40a7d",
+  "run_id": "2026-12-13_080904Z_labartex_e1bf9ff"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "claude/artex-engine-179707757131193",
+  "collected_utc": "",
+  "commit": "f2b96ed1ff75c1586fd68cb558d2b39a81933307",
+  "count_unit": "packages",
+  "date_utc": "2026-12-13T08:46:15Z",
+  "dirty": true,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_084615Z_labartex_f2b96ed",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX report honesty + container-path e2e gate (cloud)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -106,20 +106,20 @@ type Config struct {
 	MaxModelDiskGB float64 `json:"max_model_disk_gb"`
 	// AutoLoad re-loads one allowed, already-installed model when Ollama has none loaded
 	// (e.g. after the provider Ollama restarts). Never pulls. Default false.
-	AutoLoad             bool    `json:"auto_load"`
-	MaxContextTokens     int     `json:"max_context_tokens"`
-	MaxGPUUtilPct        float64 `json:"max_gpu_util_pct"`
-	MaxCPUUtilPct        float64 `json:"max_cpu_util_pct"`
-	MaxTempC             float64 `json:"max_temp_c"`
-	MaxRAMUtilPct        float64 `json:"max_ram_util_pct"` // NODE-SPEC 4 resource admission, 1..100, default 95
-	HeartbeatIntervalS   float64 `json:"heartbeat_interval_s"`
-	RateLimitPerMin      int     `json:"rate_limit_per_min"`
-	MaxConcurrentJobs    int     `json:"max_concurrent_jobs"`
-	CompressMinBytes     int     `json:"compress_min_bytes"`
-	CompressResults      bool    `json:"compress_results"`
+	AutoLoad           bool    `json:"auto_load"`
+	MaxContextTokens   int     `json:"max_context_tokens"`
+	MaxGPUUtilPct      float64 `json:"max_gpu_util_pct"`
+	MaxCPUUtilPct      float64 `json:"max_cpu_util_pct"`
+	MaxTempC           float64 `json:"max_temp_c"`
+	MaxRAMUtilPct      float64 `json:"max_ram_util_pct"` // NODE-SPEC 4 resource admission, 1..100, default 95
+	HeartbeatIntervalS float64 `json:"heartbeat_interval_s"`
+	RateLimitPerMin    int     `json:"rate_limit_per_min"`
+	MaxConcurrentJobs  int     `json:"max_concurrent_jobs"`
+	CompressMinBytes   int     `json:"compress_min_bytes"`
+	CompressResults    bool    `json:"compress_results"`
 	// CompressZstd (PRC-G-12, default false): advertise zstd in capabilities, accept zstd prompts/files and send zstd
 	// result copies to a gateway whose command lists it. gzip is unchanged.
-	CompressZstd         bool    `json:"compress_zstd"`
+	CompressZstd bool `json:"compress_zstd"`
 	// ResultCopy (ADR-048 A6): "always" (default) sends the gzip copy of every answer of at least compress_min_bytes;
 	// "on_request" only when the gateway's command sets result_copy true (it does for non-streamed jobs).
 	ResultCopy string `json:"result_copy"`
@@ -128,11 +128,11 @@ type Config struct {
 	CtxBuckets bool `json:"ctx_buckets"`
 	// ConcurrencyFromOllama (ADR-048 A7, opt-in, default false): take max_concurrent_jobs from the OLLAMA_NUM_PARALLEL
 	// environment variable (1..64) when it is set, so the node takes as many jobs as its backend runs at once.
-	ConcurrencyFromOllama bool `json:"concurrency_from_ollama"`
-	MaxDecompressedBytes int     `json:"max_decompressed_bytes"`
-	MaxPromptBytes       int     `json:"max_prompt_bytes"`
-	MaxOutputTokens      int     `json:"max_output_tokens"` // NODE-SPEC 7 output cap, 1..MaxOutputTokensCap, default 4096
-	WorkspaceRoot        string  `json:"workspace_root"`
+	ConcurrencyFromOllama bool   `json:"concurrency_from_ollama"`
+	MaxDecompressedBytes  int    `json:"max_decompressed_bytes"`
+	MaxPromptBytes        int    `json:"max_prompt_bytes"`
+	MaxOutputTokens       int    `json:"max_output_tokens"` // NODE-SPEC 7 output cap, 1..MaxOutputTokensCap, default 4096
+	WorkspaceRoot         string `json:"workspace_root"`
 	// SandboxSocket is the Unix socket of a p2psandbox runner (docs/features/sandbox-runner.md).
 	// Empty (default) = run_job is refused: the node never runs code itself.
 	SandboxSocket string `json:"sandbox_socket"`
@@ -141,6 +141,22 @@ type Config struct {
 	LabInferSocket string `json:"lab_infer_socket"`
 	// LabInferModel is the local model the broker answers with (required with lab_infer_socket).
 	LabInferModel string `json:"lab_infer_model"`
+	// LabInferTools, off by default, lets the broker carry native tool-calling for a tool-using lab
+	// engine (ARTEX): the request may offer bounded tool definitions and the answer may carry the
+	// model's tool_calls. SECURITY: the broker only RELAYS these as data to/from the node's own model
+	// server; it never executes a tool, opens no new socket, and keeps all size/count bounds (ADR-063
+	// §8.3; CWE-20, CWE-770). When false the broker is strictly chat-only (a "tools" field is refused).
+	// Meaningful only with lab_infer_socket set.
+	LabInferTools bool `json:"lab_infer_tools"`
+	// LabInferNumCtx, when > 0, is the model context window (num_ctx) the broker requests on every
+	// lab inference call. 0 means "use the default": the broker still asks for labArtexDefaultNumCtx
+	// on the native-tool-calling (ARTEX) path, because ARTEX's multi-tool system prompt overflows a
+	// small context and the model then answers empty/truncated; the plain chat-only lab leaves it at
+	// the model's own default. Bounded to 2048..262144. SECURITY: this only sizes the local model's
+	// KV cache (CWE-400 headroom); it opens no socket and reaches only the node's own model server.
+	// NOTE: a host Ollama behind ollama-guard with a FORCED GUARD_NUM_CTX overrides this downward —
+	// raise P2P_HOST_OLLAMA_NUM_CTX for an ARTEX lab. Meaningful only with lab_infer_socket set.
+	LabInferNumCtx int `json:"lab_infer_num_ctx"`
 	// SandboxAddr is the loopback TCP address of a p2psandbox runner on the same computer, for a node
 	// that runs natively on Windows next to a Windows runner (ADR-036: the Windows runner listens on
 	// TCP, default 127.0.0.1:7400). Only 127.0.0.1:<1024-65535>; cannot be combined with
@@ -558,6 +574,17 @@ func ParseConfig(data []byte) (Config, error) {
 		if !labModelRe.MatchString(c.LabInferModel) || strings.Contains(c.LabInferModel, "//") {
 			return c, cfgErr("lab_infer_model must be a model name (letters, digits, . _ : / -, at most 128)")
 		}
+		// SECURITY: a 0 means "use the default"; any other value must be a sane context size so an
+		// operator typo cannot ask for a 2-billion-token KV cache (CWE-20, CWE-400).
+		if c.LabInferNumCtx != 0 && (c.LabInferNumCtx < 2048 || c.LabInferNumCtx > 262144) {
+			return c, cfgErr("lab_infer_num_ctx must be 0 (default) or between 2048 and 262144")
+		}
+	} else if c.LabInferTools {
+		// Tools only make sense with a broker; refuse a dangling flag so the setting is never silently
+		// ignored (fail-closed configuration, CWE-665).
+		return c, cfgErr("lab_infer_tools needs lab_infer_socket (and lab_infer_model)")
+	} else if c.LabInferNumCtx != 0 {
+		return c, cfgErr("lab_infer_num_ctx needs lab_infer_socket")
 	}
 	if c.SandboxSocket != "" {
 		// SECURITY: an absolute path the operator chose; a Unix socket path is at most ~108 bytes.

@@ -1,0 +1,14 @@
+
+==> [2026-12-12T22:49:11Z] step 1: {python} -I scripts/test_volunteer_setup_ps1.py
+test_help_comes_from_setup_sh (__main__.Launcher.test_help_comes_from_setup_sh) ... ok
+test_option_with_space_stays_one_argument (__main__.Launcher.test_option_with_space_stays_one_argument) ... ok
+test_setup_exit_codes_pass_through (__main__.Launcher.test_setup_exit_codes_pass_through) ... ok
+test_stderr_redirected_keeps_setup_exit_code (__main__.Launcher.test_stderr_redirected_keeps_setup_exit_code) ... ok
+test_token_options_refused_before_bash (__main__.Launcher.test_token_options_refused_before_bash) ... ok
+test_wsl_bash_refused (__main__.Launcher.test_wsl_bash_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 8.028s
+
+OK
+exit 0

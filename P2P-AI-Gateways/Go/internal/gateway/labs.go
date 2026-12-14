@@ -64,6 +64,11 @@ var labToolIDRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
 // maxLabApprovals caps approve_tools (the runner's MaxLabApprovedTools, CWE-770).
 const maxLabApprovals = 16
 
+// labDriverWallMarginS is how many seconds under the runner's hard wall-clock kill the engine driver's
+// own budget (P2P_LAB_MAX_WALL_S) is set, so the driver can export its report before the kill. Capped
+// to half the budget by the caller so a small wall_s still leaves the driver room to work.
+const labDriverWallMarginS = 60
+
 // labInput is one target input: {name, file_id} (the caller's own upload) or
 // {name?, project_id, path} (a file of a project the caller can read).
 type labAuth struct {
@@ -139,8 +144,30 @@ func (g *Gateway) handleLabs(w http.ResponseWriter, r *http.Request, ip string) 
 	// The one step: the lab driver. The engine and broker are set by the runner, not here.
 	rr.body["steps"] = []any{Map{"argv": []any{labattest.Entry, "scan"}, "timeout_s": rr.wallS}}
 	rr.body["wall_s"] = rr.wallS
-	// p2plab reads the target from the workspace; inputs are placed under the workspace root.
-	rr.body["env"] = Map{"P2P_LAB_MAX_FINDINGS": fmt.Sprint(rr.maxFindings)}
+	// p2plab reads the target from the workspace; inputs are placed under the workspace root. The
+	// engine writes its report under "out/" IN the workspace (both the native and ARTEX engines honour
+	// P2P_LAB_OUT) and the runner collects it from there. SECURITY: the lab runner confines a job with
+	// Landlock to its own workspace (NIST AC-6), so the report MUST be written inside it, never at a
+	// fixed absolute path; "out" is a clean workspace-relative path the runner validates (CWE-22).
+	// The engine driver must FINISH (export its report) strictly BEFORE the runner's hard wall-clock
+	// kill at rr.wallS, or the report is lost. Give the driver a budget a margin under the runner's
+	// kill so it can wind down and write the report; the runner still enforces the true ceiling. PC
+	// e2e fault: with no P2P_LAB_MAX_WALL_S the ARTEX driver planned for its own 1800s default while
+	// the runner killed the job at wall_s, so the finished report never came back. The margin is at
+	// least 60s and never more than half the budget (wall_s is >= 60), so the driver always gets at
+	// least half of the job budget to work in.
+	driverWallS := rr.wallS - labDriverWallMarginS
+	if driverWallS < rr.wallS/2 {
+		driverWallS = rr.wallS / 2
+	}
+	rr.body["env"] = Map{
+		"P2P_LAB_MAX_FINDINGS": fmt.Sprint(rr.maxFindings),
+		"P2P_LAB_OUT":          "out",
+		"P2P_LAB_MAX_WALL_S":   fmt.Sprint(driverWallS),
+	}
+	// Collect the report folder; a missing file is skipped, so a crashed run that wrote only a partial
+	// (incomplete) report still returns what there is (fail-closed on the reader's side).
+	rr.body["collect"] = []any{"out"}
 
 	// Placement on a lab runner carrying the engine (startRun honours rr.labEngine).
 	var peerID, name, cid string

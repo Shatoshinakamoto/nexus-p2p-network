@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -euo pipefail; (cd P2P-AI-Nodes/Go && go vet ./internal/reach/ && go test -count=3 ./internal/reach/); (cd P2P-AI-Distributed/CPP && g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -fsyntax-only -Iruntime/include runtime/tests/test_verified_model.cpp && echo cpp-syntax-ok)

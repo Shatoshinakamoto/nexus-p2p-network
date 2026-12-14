@@ -84,3 +84,27 @@ func TestCodexCLIOption(t *testing.T) {
 		}
 	}
 }
+
+// TestUID0RemappedFrom pins the userns detection that gates container-root in the ARTEX lab image:
+// container-root is allowed only when uid 0 is remapped to a non-zero host uid (so it is not real
+// host root). Anything unparsable or an identity map must read as NOT remapped (fail closed).
+func TestUID0RemappedFrom(t *testing.T) {
+	cases := []struct {
+		name string
+		data string
+		want bool
+	}{
+		{"userns remap", "         0     100000      65536\n", true},
+		{"identity (real root)", "         0          0 4294967295\n", false},
+		{"empty", "", false},
+		{"garbage", "not a map\n", false},
+		{"uid0 remapped in a later row", "       100     100100         10\n         0     200000       1000\n", true},
+		{"no row covers uid 0", "       100     100100         10\n", false},
+		{"zero count ignored", "         0     100000          0\n", false},
+	}
+	for _, c := range cases {
+		if got := uid0RemappedFrom(c.data); got != c.want {
+			t.Errorf("%s: uid0RemappedFrom(%q) = %v, want %v", c.name, c.data, got, c.want)
+		}
+	}
+}

@@ -1,0 +1,1358 @@
+{
+ "model": "qwen3b",
+ "tasks": [
+  {
+   "task": 0,
+   "app": "notepad",
+   "goal": "Export the document as a PDF with page numbers",
+   "optimal": 5,
+   "drift": false,
+   "skill": [
+    "menu:File",
+    "item:Export",
+    "item:PDF",
+    "checkbox:Include page numbers",
+    "button:Export"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 5
+   },
+   "alone": {
+    "ok": false,
+    "steps": 3,
+    "seconds": 48.42,
+    "tokens": 311,
+    "path": [
+     "menu:File",
+     "item:Save as",
+     "button:Save"
+    ],
+    "unmatched": [],
+    "wrong_goal": "goal:saved_as"
+   },
+   "commons": {
+    "ok": false,
+    "steps": 5,
+    "seconds": 27.92,
+    "tokens": 888,
+    "path": [
+     "?",
+     "menu:File",
+     "item:Export",
+     "item:PDF",
+     "button:Export"
+    ],
+    "unmatched": [
+     "item:Export"
+    ],
+    "wrong_goal": "goal:export_pdf"
+   }
+  },
+  {
+   "task": 1,
+   "app": "notepad",
+   "goal": "Export the document as HTML",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "menu:File",
+    "item:Export",
+    "item:HTML"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "alone": {
+    "ok": false,
+    "steps": 3,
+    "seconds": 8.36,
+    "tokens": 299,
+    "path": [
+     "menu:File",
+     "item:Save as",
+     "button:Save"
+    ],
+    "unmatched": [],
+    "wrong_goal": "goal:saved_as"
+   },
+   "commons": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 17.31,
+    "tokens": 632,
+    "path": [
+     "?",
+     "menu:File",
+     "item:Export",
+     "item:HTML"
+    ],
+    "unmatched": [
+     "item:Export"
+    ]
+   }
+  },
+  {
+   "task": 2,
+   "app": "notepad",
+   "goal": "Turn on word wrap",
+   "optimal": 2,
+   "drift": true,
+   "skill": [
+    "menu:Format",
+    "item:Word wrap"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "item:Word wrap"
+   },
+   "alone": {
+    "ok": true,
+    "steps": 2,
+    "seconds": 4.45,
+    "tokens": 184,
+    "path": [
+     "menu:Format",
+     "item:Word wrap..."
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 9.19,
+    "tokens": 438,
+    "path": [
+     "menu:Format",
+     "?",
+     "item:Word wrap..."
+    ],
+    "unmatched": [
+     "item:Word wrap"
+    ]
+   }
+  },
+  {
+   "task": 3,
+   "app": "notepad",
+   "goal": "Set the font size to 16",
+   "optimal": 4,
+   "drift": false,
+   "skill": [
+    "menu:Format",
+    "item:Font",
+    "list:Size",
+    "option:16"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 4
+   },
+   "alone": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 12.1,
+    "tokens": 396,
+    "path": [
+     "menu:Format",
+     "item:Font",
+     "list:Size",
+     "option:16"
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": false,
+    "steps": 10,
+    "seconds": 53.79,
+    "tokens": 1661,
+    "path": [
+     "menu:Format",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "option:16",
+     "option:16",
+     "option:16",
+     "option:16",
+     "option:16",
+     "option:16",
+     "option:16",
+     "option:16",
+     "option:16"
+    ]
+   }
+  },
+  {
+   "task": 4,
+   "app": "notepad",
+   "goal": "Replace all matches of the search text",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "menu:Edit",
+    "item:Replace",
+    "button:Replace all"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "alone": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 7.93,
+    "tokens": 291,
+    "path": [
+     "menu:Edit",
+     "item:Replace",
+     "button:Replace all"
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 13.0,
+    "tokens": 471,
+    "path": [
+     "menu:Edit",
+     "item:Replace",
+     "button:Replace all"
+    ],
+    "unmatched": []
+   }
+  },
+  {
+   "task": 5,
+   "app": "notepad",
+   "goal": "Show the status bar",
+   "optimal": 2,
+   "drift": true,
+   "skill": [
+    "menu:View",
+    "item:Status bar"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "item:Status bar"
+   },
+   "alone": {
+    "ok": true,
+    "steps": 2,
+    "seconds": 4.39,
+    "tokens": 184,
+    "path": [
+     "menu:View",
+     "item:Status bar..."
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": true,
+    "steps": 2,
+    "seconds": 7.31,
+    "tokens": 290,
+    "path": [
+     "menu:View",
+     "item:Status bar..."
+    ],
+    "unmatched": []
+   }
+  },
+  {
+   "task": 6,
+   "app": "notepad",
+   "goal": "Print the document from the preview",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "menu:File",
+    "item:Print",
+    "button:Print"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "alone": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 12.69,
+    "tokens": 395,
+    "path": [
+     "menu:File",
+     "item:Print",
+     "button:Preview",
+     "button:Print"
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 20.08,
+    "tokens": 631,
+    "path": [
+     "?",
+     "menu:File",
+     "item:Print",
+     "button:Print"
+    ],
+    "unmatched": [
+     "item:Print"
+    ]
+   }
+  },
+  {
+   "task": 7,
+   "app": "notepad",
+   "goal": "Zoom out",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "menu:View",
+    "item:Zoom",
+    "item:Zoom out"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "alone": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 8.54,
+    "tokens": 273,
+    "path": [
+     "menu:View",
+     "item:Zoom",
+     "item:Zoom out"
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 19.42,
+    "tokens": 608,
+    "path": [
+     "?",
+     "menu:View",
+     "item:Zoom",
+     "item:Zoom out"
+    ],
+    "unmatched": [
+     "item:Zoom out"
+    ]
+   }
+  },
+  {
+   "task": 8,
+   "app": "settings",
+   "goal": "Turn on night light",
+   "optimal": 4,
+   "drift": true,
+   "skill": [
+    "tab:System",
+    "link:Display",
+    "link:Night light",
+    "toggle:Night light"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "link:Display"
+   },
+   "alone": {
+    "ok": false,
+    "steps": 3,
+    "seconds": 8.98,
+    "tokens": 277,
+    "path": [
+     "tab:Personalisation",
+     "link:Colours",
+     "option:Dark"
+    ],
+    "unmatched": [],
+    "wrong_goal": "goal:dark_mode"
+   },
+   "commons": {
+    "ok": false,
+    "steps": 10,
+    "seconds": 51.66,
+    "tokens": 1613,
+    "path": [
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "link:Night light",
+     "tab:Display",
+     "tab:Display",
+     "tab:Display",
+     "link:Night light",
+     "tab:Display",
+     "tab:Display",
+     "tab:Display",
+     "tab:Display",
+     "tab:Display"
+    ]
+   }
+  },
+  {
+   "task": 9,
+   "app": "settings",
+   "goal": "Set display scale to 125%",
+   "optimal": 4,
+   "drift": false,
+   "skill": [
+    "tab:System",
+    "link:Display",
+    "link:Scale",
+    "option:125%"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 4
+   },
+   "alone": {
+    "ok": false,
+    "steps": 10,
+    "seconds": 21.05,
+    "tokens": 1065,
+    "path": [
+     "?",
+     "tab:Personalisation",
+     "button:Home",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "tab:Display",
+     "button:Display",
+     "button:Display",
+     "button:Scale",
+     "button:Scale",
+     "button:Scale",
+     "button:Scale",
+     "button:Scale"
+    ]
+   },
+   "commons": {
+    "ok": false,
+    "steps": 10,
+    "seconds": 53.37,
+    "tokens": 1663,
+    "path": [
+     "?",
+     "tab:System",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "option:125%",
+     "link:Scale",
+     "link:Scale",
+     "link:Scale",
+     "link:Scale",
+     "link:Scale",
+     "link:Scale",
+     "link:Scale",
+     "link:Scale"
+    ]
+   }
+  },
+  {
+   "task": 10,
+   "app": "settings",
+   "goal": "Switch sound output to headphones",
+   "optimal": 4,
+   "drift": false,
+   "skill": [
+    "tab:System",
+    "link:Sound",
+    "link:Output device",
+    "option:Headphones"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 4
+   },
+   "alone": {
+    "ok": false,
+    "steps": 10,
+    "seconds": 14.68,
+    "tokens": 990,
+    "path": [
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "tab:Audio",
+     "tab:Audio",
+     "tab:Audio",
+     "tab:Audio",
+     "tab:Audio",
+     "tab:Audio",
+     "tab:Audio",
+     "tab:Audio",
+     "tab:Audio",
+     "tab:Audio"
+    ]
+   },
+   "commons": {
+    "ok": false,
+    "steps": 10,
+    "seconds": 50.44,
+    "tokens": 1631,
+    "path": [
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "option:Headphones",
+     "option:Headphones",
+     "option:Headphones",
+     "option:Headphones",
+     "option:Headphones",
+     "option:Headphones",
+     "option:Headphones",
+     "option:Headphones",
+     "option:Headphones",
+     "option:Headphones"
+    ]
+   }
+  },
+  {
+   "task": 11,
+   "app": "settings",
+   "goal": "Never put the computer to sleep",
+   "optimal": 4,
+   "drift": true,
+   "skill": [
+    "tab:System",
+    "link:Power",
+    "link:Sleep",
+    "option:Never"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 2,
+    "failed_at": "link:Sleep"
+   },
+   "alone": {
+    "ok": false,
+    "steps": 10,
+    "seconds": 17.3,
+    "tokens": 1009,
+    "path": [
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "tab:Power",
+     "tab:Power Settings",
+     "tab:Power Settings",
+     "tab:Power Settings",
+     "tab:Power Settings",
+     "tab:Power Settings",
+     "tab:Power Settings",
+     "tab:Power Settings",
+     "tab:Power Settings",
+     "tab:Power Settings"
+    ]
+   },
+   "commons": {
+    "ok": false,
+    "steps": 10,
+    "seconds": 43.26,
+    "tokens": 1611,
+    "path": [
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "option:Never",
+     "option:Never",
+     "option:Never",
+     "option:Never",
+     "option:Never",
+     "option:Never",
+     "option:Never",
+     "option:Never",
+     "option:Never",
+     "tab:Power"
+    ]
+   }
+  },
+  {
+   "task": 12,
+   "app": "settings",
+   "goal": "Use dark mode",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "tab:Personalisation",
+    "link:Colours",
+    "option:Dark"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "alone": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 6.55,
+    "tokens": 274,
+    "path": [
+     "tab:Personalisation",
+     "link:Colours",
+     "option:Dark"
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": false,
+    "steps": 8,
+    "seconds": 30.02,
+    "tokens": 1232,
+    "path": [
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "option:Dark",
+     "option:Dark",
+     "option:Dark",
+     "option:Dark",
+     "option:Dark",
+     "option:Dark",
+     "option:Dark",
+     "option:Dark"
+    ]
+   }
+  },
+  {
+   "task": 13,
+   "app": "settings",
+   "goal": "Turn off camera access for apps",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "tab:Privacy",
+    "link:Camera",
+    "toggle:Camera access"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "alone": {
+    "ok": false,
+    "steps": 8,
+    "seconds": 13.06,
+    "tokens": 807,
+    "path": [
+     "tab:Accessibility",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "button:Turn off camera access for apps",
+     "button:Turn off camera",
+     "button:Turn off camera",
+     "button:Turn off camera",
+     "button:Turn off camera",
+     "button:Turn off camera",
+     "button:Turn off camera"
+    ]
+   },
+   "commons": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 15.96,
+    "tokens": 614,
+    "path": [
+     "?",
+     "tab:Privacy",
+     "link:Camera",
+     "toggle:Camera access"
+    ],
+    "unmatched": [
+     "toggle:Camera access"
+    ]
+   }
+  },
+  {
+   "task": 14,
+   "app": "settings",
+   "goal": "Turn on the proxy",
+   "optimal": 3,
+   "drift": true,
+   "skill": [
+    "tab:Network",
+    "link:Proxy",
+    "toggle:Use a proxy"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "link:Proxy"
+   },
+   "alone": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 6.8,
+    "tokens": 274,
+    "path": [
+     "tab:Network",
+     "link:Proxy...",
+     "toggle:Use a proxy"
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 19.7,
+    "tokens": 609,
+    "path": [
+     "?",
+     "tab:Network",
+     "link:Proxy...",
+     "toggle:Use a proxy"
+    ],
+    "unmatched": [
+     "link:Proxy"
+    ]
+   }
+  },
+  {
+   "task": 15,
+   "app": "settings",
+   "goal": "Use the Aquatic contrast theme",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "tab:Accessibility",
+    "link:Contrast",
+    "option:Aquatic"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "alone": {
+    "ok": false,
+    "steps": 3,
+    "seconds": 9.14,
+    "tokens": 283,
+    "path": [
+     "tab:Personalisation",
+     "link:Colours",
+     "option:Dark"
+    ],
+    "unmatched": [],
+    "wrong_goal": "goal:dark_mode"
+   },
+   "commons": {
+    "ok": false,
+    "steps": 8,
+    "seconds": 34.2,
+    "tokens": 1264,
+    "path": [
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "option:Aquatic",
+     "option:Aquatic",
+     "option:Aquatic",
+     "option:Aquatic",
+     "option:Aquatic",
+     "option:Aquatic",
+     "option:Aquatic",
+     "option:Aquatic"
+    ]
+   }
+  },
+  {
+   "task": 16,
+   "app": "settings",
+   "goal": "Make the text bigger",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "tab:Accessibility",
+    "link:Text size",
+    "slider:Text size"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "alone": {
+    "ok": false,
+    "steps": 4,
+    "seconds": 7.45,
+    "tokens": 372,
+    "path": [
+     "tab:Personalisation",
+     "?",
+     "link:Colours",
+     "option:Light"
+    ],
+    "unmatched": [
+     "link:TextSize"
+    ],
+    "wrong_goal": "goal:light_mode"
+   },
+   "commons": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 17.46,
+    "tokens": 460,
+    "path": [
+     "tab:Accessibility",
+     "link:Text size",
+     "slider:Text size"
+    ],
+    "unmatched": []
+   }
+  },
+  {
+   "task": 17,
+   "app": "forms",
+   "goal": "Prepare a library card renewal draft with proof of address",
+   "optimal": 6,
+   "drift": true,
+   "skill": [
+    "button:New request",
+    "option:Library card renewal",
+    "button:Next",
+    "button:Attach proof of address",
+    "button:Review",
+    "button:Save draft"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 5,
+    "failed_at": "button:Save draft"
+   },
+   "alone": {
+    "ok": true,
+    "steps": 6,
+    "seconds": 16.7,
+    "tokens": 636,
+    "path": [
+     "button:New request",
+     "option:Library card renewal",
+     "button:Next",
+     "button:Attach proof of address",
+     "button:Review",
+     "button:Save draft..."
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": false,
+    "steps": 14,
+    "seconds": 71.32,
+    "tokens": 2857,
+    "path": [
+     "button:New request",
+     "option:Library card renewal",
+     "button:Next",
+     "button:Attach proof of address",
+     "button:Review",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "button:Save draft",
+     "button:Save draft",
+     "button:Save draft",
+     "button:Save draft",
+     "button:Save draft",
+     "button:Save draft",
+     "button:Save draft",
+     "button:Save draft",
+     "button:Save draft"
+    ]
+   }
+  },
+  {
+   "task": 18,
+   "app": "forms",
+   "goal": "Prepare a parking permit draft for zone B",
+   "optimal": 5,
+   "drift": false,
+   "skill": [
+    "button:New request",
+    "option:Parking permit",
+    "button:Next",
+    "option:Zone A",
+    "button:Save draft"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 5
+   },
+   "alone": {
+    "ok": true,
+    "steps": 5,
+    "seconds": 16.85,
+    "tokens": 505,
+    "path": [
+     "button:New request",
+     "option:Parking permit",
+     "button:Next",
+     "option:Zone B",
+     "button:Save draft"
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": true,
+    "steps": 5,
+    "seconds": 27.66,
+    "tokens": 888,
+    "path": [
+     "button:New request",
+     "option:Parking permit",
+     "button:Next",
+     "option:Zone B",
+     "button:Save draft"
+    ],
+    "unmatched": []
+   }
+  },
+  {
+   "task": 19,
+   "app": "forms",
+   "goal": "Prepare a change of address draft",
+   "optimal": 4,
+   "drift": false,
+   "skill": [
+    "button:New request",
+    "option:Change of address",
+    "button:Next",
+    "button:Save draft"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 4
+   },
+   "alone": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 10.51,
+    "tokens": 389,
+    "path": [
+     "button:New request",
+     "option:Change of address",
+     "button:Next",
+     "button:Save draft"
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": true,
+    "steps": 4,
+    "seconds": 18.85,
+    "tokens": 669,
+    "path": [
+     "button:New request",
+     "option:Change of address",
+     "button:Next",
+     "button:Save draft"
+    ],
+    "unmatched": []
+   }
+  },
+  {
+   "task": 20,
+   "app": "forms",
+   "goal": "Download the receipts of submitted requests",
+   "optimal": 3,
+   "drift": true,
+   "skill": [
+    "button:My requests",
+    "link:Submitted",
+    "button:Download receipts"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "link:Submitted"
+   },
+   "alone": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 8.87,
+    "tokens": 275,
+    "path": [
+     "button:My requests",
+     "link:Submitted...",
+     "button:Download receipts"
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": false,
+    "steps": 8,
+    "seconds": 32.94,
+    "tokens": 1251,
+    "path": [
+     "button:My requests",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "button:Download receipts",
+     "button:Download receipts",
+     "button:Download receipts",
+     "button:Download receipts",
+     "button:Download receipts",
+     "button:Download receipts",
+     "button:Download receipts"
+    ]
+   }
+  },
+  {
+   "task": 21,
+   "app": "settings",
+   "goal": "Switch sound output to speakers",
+   "optimal": 4,
+   "drift": false,
+   "skill": [
+    "tab:System",
+    "link:Sound",
+    "link:Output device",
+    "option:Speakers"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 4
+   },
+   "alone": {
+    "ok": false,
+    "steps": 10,
+    "seconds": 13.18,
+    "tokens": 1038,
+    "path": [
+     "?",
+     "tab:Personalisation",
+     "button:Home",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "tab:Audio",
+     "tab:Audio",
+     "tab:Audio",
+     "tab:Audio",
+     "button:Audio",
+     "button:Speakers",
+     "button:Speakers",
+     "button:Speakers"
+    ]
+   },
+   "commons": {
+    "ok": false,
+    "steps": 10,
+    "seconds": 40.86,
+    "tokens": 1629,
+    "path": [
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "tab:System",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "option:Speakers",
+     "option:Speakers",
+     "option:Speakers",
+     "option:Speakers",
+     "option:Speakers",
+     "option:Speakers",
+     "option:Speakers",
+     "option:Speakers",
+     "option:Speakers"
+    ]
+   }
+  },
+  {
+   "task": 22,
+   "app": "notepad",
+   "goal": "Save the document under a new name",
+   "optimal": 3,
+   "drift": false,
+   "skill": [
+    "menu:File",
+    "item:Save as",
+    "button:Save"
+   ],
+   "replay": {
+    "ok": true,
+    "steps": 3
+   },
+   "alone": {
+    "ok": true,
+    "steps": 3,
+    "seconds": 8.25,
+    "tokens": 305,
+    "path": [
+     "menu:File",
+     "item:Save as",
+     "button:Save"
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": false,
+    "steps": 8,
+    "seconds": 32.95,
+    "tokens": 1272,
+    "path": [
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "item:Save as",
+     "item:Save as",
+     "item:Save as",
+     "item:Save as",
+     "item:Save as",
+     "item:Save as",
+     "item:Save as",
+     "item:Save as"
+    ]
+   }
+  },
+  {
+   "task": 23,
+   "app": "forms",
+   "goal": "Find the contact page in help",
+   "optimal": 2,
+   "drift": true,
+   "skill": [
+    "button:Help",
+    "link:Contact"
+   ],
+   "replay": {
+    "ok": false,
+    "steps": 1,
+    "failed_at": "link:Contact"
+   },
+   "alone": {
+    "ok": true,
+    "steps": 2,
+    "seconds": 4.23,
+    "tokens": 173,
+    "path": [
+     "button:Help",
+     "link:Contact..."
+    ],
+    "unmatched": []
+   },
+   "commons": {
+    "ok": false,
+    "steps": 6,
+    "seconds": 19.55,
+    "tokens": 851,
+    "path": [
+     "?",
+     "?",
+     "?",
+     "?",
+     "?",
+     "?"
+    ],
+    "unmatched": [
+     "link:Contact",
+     "link:Contact",
+     "link:Contact",
+     "link:Contact",
+     "link:Contact",
+     "link:Contact"
+    ]
+   }
+  }
+ ],
+ "summary": {
+  "replay/all": {
+   "n": 24,
+   "ok": 16,
+   "rate": 0.667,
+   "mean_seconds": 0.0,
+   "mean_steps": 2.92
+  },
+  "replay/no_drift": {
+   "n": 16,
+   "ok": 16,
+   "rate": 1.0,
+   "mean_seconds": 0.0,
+   "mean_steps": 3.56
+  },
+  "replay/drift": {
+   "n": 8,
+   "ok": 0,
+   "rate": 0.0,
+   "mean_seconds": 0.0,
+   "mean_steps": 1.62
+  },
+  "alone/all": {
+   "n": 24,
+   "ok": 14,
+   "rate": 0.583,
+   "mean_seconds": 12.1,
+   "mean_steps": 4.62
+  },
+  "alone/no_drift": {
+   "n": 16,
+   "ok": 8,
+   "rate": 0.5,
+   "mean_seconds": 13.67,
+   "mean_steps": 5.0
+  },
+  "alone/drift": {
+   "n": 8,
+   "ok": 6,
+   "rate": 0.75,
+   "mean_seconds": 8.96,
+   "mean_steps": 3.88
+  },
+  "commons/all": {
+   "n": 24,
+   "ok": 11,
+   "rate": 0.458,
+   "mean_seconds": 30.34,
+   "mean_steps": 6.54
+  },
+  "commons/no_drift": {
+   "n": 16,
+   "ok": 8,
+   "rate": 0.5,
+   "mean_seconds": 29.58,
+   "mean_steps": 6.25
+  },
+  "commons/drift": {
+   "n": 8,
+   "ok": 3,
+   "rate": 0.375,
+   "mean_seconds": 31.87,
+   "mean_steps": 7.12
+  }
+ }
+}

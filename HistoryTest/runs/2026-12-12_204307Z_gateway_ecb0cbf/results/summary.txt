@@ -1,0 +1,11 @@
+id: 2026-12-12_204307Z_gateway_ecb0cbf
+verdict: partial
+verdict_reason: PC-RS-1 passed on one host only; the lease finding was fixed after this run and needs a PC re-check; over-cap bodies still reset on Windows (accepted, documented)
+passed: 17
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: ecb0cbfe
+machine: pc

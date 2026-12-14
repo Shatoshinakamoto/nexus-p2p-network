@@ -1,0 +1,11 @@
+id: 2026-12-12_222929Z_gateway_089816a
+verdict: pass
+verdict_reason: not recorded
+passed: 17
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 089816ac
+machine: pc

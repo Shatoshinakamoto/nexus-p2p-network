@@ -1,3 +1,502 @@
+## 2026-12-13 - Offline security lab: ARTEX idle grace tuned + CWE-name fallback
+
+Follow-ups to the activity-based idle fix, from the confirming PC run (gpt-oss:20b found all three
+planted flaws, container path clean — but ended `partial` because the 300s grace was ~46s past the
+wall budget, and the CWE column was empty because the model named classes without ids).
+
+### Changed
+- Default idle grace is now mode-aware: 120s for a static review (its real inter-call gap is ≤~32s, so
+  it settles well inside the budget to reach `complete`) and 300s for dynamic. Still overridable by
+  `P2P_LAB_ARTEX_IDLE_GRACE_S`. [`cmd/p2plab-artex/main.go`]
+
+### Added
+- CWE name→id fallback in the ARTEX converter: when a finding carries no explicit `CWE-nnn`, a
+  conservative map fills the id from a well-known class name (e.g. "SQL injection"→CWE-89); an unlisted
+  name yields no id rather than a guess (CLAUDE.md: never fabricate a CWE). [`internal/labartex/convert.go`]
+
+### Notes
+- A static review that stays busy to the wall budget still ends `partial` with all findings exported — a
+  correct, non-failing outcome; `complete` depends on the scan going quiet before the budget, which the
+  120s grace makes reliable for a normal static run.
+
+## 2026-12-13 - Offline security lab: ARTEX idle-settle made activity-based (regression fix)
+
+The confirming PC run (gpt-oss:20b) showed the idle-settle shipped in the previous entry was keyed on
+ARTEX's status text, which never changes while agents work — so the 300s grace became a fixed cut-off
+that stopped a scan mid-run (1 of 3 planted flaws) and wrongly reported it `complete`. The timer now
+measures real work.
+
+### Fixed
+- **Idle timer cut busy scans short.** The in-lab bridge now exposes a monotonic model-call activity
+  count and a busy flag (`Bridge.Activity`), and `WaitForTask` resets its grace on any new activity and
+  never settles while a call is in flight or queued. A scan runs until genuinely idle or the wall
+  budget. Idle-settle runs only when the activity probe is wired; otherwise the driver runs to the
+  budget (no settling on elapsed time alone). This closes a false-clean path (CWE-754): a cut-off scan
+  can no longer read as a complete assessment. [`internal/labartex/{artexclient.go,bridge.go}`,
+  `cmd/p2plab-artex/main.go`]
+
+### Added
+- `P2P_LAB_ARTEX_IDLE_GRACE_S` is now configurable end-to-end: runner env
+  `P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S` (rejected on a non-artex image) → the lab runner injects it →
+  compose `${P2P_LAB_ARTEX_IDLE_GRACE_S:-0}` on the `lab-sandbox-artex` service. A runner-only
+  operational knob (never a job field, not attested). [`internal/sandbox/lab.go`,
+  `cmd/p2psandbox/main.go`, `deploy/volunteer/compose.lab.yml`]
+
+### Security
+- See SECURITY-LOG 2026-12-13 "ARTEX idle-settle made activity-based". Additive and bounded; loosens no
+  security control. Observed-but-unexplained local Ollama HTTP 500s are tracked as a model-server flake.
+
+## 2026-12-13 - Offline security lab: ARTEX run-completion fixes (PC run 2)
+
+A second fair PC run confirmed gpt-oss:20b finds all three planted flaws even with the fixture's
+hint comments stripped and no local patches — but the run still ended `partial` with a spurious exit
+code. Two fixes so a good run reads as a pass.
+
+### Fixed
+- **Spurious exit code −1.** `pg_ctl start` daemonizes the postmaster, so it outlived the driver and
+  kept the job's output pipe open (the PID-1 reaper does not apply — PID 1 in the lab is the runner,
+  not this driver). The driver now explicitly stops PostgreSQL (`pg_ctl … -m immediate stop`) before
+  exit. [`cmd/p2plab-artex/main.go`]
+- **Static run idled to the budget.** ARTEX will not close its goal for a source-only review (that
+  needs recorded network traffic it has none of offline), so the task sat idle until the wall budget
+  and reported `partial`. `WaitForTask` now settles when the task stops advancing for an idle grace
+  (`P2P_LAB_ARTEX_IDLE_GRACE_S`, default 300s, 0 disables); the driver treats a settle **with**
+  findings as a complete static review and a settle with none as incomplete (fail-closed).
+  [`internal/labartex/{artexclient.go,driver.go}`, `cmd/p2plab-artex/main.go`]
+
+### Security
+- See SECURITY-LOG 2026-12-13 "ARTEX run-completion fixes". Both are bounded cleanup/liveness fixes;
+  no guard changed.
+
+## 2026-12-13 - Offline security lab: ARTEX gate fixes from the gpt-oss:20b PC run
+
+A fair run on the owner's PC proved gpt-oss:20b can drive the ARTEX engine to all the planted findings
+(5 findings, complete) inside the sealed no-network container — the model was never the limit. It also
+surfaced six issues the branch did not yet fix.
+
+### Fixed
+- **ARTEX agents could not read the source (CWE-732).** `grantAgentRead` added only OTHER read bits,
+  but the dropped agents share the owning group, and group bits win over other bits when the GID
+  matches — so every read was denied and the review found nothing. Now grants GROUP read/traverse too,
+  under the target tree only. [`cmd/p2plab-artex/main.go`]
+- **Context window too small.** ARTEX's ~48-tool prompt (~16k tokens) truncated on a 16k context; the
+  broker now requests `num_ctx` (new `lab_infer_num_ctx`, auto-default 32768 on the ARTEX path).
+  [`internal/node/lab_broker*.go`, `config.go`, entrypoint, compose]
+- **Spurious exit code.** A worker-spawned background process kept the job's output pipe open after a
+  clean finish; the driver now sweeps leftovers before exit, gated on being container PID 1.
+  [`cmd/p2plab-artex/cleanup_linux.go`]
+- **Native tool-name allow-list (CWE-20).** The native path now drops any tool call naming a tool
+  ARTEX did not offer, matching the prompted path. [`internal/labartex/bridge.go`]
+- **`ask_operator` disabled in the lab.** The driver turns it off after login so a worker cannot stall
+  waiting for an absent human. [`internal/labartex/{driver.go,artexclient.go}`]
+- **Finding locations.** Static findings now show `file:line` extracted from ARTEX's evidence when
+  present, not the source folder with line 0. [`internal/labartex/convert.go`]
+
+### Added
+- **`offline_lab_artex_e2e.py --strip-comments`** uploads a comment- and docstring-free copy of the
+  vulnerable fixture so a run shows what ARTEX finds without the planted-flaw names in the prose; the
+  on-disk fixture (which documents each flaw per CLAUDE.md) is unchanged.
+
+### Security
+- See SECURITY-LOG 2026-12-13 "ARTEX engine: gate fixes from the gpt-oss:20b PC run".
+
+## 2026-12-13 - Offline security lab: native tool-calling for agent engines (opt-in, off by default)
+
+The lab inference broker was deliberately chat-only and dropped any model `tool_calls`, which starved
+tool-calling agent models (e.g. gpt-oss:20b) of the function-call channel ARTEX drives through — the root cause
+of the earlier empty-answer runs, not a hard model limit. This adds an opt-in native tool-calling path, bounded
+and off by default, so a fair agent-model test is possible.
+
+### Added
+- **Native tool-calling through the lab broker and bridge.** When enabled, the node's chat-only Unix-socket
+  broker and the in-container `labartex` OpenAI bridge carry model tool declarations and tool calls, so an agent
+  engine (ARTEX) can use function calls. Off unless `P2P_NODE_LAB_INFER_TOOLS=1` (node) **and**
+  `P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS=1` (runner), both from one compose var `P2P_LAB_ARTEX_NATIVE_TOOLS`
+  (default `0`). New node config key `lab_infer_tools`; new lab capability/attestation field
+  `artex_native_tools`; new env `P2P_LAB_ARTEX_NATIVE_TOOLS` on `cmd/p2plab-artex`. The broker **never executes
+  a tool** — it relays the model's structured output only. Bounded: ≤64 tool decls, ≤128 KiB tool JSON, ≤32
+  tool calls/reply; conversation trimmed (head+tail) not rejected. Rejected on a non-artex image or without a
+  lab inference socket (fail closed). [`internal/node/lab_broker*.go`, `config.go`, `internal/labartex/bridge.go`,
+  `cmd/p2plab-artex/main.go`, `cmd/p2psandbox/main.go`, `internal/sandbox/lab.go`, `deploy/node-native-entrypoint.sh`,
+  `deploy/volunteer/compose.lab.yml`]
+
+### Security
+- See SECURITY-LOG 2026-12-13 "native tool-calling on the chat-only inference broker" — gated, bounded,
+  non-executing widening (NIST CM-7, CM-3; CWE-20/74/400 considered).
+
+## 2026-12-13 - Offline security lab: ARTEX report honesty + a container-path e2e gate
+
+After the fourth container run proved the full path works but the local 7B/14B models could not drive ARTEX to a
+finding (its planner loops on an invalid call from turn one, before reading any code — a model limit, not the path),
+two honesty/ergonomics changes so the gate can be set correctly:
+
+### Fixed
+- **ARTEX reports no longer claim "Files scanned: 0".** `Report.Files` is the native tree-scanner's count and does
+  not apply to the agent-driven ARTEX engine, which left it 0 and the report printed a misleading "Files scanned: 0".
+  `report.md` and the triage prompt now omit the file count for an agent-driven engine (`Report.ScansFileTree`); the
+  native engine is unchanged. [`internal/lab/lab.go`, `report.go`, `triage.go`]
+
+### Added
+- **`--gate container-path` for the e2e check.** `offline_lab_artex_e2e.py` can now gate on the container path alone:
+  it passes once ARTEX **started** and a signed report returned over the full gateway→node→lab slice, regardless of
+  the finding count (the model-dependent part). `not_started` still fails under both gates. The default `findings`
+  gate is unchanged (requires a complete run, or a partial with ≥1 finding + `--allow-incomplete`). This exists so
+  ARTEX can be merged experimental/off by default on the proven container path without claiming the local model found
+  anything.
+
+## 2026-12-13 - Offline security lab: ARTEX bridge keeps the task context (from the third PC e2e)
+
+The third container run proved the whole path works on the unmodified branch — ARTEX starts, the isolation
+self-test, egress canaries and signed attestation all pass, and the report returns before the time limit. But every
+run came back with 0 findings / 0 files scanned: the planner lost the task. Two bridge bugs, now fixed:
+
+### Fixed
+- **Long ARTEX conversations were rejected, not trimmed.** `internal/labartex/bridge.go` `toBrokerMessages` returned
+  HTTP 400 ("too many messages") once ARTEX's history passed the broker's 64-message ceiling, failing the whole
+  task. It now trims to the ceiling (the broker's hard limit is unchanged).
+- **Trimming dropped the task.** `capMessages` kept only message index 0 plus the newest turns, so ARTEX's system
+  prompt and the task statement were dropped on a long conversation and the planner looped without scanning
+  anything. It now keeps a proper **head** (the leading system messages + the first task turn) **and** the recent
+  **tail**, dropping only the middle. New unit tests pin both behaviours.
+- **e2e verdict tightened.** A budget-hit "partial" with **0 findings** assessed nothing, so it no longer passes even
+  with `--allow-incomplete`; only a partial that recorded ≥1 finding can be accepted. [`scripts/offline_lab_artex_e2e.py`]
+
+Still open after these fixes: with the local 7B/14B models on the PC the planner stalls before scanning (model /
+tool-calling-depth limit, not the container path). If a rerun still finds nothing, the remaining choice is a stronger
+model vs. a gate that verifies only the container path — an owner decision, not a code fix.
+
+## 2026-12-13 - Offline security lab: ARTEX engine runs end-to-end (from the second PC e2e)
+
+The second full gateway→node→lab-runner container run got ARTEX to start — the runner accepted container-root, the
+node reached the job socket, and the egress canaries and signed attestation passed — but four code bugs still stopped
+a real report (the run finished in 3s with an empty, incomplete report; a later run with local fixes had ARTEX run
+for 9 minutes and return a report). Fixed on the branch:
+
+### Fixed
+- **ARTEX refused its temp dir (sticky bit lost).** `cmd/p2plab-artex` created/chmod'd its workspace `TMPDIR` with
+  the octal `0o1777`, but Go's `os.FileMode` does not map the `0o1000` bit to the sticky bit (sticky is a high
+  `os.ModeSticky` bit), so the dir came out plain `0o777` with **no** sticky bit and ARTEX refused it. Now uses
+  `os.ModeSticky | 0o777`. [`cmd/p2plab-artex/main.go`]
+- **Finished report lost at the time limit.** The gateway sent no `P2P_LAB_MAX_WALL_S`, so the ARTEX driver planned
+  for its 1800s default while the runner killed the job at `wall_s`; the completed report never came back. The
+  gateway now sends the driver a budget a margin (60s, capped at half) **under** the runner's hard kill, so the
+  driver exports the report before the kill. [`P2P-AI-Gateways/Go/internal/gateway/labs.go`]
+- **ARTEX's agents could not read the code to review.** In mode A ARTEX drops its agents to uid 10001, but the
+  runner places the target source `0600`/`0700` owned by the job owner, so every read was denied → 0 findings. As
+  container-root the driver now grants OTHERS read (files) / read+traverse (dirs) on the **target source tree only**,
+  skipping the lab's own scratch (DB socket, Postgres data, password file, ARTEX state) and the report output, which
+  stay `0700`. Safe only inside the sealed, no-network container. [`cmd/p2plab-artex/main.go`]
+- **False pass in the e2e check.** `offline_lab_artex_e2e.py` reported PASS even when the lab `status` was `failed`,
+  because the driver still writes the three report files (fail-closed), so the archive looked complete. The script
+  now classifies the run from the report's `model_note` into **complete** / **partial** (ARTEX started but hit the
+  budget) / **not_started** (infrastructure failure), fails on `not_started` and on a `failed` status, and accepts a
+  genuine partial only with `--allow-incomplete`. [`scripts/offline_lab_artex_e2e.py`]
+- **Lab runner healthcheck.** The ARTEX image is `debian:bookworm-slim` with no `python3`, so the python socket
+  probe kept the service "unhealthy" while it worked. Now a shell `test -S` on the job socket. [`compose.lab.yml`]
+
+Known operational note (not a code change here): after a quick lab-runner restart the gateway still holds the old
+(ephemeral) runner signing key and rejects results with `lab_attestation_invalid` until the lab node re-advertises;
+restart the lab node after the runner. The ephemeral per-run key is deliberate (no key at rest).
+
+## 2026-12-13 - Offline security lab: ARTEX engine full container path fixed (from the first PC e2e)
+
+The first full gateway→node→lab-runner container run (PR 733 evidence) found the container path did not
+work end-to-end — a gap none of the earlier direct-driver runs could show. Five fixes:
+
+### Fixed
+- **No report ever returned (gateway).** `POST /v1/labs` set no `collect` and no `P2P_LAB_OUT`, so the lab runner
+  produced no report artifact. The gateway now sets `P2P_LAB_OUT=out` (workspace-relative) and collects `out/`, so
+  the signed report returns for **both** the native and ARTEX engines. [P2P-AI-Gateways `internal/gateway/labs.go`]
+- **The ARTEX runner refused to start (root).** `p2psandbox` refuses to run as root, but the ARTEX container is
+  container-root (ARTEX needs it to drop its own agents). The runner now permits container-root **only** when
+  `P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1` (set by the ARTEX image alone) **and** `/proc/self/uid_map` shows uid 0 is
+  remapped by a user namespace to a non-zero host uid — so it is never real host root (fails closed otherwise).
+  [`cmd/p2psandbox/main.go`, unit-tested]
+- **The node could not reach the job socket.** As container-root the socket was `root:root 0660`; the ARTEX runner
+  now runs as `user: "0:10001"` (the node's group), matching the native lab-sandbox's shared-group mechanism.
+  [`deploy/volunteer/compose.lab.yml`]
+- **The driver wrote outside the confined workspace.** The runner confines a job to its own workspace with Landlock,
+  but `p2plab-artex` wrote fixed `/work/pgdata`, `/work/out`, etc. It now bases the report, PostgreSQL data/socket,
+  ARTEX state/data and `TMPDIR` under the job workspace (a `.p2plab-artex` scratch folder), and — as container-root —
+  opens the search bit on the workspace so the dropped PostgreSQL/ARTEX-agent users can traverse to their 0700 leaf
+  dirs. [`cmd/p2plab-artex/main.go`]
+- **Compose tmpfs options Podman rejects.** The ARTEX runner's `/work` and `/tmp` tmpfs mounts dropped the
+  `uid=/gid=/mode=` options Podman will not parse (the runner is root and owns the default tmpfs anyway).
+- **e2e script:** accepts HTTP 201 for the upload and verifies https with a `--ca-cert` (verification never disabled).
+
+## 2026-12-13 - Offline security lab: ARTEX engine full-path container e2e harness
+
+### Added
+- `scripts/offline_lab_artex_e2e.py`: the full gateway→node→lab-runner **container** end-to-end check for the ARTEX
+  engine (ADR-063). It uploads a target to a running gateway, starts an `engine: artex` lab through `POST /v1/labs`,
+  and asserts the whole sealed path worked — a lab runner picked the job up in a no-network container, the egress
+  canaries passed (the gateway returns no report without a signed runner attestation), and a report archive
+  (`findings.json` + `findings.sarif` + redacted `report.md`) came back. PC/container-host check, not a cloud one.
+- `scripts/testdata/offline-lab-target/app.py`: a small, intentionally vulnerable fixture (planted CWE-89, CWE-78,
+  CWE-798 with a fake key) that the e2e has the lab review inside the seal. Ships in no image or installer.
+- Docs: [commands/offline-lab-artex-e2e.md](commands/offline-lab-artex-e2e.md),
+  [files/offline-lab-target.md](files/offline-lab-target.md); indexed in the docs README.
+
+## 2026-12-12 - Offline security lab: ARTEX engine, increment 6 (finding quality)
+
+PC increment 5 surfaced two finding-quality faults (ARTEX ran and reported, but the report read poorly). Fixed in
+`internal/labartex/convert.go`:
+
+### Fixed
+- **Static findings were mislabelled `127.0.0.1`.** A source-review finding that carries no ARTEX request asset is now
+  anchored to the mounted source path (`/work/target`), not the loopback host, so a `static` report points at the
+  file, not a network address it never touched. `dynamic` findings still fall back to the loopback target.
+  `BuildReport` takes an explicit fallback location (`driver.go` passes the source path for `static`, the target URL
+  for `dynamic`).
+- **ARTEX's finding summary was dropped.** The converter kept only the finding name; it now appends ARTEX's `summary`
+  to the message when it adds detail, so the one-line finding carries the "why", not just the title.
+
+### Documented
+- The two honest ARTEX limitations PC increment 5 confirmed: small local models can stall on the chat-only bridge
+  (point the broker at a stronger tool-calling model), and the report `incomplete` flag — not the exit code — is the
+  authoritative "not fully assessed" signal. See `docs/features/offline-security-lab.md` §7 and `SECURITY-LOG.md`.
+
+## 2026-12-12 - Offline security lab: ARTEX engine, database password file moved
+
+### Fixed
+- **PostgreSQL starts again in the ARTEX lab.** `cmd/p2plab-artex` wrote its temporary password file into
+  `/work/pgdata` before `initdb`, and `initdb` refuses a data folder that is not empty, so increment 4 stopped before
+  ARTEX started. The file is now a new `0600` file with a random name directly under `/work`, still removed right after
+  `initdb`.
+
+## 2026-12-12 - Offline security lab: ARTEX engine, increment 5 (ARTEX runs end-to-end; three run faults fixed)
+
+A PC run with increment 4 confirmed the milestone: in mode A ARTEX now passes its isolation self-test on the
+password-auth database, starts, and its agents drive through the JSON tool-calling bridge — `qwen2.5-coder:7b` read
+the sample app via the shell and recorded a real high-severity SQL-injection finding. The `initdb` pwfile fix that
+unblocked startup is the "database password file moved" entry above; the three run faults the milestone surfaced are
+fixed here.
+
+### Fixed
+- **Findings were lost at the time limit (CWE-754).** ARTEX was killed on the same timer as the task, before the
+  driver could read a finding it had recorded. ARTEX, PostgreSQL and the bridge now run under a process context that
+  outlives the task budget by a fixed 30 s grace, so the driver's post-budget findings read reaches a live ARTEX.
+  [cmd/p2plab-artex/main.go]
+- **The broker rejected most concurrent calls.** ARTEX runs a planner and several workers; the broker answers one at
+  a time, so most calls were refused. The bridge now serializes calls onto a single in-flight slot with a small
+  bounded queue (sheds load with 429 beyond the cap — CWE-400); the broker's 30/min rate limit is unchanged.
+  [internal/labartex/bridge.go]
+- **A startup failure wrote no report.** `cmd/p2plab-artex` now writes an `incomplete` report on any startup failure
+  (bridge, PostgreSQL, ARTEX, readiness) before exiting non-zero, so a crashed run cannot be read as clean.
+
+## 2026-12-12 - Offline security lab: ARTEX engine, increment 4 (mode A runs; fail-closed reports)
+
+### Fixed
+- **Mode-A blocker — ARTEX's isolation self-test now passes.** The PC run showed ARTEX refusing to start because an
+  unprivileged agent could open its database. `cmd/p2plab-artex` now forces the PostgreSQL socket and data
+  directories to `0700` at runtime (a `tmpfs /work` or an image dir can hand them over group/world-readable, and
+  `MkdirAll` does not tighten an existing directory), and initialises PostgreSQL with **scram-sha-256 password auth**
+  (a per-run CSPRNG password passed via a `0600` pwfile that is deleted immediately, never on the argv) instead of
+  `--auth=trust`. `deploy/Dockerfile.sandbox.lab-artex-debian12` ships the two DB dirs as `0700`.
+- **UTF-8 database.** `initdb` now uses `--encoding=UTF8 --locale=C.UTF-8`; the previous SQL_ASCII default broke
+  ARTEX's `record_fact` tool.
+- **Tool-calling history format.** The loopback bridge re-renders a prior assistant tool call in the same JSON
+  protocol it asks the model to emit (`{"tool":…,"arguments":…}`), instead of a prose `[called tool …]` line the
+  models were copying verbatim (so their next call could not be parsed). [internal/labartex/bridge.go]
+- **Source reachable.** The static/dynamic task goal now tells agents to read `/work/target` with the shell tool;
+  ARTEX's file-read tool refuses paths outside its own task workspace, but the shell can read the mounted source.
+
+### Changed
+- **Fail-closed reports (CWE-754).** A lab report now carries an `incomplete` flag. A run that errors, whose task
+  fails, or that hits the wall-clock budget is marked incomplete: `report.md` leads with a warning and never prints
+  the clean "no findings" wording, and the SARIF sets `invocations[0].executionSuccessful=false`. `cmd/p2plab-artex`
+  always writes a report (even on failure) and then exits non-zero, so a failed or timed-out ARTEX run can no longer
+  exit 0 with an empty report that reads as clean. A budget hit that still produced partial findings stays non-fatal
+  (exit 0) but is marked incomplete. [internal/lab/lab.go, internal/lab/report.go, internal/labartex/driver.go,
+  cmd/p2plab-artex/main.go]
+
+## 2026-12-12 - Offline security lab: ARTEX engine, PC image build and bring-up fixes
+
+### Fixed
+- `deploy/Dockerfile.sandbox.lab-artex-debian12`: `initdb` and `pg_ctl` are linked into `/usr/local/bin`; Debian keeps
+  them off `PATH`, so PostgreSQL never started.
+- `internal/labartex`: the PostgreSQL DSN names the `artex` role; the bridge token goes to ARTEX as `OPENAI_API_KEY`
+  (its `openai` provider reads no other key variable); ARTEX's key and skill folders are under `/work/artex-state`;
+  scope is sent as one `{kind,value,reason}` per entry; the driver waits for ARTEX's listener before its first call.
+  Of these, the key, scope and wait fixes are checked against ARTEX's source and fakes only, not a live ARTEX.
+
+### Known issue
+- The image builds and PostgreSQL and the bridge start, but **ARTEX refuses to start**: its isolation self-test needs a
+  root server that drops agent processes to another user, and the lab runs as UID 10002 with no capabilities. Its
+  opt-out (`ARTEX_ALLOW_UNISOLATED=1`) is not set. The `artex` engine stays **not runnable** and off by default.
+
+## 2026-12-12 - Offline security lab: ARTEX engine, increment 3 (make ARTEX run in the sealed lab)
+
+### Added
+- **Isolation mode A (default):** ARTEX needs to run as root to isolate its own agents, so the ARTEX lab image runs
+  as container-root under a user namespace with only setuid-drop capabilities
+  (`SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL`), `no-new-privileges` kept on and `network_mode: none`;
+  `cmd/p2plab-artex` drops PostgreSQL to the non-root `postgres` user (`runuser`) and lets ARTEX drop its own agents.
+  New compose profile `offline-lab-artex` in `deploy/volunteer/compose.lab.yml`. [deploy/Dockerfile.sandbox.lab-artex-debian12,
+  deploy/volunteer/compose.lab.yml, cmd/p2plab-artex/main.go]
+- **Isolation mode B (developer local test only):** runner flag `P2P_LAB_ARTEX_ALLOW_UNISOLATED=1` sets ARTEX's own
+  `ARTEX_ALLOW_UNISOLATED=1` (skips its root-based isolation). Off by default, **never** a lab job field and **never**
+  set by the shipped public-network build — only a developer sets it on their own machine (Pheonix's scope). The
+  sealed no-network container is the sole backstop in B. [internal/labartex/supervise.go, cmd/p2plab-artex/main.go]
+- **Tool calls for ARTEX's agents:** `internal/labartex/bridge.go` now carries `tools`/`tool_calls`/tool-result turns
+  by best-effort *prompted* tool-calling done entirely in the bridge — the chat-only broker's allow-list is **not**
+  widened. Unknown tool names are never fabricated (allow-list checked). [internal/labartex/bridge.go, bridge_test.go]
+- **Static-mode source path:** the task goal now names the absolute container path of the target source
+  (`P2P_LAB_TARGET_PATH`, default `/work/target`) so ARTEX reads it, not just a label. [internal/labartex/driver.go,
+  cmd/p2plab-artex/main.go]
+- `compose-hardening-check.py`: `lab-sandbox-artex` added to the per-service capability allow-list with justification
+  (accepted risk; see docs/commands/compose-hardening-check.md and SECURITY-LOG). The service passes every hardening
+  check (cap_drop ALL + allow-listed caps, no-new-privileges on, read-only root, no network, limits set).
+
+### Note
+- Increment 3 is cloud-unit-tested (bridge tool-calling, driver source path, mode-B env, hardening + pin checks). The
+  live run — ARTEX starting under mode A and answering the driver, a real `dynamic` target, findings exporting, the
+  full gateway→node→lab e2e — is **PC-verified separately** and not claimed working until that HistoryTest evidence
+  exists. ARTEX stays off by default; the no-network seal is unchanged.
+
+## 2026-12-12 - Offline security lab: ARTEX engine, increment 2 (image + server orchestration, code)
+
+### Added
+- ARTEX lab **driver code** (`internal/labartex`, unit-tested against fakes): `artexclient.go` (bounded ARTEX HTTP
+  API client — auth init/login, create task, set scope, poll, list findings, 8 MiB response cap, budget-aware wait
+  that returns the last good status at the deadline); `convert.go` (ARTEX findings → the lab's finding shape:
+  severity→SARIF level, CWE extraction, capped at `max_findings`); `driver.go` (the fixed
+  Init→Login→CreateTask→SetScope→Wait→ListFindings→BuildReport sequence, goal/scope the caller cannot influence,
+  scope pinned to `127.0.0.1`/`localhost`); `supervise.go` (hardened ARTEX env — `ARTEX_SANDBOX=off`, LLM pointed at
+  the bridge, update check off, streaming off, PostgreSQL over a Unix socket — and the stderr setup-token parser).
+- `cmd/p2plab-artex` ([command page](commands/p2plab-artex.md)): the `p2plab` entry baked into the ARTEX image.
+  Starts PostgreSQL (Unix socket, no TCP), the bridge, the optional target app (`dynamic`), and `./artex`, then runs
+  the driver and writes the standard report via the new exported `lab.WriteReport`. Reads `P2P_LAB_ENGINE`,
+  `P2P_LAB_ARTEX_MODE`, `P2P_LAB_INFER_SOCKET`/`_MODEL`, `P2P_LAB_OUT`, `P2P_LAB_TARGET`/`_URL`/`_CMD`,
+  `P2P_LAB_MAX_FINDINGS`/`_MAX_WALL_S`, `P2P_LAB_ARTEX_BIN`.
+- `deploy/Dockerfile.sandbox.lab-artex-debian12`: multi-stage ARTEX lab image — fork `Shatoshinakamoto/ARTEX` cloned
+  at a pinned commit and built unmodified (server + embedded Next.js UI), `p2plab-artex` installed as `p2plab`,
+  PostgreSQL added from the dated Debian snapshot (`apt-install-pinned.sh`), runs as UID 10002. Ships ARTEX `LICENSE`
+  + a corresponding-source pointer under `/usr/share/doc/artex/` (AGPL-3.0, design §8.3.1). Passes
+  `check-dockerfile-pins.py` (all bases digest-pinned, apt via the snapshot installer).
+- `internal/lab/report.go`: exported `WriteReport` wrapper so the ARTEX driver reuses the exact
+  `findings.json` + SARIF 2.1.0 + redacted `report.md` writer.
+- Design [features/offline-security-lab-design.md](features/offline-security-lab-design.md) §8.3.3 build-status
+  rewritten to list increment 2's code and the still-unverified image-build/e2e items; feature-page limitations
+  updated to match.
+
+### Note
+- Increment 2 is **code only**: the ARTEX image build and a live end-to-end run are **not yet verified** (they need a
+  real image build and the Windows PC). ARTEX is still **not runnable** as a lab engine and stays off by default; the
+  lab envelope (no network, canaries, attestation, allow-list intake) is unchanged.
+
+## 2026-12-12 - Offline security lab: ARTEX engine, increment 1 (modes + broker bridge)
+
+### Added
+- ARTEX engine **run modes as a setting** (ADR-063 §8.3.2), default `dynamic`: runner `P2P_SANDBOX_LAB_ARTEX_MODE`
+  (`dynamic`|`static`, rejected unless the image carries the `artex` engine), injected into the lab job as
+  `P2P_LAB_ARTEX_MODE` by the runner and surfaced in the lab `info` advert as `artex_mode` so the gateway and the
+  signed attestation record which mode produced a report. Native-only stays the third capability (don't build in the
+  engine). [P2P-AI-Nodes/Go/internal/sandbox/lab.go, cmd/p2psandbox/main.go]
+- `internal/labartex`: the loopback **broker→OpenAI-compatible bridge** the arm's-length ARTEX talks to for inference.
+  Serves `POST /v1/chat/completions` on `127.0.0.1` only, translates to the chat-only Unix-socket broker and back,
+  clamps to the broker's limits, coerces roles to its allow-list, optional minted bearer token, and opens no network
+  socket (only dials the broker socket). Unit-tested with a fake broker.
+- Design [features/offline-security-lab-design.md](features/offline-security-lab-design.md) §8.3 (feasibility assessed
+  against the fork: ARTEX is server-only, needs PostgreSQL and the degraded `ARTEX_SANDBOX=off` mode in the sealed
+  container), §8.3.2 (run modes) and §8.3.3 (orchestration + precise build status). Fork `Shatoshinakamoto/ARTEX`
+  created and verified (AGPL-3.0 intact). Config/feature docs updated.
+
+### Note
+- Increment 1 only: the ARTEX lab image, server orchestration, `dynamic`-mode target-app runner and full e2e are the
+  next increment; **ARTEX is not yet runnable** as a lab engine. The lab envelope is unchanged.
+
+## 2026-12-09 - Offline security lab: ARTEX public upstream + AGPL-3.0 compliance plan
+
+### Changed
+- [features/offline-security-lab-design.md](features/offline-security-lab-design.md) §8.3/§8.3.1: identified the
+  public ARTEX Pheonix named — `BaaRai/ARTEX` (continuation of `Autumn-27/ARTEX`, maintained as `RuoJi6/ARTEX`) —
+  and verified it is **AGPL-3.0, not LGPL** (GitHub About + LICENSE, 2026-12-09). Added an AGPL-3.0 compliance plan
+  (separate program, never linked/vendored; ship source + licence + notices; publish modifications; §13 network
+  clause; optional own fork for control, created only when the ARTEX engine is built) and documented ARTEX's
+  out-of-the-box behaviour that the lab forbids (Docker-socket worker/egress-proxy containers, MITM proxy, DNS
+  enrichment, update check) and must run without. [features/offline-security-lab.md](features/offline-security-lab.md)
+  threat-model and limitations updated to match. No code change; the lab envelope is unchanged.
+## 2026-12-13 - API reference covers every route again (34 were missing)
+
+### Added
+- [docs/api/gateway.md](api/gateway.md): remote hands, bodies and trust routes (`/v1/embodied/hands/*`, `/v1/embodied/bodies`, `/v1/embodied/body/signals`, `/v1/embodied/reputation/{node_key}`); commons consensus, gap reports and federated heads; contributor account routes (`/v1/contributor/*`); admin `/v1/admin/accounts/feed`, `/v1/admin/contributors`, `/v1/admin/contributors/nodes/{peer_id}` and `/v1/admin/head-driver/plans`.
+- [docs/api/node-port.md](api/node-port.md): federation hub route `POST /v1/member/embodied` (ENW-1).
+- [docs/api/node-local.md](api/node-local.md): new section listing the gateway routes `p2pnode --contributor` and `p2phands` call.
+- `python3 -I scripts/check_api_docs.py` reports 0 missing of 493 routes again. Docs only; no code changed. Evidence: [HistoryTest/runs/2026-12-13_112654Z_docs_d2eddff](../HistoryTest/runs/2026-12-13_112654Z_docs_d2eddff/RUN.md) (pass; check 0 missing, its 15 unit tests, bundle current).
+
+## 2026-12-13 - Connector scopes from GitHub shown as separate items
+
+### Fixed
+- Gateway connector status: granted scopes are split on commas as well as spaces. GitHub answers `read:org,repo`,
+  which showed as one item in the first live GitHub sign-in on Pheonix's PC (display only; no access decision uses it).
+
+## 2026-12-12 - Head driver: context overflow answers 400 naming the limit; PC results ticked
+
+### Changed
+- A request over the distributed head's context (`--n-ctx`, default 512) answered a plain 502 `head_driver_error`; it now answers 400 `context_length_exceeded` with the limit from `GATEWAY_HEAD_DRIVER_ARGS`, and the head keeps running (`internal/gateway/head_driver.go`, test `TestHeadDriverContextFullIs400`). [gateway-head-driver](features/gateway-head-driver.md)
+
+### Verified
+- PC pass 2026-12-12 (archive `pc-pass-runs-2026-12-12e.zip`): PRC-C-11b head driver 19/19, PRC-B-30 docker-hub-site 68/0, PRC-B-19 docker-sharded, PRC-B-04b docker-multi, PRC-B-03 / PRC-A-15 / PRC-A-16 docker-p2p streaming and cancellation ticked on the roadmap pages.
+
+## 2026-12-12 - Full PC pass on main recorded
+
+### Changed
+- The Windows PC local-ci pass on main f9777bd9 is green on all 4 checks (test-all, desktop, volunteer setup.ps1, scripts) and archived as [HistoryTest/runs/2026-12-12_222404Z_local-ci_f9777bd](../HistoryTest/runs/2026-12-12_222404Z_local-ci_f9777bd/RUN.md); linked from [dev-orchestrator.md](features/dev-orchestrator.md) section 8.
+
+## 2026-12-12 - Site advertisement reaches the test stack's directory; send errors are reported (PC finding, docker-hub-site)
+
+### Fixed
+- docker-hub-site failed 3 checks since 2026-11-17: the decentralized gateway refuses to post its advertisement to a private address (867b57a0b), every Compose address is private, and the error was swallowed (`last_status` 0). New opt-in `DGW_DISCOVERY_PRIVATE_ALLOW` (INSECURE — DEV ONLY) lets the advert POST alone reach the listed private ranges (never loopback, nothing wider than /16 or /48); `deploy/compose.hub-site.yml` sets it to the stack's own /24. Production behaviour is unchanged. [decentralized-gateway](features/decentralized-gateway.md), [compose-hub-site](configuration/compose-hub-site.md)
+
+### Added
+- A failed advertisement send is kept as a fixed reason word (`last_error` in `/v1/admin/decentralized`, e.g. `address_not_allowed`, `connection_refused`, `tls_name_mismatch`, `http_<status>`) and logged once per directory and reason (`decentralized/gateway/src/advertiser.ts`, tests `tests/advert_send.test.ts`).
+## 2026-12-12 - PC-RS-1 re-run: a killed replica frees the upload in 89 s
+
+### Changed
+- PC re-run of the mid-part kill at 089816ac: 17/17, completion 89 s after the kill (was 903 s) ([record](../HistoryTest/runs/2026-12-12_222929Z_gateway_089816a/RUN.md)). PC-RS-1a now also checks lease renewal during a slow part.
+
+## 2026-12-12 - Windows PC test-all: reserved TCP ports in punch tests, unused C++ test helper
+
+### Fixed
+- Go node `internal/reach` test helper `tcpAgent` (punch_tcp_test.go): the TCP listener must take the OS-chosen UDP punch port number, and on Windows that number can sit in a reserved TCP range (Hyper-V/WSL excluded ports), so `TestPunchTCPMappedCandidate` failed at random with "bind: ... forbidden by its access permissions". The helper now starts a fresh agent on a new port (at most 8 tries) only for that refusal; any other listen failure still fails. The product already turns the TCP path off on such a port (QUIC and relay unchanged); unchanged.
+- `P2P-AI-Distributed/CPP/runtime/tests/test_verified_model.cpp`: `read_path` is used only by the POSIX TOCTOU case, so the Windows MinGW `-Werror` build stopped on `-Wunused-function`; it is `[[maybe_unused]]` now.
+
+## 2026-12-12 - PC-RS-3 passed: shared VRAM and relay trace joining across replicas
+
+### Changed
+- PC-RS-3 ticked (19/19 on the owner's PC, mock model server, [record](../HistoryTest/runs/2026-12-12_204740Z_gateway_ecb0cbf/RUN.md)); the real-GPU part is PC-RS-3a. [gateway-replicas.md](features/gateway-replicas.md) section 3.4 notes Jaeger 2.x's `/api/v3` query paths.
+
+## 2026-12-12 - docker-p2p smoke: unknown-model check matches the gateway; --no-pull finds Ollama 0.40 manifests (PC findings, Docker Desktop)
+
+### Fixed
+- `deploy/smoke.py` expected `404 model_not_found` for an unknown model, but a gateway without a model catalog answers a retryable `503 no_capacity` by design: it cannot tell a model that never existed from one whose only node is briefly gone (federation member out of quota, node backend restarting). The check now accepts exactly 404 `model_not_found` (with a catalog) or 503 `no_capacity` (without), so `--e2e-check` is no longer skipped. The gateway is unchanged.
+- `scripts/p2p.py docker-p2p --no-pull` looked only under `manifests/registry.ollama.ai`; Ollama 0.40.22 on Windows writes `manifests-v2/ollama.com`. Both layouts are searched now (error lists every path tried) and the copy is written in the layout the stack's Ollama reads. [p2p-docker-smoke](commands/p2p-docker-smoke.md)
+
+## Fixed
+- Gateway: a chat for a model that no registered node at the request's trust level lists answered `503 no_capacity` (retryable) when no model catalog was set; it now answers `404 model_not_found`, as with a catalog and as the docker-p2p smoke expects. A model that a busy, draining, quarantined or offline node lists stays 503 (`internal/gateway/model_known.go`, tests `TestKnowsModelTrustAndState`, `TestUnknownModelIs404WithoutCatalog`). [gateway-scheduler](features/gateway-scheduler.md)
+- `scripts/p2p.py docker-p2p --no-pull` looked only under `manifests/registry.ollama.ai`; Ollama 0.40.22 on Windows writes `manifests-v2/ollama.com`. Both layouts are searched now and the copy is written in the layout the stack's Ollama reads. [p2p-docker-smoke](commands/p2p-docker-smoke.md)
+## 2026-12-12 - Gateway conformance: capped-key case follows the new cap estimate
+
+### Fixed
+- `P2P-AI-Gateways/conformance/cases.json`: the capped key's monthly token cap is 12 (was 5). Since the cap estimate
+  counts chat-template tokens (one message = prompt + 4 + 3 + 1), a one-word request is estimated at 9 tokens and a
+  cap of 5 refused it before dispatch, so `quota.first-request` and `usage.own` failed on every machine (PC run on
+  main 5db63ea6). The cases still check one admitted request that overshoots (10 used, 2 left) and a 429 after it.
+## 2026-12-12 - Fix: a replica killed mid-part no longer blocks upload completion for 15 minutes
+
+### Fixed
+- Shared uploads (`GATEWAY_UPLOAD_SHARED`): a part write held one 15-minute writer lease, so after a replica died mid-part the other replicas answered 409 busy on completion for 15 minutes (PC-RS-1, completed at 903 s). The lease is now 90 s and the writing replica renews it every 30 s while the body streams; a dead writer's lease lapses within 90 s. Test `TestSharedUploadWriterLeaseRenewsAndLapsesSoon`; [run](../HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md).
+
+### Changed
+- PC-RS-1 ticked for one host (17/17, [record](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md)); the two-host NFS/SMB run is PC-RS-1a.
+- Documented: a refused POST declared larger than `GATEWAY_MAX_BODY_BYTES` is not read, so Windows clients may see a reset instead of the 413 (PC: 298/300 at 4.1 MiB; 0 resets up to 3.9 MiB).
+
+## 2026-12-12 - ENW-10 measured: commons skills for small models
+
+### Added
+- `scripts/research/enw10_small_model_study.py` and [research/enw10-small-model-study.md](research/enw10-small-model-study.md): Qwen2.5 1.5B/3B on the native NEXUS runtime, 24 simulated app tasks (8 with app-update drift). Replay plus model-on-drift reaches 88 % at 3B, against 58 % for the model alone; pasting skills into the prompt lowers success.
+
 ## 2026-12-12 - Offline lab: operator setting to require per-run approval for tools such as REA
 
 ### Added

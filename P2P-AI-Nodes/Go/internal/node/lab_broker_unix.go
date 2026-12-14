@@ -39,17 +39,45 @@ func (n *Node) startLabBroker() error {
 		return err
 	}
 	model := n.Cfg.LabInferModel
-	b := &labBroker{now: time.Now, chat: func(ctx context.Context, msgs []any, maxTok int) (string, error) {
+	// Effective context window the broker asks the model server for. An explicit lab_infer_num_ctx wins;
+	// otherwise the native-tool-calling (ARTEX) path defaults to labArtexDefaultNumCtx so ARTEX's large
+	// tool prompt is not truncated, while the plain chat-only lab leaves it at the model's own default.
+	// SECURITY: a bounded, operator-reachable sizing value (validated in config.go, CWE-400); the host
+	// ollama-guard can still cap it downward when GUARD_NUM_CTX is forced.
+	numCtx := n.Cfg.LabInferNumCtx
+	if numCtx == 0 && n.Cfg.LabInferTools {
+		numCtx = labArtexDefaultNumCtx
+	}
+	b := &labBroker{now: time.Now, tools: n.Cfg.LabInferTools, chat: func(ctx context.Context, msgs, tools []any, maxTok int) (labChatResult, error) {
 		var sb strings.Builder
-		err := n.Ol.StreamCtx(ctx, model, map[string]any{"messages": msgs}, maxTok, func(c map[string]any) bool {
+		var toolCalls []any
+		// Build the model-server payload. "tools" is included only when the broker was started with
+		// tools enabled AND the request carried some (parseLabChat bounds both). SECURITY: the payload
+		// carries only validated, size-bounded data; the backend is the node's own configured model
+		// server, never a request-supplied address (CWE-918).
+		payload := map[string]any{"messages": msgs}
+		if len(tools) > 0 {
+			payload["tools"] = tools
+		}
+		// Ask the model server for a context window big enough for the engine's prompt. StreamCtx maps
+		// options.context_tokens to Ollama's num_ctx; 0 leaves the model default in place.
+		if numCtx > 0 {
+			payload["options"] = map[string]any{"context_tokens": float64(numCtx)}
+		}
+		err := n.Ol.StreamCtx(ctx, model, payload, maxTok, func(c map[string]any) bool {
 			if m, ok := c["message"].(map[string]any); ok {
 				if s, ok := m["content"].(string); ok {
 					sb.WriteString(s)
 				}
+				// Native tool calls the model made. Accumulate across chunks and bound the count
+				// (CWE-770); the broker relays them, it does not act on them (CWE-20).
+				if tc, ok := m["tool_calls"].([]any); ok && len(tc) > 0 && len(toolCalls) < labBrokerMaxToolCalls {
+					toolCalls = append(toolCalls, tc...)
+				}
 			}
 			return sb.Len() <= labBrokerMaxAnswer
 		})
-		return sb.String(), err
+		return labChatResult{Content: sb.String(), ToolCalls: toolCalls}, err
 	}}
 	srv := &http.Server{Handler: b, ReadHeaderTimeout: 10 * time.Second, MaxHeaderBytes: 16 << 10}
 	go func() { _ = srv.Serve(ln) }()

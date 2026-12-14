@@ -1,0 +1,37 @@
+2026/12/12 19:43:24 stand-in broker ready, model qwen2.5-coder:7b
+
+== id: uid=0(root) gid=0(root) groups=0(root); no_new_privs/caps:
+CapEff:	00000000000001eb
+CapBnd:	00000000000001eb
+NoNewPrivs:	1
+== uid_map:
+         0       1000          1
+         1     100000    1000000
+2026/12/12 19:43:28 p2plab-artex: inference bridge on 127.0.0.1:35219 (mode static)
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C.UTF-8".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+initdb: error: directory "/work/pgdata" exists but is not empty
+initdb: detail: It contains a dot-prefixed/invisible file, perhaps due to it being a mount point.
+initdb: hint: Using a mount point directly as the data directory is not recommended.
+Create a subdirectory under the mount point.
+p2plab-artex: postgres: exit status 1
+== p2plab exit code 1
+ls: cannot access '/work/out': No such file or directory
+/work:
+total 0
+drwxr-xr-x. 7 root     root     140 Dec 12 19:43 .
+drwxr-xr-x. 1 root     root      17 Dec 12 19:43 ..
+drwxrwxr-x. 2 root     root      40 Dec 12 19:43 artex-data
+drwx------. 2 postgres postgres  40 Dec 12 19:43 artex-pg
+drwxrwxr-x. 2 root     root      40 Dec 12 19:43 artex-state
+drwx------. 2 postgres postgres  40 Dec 12 19:43 pgdata
+drwxr-xr-x. 2 root     root      60 Dec 12 19:43 target
+== broker log
+2026/12/12 19:43:24 stand-in broker ready, model qwen2.5-coder:7b
+

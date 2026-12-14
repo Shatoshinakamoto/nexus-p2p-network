@@ -1,0 +1,2 @@
+# run in repository folder `decentralized/gateway`, as an argument list (no shell)
+npm test

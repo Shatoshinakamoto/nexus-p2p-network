@@ -1,0 +1,11 @@
+id: 2026-12-12_203757Z_labartex_7db2e65
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 3
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 0.4
+commit: 7db2e651a367e9694a51c17b87f66d44966146e4
+machine: cloud

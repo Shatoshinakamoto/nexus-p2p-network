@@ -45,8 +45,13 @@ type Finding struct {
 
 // Report is the whole result of one lab run.
 type Report struct {
-	Engine    string    `json:"engine"`
-	Target    string    `json:"target"`
+	Engine string `json:"engine"`
+	Target string `json:"target"`
+	// Files is the number of source files the NATIVE tree-scanner read. It is meaningful only for the
+	// native engine; an agent-driven engine (ARTEX) does not tree-scan, so it leaves this 0 and the
+	// report writer OMITS the "Files scanned" line for it rather than print a misleading 0 (see
+	// ScansFileTree). PC e2e correction: ARTEX reports were showing "Files scanned: 0" though the count
+	// never applied to them.
 	Files     int       `json:"files_scanned"`
 	Tools     []string  `json:"tools"`
 	Findings  []Finding `json:"findings"`
@@ -56,6 +61,21 @@ type Report struct {
 	Plan *Plan `json:"tool_plan,omitempty"`
 	// ToolErrors lists tools that were selected but failed to start or run (name and a short reason only).
 	ToolErrors []string `json:"tool_errors,omitempty"`
+	// Incomplete is true when the run did NOT finish cleanly: the engine errored, the driven task
+	// failed, or the wall-clock budget was hit before it ended. SECURITY (fail-closed, CWE-754): a
+	// security scan that did not complete must never read as a clean result, so an empty Findings
+	// list with Incomplete=true means "unknown / not assessed", not "safe". The report writer surfaces
+	// this prominently in report.md and as SARIF invocation.executionSuccessful=false. The native
+	// scanner always completes, so it leaves this false.
+	Incomplete bool `json:"incomplete,omitempty"`
+}
+
+// ScansFileTree reports whether this report's engine produced Files by tree-scanning source (the
+// native engine). An agent-driven engine (ARTEX, Engine prefixed "artex") drives a tool-using agent
+// rather than walking a file tree, so its Files count is not applicable and the human-readable report
+// omits it. SECURITY/honesty (CLAUDE.md): never print a count that does not apply as if it were real.
+func (r *Report) ScansFileTree() bool {
+	return !strings.HasPrefix(r.Engine, "artex")
 }
 
 // Run performs the lab for mode and writes the report.

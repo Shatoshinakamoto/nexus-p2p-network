@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Go`, as an argument list (no shell)
+go test ./cmd/p2plab-artex ./cmd/p2psandbox ./internal/labartex ./internal/lab

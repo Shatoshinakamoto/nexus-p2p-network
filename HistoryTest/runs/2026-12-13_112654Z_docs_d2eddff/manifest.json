@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b7a1d5f6e1ea9ab889ab6c7194a32f0240b707698c2ad09da1862359190b7d4a",
+   "size": 1613
+  },
+  "command.txt": {
+   "sha256": "cd79ac04a534c1e8bd187af35d1c21b3aa0adcdebbf5a83b3c461fbccd572853",
+   "size": 246
+  },
+  "environment.md": {
+   "sha256": "14a849ae742920c15f1f60a269a2cad7fa451857ab7e0621ec1f83b73e261912",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "a1a8bdabf04faa4100688e32518cbeb5590886710a8f1dcb4c93cb4c58616d82",
+   "size": 467
+  },
+  "results/summary.txt": {
+   "sha256": "09bfe1d85c1764d7bf53d50852fed6aea0dc83a6eb3fd9754930bfea174b8520",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "62eea99dc263ec99cc111318a29656e68d1d524ba67387d1e73d81242a8b6c10",
+  "run_id": "2026-12-13_111430Z_gateway_2da7165"
+ },
+ "run": {
+  "area": "docs",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d2eddffd282cbe4f7a19e21a18c7bced6587bf85",
+  "count_unit": "tests",
+  "date_utc": "2026-12-13T11:26:54Z",
+  "dirty": false,
+  "duration_s": 1.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_112654Z_docs_d2eddff",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 15,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Document 34 undocumented API routes",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "API docs coverage check + its unit tests + docs bundle check",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

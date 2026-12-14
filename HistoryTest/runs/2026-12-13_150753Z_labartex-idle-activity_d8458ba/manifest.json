@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "09d43bb59d471cc16e204608a6b9899d51c2249cc618422d96505907fbe616aa",
+   "size": 1842
+  },
+  "command.txt": {
+   "sha256": "5241255bc6502ce308d75a33c2b77ce0ee38d904cce7d4bdf6c09e94d0c6f0cc",
+   "size": 177
+  },
+  "environment.md": {
+   "sha256": "1a8a3a35ef8f1268825b151761ed007e1a178a7b8470fb7879efa5455dea49f5",
+   "size": 212
+  },
+  "logs/output.log": {
+   "sha256": "589c442605da5dd5bb500ce8e91248f367d7401be068334bc02844e36648edb7",
+   "size": 365
+  },
+  "results/summary.txt": {
+   "sha256": "c17ff49e8745cf8d58272fb6ed18423f4afa56b1e8dd1fe8e5541cb35877b318",
+   "size": 265
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7add80f54ea8d425a1b00b95f2dc0f18a7bcd4b87724a60e15126cad4a651d1c",
+  "run_id": "2026-12-13_144208Z_labartex-run-completion_793c245"
+ },
+ "run": {
+  "area": "labartex-idle-activity",
+  "branch_or_pr": "720",
+  "collected_utc": "",
+  "commit": "d8458bad2ba91ee93b7c46065bc99bebc06795d9",
+  "count_unit": "packages",
+  "date_utc": "2026-12-13T15:07:53Z",
+  "dirty": false,
+  "duration_s": 0.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_150753Z_labartex-idle-activity_d8458ba",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 5,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "offline-security-lab thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX idle-settle keyed on real model-call activity (regression fix)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

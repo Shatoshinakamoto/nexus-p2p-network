@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f34d84ad008540e06292f80012e8fab092c4b9882a6e48c6b1826d82429fffca",
+   "size": 1657
+  },
+  "command.txt": {
+   "sha256": "9d699a162951850db6af106821e19fa3591b3dc3aa897c88010111c63b1fc64e",
+   "size": 148
+  },
+  "environment.md": {
+   "sha256": "50bf8b581a417aca9c1af52583024026242694822b6e1ed25d11acff654c9e56",
+   "size": 169
+  },
+  "logs/output.log": {
+   "sha256": "deaaf0e490b755aa9eec2da0e6fe84d392cebe9d40a8818d8bbee019c501377f",
+   "size": 34492
+  },
+  "results/summary.txt": {
+   "sha256": "b2405389a3392c87626100ddf43c1627fbe7e9d3944d42c2691eb0e35d1dfa13",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6a367fbee87614ad484ce18177c96194bb138403a370624f89f70eaf0d44b8a9",
+  "run_id": "2026-12-12_124859Z_labartex_0b0d196"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "claude/artex-engine-179707757131193",
+  "collected_utc": "",
+  "commit": "c69b129859f0f33c35b8cf2566c33d942e9e8142",
+  "count_unit": "",
+  "date_utc": "2026-12-12T18:13:17Z",
+  "dirty": false,
+  "duration_s": 520.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_181317Z_labartex_c69b129",
+  "kind": "build",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "ADR-063 increment 2 PC verification",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Build the ARTEX lab engine image (Podman, rootless)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

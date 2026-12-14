@@ -1,3 +1,11 @@
 # Local build output of `go build -o p2pnode ./cmd/p2pnode` (decentralized/run.mjs check-nodes looks for it here).
 /p2pnode
 /p2pnode.exe
+# Local build output of `go build ./cmd/<name>` run from this dir (single-package builds drop the binary here).
+# These are never committed; the images build the binaries themselves (deploy/Dockerfile.*).
+/p2psandbox
+/p2psandbox.exe
+/p2plab
+/p2plab.exe
+/p2plab-artex
+/p2plab-artex.exe

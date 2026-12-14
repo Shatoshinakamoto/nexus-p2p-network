@@ -59,10 +59,11 @@ Go standard library only; no CVE lookup applies. The child is the repo's own `p2
 - Streaming, tools, attachments are refused with 400 `unsupported_for_distributed`. One request at a time.
 - The pool is in memory; a gateway restart needs plans approved again.
 - A plan consumed when the restart cap refuses the request is lost (fail closed).
-- Not run with a real model or two machines: see PRC-C-11b (PC) in the roadmap.
+- Run with a real model on ONE host (two containers, CPU) on 2026-12-12, 19/19 (PRC-C-11b, run `2026-12-12_225256Z_head-driver_089816a` in the PC pass archive). A two-machine run is still open (PRC-A-07, PRC-E-15).
+- The context window is the head's `--n-ctx` (default 512). A request whose prompt plus `max_tokens` does not fit gets 400 `context_length_exceeded` naming that number (read from `GATEWAY_HEAD_DRIVER_ARGS`); raise `--n-ctx` on the head AND the tail worker together.
 
 ## 7. Troubleshooting
-`head_driver_crashed`: run the argv by hand and read the head's stderr (discarded by the gateway). `plan_unsigned`: the plan was signed by another key or altered. `plan_expired`: sign a new one (ttl up to 3600 s). `plan_trust_mismatch`: re-approve a plan placed at the needed level. Start refused: check ALLOW, file mode and that `GATEWAY_PLAN_KEY_FILE` is set.
+`context_length_exceeded`: shorten the prompt, lower `max_tokens`, or raise `--n-ctx` on both stages. `head_driver_error`: the head refused for another reason; the gateway log line `head driver refused a request` has the head's detail. `head_driver_crashed`: run the argv by hand and read the head's stderr (discarded by the gateway). `plan_unsigned`: the plan was signed by another key or altered. `plan_expired`: sign a new one (ttl up to 3600 s). `plan_trust_mismatch`: re-approve a plan placed at the needed level. Start refused: check ALLOW, file mode and that `GATEWAY_PLAN_KEY_FILE` is set.
 
 ## 8. Test evidence
-`go test ./internal/gateway -run 'TestHeadDriver|TestHeadHelper'` (fake head-driver helper process; see roadmap B page). HistoryTest run: not archived by this change (recorder not run).
+`go test ./internal/gateway -run 'TestHeadDriver|TestHeadHelper'` (fake head-driver helper process; see roadmap B page). HistoryTest run: not archived by this change (recorder not run). PC real-model run: `2026-12-12_225256Z_head-driver_089816a` (19/19). Context-limit answer: `TestHeadDriverContextFullIs400`.

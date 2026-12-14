@@ -126,6 +126,11 @@ services:
       DGW_DISCOVERY_KEY_FILE: /data/discovery.key
       DGW_DISCOVERY_PUBLIC_URL: https://site:8080
       DGW_DISCOVERY_INTERVAL_SEC: "60"
+      # SECURITY-WARNING: INSECURE — DEV ONLY. Every Compose address is private, and a gateway refuses to post its
+      # advertisement to a private address (CWE-918). This opens the advert POST alone, and only to this stack's own
+      # /24 (the subnet set below; change both together); loopback and every other private range stay refused.
+      # A real deployment leaves it unset (PC finding 2026-12-12: without it the directory never got the advert).
+      DGW_DISCOVERY_PRIVATE_ALLOW: 172.29.71.0/24
       # The directory's certificate comes from the run's CA; Node adds this file to its trusted roots, so TLS to
       # the directory stays verified (CWE-295). TEST ONLY: a real directory has a public certificate.
       NODE_EXTRA_CA_CERTS: /fedca/ca.pem

@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "073c845577299a750621fc659ecd15e12ba609736f7a05874d1f76bcee88c292",
+   "size": 2154
+  },
+  "command.txt": {
+   "sha256": "b232a32f0d40ee0984e964e4e785553e6b74fcb7e4d2280ab2a5ba033e33ae02",
+   "size": 151
+  },
+  "environment.md": {
+   "sha256": "cde6ca513da47ea2fb192a36c5065d0a8d246cf2e89ecd6963d909d4c89fee2f",
+   "size": 198
+  },
+  "logs/dockerfile-pins.log": {
+   "sha256": "3fb4da197a28381181844856aba0843c31bcfb47a8e1b6b5371a04b6e4f3d9ce",
+   "size": 1735
+  },
+  "logs/gobuild.log": {
+   "sha256": "46fa215185a362c1774bbe73c4f2976cc050845a8bb5c423d32027e1b3d5e625",
+   "size": 48
+  },
+  "logs/govet.log": {
+   "sha256": "c18c2ff212e55294662542cbb53238fc6646bb91a4d3d3f1617c1ec026f7245d",
+   "size": 9
+  },
+  "logs/output.log": {
+   "sha256": "1da3e8064c6c4eb5a0730683331a48b3d4dd695ecb8616af5c25f96aa5f9f892",
+   "size": 217
+  },
+  "results/summary.txt": {
+   "sha256": "5cecd9051a5413464df889803daf65924429c944620a20b4d0f093505158bb5f",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "fbd31caf4795daa5b1c4f5f13ce69e58afbf15d0159f839b0b7b21568741278c",
+  "run_id": "2026-12-12_122133Z_node-go_51d839f"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "claude/artex-engine-179707757131193",
+  "collected_utc": "",
+  "commit": "0b0d1962038863893df56c5785cbbbff3ed4d870",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T12:48:59Z",
+  "dirty": false,
+  "duration_s": 13.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_124859Z_labartex_0b0d196",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: Plan sandbox-only local pentest runs (ADR-063 ARTEX engine inc.2)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX engine increment 2: driver/client/converter/env unit tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
