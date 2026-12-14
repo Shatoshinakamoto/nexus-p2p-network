@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+env PATH=/tmp/toolbox-bin:/usr/local/go/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp/ht-home python3 -I scripts/offline_lab_e2e.py --offline --require-tools semgrep,bandit,gosec,gitleaks,flawfinder,shellcheck

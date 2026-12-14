@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d2d239c9c274631cd66a5696671720fcf0bd43ae0fc871ce1d95396cad751d69",
+   "size": 1876
+  },
+  "command.txt": {
+   "sha256": "680341a7fbb413a314257dd1b85785aef47bc4b00a5030aebfd194746ffb681f",
+   "size": 103
+  },
+  "environment.md": {
+   "sha256": "5850897613ae1614f262e631c13b610f9691bb4064eac5a6e3d91392c246a1b3",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "25c4d9a429e4b075419bbb97433520db5195e491ee5aaaa09d20ba3932e3b338",
+   "size": 1260
+  },
+  "results/summary.txt": {
+   "sha256": "4194dcc3876dd22848e4b081ab778d3771a65c5fe8e11efc843dc1549495f22b",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "aa3bc7a5373b38505fbdf87ee07fbf93e0c26a4d7fa0184091ae4e5bd5913050",
+  "run_id": "2026-12-12_134939Z_deploy_9fc1930"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-iq0mie",
+  "collected_utc": "",
+  "commit": "8bb311c133b7945261c7dfa683876fa8ea7fa0d3",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:14:16Z",
+  "dirty": false,
+  "duration_s": 165.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141416Z_gateway_8bb311c",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread (B2)",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway full test suite with the Anthropic Messages and OpenAI Responses dialects",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

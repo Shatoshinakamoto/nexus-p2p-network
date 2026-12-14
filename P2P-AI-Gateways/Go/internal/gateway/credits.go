@@ -23,7 +23,9 @@ package gateway
 //   - "No reward without a record" (design 5): credits wait out a holding period and are voided by a failed check,
 //     so a short-lived fake node earns nothing; credits need reputation (config check), so work is audited.
 //   - CWE-20: credited tokens per request are bounded by the request's own output budget and prompt size; numbers
-//     from a node never become credits unchecked.
+//     from a node never become credits unchecked. Tokens a NEXUS node saved by packing the prompt earn only when the
+//     operator opts in (GATEWAY_CREDITS_NEXUS_SAVED, owner decision 2026-12-12), only from NEXUS nodes, and inside
+//     the same per-request prompt ceiling (nexusSavedCredit), so the option never raises what one request can earn.
 //   - CWE-400 / CWE-770: at most maxContributors records and maxPendingCredits pending entries each (the newest
 //     entry absorbs the excess, which only delays it); file read capped at maxCreditsFileBytes.
 //   - CWE-636: an unreadable or invalid ledger file stops start-up; written atomically and owner-only (CWE-367,
@@ -82,7 +84,10 @@ type contribRecord struct {
 	Spent   int64                    `json:"spent"`           // all time
 	Voided  int64                    `json:"voided"`          // all time
 	Bonus   int64                    `json:"bonus,omitempty"` // all time, P11-8 solved-run bonus granted (pending or not)
-	Charged map[string]int64         `json:"charged"`         // overage already taken from the balance, by month
+	// NexusSaved is all-time tokens credited for prompt tokens a NEXUS node saved by packing
+	// (GATEWAY_CREDITS_NEXUS_SAVED), pending or not; kept apart so the contributor and admins see what it added.
+	NexusSaved int64            `json:"nexus_saved,omitempty"`
+	Charged    map[string]int64 `json:"charged"` // overage already taken from the balance, by month
 }
 
 type contribMonth struct {
@@ -136,8 +141,15 @@ func (l *creditLedger) matureLocked(r *contribRecord, now int64) {
 }
 
 // served records tokens node served for contributor key.
-func (l *creditLedger) served(key, node string, tokens int64) {
-	if tokens <= 0 || !contributorKeyRe.MatchString(key) {
+func (l *creditLedger) served(key, node string, tokens int64) { l.servedSaved(key, node, tokens, 0) }
+
+// servedSaved is served plus saved tokens: prompt tokens a NEXUS node saved by packing (GATEWAY_CREDITS_NEXUS_SAVED,
+// already bounded by nexusSavedCredit). Both wait out the same holding period in one pending entry and are voided
+// together by a strike; only tokens count as served work in the monthly record, saved adds to NexusSaved. Negative
+// values count as 0 (CWE-20).
+func (l *creditLedger) servedSaved(key, node string, tokens, saved int64) {
+	tokens, saved = max(tokens, 0), max(saved, 0)
+	if tokens+saved <= 0 || !contributorKeyRe.MatchString(key) {
 		return
 	}
 	l.update(key, true, []string{node}, func(r *contribRecord, now int64) {
@@ -153,7 +165,8 @@ func (l *creditLedger) served(key, node string, tokens int64) {
 		}
 		m.Tokens += tokens
 		m.Requests++
-		l.addPendingLocked(r, node, tokens, now)
+		r.NexusSaved += saved
+		l.addPendingLocked(r, node, tokens+saved, now)
 	})
 }
 
@@ -296,6 +309,7 @@ func (l *creditLedger) view(key string) Map {
 		served = Map{"tokens": m.Tokens, "requests": m.Requests}
 	}
 	return Map{"balance": r.Balance, "pending": pending, "earned": r.Earned, "spent": r.Spent, "voided": r.Voided, "bonus": r.Bonus,
+		"nexus_saved":       r.NexusSaved,
 		"served_this_month": served, "hold_days": round2(float64(l.holdSec) / 86400)}
 }
 
@@ -312,11 +326,50 @@ func creditTokens(body, res Map) int64 {
 			outCap = math.Min(np, maxCreditOutput)
 		}
 	}
-	msgs, _ := body["messages"].([]Map)
-	promptCap := float64(2*EstimateTokens(msgText(msgs)) + 64)
 	out := math.Min(countOf(res["eval_count"]), outCap)
-	in := math.Min(countOf(res["prompt_eval_count"]), promptCap)
+	in := math.Min(countOf(res["prompt_eval_count"]), creditPromptCap(body))
 	return int64(out + in)
+}
+
+// creditPromptEstimate is the gateway's own token estimate of the request's messages (never a node's number).
+func creditPromptEstimate(body Map) float64 {
+	msgs, _ := body["messages"].([]Map)
+	return float64(EstimateTokens(msgText(msgs)))
+}
+
+// creditPromptCap is the most prompt-side tokens one request may credit: twice the gateway's own estimate plus 64.
+func creditPromptCap(body Map) float64 { return 2*creditPromptEstimate(body) + 64 }
+
+// nexusSavedCredit is how many tokens a NEXUS node's prompt packing adds to one answer's credits when
+// GATEWAY_CREDITS_NEXUS_SAVED is on (owner decision 2026-12-12). n served body; res is its final answer.
+//
+// Security: `saved` is untrusted node input (CWE-20). nexusTokensOf has already required whole numbers in range and
+// saved <= original. Here only a NEXUS node or a native nexus/ model counts, the same rule as the receipts inspector
+// (noteNexus, CWE-345), and saved is capped twice: by the gateway's own estimate of the request's prompt plus 64 (a
+// node cannot claim to have saved more than the request held), and by what is left of creditPromptCap after the
+// prompt tokens creditTokens already credited. So a request can never earn more with the option on than the most
+// it could earn with it off.
+func nexusSavedCredit(n *Node, body, res Map) int64 {
+	if n == nil || res == nil {
+		return 0
+	}
+	model, _ := body["model"].(string)
+	// SECURITY: only NEXUS reports packing; an ordinary node's nexus_tokens field earns nothing (CWE-345).
+	if n.ModelEngine != "nexus-proxy" && !isNativeModel(model) {
+		return 0
+	}
+	t := nexusTokensOf(res[nexusTokensField])
+	if t == nil {
+		return 0
+	}
+	promptCap := creditPromptCap(body)
+	in := math.Min(countOf(res["prompt_eval_count"]), promptCap)
+	saved := math.Min(t["saved"].(float64), creditPromptEstimate(body)+64) // SECURITY: no more than the request held
+	saved = math.Min(saved, promptCap-in)                                  // SECURITY: the per-request ceiling stays
+	if !(saved > 0) {
+		return 0
+	}
+	return int64(saved)
 }
 
 // countOf reads a token count: a JSON number (float64, from an HTTP node) or an int (attached nodes' answers are
@@ -344,7 +397,11 @@ func (g *Gateway) creditServed(n *Node, body, res Map, isCheck bool) {
 		return
 	}
 	if key := g.contributorOf(n); key != "" {
-		g.credits.served(key, n.Name, creditTokens(body, res))
+		var saved int64
+		if g.Cfg.CreditsNexusSaved { // opt-in, off by default (owner decision 2026-12-12)
+			saved = nexusSavedCredit(n, body, res)
+		}
+		g.credits.servedSaved(key, n.Name, creditTokens(body, res), saved)
 	}
 }
 
@@ -414,7 +471,7 @@ func (l *creditLedger) load() error {
 			return errors.New("the credits file holds an invalid record") // checked first: a null record (CWE-476)
 		}
 		ok := contributorKeyRe.MatchString(k) && r.Balance >= 0 && r.Earned >= 0 && r.Spent >= 0 &&
-			r.Voided >= 0 && len(r.Pending) <= maxPendingCredits && len(r.Months) <= 12 && len(r.Charged) <= maxChargedMonths
+			r.Voided >= 0 && r.NexusSaved >= 0 && len(r.Pending) <= maxPendingCredits && len(r.Months) <= 12 && len(r.Charged) <= maxChargedMonths
 		for _, p := range r.Pending {
 			ok = ok && p.Tokens >= 0 && len(p.Node) <= 64
 		}

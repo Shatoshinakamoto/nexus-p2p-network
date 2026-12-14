@@ -1,0 +1,68 @@
+=== RUN   TestToolReducerCorpus
+    tool_output_reducers_corpus_test.go:140: go_test_verbose_fail         1879 ->    373 est. tokens ( 80.1% saved) by [go_test]
+    tool_output_reducers_corpus_test.go:140: go_test_fail                  366 ->    366 est. tokens (  0.0% saved) by <nil>
+    tool_output_reducers_corpus_test.go:140: go_test_panic                1996 ->    405 est. tokens ( 79.7% saved) by [go_test]
+    tool_output_reducers_corpus_test.go:140: go_test_build_error          1831 ->    241 est. tokens ( 86.8% saved) by [go_test]
+    tool_output_reducers_corpus_test.go:140: pytest_q_fail                1028 ->    698 est. tokens ( 32.1% saved) by [pytest]
+    tool_output_reducers_corpus_test.go:140: pytest_v_fail                4518 ->    830 est. tokens ( 81.6% saved) by [pytest dedup]
+    tool_output_reducers_corpus_test.go:140: pytest_collect_error          367 ->    367 est. tokens (  0.0% saved) by <nil>
+    tool_output_reducers_corpus_test.go:140: pytest_pass_small             167 ->    167 est. tokens (  0.0% saved) by <nil>
+    tool_output_reducers_corpus_test.go:140: unittest_fail                 394 ->    394 est. tokens (  0.0% saved) by <nil>
+    tool_output_reducers_corpus_test.go:140: cargo_test_fail               317 ->    317 est. tokens (  0.0% saved) by <nil>
+    tool_output_reducers_corpus_test.go:140: cargo_test_verbose_fail       793 ->    392 est. tokens ( 50.6% saved) by [build_log]
+    tool_output_reducers_corpus_test.go:140: npm_node_test_fail           1694 ->    672 est. tokens ( 60.3% saved) by [build_log]
+    tool_output_reducers_corpus_test.go:140: make_gcc_error                815 ->    401 est. tokens ( 50.8% saved) by [build_log dedup]
+    tool_output_reducers_corpus_test.go:140: git_status_untracked         4268 ->    237 est. tokens ( 94.4% saved) by [git_status]
+    tool_output_reducers_corpus_test.go:140: git_status_small              122 ->    122 est. tokens (  0.0% saved) by <nil>
+    tool_output_reducers_corpus_test.go:140: grep_listing                 2160 ->   2160 est. tokens (  0.0% saved) by <nil>
+    tool_output_reducers_corpus_test.go:140: retry_log                    5031 ->   4128 est. tokens ( 17.9% saved) by [dedup]
+    tool_output_reducers_corpus_test.go:150: TOTAL 27746 -> 12270 est. tokens: 55.8% saved; 0 results over the 49152-byte cap now fit
+--- PASS: TestToolReducerCorpus (0.01s)
+=== RUN   TestToolReducerSetting
+--- PASS: TestToolReducerSetting (0.00s)
+=== RUN   TestToolReduceKind
+--- PASS: TestToolReduceKind (0.00s)
+=== RUN   TestToolReducerFailSafe
+--- PASS: TestToolReducerFailSafe (0.00s)
+=== RUN   TestReduceGoTestKeepsFailuresDropsPasses
+--- PASS: TestReduceGoTestKeepsFailuresDropsPasses (0.00s)
+=== RUN   TestReduceGitStatusFoldsUntracked
+--- PASS: TestReduceGitStatusFoldsUntracked (0.00s)
+=== RUN   TestDedupLeavesDataWhole
+--- PASS: TestDedupLeavesDataWhole (0.00s)
+=== RUN   TestReduceToolResultShapeAndNoMutation
+--- PASS: TestReduceToolResultShapeAndNoMutation (0.00s)
+=== RUN   TestAgentRunReducesToolOutput
+2026/12/12 14:57:00 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:57:00 node attach: peer d8625c65dbfb917e61fcfe38dbe8876a9fcaf7aa authenticated from 127.0.0.1
+2026/12/12 14:57:00 node attach: peer d8625c65dbfb917e61fcfe38dbe8876a9fcaf7aa routed as docker-live-node-d8625c (cluster edge)
+2026/12/12 14:57:00 workspace sync: keep-list of 0 copy(ies) sent to peer d8625c65dbfb917e61fcfe38dbe8876a9fcaf7aa
+2026/12/12 14:57:00 INFO request request_id=req-d334056de80e383b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:57:00 INFO request request_id=req-0883c3afd43c22b6 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:57:00 projects: key k551300b07a created project c2ee6df92f343e2127d695e9f6b03e55
+2026/12/12 14:57:00 INFO request request_id=req-14e3075bea8e12bb method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 projects: key k551300b07a set member kebaba95cd5 of project c2ee6df92f343e2127d695e9f6b03e55 to viewer
+2026/12/12 14:57:00 INFO request request_id=req-4b1871b2af05ccc7 method=PATCH route=projects path=/v1/projects/c2ee6df92f343e2127d695e9f6b03e55 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 INFO request request_id=req-8693be5ae6855353 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 projects: key k551300b07a committed 1 change(s) to project c2ee6df92f343e2127d695e9f6b03e55 (version 1)
+2026/12/12 14:57:00 INFO request request_id=req-ac0e118bda7e811a method=POST route=projects path=/v1/projects/c2ee6df92f343e2127d695e9f6b03e55/workspace/commit status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 workspace sync: key k551300b07a started copy of project c2ee6df92f343e2127d695e9f6b03e55 version 1 draft "" (1 file(s), 6 byte(s)) on peer d8625c65dbfb917e61fcfe38dbe8876a9fcaf7aa
+2026/12/12 14:57:00 INFO request request_id=req-7a66d7a9ad23118b method=POST route=projects path=/v1/projects/c2ee6df92f343e2127d695e9f6b03e55/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 INFO request request_id=req-b412a5dadba80090 method=GET route=projects path=/v1/projects/c2ee6df92f343e2127d695e9f6b03e55/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 workspace sync: project c2ee6df92f343e2127d695e9f6b03e55 version 1 ready on peer d8625c65dbfb917e61fcfe38dbe8876a9fcaf7aa (1 fetched, 0 reused)
+2026/12/12 14:57:00 INFO request request_id=req-712a66218dae32a6 method=GET route=projects path=/v1/projects/c2ee6df92f343e2127d695e9f6b03e55/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 agent runs: key k551300b07a started run_92968252e14e00e0997e89cca02ad516 on project c2ee6df92f343e2127d695e9f6b03e55 with 1 tool(s), 8 step(s)
+2026/12/12 14:57:00 INFO request request_id=req-cbfb412e41dc0031 method=POST route=agents path=/v1/agents/runs status=202 duration_ms=1 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 agent runs: run_92968252e14e00e0997e89cca02ad516 step 1: model call started (model m, 2 messages)
+2026/12/12 14:57:00 INFO request request_id=req-746a6d03a51380db method=GET route=agents path=/v1/agents/runs/run_92968252e14e00e0997e89cca02ad516 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 agent runs: run_92968252e14e00e0997e89cca02ad516 step 1: model call ended after 3ms (ok)
+2026/12/12 14:57:00 INFO request request_id=req-0c725facc36c8fc9 method=GET route=agents path=/v1/agents/runs/run_92968252e14e00e0997e89cca02ad516 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 workspace tools: key k551300b07a ran git_status on project c2ee6df92f343e2127d695e9f6b03e55 for run_92968252e14e00e0997e89cca02ad516: ok in 9 ms
+2026/12/12 14:57:00 agent runs: run_92968252e14e00e0997e89cca02ad516 step 2: model call started (model m, 4 messages)
+2026/12/12 14:57:00 INFO request request_id=req-a8601a2a3d885ff5 method=GET route=agents path=/v1/agents/runs/run_92968252e14e00e0997e89cca02ad516 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 agent runs: run_92968252e14e00e0997e89cca02ad516 step 2: model call ended after 10ms (ok)
+2026/12/12 14:57:00 INFO request request_id=req-4e5bbf4bab0cca52 method=GET route=agents path=/v1/agents/runs/run_92968252e14e00e0997e89cca02ad516 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k551300b07a
+2026/12/12 14:57:00 INFO request request_id=req-ea26f31661667776 method=GET route=agents path=/v1/agents/runs/run_92968252e14e00e0997e89cca02ad516/events status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k551300b07a
+--- PASS: TestAgentRunReducesToolOutput (0.07s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.152s

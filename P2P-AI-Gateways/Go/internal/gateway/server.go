@@ -1150,6 +1150,10 @@ func sendErr(w http.ResponseWriter, r *http.Request, e *apiErr) {
 	if strings.HasPrefix(r.URL.Path, "/api/") {
 		body = Map{"error": e.msg}
 	}
+	if r.URL.Path == "/v1/messages" || r.URL.Path == "/v1/messages/count_tokens" {
+		// Anthropic Messages error shape (api_dialects.go); the message is the same fixed gateway text.
+		body = Map{"type": "error", "error": Map{"type": anthropicErrorType(e.status), "message": e.msg}}
+	}
 	extra := map[string]string{}
 	if e.retry > 0 {
 		extra["Retry-After"] = strconv.Itoa(int(math.Max(1, math.Ceil(e.retry))))
@@ -3914,6 +3918,9 @@ func thinkingOf(r Map) string {
 
 // engine is the served engine kind (served_engine.go), added as "served_model_engine" when not empty.
 func (g *Gateway) formatFull(w http.ResponseWriter, c *Canon, text string, calls []Map, r Map, tp, tc int, engine string) {
+	if g.formatDialect(w, c, text, calls, r, tp, tc, engine) { // Anthropic Messages / OpenAI Responses (api_dialects_out.go)
+		return
+	}
 	if c.API == "completions" { // legacy OpenAI text completion (api_completions.go)
 		body := completionBody(c, "cmpl-"+randHex(8), time.Now().Unix(), text, finishReason(r), tp, tc)
 		if engine != "" {
@@ -3991,6 +3998,8 @@ type streamOut struct {
 	ri        *reqInfo
 	accepted  time.Time
 	firstSeen bool
+	// ds is the Anthropic Messages / OpenAI Responses stream state (api_dialects_out.go); nil for other dialects.
+	ds *dialectState
 }
 
 // firstToken records the time to the first token once, in the metrics (by the cluster of the
@@ -4051,6 +4060,10 @@ func (s *streamOut) begin() {
 	h.Set("Cache-Control", "no-store")
 	h.Set("X-Content-Type-Options", "nosniff")
 	s.w.WriteHeader(200)
+	if s.c.isDialect() {
+		s.dialectBegin() // named events only; no ": p2p" status comments in these dialects (api_dialects_out.go)
+		return
+	}
 	if s.c.API == "openai" {
 		s.write(s.status())
 		s.write(s.oai(Map{"role": "assistant", "content": ""}, nil))
@@ -4084,6 +4097,10 @@ func (s *streamOut) chunk(ch Map) error {
 			if err := s.write(string(b) + "\n"); err != nil {
 				return err
 			}
+		case apiAnthropic, apiResponses:
+			if err := s.dialectThinking(th); err != nil {
+				return err
+			}
 		}
 	}
 	if piece != "" || len(tc) > 0 {
@@ -4103,6 +4120,11 @@ func (s *streamOut) chunk(ch Map) error {
 	}
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	switch s.c.API {
+	case apiAnthropic, apiResponses:
+		// Tool calls are sent whole at the end (dialectFinish), as for the OpenAI dialect.
+		if piece != "" {
+			return s.dialectText(piece)
+		}
 	case "completions":
 		if piece != "" {
 			if err := s.write(s.cmplChunk(piece, nil)); err != nil {
@@ -4136,6 +4158,10 @@ func (s *streamOut) chunk(ch Map) error {
 }
 
 func (s *streamOut) errorEvent(e *apiErr) {
+	if s.c.isDialect() {
+		s.dialectError(e)
+		return
+	}
 	if s.c.sse() {
 		b, _ := json.Marshal(Map{"error": Map{"message": e.msg, "type": e.code}})
 		s.write("data: " + string(b) + "\n\n")
@@ -4157,6 +4183,10 @@ func (s *streamOut) finish() (int, int) {
 	}
 	if k == 0 {
 		k = EstimateTokens(txt)
+	}
+	if s.c.isDialect() {
+		s.dialectFinish(p, k)
+		return p, k
 	}
 	if s.c.API == "completions" {
 		s.write(s.withEngine(s.cmplChunk("", finishReason(s.final))))

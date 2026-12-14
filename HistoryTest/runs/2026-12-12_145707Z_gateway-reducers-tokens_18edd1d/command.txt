@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+/tmp/sdkvenv/bin/python -I scripts/tool_reducer_bench.py tokens --report /tmp/hreport

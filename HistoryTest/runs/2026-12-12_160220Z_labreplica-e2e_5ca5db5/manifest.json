@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7a77eab766e84870c55e06836fdb13d2f0c4f080f237f45b3af09cfffbcf22cb",
+   "size": 1903
+  },
+  "command.txt": {
+   "sha256": "ef90b9fa1395698d8cd2f23a4413839bbc18fe02109e441d9a597bfcb15e1e47",
+   "size": 101
+  },
+  "environment.md": {
+   "sha256": "ea3b1f42a87e17b4979c9fd6d444a044f77f9325bd9b79e0bcaccfd700f850d3",
+   "size": 204
+  },
+  "logs/output.log": {
+   "sha256": "8735cfdf0585d9bb671499cc32727f90a518be9e9d314deb24d3532ace27c805",
+   "size": 639
+  },
+  "results/summary.txt": {
+   "sha256": "8b48e264a0f10712d53e9923c7d61721d277b4d9dc921ba6aa2701aea5ddbb92",
+   "size": 258
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c54eb183a180d00ce032d12c7f2178f622b1f1283632885cedda8f886cbdd566",
+  "run_id": "2026-12-12_160118Z_labreplica-fuzz_5ca5db5"
+ },
+ "run": {
+  "area": "labreplica-e2e",
+  "branch_or_pr": "PR 725 (claude/project-thread-iq0mie)",
+  "collected_utc": "",
+  "commit": "5ca5db5fdfb1e6c0bd41dcb0ea4cc01a2817b54f",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T16:02:20Z",
+  "dirty": false,
+  "duration_s": 2.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_160220Z_labreplica-e2e_5ca5db5",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 12,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, build batch B5 part 1",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Real browser records a live app; the replica serves it with no network",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

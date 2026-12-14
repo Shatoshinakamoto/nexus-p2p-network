@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a5c4ea6c984bf265f486963fdae9da2667ee37b79d6c12d2ba9033f40c2bfe62",
+   "size": 1977
+  },
+  "command.txt": {
+   "sha256": "e1087b2931d7aa71d0f18f195e47e55d45db36474bd1d3e0c6d592e5564bc3cb",
+   "size": 169
+  },
+  "environment.md": {
+   "sha256": "05174efa9be10ad098e0117ed3c84115592dda4237c72d83014fe0f496b217c9",
+   "size": 210
+  },
+  "logs/output.log": {
+   "sha256": "4b14b5c39944d6178d09a5c9e8778619e420a8228112e1ce9704f0272a779790",
+   "size": 12470
+  },
+  "results/summary.txt": {
+   "sha256": "5d744ca25ad59d119e9e185abb30154df3cf5e69e7273c2b609d9c27417e0ac5",
+   "size": 262
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e23207d5ae1a99ed41f6831a91c1bfe41d84904ec5784be096258374d6bbd977",
+  "run_id": "2026-12-12_193955Z_desktop_bd833cc"
+ },
+ "run": {
+  "area": "lab-require-approval",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "881746c55ac6f23d4b2321b84794978fb27277aa",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T19:51:03Z",
+  "dirty": false,
+  "duration_s": 13.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_195103Z_lab-require-approval_881746c",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 96,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Lab: operator-required per-run approval (nodes: lab selector, runner, attestation, replica)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,235 @@
+{
+  "fixtures": [
+    {
+      "bytes_after": 1491,
+      "bytes_before": 7513,
+      "est_tokens_after": 373,
+      "est_tokens_before": 1879,
+      "missing": null,
+      "name": "go_test_verbose_fail",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": [
+        "go_test"
+      ],
+      "tool": "run_command"
+    },
+    {
+      "bytes_after": 1463,
+      "bytes_before": 1463,
+      "est_tokens_after": 366,
+      "est_tokens_before": 366,
+      "missing": null,
+      "name": "go_test_fail",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": null,
+      "tool": "run_tests"
+    },
+    {
+      "bytes_after": 1619,
+      "bytes_before": 7981,
+      "est_tokens_after": 405,
+      "est_tokens_before": 1996,
+      "missing": null,
+      "name": "go_test_panic",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": [
+        "go_test"
+      ],
+      "tool": "run_command"
+    },
+    {
+      "bytes_after": 961,
+      "bytes_before": 7324,
+      "est_tokens_after": 241,
+      "est_tokens_before": 1831,
+      "missing": null,
+      "name": "go_test_build_error",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": [
+        "go_test"
+      ],
+      "tool": "run_command"
+    },
+    {
+      "bytes_after": 2789,
+      "bytes_before": 4112,
+      "est_tokens_after": 698,
+      "est_tokens_before": 1028,
+      "missing": null,
+      "name": "pytest_q_fail",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": [
+        "pytest"
+      ],
+      "tool": "run_tests"
+    },
+    {
+      "bytes_after": 3319,
+      "bytes_before": 18071,
+      "est_tokens_after": 830,
+      "est_tokens_before": 4518,
+      "missing": null,
+      "name": "pytest_v_fail",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": [
+        "pytest",
+        "dedup"
+      ],
+      "tool": "run_command"
+    },
+    {
+      "bytes_after": 1465,
+      "bytes_before": 1465,
+      "est_tokens_after": 367,
+      "est_tokens_before": 367,
+      "missing": null,
+      "name": "pytest_collect_error",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": null,
+      "tool": "run_tests"
+    },
+    {
+      "bytes_after": 667,
+      "bytes_before": 667,
+      "est_tokens_after": 167,
+      "est_tokens_before": 167,
+      "missing": null,
+      "name": "pytest_pass_small",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": null,
+      "tool": "run_tests"
+    },
+    {
+      "bytes_after": 1575,
+      "bytes_before": 1575,
+      "est_tokens_after": 394,
+      "est_tokens_before": 394,
+      "missing": null,
+      "name": "unittest_fail",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": null,
+      "tool": "run_tests"
+    },
+    {
+      "bytes_after": 1268,
+      "bytes_before": 1268,
+      "est_tokens_after": 317,
+      "est_tokens_before": 317,
+      "missing": null,
+      "name": "cargo_test_fail",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": null,
+      "tool": "run_tests"
+    },
+    {
+      "bytes_after": 1566,
+      "bytes_before": 3171,
+      "est_tokens_after": 392,
+      "est_tokens_before": 793,
+      "missing": null,
+      "name": "cargo_test_verbose_fail",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": [
+        "build_log"
+      ],
+      "tool": "run_command"
+    },
+    {
+      "bytes_after": 2688,
+      "bytes_before": 6773,
+      "est_tokens_after": 672,
+      "est_tokens_before": 1694,
+      "missing": null,
+      "name": "npm_node_test_fail",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": [
+        "build_log"
+      ],
+      "tool": "run_tests"
+    },
+    {
+      "bytes_after": 1602,
+      "bytes_before": 3258,
+      "est_tokens_after": 401,
+      "est_tokens_before": 815,
+      "missing": null,
+      "name": "make_gcc_error",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": [
+        "build_log",
+        "dedup"
+      ],
+      "tool": "run_command"
+    },
+    {
+      "bytes_after": 948,
+      "bytes_before": 17072,
+      "est_tokens_after": 237,
+      "est_tokens_before": 4268,
+      "missing": null,
+      "name": "git_status_untracked",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": [
+        "git_status"
+      ],
+      "tool": "git_status"
+    },
+    {
+      "bytes_after": 485,
+      "bytes_before": 485,
+      "est_tokens_after": 122,
+      "est_tokens_before": 122,
+      "missing": null,
+      "name": "git_status_small",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": null,
+      "tool": "git_status"
+    },
+    {
+      "bytes_after": 8640,
+      "bytes_before": 8640,
+      "est_tokens_after": 2160,
+      "est_tokens_before": 2160,
+      "missing": null,
+      "name": "grep_listing",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": null,
+      "tool": "run_command"
+    },
+    {
+      "bytes_after": 16512,
+      "bytes_before": 20121,
+      "est_tokens_after": 4128,
+      "est_tokens_before": 5031,
+      "missing": null,
+      "name": "retry_log",
+      "over_cap_after": false,
+      "over_cap_before": false,
+      "reduced_by": [
+        "dedup"
+      ],
+      "tool": "run_command"
+    }
+  ],
+  "min_saving": 0.2,
+  "now_fit_cap": 0,
+  "saving_est": 0.5577740935630361,
+  "total_est_after": 12270,
+  "total_est_before": 27746
+}

@@ -1,0 +1,11 @@
+id: 2026-12-12_193753Z_trial-merge-720_90f7683
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 125
+failed: 0
+skipped: 5
+count_unit: tests
+exit_code: 0
+duration_s: 15.2
+commit: 90f76833
+machine: cloud

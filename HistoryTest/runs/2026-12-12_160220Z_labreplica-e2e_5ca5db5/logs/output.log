@@ -1,0 +1,15 @@
+recorded 6743 bytes of HAR from the live app; app stopped
+ok   no route outside the namespace
+ok   browser replay ran
+ok   page status 200 from the replica
+ok   same title
+ok   same list (script + JSON fetch replayed)
+ok   CSP replayed
+ok   session cookie arrives as REDACTED
+ok   unknown path gets the replica 404
+ok   no failed requests
+ok   recorded cookie value nowhere in the replay
+ok   summary lists /, /app.js, /api/items
+ok   summary has no cookie value
+summary endpoints: ['/', '/api/items', '/app.js'] cookies_redacted: 1
+PASS: recorded with a real browser, replayed with no network; cookie redacted, CSP kept, 404 for the rest

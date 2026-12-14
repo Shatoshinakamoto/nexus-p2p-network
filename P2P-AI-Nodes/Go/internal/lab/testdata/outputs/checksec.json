@@ -1,0 +1,14 @@
+{
+ "tool": {
+  "relro": "full",
+  "canary": "yes",
+  "nx": "yes",
+  "pie": "yes",
+  "rpath": "no",
+  "runpath": "no",
+  "symbols": "no",
+  "fortify_source": "yes",
+  "fortified": "2",
+  "fortify-able": "2"
+ }
+}

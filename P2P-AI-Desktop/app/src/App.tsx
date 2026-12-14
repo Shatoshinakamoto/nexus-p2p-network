@@ -10,8 +10,8 @@
  */
 import { useEffect, useState } from "react";
 import {
-  Activity, Bot, Boxes, Cable, ClipboardList, FlaskConical, Network, Route, Settings2, Target, GitBranch, Globe, House, KeyRound, LayoutDashboard, ListChecks, Moon, Server, Settings,
-  ShieldCheck, SlidersHorizontal, SquareTerminal, Sun, UserRound, Wrench, Library, type LucideIcon,
+  Activity, Bot, Boxes, Cable, ChartColumn, ClipboardList, FlaskConical, Network, Route, Settings2, Target, GitBranch, Globe, House, KeyRound, LayoutDashboard, ListChecks, Moon, Server, Settings,
+  ShieldCheck, SlidersHorizontal, SquareCode, SquareTerminal, Sun, UserRound, Wrench, Library, type LucideIcon,
 } from "lucide-react";
 import * as ipc from "./ipc.ts";
 import { useApp } from "./state.tsx";
@@ -33,10 +33,12 @@ import { SecurityPage } from "./pages/Security.tsx";
 import { NetworkPage } from "./pages/Network.tsx";
 import { FilesPage } from "./pages/Files.tsx";
 import { AuditPage, CatalogPage, JobsPage, OverviewPage, ToolsPage } from "./pages/Gateway.tsx";
+import { UsagePage } from "./pages/Usage.tsx";
+import { CodingAgentsPage } from "./pages/CodingAgents.tsx";
 import { AgentRunsPage, ExperimentalPage, ExplainPage, FederationPage, GatewaySettingsPage, MissionsPage } from "./pages/Insight.tsx";
 
 const ICONS: Record<PageId, LucideIcon> = {
-  home: House, overview: LayoutDashboard, jobs: ListChecks, audit: ClipboardList, tools: Wrench, catalog: Library, explain: Route, agents: Bot, missions: Target, federation: Network, experimental: FlaskConical, gwsettings: Settings2, activity: Activity, files: GitBranch, models: Boxes, nodes: Server, keys: KeyRound, network: Globe, connectivity: Cable,
+  home: House, overview: LayoutDashboard, usage: ChartColumn, jobs: ListChecks, audit: ClipboardList, tools: Wrench, catalog: Library, explain: Route, agents: Bot, missions: Target, federation: Network, experimental: FlaskConical, gwsettings: Settings2, activity: Activity, files: GitBranch, models: Boxes, coding: SquareCode, nodes: Server, keys: KeyRound, network: Globe, connectivity: Cable,
   security: ShieldCheck, containers: SquareTerminal, account: UserRound, setup: SlidersHorizontal, settings: Settings,
 };
 const ROLE_LABEL: Record<Role, [string, string]> = {
@@ -170,6 +172,8 @@ function Shell() {
         {shown === "network" && <NetworkPage go={go} />}
         {shown === "files" && <FilesPage go={go} />}
         {shown === "overview" && <OverviewPage />}
+        {shown === "usage" && <UsagePage />}
+        {shown === "coding" && <CodingAgentsPage />}
         {shown === "jobs" && <JobsPage />}
         {shown === "audit" && <AuditPage />}
         {shown === "tools" && <ToolsPage />}

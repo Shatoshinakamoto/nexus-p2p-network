@@ -36,6 +36,9 @@ func (g *Gateway) routeAPI(w http.ResponseWriter, r *http.Request, ip string) (*
 	if e, handled := g.routeModels(w, r, ip); handled {
 		return e, true
 	}
+	if e, handled := g.routeDialects(w, r, ip); handled { // Anthropic Messages, OpenAI Responses (api_dialects.go)
+		return e, true
+	}
 	m, p := r.Method, r.URL.Path
 	switch {
 	case m == "POST" && p == "/v1/completions":
@@ -63,9 +66,9 @@ func (g *Gateway) routeAPI(w http.ResponseWriter, r *http.Request, ip string) (*
 	return nil, false
 }
 
-// sse reports whether the request's stream is OpenAI server-sent events (chat or legacy
-// completions) rather than Ollama NDJSON.
-func (c *Canon) sse() bool { return c.API == "openai" || c.API == "completions" }
+// sse reports whether the request's stream is server-sent events (OpenAI chat or legacy completions, Anthropic
+// Messages, OpenAI Responses) rather than Ollama NDJSON.
+func (c *Canon) sse() bool { return c.API == "openai" || c.API == "completions" || c.isDialect() }
 
 // parseCompletion validates a /v1/completions body and returns the canonical request.
 //

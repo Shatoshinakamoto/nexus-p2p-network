@@ -1242,8 +1242,19 @@ func (g *Gateway) agentToolCall(ctx context.Context, run *agentRun, step, n int,
 		// No early return when the run was cancelled meanwhile: the file is written, so the write is still
 		// counted and its artifact kept below (the lint gate then simply reports nothing).
 	}
-	content, size, tooLarge := agentToolContent(c.name, res)
+	// B3 (GATEWAY_TOOL_OUTPUT_REDUCERS, off by default): the model reads a shortened copy of an exec tool's output;
+	// res itself (artifacts, structured tests read from the full output) is unchanged (tool_output_reducers.go).
+	shown, saved, fellBack := g.reduceToolResult(t.Name, args, res)
+	content, size, tooLarge := agentToolContent(c.name, shown)
 	done := Map{"is_error": isErr || tooLarge, "bytes": size, "too_large": tooLarge}
+	if saved > 0 {
+		done["reduced_bytes"] = saved // bytes the reducers kept out of the conversation (numbers only, CWE-532)
+		g.agents.emit(run.ID, "", "", nil, func(r *agentRun) { r.ReducedBytes += saved })
+		g.noteToolSaved(run.KeyID, saved) // B4: the key's tokens-saved ledger (usage_summary.go)
+	}
+	if fellBack {
+		done["reduce_fallback"] = true // the fail-safe sent the original: a failure line would have been lost
+	}
 	// Slice E3: what a successful write_file wrote is kept as an artifact of the run
 	// (agent_runs_artifacts.go); not keeping it never fails the call.
 	var kept Map

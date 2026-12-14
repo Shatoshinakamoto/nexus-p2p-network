@@ -39,6 +39,14 @@ type Attestation struct {
 	Status       string   `json:"status"`
 	Started      string   `json:"started"`
 	Ended        string   `json:"ended"`
+	// ApprovedTools are the per-run tool approvals the runner passed to the lab engine (sorted; omitted when
+	// none, so records without approvals keep their earlier shape). The gateway compares them with what the
+	// owner approved (NIST AU-10: the signed record says which gated tools could run).
+	ApprovedTools []string `json:"approved_tools,omitempty"`
+	// RequireApproval are the tools the gateway operator made per-run for this lab (GATEWAY_OFFLINE_LAB_
+	// REQUIRE_APPROVAL), as the runner passed them to the lab engine (sorted; omitted when none). The gateway
+	// compares them with its setting, so the signed record proves the extra gates were in force (NIST AU-10).
+	RequireApproval []string `json:"require_approval,omitempty"`
 }
 
 // Sign returns {"record_b64", "sig"}: the canonical JSON of a and its Ed25519 signature (hex) over

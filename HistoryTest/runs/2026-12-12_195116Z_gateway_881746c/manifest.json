@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7ac55fcf666b2c936c9df9164b24f962d7882b8d5519a8c41fcb4eb6132f6812",
+   "size": 1729
+  },
+  "command.txt": {
+   "sha256": "528d54ce522abcf63cd418d4bd17df7c9b61d096ab5f0e978a317140a79ef956",
+   "size": 120
+  },
+  "environment.md": {
+   "sha256": "563431951984c80615bdf1fd30a2365c61d4622163fd384b0aeb8ce5a5a1b083",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "c8c5889dfaa06233d104182c789995f1d9499172cedb0bd1a64f17f5ecdce8ca",
+   "size": 3362636
+  },
+  "results/summary.txt": {
+   "sha256": "4b6955e0ecc9a260cdb9a05a1795e065ebb93e7867051244b57dec96d409154f",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a11e2be1b9ecdbd486ddeb4c3660672d254b66d015dcbac965110a7880da5d95",
+  "run_id": "2026-12-12_195103Z_lab-require-approval_881746c"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "881746c55ac6f23d4b2321b84794978fb27277aa",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T19:51:16Z",
+  "dirty": false,
+  "duration_s": 170.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_195116Z_gateway_881746c",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1642,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway package after GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

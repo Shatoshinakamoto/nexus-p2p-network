@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "982d7b9ba6bed0ae88c18fc52fc36412a1b7049f32d121672d1ea81931022379",
+   "size": 1783
+  },
+  "command.txt": {
+   "sha256": "becafcfe53b907b828a4ced1fec3ea514b40bd7df2f94caa22494771f4899e3d",
+   "size": 145
+  },
+  "environment.md": {
+   "sha256": "9233c0b0013b662e408687f7d3e06061e798a558a23a5eee2a958d1e528b493e",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "4a189794c581baff58ba42acd9904329f62e5a87f222e27aae9f30c33bf3d648",
+   "size": 1818
+  },
+  "results/summary.txt": {
+   "sha256": "692461619fd39cd402d615f4155b20f4002d2429be2cc85c86650d639aada9a5",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3b04f486551bb2f0422dd12a652f011d84dbb5cbb7f7d8a8d6eceebec6258c5b",
+  "run_id": "2026-12-12_160104Z_labreplica_5ca5db5"
+ },
+ "run": {
+  "area": "labreplica-fuzz",
+  "branch_or_pr": "PR 725 (claude/project-thread-iq0mie)",
+  "collected_utc": "",
+  "commit": "5ca5db5fdfb1e6c0bd41dcb0ea4cc01a2817b54f",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T16:01:18Z",
+  "dirty": false,
+  "duration_s": 61.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_160118Z_labreplica-fuzz_5ca5db5",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, build batch B5 part 1",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "FuzzLoad for 60 s: any HAR input loads safely or fails cleanly",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

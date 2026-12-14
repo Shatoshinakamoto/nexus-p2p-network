@@ -1,0 +1,213 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3a9f6a2520067f1c6b09bea80f4db54e0ed11d881b6e298befbe26f144dd388d",
+   "size": 5292
+  },
+  "command.txt": {
+   "sha256": "5e3dce5bd73a4ab8e4f15ee33f1dfa75cb075616aba6807e895a1b840e80fe28",
+   "size": 149
+  },
+  "environment.md": {
+   "sha256": "6300327f36570200f1bb0624faa95bb37aa1cac6d568af72f131b8533c72b0ef",
+   "size": 257
+  },
+  "logs/output.log": {
+   "sha256": "f9e212331b1fc7681255227c4bb69cdf21c9a0ee3c451967d6bd940d3d01fb43",
+   "size": 1177
+  },
+  "projects/input/cargo_test_fail.after.json": {
+   "sha256": "8bcc0d8d6cb91cc3620c5ace2df365e457e6e7b554d66e8d799843c77ab157b1",
+   "size": 1268
+  },
+  "projects/input/cargo_test_fail.before.json": {
+   "sha256": "8bcc0d8d6cb91cc3620c5ace2df365e457e6e7b554d66e8d799843c77ab157b1",
+   "size": 1268
+  },
+  "projects/input/cargo_test_verbose_fail.after.json": {
+   "sha256": "acdfa5b550fd45fa8f22058af6f904b59b30506875fff9efed4ceb3ea73b6cca",
+   "size": 1566
+  },
+  "projects/input/cargo_test_verbose_fail.before.json": {
+   "sha256": "1170b20606f3ef1ddefe85030ae6adb8549f08e1efae56a31e45f2a9c95f1094",
+   "size": 3171
+  },
+  "projects/input/git_status_small.after.json": {
+   "sha256": "7ea7661436d0dc5d7b73c00f2bd4287081d7cab1459d09325895e7eac81678fc",
+   "size": 485
+  },
+  "projects/input/git_status_small.before.json": {
+   "sha256": "7ea7661436d0dc5d7b73c00f2bd4287081d7cab1459d09325895e7eac81678fc",
+   "size": 485
+  },
+  "projects/input/git_status_untracked.after.json": {
+   "sha256": "ba38b4bb607e27f9ed178fd72e417ead7975282b6786a618149b76033dda1cb2",
+   "size": 948
+  },
+  "projects/input/git_status_untracked.before.json": {
+   "sha256": "48e176b300e3b085beff3ae80e379de7bc0c8fe7c6228461f639a038b8b2d12f",
+   "size": 17072
+  },
+  "projects/input/go_test_build_error.after.json": {
+   "sha256": "f8cef3c404f2679887e59cceced5db3f406723cb6b5e61d41636193abf1a1d2b",
+   "size": 961
+  },
+  "projects/input/go_test_build_error.before.json": {
+   "sha256": "a7f03ca525b07a4d8689e16b3fceb3062ac88a33e6b14c62186656c780ba0c95",
+   "size": 7324
+  },
+  "projects/input/go_test_fail.after.json": {
+   "sha256": "de0468dd77a3fb724a7efdd194ce34370a11b7171cb5cfbc9c372bfa06c0131f",
+   "size": 1463
+  },
+  "projects/input/go_test_fail.before.json": {
+   "sha256": "de0468dd77a3fb724a7efdd194ce34370a11b7171cb5cfbc9c372bfa06c0131f",
+   "size": 1463
+  },
+  "projects/input/go_test_panic.after.json": {
+   "sha256": "f46aa0450ac3b76e1ba4ef5eb3709d4c711f33a2a4ef5240b4168ab782a8bddc",
+   "size": 1619
+  },
+  "projects/input/go_test_panic.before.json": {
+   "sha256": "2799df5c702ea9e1998c493f73886eac1d3234180faa27fe9dd9dabdd0ecbbc3",
+   "size": 7981
+  },
+  "projects/input/go_test_verbose_fail.after.json": {
+   "sha256": "7434a04a0edcc1276fae5bfe268c9d982d3472274752222b73ea37c7d4693f64",
+   "size": 1491
+  },
+  "projects/input/go_test_verbose_fail.before.json": {
+   "sha256": "1dd4d055363a4000b7b9db4abe0054fe0cecdabe51883935bb8fbe6f5bce8f10",
+   "size": 7513
+  },
+  "projects/input/grep_listing.after.json": {
+   "sha256": "eaf24fa32fffc12a1e33962bb478e9888e99c64094d0f648cf61cc312cd2399c",
+   "size": 8640
+  },
+  "projects/input/grep_listing.before.json": {
+   "sha256": "eaf24fa32fffc12a1e33962bb478e9888e99c64094d0f648cf61cc312cd2399c",
+   "size": 8640
+  },
+  "projects/input/make_gcc_error.after.json": {
+   "sha256": "a09ad0641976dee6306336acba0896392844a13dd7145964b4923ac8e612ec32",
+   "size": 1602
+  },
+  "projects/input/make_gcc_error.before.json": {
+   "sha256": "32e5e379d5bd3f9167e5773b8b478548803e5fd4d7c65d45a0dd625e18232d8f",
+   "size": 3258
+  },
+  "projects/input/npm_node_test_fail.after.json": {
+   "sha256": "0093a0181198ba1b64baccde9fde86c054fcac4dc884f4eedb74bca53aab7154",
+   "size": 2688
+  },
+  "projects/input/npm_node_test_fail.before.json": {
+   "sha256": "ae8627d7bc3bb7b7a115f1929a6640f72e98ebbbd463188bc3d8c1d541718315",
+   "size": 6773
+  },
+  "projects/input/pytest_collect_error.after.json": {
+   "sha256": "d4da8a4753aab71c4b8893eab9897c3f84b291d95d37c46e8e27694288546b68",
+   "size": 1465
+  },
+  "projects/input/pytest_collect_error.before.json": {
+   "sha256": "d4da8a4753aab71c4b8893eab9897c3f84b291d95d37c46e8e27694288546b68",
+   "size": 1465
+  },
+  "projects/input/pytest_pass_small.after.json": {
+   "sha256": "791bcfd8ff24cc89c075fbe95db011306ba3aa31430f43564c1c93d2b47a6772",
+   "size": 667
+  },
+  "projects/input/pytest_pass_small.before.json": {
+   "sha256": "791bcfd8ff24cc89c075fbe95db011306ba3aa31430f43564c1c93d2b47a6772",
+   "size": 667
+  },
+  "projects/input/pytest_q_fail.after.json": {
+   "sha256": "59799a82598c6d6e0ca7ef6d0ee0c18e6b6ba7a09d58606fae2a7034e762732d",
+   "size": 2789
+  },
+  "projects/input/pytest_q_fail.before.json": {
+   "sha256": "5fcc72a9d625ef18816c17ef5a4ba0739a51d2a99b5d4cd367ae04c2949e1905",
+   "size": 4112
+  },
+  "projects/input/pytest_v_fail.after.json": {
+   "sha256": "022af48e39414ec2712b870ffb4b626f290fe0b1853cbe225ff2a03bd0cdee00",
+   "size": 3319
+  },
+  "projects/input/pytest_v_fail.before.json": {
+   "sha256": "020b11c901944fa80fefa97adca39468d101a0f08e8bdb89f875c159c8355d06",
+   "size": 18071
+  },
+  "projects/input/retry_log.after.json": {
+   "sha256": "db070b1547b2f88e26270f2c063c5652bc098dd87aeff85be14d584944530fe4",
+   "size": 16512
+  },
+  "projects/input/retry_log.before.json": {
+   "sha256": "58d8699a631d6a56822f6cd3978caf54e7c7b712c8c6c941bc9bfed39faa0a93",
+   "size": 20121
+  },
+  "projects/input/summary.json": {
+   "sha256": "300e107b1f6db2a33a9bf836b5757c7373bd125fbf89b8a7345c83997ddb0d96",
+   "size": 5598
+  },
+  "projects/input/tokens.json": {
+   "sha256": "ed0a318a20a4e1f780e71dca839463b26611269737f5f35cf12045e1e8a66143",
+   "size": 2753
+  },
+  "projects/input/unittest_fail.after.json": {
+   "sha256": "1d335c0ea9ce4e846567c92c354329b9385ee9eae8e2c1badbe91387bdec908c",
+   "size": 1575
+  },
+  "projects/input/unittest_fail.before.json": {
+   "sha256": "1d335c0ea9ce4e846567c92c354329b9385ee9eae8e2c1badbe91387bdec908c",
+   "size": 1575
+  },
+  "results/summary.txt": {
+   "sha256": "a7427686343021102f9491d073b557a8472fabb017a86176dcf2f897c11cd0ad",
+   "size": 303
+  },
+  "results/tokens.json": {
+   "sha256": "ed0a318a20a4e1f780e71dca839463b26611269737f5f35cf12045e1e8a66143",
+   "size": 2753
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0bc5c205225a7e3f820b04c4da1f7c0610f9c41bf60e2de3a439bb9cc3c65c71",
+  "run_id": "2026-12-12_145658Z_gateway-reducers_18edd1d"
+ },
+ "run": {
+  "area": "gateway-reducers-tokens",
+  "branch_or_pr": "PR 725 (claude/project-thread-iq0mie)",
+  "collected_utc": "",
+  "commit": "18edd1da5081d535d194af1e8a2617196fc605ce",
+  "count_unit": "",
+  "date_utc": "2026-12-12T14:57:07Z",
+  "dirty": false,
+  "duration_s": 0.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_145707Z_gateway-reducers-tokens_18edd1d",
+  "kind": "eval",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "projects/input/tokens.json": {
+    "secret": 1
+   },
+   "results/tokens.json": {
+    "secret": 1
+   }
+  },
+  "requested_by": "tool-integrations thread, build batch B3",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Tool-output reducer corpus counted with a real tokenizer (o200k_base)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

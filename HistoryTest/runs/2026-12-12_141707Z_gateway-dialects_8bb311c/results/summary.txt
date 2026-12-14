@@ -1,0 +1,11 @@
+id: 2026-12-12_141707Z_gateway-dialects_8bb311c
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 5.3
+commit: 8bb311c133b7945261c7dfa683876fa8ea7fa0d3
+machine: cloud

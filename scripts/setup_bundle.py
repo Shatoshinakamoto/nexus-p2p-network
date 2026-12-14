@@ -58,6 +58,7 @@ INCLUDE = [
     "deploy/node-native-entrypoint.sh",
     "deploy/ingress/",
     "deploy/requirements/",
+    "deploy/lab/",  # the offline lab toolbox's rule pack, Go tools module and notice (added 2026-12-12)
     "deploy/desktop-commander/",
     "deploy/universal-tools/",  # the universal image's pinned language servers (ADR-035 U2b)
     "deploy/toolkits/",

@@ -1,0 +1,11 @@
+id: 2026-12-12_145707Z_gateway-reducers-tokens_18edd1d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.5
+commit: 18edd1da5081d535d194af1e8a2617196fc605ce
+machine: cloud

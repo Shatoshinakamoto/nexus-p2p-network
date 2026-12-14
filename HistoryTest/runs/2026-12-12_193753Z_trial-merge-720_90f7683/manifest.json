@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "40b21236f124c0f72e58ce30ae00b92cda28d80e84417f9c500fb5cde00acbe0",
+   "size": 2558
+  },
+  "command.txt": {
+   "sha256": "8b19e94a8aa561f6c397cdd6b77b90b68110bbb26bfa4a149991884fffb24801",
+   "size": 210
+  },
+  "environment.md": {
+   "sha256": "0b193738db5e658d5c3b3deb890fd9a12ea6b4ae582e11e63d7b49055cc75df4",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "8f8e15c051072c78988267e3f5ee39eb8b80740e5c36223582f9134bb13e8e56",
+   "size": 14933
+  },
+  "results/summary.txt": {
+   "sha256": "f7f5adebd1acc7dccf3839884b668491df0e08478f5995df049fafb8b98907a8",
+   "size": 226
+  }
+ },
+ "previous": {
+  "manifest_sha256": "42949df14575f01272ad7c02bba18eba24b7ac08c20e8fb36f086b762375f3a4",
+  "run_id": "2026-12-12_193339Z_merge-check_90f7683"
+ },
+ "run": {
+  "area": "trial-merge-720",
+  "branch_or_pr": "PR 725 + PR 720 (trial merge, not pushed)",
+  "collected_utc": "",
+  "commit": "90f76833",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T19:37:53Z",
+  "dirty": false,
+  "duration_s": 15.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_193753Z_trial-merge-720_90f7683",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 125,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, B5 part 2",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Trial merge of PR 720 head 80c43c2a into PR 725 (90f76833): code conflicts resolved, lab packages pass",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

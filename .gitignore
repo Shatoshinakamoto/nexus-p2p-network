@@ -79,3 +79,6 @@ enroll.token
 # A p2preach binary built in place (go build ./cmd/p2preach); release builds go to dist/.
 /P2P-AI-Nodes/Go/p2preach
 /P2P-AI-Nodes/Go/p2preach.exe
+
+# scripts/lab_replica_e2e.py --keep leaves its working dir here (B5, 2026-12-12)
+/.lab-replica-e2e-*/

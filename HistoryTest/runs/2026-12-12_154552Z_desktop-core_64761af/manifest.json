@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e2c822833ce7dec949769d788155292a4f2432a33bfef6924e43c61f3849ba26",
+   "size": 1756
+  },
+  "command.txt": {
+   "sha256": "bba1ab9bf0fe083844a92fa5efefbf077aa8210e04015975c831b64d58291a13",
+   "size": 92
+  },
+  "environment.md": {
+   "sha256": "121ac470e5577663e3ef700606f5a82eb01c15708314f6031113be9fcf5aa07b",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "00be9ac038c9624004c76539af8ea7249f51bd5694302a7b492334ae577770ff",
+   "size": 18821
+  },
+  "results/summary.txt": {
+   "sha256": "8c26b7260392f6652d8662a93276f2e1955450a0590f6e8e608b9667b1b11b63",
+   "size": 293
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0b0655a4888538815b5b98de0a411a943765938d41a3ceb122a39e4bce389684",
+  "run_id": "2026-12-12_154244Z_gateway_64761af"
+ },
+ "run": {
+  "area": "desktop-core",
+  "branch_or_pr": "PR 725 (claude/project-thread-iq0mie)",
+  "collected_utc": "",
+  "commit": "64761af9e97696c5ba2b51ecdd91f5659102d998",
+  "count_unit": "",
+  "date_utc": "2026-12-12T15:45:52Z",
+  "dirty": false,
+  "duration_s": 10.6,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_154552Z_desktop-core_64761af",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, build batch B4",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop core cargo test with the B4 usage and agents modules",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

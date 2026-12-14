@@ -1,0 +1,320 @@
+TAP version 13
+# Subtest: adds item 0
+ok 1 - adds item 0
+  ---
+  duration_ms: 2.118007
+  type: 'test'
+  ...
+# Subtest: adds item 1
+ok 2 - adds item 1
+  ---
+  duration_ms: 0.148673
+  type: 'test'
+  ...
+# Subtest: adds item 2
+ok 3 - adds item 2
+  ---
+  duration_ms: 0.070592
+  type: 'test'
+  ...
+# Subtest: adds item 3
+ok 4 - adds item 3
+  ---
+  duration_ms: 0.066677
+  type: 'test'
+  ...
+# Subtest: adds item 4
+ok 5 - adds item 4
+  ---
+  duration_ms: 0.143127
+  type: 'test'
+  ...
+# Subtest: adds item 5
+ok 6 - adds item 5
+  ---
+  duration_ms: 0.058988
+  type: 'test'
+  ...
+# Subtest: adds item 6
+ok 7 - adds item 6
+  ---
+  duration_ms: 0.105141
+  type: 'test'
+  ...
+# Subtest: adds item 7
+ok 8 - adds item 7
+  ---
+  duration_ms: 0.055349
+  type: 'test'
+  ...
+# Subtest: adds item 8
+ok 9 - adds item 8
+  ---
+  duration_ms: 0.195932
+  type: 'test'
+  ...
+# Subtest: adds item 9
+not ok 10 - adds item 9
+  ---
+  duration_ms: 1.234283
+  type: 'test'
+  location: '/workspace/test/cart.test.js:40:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    10 !== 11
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 11
+  actual: 10
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/test/cart.test.js:41:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: adds item 10
+ok 11 - adds item 10
+  ---
+  duration_ms: 0.173036
+  type: 'test'
+  ...
+# Subtest: adds item 11
+ok 12 - adds item 11
+  ---
+  duration_ms: 0.055835
+  type: 'test'
+  ...
+# Subtest: adds item 12
+ok 13 - adds item 12
+  ---
+  duration_ms: 0.038641
+  type: 'test'
+  ...
+# Subtest: adds item 13
+ok 14 - adds item 13
+  ---
+  duration_ms: 0.03485
+  type: 'test'
+  ...
+# Subtest: adds item 14
+ok 15 - adds item 14
+  ---
+  duration_ms: 0.033796
+  type: 'test'
+  ...
+# Subtest: adds item 15
+ok 16 - adds item 15
+  ---
+  duration_ms: 0.034912
+  type: 'test'
+  ...
+# Subtest: adds item 16
+ok 17 - adds item 16
+  ---
+  duration_ms: 1.219188
+  type: 'test'
+  ...
+# Subtest: adds item 17
+ok 18 - adds item 17
+  ---
+  duration_ms: 0.045554
+  type: 'test'
+  ...
+# Subtest: adds item 18
+ok 19 - adds item 18
+  ---
+  duration_ms: 0.038077
+  type: 'test'
+  ...
+# Subtest: adds item 19
+ok 20 - adds item 19
+  ---
+  duration_ms: 0.030211
+  type: 'test'
+  ...
+# Subtest: adds item 20
+ok 21 - adds item 20
+  ---
+  duration_ms: 0.028277
+  type: 'test'
+  ...
+# Subtest: adds item 21
+ok 22 - adds item 21
+  ---
+  duration_ms: 0.030569
+  type: 'test'
+  ...
+# Subtest: adds item 22
+ok 23 - adds item 22
+  ---
+  duration_ms: 0.027293
+  type: 'test'
+  ...
+# Subtest: adds item 23
+ok 24 - adds item 23
+  ---
+  duration_ms: 0.054892
+  type: 'test'
+  ...
+# Subtest: adds item 24
+ok 25 - adds item 24
+  ---
+  duration_ms: 0.041973
+  type: 'test'
+  ...
+# Subtest: adds item 25
+ok 26 - adds item 25
+  ---
+  duration_ms: 0.033728
+  type: 'test'
+  ...
+# Subtest: adds item 26
+ok 27 - adds item 26
+  ---
+  duration_ms: 0.029721
+  type: 'test'
+  ...
+# Subtest: adds item 27
+ok 28 - adds item 27
+  ---
+  duration_ms: 0.027713
+  type: 'test'
+  ...
+# Subtest: adds item 28
+ok 29 - adds item 28
+  ---
+  duration_ms: 0.027125
+  type: 'test'
+  ...
+# Subtest: adds item 29
+ok 30 - adds item 29
+  ---
+  duration_ms: 0.029799
+  type: 'test'
+  ...
+# Subtest: adds item 30
+ok 31 - adds item 30
+  ---
+  duration_ms: 0.02663
+  type: 'test'
+  ...
+# Subtest: adds item 31
+ok 32 - adds item 31
+  ---
+  duration_ms: 0.028367
+  type: 'test'
+  ...
+# Subtest: adds item 32
+ok 33 - adds item 32
+  ---
+  duration_ms: 0.027441
+  type: 'test'
+  ...
+# Subtest: adds item 33
+not ok 34 - adds item 33
+  ---
+  duration_ms: 0.224633
+  type: 'test'
+  location: '/workspace/test/cart.test.js:136:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    34 !== 35
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 35
+  actual: 34
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/test/cart.test.js:137:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: adds item 34
+ok 35 - adds item 34
+  ---
+  duration_ms: 0.040892
+  type: 'test'
+  ...
+# Subtest: adds item 35
+ok 36 - adds item 35
+  ---
+  duration_ms: 0.034228
+  type: 'test'
+  ...
+# Subtest: adds item 36
+ok 37 - adds item 36
+  ---
+  duration_ms: 0.029892
+  type: 'test'
+  ...
+# Subtest: adds item 37
+ok 38 - adds item 37
+  ---
+  duration_ms: 0.032304
+  type: 'test'
+  ...
+# Subtest: adds item 38
+ok 39 - adds item 38
+  ---
+  duration_ms: 0.028243
+  type: 'test'
+  ...
+# Subtest: adds item 39
+ok 40 - adds item 39
+  ---
+  duration_ms: 0.026868
+  type: 'test'
+  ...
+# Subtest: adds item 40
+ok 41 - adds item 40
+  ---
+  duration_ms: 0.02995
+  type: 'test'
+  ...
+# Subtest: adds item 41
+ok 42 - adds item 41
+  ---
+  duration_ms: 0.031272
+  type: 'test'
+  ...
+# Subtest: adds item 42
+ok 43 - adds item 42
+  ---
+  duration_ms: 0.02872
+  type: 'test'
+  ...
+# Subtest: adds item 43
+ok 44 - adds item 43
+  ---
+  duration_ms: 0.06033
+  type: 'test'
+  ...
+# Subtest: adds item 44
+ok 45 - adds item 44
+  ---
+  duration_ms: 0.04145
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 43
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.87225

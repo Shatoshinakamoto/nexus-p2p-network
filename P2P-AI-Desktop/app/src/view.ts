@@ -15,7 +15,7 @@ export const ROLES: readonly Role[] = ["node", "both", "gateway"];
 
 /** Every page in the sidebar. `built` is false for pages the plan adds in later phases (R3 onwards). */
 export type PageId =
-  | "home" | "overview" | "jobs" | "tools" | "catalog" | "explain" | "agents" | "missions" | "federation" | "experimental" | "gwsettings" | "activity" | "files" | "models" | "nodes" | "keys" | "audit"
+  | "home" | "overview" | "usage" | "jobs" | "tools" | "catalog" | "explain" | "agents" | "missions" | "federation" | "experimental" | "gwsettings" | "activity" | "files" | "models" | "coding" | "nodes" | "keys" | "audit"
   | "network" | "connectivity" | "security" | "containers" | "account" | "setup" | "settings";
 
 export interface PageDef {
@@ -34,6 +34,7 @@ export interface PageDef {
 export const PAGES: readonly PageDef[] = [
   { id: "home", label: "Home", gatewayOnly: false, bottom: false, built: true, sub: "This computer, Docker and Ollama, and what is running now." },
   { id: "overview", label: "Gateway overview", gatewayOnly: true, bottom: false, built: true, sub: "Version, nodes online, and the tokens and requests of the last 24 hours." },
+  { id: "usage", label: "Usage", gatewayOnly: true, bottom: false, built: true, sub: "Tokens this month over every key, a year of daily use, the top models, and the tokens the network saved." },
   { id: "jobs", label: "Live jobs", gatewayOnly: true, bottom: false, built: true, sub: "The newest jobs: state, stage, model, progress and which key sent them." },
   { id: "tools", label: "Toolkit calls", gatewayOnly: true, bottom: false, built: true, sub: "Every tool the models called through this gateway: calls, errors, refusals, approvals and time, and the newest calls." },
   { id: "catalog", label: "Model catalog", gatewayOnly: true, bottom: false, built: true, sub: "The models this gateway allows, with pinned digests, and the pulls onto nodes in progress." },
@@ -46,6 +47,7 @@ export const PAGES: readonly PageDef[] = [
   { id: "activity", label: "Activity", gatewayOnly: false, bottom: false, built: true, sub: "Every command the gateway sent this computer's node, newest first: what it was, which file or model, how it ended. Never contents." },
   { id: "files", label: "Files and history", gatewayOnly: false, bottom: false, built: true, sub: "A git-style timeline of every file created, changed, moved or deleted in each project copy on this computer, with lines added and removed." },
   { id: "models", label: "Models", gatewayOnly: false, bottom: false, built: true, sub: "The models this computer's node serves, what Ollama holds on disk with sizes and digests, and what is in memory now." },
+  { id: "coding", label: "Coding agents", gatewayOnly: false, bottom: false, built: true, sub: "Point Claude Code and Codex CLI on this computer at a P2P-AI gateway: one row per agent with its model and effort. Their own settings stay untouched." },
   { id: "nodes", label: "Nodes and join files", gatewayOnly: true, bottom: false, built: true, sub: "Invite volunteers, then approve or revoke the nodes that attach." },
   { id: "keys", label: "API keys for people", gatewayOnly: true, bottom: false, built: true, sub: "Keys for the people who send prompts to your gateway." },
   { id: "audit", label: "Audit log", gatewayOnly: true, bottom: false, built: true, sub: "Every admin change and every refused admin request: when, what, which key, from where." },
@@ -166,4 +168,31 @@ export function filterLines(text: string, q: string, max: number): string[] {
   const needle = q.trim().toLowerCase();
   const hit = needle ? all.filter((l) => l.toLowerCase().includes(needle)) : all;
   return hit.slice(-max);
+}
+
+/** The Coding agents page's context-window bounds (the same as core agents.rs CONTEXT_MIN / CONTEXT_MAX). */
+export const AGENT_CONTEXT_MIN = 8192;
+export const AGENT_CONTEXT_MAX = 2_000_000;
+export const AGENT_CONTEXT_DEFAULT = 131_072;
+
+/**
+ * The context window typed on the Coding agents page, as a number, or null when it is not a whole number in range.
+ * Security: digits only before Rust checks the range again, so no sign, exponent or fraction gets through (CWE-20).
+ */
+export function agentContext(text: string): number | null {
+  const t = text.trim();
+  if (!/^[0-9]{1,7}$/.test(t)) return null;
+  const n = Number(t);
+  return n >= AGENT_CONTEXT_MIN && n <= AGENT_CONTEXT_MAX ? n : null;
+}
+
+/** What each effort choice does, in words (the gateway turns thinking on or off; the level is a hint to the model). */
+export function effortLabel(effort: string): string {
+  switch (effort) {
+    case "off": return "Off (no thinking)";
+    case "low": return "Low";
+    case "medium": return "Medium";
+    case "high": return "High";
+    default: return effort;
+  }
 }

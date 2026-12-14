@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8e24c4069e792de2ef42d0e07e9de287cfcfa131668f4a36f4c3e3c372a2618e",
+   "size": 1818
+  },
+  "command.txt": {
+   "sha256": "b69a5af9364e6e4341d697c242e49a338c3701610dbb7b2b0d114036c8888426",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "02053f730292d527a1c31577ec79f6829761a53cf387f3e9a07ef1ff08441df0",
+   "size": 238
+  },
+  "logs/output.log": {
+   "sha256": "537e39c28304c5c10664c6d89f95b230ecd6468676897fc643bac0954e796a87",
+   "size": 653
+  },
+  "results/summary.txt": {
+   "sha256": "80935fbbb484bdc984bd932f9491a579b7609dc09e25b6fbf84ab326b69318ec",
+   "size": 296
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a1600f092b27a05b68119adbefa67492569068e0772f8dbe7a48d5dc750f76f4",
+  "run_id": "2026-12-12_134830Z_offline-lab_25eb672"
+ },
+ "run": {
+  "area": "lab-toolbox-scan",
+  "branch_or_pr": "claude/project-thread-iq0mie",
+  "collected_utc": "",
+  "commit": "25eb672347668fae5f730a23d5e164ac236b81f7",
+  "count_unit": "",
+  "date_utc": "2026-12-12T13:48:50Z",
+  "dirty": false,
+  "duration_s": 5.0,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_134850Z_lab-toolbox-scan_25eb672",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread (B1)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "toolbox dependency scans after the rardecode fix: pip-audit (Python lock) and govulncheck (gosec, gitleaks)",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

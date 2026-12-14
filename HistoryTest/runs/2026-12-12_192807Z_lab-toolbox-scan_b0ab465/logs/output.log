@@ -1,0 +1,15 @@
+PASS deploy/Dockerfile.sandbox.lab-toolbox-debian13
+check-dockerfile-pins: 1 Dockerfile(s), 0 violation(s); APT snapshot(s): 20261109T000000Z
+
+added 1 package, and audited 133 packages in 10s
+
+found 0 vulnerabilities
+found 0 vulnerabilities
+7.1.0
+frida not installed
+119
+1457 packages, 0 need review or are denied, 0 errors -> /tmp/tmp.yvEjSBTQBi/dl.md
+sandbox-lab-rea packages: 132 {'allowed': 130, 'accepted': 1, 'conditional': 1}
+build+vet linux ok
+build+vet windows ok
+build+vet darwin ok

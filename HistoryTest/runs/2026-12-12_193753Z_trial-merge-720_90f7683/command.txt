@@ -1,0 +1,2 @@
+# run in a folder outside the repository, as an argument list (no shell)
+sh -c go build ./... && go test -count=1 -v ./internal/lab/ ./internal/sandbox/ ./internal/labartex/ ./internal/labreplica/ ./labattest/

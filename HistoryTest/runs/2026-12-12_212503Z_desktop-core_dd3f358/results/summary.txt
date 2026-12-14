@@ -1,0 +1,11 @@
+id: 2026-12-12_212503Z_desktop-core_dd3f358
+verdict: pass
+verdict_reason: not recorded
+passed: 221
+failed: 0
+skipped: 13
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: dd3f358910cb196a5591cfb78499b8d74fadd964
+machine: pc
