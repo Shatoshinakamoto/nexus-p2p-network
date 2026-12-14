@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f871f2dd970b1af0b9a2d495e0c79641b9e4ded631121aa274d254ad45948539",
+   "size": 1510
+  },
+  "command.txt": {
+   "sha256": "69f26446125dd7bdf4ba9e97eebdf9665d04b76b051c8c0b38b0a918a1c95c85",
+   "size": 179
+  },
+  "environment.md": {
+   "sha256": "ee35232cf15687a9192c47d36fa1d8b9542c92ddb12e1ec26172c8919a7b57d0",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "87377f84d70f9382da67d969ac257f37fd7ae4d313366b35ddcaf0c1fef96873",
+   "size": 22944
+  },
+  "results/summary.txt": {
+   "sha256": "68290461e5310a80b9a33a6e68686f36cc7d85e854f7140b2510c79138a0ba0a",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7b1f1fcb1846274dd39f605a02d8368b1b5098f2323f9b5cc8579a5df1271a9a",
+  "run_id": "2026-12-12_130937Z_desktop_c7c4fd1"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c7c4fd17",
+  "count_unit": "",
+  "date_utc": "2026-12-12T13:09:42Z",
+  "dirty": false,
+  "duration_s": 37.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_130942Z_desktop_c7c4fd1",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop ui-smoke: Connectivity LAN badge and reach mode row (PRC-B-38)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,54 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2c9843b3c3d2c10c882d86f9484fb0e0eff4c6df57d3b5952037edbeae99f00d",
+   "size": 3552
+  },
+  "command.txt": {
+   "sha256": "addd91e6e35c1fbd7817acfe5a44653b04b56adf47f8560f5737ab66f041a9ff",
+   "size": 121
+  },
+  "environment.md": {
+   "sha256": "f88bdd7f9ac825584bcded5c2f40cd0d24126872e5120161cc2e4f549edc34b6",
+   "size": 133
+  },
+  "results/summary.txt": {
+   "sha256": "d4830462a96a80b7ae8056dbee1b1943e64759a0caec7ad5cd770edc88feca83",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a2c56f6ac4c04d848558df1ded228d262e2441c2e981544efa58de35340e83bb",
+  "run_id": "2026-12-12_212100Z_desktop-core_7635694"
+ },
+ "run": {
+  "area": "desktop-core",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "2026-12-12T21:25:03Z",
+  "commit": "dd3f358910cb196a5591cfb78499b8d74fadd964",
+  "count_unit": "",
+  "date_utc": "2026-12-12T21:25:03Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_212503Z_desktop-core_dd3f358",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": 221,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "tool-integrations thread",
+  "shortened_logs": [],
+  "skipped": 13,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows PC: desktop core + Tauri cargo test after the agents-test fix (pass)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

@@ -1,4 +1,21 @@
 # Security Log
+
+## 2026-12-12 -- UBSan finding: signed overflow in plan lifetime check; sanitizer build added (PRC-F-39)
+- **Type:** patch + hardening
+- **CVE / CWE / advisory:** none assigned. CWE-190 (integer overflow), CWE-754.
+- **Severity:** not scored. A plan is signature-checked later in `authorize_plan`, but the lifetime check runs first on attacker-influenced timestamps; effect was undefined behaviour in a comparison that already refused such a plan in practice. Low.
+- **Affected:** `runtime/include/p2pgpu/execution_plan.hpp` `authorize_plan`.
+- **What changed:** `expires_at_s - issued_at_s` uses `__builtin_sub_overflow`; an unrepresentable span is `PlanTtlTooLong`. New CMake option `P2PGPU_SANITIZE` (ASan + UBSan, no recovery).
+- **Why it is secure now:** no undefined arithmetic on peer-supplied values (NIST SI-10, SSDF PW.8; CWE-190). The whole ctest suite runs clean under ASan + UBSan with leak detection.
+- **Verification:** `ctest` under sanitizers 21/21, `HistoryTest/runs/2026-12-12_141052Z_cpp-distributed-sanitizers_0000000`. Before the fix `runtime_unit` failed with `signed integer overflow: 1794700600 - -9223372035060075808`.
+## 2026-12-12 -- Model TOCTOU closed (same open file), compressed activations negotiated and bounded
+- **Type:** hardening
+- **CVE / CWE / advisory:** none. CWE-367 (TOCTOU), CWE-409 / CWE-770 (decompression bomb, resource limits), CWE-345.
+- **Severity:** not scored (local-attacker race; compression is off by default).
+- **Affected:** `verified_model.cpp`, `gguf_inference.cpp`, `ggml_stage.cpp`, `stage_protocol.cpp`, `framing.hpp`.
+- **What changed:** hash, parse and load use one open file; frame type 13 only after the tail's signed Ack announces it, decompression capped at the largest legal activation body, signature covers the frame type.
+- **Why it is secure now:** the swap-between-hash-and-load race is closed for rename/replace; compression is deny-by-default and bounded. In-place rewrite by a writer is detected best effort only (accepted risk, THREAT-MODEL.md).
+- **Verification:** `ctest` in a Release build, 21 of 21 passed on 2026-12-12 (Linux, g++, llama.cpp not built). No HistoryTest run folder was archived in this session.
 ## 2026-11-23 -- Session slots: several sessions per tail worker
 - See the root docs/SECURITY-LOG.md entry "Sharded inference session slots (rank 10)" (KV isolation per slot, CWE-226/CWE-200; atomic plan replay check, CWE-294/CWE-362; bounded slots and memory check, CWE-770; no accept while busy, CWE-400).
 

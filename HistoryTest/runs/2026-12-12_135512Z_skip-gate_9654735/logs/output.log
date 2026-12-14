@@ -1,0 +1,42 @@
+error: empty report: /tmp/tmp_8oppzcf/r.json
+.error: required list is empty: /tmp/tmpi4dchjl4/req.txt
+.error: unrecognised report format in /tmp/tmpk2vk0qom/r.json
+.error: not a file: /tmp/tmp2cm1xyj8/nope.json
+.error: give at least one --report or --history-run
+.error: file too large (> 10 bytes): /tmp/tmpmvvbm8dq/r.json
+.error: XML with DOCTYPE or ENTITY is refused
+..................
+----------------------------------------------------------------------
+Ran 24 tests in 0.089s
+
+OK
+GATE PASSED: 1 required pattern(s) present and passing
+SKIPPED: p.TestB
+GATE FAILED: 1 problem(s)
+GATE PASSED: 1 required pattern(s) present and passing
+GATE PASSED: 1 required pattern(s) present and passing
+FAILED: c2
+GATE FAILED: 1 problem(s)
+GATE PASSED: 2 required pattern(s) present and passing
+GATE PASSED: 1 required pattern(s) present and passing
+FAILED: a.B.test_bad
+GATE FAILED: 1 problem(s)
+GATE PASSED: 2 required pattern(s) present and passing
+NOT FOUND: renamed_away
+GATE FAILED: 1 problem(s)
+FAILED: a.B.test_bad
+SKIPPED: a.B.test_skip
+GATE FAILED: 2 problem(s)
+GATE PASSED: 1 required pattern(s) present and passing
+SKIPPED: a.B.test_skip
+GATE FAILED: 1 problem(s)
+FAILED: t1
+GATE FAILED: 1 problem(s)
+FAILED: t1
+GATE FAILED: 1 problem(s)
+run1: verdict is 'invalid', not 'pass'
+GATE FAILED: 1 problem(s)
+GATE PASSED: 1 required pattern(s) present and passing
+run1: 2 skipped
+GATE FAILED: 1 problem(s)
+GATE PASSED: 1 required pattern(s) present and passing

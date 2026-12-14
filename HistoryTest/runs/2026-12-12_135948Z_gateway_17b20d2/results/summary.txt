@@ -1,0 +1,11 @@
+id: 2026-12-12_135948Z_gateway_17b20d2
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 18
+failed: 0
+skipped: 1
+count_unit: tests
+exit_code: 0
+duration_s: 40.7
+commit: 17b20d2eb85c58fef0b1868610bc994e37c2f5d4
+machine: cloud

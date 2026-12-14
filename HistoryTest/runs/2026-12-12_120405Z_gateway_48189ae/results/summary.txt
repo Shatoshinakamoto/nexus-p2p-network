@@ -1,0 +1,11 @@
+id: 2026-12-12_120405Z_gateway_48189ae
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 13
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 161.0
+commit: 48189ae7139a783291fc42badaa05377579d36c7
+machine: cloud

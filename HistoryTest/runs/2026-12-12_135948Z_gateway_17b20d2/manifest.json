@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f7f19750970c8289a5a22509102dae35174f0817d0896815758098703403565d",
+   "size": 1883
+  },
+  "command.txt": {
+   "sha256": "5222db199381884987b0c1dc23265f89f744836165fbb867f5141c90372cbedf",
+   "size": 240
+  },
+  "environment.md": {
+   "sha256": "972a6ffcc30cb950f035e69d903eee75fdd49b4b4591e0e28d53748af95fc714",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "2e92118255c15d0cc296f64a2cde758414a0fe96629fc408bcfe7cf2a6e20bf7",
+   "size": 27281
+  },
+  "results/summary.txt": {
+   "sha256": "a4c82013df8ded1782211662540016b2dd976930ca779d1d0900832006c0684c",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a72168c5d2208a4ee287cefe36cb61c9470fe475ac33b7c7f89ff2eb44c166c3",
+  "run_id": "2026-12-12_133349Z_gateway_cb9204d"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "17b20d2eb85c58fef0b1868610bc994e37c2f5d4",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:59:48Z",
+  "dirty": false,
+  "duration_s": 40.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_135948Z_gateway_17b20d2",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 18,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-B-01a failover node sessions: race run of replica-scaling tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

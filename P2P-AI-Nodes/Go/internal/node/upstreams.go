@@ -253,6 +253,10 @@ func loadUpstreamsFile(c *Config, baseDir string) error {
 		return cfgErr("upstreams_file must be one JSON array of upstreams")
 	}
 	c.Upstreams = list
+	// PRC-B-38: the reach mode ceiling applies to upstreams_file entries too (reach_mode.go).
+	if err := applyUpstreamReachMode(c); err != nil {
+		return err
+	}
 	if err := validateUpstreams(c); err != nil {
 		return err
 	}

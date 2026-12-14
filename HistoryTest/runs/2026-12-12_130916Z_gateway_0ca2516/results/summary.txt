@@ -1,0 +1,11 @@
+id: 2026-12-12_130916Z_gateway_0ca2516
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 5
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 3.1
+commit: 0ca2516cfbeefb23cc417aaf47bfec107a85c1f8
+machine: cloud

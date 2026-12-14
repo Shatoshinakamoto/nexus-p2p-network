@@ -1,0 +1,6 @@
+  external tools run: none; findings: 5; tool errors: 0
+FAIL:
+  - p2plab catalog did not print JSON (exit 1)
+  - p2plab plan did not print JSON (exit 1)
+  - findings.json leaked the planted secret (redaction failed, CWE-532)
+  - findings.json has no tool plan with a reason for every tool

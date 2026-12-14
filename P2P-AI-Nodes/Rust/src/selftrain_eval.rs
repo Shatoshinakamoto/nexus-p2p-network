@@ -364,7 +364,7 @@ fn run(ctx: EvalCtx, cid: String, job: EvalJob, name: String) {
     // The model name is the node's own tag, written as a JSON string so control characters cannot forge a log line
     // (CWE-117); outcomes are fixed tokens; no prompt or answer text is logged (CWE-532).
     let tag = Value::String(name.clone()).to_string();
-    eprintln!(
+    crate::elog!(
         "self-training: eval of {tag} started ({} tasks)",
         job.tasks.len()
     );
@@ -380,7 +380,7 @@ fn run(ctx: EvalCtx, cid: String, job: EvalJob, name: String) {
         Ok(_) => "completed".to_string(),
         Err((c, m)) => format!("{c} / {m}"),
     };
-    eprintln!(
+    crate::elog!(
         "self-training: eval of {tag} ended after {:.3} s: {summary}",
         mono_seconds() - start
     );

@@ -14,6 +14,12 @@ in between:
   b-node-down    node B is stopped: it leaves routing, model A is served by node A, and model B gets 503.
   b-back         node B is started again: it comes back under the same name (same identity key,
                  SMOKE_PEER_B), with no third node record, and serves model B again.
+  overload       (PRC-B-04) node B, the only provider of model B, is held at its in-flight limit
+                 (GATEWAY_NODE_MAX_INFLIGHT=1 in compose.multi.yml) by one slow stream: a second model B
+                 request is refused with 503 no_capacity, model A is still served, and after the slow
+                 stream is dropped model B is served again.
+  three-nodes    (PRC-B-04) a third node C (compose profile multi3, its own mock) is attached: three nodes
+                 online, model C only on node C, and model A spread over the nodes' Ollamas together.
 Each phase creates one user key and revokes it in a finally block. Exit 0 only if every check passes.
 
 Env: SMOKE_GATEWAY, GATEWAY_ADMIN_KEY, SMOKE_MODEL, SMOKE_NODE_NAME as for deploy/smoke.py (its helpers
@@ -36,7 +42,7 @@ import urllib.request
 import smoke
 from smoke import ADMIN, call, check, js, pace
 
-PHASES = ("both", "b-ollama-down", "b-node-down", "b-back")
+PHASES = ("both", "b-ollama-down", "b-node-down", "b-back", "overload", "three-nodes")
 NAME_RE = re.compile(r"[A-Za-z0-9._-]{1,64}")
 MODEL_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}")
 HEX6_RE = re.compile(r"[0-9a-f]{6}")
@@ -63,9 +69,15 @@ NAME_A = smoke.LIVE_NODE_NAME  # validated by smoke.py
 NAME_B = need("SMOKE_NODE_NAME_B", os.environ.get("SMOKE_NODE_NAME_B", "compose-node-b"), NAME_RE)
 MOCK_A = smoke._http_url("SMOKE_MOCK_A_URL", os.environ.get("SMOKE_MOCK_A_URL", "http://mock-ollama:11434"))
 MOCK_B = smoke._http_url("SMOKE_MOCK_B_URL", os.environ.get("SMOKE_MOCK_B_URL", "http://mock-ollama-b:11434"))
+MODEL_C = os.environ.get("SMOKE_MODEL_C", "mock-model-c:1b")
+NAME_C = os.environ.get("SMOKE_NODE_NAME_C", "compose-node-c")
+MOCK_C = smoke._http_url("SMOKE_MOCK_C_URL", os.environ.get("SMOKE_MOCK_C_URL", "http://mock-ollama-c:11434"))
 PEER_B = os.environ.get("SMOKE_PEER_B", "").strip()
 if PHASE == "b-back":
     need("SMOKE_PEER_B", PEER_B, HEX6_RE)
+if PHASE == "three-nodes":
+    need("SMOKE_MODEL_C", MODEL_C, MODEL_RE)
+    need("SMOKE_NODE_NAME_C", NAME_C, NAME_RE)
 if MODEL_A == MODEL_B or NAME_A == NAME_B:
     print("the two models and the two node names must differ", file=sys.stderr)
     sys.exit(2)
@@ -197,6 +209,67 @@ def phase_b_back(key):
           all(s == 200 and t.strip() for s, t in out) and db == REQUESTS and da == 0, (out, da, db))
 
 
+def phase_overload(key):
+    """PRC-B-04: node B at its in-flight limit refuses more work with a stable code; it recovers."""
+    a, b, other, raw = wait_status(lambda a, b, o: len(online(a)) == 1 and len(online(b)) == 1)
+    check("both nodes are online before the overload", len(online(a)) == 1 and len(online(b)) == 1 and not other, raw)
+    ask = [{"role": "user", "content": smoke.SLOW_MARKER + " Count from 1 to 200, one number per line."}]
+    conn, resp = smoke.open_stream("/v1/chat/completions", key, {"model": MODEL_B, "messages": ask, "stream": True})
+    try:
+        check("a slow model B stream starts and holds node B", resp.status == 200 and smoke.first_content(resp),
+              resp.status)
+        # SECURITY: the refusal must be the gateway's own capacity answer, never a node fault or a silent re-route to
+        # a node that does not offer the model (NIST SC-5, SC-7).
+        pace()
+        s, raw = call("POST", "/v1/chat/completions", key, {"model": MODEL_B, "stream": False,
+                                                            "messages": [{"role": "user", "content": "hi"}]})
+        check("a second model B request is refused 503 no_capacity while node B is at its limit",
+              s == 503 and smoke.error_code(raw) == "no_capacity", (s, raw))
+        out, da, _db = burst(key, MODEL_A)
+        check("model A is still served while node B is overloaded",
+              all(s == 200 and t.strip() for s, t in out) and da >= 1, (out, da))
+    finally:
+        smoke.drop(conn, resp)
+    # The dropped stream frees node B's slot (the gateway cancels the node job); allow a short drain.
+    ok = False
+    for _ in range(30):
+        s, _t = chat(key, MODEL_B)
+        if s == 200:
+            ok = True
+            break
+        time.sleep(1)
+    check("model B is served again after the slow stream is dropped", ok)
+
+
+def phase_three_nodes(key):
+    """PRC-B-04: three attached nodes; model C only on node C; model A spread over the Ollamas."""
+    def three(a, b, o):
+        return len(online(a)) == 1 and len(online(b)) == 1 and len([n for n in online(o)
+                                                                    if suffix_of(str(n.get("name", "")), NAME_C)]) == 1
+    a, b, other, raw = wait_status(three)
+    c = [n for n in other if suffix_of(str(n.get("name", "")), NAME_C)]
+    check("three nodes are online and routed, and no other node is",
+          len(online(a)) == 1 and len(online(b)) == 1 and len(online(c)) == 1 and len(other) == len(c), raw)
+    models_c = sorted((c or [{}])[0].get("models") or [])
+    check("node C advertises models A and C", models_c == sorted([MODEL_A, MODEL_C]), models_c)
+    pace()
+    s, raw = call("GET", "/v1/models", key)
+    ids = sorted(m.get("id") for m in js(raw).get("data", []))
+    check("/v1/models lists models A, B and C once", s == 200 and ids == sorted([MODEL_A, MODEL_B, MODEL_C]), (s, ids))
+    gc = generations(MOCK_C)
+    out = [chat(key, MODEL_C) for _ in range(REQUESTS)]
+    dc = served(gc, generations(MOCK_C), MODEL_C)
+    check(f"model C: {REQUESTS} requests answered, every one by node C's Ollama",
+          all(s == 200 and t.strip() for s, t in out) and dc == REQUESTS, (out, dc))
+    ga, gb, gc = generations(MOCK_A), generations(MOCK_B), generations(MOCK_C)
+    out = [chat(key, MODEL_A) for _ in range(REQUESTS * 2)]
+    d = [served(g0, g1(), MODEL_A) for g0, g1 in ((ga, lambda: generations(MOCK_A)), (gb, lambda: generations(MOCK_B)),
+                                                  (gc, lambda: generations(MOCK_C)))]
+    check(f"model A: {REQUESTS * 2} requests answered, by the three nodes' Ollamas together",
+          all(s == 200 and t.strip() for s, t in out) and sum(d) == REQUESTS * 2, (out, d))
+    print(f"INFO model A served by node A {d[0]}x, node B {d[1]}x, node C {d[2]}x", flush=True)
+
+
 def main() -> int:
     if not ADMIN:
         print("GATEWAY_ADMIN_KEY is required", file=sys.stderr)
@@ -212,7 +285,8 @@ def main() -> int:
         check("admin creates user key", s in (200, 201) and uk and kid, s)
         if uk:
             {"both": phase_both, "b-ollama-down": phase_b_ollama_down,
-             "b-node-down": phase_b_node_down, "b-back": phase_b_back}[PHASE](uk)
+             "b-node-down": phase_b_node_down, "b-back": phase_b_back,
+             "overload": phase_overload, "three-nodes": phase_three_nodes}[PHASE](uk)
     finally:
         if kid:
             s, _ = call("DELETE", f"/v1/admin/keys/{kid}", ADMIN)

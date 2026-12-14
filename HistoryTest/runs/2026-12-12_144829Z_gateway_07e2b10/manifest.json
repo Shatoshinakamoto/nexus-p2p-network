@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "225b6a348c7f7e948f19bf9348bbc91d675e3f124a0cfe90ef8c34d55ffbda4e",
+   "size": 1358
+  },
+  "command.txt": {
+   "sha256": "e59dc867174274c1934df9a14278784bb3bfc48e4260559d56c3526ee98b359c",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "af98d7f39babf81dc7011b6aa9d93e254690e1abf38f8b87a455201156d593d8",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "5dfc13e08d6a3b7144ca79fe69d525d01ef47faf010de47f38cd34c346fae729",
+   "size": 1278
+  },
+  "results/summary.txt": {
+   "sha256": "17ab5b64eca315b97dd081123fdb151f24a136842709ded384096807d0122b3f",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "17182d8b030275ca6a2b1007c757666b09999d20631f340295dd4c0f1a28a69e",
+  "run_id": "2026-12-12_142758Z_gateway_fc02f96"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "07e2b10cebf2a9f70ceb0dc9417db95bbfae02d6",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:48:29Z",
+  "dirty": false,
+  "duration_s": 183.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_144829Z_gateway_07e2b10",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway running-job failover (PRC-E-26/F-06): full go test ./...",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

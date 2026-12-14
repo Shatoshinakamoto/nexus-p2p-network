@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fdd68b87d3f4202c77447a5cd1e1ef1bfe69ad4f7750c937406f1e544ebe1db9",
+   "size": 1439
+  },
+  "command.txt": {
+   "sha256": "e0ccdf6104e2aa5fddc49d33ed8532e3f2bf7dfd4e43d345b056d69b95bef9c3",
+   "size": 167
+  },
+  "environment.md": {
+   "sha256": "9f8aa31e69c2098df66ecede46c3055682483fd21deb8661a18656b3f3a2d15f",
+   "size": 169
+  },
+  "logs/output.log": {
+   "sha256": "b90af079df70662e9b0a70010f820cc31f228c1726cf29822a752cecdc92c59e",
+   "size": 6826
+  },
+  "results/summary.txt": {
+   "sha256": "848e1adb171b9645d3989316e2fbb3ca8dc0313c7afb95a9b591e78f076848e5",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "895caa49701b87f9fe9b13d5a5b433bbc901c923422e0d2b98f77af344cba74a",
+  "run_id": "2026-12-12_182515Z_labartex_1bd8883"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "claude/artex-engine-179707757131193",
+  "collected_utc": "",
+  "commit": "1bd88838c7805c096c18ed5bf1cd79a623cdf77c",
+  "count_unit": "",
+  "date_utc": "2026-12-12T18:25:22Z",
+  "dirty": false,
+  "duration_s": 71.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_182522Z_labartex_1bd8883",
+  "kind": "build",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "ADR-063 increment 2 PC verification",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Rebuild the ARTEX lab image with the bring-up fixes (Podman, rootless, cached)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

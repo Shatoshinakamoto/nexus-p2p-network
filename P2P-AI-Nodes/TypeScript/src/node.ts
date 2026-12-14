@@ -92,7 +92,7 @@ export class Node implements EvalHost {
 
   async register() {
     const cn = randomBytes(32);
-    const hello = await this.gw.json("POST", "/v1/node/hello", { protocol_version: 1, client_nonce_hex: cn.toString("hex"),
+    const hello = await this.gw.json("POST", "/v1/node/hello", { protocol_version: 1, protocol_min: 1, protocol_max: 1, client_nonce_hex: cn.toString("hex"),
       identity: { peer_id: this.ident.peerId, public_key_hex: this.ident.publicKey.toString("hex"), key_algorithm: "ed25519" } },
       this.enroll ? { Authorization: "Bearer " + this.enroll } : {});
     if (hello.gateway_id !== this.cfg.gateway_id) throw new Error("gateway identity mismatch"); // SECURITY: CWE-345

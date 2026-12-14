@@ -143,7 +143,7 @@ func TestNestedHubsThreeLevels(t *testing.T) {
 		}
 	}
 	child.gw.Reg.mu.Unlock()
-	res, err := child.h.dispatch(withFedChain(context.Background(), fedChain{path: []string{"hub-2"}}), entry,
+	res, err := child.h.dispatch(withFedChain(context.Background(), fedChain{Path: []string{"hub-2"}}), entry,
 		Map{"model": "m", "messages": []Map{{"role": "user", "content": "x"}}}, &job{ID: "job-x", Owner: "k"})
 	if err != nil || res.StatusCode != 503 {
 		t.Fatalf("dispatch with its own id in the path: %v %v", res, err)

@@ -15,9 +15,9 @@ unprivileged user namespaces (the kernel must allow them).
 ## Synopsis
 
 ```
-p2p-codexbox-linux exec [--accept-unfixed-bwrap] --workspace DIR [--read PATH]... [--mem-mb N] [--cpu-s N]
-                        [--nproc N] [--nofile N] [--fsize-mb N] -- PROGRAM ARGV0 [ARGS...]
-p2p-codexbox-linux probe [--accept-unfixed-bwrap] --work DIR [--read PATH]...
+p2p-codexbox-linux exec [--accept-unfixed-bwrap] [--codex-cli PATH] --workspace DIR [--read PATH]... [--mem-mb N]
+                        [--cpu-s N] [--nproc N] [--nofile N] [--fsize-mb N] -- PROGRAM ARGV0 [ARGS...]
+p2p-codexbox-linux probe [--accept-unfixed-bwrap] [--codex-cli PATH] --work DIR [--read PATH]...
 p2p-codexbox-linux version
 ```
 
@@ -29,7 +29,8 @@ The command line is the same as [`p2p-nativebox`](p2p-nativebox.md) on Linux, so
 
 | Flag | Argument | Default | Allowed | What it does |
 |---|---|---|---|---|
-| `--accept-unfixed-bwrap` | none | off | first option only | Accept a system bubblewrap older than 0.12.0 (see Security). Set by the runner from `P2P_SANDBOX_CODEX_BWRAP_UNFIXED=accept`, never by a job |
+| `--accept-unfixed-bwrap` | none | off | leading owner option, once | Accept a system bubblewrap older than 0.12.0 (see Security). Set by the runner from `P2P_SANDBOX_CODEX_BWRAP_UNFIXED=accept`, never by a job |
+| `--codex-cli` | path | off | leading owner option, once; absolute, clean, file named `codex` | Run Codex's sandbox stage from this installed Codex CLI instead of the helper itself (choice O10 B). Checked every call: owned by root or this user, not group/other-writable, not in the workspace, `codex --version` = `codex-cli 0.177.x`, no bundled bubblewrap beside it. If any check fails the helper's own pinned stage is used. Set by the runner from `P2P_SANDBOX_CODEX_CLI`, never by a job |
 | `--workspace` | path | required | absolute, no `.`/`..`/empty segments, not `/`, a folder of this user (not a link) | The only writable place (including its `.git`, `.agents`, `.codex`, `.aws`) |
 | `--read` | path | none | same path rules, at most 32 | Extra read-only roots. Roots inside Codex's platform defaults (below) are dropped as redundant |
 | `--mem-mb` | number | inherited | 0..1048576 | `RLIMIT_AS` per process |
@@ -45,7 +46,8 @@ Always readable (Codex `minimal` platform defaults): `/bin`, `/sbin`, `/usr`, `/
 ### `probe`
 
 Runs a scratch job through the real `exec` path and prints one JSON report:
-`{"ok", "backend": "codex-linux", "version", "confinement": {"bwrap": {path, version, fixed, accepted_unfixed, setuid}, "codex", "network"}, "checks": [{name, ok, required}], "error"}`.
+`{"ok", "backend": "codex-linux", "version", "confinement": {"bwrap": {path, version, fixed, accepted_unfixed, setuid}, "codex", "stage": {"source": "helper"|"installed", "codex", "path"?, "label"?, "installed_cli_refused"?}, "network"}, "checks": [{name, ok, required}], "error"}`.
+With `--codex-cli`, the checks run through the installed CLI's stage when it is accepted.
 
 Checks (all required): `write_workspace`, `read_secret_blocked`, `write_outside_blocked`, `write_system_blocked`,
 `read_home_blocked`, `loopback_blocked`, `outbound_blocked`, `no_new_privs`, `seccomp_filter`.

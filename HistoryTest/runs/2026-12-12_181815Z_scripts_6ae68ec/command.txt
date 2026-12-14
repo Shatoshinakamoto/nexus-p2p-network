@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c python3 -I scripts/test_check_dco.py 2>&1 | tail -n 3; python3 -I scripts/test_local_ci.py 2>&1 | tail -n 3; python3 -I scripts/audit_traceability.py --check | grep Broken; python3 -I scripts/check_dco.py

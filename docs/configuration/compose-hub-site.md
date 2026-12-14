@@ -43,6 +43,7 @@ A test-only Compose overlay that adds the **Federation Hub site** (the decentral
 | `site.environment.DGW_DISCOVERY_ADVERTISE`, `DGW_DISCOVERY_DIRECTORIES` | `on`, `https://directory:8787` | yes | The site signs an advertisement and publishes it to the stack's directory. |
 | `site.environment.DGW_DISCOVERY_KEY_FILE` | `/data/discovery.key` | yes | The discovery signing key, created owner-only on first start on `site_data`, apart from every other key. |
 | `site.environment.DGW_DISCOVERY_PUBLIC_URL`, `DGW_DISCOVERY_INTERVAL_SEC` | `https://site:8080`, `60` | yes | The endpoints the advertisement names, and how often it is published (the minimum). |
+| `site.environment.DGW_DISCOVERY_PRIVATE_ALLOW` | `172.29.71.0/24` | test only | **INSECURE — DEV ONLY.** Lets the advert POST reach the stack's own directory, whose address is private; without it the gateway refuses the connection (CWE-918) and the directory never lists the site (PC run 2026-12-12). Must match the network's subnet. A real deployment leaves it unset. |
 | `site.environment.NODE_EXTRA_CA_CERTS` | `/fedca/ca.pem` | test only | Node adds the run's CA to its trusted roots so TLS to the directory stays verified (CWE-295). A real directory has a public certificate; leave it out there. |
 | `site.depends_on` | `directory: service_healthy` | yes | The first advertisement goes out once the directory answers. |
 | `site.mem_limit`, `memswap_limit`, `cpus`, `pids_limit` | `512m`, `512m`, `2`, `256` | yes | Resource limits (CWE-400). |

@@ -1,0 +1,16 @@
+codex: codex-cli 0.177.3
+{"backend":"codex-linux","checks":[{"name":"write_workspace","ok":true,"required":true},{"name":"read_secret_blocked","ok":true,"required":true},{"name":"write_outside_blocked","ok":true,"required":true},{"name":"write_system_blocked","ok":true,"required":true},{"name":"read_home_blocked","ok":true,"required":true},{"name":"loopback_blocked","ok":true,"required":true},{"name":"outbound_blocked","ok":true,"required":true},{"name":"no_new_privs","ok":true,"required":true},{"name":"seccomp_filter","ok":true,"required":true}],"confinement":{"bwrap":{"accepted_unfixed":true,"fixed":false,"path":"/usr/bin/bwrap","setuid":false,"version":"0.9.0"},"codex":"0.177.3","network":"restricted","stage":{"codex":"0.177.3","label":"your Codex install (not pinned)","path":"/opt/cbxcli-e2e/cli/bin/codex","source":"installed"}},"error":null,"ok":true,"version":"0.1.0"}
+PASS probe_installed_ok
+hi
+blocked-write
+blocked-net
+PASS exec_installed_confined
+{'codex': 'rust-v0.172.0', 'installed_cli_refused': 'a bundled bwrap sits beside this program; remove it (only the system bubblewrap may be used)', 'source': 'helper'}
+PASS bundled_bwrap_falls_back
+PASS bundled_bwrap_never_ran
+{'codex': 'rust-v0.172.0', 'installed_cli_refused': '--codex-cli version is outside the tested range', 'source': 'helper'}
+PASS untested_version_falls_back
+{'codex': 'rust-v0.172.0', 'installed_cli_refused': '--codex-cli must be owned by root or this user and not writable by group or others', 'source': 'helper'}
+PASS group_writable_refused
+PASS late_option_refused
+passed=7 failed=0

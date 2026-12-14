@@ -1,0 +1,11 @@
+id: 2026-12-12_184032Z_embodied-network_f1c003b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 44
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 189.6
+commit: f1c003b
+machine: cloud

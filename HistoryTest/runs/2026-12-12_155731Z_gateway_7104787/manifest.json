@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3741309ebaccefb661556f03b61adb82d983cb3ecf84f9549c520d6b07244f52",
+   "size": 1383
+  },
+  "command.txt": {
+   "sha256": "e59dc867174274c1934df9a14278784bb3bfc48e4260559d56c3526ee98b359c",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "b29ba7eb727dad5367affcfc4bc2d3023393d1b6f087b509aed951033b5995cb",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "b8f4b7feb425ab78dd5a2b42246103b28cb66cf65e581f73b8f684273392bef6",
+   "size": 1713
+  },
+  "results/summary.txt": {
+   "sha256": "80adbec5b9e9a7457a1364bfc74ffa4de85b85d57f2c595a9229e5aff1acbd61",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "dffc09646cef2485feffd15f5be39d870efb5c7abaf45714cafea40b7d9c9063",
+  "run_id": "2026-12-12_151848Z_gateway_c701fbb"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7104787face1e2329dbcd8c916fd6fe311a1b343",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T15:57:31Z",
+  "dirty": true,
+  "duration_s": 0.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_155731Z_gateway_7104787",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 17,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "gateway split: registry, api and agent leaf slices (R-3 steps 4-6)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c bash scripts/embodied_hands_smoke.sh && cd P2P-AI-Gateways/Go && go test -count=1 -v -run TestHands ./internal/gateway/ 2>&1 | grep -E "^(--- |ok|FAIL)" && cd ../../P2P-AI-Nodes/Go && go vet ./cmd/p2phands/ ./embodiedhands/ && go test -count=1 ./embodiedhands/ 2>&1 | grep -E "^(ok|FAIL)"

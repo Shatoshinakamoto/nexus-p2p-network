@@ -143,6 +143,27 @@ func (g *Gateway) assistAllowed(model string) bool {
 	return false
 }
 
+// pickAssistByScore returns the assist model for a mission that named none (PRC-B-60): among the operator's allow-list
+// the models the key may use that have a stored scorecard score above the mission model's (0 when it has none), the
+// highest score wins; ties go to the earlier allow-list entry. "" when none qualifies.
+//
+// SECURITY: candidates come only from the allow-list GATEWAY_AUTOPILOT_ASSIST_MODELS and the key's own model access
+// (NIST AC-3, CWE-639); a score is only a ranking, so a missing or NaN score never selects a model (fail closed).
+func pickAssistByScore(allow []string, scores map[string]float64, mayUse func(string) bool, missionModel string) string {
+	floor := scores[missionModel] // 0 when the mission model has no stored score
+	best, bestScore := "", floor
+	for _, n := range allow {
+		sc, has := scores[n]
+		if !has || n == missionModel || sc != sc || !mayUse(n) {
+			continue
+		}
+		if sc > bestScore {
+			best, bestScore = n, sc
+		}
+	}
+	return best
+}
+
 // workModel is the model of an agent run at an escalation level: the mission model, or the assist model once the
 // local model has used up its first budget (a stuck small model hands the edits to a stronger one).
 func workModel(m *mission, level int) string {

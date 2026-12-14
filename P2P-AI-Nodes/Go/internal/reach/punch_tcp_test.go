@@ -115,28 +115,50 @@ func TestPunchTCPOffStaysQUIC(t *testing.T) {
 }
 
 // tcpAgent starts a punch server with PunchTCP on loopback and returns it with its TCP address.
+//
+// The TCP listener must take the same port number as the OS-chosen UDP punch port. On Windows that number can fall
+// in a TCP port range the system reserves (Hyper-V/WSL "excluded port ranges"), where bind fails with "access
+// permissions" (WSAEACCES) although the UDP bind worked. The product treats that as "TCP path off" (logged, QUIC and
+// relay unchanged), which TestPunchTCP* do not test; so the helper starts a fresh agent on a new UDP port, a few times
+// at most. Any other listen failure, or no listener after all tries, still fails the test.
 func tcpAgent(t *testing.T, key ed25519.PrivateKey, logs *logSink, router netip.AddrPort) (*punchServer, netip.AddrPort) {
 	t.Helper()
-	ctx, cancel := context.WithCancel(context.Background())
-	t.Cleanup(cancel)
-	cfg, err := tunnelDefaults(TunnelConfig{RelayAddr: "127.0.0.1:1", RelayName: testRelayName, Key: key,
-		Forward: map[int]string{1: "127.0.0.1:1"}, Logf: logs.logf, PunchBind: "127.0.0.1:0", Punch: true,
-		PunchTCP: true, AllowLoopback: true, PortMap: router})
-	if err != nil {
-		t.Fatal(err)
+	const tries = 8
+	for i := 1; ; i++ {
+		ctx, cancel := context.WithCancel(context.Background())
+		cfg, err := tunnelDefaults(TunnelConfig{RelayAddr: "127.0.0.1:1", RelayName: testRelayName, Key: key,
+			Forward: map[int]string{1: "127.0.0.1:1"}, Logf: logs.logf, PunchBind: "127.0.0.1:0", Punch: true,
+			PunchTCP: true, AllowLoopback: true, PortMap: router})
+		if err != nil {
+			cancel()
+			t.Fatal(err)
+		}
+		ps, err := startPunchServer(ctx, cfg, make(chan struct{}, 4))
+		if err != nil {
+			cancel()
+			t.Fatal(err)
+		}
+		if ps.tcpLn == nil {
+			cancel() // stops this agent (UDP socket, mappings) before the next try
+			if i < tries && reservedPortRefusal(logs.all()) {
+				continue
+			}
+			t.Fatalf("no TCP listener after %d tries: %s", i, logs.all())
+		}
+		t.Cleanup(cancel)
+		ap := ps.tcpLn.Addr().(*net.TCPAddr).AddrPort()
+		if ap.Port() != uint16(ps.peer.conn.LocalAddr().(*net.UDPAddr).Port) {
+			t.Fatalf("TCP port %d is not the punch port", ap.Port())
+		}
+		return ps, ap
 	}
-	ps, err := startPunchServer(ctx, cfg, make(chan struct{}, 4))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if ps.tcpLn == nil {
-		t.Fatalf("no TCP listener: %s", logs.all())
-	}
-	ap := ps.tcpLn.Addr().(*net.TCPAddr).AddrPort()
-	if ap.Port() != uint16(ps.peer.conn.LocalAddr().(*net.UDPAddr).Port) {
-		t.Fatalf("TCP port %d is not the punch port", ap.Port())
-	}
-	return ps, ap
+}
+
+// reservedPortRefusal reports whether the last TCP listen failure in the log is the Windows "port is reserved"
+// refusal (WSAEACCES), the only failure tcpAgent retries.
+func reservedPortRefusal(log string) bool {
+	i := strings.LastIndex(log, "reach tcp kind=listen outcome=failed")
+	return i >= 0 && strings.Contains(log[i:], "forbidden by its access permissions")
 }
 
 func TestPunchTCPRefusesWrongKeyAndALPN(t *testing.T) {

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "57a939db709d9f7f1a14083a26546314e6521eb22e84a1f8e7d0388d68fb579d",
+   "size": 1344
+  },
+  "command.txt": {
+   "sha256": "b11089de4ad52b105c902e11b007d7b74b548c574f8be7921ec16be2df515661",
+   "size": 98
+  },
+  "environment.md": {
+   "sha256": "7895b0ee533adcbfb28fd2e274ae4985b5078d9533d6fd9918efd4be910af1f5",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "0467ecc98b4c0c0b89c19d2970abe4109e9d0035371cee416ada387c70ca56a3",
+   "size": 4329
+  },
+  "results/summary.txt": {
+   "sha256": "bb86ae5b96c41a4abb784ec6c827bb84e1b596b16fe6cebe5daf04a6be0db2dd",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8029396f506a2b09705ed32572fd56310ef85552a085d1c9dc37fcea5d45fed4",
+  "run_id": "2026-12-12_134635Z_p2p-runner_64d722e"
+ },
+ "run": {
+  "area": "p2p-runner",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9fc1930f17f9ba034bc4fa2fce729c89fa3c823e",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:49:38Z",
+  "dirty": false,
+  "duration_s": 0.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_134938Z_p2p-runner_9fc1930",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 62,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "p2p.py runner incl. --backend gpu (docker faked)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -17,12 +17,19 @@
 //   sanitized status lines. Run it as an unprivileged user.
 // Build: POSIX with OpenSSL. Real compute needs -DP2PGPU_WITH_LLAMA=ON (GgmlStageExecutor, LlamaTokenizer);
 //   without it the binary still builds and exits 1 with an explicit message when it tries to load the model.
+#include <atomic>
+#include <cerrno>
 #include <chrono>
 #include <csignal>
 #include <memory>
+#include <thread>
 #ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
+#include <windows.h>
+#else
+#include <poll.h>
+#include <unistd.h>
 #endif
 #include <cstdio>
 #include <string>
@@ -43,10 +50,106 @@ void usage() {
                "         --model MODEL.gguf --model-sha256 HEX [--prompt-format raw|chatml]\n"
                "         one request:  --plan PLAN.b64 --prompt-file PATH|-\n"
                "         resident:     --mode serve [--layers BEGIN:END]   (requests on stdin, docs/commands/p2p-stage-head.md)\n"
+               "         [--stream on|off] [--protocol-range MIN:MAX]\n"
                "         [--max-new-tokens N] [--n-ctx N] [--max-model-bytes N] [--threads N] [--backend cpu|vulkan|rocm|cuda|metal] [--gpu-device N]\n"
                "         [--connect-timeout-ms N] [--recv-timeout-ms N] [--send-timeout-ms N]\n"
                "See docs/commands/p2p-stage-head.md.\n");
 }
+
+// ---- Caller-initiated cancel (PRC-E-16, PRC-F-11) -----------------------------------------------------------
+// g_cancel is polled by StageHead between steps (StageHeadConfig::cancel_requested). It is set by SIGINT/SIGTERM
+// (g_signal as well, so a resident head also stops after the answer) or by the stdin watcher below.
+// SECURITY: the handler only stores to lock-free atomics (async-signal-safe); it does no I/O and takes no lock.
+std::atomic<bool> g_cancel{false};
+std::atomic<bool> g_signal{false};
+static_assert(std::atomic<bool>::is_always_lock_free, "signal handler needs a lock-free flag");
+extern "C" void on_cancel_signal(int) {
+  g_signal.store(true);
+  g_cancel.store(true);
+}
+
+// Installs the cancel handler for SIGINT and SIGTERM for one request and restores the previous dispositions after.
+// SECURITY: outside a request the default action stays, so an idle or model-loading head still dies on SIGTERM
+// instead of ignoring it (a handler that only sets a flag would make it unkillable while blocked in read).
+class ScopedCancelSignals {
+ public:
+  ScopedCancelSignals() {
+    g_cancel.store(false);
+    g_signal.store(false);
+    prev_int_ = std::signal(SIGINT, on_cancel_signal);
+    prev_term_ = std::signal(SIGTERM, on_cancel_signal);
+  }
+  ~ScopedCancelSignals() {
+    std::signal(SIGINT, prev_int_);
+    std::signal(SIGTERM, prev_term_);
+  }
+  ScopedCancelSignals(const ScopedCancelSignals&) = delete;
+  ScopedCancelSignals& operator=(const ScopedCancelSignals&) = delete;
+ private:
+  void (*prev_int_)(int) = SIG_DFL;
+  void (*prev_term_)(int) = SIG_DFL;
+};
+
+// While one serve-mode request runs, watches the parent's stdin for the only line it may send, "P2PHEAD1 CANCEL"
+// (stage_head.hpp, serve protocol). Reads one byte at a time after a bounded poll, so stop() never blocks on a
+// half-written line (no deadlock with a parent that waits for the answer). EOF means the parent is gone: cancel.
+// SECURITY: the line buffer is bounded by kMaxServeLineBytes (CWE-400); any other line is a desynchronized
+// stream (desync) and also cancels the run, and the head then exits (fail closed).
+class StdinWatcher {
+ public:
+  StdinWatcher(std::atomic<bool>& desync, std::atomic<bool>& gone) : desync_(desync), gone_(gone) {
+    th_ = std::thread([this] { loop(); });
+  }
+  ~StdinWatcher() { stop(); }
+  void stop() {
+    done_.store(true);
+    if (th_.joinable()) th_.join();
+  }
+ private:
+  // 1 = a byte was read into c, 0 = nothing within 100 ms, -1 = EOF or error (the parent closed stdin).
+  static int next_byte(char& c) {
+#ifdef _WIN32
+    // NOTE: not compiled in the Linux cloud build; relies on stdin being a pipe from the parent (PeekNamedPipe).
+    const HANDLE h = GetStdHandle(STD_INPUT_HANDLE);
+    DWORD avail = 0;
+    if (!PeekNamedPipe(h, nullptr, 0, nullptr, &avail, nullptr)) return GetLastError() == ERROR_BROKEN_PIPE ? -1 : 0;
+    if (avail == 0) { Sleep(100); return 0; }
+    DWORD got = 0;
+    if (!ReadFile(h, &c, 1, &got, nullptr) || got != 1) return -1;
+    return 1;
+#else
+    struct pollfd pf;
+    pf.fd = 0; pf.events = POLLIN; pf.revents = 0;
+    const int r = poll(&pf, 1, 100);
+    if (r < 0) return errno == EINTR ? 0 : -1;
+    if (r == 0) return 0;
+    const ssize_t n = read(0, &c, 1);
+    if (n == 1) return 1;
+    if (n < 0 && (errno == EINTR || errno == EAGAIN)) return 0;
+    return -1;
+#endif
+  }
+  void loop() {
+    std::string line;
+    while (!done_.load()) {
+      char c = 0;
+      const int r = next_byte(c);
+      if (r == 0) continue;
+      if (r < 0) { gone_.store(true); g_cancel.store(true); return; }
+      if (c == '\n') {
+        if (!is_serve_cancel_line(line)) desync_.store(true);
+        g_cancel.store(true);  // CANCEL asks for it; anything else is a protocol error and also ends the run
+        return;
+      }
+      if (line.size() >= kMaxServeLineBytes) { desync_.store(true); g_cancel.store(true); return; }
+      line.push_back(c);
+    }
+  }
+  std::atomic<bool>& desync_;
+  std::atomic<bool>& gone_;
+  std::atomic<bool> done_{false};
+  std::thread th_;
+};
 
 int64_t now_s() {
   return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
@@ -146,6 +249,9 @@ int serve(const StageHeadOptions& o, const NodeIdentity& identity, const Ed25519
   _setmode(_fileno(stdin), _O_BINARY);
   _setmode(_fileno(stdout), _O_BINARY);
 #endif
+  // SECURITY: no read-ahead buffer on stdin, so the watcher and the request reader see the same byte stream and a
+  // CANCEL line can never sit unseen inside a stdio buffer while a request runs.
+  std::setvbuf(stdin, nullptr, _IONBF, 0);
   Loaded st;
   if (o.serve_preload) {
     auto l = load_stage(o, o.serve_layer_begin, o.serve_layer_end);
@@ -204,16 +310,53 @@ int serve(const StageHeadOptions& o, const NodeIdentity& identity, const Ed25519
     StageHeadOptions run_o = o;
     run_o.max_new_tokens = req.value().max_new_tokens;
     const LlamaTokenizer& tk = *st.tok;
-    auto gen = run_stage_head_session(run_o, P, identity, verifier, st.compute.get(), prompt.value(),
-                                      [&tk](int32_t t) { return tk.is_eog(t); });
+    // Cancel, streaming and signals live only for this request (PRC-E-16, PRC-F-11, PRC-F-10).
+    const bool stream = req.value().stream;
+    std::atomic<bool> desync{false}, gone{false};
+    size_t streamed_bytes = 0;
+    bool stream_over_cap = false;
+    StageHeadHooks hooks;
+    hooks.cancel_requested = [&] { return g_cancel.load() || stream_over_cap; };
+    if (stream) {
+      hooks.on_token = [&](int32_t t) {
+        // SECURITY: model output is untrusted; strip terminal control sequences per piece (CWE-150), bound each
+        // frame (kMaxStreamPieceBytes) and the whole request (kMaxStreamTotalBytes, CWE-770).
+        const std::string piece = sanitize_model_output(tk.piece(t));
+        if (piece.empty()) return;
+        if (streamed_bytes + piece.size() > kMaxStreamTotalBytes) { stream_over_cap = true; return; }
+        streamed_bytes += piece.size();
+        write_all(serve_token_frames(piece));
+      };
+    }
+    ScopedCancelSignals signals;  // resets g_cancel / g_signal for this request
+    Result<StageGeneration> gen = Err(ErrorCode::InvalidArgument, "not run");
+    {
+      StdinWatcher watcher(desync, gone);
+      gen = run_stage_head_session(run_o, P, identity, verifier, st.compute.get(), prompt.value(),
+                                   [&tk](int32_t t) { return tk.is_eog(t); }, &hooks);
+      watcher.stop();
+    }
+    if (desync.load()) {
+      // SECURITY: the parent wrote something other than CANCEL during a request: the stream is out of step.
+      write_all(serve_err_message(2, "unexpected bytes on stdin during a request"));
+      return 2;
+    }
     if (!gen.ok()) { answer_err(1, std::string("session failed [") + to_string(gen.error().code) + "]: " + gen.error().detail); continue; }
     std::string text;
-    for (int32_t t : gen.value().tokens) text += tk.piece(t);
-    // SECURITY: model output is untrusted data; strip terminal control sequences (CWE-150).
-    const std::string out = sanitize_model_output(text);
-    write_all(serve_ok_line(out.size(), gen.value().tokens.size(), gen.value().hit_eos, prompt.value().size()) + out);
-    std::fprintf(stderr, "stage head: done tokens=%zu hit_eos=%s remote_steps=%llu\n", gen.value().tokens.size(),
-                 gen.value().hit_eos ? "true" : "false", static_cast<unsigned long long>(gen.value().remote_steps));
+    if (!stream) {
+      for (int32_t t : gen.value().tokens) text += tk.piece(t);
+      // SECURITY: model output is untrusted data; strip terminal control sequences (CWE-150).
+      text = sanitize_model_output(text);
+    }
+    const bool was_cancelled = gen.value().cancelled;
+    if (was_cancelled)
+      write_all(serve_cancelled_line(text.size(), gen.value().tokens.size(), prompt.value().size()) + text);
+    else
+      write_all(serve_ok_line(text.size(), gen.value().tokens.size(), gen.value().hit_eos, prompt.value().size()) + text);
+    std::fprintf(stderr, "stage head: %s tokens=%zu hit_eos=%s remote_steps=%llu\n", was_cancelled ? "cancelled" : "done",
+                 gen.value().tokens.size(), gen.value().hit_eos ? "true" : "false",
+                 static_cast<unsigned long long>(gen.value().remote_steps));
+    if (g_signal.load()) return 0;  // SIGINT/SIGTERM: the request was cancelled cleanly; stop serving
   }
 }
 }  // namespace
@@ -280,20 +423,40 @@ int main(int argc, char** argv) {
                mine.value().layer_begin, mine.value().layer_end, sanitize_for_log(P.stages[1].peer_id).c_str(),
                prompt.value().size());
   const LlamaTokenizer& tk = *st.value().tok;
-  auto gen = run_stage_head_session(o, P, identity.value(), verifier, st.value().compute.get(), prompt.value(),
-                                    [&tk](int32_t t) { return tk.is_eog(t); });
+  // PRC-E-16 / PRC-F-11: SIGINT or SIGTERM during the session cancel it between steps: the sealed Cancel goes to
+  // the tail and the text produced so far is printed (exit 3). PRC-F-10: --stream on prints each token as it arrives.
+  StageHeadHooks hooks;
+  hooks.cancel_requested = [] { return g_cancel.load(); };
+  if (o.stream) {
+    hooks.on_token = [&tk](int32_t t) {
+      // SECURITY: per-piece control-character filter (CWE-150); stdout carries only generated text.
+      const std::string piece = sanitize_model_output(tk.piece(t));
+      std::fwrite(piece.data(), 1, piece.size(), stdout);
+      std::fflush(stdout);
+    };
+  }
+  Result<StageGeneration> gen = Err(ErrorCode::InvalidArgument, "not run");
+  {
+    ScopedCancelSignals signals;
+    gen = run_stage_head_session(o, P, identity.value(), verifier, st.value().compute.get(), prompt.value(),
+                                 [&tk](int32_t t) { return tk.is_eog(t); }, &hooks);
+  }
   if (!gen.ok()) {
     std::fprintf(stderr, "error: session failed [%s]: %s\n", to_string(gen.error().code), gen.error().detail.c_str());
     return 1;
   }
-  std::string text;
-  for (int32_t t : gen.value().tokens) text += tk.piece(t);
-  // SECURITY: model output is untrusted data; strip terminal control sequences (CWE-150).
-  const std::string out = sanitize_model_output(text);
-  std::fwrite(out.data(), 1, out.size(), stdout);
+  if (!o.stream) {
+    std::string text;
+    for (int32_t t : gen.value().tokens) text += tk.piece(t);
+    // SECURITY: model output is untrusted data; strip terminal control sequences (CWE-150).
+    const std::string out = sanitize_model_output(text);
+    std::fwrite(out.data(), 1, out.size(), stdout);
+  }
   std::fputc('\n', stdout);
   std::fflush(stdout);
-  std::fprintf(stderr, "stage head: done tokens=%zu hit_eos=%s remote_steps=%llu\n", gen.value().tokens.size(),
+  std::fprintf(stderr, "stage head: %s tokens=%zu hit_eos=%s remote_steps=%llu\n",
+               gen.value().cancelled ? "cancelled" : "done", gen.value().tokens.size(),
                gen.value().hit_eos ? "true" : "false", static_cast<unsigned long long>(gen.value().remote_steps));
+  if (gen.value().cancelled) return 3;
   return 0;
 }

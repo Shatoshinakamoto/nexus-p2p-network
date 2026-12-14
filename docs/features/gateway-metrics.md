@@ -144,3 +144,8 @@ How each one measures a streamed response until its end: Go wraps the response w
 | `429 locked_out` | Too many failed authentications from the scraper's IP (often a wrong token). Fix the token and wait 60 s. |
 | Start-up error `GATEWAY_METRICS_TOKEN must be at least 16 characters` or `must differ from GATEWAY_ADMIN_KEY` | Generate a separate random token. |
 | A gap in counters after a deploy | Counters reset when the process restarts; use `rate()` or `increase()`, which handle resets. |
+
+## ETA in the `: p2p` stream status comment (PRC-G-06)
+Code: `internal/gateway/eta.go`, `streamOut.status` in `server.go`; tests `prompt_check_test.go` (`TestEtaSeconds`, `TestStreamStatusETA`).
+When at least one online node serving the model has a measured generation speed, the status comment carries `eta_s` = output tokens left (the request's output limit minus chunks produced) / median measured tokens/s, plus, until the first token, prompt tokens / (tokens/s x 8) for reading the prompt (the factor 8 is an assumption, not a measurement). It also carries `eta_basis":"tokens_per_s"` and `tokens_per_s`. Without a measured speed the old stage-based `eta_s` stays. The number is an upper bound for generation (the answer may stop earlier), bounded to 0..86400 s, and NaN, Inf, negative or above-maximum speeds are ignored (CWE-190). No node id is added. Not yet compared with real runs (PRC-G-07). Test run: [2026-12-12_141236Z_gateway-caps_9654735](../../HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md).
+

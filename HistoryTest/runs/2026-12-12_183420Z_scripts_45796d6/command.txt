@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+sh -c python3 -I scripts/test_p2p_runner.py && python3 -m py_compile scripts/e2e_check.py && echo e2e_check compiles

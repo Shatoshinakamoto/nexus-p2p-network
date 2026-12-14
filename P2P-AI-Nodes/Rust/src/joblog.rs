@@ -59,10 +59,10 @@ pub fn ended_line(job: &str, ev: &Value) -> String {
 
 /// Writes the accepted line to stderr, like the node's other log lines.
 pub fn log_accepted(job: &str, body: &Value) {
-    eprintln!("{}", accepted_line(job, body));
+    crate::elog!("{}", accepted_line(job, body));
 }
 
 /// Writes the ended line to stderr.
 pub fn log_ended(job: &str, ev: &Value) {
-    eprintln!("{}", ended_line(job, ev));
+    crate::elog!("{}", ended_line(job, ev));
 }

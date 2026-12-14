@@ -1,0 +1,11 @@
+id: 2026-12-12_203512Z_gateway-conformance_030b86c
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 10
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 7.5
+commit: 030b86c35ca3f69b634f95994c1a77c28327339e
+machine: cloud

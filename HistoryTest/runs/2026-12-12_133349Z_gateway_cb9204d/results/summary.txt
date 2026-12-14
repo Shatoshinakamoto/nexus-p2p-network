@@ -1,0 +1,11 @@
+id: 2026-12-12_133349Z_gateway_cb9204d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 13
+failed: 0
+skipped: 6
+count_unit: packages
+exit_code: 0
+duration_s: 229.2
+commit: cb9204d9e5c4c610c2401d982165ba4b2e786ddd
+machine: cloud

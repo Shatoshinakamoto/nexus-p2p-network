@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fff162b24faddae7e48c983dd105c0d2dbfb844eeb90b1b9b3cb12a3168e6026",
+   "size": 1639
+  },
+  "command.txt": {
+   "sha256": "22cc745c136acdd7330563254d978a573172bf57caf3bc79aac4836d0f236b35",
+   "size": 247
+  },
+  "environment.md": {
+   "sha256": "0ea25db7f80b0f3c5c460d3ef7f07993fb74453a237cd83844e5e76c43f029db",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "8334324b467ffb11ae4fe1e59ea1d23c1f426fd2a214cf1848ca8b2c0b126a16",
+   "size": 2929
+  },
+  "results/summary.txt": {
+   "sha256": "cfc2d4dfa6988f930dce1878079b8d7e4dde9716fe86675bd9b94e4c9b85c80a",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "aa3bc7a5373b38505fbdf87ee07fbf93e0c26a4d7fa0184091ae4e5bd5913050",
+  "run_id": "2026-12-12_134939Z_deploy_9fc1930"
+ },
+ "run": {
+  "area": "accounts",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d41c19c8a6cac0d75efa59e5b948672f00dd7b3a",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:56:11Z",
+  "dirty": false,
+  "duration_s": 8.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_135611Z_accounts_d41c19c",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 39,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Email verification: accounts package vet, tests and race detector",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

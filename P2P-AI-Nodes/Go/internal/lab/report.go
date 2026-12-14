@@ -5,18 +5,28 @@ package lab
 // land in the collect folder, which the runner zips and the gateway stores for the owner only.
 //
 // Security: the Markdown report escapes every target-derived string (CWE-79/CWE-116 for the
-// reader) and redacts the evidence of a secret finding, keeping only its location (CWE-532); the
-// raw SARIF keeps the location but not the secret value either.
+// reader). Before any file is written, redact.go removes the evidence and quoted values of credential
+// findings and token-shaped values everywhere, in all three files (CWE-532).
 
 import (
 	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 )
 
+// WriteReport writes findings.json, findings.sarif (SARIF 2.1.0) and report.md for rep into the
+// out folder, the same format every lab engine produces. The ARTEX engine driver (internal/labartex)
+// uses it so an ARTEX run and a native run yield identical report shapes. SECURITY: the Markdown is
+// escaped and secret evidence redacted exactly as for the native engine (CWE-79/CWE-532).
+func WriteReport(out string, rep *Report) error { return writeReport(out, rep) }
+
+// writeReport writes the three report files. It redacts first (redact.go), so every engine that builds a Report
+// gets the same protection even if it did not call redactFindings itself (CWE-532).
 func writeReport(out string, rep *Report) error {
+	redactFindings(rep.Findings)
 	if err := writeJSONFile(filepath.Join(out, "findings.json"), rep); err != nil {
 		return err
 	}
@@ -48,8 +58,8 @@ func sarif(rep *Report) map[string]any {
 			msg += " (" + f.CWE + ")"
 		}
 		results = append(results, map[string]any{
-			"ruleId": f.Source + "/" + f.RuleID,
-			"level":  level,
+			"ruleId":  f.Source + "/" + f.RuleID,
+			"level":   level,
 			"message": map[string]any{"text": msg},
 			"locations": []any{map[string]any{"physicalLocation": map[string]any{
 				"artifactLocation": map[string]any{"uri": f.File},
@@ -66,7 +76,11 @@ func sarif(rep *Report) map[string]any {
 				"informationUri": "https://github.com/Shatoshinakamoto/nexus-p2p-network",
 				"rules":          []any{},
 			}},
-			"results": results,
+			// SECURITY (fail-closed, CWE-754): tell SARIF consumers whether the scan actually
+			// completed. executionSuccessful=false means the result set is partial/untrusted, so
+			// gating "0 results == pass" is unsafe for an incomplete run.
+			"invocations": []any{map[string]any{"executionSuccessful": !rep.Incomplete}},
+			"results":     results,
 		}},
 	}
 }
@@ -76,9 +90,20 @@ func sarif(rep *Report) map[string]any {
 func markdown(rep *Report) string {
 	var b strings.Builder
 	b.WriteString("# Offline security lab report\n\n")
+	// SECURITY (fail-closed, CWE-754): a run that did not complete must not look clean. Lead with a
+	// clear banner so a reader never mistakes an interrupted/failed scan for an all-clear.
+	if rep.Incomplete {
+		b.WriteString("> ⚠️ **This run did NOT complete.** The engine errored, the task failed, or the time budget was hit.\n")
+		b.WriteString("> Any findings below are partial, and **zero findings here does NOT mean the target is clean** — it means the\n")
+		b.WriteString("> assessment is incomplete. Re-run before relying on this result.\n\n")
+	}
 	fmt.Fprintf(&b, "- Engine: `%s`\n", mdCode(rep.Engine))
 	fmt.Fprintf(&b, "- Target: `%s`\n", mdCode(rep.Target))
-	fmt.Fprintf(&b, "- Files scanned: %d\n", rep.Files)
+	// Only the native tree-scanner has a meaningful file count; omit the line for an agent-driven
+	// engine (ARTEX) rather than print a misleading "0" (CLAUDE.md: no misleading output).
+	if rep.ScansFileTree() {
+		fmt.Fprintf(&b, "- Files scanned: %d\n", rep.Files)
+	}
 	tools := append([]string{"p2plab"}, rep.Tools...)
 	fmt.Fprintf(&b, "- Tools: %s\n\n", mdText(strings.Join(tools, ", ")))
 
@@ -103,8 +128,18 @@ func markdown(rep *Report) string {
 		b.WriteString("\n\n")
 	}
 
+	writePlan(&b, rep)
+
 	if len(rep.Findings) == 0 {
-		b.WriteString("No findings from the configured checks.\n")
+		if rep.Incomplete {
+			// SECURITY (fail-closed, CWE-754): never imply "clean" for an incomplete run.
+			b.WriteString("No findings were recorded, but this run did not complete — treat the target as **not assessed**, not clean.\n")
+		} else {
+			// Keeps PR 720's wording for a complete run and adds the tool-plan caveat: a quiet report is not proof
+			// of safety, so the reader is pointed at what was and was not checked (NIST AU-3).
+			b.WriteString("No findings from the configured checks. This is not proof of safety: see the tool plan above\n")
+			b.WriteString("for what was and was not checked.\n")
+		}
 		return b.String()
 	}
 	b.WriteString("## Findings\n\n")
@@ -126,6 +161,45 @@ func markdown(rep *Report) string {
 			mdText(f.Severity), mdText(f.Source+"/"+f.RuleID), mdText(f.CWE), mdText(loc), mdText(detail))
 	}
 	return b.String()
+}
+
+// writePlan renders the tool plan (select.go): what ran, what was skipped and why, and tools that failed.
+// SECURITY: plan text is engine-generated (tool names, language names, counts, fixed manifest names), but it is
+// escaped like everything else (CWE-79, CWE-116).
+func writePlan(b *strings.Builder, rep *Report) {
+	if rep.Plan == nil {
+		return
+	}
+	b.WriteString("## Tool plan\n\n")
+	if len(rep.Plan.Languages) > 0 {
+		langs := make([]string, 0, len(rep.Plan.Languages))
+		for l, n := range rep.Plan.Languages {
+			langs = append(langs, fmt.Sprintf("%s %d", l, n))
+		}
+		sort.Strings(langs)
+		fmt.Fprintf(b, "Target profile: %s", mdText(strings.Join(langs, ", ")))
+		if len(rep.Plan.Ecosystems) > 0 {
+			fmt.Fprintf(b, "; packages: %s", mdText(strings.Join(rep.Plan.Ecosystems, ", ")))
+		}
+		if len(rep.Plan.IaC) > 0 {
+			fmt.Fprintf(b, "; infrastructure: %s", mdText(strings.Join(rep.Plan.IaC, ", ")))
+		}
+		fmt.Fprintf(b, "; binaries: %d.\n\n", rep.Plan.Binaries)
+	}
+	b.WriteString("| Tool | Kind | Ran | Why |\n|---|---|---|---|\n")
+	for _, it := range rep.Plan.Items {
+		ran := "no"
+		if it.Run {
+			ran = "yes"
+		}
+		fmt.Fprintf(b, "| %s | %s | %s | %s |\n", mdText(it.ID), mdText(it.Kind), ran, mdText(it.Reason))
+	}
+	b.WriteString("\n")
+	if len(rep.ToolErrors) > 0 {
+		b.WriteString("Tools that were selected but failed: ")
+		b.WriteString(mdText(strings.Join(rep.ToolErrors, "; ")))
+		b.WriteString("\n\n")
+	}
 }
 
 // mdText escapes the Markdown table and HTML metacharacters of a one-line string so nothing in the

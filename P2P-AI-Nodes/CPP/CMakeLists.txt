@@ -36,7 +36,7 @@ target_include_directories(monocypher PUBLIC ${monocypher_SOURCE_DIR}/src ${mono
 add_library(p2pnode_lib STATIC
   src/config.cpp src/crypto.cpp src/compression.cpp src/policy.cpp src/models.cpp
   src/http.cpp src/discovery.cpp src/netpolicy.cpp src/ollama.cpp src/pull_quota.cpp src/executor.cpp src/lifecycle.cpp src/sandbox.cpp src/node.cpp
-  src/selftrain.cpp src/selftrain_eval.cpp src/tool.cpp src/embed.cpp src/model_info.cpp src/breaker.cpp src/activity.cpp src/joblog.cpp)
+  src/selftrain.cpp src/selftrain_eval.cpp src/tool.cpp src/embed.cpp src/model_info.cpp src/breaker.cpp src/activity.cpp src/joblog.cpp src/logjson.cpp)
 target_include_directories(p2pnode_lib PUBLIC src ${zlib_SOURCE_DIR} ${zlib_BINARY_DIR} ${httplib_SOURCE_DIR})
 target_link_libraries(p2pnode_lib PUBLIC nlohmann_json::nlohmann_json monocypher zlibstatic)
 if(WIN32)
@@ -104,7 +104,7 @@ target_link_libraries(p2pnode PRIVATE p2pnode_lib)
 
 enable_testing()
 add_executable(p2pnode_tests tests/unit.cpp tests/integration.cpp tests/tls.cpp tests/netpolicy.cpp tests/discovery.cpp tests/selftrain.cpp
-  tests/tool.cpp tests/status_timeout.cpp tests/test_main.cpp)
+  tests/tool.cpp tests/status_timeout.cpp tests/logjson.cpp tests/test_main.cpp)
 target_link_libraries(p2pnode_tests PRIVATE p2pnode_lib)
 target_compile_definitions(p2pnode_tests PRIVATE VECTORS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../spec/vectors.json" PROTOCOL_VECTORS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../../decentralized/protocol/vectors/vectors.json")
 add_test(NAME p2pnode_tests COMMAND p2pnode_tests)

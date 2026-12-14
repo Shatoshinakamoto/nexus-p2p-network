@@ -56,11 +56,12 @@ import (
 	"log"
 	"math"
 	"net/http"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
 )
 
 const (
@@ -72,7 +73,7 @@ const (
 	// toolKindSandbox tools run through the sandbox runner (node_workspace_sandbox.go).
 	toolKindSandbox = "sandbox"
 	// maxToolArgBytes caps the encoded arguments of one call (a 1 MiB write_file fits).
-	maxToolArgBytes = 2 << 20
+	maxToolArgBytes = agent.MaxToolArgBytes
 	// defaultToolTimeout, minToolTimeout and maxToolTimeout bound a call's deadline. The
 	// node lowers it further to its own mcp_host.call_timeout_s.
 	defaultToolTimeout = 30 * time.Second
@@ -95,46 +96,10 @@ var toolResultMargin = 5 * time.Second
 // of calls on many projects from exhausting the gateway (CWE-400, NIST SC-5).
 var maxConcurrentToolCalls = 32
 
-var toolNameRe = regexp.MustCompile(`^[a-z][a-z0-9_]{0,63}$`)
+var toolNameRe = agent.ToolNameRe
 
-// workspaceTool is the gateway's own description of one tool.
-type workspaceTool struct {
-	Name    string
-	Toolkit string // toolkit that provides it, e.g. "fs-workspace"
-	Kind    string // toolKindHost or toolKindSandbox: which runner runs it
-	Write   bool   // changes the workspace: needs the editor role
-	// Exec runs code (in the sandbox runner): needs the editor role, and GATEWAY_EXEC must let
-	// the caller's key run code (all, or admin for an admin key).
-	Exec bool
-	// ExecFixed marks an Exec tool that runs one fixed, read-only program chosen by the gateway
-	// (git status, diff and log), never code or arguments chosen by the caller. The exec policy
-	// and the role still apply; the registry names its access class "read" (ADR-019).
-	ExecFixed bool
-	// Net marks a tool that reaches the public internet through a node's web runner (net_tools.go):
-	// the operator's GATEWAY_NET_TOOLS must allow the caller's key, and in agent runs a host that
-	// is not on the operator's list waits for the owner's approval. Access class "net".
-	Net bool
-	// PathArgs names the arguments holding workspace-relative paths; RootOK those that may
-	// be "" (the workspace itself).
-	PathArgs []string
-	RootOK   map[string]bool
-	// Desc and Params describe the tool to a model in agent runs (agent_runs_exec.go): the
-	// toolkit's description and JSON schema (toolkits/fs-workspace/tools.mjs on the node).
-	Desc   string
-	Params Map
-	// Conn, ConnTool and ConnRead describe a connector tool (Kind toolKindConnector, connector_tools.go): the
-	// connector id, the remote tool's own name and whether it is a read tool (operator list + readOnlyHint).
-	// Connector tools are built per run from the key holder's sign-in; they are never in workspaceTools.
-	Conn     string
-	ConnTool string
-	ConnRead bool
-	// Peer, PeerTool and PeerLevel describe a shared tool (Kind toolKindPeer, tool_share.go): the share id
-	// (shr_...), the "<server>__<tool>" name on the sharer's machine and its declared level
-	// (readonly|write|destructive). Built per run from tool_shares; never in workspaceTools.
-	Peer      string
-	PeerTool  string
-	PeerLevel string
-}
+// workspaceTool is the gateway's own description of one tool; the type lives in internal/agent (ADR-051 R-3 step 6).
+type workspaceTool = agent.WorkspaceTool
 
 // toolCall is one checked call handed to a runner.
 type toolCall struct {
@@ -709,12 +674,7 @@ func parseToolRequest(body Map, t workspaceTool) (Map, time.Duration, *apiErr) {
 }
 
 // safeField returns a field name for an error message: short and printable, else "?".
-func safeField(s string) string {
-	if len(s) > 64 || !toolNameRe.MatchString(strings.ToLower(s)) {
-		return "?"
-	}
-	return s
-}
+func safeField(s string) string { return agent.SafeField(s) }
 
 // validToolPath reports whether p may be passed as a path argument: "" when rootOK,
 // otherwise a canonical workspace path with no segment using the toolkit's reserved prefix.

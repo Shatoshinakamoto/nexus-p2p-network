@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "04a847ac6da541063e5f9b26dacf10e176f314f7561567b9c11a879a6e57f8ea",
+   "size": 1527
+  },
+  "command.txt": {
+   "sha256": "3502617ee2366be252b0863030d149c10f55a8edfe678636e452c3d81b9a85df",
+   "size": 124
+  },
+  "environment.md": {
+   "sha256": "b439f40a87e02931e8999fee99c9abb37cb8d486d6f294b32810c7109cf1455e",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "c1ac1681238195a1bf9984f34c352507486e4e9f2911ecc28c7056bb8bf3c0c3",
+   "size": 207
+  },
+  "results/summary.txt": {
+   "sha256": "06ee8ddfac77098ee3c6247fa82a76db8f356b7b00ef781aa3853c029441c765",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "91052c25f6f33033633e7a37a2e9f3e87062209148956b90f944ff1f93508c15",
+  "run_id": "2026-12-12_135512Z_status-schema_9654735"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "965473537bedf5e32c190d4fa87a1a2c0729160b",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:03:58Z",
+  "dirty": true,
+  "duration_s": 0.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_140358Z_node-go_9654735",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-G-12 zstd codec, PRC-G-02 pull_on_assign, PRC-E-11 job-log fields (Go node)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -19,6 +19,7 @@ p2p_stage_head --connect IPV4:PORT --ca CA.pem --cert NODE.pem --key NODE.key [-
              | --mode serve [--layers BEGIN:END]              (resident: requests on stdin)
                [--max-new-tokens N] [--n-ctx N] [--threads N] [--backend NAME] [--gpu-device N]
                [--connect-timeout-ms N] [--recv-timeout-ms N] [--send-timeout-ms N]
+               [--stream on|off] [--protocol-range MIN:MAX]
 p2p_stage_head --help
 ```
 
@@ -64,6 +65,8 @@ Every flag takes exactly one value. `--trusted-gateway` is repeatable. Unknown f
 | `--connect-timeout-ms` | integer | 5000 | 100-60000 | no | Deadline for the TCP connect and TLS handshake (CWE-400). |
 | `--recv-timeout-ms` | integer | 30000 | 100-600000 | no | Deadline for each frame from the tail. Raise it for long prompts on slow tails. |
 | `--send-timeout-ms` | integer | 10000 | 100-600000 | no | Deadline for each frame sent to the tail. |
+| `--stream` | `on` or `off` | `off` | | no, `once` only | PRC-F-10 (built 2026-12-12). `on` prints each generated token's text to stdout as it arrives (control characters removed per piece, CWE-150) instead of all at the end. Refused with `--mode serve`, which streams per request (`RUNS`). |
+| `--protocol-range` | `MIN:MAX` | off (legacy Open) | decimal, `1 <= MIN <= MAX <= 1000` | no | PRC-F-09 (built 2026-12-12). Announces this range of stage-protocol versions in the signed Open and uses the version the tail selects ([protocol-v0.2.md](../../P2P-AI-Distributed/CPP/protocol/protocol-v0.2.md) section 8). Off by default because a tail built before PRC-F-09 refuses a negotiating Open. This build speaks version 1 only, so `1:1` is the only range that can succeed against it unless the tail also lists a higher one. |
 | `--help`, `-h` | | | | | Print usage and exit 0. |
 
 ## What is checked, in order
@@ -84,8 +87,11 @@ Between the head and the program that started it, over the head's stdin and stdo
 | parent to head, per request | `P2PHEAD1 RUN <plan_bytes> <prompt_bytes> <max_new_tokens>` | the plan (`plan_b64` text), then the prompt in `--prompt-format` |
 | head to parent | `P2PHEAD1 OK <text_bytes> <tokens> <hit_eos 0\|1> <prompt_tokens>` | the generated text (control characters removed) |
 | head to parent | `P2PHEAD1 ERR <1\|2> <detail_bytes>` | a short status text (1 runtime, 2 plan or request), printable ASCII, at most 300 bytes |
+| parent to head, per request (streaming, PRC-F-10) | `P2PHEAD1 RUNS <plan_bytes> <prompt_bytes> <max_new_tokens>` | same payload as `RUN` |
+| head to parent, per token, before the final line | `P2PHEAD1 TOKEN <text_bytes>` | that many text bytes (1 to 256; a longer piece is split, an empty piece is skipped). At most 1 MiB of text per request, beyond that the request is cancelled. The final `OK` then carries `<text_bytes>` 0 |
+| parent to head, while a request runs (PRC-E-16, PRC-F-11) | `P2PHEAD1 CANCEL` | nothing. The head stops between steps, sends the sealed Cancel to the tail (which frees its slot), and answers `P2PHEAD1 CANCELLED <text_bytes> <tokens> <prompt_tokens>` + text (text_bytes 0 when streaming) |
 
-Every line ends with `\n` and is at most 128 bytes. Request fields are decimal with no sign or leading zero: plan 1 to 32768 bytes, prompt 1 to 1048576 bytes, max_new_tokens 1-4096. A malformed request line means the stream is out of step: the head answers `ERR 2` and exits 2. EOF on stdin ends the head with exit 0. A refused plan or a failed session is only an `ERR` answer; the head keeps its layers and waits for the next request. If the layers cannot be loaded on the first plan, the head answers `ERR 1` and exits 1.
+While a request runs, the only thing the parent may write is the single line `P2PHEAD1 CANCEL`; closing stdin has the same effect (the parent is gone, the session is cancelled). Any other byte is a desynchronized stream: the run is cancelled, the head answers `ERR 2` and exits 2. The parent must therefore wait for the answer before it sends the next request. On Windows the watcher polls the stdin pipe and has not been compiled or run yet (cloud build on Linux only). Every line ends with `\n` and is at most 128 bytes. Request fields are decimal with no sign or leading zero: plan 1 to 32768 bytes, prompt 1 to 1048576 bytes, max_new_tokens 1-4096. A malformed request line means the stream is out of step: the head answers `ERR 2` and exits 2. EOF on stdin ends the head with exit 0. A refused plan or a failed session is only an `ERR` answer; the head keeps its layers and waits for the next request. If the layers cannot be loaded on the first plan, the head answers `ERR 1` and exits 1.
 
 Each request's plan goes through the same checks as a one-shot plan (steps 3 and 4 below), plus a check that it assigns the loaded layer range. The tail still enforces single use. So a resident head authorizes exactly what a one-shot head does.
 
@@ -97,6 +103,7 @@ None are read.
 |---|---|
 | 0 | Text generated, or `--help`. In `serve` mode: stdin closed. |
 | 1 | Runtime error: the model or tokenizer failed to load (wrong file, built without llama.cpp), the connection failed, or the session failed (for example the tail refused the plan as already used: `session failed [PlanReplay]`). |
+| 3 | The session was cancelled (SIGINT or SIGTERM while it ran, PRC-E-16, PRC-F-11): the sealed Cancel went to the tail and the text produced so far was printed. |
 | 2 | Usage, configuration or plan error: bad flags, unusable seed or trust file, the plan was refused (with its error code), an empty or oversized prompt, or a model whose layer count differs from the plan. |
 
 ## Output
@@ -154,7 +161,9 @@ node-b  8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c
 
 ## Limitations
 * POSIX and Windows, IPv4 only, two stages, Qwen2, Qwen3 or Qwen3 MoE (`qwen3moe`) GGUF, greedy decoding, one device per stage (`--backend`, `--gpu-device`).
-* The whole output is printed at the end (no token streaming yet).
+* Token streaming is per token frame on the local serve protocol and with `--stream on`; the HTTP/SSE leg from the gateway to the caller is the gateway's (not built for sharded sessions).
+* A tail that is slow to answer delays a cancel by at most one step (`--recv-timeout-ms`): cancel is checked between steps, never inside one.
+* The stdin cancel watcher and the SIGINT/SIGTERM cancel need a real model to run (`p2p_stage_head` needs llama.cpp); they are covered by the mock-compute tests of `StageHead` (loopback and mTLS) and by the serve-line unit tests, not by a run of the binary.
 * The tail's output is trusted: a malicious tail can return wrong tokens.
 * The model path is opened twice (layers, then tokenizer); keep the model directory writable only by its owner.
 * Not yet called by the gateway: today an operator signs a plan and runs the head. Wiring it into routing for the "distributed" tier is the next step (MASTER-TODO section 10).

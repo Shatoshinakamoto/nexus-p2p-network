@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7576fb43075d42543290a8d5b0350a8b9ef56efe2afa620860d1f57d65e12a9e",
+   "size": 1969
+  },
+  "command.txt": {
+   "sha256": "528d54ce522abcf63cd418d4bd17df7c9b61d096ab5f0e978a317140a79ef956",
+   "size": 120
+  },
+  "environment.md": {
+   "sha256": "866cd230b69950f24c4122bbf7693d4396eadee79bd010d5a4632ba3dfc09be6",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "4af49e0bd9c2ce69f731dab54d0a776d37476187a2d1888ea634807f75deb49c",
+   "size": 3214322
+  },
+  "results/summary.txt": {
+   "sha256": "eed400621626bc72c1191cfa6f855e71a46f0b923c4289f3fc98f7a1eb1c5f4d",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ac8edd9b5fcc73fe1bdde0c819d9cf8eb863fb3a1e6ac7c6be5379d1dde4ded0",
+  "run_id": "2026-12-12_192358Z_lab-b5_4dcc5c6"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "4dcc5c6cc7473a84793c1e0147f6eb7fbe6cf75e",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T19:24:20Z",
+  "dirty": true,
+  "duration_s": 167.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_192420Z_gateway_4dcc5c6",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1600,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, B5 part 2",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway: /v1/labs approve_tools, GATEWAY_OFFLINE_LAB_APPROVABLE, attested approvals (whole package)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

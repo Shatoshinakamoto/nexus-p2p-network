@@ -26,7 +26,7 @@ static void on_signal(int) {
 
 int main(int argc, char** argv) {
   std::string cfg_path;
-  bool once = false, caps = false, disc = false;
+  bool once = false, caps = false, disc = false, log_json = false;
   for (int i = 1; i < argc; i++) {
     std::string a = argv[i];
     if (a == "--version") { std::cout << "p2pnode-cpp " << p2p::VERSION << "\n"; return 0; }
@@ -34,8 +34,11 @@ int main(int argc, char** argv) {
     else if (a == "--once") once = true;
     else if (a == "--print-capabilities") caps = true;
     else if (a == "--discover") disc = true;
-    else { std::cerr << "usage: p2pnode --config <file> [--once] [--print-capabilities] [--discover] [--version]\n"; return 2; }
+    else if (a == "--log-json") log_json = true;
+    else { std::cerr << "usage: p2pnode --config <file> [--once] [--print-capabilities] [--discover] [--log-json] [--version]\n"; return 2; }
   }
+  // SECURITY: JSON mode escapes control characters in every log line (CWE-117).
+  p2p::set_json_logs(p2p::json_logs_wanted(log_json, std::getenv("P2P_NODE_LOG_JSON")));
   if (disc) {
     // Suggest mode only: list, never connect (docs/features/node-discovery.md).
     try {
@@ -68,8 +71,8 @@ int main(int argc, char** argv) {
       std::string gid, err;
       double ms = 0;
       err = p2p::resolve_auto(cfg, (int64_t)std::time(nullptr), fetch, resolved, gid, ms);
-      if (err.empty()) { std::cerr << "discovery auto: gateway " << gid << " (" << (int)ms << " ms)\n"; cfg = resolved; current = gid; break; }
-      std::cerr << "discovery auto: " << err << "; retrying in " << wait << " s\n";
+      if (err.empty()) { p2p::log_printf("discovery auto: gateway %s (%d ms)", gid.c_str(), (int)ms); cfg = resolved; current = gid; break; }
+      p2p::log_printf("discovery auto: %s; retrying in %d s", err.c_str(), wait);
       for (int i = 0; i < wait && !g_signalled; i++) std::this_thread::sleep_for(std::chrono::seconds(1));
       wait = std::min(wait * 2, 300);
     }
@@ -106,7 +109,7 @@ int main(int argc, char** argv) {
           bool changed = false;
           err = p2p::resolve_auto(cfg, last, fetch, c, gid, ms, current, &changed);
           if (!err.empty() || !changed || done || g_signalled) continue;
-          std::cerr << "discovery auto: switching to gateway " << gid << " (" << (int)ms << " ms)\n";
+          p2p::log_printf("discovery auto: switching to gateway %s (%d ms)", gid.c_str(), (int)ms);
           next = c;
           current = gid;
           switched = true;

@@ -13,7 +13,7 @@ Three ADR-051 steps, built 2026-12-08 (owner choice that day: "Registry restruct
   RS-2) imports the public gateway module at a pinned commit, registers extra routes and read-only hooks, and runs the
   same gateway. The public binary registers nothing.
 
-R-3 (moving the gateway into sub-packages) and R-4 are not built.
+R-3 (moving the gateway into sub-packages) is started (leaf packages `sched`, `federation`, `master`, see [architecture.md](../architecture.md)); R-4 is not built.
 
 ## 2. How it works
 
@@ -100,7 +100,7 @@ None added (Go standard library: `sync/atomic.Pointer`, `regexp`).
   load more acquires lose the race and fall to the next candidate (each costs one short locked check).
 - Snapshot rebuild is O(nodes + residents) under the lock, at most once per interval.
 - Extension handlers run with the gateway's privileges in the same process: only compile in code you trust.
-- R-3 (sub-packages) is not built, so `ext` cannot reach gateway internals beyond the events and the caller.
+- R-3 is only partly built (three leaf packages), so `ext` still cannot reach gateway internals beyond the events and the caller.
 
 ## 7. Troubleshooting
 

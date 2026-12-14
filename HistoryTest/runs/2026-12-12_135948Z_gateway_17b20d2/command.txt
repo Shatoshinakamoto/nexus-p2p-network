@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Gateways/Go && go test -race -v -count=1 ./internal/gateway -run 'NodeFailover|NodeEventSeq|NodeSessionsFailover|SharedNodeSessions|ReplicaRelay|ConfigSchema'

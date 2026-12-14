@@ -39,15 +39,17 @@ package gateway
 import (
 	"errors"
 	"strings"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/master"
 )
 
 const (
 	// originMaster is the signed command origin of work sent by the P2P-AI master gateway (ADR-032 M5). It is
 	// separate from originPublicNetwork, so a node can serve the master but not strangers' open hubs.
-	originMaster = "master"
+	originMaster = master.Origin
 	// masterUnlimitedTokens is the monthly token cap of master work when the operator sets none (decision M2: no
 	// gateway-side quota). It is the largest value validFederationConfig accepts.
-	masterUnlimitedTokens = int64(1e15)
+	masterUnlimitedTokens = master.UnlimitedTokens
 )
 
 // DefaultMasterURL and DefaultMasterHubKeys are the master gateway's address and command keys built into releases

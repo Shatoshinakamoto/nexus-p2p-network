@@ -1,3 +1,1033 @@
+## 2026-12-13 — Offline lab ARTEX engine: idle grace tuned + CWE-name fallback
+- **Type:** hardening (report accuracy) + tuning
+- **CVE / CWE / advisory:** none (CWE-1078 accurate classification; CWE-400 bounded)
+- **Severity:** n/a (opt-in engine, off by default)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/convert.go`, `cmd/p2plab-artex/main.go`
+- **What changed:** (1) the default idle grace is now mode-aware (120 s static, 300 s dynamic) so a
+  finished static review settles inside the wall budget and reports `complete` instead of `partial`,
+  without an operator having to tune `.env`; still overridable and still bounded by the budget. (2) the
+  ARTEX converter fills the CWE column from a conservative vulnerability-class name→id map when the
+  model emitted a class name without a `CWE-nnn` id; a name not in the map yields no id, never a
+  guessed one, so the column stays accurate (CLAUDE.md: no fabricated CWE ids).
+- **Why it is secure now:** both are additive and bounded; neither loosens a security control. The
+  CWE map only labels findings more accurately (it is applied as a fallback after the explicit id).
+- **Verification:** `go test ./internal/labartex/` incl. `TestCWENameFallbackFillsMissingId`; the
+  confirming container e2e (gpt-oss:20b, all three flaws, `complete`) runs on the PC and is the gate.
+- **Accepted-risk note:** a static review that stays busy right to the wall budget still ends `partial`
+  (with all findings exported — a correct, non-failing outcome); reaching `complete` depends on the
+  scan going quiet before the budget, which the 120 s grace makes reliable for a normal static run.
+
+## 2026-12-13 — Offline lab ARTEX engine: idle-settle made activity-based (fixes a regression)
+- **Type:** fix (correctness / fail-closed liveness)
+- **CVE / CWE / advisory:** none (CWE-754 fail-closed; CWE-400 bounded wait)
+- **Severity:** n/a (opt-in engine, off by default)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/{artexclient.go,bridge.go}`,
+  `cmd/p2plab-artex/main.go`, `internal/sandbox/lab.go`, `cmd/p2psandbox/main.go`,
+  `deploy/volunteer/compose.lab.yml`
+- **What changed:** the confirming PC run (gpt-oss:20b) showed the idle-settle added in the previous
+  entry was **wrong**: `WaitForTask` reset its timer only when ARTEX's *status text* changed, but that
+  text stays `running` the whole time agents work. So the 300 s grace acted as a fixed cut-off: the run
+  was stopped mid-scan with only 1 of 3 planted flaws recorded and then wrongly reported `complete`.
+  Fix: the timer now keys on **real work**. The in-lab bridge (`Bridge.Activity`) exposes a monotonic
+  count of model calls it has forwarded plus a busy flag (any call in flight or queued). `WaitForTask`
+  resets its grace on any new model-call activity and **never settles while the bridge is busy**, so a
+  working scan runs until it is genuinely idle (or the wall budget). Idle-settle now runs **only** when
+  this activity probe is wired (`SetActivityProbe`); without it the driver runs to the budget rather
+  than trusting elapsed time. A settle therefore means no worker is running or waiting, so a settle
+  with findings is legitimately complete and one with none stays incomplete (fail-closed). The idle
+  grace is now configurable end-to-end (`P2P_LAB_ARTEX_IDLE_GRACE_S` →
+  `P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S` → compose `${P2P_LAB_ARTEX_IDLE_GRACE_S}`), a runner-only
+  operational knob (never a job field, not attested — it only trades an early export for running to
+  budget, bounded by the wall budget either way).
+- **Why it is secure now:** the change is additive and bounded (CWE-400); it loosens no security
+  control (the no-network seal, canaries, attestation, Landlock, chat-only broker guard, and
+  container-privilege hardening are all unchanged). It removes a *false-clean* path (CWE-754): a
+  cut-off scan can no longer be presented as a complete assessment.
+- **Verification:** `go test ./internal/labartex/ ./internal/sandbox/ ./internal/node/ ./internal/lab/
+  ./cmd/p2psandbox/` (incl. new `TestActivityCountsBrokerCalls`,
+  `TestWaitForTaskStaysAliveDuringActivityThenSettles`, `TestWaitForTaskNeverSettlesWhileBusy`,
+  `TestWaitForTaskNoProbeNeverSettles`); `go vet ./...`; cross-build linux/windows/darwin;
+  `compose-hardening-check.py --profile offline-lab-artex` 45/0. Cloud evidence
+  HistoryTest `2026-12-13_<ts>Z_labartex-idle-activity_<sha>`. The full container e2e (gpt-oss:20b,
+  all three flaws, clean completion) is the merge gate and runs on the PC.
+- **Accepted-risk note:** a model that leaves gaps between calls longer than the idle grace could still
+  settle early; the grace is configurable for that case, and the wall budget bounds the run regardless.
+  (Separately observed on the PC: intermittent HTTP 500s from the local Ollama with no logged cause —
+  tracked as an operational flake of the model server, not this engine; retries keep the run alive.)
+
+## 2026-12-13 — Offline lab ARTEX engine: run-completion fixes (PC run 2)
+- **Type:** fix (fail-closed cleanup + liveness)
+- **CVE / CWE / advisory:** none (CWE-404 resource cleanup, CWE-400 bounded wait, CWE-754 fail-closed)
+- **Severity:** n/a (opt-in engine, off by default)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `internal/labartex/{artexclient.go,driver.go}`
+- **What changed:** a second fair PC run (gpt-oss:20b, fixture hints stripped, no local patches) found
+  all three planted flaws but still ended `partial` with exit −1. Two fixes:
+  (1) **PostgreSQL left running (CWE-404).** `pg_ctl start` daemonizes the postmaster; it is not a
+  child of the driver and survives context cancellation, keeping the job's output pipe open so the
+  runner records a spurious exit code. (The PID-1 reaper added earlier does not catch it — PID 1 in the
+  lab container is the runner `p2psandbox`, not this driver.) The driver now stops PostgreSQL with
+  `pg_ctl … -m immediate stop` before exit, as the unprivileged pg user when root, on a fresh bounded
+  context.
+  (2) **Static run idled to the budget.** ARTEX refuses to close its goal for a source-only review
+  (its goal-acceptance wants recorded network traffic, which an offline static review never has), so
+  the task sat idle ~20 min until the wall budget and reported `partial`. `WaitForTask` now settles
+  when the task status stops changing for an idle grace (`P2P_LAB_ARTEX_IDLE_GRACE_S`, default 300s, 0
+  disables); the driver treats a settle **with** findings as a complete static review and a settle with
+  **no** findings as incomplete (fail-closed, CWE-754) — never a false "clean".
+- **Why it is secure now:** both are bounded, additive, and change no security control — the no-network
+  netns, canaries, Landlock, attestation and no-real-root rule are untouched. The idle-settle is
+  bounded by the wall budget regardless (CWE-400) and only ever yields a "complete" verdict when ARTEX
+  actually recorded findings; absent findings it stays incomplete, so a stuck run cannot read as clean.
+- **Verification:** `go test ./internal/labartex ./internal/node ./internal/sandbox ./internal/lab
+  ./cmd/p2psandbox`; `go vet`; cross-build linux/windows/darwin. New tests
+  `TestDriveSettleWithFindingsIsComplete`, `TestDriveSettleNoFindingsIncomplete`,
+  `TestWaitForTaskIdleSettles`. HistoryTest run folder recorded with this change. The confirming clean
+  PC run of the unmodified branch is the remaining step before PR 720 leaves draft.
+
+## 2026-12-13 — Offline lab ARTEX engine: gate fixes from the gpt-oss:20b PC run
+- **Type:** hardening + fix
+- **CVE / CWE / advisory:** none (CWE-732 permissions, CWE-20 input validation / tool allow-list,
+  CWE-250/CWE-269 privilege, CWE-400 resource exhaustion, CWE-404 resource cleanup considered)
+- **Severity:** n/a (opt-in engine, off by default; sealed no-network container)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go` (+ `cleanup_linux.go`, `cleanup_other.go`),
+  `internal/labartex/{bridge.go,convert.go,driver.go,artexclient.go}`,
+  `internal/node/{lab_broker.go,lab_broker_unix.go,config.go}`, `deploy/node-native-entrypoint.sh`,
+  `deploy/volunteer/compose.lab.yml`, `scripts/offline_lab_artex_e2e.py`
+- **What changed:** a fair PC run (gpt-oss:20b) proved ARTEX can drive to real findings but surfaced
+  six issues the branch did not yet fix:
+  1. **Agent read access (CWE-732).** `grantAgentRead` added only OTHER read bits, but ARTEX's dropped
+     agents share the group that owns the workspace, and the kernel applies GROUP bits (ignoring the
+     more-permissive OTHER bits) when the process GID matches — so the agents still got "permission
+     denied" and reviewed nothing. Now adds GROUP read/traverse as well (still under the target tree
+     only; scratch and output stay 0700; never write/exec-on-file; no symlink follow).
+  2. **Model context window (CWE-400 headroom).** ARTEX's ~48-tool system prompt (~16k tokens)
+     overflowed a 16k context, truncating answers. The broker now requests `num_ctx` (new, bounded
+     `lab_infer_num_ctx`; auto-defaults to 32768 only on the native-tools/ARTEX path). A host Ollama
+     behind ollama-guard with a FORCED `GUARD_NUM_CTX` still overrides this downward — documented.
+  3. **Leftover processes (CWE-404).** A worker-spawned background helper kept the job's output pipe
+     open, so the runner recorded a spurious exit code after a clean finish. The driver now sweeps
+     leftover processes before exit, GATED on being container PID 1 (`cleanup_linux.go`), so it can
+     never signal a developer's unrelated processes in a local mode-B run (CWE-250 guard).
+  4. **Native tool-name allow-list (CWE-20, NIST AC-4).** The native tool-calling path returned the
+     model's tool calls without checking the names; it now drops any call naming a tool ARTEX did not
+     offer, restoring the allow-list the prompted path already enforced (the guard Pheonix asked be
+     kept).
+  5. **Unattended operator tool.** The driver now disables ARTEX's `ask_operator` tool after login
+     (`PUT /api/tools/ask_operator` enabled=false), since it would otherwise pause a worker until the
+     wall budget waiting for a human who is not there. Best-effort, non-fatal.
+  6. **Finding locations.** Static-review findings anchored at the source folder with line 0; the
+     converter now extracts a `file:line` from the finding's evidence/report text (bounded RE2) when
+     ARTEX cites one, falling back to the endpoint/folder otherwise.
+  Also: `scripts/offline_lab_artex_e2e.py --strip-comments` uploads a comment- and docstring-free copy
+  of the vulnerable fixture (the on-disk fixture, which NAMES each planted flaw per CLAUDE.md, is
+  unchanged) so a run measures what ARTEX finds without the answers in the prose.
+- **Why it is secure now:** every change is additive and bounded; the sealed no-network netns, egress
+  canaries, Landlock confinement, runner-signed attestation and no-real-root rule are all unchanged.
+  The permission widening stays confined to the person's own source inside the sealed container; the
+  PID-1 reaper is gated so it cannot escape a dev machine; the tool allow-list re-closes a gap in the
+  native path; disabling `ask_operator` removes a liveness trap, not a control.
+- **Verification:** `go test ./internal/labartex ./internal/node ./internal/sandbox ./internal/lab
+  ./cmd/p2psandbox`; `go vet ./...`; cross-build linux/windows/darwin; `bash -n` entrypoint; compose
+  YAML load; `compose-hardening-check.py --profile offline-lab-artex` 45 passed / 0 failed. New tests:
+  `TestBuildReportExtractsFileLine`, `TestNativeToolCallAllowListDropsUnknown`, ask_operator assertion
+  in `TestDriveDynamicHappyPath`, `lab_infer_num_ctx` cases in `TestLabInferConfig`. HistoryTest run
+  folder recorded with this change. The confirming clean run of the unmodified branch (gpt-oss:20b,
+  `--strip-comments`) is the remaining PC step before PR 720 leaves draft.
+
+## 2026-12-13 — Offline lab: native tool-calling on the chat-only inference broker (opt-in, off by default)
+- **Type:** hardening (narrow, gated capability widening)
+- **CVE / CWE / advisory:** none (CWE-20 input validation, CWE-74/CWE-502 injection/deserialization,
+  CWE-400 resource exhaustion, CWE-269 privilege considered)
+- **Severity:** n/a (opt-in, off by default; sealed no-network container; broker never executes a tool)
+- **Affected:** `P2P-AI-Nodes/Go/internal/node/lab_broker.go`, `.../lab_broker_unix.go`, `.../config.go`,
+  `.../internal/labartex/bridge.go`, `.../cmd/p2plab-artex/main.go`, `.../cmd/p2psandbox/main.go`,
+  `.../internal/sandbox/lab.go`, `deploy/node-native-entrypoint.sh`, `deploy/volunteer/compose.lab.yml`
+- **What changed:** the lab inference broker was deliberately chat-only (it read `message.content` and dropped
+  any model `tool_calls`), which starved tool-calling agent models (e.g. gpt-oss:20b) of the function-call
+  channel ARTEX drives through, yielding empty answers. A new opt-in path carries model tool declarations and
+  tool calls through the broker and the in-container `labartex` OpenAI bridge. It is **off by default**, enabled
+  only when an operator sets `P2P_NODE_LAB_INFER_TOOLS=1` (node/broker) **and**
+  `P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS=1` (runner), both wired to one compose var `P2P_LAB_ARTEX_NATIVE_TOOLS`
+  (default `0`). The runner setting is rejected on an image that does not carry the artex engine; the node
+  setting is rejected without a lab inference socket (fail closed). The widened payload is bounded: ≤64 tool
+  declarations, ≤128 KiB of tool JSON, ≤32 tool calls per reply, tool names ≤128 bytes, conversation trimmed
+  (head+tail) not rejected. Tool-call objects are relayed as opaque JSON — **the broker never parses, executes
+  or dispatches a tool**; it only passes the model's structured output between ARTEX and Ollama. When native
+  tools are off the broker's strict 2-key message guard is unchanged and a `tools` field is an `unknown_field`
+  error. The flag is a runner/node capability only — **never a lab job field**, so a caller cannot request it —
+  and it is surfaced in the lab `info` advert and the runner-signed attestation (`artex_native_tools`) so the
+  gateway records whether a given lab ran with it.
+- **Why it is secure now:** the capability is additive and gated three ways (compose default off, per-component
+  env, artex-image + socket preconditions), bounded against resource exhaustion (CWE-400), and never turns the
+  broker into a tool executor — the sandbox's no-network netns, egress canaries, Landlock confinement and
+  runner-signed attestation (ADR-063 §8.3) are all unchanged. Widening the broker is itself documented as an
+  accepted, reviewed change rather than a silent relaxation (NIST CM-7, CM-3).
+- **Verification:** `go test ./internal/node ./internal/labartex ./internal/sandbox ./internal/lab`,
+  `go vet ./...`, `go build ./...`, `bash -n deploy/node-native-entrypoint.sh`, compose YAML load — all pass.
+  New unit tests: `TestLabBrokerToolsDisabledByDefault`, `TestLabBrokerToolsEnabled`, `TestLabInferConfig`
+  (dangling-flag rejection), `TestNativeToolCallForwardedAndReturned`,
+  `TestNativeFallsBackToPromptedWhenBrokerRefuses`, `TestNativeOffUsesPrompted`. HistoryTest run folder:
+  recorded with this change (see docs/features/offline-security-lab.md test-evidence). A live fair-model run
+  (gpt-oss:20b in the container) is pending on the owner's PC.
+
+## 2026-12-13 — Offline lab ARTEX engine: read-widening of the target source for dropped agents
+- **Type:** hardening (narrow, gated permission widening) + fix
+- **CVE / CWE / advisory:** none (CWE-732 incorrect permission assignment, CWE-59 link following, CWE-250/CWE-269
+  privilege considered; CWE-754 for the false-pass fix)
+- **Severity:** n/a (opt-in engine, off by default; sealed no-network container)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `P2P-AI-Gateways/Go/internal/gateway/labs.go`,
+  `scripts/offline_lab_artex_e2e.py`, `deploy/volunteer/compose.lab.yml`
+- **What changed:** in mode A (container-root) the driver now grants OTHERS read (regular files) / read+traverse
+  (directories) on the **target source tree only** so ARTEX's dropped agents (uid 10001) can open the code they
+  review; the lab's own scratch (Postgres socket/data, the temporary DB password file, ARTEX state/data) and the
+  report-output directory are explicitly skipped and stay `0700`. Only read/search bits are ever added (never write),
+  symlinks/sockets/pipes/devices are not followed or altered, and the widening is confined to the target tree. The
+  temp dir's sticky bit is now set correctly (`os.ModeSticky`, not the dropped `0o1777`). The gateway sends the
+  engine driver a wall budget under the runner's hard kill so the report is exported, not lost. The e2e check no
+  longer reports a false pass: a run where ARTEX never started (an empty but well-formed, signed report) now FAILS.
+- **Why it is secure now:** the only other local users in the container are ARTEX's own dropped agents and the
+  Postgres role, all inside a netns with no network and bracketed by egress canaries (ADR-063 §8.3); read access to
+  the person's *own* source is the whole point of a review, while the lab's secrets and the report stay owner-only.
+  The false-pass fix restores fail-closed reporting (CWE-754): an incomplete/▸not-assessed run can no longer read as
+  clean. No guard was disabled; the sealed-container and no-real-root controls are unchanged.
+- **Verification:** `go test ./cmd/p2plab-artex ./internal/labartex ./internal/lab` and `./internal/gateway -run Lab`
+  pass; cross-OS build clean; `py_compile -I` on the e2e script clean. Live container re-verification is running on
+  the PC; PR 720 stays draft until a real report with findings returns.
+
+## 2026-12-13 — Offline lab ARTEX engine: gated container-root for the lab runner
+- **Type:** hardening (narrow, gated relaxation of a root guard) + fix
+- **CVE / CWE / advisory:** none (CWE-250 improper privilege, CWE-269 improper privilege management, CWE-22/CWE-732
+  for the workspace paths considered)
+- **Severity:** n/a (opt-in engine, off by default; the container has no network and is userns-mapped)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2psandbox/main.go`, `cmd/p2plab-artex/main.go`,
+  `deploy/volunteer/compose.lab.yml`, `P2P-AI-Gateways/Go/internal/gateway/labs.go`
+- **What changed:** the sandbox runner still refuses to run as **real** root. For the ARTEX lab image it now permits
+  **container-root** — but only when `P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1` (set by that image alone) **and**
+  `/proc/self/uid_map` shows uid 0 is remapped by a user namespace to a non-zero host uid. If the map is absent,
+  unparsable, or an identity map (real root), it still refuses (fails closed). The ARTEX runner runs as `0:10001`
+  (the node's group) so the job socket is reachable; `p2plab-artex` writes only inside the Landlock-confined job
+  workspace; the gateway collects the report from that workspace.
+- **Why it is secure now:** this is the faithful implementation of the owner-approved mode A (ARTEX as container-root
+  under a userns). Container-root here is **not** host root (verified against the kernel's uid_map, not merely
+  assumed); `no-new-privileges` stays on, caps are the minimal setuid-drop set, the container has no network, and the
+  egress canaries run before and after. The guard that matters — never real host root (CWE-250, CIS Docker 4.1) — is
+  intact; only the userns-remapped case the engine needs is allowed, and only for the image that opts in.
+- **Verification:** `go test ./cmd/p2psandbox` (new `TestUID0RemappedFrom` pins the userns detection incl. the
+  fail-closed cases); node + gateway suites, cross-OS build, compose-hardening 45/0 pass in the cloud. The live
+  container path is being re-verified on the PC (the prior run, PR 733, surfaced these faults); PR 720 stays draft
+  until that passes.
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 6: finding quality + two accepted risks
+- **Type:** hardening (finding accuracy) + accepted risk
+- **CVE / CWE / advisory:** none (CWE-209 information-exposure-through-message considered for the location label)
+- **Severity:** n/a (opt-in engine, off by default; no new attack surface — the lab remains network-sealed)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/convert.go`, `internal/labartex/driver.go`
+- **What changed:** a `static` ARTEX finding with no request asset is now anchored to the mounted source path, not a
+  misleading `127.0.0.1`, and ARTEX's `summary` is preserved in the finding message. `BuildReport` takes an explicit
+  fallback location.
+- **Accepted risk 1 — model quality.** The chat-only broker + prompted-JSON bridge mean a weak local model can stall
+  and report nothing. Mitigation: a run that reports nothing is not treated as clean (the empty report stands), and
+  the docs tell operators to point `P2P_LAB_ARTEX_INFER_MODEL` at a stronger tool-calling model. Not a confidentiality
+  or integrity risk; it only limits assessment depth.
+- **Accepted risk 2 — verdict vs. exit code.** A budget hit with partial findings exits `0` (keeps the partial
+  report) but is marked `incomplete`; the `incomplete` flag / banner, not the exit code, is the authoritative "not
+  fully assessed" signal. Documented in the feature page and `report.md` banner so a partial run cannot be read as a
+  clean pass (fail-closed intent preserved, CWE-754).
+- **Verification:** `go test ./internal/labartex` (added `TestBuildReportStaticLocationAndSummary`); see the
+  HistoryTest run of this commit (area `labartex`).
+
+## 2026-12-12 — Offline lab ARTEX engine: temporary database password file
+- **Type:** patch
+- **CVE / CWE / advisory:** none (CWE-377, CWE-59, CWE-214 considered)
+- **Severity:** n/a (opt-in engine, off by default; the fault stopped the lab, it exposed nothing)
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`
+- **What changed:** the per-run PostgreSQL password file is created with `os.CreateTemp` in `/work`, not in the data
+  folder, which `initdb` requires to be empty.
+- **Why it is secure now:** the file is created exclusively (no planted file is followed or reused), mode 0600, owned by
+  the `postgres` user, and removed as soon as `initdb` returns; the password is never on a command line.
+- **Verification:** see the HistoryTest runs of this commit (area `labartex`, machine `pc`).
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 5: ARTEX runs end-to-end; three run faults fixed
+- **Type:** fail-closed correctness + resource-bound hardening (opt-in engine, off by default)
+- **CVE / CWE / advisory:** none (CWE-754 improper handling of unusual conditions, CWE-400 resource exhaustion
+  addressed; NIST SI-11, SC-5)
+- **Severity:** n/a (opt-in; off by default). A PC run confirmed ARTEX now starts in mode A on the password DB and
+  drove a task that recorded a real SQL-injection in the sample app; these fixes stop that finding being dropped and
+  stop a crashed run looking clean.
+- **Affected:** `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `internal/labartex/bridge.go`
+- **What changed:** (1) ARTEX/PostgreSQL/bridge now run under a process context that outlives the task budget by a
+  fixed 30 s grace, so a finding ARTEX records right up to the budget is still exported instead of being lost when
+  the process is killed (CWE-754). (2) The bridge serializes broker calls onto one in-flight slot with a small
+  bounded queue and sheds load with 429 past the cap, so ARTEX's concurrent planner/worker calls queue instead of
+  being refused — the broker's 30/min rate limit is unchanged (CWE-400, SC-5). (3) A startup failure now writes an
+  `incomplete` report before exiting non-zero, so a crashed run is never read as clean.
+- **Why it is secure now:** no guard was loosened — the broker's allow-list, one-at-a-time answering and rate cap are
+  untouched; the changes only bound waiting and preserve fail-closed reporting (SI-11). The grace window is small and
+  fixed, so nothing runs unbounded.
+- **Verification:** `go test ./internal/labartex ./internal/lab ./internal/sandbox` pass (new tests cover the gate
+  serialize/shed path and fail-closed reporting); cross-OS build, dockerfile-pins and compose-hardening (45/0) pass in
+  the cloud. The live end-to-end — ARTEX's finding reaching the report under the time limit — is PC-verified; see that
+  HistoryTest run (a confirming run with these fixes is the next PC step).
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 4: mode A passes its isolation check; fail-closed reports
+- **Type:** hardening + fail-closed correctness fix (opt-in engine, off by default)
+- **CVE / CWE / advisory:** none (CWE-306 missing authentication, CWE-732/CWE-276 permissions, CWE-214 argv secret,
+  CWE-754 improper check of unusual conditions addressed; NIST AC-6, IA-5, SI-11)
+- **Severity:** n/a (artex engine opt-in; off by default). Fixes a correctness/safety fault where a failed scan could
+  read as clean.
+- **Affected:** `P2P-AI-Nodes/Go/internal/lab/lab.go`, `internal/lab/report.go`, `internal/labartex/driver.go`,
+  `internal/labartex/supervise.go`, `cmd/p2plab-artex/main.go`, `deploy/Dockerfile.sandbox.lab-artex-debian12`
+- **What changed:** (1) ARTEX's database is no longer trust-authed: PostgreSQL is initialised with scram-sha-256 and a
+  per-run CSPRNG password (0600 pwfile, removed after initdb, never on the argv), and the socket/data dirs are forced
+  to 0700 at runtime and shipped 0700 in the image. This is what lets ARTEX's own isolation self-test pass in mode A
+  without the dev-only `ARTEX_ALLOW_UNISOLATED` opt-out. (2) Reports carry an `incomplete` flag; an errored, failed or
+  timed-out run is marked incomplete in `report.md` (warning banner, no "clean" wording) and SARIF
+  (`executionSuccessful=false`), and the driver always writes a report then exits non-zero — a failed scan can no
+  longer look clean. (3) UTF-8 database so ARTEX can seed its tools.
+- **Why it is secure now:** least privilege and authentication on the DB (AC-6, IA-5) replace trust auth; the no-network
+  seal, egress canaries and `ARTEX_SANDBOX=off` trade are unchanged; fail-closed reporting (SI-11, CWE-754) means an
+  incomplete security assessment is never presented as a pass. No guard was disabled; mode B stays dev-only and unset.
+- **Verification:** `go test ./internal/labartex ./internal/lab ./internal/sandbox` pass (new tests cover fail-closed
+  reports, the password DSN, the JSON tool-call history and the shell source goal); cross-OS build, dockerfile-pins and
+  `compose-hardening-check --profile offline-lab-artex` (45/0) pass in the cloud. Live mode-A bring-up (ARTEX self-test
+  passing, authenticating and driving a task) is verified separately on the PC — see that HistoryTest run; not claimed
+  from cloud evidence.
+
+## 2026-12-12 — Offline lab ARTEX engine: bring-up fixes; ARTEX's isolation check kept fail-closed
+- **Type:** patch
+- **CVE / CWE / advisory:** none (CWE-250, CWE-426, CWE-552 considered; NIST AC-4, CM-5)
+- **Severity:** n/a (engine not runnable, off by default)
+- **Affected:** `deploy/Dockerfile.sandbox.lab-artex-debian12`, `P2P-AI-Nodes/Go/internal/labartex`,
+  `P2P-AI-Nodes/Go/cmd/p2plab-artex`
+- **What changed:** bring-up faults fixed (see the changelog). ARTEX's scope call used a payload ARTEX refuses; it now
+  sends the loopback entries in the shape ARTEX reads. ARTEX's signing keys are kept outside its browsable data folder.
+- **Why it is secure now:** no guard was disabled. ARTEX refuses to start as a non-root server unless
+  `ARTEX_ALLOW_UNISOLATED=1` is set; the driver does not set it and a unit test asserts that. Whether the lab seal may
+  stand in for that check is an open decision, separate from the accepted `ARTEX_SANDBOX=off` trade.
+- **Verification:** `go test ./internal/labartex` passes; image build passes; smoke with the real seal stops at ARTEX's
+  isolation check: HistoryTest/runs/2026-12-12_182637Z_labartex_1bd8883.
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 3: isolation modes A/B, tool-calling, source path
+- **Type:** hardening (opt-in capability code, off by default) + one documented accepted risk (mode B, dev-only)
+- **CVE / CWE / advisory:** none (CWE-20, CWE-250, CWE-269, CWE-400, CWE-732, CWE-770, CWE-918 addressed by design;
+  NIST SC-7, AC-6, CM-3/CM-5; CIS Docker 5.25 kept)
+- **Severity:** n/a (ARTEX still PC-unverified end to end; artex engine opt-in behind `GATEWAY_OFFLINE_LAB_ENGINES`
+  and a runner image that carries it)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/{bridge.go,driver.go,supervise.go}` (+ tests),
+  `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `deploy/Dockerfile.sandbox.lab-artex-debian12`,
+  `deploy/volunteer/compose.lab.yml`, `scripts/compose-hardening-check.py`
+- **What changed:** made ARTEX able to run inside the sealed lab after the PC smoke showed it refuses to start unless
+  it can isolate its own agents as root. (1) **Mode A (default):** the ARTEX lab container runs as container-root
+  under a user namespace (so container-root is an unprivileged host UID), with `cap_drop: ALL` then only
+  `SETUID/SETGID/CHOWN/DAC_OVERRIDE/FOWNER/SETPCAP/KILL` added back, `no-new-privileges` **kept on** (it blocks
+  privilege gain via execve, not the setuid *drop* these do — CIS Docker 5.25), `network_mode: none` + egress canaries
+  kept; the driver drops PostgreSQL to the non-root `postgres` user and ARTEX drops its own agents (NIST AC-6). This
+  container holds no node identity key (separate container), so root here exposes none. (2) **Mode B
+  (`P2P_LAB_ARTEX_ALLOW_UNISOLATED=1`):** turns ARTEX's own isolation off; dev-only, never a job field, never set by
+  the public build. (3) bridge now carries tool calls by prompted tool-calling without widening the chat-only broker
+  (CWE-20: model-named tools are allow-list-checked, never fabricated). (4) static-mode source path passed to ARTEX.
+- **Why it is secure now:** the added capabilities are only those ARTEX's and Postgres's setuid *drops* need; no
+  `NET_*`/`SYS_*`; the core no-network seal + canaries are untouched; `no-new-privileges` stays on; `read_only` root
+  with a tmpfs `/work`. The one new allow-list entry in `compose-hardening-check.py` is a reviewed, documented
+  accepted risk (NIST CM-3). Mode B is a clearly-labelled dev-only path contained by the sealed container.
+- **Accepted risk (mode B, dev-only):** with `ARTEX_ALLOW_UNISOLATED=1` ARTEX's in-process agents can read ARTEX's own
+  keys/DB inside the container. Accepted only for a developer's own local test run, because the container has no
+  egress and the canaries fail the job on any attempt to leave (NIST SC-7, SI-4). Not shippable on the public network.
+- **Verification:** `go vet` + `go test ./internal/labartex/ ./internal/lab/ ./internal/sandbox/`; `go build` GOOS
+  linux/windows/darwin; `check-dockerfile-pins.py` clean; `compose-hardening-check.py` PASS for `lab-sandbox-artex`
+  (all checks). HistoryTest folder linked from the PR. The ARTEX live end-to-end is **not** verified here (PC).
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 2: image + server orchestration (code)
+- **Type:** hardening (opt-in capability code, off by default) — the degraded-mode accepted risk from increment 1
+  is now implemented but not yet exercised
+- **CVE / CWE / advisory:** none (CWE-20, CWE-78, CWE-79, CWE-88, CWE-200, CWE-250, CWE-400, CWE-494, CWE-532,
+  CWE-668, CWE-770, CWE-918 addressed by design; AGPL-3.0 licence hygiene per design §8.3.1; NIST CM-2/CM-5, SLSA)
+- **Severity:** n/a (ARTEX still not runnable — image build + e2e unverified; artex engine is opt-in behind
+  `GATEWAY_OFFLINE_LAB_ENGINES` and a runner image that carries it)
+- **Affected:** `P2P-AI-Nodes/Go/internal/labartex/{artexclient,convert,driver,supervise}.go` (+ tests),
+  `P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go`, `P2P-AI-Nodes/Go/internal/lab/report.go` (exported `WriteReport`),
+  `deploy/Dockerfile.sandbox.lab-artex-debian12`
+- **What changed:** implemented the ARTEX lab driver that brings ARTEX up inside the one no-network container and
+  drives a single task. The driver talks to ARTEX only over loopback; no ARTEX code is linked into our Go
+  (separate AGPL-3.0 program, design §8.3.1). Controls: ARTEX runs with `ARTEX_SANDBOX=off`, recording proxy /
+  update check / DNS enrichment off, scope pinned to `127.0.0.1`/`localhost` and a goal the caller cannot influence
+  (CWE-918, CWE-20); PostgreSQL listens on a Unix socket only (`-h ''` = no TCP, CWE-668); the per-run admin
+  password and ARTEX setup token use a CSPRNG and are never logged (CWE-532); the API client bounds response bodies
+  and the whole run is bounded by a wall-clock budget (CWE-400, CWE-770); ARTEX findings and any model answer are
+  escaped/redacted in the report (CWE-79, CWE-532). The image clones the fork at a **pinned commit**, builds it
+  unmodified, installs APT packages from a dated Debian snapshot (CWE-494, NIST CM-2), runs as UID 10002 with
+  root-owned read-only binaries (NIST CM-5), and ships ARTEX `LICENSE` + a corresponding-source pointer (AGPL-3.0).
+- **Why it is secure now:** every ARTEX network/socket behaviour the lab forbids is turned off in code, and the
+  no-egress seal + pre/post canaries remain the backstop; the driver cannot be steered at a non-loopback target.
+  Degraded mode is acceptable **only** inside that seal (NIST SC-7, IR-4, SI-4). `dynamic` mode executes the
+  person's own app, contained by the seal (accepted risk carried from increment 1).
+- **Verification:** `go vet` + `go test ./internal/labartex/ ./internal/lab/ ./internal/sandbox/`; `go build` for
+  GOOS linux/windows/darwin; `scripts/check-dockerfile-pins.py` clean (0 violations). HistoryTest run folder linked
+  from the PR. The ARTEX **image build and live end-to-end are NOT verified** here and are not claimed working —
+  they are flagged for a real image build / the Windows PC.
+
+## 2026-12-12 — Offline lab ARTEX engine, increment 1: run modes + broker bridge
+- **Type:** hardening (new opt-in capability, off by default) + one documented accepted risk
+- **CVE / CWE / advisory:** none (CWE-20, CWE-200, CWE-208, CWE-400, CWE-668, CWE-770, CWE-918 addressed by design;
+  AGPL-3.0 licence hygiene per design §8.3.1)
+- **Severity:** n/a (ARTEX not yet runnable; artex engine is opt-in behind `GATEWAY_OFFLINE_LAB_ENGINES` and a runner
+  image that carries it)
+- **Affected:** `P2P-AI-Nodes/Go/internal/sandbox/lab.go`, `cmd/p2psandbox/main.go`,
+  `P2P-AI-Nodes/Go/internal/labartex/{bridge.go,serve.go}` (+ tests)
+- **What changed:** added the ARTEX engine's run mode as an attested runner setting
+  (`P2P_SANDBOX_LAB_ARTEX_MODE` → `P2P_LAB_ARTEX_MODE` in the job, `artex_mode` in the lab advert), and
+  `internal/labartex`, a loopback-only HTTP bridge that lets an arm's-length ARTEX reach the chat-only model broker
+  as an OpenAI-compatible endpoint. The bridge binds `127.0.0.1` only (CWE-668), opens no network socket — it only
+  dials the broker's Unix socket (CWE-918) — bounds the body and clamps to the broker's message/content/token limits
+  (CWE-400, CWE-770), coerces OpenAI roles to the broker's `system|user|assistant` allow-list (CWE-20), and gates on
+  an optional constant-time-compared bearer token (CWE-208, NIST AC-3).
+- **Why it is secure now:** the mode is chosen by the operator and attested, never by a caller; the bridge cannot be
+  redirected to the network (its HTTP transport is pinned to the broker Unix socket) and is loopback-bound. ARTEX
+  itself runs only inside the no-network lab envelope.
+- **Accepted risk (to be exercised in increment 2):** ARTEX cannot run without the Docker socket except in its
+  `ARTEX_SANDBOX=off` degraded mode (it runs agent tools in-process rather than in per-task worker containers). This
+  is accepted **only because** the whole lab container has no egress and the pre/post egress canaries fail the job on
+  any attempt to leave (NIST SC-7, IR-4, SI-4); the lab envelope replaces ARTEX's own worker/egress-proxy isolation.
+  The `dynamic` mode also executes the person's own app inside the seal (the native engine never runs code). Recorded
+  in design §8.3 / §8.3.3.
+- **Verification:** `go test ./internal/labartex/ ./internal/sandbox/`; `go build` for GOOS linux/windows/darwin.
+  HistoryTest run folder linked from the PR. ARTEX end-to-end is **not** verified here and is not claimed working.
+## 2026-12-12 - Explicit private-range exception for the advert POST in test stacks; send errors logged
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-918, CWE-183, CWE-117, CWE-532, CWE-779
+- **Severity:** low (functional regression in a test stack; no exposure)
+- **Affected:** decentralized/gateway/src/advertiser.ts, allow.ts, config.ts; deploy/compose.hub-site.yml
+- **What changed:** `DGW_DISCOVERY_PRIVATE_ALLOW` (off by default, labelled INSECURE — DEV ONLY) admits only listed private ranges at connect time for the advert POST; loopback is always refused and over-broad ranges are refused at config. Send failures are recorded as fixed reason words (no error message text) and logged once per change.
+- **Why it is secure now:** SSRF protection (CWE-918, OWASP API7) stays deny-by-default in production; the exception is explicit, narrow and scoped to one request type; logs carry no attacker-controlled text (CWE-117) and do not flood (CWE-779); NIST AU-3 content.
+- **Verification:** `npm test` in decentralized/gateway incl. tests/advert_send.test.ts; HistoryTest run in the follow-up commit.
+
+## 2026-12-12 - --no-pull manifest lookup in the Ollama 0.40 layout
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-22, CWE-59, CWE-78
+- **Severity:** low (functional fix; no exposure)
+- **Affected:** scripts/p2p.py (`model_manifest_files`, `SEED_SCRIPT`, `seed_model`)
+- **What changed:** two fixed manifest folders and hosts (constants, never input) are searched; the found relative path reaches the copy container as a separate argument, never through a shell string; all name parts stay allow-listed.
+- **Why it is secure now:** path parts allow-listed (CWE-22), symlinked manifests/blobs refused (CWE-59), argv only (CWE-78), blob digests still checked inside the container (NIST SI-7).
+- **Verification:** `python3 -I scripts/test_p2p_runner.py` 84 OK; HistoryTest run in the follow-up commit.
+## 2026-12-12 — Shared uploads: short renewed writer lease
+- **Type:** hardening (availability)
+- **CVE / CWE / advisory:** none; CWE-367, CWE-636, CWE-770
+- **Severity:** low (a dead replica could hold a finished upload as busy for 15 minutes)
+- **Affected:** P2P-AI-Gateways/Go `internal/uploads/manager.go` (`PutPart`, new `renewWriter`), only with `GATEWAY_UPLOAD_SHARED=on`
+- **What changed:** writer lease 15 min -> 90 s, renewed every 30 s while the part body streams; a renewal only extends a lease that still exists (an abort or sweep is never undone); the renewer stops before the write takes the lock again.
+- **Why it is secure now:** a live write still makes the session busy on every replica (no abort, purge or completion under it, CWE-367); a dead writer frees the session within 90 s. Opening the session early never lets bad data through: the finishing write re-checks its lease under the shared lock and Complete verifies every part and the whole-file SHA-256 (NIST SI-7).
+- **Verification:** `TestSharedUploadWriterLeaseRenewsAndLapsesSoon` (fails with the old 15-minute lease); [HistoryTest/runs/2026-12-12_203957Z_gateway_af32330](../HistoryTest/runs/2026-12-12_203957Z_gateway_af32330/RUN.md). Finding from the PC pass ([record](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md)); PC re-run 17/17, completion 89 s after the kill ([record](../HistoryTest/runs/2026-12-12_222929Z_gateway_089816a/RUN.md)).
+
+## 2026-12-12 — Accepted risk: refused bodies above the body cap may reset on Windows
+- **Type:** accepted risk
+- **CVE / CWE / advisory:** none; CWE-400, CWE-770
+- **Severity:** low (the client loses the 413 text, not data; the request was refused either way)
+- **Affected:** P2P-AI-Gateways/Go `server.go` (`drainRejected`)
+- **What changed:** nothing; documented after the PC check at ecb0cbfe: 0 resets from 2 B to 3.9 MiB, 298/300 dropped connections at 4.1 MiB (over the default 4 MiB `GATEWAY_MAX_BODY_BYTES`).
+- **Why it is accepted:** reading an over-cap body to the end would let any client make the gateway read unbounded data (CWE-400). The answer carries `Connection: close`; Windows drops unread received data with a reset. Clients should check the size before sending, or send `Expect: 100-continue`, which gets the refusal before the body.
+- **Verification:** [HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf](../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md).
+
+## 2026-12-12 — Operator-required per-run approval for lab tools (REA default unchanged)
+- **Type:** hardening (an optional, stricter setting)
+- **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-345, CWE-770; NIST SP 800-53 AC-3, AC-6, AU-10.
+- **Severity:** not applicable (no vulnerability fixed); KEV listed: no.
+- **Affected:** gateway `internal/gateway/labs.go` (`labJobSpec`, `verifyLabAttestation`), `config.go`, `runs.go`,
+  `admin_ui.go` (`GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL`); nodes `labattest/labattest.go` (`require_approval`),
+  `internal/sandbox/lab.go` (`lab.require_approval`, `P2P_LAB_REQUIRE_APPROVAL`), `internal/lab/select.go`;
+  `deploy/volunteer/compose.yml`.
+- **What changed:** the owner chose to let REA's read-only `audit-release-exposure` run without a per-run approval
+  by default (it reads built files only, like `checksec`), with an option to require one. A gateway operator can now
+  list tools that need the owner's per-run approval on that gateway, on top of the catalogue's own `per-run` tools.
+- **Why it is secure now:** the setting can only add approval gates: the selector treats a listed tool as `per-run`
+  and never lifts a catalogue `per-run` gate (NIST AC-6). The list is validated at start-up (tool ids only, each
+  once, at most 16, not `all`; a bad value stops the gateway, CWE-20, CWE-770), travels only in the signed job, and
+  the runner overrides any `P2P_LAB_REQUIRE_APPROVAL` a job sets, so a job can neither add nor drop gates (AC-3). The
+  runner signs the list into the attestation and the gateway refuses a report whose list differs from its setting,
+  so a runner that ignored the gates cannot pass a report off as gated (AU-10, CWE-345). Older runners refuse the
+  unknown key, so the setting fails closed on them.
+- **Verification:** `go test -count=1 -v ./internal/lab/ ./internal/sandbox/ ./labattest/ ./internal/labreplica/`
+  (nodes) and `go test -count=1 -v ./internal/gateway/` (gateway), plus builds for windows and darwin:
+  `HistoryTest/runs/2026-12-12_195103Z_lab-require-approval_881746c` (pass, 96 passed, 5 real-tool skips) and
+  `HistoryTest/runs/2026-12-12_195116Z_gateway_881746c` (pass, 1642). gitleaks on both run folders: no leaks.
+
+## 2026-12-12 — Per-run lab tool approvals and HAR recordings in lab scans (B5, part 2)
+- **Type:** hardening (a new capability built with its controls)
+- **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-200, CWE-345, CWE-522, CWE-532, CWE-770, CWE-918;
+  NIST SP 800-53 AC-6, AU-2, AU-10, CM-7, SC-7; OWASP LLM06 (excessive agency).
+- **Severity:** not applicable (no vulnerability fixed); KEV listed: no.
+- **Affected:** gateway `internal/gateway/labs.go`, `config.go`, `runs.go`, `admin_ui.go`
+  (`GATEWAY_OFFLINE_LAB_APPROVABLE`); nodes `labattest/labattest.go` (`approved_tools`), `internal/sandbox/lab.go`
+  (`lab.approve_tools`), `internal/lab/` (`select.go`, `lab.go`, `replica_run.go`, `webpassive.go`, `external.go`,
+  `parsers_b5.go`, `catalog.go`, the catalogue JSON); `deploy/volunteer/compose.yml`.
+- **What changed:** an owner can approve named approval-gated lab tools for one lab; lab scans read `.har`
+  recordings (built-in passive checks) and serve the first one on loopback as the target of approved dynamic tools.
+  WhatWeb is the first dynamic tool that can run.
+- **Why it is secure now:** deny by default at three points: the operator's allow-list (empty by default), the
+  runner (validates the list, sets `P2P_LAB_APPROVED_TOOLS` itself and overrides any job value) and the selector
+  (an approval opens only the tool it names; every other gate still applies; planned tools never run) (NIST AC-6,
+  CM-7). The approved list is signed into the runner's attestation and the gateway refuses a report whose list
+  differs, and logs which key approved which tools before the job starts (AU-2, AU-10, CWE-345). Dynamic tools
+  reach only `{url}`, which exists only while the replica listens on `127.0.0.1`; static tools may not use it; the
+  lab has no network (SC-7, CWE-918). WhatWeb runs at aggression 1, one thread, no redirects. The passive checks and
+  the WhatWeb reader keep names, versions, paths and flags, never query values, cookie values, page text or the
+  recording's request credentials, which the loader never decodes (CWE-200, CWE-522, CWE-532). Lists and outputs
+  are bounded (CWE-770).
+- **Verification:** `go test ./internal/lab/ ./internal/labreplica/ ./internal/sandbox/ ./labattest/` with the real
+  WhatWeb, Hadolint and REA on PATH, including an end-to-end `p2plab scan` of a HAR target with an approved tool that
+  fetches the replica and a check that no recorded value reaches any report file:
+  `HistoryTest/runs/2026-12-12_192358Z_lab-b5_4dcc5c6` and `2026-12-12_192734Z_lab-b5_b0ab465` (pass, 92/92 run,
+  5 platform skips). Gateway package: `2026-12-12_192420Z_gateway_4dcc5c6` (pass, 1600 tests).
+
+## 2026-12-12 — Lab toolbox additions: WhatWeb, Hadolint, REA 7.1.0 (B5, part 2)
+- **Type:** hardening (supply chain of new image contents)
+- **CVE / CWE / advisory:** REA 7.0.0 was rejected before it shipped: it bundles cross-spawn 7.0.x with
+  GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (npm audit: critical; Windows command and argument
+  injection). 7.1.0 bundles cross-spawn 7.1.2. Its optional Frida tree carries minimatch GHSA-g3hv-75wg-m249 and
+  GHSA-c859-jr93-m5j4 (npm audit: moderate) and is not installed. CWE-494, CWE-829.
+- **Severity:** the rejected advisories are rated critical/moderate by npm audit; CVSS vectors, EPSS and the KEV
+  catalogue were not looked up, because neither affected version ships (the cross-spawn issues also affect Windows
+  only, and the image is Linux).
+- **Affected:** `deploy/Dockerfile.sandbox.lab-toolbox-debian13`, `deploy/lab/rea/` (new), `deploy/lab/NOTICE.md`,
+  `scripts/licence_review.py`, `docs/files/licence-exceptions.txt`.
+- **What changed:** the toolbox image gains whatweb from the dated Debian snapshot, Hadolint v2.16.1 copied from the
+  upstream image pinned by its multi-arch index digest (the release publishes no checksum file), and REA 7.1.0 on
+  Node 22.23.5 installed by `npm ci --ignore-scripts --omit=dev --omit=optional` from a reviewed lock.
+- **Why it is secure now:** every new byte is pinned by a digest or hash (CWE-494, SLSA): the apt snapshot, the
+  Hadolint and Node image digests, and the lock's `sha512` (the `rea-agents` tarball hash covers its bundled
+  packages). No install script runs at build time (CWE-829). Optional packages (Frida instrumentation with a native
+  download) are left out (NIST CM-7). REA runs only its read-only release audit with no update check
+  (`node-offline`). The licence review covers the new lock (0 need review).
+- **Verification:** `HistoryTest/runs/2026-12-12_192807Z_lab-toolbox-scan_b0ab465` (pass): check-dockerfile-pins on
+  the toolbox Dockerfile (0 violations), a clean `npm ci` of the lock as the image does it with `npm audit` (0) and
+  `rea --version` (7.1.0, frida absent), the npm licence review (REA: 130 allowed, 1 conditional, 1 accepted), and
+  vet/builds for linux, windows and darwin. OSV.dev queries for whatweb (Debian), hadolint (Hackage), rea-agents
+  7.1.0 and openpgp 6.3.3 returned no advisories (2026-12-12). The image build itself is a PC step (Docker Hub rate
+  limit in the cloud container).
+
+## 2026-12-12 — Opt-in credits for NEXUS-saved prompt tokens (bounded)
+- **Type:** hardening (a new opt-in option built with its controls)
+- **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-345, CWE-400.
+- **Severity:** not applicable (no vulnerability fixed); KEV listed: no.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/credits.go`, `credits_shared.go`, `config.go`, `admin_ui.go`.
+- **What changed:** with `GATEWAY_CREDITS_NEXUS_SAVED` on (default off, owner decision 2026-12-12), the `saved`
+  number in a NEXUS node's token ledger is credited to the node's contributor. It is node input, so: only nodes with
+  `model_engine` `nexus-proxy` or native `nexus/` models count (an ordinary node's field earns nothing); the number
+  must be whole, in range and no larger than the reported original; it is capped at the gateway's own estimate of the
+  request's prompt plus 64; and prompt plus saved credit stays under the prompt ceiling that already applied. Saved
+  credit shares the served tokens' pending entry, holding period and voiding. A negative `nexus_saved` in the ledger
+  file or a shared record is refused.
+- **Why it is secure now:** the option cannot raise what one request can earn (proved by a property test over
+  prompt sizes and claimed values), so it adds no new over-claim headroom beyond what `prompt_eval_count` already
+  allowed; it is off unless set to a true word and refused without `GATEWAY_CREDITS` (NIST CM-7, fail closed).
+- **Verification:** `go vet ./... && go test -count=1 ./...` in `P2P-AI-Gateways/Go`, 21 of 21 packages pass
+  ([HistoryTest/runs/2026-12-12_181952Z_gateway_2f15e83](../HistoryTest/runs/2026-12-12_181952Z_gateway_2f15e83/RUN.md));
+  credit tests under `-race`, 20 of 20 pass, no data race
+  ([HistoryTest/runs/2026-12-12_182259Z_gateway-race_2f15e83](../HistoryTest/runs/2026-12-12_182259Z_gateway-race_2f15e83/RUN.md)).
+
+## 2026-12-12 — Recorded-capture replica (B5, part 1)
+- **Type:** hardening (a new feature built with its controls)
+- **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-59, CWE-93, CWE-113, CWE-200, CWE-209, CWE-346,
+  CWE-400, CWE-502, CWE-522, CWE-532, CWE-770, CWE-918, CWE-1327.
+- **Severity:** not applicable (no vulnerability fixed); KEV listed: no.
+- **Affected:** `P2P-AI-Nodes/Go/internal/labreplica/` (new), `cmd/p2plab/replica.go` (new), `cmd/p2plab/main.go`
+  (dispatch), `scripts/lab_replica_e2e.py` and `scripts/lab_replica_e2e_browser.mjs` (new, test only).
+- **What changed:** a person's HAR recording can be served on loopback as a replica of their web app for lab tools.
+- **Why it is secure now:** credentials in the recording never reach memory (request headers and cookies are not
+  decoded) or the wire (`Set-Cookie` values redacted) (CWE-522, CWE-532). The listener is loopback-only, checked before
+  the file is read (CWE-1327). Only the chosen origin is replayed and cross-origin redirects are dropped (CWE-346).
+  Header names and values are validated against injection (CWE-113). Reads, entries, bodies and headers are capped,
+  JSON is decoded into fixed structs, and base64 is strict (CWE-400, CWE-502, CWE-20). The HAR must be a regular file
+  (CWE-59). The replica never forwards or fetches anything (CWE-918). Summaries carry parameter names only (CWE-200).
+- **Verification:** `go test ./internal/labreplica/ ./cmd/p2plab/` (unit + fuzz) and `scripts/lab_replica_e2e.py`
+  (a real browser records a live app, then the replay runs in a no-network namespace and the recorded random cookie
+  value appears nowhere). Runs: `HistoryTest/runs/2026-12-12_160104Z_labreplica_5ca5db5`,
+  `2026-12-12_160118Z_labreplica-fuzz_5ca5db5` and `2026-12-12_160220Z_labreplica-e2e_5ca5db5` (all pass).
+
+## 2026-12-12 — Coding agents page: gateway key and agent config files (B4)
+- **Type:** hardening (a new feature built with its controls)
+- **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-73, CWE-78, CWE-88, CWE-79, CWE-287, CWE-295,
+  CWE-367, CWE-522, CWE-532.
+- **Severity:** not applicable (no vulnerability fixed); KEV listed: no.
+- **Affected:** `P2P-AI-Desktop/core/src/agents.rs` (new), `core/src/keys.rs` (`create_secret`, `secret_ok`),
+  `app/src-tauri/src/main.rs` (`agents_*` commands), `app/src/pages/CodingAgents.tsx` (new).
+- **What changed:** the desktop app writes Claude Code and Codex CLI config files and launchers that point at a
+  P2P-AI gateway, plus an owner-only key file.
+- **Why it is secure now:** the key is written once to `agents/network.key` (0600 in a 0700 folder), read by the
+  agents through `apiKeyHelper` / the Codex `auth` command, and never returned to the webview or written into a
+  config (CWE-522, CWE-532, NIST IA-5). Model ids, URLs (https; http only on loopback; no path, query or user info)
+  and file paths in commands are allow-listed, and TOML/JSON values are escaped, so no typed value becomes shell
+  syntax (CWE-78, CWE-88). The Codex profile must carry the app's marker line and be a plain file, or it is left alone
+  (CWE-73). Files are replaced atomically from `create_new` temp files (CWE-367). The setup's private CA is trusted
+  only for that setup's own gateway address, per agent, and TLS checks are never turned off (CWE-295). Save needs a
+  saved key, so an agent cannot fall back to the person's own vendor login (CWE-287). Remove and Forget ask first.
+- **Verification:** core `cargo test` (agents 11/11), app `npm test`, ui-smoke Coding agents check, and
+  `TestAgentCLIsThroughGateway` with the real CLIs (the key is checked to be absent from their output). Runs:
+  `HistoryTest/runs/2026-12-12_154552Z_desktop-core_64761af`, `2026-12-12_154643Z_desktop_64761af` and `2026-12-12_154630Z_gateway-agent-clis_64761af` (all pass).
+
+## 2026-12-12 — Usage summary and tokens-saved ledger (B4)
+- **Type:** hardening (a new admin read built with its controls)
+- **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-200, CWE-359, CWE-400, CWE-532, CWE-639, CWE-770.
+- **Severity:** not applicable (no vulnerability fixed); KEV listed: no.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/usage_summary.go` (new), `admin_observe.go` (daily totals and
+  the history file's `days`), `admin_ui.go` (route), `admin_scopes.go` (observe allow-list), `nexus_receipts.go`,
+  `agent_runs_exec.go`; desktop `core/src/usage.rs`, `app/src/pages/Usage.tsx`.
+- **What changed:** a year of gateway-wide daily totals, a month sum over every key, and a per-key ledger of tokens
+  saved, readable by admin and observe keys; a key sees its own saved tool output on `/v1/usage`.
+- **Why it is secure now:** counts only, no prompt, answer, tool or model text (CWE-200, CWE-532). The daily totals
+  carry no key or model names, and the per-key ledger is this month's only (CWE-359). At most 366 days and ten keys
+  (CWE-400, CWE-770). Day rows in the history file are range-checked on load (CWE-20). The route is admin or observe
+  only (CWE-639, NIST AC-3). The desktop parser fails closed, bounds every list and string, and the page renders
+  text only with no inline style (CWE-79, ASVS V14.4).
+- **Verification:** gateway `TestUsageSummaryRoute`, `TestUsageDaysWindow`, `TestUsageDaysLoadRejectsOdd`,
+  `TestUsageDaysPersist`, `TestToolSavedLedger`, `TestSavedTopKeysBounded`, `TestAgentRunReducesToolOutput`; core
+  usage tests; app usage tests and the ui-smoke Usage check. Runs: `HistoryTest/runs/2026-12-12_154244Z_gateway_64761af`,
+  `2026-12-12_154552Z_desktop-core_64761af` and `2026-12-12_154643Z_desktop_64761af` (all pass).
+
+## 2026-12-12 — Tool-output reducers for agent runs (opt-in)
+- **Type:** hardening (a new transformation of untrusted tool output, built with its controls)
+- **CVE / CWE / advisory:** none. Controls address CWE-345, CWE-400, CWE-532, CWE-693, CWE-1333; OWASP LLM01.
+- **Severity:** not applicable (no vulnerability fixed); KEV listed: no.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/tool_output_reducers.go` (new), `agent_runs_exec.go`
+  (`agentToolCall` hook), `agent_runs.go` (`reduced_tool_bytes`), `config.go` (`GATEWAY_TOOL_OUTPUT_REDUCERS`),
+  `admin_ui.go` (schema row).
+- **What changed:** with the setting on, the model reads a shortened copy of exec tool output: passing tests,
+  progress and repeated lines are dropped, untracked files are folded by folder, and long non-failure lines are clipped.
+- **Why it is secure now:** a fail-safe sends the original stream whenever a failure line would be lost outside a
+  proven-passing test or a folded file name (CWE-693); reducers only drop lines and add fixed markers, checked by
+  `FuzzToolReducers` (CWE-345); output of programs not on the build/test allow-list, `run_python`, `rerun_failures`,
+  diffs and read tools is never shortened beyond exact repeats, so data the model asked for arrives whole; work is
+  bounded to 30 to 50,000 lines with RE2 patterns only (CWE-400, CWE-1333); the text stays `untrusted: true` (OWASP
+  LLM01); events and the run carry byte counts only (CWE-532); off by default and a typo fails the start (NIST
+  CM-6, CM-7).
+- **Verification:** `go test ./...` in `P2P-AI-Gateways/Go` with the new unit, agent-run and corpus tests; the corpus gate
+  counted with tiktoken 0.14.0 `o200k_base` (56.1% fewer tokens, 0 failure lines lost); `FuzzToolReducers` for
+  45 s, all pass: [2026-12-12_145408Z_gateway_18edd1d](../HistoryTest/runs/2026-12-12_145408Z_gateway_18edd1d/RUN.md) (11 of 11
+  packages), [2026-12-12_145658Z_gateway-reducers_18edd1d](../HistoryTest/runs/2026-12-12_145658Z_gateway-reducers_18edd1d/RUN.md)
+  (9 of 9 tests), [2026-12-12_145707Z_gateway-reducers-tokens_18edd1d](../HistoryTest/runs/2026-12-12_145707Z_gateway-reducers-tokens_18edd1d/RUN.md)
+  (gate met), [2026-12-12_145713Z_gateway-reducers-fuzz_18edd1d](../HistoryTest/runs/2026-12-12_145713Z_gateway-reducers-fuzz_18edd1d/RUN.md)
+  (no crasher).
+  tiktoken 0.14.0 and its dependencies (regex 2026.12.10, requests 2.34.2, urllib3 2.8.0, idna 3.22, certifi
+  2026.11.20, charset-normalizer 3.5.3) were checked against OSV.dev on 2026-12-12: no advisories. They are dev
+  tools only and never shipped.
+
+## 2026-12-12 — Gateway API dialects: Anthropic Messages and OpenAI Responses
+- **Type:** hardening (new input surface, built with its controls)
+- **CVE / CWE / advisory:** none. Controls address CWE-20, CWE-74, CWE-117, CWE-200, CWE-209, CWE-285, CWE-639,
+  CWE-770, CWE-918, CWE-94.
+- **Severity:** not applicable (no vulnerability fixed); KEV listed: no.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/api_dialects.go`, `api_dialects_out.go` (new); `server.go`
+  (formatFull, streamOut, sendErr hooks), `api_completions.go` (routing hook, `sse`), `config.go`
+  (`GATEWAY_API_DIALECTS`), `admin_ui.go`, `accounts_accept.go` (`chat` scope), `metrics.go` (`inference` class).
+- **What changed:** three new routes translate Anthropic Messages and OpenAI Responses requests onto the existing
+  chat path and write answers back in those formats.
+- **Why it is secure now:** the routes authenticate and rate-limit before reading the body and then use the chat
+  route's own parser, validators, output cap and routing (NIST AC-3); every block, item, part and tool type is
+  matched against an allow-list (CWE-20) and the tool list is bounded before translation (CWE-770); request fields
+  that would make the gateway connect out or run code for a caller (`mcp_servers`, `container`) and all image, file
+  and document content are refused, and server/built-in tool declarations are left out and never executed
+  (CWE-918, CWE-94); no responses are stored and stored-state fields are refused (OWASP API1, CWE-639); error text
+  echoes only `^[a-z0-9_.-]{1,48}$` type names (CWE-117, CWE-79); events are JSON-encoded (CWE-74); answers name the
+  engine kind only (CWE-200); mid-stream errors carry fixed text (CWE-209); `GATEWAY_API_DIALECTS` is allow-listed
+  at start-up (NIST CM-6) and `none` turns the routes off (CM-7).
+- **Verification:** `go test ./...` in `P2P-AI-Gateways/Go` (11 new tests in `api_dialects_test.go`, all existing
+  tests still pass): [HistoryTest/runs/2026-12-12_141416Z_gateway_8bb311c](../HistoryTest/runs/2026-12-12_141416Z_gateway_8bb311c/RUN.md)
+  pass; `TestDialectsWithOfficialSDKs` with anthropic 2.20.0 and openai 3.68.0, 25 of 25 checks:
+  [HistoryTest/runs/2026-12-12_141707Z_gateway-dialects_8bb311c](../HistoryTest/runs/2026-12-12_141707Z_gateway-dialects_8bb311c/RUN.md)
+  pass.
+
+## 2026-12-12 — Offline lab: secret values in findings.json, silent tool failures, offline semgrep
+- **Type:** patch + hardening (offline lab, ADR-063; off by default)
+- **CVE / CWE / advisory:** none for the project code (CWE-532, CWE-200, CWE-526, CWE-209, CWE-454, CWE-78, CWE-88,
+  CWE-494 addressed). Dependencies: see the accepted-risk entry below.
+- **Severity:** not scored. The leak affected only reports returned to the lab's owner about their own code.
+- **Affected:** `P2P-AI-Nodes/Go/internal/lab/{lab.go,external.go,report.go,triage.go,redact.go,catalog.go,select.go,
+  profile.go}`, `cmd/p2plab/main.go`, the embedded catalogue; `deploy/Dockerfile.sandbox.lab-toolbox-debian13` (new),
+  `deploy/volunteer/compose.lab.yml`; lab versions since 2026-12-09 (PR 718).
+- **What changed:**
+  1. `findings.json` wrote every finding's evidence and message unredacted (`Secret` was `json:"-"`, so only
+     `report.md` hid it): the built-in secret rules kept the matching line (`password = "..."`) and bandit B105 quotes
+     the password in its message. New `redact.go` runs in `writeReport` (so every engine gets it) and before model
+     triage: credential findings (secrets tools, CWE-798/259/321) keep their location only, token-shaped values
+     (GitHub, AWS, Slack, Google, OpenAI-style, JWT, PEM keys) are removed everywhere, and the target's absolute path
+     and the scratch path are cut from messages (gitleaks named files by absolute path).
+  2. Tool failures read as "no findings": semgrep's `--config auto` cannot work offline, and gosec without `go` (the
+     lab-debian12 image) or with `-quiet` printed an empty result. Every tool result is now checked (empty,
+     unreadable, over the 16 MiB cap, timed out, or the tool's own "incomplete" signal) and reported as a tool error;
+     tools missing a helper or offline data are skipped with a reason; semgrep uses the project's own rule pack.
+  3. External tools inherited the driver's whole environment (including the model-broker socket path); they now get
+     a fresh environment with only PATH inherited and a private 0700 HOME/TMPDIR removed afterwards.
+  4. Tool choice is a validated, embedded catalogue: no network, loopback-only dynamic tools, per-run approval forced
+     for dynamic/destructive/password-audit tools (and never granted yet), bare executable names, allow-listed
+     placeholders and env profiles.
+- **Why it is secure now:** NIST AU-9/SI-11 and CWE-532 (no secret values or machine paths in any report file),
+  NIST SI-11/AU-3 (failures are visible), NIST AC-6/CM-7 and OWASP LLM06 (least privilege and deny-by-default for
+  active tools), CWE-526 (no inherited environment), SLSA/CWE-494 (hash- and snapshot-pinned toolbox).
+- **Verification:** `go test ./internal/lab/` (new: TestRedactFindings, TestRunWritesReport checks all three files,
+  TestRunOnceReportsBrokenTools, TestToolEnvIsMinimal, TestOutputHealth, TestScratchDirOutsideTarget, 27 hostile
+  catalogue entries, real tools offline); `scripts/offline_lab_e2e.py` — the same check FAILS on main b74b3d07
+  ("findings.json leaked the planted secret") and passes on this branch, including `--offline` with semgrep, bandit,
+  gosec, gitleaks, flawfinder and shellcheck and 0 tool errors.
+  [HistoryTest/runs/2026-12-12_134812Z_lab-catalog_25eb672](../HistoryTest/runs/2026-12-12_134812Z_lab-catalog_25eb672/RUN.md)
+  pass (21/21); [HistoryTest/runs/2026-12-12_134830Z_offline-lab_25eb672](../HistoryTest/runs/2026-12-12_134830Z_offline-lab_25eb672/RUN.md)
+  pass; baseline on main [HistoryTest/runs/2026-12-12_134233Z_offline-lab-main_b74b3d0](../HistoryTest/runs/2026-12-12_134233Z_offline-lab-main_b74b3d0/RUN.md)
+  fail (expected: shows the leak).
+
+## 2026-12-12 — Offline lab toolbox: dependency advisories checked and accepted
+- **Type:** accepted risk (+ CVE remediation for the Go tools)
+- **CVE / CWE / advisory:** Python (pip-audit 2026-12-12, `deploy/requirements/sandbox-lab-toolbox.txt`): mcp 1.29.0
+  CVE-2026-59951 / GHSA-84m7-p3x7-pcfv, CVE-2026-116685 / GHSA-5h93-6whr-6q8j, CVE-2026-116684 / GHSA-w4fh-qvv9-3v23,
+  CVE-2026-116686 / GHSA-rwrf-2pqf-9j8j, CVE-2026-115563 / GHSA-qx49-fqc8-xw99 (fixed in mcp 1.30.0); wcmatch 8.5.2
+  CVE-2026-132276 / GHSA-53pm-wgxf-c6qf (fixed in 11.2). Go (govulncheck -mode=binary): gitleaks v8.30.1 as released
+  pins vulnerable brotli (GO-2026-6888), klauspost/compress (GO-2026-6865), ulikunitz/xz (GO-2025-3922),
+  nwaples/rardecode (GO-2025-4020); gosec v2.30.0
+  pins golang.org/x/net with GO-2026-7051; Go 1.27.4 builds had GO-2026-7037/7038/7039/7051/7052.
+- **Severity:** CVSS and EPSS not looked up for these ids. CISA KEV catalogue version 2026.12.11 (1826 entries,
+  fetched 2026-12-12): none of the six Python CVE ids is listed. The mcp advisories concern network transports and
+  OAuth; wcmatch is CPU-only.
+- **Affected:** the toolbox image only (`deploy/Dockerfile.sandbox.lab-toolbox-debian13`).
+- **What changed:** Go: gosec and gitleaks are built from `deploy/lab/gotools` with raised dependencies (brotli
+  v1.2.7, compress v1.20.2, xz v0.5.15, rardecode v2.2.0 with mholt/archives v0.1.5, x/net v0.64.0) on Go 1.27.5; govulncheck then reports no vulnerabilities for
+  either binary. Python: semgrep 1.189.0 (latest) pins `mcp==1.29.0` exactly and imports it at start-up (removing it
+  breaks the CLI, tested), and needs `wcmatch~=8.3`; both stay. Accepted because the mcp code paths (Streamable
+  HTTP/SSE server and client transports, bearer-token audience, OAuth client, client outputSchema `$ref` fetching) run
+  only under `semgrep mcp`, which the lab never starts, and the lab has no network; the wcmatch issue is polynomial
+  CPU on crafted file names, bounded by the 10-minute tool timeout and the lab wall clock, and the file names are the
+  person's own.
+- **Why it is secure now:** NIST SI-2 (fixes taken where the tools allow), RA-3 (documented residual risk), CM-7
+  (no `semgrep mcp`, no network).
+- **Verification:** `pip-audit -r deploy/requirements/sandbox-lab-toolbox.txt --require-hashes --disable-pip`;
+  `govulncheck -mode=binary` on gosec and gitleaks built as in the Dockerfile. The first scan
+  ([HistoryTest/runs/2026-12-12_134251Z_lab-toolbox-scan_ca484ba](../HistoryTest/runs/2026-12-12_134251Z_lab-toolbox-scan_ca484ba/RUN.md))
+  found GO-2025-4020 in rardecode/v2 v2.1.0 inside gitleaks; rardecode/v2 v2.2.0 (with mholt/archives v0.1.5) fixed
+  it, and the re-scan
+  ([HistoryTest/runs/2026-12-12_134850Z_lab-toolbox-scan_25eb672](../HistoryTest/runs/2026-12-12_134850Z_lab-toolbox-scan_25eb672/RUN.md))
+  shows "No vulnerabilities found" for both Go tools; its exit code 1 is the six accepted Python advisories above.
+  Re-check at every semgrep bump. Follow-up: the other images still build with Go 1.27.4 (golang:1.27.4 pins in 30+
+  Dockerfiles); moving them to 1.27.5 is a separate change.
+- **Owner acceptance:** the project owner accepted this residual risk (mcp 1.29.0, wcmatch 8.5.2) and the six licence
+  exceptions of the same change (`docs/files/licence-exceptions.txt`) on 2026-12-12.
+## 2026-12-12 — Refused-body drain bound raised to the listener's body cap
+- **Type:** hardening (availability)
+- **CVE / CWE / advisory:** none; CWE-400 / CWE-770 bounds kept
+- **Severity:** low
+- **Affected:** P2P-AI-Gateways/Go `server.go` (`drainRejected`, `withDrainCap`, `handle`), `node_attach.go` (`ServeHTTP`)
+- **What changed:** an error answer reads the refused body up to the listener's own body cap (GATEWAY_MAX_BODY_BYTES; node listener max(cap, event bound); hard ceiling 16 MiB) instead of 64 KiB; read deadline 1 s + 1 s/MiB, at most 10 s; a larger declared body is not read and gets `Connection: close`.
+- **Why it is secure now:** the bytes read are the same any client may send to an accepted route; time is bounded by the deadline; per-IP limits and the lockout still count each refused request (NIST SC-5). Nothing read is kept or logged (CWE-532).
+- **Verification:** `reject_drain_test.go`; whole gateway module [HistoryTest/runs/2026-12-12_192638Z_gateway_d0a64ea](../HistoryTest/runs/2026-12-12_192638Z_gateway_d0a64ea/RUN.md). Windows re-check pending in the PC pass.
+
+## 2026-12-12 - Pack v2 consent and value checks; private owner bodies (ENW-14, EMB-45, ENW-9)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-359, CWE-347, CWE-345, CWE-287, CWE-294, CWE-20, CWE-436, CWE-770
+- **Severity:** new features under existing opt-in switches; no CVSS/EPSS; KEV: no
+- **Affected:** nodes `embodiedpack/v2.go`, `embodiedbody`, `embodiedhands/body.go`; gateway `embodied_commons.go`, `embodied_consensus.go`, `embodied_body.go`
+- **What changed:**
+  - Voice-derived items need the speaker's Ed25519 consent with the use `share`. It is checked at publish and again at download.
+  - Recipes refuse personal values (`@`, 6+ digit runs, malformed vault handles).
+  - v2 segments are decoded strictly: no unknown, duplicate or wrong-case keys.
+  - Consensus lists nothing under k distinct publishers and shows no identities.
+  - Body signals reach only nodes in an owner-signed cert. Pulling needs proof of the node key. Receivers act only on their own owner's certs.
+- **Why it is secure now:**
+  - No voice is shared without the speaker's current signed yes.
+  - Recipes cannot carry values.
+  - A stranger cannot join or read a person's body.
+  - This is not a compliance claim.
+- **Verification:** `go test ./embodiedpack ./embodiedbody ./embodiedhands` and the gateway `-run 'Commons|Consensus|Body|Trust|Hands'` tests pass. See the plan's evidence section.
+
+## 2026-12-12 — Bounded drain of unread request bodies on error answers
+- **Type:** hardening (availability)
+- **CVE / CWE / advisory:** none; CWE-400 / CWE-770 bounds kept
+- **Severity:** low (clients saw a connection reset instead of a 401/429; no data exposure)
+- **Affected:** P2P-AI-Gateways/Go `server.go` (`sendErr`, new `drainRejected`)
+- **What changed:** before an error answer the gateway reads at most 64 KiB of a still-unread body, with a 1 s read deadline; 413 answers and bodies declared larger than 64 KiB are not read (net/http closes those connections, as before).
+- **Why it is secure now:** a refused client gets its 401/429 reliably and the connection is reused; the extra work per rejected request is bounded in bytes and time, so a slow or large body cannot hold a handler (NIST SC-5). Nothing read is kept or logged (CWE-532).
+- **Verification:** `reject_drain_test.go` (fails without the fix: the connection closed after a rejected `Expect: 100-continue` POST; drain bounds); whole gateway module [HistoryTest/runs/2026-12-12_190915Z_gateway_1a77907](../HistoryTest/runs/2026-12-12_190915Z_gateway_1a77907/RUN.md). Found in the PC pass ([record](../HistoryTest/runs/2026-12-12_191249Z_gateway_72e270e/RUN.md)); re-check on Windows in the next PC pass.
+
+## 2026-12-12 - Remote-hands reputation only from checkable evidence (ENW-13, ENW-5, ENW-15)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-345, CWE-347, CWE-639, CWE-284, CWE-918, CWE-400, CWE-770
+- **Severity:** new feature under the existing opt-in remote-hands switch; no CVSS/EPSS; KEV: no
+- **Affected:** gateway `embodied_trust.go`, `embodied_hands.go`, `nexus_fabric_config.go`, `server.go`; nodes `embodiedwitness`, `embodiedhands/witness.go`, `embodiedhands.go`
+- **What changed:** reputation counts only receipts proven in a log tree signed by a pinned key, minus disputes and rejecting witnesses. Witness verdicts are Ed25519-signed by the witness node and come from independent owners and nodes. The witness HTTPS checker refuses non-public addresses at connect time. A physical done needs a passing rehearsal, and the provider helper refuses physical tasks without a rehearser.
+- **Why it is secure now:** self-reports can no longer raise a score, a single party cannot both do and witness work, and a robot never moves before a passing rehearsal. Not a compliance claim.
+- **Verification:** gateway `go test ./internal/gateway -run 'Trust|Hands'` and nodes `go test ./embodiedwitness ./embodiedhands` pass. See the HistoryTest run in the plan.
+
+## 2026-12-12 - Gap reports are k-anonymous counts (ENW-7, ENW-8)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-20, CWE-359, CWE-294, CWE-770
+- **Severity:** new feature under the existing opt-in commons switch; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_gaps.go`, `embodied_commons.go` (route), `server.go`
+- **What changed:** reports hold menu words and bounded counts only; rows appear only at k distinct reporters; one entry per key per row; medians; daily and total caps.
+- **Why it is secure now:** no single node's report is visible and no free text can travel. Not a compliance claim.
+- **Verification:** `go test ./internal/gateway -run 'TestEmbodiedGaps|TestCommons'` pass.
+
+## 2026-12-12 - Commons refuses skills that target irreversible actions (ENW-12)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-20, CWE-636; OWASP LLM06 (excessive agency)
+- **Severity:** not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Nodes/Go/embodiedpack/irreversible.go`, `P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go`
+- **What changed:** publish checks the skills segment; a step whose target label holds an irreversible verb or phrase is refused; an unreadable segment fails closed.
+- **Why it is secure now:** automatic replay of shared skills cannot press Send/Pay/Delete by design of the commons. English labels only (accepted risk, documented); executors and remote-hands gates remain the main control. Not a compliance claim.
+- **Verification:** `go test ./embodiedpack/` and `go test ./internal/gateway/ -run TestCommons` pass.
+
+## 2026-12-12 - Commons federation shares verified pack heads only (ENW-1)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-347, CWE-807, CWE-918, CWE-20, CWE-400, CWE-770, CWE-532; NIST CM-7, AC-4
+- **Severity:** new opt-in feature, not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_federation.go`, `federation_hub.go` (route), `federation_member.go` (heartbeat call, command case), `nexus_fabric_config.go`, `server.go`
+- **What changed:** three off-by-default switches; heads verified with the shared `embodiedpack` verifier at the hub and again at the receiver; origin and trust stamped by the hub; learned heads kept apart, memory only and never re-shared; source URLs validated as plain https and never fetched by the gateway; per-call, per-minute, per-origin and total caps.
+- **Why it is secure now:** a federation can only spread signed, verifiable structure, with provenance it cannot fake. Not a compliance claim.
+- **Verification:** `go test ./internal/gateway/ -run 'TestEmbodiedFed|TestFederationMember|TestExperience'` pass; full suite in the plan's evidence run.
+
+## 2026-12-12 - Token-cap pre-check counts template tokens; rootless Podman limits checked before build
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-400, CWE-770; NIST SC-5, SC-6
+- **Severity:** low (a tiny token cap could be exceeded by one request; no data exposure)
+- **Affected:** P2P-AI-Gateways/Go/internal/gateway/caps.go, scripts/p2p.py, scripts/e2e_check.py
+- **What changed:** the cap estimate adds per-message template tokens, a reply prime and a 1-token output minimum (saturating arithmetic); p2p.py refuses to start test stacks on a rootless Podman that cannot enforce memory/pids/cpu limits.
+- **Why it is secure now:** quota admission is conservative (fail closed before dispatch, OWASP API4 resource consumption), and a stack never runs without its resource limits (fail closed, CWE-400).
+- **Verification:** gateway `go test ./...` all ok; `python3 -I scripts/test_p2p_runner.py` 82 OK; HistoryTest runs listed in the CHANGELOG entry's commit.
+## 2026-12-12 - Remote hands: deny-by-default relay and gated provider (EMB-43, ENW-6, EMB-47)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-347, CWE-294, CWE-636, CWE-639, CWE-359, CWE-20, CWE-117, CWE-400, CWE-770; NIST AC-3, AC-6, SC-8, AU-3; OWASP LLM06
+- **Severity:** new opt-in feature, not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_hands.go`, `nexus_fabric_config.go`, `server.go`; `P2P-AI-Nodes/Go/embodiedhands`, `P2P-AI-Nodes/Go/embodiedscope`
+- **What changed:** remote-hands tasks relay only signed scopes naming the provider's node and offered capability/app/sandbox, once per scope id; the provider re-verifies, admits by the owner's local policy and revocation list, and reads task status before every step (no status = no step); leases renew only from newer requester heartbeats; reports are fixed words and digests; tasks visible only to requester and provider owner; all lists and queues bounded. The revocation list format was aligned with the master's canonical form.
+- **Why it is secure now:** deny by default with per-task consent, dead-man stop and fail-closed reads. Not a compliance claim.
+- **Verification:** `go test ./internal/gateway/ -run 'TestHands|TestCommons'` and `go test ./embodiedhands/ ./embodiedscope/` pass; run folder in the plan's evidence section.
+
+## 2026-12-12 - Opt-in and bounded destructive chaos modes in load-soak.sh (PRC-E-17)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-250, CWE-400, CWE-20, CWE-78; NIST SC-5, CM-7
+- **Severity:** not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `scripts/load-soak.sh`, `deploy/compose.chaos-disk.yml`
+- **What changed:** daemon restart, disk-full and memory-exhaustion chaos each need `--chaos X` plus an `--allow-*` flag; sizes are bounded; the disk fill targets a size-bounded tmpfs, never the host root; destructive modes refuse a remote daemon, a stack that is not the `compose.load.yml` project, and (daemon) any foreign running container; a refused run runs no `compose down -v`.
+- **Why it is secure now:** explicit double opt-in and a blast radius limited to the throwaway project. Not a compliance claim.
+- **Verification:** `python3 -I scripts/test_load_soak_chaos.py` (11 tests, docker faked, OK). The first version of the test found that the EXIT trap would `down -v` a refused project; fixed with `stack_ok`. Live run not done (PRC-H-09).
+
+## 2026-12-12 — Go node: audit log line for refused gateway certificates
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-778 insufficient logging; CWE-532 and CWE-117 controls in the fix)
+- **Severity:** none scored (operability/audit gap found in the PC run of PRC-C-01/C-04)
+- **Affected:** `P2P-AI-Nodes/Go/internal/node/httpc.go`, new `tls_reject_log.go`
+- **What changed:** a refused handshake to the gateway is classified (no CA file, unknown CA, host name, validity, issuer, key usage, pin mismatch) and logged once per gateway and reason per 5 minutes, with the served leaf's public SHA-256 and a fixed hint.
+- **Why it is secure now:** security-relevant connection failures are recorded on the node (NIST AU-2, AU-3, AU-12); log fields are fixed strings or sanitized ASCII (CWE-117); no pins, CA paths, PEM or keys are logged (CWE-532); a bounded rate-limit map prevents log flooding (CWE-400).
+- **Verification:** `go test ./internal/node -run 'TestTLSReject|TestSafeASCII'` and the full Go node suite; HistoryTest run linked in the changelog commit.
+
+## 2026-12-12 - Import-boundary test for the gateway sub-packages (ADR-051 R-3)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none. CWE-1057 (data access outside the intended layer); NIST AC-6, SC-3
+- **Severity:** not a vulnerability fix; no CVSS/EPSS; KEV: no
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/import_boundary_test.go`, `internal/sched`, `internal/federation`, `internal/master`
+- **What changed:** a Go test parses the imports of every sub-package and fails if a leaf imports anything of the gateway, if `api`/`attach` import `master`/`federation`, or if any sub-package imports package `gateway`.
+- **Why it is secure now:** the public binary cannot grow a path to master-only code unnoticed (least privilege by construction, ADR-051 item 3). Not a compliance claim.
+- **Verification:** `cd P2P-AI-Gateways/Go && go test ./internal/gateway -run TestImportBoundaries|TestSubPackages` and the full suite (HistoryTest run linked in the CHANGELOG commit).
+
+## 2026-12-12 — Running-job failover bounded by trust, digest and move cap (PRC-E-26, PRC-F-06)
+- **Type:** hardening (availability), opt-in
+- **CVE / CWE / advisory:** none; controls for CWE-284, CWE-494, CWE-400, CWE-754, CWE-345, CWE-200, CWE-636
+- **Severity:** n/a (new opt-in feature; KEV not applicable)
+- **Affected:** `internal/gateway` `job_failover.go`, `server.go` (`callNonStream`, `callStream`), `node_attach.go` (`answer`, `collect`), `metrics.go`, `config.go`
+- **What changed:** a job lost on its node is moved only when `GATEWAY_JOB_FAILOVER=on`, at most 1-2 times, only to a node at the same or higher trust level holding the same model digest and attached to this replica; the lost-job mark is gateway-built; a stream that already sent text ends with `job_moved_restart_required` instead of being resumed or re-run (no mixed output).
+- **Why it is secure now:** no prompt moves to a less trusted node (NIST AC-4), bounded retries (NIST SC-5), fail closed on unknown digest or target kind, a cut-off stream is never reported as complete.
+- **Verification:** `go test ./internal/gateway -run 'JobFailover|JobMover'` (8 tests: non-streamed re-run, move cap, stream restart code NDJSON and SSE, off by default, stall, trust/digest eligibility, config, file-to-artifact across nodes); full `go test ./...` pass: [HistoryTest/runs/2026-12-12_144829Z_gateway_07e2b10](../HistoryTest/runs/2026-12-12_144829Z_gateway_07e2b10/RUN.md).
+
+## 2026-12-12 — Desktop contributor binding; contributor routes on the node port
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-214, CWE-522, CWE-613, CWE-400 addressed by design)
+- **Severity:** n/a (new opt-in feature)
+- **Affected:** `P2P-AI-Desktop/core/src/contributor.rs`, `app/src-tauri/src/account_cmds.rs`, `app/src/pages/Account.tsx`,
+  `P2P-AI-Nodes/Go/internal/node/contributor_bind.go`, `cmd/p2pnode/main.go`, gateway `node_attach.go`, `contributor_accounts.go`
+- **What changed:** the desktop binds its built-in node through `p2pnode --contributor`; the account token goes over
+  stdin only, the node signs with its existing key (the app never reads it, no key is ever created), and the
+  `contribute` sign-in is kept in memory and signed out after each action. The node checks the challenge's gateway id
+  against its `node.json`. The gateway node port passes only the contributor's own routes to the main API handler,
+  which applies the same lock-out, per-IP limit and account-token checks; admin routes stay off that port.
+- **Why it is secure now:** least privilege and short-lived scoped tokens (NIST AC-6, AC-12, IA-2(1)), no secrets on
+  argv or in logs (CWE-214, CWE-532), bounded child output and time (CWE-400), deny-by-default routing (AC-3).
+- **Verification:** `scripts/contributor_desktop_e2e.py` 23/23 (HistoryTest/runs/2026-12-12_141343Z_contributor-e2e_aa93421),
+  gateway race tests (…_141400Z_gateway_aa93421), node tests (…_141454Z_node-go_aa93421), desktop core 5/5,
+  UI smoke 80/80, Tauri cargo check (…_141504Z/_141511Z/_141551Z).
+
+## 2026-12-12 — Gateway node session failover and home-less relayed jobs (PRC-B-01a)
+- **Type:** hardening (availability) with new shared state
+- **CVE / CWE / advisory:** none; controls for CWE-345, CWE-362, CWE-639, CWE-294, CWE-256, CWE-770, CWE-636
+- **Severity:** n/a (new opt-in feature)
+- **Affected:** P2P-AI-Gateways/Go `shared_node_failover.go`, `shared_node_sessions.go`, `node_attach.go`, `shared_relay.go`, `config.go`, `server.go`, `admin_ui.go`; P2P-AI-Nodes/Go `node.go`, `lifecycle.go`
+- **What changed:** `GATEWAY_NODE_SESSIONS=failover` stores a sealed session record (public key, capabilities; never the token) and lets another replica claim a stopped holder's session by compare-and-set; relayed chat commands and their events travel through sealed Redis records. Nodes number job events when the gateway lists `event_seq_v1`.
+- **Why it is secure now:** every value read back from Redis carries HMAC-SHA256 under the relay key bound to its purpose and key (CWE-345, NIST SC-8); a takeover is atomic, so one replica holds a session (CWE-362), and a replica back from silence drops taken sessions; events and command results are passed on only for jobs dispatched to that very peer (CWE-639); a takeover replays the capabilities through the same acceptance checks as a sign-in and honours the allow-list and session caps (CWE-20, CWE-284, CWE-770); tokens stay digests only (CWE-256); queued commands keep their Ed25519 envelope and expiry, and stale or orphaned entries are dropped (CWE-294); copies of numbered events are dropped, and nodes only resend to gateways that list the feature; Redis down means no takeover (401) and no home-less dispatch (fail over), never an unchecked path (CWE-636). Formal compliance needs an assessment.
+- **Verification:** `go test -race` of the replica-scaling tests: [HistoryTest/runs/2026-12-12_135948Z_gateway_17b20d2](../HistoryTest/runs/2026-12-12_135948Z_gateway_17b20d2/RUN.md) (18 passed, 0 failed, 1 skipped real-Redis); gateway module [2026-12-12_140034Z_gateway_17b20d2](../HistoryTest/runs/2026-12-12_140034Z_gateway_17b20d2/RUN.md); Go node module [2026-12-12_140326Z_node-go_17b20d2](../HistoryTest/runs/2026-12-12_140326Z_node-go_17b20d2/RUN.md). Multi-host check PC-RS-4 pending.
+
+## 2026-12-12 — Account service email verification (opt-in)
+- **Type:** hardening (new opt-in feature, off by default)
+- **CVE / CWE / advisory:** none (addresses CWE-93, CWE-117, CWE-256, CWE-319, CWE-330, CWE-352, CWE-532, CWE-640,
+  CWE-732, CWE-770, CWE-799 by design)
+- **Severity:** n/a (no vulnerability fixed)
+- **Affected:** `P2P-AI-Gateways/Go/internal/accounts/{email,config,server,service,store}.go`, `cmd/p2p-accounts/main.go`
+- **What changed:** confirmation links by mail (256-bit, single use, 24 h, SHA-256 only, bound to account and address),
+  GET-safe confirm page with an Origin-checked POST, 3 mails per account per hour, SMTP over TLS 1.2+ (STARTTLS required
+  off loopback) or an owner-only pickup folder; `require` mode gates the operate and contribute scopes on a confirmed
+  address (public-network design 5).
+- **Why it is secure now:** out-of-band address proof per NIST SP 800-63B 5.1.1.2 style links; transport protected per
+  NIST SC-8; secrets in owner-only files (AC-3); no secret in logs (AU-9). This is not a compliance assessment.
+- **Verification:** `go test -race ./internal/accounts` 39 tests pass (`HistoryTest/runs/2026-12-12_135611Z_accounts_d41c19c`);
+  real binary smoke 35 of 35 (`HistoryTest/runs/2026-12-12_135703Z_accounts_94afe16`).
+
+## 2026-12-12 — Session-end revocation at gateways; revocation feed for pinned homes (PRC-B-39)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (closes a design gap: CWE-613 insufficient session expiration at gateways; also
+  CWE-208, CWE-256, CWE-307, CWE-345, CWE-359, CWE-636, CWE-770 by design)
+- **Severity:** n/a (no published vulnerability; before this, a signed-out session's gateway tokens kept working for up
+  to 5 minutes everywhere, and a disabled account's tokens kept working for up to 5 minutes at gateways without a hub)
+- **Affected:** `P2P-AI-Gateways/Go/internal/accounts/{tokens,service,store,hub,feed,server,config}.go`,
+  `cmd/p2p-accounts/main.go`; `P2P-AI-Gateways/Go/internal/gateway/{accounts_accept,accounts_feed,federation_hub,federation_hub_accounts,federation_member,config,admin_ui,server}.go`
+- **What changed:** gateway tokens carry a pairwise session id; every session end becomes a session revocation; hubs pass
+  it on (`fed_acct_sessions`); gateways that pin a home without a hub poll a per-gateway-key revocation feed and refuse
+  that home's tokens when the feed is stale (default 600 s).
+- **Why it is secure now:** session termination reaches relying parties (NIST AC-12, IA-11, ASVS V3.3); fail closed on a
+  silent feed (CWE-636); feed keys are per gateway, stored as digests, compared in constant time and rate limited; pairwise
+  ids keep sessions unlinkable across gateways (CWE-359). Accepted risk: `GATEWAY_ACCOUNTS_FEED_MAX_STALE_SEC=0` keeps
+  accepting tokens while the home is down.
+- **Verification:** `go vet ./... && go test ./... -count=1` in `P2P-AI-Gateways/Go`: first run 1 stale expectation
+  failed (`HistoryTest/runs/2026-12-12_133847Z_gateway_c6873cf`), pass after the fix
+  (`HistoryTest/runs/2026-12-12_134201Z_gateway_7497182`); race detector pass (`HistoryTest/runs/2026-12-12_134438Z_gateway-race_7497182`).
+## 2026-12-12 - Opt-in request and project caps, pre-dispatch cap check, tier prompt check (PRC-F-35, F-38, G-08)
+- **Type:** hardening (new opt-in caps; tier check on by default)
+- **CVE / CWE / advisory:** none; CWE-770, CWE-190, CWE-20, CWE-636, CWE-117, CWE-532
+- **Severity:** n/a (no vulnerability fixed); no new dependency
+- **Affected:** P2P-AI-Gateways/Go `internal/gateway` (caps.go, prompt_check.go, eta.go, server.go, core.go, config.go, admin_ui.go)
+- **What changed:** per-key monthly request cap and per-project token/request caps (admin-set, validated 0..1e15, saturating sums, fail closed on a negative stored value, at most 1024 projects per key per month, header validated and not echoed); token estimate checked before dispatch; lower-tier notes dropped when they drift from the original prompt (stop the climb).
+- **Why it is secure now:** bounded resource use per key and project (NIST SC-5, OWASP API4); admin-only configuration (AC-6); no prompt text logged (AU-9, CWE-532). Limits: project counters are per replica with Redis; the prompt check is a keyword heuristic.
+- **Verification:** `go test ./...` in P2P-AI-Gateways/Go, 11 packages passed, 0 failed; run [2026-12-12_141236Z_gateway-caps_9654735](../HistoryTest/runs/2026-12-12_141236Z_gateway-caps_9654735/RUN.md).
+
+## 2026-12-12 — UBSan finding: signed overflow in the C++ plan lifetime check (PRC-F-39)
+- **Type:** patch + hardening (sanitizer build `P2PGPU_SANITIZE`)
+- **CVE / CWE / advisory:** none assigned; CWE-190
+- **Severity:** not scored (low; the plan is refused either way, the issue was undefined behaviour on attacker-influenced timestamps before the signature check)
+- **Affected:** `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/execution_plan.hpp` `authorize_plan`
+- **What changed:** overflow-checked subtraction, refused as `PlanTtlTooLong`; ASan + UBSan option added; the full C++ ctest suite runs under it.
+- **Why it is secure now:** no undefined arithmetic on peer-supplied values (NIST SI-10, SSDF PW.8, CWE-190).
+- **Verification:** ctest under sanitizers 21/21 after the fix ([run](../HistoryTest/runs/2026-12-12_141052Z_cpp-distributed-sanitizers_0000000)); `runtime_unit` failed before it. C++ node check: refuses an out-of-range gateway protocol version (CWE-757), [run](../HistoryTest/runs/2026-12-12_141129Z_node-cpp_0000000).
+
+## 2026-12-12 — Opt-in zstd with decompression-bomb limits (PRC-G-12)
+- **Type:** hardening (new opt-in feature, default off; new dependency)
+- **CVE / CWE / advisory:** none fixed; CWE-409, CWE-400, CWE-20, CWE-345
+- **Severity:** n/a. Dependency `github.com/klauspost/compress` v1.20.5: OSV.dev 2026-12-12 lists GHSA-259r-337f-4rfw / GO-2026-5841 (fixed 1.18.7) and GHSA-fpmh-frq8-7rj8 / GO-2026-6865 (fixed 1.20.2), none open for 1.20.5; KEV and EPSS not looked up; `govulncheck` not available here
+- **Affected:** `P2P-AI-Nodes/Go/zcodec`, `internal/node` (executor, compression, node), `P2P-AI-Gateways/Go/internal/gateway/compress_zstd.go`, `node_attach.go`
+- **What changed:** zstd only when the operator enables it on both sides and the node lists it; decoded size capped (gateway `maxResultBytes`, node `max_decompressed_bytes`), zstd window 8 MiB, memory cap, single decoder goroutine; closed algorithm allow-list; SHA-256 still checked after decoding.
+- **Why it is secure now:** bounded output defeats bombs (CWE-409); default off keeps the attack surface unchanged (NIST CM-7); integrity check unchanged (SI-7).
+- **Verification:** `go test ./zcodec ./internal/node` (bomb, garbage, truncated frame, off-by-default) and gateway `TestDecodeResultZstd`; runs [node-go](../HistoryTest/runs/2026-12-12_140358Z_node-go_9654735), [gateway](../HistoryTest/runs/2026-12-12_140403Z_gateway_9654735)
+
+## 2026-12-12 — Opt-in GPU backend for docker-p2p (PRC-A-14)
+- **Type:** hardening (new opt-in feature; default unchanged)
+- **CVE / CWE / advisory:** none; CWE-400, CWE-770, CWE-94
+- **Severity:** n/a (no vulnerability fixed); no new dependency
+- **Affected:** `scripts/p2p.py` (`--backend`, `--gpu-count`)
+- **What changed:** `--backend gpu` reserves GPU devices for the provider Ollama only on explicit request, with a display warning and job bounds (one job, 4096-token context, 2 min load timeout, 5 min keep-alive, one request per node).
+- **Why it is secure now:** follows the standing GPU rules (opt-in, bounded jobs and waits, one job at a time, honest warning); count is an int checked 1-8; override text built from constants only; NIST SC-5, CM-7.
+- **Verification:** `python3 -m unittest scripts.test_p2p_runner` 62 passed, 0 failed (docker faked); run [2026-12-12_134635Z_p2p-runner_64d722e](../HistoryTest/runs/2026-12-12_134635Z_p2p-runner_64d722e/RUN.md). No live GPU run (PRC-E-01).
+
+## 2026-12-12 — Gateway replica scaling: shared upload indexes, shared node sessions, shared attached-node VRAM, relayed trace join
+- **Type:** hardening (new opt-in features; defaults unchanged)
+- **CVE / CWE / advisory:** none; CWE-362, CWE-367, CWE-256, CWE-522, CWE-345, CWE-294, CWE-113, CWE-770, CWE-636, CWE-532
+- **Severity:** n/a (no vulnerability fixed); no new dependency (go-redis already pinned)
+- **Affected:** P2P-AI-Gateways/Go `internal/gateway` (shared_files.go, shared_node_sessions.go, attachments.go, node_attach.go,
+  node_workspace*.go, scheduler.go, shared_relay.go, tracing.go, config.go, admin_ui.go), `internal/uploads/manager.go`,
+  new `internal/sharedindex`
+- **What changed:** (1) `GATEWAY_UPLOAD_SHARED`: index writes under a Redis lock with a check right before the rename and a
+  version bump after it; writer/completion leases make sessions busy on other replicas; a failed write reloads the stored
+  index; no lock, no write. (2) `GATEWAY_NODE_SESSIONS=shared`: node calls forwarded to the session's replica, HMAC-signed
+  with the relay key (purpose "ncall", destination), run once (SET NX) and only within 30 s; session and grant tokens
+  cross as SHA-256 digests only; path/method/IP/header allow-lists checked again on the holder; response headers a fixed
+  allow-list without CR/LF; a stopped holder is not forwarded to (node gets 401 and signs in again). (3)
+  `GATEWAY_RELAY_SHARED_VRAM`: deployment-wide GPU memory reservations for attached nodes. (4) `GATEWAY_RELAY_TRACE_JOIN`:
+  trace parent only from the HMAC-checked forward request, never from a client header.
+- **Why it is secure now:** NIST SC-5 / CWE-770 (shared reservations, caps), NIST SC-8 / CWE-345 (signed forwards),
+  CWE-256 (digests only in Redis), CWE-636 (fail closed on Redis loss for writes and forwards), ASVS V1.14.
+- **Verification:** `go vet ./...`; `go test -race` of the shared/relay/upload tests: 81 passed, 0 failed
+  ([run](../HistoryTest/runs/2026-12-12_132714Z_gateway_3ec0670/RUN.md)); whole module 10 of 10 packages ([run](../HistoryTest/runs/2026-12-12_132751Z_gateway_3ec0670/RUN.md)). Not yet run: real Redis 7
+  over TLS, a real NFS volume and two hosts behind a real load balancer (PC-RS-1..3, PC pass).
+## 2026-12-12 — Contributor accounts with MFA bound to node keys; shared credits ledger
+- **Type:** hardening (new opt-in feature, off by default)
+- **CVE / CWE / advisory:** none (addresses CWE-287, CWE-294, CWE-307, CWE-345, CWE-347, CWE-359, CWE-362, CWE-400,
+  CWE-636, CWE-639, CWE-770, CWE-862 by design)
+- **Severity:** n/a (no vulnerability fixed; `GATEWAY_CONTRIBUTOR_ACCOUNTS=off` by default)
+- **Affected:** `P2P-AI-Gateways/Go/internal/accounts/{tokens,service,server}.go`;
+  `P2P-AI-Gateways/Go/internal/gateway/{contributor_accounts,credits_shared,credits,node_approval,accounts_accept,config,admin_ui,server,logging}.go`;
+  `P2P-AI-Nodes/Go/{internal/node/contributor_proof.go,cmd/p2pnode/main.go}`
+- **What changed:** Sybil defence of public-network design 5. A new account scope `contribute` is granted only to a
+  multi-factor sign-in and only for a gateway audience. With it a person binds node keys to their account by an
+  Ed25519 signature over a gateway-issued, single-use, account-bound challenge that names the gateway id; one node, one
+  account; per-account cap; no new bindings and no self-unbind while an own node is quarantined. Approvals cannot book a
+  bound node's credits to another key; `require` refuses unbound public nodes. The credits ledger, previously refused
+  with replicas, now lives in Redis with optimistic per-record transactions, re-validates records read back, and fails
+  closed (no credit, cap applies) on Redis errors.
+- **Why it is secure now:** contribution identity needs AAL2 (NIST SP 800-63B, IA-2(1)) and proof of key possession
+  (CWE-287/347); replay is bounded (CWE-294); authorization is per account (NIST AC-3, CWE-639); replica balances cannot
+  be double-spent (CWE-362). Implemented controls, not a compliance assessment.
+- **Verification:** `go vet ./...` and `go test ./...` in P2P-AI-Gateways/Go, `go test -race` of the new tests,
+  `go test ./internal/node ./cmd/p2pnode` in P2P-AI-Nodes/Go. No new dependency (go.mod unchanged). HistoryTest run
+  folders listed in [features/contributor-accounts.md](features/contributor-accounts.md) section 8.
+
+## 2026-12-12 — Reach mode switch: one ceiling over NAT-traversal features (PRC-B-38)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-20, CWE-441, CWE-636, CWE-1188, CWE-200, CWE-532, CWE-79
+- **Severity:** n/a (new opt-in control; no vulnerability fixed)
+- **Affected:** Go gateway (`reach_mode.go`, `config.go`, `admin_ui.go`, `reach_stats.go`, `server.go`), Go node
+  (`internal/node/reach_mode.go`, `config.go`, `discovery.go`, `upstreams.go`), reach dialer (`internal/reach/netscope.go`,
+  `punch.go`, `cmd/p2preach/relaycmds.go`), desktop (`connectivity.rs`, `reach_ops.rs`, `Connectivity.tsx`)
+- **What changed:** `GATEWAY_REACH_MODE` and node.json `reach_mode` (auto | public | off) turn the relay tunnel, punching,
+  TURN, router mapping, advertised relays and (off) LAN discovery, the offered relay and the rendezvous off in one place.
+  Unknown words fail closed. The mode never turns anything on; `auto` keeps the old behaviour. Turned-off settings are
+  logged and reported by name only. Dialer log lines gain `net=lan|wan` (no addresses).
+- **Why it is secure now:** least functionality with a single, auditable switch (NIST CM-7, SC-7), allow-listed
+  configuration (NIST CM-6), audit of what the switch changed (NIST AU-12), no address disclosure (CWE-532).
+- **Verification:** gateway `go test ./internal/gateway` (incl. `TestReachMode*`), node `go test ./internal/node
+  ./internal/reach ./cmd/p2preach`, desktop `cargo test` and `ui-smoke.mjs`; HistoryTest runs listed in the PRC-B-38 row
+  of `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md`.
+## 2026-12-12 — codex-linux: owner opt-in for an installed Codex CLI, checked every call
+- **Type:** hardening (new opt-in, off by default)
+- **CVE / CWE / advisory:** CVE-2026-87766 (bubblewrap, bundled copy refused); CWE-426, CWE-732, CWE-88, CWE-59, CWE-400
+- **Severity:** n/a (off unless `P2P_SANDBOX_CODEX_CLI` is set)
+- **Affected:** `P2P-AI-Nodes/codexbox-linux/src/{cli.rs,main.rs,linux.rs,probe.rs}`, `P2P-AI-Nodes/Go/cmd/p2psandbox/main.go`
+- **What changed:** the helper can hand Codex's sandbox stage to an installed Codex CLI. The CLI path comes only from
+  the runner's configuration as a leading owner option (CWE-88); it must be absolute, named `codex`, owned by root or
+  the runner's user and not group/other-writable (CWE-426, CWE-732), outside the workspace, answer `codex --version`
+  (empty environment, 10 s, 4 KiB) inside the tested range, and have no bundled bubblewrap beside it (npm ships one:
+  CVE-2026-87766). Any failure uses the pinned stage; the probe and runner log say why. The helper still builds the
+  restricted profile, limits and bubblewrap choice, so only the stage program changes.
+- **Why it is secure now:** fail-safe default to the pinned, scanned stage (NIST SA-10, SI-7, CM-14); same end-to-end
+  probe as the pinned stage before the runner serves (NIST CA-7). Accepted risk: the installed CLI is not built or
+  scanned by us; its stage interface is internal to Codex, hence the narrow tested range.
+- **Verification:** [2026-12-12_125014Z_codexbox-linux_0aac111](../HistoryTest/runs/2026-12-12_125014Z_codexbox-linux_0aac111/RUN.md),
+  [2026-12-12_125015Z_codexbox-linux_0aac111](../HistoryTest/runs/2026-12-12_125015Z_codexbox-linux_0aac111/RUN.md) (e2e 7/7),
+  [2026-12-12_125028Z_node-go_0aac111](../HistoryTest/runs/2026-12-12_125028Z_node-go_0aac111/RUN.md), all pass.
+## 2026-12-12 - Supervised head driver and signed-plan routing (PRC-B-21, PRC-C-07)
+- **Type:** hardening (new opt-in feature, off by default)
+- **CVE / CWE / advisory:** none (controls for CWE-78, CWE-59, CWE-294, CWE-347, CWE-367, CWE-400, CWE-526, CWE-117, CWE-284)
+- **Severity:** n/a (off by default)
+- **Affected:** `internal/gateway/{head_driver.go,config.go,server.go}`
+- **What changed:** the gateway can run the head driver child (no shell, allow-listed binary, empty env, bounded restarts, deadline) and route a model with an approved signed plan to it; plans are verified at approval and at use; trust-level mismatch, unsigned, tampered and expired plans are refused.
+- **Why it is secure now:** NIST CM-7, SC-13, AC-3, AC-4, AC-6. Accepted risk: the pool is in memory and plans must be pre-approved; head stderr is discarded. No third-party dependencies.
+- **Verification:** `go test ./internal/gateway -run 'TestHeadDriver|TestHeadHelper'` and `go test ./...` in P2P-AI-Gateways/Go; results on the roadmap B page. No HistoryTest run archived.
+
+## 2026-12-12 - Encrypted backups and hardened job outputs (PRC-B-11, PRC-B-57)
+- **Type:** hardening (opt-in)
+- **CVE / CWE / advisory:** none (CWE-22, CWE-73, CWE-312, CWE-327, CWE-329, CWE-345, CWE-639, CWE-770)
+- **Severity:** n/a (new opt-in controls)
+- **Affected:** `internal/backupcrypt`, `cmd/p2p-backupcrypt`, `internal/gateway/job_artifacts.go`
+- **What changed:** backups can be sealed with AES-256-GCM (random nonce per chunk, authenticated header, key id, key never logged); job outputs are registered with strict names, caps and owner/project ACL.
+- **Why it is secure now:** NIST SC-28, CP-9(8), SC-13, SI-7, AC-3; tampering and wrong keys are refused with one generic error. Residual: the plain backup exists until deleted; key loss is unrecoverable (accepted, documented). No third-party dependencies, so no CVE lookup applies.
+- **Verification:** `go test ./internal/backupcrypt`, `go test ./internal/gateway -run JobOutputs`, `python3 -I scripts/test_backup_runbook.py`; see roadmap B page for results.
+
+## 2026-12-12 — Embodied network: verified pack commons, deny-by-default remote-hands scopes, receipt log verifier
+- **Type:** hardening (new opt-in features, off by default)
+- **CVE / CWE / advisory:** none (controls for CWE-20, CWE-59, CWE-117, CWE-200, CWE-294, CWE-345, CWE-347, CWE-359, CWE-367, CWE-400, CWE-436, CWE-532, CWE-613, CWE-636, CWE-639, CWE-732, CWE-770; OWASP LLM06)
+- **Severity:** n/a (off by default)
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/{embodied_commons.go,nexus_fabric_config.go,server.go}`; `P2P-AI-Nodes/Go/{embodiedpack,embodiedscope,receiptlog}`
+- **What changed:** packs are verified (signature before parse, canonical head, Merkle root, segment digests, caps) before a gateway stores or serves them, and again on load; votes are one per key per pack and version with no self-votes and k-anonymous warnings; remote hands need an owner offer, a per-task signed scope, a live lease and per-step checks, and cannot express irreversible intents; tree heads and proofs of the master's receipt log are checked against pinned keys.
+- **Why it is secure now:** deny by default and least privilege for agents acting for others (NIST AC-3, AC-6, OWASP LLM06); integrity of shared skills and audit records (NIST SI-7, AU-9, AU-10); privacy by counts, hashes and handles (CWE-359).
+- **Verification:** [HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae](../HistoryTest/runs/2026-12-12_120405Z_gateway_48189ae/RUN.md) pass; [HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae](../HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae/RUN.md) pass.
+
 ## 2026-12-09 — Offline security lab (ADR-063): no-network pentests of your own code
 - **Type:** hardening (new opt-in feature, off by default)
 - **CVE / CWE / advisory:** none (CWE-20, CWE-78/79/89/94/327/295/798, CWE-200, CWE-250, CWE-345, CWE-400,

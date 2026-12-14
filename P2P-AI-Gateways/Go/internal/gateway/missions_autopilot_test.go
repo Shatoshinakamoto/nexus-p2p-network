@@ -795,3 +795,27 @@ func TestAutopilotPace(t *testing.T) {
 		t.Fatalf("missionTick %v is coarser than the 2 s pace", missionTick)
 	}
 }
+
+// PRC-B-60: the stored scorecard score picks the assist model (allow-list only, key access, above the mission model).
+func TestPickAssistByScore(t *testing.T) {
+	yes := func(string) bool { return true }
+	allow := []string{"cloud-a", "cloud-b", "cloud-c"}
+	scores := map[string]float64{"local": 40, "cloud-a": 55, "cloud-b": 90, "not-listed": 99}
+	if got := pickAssistByScore(allow, scores, yes, "local"); got != "cloud-b" {
+		t.Fatalf("best score: %q", got)
+	}
+	// SECURITY: a model the key may not use, or one off the allow-list, is never picked.
+	if got := pickAssistByScore(allow, scores, func(n string) bool { return n != "cloud-b" }, "local"); got != "cloud-a" {
+		t.Fatalf("key access: %q", got)
+	}
+	// Not above the mission model's own score: no assist.
+	if got := pickAssistByScore(allow, scores, yes, "cloud-b"); got != "" {
+		t.Fatalf("no better model: %q", got)
+	}
+	if got := pickAssistByScore(allow, nil, yes, "local"); got != "" {
+		t.Fatalf("no scores: %q", got)
+	}
+	if got := pickAssistByScore(nil, scores, yes, "local"); got != "" {
+		t.Fatalf("empty allow-list: %q", got)
+	}
+}

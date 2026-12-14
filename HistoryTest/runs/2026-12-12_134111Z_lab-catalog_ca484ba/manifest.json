@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2a0adcebaabd55b855b901883af73bfd096b09c97d78506513a94b21cd8b123c",
+   "size": 2068
+  },
+  "command.txt": {
+   "sha256": "c9a305a99a58e2bef27bdf83ebe374ffddd89e532b41fbfddf7684780878bdc2",
+   "size": 221
+  },
+  "environment.md": {
+   "sha256": "fdb5245e7c24b29cccd3b1e3776dc2afd6aac4a7f2a680b8a010767073524008",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "11c125d190d50f38928a480e9828b7f77d3afa1a25f324eff721b7868d4d20b6",
+   "size": 2275
+  },
+  "results/summary.txt": {
+   "sha256": "d870489b70012dc22bb61d3bc28b719199d7b9f60b613bc2c13b714187e5cc13",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "84cbb3cbad297c97cdad43cf0c47732c6664485c114c48620467b3c3577d5d5b",
+  "run_id": "2026-12-12_120717Z_embodied-interop_48189ae"
+ },
+ "run": {
+  "area": "lab-catalog",
+  "branch_or_pr": "claude/project-thread-iq0mie",
+  "collected_utc": "",
+  "commit": "ca484ba93f8c28b0456f7cb4b09e0e5b117f3eb3",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:41:11Z",
+  "dirty": false,
+  "duration_s": 28.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_134111Z_lab-catalog_ca484ba",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 21,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread (B1)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "internal/lab unit tests with the toolbox's real tools on PATH",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

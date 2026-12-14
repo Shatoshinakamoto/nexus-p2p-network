@@ -1,0 +1,11 @@
+id: 2026-12-12_151848Z_gateway_c701fbb
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 14
+failed: 0
+skipped: 6
+count_unit: packages
+exit_code: 0
+duration_s: 0.9
+commit: c701fbb839008e07ee81685fafa076ee569500f4
+machine: cloud

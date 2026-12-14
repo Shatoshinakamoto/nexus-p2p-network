@@ -1,0 +1,1 @@
+python scripts\local_ci.py once (all checks)

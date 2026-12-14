@@ -1,0 +1,154 @@
+2026/12/12 19:21:25 stand-in broker ready, model qwen2.5-coder:7b
+
+== id: uid=0(root) gid=0(root) groups=0(root); no_new_privs/caps:
+CapEff:	00000000000001eb
+CapBnd:	00000000000001eb
+NoNewPrivs:	1
+== uid_map:
+         0       1000          1
+         1     100000    1000000
+== DIAGNOSTIC: /work/artex-pg set to 0700 before p2plab
+2026/12/12 19:21:29 p2plab-artex: inference bridge on 127.0.0.1:37905 (mode static)
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C.UTF-8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+fixing permissions on existing directory /work/pgdata ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /work/pgdata -l logfile start
+
+waiting for server to start....2026-12-12 19:21:30.536 UTC [36] LOG:  starting PostgreSQL 15.19 (Debian 15.19-0+deb12u1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+2026-12-12 19:21:30.537 UTC [36] LOG:  listening on Unix socket "/work/artex-pg/.s.PGSQL.5432"
+2026-12-12 19:21:30.540 UTC [39] LOG:  database system was shut down at 2026-12-12 19:21:30 UTC
+2026-12-12 19:21:30.548 UTC [36] LOG:  database system is ready to accept connections
+ done
+server started
+2026/12/12 19:21:30 [artex] 2026/12/12 19:21:30 INFO [config] snapshot {"version":"dev","config_file":"/config.json","config_file_found":false,"pg_dsn":"postgres://%2A%2A%2A%2A@/artex?host=/work/artex-pg\u0026sslmode=disable","pg_dsn_source":"environment variable ARTEX_PG_DSN","data_dir":"/work/artex-data","skill_dir":"/work/artex-state/skills","key_dir":"/work/artex-state/keys","addr":"127.0.0.1:8787","proxy":"","noise_profile":"off","untrusted_boundary":true,"trusted_proxies":[]}
+2026/12/12 19:21:30 [artex] 2026/12/12 19:21:30 [exec] permission migration cache unavailable: data directory is not root-owned and write-protected; using full walk
+2026/12/12 19:21:30 [artex] 2026/12/12 19:21:30 [exec] agent processes run as uid 10001 gid 10001; the run directories under /work/artex-data/tasks are shared with that group
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [isolation] self-test passed: agent processes and file tools run as the executor and cannot reach the server's secrets
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [pg] database config source: environment variable ARTEX_PG_DSN
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 INFO [secrets] new secret key written path=/work/artex-state/keys/secret.key
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 INFO [secrets] at-rest encryption ready backfilled_plaintext_values=1
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 INFO [egress] noise profile active profile=off
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 INFO [enrich] DNS enrichment resolvers resolvers=udp:1.1.1.1:53,udp:1.0.0.1:53
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [mcp] browser MCP capture proxy configuration removed
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [security] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [security] !! SECURITY POSTURE WARNING
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [security] !! EGRESS ENFORCEMENT IS OFF (EGRESS_MODE=unset/off): outbound connections from agent commands are not restricted by egress-guard. Enable docker-compose.egress.yml with EGRESS_MODE=enforce and populate egress-guard/lists/scope-domains.txt.
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [security] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [sandbox] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [sandbox] !! WARNING: SANDBOX IS OFF (ARTEX_SANDBOX=off) — EXPLICIT DEGRADED MODE.
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [sandbox] !! Agent commands will execute locally on the panel container instead of
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [sandbox] !! isolated per-task artex-worker containers. Do not use with untrusted targets.
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [sandbox] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [auth] new JWT key written to /work/artex-state/keys/jwt.key
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [auth] no admin password is set. The setup token for the /setup page was printed on the server console (stderr); it is not kept in this log
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [tools] refreshed orchestration/platform tool schemas to code defaults (one-time)
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [reporter] seeded the 'report writer' agent + finding trigger
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [facts] record_fact now publishes the current contract texts (one-time)
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [engine] LLM configured from env: openai / p2p-lab-broker
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 INFO ARTEX backend listening version=dev addr=127.0.0.1:8787 data=/work/artex-data workers=3
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [task] created task #1 description="offline lab (static) — smoke" goal="Review the source of the user's own project (smoke) for security weaknesses. The project's source is on disk at /work/target; read it there with your file tools. You have no network. Do not attempt to reach any host. Record findings with evidence and stop."
+2026/12/12 19:21:31 [artex] 2026/12/12 19:21:31 [seed] task 1: could not parse a target host/IP from "offline lab (static) — smoke Review the source of the user's own project (smoke) for security weaknesses. The project's source is on disk at /work/target; read it there with your file tools. You have no network. Do not attempt to reach any host. Record findings with evidence and stop."; no site created (configure scope manually)
+2026/12/12 19:21:42 [artex] 2026/12/12 19:21:42 [goals] task 1: goal decomposer produced no structured set_goals tool call; retrying once with stricter instruction
+2026/12/12 19:21:42 [artex] 2026/12/12 19:21:42 [goals] task 1 goal decomposition failed: goal decomposition did not produce a structured set_goals tool call after retry (model returned plain text instead of a structured tool call)
+p2plab-artex: 0 findings; report in /work/out
+== p2plab exit code 0
+/work:
+total 0
+drwxr-xr-x.  8 root     root     160 Dec 12 19:21 .
+drwxr-xr-x.  1 root     root      17 Dec 12 19:21 ..
+drwxrwxr-x.  8 root     root     160 Dec 12 19:21 artex-data
+drwx------.  2 postgres postgres  80 Dec 12 19:21 artex-pg
+drwxrwxr-x.  4 root     root      80 Dec 12 19:21 artex-state
+drwx------.  2 root     root     100 Dec 12 19:21 out
+drwx------. 19 postgres postgres 520 Dec 12 19:21 pgdata
+drwxr-xr-x.  2 root     root      60 Dec 12 19:21 target
+
+/work/out:
+total 12
+drwx------. 2 root root 100 Dec 12 19:21 .
+drwxr-xr-x. 8 root root 160 Dec 12 19:21 ..
+-rw-------. 1 root root 182 Dec 12 19:21 findings.json
+-rw-------. 1 root root 326 Dec 12 19:21 findings.sarif
+-rw-------. 1 root root 421 Dec 12 19:21 report.md
+== /work/out/findings.json
+{
+  "engine": "artex (static)",
+  "target": "smoke",
+  "files_scanned": 0,
+  "tools": [
+    "artex"
+  ],
+  "findings": null,
+  "model_note": "ARTEX task ended with status: failed."
+}
+== /work/out/findings.sarif
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/Shatoshinakamoto/P2P-AI",
+          "name": "p2p-ai-offline-lab",
+          "rules": []
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}
+== /work/out/report.md
+# Offline security lab report
+
+- Engine: `artex (static)`
+- Target: `smoke`
+- Files scanned: 0
+- Tools: p2plab, artex
+
+**0 findings** — 0 error, 0 warning, 0 note.
+
+> This lab ran with no network access; the target was analysed in an isolated sandbox. Findings are
+> against your own code only. Verify each before acting.
+
+## Model triage
+
+ARTEX task ended with status: failed.
+
+No findings from the configured checks.
+
+== broker log
+2026/12/12 19:21:25 stand-in broker ready, model qwen2.5-coder:7b
+2026/12/12 19:21:31 tool instruction: 4689 bytes, 3 tools: set_goals,set_constraints,add_task_scope
+2026/12/12 19:21:31 request: 4 messages, 9660 bytes, max_tokens 2048
+2026/12/12 19:21:40 model answer: "```json\n{\"tool\": \"set_constraints\", \"arguments\": {\"constraints\": [{\"text\": \"no network access\", \"type\": \"deny\"}, {\"text\": \"only test the current target\", \"type\": \"allow\"}]}}\n```"
+2026/12/12 19:21:40 answered: 4 messages, 177 answer bytes, 9043 ms
+2026/12/12 19:21:40 tool instruction: 4689 bytes, 3 tools: set_goals,set_constraints,add_task_scope
+2026/12/12 19:21:40 tool result came back: "[result of tool call_a69654468a4c3ff9]\n{\"ids\":[1,2]}"
+2026/12/12 19:21:40 request: 6 messages, 9862 bytes, max_tokens 2048
+2026/12/12 19:21:42 model answer: "Task goal: Review the source of the user's own project (smoke) for security weaknesses. The project's source is on disk at /work/target; read it there with your file tools. You have no network. Do not attempt to reach any host. Record findings with evidence and stop.\n\nGoals:\n1. Review the source cod"
+2026/12/12 19:21:42 answered: 6 messages, 541 answer bytes, 1123 ms
+2026/12/12 19:21:42 tool instruction: 4689 bytes, 3 tools: set_goals,set_constraints,add_task_scope
+2026/12/12 19:21:42 request: 8 messages, 10584 bytes, max_tokens 2048
+2026/12/12 19:21:42 model answer: "[called tool set_goals with {\"goals\":[\"Review the source code located at /work/target for security weaknesses.\",\"Record all findings with evidence.\"]}]"
+2026/12/12 19:21:42 answered: 8 messages, 151 answer bytes, 341 ms
+

@@ -1,0 +1,11 @@
+id: 2026-12-12_134939Z_deploy_9fc1930
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 48
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 10.4
+commit: 9fc1930f17f9ba034bc4fa2fce729c89fa3c823e
+machine: cloud

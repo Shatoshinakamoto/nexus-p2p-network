@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4b99f865dd51cd6e9214a9e29c1a0d8b8092a443f17b19a92c947d3543eb1c92",
+   "size": 1418
+  },
+  "command.txt": {
+   "sha256": "de1f4ea60c949d220fa9147aec1714960e5bcdcb55ff621f8b2667ccbb59e28b",
+   "size": 142
+  },
+  "environment.md": {
+   "sha256": "abaf84125724f5b23239bbf806050ca74bea2960da365b6f4d06b5fe787ac6e6",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "406d11e4a77562839f750e192560ed8ac4c9350a12415d56381c65b81a0ef545",
+   "size": 213
+  },
+  "results/summary.txt": {
+   "sha256": "223f5005039d648476f88f5e3398dd24e9a31e35dd6b3fe1f118909a0f662aec",
+   "size": 219
+  }
+ },
+ "previous": {
+  "manifest_sha256": "11de4dc834741e1ab9b67159f87a606aa2860066d68d4ad8227f0c00c3547cdd",
+  "run_id": "2026-12-12_125515Z_node-ts_bb5f4e8"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c7c4fd17",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:07:31Z",
+  "dirty": false,
+  "duration_s": 59.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_130731Z_node-go_c7c4fd1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go node, reach dialer and p2preach suites with reach_mode and net=lan|wan (PRC-B-38)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -157,6 +157,33 @@ which never compiled and was removed; see [MASTER-TODO.md](MASTER-TODO.md) secti
 | Control proto | `protocol/control/proto/p2p/v1/control.proto` | Control-plane schema; compiles and passes `buf lint` and `buf breaking` ([proto-lint](commands/proto-lint.md)) |
 | Web app | `P2P-AI-Web/TypeScript/` | User-facing website and admin pages |
 
+### Gateway package seams (ADR-051 R-3, in progress 2026-12-12)
+
+The gateway is one Go package (`internal/gateway`, 255 non-test files). R-3 splits it along trust lines. It is done
+one leaf package per commit, with forwarding aliases left behind so other work keeps compiling.
+
+| Package | Status | Holds | Allowed imports |
+|---|---|---|---|
+| `internal/sched` | built | until-solved-index ladder maths (`ladder_index.go`) | standard library only |
+| `internal/federation` | built (leaf slice) | nested-hub limits, `hub_path` check, request chain, id pattern (`nested.go`) | standard library only |
+| `internal/master` | built (leaf slice) | signed opt-in, released-profile verifier, master origin constants (`owner.go`) | standard library only |
+| `internal/registry` | built (leaf slice, PRC-F-28a1) | model catalog and digest pinning (`catalog.go`), UMD block (`umd.go`), recommender (`recommend.go`); `Registry`/`Node` still in gateway (PRC-F-28a) | standard library and the leaf `licence` only |
+| `internal/attach` | not built (PRC-F-28b) | `node_attach`, heartbeats, streams | `registry`, `sched` |
+| `internal/api` | built (leaf slice, PRC-F-28c1) | token bucket, keyed rate limiter, auth-failure lockout, bounded-map helpers (`ratelimit.go`); endpoints and auth still in gateway (PRC-F-28c) | standard library only |
+| `internal/agent` | built (leaf slice, PRC-F-28d1) | `WorkspaceTool`, tool-argument cleaning/checking, repair format, text tool-call reader, environment note, examples; run loop and missions still in gateway (PRC-F-28d) | standard library only |
+
+**Trust-line rule** (checked by `TestImportBoundaries` in `internal/gateway/import_boundary_test.go`, which parses the
+imports of every sub-package): `sched` and `registry` import nothing of the gateway; `api` and `attach` never import
+`master` or `federation` (nor `agent`); `federation` never imports `api`, `attach`, `agent` or
+`master`; no sub-package imports package `gateway` (that would be a cycle). The public binary therefore cannot reach
+master-only code by construction (NIST AC-6, SC-3; CWE-1057).
+
+**Why the rest is blocked.** A decl-level analysis (2026-12-12) shows that 250 of 255 files reference `Server`,
+`Registry`, `Node` or `Config` (all in `core.go` / `server.go`). Only code that does not touch them can move first:
+that is what the three packages above hold. The next step is to move `Node`, `Registry` and `Config` into `registry`
+(exporting their unexported fields behind accessors, R-1 already removed the outside lock sites), after which `attach`,
+`api` and `agent` can move without a cycle. Remaining cost is the field renames across the package, not new logic.
+
 ### Key Design Decisions
 
 The full list is in [DECISIONS.md](DECISIONS.md) (one copy for the whole repository since 2026-11-08).

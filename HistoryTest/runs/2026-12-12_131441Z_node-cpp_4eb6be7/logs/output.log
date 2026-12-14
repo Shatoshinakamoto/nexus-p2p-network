@@ -1,0 +1,4 @@
+[ OK ] logjson_fields_and_timestamp
+[ OK ] logjson_injection_is_one_line
+[ OK ] logjson_wanted_allow_list
+tests: 3 pass: 3 fail: 0

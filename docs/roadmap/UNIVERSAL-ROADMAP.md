@@ -36,6 +36,15 @@ is left out on purpose, because it repeats every page.
 | [production-readiness.md](../production-readiness.md) | Release | Release checklist |
 | [release-variants.md](../release-variants.md) | Release | Release packages and their status |
 | [OWNER-GOALS-2026-12-05.md](OWNER-GOALS-2026-12-05.md) | Owner goals 2026-12-05 | One row per goal of the 2026-12-05 request |
+| [PARTIAL-ROW-CLOSURE-2026-12-12-A.md](PARTIAL-ROW-CLOSURE-2026-12-12-A.md) | Partial-row closure | Residual items (PRC-A-nn) split out when partial rows were closed 2026-12-12 |
+| [PARTIAL-ROW-CLOSURE-2026-12-12-B.md](PARTIAL-ROW-CLOSURE-2026-12-12-B.md) | Partial-row closure | Residual items (PRC-B-nn) split out when partial rows were closed 2026-12-12 |
+| [PARTIAL-ROW-CLOSURE-2026-12-12-C.md](PARTIAL-ROW-CLOSURE-2026-12-12-C.md) | Partial-row closure | Residual items (PRC-C-nn) split out when partial rows were closed 2026-12-12 |
+| [PARTIAL-ROW-CLOSURE-2026-12-12-D.md](PARTIAL-ROW-CLOSURE-2026-12-12-D.md) | Partial-row closure | Residual items (PRC-D-nn) split out when partial rows were closed 2026-12-12 |
+| [PARTIAL-ROW-CLOSURE-2026-12-12-E.md](PARTIAL-ROW-CLOSURE-2026-12-12-E.md) | Partial-row closure | Residual items (PRC-E-nn) from the second closure pass 2026-12-12 |
+| [PARTIAL-ROW-CLOSURE-2026-12-12-F.md](PARTIAL-ROW-CLOSURE-2026-12-12-F.md) | Partial-row closure | Residual items (PRC-F-nn) from the second closure pass 2026-12-12 |
+| [PARTIAL-ROW-CLOSURE-2026-12-12-G.md](PARTIAL-ROW-CLOSURE-2026-12-12-G.md) | Partial-row closure | Residual items (PRC-G-nn) from the second closure pass 2026-12-12 |
+| [PARTIAL-ROW-CLOSURE-2026-12-12-H.md](PARTIAL-ROW-CLOSURE-2026-12-12-H.md) | Partial-row closure | Residual items (PRC-H-nn) from the third closure pass 2026-12-12 |
+| [EMBODIED-NETWORK-PLAN.md](EMBODIED-NETWORK-PLAN.md) | Embodied network | EMB-40..47 and ENW-1..16: commons, remote hands, receipt log, decentralised embodied agents |
 | [brainstorm/Brainstormed.md](../brainstorm/Brainstormed.md) | Brainstorm and experiments | D1-D31 ideas and the experiment queue |
 | [brainstorm/01-runtime-math-and-throughput.md](../brainstorm/01-runtime-math-and-throughput.md) | Brainstorm and experiments | Runtime maths and throughput |
 | [brainstorm/04-nexus-integration-and-engine-routing.md](../brainstorm/04-nexus-integration-and-engine-routing.md) | Brainstorm and experiments | NEXUS lanes and engine routing |

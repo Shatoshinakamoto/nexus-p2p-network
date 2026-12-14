@@ -9,7 +9,10 @@
 #
 # Synopsis: scripts/load-soak.sh [--mode capacity|shedding] [--lang LANG] [--duration S]
 #                                [--concurrency N] [--rate R] [--keys N] [--window S]
-#                                [--sample S] [--out DIR] [--keep] [-- LOAD_TEST_ARGS...]
+#                                [--sample S] [--out DIR] [--keep] [--chaos WHAT] [--dry-run]
+#                                [--allow-daemon-restart] [--allow-disk-fill] [--allow-memory-stress]
+#                                [--chaos-disk-mb N] [--chaos-mem-limit-mb N] [--chaos-stress-mb N]
+#                                [-- LOAD_TEST_ARGS...]
 #   --mode capacity   raise the gateway's per-key and per-IP limits (test only) so the run measures
 #                     gateway -> node -> backend; shedding keeps the gateway defaults (default capacity)
 #   --lang LANG       node implementation: python (default), go, rust, typescript, cpp
@@ -27,9 +30,23 @@
 #                     answer and no reset); "delay" (added 2026-11-15) gives node-b's link 200 ms +-50 ms of
 #                     delay and 5 % packet loss for the middle third (tc netem from a TEST ONLY sidecar
 #                     with NET_ADMIN in node-b's network namespace; deploy/Dockerfile.netem, built for the
-#                     run and removed after it). Each step is written with its time to chaos.log. The per-window
+#                     run and removed after it); "daemon", "disk" and "memory" (added 2026-12-12, PRC-E-17) are
+#                     the destructive modes below and each needs its own --allow-* flag. Each step is written with its time to chaos.log. The per-window
 #                     report shows the dip and the recovery; pass the error budget with --max-error-rate
 #                     after --.
+#   --dry-run         print the plan (what would run and when, with every command) and exit 0; starts nothing,
+#                     calls no container command, writes no file (2026-12-12)
+#   --allow-daemon-restart   opt in to --chaos daemon: restart the container daemon (`sudo -n systemctl restart
+#                     docker`) at a third of --duration. Refused on Podman and on a remote daemon, and when any
+#                     container outside project p2p-load is running (a restart would stop their service)
+#   --allow-disk-fill        opt in to --chaos disk: node-b's /data is a size-bounded tmpfs (--chaos-disk-mb MiB,
+#                     8..1024, default 64; deploy/compose.chaos-disk.yml) and is filled until ENOSPC at a third
+#                     of --duration, then emptied at two thirds. Never the host root filesystem.
+#   --allow-memory-stress    opt in to --chaos memory: node-b's memory limit is lowered to --chaos-mem-limit-mb MiB
+#                     (32..2048, default 96) with `docker update`, a process INSIDE node-b holds --chaos-stress-mb
+#                     MiB (16..2048, default 128) for the middle third, then the old limit is restored
+#   Destructive modes (daemon, disk, memory) refuse to run unless every container of project p2p-load carries
+#   the compose.load.yml config file label, i.e. is this script's throwaway stack (exit 2 otherwise).
 #   --real-model M    (added 2026-11-17) both nodes serve model M from the HOST's Ollama through ollama-guard;
 #                     the run then also needs at least 0.01 answered requests a second (--min-ok-rps 0.01, 2026-11-21)
 #                     (deploy/compose.host-ollama.yml + deploy/compose.load-real.yml) instead of the mocks. M must
@@ -58,6 +75,7 @@ umask 077
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 mode=capacity lang=python duration=300 concurrency=4 rate=0 keys=2 window=60 sample=30 out="" keep=0 chaos="" real_model=""
+dry_run=0 allow_daemon=0 allow_disk=0 allow_mem=0 chaos_disk_mb=64 chaos_mem_limit_mb=96 chaos_stress_mb=128
 extra=()
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -73,15 +91,36 @@ while [ "$#" -gt 0 ]; do
         --keep) keep=1; shift ;;
         --chaos) chaos="${2:?}"; shift 2 ;;
         --real-model) real_model="${2:?}"; shift 2 ;;
+        --dry-run) dry_run=1; shift ;;
+        --allow-daemon-restart) allow_daemon=1; shift ;;
+        --allow-disk-fill) allow_disk=1; shift ;;
+        --allow-memory-stress) allow_mem=1; shift ;;
+        --chaos-disk-mb) chaos_disk_mb="${2:?}"; shift 2 ;;
+        --chaos-mem-limit-mb) chaos_mem_limit_mb="${2:?}"; shift 2 ;;
+        --chaos-stress-mb) chaos_stress_mb="${2:?}"; shift 2 ;;
         --) shift; extra=("$@"); break ;;
-        -h | --help) sed -n '2,40p' "$0"; exit 0 ;;
+        -h | --help) sed -n '2,70p' "$0"; exit 0 ;;
         *) echo "unknown option $1" >&2; exit 2 ;;
     esac
 done
 # SECURITY: allow-list every value before it reaches a command line (CWE-20, CWE-78).
 case "$mode" in capacity | shedding) ;; *) echo "--mode: capacity or shedding" >&2; exit 2 ;; esac
 case "$lang" in python | go | rust | typescript | cpp) ;; *) echo "--lang: python, go, rust, typescript or cpp" >&2; exit 2 ;; esac
-case "$chaos" in "" | node | backend | gateway | partition | delay) ;; *) echo "--chaos: node, backend, gateway, partition or delay" >&2; exit 2 ;; esac
+case "$chaos" in "" | node | backend | gateway | partition | delay | daemon | disk | memory) ;; *) echo "--chaos: node, backend, gateway, partition, delay, daemon, disk or memory" >&2; exit 2 ;; esac
+# SECURITY: the destructive modes run only when the caller names them twice (--chaos X and --allow-*), and the
+# size knobs are whole numbers inside fixed bounds so a typo cannot fill a disk or exhaust the host (CWE-400, CWE-20).
+for v in "$chaos_disk_mb" "$chaos_mem_limit_mb" "$chaos_stress_mb"; do
+    [[ "$v" =~ ^[0-9]{1,5}$ ]] || { echo "--chaos-*-mb must be whole numbers" >&2; exit 2; }
+done
+[ "$chaos_disk_mb" -ge 8 ] && [ "$chaos_disk_mb" -le 1024 ] || { echo "--chaos-disk-mb: 8 to 1024" >&2; exit 2; }
+[ "$chaos_mem_limit_mb" -ge 32 ] && [ "$chaos_mem_limit_mb" -le 2048 ] || { echo "--chaos-mem-limit-mb: 32 to 2048" >&2; exit 2; }
+[ "$chaos_stress_mb" -ge 16 ] && [ "$chaos_stress_mb" -le 2048 ] || { echo "--chaos-stress-mb: 16 to 2048" >&2; exit 2; }
+[ "$chaos" != daemon ] || [ "$allow_daemon" -eq 1 ] || { echo "--chaos daemon needs --allow-daemon-restart" >&2; exit 2; }
+[ "$chaos" != disk ] || [ "$allow_disk" -eq 1 ] || { echo "--chaos disk needs --allow-disk-fill" >&2; exit 2; }
+[ "$chaos" != memory ] || [ "$allow_mem" -eq 1 ] || { echo "--chaos memory needs --allow-memory-stress" >&2; exit 2; }
+# SECURITY: an --allow-* flag without its mode is a mistake, not an opt-in; refuse rather than ignore it.
+{ [ "$allow_daemon" -eq 0 ] || [ "$chaos" = daemon ]; } && { [ "$allow_disk" -eq 0 ] || [ "$chaos" = disk ]; } &&
+    { [ "$allow_mem" -eq 0 ] || [ "$chaos" = memory ]; } || { echo "an --allow-* flag needs its matching --chaos mode" >&2; exit 2; }
 for v in "$duration" "$concurrency" "$keys" "$window" "$sample"; do
     [[ "$v" =~ ^[0-9]{1,6}$ ]] || { echo "durations and counts must be whole numbers" >&2; exit 2; }
 done
@@ -91,7 +130,43 @@ if [ -n "$real_model" ]; then
     [[ "$real_model" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,95}(:[A-Za-z0-9._-]{1,64})?$ ]] || { echo "--real-model: an Ollama model name" >&2; exit 2; }
     [ "$chaos" != backend ] || { echo "--chaos backend needs the mock backends (no --real-model)" >&2; exit 2; }
 fi
+# SECURITY: restarting the daemon stops every container on it; Podman has no daemon to restart (CWE-400).
+[ "$chaos" != daemon ] || [ "${P2P_CTR:-docker}" = docker ] || { echo "--chaos daemon needs Docker (not Podman)" >&2; exit 2; }
+# SECURITY: a remote daemon (tcp://, ssh://) is somebody else's host; destructive modes use the local one only.
+if [[ "$chaos" =~ ^(daemon|disk|memory)$ ]]; then
+    case "${DOCKER_HOST:-}" in "" | unix://* | npipe://*) ;; *) echo "destructive --chaos modes need a local daemon (DOCKER_HOST is remote)" >&2; exit 2 ;; esac
+fi
 model="${real_model:-mock-model:1b}"
+if [ "$dry_run" -eq 1 ]; then
+    # Prints the plan only: no container command, no temp file, nothing started (CWE-250: nothing privileged runs).
+    third=$((duration / 3)) half=$((duration / 2))
+    echo "PLAN (dry run): project p2p-load, lang $lang, mode $mode, model $model, duration ${duration}s, chaos ${chaos:-none}"
+    echo "  0s      docker compose up --build --wait (project p2p-load, throwaway secrets), then load_test.py for ${duration}s"
+    case "$chaos" in
+        "") echo "  no chaos step" ;;
+        node) echo "  ${third}s  compose kill -s SIGKILL node-b;  $((third * 2))s  compose start node-b" ;;
+        backend) echo "  ${third}s  compose kill -s SIGKILL mock-ollama-b;  $((third * 2))s  compose start mock-ollama-b" ;;
+        gateway) echo "  ${half}s  compose restart gateway" ;;
+        partition) echo "  ${third}s  docker network disconnect <p2p net> node-b;  $((third * 2))s  docker network connect" ;;
+        delay) echo "  ${third}s  tc netem delay 200ms 50ms loss 5% on node-b (sidecar, NET_ADMIN only);  $((third * 2))s  remove it" ;;
+        daemon)
+            echo "  precheck: every p2p-load container carries the compose.load.yml label; no other container is running; local daemon"
+            echo "  ${third}s  sudo -n systemctl restart docker;  then wait up to 120s for the daemon and run compose start"
+            ;;
+        disk)
+            echo "  precheck: every p2p-load container carries the compose.load.yml label; local daemon"
+            echo "  0s      overlay deploy/compose.chaos-disk.yml: node-b /data = tmpfs of ${chaos_disk_mb} MiB (host disk untouched)"
+            echo "  ${third}s  docker exec node-b: write /data/.chaos-fill until ENOSPC (at most $((chaos_disk_mb + 16)) MiB);  $((third * 2))s  remove it"
+            ;;
+        memory)
+            echo "  precheck: every p2p-load container carries the compose.load.yml label; local daemon"
+            echo "  ${third}s  docker update --memory ${chaos_mem_limit_mb}m --memory-swap ${chaos_mem_limit_mb}m node-b; docker exec node-b holds ${chaos_stress_mb} MiB for ${third}s"
+            echo "  $((third * 2))s  restore node-b's previous memory limit"
+            ;;
+    esac
+    echo "  end     stack logs and compose down -v (project p2p-load only); dry run: nothing above was executed"
+    exit 0
+fi
 command -v docker >/dev/null || { echo "missing tool: docker" >&2; exit 3; }
 py="$(command -v python3 || command -v python || true)"
 [ -n "$py" ] || { echo "missing tool: python3" >&2; exit 3; }
@@ -108,11 +183,19 @@ if [ -n "$real_model" ]; then
         -f "$repo/deploy/compose.host-ollama.yml" -f "$repo/deploy/compose.load.yml"
         -f "$repo/deploy/compose.load-real.yml" --env-file "$env_file")
 fi
+# --chaos disk: node-b's /data becomes a size-bounded tmpfs, so "disk full" is bounded and never the host root.
+if [ "$chaos" = disk ]; then
+    compose+=(-f "$repo/deploy/compose.chaos-disk.yml")
+fi
 sampler="" chaos_pid=""
 # TEST ONLY image with `tc` for --chaos delay (deploy/Dockerfile.netem); removed at cleanup.
 netem_img="p2p-load/netem:local"
 
+# SECURITY: stays 0 until the destructive-mode safety checks passed; cleanup() then runs no compose command, so a
+# refused run can never `down -v` a project that is not this script's throwaway stack (CWE-20).
+stack_ok=0
 cleanup() {
+    if [ "$stack_ok" -eq 0 ]; then rm -rf "$work"; return; fi
     [ -n "$sampler" ] && kill "$sampler" 2>/dev/null || true
     [ -n "$chaos_pid" ] && kill "$chaos_pid" 2>/dev/null || true
     "${compose[@]}" logs --no-color >"$out/stack.log" 2>&1 || true
@@ -133,6 +216,7 @@ import secrets, sys
 v = lambda: secrets.token_urlsafe(32)
 lines = ["GATEWAY_ADMIN_KEY=" + v(), "GATEWAY_ENROLL_TOKEN=" + v(), "GATEWAY_SIGNING_KEY=" + v(),
          "GATEWAY_METRICS_TOKEN=" + v(), "NODE_LANG=" + sys.argv[2]]
+lines += ["LOAD_CHAOS_DISK_MB=" + sys.argv[5]]
 if sys.argv[4]:
     # The real model both nodes serve (already checked against the name allow-list above).
     lines += ["P2P_MODEL=" + sys.argv[4]]
@@ -141,8 +225,27 @@ if sys.argv[1] == "capacity":
     lines += ["LOAD_KEY_RATE_RPS=10000", "LOAD_KEY_RATE_BURST=20000", "LOAD_IP_RATE_RPS=10000",
               "LOAD_IP_RATE_BURST=20000", "LOAD_MAX_CONCURRENT_PER_KEY=512", "LOAD_MAX_CONCURRENT_GLOBAL=1024"]
 open(sys.argv[3], "w").write("\n".join(lines) + "\n")
-' "$mode" "$lang" "$env_file" "$real_model"
+' "$mode" "$lang" "$env_file" "$real_model" "$chaos_disk_mb"
 
+# SECURITY: destructive chaos modes run only against this script's own throwaway stack. Every container already in
+# project p2p-load must carry the config-file label of deploy/compose.load.yml (CWE-20; limits the blast radius).
+assert_test_project() {
+    local id files
+    for id in $(docker ps -aq --filter label=com.docker.compose.project=p2p-load 2>/dev/null || true); do
+        files="$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$id" 2>/dev/null || true)"
+        case "$files" in *compose.load.yml*) ;; *) echo "refusing destructive chaos: container $id of project p2p-load is not the load-test stack" >&2; return 1 ;; esac
+    done
+}
+if [[ "$chaos" =~ ^(daemon|disk|memory)$ ]]; then
+    assert_test_project || exit 2
+    if [ "$chaos" = daemon ]; then
+        # A daemon restart stops everything on the host's daemon: refuse when anything else is running.
+        others="$(docker ps -q --filter label=com.docker.compose.project!=p2p-load 2>/dev/null | wc -l)"
+        [ "${others// /}" = 0 ] || { echo "refusing --chaos daemon: ${others// /} container(s) outside project p2p-load are running" >&2; exit 2; }
+        command -v systemctl >/dev/null || { echo "--chaos daemon needs systemctl (Linux with systemd)" >&2; exit 3; }
+    fi
+fi
+stack_ok=1
 "${compose[@]}" down -v --remove-orphans >/dev/null 2>&1 || true
 if [ "$chaos" = delay ]; then
     # Built from stdin: no build context, so nothing from the repository goes into the image.
@@ -206,6 +309,48 @@ if [ -n "$chaos" ]; then
                 sleep $((duration / 3))
                 note "netem off on node-b"
                 tcrun qdisc del dev eth0 root >/dev/null 2>&1 && note "netem off" || note "netem off failed"
+                ;;
+            daemon)
+                # SECURITY-WARNING: TEST ONLY and opt-in (--allow-daemon-restart). Restarts the local daemon with a fixed
+                # command; assert_test_project and the "no other container" check ran before the stack started.
+                sleep $((duration / 3))
+                note "restart docker daemon"
+                sudo -n systemctl restart docker >/dev/null 2>&1 && note "daemon restarted" || note "daemon restart failed"
+                for _ in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 2; done
+                docker info >/dev/null 2>&1 && note "daemon answers" || note "daemon did not come back in 120 s"
+                # Containers have restart: "no": start whatever the restart stopped (the project's own services only).
+                "${compose[@]}" start >/dev/null 2>&1 && note "compose start done" || note "compose start failed"
+                ;;
+            disk)
+                # SECURITY-WARNING: TEST ONLY. Fills only node-b's /data, a tmpfs of --chaos-disk-mb MiB (overlay
+                # compose.chaos-disk.yml). `dd` is bounded by count, so even a missing tmpfs limit writes at most
+                # chaos_disk_mb+16 MiB. The container id comes from Compose (CWE-78).
+                cid="$("${compose[@]}" ps -q node-b)"
+                sleep $((duration / 3))
+                note "fill node-b /data (tmpfs ${chaos_disk_mb} MiB)"
+                docker exec "$cid" dd if=/dev/zero of=/data/.chaos-fill bs=1048576 count=$((chaos_disk_mb + 16)) >/dev/null 2>&1 || true
+                note "node-b /data filled (ENOSPC expected)"
+                sleep $((duration / 3))
+                docker exec "$cid" rm -f /data/.chaos-fill >/dev/null 2>&1 && note "node-b /data emptied" || note "node-b /data empty failed"
+                ;;
+            memory)
+                # SECURITY-WARNING: TEST ONLY. Lowers node-b's limit with `docker update` (reversible, node-b only) and
+                # holds a bounded amount of memory in a shell variable INSIDE node-b, so the container's cgroup limit,
+                # not the host, is what runs out. The old limit is restored at the end (CWE-400).
+                cid="$("${compose[@]}" ps -q node-b)"
+                old="$(docker inspect -f '{{.HostConfig.Memory}}' "$cid" 2>/dev/null || echo 0)"
+                [[ "$old" =~ ^[0-9]+$ ]] || old=0
+                sleep $((duration / 3))
+                note "node-b memory limit ${chaos_mem_limit_mb} MiB (was $old bytes)"
+                docker update --memory "${chaos_mem_limit_mb}m" --memory-swap "${chaos_mem_limit_mb}m" "$cid" >/dev/null 2>&1 && note "limit set" || note "limit set failed"
+                note "stress ${chaos_stress_mb} MiB inside node-b"
+                docker exec "$cid" sh -c 'x=$(head -c "$1" /dev/zero | tr "\\0" a); sleep "$2"' sh \
+                    $((chaos_stress_mb * 1048576)) $((duration / 3)) >/dev/null 2>&1 && note "stress ended" || note "stress ended (killed or failed)"
+                if [ "$old" -gt 0 ]; then
+                    docker update --memory "$old" --memory-swap "$old" "$cid" >/dev/null 2>&1 && note "limit restored" || note "limit restore failed"
+                else
+                    docker update --memory 0 --memory-swap 0 "$cid" >/dev/null 2>&1 && note "limit removed (was unlimited)" || note "limit restore failed"
+                fi
                 ;;
             partition)
                 # node-b loses its network for the middle third: disconnected from this project's own network

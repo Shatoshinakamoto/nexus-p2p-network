@@ -1,0 +1,54 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e134651ebe3bb61c00573f9a4fb3664a70998147bfe2c671f960776a648b72e7",
+   "size": 2297
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "2b5b1a9a06772e1ff36acaef2ef52eb2760a37d4b96deb02c6daf534c110410b",
+   "size": 128
+  },
+  "results/summary.txt": {
+   "sha256": "ae136099966bd4b3fdba6ae6e29de078d3b8421876de2ed540410b8d86c9b696",
+   "size": 381
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4ef0c9e528e7c0295c21816610a3c4e2908971c2f7985ad43b2a191a5e1b3070",
+  "run_id": "2026-12-12_203957Z_gateway_af32330"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-12T20:43:07Z",
+  "commit": "ecb0cbfe",
+  "count_unit": "",
+  "date_utc": "2026-12-12T20:43:07Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_204307Z_gateway_ecb0cbf",
+  "kind": "manual",
+  "machine": "pc",
+  "passed": 17,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "PC pass session (relayed by the coordinator)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PC pass at ecb0cbfe: rejected POST sizes after the drain fix; PC-RS-1 shared uploads on one host",
+  "verdict": "partial",
+  "verdict_reason": "PC-RS-1 passed on one host only; the lease finding was fixed after this run and needs a PC re-check; over-cap bodies still reset on Windows (accepted, documented)"
+ },
+ "schema": 1
+}

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7d6b8698b7156ae23bf2dedf7ce52f881387ab20b5c39ea0647aa5123ad4867f",
+   "size": 1398
+  },
+  "command.txt": {
+   "sha256": "94ab19e72d0a0a7e53b5d3680663ae3832cd1f752f9382fcb8ddcbfde8900675",
+   "size": 373
+  },
+  "environment.md": {
+   "sha256": "6a9095f96102b6ec48e2ef68af327cd755ffa316885e52fb067869d957790165",
+   "size": 216
+  },
+  "logs/output.log": {
+   "sha256": "615a4a391f9ed7198f64f4ea1201a4f7173e9168063ea4b7a9b616525c4e5f12",
+   "size": 1263
+  },
+  "results/summary.txt": {
+   "sha256": "c47ce8ebcc0230caba596cc25a4f72328d3cab50f0b05b8bb5001609705ed777",
+   "size": 308
+  }
+ },
+ "previous": {
+  "manifest_sha256": "598e66b7395566988e380bf24ccd0ca6a97f5cd91ff8956a85b186ca09bc8af6",
+  "run_id": "2026-12-12_142050Z_scripts_a0e1f03"
+ },
+ "run": {
+  "area": "distributed-cpp-sanitizers",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "a0e1f032405ace7bcf04c254b995e9f071f7881a",
+  "count_unit": "",
+  "date_utc": "2026-12-12T14:22:20Z",
+  "dirty": false,
+  "duration_s": 119.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_142220Z_distributed-cpp-sanitizers_a0e1f03",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "C++ runtime ASan+UBSan ctest",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

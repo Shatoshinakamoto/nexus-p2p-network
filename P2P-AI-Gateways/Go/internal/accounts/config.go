@@ -22,6 +22,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/mail"
 	"net/url"
 	"strconv"
 	"strings"
@@ -64,6 +65,17 @@ type Config struct {
 	// AudiencesHub (ACCOUNTS_AUDIENCES=hub) issues gateway tokens only for the gateways the hub
 	// listed; "any" (default) issues them for any valid gateway id. hub needs ACCOUNTS_HUB_KEY_FILE.
 	AudiencesHub bool
+	// FeedKeysFile (ACCOUNTS_GATEWAY_FEED_KEYS_FILE, owner-only) lists "<gateway id> <sha256 of its feed key>" for
+	// gateways that pin this service without a hub and poll GET /v1/revocations (feed.go, PRC-B-39). Empty = off.
+	FeedKeysFile string
+	// EmailVerify (ACCOUNTS_EMAIL_VERIFY=off|on|require, default off) turns on email verification (email.go): on =
+	// links are mailed at sign-up and on request; require = also the operate and contribute scopes need a confirmed
+	// address. on/require need exactly one transport: MailDir (ACCOUNTS_MAIL_DIR, owner-only folder of .eml files)
+	// or SMTPAddr (ACCOUNTS_SMTP_ADDR host:port, STARTTLS or implicit TLS on 465; ACCOUNTS_SMTP_USER and
+	// ACCOUNTS_SMTP_PASSWORD_FILE go together), and MailFrom (ACCOUNTS_MAIL_FROM, one address).
+	EmailVerify                 string
+	MailDir, SMTPAddr, SMTPUser string
+	SMTPPasswordFile, MailFrom  string
 }
 
 // NativeClients are the built-in public clients. They use PKCE and loopback redirects only.
@@ -81,15 +93,22 @@ var NativeClients = map[string]string{
 // Security: fails closed on any invalid value (CWE-636).
 func ConfigFromEnv(getenv func(string) string) (Config, error) {
 	c := Config{
-		Listen:       def(getenv("ACCOUNTS_LISTEN"), "127.0.0.1:8095"),
-		Issuer:       strings.TrimRight(getenv("ACCOUNTS_ISSUER"), "/"),
-		DataDir:      getenv("ACCOUNTS_DATA_DIR"),
-		TLSCert:      getenv("ACCOUNTS_TLS_CERT"),
-		TLSKey:       getenv("ACCOUNTS_TLS_KEY"),
-		AdminKeyFile: getenv("ACCOUNTS_ADMIN_KEY_FILE"),
-		HubKeyFile:   getenv("ACCOUNTS_HUB_KEY_FILE"),
-		AccessTTL:    5 * time.Minute,
-		WebClients:   map[string]string{},
+		Listen:           def(getenv("ACCOUNTS_LISTEN"), "127.0.0.1:8095"),
+		Issuer:           strings.TrimRight(getenv("ACCOUNTS_ISSUER"), "/"),
+		DataDir:          getenv("ACCOUNTS_DATA_DIR"),
+		TLSCert:          getenv("ACCOUNTS_TLS_CERT"),
+		TLSKey:           getenv("ACCOUNTS_TLS_KEY"),
+		AdminKeyFile:     getenv("ACCOUNTS_ADMIN_KEY_FILE"),
+		HubKeyFile:       getenv("ACCOUNTS_HUB_KEY_FILE"),
+		FeedKeysFile:     getenv("ACCOUNTS_GATEWAY_FEED_KEYS_FILE"),
+		EmailVerify:      def(getenv("ACCOUNTS_EMAIL_VERIFY"), "off"),
+		MailDir:          getenv("ACCOUNTS_MAIL_DIR"),
+		SMTPAddr:         getenv("ACCOUNTS_SMTP_ADDR"),
+		SMTPUser:         getenv("ACCOUNTS_SMTP_USER"),
+		MailFrom:         getenv("ACCOUNTS_MAIL_FROM"),
+		SMTPPasswordFile: getenv("ACCOUNTS_SMTP_PASSWORD_FILE"),
+		AccessTTL:        5 * time.Minute,
+		WebClients:       map[string]string{},
 	}
 	var err error
 	if c.AllowInsecureHTTP, err = onOff(getenv, "ACCOUNTS_ALLOW_INSECURE_HTTP"); err != nil {
@@ -159,6 +178,9 @@ func (c *Config) Validate() error {
 	if c.AudiencesHub && c.HubKeyFile == "" {
 		return errors.New("ACCOUNTS_AUDIENCES=hub needs ACCOUNTS_HUB_KEY_FILE (the hub pushes the list of gateways)")
 	}
+	if err := c.validateEmail(); err != nil {
+		return err
+	}
 	u, err := url.Parse(c.Issuer)
 	if err != nil || c.Issuer == "" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
 		return errors.New("ACCOUNTS_ISSUER must be the service's public URL, for example https://accounts.example.org")
@@ -224,4 +246,39 @@ func validClientID(s string) bool {
 		}
 	}
 	return true
+}
+
+// validateEmail checks the email verification settings (email.go). Fails closed: a half-configured mail setup stops
+// start-up instead of silently sending nothing (CWE-636).
+func (c *Config) validateEmail() error {
+	switch c.EmailVerify {
+	case "", "off":
+		c.EmailVerify = "off"
+		if c.MailDir != "" || c.SMTPAddr != "" || c.SMTPUser != "" || c.SMTPPasswordFile != "" || c.MailFrom != "" {
+			return errors.New("ACCOUNTS_MAIL_* and ACCOUNTS_SMTP_* settings need ACCOUNTS_EMAIL_VERIFY=on or require")
+		}
+		return nil
+	case "on", "require":
+	default:
+		return fmt.Errorf("ACCOUNTS_EMAIL_VERIFY must be off, on or require, not %q", c.EmailVerify)
+	}
+	if (c.MailDir == "") == (c.SMTPAddr == "") {
+		return errors.New("ACCOUNTS_EMAIL_VERIFY needs exactly one of ACCOUNTS_MAIL_DIR or ACCOUNTS_SMTP_ADDR")
+	}
+	// SECURITY: one plain address, no display name or line breaks, so it cannot inject headers (CWE-93).
+	if a, err := mail.ParseAddress(c.MailFrom); err != nil || a.Address != c.MailFrom || strings.ContainsAny(c.MailFrom, "\r\n") {
+		return errors.New("ACCOUNTS_MAIL_FROM must be one plain email address, for example accounts@example.org")
+	}
+	if c.SMTPAddr != "" {
+		host, port, err := net.SplitHostPort(c.SMTPAddr)
+		if n, perr := strconv.Atoi(port); err != nil || host == "" || perr != nil || n < 1 || n > 65535 {
+			return errors.New("ACCOUNTS_SMTP_ADDR must be host:port, for example smtp.example.org:587")
+		}
+	} else if c.SMTPUser != "" || c.SMTPPasswordFile != "" {
+		return errors.New("ACCOUNTS_SMTP_USER and ACCOUNTS_SMTP_PASSWORD_FILE need ACCOUNTS_SMTP_ADDR")
+	}
+	if (c.SMTPUser == "") != (c.SMTPPasswordFile == "") {
+		return errors.New("ACCOUNTS_SMTP_USER and ACCOUNTS_SMTP_PASSWORD_FILE go together")
+	}
+	return nil
 }

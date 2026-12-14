@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c5d7596f131a38111c26ade922569de46efa83baeda75a1dd99833117c9b9a1c",
+   "size": 1365
+  },
+  "command.txt": {
+   "sha256": "6f8cf2a9217227cbefb660a4fe9e2af224f6d4c4c28b936e2ffc6c8272976686",
+   "size": 304
+  },
+  "environment.md": {
+   "sha256": "7c0e5b741f7c31f749c255fbeb2f8cd45847701e522bd70fad1ad72d1109762d",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "a73b85c1a28723ecb0193fc4b2d23622dd1adecaaadfcc87c8a9d961faa86fb0",
+   "size": 264
+  },
+  "results/summary.txt": {
+   "sha256": "374d3d725d69d0d4889c935accc9c99319e704f3a83d9f2b3779f4b9df1ebe31",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a6ed63493fff3e4ae8d78e6b66b9a2aa85b6ffa260260157e6dc51907076d009",
+  "run_id": "2026-12-12_160316Z_traceability-chaos_2ac4c7e"
+ },
+ "run": {
+  "area": "scripts",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "af729368ac0d9061b6216c27ab3dbc6b1ae51c29",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T16:04:43Z",
+  "dirty": false,
+  "duration_s": 1.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_160443Z_scripts_af72936",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 79,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "traceability audit, load-soak chaos (docker faked), p2p runner incl. dev stack",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -49,6 +49,8 @@ type mockNode struct {
 	// timings, when set, is merged into every final answer (Ollama's load_duration,
 	// prompt_eval_duration, eval_duration in nanoseconds) for the latency metrics tests.
 	timings Map
+	// reply, when set, replaces the default "mock:<prompt>" text of a non-tool answer (prompt_check_test.go).
+	reply string
 }
 
 // withTimings adds m.timings to a final answer.
@@ -111,6 +113,9 @@ func newMock(t *testing.T) *mockNode {
 		msgs := b["messages"].([]any)
 		last := msgs[len(msgs)-1].(Map)
 		content := "mock:" + last["content"].(string)
+		if m.reply != "" {
+			content = m.reply
+		}
 		var calls []any
 		if last["role"] == "tool" {
 			content = "tool said: " + last["content"].(string)
@@ -122,6 +127,9 @@ func newMock(t *testing.T) *mockNode {
 			w.Header().Set("Content-Type", "application/x-ndjson")
 			for _, wd := range strings.Split(content, " ") {
 				json.NewEncoder(w).Encode(Map{"message": Map{"role": "assistant", "content": wd + " "}, "done": false})
+			}
+			if calls != nil { // tool calls arrive in their own chunk, as Ollama sends them (api_dialects_test.go)
+				json.NewEncoder(w).Encode(Map{"message": Map{"role": "assistant", "content": "", "tool_calls": calls}, "done": false})
 			}
 			json.NewEncoder(w).Encode(m.withTimings(Map{"message": Map{"role": "assistant", "content": ""}, "done": true, "prompt_eval_count": 10, "eval_count": 5}))
 			return

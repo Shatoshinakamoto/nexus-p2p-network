@@ -105,13 +105,36 @@ For a 100 KB prompt with attachments:
 - `GzipBody()` in `internal/gateway/core.go` gzips a request body sent to a node when the body is at least
   `GATEWAY_COMPRESS_MIN_BYTES` (default 1024) and the node said it accepts gzip (`AcceptsGzip` at registration).
 - The other gateway languages follow the same rule ([SPEC.md](../../P2P-AI-Gateways/SPEC.md)).
-- The `zstd-json-binary`, `toon-compact` and `lz4-msgpack` formats above are not implemented in any gateway. Their
+- zstd (PRC-G-12, 2026-12-12), opt-in: `GATEWAY_COMPRESS_ZSTD=1` (default off). Per-peer negotiation: a node lists
+  `"zstd"` in its capabilities `compression`; only then the gateway adds `accept_compression: ["zstd"]` to that
+  node's signed `run_inference` command (`internal/gateway/compress_zstd.go`, `node_attach.go`). The node answers a
+  non-streamed job's copy as `result_zstd_b64` instead of `result_gzip_b64`; the gateway decodes it at most
+  `maxResultBytes` and still checks `result_sha256`. With the switch off the gateway ignores `result_zstd_b64`.
+- The `toon-compact` and `lz4-msgpack` formats above are not implemented in any gateway; `zstd-json-binary` exists
+  only as the zstd path described here (zstd of the node's answer copy, not a JSON-binary wire format). Their
   only Go code was a configuration type in the legacy `p2p-ai-model-network/gateway`, which never compiled and was
   removed on 2026-11-08.
 
+### Go node (`P2P-AI-Nodes/Go`)
+
+- `zcodec/` (shared package, PRC-G-12): `Compress` and `Decompress` for `gzip` and `zstd`, closed allow-list of names.
+  `Decompress` reads through a limit+1 reader (decompression bomb, CWE-409), and the zstd decoder has a memory cap,
+  an 8 MiB window cap and one goroutine. Library: `github.com/klauspost/compress` v1.20.5.
+- Node config `compress_zstd` (default false): when true the node lists `zstd` in `compression`, reads
+  `prompt_zstd_b64` and `files[].zstd_b64` (same `max_decompressed_bytes` cap and SHA-256 file check as gzip) and sends
+  `result_zstd_b64` only to a gateway whose command carries `accept_compression` with `zstd`. A node with it off
+  refuses zstd prompts and files.
+- lz4 is not built: it would add a second dependency (`klauspost/compress` has no lz4 frame codec) for a small gain over
+  zstd level 3. Open until a measured need exists.
+- Dependency check 2026-12-12: `go list -m -versions` shows v1.20.5 as latest; OSV.dev lists GHSA-259r-337f-4rfw and
+  GO-2026-5841 (fixed 1.18.7) and GHSA-fpmh-frq8-7rj8 and GO-2026-6865 (fixed 1.20.2) for the module, none open for 1.20.5.
+  `govulncheck` was not installed here: run `govulncheck ./...` in both Go modules.
+- Test evidence: [node-go run](../../HistoryTest/runs/2026-12-12_140358Z_node-go_9654735),
+  [gateway run](../../HistoryTest/runs/2026-12-12_140403Z_gateway_9654735).
+
 ## Future Work
 
-- Real zstd/lz4 library integration (currently NoCompression passthrough)
-- Per-peer compression capability negotiation
+- Real lz4 library integration (zstd is done in the Go gateway and node; the C++ engine is still NoCompression)
+- zstd for HTTP-registered nodes (`accepts_zstd`) and for gateway-to-node prompts
 - Adaptive compression based on network conditions
 - Compression metrics and monitoring

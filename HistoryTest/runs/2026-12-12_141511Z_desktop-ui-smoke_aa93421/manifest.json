@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "cceb19a0d2eafe19168ba2cfcabfb50caa074ccf205c8303915d8cec5e7c73a2",
+   "size": 1522
+  },
+  "command.txt": {
+   "sha256": "7378314842fcee158a44354af10cef4c19b2cc6d337c841eccb063e115d2c2e0",
+   "size": 177
+  },
+  "environment.md": {
+   "sha256": "b5908ac64d4628514385dfa8528fce438dc912478ceb23fb5dfbf6bc93614880",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "1948c6f725816175f9971b14464f1e31341c40ddd6c4c8e28bec7c318871c1e5",
+   "size": 22944
+  },
+  "results/summary.txt": {
+   "sha256": "802e0d4970705e07d29bfc59827de3a04ccfe8c4f76abd2af862a23ccc746f90",
+   "size": 297
+  }
+ },
+ "previous": {
+  "manifest_sha256": "98bbf0a64023e43add29640f5f82dd064c3c489f643ecdc3b955e4a9d56d017a",
+  "run_id": "2026-12-12_141504Z_desktop-core_aa93421"
+ },
+ "run": {
+  "area": "desktop-ui-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "aa934210b70cfb4604a1ad4a8169eeee77667429",
+  "count_unit": "",
+  "date_utc": "2026-12-12T14:15:11Z",
+  "dirty": false,
+  "duration_s": 39.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141511Z_desktop-ui-smoke_aa93421",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop UI smoke with contributor panel",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

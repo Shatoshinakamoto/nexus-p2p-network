@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "94c2373d4aa4c5a3729749438ee3122e8beb3c242ceb7cfc37512df4269b0410",
+   "size": 1677
+  },
+  "command.txt": {
+   "sha256": "e5547fd0a47162ea6060bd6003234de8ba40c3dc3941deff854513857d118d77",
+   "size": 85
+  },
+  "environment.md": {
+   "sha256": "39b4d7fb8f5eeabdb5e5cb9aea534c032bc62d0e614a8008e16737ffb152e3e1",
+   "size": 207
+  },
+  "logs/output.log": {
+   "sha256": "e766bbace08189285bdd08026e6efc0a34396484ceaadb1ae0857918246307ed",
+   "size": 3856
+  },
+  "results/enw10hyb/enw10-hybrid-qwen1.5b.json": {
+   "sha256": "baff679f70f9b7f53b5cb0feb003b925dcd2b6621bec84e08ffd07b58818209a",
+   "size": 13366
+  },
+  "results/enw10hyb/enw10-hybrid-qwen3b.json": {
+   "sha256": "7a8973bdee481d30f0c5a5124131c4179148e0190ed89433c530b0596188c74c",
+   "size": 13231
+  },
+  "results/summary.txt": {
+   "sha256": "24b2207ec77b2ed634bbbb22a1e7670205dc341386534751ab1a3f2415bc1663",
+   "size": 298
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f6ef6e29ce5a024bd7374f5382fe537e910fec6d4a3b5011dfa302ec90ac2781",
+  "run_id": "2026-12-12_194540Z_enw10-small-model_93958c4"
+ },
+ "run": {
+  "area": "enw10-small-model",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "597081164a3a2ade67acde2a02524aad93cdd042",
+  "count_unit": "",
+  "date_utc": "2026-12-12T20:12:47Z",
+  "dirty": false,
+  "duration_s": 73.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_201247Z_enw10-small-model_5970811",
+  "kind": "eval",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-10 hybrid: replay commons skills, model only for steps an app update removed (Qwen2.5 1.5B, 3B)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

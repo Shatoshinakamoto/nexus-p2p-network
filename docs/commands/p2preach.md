@@ -166,7 +166,7 @@ Each local connection ends with one log line (phase 5b, 2026-11-23; read by the 
 table):
 
 ```
-p2preach dial outcome=ok path=quic|tcp|relay rtt_ms=<n> bytes_up=<n> bytes_down=<n> ms=<n> gateway=<40 hex>
+p2preach dial outcome=ok path=quic|tcp|turn|relay rtt_ms=<n> bytes_up=<n> bytes_down=<n> ms=<n> gateway=<40 hex> net=lan|wan
 p2preach dial outcome=failed err="<reason>" gateway=<40 hex>
 ```
 
@@ -174,6 +174,10 @@ p2preach dial outcome=failed err="<reason>" gateway=<40 hex>
 connect time (about one round trip); `-1` for a relayed connection. `gateway=` is the id from `--to` (a hash of the
 gateway's public key, never an address, CWE-532). The new fields come after `path=`, so readers of the older line
 still match. The Python node's in-process dialer logs the same line without `rtt_ms`.
+
+`net=` (2026-12-12, PRC-B-38, [reach-mode.md](../features/reach-mode.md)) is `lan` when the direct path goes to a
+private, link-local or loopback address and `wan` otherwise (always `wan` for `relay` and `turn`). A fixed word, never
+the address. The punch line `reach dial kind=punch ... outcome=ok path=<p> ms=<n>` gains the same `net=` field at its end.
 
 ## Hole punching: a direct path through both NATs (phase 2, 0.3.0)
 

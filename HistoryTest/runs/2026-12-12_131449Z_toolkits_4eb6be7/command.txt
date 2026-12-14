@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd fuzz/toolkit-js && npm ci --ignore-scripts=false >/dev/null 2>&1; for t in paths diff glob extract html; do echo "== $t"; npm run $t 2>&1 | tail -n 4; done

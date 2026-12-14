@@ -250,7 +250,7 @@ impl Node {
         let hw = detect(&cfg);
         if cfg.allow_pull && pull_quota::quota_bytes(cfg.max_model_disk_gb) == 0 {
             // NODE-SPEC section 4.1: without a quota every pull is refused; say so once instead of failing silently.
-            eprintln!("warning: allow_pull is on but max_model_disk_gb is 0: every model pull is refused until a quota is set");
+            crate::elog!("warning: allow_pull is on but max_model_disk_gb is 0: every model pull is refused until a quota is set");
         }
         let exec = Arc::new(Executor::new(cfg.clone(), ollama.clone(), emit));
         let cfg_sock = cfg.sandbox_socket.clone();
@@ -325,7 +325,7 @@ impl Node {
         let e = |x: HttpErr| format!("{x:?}");
         let mut cn = [0u8; 32];
         rand::RngCore::fill_bytes(&mut rand::thread_rng(), &mut cn);
-        let hello = self.gw.client.json("POST", "/v1/node/hello", Some(&json!({"protocol_version": 1, "client_nonce_hex": hex::encode(cn),
+        let hello = self.gw.client.json("POST", "/v1/node/hello", Some(&json!({"protocol_version": 1, "protocol_min": 1, "protocol_max": 1, "client_nonce_hex": hex::encode(cn),
             "identity": {"peer_id": self.ident.peer_id, "public_key_hex": hex::encode(self.ident.public), "key_algorithm": "ed25519"}})),
             Some(self.enroll.as_str()).filter(|t| !t.is_empty())).map_err(e)?;
         if st(&hello, "gateway_id") != self.cfg.gateway_id {
@@ -419,7 +419,7 @@ impl Node {
                 .authed("/v1/node/capabilities", &self.capabilities())
                 .is_err()
             {
-                eprintln!("capabilities refresh failed");
+                crate::elog!("capabilities refresh failed");
             }
         }
     }
@@ -1140,7 +1140,7 @@ impl Node {
             return (verdict, tags.to_vec());
         }
         if res.is_err() {
-            eprintln!("model pull failed");
+            crate::elog!("model pull failed");
             return (pull_quota::FAILED, tags.to_vec());
         }
         let Ok(after) = self.ollama.tags() else {
@@ -1148,7 +1148,7 @@ impl Node {
         };
         let verdict = q.finish(pull_quota::used_bytes(after.iter().map(|t| t.size)));
         if verdict == pull_quota::EXCEEDED && self.ollama.delete(name).is_err() {
-            eprintln!("could not delete a pulled model that exceeds the disk quota");
+            crate::elog!("could not delete a pulled model that exceeds the disk quota");
         }
         (verdict, after)
     }
@@ -1224,8 +1224,8 @@ impl Node {
                 let _g = lock.lock().unwrap();
                 // The name comes from the operator's config, not from the network (CWE-117).
                 match ollama.load(&name) {
-                    Ok(_) => eprintln!("auto-loaded {name}"),
-                    Err(_) => eprintln!("auto-load failed: {name}"),
+                    Ok(_) => crate::elog!("auto-loaded {name}"),
+                    Err(_) => crate::elog!("auto-load failed: {name}"),
                 }
             }
             busy.store(false, Ordering::SeqCst);
@@ -1419,7 +1419,7 @@ impl Node {
         }
         idle = idle && !background();
         if !idle {
-            eprintln!(
+            crate::elog!(
                 "shutdown: {} job(s), a model load or an idle eval still waiting for Ollama, abandoning them",
                 self.exec.active_jobs()
             );

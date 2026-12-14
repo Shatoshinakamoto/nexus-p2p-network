@@ -20,6 +20,22 @@ option(P2PGPU_FETCH_DEPS "Fetch zstd/lz4/libsodium from pinned upstream sources"
 option(P2PGPU_WERROR "Treat warnings in project code as errors" ON)
 option(P2PGPU_ENABLE_MTLS "Build the OpenSSL mTLS transport when OpenSSL is found" ON)
 
+# PRC-F-39: AddressSanitizer + UndefinedBehaviorSanitizer for the WHOLE build (our code and the fetched/system
+# libraries are compiled by the same toolchain, so they are instrumented as far as they are built here). Use
+# -DCMAKE_BUILD_TYPE=RelWithDebInfo so the stack protector, FORTIFY_SOURCE and the other hardening flags below stay
+# on (they need optimisation) and reports carry line numbers. A finding fails the test: UBSan recovery is off.
+# SECURITY: dynamic detection of CWE-119/CWE-125/CWE-416/CWE-190/CWE-476 in every test (NIST SSDF PW.8, SA-11).
+# DEV/CI ONLY: sanitized binaries are slower and larger and are never shipped. GCC/Clang only (MSVC: use /fsanitize=address).
+option(P2PGPU_SANITIZE "Build with AddressSanitizer + UndefinedBehaviorSanitizer (GCC/Clang, dev/CI only)" OFF)
+if(P2PGPU_SANITIZE)
+  if(MSVC)
+    message(FATAL_ERROR "P2PGPU_SANITIZE=ON needs GCC or Clang (MSVC: configure with /fsanitize=address yourself)")
+  endif()
+  add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer -g)
+  add_link_options(-fsanitize=address,undefined)
+  message(STATUS "P2PGPU_SANITIZE=ON: ASan + UBSan (dev/CI only; never ship these binaries)")
+endif()
+
 option(P2PGPU_ENABLE_VULKAN "Detect Vulkan devices if the Vulkan SDK/loader is found" ON)
 option(P2PGPU_ENABLE_CUDA "Detect NVIDIA devices if the CUDA Toolkit is found" ON)
 option(P2PGPU_ENABLE_HIP "Detect AMD devices if HIP/ROCm is found" ON)
@@ -203,9 +219,9 @@ endif()
 # ---- Library ------------------------------------------------------------------------
 set(P2PGPU_SOURCES
   runtime/src/gguf.cpp runtime/src/llama_adapter.cpp runtime/src/tcp_channel.cpp
-  runtime/src/cluster_planner.cpp runtime/src/prompt_verifier.cpp runtime/src/compression.cpp
+  runtime/src/cluster_planner.cpp runtime/src/cluster_runtime.cpp runtime/src/prompt_verifier.cpp runtime/src/compression.cpp
   runtime/src/ed25519_verifier.cpp runtime/src/control_plane.cpp runtime/src/gguf_cpu_backend.cpp
-  runtime/src/backend_registry.cpp runtime/src/gguf_inference.cpp
+  runtime/src/backend_registry.cpp runtime/src/verified_model.cpp runtime/src/gguf_inference.cpp
   runtime/src/stage_protocol.cpp runtime/src/ggml_stage.cpp)
 if(P2PGPU_MTLS)
   # mTLS transport, tail-stage worker and head-side driver building blocks. POSIX and Windows (Winsock and
@@ -286,6 +302,14 @@ function(p2pgpu_harden target)
   if(P2PGPU_WERROR AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(${target} PRIVATE -Wno-error=free-nonheap-object -Wno-error=stringop-overflow)
   endif()
+  # SECURITY-WARNING: with -fsanitize GCC's optimiser reports -Warray-bounds / -Wmaybe-uninitialized from inside
+  # libstdc++ (std::vector assignment, std::function in <regex>) in correct code. Under P2PGPU_SANITIZE only, those
+  # two stay visible warnings; the sanitizers themselves (which abort on a real out-of-bounds access or use of
+  # uninitialised memory at run time) are the control that matters for them. Non-sanitizer builds keep -Werror.
+  # TODO(security): drop once the CI GCC stops emitting them under ASan.
+  if(P2PGPU_SANITIZE AND P2PGPU_WERROR AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(${target} PRIVATE -Wno-error=array-bounds -Wno-error=maybe-uninitialized)
+  endif()
   check_cxx_compiler_flag(-fstack-protector-strong HAS_SSP)
   if(HAS_SSP)
     target_compile_options(${target} PRIVATE -fstack-protector-strong)
@@ -328,6 +352,14 @@ p2pgpu_harden(smoke)
 add_executable(test_inference runtime/tests/test_inference.cpp)
 target_link_libraries(test_inference PRIVATE p2pgpu_runtime)
 p2pgpu_harden(test_inference)
+# PRC-D-06: hash and load the same open model file (CWE-367).
+add_executable(test_verified_model runtime/tests/test_verified_model.cpp)
+target_link_libraries(test_verified_model PRIVATE p2pgpu_runtime)
+p2pgpu_harden(test_verified_model)
+# PRC-D-02 / PRC-D-04: cluster plan path and prompt-verified message ladder.
+add_executable(test_cluster_runtime runtime/tests/test_cluster_runtime.cpp)
+target_link_libraries(test_cluster_runtime PRIVATE p2pgpu_runtime)
+p2pgpu_harden(test_cluster_runtime)
 add_executable(infer_cli runtime/src/infer_cli.cpp)
 target_link_libraries(infer_cli PRIVATE p2pgpu_runtime)
 p2pgpu_harden(infer_cli)
@@ -337,6 +369,8 @@ add_test(NAME runtime_unit COMMAND test_runtime)
 add_test(NAME integration COMMAND test_integration)
 add_test(NAME backend_selection COMMAND test_backend)
 add_test(NAME gguf_inference_boundaries COMMAND test_inference)
+add_test(NAME verified_model_toctou COMMAND test_verified_model)
+add_test(NAME cluster_runtime COMMAND test_cluster_runtime)
 # Configure-time availability tests: re-configure this project in a scratch dir with each GPU option ON and assert
 # the outcome matches the host (explicit FATAL_ERROR when the SDK is absent; "SKIPPED" when it is present, since a
 # full vendor build is out of scope for a unit test). Needs no network: the llama block fails before any fetch.
@@ -384,7 +418,8 @@ if(P2PGPU_MTLS)
   # p2p_stage_head: head-side driver that runs stage 0 with a gateway-signed plan (docs/commands/p2p-stage-head.md).
   # Real compute needs -DP2PGPU_WITH_LLAMA=ON; without it the binary exits 1 at model load with a clear error.
   add_executable(p2p_stage_head runtime/src/stage_head_main.cpp)
-  target_link_libraries(p2p_stage_head PRIVATE p2pgpu_runtime)
+  # Threads: the resident mode's stdin watcher for caller-initiated cancel (stage_head_main.cpp, PRC-F-11).
+  target_link_libraries(p2p_stage_head PRIVATE p2pgpu_runtime Threads::Threads)
   p2pgpu_harden(p2p_stage_head)
   # Invalid arguments are rejected before any network or file access, and a prompt on argv is refused (CWE-214).
   add_test(NAME stage_head_usage COMMAND p2p_stage_head --connect 127.0.0.1:0)

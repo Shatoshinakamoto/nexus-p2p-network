@@ -3,6 +3,7 @@ module github.com/shatoshinakamoto/p2p-ai-nodes/go
 go 1.27.0
 
 require (
+	github.com/klauspost/compress v1.20.5
 	github.com/pion/logging v0.2.4
 	github.com/pion/turn/v4 v4.1.4
 	github.com/quic-go/quic-go v0.65.0

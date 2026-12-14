@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3c785575a0e5f4393ca06fdee40c82d28a6e6e479bd073387e58110851f77e21",
+   "size": 2118
+  },
+  "command.txt": {
+   "sha256": "04a19293f023a1a68240aab1feb89c445b5c1c83d623f38bf7cd27b310f664c6",
+   "size": 106
+  },
+  "environment.md": {
+   "sha256": "f71893cb907ad182a70b87aac9b72b8355448e865c34cf43f7f77c70465642ba",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "766be04ca8d7b000ad6e3203c62e33aa10cfac22f0a4327dad024849459a7d9a",
+   "size": 76
+  },
+  "results/summary.txt": {
+   "sha256": "be7a1b00ed77857256b6fb3b337caa41ebc7edc0759e0bb8f3ebee555d371955",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "40e488200a914bbad098f0a4dcf91847ec1f35ead2f921bad484bb398c122d95",
+  "run_id": "2026-12-13_065533Z_labartex_7a1d1b5"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "claude/artex-engine-179707757131193",
+  "collected_utc": "",
+  "commit": "e1bf9ff8c7c063663b08d67e0fceb7b0d07ed3db",
+  "count_unit": "packages",
+  "date_utc": "2026-12-13T08:09:04Z",
+  "dirty": true,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_080904Z_labartex_e1bf9ff",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX bridge trim/cap fix (third-e2e): keep task context",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

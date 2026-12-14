@@ -1,0 +1,36 @@
+PASS refuses plain HTTP off loopback
+PASS metadata
+PASS admin creates an account
+PASS wrong admin key refused
+PASS sign-in page with CSRF field and CSP
+PASS open redirect refused (no Location)
+PASS sign-in redirects to the loopback app with code, state and iss
+PASS code exchange
+PASS code is single use
+PASS account API
+PASS password change
+PASS gateway token
+PASS claims: audience, pairwise subject, 5 minutes, no account scope
+PASS Ed25519 signature verifies with an independent library
+PASS replayed refresh token refused
+PASS the replay ended the whole session
+PASS accounts.json is 0600
+PASS signing.key is 0600
+PASS pairwise.key is 0600
+PASS data dir is 0700
+PASS no token or password in the state file
+PASS audit log has events and no email or secret
+PASS accounts survive a restart
+PASS disable
+PASS disabled account cannot sign in (same answer)
+PASS email verification without a mail transport refused at start-up
+PASS config shows email_verify on
+PASS verification mail sent
+PASS mail folder 0700 and mail file 0600
+PASS mail has To, Subject and the link
+PASS GET shows the button and changes nothing
+PASS foreign Origin refused
+PASS link confirms the address
+PASS link is single use
+PASS audit has email events and no link token
+0 failed

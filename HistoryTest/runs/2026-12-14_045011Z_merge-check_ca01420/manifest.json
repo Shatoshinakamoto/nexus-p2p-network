@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6da59c359d26ee5b2930039715d1779feeca83b5d880e414f2bf1e5ed79b9704",
+   "size": 1858
+  },
+  "command.txt": {
+   "sha256": "98ceb6a75becec15c8af2e21dda2c50607badd1fa168990d4c98eafc9ee5adba",
+   "size": 295
+  },
+  "environment.md": {
+   "sha256": "e0f9532d7432a3ef554787e89a4571389d74c2b6358ad2cfaeb412051e8cb098",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "d29470702cafc703dd08aad763b61391055975dd2a66d40ce5f87bcf724e5c6d",
+   "size": 3379666
+  },
+  "results/summary.txt": {
+   "sha256": "f46ecfa7624bf0d39399b05bc2500345488819948d922fe0b4b9a0c097d40f6a",
+   "size": 257
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0da6b5d4e15e8a4fad911b13572b3a43bb7ff586b180aacf3c12e762b8868a87",
+  "run_id": "2026-12-14_044934Z_merge-check_e47f38d"
+ },
+ "run": {
+  "area": "merge-check",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "ca014204cdf72d6ccfa021d46fbc89b2ef2220fb",
+  "count_unit": "tests",
+  "date_utc": "2026-12-14T04:50:11Z",
+  "dirty": false,
+  "duration_s": 203.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-14_045011Z_merge-check_ca01420",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1798,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread",
+  "shortened_logs": [],
+  "skipped": 19,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "After merging main with ARTEX PR 720, with the report wording fix: nodes lab packages + gateway",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

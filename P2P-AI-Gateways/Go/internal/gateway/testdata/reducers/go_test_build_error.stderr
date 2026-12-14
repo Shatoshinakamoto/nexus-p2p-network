@@ -1,0 +1,3 @@
+# example.com/shop/inventory [example.com/shop/inventory.test]
+inventory/inventory.go:6:2: declared and not used: left
+inventory/inventory.go:7:9: undefined: checkLeft

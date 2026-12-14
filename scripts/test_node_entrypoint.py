@@ -317,6 +317,31 @@ class ServePublicNetwork(unittest.TestCase):
         self.assertNotIn("serve_public_network", cfg)
 
 
+class ConcurrencyFromOllama(unittest.TestCase):
+    """ADR-048 A7: P2P_NODE_CONCURRENCY_FROM_OLLAMA (0|1, default 0) becomes "concurrency_from_ollama" (Go only)."""
+
+    def test_go_node_values(self):
+        code, err, cfg = run_entrypoint({"P2P_NODE_LANG": "go", "P2P_NODE_CONCURRENCY_FROM_OLLAMA": "1"})
+        self.assertIs(cfg["concurrency_from_ollama"], True, err)
+        for raw in ("0", None):
+            env = {"P2P_NODE_LANG": "go"}
+            if raw is not None:
+                env["P2P_NODE_CONCURRENCY_FROM_OLLAMA"] = raw
+            code, err, cfg = run_entrypoint(env)
+            self.assertIsNotNone(cfg, err)
+            self.assertNotIn("concurrency_from_ollama", cfg)
+
+    def test_refused_values_and_other_languages(self):
+        # SECURITY: strict 0/1 (CWE-20, CWE-74); a 1 the other nodes would not honour is refused (fail closed).
+        for bad in ("true", "yes", "2", "1 ", '1"'):
+            code, _, cfg = run_entrypoint({"P2P_NODE_LANG": "go", "P2P_NODE_CONCURRENCY_FROM_OLLAMA": bad})
+            self.assertNotEqual(code, 0, bad)
+            self.assertIsNone(cfg)
+        code, _, cfg = run_entrypoint({"P2P_NODE_CONCURRENCY_FROM_OLLAMA": "1"})  # python
+        self.assertNotEqual(code, 0)
+        self.assertIsNone(cfg)
+
+
 class OpenJoinAndPinOnly(unittest.TestCase):
     """ADR-037 P4: P2P_NODE_OPEN_JOIN (no token) and P2P_NODE_TLS_PIN_ONLY (trust by the advert's pin), Go node only."""
 

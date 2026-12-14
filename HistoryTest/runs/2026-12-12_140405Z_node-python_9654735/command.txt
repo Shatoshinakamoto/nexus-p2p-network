@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Python`, as an argument list (no shell)
+python3 -m unittest discover -s tests

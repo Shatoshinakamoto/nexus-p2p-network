@@ -51,7 +51,7 @@ Node::Node(const Config& c)
   platform_ = read_platform(cfg.platform_file);        // fail closed on a bad platform file
   hw = detect_hardware(cfg);
   if (cfg.allow_pull && quota_bytes(cfg.max_model_disk_gb) == 0)
-    std::fprintf(stderr, "warning: allow_pull is on but max_model_disk_gb is 0: every model pull is refused until a quota is set\n");
+    log_printf("warning: allow_pull is on but max_model_disk_gb is 0: every model pull is refused until a quota is set\n");
   exec = std::make_shared<Executor>(cfg, ollama, [this](const std::string& job, const json& ev) { post_event(job, ev); });
   if (!cfg.sandbox_socket.empty()) sandbox_ = std::make_shared<SandboxClient>(cfg.sandbox_socket);
   sbx_ = std::make_shared<SandboxShared>();
@@ -90,7 +90,7 @@ json Node::authed(const std::string& path, const json& body) {
 void Node::post_event(const std::string& job, const json& ev) {
   json body = {{"job_id", job}, {"event", ev}};
   // NODE-SPEC 12: one line per terminal event, ids and the outcome only (src/joblog.cpp).
-  if (is_terminal(ev)) std::fprintf(stderr, "%s\n", job_ended_line(job, ev).c_str());
+  if (is_terminal(ev)) log_printf("%s\n", job_ended_line(job, ev).c_str());
   auto send = [&] { authed("/v1/node/events", body); };
   try {
     // NODE-SPEC 11: a terminal event is retried (bounded, never during shutdown), because a lost "completed" would
@@ -119,10 +119,18 @@ std::vector<std::string> Node::recommended() { return select_models(hw, DEFAULT_
 
 void Node::register_node() {
   auto cn = random_bytes(32);
-  json hb = {{"protocol_version", 1}, {"client_nonce_hex", hex_encode(cn)},
+  json hb = {{"protocol_version", 1}, {"protocol_min", 1}, {"protocol_max", 1}, {"client_nonce_hex", hex_encode(cn)},
              {"identity", {{"peer_id", ident->peer_id}, {"public_key_hex", hex_encode(ident->pub)}, {"key_algorithm", "ed25519"}}}};
   json hello = gw_->call("POST", "/v1/node/hello", &hb, enroll_);
   if (st(hello, "gateway_id") != cfg.gateway_id) throw std::runtime_error("gateway identity mismatch");  // SECURITY: CWE-345
+  // PRC-F-32: the node announced protocol_min..protocol_max (1..1 above, NODE-SPEC 1.1); the gateway picks the
+  // version. SECURITY: a node refuses an answer outside its own range (no downgrade or invented version, CWE-757).
+  // A gateway that predates negotiation sends no protocol_version, which is v1 and accepted.
+  if (hello.contains("protocol_version")) {
+    const auto& pv = hello["protocol_version"];
+    if (!pv.is_number_integer() || pv.get<int64_t>() < 1 || pv.get<int64_t>() > 1)
+      throw std::runtime_error("gateway chose a protocol version this node does not speak");
+  }
   std::vector<uint8_t> sn;
   if (!hex_decode(st(hello, "server_nonce_hex"), sn)) throw std::runtime_error("bad server nonce");
   auto sig = ident->sign(auth_bytes(cn, sn, cfg.gateway_id));
@@ -182,7 +190,7 @@ void Node::refresh_sandbox() {
   sandbox_checked_ = true;
   sandbox_check_ = now;
   if (sandbox_->info().is_object() != sandbox_up_.load()) {
-    try { authed("/v1/node/capabilities", capabilities()); } catch (...) { std::fprintf(stderr, "capabilities refresh failed\n"); }  // retried at the next check
+    try { authed("/v1/node/capabilities", capabilities()); } catch (...) { log_printf("capabilities refresh failed\n"); }  // retried at the next check
   }
 }
 
@@ -379,7 +387,7 @@ void Node::serve_model_commands() {
       if (stop_) result(st(cmd, "command_id"), false, "unavailable", "shutting down");
       else handle_command(cmd);
     } catch (...) {
-      std::fprintf(stderr, "model command failed\n");  // never stop the worker with work queued
+      log_printf("model command failed\n");  // never stop the worker with work queued
     }
   }
 }
@@ -515,7 +523,7 @@ void Node::handle_command(const json& cmd) {
       return result(cid, false, code, "busy");
     }
     // NODE-SPEC 12: ties this job to the gateway's request id (src/joblog.cpp).
-    std::fprintf(stderr, "%s\n", job_accepted_line(job, body).c_str());
+    log_printf("%s\n", job_accepted_line(job, body).c_str());
     post_event(job, {{"type", "queued"}});
     auto ex = exec;
     std::string name = it->name;
@@ -620,14 +628,14 @@ std::string Node::pull(const std::string& name, std::vector<Tag>& tags) {
       return verdict.empty();  // false closes the stream = cancels
     });
   } catch (...) {
-    if (verdict.empty()) { std::fprintf(stderr, "model pull failed\n"); return PQ_FAILED; }
+    if (verdict.empty()) { log_printf("model pull failed\n"); return PQ_FAILED; }
   }
   if (!verdict.empty()) return verdict;
   std::vector<Tag> after;
   try { after = ollama->tags(); } catch (...) { return PQ_FAILED; }
   verdict = q.finish(used_bytes(after));
   if (verdict == PQ_EXCEEDED) {
-    try { ollama->remove(name); } catch (...) { std::fprintf(stderr, "could not delete a pulled model that exceeds the disk quota\n"); }
+    try { ollama->remove(name); } catch (...) { log_printf("could not delete a pulled model that exceeds the disk quota\n"); }
   }
   tags = after;
   return verdict;
@@ -679,8 +687,8 @@ void Node::auto_load() {
     {
       std::lock_guard<std::mutex> lk(model_mu_);
       // The name comes from the operator's config, not the network (CWE-117).
-      try { ollama->load(name); std::fprintf(stderr, "auto-loaded %s\n", name.c_str()); }
-      catch (...) { std::fprintf(stderr, "auto-load failed: %s\n", name.c_str()); }
+      try { ollama->load(name); log_printf("auto-loaded %s\n", name.c_str()); }
+      catch (...) { log_printf("auto-load failed: %s\n", name.c_str()); }
     }
     autoload_busy_ = false;
   });
@@ -846,8 +854,8 @@ bool Node::drain() {
   while (background() && std::chrono::steady_clock::now() < end) std::this_thread::sleep_for(std::chrono::milliseconds(20));
   idle = idle && !background();
   if (idle) wait_jobs();
-  else std::fprintf(stderr, "shutdown: %lu job(s), a model load or an idle eval still waiting, abandoning them\n", (unsigned long)exec->active_jobs());
-  std::fprintf(stderr, "stopped\n");
+  else log_printf("shutdown: %lu job(s), a model load or an idle eval still waiting, abandoning them\n", (unsigned long)exec->active_jobs());
+  log_printf("stopped\n");
   return idle;
 }
 

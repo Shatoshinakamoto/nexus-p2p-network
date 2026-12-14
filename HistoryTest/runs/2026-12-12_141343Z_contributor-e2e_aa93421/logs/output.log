@@ -1,0 +1,24 @@
+PASS account service up
+PASS gateway up with contributor accounts on
+PASS gateway node key published
+PASS first sign-in with the one-time password
+PASS password changed
+PASS TOTP turned on
+PASS password-only sign-in asking for contribute is refused
+PASS password + TOTP sign-in with contribute
+PASS gateway token with scope contribute issued
+PASS status before bind: no nodes
+PASS bind this node
+PASS status shows the bound node
+PASS gateway admin view lists the binding
+PASS binding again is accepted (same account, idempotent) or refused cleanly
+PASS token without contribute refused by the gateway
+PASS malformed token refused before any network call (exit 2)
+PASS bad peer id refused
+PASS no identity key: refused, no key created
+PASS token for this gateway refused when node.json names another gateway
+PASS unbind this node
+PASS status after unbind: no nodes
+PASS no token or TOTP secret in the gateway log
+PASS no token or TOTP secret in the account service log
+0 failed

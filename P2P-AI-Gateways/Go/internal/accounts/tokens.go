@@ -37,10 +37,21 @@ import (
 // Scopes an access token may carry. "account" is only for the service's own account API.
 // "operate" (NR-16, docs/brainstorm/21) says "this person runs the gateway that publishes this advert": it is only
 // for a directory or master registry audience, never in DefaultScopes, and only in a token when asked for by name.
-var knownScopes = map[string]bool{"chat": true, "projects:read": true, "projects:write": true, "missions": true, "account": true, OperateScope: true}
+//
+// "contribute" (PRC-B-31, docs/features/contributor-accounts.md) says "this person may bind node keys to their account
+// at this gateway": like "operate" it needs a multi-factor sign-in, is never in DefaultScopes and is only for a gateway
+// audience, never for this service itself.
+var knownScopes = map[string]bool{"chat": true, "projects:read": true, "projects:write": true, "missions": true, "account": true, OperateScope: true, ContributeScope: true}
 
 // OperateScope is the scope a gateway operator's token carries at a directory (NR-16).
 const OperateScope = "operate"
+
+// ContributeScope is the scope a contributor's token carries at a gateway to bind and list their nodes (PRC-B-31).
+const ContributeScope = "contribute"
+
+// MFAOnlyScope reports whether scope sc may only be granted to a multi-factor sign-in (passkey with user
+// verification, or password plus TOTP; NIST SP 800-63B AAL2, IA-2(1)).
+func MFAOnlyScope(sc string) bool { return sc == OperateScope || sc == ContributeScope }
 
 // DefaultScopes are granted when an app asks for none.
 var DefaultScopes = []string{"chat", "projects:read", "projects:write", "missions"}
@@ -113,6 +124,19 @@ func (k *Keys) PairwiseSubject(accountID, audience string) string {
 	return "u_" + strings.ToLower(b32.EncodeToString(m.Sum(nil))[:26])
 }
 
+// PairwiseSession is the session id an audience sees for one session (PRC-B-39): like PairwiseSubject, a different
+// value per audience, so gateways cannot link one sign-in across each other (CWE-359), yet the home can name the
+// session when it ends, and a gateway can refuse that session's tokens at once.
+func (k *Keys) PairwiseSession(sessionID, audience string) string {
+	m := hmac.New(sha256.New, k.Pairwise)
+	m.Write([]byte("session"))
+	m.Write([]byte{0})
+	m.Write([]byte(sessionID))
+	m.Write([]byte{0})
+	m.Write([]byte(audience))
+	return "s_" + strings.ToLower(b32.EncodeToString(m.Sum(nil))[:26])
+}
+
 // Claims are the closed set of claims in an access token.
 type Claims struct {
 	Iss      string `json:"iss"`
@@ -123,7 +147,8 @@ type Claims struct {
 	Jti      string `json:"jti"`
 	Scope    string `json:"scope"`
 	ClientID string `json:"client_id"`
-	// Sid is the session id; only in tokens for this service's own API (audience = issuer).
+	// Sid is the session id. For this service's own API (audience = issuer) the real id; for other audiences the
+	// pairwise session id (PairwiseSession, PRC-B-39), so the session's end revokes its tokens there too.
 	Sid string `json:"sid,omitempty"`
 }
 

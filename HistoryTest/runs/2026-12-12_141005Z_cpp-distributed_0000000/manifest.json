@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "aa50a0ea60f0e29b56e996e81a212536c6f36577554684632786942c7abb0b56",
+   "size": 1820
+  },
+  "command.txt": {
+   "sha256": "7e8c77ef36568256d15c3a0b773367c48ae8202f21d2408d6c97c5446b380304",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "3b0b33ba195568645b5f930af83b7e46bad3c6053efe61abd810f69f7e9e3d56",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "fcd95a09543e812b4d64ffeb7f626c560709944b46364e620dfa80da7000167d",
+   "size": 2359
+  },
+  "results/summary.txt": {
+   "sha256": "eb430c33685989274dd6d8f93bb5d33210dec6797863310d21d878a8243e2e00",
+   "size": 242
+  }
+ },
+ "previous": {
+  "manifest_sha256": "bcd1bfb59aa753b8e2cce1f560f5a1bdf4a719eb6df633b654517578ed138c82",
+  "run_id": "2026-12-12_140405Z_node-python_9654735"
+ },
+ "run": {
+  "area": "cpp-distributed",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0000000",
+  "count_unit": "",
+  "date_utc": "2026-12-12T14:10:05Z",
+  "dirty": false,
+  "duration_s": 36.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141005Z_cpp-distributed_0000000",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 21,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "PRC-E-16 F-09 F-10 F-11 build",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "P2P-AI-Distributed/CPP ctest, Release (cancel, streaming, version negotiation)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -111,18 +111,21 @@ pub fn choose(
         }
         let cand = Path::new(dir).join("bwrap");
         if let Ok(md) = std::fs::metadata(&cand)
-            && md.is_file() && md.mode() & 0o111 != 0 {
-                first = Some(cand);
-                break;
-            }
+            && md.is_file()
+            && md.mode() & 0o111 != 0
+        {
+            first = Some(cand);
+            break;
+        }
     }
     let first = first.ok_or("no bwrap on PATH: install your distribution's bubblewrap package")?;
     // SECURITY: resolve links, then check the real file and its folder (CWE-426, CWE-59).
     let real = std::fs::canonicalize(&first).map_err(|_| "the bwrap on PATH cannot be resolved")?;
     if let Some(ws) = workspace
-        && (inside(&real, ws) || inside(&first, ws)) {
-            return Err("the bwrap on PATH is inside the workspace");
-        }
+        && (inside(&real, ws) || inside(&first, ws))
+    {
+        return Err("the bwrap on PATH is inside the workspace");
+    }
     if inside(&real, cwd) || inside(&first, cwd) {
         return Err("the bwrap on PATH is inside the current folder");
     }

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "30e9bce2e7d12b3a353a4384785cd3ded3f9b65d175c460231bacfe5a4017482",
+   "size": 1791
+  },
+  "command.txt": {
+   "sha256": "9c1a69b17a4ae9a2bdc0baa39787c6c410eca15a15fc4d040cd09509a4b3fd6e",
+   "size": 342
+  },
+  "environment.md": {
+   "sha256": "b455faa36a751c17f2680f95e10488d012f617c38e1eeae144d1e71759d8397e",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "1e941c47c21d85ad868981dd50331371ee430460f5b9936a3b9f73a0690d8248",
+   "size": 1473
+  },
+  "results/summary.txt": {
+   "sha256": "54431ac9053e2ee92a06782c3f2cc414556b37f4c8df1a93bcccb9c61778d4e0",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "033e93dbd6f58158921266581fca01f52723a7ef981cffcf6c2f431912439c52",
+  "run_id": "2026-12-12_131348Z_gateway_d65d36d"
+ },
+ "run": {
+  "area": "gateway-race",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d65d36d3388d68b3ee6eb96e36329babc57efd73",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:17:44Z",
+  "dirty": true,
+  "duration_s": 44.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_131744Z_gateway-race_d65d36d",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 16,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: contributor accounts with MFA (PRC-B-31/32/33)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Race detector on contributor accounts, shared ledger and credits tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

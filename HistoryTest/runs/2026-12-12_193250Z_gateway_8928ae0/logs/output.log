@@ -1,0 +1,493 @@
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	0.046s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	0.010s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	0.005s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	1.086s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	0.003s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	0.003s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	0.089s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	0.138s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	0.006s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	0.014s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	170.953s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	0.003s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	0.003s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	0.003s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	0.005s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	0.002s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	0.003s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	0.010s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	1.016s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	0.672s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	0.137s
+
+running 122 tests
+....................................................................................... 87/122
+...................................
+test result: ok. 122 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+
+running 1 test
+i
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+i
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test: extracted_setup_runs_and_updates_keep_its_keys, ignore_message: needs bash and Docker or Podman; set P2P_BUNDLE_LIVE_DIR
+
+
+running 14 tests
+..............
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+
+running 1 test
+i
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test: controls, ignore_message: needs a live gateway (P2P_LIVE_GATEWAY_DIR, P2P_LIVE_MISSION)
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+ii
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+i
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test: real_node_history_parses, ignore_message: needs answers captured from a real node: P2P_LIVE_FILES_DIR
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 9 tests
+.........
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+i
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+i
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+i
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test: real_env_gives_a_complete_link, ignore_message: needs a .env written by setup.sh: P2P_LIVE_ENV
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 13 tests
+.............
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+
+running 3 tests
+iii
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+i
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test: real_probes_and_egress_parse, ignore_message: needs output captured from a real stack: P2P_LIVE_SECURITY_DIR
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+......
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+> p2p-ai-desktop@0.1.0 check
+> tsc --noEmit
+
+
+> p2p-ai-desktop@0.1.0 test
+> node --test tests/model.test.ts tests/view.test.ts tests/licence-detect.test.ts tests/licence-profiles.test.ts tests/local-boards.test.ts
+
+TAP version 13
+# Subtest: licence texts are identified by stable phrases, fail closed otherwise
+ok 1 - licence texts are identified by stable phrases, fail closed otherwise
+  ---
+  duration_ms: 0.696214
+  type: 'test'
+  ...
+# Subtest: every registry id has a fingerprint
+ok 2 - every registry id has a fingerprint
+  ---
+  duration_ms: 0.136074
+  type: 'test'
+  ...
+# Subtest: manifests resolve through the registry; expressions stay unknown
+ok 3 - manifests resolve through the registry; expressions stay unknown
+  ---
+  duration_ms: 0.828403
+  type: 'test'
+  ...
+# Subtest: disagreeing files are a conflict and suggest nothing
+ok 4 - disagreeing files are a conflict and suggest nothing
+  ---
+  duration_ms: 0.15438
+  type: 'test'
+  ...
+# Subtest: paths are reduced to base names and unrelated files are ignored
+ok 5 - paths are reduced to base names and unrelated files are ignored
+  ---
+  duration_ms: 0.1623
+  type: 'test'
+  ...
+# Subtest: suggestions never pre-tick use-restricted or NC terms for a permissive project
+ok 6 - suggestions never pre-tick use-restricted or NC terms for a permissive project
+  ---
+  duration_ms: 0.08577
+  type: 'test'
+  ...
+# Subtest: oversized text is truncated, not parsed whole
+ok 7 - oversized text is truncated, not parsed whole
+  ---
+  duration_ms: 0.399379
+  type: 'test'
+  ...
+# Subtest: safe keys
+ok 8 - safe keys
+  ---
+  duration_ms: 0.57602
+  type: 'test'
+  ...
+# Subtest: a profile round-trips with its detected project licence
+ok 9 - a profile round-trips with its detected project licence
+  ---
+  duration_ms: 0.675927
+  type: 'test'
+  ...
+# Subtest: corrupt and planted records fail closed
+ok 10 - corrupt and planted records fail closed
+  ---
+  duration_ms: 0.232807
+  type: 'test'
+  ...
+# Subtest: evidence is bounded and cleaned
+ok 11 - evidence is bounded and cleaned
+  ---
+  duration_ms: 0.235616
+  type: 'test'
+  ...
+# Subtest: profile list holds only safe names, sorted and bounded
+ok 12 - profile list holds only safe names, sorted and bounded
+  ---
+  duration_ms: 0.318978
+  type: 'test'
+  ...
+# Subtest: storage errors never throw
+ok 13 - storage errors never throw
+  ---
+  duration_ms: 0.11881
+  type: 'test'
+  ...
+# Subtest: add, rename, complete, move, delete a card
+ok 14 - add, rename, complete, move, delete a card
+  ---
+  duration_ms: 0.933174
+  type: 'test'
+  ...
+# Subtest: reorder columns, ends stay put
+ok 15 - reorder columns, ends stay put
+  ---
+  duration_ms: 0.170405
+  type: 'test'
+  ...
+# Subtest: empty text and unknown ids change nothing; text is cleaned
+ok 16 - empty text and unknown ids change nothing; text is cleaned
+  ---
+  duration_ms: 0.562996
+  type: 'test'
+  ...
+# Subtest: card cap per board
+ok 17 - card cap per board
+  ---
+  duration_ms: 1.139743
+  type: 'test'
+  ...
+# Subtest: save and load round trip; storage-less and oversized saves refuse
+ok 18 - save and load round trip; storage-less and oversized saves refuse
+  ---
+  duration_ms: 2.366236
+  type: 'test'
+  ...
+# Subtest: hostile stored text fails closed or is cleaned
+ok 19 - hostile stored text fails closed or is cleaned
+  ---
+  duration_ms: 0.430024
+  type: 'test'
+  ...
+# Subtest: another schema is refused
+ok 20 - another schema is refused
+  ---
+  duration_ms: 1.668166
+  type: 'test'
+  ...
+# Subtest: layout shows only the role's options, without the role switch
+ok 21 - layout shows only the role's options, without the role switch
+  ---
+  duration_ms: 0.644981
+  type: 'test'
+  ...
+# Subtest: a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+ok 22 - a node-only computer has no 'Your own gateway' group; its gateway id sits with the join settings
+  ---
+  duration_ms: 0.214833
+  type: 'test'
+  ...
+# Subtest: requires switches options off and toRequest drops them
+ok 23 - requires switches options off and toRequest drops them
+  ---
+  duration_ms: 0.687689
+  type: 'test'
+  ...
+# Subtest: hidden, default and unknown values never reach the request
+ok 24 - hidden, default and unknown values never reach the request
+  ---
+  duration_ms: 0.103643
+  type: 'test'
+  ...
+# Subtest: opens options must be confirmed
+ok 25 - opens options must be confirmed
+  ---
+  duration_ms: 0.217959
+  type: 'test'
+  ...
+# Subtest: form input becomes the option's type
+ok 26 - form input becomes the option's type
+  ---
+  duration_ms: 0.133457
+  type: 'test'
+  ...
+# Subtest: API key cap box: empty is the default, only whole numbers pass
+ok 27 - API key cap box: empty is the default, only whole numbers pass
+  ---
+  duration_ms: 0.118372
+  type: 'test'
+  ...
+# Subtest: live setup log keeps only the newest lines
+ok 28 - live setup log keeps only the newest lines
+  ---
+  duration_ms: 0.17561
+  type: 'test'
+  ...
+# Subtest: host line says what is missing
+ok 29 - host line says what is missing
+  ---
+  duration_ms: 0.366076
+  type: 'test'
+  ...
+# Subtest: Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+ok 30 - Select all ticks the Windows VM and its four toolkits, and nothing in groups without the mark
+  ---
+  duration_ms: 0.278779
+  type: 'test'
+  ...
+# Subtest: ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+ok 31 - ADR-032: the STUN servers option offers the TandemForge template, and only valid presets
+  ---
+  duration_ms: 0.322161
+  type: 'test'
+  ...
+# Subtest: ADR-037: the master switch is off by default (opt in) and warns while off
+ok 32 - ADR-037: the master switch is off by default (opt in) and warns while off
+  ---
+  duration_ms: 0.124303
+  type: 'test'
+  ...
+# Subtest: a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+ok 33 - a new setup starts from the all-in-one layout, and the Windows VM still needs its confirmations
+  ---
+  duration_ms: 0.189258
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: the container engine sits right after the role, in every role
+ok 34 - ADR-037 P2: the container engine sits right after the role, in every role
+  ---
+  duration_ms: 0.114303
+  type: 'test'
+  ...
+# Subtest: ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+ok 35 - ADR-037 P3a: the node's work choice sits in the models group, only where a node runs
+  ---
+  duration_ms: 0.106134
+  type: 'test'
+  ...
+# Subtest: ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+ok 36 - ADR-037 P2: Windows jobs on this computer switch the VM off and must be confirmed
+  ---
+  duration_ms: 0.134538
+  type: 'test'
+  ...
+# Subtest: ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+ok 37 - ADR-037 P4: Find one for me drops the join-file values; the directories and want-sandbox need it
+  ---
+  duration_ms: 0.800973
+  type: 'test'
+  ...
+# Subtest: a big PC meets the baseline and the Windows VM
+ok 38 - a big PC meets the baseline and the Windows VM
+  ---
+  duration_ms: 0.243413
+  type: 'test'
+  ...
+# Subtest: unknown facts block nothing
+ok 39 - unknown facts block nothing
+  ---
+  duration_ms: 0.209636
+  type: 'test'
+  ...
+# Subtest: Docker cannot run on Windows without virtualization, and the reason is named
+ok 40 - Docker cannot run on Windows without virtualization, and the reason is named
+  ---
+  duration_ms: 0.083038
+  type: 'test'
+  ...
+# Subtest: the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+ok 41 - the Windows VM needs its own memory plus 4 GB, and never runs on a Mac
+  ---
+  duration_ms: 0.105418
+  type: 'test'
+  ...
+# Subtest: choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+ok 42 - choice values are gated: GPU profiles, GPU vendor, Codex on Windows only
+  ---
+  duration_ms: 0.236407
+  type: 'test'
+  ...
+# Subtest: unified memory counts three quarters of the main memory as GPU memory
+ok 43 - unified memory counts three quarters of the main memory as GPU memory
+  ---
+  duration_ms: 0.039652
+  type: 'test'
+  ...
+# Subtest: fitToHardware puts unrunnable values back and toRequest drops them
+ok 44 - fitToHardware puts unrunnable values back and toRequest drops them
+  ---
+  duration_ms: 0.179705
+  type: 'test'
+  ...
+# Subtest: Show anyway: with no gating facts nothing is dropped or put back
+ok 45 - Show anyway: with no gating facts nothing is dropped or put back
+  ---
+  duration_ms: 0.056564
+  type: 'test'
+  ...
+# Subtest: a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+ok 46 - a node-only computer sees no gateway page; the R2 gateway pages exist for both and gateway
+  ---
+  duration_ms: 0.608896
+  type: 'test'
+  ...
+# Subtest: the Connectivity page is built and offered in every role (ADR-026 phase 5)
+ok 47 - the Connectivity page is built and offered in every role (ADR-026 phase 5)
+  ---
+  duration_ms: 0.125991
+  type: 'test'
+  ...
+# Subtest: theme preference is allow-listed
+ok 48 - theme preference is allow-listed
+  ---
+  duration_ms: 0.10536
+  type: 'test'
+  ...
+# Subtest: container tone follows state and health
+ok 49 - container tone follows state and health
+  ---
+  duration_ms: 0.075516
+  type: 'test'
+  ...
+# Subtest: durations and compact numbers read well
+ok 50 - durations and compact numbers read well
+  ---
+  duration_ms: 0.147258
+  type: 'test'
+  ...
+# Subtest: the log filter is a plain, case-insensitive substring test with a line cap
+ok 51 - the log filter is a plain, case-insensitive substring test with a line cap
+  ---
+  duration_ms: 0.442851
+  type: 'test'
+  ...
+# Subtest: the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+ok 52 - the Account page (ADR-030 A3) is built and offered in every role, in the bottom group
+  ---
+  duration_ms: 0.132653
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163.068828

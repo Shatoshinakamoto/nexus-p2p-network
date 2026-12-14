@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash P2P-AI-Nodes/codexbox-linux/scripts/e2e-installed-cli.sh /tmp/claude-0/e2e/helper /tmp/claude-0/codexcli/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex

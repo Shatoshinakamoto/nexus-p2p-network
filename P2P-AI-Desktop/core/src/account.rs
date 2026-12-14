@@ -296,7 +296,13 @@ pub fn start_with_scopes(home: &str, scopes: &str) -> Result<Pending, AccountErr
         || !scopes.split(' ').all(|w| {
             matches!(
                 w,
-                "account" | "chat" | "projects:read" | "projects:write" | "missions" | "operate"
+                "account"
+                    | "chat"
+                    | "projects:read"
+                    | "projects:write"
+                    | "missions"
+                    | "operate"
+                    | "contribute"
             )
         })
     {

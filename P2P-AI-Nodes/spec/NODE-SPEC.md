@@ -36,11 +36,11 @@ The seed is the node's signing secret, so every node handles the file the same w
 ## 3. Wire protocol (JSON over HTTP/1.1; bytes are hex unless suffixed `_b64`)
 | Step | Request | Response |
 |---|---|---|
-| 1 | `POST /v1/node/hello` `{protocol_version:1, identity:{peer_id, public_key_hex, key_algorithm:"ed25519"}, client_nonce_hex(32B)}` | `{gateway_id, server_nonce_hex(32B)}` |
-| 2 | `POST /v1/node/auth` `{peer_id, signature_hex}` | `{session_token}` |
+| 1 | `POST /v1/node/hello` `{protocol_version:1, protocol_min?, protocol_max?, identity:{peer_id, public_key_hex, key_algorithm:"ed25519"}, client_nonce_hex(32B)}` | `{gateway_id, server_nonce_hex(32B), protocol_version}` |
+| 2 | `POST /v1/node/auth` `{peer_id, signature_hex}` | `{session_token, features?:[...]}` |
 | 3 | `POST /v1/node/capabilities` `Capabilities` | `{}` |
 | 4 | `POST /v1/node/heartbeat` `{status: WorkerStatus, wait_ms?}` | `{commands:[SignedEnvelope…], held?}` |
-| 5 | `POST /v1/node/events` `{job_id, event}` | `{}` |
+| 5 | `POST /v1/node/events` `{job_id, event, seq?}` | `{}` |
 | 6 | `POST /v1/node/command_result` `{command_id, ok, error?:{code,message}, capabilities?}` | `{}` |
 
 Steps 3-6 send `Authorization: Bearer <session_token>`. HTTP 401 ⇒ node re-runs steps 1-3. Failures ⇒ exponential backoff
@@ -429,6 +429,14 @@ read-only loops; bad values refuse the config) checks every model tool call with
 nobody approves an unattended loop); refusals come back to the model as `{"error":"guard_<code>"}`; each decision is
 logged with its sequence number, verdict and chain hash ([agent guardrail](../../docs/features/agent-guardrail.md)).
 
+**Numbered events** (`event_seq_v1`, optional; added 2026-12-12, Go gateway and Go node, PRC-B-01a). A gateway that lists
+`"event_seq_v1"` in the auth answer's `features` drops a job event whose `seq` it already saw for that job. A node that
+sees the feature numbers every event of a job, starting at 1 (`seq`, a whole number next to `job_id`), and may send an
+event again, with the same number, after a network error, a 429 or a 5xx answer (the Go node waits 0.5, 1, 2 and 4 s,
+terminal events included). This lets a gateway replica take over a stopped replica's session mid-job without a copy
+being counted twice. A node must not send copies to a gateway that did not list the feature (it would count them, and the
+job's `result_sha256` check would fail). Unknown `features` entries are ignored.
+
 ### 3.3 JobEvent (`event` object)
 `{type: queued|scheduled|model_loading|token|completed|error, token?, tool_calls?, reasoning?, result_gzip_b64?, result_sha256?,
 tokens?, token_events?, load_duration?, prompt_eval_duration?, eval_duration?, prompt_eval_count?,
@@ -677,6 +685,21 @@ Codec `gzip` (mandatory baseline, available in every language's stdlib/crate), b
 (`max_decompressed_bytes`, default 16 MiB) — exceeding ⇒ `invalid_argument` (decompression-bomb defence, CWE-409).
 Completed events carry `result_gzip_b64`+`result_sha256` when `compress_results` and size ≥ threshold. With `result_copy: on_request` (ADR-048 A6) the `result_gzip_b64` copy is sent only when the signed `run_inference` sets `result_copy: true` (gateways do for non-streamed jobs). Each `loaded` entry may carry `context_tokens` (the backend's loaded context, /api/ps `context_length`) and `kv_bytes_per_token` (f16 KV cache bytes per token from /api/show); both are whole numbers and only order or size routing. File `sha256`
 is verified after inflate.
+
+### 1.1 Protocol version negotiation (added 2026-12-12, PRC-B-54)
+A node may send `protocol_min` and `protocol_max` (whole numbers 1-1000, `min <= max`, both or neither) in `hello` (and in
+`POST /v1/nodes/register`). The gateway picks the highest version in both ranges (`min(protocol_max, gateway max)`, today
+1) and answers it as `protocol_version`. No overlap: HTTP 426, error code `unsupported_protocol_version`. A malformed or
+half-given range: 400 `invalid_request`. A node that sends neither is a v1 node (backward compatible; `protocol_version:1`
+alone is still accepted). A node must refuse a gateway answer it does not speak (the C++ node announces 1..1 and does so since 2026-12-12, PRC-F-32). Attested hardware claims are not part
+of this (they need real TPM/GPU attestation; roadmap PRC-B-54 HW).
+
+### 7.1 The node's own limits on register and heartbeat (added 2026-12-12, PRC-B-52)
+Attached nodes send `limits` in `capabilities`. Nodes using the older HTTP path (`POST /v1/nodes/register`, `POST
+/v1/nodes/heartbeat`) may send `max_concurrent_jobs` (1-1024) and `rate_limit_per_min` (1-100000) in either body; out of
+range or non-whole values are a 400, absent ones leave the last value. The gateway schedules within the smaller of
+`GATEWAY_NODE_MAX_INFLIGHT` and the node's own value, and the node still refuses excess work itself. In shared (Redis)
+mode these two fields are carried only on the replica that took the register or heartbeat.
 
 ## 7. Resource and rate limits
 Token bucket for `run_inference` (`rate_limit_per_min`, default 60) and `max_concurrent_jobs` (default 2); excess ⇒

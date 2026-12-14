@@ -1,0 +1,53 @@
+=== RUN   TestEmbeddedCatalogValid
+--- PASS: TestEmbeddedCatalogValid (0.00s)
+=== RUN   TestCatalogRefusesUnsafeEntries
+--- PASS: TestCatalogRefusesUnsafeEntries (0.00s)
+=== RUN   TestCatalogRefusesBadDocuments
+--- PASS: TestCatalogRefusesBadDocuments (0.00s)
+=== RUN   TestProfileTarget
+--- PASS: TestProfileTarget (0.00s)
+=== RUN   TestSelectToolsExplainsEveryChoice
+--- PASS: TestSelectToolsExplainsEveryChoice (0.00s)
+=== RUN   TestDecideGatesDynamicAndBinaryPhases
+--- PASS: TestDecideGatesDynamicAndBinaryPhases (0.00s)
+=== RUN   TestSelectNeverRunsApprovalOrDynamicTools
+--- PASS: TestSelectNeverRunsApprovalOrDynamicTools (0.00s)
+=== RUN   TestEnvDataPathRejectsRelativeAndMissing
+--- PASS: TestEnvDataPathRejectsRelativeAndMissing (0.00s)
+=== RUN   TestParsersOnRealToolOutput
+--- PASS: TestParsersOnRealToolOutput (0.00s)
+=== RUN   TestRelToTargetNeverLeaksOutsidePaths
+--- PASS: TestRelToTargetNeverLeaksOutsidePaths (0.00s)
+=== RUN   TestCappedWriter
+--- PASS: TestCappedWriter (0.00s)
+=== RUN   TestRealToolsOffline
+    catalog_test.go:459: semgrep: 12 findings
+    catalog_test.go:459: bandit: 11 findings
+    catalog_test.go:459: gosec: 6 findings
+    catalog_test.go:437: trivy-fs: not installed, skipped
+    catalog_test.go:459: gitleaks: 1 findings
+    catalog_test.go:459: flawfinder: 2 findings
+    catalog_test.go:459: shellcheck: 2 findings
+    catalog_test.go:462: real tools run: 6
+--- PASS: TestRealToolsOffline (11.06s)
+=== RUN   TestToolEnvIsMinimal
+--- PASS: TestToolEnvIsMinimal (0.00s)
+=== RUN   TestRunOnceReportsBrokenTools
+--- PASS: TestRunOnceReportsBrokenTools (0.01s)
+=== RUN   TestOutputHealth
+--- PASS: TestOutputHealth (0.00s)
+=== RUN   TestScratchDirOutsideTarget
+--- PASS: TestScratchDirOutsideTarget (0.00s)
+=== RUN   TestRedactFindings
+--- PASS: TestRedactFindings (0.00s)
+=== RUN   TestScanTree
+--- PASS: TestScanTree (0.00s)
+=== RUN   TestReportRedactsAndEscapes
+--- PASS: TestReportRedactsAndEscapes (0.00s)
+=== RUN   TestRunWritesReport
+p2plab: 9 findings over 3 files; report in /tmp/TestRunWritesReport3663184259/002
+--- PASS: TestRunWritesReport (0.33s)
+=== RUN   TestModelTriageSummaryHasNoSource
+--- PASS: TestModelTriageSummaryHasNoSource (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	11.413s

@@ -8,6 +8,13 @@
 // SECURITY: files are stored under a gateway-owned root using random IDs as the
 // only filesystem names. User-supplied names are metadata only and are never
 // used as storage paths (NIST AC-3, CWE-22).
+//
+// Shared mode (UseShared, GATEWAY_UPLOAD_SHARED=on, PRC-A-02 / PRC-B-09, 2026-12-12): several
+// gateway replicas mount the same root on a shared volume. Every index change runs under a
+// deployment-wide lock and raises a shared version (internal/sharedindex, Redis in
+// shared_files.go), so replicas never overwrite each other's index (CWE-362) and reload it
+// when another replica changed it. Reads use the last loaded copy while the lock service is
+// down; writes fail closed (CWE-636).
 package gateway
 
 import (
@@ -28,6 +35,8 @@ import (
 	"sync"
 	"time"
 	"unicode"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex"
 )
 
 const maxAttachmentFilenameBytes = 255
@@ -112,7 +121,13 @@ type AttachmentStore struct {
 	mu    sync.Mutex
 	items map[string]*Attachment
 	order []string
+	// shared is set in shared mode; held is the lock of the write in progress. Guarded by mu.
+	shared *sharedindex.Tracker
+	held   sharedindex.Held
 }
+
+// errAttachmentsBusy means the shared index lock could not be taken (shared mode only).
+var errAttachmentsBusy = errors.New("attachment store busy")
 
 // NewAttachmentStore prepares the attachment root and loads its durable index. A
 // missing index is not an error: a new deployment starts with no attachments.
@@ -135,8 +150,16 @@ func NewAttachmentStore(root string, maxCount int) (*AttachmentStore, error) {
 }
 
 func (s *AttachmentStore) load() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.reloadLocked()
+}
+
+// reloadLocked replaces the in-memory records with the index on disk. Caller holds s.mu.
+func (s *AttachmentStore) reloadLocked() error {
 	f, err := os.Open(s.index)
 	if os.IsNotExist(err) {
+		s.items, s.order = map[string]*Attachment{}, nil
 		return nil
 	}
 	if err != nil {
@@ -151,8 +174,7 @@ func (s *AttachmentStore) load() error {
 	if err := json.Unmarshal(data, &records); err != nil {
 		return fmt.Errorf("invalid attachment index: %w", err)
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.items, s.order = make(map[string]*Attachment, len(records)), make([]string, 0, len(records))
 	for _, rec := range records {
 		if rec == nil || !attachmentIDPattern.MatchString(rec.ID) {
 			continue
@@ -167,20 +189,125 @@ func (s *AttachmentStore) load() error {
 	return nil
 }
 
-// save persists the index atomically using 0600 permissions.
+// saveLocked persists the index atomically using 0600 permissions. In shared mode a failed write
+// marks the in-memory copy stale, so the next call reloads the stored index.
 func (s *AttachmentStore) saveLocked() error {
+	err := s.writeIndexLocked()
+	if err != nil && s.shared != nil {
+		s.shared.Seen(-1)
+	}
+	return err
+}
+
+// writeIndexLocked does the work of saveLocked.
+func (s *AttachmentStore) writeIndexLocked() error {
 	data, err := json.MarshalIndent(s.snapshot(), "", "  ")
 	if err != nil {
 		return fmt.Errorf("encoding attachment index: %w", err)
 	}
 	tmp := s.index + ".tmp"
+	if s.held != nil {
+		// SECURITY: a per-writer temp name on the shared volume (CWE-377).
+		tmp = s.index + "." + randHex(8) + ".tmp"
+	}
 	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+		_ = os.Remove(tmp)
 		return fmt.Errorf("writing attachment index: %w", err)
 	}
+	if s.held != nil {
+		// SECURITY: never replace the shared index without the lock (CWE-362).
+		if err := s.held.Check(); err != nil {
+			_ = os.Remove(tmp)
+			return errAttachmentsBusy
+		}
+	}
 	if err := os.Rename(tmp, s.index); err != nil {
+		_ = os.Remove(tmp)
 		return fmt.Errorf("replacing attachment index: %w", err)
 	}
+	if s.held != nil {
+		if v, err := s.held.Bump(); err == nil {
+			s.shared.Seen(v)
+		}
+	}
 	return nil
+}
+
+// UseShared switches the store to shared mode (see the file comment): c is the
+// deployment-wide lock and version of the index. The index is reloaded under the lock.
+// Call it once, before serving requests.
+func (s *AttachmentStore) UseShared(c sharedindex.Coordinator) error {
+	if c == nil {
+		return errors.New("attachment coordinator required")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.shared = &sharedindex.Tracker{C: c}
+	h, err := c.Lock()
+	if err != nil {
+		s.shared = nil
+		return fmt.Errorf("shared attachment index: %w", err)
+	}
+	defer h.Release()
+	v, err := c.Version()
+	if err == nil {
+		err = s.reloadLocked()
+	}
+	if err != nil {
+		s.shared = nil
+		return fmt.Errorf("shared attachment index: %w", err)
+	}
+	s.shared.Seen(v)
+	return nil
+}
+
+// syncReadLocked reloads the index when another replica changed it (shared mode). If the lock
+// service cannot answer, the last loaded copy is used. Caller holds s.mu.
+func (s *AttachmentStore) syncReadLocked() {
+	if s.shared == nil {
+		return
+	}
+	stale, v, err := s.shared.Stale()
+	if err != nil || !stale {
+		return
+	}
+	if s.reloadLocked() == nil {
+		s.shared.Seen(v)
+	}
+}
+
+// beginWriteLocked takes the shared lock and reloads a changed index (shared mode); nil in
+// local mode. Caller holds s.mu and calls endWriteLocked.
+//
+// SECURITY: fail closed (CWE-636): no lock, no write.
+func (s *AttachmentStore) beginWriteLocked() (sharedindex.Held, error) {
+	if s.shared == nil {
+		return nil, nil
+	}
+	h, err := s.shared.C.Lock()
+	if err != nil {
+		return nil, errAttachmentsBusy
+	}
+	stale, v, err := s.shared.Stale()
+	if err == nil && stale {
+		if err = s.reloadLocked(); err == nil {
+			s.shared.Seen(v)
+		}
+	}
+	if err != nil {
+		h.Release()
+		return nil, errAttachmentsBusy
+	}
+	s.held = h
+	return h, nil
+}
+
+// endWriteLocked releases the lock taken by beginWriteLocked (nil-safe).
+func (s *AttachmentStore) endWriteLocked(h sharedindex.Held) {
+	if h != nil {
+		h.Release()
+		s.held = nil
+	}
 }
 
 func (s *AttachmentStore) snapshot() []*Attachment {
@@ -256,6 +383,11 @@ func (s *AttachmentStore) AddFile(meta AttachmentMeta, src string, size int64, s
 func (s *AttachmentStore) store(meta AttachmentMeta, size int64, sha string, write func(dst string) error) (*Attachment, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	h, herr := s.beginWriteLocked()
+	if herr != nil {
+		return nil, herr
+	}
+	defer s.endWriteLocked(h)
 	if len(s.order) >= s.maxN {
 		return nil, fmt.Errorf("attachment store is full")
 	}
@@ -369,6 +501,7 @@ func (s *AttachmentStore) CloneFor(srcOwner, srcID string, meta AttachmentMeta) 
 func (s *AttachmentStore) UsedBytes(ownerKeyID string) int64 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.syncReadLocked()
 	var n int64
 	for _, rec := range s.items {
 		if rec.OwnerKeyID == ownerKeyID {
@@ -382,6 +515,7 @@ func (s *AttachmentStore) UsedBytes(ownerKeyID string) int64 {
 func (s *AttachmentStore) UsedBytesWhere(keep func(owner string) bool) int64 {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.syncReadLocked()
 	var n int64
 	for _, rec := range s.items {
 		if keep(rec.OwnerKeyID) {
@@ -396,6 +530,7 @@ func (s *AttachmentStore) UsedBytesWhere(keep func(owner string) bool) int64 {
 func (s *AttachmentStore) PendingScans() []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.syncReadLocked()
 	var out []string
 	for _, id := range s.order {
 		if rec := s.items[id]; rec != nil && rec.State == AttachmentQuarantined && (rec.ScanStatus == ScanPending || rec.ScanStatus == ScanError) {
@@ -412,6 +547,7 @@ func (s *AttachmentStore) OpenForScan(id string) (*os.File, error) {
 		return nil, os.ErrNotExist
 	}
 	s.mu.Lock()
+	s.syncReadLocked()
 	rec, ok := s.items[id]
 	s.mu.Unlock()
 	if !ok || rec.State != AttachmentQuarantined {
@@ -429,6 +565,11 @@ func (s *AttachmentStore) OpenForScan(id string) (*os.File, error) {
 func (s *AttachmentStore) SetScanResult(id, status string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	h, herr := s.beginWriteLocked()
+	if herr != nil {
+		return herr
+	}
+	defer s.endWriteLocked(h)
 	rec, ok := s.items[id]
 	if !ok || rec.State != AttachmentQuarantined {
 		return nil
@@ -449,6 +590,7 @@ func (s *AttachmentStore) SetScanResult(id, status string) error {
 func (s *AttachmentStore) List(ownerKeyID string) []Attachment {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.syncReadLocked()
 	out := make([]Attachment, 0)
 	now := time.Now()
 	for _, id := range s.order {
@@ -472,6 +614,7 @@ func (s *AttachmentStore) Get(ownerKeyID, id string) (*Attachment, error) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.syncReadLocked()
 	rec, ok := s.items[id]
 	// SECURITY: an expired record is gone for its owner even before Sweep removes it, so
 	// retention is enforced at read time, not only by the background sweep.
@@ -505,6 +648,11 @@ func (s *AttachmentStore) ListArtifacts(ownerKeyID, jobID string) []Attachment {
 func (s *AttachmentStore) Sweep(now time.Time) int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	h, herr := s.beginWriteLocked()
+	if herr != nil {
+		return 0
+	}
+	defer s.endWriteLocked(h)
 	removed := 0
 	order := s.order[:0]
 	for _, id := range s.order {
@@ -532,6 +680,7 @@ func (s *AttachmentStore) Sweep(now time.Time) int {
 func (s *AttachmentStore) OwnerStats(owner string) (count int, bytes int64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.syncReadLocked()
 	for _, rec := range s.items {
 		if rec.OwnerKeyID == owner {
 			count++
@@ -550,6 +699,11 @@ func (s *AttachmentStore) OwnerStats(owner string) (count int, bytes int64) {
 func (s *AttachmentStore) DeleteOwners(match func(owner string) bool) (deleted int, bytes int64, failed int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	h, herr := s.beginWriteLocked()
+	if herr != nil {
+		return 0, 0, 0
+	}
+	defer s.endWriteLocked(h)
 	order := s.order[:0]
 	for _, id := range s.order {
 		rec := s.items[id]
@@ -592,6 +746,11 @@ func (s *AttachmentStore) ContentPath(ownerKeyID, id string) (string, *Attachmen
 func (s *AttachmentStore) Delete(ownerKeyID, id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	h, herr := s.beginWriteLocked()
+	if herr != nil {
+		return herr
+	}
+	defer s.endWriteLocked(h)
 	rec, ok := s.items[id]
 	if !ok || rec.OwnerKeyID != ownerKeyID {
 		return os.ErrNotExist

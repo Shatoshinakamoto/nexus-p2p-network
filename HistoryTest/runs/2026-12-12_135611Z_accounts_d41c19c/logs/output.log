@@ -1,0 +1,81 @@
+=== RUN   TestConfig
+--- PASS: TestConfig (0.00s)
+=== RUN   TestPasswordRules
+--- PASS: TestPasswordRules (0.01s)
+=== RUN   TestTOTP
+--- PASS: TestTOTP (0.00s)
+=== RUN   TestTokens
+--- PASS: TestTokens (0.01s)
+=== RUN   TestFullFlowAndRotation
+--- PASS: TestFullFlowAndRotation (0.09s)
+=== RUN   TestReplayOfPreviousTokenKillsSession
+--- PASS: TestReplayOfPreviousTokenKillsSession (0.03s)
+=== RUN   TestAuthorizeAttacks
+--- PASS: TestAuthorizeAttacks (0.02s)
+=== RUN   TestCodeAndPKCE
+--- PASS: TestCodeAndPKCE (0.02s)
+=== RUN   TestLockoutAndSameAnswer
+--- PASS: TestLockoutAndSameAnswer (0.05s)
+=== RUN   TestAccountAPI
+--- PASS: TestAccountAPI (0.06s)
+=== RUN   TestAdminAndSignup
+--- PASS: TestAdminAndSignup (0.54s)
+=== RUN   TestStoreFiles
+--- PASS: TestStoreFiles (0.02s)
+=== RUN   TestContributeScope
+--- PASS: TestContributeScope (0.01s)
+=== RUN   TestContributeNeedsMultiFactor
+--- PASS: TestContributeNeedsMultiFactor (0.01s)
+=== RUN   TestEmailConfig
+--- PASS: TestEmailConfig (0.00s)
+=== RUN   TestBuildMessage
+--- PASS: TestBuildMessage (0.00s)
+=== RUN   TestEmailVerificationFlow
+--- PASS: TestEmailVerificationFlow (0.03s)
+=== RUN   TestEmailVerificationLimitsAndFailures
+--- PASS: TestEmailVerificationLimitsAndFailures (0.01s)
+=== RUN   TestEmailRequireForPublicScopes
+--- PASS: TestEmailRequireForPublicScopes (0.02s)
+=== RUN   TestSMTPMailer
+--- PASS: TestSMTPMailer (0.20s)
+=== RUN   TestLoadSMTPPassword
+--- PASS: TestLoadSMTPPassword (0.00s)
+=== RUN   TestHubAPI
+--- PASS: TestHubAPI (0.03s)
+=== RUN   TestHubConfig
+--- PASS: TestHubConfig (0.00s)
+=== RUN   TestLimiterFloodKeepsActiveCountsADR053
+--- PASS: TestLimiterFloodKeepsActiveCountsADR053 (0.21s)
+=== RUN   TestLimiterIPv6Slash64OneSource
+--- PASS: TestLimiterIPv6Slash64OneSource (0.00s)
+=== RUN   TestOperateScope
+--- PASS: TestOperateScope (0.01s)
+=== RUN   TestOperatorVector
+--- PASS: TestOperatorVector (0.00s)
+=== RUN   TestOperateNeedsMultiFactor
+--- PASS: TestOperateNeedsMultiFactor (0.02s)
+=== RUN   TestPasskeyAddAndSignIn
+--- PASS: TestPasskeyAddAndSignIn (0.07s)
+=== RUN   TestPasskeySignInAttacks
+--- PASS: TestPasskeySignInAttacks (0.06s)
+=== RUN   TestPasskeyRegistrationAttacks
+--- PASS: TestPasskeyRegistrationAttacks (0.28s)
+=== RUN   TestPasskeyAccountAPIAndStore
+--- PASS: TestPasskeyAccountAPIAndStore (0.07s)
+=== RUN   TestPasskeyDamagedStateRefused
+--- PASS: TestPasskeyDamagedStateRefused (0.03s)
+=== RUN   TestCBORHostileInput
+--- PASS: TestCBORHostileInput (0.11s)
+=== RUN   TestPairwiseSessionInTokens
+--- PASS: TestPairwiseSessionInTokens (0.01s)
+=== RUN   TestSessionEndRecordsRevocation
+--- PASS: TestSessionEndRecordsRevocation (0.01s)
+=== RUN   TestLoadFeedKeys
+--- PASS: TestLoadFeedKeys (0.01s)
+=== RUN   TestRevocationFeed
+--- PASS: TestRevocationFeed (0.02s)
+=== RUN   FuzzCBOR
+=== RUN   FuzzCBOR/seed#0
+--- PASS: FuzzCBOR (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	3.085s

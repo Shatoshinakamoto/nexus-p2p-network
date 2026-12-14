@@ -1,0 +1,45 @@
+=== RUN   TestAgentCLIsThroughGateway
+2026/12/12 15:46:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 15:46:31 INFO request request_id=req-4f02a8630e9ec6b7 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 15:46:31 INFO request request_id=req-5a08d1c2c99d2e42 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 15:46:31 WARN request request_id=req-cff9aab9ebc45acb method=HEAD route=other path=/api/hello status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2026/12/12 15:46:32 INFO request request_id=req-5d657475e5c5fc5e method=POST route=inference path=/v1/messages status=200 duration_ms=4 client_ip=127.0.0.1 key_id=kd438fa94d1 job_id=job-77fadcc4e4b4e535 model=m node=n1 tier=mid node_attempts=1 ttft_ms=4
+    agent_clis_test.go:64: p2p-claude:
+        [claude-code:unrecognized_model] {"model":"m","query_source":"sdk"}
+        p2p-agents-e2e-ok 
+2026/12/12 15:46:32 INFO request request_id=req-4d32e5c5674f08f4 method=GET route=models path=/v1/models status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd438fa94d1
+2026/12/12 15:46:32 INFO request request_id=req-1a70cd4588882b22 method=GET route=models path=/v1/models status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd438fa94d1
+2026/12/12 15:46:32 INFO request request_id=req-67b718c690a154a4 method=GET route=models path=/v1/models status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd438fa94d1
+2026/12/12 15:46:32 INFO request request_id=req-933a73e3e2f3ca68 method=POST route=inference path=/v1/responses status=200 duration_ms=3 client_ip=127.0.0.1 key_id=kd438fa94d1 job_id=job-3440daf782a58ef6 model=m node=n1 tier=mid node_attempts=1 ttft_ms=3
+    agent_clis_test.go:64: p2p-codex:
+        WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to "/tmp/TestAgentCLIsThroughGateway3829746298/002/home/[REDACTED:username]" under the system temporary directory "/tmp". Set CODEX_HOME to an existing writable directory outside the system temporary directory.
+        Reading additional input from stdin...
+        2026-12-12T15:46:32.407753Z ERROR codex_models_manager::manager: failed to refresh available models: stream disconnected before completion: failed to decode models response: Data at line 1 column 211 (body: 211 bytes)
+        2026-12-12T15:46:32.408789Z ERROR codex_models_manager::manager: failed to refresh available models: stream disconnected before completion: failed to decode models response: Data at line 1 column 211 (body: 211 bytes)
+        WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+        - To review requests yourself, run this turn from the TUI.
+        - To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+        - To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+        OpenAI Codex v0.177.3
+        --------
+        workdir: /tmp/TestAgentCLIsThroughGateway3829746298/002
+        model: m
+        provider: p2p-network
+        approval: on-request
+        sandbox: read-only
+        reasoning effort: none
+        reasoning summaries: none
+        session id: 01a26aef-392f-7b23-9fac-7260f9a616f5
+        --------
+        user
+        say hi
+        warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the bundled bubblewrap in the meantime.
+        warning: Model metadata for `m` not found. Defaulting to fallback metadata; this can degrade performance and cause issues.
+        codex
+        p2p-agents-e2e-ok 
+        tokens used
+        15
+        p2p-agents-e2e-ok 
+--- PASS: TestAgentCLIsThroughGateway (0.95s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.998s

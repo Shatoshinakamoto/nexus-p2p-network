@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8d08cdbc145319a6568c776ac8b33c4d863bc8c655ad0768da3d26a38b7f7065",
+   "size": 2662
+  },
+  "artifacts/evid.txt": {
+   "sha256": "e6d8610f3835cf9ad56c43b67f4b8780c940f03a3c105b4e8442a5d95c9029d4",
+   "size": 406
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "4b89b9640acb38e472cc8e093c2ce1cf261bdf2c696575c9b315454c9e8c0529",
+   "size": 136
+  },
+  "results/summary.txt": {
+   "sha256": "6f7a04a9ed5ba85867f455625d8154b274d865f24fde14cb9f311f5210d89ea9",
+   "size": 274
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6c7bcb8f411c3ed58be89c2ad0c7634661e1243d4d1fc56f6a012bc6230cf04f",
+  "run_id": "2026-12-12_234635Z_gateway_84b8a27"
+ },
+ "run": {
+  "area": "connectors-live",
+  "branch_or_pr": "claude/project-thread-3srx2a",
+  "collected_utc": "2026-12-13T11:15:56Z",
+  "commit": "87ae75495",
+  "count_unit": "",
+  "date_utc": "2026-12-13T11:13:01Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_111301Z_connectors-live_87ae754",
+  "kind": "manual",
+  "machine": "pc",
+  "passed": 6,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PC live: GitHub connector sign-in, tools and disconnect",
+  "verdict": "pass",
+  "verdict_reason": "Sign-in, live tool list and disconnect all worked."
+ },
+ "schema": 1
+}

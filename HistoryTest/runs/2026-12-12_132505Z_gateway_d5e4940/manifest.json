@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7d7d18e824fd67c816cd9eaffb84cbec7eb61b7e63c15016068f41a11dbb3c7f",
+   "size": 1453
+  },
+  "command.txt": {
+   "sha256": "680341a7fbb413a314257dd1b85785aef47bc4b00a5030aebfd194746ffb681f",
+   "size": 103
+  },
+  "environment.md": {
+   "sha256": "99b5c38784d24a6a9b822ae48f1c2ae6482c3507b5037e6499cfbe5abf02fab3",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "463a2c13d794b3f52db696c17269b486d4251302e3e8f697364fd446b8a92f0e",
+   "size": 1018
+  },
+  "results/summary.txt": {
+   "sha256": "8275d175315b310876352879f18cf7fd26ffbbdbba25ea622f59727f4f6febc1",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "11998c4fdcc2a8180272309c6d5f984dbc9aceac9679cbe18a6e9cb29fafff78",
+  "run_id": "2026-12-12_131712Z_gateway_9bfb8b0"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/project-thread-3srx2a",
+  "collected_utc": "",
+  "commit": "d5e494064da5c349d9d7c0fc663e951605165384",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:25:05Z",
+  "dirty": false,
+  "duration_s": 173.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_132505Z_gateway_d5e4940",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 4,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway Go suite after the heartbeat allowance change",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

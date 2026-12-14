@@ -243,6 +243,14 @@ plan's stage-1 peer). The binary loads only the plan's stage-0 layers (digest-ch
 `mtls_loopback` cases 21-25, including a session against `run_stage_worker` with a plan that travelled as `plan_b64`,
 and ctest `stage_head_usage` and `stage_head_no_argv_prompt`. The two-container test with the real model and a plan signed by the Go gateway is root `scripts/p2p.py docker-sharded` (root `docs/commands/p2p-docker-sharded.md`).
 
+## Cancel, streaming and version negotiation (2026-12-12)
+- **Cancel (PRC-E-16, PRC-F-11).** `StageHeadConfig::cancel_requested` is polled before every step. When it fires, the head sends the sealed Cancel, `generate()` returns the tokens so far with `cancelled = true`, and the tail ends the session `Ok`, resets its KV state and frees the slot. `p2p_stage_head` sets it from SIGINT/SIGTERM (handlers installed only while a session runs, so an idle head still dies on SIGTERM) and, in serve mode, from `P2PHEAD1 CANCEL` or EOF on stdin. Bounded cleanup: if the head vanishes or stalls, the tail's receive deadline ends the session; if the tail vanishes, the head's receive deadline does. Tests: `test_sharded` (mid-generation cancel with slot release and reuse, cancel before the first step, forged Cancel is `BadSignature`, head dropped, head stalled, tail dropped) and `test_mtls` 25b (the same over mTLS through `run_stage_worker`).
+- **Streaming (PRC-F-10).** `on_token` per generated token; serve mode `RUNS` answers with bounded `TOKEN` frames (256 bytes each, 1 MiB per request); one-request mode `--stream on`. Model text is control-filtered per piece (CWE-150).
+- **Version negotiation (PRC-F-09).** Opt-in signed range in the Open, signed selected version in the Ack, no downgrade, a refused version does not burn the plan. Details: `protocol/protocol-v0.2.md` section 8.
+- **Not covered by a run of the binary:** the stdin watcher and the signal path of `p2p_stage_head` need a real model (llama.cpp); the library paths they call are tested. The Windows watcher branch has not been compiled.
+- **Open (PRC-F-37 split):** the tail's output is still trusted; redundant sampling needs a second tail (three nodes) and a drift check needs a prompt/response judge, so neither is built here.
+- Evidence: `HistoryTest/runs/2026-12-12_141005Z_cpp-distributed_0000000`.
+
 ## Use / tests
 `ctest -R sharded_inference` (protocol tests over loopback plaintext with mock stages), `ctest -R mtls_loopback` (the same
 protocol over mTLS, plus identity-binding attacks). The real-model test needs

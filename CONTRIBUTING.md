@@ -69,6 +69,21 @@ Comment on the issue to claim it before starting work.
 
 ---
 
+
+## Developer Certificate of Origin (DCO)
+
+Decided by the maintainer on 2026-12-12 (roadmap PRC-G-09, requirement R-017): every commit must be signed off
+under the [Developer Certificate of Origin 1.1](https://developercertificate.org/). Signing off states that you
+wrote the change or otherwise have the right to submit it under the project's licence.
+
+- Add the line with `git commit -s` (or `git commit --amend -s` for the last commit,
+  `git rebase --signoff <base>` for several). It reads `Signed-off-by: Your Name <you@example.org>`
+  and must use the same email as the commit author.
+- The local CI runs `python3 -I scripts/check_dco.py`, which fails on any non-merge commit made on or after
+  2026-12-13 without a matching sign-off. Check a branch before pushing with
+  `python3 -I scripts/check_dco.py --range origin/main..HEAD`.
+- There is no separate CLA to sign.
+
 ## Development Workflow
 
 ### For Project A (C++20)

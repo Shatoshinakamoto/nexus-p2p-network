@@ -16,71 +16,22 @@
 // Dependencies: standard library only.
 package gateway
 
-import "encoding/json"
+import (
+	"encoding/json"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent"
+)
 
 // agentToolExamples maps a tool name to one valid arguments object. Every tool with a required argument has one,
 // except context_chunk, whose id only comes from a context_search answer (TestAgentToolExamples).
-var agentToolExamples = map[string]Map{
-	"read_file":               {"path": "src/main.py"},
-	"stat_file":               {"path": "README.md"},
-	"file_info":               {"path": "docs/guide.pdf"},
-	"extract_text":            {"path": "docs/guide.pdf"},
-	"search_text":             {"query": "def parse", "path": "src"},
-	"find_files":              {"pattern": "*_test.go"},
-	"find_definition":         {"name": "parse_args"},
-	"write_file":              {"path": "notes/todo.md", "text": "# To do\n"},
-	"make_directory":          {"path": "build/out"},
-	"move_path":               {"from": "old_name.py", "to": "new_name.py"},
-	"delete_path":             {"path": "build/out.tmp"},
-	"replace_in_file":         {"path": "src/calc.py", "old_text": "return a - b", "new_text": "return a + b"},
-	"apply_patch":             {"patch": "--- a/src/calc.py\n+++ b/src/calc.py\n@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a - b\n+    return a + b\n"},
-	"git_blame":               {"path": "src/calc.py", "start_line": float64(1), "end_line": float64(40)},
-	"git_grep":                {"pattern": "def add"},
-	"diagnostics":             {"checker": "python", "path": "src"},
-	"lookup_docs":             {"language": "python", "name": "json.loads"},
-	"compose_check":           {"path": "docker-compose.yml"},
-	"compose_up_test":         {"path": "docker-compose.yml", "check": Map{"service": "app", "command": []any{"sh", "-c", "wget -qO- http://api:8080/health"}}},
-	"workspace_snapshot":      {"label": "before-refactor"},
-	"workspace_restore":       {"snapshot_id": "0123456789abcdef"},
-	"workspace_snapshot_drop": {"snapshot_id": "0123456789abcdef"},
-	"run_command":             {"argv": []any{"python3", "-m", "pytest", "-q"}},
-	"run_python":              {"code": "import glob\nprint(len(glob.glob('**/*.py', recursive=True)))"},
-	"run_tests":               {"framework": "pytest"},
-	"test_matrix":             {"framework": "pytest"},
-	"rerun_failures":          {"framework": "pytest", "tests": []any{"tests/test_calc.py::test_add"}},
-	"format_check":            {"checker": "go", "path": "cmd"},
-	"git_commit":              {"message": "Fix add() to return the sum"},
-	"dc_read_file":            {"path": "docs/report.pdf"},
-	"dc_get_file_info":        {"path": "data/sales.xlsx"},
-	"dc_search":               {"pattern": "TODO", "file_pattern": "*.py"},
-	"context_search":          {"query": "where is the config loaded"},
-	"context_imports":         {"path": "src/main.py"},
-	"context_symbols":         {"name": "parse_args"},
-	"suggest_tools":           {"task": "find where a function is defined"},
-	"plan_step":               {"step": float64(1), "total": float64(3), "thought": "Read src/calc.py to see how add is written (read_file)."},
-	"task_add":                {"title": "Add a test for the parser"},
-	"task_update":             {"id": "t3", "status": "done"},
-	"web_fetch":               {"url": "https://docs.python.org/3/library/json.html"},
-	"web_browse":              {"url": "https://docs.python.org/3/search.html", "steps": []any{Map{"action": "click", "target": "e12"}}},
-	"web_search":              {"query": "python json dump indent"},
-	"docs_lookup":             {"library": "/psf/requests", "topic": "timeouts"},
-	"process_start":           {"argv": []any{"python3", "-u", "-m", "http.server", "8000"}},
-	"process_read":            {"proc_id": "p1", "wait_ms": float64(3000)},
-	"process_write":           {"proc_id": "p1", "data": "print(1 + 1)\n"},
-	"process_stop":            {"proc_id": "p1"},
-}
-
 // agentExampleNote introduces an example in a tool description.
 const agentExampleNote = " Example arguments (use your own values): "
 
-// agentToolExample returns the example call of a tool in the shape a model writes ({"name", "arguments"}), or nil.
-func agentToolExample(name string) Map {
-	args, has := agentToolExamples[name]
-	if !has {
-		return nil
-	}
-	return Map{"name": name, "arguments": args}
-}
+// agentToolExamples is the example table (data lives in internal/agent).
+var agentToolExamples = agent.ToolExamples
+
+// agentToolExample forwards to agent.ToolExample (the data moved to internal/agent, ADR-051 R-3 step 6).
+func agentToolExample(name string) Map { return agent.ToolExample(name) }
 
 // agentToolDefsFor is agentToolDefs with each tool's example added to its description when examples is true
 // (small models). The schema itself is not changed.

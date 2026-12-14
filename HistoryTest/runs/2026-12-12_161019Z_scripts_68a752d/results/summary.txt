@@ -1,0 +1,11 @@
+id: 2026-12-12_161019Z_scripts_68a752d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 77
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 1.2
+commit: 68a752dce7a7eaf56dc9044a3f48d0f5ee90935a
+machine: cloud

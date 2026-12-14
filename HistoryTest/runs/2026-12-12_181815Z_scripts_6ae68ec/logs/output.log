@@ -1,0 +1,8 @@
+UNSIGNED d6d59aa4b4cf: no Signed-off-by line
+check_dco: 1 commit(s) checked, 1 unsigned
+Fix: `git commit --amend -s` (last commit) or `git rebase --signoff <base>`; see CONTRIBUTING.md (DCO).
+Ran 27 tests in 19.260s
+
+OK
+- Broken references: 0 in 0 rows
+check_dco: 0 commit(s) checked, 0 unsigned

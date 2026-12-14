@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ca9ecbfccfc2a5d46a80397925ed3610619f9b0da5f44ac803132e3adbf09f5f",
+   "size": 1368
+  },
+  "command.txt": {
+   "sha256": "e59dc867174274c1934df9a14278784bb3bfc48e4260559d56c3526ee98b359c",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "8a06f6fbbd6acc0034992533a3c7e5ebc1f626a247568a004ff8f9d156b76792",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "e522d6f2f86f9f7ddce5b3fe49fb5ef6e05541d564b16a1f69379b4148fb4ef1",
+   "size": 1018
+  },
+  "results/summary.txt": {
+   "sha256": "7027729b71fb4b6ed0ce20e3f01817d4ca6c05e63981dec66e4a64c1d17f6e41",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6048a0fe6707690d281897d0fd145744b77748c60ec67d9bbb93d86bae301d85",
+  "run_id": "2026-12-12_123800Z_node-go_b74b3d0"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b74b3d07b0fc523172d762405f03bb00857b7598",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T12:38:59Z",
+  "dirty": false,
+  "duration_s": 164.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_123859Z_gateway_b74b3d0",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 4,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway: trust-level stages, plan re-place, fuzz seeds, assist-by-score",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

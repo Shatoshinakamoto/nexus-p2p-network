@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Gateways/Go`, as an argument list (no shell)
+bash -c go test -race -count=1 -v ./internal/gateway/ -run 'Contributor|CreditLedger|Credits' 2>&1 | grep -E '^(=== RUN|--- |PASS|FAIL|ok)' && go test -race -count=1 -v ./internal/accounts/ -run 'Contribute|Operate' 2>&1 | grep -E '^(=== RUN|--- |PASS|FAIL|ok)'

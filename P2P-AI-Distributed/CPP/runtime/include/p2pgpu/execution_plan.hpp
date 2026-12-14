@@ -134,7 +134,12 @@ inline Result<StageAssignment> authorize_plan(const ExecutionPlan& plan, const W
   if (auto s = validate_structure(plan); !s.ok()) return s.error();
   // SECURITY: only configured gateways may issue plans (deny by default, NIST AC-3)
   if (!pol.trusted_gateways.count(plan.gateway_id)) return Err(ErrorCode::UntrustedSigner);
-  if (plan.expires_at_s - plan.issued_at_s > pol.max_plan_ttl_s) return Err(ErrorCode::PlanTtlTooLong);
+  // SECURITY: both timestamps come from the plan (attacker-influenced until the signature below verifies), so the
+  // lifetime is computed with overflow detection: a span that does not fit in int64 is far over any TTL cap
+  // (CWE-190; found by UBSan, PRC-F-39, signed overflow with an extreme expires_at_s).
+  int64_t ttl = 0;
+  if (__builtin_sub_overflow(plan.expires_at_s, plan.issued_at_s, &ttl) || ttl > pol.max_plan_ttl_s)
+    return Err(ErrorCode::PlanTtlTooLong);
   if (plan.issued_at_s > now_s + pol.clock_skew_s) return Err(ErrorCode::InvalidPlan, "issued in future");
   if (now_s >= plan.expires_at_s) return Err(ErrorCode::PlanExpired);
   // SECURITY: authenticity of every field, incl. stage assignment (tampering, CWE-345)

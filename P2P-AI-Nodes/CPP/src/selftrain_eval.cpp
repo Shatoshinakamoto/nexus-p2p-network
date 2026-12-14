@@ -272,7 +272,7 @@ void Node::eval_run(const std::string& cid, const EvalJob& job, const std::strin
   // The model name is the node's own tag, written as a JSON string so control characters cannot forge a log line
   // (CWE-117); outcomes are fixed tokens; no prompt or answer text is logged (CWE-532).
   std::string tag = dumps(json(name));
-  std::fprintf(stderr, "self-training: eval of %s started (%zu tasks)\n", tag.c_str(), job.tasks.size());
+  log_printf( "self-training: eval of %s started (%zu tasks)\n", tag.c_str(), job.tasks.size());
   std::string code, msg;
   json out;
   try {
@@ -287,7 +287,7 @@ void Node::eval_run(const std::string& cid, const EvalJob& job, const std::strin
   idle_.spend(local_clock().second, took / 60.0);
   eval_busy_ = false;
   std::string summary = code.empty() ? "completed" : code + " / " + msg;
-  std::fprintf(stderr, "self-training: eval of %s ended after %.3f s: %s\n", tag.c_str(), took, summary.c_str());
+  log_printf( "self-training: eval of %s ended after %.3f s: %s\n", tag.c_str(), took, summary.c_str());
   if (code.empty()) result(cid, true, "", "", "eval", out);
   else result(cid, false, code, msg);
 }

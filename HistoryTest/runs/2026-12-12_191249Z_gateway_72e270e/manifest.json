@@ -1,0 +1,54 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2b3eca325e9c97a0ff54297f040f1639fa90d5ec8b59d1d47e6ef87cc27e39ad",
+   "size": 2014
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "bb561bad5228d2aed35a11ee394dcb84d30691b64e10f09479f969327034e429",
+   "size": 128
+  },
+  "results/summary.txt": {
+   "sha256": "8d9e4f2b57de66f45b1e452ed9f76828c3595de7e6db23a0aba5bd397698f000",
+   "size": 229
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9285426cb0718b68a2ce022d7d96fcddff73c769fdcca74a124be432abad1296",
+  "run_id": "2026-12-12_191214Z_gateway_1a77907"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-12T19:12:49Z",
+  "commit": "72e270e4c",
+  "count_unit": "",
+  "date_utc": "2026-12-12T19:12:49Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_191249Z_gateway_72e270e",
+  "kind": "manual",
+  "machine": "pc",
+  "passed": 15,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "PC pass session (relayed by the coordinator)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PC-RS-4: replica crash mid-chat with GATEWAY_NODE_SESSIONS=failover (owner's PC)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

@@ -41,13 +41,16 @@ setting off, the route answers 404 or 503.
 | `POST` | `/api/chat` | key | Ollama chat, NDJSON streaming | |
 | `POST` | `/api/generate` | key | Ollama generate (prompt in, text out) | |
 | `POST` | `/v1/completions` | key | Legacy OpenAI text completion, SSE streaming | [gateway-api-routes.md](../features/gateway-api-routes.md) |
+| `POST` | `/v1/messages` | key (`Authorization: Bearer` or `x-api-key`) | Anthropic Messages on the chat path: text, tool_use/tool_result, thinking, named-event streaming; server-tool declarations left out (`X-P2P-Tools-Dropped`); Anthropic error shape. 404 unless `GATEWAY_API_DIALECTS` lists `anthropic` | [gateway-api-dialects.md](../features/gateway-api-dialects.md) |
+| `POST` | `/v1/messages/count_tokens` | key | Anthropic token count: `{input_tokens}` from the gateway's estimate; never reaches a node | [gateway-api-dialects.md](../features/gateway-api-dialects.md) |
+| `POST` | `/v1/responses` | key | OpenAI Responses on the chat path: function calls, reasoning items, `text.format`, streaming with `sequence_number`; stateless (`store: false`, no `previous_response_id`); built-in tools left out (`X-P2P-Tools-Dropped`). 404 unless `GATEWAY_API_DIALECTS` lists `responses` | [gateway-api-dialects.md](../features/gateway-api-dialects.md) |
 | `POST` | `/v1/embeddings` | key | OpenAI embeddings (`float` or `base64`), up to 256 inputs | |
 | `POST` | `/api/embed` | key | Ollama embeddings (current form) | |
 | `POST` | `/api/embeddings` | key | Ollama embeddings (older form) | |
 | `POST` | `/api/pull` | admin | Ask chosen nodes (or the gateway's own Ollama) to download and load a model, digest checked | [model-catalog.md](../features/model-catalog.md) |
 | `GET` | `/v1/peers/capabilities` | key | Online routable peers with their self-reported platform record (languages, tools, OS) and sandbox probe state. No peer ids or hardware | [peer-capabilities.md](../features/peer-capabilities.md), [probe-jobs.md](../features/probe-jobs.md) |
 
-Since 2026-12-08 every chat answer (`/v1/chat/completions`, `/v1/completions`, `/api/chat`, `/api/generate`) carries `served_model_engine` (`ollama` or `nexus-proxy`, the engine kind only, never a node): in the non-stream body, and in the last stream chunk (the one with `finish_reason`; the last JSON line for Ollama-style streams). Headers cannot carry it because they leave before a node is picked ([served_engine.go](../../P2P-AI-Gateways/Go/internal/gateway/served_engine.go)).
+Since 2026-12-08 every chat answer (`/v1/chat/completions`, `/v1/completions`, `/api/chat`, `/api/generate`; since 2026-12-12 also `/v1/messages` in the body or the `message_delta` event and `/v1/responses` in the response object) carries `served_model_engine` (`ollama` or `nexus-proxy`, the engine kind only, never a node): in the non-stream body, and in the last stream chunk (the one with `finish_reason`; the last JSON line for Ollama-style streams). Headers cannot carry it because they leave before a node is picked ([served_engine.go](../../P2P-AI-Gateways/Go/internal/gateway/served_engine.go)).
 
 Every inference route takes the optional header `X-P2P-Trust: private|trusted|public`, the lowest node trust level the
 request may use ([gateway-trust-levels.md](../features/gateway-trust-levels.md)). Extension routes of a private build (ADR-051 RS-1) live only under `/v1/ext/` (any valid key) and `/v1/admin/ext/` (admin key); the public build answers 404 there ([features/gateway-extensions.md](../features/gateway-extensions.md)). Answers carry `X-P2P-Job-Id`, and, when the model's licence is known and `GATEWAY_LICENCE_RECEIPTS` is on (default), `X-P2P-Model-License` (SPDX) and `X-P2P-License-Obligations` (comma list) (ADR-056 D59). With `GATEWAY_LICENCE_SHARED_NETWORK` on (default) a model whose licence forbids hosting is refused with 403 `licence_conflict` ([configuration/model-licenses.md](../configuration/model-licenses.md)).
@@ -62,7 +65,7 @@ both.
 |---|---|---|---|---|
 | `GET` | `/v1/jobs/{id}` | the job's key or admin | Job progress: state, stage, progress, ETA, tier, bytes; `nexus {original, packed, saved, receipt}` when a NEXUS node answered (ADR-061). Admins also see the scheduler's score breakdown | [nexus-receipts-chat-memory.md](../features/nexus-receipts-chat-memory.md) |
 | `GET` | `/v1/jobs/{id}/files` | the job's key | The caller's artifacts of one job | [artifacts-and-exports.md](../features/artifacts-and-exports.md) |
-| `GET` | `/v1/usage` | key | The key's own usage, cap and what is left this month; `nexus_tokens_saved` / `nexus_tokens_original` when NEXUS nodes answered this month | |
+| `GET` | `/v1/usage` | key | The key's own usage, cap and what is left this month; `nexus_tokens_saved` / `nexus_tokens_original` when NEXUS nodes answered this month; `tool_output_bytes_saved` / `tool_output_tokens_saved_est` (bytes / 4) when the tool-output reducers shortened this key's agent runs this month (B4, 2026-12-12) | [usage-page.md](../features/usage-page.md) |
 | `GET` | `/v1/memory` | key | This key's chat memories `{entries: [{id, text, created_at, updated_at}], max_entries, max_text_bytes}` | `CHAT_MEMORY`; [nexus-receipts-chat-memory.md](../features/nexus-receipts-chat-memory.md) |
 | `PUT` | `/v1/memory` | key | Replace this key's memories `{entries: [{id, text, created_at?, updated_at?}]}` (at most 200, text 1-1024 bytes), sealed at rest | `CHAT_MEMORY` |
 | `DELETE` | `/v1/memory` | key | Delete all of this key's memories | `CHAT_MEMORY` |
@@ -132,6 +135,7 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 | `PATCH` | `/v1/projects/{id}` | owner | Rename, describe, change `members` | |
 | `DELETE` | `/v1/projects/{id}` | owner | Delete the project, its snapshots and files | |
 | `GET` | `/v1/projects/{id}/workspace` | viewer | Workspace summary: version, file count, bytes | |
+| `GET` | `/v1/projects/{id}/workspace/versions[/{n}]` | viewer | Version history (counts, key id, source; paths in the detail), `?limit=` | [projects-and-workspaces.md](../features/projects-and-workspaces.md#workspace-version-history) |
 | `GET` | `/v1/projects/{id}/workspace/files` | viewer | Manifest entries, `?prefix=` | |
 | `GET` · `HEAD` | `/v1/projects/{id}/workspace/files/{path}` | viewer | Entry metadata; `?download=1` returns the content | |
 | `POST` | `/v1/projects/{id}/workspace/commit` | editor | Commit changes `{base_version, changes[]}`; each change adds a file id, copies a path or deletes | |
@@ -191,7 +195,7 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 |---|---|---|---|---|
 | `POST` | `/v1/agents/runs` | project viewer; editor for write tools | Start a durable agent run `{project_id, model, messages, tools?, bundle?, os?, max_steps?, connectors?, connector_trust?, connector_approvals?, max_connector_calls?, parent_run?, tool_shares?}`; answers 202; `tool_shares` adds the tools members share from their own computers (run tool kind `peer`, [tool-shares.md](../features/tool-shares.md)); `parent_run` links the run under another run of the same key and `spawn_agent` in `tools` offers helper runs when `GATEWAY_SPAWN_AGENT` is on ([approval-window-run-trees.md](../features/approval-window-run-trees.md)); `connectors` adds the tools of signed-in connectors ([chat-connectors.md](../features/chat-connectors.md)); `os` is `linux`, `windows` or `macos` (a Linux baseline, labelled `os_baseline` in the run view); 409 `copy_os_mismatch` when `os` is not the copy's system; 403 `model_below_tool_score` when `GATEWAY_TOOL_SCORE_MIN` is on and the model's scorecard result is below it while write or exec tools are asked for ([tool-score-gate.md](../features/tool-score-gate.md)); headers `X-P2P-Route` (also `climb-best`) and `X-P2P-Task-Class` with engine routing on ([runtime-routing.md](../features/runtime-routing.md) 2.3) | `AGENT_RUNS`; [agent-runs.md](../features/agent-runs.md) |
 | `GET` | `/v1/agents/runs` | key | The key's runs, newest first, `?limit=`; `?parent=<run or mission id>` lists the runs under one parent | `AGENT_RUNS` |
-| `GET` | `/v1/agents/runs/{id}` | the run's key or admin | State, counters, final answer | |
+| `GET` | `/v1/agents/runs/{id}` | the run's key or admin | State, counters, final answer; `reduced_tool_bytes` when `GATEWAY_TOOL_OUTPUT_REDUCERS` shortened tool output ([tool-output-reducers.md](../features/tool-output-reducers.md)) | |
 | `GET` | `/v1/agents/runs/{id}/events` | the run's key or admin | Event log as SSE, replay with `Last-Event-ID` or `?after=` | |
 | `POST` | `/v1/agents/runs/{id}/cancel` | the run's key or admin | Stop the run and the node job it waits on; `?tree=1` (the run's key only) also stops its child runs | |
 | `GET` | `/v1/agents/runs/{id}/tools` | the run's key or admin | Tool policy and every call's outcome | |
@@ -229,7 +233,7 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 | `POST` | `/v1/feedback` | key | Rate one of this key's own answers finished in the last 7 days `{job, rating: up\|down, reason?: wrong\|unhelpful\|unsafe\|slow\|formatting\|other, comment?}` (`GATEWAY_FEEDBACK`) | [chat-schedules-feedback.md](../features/chat-schedules-feedback.md) |
 | `GET` | `/v1/admin/feedback/stats` | admin | Up, down and reasons per model and engine `?days=` (1-90), `?model=`; never comments, node names or key hashes | [chat-schedules-feedback.md](../features/chat-schedules-feedback.md) |
 | `POST` | `/v1/runs` | key (`EXEC=all`) or admin (`EXEC=admin`) | Run steps in one attached peer's sandbox runner and wait: `{steps, files?, inputs?, collect?, wall_s?, requirements?}`; returns evidence and an artifact. A Windows runner takes only runs whose `requirements` name `"os": "windows"` | `EXEC`; [sandbox-runner.md](../features/sandbox-runner.md), [probe-jobs.md](../features/probe-jobs.md) |
-| `POST` | `/v1/labs` | key or admin, per `EXEC` | Offline security lab (ADR-063): a sandbox-only pentest of your OWN code in a no-network lab runner. Strict allow-list body `{engine?, inputs, wall_s?, authorization?, max_findings?}` — `inputs` is a `file_id` upload **xor** `project_id`+`path`; any other field is refused (`lab_field_not_allowed`), so there is no URL/host/IP to aim it anywhere. 404 unless `GATEWAY_OFFLINE_LAB=on` and `EXEC` on. Returns the SARIF/Markdown report and a signed attestation; rejects a run where egress was possible (`lab_egress_detected`) | `OFFLINE_LAB`, `EXEC`; [offline-security-lab.md](../features/offline-security-lab.md) |
+| `POST` | `/v1/labs` | key or admin, per `EXEC` | Offline security lab (ADR-063): a sandbox-only pentest of your OWN code in a no-network lab runner. Strict allow-list body `{engine?, inputs, wall_s?, authorization?, max_findings?, approve_tools?}` — `inputs` is a `file_id` upload **xor** `project_id`+`path`; any other field is refused (`lab_field_not_allowed`), so there is no URL/host/IP to aim it anywhere. `approve_tools` (added 2026-12-12) is a list of at most 16 lab catalogue tool ids the caller approves for this lab only (for example `["whatweb"]`, which then fingerprints the loopback replica of an uploaded `.har` recording); each id must be allowed by `GATEWAY_OFFLINE_LAB_APPROVABLE`, else 403 `lab_tool_not_approvable`; a malformed or repeated list is 400. 404 unless `GATEWAY_OFFLINE_LAB=on` and `EXEC` on. Tools listed in `GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL` (empty by default; e.g. `rea`) also need an approval here. Returns the SARIF/Markdown report, `approved_tools` when any were approved, `require_approval` when the operator set extra gates, and a signed attestation that must name exactly the approved tools and the operator's gates (else 422 `lab_attestation_invalid`); rejects a run where egress was possible (`lab_egress_detected`) | `OFFLINE_LAB`, `EXEC`; [offline-security-lab.md](../features/offline-security-lab.md) |
 | `POST` | `/v1/nexus/sweep` | key (model allowed for the key) | Sweep job: answer `question` over a large `text` or `documents` [{id, text}] by asking nodes about BM25-ranked slices in parallel until an answer is grounded (verbatim evidence in its slice); `{model, question, text\|documents, mode?, slice_bytes?, parallel?, max_tokens?, max_slices?}` → `{status, answer?, evidence?, answer_slice?, records, usage, question_sha256, corpus_sha256, untrusted: true}` | `NEXUS_SWEEP`; [nexus-sweep-jobs.md](../features/nexus-sweep-jobs.md) |
 | `POST` | `/v1/nexus/council` | key (every seat model allowed for the key) | Council: 2-9 seats answer one question through the chat path; equal answers are grouped, an optional ballot round lets seats vote, and a NEXUS quorum rule (`majority`, `supermajority`, `unanimous`, `weighted_consensus`, `arbiter_veto`) approves or rejects the winner; `{question, context?, model?, seats:[{model?, role?, weight?, veto?}], voting_rule?, pass_threshold?, ballot?, max_tokens?}` → `{status, answer?, support, groups, seats, distinct_nodes, distinct_models, usage, question_sha256, receipt_sha256, untrusted: true}` | `NEXUS_COUNCIL`; [nexus-councils.md](../features/nexus-councils.md) |
 | `POST` | `/v1/nexus/swarm` | key (model allowed for the key) | NEXUS swarm run: picks a head and 1-4 stage nodes that are in the same NEXUS swarm for the model at the key's trust level, signs a single-use 10-minute grant naming exactly them, sends it to each, runs on the head through the NEXUS swarm, then revokes it; `{model (.gguf name), messages\|prompt, max_tokens? (1-256), stages? (1-4), local_layers?, temperature?}` → `{object: "nexus.swarm", model, text, untrusted: true, grant_id, members, plan:[{role, layers}], usage, seconds}`; 503 `no_capacity` / `swarm_grant_refused`, 502 `swarm_run_failed` | `NEXUS_SWARM`; [nexus-swarm-grants.md](../features/nexus-swarm-grants.md) |
@@ -292,6 +296,73 @@ federation hub's member port when the hub runs with the setting on, so members a
 | `POST` | `/v1/reach/answer` | Bearer poll token | The gateway's signed punch answer to one of its own offers | `REACH_RENDEZVOUS=on` |
 | `POST` | `/v1/reach/connect` | none (the answer is signed by the gateway key, the dialer checks it) | A dialer asks for a gateway's punch answer; waits up to 6 s; 30 per minute per address | `REACH_RENDEZVOUS=on` |
 
+## Embodied skill and atlas commons (EMB-40..42, Go gateway only)
+
+Off by default: every route answers 404 unless `GATEWAY_EMBODIED_COMMONS=on`. Every route needs a key. Packs are
+verified (Ed25519 signature, Merkle root, segment hashes) before they are stored and again when served; the commons
+never decides trust for a node. Limits, privacy rules and storage are in
+[embodied-commons.md](../features/embodied-commons.md).
+
+| Method | Path | Auth | What it does | Needs / more |
+|---|---|---|---|---|
+| `POST` | `/v1/embodied/packs` | key | Publish a signed pack `{pack, app_version}` (201; 200 when already held); 8 MiB per pack, one publish per key per 5 s | `GATEWAY_EMBODIED_COMMONS=on` |
+| `GET` | `/v1/embodied/packs` | key | Pack summaries, best score first, `?app=&publisher=&limit=` | |
+| `GET` | `/v1/embodied/packs/{id}` | key | One pack summary (`id` is `pk_` + 32 hex) | |
+| `DELETE` | `/v1/embodied/packs/{id}` | the uploader or admin | Remove a pack | |
+| `GET` | `/v1/embodied/packs/{id}/pack` | key | The verified pack, re-encoded from verified values, `?segments=skills` for a subset | |
+| `POST` | `/v1/embodied/packs/{id}/replays` | key | Replay counts `{app_version, ok, fail}`; one vote per key and app version, the latest replaces the earlier one | |
+| `GET` | `/v1/embodied/warnings` | key | App-update early warnings, `?app=`; listed only once at least k distinct keys reported (`GATEWAY_EMBODIED_WARN_K`, default 5, minimum 3) | |
+| `GET` | `/v1/embodied/consensus` | key | Consensus skills or recipes, `?kind=skills\|recipes&app=&name=`: grouped by app, app fingerprint and name over the newest pack of each distinct publisher; listed only with at least k publishers (`GATEWAY_EMBODIED_WARN_K`); per-step `agree` of `of`, `agreed`, `disputed`; never publisher keys or uploader ids (ENW-3, EMB-45) | [embodied-commons.md](../features/embodied-commons.md) section 12 |
+| `POST` | `/v1/embodied/gaps` | key | Gap report: `{kind: cannot_do, app, app_version, intent}` (ENW-8) or `{kind: a11y, app, app_version, controls, unlabeled, unreachable}` (ENW-7); counts and menu words only, no free text; one entry per key per row, 200 per key per day | [embodied-commons.md](../features/embodied-commons.md) section 10 |
+| `GET` | `/v1/embodied/gaps` | key | Bounty board, `?kind=&app=`: rows with at least k distinct reporters, most reported first, with `reporters` and medians; never reporter ids | |
+| `GET` | `/v1/embodied/federated` | key | Pack heads learned from other federation members, `?app=&publisher=` (64 hex); `from`, `from_trust` stamped by the hub and a `fetch` link when the origin gave an https source; the gateway never fetches it | `GATEWAY_EMBODIED_FEDERATION=accept\|both`; [embodied-commons.md](../features/embodied-commons.md) section 9 |
+
+## Remote hands, bodies and trust (EMB-43, ENW-2, ENW-5, ENW-6, ENW-9, Go gateway only)
+
+Off by default: every route answers 404 unless `GATEWAY_EMBODIED_HANDS=on`. Every route needs a key; writes count
+against the key's rate limit. The gateway is only a relay: a provider (a body owner's node) advertises a menu, a
+requester submits an Ed25519-signed scope, and the provider re-verifies and admits the scope with its own owner policy
+before it runs anything. Tasks name a commons skill, never free text. State is kept in memory only, so a gateway
+restart ends every task (fail safe). Ids: provider `hp_` + 16 hex, task `ht_` + 16 hex, node key 64 hex. Guides:
+[embodied-hands.md](../features/embodied-hands.md), [embodied-trust.md](../features/embodied-trust.md),
+[embodied-body.md](../features/embodied-body.md).
+
+| Method | Path | Auth | What it does | Needs / more |
+|---|---|---|---|---|
+| `POST` | `/v1/embodied/hands` | key (provider) | Advertise a body `{node_key, os, capabilities, apps, sandboxes, devices, witness?, ttl_s?}` (allow-listed words; `ttl_s` 60 to 28,800, default 2 h; 4 open providers per key); answers `hp_...` | `GATEWAY_EMBODIED_HANDS=on`; [embodied-hands.md](../features/embodied-hands.md) |
+| `DELETE` | `/v1/embodied/hands/{hp}` | the provider's key | Stop advertising; queued and running tasks become `stopped` | |
+| `GET` | `/v1/embodied/bodies` | key | Directory of live providers, `?capability=&app=&os=`: menus, node public keys and reputation only | |
+| `POST` | `/v1/embodied/hands/{hp}/tasks` | key (requester) | Submit `{scope: {scope, sig}, task?: {pack: pk_..., skill}}`; the gateway checks the scope's signature, node key, offered capability, app and sandbox, replay and caps; answers `ht_...` (queued) | |
+| `GET` | `/v1/embodied/hands/{hp}/tasks` | the provider's key | Long poll for the next task with its exact signed scope, `?wait_s=0..30`; also the provider's liveness signal (dropped after 90 s without a poll) | |
+| `POST` | `/v1/embodied/hands/{hp}/tasks/{ht}` | the provider's key | Final report, once: `{status: done\|refused\|failed\|stopped, receipt_digest?, steps?, error?, rehearsal?}` | |
+| `GET` | `/v1/embodied/hands/tasks/{ht}` | the requester or the provider's owner | Task status, `last_beat_ms`, `receipt_digest`, `steps`; other keys get 404 | |
+| `DELETE` | `/v1/embodied/hands/tasks/{ht}` | the requester | Cancel the task | |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/heartbeat` | the requester | Lease heartbeat (at most one a second); the provider stops when the lease runs out | |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/logged` | the requester or the provider's owner | `{sth, index, proof}`: proves the task's receipt digest is in a signed transparency log (pinned `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS`, RFC 9162 inclusion) | [embodied-trust.md](../features/embodied-trust.md) |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/dispute` | the requester | `{reason: not_done\|wrong_result\|damage\|other}`; once per done task, within 7 days | |
+| `POST` | `/v1/embodied/hands/tasks/{ht}/witness` | the requester | Ask an independent witness provider `{witness: hp_..., criterion}`; one pending ask, at most 3 witnesses per task | |
+| `GET` | `/v1/embodied/hands/{hp}/witness` | the witness provider's key | Pending checks for this witness | |
+| `POST` | `/v1/embodied/hands/{hp}/witness/{ht}` | the witness provider's key | Signed verdict `{verdict: confirmed\|rejected, sig}`; the gateway verifies the Ed25519 signature with the witness node key | |
+| `GET` | `/v1/embodied/reputation/{node_key}` | key | Counts and score (Wilson lower bound of good tasks) of one node key (64 hex) | |
+| `POST` | `/v1/embodied/body/signals` | key | Send a body signal `{cert: {text, sig}, signal: {text, sig}}`: the owner-signed body cert and the sender node's signed signal are both verified (freshness, nonce, sender in the cert) before it is queued for the other nodes of that body | [embodied-body.md](../features/embodied-body.md) |
+| `POST` | `/v1/embodied/hands/{hp}/signals` | the provider's key | Pull queued signals for this body node `{ts, sig, owner}` (`sig` by the node key over the pull proof); the node verifies each signal again | |
+
+## Contributor accounts (PRC-B-31, Go gateway only)
+
+Off by default: every route answers 404 unless `GATEWAY_CONTRIBUTOR_ACCOUNTS=on` or `require` (needs
+`GATEWAY_ACCOUNTS_ACCEPT=on` and `GATEWAY_NODE_REQUIRE_APPROVAL=true`). The contributor routes take only an account
+sign-in token that carries the MFA-only scope `contribute`; plain API keys, even admin keys, get 403. The node
+attachment listener serves the same four contributor routes, so `p2pnode --contributor` works with the node's own
+`gateway_url`. Guide: [contributor-accounts.md](../features/contributor-accounts.md) section 2.1.
+
+| Method | Path | Auth | What it does | Needs / more |
+|---|---|---|---|---|
+| `POST` | `/v1/contributor/challenge` | account token with `contribute` | Single-use challenge (256 random bits, 10 minutes, bound to this account) plus `gateway_id` and the `p2pnode --contributor-proof` line to sign it; 429 when too many are open | `GATEWAY_CONTRIBUTOR_ACCOUNTS` |
+| `POST` | `/v1/contributor/nodes` | account token with `contribute` | Bind a node `{challenge, peer_id, public_key_hex, signature_hex}`; the challenge is used up first, then the key must hash to `peer_id` and the Ed25519 signature must verify; 409 when bound elsewhere or at `GATEWAY_CONTRIBUTOR_MAX_NODES` | |
+| `GET` | `/v1/contributor/nodes` | account token with `contribute` | Own nodes, credits and combined score | |
+| `GET` | `/v1/contributor/score` | account token with `contribute` | Same answer as `GET /v1/contributor/nodes` | |
+| `DELETE` | `/v1/contributor/nodes/{peer_id}` | account token with `contribute` | Unbind an own node (40 hex); 409 while it is quarantined; 404 for a node that is not yours (same answer as not bound) | |
+
 ## Administration
 
 All `/v1/admin/*` routes need the admin key and are refused before routing otherwise. `GATEWAY_ADMIN_ALLOW_CIDRS` can
@@ -303,14 +374,19 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/admin/keys` | admin or `key_issuer` | Create a key `{name, role?, monthly_token_cap?, rps?, models?, min_trust?}`; `role` is `user` (default), `admin`, `monitor` (read-only federation hub routes, [federation-hub.md](../features/federation-hub.md) 2.6), `admin_observe` / `admin_propose` (Go gateway with `GATEWAY_ADMIN_SCOPES=on`: read-only admin views, plus dry runs for propose; [admin-scopes.md](../features/admin-scopes.md)) or `key_issuer` (Go gateway: may only create `user` keys and delete the ones it created; its keys carry `issuer`); a `key_issuer` key may ask only for `user` (403 otherwise, 429 above 5 per second); the secret is shown once | [per-user-gateway-keys.md](../features/per-user-gateway-keys.md) |
 | `PATCH` | `/v1/admin/keys/{id}` | admin | **Go gateway only.** Change a user key's limits in place: `{monthly_token_cap?, min_trust?}` (a whole number from 0 up or `null` for the default cap; `private`, `trusted`, `public` or `""` for the default level). Any other field is refused with 400; admin and monitor keys and `admin-root` are refused; the id, secret and usage stay. Answers the key's public record (desktop app redesign R2) | [per-user-gateway-keys.md](../features/per-user-gateway-keys.md) |
 | `GET` | `/v1/admin/keys` | admin | List keys (never the secrets) | |
+| `GET` | `/v1/admin/recommend` | admin | Auto mode's ranked model pick for a machine, `?memory_gb=&decode_tps=&reference_params_b=&context_tokens=&max_slots=&use=` plus the licence policy; every number is bounds-checked (400 on a bad value) and the licence gate is the same as routing; reads no secrets, changes nothing | [model-catalog.md](../features/model-catalog.md) |
 | `GET` | `/v1/admin/agents/runs?limit=N` | admin | **Go gateway only** (2026-11-17). Every key's agent runs, newest first (`limit` 1 to 1000, default 200): state, key id, model, step counts, approvals waiting, timestamps, plus `states` (counts) and `waiting_approval`. Never a run's result or a tool call's arguments. 404 when `AGENT_RUNS` is off; 400 for a bad `limit` (desktop app Agent runs page) | [agent-runs.md](../features/agent-runs.md) |
 | `DELETE` | `/v1/admin/keys/{id}` | admin or `key_issuer` | Revoke a key; answers what data the key still holds. A `key_issuer` key may revoke only the `user` keys it created; any other id answers 404 | |
 | `GET` | `/v1/admin/keys/{id}/data` | admin | What a key (also a deleted one, or `admin-root`) holds: uploads, files, artifacts, projects, memberships | [retention-and-data-deletion.md](../features/retention-and-data-deletion.md) |
 | `DELETE` | `/v1/admin/keys/{id}/data` | admin | Delete all of it | |
+| `GET` | `/v1/admin/accounts/feed` | admin | Revocation feed state of each pinned account home: `home`, `applied`, `last_sync`, `last_error`, plus `enabled` and `max_stale_sec`; never tokens or keys (PRC-B-39) | `GATEWAY_ACCOUNTS_ACCEPT=on`; [gateway-universal-accounts.md](../features/gateway-universal-accounts.md) |
+| `GET` | `/v1/admin/contributors` | admin | Every contributor account key with its bound nodes and score | `GATEWAY_CONTRIBUTOR_ACCOUNTS`; [contributor-accounts.md](../features/contributor-accounts.md) |
+| `DELETE` | `/v1/admin/contributors/nodes/{peer_id}` | admin | Unbind any node (40 hex), also a quarantined one; written to the log with the admin key id | `GATEWAY_CONTRIBUTOR_ACCOUNTS` |
 | `GET` | `/v1/admin/projects` | admin | Every project's metadata, `?owner=&orphaned=1&limit=&offset=` | |
 | `POST` | `/v1/admin/projects/{id}/owner` | admin | Give a project to another user key `{owner_key_id}` | |
 | `GET` | `/v1/admin/usage` | admin | Usage per key | |
 | `GET` | `/v1/admin/usage/history` | admin | Hourly token and request buckets, top keys, and (Go gateway, 2026-11-17) `top_models`, `?hours=1..168` | [gateway-admin-gui.md](../features/gateway-admin-gui.md) |
+| `GET` | `/v1/admin/usage/summary` | admin (or observe key) | Go gateway (B4, 2026-12-12): this month's prompt and completion tokens over every key, daily totals `?days=1..366` (default 365, oldest first, empty days included; 400 outside the range), `days_replica_only`, `cached_prompt_tokens: null` (not measured), and the tokens-saved ledger `saved` (NEXUS-reported and tool-output reducer savings, top ten keys, `replica_only: true`). Counts only, no prices | [usage-page.md](../features/usage-page.md) |
 | `GET` | `/v1/admin/audit` | admin | Audit events, newest first: changes and denials with key id and IP, no bodies | |
 | `GET` | `/v1/admin/jobs` | admin | Newest 100 jobs across replicas | |
 | `GET` | `/v1/admin/nexus/receipts` | admin | Recent NEXUS answer receipts (job, model, tier, engine, time, receipt) and totals; never prompt or answer text or the owner key | `NEXUS_RECEIPTS_ADMIN`; [nexus-receipts-chat-memory.md](../features/nexus-receipts-chat-memory.md) |
@@ -346,6 +422,7 @@ also limit them to listed networks. Every change is written to the audit log.
 | `GET` | `/v1/admin/models/catalog` | admin | The operator's model allow-list and provisioning in progress | `MODEL_CATALOG_FILE`; [model-catalog.md](../features/model-catalog.md) |
 | `POST` | `/v1/admin/plans` | admin | Sign a sharded-inference plan (stages over layers) for stage workers | `PLAN_KEY_FILE`; [gateway-plan-signing.md](../features/gateway-plan-signing.md) |
 | `POST` | `/v1/admin/plans/auto` | admin | Build and sign a plan from the `.nxm` slices attached nodes advertise `{model_sha256, name?, ttl_s?, max_stages?}`; 409 `no_slices`, `slices_gap`, `slices_conflict`, `single_node` | `NXM_PLANS=on` + `PLAN_KEY_FILE`; [nxm-auto-plans.md](../features/nxm-auto-plans.md) |
+| `POST` | `/v1/admin/head-driver/plans` | admin | Approve a signed two-stage plan for the gateway-supervised head `{plan_b64, trust?}` (`public` default, `trusted` or `private`; any other field is refused); the plan is decoded canonically and its signature, gateway id and stages are checked; answers `{approved, plan_id, model, expires_at_s}` | `GATEWAY_HEAD_DRIVER=on` + `PLAN_KEY_FILE`; [gateway-head-driver.md](../features/gateway-head-driver.md) |
 | `GET` | `/v1/admin/plans/key` | admin | The plan-signing public key and trust line for stage-worker trust files | `PLAN_KEY_FILE` |
 | `GET` | `/v1/admin/federation` | admin | This gateway's federation member state and counters | `FEDERATION`; [federation-member.md](../features/federation-member.md) |
 | `POST` | `/v1/admin/federation/leave` | admin | Leave the federation now and stay out after restarts | `FEDERATION` |

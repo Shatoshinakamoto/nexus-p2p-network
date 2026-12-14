@@ -3,6 +3,7 @@ import { all, get, run, uid, now } from "./db";
 import { hashPassword } from "./crypto";
 import { config } from "./config";
 import { autoAssign, rebalanceClusters } from "./network";
+import { logError } from "./log";
 
 const CLUSTERS = [
   ["apex", "Apex Aggregator Cluster", "apex", "Rank 3 of the ladder: high-VRAM (64 GB+) peers that run 70B+ reasoning models and write the final answer from compressed lower-cluster digests.", 64, 0, 8, "least_loaded_vram", 1],
@@ -71,7 +72,7 @@ export function bootstrapAdmin(email = config.adminEmail, password = config.admi
   if (!email || !password) return false;
   if (get("SELECT 1 FROM users WHERE role='admin' LIMIT 1")) return false;
   if (password.length < MIN_BOOTSTRAP_PASSWORD || PLACEHOLDER_PASSWORDS.has(password)) {
-    console.error("[bootstrap] ADMIN_PASSWORD is too short or a documented placeholder; bootstrap admin NOT created.");
+    logError("[bootstrap] ADMIN_PASSWORD is too short or a documented placeholder; bootstrap admin NOT created.");
     return false;
   }
   if (get("SELECT 1 FROM users WHERE email=?", email)) return false; // never touch an existing account

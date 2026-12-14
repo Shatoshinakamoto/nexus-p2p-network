@@ -1,0 +1,236 @@
+=== RUN   TestContributorAccountsConfig
+--- PASS: TestContributorAccountsConfig (0.00s)
+=== RUN   TestContributorAccountsEndToEnd
+2026/12/12 14:14:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:38 node attach: peer e4be553e185b939c6a903c7d590fb01e9316d6fc authenticated from 127.0.0.1
+2026/12/12 14:14:38 node attach: peer e4be553e185b939c6a903c7d590fb01e9316d6fc (docker-live-node-e4be55) is awaiting operator approval (POST /v1/admin/nodes/approve)
+2026/12/12 14:14:40 INFO request request_id=req-0b2b7313435ce0a2 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:41 WARN request request_id=req-07e82e093f53409e method=POST route=other path=/v1/contributor/challenge status=403 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=forbidden
+2026/12/12 14:14:41 WARN request request_id=req-d179066514b985d4 method=POST route=other path=/v1/contributor/challenge status=403 duration_ms=0 client_ip=127.0.0.1 key_id=kc2d1355f0c error_code=forbidden
+2026/12/12 14:14:41 WARN request request_id=req-ed468c66df69b461 method=POST route=other path=/v1/contributor/challenge status=403 duration_ms=1 client_ip=127.0.0.1 error_code=insufficient_scope
+2026/12/12 14:14:41 WARN request request_id=req-236a0ccbaf29bef4 method=POST route=inference path=/api/chat status=403 duration_ms=1 client_ip=127.0.0.1 error_code=insufficient_scope
+2026/12/12 14:14:41 WARN request request_id=req-f5c2e04035364ca5 method=GET route=admin path=/v1/admin/contributors status=403 duration_ms=1 client_ip=127.0.0.1 error_code=forbidden
+2026/12/12 14:14:41 INFO request request_id=req-9b855abbc65d4d71 method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k33a626a3d3
+2026/12/12 14:14:41 WARN request request_id=req-d3306ed2a347606f method=POST route=other path=/v1/contributor/nodes status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k33a626a3d3 error_code=invalid_request
+2026/12/12 14:14:41 WARN request request_id=req-0cce455aab210c80 method=POST route=other path=/v1/contributor/nodes status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k33a626a3d3 error_code=invalid_request
+2026/12/12 14:14:41 INFO request request_id=req-531aa4cf701ffc63 method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k33a626a3d3
+2026/12/12 14:14:41 WARN request request_id=req-fd1fdeafa6fe2508 method=POST route=other path=/v1/contributor/nodes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k33a626a3d3 error_code=invalid_request
+2026/12/12 14:14:41 INFO request request_id=req-6e67d142907e836e method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k33a626a3d3
+2026/12/12 14:14:41 WARN request request_id=req-0c9d444926860513 method=POST route=other path=/v1/contributor/nodes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k33a626a3d3 error_code=invalid_request
+2026/12/12 14:14:41 WARN request request_id=req-5c154dfb65e06b00 method=POST route=other path=/v1/contributor/nodes status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k33a626a3d3 error_code=invalid_request
+2026/12/12 14:14:41 WARN request request_id=req-678cd3c680470366 method=POST route=other path=/v1/contributor/nodes status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k33a626a3d3 error_code=invalid_request
+2026/12/12 14:14:42 INFO request request_id=req-ef9c63b9749320f8 method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k33a626a3d3
+2026/12/12 14:14:42 WARN request request_id=req-576bc0a5f6fcc217 method=POST route=other path=/v1/contributor/nodes status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k9b8a789ec7 error_code=invalid_request
+2026/12/12 14:14:42 INFO request request_id=req-c0378005369f948f method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k33a626a3d3
+2026/12/12 14:14:42 contributor accounts: node e4be553e185b939c6a903c7d590fb01e9316d6fc bound to account key k33a626a3d3
+2026/12/12 14:14:42 INFO request request_id=req-a35371d1d749a9bb method=POST route=other path=/v1/contributor/nodes status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k33a626a3d3
+2026/12/12 14:14:42 INFO request request_id=req-fb5e2ae785b453e7 method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k33a626a3d3
+2026/12/12 14:14:42 INFO request request_id=req-9dc4309a032ff7ec method=POST route=other path=/v1/contributor/nodes status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k33a626a3d3
+2026/12/12 14:14:42 INFO request request_id=req-3888456f2cc5092f method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k9b8a789ec7
+2026/12/12 14:14:42 WARN request request_id=req-013a62dd79850fab method=POST route=other path=/v1/contributor/nodes status=409 duration_ms=1 client_ip=127.0.0.1 key_id=k9b8a789ec7 error_code=conflict
+2026/12/12 14:14:42 WARN request request_id=req-d2827fdbfbfa96c9 method=DELETE route=other path=/v1/contributor/nodes/e4be553e185b939c6a903c7d590fb01e9316d6fc status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k9b8a789ec7 error_code=not_found
+2026/12/12 14:14:42 INFO request request_id=req-21784c5ca513a843 method=GET route=admin path=/v1/admin/contributors status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:42 INFO request request_id=req-df6be10be33ef6bb method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:42 WARN request request_id=req-0b1a2c6fdf0b170a method=POST route=admin path=/v1/admin/nodes/approve status=409 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=conflict
+2026/12/12 14:14:42 node approval: peer e4be553e185b939c6a903c7d590fb01e9316d6fc approved by key admin-root (max_vram_gb=0 max_ram_gb=16 max_cpu_cores=4 trust=public contributor=k33a626a3d3 terms=)
+2026/12/12 14:14:42 node attach: peer e4be553e185b939c6a903c7d590fb01e9316d6fc routed as docker-live-node-e4be55 (cluster edge)
+2026/12/12 14:14:42 INFO request request_id=req-eb23841d26e4d2f4 method=POST route=admin path=/v1/admin/nodes/approve status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:42 INFO request request_id=req-306ba99e7a711ccf method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:42 INFO request request_id=req-f5407622cb5b8d2f method=POST route=inference path=/api/chat status=200 duration_ms=7 client_ip=127.0.0.1 key_id=kbae1d0506e job_id=job-cbe2e58af6d3c368 model=m node=docker-live-node-e4be55 tier=edge node_attempts=1
+2026/12/12 14:14:42 INFO request request_id=req-78e3c331a0dee999 method=GET route=other path=/v1/contributor/score status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k33a626a3d3
+2026/12/12 14:14:42 INFO request request_id=req-045e68fc8ebc29ac method=GET route=other path=/v1/contributor/nodes status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k9b8a789ec7
+2026/12/12 14:14:42 gateway: reputation quarantined node docker-live-node-e4be55 (score 0.29, reason digest_mismatch); clear with POST /v1/admin/nodes/state
+2026/12/12 14:14:42 WARN request request_id=req-f807e04cc444c82a method=DELETE route=other path=/v1/contributor/nodes/e4be553e185b939c6a903c7d590fb01e9316d6fc status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k33a626a3d3 error_code=conflict
+2026/12/12 14:14:42 INFO request request_id=req-668b0a8e5fd7de62 method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k33a626a3d3
+2026/12/12 14:14:42 WARN request request_id=req-a691c872f510bcb7 method=POST route=other path=/v1/contributor/nodes status=409 duration_ms=1 client_ip=127.0.0.1 key_id=k33a626a3d3 error_code=conflict
+2026/12/12 14:14:42 INFO request request_id=req-224f0fd4531431bc method=GET route=other path=/v1/contributor/score status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k33a626a3d3
+2026/12/12 14:14:42 contributor accounts: node e4be553e185b939c6a903c7d590fb01e9316d6fc unbound by admin key admin-root
+2026/12/12 14:14:42 INFO request request_id=req-7e102746f0d75108 method=DELETE route=admin path=/v1/admin/contributors/nodes/e4be553e185b939c6a903c7d590fb01e9316d6fc status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:42 WARN request request_id=req-dd9292966a044dca method=DELETE route=admin path=/v1/admin/contributors/nodes/e4be553e185b939c6a903c7d590fb01e9316d6fc status=404 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=not_found
+--- PASS: TestContributorAccountsEndToEnd (3.44s)
+=== RUN   TestContributorAccountsRequireAndCap
+2026/12/12 14:14:42 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:42 node attach: peer f774b80bb9b5d5a3e49e5d8989635f0d0158d4d5 authenticated from 127.0.0.1
+2026/12/12 14:14:42 node attach: peer f774b80bb9b5d5a3e49e5d8989635f0d0158d4d5 (docker-live-node-f774b8) is awaiting operator approval (POST /v1/admin/nodes/approve)
+2026/12/12 14:14:42 WARN request request_id=req-16d78ebe1b9c809a method=POST route=admin path=/v1/admin/nodes/approve status=409 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=failed_precondition
+2026/12/12 14:14:42 node approval: peer f774b80bb9b5d5a3e49e5d8989635f0d0158d4d5 approved by key admin-root (max_vram_gb=0 max_ram_gb=16 max_cpu_cores=4 trust=trusted contributor= terms=)
+2026/12/12 14:14:42 node attach: peer f774b80bb9b5d5a3e49e5d8989635f0d0158d4d5 routed as docker-live-node-f774b8 (cluster edge)
+2026/12/12 14:14:42 INFO request request_id=req-6fdc0c11a13fc370 method=POST route=admin path=/v1/admin/nodes/approve status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:43 INFO request request_id=req-5595cbfadbfa921b method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k8fbb5e0dca
+2026/12/12 14:14:43 contributor accounts: node f774b80bb9b5d5a3e49e5d8989635f0d0158d4d5 bound to account key k8fbb5e0dca
+2026/12/12 14:14:43 INFO request request_id=req-cd637fab009fb228 method=POST route=other path=/v1/contributor/nodes status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k8fbb5e0dca
+2026/12/12 14:14:43 node approval: peer f774b80bb9b5d5a3e49e5d8989635f0d0158d4d5 approved by key admin-root (max_vram_gb=0 max_ram_gb=16 max_cpu_cores=4 trust=public contributor=k8fbb5e0dca terms=)
+2026/12/12 14:14:43 INFO request request_id=req-0b512a20066826de method=POST route=admin path=/v1/admin/nodes/approve status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:43 INFO request request_id=req-b522cdb40fc9f6ee method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8fbb5e0dca
+2026/12/12 14:14:43 WARN request request_id=req-84be828b00a13d48 method=POST route=other path=/v1/contributor/nodes status=409 duration_ms=1 client_ip=127.0.0.1 key_id=k8fbb5e0dca error_code=conflict
+2026/12/12 14:14:43 contributor accounts: node f774b80bb9b5d5a3e49e5d8989635f0d0158d4d5 unbound by account key k8fbb5e0dca
+2026/12/12 14:14:43 INFO request request_id=req-4d6a79a9dfabc566 method=DELETE route=other path=/v1/contributor/nodes/f774b80bb9b5d5a3e49e5d8989635f0d0158d4d5 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k8fbb5e0dca
+2026/12/12 14:14:43 INFO request request_id=req-a04b9a4e521e1bff method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k8fbb5e0dca
+2026/12/12 14:14:43 contributor accounts: node c2e95468b0ae5ecea28f497ef6ed157c374003a5 bound to account key k8fbb5e0dca
+2026/12/12 14:14:43 INFO request request_id=req-e796b8808986e772 method=POST route=other path=/v1/contributor/nodes status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k8fbb5e0dca
+--- PASS: TestContributorAccountsRequireAndCap (1.16s)
+=== RUN   TestContributorBindingsFile
+--- PASS: TestContributorBindingsFile (0.00s)
+=== RUN   TestContributorSharedAcrossReplicas
+--- PASS: TestContributorSharedAcrossReplicas (0.01s)
+=== RUN   TestContributorRoutesOnNodePort
+2026/12/12 14:14:43 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:44 INFO request request_id=req-87e20c19e71fac4b method=GET route=other path=/v1/contributor/score status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k51f5d744b3
+2026/12/12 14:14:44 INFO request request_id=req-5554ef730407737a method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k51f5d744b3
+2026/12/12 14:14:44 contributor accounts: node 09b5dbc3a34b74dd91cfb2d271e097e7d35f184e bound to account key k51f5d744b3
+2026/12/12 14:14:44 INFO request request_id=req-b9ce2cb7923eab08 method=POST route=other path=/v1/contributor/nodes status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k51f5d744b3
+2026/12/12 14:14:44 WARN request request_id=req-40a325d7c0379fd5 method=GET route=other path=/v1/contributor/score status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/12 14:14:45 WARN request request_id=req-04d06c421c1ddbf1 method=GET route=other path=/v1/contributor/score status=403 duration_ms=1 client_ip=127.0.0.1 error_code=insufficient_scope
+--- PASS: TestContributorRoutesOnNodePort (2.33s)
+=== RUN   TestContributorCreditsEndToEnd
+2026/12/12 14:14:45 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:45 INFO request request_id=req-aaaf65a47ba0826f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:45 node attach: peer 661c08bdc7079a7113e731e40a0694a3ee529471 authenticated from 127.0.0.1
+2026/12/12 14:14:45 node attach: peer 661c08bdc7079a7113e731e40a0694a3ee529471 (docker-live-node-661c08) is awaiting operator approval (POST /v1/admin/nodes/approve)
+2026/12/12 14:14:45 WARN request request_id=req-c17b5c93951d6e86 method=POST route=admin path=/v1/admin/nodes/approve status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/12 14:14:45 WARN request request_id=req-69b1caf45e4f23bb method=POST route=admin path=/v1/admin/nodes/approve status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/12 14:14:45 WARN request request_id=req-295d24e3aaad2c12 method=POST route=admin path=/v1/admin/nodes/approve status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/12 14:14:45 WARN request request_id=req-4010f9109ad0f123 method=POST route=admin path=/v1/admin/nodes/approve status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/12 14:14:45 node approval: peer 661c08bdc7079a7113e731e40a0694a3ee529471 approved by key admin-root (max_vram_gb=0 max_ram_gb=16 max_cpu_cores=4 trust=public contributor=k5b147b3eb6 terms=)
+2026/12/12 14:14:45 node attach: peer 661c08bdc7079a7113e731e40a0694a3ee529471 routed as docker-live-node-661c08 (cluster edge)
+2026/12/12 14:14:45 INFO request request_id=req-9a75e2cf1f2f53b7 method=POST route=admin path=/v1/admin/nodes/approve status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:45 WARN request request_id=req-ed892ad860e7deec method=POST route=inference path=/api/chat status=429 duration_ms=0 client_ip=127.0.0.1 key_id=k5b147b3eb6 error_code=quota_exceeded
+2026/12/12 14:14:45 INFO request request_id=req-770957ce38ac335b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:45 INFO request request_id=req-e4dd566732b0b13f method=POST route=inference path=/api/chat status=200 duration_ms=8 client_ip=127.0.0.1 key_id=ka1412a67f3 job_id=job-9abca5e929a3c6c2 model=m node=docker-live-node-661c08 tier=edge node_attempts=1
+2026/12/12 14:14:45 INFO request request_id=req-dd90f8fba337a4d8 method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k5b147b3eb6
+2026/12/12 14:14:45 INFO request request_id=req-4f1733891b9ba3b0 method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka1412a67f3
+2026/12/12 14:14:45 WARN request request_id=req-831e36c1bf911e05 method=POST route=inference path=/api/chat status=429 duration_ms=0 client_ip=127.0.0.1 key_id=k5b147b3eb6 error_code=quota_exceeded
+2026/12/12 14:14:45 INFO request request_id=req-208e3e5ace850378 method=POST route=inference path=/api/chat status=200 duration_ms=12 client_ip=127.0.0.1 key_id=k5b147b3eb6 job_id=job-c35c37437a907202 model=m node=docker-live-node-661c08 tier=edge node_attempts=1
+2026/12/12 14:14:45 INFO request request_id=req-b544085c37cf8bdb method=GET route=admin path=/v1/admin/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:45 INFO request request_id=req-0b77b2f52e1ce580 method=POST route=inference path=/api/chat status=200 duration_ms=12 client_ip=127.0.0.1 key_id=ka1412a67f3 job_id=job-f6f5e83a6389acd2 model=m node=docker-live-node-661c08 tier=edge node_attempts=1
+--- PASS: TestContributorCreditsEndToEnd (0.05s)
+=== RUN   TestContributorTermsVersion
+2026/12/12 14:14:45 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:45 node attach: peer 46cd25701333f4b64e812d8c11c7beef0c57ef17 authenticated from 127.0.0.1
+2026/12/12 14:14:45 node attach: peer 46cd25701333f4b64e812d8c11c7beef0c57ef17 (docker-live-node-46cd25) is awaiting operator approval (POST /v1/admin/nodes/approve)
+2026/12/12 14:14:45 WARN request request_id=req-06bedd7c2296af89 method=POST route=admin path=/v1/admin/nodes/approve status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/12 14:14:45 WARN request request_id=req-bab29f78ef7acd28 method=POST route=admin path=/v1/admin/nodes/approve status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/12 14:14:45 WARN request request_id=req-7c36ef1ce6ad81f6 method=POST route=admin path=/v1/admin/nodes/approve status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/12 14:14:45 node approval: peer 46cd25701333f4b64e812d8c11c7beef0c57ef17 approved by key admin-root (max_vram_gb=0 max_ram_gb=16 max_cpu_cores=4 trust=trusted contributor= terms=2026-11)
+2026/12/12 14:14:45 node attach: peer 46cd25701333f4b64e812d8c11c7beef0c57ef17 routed as docker-live-node-46cd25 (cluster edge)
+2026/12/12 14:14:45 INFO request request_id=req-7540e2040e0c9954 method=POST route=admin path=/v1/admin/nodes/approve status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:45 INFO request request_id=req-b35cbf0e4ba3405f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:45 INFO request request_id=req-af3da0acc6e32e93 method=POST route=inference path=/api/chat status=200 duration_ms=10 client_ip=127.0.0.1 key_id=kd6c8f0c3eb job_id=job-3e4a4c4950cfb217 model=m node=docker-live-node-46cd25 tier=edge node_attempts=1
+2026/12/12 14:14:45 node attach: peer 46cd25701333f4b64e812d8c11c7beef0c57ef17 (docker-live-node-46cd25) is awaiting operator approval (POST /v1/admin/nodes/approve)
+2026/12/12 14:14:45 INFO request request_id=req-3f3beb14a1b1bf7e method=GET route=admin path=/v1/admin/nodes/attached status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:46 ERROR request request_id=req-1502e94a395c4c72 method=POST route=inference path=/api/chat status=503 duration_ms=0 client_ip=127.0.0.1 key_id=kd6c8f0c3eb error_code=no_capacity model=m
+--- PASS: TestContributorTermsVersion (0.03s)
+=== RUN   TestNodeAttachNexusTokenLedgerEndToEnd
+2026/12/12 14:14:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:46 node attach: peer 0dfae62ddd5fb1a3e1022bdcbed9e067d1069144 authenticated from 127.0.0.1
+2026/12/12 14:14:46 node attach: peer 0dfae62ddd5fb1a3e1022bdcbed9e067d1069144 routed as docker-live-node-0dfae6 (cluster edge)
+2026/12/12 14:14:46 INFO request request_id=req-c4fd60b4fd065a27 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:46 INFO request request_id=req-103dce8550068d7e method=POST route=inference path=/api/chat status=200 duration_ms=13 client_ip=127.0.0.1 key_id=k8559451ec1 job_id=job-bf1fc44d82fc7d07 model=m node=docker-live-node-0dfae6 tier=edge node_attempts=1
+2026/12/12 14:14:46 INFO request request_id=req-fc3d3b08ec0771c1 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=12 client_ip=127.0.0.1 key_id=k8559451ec1 job_id=job-2864f13f833087ce model=m node=docker-live-node-0dfae6 tier=edge node_attempts=1
+2026/12/12 14:14:46 INFO request request_id=req-711b18848e8bc2e9 method=GET route=account path=/v1/status status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestNodeAttachNexusTokenLedgerEndToEnd (0.04s)
+=== RUN   TestNodeAttachRequiresEnrollToken
+2026/12/12 14:14:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:46 node attach: hello refused (bad enrollment token) from 127.0.0.1
+2026/12/12 14:14:46 node attach: hello refused (bad enrollment token) from 127.0.0.1
+--- PASS: TestNodeAttachRequiresEnrollToken (0.01s)
+=== RUN   TestNodeAttachRejectsBadSignatureAndReplay
+2026/12/12 14:14:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:46 node attach: bad auth signature for peer 5e157a73826052953fa8ad5c75477f6b9dd7e297 from 127.0.0.1
+--- PASS: TestNodeAttachRejectsBadSignatureAndReplay (0.01s)
+=== RUN   TestNodeAttachAllowList
+2026/12/12 14:14:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:46 node attach: peer ac29a11d090957a1f6fca7c34bd41803e0252d7a is not in GATEWAY_NODE_ALLOWED_PEERS
+--- PASS: TestNodeAttachAllowList (0.00s)
+=== RUN   TestNodeAttachPendingBounded
+2026/12/12 14:14:46 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestNodeAttachPendingBounded (0.01s)
+=== RUN   TestNodeAttachEndToEnd
+2026/12/12 14:14:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:46 node attach: peer f1d172e8c4379a0b558d8073610f3cec918effe2 authenticated from 127.0.0.1
+2026/12/12 14:14:46 node attach: peer f1d172e8c4379a0b558d8073610f3cec918effe2 routed as docker-live-node-f1d172 (cluster edge)
+2026/12/12 14:14:46 INFO request request_id=req-33e4ae46be4ed933 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:46 INFO request request_id=req-89112046a22a52e0 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=14 client_ip=127.0.0.1 key_id=kaf9a3fa289 job_id=job-13bb192ee2f5d4b3 model=m node=docker-live-node-f1d172 tier=edge node_attempts=1
+2026/12/12 14:14:46 INFO request request_id=req-4a7bead1b1cc1278 method=POST route=inference path=/api/chat status=200 duration_ms=14 client_ip=127.0.0.1 key_id=kaf9a3fa289 job_id=job-e621395ff442e355 model=m node=docker-live-node-f1d172 tier=edge node_attempts=1
+2026/12/12 14:14:46 INFO request request_id=req-200b2906f21f92e4 method=POST route=inference path=/api/chat status=200 duration_ms=14 client_ip=127.0.0.1 key_id=kaf9a3fa289 job_id=job-e9988956da02b19b model=m node=docker-live-node-f1d172 tier=edge node_attempts=1 ttft_ms=12
+--- PASS: TestNodeAttachEndToEnd (0.06s)
+=== RUN   TestNodeAttachRejectedJobFailsClosed
+2026/12/12 14:14:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:46 node attach: peer df0f4f1ef06ff28734aef22a607ec9946addeaff authenticated from 127.0.0.1
+2026/12/12 14:14:46 node attach: peer df0f4f1ef06ff28734aef22a607ec9946addeaff routed as docker-live-node-df0f4f (cluster edge)
+2026/12/12 14:14:46 INFO request request_id=req-0b6e38f43afb26b2 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:46 ERROR request request_id=req-a6bba399701d2c26 method=POST route=inference path=/api/chat status=503 duration_ms=12 client_ip=127.0.0.1 key_id=kd1eab42614 error_code=no_capacity job_id=job-bd5b3b68f9f5970a model=m node=docker-live-node-df0f4f tier=edge node_attempts=1
+2026/12/12 14:14:46 INFO request request_id=req-f1dbd0e0f81951aa method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:46 ERROR request request_id=req-90f5401901a065e2 method=POST route=inference path=/api/chat status=503 duration_ms=0 client_ip=127.0.0.1 key_id=ka442e93e26 error_code=no_capacity model=other
+--- PASS: TestNodeAttachRejectedJobFailsClosed (0.03s)
+=== RUN   TestNodeAttachOfflineNodeNotUsed
+2026/12/12 14:14:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:46 node attach: peer a982f6ff817701b291a80cdb2515d4a0e2ba8ab6 authenticated from 127.0.0.1
+2026/12/12 14:14:46 node attach: peer a982f6ff817701b291a80cdb2515d4a0e2ba8ab6 routed as docker-live-node-a982f6 (cluster edge)
+2026/12/12 14:14:47 INFO request request_id=req-bcb37d638bb1f370 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:47 ERROR request request_id=req-546bcebb7bcd47ae method=POST route=inference path=/api/chat status=503 duration_ms=0 client_ip=127.0.0.1 key_id=kc46cf749c4 error_code=no_capacity model=m
+--- PASS: TestNodeAttachOfflineNodeNotUsed (1.11s)
+=== RUN   TestNodeAttachConfig
+--- PASS: TestNodeAttachConfig (0.00s)
+=== RUN   TestNodeAttachIdentityEndpoint
+2026/12/12 14:14:47 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestNodeAttachIdentityEndpoint (0.00s)
+=== RUN   TestNodeAttachSilentNodeFailsFast
+2026/12/12 14:14:47 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:47 node attach: peer f71e4b4756c262ba0f35f908082834c8cbe064a5 authenticated from 127.0.0.1
+2026/12/12 14:14:47 node attach: peer f71e4b4756c262ba0f35f908082834c8cbe064a5 routed as docker-live-node-f71e4b (cluster edge)
+2026/12/12 14:14:47 INFO request request_id=req-38680e26a69b6820 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:48 ERROR request request_id=req-7009e95bbef756a7 method=POST route=inference path=/api/chat status=502 duration_ms=1001 client_ip=127.0.0.1 key_id=k00b030e356 error_code=upstream_error job_id=job-ccac033123198a67 model=m node=docker-live-node-f71e4b tier=edge node_attempts=1
+--- PASS: TestNodeAttachSilentNodeFailsFast (1.01s)
+=== RUN   TestNodeAttachRecordsBackendTimings
+2026/12/12 14:14:48 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:48 node attach: peer f6fccdc3a620c992938c8345b57e02f49894d17a authenticated from 127.0.0.1
+2026/12/12 14:14:48 node attach: peer f6fccdc3a620c992938c8345b57e02f49894d17a routed as docker-live-node-f6fccd (cluster edge)
+2026/12/12 14:14:48 INFO request request_id=req-3c1a28eaff61be21 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:48 INFO request request_id=req-1c040eba3bc2f867 method=POST route=inference path=/api/chat status=200 duration_ms=15 client_ip=127.0.0.1 key_id=k40dd8e1e5e job_id=job-3f41e75950d08dcd model=m node=docker-live-node-f6fccd tier=edge node_attempts=1
+2026/12/12 14:14:48 INFO request request_id=req-2acc2641cd98129e method=POST route=inference path=/api/chat status=200 duration_ms=14 client_ip=127.0.0.1 key_id=k40dd8e1e5e job_id=job-78a7d7bfb99d41ce model=m node=docker-live-node-f6fccd tier=edge node_attempts=1 ttft_ms=13
+2026/12/12 14:14:48 INFO request request_id=req-da1a083f3648c79c method=POST route=inference path=/v1/chat/completions status=200 duration_ms=14 client_ip=127.0.0.1 key_id=k40dd8e1e5e job_id=job-b5567321692d38b3 model=m node=docker-live-node-f6fccd tier=edge node_attempts=1
+2026/12/12 14:14:48 INFO request request_id=req-ec235f8392b77c9a method=POST route=inference path=/api/chat status=200 duration_ms=10 client_ip=127.0.0.1 key_id=k40dd8e1e5e job_id=job-031916f01b396202 model=m node=docker-live-node-f6fccd tier=edge node_attempts=1
+2026/12/12 14:14:48 INFO request request_id=req-6a42a648792682bb method=POST route=inference path=/api/chat status=200 duration_ms=12 client_ip=127.0.0.1 key_id=k40dd8e1e5e job_id=job-2ba3b4302308842e model=m node=docker-live-node-f6fccd tier=edge node_attempts=1
+--- PASS: TestNodeAttachRecordsBackendTimings (0.08s)
+=== RUN   TestNodeAttachBusyNodeNotQuarantined
+2026/12/12 14:14:48 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:48 node attach: peer e9a233fa4d614263e5ed9545f3ced181b936d128 authenticated from 127.0.0.1
+2026/12/12 14:14:48 node attach: peer e9a233fa4d614263e5ed9545f3ced181b936d128 routed as docker-live-node-e9a233 (cluster edge)
+2026/12/12 14:14:48 INFO request request_id=req-223685ee5f73b75b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:48 ERROR request request_id=req-5d4b4f92bf357f11 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=11 client_ip=127.0.0.1 key_id=kf1d878a4f5 error_code=no_capacity job_id=job-0dc3247226865ece model=m node=docker-live-node-e9a233 tier=edge node_attempts=1
+2026/12/12 14:14:48 ERROR request request_id=req-0157c69d71649aeb method=POST route=inference path=/v1/chat/completions status=503 duration_ms=14 client_ip=127.0.0.1 key_id=kf1d878a4f5 error_code=no_capacity job_id=job-e9c6349e7ee16fad model=m node=docker-live-node-e9a233 tier=edge node_attempts=1
+2026/12/12 14:14:48 ERROR request request_id=req-285aca1e81e629c8 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=15 client_ip=127.0.0.1 key_id=kf1d878a4f5 error_code=no_capacity job_id=job-57747fc75d25a084 model=m node=docker-live-node-e9a233 tier=edge node_attempts=1
+2026/12/12 14:14:48 ERROR request request_id=req-1715d67a43951b73 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=14 client_ip=127.0.0.1 key_id=kf1d878a4f5 error_code=no_capacity job_id=job-16f25a5f976f56be model=m node=docker-live-node-e9a233 tier=edge node_attempts=1
+2026/12/12 14:14:48 ERROR request request_id=req-8d4ed5d465679f7c method=POST route=inference path=/v1/chat/completions status=503 duration_ms=14 client_ip=127.0.0.1 key_id=kf1d878a4f5 error_code=no_capacity job_id=job-f8bf408083f99d59 model=m node=docker-live-node-e9a233 tier=edge node_attempts=1
+2026/12/12 14:14:48 ERROR request request_id=req-ea5a9b51cc10235a method=POST route=inference path=/v1/chat/completions status=503 duration_ms=14 client_ip=127.0.0.1 key_id=kf1d878a4f5 error_code=no_capacity job_id=job-ffc5af5c8d6a0afe model=m node=docker-live-node-e9a233 tier=edge node_attempts=1
+2026/12/12 14:14:48 INFO request request_id=req-aff6db80aa9ee363 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=17 client_ip=127.0.0.1 key_id=kf1d878a4f5 job_id=job-0d13944290837a42 model=m node=docker-live-node-e9a233 tier=edge node_attempts=1
+--- PASS: TestNodeAttachBusyNodeNotQuarantined (0.12s)
+=== RUN   TestNodeAttachBusyNodeFailsOver
+2026/12/12 14:14:48 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:48 node attach: peer 520fbfc2e10693f8651bfc9dd9c5dee10d88a96e authenticated from 127.0.0.1
+2026/12/12 14:14:48 node attach: peer 520fbfc2e10693f8651bfc9dd9c5dee10d88a96e routed as docker-live-node-520fbf (cluster edge)
+2026/12/12 14:14:48 node attach: peer a44c43e8eb81efc93ce0857d2726b26c991e16b9 authenticated from 127.0.0.1
+2026/12/12 14:14:48 node attach: peer a44c43e8eb81efc93ce0857d2726b26c991e16b9 routed as docker-live-node-a44c43 (cluster edge)
+2026/12/12 14:14:48 INFO request request_id=req-ef40312907e38c23 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:14:48 INFO request request_id=req-76719a4f1adb821d method=POST route=inference path=/v1/chat/completions status=200 duration_ms=14 client_ip=127.0.0.1 key_id=kf6197a9b0a job_id=job-7e30088ba63ea71e model=m node=docker-live-node-a44c43 tier=edge node_attempts=2
+2026/12/12 14:14:48 INFO request request_id=req-4149d9cc35ff7cf3 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=15 client_ip=127.0.0.1 key_id=kf6197a9b0a job_id=job-a61e59e8a56d3bea model=m node=docker-live-node-a44c43 tier=edge node_attempts=1
+2026/12/12 14:14:48 INFO request request_id=req-66b2f64556598540 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=16 client_ip=127.0.0.1 key_id=kf6197a9b0a job_id=job-b9fa2a342a6e9297 model=m node=docker-live-node-a44c43 tier=edge node_attempts=1
+2026/12/12 14:14:48 INFO request request_id=req-ff75d45eef494059 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=15 client_ip=127.0.0.1 key_id=kf6197a9b0a job_id=job-021dbf4b103b5826 model=m node=docker-live-node-a44c43 tier=edge node_attempts=1
+2026/12/12 14:14:48 INFO request request_id=req-c7138814c0c04fce method=POST route=inference path=/v1/chat/completions status=200 duration_ms=16 client_ip=127.0.0.1 key_id=kf6197a9b0a job_id=job-0450d37d50e931b3 model=m node=docker-live-node-a44c43 tier=edge node_attempts=1
+2026/12/12 14:14:48 INFO request request_id=req-2cde8420b8b021b8 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=16 client_ip=127.0.0.1 key_id=kf6197a9b0a job_id=job-334e4d3a766d31b6 model=m node=docker-live-node-a44c43 tier=edge node_attempts=1
+2026/12/12 14:14:48 INFO request request_id=req-fba8f94552aaae65 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=15 client_ip=127.0.0.1 key_id=kf6197a9b0a job_id=job-c1224a7e9b7dd969 model=m node=docker-live-node-a44c43 tier=edge node_attempts=1
+2026/12/12 14:14:48 INFO request request_id=req-e6d2c8a5604fac56 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=14 client_ip=127.0.0.1 key_id=kf6197a9b0a job_id=job-6e27569433405ac0 model=m node=docker-live-node-a44c43 tier=edge node_attempts=1
+--- PASS: TestNodeAttachBusyNodeFailsOver (0.15s)
+=== RUN   TestNodeAttachReadsTheNodesJobLimits
+2026/12/12 14:14:48 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:48 node attach: peer 0b8f7860ecdc1bd647043fb04ff89463cce11832 authenticated from 127.0.0.1
+2026/12/12 14:14:48 node attach: peer 0b8f7860ecdc1bd647043fb04ff89463cce11832 routed as docker-live-node-0b8f78 (cluster edge)
+--- PASS: TestNodeAttachReadsTheNodesJobLimits (0.01s)
+=== RUN   TestNodeAttachReadsUpstreamLoad
+2026/12/12 14:14:48 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:14:48 node attach: peer 8b4ee457eb61f4d4d9d16af4030dbe4878805463 authenticated from 127.0.0.1
+2026/12/12 14:14:48 node attach: peer 8b4ee457eb61f4d4d9d16af4030dbe4878805463 routed as docker-live-node-8b4ee4 (cluster edge)
+--- PASS: TestNodeAttachReadsUpstreamLoad (0.04s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	10.938s

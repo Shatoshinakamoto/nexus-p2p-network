@@ -1,0 +1,11 @@
+id: 2026-12-12_124220Z_node_b2e46d6
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 5.5
+commit: b2e46d62e282cdd8910283c94bd2b7192a3e3bc1
+machine: pc

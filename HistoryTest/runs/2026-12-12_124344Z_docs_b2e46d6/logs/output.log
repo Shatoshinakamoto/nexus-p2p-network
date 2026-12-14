@@ -1,0 +1,12 @@
+gateway-go: 221 routes, 6 missing  (docs/api/gateway.md, docs/api/node-port.md)
+  MISSING /v1/admin/recommend  [literal: P2P-AI-Gateways/Go/internal/gateway/server.go]
+  MISSING /v1/embodied/packs  [literal: P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go]
+  MISSING /v1/embodied/packs/{}  [regex: P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go]
+  MISSING /v1/embodied/packs/{}/pack  [regex: P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go]
+  MISSING /v1/embodied/packs/{}/replays  [regex: P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go]
+  MISSING /v1/embodied/warnings  [literal: P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go]
+web: 64 routes, 0 missing  (docs/api/web.md)
+decentralized: 117 routes, 0 missing  (docs/api/decentralized.md, docs/api/node-port.md, docs/api/gateway.md)
+node-local: 48 routes, 0 missing  (docs/api/node-local.md, docs/api/node-port.md)
+deploy-services: 8 routes, 0 missing  (docs/api/node-local.md)
+total: 458 routes, 6 missing

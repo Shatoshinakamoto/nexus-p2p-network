@@ -1937,6 +1937,9 @@ P2P_ACCOUNTS_HOMES=$accounts_homes
 P2P_HARDWARE_PROFILE=$hardware
 P2P_OLLAMA_CONTEXT_LENGTH=$( [ "$ollama" = bundled ] && printf '%s' "$prof_ctx" )
 P2P_OLLAMA_NUM_PARALLEL=$( [ "$ollama" = bundled ] && printf '%s' "$prof_par" )
+# ADR-048 A7: the node sizes max_concurrent_jobs from the same answer-slot value (1 only with the bundled Ollama and a
+# profile value, so a host Ollama or an empty profile leaves the node's own default).
+P2P_NODE_CONCURRENCY_FROM_OLLAMA=$( [ "$ollama" = bundled ] && [ -n "$prof_par" ] && printf 1 || printf 0 )
 P2P_OLLAMA_FLASH_ATTENTION=$( [ "$ollama" = bundled ] && printf '%s' "$prof_fa" )
 P2P_OLLAMA_KV_CACHE_TYPE=$( [ "$ollama" = bundled ] && printf '%s' "$prof_kv" )
 P2P_OLLAMA_MEM_GB=${prof_mem:-8}

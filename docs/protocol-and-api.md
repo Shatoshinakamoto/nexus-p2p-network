@@ -38,8 +38,8 @@ Normative spec shared by all languages. Legend: **[impl]** exists in code, **[pa
 | Auth | `Authorization: Bearer <api-key>` (keys hashed at rest, shown once, scoped, revocable); web users use signed, HttpOnly, SameSite session cookies. | [impl] gateways: hash-only keys; web: opaque server-side sessions + CSRF (R-032, R-054). |
 | Roles | `admin` unrestricted; `user` restricted; `disabled`. | [impl] web and gateways |
 | Rate limits | Per key and per IP: requests/min and tokens/min, token-bucket; reply `429` with `Retry-After`. Fail **closed**. | [impl] gateways (per-key/IP, lockout) and web `lib/ratelimit.ts`; in-memory, single process |
-| Caps | Monthly tokens/requests per user/project. | [partial] web `api/usage` |
-| Metering | Tokens as reported by the model tokenizer (`prompt_eval_count`, `eval_count` in Ollama; `usage` in OpenAI). Pre-check with estimate, reconcile after completion. | [partial] |
+| Caps | Monthly tokens/requests per user/project. | [impl] per-key monthly token caps in the Go gateway (`DEFAULT_MONTHLY_TOKENS`) and web `api/usage`; closed 2026-12-12, remaining work: PRC-F-35 (monthly request and per-project caps) |
+| Metering | Tokens as reported by the model tokenizer (`prompt_eval_count`, `eval_count` in Ollama; `usage` in OpenAI). Pre-check with estimate, reconcile after completion. | [impl] reported counts with an estimate fallback (`EstimateTokens`); closed 2026-12-12, remaining work: PRC-F-38 (pre-check with an estimate) |
 
 ## 5. Status codes
 
@@ -48,6 +48,8 @@ Normative spec shared by all languages. Legend: **[impl]** exists in code, **[pa
 ## 6. Control plane (Gateways <-> Nodes) [spec; schema in `protocol/control/proto/p2p/v1/control.proto`]
 
 `HELLO` (versions, capabilities) -> `CHALLENGE` (nonce) -> `REGISTER` (signed identity, VRAM/CPU/RAM/bandwidth, `--max-models`) -> periodic `HEARTBEAT` -> `EXECUTION_PLAN` (Ed25519-signed, model digest, layer range, expiry, nonce) -> `STATUS`/`ABORT`. Failure recovery = abort + reschedule (ADR-007). Workers re-validate every plan against local policy (ADR-006).
+
+**Implemented 2026-12-12 (Go gateway, all nodes):** `hello` and `POST /v1/nodes/register` accept `protocol_min`/`protocol_max`; the gateway answers the highest common `protocol_version` or HTTP 426 `unsupported_protocol_version`; senders of neither are v1. Register and heartbeat accept the node's own `max_concurrent_jobs` and `rate_limit_per_min` (bounded; the gateway schedules within the smaller of its cap and the node's). See NODE-SPEC 1.1 and 7.1.
 
 ## 7. Data plane (Nodes <-> Nodes)
 

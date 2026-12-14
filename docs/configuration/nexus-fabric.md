@@ -33,6 +33,13 @@ these is a secret). Read once at start-up; change them by restarting the gateway
 | `GATEWAY_AGENT_GUARDRAIL` | off\|on | off | off, on | no | Run-level agent guardrail for agent runs: budgets, approval threshold, host scope, hash-chained `tool.guard` decisions ([agent guardrail](../features/agent-guardrail.md)) | `on` recommended for shared gateways (NIST AC-3, AU-10) |
 | `GATEWAY_TOOL_SHARES` | off\|on | off | off, on | no | N6 tool shares: `/v1/tool-shares` routes and the `peer` run tool kind ([tool shares](../features/tool-shares.md)) | Off unless members should lend local tools; shared write tools still need approvals (NIST CM-7, AC-3) |
 | `GATEWAY_NXM_PLANS` | off\|on | off | off, on | no | `POST /v1/admin/plans/auto`: sign a layer-split plan from nodes' advertised `.nxm` slices; needs `GATEWAY_PLAN_KEY_FILE` ([nxm auto plans](../features/nxm-auto-plans.md)) | Admin only; claims only pick peers, workers verify the plan (CM-7, AC-6) |
+| `GATEWAY_EMBODIED_COMMONS` | off\|on | off | off, on | no | EMB-40..42 skill and atlas commons: `/v1/embodied/*` publish, fetch, replay votes, warnings ([embodied commons](../features/embodied-commons.md)) | Off unless the gateway should hold NEXUS packs; packs are verified, consumers still decide trust (NIST CM-7, SI-7) |
+| `GATEWAY_EMBODIED_COMMONS_DIR` | path | empty | owner-only folder | no | Keep packs and votes on disk (`packs/<id>.json`, `index.json`); empty = memory only | Owner-only; a changed file stops the start (CWE-732, CWE-636) |
+| `GATEWAY_EMBODIED_WARN_K` | int | 5 | 3..1000 | no | Distinct reporters before an app-update warning is listed | Lower values could single out a reporter (k-anonymity, CWE-359) |
+| `GATEWAY_EMBODIED_HANDS` | off\|on | off | off, on | no | EMB-43/ENW-2 remote hands relay and body directory: `/v1/embodied/hands*`, `/v1/embodied/bodies` ([remote hands](../features/embodied-hands.md)) | Off unless the gateway should relay remote-hands tasks; providers still decide by their owner's policy; state is memory only (NIST CM-7, AC-3) |
+| `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS` | list | empty | 1-8 comma-separated 64-hex Ed25519 keys | no | ENW-13: pinned receipt-log keys; remote-hands reputation counts a task only after its receipt is proven in a tree signed by one of them ([trust](../features/embodied-trust.md)) | Public keys only. Empty means no proofs are accepted and scores stay 0. A bad value stops start-up (NIST CM-6, AU-10) |
+| `GATEWAY_EMBODIED_FEDERATION` | word | off | off, share, accept, both | no | ENW-1 member side: share this gateway's own pack heads through the hub and/or store heads other members shared (`GET /v1/embodied/federated`) ([commons federation](../features/embodied-commons.md#9-commons-federation-enw-1)); needs `GATEWAY_EMBODIED_COMMONS=on` | Off unless the operator wants the federation to see its packs; heads only, no bodies; learned heads never re-shared (NIST CM-7, AC-4) |
+| `GATEWAY_EMBODIED_FEDERATION_HUB` | off\|on | off | off, on | no | ENW-1 hub side: verify and relay pack heads (`POST /v1/member/embodied`) | Stateless relay, signatures checked, one call per member per minute (CWE-347, CWE-770) |
 | `GATEWAY_AGENT_GUARDRAIL_MAX_TURNS` | int | 0 (= 100) | 1..100000 | no | Tool calls proposed per run, refused ones included | Bounds probing (SC-5, CWE-400) |
 | `GATEWAY_AGENT_GUARDRAIL_MAX_TOKENS` | int | 0 (= 1000000) | 1..1000000000 | no | Estimated tokens the model sends to tools per run | CWE-770 |
 | `GATEWAY_AGENT_GUARDRAIL_MAX_SIDE_EFFECTS` | int | 0 (= 20) | -1 (none) or 1..100000 | no | Calls that change files, run code or write remotely, per run | -1 makes every run read-only |
@@ -82,3 +89,18 @@ environment:
   GATEWAY_CLUSTER_MERGE_AFTER: "900"    # 15 minutes small before merging
   GATEWAY_CLUSTER_MAX_SHARDS: "64"      # hard cap per pool/tier/trust class
 ```
+
+## Head driver (`GATEWAY_HEAD_DRIVER*`, PRC-B-21 / PRC-C-07)
+See [gateway head driver](../features/gateway-head-driver.md). Needs `GATEWAY_PLAN_KEY_FILE`.
+
+| Key | Type | Default | Allowed | Required | Description | Security impact / recommended |
+|---|---|---|---|---|---|---|
+| `GATEWAY_HEAD_DRIVER` | off\|on | off | off, on | no | start and supervise the head driver; route models with approved plans to it | opt-in (CM-7) |
+| `GATEWAY_HEAD_DRIVER_BIN` | path | none | clean absolute path, regular file, not group/world writable | when on | head binary | CWE-78: exec without shell |
+| `GATEWAY_HEAD_DRIVER_ALLOW` | comma list | none | exact absolute paths | when on | BIN must equal one entry | no globs or prefixes (CWE-426) |
+| `GATEWAY_HEAD_DRIVER_ARGS` | JSON array | none | up to 32 strings, 1024 bytes, no NUL | no | fixed argv (must include `--mode serve`; use `--prompt-format chatml`) | never built from requests |
+| `GATEWAY_HEAD_DRIVER_MAX_RESTARTS` | int | 3 | 0-10 | no | consecutive crashes before refusing | CWE-400 |
+| `GATEWAY_HEAD_DRIVER_COOLDOWN_S` | int | 60 | 1-3600 | no | refusal time after the cap | |
+| `GATEWAY_HEAD_DRIVER_TIMEOUT_S` | int | 300 | 5-1800 | no | per-request deadline, then the child is killed | |
+
+Admin route: `POST /v1/admin/head-driver/plans {plan_b64, trust?}` (trust: public default, trusted, private).

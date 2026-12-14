@@ -12,6 +12,7 @@ pub mod http;
 pub mod joblog;
 pub mod keyfile;
 pub mod lifecycle;
+pub mod logjson;
 pub mod mem;
 pub mod model_info;
 pub mod models;

@@ -1,0 +1,38 @@
+2026/12/12 13:09:18 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:09:18 INFO request request_id=req-ad402e05ef873f70 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/12 13:09:18 INFO request request_id=req-9552c33fa659b8ef method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:09:18 INFO request request_id=req-9be9ff16f75ca7ad method=POST route=inference path=/v1/chat/completions status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k31bc63cd50 job_id=job-6334f5120dd12ab1 model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:09:18 INFO request request_id=req-12fa736bc21c7dd0 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k31bc63cd50 job_id=job-14d8a200d60d38ef model=m node=n1 tier=mid node_attempts=1
+2026/12/12 13:09:18 WARN request request_id=req-6c6e99947457540d method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k31bc63cd50 error_code=invalid_request
+--- PASS: TestToolCallRoundTrip (0.01s)
+=== RUN   TestRegisterJobOutputs
+2026/12/12 13:09:18 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:09:18 INFO request request_id=req-21a59341512dfabf method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:09:18 job artifacts: job-d1 skipped an output: too_large
+2026/12/12 13:09:18 job artifacts: job-d1 skipped an output: type_not_allowed
+2026/12/12 13:09:18 INFO request request_id=req-6371c058f872ed53 method=GET route=files path=/v1/artifacts/30fc324aaa5486ff105ba4dadd470197/download status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k38502465b9
+2026/12/12 13:09:18 INFO request request_id=req-88265675f3bb933f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:09:18 WARN request request_id=req-6edc63c7abd74b82 method=GET route=files path=/v1/artifacts/30fc324aaa5486ff105ba4dadd470197/download status=404 duration_ms=0 client_ip=127.0.0.1 key_id=ke82e9d4920 error_code=not_found
+2026/12/12 13:09:18 INFO request request_id=req-da8fdbaf39fb546e method=GET route=jobs path=/v1/jobs/job-d1/files status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke82e9d4920
+--- PASS: TestRegisterJobOutputs (0.00s)
+=== RUN   TestRegisterJobOutputsLimitsAndACL
+2026/12/12 13:09:18 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:09:18 INFO request request_id=req-2f187f902b9e337c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:09:18 INFO request request_id=req-ecd507ff40936e3b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestRegisterJobOutputsLimitsAndACL (0.04s)
+=== RUN   TestStateFileRoundTrip
+2026/12/12 13:09:18 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:09:18 INFO request request_id=req-210c9eba48c3a9ee method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 13:09:18 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 13:09:18 INFO request request_id=req-6929ecf05315bb2c method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k45123f1409
+--- PASS: TestStateFileRoundTrip (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.109s
+test_backup_encrypt_restore (__main__.Runbook.test_backup_encrypt_restore) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.815s
+
+OK
+PASS gateway_data.tar.gz
+PASS gateway_data.tar.gz

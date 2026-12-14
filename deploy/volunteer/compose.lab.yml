@@ -36,10 +36,15 @@ services:
   # The lab runner. Same container settings as compose.yml's `sandbox`; the image, the lab mode, the lab key, the
   # engines, the canary ports and the model-broker socket differ.
   lab-sandbox:
+    # The default image carries the built-in rules and gosec. For the catalogue's static toolbox (semgrep with the
+    # project's own rules, bandit, gosec + Go, gitleaks, flawfinder, shellcheck, checksec) set both
+    #   P2P_LAB_DOCKERFILE=deploy/Dockerfile.sandbox.lab-toolbox-debian13
+    #   P2P_LAB_IMAGE=p2p-ai/sandbox:lab-toolbox-debian13
+    # in .env (larger image; same hardening; docs/features/offline-security-lab.md, "Tool selection").
     image: ${P2P_LAB_IMAGE:-p2p-ai/sandbox:lab-debian12}
     build:
       context: ../..
-      dockerfile: deploy/Dockerfile.sandbox.lab-debian12
+      dockerfile: ${P2P_LAB_DOCKERFILE:-deploy/Dockerfile.sandbox.lab-debian12}
     profiles: [offline-lab]
     depends_on:
       # Own gateway: its public key must exist before the runner reads it.
@@ -101,6 +106,103 @@ services:
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------------------------
+  # The ARTEX lab runner (profile offline-lab-artex, ADR-063 section 8.3.3, mode A "keep guards").
+  # Same no-network seal and canaries as lab-sandbox, but ARTEX insists on starting as root to isolate
+  # its OWN agents, so this runner is container-root and the driver drops PostgreSQL to `postgres` and
+  # lets ARTEX drop its agents (docs/features/offline-security-lab-design.md section 8.3.3).
+  #
+  # SECURITY: run this ONLY under rootless Podman (a user namespace), so container-root maps to an
+  # unprivileged host UID. network_mode none + the egress canaries keep the core no-network seal; the
+  # only capabilities added back are the ones ARTEX needs to setuid-drop and own its agent files; this
+  # container holds no node identity key (that lives in p2p-node-lab), so running as root here does not
+  # expose one. Enable EITHER offline-lab OR offline-lab-artex, never both (they share the job socket).
+  # Mode B (P2P_LAB_ARTEX_ALLOW_UNISOLATED) is a developer-only local flag and is intentionally absent
+  # here — it is never shipped as a public-network feature.
+  lab-sandbox-artex:
+    image: ${P2P_LAB_ARTEX_IMAGE:-p2p-ai/sandbox:lab-artex-debian12}
+    build:
+      context: ../..
+      dockerfile: deploy/Dockerfile.sandbox.lab-artex-debian12
+    profiles: [offline-lab-artex]
+    depends_on:
+      gateway: { condition: service_healthy, required: false }
+      p2p-node-lab: { condition: service_started, required: false }
+    # SECURITY: no network at all; the runner re-checks loopback-only at start and runs egress canaries.
+    network_mode: none
+    # SECURITY: drop everything, then add back ONLY what ARTEX's root->agent isolation drop needs
+    # (setuid/setgid), plus ownership of the files it hands those agents (chown/fowner/dac_override) and
+    # setpcap/kill to manage them. No NET_* or SYS_* capabilities.
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, CHOWN, DAC_OVERRIDE, FOWNER, SETPCAP, KILL]
+    # SECURITY: no-new-privileges stays ON. It blocks privilege GAIN through execve (suid bits, file
+    # caps); it does NOT block a privileged process DROPPING with setuid()/setgid(), which is all ARTEX
+    # (and `runuser` for Postgres) do here, since they hold CAP_SETUID/SETGID. So the guard is kept
+    # (CIS Docker 5.25, CWE-269). If a future ARTEX genuinely needs it off, that is a documented change.
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    # Container-root (userns-mapped to an unprivileged host UID; see the Dockerfile PRIVILEGE MODEL note),
+    # with the NODE'S group (10001) so the job socket the runner creates (root:10001 0660) is reachable by
+    # the lab node — the same shared-group mechanism the native lab-sandbox uses (user "10002:10001").
+    user: "0:10001"
+    init: false
+    pids_limit: 1024
+    # ARTEX (a Go server + Postgres + in-process agents) needs more room than the native scanner.
+    mem_limit: ${P2P_LAB_ARTEX_MEM_GB:-4}g
+    memswap_limit: ${P2P_LAB_ARTEX_MEM_GB:-4}g
+    cpus: ${P2P_LAB_ARTEX_CPUS:-2}
+    ulimits: { core: 0 }
+    tmpfs:
+      # Thrown-away writable space. Only size is set: Podman rejects uid=/gid= tmpfs options, and the
+      # runner is container-root here so it owns the default (root) tmpfs and chowns per-run subdirs to
+      # the postgres and ARTEX agent users itself (cmd/p2plab-artex opens only the search bit on the
+      # workspace so those dropped users can traverse to their own 0700 leaf dirs).
+      - /work:rw,exec,nosuid,nodev,size=${P2P_LAB_ARTEX_WORK_MB:-6144}m
+      - /tmp:rw,nosuid,nodev,noexec,size=128m
+    environment:
+      P2P_SANDBOX_GATEWAY_ID: ${P2P_GATEWAY_ID:?Set P2P_GATEWAY_ID in .env}
+      P2P_SANDBOX_GATEWAY_PUBKEY_FILE: ${P2P_GATEWAY_PUBKEY_PATH:-/keys/gateway_public_key_hex}
+      P2P_SANDBOX_OFFLINE_LAB: "on"
+      # ARTEX must run as container-root to drop its own agents to a separate user; the runner permits
+      # this ONLY because the container is userns-mapped (uid 0 is not host root) and it verifies the
+      # uid_map itself. The native image never sets this. SECURITY: see cmd/p2psandbox containerRootAllowed.
+      P2P_SANDBOX_ALLOW_CONTAINER_ROOT: "1"
+      # Only the artex engine in this image.
+      P2P_SANDBOX_LAB_ENGINES: artex
+      # A (default) | static; dynamic also runs the person's own app on loopback.
+      P2P_SANDBOX_LAB_ARTEX_MODE: ${P2P_LAB_ARTEX_MODE:-dynamic}
+      # Native tool-calling: lets ARTEX exchange model tool calls through the broker. Off by default
+      # (0). The broker still never executes a tool; it only relays the model's structured output.
+      # SECURITY: opt-in widening of the chat-only broker (NIST CM-7); see cmd/p2psandbox.
+      P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS: ${P2P_LAB_ARTEX_NATIVE_TOOLS:-0}
+      # Idle-settle grace (seconds): how long a static review may go with NO model-call activity before
+      # the driver exports what was found and stops, instead of running to the wall budget. 0 (default)
+      # keeps the driver's built-in 300 s. The timer resets on real model-call traffic and never fires
+      # while a worker is mid-call, so raising it only lets a quiet run wait longer; the wall budget
+      # bounds the run regardless (CWE-400). Raise it if a slow model leaves long gaps between calls.
+      P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S: ${P2P_LAB_ARTEX_IDLE_GRACE_S:-0}
+      P2P_SANDBOX_LAB_INFER_SOCKET: ${P2P_LAB_INFER_SOCKET:-/run/p2p-lab-infer/infer.sock}
+      P2P_SANDBOX_LAB_CANARY_PORTS: ${P2P_LAB_CANARY_PORTS:-11434,8080,8000,7400,3000}
+      P2P_SANDBOX_MAX_WALL_S: ${P2P_LAB_ARTEX_MAX_WALL_S:-1800}
+      P2P_SANDBOX_IMAGE_DIGEST: ${P2P_LAB_ARTEX_IMAGE_DIGEST:-}
+    volumes:
+      - ./gateway:/gateway:ro
+      - gateway_pub:/keys:ro
+      - lab_sandbox_sock:/run/p2p-sandbox:z
+      - lab_infer_sock:/run/p2p-lab-infer:ro,z
+    healthcheck:
+      # SECURITY/robustness: the ARTEX lab image is debian-slim and has NO python3 (only the native
+      # lab image, python:slim-based, does), so the python probe above showed this service "unhealthy"
+      # while it worked fine. `test -S` is a POSIX shell built-in present in this image's /bin/sh, so it
+      # needs no extra package. It checks the runner's job socket EXISTS and is a socket (the runner
+      # creates it once it is listening); CMD-SHELL runs one `sh -c` string so Podman's space-splitting
+      # of the exec CMD form does not apply. PC e2e fault: python3 missing -> perpetual "unhealthy".
+      test: ["CMD-SHELL", "test -S /run/p2p-sandbox/sandbox.sock"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------------------------
   # The lab node: the same image and hardening as p2p-node, its own identity, its runner the one above. It also
   # serves the chat-only model broker on lab_infer_sock. It reaches Ollama (backend) for the broker; the lab
   # runner never does.
@@ -109,7 +211,8 @@ services:
     build:
       context: ../..
       dockerfile: deploy/Dockerfile.node.go
-    profiles: [offline-lab]
+    # Serves both lab profiles (native and ARTEX); enable only one runner profile at a time.
+    profiles: [offline-lab, offline-lab-artex]
     depends_on:
       gateway: { condition: service_healthy, required: false }
     environment:
@@ -138,6 +241,15 @@ services:
       # with must be one this node serves. Empty disables the broker (lab runs then have no model-triage step).
       P2P_NODE_LAB_INFER_SOCKET: ${P2P_LAB_INFER_SOCKET:-/run/p2p-lab-infer/infer.sock}
       P2P_NODE_LAB_INFER_MODEL: ${P2P_LAB_INFER_MODEL:-${P2P_NODE_MODELS}}
+      # Native tool-calling on the broker: off by default (0). Must match the runner's
+      # P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS. SECURITY: opt-in (NIST CM-7); the broker relays model
+      # tool calls but never executes a tool.
+      P2P_NODE_LAB_INFER_TOOLS: ${P2P_LAB_ARTEX_NATIVE_TOOLS:-0}
+      # Model context window the broker asks for. Empty = default (the broker still asks for 32768 on
+      # the ARTEX native-tools path, see internal/node/lab_broker). ARTEX's ~48-tool prompt (~16k
+      # tokens) truncates on a small context, so a stronger context is required for the ARTEX engine.
+      # NOTE: a host Ollama behind ollama-guard with a forced GUARD_NUM_CTX overrides this downward.
+      P2P_NODE_LAB_INFER_NUM_CTX: ${P2P_LAB_INFER_NUM_CTX:-}
       P2P_NODE_MCP_NODE_PATH: ${P2P_NODE_MCP_NODE_PATH:-}
       P2P_NODE_MCP_READ_ONLY: ${P2P_NODE_MCP_READ_ONLY:-}
     secrets: [enroll_token]

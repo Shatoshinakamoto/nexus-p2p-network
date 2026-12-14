@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Web/TypeScript && npx tsc --noEmit && npx vitest run 2>&1 | tail -n 8

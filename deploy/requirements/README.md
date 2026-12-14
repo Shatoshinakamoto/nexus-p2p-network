@@ -9,3 +9,4 @@ substituted package fails the build. Every entry and how to update: [deploy-requ
 | `node.in` / `node.txt` | the Python node |
 | `sandbox-dev-core.in` / `.txt` | the dev-core sandbox images |
 | `sandbox-dev-data.in` / `.txt` | the dev-data sandbox images |
+| `sandbox-lab-toolbox.in` / `.txt` | the offline lab toolbox image (semgrep, bandit; `deploy/Dockerfile.sandbox.lab-toolbox-debian13`) |

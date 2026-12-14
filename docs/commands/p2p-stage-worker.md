@@ -13,7 +13,7 @@ p2p_stage_worker --listen IPV4:PORT --ca CA.pem --cert NODE.pem --key NODE.key [
                  --peer-id ID --identity-seed SEED.hex --trust TRUST.txt --trusted-gateway ID...
                  --model MODEL.gguf --model-sha256 HEX --layers BEGIN:END --ledger PATH
                  [--allow-digest HEX] [--n-ctx N] [--threads N] [--backend NAME] [--gpu-device N] [--sessions N] [--max-sessions N]
-                 [--recv-timeout-ms N] [--send-timeout-ms N] [--accept-timeout-ms N]
+                 [--recv-timeout-ms N] [--send-timeout-ms N] [--accept-timeout-ms N] [--protocol-range MIN:MAX]
 p2p_stage_worker --help
 ```
 
@@ -61,6 +61,7 @@ Every flag takes exactly one value (`--flag value`). Flags marked "repeatable" c
 | `--recv-timeout-ms` | integer | 10000 | 100-600000 | no | Deadline for each frame from the head. A silent head is dropped after this (CWE-400). Raise it if long prompts take more than 10 s to prefill. |
 | `--send-timeout-ms` | integer | 10000 | 100-600000 | no | Deadline for each frame sent to the head. A head that stops reading is dropped (CWE-400). |
 | `--accept-timeout-ms` | integer | 1000 | 100-60000 | no | Poll interval for new connections, and the TLS handshake deadline (slowloris defence). Also how quickly the worker notices SIGINT or SIGTERM. |
+| `--protocol-range` | `MIN:MAX` | `1:1` | decimal, `1 <= MIN <= MAX <= 1000` | no | PRC-F-09 (built 2026-12-12). Stage-protocol versions this tail speaks. Used only when a head announces its own range in the signed Open; the tail answers the highest common version in its signed Ack, or refuses with a signed `UnsupportedVersion` before the plan is consumed. A head that sends the legacy Open is served as before (version 1). See [protocol-v0.2.md](../../P2P-AI-Distributed/CPP/protocol/protocol-v0.2.md) section 8. |
 | `--help`, `-h` | | | | | Print usage and exit 0. Must be the only argument. |
 | `--print-public-key` | path | | seed file | | Separate mode: print the node's Ed25519 **public** key (64 hex characters) for a seed file and exit 0, without starting the worker. The seed goes through the same checks as `--identity-seed`. Must be the first argument, followed only by the seed path. Use it to add this node to its peers' trust files. The seed itself is never printed. |
 

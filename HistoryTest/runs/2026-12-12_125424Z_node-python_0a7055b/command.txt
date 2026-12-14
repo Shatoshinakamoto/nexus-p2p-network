@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Nodes/Python && python3 -m unittest discover -s tests 2>&1 | tail -n 5

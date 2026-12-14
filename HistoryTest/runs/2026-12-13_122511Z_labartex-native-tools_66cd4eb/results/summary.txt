@@ -1,0 +1,11 @@
+id: 2026-12-13_122511Z_labartex-native-tools_66cd4eb
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 4
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 0.5
+commit: 66cd4ebb3bdff263c5047d6bc113f8105ef22fb1
+machine: cloud

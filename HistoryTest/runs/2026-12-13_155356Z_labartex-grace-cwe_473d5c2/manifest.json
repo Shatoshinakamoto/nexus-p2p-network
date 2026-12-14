@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e1e5fd78744acc8d2803501185d45257413a893ce7aa9316df9aeb67b4fd7b65",
+   "size": 1760
+  },
+  "command.txt": {
+   "sha256": "e38c03e00185e972a55936bc9a6034737742018aea9df7cdafe24aea39f5050c",
+   "size": 160
+  },
+  "environment.md": {
+   "sha256": "14cde3080baf3f2c839ab15afe3d833281ea54e95a11e967d300b569dd71c5d6",
+   "size": 208
+  },
+  "logs/output.log": {
+   "sha256": "f0cd24400fdf7341f771d9a368e2d9be3b883882ed89dcb440f52f6d002b6a60",
+   "size": 293
+  },
+  "results/summary.txt": {
+   "sha256": "84d74d68716bb580cbc5c6677c9f799c9dfead5af6d1e749316392ad36dc2af7",
+   "size": 261
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a6556d26200eac92c87734cc246247a324bc87943e5df401af652a314632dfe6",
+  "run_id": "2026-12-13_150753Z_labartex-idle-activity_d8458ba"
+ },
+ "run": {
+  "area": "labartex-grace-cwe",
+  "branch_or_pr": "720",
+  "collected_utc": "",
+  "commit": "473d5c24d01249b468d6d9d2557d076b8076d4af",
+  "count_unit": "packages",
+  "date_utc": "2026-12-13T15:53:56Z",
+  "dirty": false,
+  "duration_s": 0.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_155356Z_labartex-grace-cwe_473d5c2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "offline-security-lab thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX static idle grace 120s + CWE name->id fallback",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

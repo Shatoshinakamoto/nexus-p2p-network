@@ -1,0 +1,249 @@
+=== RUN   TestConfigSchemaMatchesConfig
+--- PASS: TestConfigSchemaMatchesConfig (0.07s)
+=== RUN   TestNodeFailoverTakesTheSessionOver
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node sessions: shared through Redis with failover (replica a5fef2c484260562)
+2026/12/12 14:00:20 replica relay: on (replica a5fef2c484260562)
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node sessions: shared through Redis with failover (replica db4c868f23802762)
+2026/12/12 14:00:20 replica relay: on (replica db4c868f23802762)
+2026/12/12 14:00:20 node attach: peer 532a9b067786565778d65e9f2eacb7add6c71e7a authenticated from 127.0.0.1
+2026/12/12 14:00:20 node attach: peer 532a9b067786565778d65e9f2eacb7add6c71e7a routed as docker-live-node-532a9b (cluster edge)
+2026/12/12 14:00:20 node attach: peer 532a9b067786565778d65e9f2eacb7add6c71e7a routed as docker-live-node-532a9b (cluster edge)
+2026/12/12 14:00:20 node sessions: took over peer 532a9b067786565778d65e9f2eacb7add6c71e7a from stopped replica a5fef2c484260562
+2026/12/12 14:00:20 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:47170->127.0.0.1:45107: use of closed network connection)
+2026/12/12 14:00:20 node sessions: reading job events failed (read tcp 127.0.0.1:47178->127.0.0.1:45107: use of closed network connection)
+2026/12/12 14:00:20 replica relay: reading answers failed (read tcp 127.0.0.1:47196->127.0.0.1:45107: use of closed network connection)
+2026/12/12 14:00:20 replica relay: reading forward requests failed (read tcp 127.0.0.1:47192->127.0.0.1:45107: use of closed network connection)
+--- PASS: TestNodeFailoverTakesTheSessionOver (0.05s)
+=== RUN   TestNodeFailoverRelayedJobSurvivesTheHolder
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node sessions: shared through Redis with failover (replica ac04f579b9417c1c)
+2026/12/12 14:00:20 replica relay: on (replica ac04f579b9417c1c)
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node sessions: shared through Redis with failover (replica f42293c133081e34)
+2026/12/12 14:00:20 replica relay: on (replica f42293c133081e34)
+2026/12/12 14:00:20 node attach: peer c27edffcfe1951b95c31292d1d8a35923edbf6ed authenticated from 127.0.0.1
+2026/12/12 14:00:20 node attach: peer c27edffcfe1951b95c31292d1d8a35923edbf6ed routed as docker-live-node-c27edf (cluster edge)
+2026/12/12 14:00:20 replica relay: peer c27edffcfe1951b95c31292d1d8a35923edbf6ed routed as docker-live-node-c27edf through replica ac04f579b9417c1c
+2026/12/12 14:00:20 INFO request request_id=req-e7ec038d09c517ec method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:00:20 node attach: peer c27edffcfe1951b95c31292d1d8a35923edbf6ed routed as docker-live-node-c27edf (cluster edge)
+2026/12/12 14:00:20 node sessions: took over peer c27edffcfe1951b95c31292d1d8a35923edbf6ed from stopped replica ac04f579b9417c1c
+2026/12/12 14:00:20 INFO request request_id=req-4e130aef568baeca method=POST route=inference path=/api/chat status=200 duration_ms=45 client_ip=127.0.0.1 key_id=k3659085ce6 job_id=job-e541a6c52b22e944 model=m node=docker-live-node-c27edf tier=edge node_attempts=1
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node sessions: shared through Redis with failover (replica c155bf5644383f80)
+2026/12/12 14:00:20 replica relay: on (replica c155bf5644383f80)
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node sessions: shared through Redis with failover (replica 91286edcd893f624)
+2026/12/12 14:00:20 replica relay: on (replica 91286edcd893f624)
+2026/12/12 14:00:20 node attach: peer 7eb10fa6b29d67839454ddce56eb493e6d508064 authenticated from 127.0.0.1
+2026/12/12 14:00:20 node attach: peer 7eb10fa6b29d67839454ddce56eb493e6d508064 routed as docker-live-node-7eb10f (cluster edge)
+2026/12/12 14:00:20 replica relay: peer 7eb10fa6b29d67839454ddce56eb493e6d508064 routed as docker-live-node-7eb10f through replica c155bf5644383f80
+2026/12/12 14:00:20 INFO request request_id=req-4337e34d5bef94ab method=POST route=admin path=/v1/admin/keys status=201 duration_ms=3 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:00:20 node attach: peer 7eb10fa6b29d67839454ddce56eb493e6d508064 routed as docker-live-node-7eb10f (cluster edge)
+2026/12/12 14:00:20 node sessions: took over peer 7eb10fa6b29d67839454ddce56eb493e6d508064 from stopped replica c155bf5644383f80
+2026/12/12 14:00:20 INFO request request_id=req-62def98addc29c47 method=POST route=inference path=/api/chat status=200 duration_ms=43 client_ip=127.0.0.1 key_id=k7fd4c48ec8 job_id=job-82917fdd40873a07 model=m node=docker-live-node-7eb10f tier=edge node_attempts=1 ttft_ms=31
+2026/12/12 14:00:20 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:45786->127.0.0.1:38373: use of closed network connection)
+2026/12/12 14:00:20 replica relay: reading answers failed (read tcp 127.0.0.1:45764->127.0.0.1:38373: use of closed network connection)
+2026/12/12 14:00:20 node sessions: reading job events failed (read tcp 127.0.0.1:45760->127.0.0.1:38373: use of closed network connection)
+2026/12/12 14:00:20 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+2026/12/12 14:00:20 node sessions: reading job events failed (read tcp 127.0.0.1:35182->127.0.0.1:38071: use of closed network connection)
+2026/12/12 14:00:20 replica relay: reading answers failed (read tcp 127.0.0.1:35146->127.0.0.1:38071: use of closed network connection)
+2026/12/12 14:00:20 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:35140->127.0.0.1:38071: use of closed network connection)
+2026/12/12 14:00:20 replica relay: reading forward requests failed (read tcp 127.0.0.1:35162->127.0.0.1:38071: use of closed network connection)
+2026/12/12 14:00:20 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestNodeFailoverRelayedJobSurvivesTheHolder (0.17s)
+=== RUN   TestNodeFailoverRecordsAreChecked
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node sessions: shared through Redis with failover (replica 62a1bc4a02611209)
+2026/12/12 14:00:20 replica relay: on (replica 62a1bc4a02611209)
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node sessions: shared through Redis with failover (replica a12abdfcaabcf96c)
+2026/12/12 14:00:20 replica relay: on (replica a12abdfcaabcf96c)
+2026/12/12 14:00:20 node attach: peer eb373ebaeb254665e6993103a47ee6c7057aa260 authenticated from 127.0.0.1
+2026/12/12 14:00:20 node attach: peer eb373ebaeb254665e6993103a47ee6c7057aa260 routed as docker-live-node-eb373e (cluster edge)
+2026/12/12 14:00:20 node sessions: dropped a queued command that failed its check
+2026/12/12 14:00:20 node sessions: a node sent an event for a job of another node; dropped
+2026/12/12 14:00:20 node sessions: a session record failed its check; the node signs in again
+2026/12/12 14:00:20 node sessions: reading job events failed (read tcp 127.0.0.1:44008->127.0.0.1:43695: use of closed network connection)
+2026/12/12 14:00:20 replica relay: reading forward requests failed (read tcp 127.0.0.1:44056->127.0.0.1:43695: use of closed network connection)
+2026/12/12 14:00:20 replica relay: reading answers failed (read tcp 127.0.0.1:44024->127.0.0.1:43695: use of closed network connection)
+2026/12/12 14:00:20 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:44040->127.0.0.1:43695: use of closed network connection)
+--- PASS: TestNodeFailoverRecordsAreChecked (0.04s)
+=== RUN   TestNodeEventSeqDropsCopies
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node attach: peer 01eacb4aebfc9ca0210267f5c5207fb465fe9a23 authenticated from 127.0.0.1
+2026/12/12 14:00:20 node attach: peer 01eacb4aebfc9ca0210267f5c5207fb465fe9a23 routed as n-01eacb (cluster edge)
+2026/12/12 14:00:20 INFO request request_id=req-3afb465311d823a2 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:00:20 INFO request request_id=req-150e93a2a5cbb953 method=POST route=inference path=/api/chat status=200 duration_ms=25 client_ip=127.0.0.1 key_id=k1e77ffdd01 job_id=job-0722122d49303000 model=m node=n-01eacb tier=edge node_attempts=1
+--- PASS: TestNodeEventSeqDropsCopies (0.04s)
+=== RUN   TestNodeSessionsFailoverConfig
+--- PASS: TestNodeSessionsFailoverConfig (0.00s)
+=== RUN   TestNodeFailoverStaleHolderCountsAsStopped
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node sessions: shared through Redis with failover (replica 6b2a984b62f15a31)
+2026/12/12 14:00:20 replica relay: on (replica 6b2a984b62f15a31)
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node sessions: shared through Redis with failover (replica a78272b5d6a56fce)
+2026/12/12 14:00:20 replica relay: on (replica a78272b5d6a56fce)
+2026/12/12 14:00:20 node attach: peer f0a526aee4971a7b4bc80f5be5e49b286beb3f7a authenticated from 127.0.0.1
+2026/12/12 14:00:20 node attach: peer f0a526aee4971a7b4bc80f5be5e49b286beb3f7a routed as docker-live-node-f0a526 (cluster edge)
+2026/12/12 14:00:20 node attach: peer f0a526aee4971a7b4bc80f5be5e49b286beb3f7a routed as docker-live-node-f0a526 (cluster edge)
+2026/12/12 14:00:20 node sessions: took over peer f0a526aee4971a7b4bc80f5be5e49b286beb3f7a from stopped replica 6b2a984b62f15a31
+2026/12/12 14:00:20 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:58558->127.0.0.1:42303: use of closed network connection)
+2026/12/12 14:00:20 replica relay: reading answers failed (read tcp 127.0.0.1:58566->127.0.0.1:42303: use of closed network connection)
+2026/12/12 14:00:20 replica relay: reading forward requests failed (read tcp 127.0.0.1:58580->127.0.0.1:42303: use of closed network connection)
+--- PASS: TestNodeFailoverStaleHolderCountsAsStopped (0.04s)
+=== RUN   TestNodeFailoverSilentHolderDropsTakenSessions
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:20 node sessions: shared through Redis with failover (replica b90c1551f9e80bdd)
+2026/12/12 14:00:20 replica relay: on (replica b90c1551f9e80bdd)
+2026/12/12 14:00:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:21 node sessions: shared through Redis with failover (replica 7928743127d14c94)
+2026/12/12 14:00:21 replica relay: on (replica 7928743127d14c94)
+2026/12/12 14:00:21 node attach: peer 452611d399a866a71a48bf9445560dcde4c18022 authenticated from 127.0.0.1
+2026/12/12 14:00:21 node attach: peer 452611d399a866a71a48bf9445560dcde4c18022 routed as docker-live-node-452611 (cluster edge)
+2026/12/12 14:00:21 node sessions: peer 452611d399a866a71a48bf9445560dcde4c18022 was taken over by another replica while this one was silent; dropped here
+2026/12/12 14:00:21 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:47886->127.0.0.1:36751: use of closed network connection)
+2026/12/12 14:00:21 replica relay: reading forward requests failed (read tcp 127.0.0.1:47870->127.0.0.1:36751: use of closed network connection)
+2026/12/12 14:00:21 replica relay: reading answers failed (read tcp 127.0.0.1:47878->127.0.0.1:36751: use of closed network connection)
+2026/12/12 14:00:21 node sessions: reading job events failed (read tcp 127.0.0.1:47864->127.0.0.1:36751: use of closed network connection)
+2026/12/12 14:00:21 node sessions: reading job events failed (read tcp 127.0.0.1:47802->127.0.0.1:36751: use of closed network connection)
+2026/12/12 14:00:21 replica relay: reading forward requests failed (read tcp 127.0.0.1:47838->127.0.0.1:36751: use of closed network connection)
+2026/12/12 14:00:21 replica relay: reading answers failed (read tcp 127.0.0.1:47822->127.0.0.1:36751: use of closed network connection)
+--- PASS: TestNodeFailoverSilentHolderDropsTakenSessions (0.03s)
+=== RUN   TestSharedNodeSessionsAnyReplicaServesTheNode
+2026/12/12 14:00:21 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:21 node sessions: shared through Redis (replica 9fc66fa65430cae2)
+2026/12/12 14:00:21 replica relay: on (replica 9fc66fa65430cae2)
+2026/12/12 14:00:21 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:21 node sessions: shared through Redis (replica 819d140a40cac34e)
+2026/12/12 14:00:21 replica relay: on (replica 819d140a40cac34e)
+2026/12/12 14:00:21 node attach: peer 2259da29c0de106e53a7c8ccd65bb2e5636d2d14 authenticated from 127.0.0.1
+2026/12/12 14:00:21 node attach: peer 2259da29c0de106e53a7c8ccd65bb2e5636d2d14 routed as docker-live-node-2259da (cluster edge)
+2026/12/12 14:00:21 replica relay: peer 2259da29c0de106e53a7c8ccd65bb2e5636d2d14 routed as docker-live-node-2259da through replica 9fc66fa65430cae2
+2026/12/12 14:00:21 INFO request request_id=req-9e522896c06fc101 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:00:21 INFO request request_id=req-211cb282a341b267 method=POST route=inference path=/api/chat status=200 duration_ms=31 client_ip=127.0.0.1 key_id=k1a3909c297 job_id=job-4c48db76239c7e0c model=m node=docker-live-node-2259da tier=edge node_attempts=1
+2026/12/12 14:00:21 INFO request request_id=req-8fbded9f3d85b0b8 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:00:21 INFO request request_id=req-f9e6eb9a7eea28a4 method=POST route=inference path=/api/chat status=200 duration_ms=40 client_ip=127.0.0.1 key_id=k2d2ff7886a job_id=job-ed71b77e2fe0d40d model=m node=docker-live-node-2259da tier=edge node_attempts=1
+2026/12/12 14:00:21 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:34332->127.0.0.1:41271: use of closed network connection)
+2026/12/12 14:00:21 replica relay: reading answers failed (read tcp 127.0.0.1:34334->127.0.0.1:41271: use of closed network connection)
+2026/12/12 14:00:21 replica relay: reading forward requests failed (read tcp 127.0.0.1:34336->127.0.0.1:41271: use of closed network connection)
+2026/12/12 14:00:21 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+2026/12/12 14:00:21 replica relay: reading answers failed (read tcp 127.0.0.1:34308->127.0.0.1:41271: use of closed network connection)
+2026/12/12 14:00:21 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:34286->127.0.0.1:41271: use of closed network connection)
+2026/12/12 14:00:21 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestSharedNodeSessionsAnyReplicaServesTheNode (0.42s)
+=== RUN   TestSharedNodeSessionsHolderGone
+2026/12/12 14:00:21 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:21 node sessions: shared through Redis (replica f7d5982abd5cf49d)
+2026/12/12 14:00:21 replica relay: on (replica f7d5982abd5cf49d)
+2026/12/12 14:00:21 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:21 node sessions: shared through Redis (replica 3613d2060cb431c2)
+2026/12/12 14:00:21 replica relay: on (replica 3613d2060cb431c2)
+2026/12/12 14:00:21 node attach: peer 397b5dcde29b3ef1104deb221fcae749fad8e22a authenticated from 127.0.0.1
+2026/12/12 14:00:21 node attach: peer 397b5dcde29b3ef1104deb221fcae749fad8e22a routed as docker-live-node-397b5d (cluster edge)
+2026/12/12 14:00:21 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:46608->127.0.0.1:38179: use of closed network connection)
+2026/12/12 14:00:21 replica relay: reading forward requests failed (read tcp 127.0.0.1:46618->127.0.0.1:38179: use of closed network connection)
+2026/12/12 14:00:21 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:46562->127.0.0.1:38179: use of closed network connection)
+--- PASS: TestSharedNodeSessionsHolderGone (0.04s)
+=== RUN   TestSharedNodeSessionsForwardedCallsAreChecked
+2026/12/12 14:00:21 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:21 node sessions: shared through Redis (replica e7a1f793b7274605)
+2026/12/12 14:00:21 replica relay: on (replica e7a1f793b7274605)
+2026/12/12 14:00:21 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:21 node sessions: shared through Redis (replica 78197920b2f67a4a)
+2026/12/12 14:00:21 replica relay: on (replica 78197920b2f67a4a)
+2026/12/12 14:00:21 node attach: peer 120bc905978ce368db81cba374cb1317f35b704d authenticated from 127.0.0.1
+2026/12/12 14:00:21 node attach: peer 120bc905978ce368db81cba374cb1317f35b704d routed as docker-live-node-120bc9 (cluster edge)
+2026/12/12 14:00:21 node sessions: dropped a forwarded call that failed its check
+2026/12/12 14:00:21 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:39786->127.0.0.1:44735: use of closed network connection)
+2026/12/12 14:00:21 node sessions: reading forwarded calls failed (read tcp 127.0.0.1:39754->127.0.0.1:44735: use of closed network connection)
+2026/12/12 14:00:21 replica relay: reading answers failed (read tcp 127.0.0.1:39738->127.0.0.1:44735: use of closed network connection)
+2026/12/12 14:00:21 replica relay: reading forward requests failed (read tcp 127.0.0.1:39762->127.0.0.1:44735: use of closed network connection)
+--- PASS: TestSharedNodeSessionsForwardedCallsAreChecked (0.44s)
+=== RUN   TestSharedNodeSessionsConfig
+--- PASS: TestSharedNodeSessionsConfig (0.00s)
+=== RUN   TestReplicaRelayChatAcrossReplicas
+2026/12/12 14:00:21 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:21 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:21 replica relay: on (replica 43a64f644d3d7d9e)
+2026/12/12 14:00:21 replica relay: on (replica 90679be907a8958a)
+2026/12/12 14:00:21 node attach: peer cd84dd2f16de02b4c089651294d38c8b5f02348e authenticated from 127.0.0.1
+2026/12/12 14:00:21 node attach: peer cd84dd2f16de02b4c089651294d38c8b5f02348e routed as docker-live-node-cd84dd (cluster edge)
+2026/12/12 14:00:21 INFO request request_id=req-ec86ab9604757594 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:00:21 replica relay: peer cd84dd2f16de02b4c089651294d38c8b5f02348e routed as docker-live-node-cd84dd through replica 43a64f644d3d7d9e
+2026/12/12 14:00:21 INFO request request_id=req-fb4a4c6be37a28b3 method=POST route=inference path=/api/chat status=200 duration_ms=22 client_ip=127.0.0.1 key_id=k5bc3d8d186 job_id=job-34c31d66c79fe52a model=m node=docker-live-node-cd84dd tier=edge node_attempts=1
+2026/12/12 14:00:21 INFO request request_id=req-0fd9a983afe8e94e method=POST route=inference path=/api/chat status=200 duration_ms=12 client_ip=127.0.0.1 key_id=k5bc3d8d186 job_id=job-3d6b110a215553d5 model=m node=docker-live-node-cd84dd tier=edge node_attempts=1 ttft_ms=10
+2026/12/12 14:00:21 INFO request request_id=req-4b929545804e5523 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=14 client_ip=127.0.0.1 key_id=k5bc3d8d186 job_id=job-f3924dba03ee9618 model=m node=docker-live-node-cd84dd tier=edge node_attempts=1
+2026/12/12 14:00:22 ERROR request request_id=req-90545f31fcd219ec method=POST route=inference path=/api/chat status=503 duration_ms=24 client_ip=127.0.0.1 key_id=k5bc3d8d186 error_code=no_capacity job_id=job-bffa09dc639801de model=m node=docker-live-node-cd84dd tier=edge node_attempts=1
+2026/12/12 14:00:22 replica relay: reading answers failed (read tcp 127.0.0.1:48846->127.0.0.1:42245: use of closed network connection)
+2026/12/12 14:00:22 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+2026/12/12 14:00:22 replica relay: reading forward requests failed (read tcp 127.0.0.1:48852->127.0.0.1:42245: use of closed network connection)
+2026/12/12 14:00:22 replica relay: reading answers failed (read tcp 127.0.0.1:48864->127.0.0.1:42245: use of closed network connection)
+--- PASS: TestReplicaRelayChatAcrossReplicas (0.10s)
+=== RUN   TestReplicaRelayRejectsTamperedAdverts
+2026/12/12 14:00:22 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:22 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:22 replica relay: on (replica f70ca0dc50213288)
+2026/12/12 14:00:22 replica relay: on (replica e3306ae9de5991ce)
+2026/12/12 14:00:22 node attach: peer 4f7164ebd0b50aecdfaa2fc55200ce84c823822c authenticated from 127.0.0.1
+2026/12/12 14:00:22 node attach: peer 4f7164ebd0b50aecdfaa2fc55200ce84c823822c routed as docker-live-node-4f7164 (cluster edge)
+2026/12/12 14:00:22 INFO request request_id=req-6c29d647ab683724 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:00:22 replica relay: peer 4f7164ebd0b50aecdfaa2fc55200ce84c823822c routed as docker-live-node-4f7164 through replica f70ca0dc50213288
+2026/12/12 14:00:22 replica relay: skipped 1 invalid node advert(s) in shared state
+2026/12/12 14:00:22 replica relay: peer 4f7164ebd0b50aecdfaa2fc55200ce84c823822c is no longer relayed
+2026/12/12 14:00:22 replica relay: peer 4f7164ebd0b50aecdfaa2fc55200ce84c823822c routed as docker-live-node-4f7164 through replica f70ca0dc50213288
+2026/12/12 14:00:22 replica relay: peer 4f7164ebd0b50aecdfaa2fc55200ce84c823822c is no longer relayed
+2026/12/12 14:00:22 replica relay: reading answers failed (read tcp 127.0.0.1:33882->127.0.0.1:35491: use of closed network connection)
+--- PASS: TestReplicaRelayRejectsTamperedAdverts (0.04s)
+=== RUN   TestReplicaRelayForwardRequestsAreChecked
+2026/12/12 14:00:22 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:22 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:22 replica relay: on (replica 3cbdd4e838b2f47d)
+2026/12/12 14:00:22 replica relay: on (replica ea57398b0436db86)
+2026/12/12 14:00:22 node attach: peer fb029c1ca560e9daab447648b54a1eb45d28ae73 authenticated from 127.0.0.1
+2026/12/12 14:00:22 node attach: peer fb029c1ca560e9daab447648b54a1eb45d28ae73 routed as docker-live-node-fb029c (cluster edge)
+2026/12/12 14:00:22 INFO request request_id=req-5a96e7094852af96 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:00:22 replica relay: peer fb029c1ca560e9daab447648b54a1eb45d28ae73 routed as docker-live-node-fb029c through replica 3cbdd4e838b2f47d
+2026/12/12 14:00:22 replica relay: dropped a forward request that failed its check
+2026/12/12 14:00:23 replica relay: reading answers failed (read tcp 127.0.0.1:40644->127.0.0.1:44951: use of closed network connection)
+2026/12/12 14:00:23 replica relay: reading answers failed (read tcp 127.0.0.1:40656->127.0.0.1:44951: use of closed network connection)
+2026/12/12 14:00:23 replica relay: reading forward requests failed (read tcp 127.0.0.1:40666->127.0.0.1:44951: use of closed network connection)
+--- PASS: TestReplicaRelayForwardRequestsAreChecked (1.24s)
+=== RUN   TestReplicaRelayTamperedAnswerFails
+2026/12/12 14:00:23 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:23 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:23 replica relay: on (replica ca6c846c778ad2cd)
+2026/12/12 14:00:23 replica relay: on (replica cc0d7a08f9bffda7)
+2026/12/12 14:00:23 node attach: peer e01afee2b9efce4ff3cf28a1804d9342cdb02dbf authenticated from 127.0.0.1
+2026/12/12 14:00:23 node attach: peer e01afee2b9efce4ff3cf28a1804d9342cdb02dbf routed as docker-live-node-e01afe (cluster edge)
+2026/12/12 14:00:23 INFO request request_id=req-f77036d27db886d8 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:00:23 replica relay: peer e01afee2b9efce4ff3cf28a1804d9342cdb02dbf routed as docker-live-node-e01afe through replica ca6c846c778ad2cd
+2026/12/12 14:00:23 replica relay: dropped an answer record that failed its check
+2026/12/12 14:00:23 replica relay: reading answers failed (read tcp 127.0.0.1:36770->127.0.0.1:34819: use of closed network connection)
+2026/12/12 14:00:23 replica relay: reading forward requests failed (read tcp 127.0.0.1:36766->127.0.0.1:34819: use of closed network connection)
+--- PASS: TestReplicaRelayTamperedAnswerFails (0.02s)
+=== RUN   TestReplicaRelayHomeGoneFailsFast
+2026/12/12 14:00:23 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:23 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:23 replica relay: on (replica ac82ac7613b545ef)
+2026/12/12 14:00:23 replica relay: on (replica ec6b9a6264deef0b)
+2026/12/12 14:00:23 node attach: peer 9eeb2aeb85e4b8b619df3717af9a201a21ba0d6e authenticated from 127.0.0.1
+2026/12/12 14:00:23 node attach: peer 9eeb2aeb85e4b8b619df3717af9a201a21ba0d6e routed as docker-live-node-9eeb2a (cluster edge)
+2026/12/12 14:00:23 INFO request request_id=req-cc7398f9eee53f1d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/12 14:00:23 replica relay: peer 9eeb2aeb85e4b8b619df3717af9a201a21ba0d6e routed as docker-live-node-9eeb2a through replica ac82ac7613b545ef
+2026/12/12 14:00:28 ERROR request request_id=req-d2aaeb4aa4d6a935 method=POST route=inference path=/api/chat status=502 duration_ms=5008 client_ip=127.0.0.1 key_id=k9fcaeda200 error_code=upstream_error job_id=job-682f2c69c6b31f99 model=m node=docker-live-node-9eeb2a tier=edge node_attempts=1
+2026/12/12 14:00:28 replica relay: reading answers failed (read tcp 127.0.0.1:55124->127.0.0.1:41199: use of closed network connection)
+2026/12/12 14:00:28 gateway: usage history write failed (redis: client is closed); the admin page shows this replica only until Redis answers
+--- PASS: TestReplicaRelayHomeGoneFailsFast (5.04s)
+=== RUN   TestReplicaRelayConfig
+2026/12/12 14:00:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/12 14:00:28 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestReplicaRelayConfig (0.02s)
+=== RUN   TestReplicaRelayRealRedis
+    shared_relay_test.go:304: P2P_TEST_REDIS_URL is not set (real Redis test)
+--- SKIP: TestReplicaRelayRealRedis (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	9.139s

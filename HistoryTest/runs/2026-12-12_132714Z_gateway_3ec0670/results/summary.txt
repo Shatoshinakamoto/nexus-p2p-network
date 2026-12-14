@@ -1,0 +1,11 @@
+id: 2026-12-12_132714Z_gateway_3ec0670
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 81
+failed: 0
+skipped: 3
+count_unit: tests
+exit_code: 0
+duration_s: 28.1
+commit: 3ec0670f9b0e2de886e82e97c5d329383521cca1
+machine: cloud

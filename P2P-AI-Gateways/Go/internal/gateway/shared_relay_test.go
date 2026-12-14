@@ -32,7 +32,7 @@ type relayPair struct {
 	user string
 }
 
-func newRelayPair(t *testing.T) *relayPair {
+func newRelayPair(t *testing.T, nodeMods ...func(*fakeNode)) *relayPair {
 	t.Helper()
 	mr := miniredis.RunT(t)
 	key := filepath.Join(t.TempDir(), "node.key")
@@ -52,6 +52,9 @@ func newRelayPair(t *testing.T) *relayPair {
 	a.gw.relay.start()
 	b.gw.relay.start()
 	f := newFakeNode(t, a)
+	for _, m := range nodeMods {
+		m(f)
+	}
 	f.attach(enroll)
 	f.run()
 	t.Cleanup(f.shutdown)

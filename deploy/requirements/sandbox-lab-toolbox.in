@@ -1,0 +1,5 @@
+# sandbox-lab-toolbox.in: top-level Python tools of the offline lab toolbox image. The lock
+# (sandbox-lab-toolbox.txt) is generated from this file; see its header. Exact versions: bump on purpose, re-lock,
+# re-audit.
+semgrep==1.189.0
+bandit==1.9.4

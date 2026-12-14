@@ -197,6 +197,7 @@ Keep `client_key_file` readable only by the account that runs the node (`chmod 6
 | `tls.pin_sha256 holds at most 4 pins` | Remove retired pins; keep the current certificate and at most three backups. |
 | `SSL server verification failed` at register (C++), or `invalid peer certificate: UnknownIssuer` / `certificate not valid for name` (Rust) | The CA does not issue the gateway certificate, the host name or IP is not in its SAN, or the certificate has expired. |
 | `certificate pin mismatch` (Rust) | The gateway certificate changed. Update the pin together with the new certificate. |
+| Go node: `tls: refused gateway certificate host=... reason=<reason> served_leaf_sha256=... hint="..."` | Added 2026-12-12 after the PC run found the Go node silent on a refused certificate. Reasons: `unknown_ca_no_ca_file` (no `tls.ca_file`, only system roots trusted: set it), `unknown_ca` (the file's CA did not sign the gateway certificate), `host_name_mismatch`, `expired_or_not_yet_valid`, `bad_issuer`, `wrong_key_usage`, `pin_mismatch` (compare `served_leaf_sha256` with your `tls.pin_sha256`). Logged at most once per gateway and reason every 5 minutes; no pins, file paths or keys are logged (CWE-532, CWE-117). Code: `P2P-AI-Nodes/Go/internal/node/tls_reject_log.go`. |
 | `received fatal alert: CertificateRequired` or `UnknownCA` (Rust) | The gateway requires mTLS. Set `client_cert_file` to a certificate from the client CA the gateway trusts. |
 
 ## 8. Test evidence

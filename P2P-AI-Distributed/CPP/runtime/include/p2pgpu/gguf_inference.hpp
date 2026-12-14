@@ -18,6 +18,7 @@
 #include <vector>
 #include "compute_backend.hpp"
 #include "result.hpp"
+#include "verified_model.hpp"
 
 namespace p2pgpu {
 
@@ -100,6 +101,12 @@ class GgufInferenceEngine {
 // Pre-flight structural validation shared by load() and tests (no llama.cpp needed). Rejects non-GGUF, wrong
 // version, truncated/corrupt structure, oversized files, missing architecture and digest mismatches.
 Status validate_gguf_for_inference(const std::filesystem::path& model, const InferenceConfig& cfg,
+                                   std::string* architecture_out = nullptr);
+
+// Same checks on an ALREADY OPEN, hashed model (VerifiedModelFile): parses via vm.stable_path() (same inode) and
+// compares cfg.expected_sha256 with the digest of the open descriptor. Use this when the caller will also load from
+// vm, so hash, validation and load share one open file (CWE-367, PRC-D-06).
+Status validate_gguf_for_inference(const VerifiedModelFile& vm, const InferenceConfig& cfg,
                                    std::string* architecture_out = nullptr);
 
 }  // namespace p2pgpu

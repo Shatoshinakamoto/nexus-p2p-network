@@ -1,5 +1,16 @@
 # Changelog (Keep a Changelog)
 ## [Unreleased]
+### Added (2026-12-12, PRC-E-16, PRC-F-09, PRC-F-10, PRC-F-11, PRC-F-39)
+- `StageHeadConfig::cancel_requested` (polled between steps; sealed Cancel to the tail; `StageGeneration::cancelled`), `StageHeadConfig::on_token` (one call per token), `StageHeadHooks` for `run_stage_head_session`. `p2p_stage_head`: SIGINT/SIGTERM cancel (exit 3), `--stream on`, serve lines `RUNS`/`TOKEN`/`CANCEL`/`CANCELLED` with a stdin watcher thread (links Threads).
+- Stage Open version negotiation (opt-in `StageHeadConfig::negotiate_version`, `StageServerConfig::protocol_min/max`, `--protocol-range MIN:MAX` on both binaries); signed range trailer in the Open, 11-byte Ack; legacy Open/Ack unchanged. Spec: `protocol/protocol-v0.2.md` sections 8 and 9.
+- CMake option `P2PGPU_SANITIZE` (ASan + UBSan for the whole build). First run found one real bug (below).
+- Tests: `test_sharded` 181/181 (cancel mid-generation with slot release, forged Cancel, head/tail dropping or stalling, negotiation matrix, downgrade by stripping the range), `test_mtls` 407/407 (cancel, streaming and negotiation over mTLS, serve line parsing). Evidence: `HistoryTest/runs/2026-12-12_141005Z_cpp-distributed_0000000`, `HistoryTest/runs/2026-12-12_141052Z_cpp-distributed-sanitizers_0000000`.
+### Fixed (2026-12-12, PRC-F-39)
+- `authorize_plan` (`execution_plan.hpp`): `expires_at_s - issued_at_s` could overflow int64 on a hostile plan (undefined behaviour, found by UBSan in `runtime_unit`); now computed with `__builtin_sub_overflow` and refused as `PlanTtlTooLong` (CWE-190).
+### Added (2026-12-12, PRC-D-02/03/04/06)
+- `verified_model.hpp/.cpp`: model opened once, hashed from the open descriptor, loaded via `stable_path()` or `read_at()`; `validate_gguf_for_inference` has a `VerifiedModelFile` overload and `GgufInferenceEngine::load`, `GgmlStageExecutor::load` and `ggml_stage_layer_count` use it (CWE-367). Test `verified_model_toctou`.
+- `cluster_runtime.hpp/.cpp`: `build_cluster_execution_plan` (cluster_planner to a signed `ExecutionPlan`) and `climb_ladder` (PromptVerifier after every rung, drift blocked by default). Test `cluster_runtime`.
+- Frame type 13 `CompressedActivation`, `StageServerConfig::accept_activation_compression`, `StageHeadConfig::activation_compression`; negotiated through a 9-byte signed Ack, default off, bounded decompression. `framing.hpp` `known_type` now allows 13. Tests: `sharded_inference` (round trip, refusal without announcement, 40 MiB bomb, relabelled type).
 ### Added (2026-11-23, session slots, rank 10)
 - `GgmlStageConfig::sessions` (1-16) and `GgmlStageExecutor::session(i)`: one KV cache per slot, weights once, graph runs serialized. Thread-safe `StageServer::serve_session(ch, compute, &steps)`. `run_stage_worker` with a slot list and `p2p_stage_worker --sessions`. Tests: `mtls_loopback` case 32, real-model slot interleaving in `sharded_inference`. Root docs/CHANGELOG.md, 2026-11-23.
 ### Added (2026-11-17, Qwen3 MoE stages)

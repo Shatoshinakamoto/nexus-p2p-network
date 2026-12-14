@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "25a1307562c8502f9db61c9f9e16766fcfc384c1da946c53094964a1821328e8",
+   "size": 1691
+  },
+  "command.txt": {
+   "sha256": "680341a7fbb413a314257dd1b85785aef47bc4b00a5030aebfd194746ffb681f",
+   "size": 103
+  },
+  "environment.md": {
+   "sha256": "7f47a69c2d38b10495797d8c802de8d4adb2ff81496b2796b0958bf96a271aa0",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "c3a066b9c5d88327f9a44171f107ec1f6f092ab69c5b24fb526a9cd8f86c7a1f",
+   "size": 1260
+  },
+  "results/summary.txt": {
+   "sha256": "b1e89ced9d936cd93f3be5afe4023933f592baef34797a977c03e2557cffd4d6",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e0046406fee6bd82d6f79a78b82f303127a62a10031c191dd9b24b3240b54a3d",
+  "run_id": "2026-12-12_141707Z_gateway-dialects_8bb311c"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "PR 725 (claude/project-thread-iq0mie)",
+  "collected_utc": "",
+  "commit": "18edd1da5081d535d194af1e8a2617196fc605ce",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:54:08Z",
+  "dirty": false,
+  "duration_s": 162.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_145408Z_gateway_18edd1d",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, build batch B3",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go gateway full test suite with the B3 tool-output reducers",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,5 +1,19 @@
 // Command p2pnode: p2pnode --config node.json [--once] [--print-capabilities] [--version]
 //
+//	p2pnode --contributor-proof FILE --gateway-id ID --challenge C
+//	                        PRC-B-31 contributor accounts: read the EXISTING identity key in FILE (never creates one),
+//	                        sign the gateway's single-use bind challenge and print {challenge, peer_id, public_key_hex,
+//	                        signature_hex} as JSON for POST /v1/contributor/nodes. Prints only public values (CWE-532).
+//	                        Exit 0 printed, 2 bad arguments or key file.
+//
+//	p2pnode --config F --contributor bind|status|unbind [--contributor-peer PEER]
+//	                        Desktop contributor screen: read an account token with scope contribute (audience = the
+//	                        config's gateway_id) from STANDARD INPUT, then talk to the config's gateway with the node's
+//	                        own TLS settings: bind (challenge, sign with the existing identity key, post), status
+//	                        (bound nodes and combined score) or unbind (this node, or PEER). Prints one JSON object
+//	                        {ok, ...} or {ok:false, status, code, message}; never prints the token or the key.
+//	                        Exit 0 done, 1 refused or unreachable, 2 bad arguments, config or token.
+//
 //	p2pnode --keygen FILE   create the node identity key in FILE once (owner-only, keyfile*.go) or read the
 //	                        existing one, print the node's peer id and exit. The volunteer setup uses it to name
 //	                        the gateway's own tools node (GATEWAY_LOCAL_TOOL_PEERS, ADR-037 P3) before it starts.
@@ -33,6 +47,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -57,12 +72,25 @@ func run() int {
 	joinPickOrch := fs.Bool("join-pick-orch", false, "pick the best Dev-Orchestrator with an open place once (needs discovery=auto and help_dev_orchestrators=auto), print it and exit")
 	joinCheck := fs.Bool("join-check", false, "check a gateway join file (p2p-join/1) on stdin and print it as key=value lines")
 	disc := fs.Bool("discover", false, "list gateways found through the configured discovery directories, ranked by latency, and exit (needs discovery=suggest)")
+	contribProof := fs.String("contributor-proof", "", "sign a contributor bind challenge with the identity key in this existing file and print the proof as JSON")
+	contribGW := fs.String("gateway-id", "", "with --contributor-proof: the gateway id the challenge came from")
+	contribCh := fs.String("challenge", "", "with --contributor-proof: the p2pcb1_ challenge from POST /v1/contributor/challenge")
+	contribAction := fs.String("contributor", "", "with --config: bind, status or unbind this node at its gateway; the account token (scope contribute) is read from stdin")
+	contribPeer := fs.String("contributor-peer", "", "with --contributor unbind: the peer id to unbind (default this node)")
+	logJSON := fs.Bool("log-json", false, "write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
+	}
+	if jsonLogsWanted(*logJSON) {
+		// SECURITY: JSON encoding escapes control characters, so log text cannot forge lines (CWE-117).
+		enableJSONLogs(os.Stderr)
 	}
 	if *ver {
 		fmt.Println("p2pnode-go " + node.Version)
 		return 0
+	}
+	if *contribProof != "" {
+		return contributorProof(*contribProof, *contribGW, *contribCh)
 	}
 	if *keygen != "" {
 		// SECURITY: the same file checks as a normal start (permissions, no links, size; keyfile*.go).
@@ -87,6 +115,9 @@ func run() int {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
+	}
+	if *contribAction != "" {
+		return contributorRun(cfg, *contribAction, *contribPeer)
 	}
 	if *disc {
 		// Suggest mode only: list, never connect (docs/features/node-discovery.md).
@@ -125,6 +156,9 @@ func run() int {
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "init error:", err)
 			return 2
+		}
+		if jsonLogsWanted(*logJSON) {
+			node.JobLogJSON, node.JobLogPeerID = true, n.Ident.PeerID // PRC-E-11: structured job log fields
 		}
 		if *caps {
 			b, _ := json.MarshalIndent(n.Capabilities(), "", " ")
@@ -282,4 +316,51 @@ func pickOnce(cfg node.Config, allowPunch bool) int {
 	}
 	fmt.Fprintln(os.Stderr, "discovery: only gateways reached by hole punching qualified; they need STUN servers (setup --stun public or --stun-servers)")
 	return 1
+}
+
+// contributorProof prints the PRC-B-31 bind proof. SECURITY: the key file must already exist (a typo must not create
+// a new identity and bind that); the same file checks as a node start apply (keyfile*.go).
+func contributorProof(file, gatewayID, challenge string) int {
+	if _, err := os.Lstat(file); err != nil {
+		fmt.Fprintln(os.Stderr, "contributor proof: the identity key file does not exist")
+		return 2
+	}
+	id, err := node.LoadOrCreateIdentity(file)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 2
+	}
+	p, err := node.MakeContributorProof(id, gatewayID, challenge)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "contributor proof:", err)
+		return 2
+	}
+	b, _ := json.MarshalIndent(p, "", " ")
+	fmt.Println(string(b))
+	return 0
+}
+
+// contributorRun is --contributor (node.ContributorAction): token from stdin, one JSON object on stdout.
+func contributorRun(cfg node.Config, action, peer string) int {
+	tok, err := node.ReadContributorToken(os.Stdin) // SECURITY: never argv or env (CWE-214, CWE-526)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "contributor:", err)
+		return 2
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	out, err := node.ContributorAction(ctx, cfg, tok, action, peer)
+	if err != nil {
+		var ce *node.ContributorError
+		res := map[string]any{"ok": false, "message": err.Error()}
+		if errors.As(err, &ce) {
+			res["status"], res["code"] = ce.Status, ce.Code
+		}
+		b, _ := json.Marshal(res)
+		fmt.Println(string(b))
+		return 1
+	}
+	b, _ := json.Marshal(out)
+	fmt.Println(string(b))
+	return 0
 }

@@ -3,3 +3,6 @@
 3a6d2fd0510a4b3d3b65b3e1f3ec9d3787c5335f:.env:generic-api-key:3
 3a6d2fd0510a4b3d3b65b3e1f3ec9d3787c5335f:.env:generic-api-key:5
 3a6d2fd0510a4b3d3b65b3e1f3ec9d3787c5335f:.env:generic-api-key:6
+# 2026-12-12 EMB-46: Ed25519 PUBLIC log key (log_key) of a fixed test seed in the shared receipt-log vector; not a secret
+P2P-AI-Nodes/Go/receiptlog/testdata/receipt-log-vector.json:generic-api-key:3
+P2P-AI-Nodes/Go/receiptlog/testdata/receipt-log-vector.json:generic-api-key:14

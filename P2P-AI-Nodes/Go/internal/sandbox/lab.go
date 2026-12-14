@@ -36,7 +36,9 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -48,6 +50,24 @@ import (
 // P2P-AI's own engine; "artex" drives a separately installed ARTEX inside the lab image.
 var LabEngines = []string{"native", "artex"}
 
+// LabArtexModes is the allow-list of run modes for the "artex" engine (ADR-063 section 8.3.2).
+// The mode is a property of how the operator built/configured the lab runner, not a per-job field
+// (the strict job intake only names the engine), so it is reported in the lab capability record and
+// attested, never chosen by the caller.
+//
+//	dynamic -- ARTEX and the person's own app run together in the one sealed, no-egress container;
+//	           ARTEX drives HTTP at the app on loopback. The fuller pentest, and the default.
+//	static  -- ARTEX reviews the target source only; its own network tooling stays off.
+//
+// SECURITY: either mode runs ARTEX only inside the no-network lab envelope; the pre/post egress
+// canaries (lab_egress_detected) are the backstop that keeps it from becoming an attack platform
+// (NIST SC-7, AC-4). Native-only labs are the third capability: an operator that does not build the
+// artex engine into a runner image simply never offers it.
+var LabArtexModes = []string{"dynamic", "static"}
+
+// DefaultLabArtexMode is the mode used when a runner carries the artex engine but names no mode.
+const DefaultLabArtexMode = "dynamic"
+
 // LabEntry is the only program a lab job may run as a step (the lab driver, cmd/p2plab). It and the
 // attestation format live in the shared labattest package, so the gateway (a separate module) can
 // verify what this runner signs.
@@ -56,7 +76,22 @@ const LabEntry = labattest.Entry
 // LabSpec is the validated "lab" object of a signed run_job.
 type LabSpec struct {
 	Engine string
+	// ApprovedTools are catalogue tool ids the job's owner approved for this run (B5 part 2, 2026-12-12): tools
+	// whose catalogue entry needs a per-run approval run only when named here. Sorted, unique, at most
+	// MaxLabApprovedTools, each matching labToolIDRe. The gateway checked them against its operator allow-list.
+	ApprovedTools []string
+	// RequireApproval are catalogue tool ids the gateway operator made per-run on top of the catalogue's own
+	// per-run tools (GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL, 2026-12-12; e.g. rea). Same shape and limits as
+	// ApprovedTools. It can only add an approval gate: the lab engine never lets it lift one.
+	RequireApproval []string
 }
+
+// MaxLabApprovedTools caps the per-run approvals of one lab job, and the operator's required list (CWE-770).
+const MaxLabApprovedTools = 16
+
+// labToolIDRe is the catalogue's tool id pattern (internal/lab catalog.go), repeated here because the runner
+// does not load the catalogue: an id is only a name the lab engine looks up (CWE-20).
+var labToolIDRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
 
 // parseLabSpec validates run_job.lab. SECURITY: allow-list, unknown keys refused (CWE-20).
 func parseLabSpec(v any) (*LabSpec, error) {
@@ -65,17 +100,55 @@ func parseLabSpec(v any) (*LabSpec, error) {
 		return nil, invalid("lab must be an object")
 	}
 	for k := range m {
-		if k != "engine" {
+		if k != "engine" && k != "approve_tools" && k != "require_approval" {
 			return nil, invalid("lab has an unknown field")
 		}
 	}
 	e, _ := m["engine"].(string)
+	known := false
 	for _, ok := range LabEngines {
-		if e == ok {
-			return &LabSpec{Engine: e}, nil
-		}
+		known = known || e == ok
 	}
-	return nil, invalid("lab.engine is invalid")
+	if !known {
+		return nil, invalid("lab.engine is invalid")
+	}
+	spec := &LabSpec{Engine: e}
+	var err error
+	if spec.ApprovedTools, err = parseLabToolIDs(m, "approve_tools"); err != nil {
+		return nil, err
+	}
+	if spec.RequireApproval, err = parseLabToolIDs(m, "require_approval"); err != nil {
+		return nil, err
+	}
+	return spec, nil
+}
+
+// parseLabToolIDs reads one optional tool id list of the lab spec (approve_tools or require_approval) and returns
+// it sorted, or nil when the key is absent.
+//
+// Security: a bounded list of plain tool ids, no duplicates; anything else refuses the job (CWE-20, CWE-770). An
+// id is a name only: the lab engine looks it up in its own catalogue and still applies every other gate.
+func parseLabToolIDs(m map[string]any, key string) ([]string, error) {
+	raw, present := m[key]
+	if !present {
+		return nil, nil
+	}
+	list, ok := raw.([]any)
+	if !ok || len(list) > MaxLabApprovedTools {
+		return nil, invalid("lab." + key + " must be a list of at most 16 tool ids")
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, x := range list {
+		id, ok := x.(string)
+		if !ok || !labToolIDRe.MatchString(id) || seen[id] {
+			return nil, invalid("lab." + key + " holds an invalid or repeated tool id")
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	sort.Strings(out)
+	return out, nil
 }
 
 // Lab is the lab mode of one runner. Nil on an ordinary runner.
@@ -83,6 +156,19 @@ type Lab struct {
 	Key ed25519.PrivateKey
 	// Engines this runner's image carries (a subset of LabEngines), reported in info.
 	Engines []string
+	// ArtexMode is the run mode for the "artex" engine on this runner (one of LabArtexModes), set
+	// only when Engines carries "artex". Reported in info and attested; never chosen by a job.
+	ArtexMode string
+	// ArtexNativeTools turns on native tool-calling for the "artex" engine: the in-lab bridge forwards
+	// ARTEX's tools to the (bounded) broker natively instead of the prompted-JSON protocol. A runner
+	// setting, never a job field; reported in info and attested.
+	ArtexNativeTools bool
+	// ArtexIdleGraceS, when > 0, overrides the ARTEX driver's idle-settle grace (seconds): how long a
+	// static review may go with no model-call activity before the driver exports what was found and
+	// stops, instead of idling to the wall budget. 0 leaves the driver's built-in default (300 s). An
+	// operational tuning knob, never a job field; it only trades an early export for running to budget,
+	// and the run is bounded by the budget either way (CWE-400), so it is not part of the attestation.
+	ArtexIdleGraceS int
 	// InferSocket is the path of the node's chat-only model broker inside the container, or "".
 	InferSocket string
 	// CanaryPorts are host-loopback ports that must be closed before a lab starts.
@@ -194,8 +280,17 @@ func (l *Lab) Refused() bool { return l.refused.Load() }
 func (l *Lab) Info() map[string]any {
 	engines := append([]string{}, l.Engines...)
 	sort.Strings(engines)
-	return map[string]any{"version": 1, "pubkey": l.PublicKeyHex(), "engines": engines,
+	info := map[string]any{"version": 1, "pubkey": l.PublicKeyHex(), "engines": engines,
 		"infer": l.InferSocket != "", "ok": !l.Refused(), "checked_at": l.checkedAt.Load(), "profile": l.Profile}
+	// The artex engine's run mode is visible to the gateway and to whoever reads the attestation,
+	// so a user can tell from the result whether a dynamic or static ARTEX run produced it.
+	if l.ArtexMode != "" {
+		info["artex_mode"] = l.ArtexMode
+	}
+	if l.ArtexNativeTools {
+		info["artex_native_tools"] = true
+	}
+	return info
 }
 
 // Sign signs an attestation with this runner's lab key (labattest).
@@ -252,6 +347,40 @@ func (s *Server) runLab(job *Job, run func() (*Evidence, error)) (*Evidence, map
 	// The runner, not the gateway, tells the driver where the model broker is and which engine
 	// runs: these overwrite anything the job set (the names are not reserved for jobs otherwise).
 	job.Env["P2P_LAB_ENGINE"] = job.Lab.Engine
+	// SECURITY: per-run approvals come only from the signed lab spec, never from a job env value (AC-3).
+	if len(job.Lab.ApprovedTools) > 0 {
+		job.Env["P2P_LAB_APPROVED_TOOLS"] = strings.Join(job.Lab.ApprovedTools, ",")
+	} else {
+		delete(job.Env, "P2P_LAB_APPROVED_TOOLS")
+	}
+	// SECURITY: the operator's extra approval gates also come only from the signed spec; a job env value is
+	// dropped, so a job can neither add nor remove them (AC-3, AC-6).
+	if len(job.Lab.RequireApproval) > 0 {
+		job.Env["P2P_LAB_REQUIRE_APPROVAL"] = strings.Join(job.Lab.RequireApproval, ",")
+	} else {
+		delete(job.Env, "P2P_LAB_REQUIRE_APPROVAL")
+	}
+	// The artex engine's mode comes from the runner, never the job. For any other engine the name is
+	// not reserved, so it is cleared to avoid a job smuggling it in.
+	if job.Lab.Engine == "artex" && l.ArtexMode != "" {
+		job.Env["P2P_LAB_ARTEX_MODE"] = l.ArtexMode
+	} else {
+		delete(job.Env, "P2P_LAB_ARTEX_MODE")
+	}
+	// Native tool-calling for the artex engine is a runner setting too (never a job field): it only
+	// turns on the native tool path in the in-lab bridge, which still talks only to the bounded broker.
+	if job.Lab.Engine == "artex" && l.ArtexNativeTools {
+		job.Env["P2P_LAB_ARTEX_NATIVE_TOOLS"] = "1"
+	} else {
+		delete(job.Env, "P2P_LAB_ARTEX_NATIVE_TOOLS")
+	}
+	// The ARTEX idle-settle grace is a runner tuning knob, never a job field: clear any job-supplied
+	// value and set it only from the runner config so a job cannot change how long a scan may run.
+	if job.Lab.Engine == "artex" && l.ArtexIdleGraceS > 0 {
+		job.Env["P2P_LAB_ARTEX_IDLE_GRACE_S"] = strconv.Itoa(l.ArtexIdleGraceS)
+	} else {
+		delete(job.Env, "P2P_LAB_ARTEX_IDLE_GRACE_S")
+	}
 	if l.InferSocket != "" {
 		job.Env["P2P_LAB_INFER_SOCKET"] = l.InferSocket
 	} else {
@@ -278,8 +407,9 @@ func (s *Server) runLab(job *Job, run func() (*Evidence, error)) (*Evidence, map
 	sort.Strings(inputs)
 	a := labattest.Attestation{V: 1, JobID: job.JobID, Pubkey: l.PublicKeyHex(), Backend: "container", Image: l.ImageDigest,
 		Engine: job.Lab.Engine, Inputs: inputs, Profile: l.Profile, PreOK: pre.OK, PreCanaries: pre.SHA256(),
-		PostOK: post.OK, PostCanaries: post.SHA256(), Status: ev.Status,
-		Started: start.Format(time.RFC3339), Ended: l.now().UTC().Format(time.RFC3339)}
+		PostOK: post.OK, PostCanaries: post.SHA256(), Status: ev.Status, ApprovedTools: job.Lab.ApprovedTools,
+		RequireApproval: job.Lab.RequireApproval,
+		Started:         start.Format(time.RFC3339), Ended: l.now().UTC().Format(time.RFC3339)}
 	att := l.Sign(a)
 	att["preflight"], att["postflight"] = pre, post
 	return ev, att, "", nil

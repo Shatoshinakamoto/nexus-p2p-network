@@ -38,31 +38,27 @@ package gateway
 // Dependencies: Go standard library only.
 
 import (
-	"bytes"
 	"crypto/ed25519"
-	"crypto/sha256"
-	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
-	"errors"
 	"io"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/master"
 )
 
 const (
 	masterOptinRoute     = "/v1/admin/master/optin"
 	masterReleasedRoute  = "/v1/admin/master/released/verify"
-	masterOptinDomain    = "P2P-AI-MASTER-OPTIN-V1\n"
-	masterApprovedDomain = "P2P-AI-MASTER-APPROVED-PROFILE-V1\n"
-	masterReleasedMax    = 32 << 10
+	masterOptinDomain    = master.OptinDomain // moved to internal/master (ADR-051 R-3 step 3)
+	masterApprovedDomain = master.ApprovedDomain
+	masterReleasedMax    = master.ReleasedMax
 )
 
 // masterOptinGatewayRe is the gateway id shape the master accepts in an opt-in (optin.ts GATEWAY_RE).
-var masterOptinGatewayRe = regexp.MustCompile(`^[A-Za-z0-9._-]{1,64}$`)
+var masterOptinGatewayRe = master.OptinGatewayRe
 
 // apiOrigin turns the configured public URL into the origin the master keeps: "https://host[:port]", host lower
 // case, default port dropped (the same text JavaScript's URL gives, minus the final "/").
@@ -82,29 +78,6 @@ func apiOrigin(raw string) (string, bool) {
 	return "https://" + host, true
 }
 
-// signMasterOptin builds the signed opt-in text (split out for the shared-vector test).
-func signMasterOptin(priv ed25519.PrivateKey, gatewayID, api, masterKey string, scopes []string, issued, expires int64) (string, error) {
-	pub := priv.Public().(ed25519.PublicKey)
-	sum := sha256.Sum256(pub)
-	sc := make([]any, 0, len(scopes))
-	for _, s := range scopes {
-		sc = append(sc, s)
-	}
-	doc := map[string]any{
-		"v": 1, "kind": "master_optin", "discovery_id": hex.EncodeToString(sum[:])[:40],
-		"public_key": base64.StdEncoding.EncodeToString(pub), "gateway": gatewayID, "api_url": api,
-		"master_grant_key": masterKey, "scopes": sc, "issued_at": issued, "expires_at": expires,
-	}
-	c, err := canonJSON(doc)
-	if err != nil {
-		return "", err
-	}
-	doc["sig"] = base64.StdEncoding.EncodeToString(ed25519.Sign(priv, []byte(masterOptinDomain+c)))
-	out, err := json.Marshal(doc)
-	return string(out), err
-}
-
-// handleMasterOwner serves the two owner routes. adminGuard already checked the key; the role is checked again.
 func (g *Gateway) handleMasterOwner(w http.ResponseWriter, r *http.Request, k *APIKey) *apiErr {
 	st := g.masterGrants()
 	if st == nil {
@@ -179,89 +152,6 @@ func errReleased() *apiErr {
 	return newErr(400, "not a valid released profile for this gateway", "invalid_request")
 }
 
-// toCanon converts a json.Number-decoded value into what canonJSON writes; floats are refused (CWE-1286).
-func toCanon(v any, depth int) (any, error) {
-	if depth > 6 {
-		return nil, errors.New("too deep")
-	}
-	switch x := v.(type) {
-	case nil, bool, string:
-		return x, nil
-	case json.Number:
-		if strings.ContainsAny(x.String(), ".eE") {
-			return nil, errors.New("only integers")
-		}
-		i, err := x.Int64()
-		if err != nil || i > 1<<53-1 || i < -(1<<53-1) {
-			return nil, errors.New("only safe integers")
-		}
-		return i, nil
-	case []any:
-		out := make([]any, len(x))
-		for i, e := range x {
-			c, err := toCanon(e, depth+1)
-			if err != nil {
-				return nil, err
-			}
-			out[i] = c
-		}
-		return out, nil
-	case map[string]any:
-		out := map[string]any{}
-		for k, e := range x {
-			c, err := toCanon(e, depth+1)
-			if err != nil {
-				return nil, err
-			}
-			out[k] = c
-		}
-		return out, nil
-	}
-	return nil, errors.New("unsupported")
-}
-
-// verifyReleasedProfile checks a released document against the pinned keys and this gateway's id.
-func verifyReleasedProfile(raw []byte, keys []ed25519.PublicKey, gatewayID string) (map[string]any, bool) {
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
-	var doc map[string]any
-	if dec.Decode(&doc) != nil || dec.More() || doc == nil {
-		return nil, false
-	}
-	sigHex, _ := doc["sig"].(string)
-	sig, err := hex.DecodeString(sigHex)
-	if err != nil || len(sig) != ed25519.SignatureSize {
-		return nil, false
-	}
-	delete(doc, "sig")
-	cv, err := toCanon(doc, 0)
-	if err != nil {
-		return nil, false
-	}
-	c, err := canonJSON(cv)
-	if err != nil {
-		return nil, false
-	}
-	ok := false
-	for _, k := range keys {
-		if ed25519.Verify(k, []byte(masterApprovedDomain+c), sig) { // SECURITY: pinned keys only (CWE-347)
-			ok = true
-			break
-		}
-	}
-	m := cv.(map[string]any)
-	if !ok || m["kind"] != "master_approved_profile" || m["gateway"] != gatewayID || m["v"] != int64(1) {
-		return nil, false
-	}
-	// SECURITY: the profile must hash to the approved hash (CWE-345); the approver differs from the applier (AC-5).
-	pc, err := canonJSON(m["profile"])
-	sum := sha256.Sum256([]byte(pc))
-	if err != nil || m["profile_hash"] != hex.EncodeToString(sum[:]) || m["approver"] == m["applier"] {
-		return nil, false
-	}
-	return m, true
-}
-
 func (g *Gateway) masterReleasedVerify(w http.ResponseWriter, r *http.Request, st *masterGrantState) *apiErr {
 	r.Body = http.MaxBytesReader(w, r.Body, masterReleasedMax) // SECURITY: bounded (CWE-400)
 	raw, err := io.ReadAll(r.Body)
@@ -275,4 +165,15 @@ func (g *Gateway) masterReleasedVerify(w http.ResponseWriter, r *http.Request, s
 	send(w, 200, Map{"valid": true, "gateway": m["gateway"], "proposal": m["proposal"], "profile_hash": m["profile_hash"],
 		"author": m["author"], "approver": m["approver"], "applier": m["applier"], "profile": m["profile"]}, nil)
 	return nil
+}
+
+// signMasterOptin builds the signed opt-in text (split out for the shared-vector test); the pure part lives in
+// internal/master (ADR-051 R-3 step 3), with this package's canonical JSON passed in.
+func signMasterOptin(priv ed25519.PrivateKey, gatewayID, api, masterKey string, scopes []string, issued, expires int64) (string, error) {
+	return master.SignOptin(canonJSON, priv, gatewayID, api, masterKey, scopes, issued, expires)
+}
+
+// verifyReleasedProfile checks a released document against the pinned keys and this gateway's id (internal/master).
+func verifyReleasedProfile(raw []byte, keys []ed25519.PublicKey, gatewayID string) (map[string]any, bool) {
+	return master.VerifyReleased(canonJSON, raw, keys, gatewayID)
 }

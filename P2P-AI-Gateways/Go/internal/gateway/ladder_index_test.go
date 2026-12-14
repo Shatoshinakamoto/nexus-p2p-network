@@ -19,8 +19,8 @@ func TestIndexRungClimbsOnFailuresAndStartsCheap(t *testing.T) {
 	// that is cheapest per success for a task known to be hard, argmin (c_r + V) / ph_r (rung 2 with these priors:
 	// 20/0.5 = 40 beats 68/0.9 = 75.6), not blindly on the top rung.
 	want, best := 0, math.Inf(1)
-	for r := range p.cost {
-		if s := (p.cost[r] + indexOverhead) / p.hard[r]; s < best {
+	for r := range p.Cost {
+		if s := (p.Cost[r] + indexOverhead) / p.Hard[r]; s < best {
 			want, best = r, s
 		}
 	}
@@ -44,15 +44,15 @@ func TestDefaultLadderPriorsShapes(t *testing.T) {
 	for n := 1; n <= maxRouteSteps; n++ {
 		p := defaultLadderPriors(n)
 		for i := 0; i < n; i++ {
-			if !(p.cost[i] >= 1 && p.cost[i] <= 64) || p.easy[i] < p.hard[i] || p.easy[i] > 1 || p.hard[i] <= 0 {
-				t.Fatalf("n=%d rung %d: cost %v easy %v hard %v", n, i, p.cost[i], p.easy[i], p.hard[i])
+			if !(p.Cost[i] >= 1 && p.Cost[i] <= 64) || p.Easy[i] < p.Hard[i] || p.Easy[i] > 1 || p.Hard[i] <= 0 {
+				t.Fatalf("n=%d rung %d: cost %v easy %v hard %v", n, i, p.Cost[i], p.Easy[i], p.Hard[i])
 			}
-			if i > 0 && (p.cost[i] <= p.cost[i-1] || p.hard[i] < p.hard[i-1]) {
+			if i > 0 && (p.Cost[i] <= p.Cost[i-1] || p.Hard[i] < p.Hard[i-1]) {
 				t.Fatalf("n=%d not increasing at %d", n, i)
 			}
 		}
 	}
-	if p := defaultLadderPriors(4); math.Abs(p.cost[3]-64) > 1e-9 || p.hard[2] != 0.5 {
+	if p := defaultLadderPriors(4); math.Abs(p.Cost[3]-64) > 1e-9 || p.Hard[2] != 0.5 {
 		t.Fatalf("4-rung priors must equal the pass-11 tables: %+v", p)
 	}
 }
@@ -76,12 +76,12 @@ func simulateLadder(p ladderPriors, n int, seed int64, choose func(fails []int, 
 	total := 0.0
 	for i := 0; i < n; i++ {
 		easy := rng.Float64() < indexPriorEasy
-		fails, rung := make([]int, len(p.cost)), choose(make([]int, len(p.cost)), 0)
+		fails, rung := make([]int, len(p.Cost)), choose(make([]int, len(p.Cost)), 0)
 		for a := 0; a < 2000; a++ {
-			total += p.cost[rung] + indexOverhead
-			pass := p.hard[rung]
+			total += p.Cost[rung] + indexOverhead
+			pass := p.Hard[rung]
 			if easy {
-				pass = p.easy[rung]
+				pass = p.Easy[rung]
 			}
 			if rng.Float64() < pass {
 				break

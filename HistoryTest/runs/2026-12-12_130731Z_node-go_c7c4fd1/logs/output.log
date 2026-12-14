@@ -1,0 +1,3 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	53.464s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	21.727s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	10.014s

@@ -1,0 +1,442 @@
+// Command p2phands runs remote hands of the embodied P2P-AI network from a terminal (rows EMB-43 and ENW-6 of
+// docs/roadmap/EMBODIED-NETWORK-PLAN.md; docs/commands/p2phands.md). Three subcommands:
+//
+//	p2phands keygen  --out FILE                     new Ed25519 seed (64 hex, mode 0600); prints the public key
+//	p2phands serve   [flags]                        provider: advertise a body, run admitted tasks through an executor
+//	p2phands request [flags]                        requester: sign a scope, submit it, send heartbeats, print the result
+//
+// serve executors:
+//
+//	--executor dry   runs the steps listed in --steps FILE (JSON list of {intent, app, reversibility, handles}) through
+//	                 the gate and does nothing else: proves admission, leases and stops without touching the screen.
+//	--executor exec  starts --exec PROGRAM (argument list from --exec-arg, no shell) per task. The program reads one
+//	                 JSON line {task_id, pack, skill, scope} on stdin, then for each step it is ABOUT to take writes
+//	                 {"step": {intent, app, reversibility, handles}} and must wait for the answer line {"ok": true} or
+//	                 {"ok": false, "error": "<word>"} before acting; it ends with {"done": true, "receipt_digest": "<hex>"}.
+//	                 This is the hook for NEXUS's UI Automation executor.
+//
+// Environment (secrets come from files, never flags):
+//
+//	P2P_HANDS_GATEWAY    gateway base URL (https; http only with --allow-http, INSECURE, DEV ONLY)
+//	P2P_HANDS_KEY_FILE   file holding the gateway API key (mode 0600)
+//
+// Exit codes: 0 done; 1 runtime failure or a task that did not finish "done"; 2 bad usage or configuration.
+//
+// Security: deny by default (the owner names each capability, app and sandbox); every scope is re-verified and
+// admitted by the local policy (embodiedscope); every step is gated; the executor program gets no shell and runs
+// with the user's rights only, so run it as an unprivileged user (CWE-250, CWE-78); key and seed files must not be
+// readable by others (CWE-732); key text is never printed (CWE-532); answers from the executor are bounded lines
+// (CWE-400).
+//
+// Dependencies: Go standard library, embodiedscope and embodiedhands (this module).
+package main
+
+import (
+	"bufio"
+	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"os/exec"
+	"os/signal"
+	"runtime"
+	"strings"
+	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope"
+)
+
+func main() {
+	if len(os.Args) < 2 {
+		usage()
+	}
+	var err error
+	switch os.Args[1] {
+	case "keygen":
+		err = keygen(os.Args[2:])
+	case "serve":
+		err = serve(os.Args[2:])
+	case "request":
+		err = request(os.Args[2:])
+	default:
+		usage()
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "p2phands:", err)
+		var u usageErr
+		if errors.As(err, &u) {
+			os.Exit(2)
+		}
+		os.Exit(1)
+	}
+}
+
+type usageErr struct{ msg string }
+
+func (u usageErr) Error() string { return u.msg }
+
+func usage() {
+	fmt.Fprintln(os.Stderr, "usage: p2phands keygen --out FILE | serve [flags] | request [flags]  (see docs/commands/p2phands.md)")
+	os.Exit(2)
+}
+
+// readSecret reads a small secret file and refuses one that others can read (CWE-732; not checked on Windows,
+// where the folder ACL decides).
+func readSecret(path string) (string, error) {
+	if path == "" {
+		return "", usageErr{"a key file is required"}
+	}
+	st, err := os.Stat(path)
+	if err != nil {
+		return "", err
+	}
+	if runtime.GOOS != "windows" && st.Mode().Perm()&0o077 != 0 {
+		return "", usageErr{path + " must not be readable by group or others (chmod 600)"}
+	}
+	if st.Size() > 4096 {
+		return "", usageErr{path + " is too large for a key file"}
+	}
+	b, err := os.ReadFile(path)
+	return strings.TrimSpace(string(b)), err
+}
+
+func readSeed(path string) (ed25519.PrivateKey, error) {
+	s, err := readSecret(path)
+	if err != nil {
+		return nil, err
+	}
+	b, err := hex.DecodeString(s)
+	if err != nil || len(b) != ed25519.SeedSize {
+		return nil, usageErr{path + " must hold 64 hex characters (p2phands keygen)"}
+	}
+	return ed25519.NewKeyFromSeed(b), nil
+}
+
+func pubHex(k ed25519.PrivateKey) string { return hex.EncodeToString(k.Public().(ed25519.PublicKey)) }
+
+func keygen(args []string) error {
+	fs := flag.NewFlagSet("keygen", flag.ContinueOnError)
+	out := fs.String("out", "", "file to write the seed to (must not exist)")
+	if err := fs.Parse(args); err != nil || *out == "" {
+		return usageErr{"keygen needs --out FILE"}
+	}
+	seed := make([]byte, ed25519.SeedSize)
+	if _, err := rand.Read(seed); err != nil { // SECURITY: CSPRNG (CWE-338)
+		return err
+	}
+	// SECURITY: O_EXCL so an existing key is never overwritten; owner-only mode (CWE-732).
+	f, err := os.OpenFile(*out, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err := f.WriteString(hex.EncodeToString(seed) + "\n"); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	fmt.Println(pubHex(ed25519.NewKeyFromSeed(seed)))
+	return nil
+}
+
+func gatewayFromEnv(allowHTTP bool) (string, string, error) {
+	gw := strings.TrimSpace(os.Getenv("P2P_HANDS_GATEWAY"))
+	if gw == "" {
+		return "", "", usageErr{"set P2P_HANDS_GATEWAY"}
+	}
+	if !strings.HasPrefix(gw, "https://") && !(allowHTTP && strings.HasPrefix(gw, "http://")) {
+		return "", "", usageErr{"P2P_HANDS_GATEWAY must be https (http only with --allow-http, INSECURE, DEV ONLY)"}
+	}
+	key, err := readSecret(os.Getenv("P2P_HANDS_KEY_FILE"))
+	return gw, key, err
+}
+
+func split(s string) []string {
+	var out []string
+	for _, x := range strings.Split(s, ",") {
+		if x = strings.TrimSpace(x); x != "" {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
+// ---- serve
+
+func serve(args []string) error {
+	fs := flag.NewFlagSet("serve", flag.ContinueOnError)
+	nodeKey := fs.String("node-key", "", "node seed file (p2phands keygen)")
+	capability := fs.String("capability", "desktop.app", "capability to offer (embodiedscope menu)")
+	apps := fs.String("apps", "", "comma-separated app ids the owner allows")
+	sandboxes := fs.String("sandboxes", "vm", "comma-separated sandbox kinds this machine provides")
+	osName := fs.String("os", "windows", "os label, e.g. windows:11")
+	requesters := fs.String("requesters", "", "optional comma-separated requester public keys (only these are accepted)")
+	executor := fs.String("executor", "dry", "dry | exec")
+	steps := fs.String("steps", "", "dry: JSON file with the steps to gate")
+	prog := fs.String("exec", "", "exec: program to start per task (absolute path)")
+	var progArgs multi
+	fs.Var(&progArgs, "exec-arg", "exec: one argument for the program (repeat)")
+	once := fs.Bool("once", false, "handle the tasks of one poll and exit")
+	allowHTTP := fs.Bool("allow-http", false, "allow a plain-http gateway (INSECURE, DEV ONLY)")
+	if err := fs.Parse(args); err != nil {
+		return usageErr{err.Error()}
+	}
+	gw, key, err := gatewayFromEnv(*allowHTTP)
+	if err != nil {
+		return err
+	}
+	seed, err := readSeed(*nodeKey)
+	if err != nil {
+		return err
+	}
+	node := pubHex(seed)
+	appList, sbList := split(*apps), split(*sandboxes)
+	if len(appList) == 0 {
+		return usageErr{"--apps is required: the owner names every app remote hands may use"}
+	}
+	var ex embodiedhands.Executor
+	switch *executor {
+	case "dry":
+		var st []embodiedscope.Step
+		if *steps != "" {
+			b, err := os.ReadFile(*steps)
+			if err != nil || len(b) > 1<<20 || json.Unmarshal(b, &st) != nil {
+				return usageErr{"--steps must be a JSON list of steps (at most 1 MiB)"}
+			}
+		}
+		ex = dryExec{steps: st}
+	case "exec":
+		if *prog == "" || !strings.ContainsAny(*prog, `/\`) {
+			return usageErr{"--exec needs an absolute program path"}
+		}
+		ex = progExec{path: *prog, args: progArgs}
+	default:
+		return usageErr{"--executor must be dry or exec"}
+	}
+	p := &embodiedhands.Provider{Gateway: gw, Key: key, AllowHTTP: *allowHTTP,
+		Advert: embodiedhands.Advert{NodeKey: node, OS: *osName, Capabilities: []string{*capability}, Apps: appList, Sandboxes: sbList},
+		Policy: embodiedscope.Policy{Node: node, Requesters: split(*requesters),
+			Offers: map[string]embodiedscope.Offer{*capability: {Apps: appList, Sandboxes: sbList}}},
+		Executor: ex}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	if err := p.Register(ctx); err != nil {
+		return err
+	}
+	fmt.Printf("provider %s node %s offering %s %v in %v\n", p.ID(), node, *capability, appList, sbList)
+	if *once {
+		defer p.Stop(context.Background())
+		n, err := p.PollOnce(ctx, 25)
+		fmt.Printf("handled %d task(s)\n", n)
+		return err
+	}
+	err = p.Serve(ctx)
+	if errors.Is(err, context.Canceled) {
+		return nil
+	}
+	return err
+}
+
+type multi []string
+
+func (m *multi) String() string     { return strings.Join(*m, " ") }
+func (m *multi) Set(v string) error { *m = append(*m, v); return nil }
+
+// dryExec gates a fixed list of steps and does nothing else.
+type dryExec struct{ steps []embodiedscope.Step }
+
+func (d dryExec) Run(_ context.Context, t embodiedhands.Task, gate embodiedhands.Gate) (string, error) {
+	for i, st := range d.steps {
+		if err := gate(st); err != nil {
+			fmt.Printf("task %s: step %d refused: %v\n", t.ID, i+1, err)
+			return "", err
+		}
+		fmt.Printf("task %s: step %d %s in %s allowed (dry run, nothing done)\n", t.ID, i+1, st.Intent, st.App)
+		time.Sleep(time.Second)
+	}
+	return "", nil
+}
+
+// progExec runs the owner's executor program with the line protocol from the package comment.
+type progExec struct {
+	path string
+	args []string
+}
+
+func (p progExec) Run(ctx context.Context, t embodiedhands.Task, gate embodiedhands.Gate) (string, error) {
+	// SECURITY: argument list, no shell (CWE-78); the program runs with this user's rights only.
+	cmd := exec.CommandContext(ctx, p.path, p.args...)
+	in, err := cmd.StdinPipe()
+	if err != nil {
+		return "", err
+	}
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		return "", err
+	}
+	cmd.Stderr = os.Stderr
+	if err := cmd.Start(); err != nil {
+		return "", err
+	}
+	defer func() { _ = cmd.Process.Kill(); _ = cmd.Wait() }()
+	first, _ := json.Marshal(map[string]any{"task_id": t.ID, "pack": t.Pack, "skill": t.Skill, "scope": t.Scope})
+	if _, err := in.Write(append(first, '\n')); err != nil {
+		return "", err
+	}
+	sc := bufio.NewScanner(io.LimitReader(out, 16<<20))
+	sc.Buffer(make([]byte, 64<<10), 64<<10) // SECURITY: bounded lines (CWE-400)
+	for sc.Scan() {
+		var msg struct {
+			Step    *embodiedscope.Step `json:"step"`
+			Done    bool                `json:"done"`
+			Receipt string              `json:"receipt_digest"`
+		}
+		if json.Unmarshal(sc.Bytes(), &msg) != nil {
+			return "", errors.New("executor_protocol")
+		}
+		if msg.Done {
+			return msg.Receipt, nil
+		}
+		if msg.Step == nil {
+			return "", errors.New("executor_protocol")
+		}
+		ans := map[string]any{"ok": true}
+		gerr := gate(*msg.Step)
+		if gerr != nil {
+			ans = map[string]any{"ok": false, "error": gerr.Error()}
+		}
+		b, _ := json.Marshal(ans)
+		if _, err := in.Write(append(b, '\n')); err != nil {
+			return "", err
+		}
+		if gerr != nil {
+			return "", gerr
+		}
+	}
+	return "", errors.New("executor_protocol")
+}
+
+// ---- request
+
+func request(args []string) error {
+	fs := flag.NewFlagSet("request", flag.ContinueOnError)
+	reqKey := fs.String("requester-key", "", "requester seed file (p2phands keygen)")
+	provider := fs.String("provider", "", "provider id hp_... (see GET /v1/embodied/bodies)")
+	node := fs.String("node", "", "provider node public key (64 hex)")
+	capability := fs.String("capability", "desktop.app", "capability")
+	apps := fs.String("apps", "", "comma-separated app ids")
+	intents := fs.String("intents", "navigate,click,read", "comma-separated intents")
+	maxRev := fs.String("max-reversibility", "undoable", "undoable | compensable")
+	sandbox := fs.String("sandbox", "vm", "sandbox kind")
+	maxSteps := fs.Int("max-steps", 20, "step budget 1-200")
+	leaseS := fs.Int("lease", 60, "lease seconds 10-600")
+	validMin := fs.Int("valid", 10, "scope validity in minutes (1-30)")
+	pack := fs.String("pack", "", "optional commons pack id pk_...")
+	skill := fs.String("skill", "", "optional skill name in that pack")
+	beat := fs.Int("beat", 15, "seconds between heartbeats")
+	stopBeatAfter := fs.Int("stop-beats-after", 0, "dead-man test: stop sending heartbeats after this many seconds (0 = never)")
+	allowHTTP := fs.Bool("allow-http", false, "allow a plain-http gateway (INSECURE, DEV ONLY)")
+	if err := fs.Parse(args); err != nil {
+		return usageErr{err.Error()}
+	}
+	gw, key, err := gatewayFromEnv(*allowHTTP)
+	if err != nil {
+		return err
+	}
+	priv, err := readSeed(*reqKey)
+	if err != nil {
+		return err
+	}
+	if *validMin < 1 || *validMin > 30 {
+		return usageErr{"--valid must be 1-30 minutes"}
+	}
+	id := make([]byte, 16)
+	nonce := make([]byte, 16)
+	_, _ = rand.Read(id)
+	_, _ = rand.Read(nonce)
+	now := time.Now()
+	s := embodiedscope.Scope{V: 1, ID: "sc_" + hex.EncodeToString(id), Node: *node, Capability: *capability,
+		Apps: split(*apps), Intents: split(*intents), MaxReversible: *maxRev, Sandbox: *sandbox, MaxSteps: *maxSteps,
+		LeaseS: *leaseS, IssuedAt: now.UnixMilli(), NotAfter: now.Add(time.Duration(*validMin) * time.Minute).UnixMilli(),
+		VaultHandles: []string{}, RequesterNonce: hex.EncodeToString(nonce)}
+	signed, err := embodiedscope.Sign(s, priv)
+	if err != nil {
+		return usageErr{"the scope is not valid: " + err.Error()}
+	}
+	body := map[string]any{"scope": signed}
+	if *pack != "" || *skill != "" {
+		body["task"] = embodiedhands.TaskRef{Pack: *pack, Skill: *skill}
+	}
+	c := &http.Client{Timeout: 30 * time.Second}
+	var task map[string]any
+	if err := call(c, gw, key, http.MethodPost, "/v1/embodied/hands/"+*provider+"/tasks", body, &task); err != nil {
+		return err
+	}
+	tid, _ := task["id"].(string)
+	fmt.Printf("task %s queued (scope %s)\n", tid, s.ID)
+	start := time.Now()
+	for {
+		time.Sleep(time.Duration(*beat) * time.Second)
+		path := "/v1/embodied/hands/tasks/" + tid
+		if *stopBeatAfter == 0 || time.Since(start) < time.Duration(*stopBeatAfter)*time.Second {
+			_ = call(c, gw, key, http.MethodPost, path+"/heartbeat", nil, nil)
+		}
+		var cur map[string]any
+		if err := call(c, gw, key, http.MethodGet, path, nil, &cur); err != nil {
+			return err
+		}
+		st, _ := cur["status"].(string)
+		fmt.Printf("%s status=%s steps=%v error=%v\n", time.Now().UTC().Format(time.RFC3339), st, cur["steps"], cur["error"])
+		switch st {
+		case "done":
+			return nil
+		case "queued", "running":
+		default:
+			return fmt.Errorf("task ended with %s", st)
+		}
+	}
+}
+
+func call(c *http.Client, gw, key, method, path string, body, out any) error {
+	var rd io.Reader
+	if body != nil {
+		b, _ := json.Marshal(body)
+		rd = strings.NewReader(string(b))
+	}
+	req, err := http.NewRequest(method, strings.TrimRight(gw, "/")+path, rd)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", "Bearer "+key)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := c.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode/100 != 2 {
+		var e struct {
+			Error struct {
+				Code string `json:"code"`
+			} `json:"error"`
+		}
+		_ = json.Unmarshal(raw, &e)
+		return fmt.Errorf("gateway answered %d %s", resp.StatusCode, e.Error.Code)
+	}
+	if out != nil {
+		return json.Unmarshal(raw, out)
+	}
+	return nil
+}

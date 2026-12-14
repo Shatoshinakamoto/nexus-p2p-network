@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "32e9eba53644b03cae73b2ab1256f26f19764531cf59be499d83d08af1fd2eca",
+   "size": 1521
+  },
+  "command.txt": {
+   "sha256": "0576f880f9a50e775d71a09aeb3135dc6e2037394dcc9e6a92c69388c4acdc7e",
+   "size": 106
+  },
+  "environment.md": {
+   "sha256": "cfbcf5f539d27366d982fd7c2f2379d6fb41531f45eb9bbce8d3b0df77e1cfa3",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "f30f197e0ebb9cc0b6150f92309c7476f966cab3fefea79a6679ce581daa8d41",
+   "size": 977
+  },
+  "results/summary.txt": {
+   "sha256": "e27613fcf9904a9b4a77138b2171fea56bb2809873c52b41339613e3bb2d962c",
+   "size": 296
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0a8b926eb766f6ec82292a358df17317d274d109a95d3abd2256cc14bd0a5bac",
+  "run_id": "2026-12-12_135703Z_accounts_94afe16"
+ },
+ "run": {
+  "area": "contributor-e2e",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "aa934210b70cfb4604a1ad4a8169eeee77667429",
+  "count_unit": "",
+  "date_utc": "2026-12-12T14:13:43Z",
+  "dirty": false,
+  "duration_s": 17.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141343Z_contributor-e2e_aa93421",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop contributor path with real account service, gateway and p2pnode",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

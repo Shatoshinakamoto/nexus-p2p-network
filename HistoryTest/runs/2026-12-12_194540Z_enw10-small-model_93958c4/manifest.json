@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c2b5cef99abcafe483a1400728bc2c6c0c546e84b4c19bda878fc590459f2c57",
+   "size": 1754
+  },
+  "command.txt": {
+   "sha256": "a7d3f6ffaaef673767017d3647646f3def3b4210aaf2c6111cd0bf6f0232b07a",
+   "size": 85
+  },
+  "environment.md": {
+   "sha256": "6b9f35eb1faae26f956fe80ce25684629b83c301c7e2d67d90afe15bd7d63f2f",
+   "size": 207
+  },
+  "logs/output.log": {
+   "sha256": "08b88234f7e3fd3d6f81597f52d4ee2c469f5c354d0ed8535aad1390e535261b",
+   "size": 5081
+  },
+  "results/enw10out/enw10-qwen1.5b.json": {
+   "sha256": "30f5a8f00a1103398d59cb3384efac889ee9782cf48b04c4c56172cdc2af1eef",
+   "size": 23141
+  },
+  "results/enw10out/enw10-qwen3b.json": {
+   "sha256": "6447475bf804796cb80968baeb5870322fb673ccd19754e884de694213575f69",
+   "size": 22268
+  },
+  "results/summary.txt": {
+   "sha256": "b03e6f5ebec65b501c3b24eb58b9185466b9bfc2dc96bfee6bc009eef9b1c4dc",
+   "size": 300
+  }
+ },
+ "previous": {
+  "manifest_sha256": "868ab78991b25a2417fcbd98c040bef33d56a3a89974e79240113707aa95f73e",
+  "run_id": "2026-12-12_192943Z_gateway_785f745"
+ },
+ "run": {
+  "area": "enw10-small-model",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "93958c49ee9befebd0e264b9f27c554607757eb1",
+  "count_unit": "",
+  "date_utc": "2026-12-12T19:45:40Z",
+  "dirty": false,
+  "duration_s": 1591.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_194540Z_enw10-small-model_93958c4",
+  "kind": "eval",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-10: Qwen2.5 1.5B and 3B (Q4_K_M) on the native NEXUS runtime, alone vs commons skills, 24 simulated app tasks",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

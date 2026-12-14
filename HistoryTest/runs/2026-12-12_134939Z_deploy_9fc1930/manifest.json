@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "12eb8f620724b8e26f1a17e9f8892b20c8a86fb7d1a787a2833203d2e2217e2a",
+   "size": 1348
+  },
+  "command.txt": {
+   "sha256": "ef300652a55b1884a3b6b5c31d84b61f06a6d235d80ec32a3bc797ee8f4d6f75",
+   "size": 189
+  },
+  "environment.md": {
+   "sha256": "e8b2274a8b1d48d3beecddf89d89da8b3389f3118ac96600b69e3f795467cf41",
+   "size": 196
+  },
+  "logs/output.log": {
+   "sha256": "2852c9ce745b07d10fb7cfb3018d6ce4796db0e4c86bfbb047b5952c33816105",
+   "size": 196
+  },
+  "results/summary.txt": {
+   "sha256": "149d28b9bce53c55ba23785cfeec9750ed79f3f4bdd1071341505efe9c8258af",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "448a2ff104258fd1938116ac0906229a39e22cbb0f463dc38d7133a385e01def",
+  "run_id": "2026-12-12_134938Z_p2p-runner_9fc1930"
+ },
+ "run": {
+  "area": "deploy",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9fc1930f17f9ba034bc4fa2fce729c89fa3c823e",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T13:49:39Z",
+  "dirty": false,
+  "duration_s": 10.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_134939Z_deploy_9fc1930",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 48,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "node entrypoint + volunteer hardware (concurrency from Ollama)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

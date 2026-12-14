@@ -584,8 +584,19 @@ func (cs *connectorService) view(keyID string, c *connector) Map {
 		m["state"] = "connected"
 		m["connected_at"] = t.ConnectedAt.Unix()
 		if t.Scope != "" {
-			m["scopes"] = strings.Fields(t.Scope)
+			m["scopes"] = grantedScopes(t.Scope)
 		}
 	}
 	return m
+}
+
+// grantedScopes splits a token response's scope string for display. RFC 6749 3.3 says space-separated, but GitHub
+// answers comma-separated ("read:org,repo"), so both separators are accepted (live GitHub sign-in, 2026-12-13).
+// Display only: the gateway never grants or checks access from this list. Bounded by connectorMaxScopes.
+func grantedScopes(s string) []string {
+	out := strings.FieldsFunc(s, func(r rune) bool { return r == ' ' || r == ',' || r == '\t' })
+	if len(out) > connectorMaxScopes {
+		out = out[:connectorMaxScopes]
+	}
+	return out
 }

@@ -6,6 +6,8 @@
  * Setup's "Account sign-in" option for that account service and check that the gateway accepts the account.
  * "Sign this gateway in" (NR-18, OperatorPanel below) signs the person in once more with scope operate, for the
  * gateway's public adverts; that sign-in is handed to the gateway by Rust and never kept by this app.
+ * "Contribute this computer" (ContributorPanel below, opt-in: nothing happens until a button is pressed) binds this
+ * computer's built-in node to the account at its gateway, shows the account's bound nodes and score, or unbinds it.
  * Trust boundary: everything shown (name, e-mail, devices) comes from the account service through Rust and is
  * rendered as React text only (CWE-79). The home address and passwords typed here are checked in Rust and by the home.
  * Security: no token ever reaches this page (the refresh token stays in Rust and the OS keychain, CWE-522); password
@@ -210,7 +212,87 @@ export function AccountPage({ go }: { go: (p: PageId) => void }) {
         </Panel>
       )}
       {app.role !== "node" && <OperatorPanel dir={dir} go={go} />}
+      <ContributorPanel dir={dir} home={view.home} go={go} />
     </div>
+  );
+}
+
+/**
+ * Contributor screen: bind this computer's node (built-in engine) to the account at the node's gateway, so its
+ * credits and reputation count for the account. Each button signs in once more with scope contribute (passkey or
+ * authenticator code); Rust gets a token for the gateway, hands it to the node program and ends that sign-in.
+ * Security: no token or key reaches this page; texts from the gateway are React text (CWE-79); unbinding asks first
+ * (NIST AC-2).
+ */
+function ContributorPanel({ dir, home, go }: { dir: string; home: string; go: (p: PageId) => void }) {
+  const app = useApp();
+  const ask = useConfirm();
+  const [target, setTarget] = useState<ipc.ContributorTarget | null>(null);
+  const [waiting, setWaiting] = useState<{ url: string; opened: boolean } | null>(null);
+  const [res, setRes] = useState<ipc.ContributorOutcome | null>(null);
+
+  useEffect(() => {
+    if (!dir) return setTarget(null);
+    void ipc.accountContributorInfo(dir).then((got) => setTarget(got.ok ? got.value : null));
+  }, [dir]);
+
+  const act = async (action: ipc.ContributorAction) => {
+    if (action === "unbind" && !(await ask({ title: "Unbind this computer's node?", body: "Its future credits and reputation stop counting for your account at this gateway.", yes: "Unbind" }))) return;
+    const b = await ipc.accountContributorBegin(dir, home, action);
+    if (!b.ok) return app.fail(b.error);
+    setWaiting(b.value);
+    const got = await ipc.accountContributorWait(dir);
+    setWaiting(null);
+    if (!got.ok) return app.fail(got.error);
+    setRes(got.value);
+    if (got.value.ok) app.say(got.value.message); else app.fail(got.value.message);
+  };
+
+  return (
+    <Panel title="Contribute this computer"
+      note="Optional. Bind this computer's node to your account at its gateway so its work counts for you. Each step asks you to sign in with a passkey or an authenticator code; nothing is kept here afterwards.">
+      {!target ? (
+        <div className="space-y-2 text-sm">
+          <p>This computer runs no node with the built-in engine yet. Set one up in Setup (Node, built-in engine) and start it first.</p>
+          <Button onClick={() => go("setup")}>Open Setup</Button>
+        </div>
+      ) : waiting ? (
+        <div className="space-y-3 text-sm">
+          <p>{waiting.opened ? "Your browser opened the sign-in page. Finish there with your passkey or authenticator code; this page waits up to 5 minutes." : "Open this address in your browser and sign in there; this page waits up to 5 minutes:"}</p>
+          <p className="break-all font-mono text-xs select-all">{waiting.url}</p>
+          <Button onClick={() => void ipc.accountCancel()}>Cancel</Button>
+        </div>
+      ) : (
+        <div className="space-y-3 text-sm">
+          <dl className="grid grid-cols-[10rem_1fr] gap-y-1">
+            <dt>Gateway</dt><dd className="font-mono text-xs">{target.gateway_id}</dd>
+            {res?.peer_id && <><dt>This node</dt><dd className="font-mono text-xs break-all">{res.peer_id}</dd></>}
+            {res?.combined != null && <><dt>Combined score</dt><dd>{res.combined.toFixed(2)} {res.quarantined_nodes > 0 && <Badge tone="warn">{`${res.quarantined_nodes} quarantined`}</Badge>}</dd></>}
+          </dl>
+          {!target.program_ready && <p><Badge tone="warn">missing</Badge> The node program is not in this setup's native-bin folder.</p>}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="primary" disabled={!target.program_ready} onClick={() => void act("bind")}>Bind this node to my account</Button>
+            <Button disabled={!target.program_ready} onClick={() => void act("status")}>Show my nodes and score</Button>
+            <Button disabled={!target.program_ready} onClick={() => void act("unbind")}>Unbind this node</Button>
+          </div>
+          {res && res.nodes.length > 0 && (
+            <table className="w-full text-sm">
+              <thead><tr className="text-left"><th>Node</th><th>Peer id</th><th>State</th></tr></thead>
+              <tbody>
+                {res.nodes.map((n) => (
+                  <tr key={n.peer_id}>
+                    <td>{n.node || "-"} {n.this_node && <Badge tone="ok">this computer</Badge>}</td>
+                    <td className="font-mono text-xs break-all">{n.peer_id}</td>
+                    <td>{n.quarantined ? <Badge tone="warn">quarantined</Badge> : n.approved === false ? <Badge>waiting for approval</Badge> : <Badge tone="ok">ok</Badge>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {res && !res.ok && <p><Badge tone="warn">refused</Badge> {res.message}</p>}
+        </div>
+      )}
+    </Panel>
   );
 }
 

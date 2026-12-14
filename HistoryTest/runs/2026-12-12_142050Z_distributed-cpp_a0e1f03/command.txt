@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cmake -S P2P-AI-Distributed/CPP -B /tmp/tmp.7nOsejz6xO -DCMAKE_BUILD_TYPE=Release -DP2PGPU_FETCH_DEPS=OFF -DCMAKE_PREFIX_PATH=/tmp/shim >/dev/null && cmake --build /tmp/tmp.7nOsejz6xO -j4 2>&1 | tail -n 2 && ctest --test-dir /tmp/tmp.7nOsejz6xO --output-on-failure 2>&1 | tail -n 25

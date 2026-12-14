@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a88f0c805291e5b5deae4c3be586585c9edb4c759fb8eda09d914bfaaee0ac68",
+   "size": 1501
+  },
+  "command.txt": {
+   "sha256": "dbd3860551a92c45cec0bfd98b90f1f0fb974683a5401d8371ad7407b5271d87",
+   "size": 218
+  },
+  "environment.md": {
+   "sha256": "0344185312bee7e24a386d0560cd9faa5b2ebce7bc5348fc24cc101e4bb7a47c",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "068b180c0dbba08f6779bea275cee63827b715540ce235fcb273974bb7e7d61f",
+   "size": 71
+  },
+  "results/summary.txt": {
+   "sha256": "e3cbf6dfe41d2dcc07691eaa1b703a23d75abec96e836556ae9b6597f8c0ec7d",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d81f3cf8b8f5fbf73988756c34d1d4be68542210fd3719670bc5c9103a5e41d6",
+  "run_id": "2026-12-12_141551Z_desktop-tauri_aa93421"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "08d93c539ba636ca2817cc68f77adc9450744158",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T14:18:17Z",
+  "dirty": false,
+  "duration_s": 39.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141817Z_gateway_08d93c5",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Post-merge gateway contributor + node attach tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

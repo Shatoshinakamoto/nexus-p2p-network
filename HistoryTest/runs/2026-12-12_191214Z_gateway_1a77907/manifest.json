@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5df377734b5da6676c8312fea3a1f6f62cecb7eeb610ca30f34c22dadcb9090a",
+   "size": 1655
+  },
+  "command.txt": {
+   "sha256": "1f16248c4276191b29f246d3d02354e86163335689e4f31ca98b9e20238c78b9",
+   "size": 104
+  },
+  "environment.md": {
+   "sha256": "aef6132ded684595022aa38d0a133820ae8faee4e6ec5d4dea1ca6114688cbc4",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "ee345f3c4b958f35a08df50b051de5aeef2325a6ebff7417b59fe6b19867bf53",
+   "size": 1737
+  },
+  "results/summary.txt": {
+   "sha256": "7c7f3667817d62ae8ff96b303865ee086415310cf60cfb0f20f888f0581d420e",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9cc02abeb20d7df46df5b5a76292fb08d52c2cec6170f8190c5419faaacc447c",
+  "run_id": "2026-12-12_190915Z_gateway_1a77907"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1a77907e4127537742e08ae6e26620749ed8a2d3",
+  "count_unit": "",
+  "date_utc": "2026-12-12T19:12:14Z",
+  "dirty": false,
+  "duration_s": 17.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_191214Z_gateway_1a77907",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "private-ip": 1
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "admin_replicas_e2e.py with one shared node key per deployment",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

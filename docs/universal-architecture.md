@@ -60,9 +60,9 @@ evidence for P2P acceptance.
 
 | # | Project | Where | Status |
 |---|---|---|---|
-| 1 | Supplier daemon | Nodes | partial |
-| 2 | Gateway peer | Gateways | partial |
-| 3 | Public API + frontend | Gateways + web | partial |
+| 1 | Supplier daemon | Nodes | done; closed 2026-12-12, remaining work: PRC-B-54, PRC-B-55, PRC-A-12 |
+| 2 | Gateway peer | Gateways | done; closed 2026-12-12, remaining work: PRC-B-01a, PC-RS-1 to PC-RS-3 |
+| 3 | Public API + frontend | Gateways + web | done; closed 2026-12-12, remaining work: PRC-B-40 |
 | 4 | Ollama fork (virtual GPU) | none | deferred (ADR-014) |
 
 ## Repository layout

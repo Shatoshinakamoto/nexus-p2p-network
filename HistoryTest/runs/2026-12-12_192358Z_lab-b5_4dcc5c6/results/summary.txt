@@ -1,0 +1,11 @@
+id: 2026-12-12_192358Z_lab-b5_4dcc5c6
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 92
+failed: 0
+skipped: 5
+count_unit: tests
+exit_code: 0
+duration_s: 13.2
+commit: 4dcc5c6cc7473a84793c1e0147f6eb7fbe6cf75e
+machine: cloud

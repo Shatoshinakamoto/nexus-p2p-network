@@ -18,7 +18,9 @@ python3 scripts/load_test.py --model MODEL [--gateway URL] [--concurrency N] [--
                              [--allow-status CODES] [--max-error-rate F] [--max-p95-ms MS] [--min-ok-rps R]
                              [--out FILE]
 scripts/load-soak.sh [--mode capacity|shedding] [--lang LANG] [--real-model MODEL] [--duration S] [--concurrency N] [--rate R]
-                     [--keys N] [--window S] [--sample S] [--out DIR] [--keep] [-- LOAD_TEST_ARGS...]
+                     [--keys N] [--window S] [--sample S] [--out DIR] [--keep] [--chaos WHAT] [--dry-run]
+                     [--allow-daemon-restart] [--allow-disk-fill] [--allow-memory-stress]
+                     [--chaos-disk-mb N] [--chaos-mem-limit-mb N] [--chaos-stress-mb N] [-- LOAD_TEST_ARGS...]
 ```
 
 **Privileges.** An ordinary user. `load-soak.sh` needs a user that may use Docker; no root, no Administrator.
@@ -94,7 +96,12 @@ gateway's key limits only spreads load; it never raises a key's rights (each key
 | `--sample` | seconds, 30 | whole number | Time between `docker stats` samples. |
 | `--out` | folder, a new temp folder | | `report.json`, `load.log`, `stats.csv`, `metrics-end.txt`, `up.log`, `stack.log`; `report.json.partial` while running (kept if the run is cut short). |
 | `--keep` | | | Leave the stack running; prints the env file path. |
-| `--chaos` | `node`, `backend`, `gateway`, `partition`, none (default) | | Fault injection during the load: `node` kills `node-b` with SIGKILL at a third of `--duration` and starts it at two thirds; `backend` does the same to its mock Ollama; `gateway` restarts the gateway at half time; `partition` (2026-11-15) disconnects `node-b` from the stack's network at a third and connects it again at two thirds (a pulled cable; plain `docker network disconnect/connect` on the project's own network only); `delay` (2026-11-15) gives `node-b`'s link 200 ms ±50 ms of delay and 5 % packet loss for the middle third with `tc netem`, from a short-lived TEST ONLY sidecar in node-b's network namespace with only NET_ADMIN, whose image (`deploy/Dockerfile.netem`, the pinned Ubuntu base plus `iproute2`) is built for the run and removed after it. Each step goes to `chaos.log` with its time. Only services of the throwaway `p2p-load` project are touched. Give an error budget with `--max-error-rate` after `--`. |
+| `--chaos` | `node`, `backend`, `gateway`, `partition`, `delay`, `daemon`, `disk`, `memory`, none (default); the last three are destructive, see [Destructive chaos modes](#destructive-chaos-modes) | | Fault injection during the load: `node` kills `node-b` with SIGKILL at a third of `--duration` and starts it at two thirds; `backend` does the same to its mock Ollama; `gateway` restarts the gateway at half time; `partition` (2026-11-15) disconnects `node-b` from the stack's network at a third and connects it again at two thirds (a pulled cable; plain `docker network disconnect/connect` on the project's own network only); `delay` (2026-11-15) gives `node-b`'s link 200 ms ±50 ms of delay and 5 % packet loss for the middle third with `tc netem`, from a short-lived TEST ONLY sidecar in node-b's network namespace with only NET_ADMIN, whose image (`deploy/Dockerfile.netem`, the pinned Ubuntu base plus `iproute2`) is built for the run and removed after it. Each step goes to `chaos.log` with its time. Only services of the throwaway `p2p-load` project are touched. Give an error budget with `--max-error-rate` after `--`. |
+| `--dry-run` | flag | | (2026-12-12) Print the plan (times and commands) and exit 0. Starts nothing, runs no container command, writes no file. |
+| `--allow-daemon-restart`, `--allow-disk-fill`, `--allow-memory-stress` | flags | | (2026-12-12) Explicit opt-in for `--chaos daemon`, `disk`, `memory`. Each is required by its mode and refused (exit 2) with any other mode. |
+| `--chaos-disk-mb` | MiB, 64 | 8 to 1024 | Size of node-b's `/data` tmpfs for `--chaos disk`. |
+| `--chaos-mem-limit-mb` | MiB, 96 | 32 to 2048 | node-b's lowered memory limit for `--chaos memory`. |
+| `--chaos-stress-mb` | MiB, 128 | 16 to 2048 | Memory held inside node-b for `--chaos memory`. |
 | `--real-model` | Ollama model name, none (default) | letters, digits, `._:-/`, an optional `:tag` | (2026-11-17) Both nodes serve this model from the **host's** Ollama through `ollama-guard` (`deploy/compose.host-ollama.yml` + `deploy/compose.load-real.yml`, [configuration](../configuration/compose-load.md#real-model-overlay)) instead of the mocks, and `load_test.py --model` asks for it. Since 2026-11-21 such a run also passes `--min-ok-rps 0.01` to `load_test.py` (a `--min-ok-rps` after `--` wins), so a run in which no request was answered fails instead of passing on allowed `503`s alone. The model must already be pulled on the host; nothing is downloaded. Not with `--chaos backend` (that kills a mock). **Security:** the name is allow-listed before it reaches a command line or the env file (CWE-20, CWE-78); the nodes reach the host only through the guard's allow-listed endpoints. |
 | `-- ARGS` | | | Further `load_test.py` options (`--allow-status`, thresholds). |
 
@@ -236,3 +243,17 @@ on their heartbeat (1 s in the test stack). Since 2026-11-15 every node language
 | `503 no_capacity` with `Retry-After: 1` | Every node is full. Expected above the nodes' capacity; count it with `--allow-status 503`. |
 | A run stopped early (host crash, power loss) | `report.json.partial` in `--out` has the figures up to the last finished window; `load.log` has one line per window. On Windows, check the System event log for Kernel-Power 41 and bugcheck 1001 events. |
 | `up.log` shows a build error | Build the images once with `docker compose -f deploy/compose.yml build`. |
+
+## Destructive chaos modes
+
+Added 2026-12-12 (PRC-E-17). Each needs `--chaos MODE` **and** its `--allow-*` flag (CWE-250); a lone `--allow-*` flag is refused. Use `--dry-run` first to read the plan.
+
+| Mode | At a third of `--duration` | At two thirds | Bound |
+|---|---|---|---|
+| `daemon` (`--allow-daemon-restart`) | `sudo -n systemctl restart docker`, then wait up to 120 s for the daemon and `compose start` | none | Docker on Linux with systemd; refused on Podman, on a remote `DOCKER_HOST`, and when any container outside project `p2p-load` is running (a restart stops them too). |
+| `disk` (`--allow-disk-fill`) | `dd` fills node-b's `/data` until ENOSPC | the fill file is removed | `/data` is a tmpfs of `--chaos-disk-mb` MiB from `deploy/compose.chaos-disk.yml`; `dd` writes at most that size plus 16 MiB. The host root filesystem is never written. |
+| `memory` (`--allow-memory-stress`) | `docker update --memory N --memory-swap N` on node-b, then a shell inside node-b holds `--chaos-stress-mb` MiB for a third of the run | node-b's previous limit is restored | The container's cgroup runs out, not the host; the change is reversible and touches node-b only. |
+
+**Safety checks (exit 2, before anything is torn down).** Every container already in project `p2p-load` must carry the `compose.load.yml` config-file label; otherwise the run is refused and its cleanup runs no `compose down` (a refused run cannot delete someone else's volumes). `--dry-run` skips these checks because it contacts no daemon. Each step is written with its time to `chaos.log`.
+
+**Tests.** `python3 -I scripts/test_load_soak_chaos.py` (11 tests, docker faked: opt-in flags, bounds, remote daemon, dry-run makes no container call, foreign project refused). **Not run live:** the real daemon restart, disk fill and memory run on the owner's PC are PRC-H-09.

@@ -43,6 +43,8 @@ type Account struct {
 	MustChange bool `json:"must_change,omitempty"`
 	// Passkeys are the account's WebAuthn credentials (passkeys.go), at most maxPasskeys.
 	Passkeys []*Passkey `json:"passkeys,omitempty"`
+	// EmailVerified is when the person confirmed the address by a mailed link (email.go), 0 = not verified.
+	EmailVerified int64 `json:"email_verified,omitempty"`
 }
 
 // Passkey is one registered WebAuthn credential. Only public data is stored: the private key never
@@ -77,6 +79,8 @@ type Session struct {
 // Revocation tells gateways (phase A2) to drop an account's sessions issued before At.
 type Revocation struct {
 	AccountID string `json:"account_id"`
+	// SessionID, when set, revokes only that session's tokens (PRC-B-39); empty = the whole account.
+	SessionID string `json:"session_id,omitempty"`
 	At        int64  `json:"at"`
 }
 
@@ -223,14 +227,16 @@ func (s *Store) dropSessionLocked(x *Session) {
 	}
 }
 
-// revokeAccountLocked ends every session of an account and records a revocation for gateways.
-func (s *Store) revokeAccountLocked(id string, now time.Time) {
-	for _, x := range s.sessions {
-		if x.AccountID == id {
-			s.dropSessionLocked(x)
-		}
-	}
-	s.revoked = append(s.revoked, Revocation{AccountID: id, At: now.Unix()})
+// endSessionLocked ends one session and records a session revocation, so gateways refuse the tokens it was issued
+// (PRC-B-39, CWE-613). Caller holds s.mu.
+func (s *Store) endSessionLocked(x *Session, now time.Time) {
+	s.dropSessionLocked(x)
+	s.addRevocationLocked(Revocation{AccountID: x.AccountID, SessionID: x.ID, At: now.Unix()}, now)
+}
+
+// addRevocationLocked appends r and drops revocations older than a day. Caller holds s.mu.
+func (s *Store) addRevocationLocked(r Revocation, now time.Time) {
+	s.revoked = append(s.revoked, r)
 	// Access tokens live 5 minutes; a day of revocations is plenty and keeps the list small.
 	cut := now.Add(-24 * time.Hour).Unix()
 	keep := s.revoked[:0]
@@ -239,7 +245,24 @@ func (s *Store) revokeAccountLocked(id string, now time.Time) {
 			keep = append(keep, r)
 		}
 	}
+	// SECURITY: bounded (CWE-770): at most maxRevocations kept, the oldest go first (they cover expired tokens soonest).
+	if len(keep) > maxRevocations {
+		keep = keep[len(keep)-maxRevocations:]
+	}
 	s.revoked = keep
+}
+
+// maxRevocations bounds the revocation list kept for gateways.
+const maxRevocations = 50000
+
+// revokeAccountLocked ends every session of an account and records a revocation for gateways.
+func (s *Store) revokeAccountLocked(id string, now time.Time) {
+	for _, x := range s.sessions {
+		if x.AccountID == id {
+			s.dropSessionLocked(x)
+		}
+	}
+	s.addRevocationLocked(Revocation{AccountID: id, At: now.Unix()}, now)
 }
 
 // Count returns the number of accounts.

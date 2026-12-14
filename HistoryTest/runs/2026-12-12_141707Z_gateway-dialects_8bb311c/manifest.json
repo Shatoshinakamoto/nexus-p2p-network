@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5069f72983f0e2597ba0265ba5b5593e794178ecc28ceb2314a23f8bccb8b8dc",
+   "size": 1947
+  },
+  "command.txt": {
+   "sha256": "399b15467a4bb86ea679660e7a7c04e8a3f591d772620d98f4dbea36ee0ad1df",
+   "size": 154
+  },
+  "environment.md": {
+   "sha256": "41058944fed33a3a5cc2bca785f5ff7525c597ed795998b884219c14ee6b11e6",
+   "size": 237
+  },
+  "logs/output.log": {
+   "sha256": "c8949d863292e767c56237128e65392779329c02a49339718e0373dbfcfec805",
+   "size": 7382
+  },
+  "results/summary.txt": {
+   "sha256": "2fa9d31eea95715b9bb3671cf54a4b333e352d41a8ffdcc8418ab3baa4ea72dc",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "889b8f1fa33da3b7d648ae24a63863d086b6ebc35052ef96d50642aa7ae95c3f",
+  "run_id": "2026-12-12_141416Z_gateway_8bb311c"
+ },
+ "run": {
+  "area": "gateway-dialects",
+  "branch_or_pr": "claude/project-thread-iq0mie",
+  "collected_utc": "",
+  "commit": "8bb311c133b7945261c7dfa683876fa8ea7fa0d3",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T14:17:07Z",
+  "dirty": false,
+  "duration_s": 5.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141707Z_gateway-dialects_8bb311c",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread (B2)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway dialect conformance with the official anthropic 2.20.0 and openai 3.68.0 Python SDKs",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

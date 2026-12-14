@@ -23,12 +23,14 @@ package gateway
 //   - "No reward without a record" (design 5): credits wait out a holding period and are voided by a failed check,
 //     so a short-lived fake node earns nothing; credits need reputation (config check), so work is audited.
 //   - CWE-20: credited tokens per request are bounded by the request's own output budget and prompt size; numbers
-//     from a node never become credits unchecked.
+//     from a node never become credits unchecked. Tokens a NEXUS node saved by packing the prompt earn only when the
+//     operator opts in (GATEWAY_CREDITS_NEXUS_SAVED, owner decision 2026-12-12), only from NEXUS nodes, and inside
+//     the same per-request prompt ceiling (nexusSavedCredit), so the option never raises what one request can earn.
 //   - CWE-400 / CWE-770: at most maxContributors records and maxPendingCredits pending entries each (the newest
 //     entry absorbs the excess, which only delays it); file read capped at maxCreditsFileBytes.
 //   - CWE-636: an unreadable or invalid ledger file stops start-up; written atomically and owner-only (CWE-367,
-//     CWE-732). With GATEWAY_REDIS_URL credits are refused at start (the ledger is not shared across replicas yet,
-//     so a balance could be spent once per replica).
+//     CWE-732). With GATEWAY_REDIS_URL the ledger lives in Redis and every change is one optimistic transaction
+//     (credits_shared.go, PRC-B-32), so replicas share one balance and it cannot be spent once per replica (CWE-362).
 //   - CWE-359: a key sees only its own credits (/v1/usage); admins see all (/v1/admin/usage).
 //   - No money: there is no payout path, so no payment data is handled (design 6).
 //
@@ -82,7 +84,10 @@ type contribRecord struct {
 	Spent   int64                    `json:"spent"`           // all time
 	Voided  int64                    `json:"voided"`          // all time
 	Bonus   int64                    `json:"bonus,omitempty"` // all time, P11-8 solved-run bonus granted (pending or not)
-	Charged map[string]int64         `json:"charged"`         // overage already taken from the balance, by month
+	// NexusSaved is all-time tokens credited for prompt tokens a NEXUS node saved by packing
+	// (GATEWAY_CREDITS_NEXUS_SAVED), pending or not; kept apart so the contributor and admins see what it added.
+	NexusSaved int64            `json:"nexus_saved,omitempty"`
+	Charged    map[string]int64 `json:"charged"` // overage already taken from the balance, by month
 }
 
 type contribMonth struct {
@@ -98,6 +103,9 @@ type creditLedger struct {
 	recs    map[string]*contribRecord
 	dirty   bool
 	now     func() time.Time
+	// sh is the shared state when the ledger lives in Redis (GATEWAY_REDIS_URL, credits_shared.go, PRC-B-32); nil =
+	// this process's memory (and GATEWAY_CREDITS_FILE).
+	sh *SharedState
 }
 
 func newCreditLedger(holdDays float64, file string) *creditLedger {
@@ -133,30 +141,33 @@ func (l *creditLedger) matureLocked(r *contribRecord, now int64) {
 }
 
 // served records tokens node served for contributor key.
-func (l *creditLedger) served(key, node string, tokens int64) {
-	if tokens <= 0 || !contributorKeyRe.MatchString(key) {
+func (l *creditLedger) served(key, node string, tokens int64) { l.servedSaved(key, node, tokens, 0) }
+
+// servedSaved is served plus saved tokens: prompt tokens a NEXUS node saved by packing (GATEWAY_CREDITS_NEXUS_SAVED,
+// already bounded by nexusSavedCredit). Both wait out the same holding period in one pending entry and are voided
+// together by a strike; only tokens count as served work in the monthly record, saved adds to NexusSaved. Negative
+// values count as 0 (CWE-20).
+func (l *creditLedger) servedSaved(key, node string, tokens, saved int64) {
+	tokens, saved = max(tokens, 0), max(saved, 0)
+	if tokens+saved <= 0 || !contributorKeyRe.MatchString(key) {
 		return
 	}
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	r := l.recLocked(key)
-	if r == nil {
-		return
-	}
-	now := l.now().Unix()
-	l.matureLocked(r, now)
-	mk := MonthKey()
-	m := r.Months[mk]
-	if m == nil {
-		m = &contribMonth{}
-		r.Months[mk] = m
-		for len(r.Months) > 12 { // a year of served work per record (CWE-770)
-			delete(r.Months, oldestKey(r.Months))
+	l.update(key, true, []string{node}, func(r *contribRecord, now int64) {
+		l.matureLocked(r, now)
+		mk := MonthKey()
+		m := r.Months[mk]
+		if m == nil {
+			m = &contribMonth{}
+			r.Months[mk] = m
+			for len(r.Months) > 12 { // a year of served work per record (CWE-770)
+				delete(r.Months, oldestKey(r.Months))
+			}
 		}
-	}
-	m.Tokens += tokens
-	m.Requests++
-	l.addPendingLocked(r, node, tokens, now)
+		m.Tokens += tokens
+		m.Requests++
+		r.NexusSaved += saved
+		l.addPendingLocked(r, node, tokens+saved, now)
+	})
 }
 
 // bonus adds tokens of P11-8 solved-run bonus (run_bonus.go) for work node did as pending credit of contributor key.
@@ -166,16 +177,32 @@ func (l *creditLedger) bonus(key, node string, tokens int64) {
 	if tokens <= 0 || !contributorKeyRe.MatchString(key) {
 		return
 	}
+	l.update(key, true, []string{node}, func(r *contribRecord, now int64) {
+		l.matureLocked(r, now)
+		r.Bonus += tokens
+		l.addPendingLocked(r, node, tokens, now)
+	})
+}
+
+// update runs fn on key's record under the ledger's lock, at the time now. Local mode: the record in memory (created
+// when create is set and there is room). Shared mode (GATEWAY_REDIS_URL, credits_shared.go): the record in Redis,
+// read and written back in one optimistic transaction, so every replica sees one balance (PRC-B-32, CWE-362); nodes
+// are the node names fn may add pending credit for (indexed so a strike finds the record). It reports whether fn ran.
+func (l *creditLedger) update(key string, create bool, nodes []string, fn func(r *contribRecord, now int64)) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	r := l.recLocked(key)
-	if r == nil {
-		return
+	if l.sh != nil {
+		return l.sharedUpdateLocked(key, create, nodes, fn)
 	}
-	now := l.now().Unix()
-	l.matureLocked(r, now)
-	r.Bonus += tokens
-	l.addPendingLocked(r, node, tokens, now)
+	r := l.recs[key]
+	if r == nil && create {
+		r = l.recLocked(key)
+	}
+	if r == nil {
+		return false
+	}
+	fn(r, l.now().Unix())
+	return true
 }
 
 // addPendingLocked appends tokens node earned as a pending credit of r. Caller holds l.mu.
@@ -205,10 +232,7 @@ func oldestKey[V any](m map[string]V) string {
 
 // void drops the pending credits node earned for anyone (a strike or quarantine of that node, design 5).
 func (l *creditLedger) void(node string) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	now := l.now().Unix()
-	for _, r := range l.recs {
+	voidFn := func(r *contribRecord, now int64) {
 		l.matureLocked(r, now)
 		keep := r.Pending[:0]
 		for _, p := range r.Pending {
@@ -221,39 +245,57 @@ func (l *creditLedger) void(node string) {
 		}
 		r.Pending = keep
 	}
+	if l.sharedOn() {
+		// Shared mode: only the records that hold pending credit of this node (the node index, credits_shared.go).
+		for _, key := range l.sharedKeysOfNode(node) {
+			l.update(key, false, nil, voidFn)
+		}
+		return
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := l.now().Unix()
+	for _, r := range l.recs {
+		voidFn(r, now)
+	}
 }
 
 // cover takes key's overage (tokens used this month above its cap) from its balance, as far as not taken already,
 // and reports whether the whole overage is covered with some balance left for the next request.
+// SECURITY: in shared mode a Redis error answers false, so the cap applies (fail closed, CWE-636).
 func (l *creditLedger) cover(key string, overage int64) bool {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	r := l.recs[key]
-	if r == nil {
-		return false
-	}
-	l.matureLocked(r, l.now().Unix())
-	mk := MonthKey()
-	if delta := overage - r.Charged[mk]; delta > 0 {
-		take := min(delta, r.Balance)
-		if take > 0 {
-			r.Balance -= take
-			r.Spent += take
-			r.Charged[mk] += take
-			l.dirty = true
-			for len(r.Charged) > maxChargedMonths {
-				delete(r.Charged, oldestKey(r.Charged))
+	covered := false
+	l.update(key, false, nil, func(r *contribRecord, now int64) {
+		l.matureLocked(r, now)
+		mk := MonthKey()
+		if delta := overage - r.Charged[mk]; delta > 0 {
+			take := min(delta, r.Balance)
+			if take > 0 {
+				r.Balance -= take
+				r.Spent += take
+				r.Charged[mk] += take
+				l.dirty = true
+				for len(r.Charged) > maxChargedMonths {
+					delete(r.Charged, oldestKey(r.Charged))
+				}
 			}
 		}
-	}
-	return r.Charged[mk] >= overage && r.Balance > 0
+		covered = r.Charged[mk] >= overage && r.Balance > 0
+	})
+	return covered
 }
 
 // view is key's credits for /v1/usage, or nil when it has none.
 func (l *creditLedger) view(key string) Map {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	r := l.recs[key]
+	var r *contribRecord
+	if l.sh != nil {
+		// Shared mode: a copy read from Redis; maturing it here changes only the copy (the next write matures it).
+		r = l.sharedGetLocked(key)
+	} else {
+		r = l.recs[key]
+	}
 	if r == nil {
 		return nil
 	}
@@ -267,6 +309,7 @@ func (l *creditLedger) view(key string) Map {
 		served = Map{"tokens": m.Tokens, "requests": m.Requests}
 	}
 	return Map{"balance": r.Balance, "pending": pending, "earned": r.Earned, "spent": r.Spent, "voided": r.Voided, "bonus": r.Bonus,
+		"nexus_saved":       r.NexusSaved,
 		"served_this_month": served, "hold_days": round2(float64(l.holdSec) / 86400)}
 }
 
@@ -283,11 +326,50 @@ func creditTokens(body, res Map) int64 {
 			outCap = math.Min(np, maxCreditOutput)
 		}
 	}
-	msgs, _ := body["messages"].([]Map)
-	promptCap := float64(2*EstimateTokens(msgText(msgs)) + 64)
 	out := math.Min(countOf(res["eval_count"]), outCap)
-	in := math.Min(countOf(res["prompt_eval_count"]), promptCap)
+	in := math.Min(countOf(res["prompt_eval_count"]), creditPromptCap(body))
 	return int64(out + in)
+}
+
+// creditPromptEstimate is the gateway's own token estimate of the request's messages (never a node's number).
+func creditPromptEstimate(body Map) float64 {
+	msgs, _ := body["messages"].([]Map)
+	return float64(EstimateTokens(msgText(msgs)))
+}
+
+// creditPromptCap is the most prompt-side tokens one request may credit: twice the gateway's own estimate plus 64.
+func creditPromptCap(body Map) float64 { return 2*creditPromptEstimate(body) + 64 }
+
+// nexusSavedCredit is how many tokens a NEXUS node's prompt packing adds to one answer's credits when
+// GATEWAY_CREDITS_NEXUS_SAVED is on (owner decision 2026-12-12). n served body; res is its final answer.
+//
+// Security: `saved` is untrusted node input (CWE-20). nexusTokensOf has already required whole numbers in range and
+// saved <= original. Here only a NEXUS node or a native nexus/ model counts, the same rule as the receipts inspector
+// (noteNexus, CWE-345), and saved is capped twice: by the gateway's own estimate of the request's prompt plus 64 (a
+// node cannot claim to have saved more than the request held), and by what is left of creditPromptCap after the
+// prompt tokens creditTokens already credited. So a request can never earn more with the option on than the most
+// it could earn with it off.
+func nexusSavedCredit(n *Node, body, res Map) int64 {
+	if n == nil || res == nil {
+		return 0
+	}
+	model, _ := body["model"].(string)
+	// SECURITY: only NEXUS reports packing; an ordinary node's nexus_tokens field earns nothing (CWE-345).
+	if n.ModelEngine != "nexus-proxy" && !isNativeModel(model) {
+		return 0
+	}
+	t := nexusTokensOf(res[nexusTokensField])
+	if t == nil {
+		return 0
+	}
+	promptCap := creditPromptCap(body)
+	in := math.Min(countOf(res["prompt_eval_count"]), promptCap)
+	saved := math.Min(t["saved"].(float64), creditPromptEstimate(body)+64) // SECURITY: no more than the request held
+	saved = math.Min(saved, promptCap-in)                                  // SECURITY: the per-request ceiling stays
+	if !(saved > 0) {
+		return 0
+	}
+	return int64(saved)
 }
 
 // countOf reads a token count: a JSON number (float64, from an HTTP node) or an int (attached nodes' answers are
@@ -315,21 +397,34 @@ func (g *Gateway) creditServed(n *Node, body, res Map, isCheck bool) {
 		return
 	}
 	if key := g.contributorOf(n); key != "" {
-		g.credits.served(key, n.Name, creditTokens(body, res))
+		var saved int64
+		if g.Cfg.CreditsNexusSaved { // opt-in, off by default (owner decision 2026-12-12)
+			saved = nexusSavedCredit(n, body, res)
+		}
+		g.credits.servedSaved(key, n.Name, creditTokens(body, res), saved)
 	}
 }
 
 // contributorOf is the contributor key named in model node n's approval, or "" when credits are off or n earns none
-// (not attached, relayed from another gateway, or no contributor in its approval).
+// (not attached, or no contributor in its approval).
+//
+// A relayed node (n.relayHome set: attached to another replica of THIS deployment, shared_relay.go) earns too, booked
+// here, on the replica that holds the user request (PC-RS-4 finding 2026-12-12: behind a round-robin balancer about
+// half the credits were lost). It is booked exactly once: the home replica runs a relayed job straight through
+// dispatchOrigin (shared_relay.go serve) and never reaches creditServed, and the home-less dispatch
+// (shared_node_failover.go) books only on the dispatching replica the same way. The relay needs Redis, so the ledger
+// is the shared one (credits_shared.go, PRC-B-32) and the approval read here is the shared approval. Nodes of a
+// foreign gateway (federation members) are not Attached and still earn nothing here.
 func (g *Gateway) contributorOf(n *Node) string {
-	if g.credits == nil || n == nil || g.attach == nil || g.attach.approvals == nil || !n.Attached || n.relayHome != "" {
+	if g.credits == nil || n == nil || g.attach == nil || g.attach.approvals == nil || !n.Attached {
 		return ""
 	}
 	appr, ok := g.attach.approvalOf(n.attachPeer)
 	if !ok {
 		return ""
 	}
-	return appr.ContributorKey
+	// PRC-B-31: a node bound to a contributor account earns for that account (contributor_accounts.go).
+	return g.contribCreditKey(n.attachPeer, appr, g.attach.trustFor(appr))
 }
 
 // creditsView is key id's credits for the usage reports, or nil when credits are off or it has none.
@@ -376,7 +471,7 @@ func (l *creditLedger) load() error {
 			return errors.New("the credits file holds an invalid record") // checked first: a null record (CWE-476)
 		}
 		ok := contributorKeyRe.MatchString(k) && r.Balance >= 0 && r.Earned >= 0 && r.Spent >= 0 &&
-			r.Voided >= 0 && len(r.Pending) <= maxPendingCredits && len(r.Months) <= 12 && len(r.Charged) <= maxChargedMonths
+			r.Voided >= 0 && r.NexusSaved >= 0 && len(r.Pending) <= maxPendingCredits && len(r.Months) <= 12 && len(r.Charged) <= maxChargedMonths
 		for _, p := range r.Pending {
 			ok = ok && p.Tokens >= 0 && len(p.Node) <= 64
 		}

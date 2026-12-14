@@ -523,8 +523,14 @@ func dialCmd(args []string, stderr io.Writer) int {
 			if r, ok := rc.(interface{ RTT() time.Duration }); ok {
 				rtt = r.RTT().Milliseconds()
 			}
-			log.Printf("p2preach dial outcome=ok path=%s rtt_ms=%d bytes_up=%d bytes_down=%d ms=%d gateway=%s",
-				path, rtt, up, down, time.Since(start).Milliseconds(), gwID)
+			// PRC-B-38: net=lan|wan after gateway= tells a LAN direct path from an internet one (reach/netscope.go);
+			// relayed connections are always wan. A fixed word only, never the address (CWE-532).
+			scope := reach.ScopeWAN
+			if n, ok := rc.(interface{ NetScope() string }); ok {
+				scope = n.NetScope()
+			}
+			log.Printf("p2preach dial outcome=ok path=%s rtt_ms=%d bytes_up=%d bytes_down=%d ms=%d gateway=%s net=%s",
+				path, rtt, up, down, time.Since(start).Milliseconds(), gwID, scope)
 		}()
 	}
 }

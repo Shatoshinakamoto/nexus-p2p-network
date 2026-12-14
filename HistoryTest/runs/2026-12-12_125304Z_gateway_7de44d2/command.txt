@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Gateways/Go && go test ./... -count=1 && cd ../../P2P-AI-Nodes/Go && go test ./... -count=1

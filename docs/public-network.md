@@ -168,7 +168,8 @@ than they win:
   section 2.1).
 - **Contributor accounts:** public contribution requires a web-app account with a verified email and two-factor
   authentication. Each node's identity key (Ed25519, NODE-SPEC) is bound to one account, and reputation and any future
-  credits belong to the account.
+  credits belong to the account. Built 2026-12-12 (MFA binding, combined score; email verification not yet):
+  [contributor-accounts.md](features/contributor-accounts.md).
 - **Slow start:** new nodes get little traffic (section 4), so many new nodes do not win much.
 - **Hardware claims are claims:** approval caps (`max_vram_gb`, `max_ram_gb`, `max_cpu_cores`) already limit what a node
   can claim; there is no hardware attestation.
@@ -182,7 +183,8 @@ Already built: per-key monthly token cap, per-key and per-IP rate limits, per-ke
 Built 2026-11-23 (rank 9c, [contributor-credits.md](features/contributor-credits.md)): the contribution ledger per
 contributor key (tokens and requests served per month), credits after a holding period voided by strikes, credits
 that carry a contributor's key past its cap, and the contributor terms version in approvals. Uptime per node is not
-in the ledger yet; contributor web accounts with MFA bound to node keys are still to do.
+in the ledger yet. Built 2026-12-12 ([contributor-accounts.md](features/contributor-accounts.md)): contributor
+accounts with MFA bound to node keys, a combined score per contributor, and the ledger shared by replicas in Redis.
 
 The original plan:
 

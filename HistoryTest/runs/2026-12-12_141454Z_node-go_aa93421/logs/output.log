@@ -1,0 +1,8 @@
+=== RUN   TestContributorAction
+--- PASS: TestContributorAction (0.01s)
+=== RUN   TestReadContributorToken
+--- PASS: TestReadContributorToken (0.00s)
+=== RUN   TestContributorProof
+--- PASS: TestContributorProof (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	1.059s

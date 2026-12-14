@@ -233,6 +233,48 @@ def main() -> int:
         st, hd, page = c.form("/authorize", dict(q, csrf=m.group(1).decode() if m else "", email="smoke@example.org", password="smoke test passphrase"))
         check("disabled account cannot sign in (same answer)", st == 401 and b"wrong email or password" in page)
         stop(proc)
+
+        # Email verification (internal/accounts/email.go), opt-in: a half-configured mail setup stops start-up,
+        # then mails go to an owner-only folder (ACCOUNTS_MAIL_DIR) and the link confirms the address.
+        r = subprocess.run([binary], env=dict(env, ACCOUNTS_EMAIL_VERIFY="on"), capture_output=True, text=True, timeout=10)
+        check("email verification without a mail transport refused at start-up", r.returncode == 2 and "ACCOUNTS_MAIL_DIR" in r.stderr, r.stderr.strip())
+        mail_dir = os.path.join(work, "mail")
+        proc = start(binary, dict(env, ACCOUNTS_EMAIL_VERIFY="on", ACCOUNTS_MAIL_DIR=mail_dir, ACCOUNTS_MAIL_FROM="accounts@example.org"))
+        st, cfg = c.json("GET", "/v1/config")
+        check("config shows email_verify on", st == 200 and cfg.get("email_verify") == "on")
+        st, out = c.json("POST", "/v1/admin/accounts", admin, {"email": "mail@example.org", "name": "Mail"})
+        otp2 = out.get("one_time_password", "")
+        c.cookies.clear()
+        st, hd, page = c.req("GET", "/authorize?" + urllib.parse.urlencode(q))
+        m = re.search(rb'name="csrf" value="([^"]+)"', page)
+        st, hd, _ = c.form("/authorize", dict(q, csrf=m.group(1).decode() if m else "", email="mail@example.org", password=otp2, device="smoke"))
+        code = urllib.parse.parse_qs(urllib.parse.urlparse(hd.get("location", "")).query).get("code", [""])[0]
+        st, _, body = c.form("/token", dict(tok, code=code))
+        at2 = json.loads(body or b"{}").get("access_token", "")
+        st, out = c.json("POST", "/v1/me/email/verify", at2)
+        check("verification mail sent", st == 200 and out.get("sent") is True, str(out))
+        files = sorted(f for f in os.listdir(mail_dir) if f.endswith(".eml")) if os.path.isdir(mail_dir) else []
+        mail = open(os.path.join(mail_dir, files[-1]), encoding="utf-8").read() if files else ""
+        check("mail folder 0700 and mail file 0600", bool(files) and stat.S_IMODE(os.stat(mail_dir).st_mode) == 0o700
+              and stat.S_IMODE(os.stat(os.path.join(mail_dir, files[-1])).st_mode) == 0o600)
+        lm = re.search(r"/verify-email\?t=(ev1_[A-Za-z0-9_-]+)", mail)
+        link_tok = lm.group(1) if lm else ""
+        check("mail has To, Subject and the link", "To: mail@example.org" in mail and "Subject: Confirm" in mail and bool(link_tok))
+        st, hd, page = c.req("GET", "/verify-email?" + urllib.parse.urlencode({"t": link_tok}))
+        st2, me = c.json("GET", "/v1/me", at2)
+        check("GET shows the button and changes nothing", st == 200 and b"Confirm my email address" in page and me.get("email_verified") is False)
+        st, _, _ = c.req("POST", "/verify-email", urllib.parse.urlencode({"t": link_tok}).encode(),
+                         {"Content-Type": "application/x-www-form-urlencoded", "Origin": "https://evil.example"})
+        check("foreign Origin refused", st == 400)
+        st, _, page = c.req("POST", "/verify-email", urllib.parse.urlencode({"t": link_tok}).encode(),
+                            {"Content-Type": "application/x-www-form-urlencoded", "Origin": issuer})
+        st2, me = c.json("GET", "/v1/me", at2)
+        check("link confirms the address", st == 200 and b"confirmed" in page and me.get("email_verified") is True)
+        st, _, _ = c.req("POST", "/verify-email", urllib.parse.urlencode({"t": link_tok}).encode(),
+                         {"Content-Type": "application/x-www-form-urlencoded", "Origin": issuer})
+        check("link is single use", st == 400)
+        out3 = stop(proc)
+        check("audit has email events and no link token", "email_verify_sent" in out3 and "email_verified" in out3 and link_tok not in out3)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print(f"{FAILS} failed")

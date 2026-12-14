@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a8b401b70973d0dbb4d8da069148042b94db9b09a28b1b0ba47e1715453625c8",
+   "size": 1841
+  },
+  "command.txt": {
+   "sha256": "36b431780751b792d01053cccb12118d513e958f5927cc953848507bb9e8d14c",
+   "size": 309
+  },
+  "environment.md": {
+   "sha256": "d6a44b0ce4006065058b56ddb7247dfef8af15f86987afe314bdb335aef57826",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "9c7c9d2fadae268f83b481080c16f79de53bd525b1b9cd88b4bea5cefc89a7a2",
+   "size": 1095
+  },
+  "results/summary.txt": {
+   "sha256": "23783898552081a8c4e2571ba0d93d269446b4b4dac8c7bde90ddbb353ce4b18",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9f5b92bfa4bdfd188357f516c4eb3f350f557379155471b79c8431ead380a1ea",
+  "run_id": "2026-12-09_015704Z_gateway_730613a"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "48189ae7139a783291fc42badaa05377579d36c7",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T12:04:05Z",
+  "dirty": false,
+  "duration_s": 161.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_120405Z_gateway_48189ae",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 13,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread Build embodied AI network in P2P-AI",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Embodied network: gateway full suite + node embodied packages",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

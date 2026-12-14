@@ -72,6 +72,14 @@ function mock(optionsText) {
       last_heartbeat_at: "2026-11-17T01:00:00Z", monthly_tokens: 1000000, max_concurrent: 4, prompt_tokens: 10, completion_tokens: 20, requests: 2 },
     // Saved gateway settings (gateway-settings.env); the value is hostile text that must stay text.
     saved: [["GATEWAY_ROUTING_MODE", "<b>fast</b>"]],
+    // Coding agents (B4): no key yet; Claude Code on PATH and not set up; Codex CLI set up earlier, with a hostile file
+    // name that must stay text.
+    agentKey: false,
+    agentRows: [
+      { id: "claude-code", label: "Claude Code", dialect: "Anthropic Messages", installed: true, configured: false, gateway_url: "", model: "", effort: "", launch: "", files: [] },
+      { id: "codex", label: "Codex CLI", dialect: "OpenAI Responses", installed: false, configured: true, gateway_url: "https://127.0.0.1:8090", model: "qwen2.5:7b", effort: "off",
+        launch: "D:\\P2P-AI-data\\agents\\bin\\p2p-codex.cmd", files: ["C:\\Users\\me\\.codex\\p2p-network.config.toml", "<img src=x onerror=alert(9)>"] },
+    ],
   };
   window.__calls = calls;
   window.__TAURI_INTERNALS__ = {
@@ -156,7 +164,9 @@ function mock(optionsText) {
           relay_offer: { url: "https://relay.example.org:9443/pin/" + "cd".repeat(32), registered: 0, max_gateways: 0, events: { "dial:ok": 5, "dial:refused:rate": 2 },
             quota_hits: 2, bytes_up: 4096, bytes_down: 8192, gateways_seen: 1,
             gateways: [{ gateway: "1234567890abcdef1234567890abcdef12345678", ok: 5, refused: 2, failed: 0, bytes_up: 4096, bytes_down: 8192, last: "<b>t</b>" }] },
-          rendezvous: { url: "", registered: 3, max_gateways: 1024, events: { "connect:ok": 4 }, quota_hits: 0, bytes_up: 0, bytes_down: 0, gateways_seen: 0, gateways: [] } };
+          rendezvous: { url: "", registered: 3, max_gateways: 1024, events: { "connect:ok": 4 }, quota_hits: 0, bytes_up: 0, bytes_down: 0, gateways_seen: 0, gateways: [] },
+          // PRC-B-38: the gateway's reach mode and the setting names it turned off.
+          mode: "public", mode_off: ["GATEWAY_REACH_SERVE", "GATEWAY_DISCOVERY_REACH_RELAYS"] };
         case "reach_status": return { setup: { gateway_relay: "https://relay.example.org:8443/", gateway_rendezvous: ["https://rv.example.org/"], reach_name: "ab12.reach.p2p-ai.invalid", node_relays: [], node_rendezvous: [], image: "p2p-ai/reach:dev", stun: ["stun.cloudflare.com:3478"], stun_mode: "custom",
             relay_offer_port: 9443, relay_offer_name: "relay.example.org" },
           stun: ["relay.example.org:8443"],
@@ -168,9 +178,9 @@ function mock(optionsText) {
           // Phase 5b: the node side with two gateway links; one upgrade detail carries markup, which must stay text.
           node: { lines: 5, relay: null, rendezvous: [], punch_ok: 1, punch_failed: 0, last_punch: { at: "2026-11-23T09:00:01Z", ok: true, detail: "direct path up" },
             direct: 1, relayed: 2, portmap: null, path: "quic", links: [
-              { gateway: "0123456789abcdef0123456789abcdef01234567", path: "quic", direct: 1, relayed: 1, failed: 0, bytes_up: 110, bytes_down: 4020, rtt_ms: 12,
+              { gateway: "0123456789abcdef0123456789abcdef01234567", path: "quic", direct: 1, relayed: 1, failed: 0, bytes_up: 110, bytes_down: 4020, rtt_ms: 12, lan: true,
                 since: "2026-11-23T09:00:00Z", last_upgrade: { at: "2026-11-23T09:00:01Z", ok: true, detail: "direct path up" } },
-              { gateway: "fedcba9876543210fedcba9876543210fedcba98", path: "relay", direct: 0, relayed: 1, failed: 1, bytes_up: 1, bytes_down: 2, rtt_ms: null,
+              { gateway: "fedcba9876543210fedcba9876543210fedcba98", path: "relay", direct: 0, relayed: 1, failed: 1, bytes_up: 1, bytes_down: 2, rtt_ms: null, lan: false,
                 since: "2026-11-23T09:00:03Z", last_upgrade: { at: "2026-11-23T09:00:04Z", ok: false, detail: "<img src=x onerror=alert(5)>" } }] },
           gateway: { lines: 6, relay: { at: "2026-11-17T08:29:58Z", ok: true, detail: "connected to the relay" },
             rendezvous: [{ n: 1, last: { at: "2026-11-17T08:29:58Z", ok: true, detail: "registered" } }], punch_ok: 2, punch_failed: 1,
@@ -225,6 +235,39 @@ function mock(optionsText) {
           top_keys: [{ key_id: "k0123456789", tokens: 52000 }],
           top_models: [{ model: "qwen2.5:7b", tokens: 48000 }, { model: "<i>m</i>", tokens: 4000 }],
         };
+        // Usage page (B4): a year of days ending 2026-12-12 UTC, a hostile key id that must stay text, NEXUS and
+        // reducer savings, and cached tokens not measured (null).
+        case "gateway_usage": {
+          const end = Date.UTC(2026, 11, 12) / 1000;
+          return {
+            month: { period: "2026-12", prompt_tokens: 812000, completion_tokens: 204000, requests: 1290, keys_used: 3 },
+            cached_prompt_tokens: null, days_replica_only: false,
+            days: Array.from({ length: 365 }, (_, i) => ({ start: end - (364 - i) * 86400, tokens: i % 6 === 0 ? 0 : (i * 977) % 40000, requests: i % 9 })),
+            saved: { period: "2026-12", nexus_tokens_saved: 51000, nexus_tokens_original: 204000, tool_output_bytes_saved: 160000,
+              tool_output_tokens_saved_est: 40000, tokens_saved: 91000, replica_only: true,
+              top_keys: [{ key_id: "<img src=x onerror=alert(7)>", nexus_tokens_saved: 51000, tool_output_tokens_saved_est: 30000, tokens_saved: 81000 },
+                         { key_id: "k0123456789", nexus_tokens_saved: 0, tool_output_tokens_saved_est: 10000, tokens_saved: 10000 }] },
+            week_models: [{ model: "qwen2.5:7b", tokens: 480000 }, { model: "<i>m</i>", tokens: 40000 }],
+            week_keys: [{ key_id: "k0123456789", tokens: 520000 }],
+          };
+        }
+        // Coding agents (B4, core agents.rs): the key is write-only, so no command ever returns it.
+        case "agents_view": return { local_url: "https://127.0.0.1:8090", view: { key_saved: state.agentKey, bin_dir: "D:\\P2P-AI-data\\agents\\bin",
+          efforts: ["off", "low", "medium", "high"], rows: state.agentRows } };
+        case "agents_save_key": case "agents_make_key": state.agentKey = true; return null;
+        case "agents_forget_key": state.agentKey = false; return null;
+        case "agents_apply": {
+          const r = state.agentRows.find((x) => x.id === args.agent);
+          const name = args.agent === "codex" ? "p2p-codex" : "p2p-claude";
+          Object.assign(r, { configured: true, gateway_url: args.url, model: args.model, effort: args.effort,
+            launch: `D:\\P2P-AI-data\\agents\\bin\\${name}.cmd`, files: [`D:\\P2P-AI-data\\agents\\${args.agent}.settings.json`, `D:\\P2P-AI-data\\agents\\bin\\${name}.cmd`] });
+          return r;
+        }
+        case "agents_remove": {
+          const r = state.agentRows.find((x) => x.id === args.agent);
+          Object.assign(r, { configured: false, gateway_url: "", model: "", effort: "", launch: "", files: [] });
+          return null;
+        }
         case "gateway_rebalance": return [{ node: "blue-falcon", from: "small", to: "large" }];
         case "set_node_state": return null;
         // A partial pull: the node loaded it, the gateway's Ollama failed with a hostile error code (must stay text).
@@ -339,6 +382,13 @@ function mock(optionsText) {
         case "account_change_password": window.__acct.mustChange = false; return null;
         case "account_gateway_value": return `https://accounts.example.org|${"A".repeat(43)}`;
         case "account_check_gateway": return { gateway_id: "gw-home-1", accepted: true, status: 200, message: "Your gateway accepts this account." };
+        // Contributor screen (core/src/contributor.rs): a built-in node at gw-home-1; the node name carries markup.
+        case "account_contributor_info": return { gateway_id: "gw-home-1", program_ready: true };
+        case "account_contributor_begin": window.__contribAction = args.action; return { url: `${args.home}/authorize?response_type=code&client_id=p2p-desktop&scope=contribute`, opened: true };
+        case "account_contributor_wait": return window.__contribAction === "unbind"
+          ? { ok: false, action: "unbind", peer_id: "a".repeat(40), gateway_id: "gw-home-1", message: "a quarantined node cannot be unbound by its owner", status: 409, nodes: [], max_nodes: 0, combined: null, quarantined_nodes: 0 }
+          : { ok: true, action: window.__contribAction, peer_id: "a".repeat(40), gateway_id: "gw-home-1", message: "1 node(s) bound to your account at this gateway.", status: 0,
+              nodes: [{ peer_id: "a".repeat(40), node: "<i>pc</i>", approved: true, quarantined: false, this_node: true }], max_nodes: 8, combined: 0.42, quarantined_nodes: 0 };
         default: throw new Error(`unknown command ${cmd}`);
       }
     },
@@ -760,6 +810,72 @@ for (const scheme of ["light", "dark"]) {
     assert.equal(await page.getByText("/v1/admin/nodes/approve").count(), 0, "filter hides changes");
   });
   if (scheme === "dark") await page.screenshot({ path: join(shots, "audit-dark.png"), fullPage: true });
+  await check(`${scheme}: Usage: month tiles, cached not measured, year heatmap, top models, tokens saved; hostile key stays text (B4)`, async () => {
+    await page.getByRole("button", { name: "Usage", exact: true }).click();
+    await page.getByText("Counted in tokens, not money").waitFor();
+    await page.getByText("812k").waitFor(); // input tokens this month
+    await page.getByText("not measured").waitFor(); // cached tokens: never a made-up zero
+    await page.getByText("20% of all tokens").waitFor(); // output share
+    const heat = page.locator("svg[aria-label^='Tokens per day, last 365 days'] rect");
+    assert.equal(await heat.count(), 365, "one square per day");
+    assert.equal(await page.locator("svg[aria-label^='Tokens per day'] rect.fill-well").count() > 40, true, "empty days drawn as the empty level");
+    await page.getByText("25% of 204k prompt tokens").waitFor(); // NEXUS share
+    await page.getByText("160k bytes kept out of agent runs").waitFor();
+    await page.getByText("<img src=x onerror=alert(7)>").waitFor();
+    await page.getByText("<i>m</i>").waitFor();
+    // SECURITY: no injected element from key ids or model names (CWE-79).
+    assert.equal(await page.locator(`main img, main i`).count(), 0);
+    assert.equal(await page.evaluate(() => { const els = [...document.querySelectorAll("main .sr-only")]; return els.length > 0 && els.every((e) => e.getBoundingClientRect().height <= 1); }), true, "the hidden month table adds no height");
+    await page.screenshot({ path: join(shots, `usage-${scheme}.png`), fullPage: true });
+    assert.ok((await calls()).some((c) => c.cmd === "gateway_usage" && typeof c.args.dir === "string"), "read through the Rust command");
+  });
+  await check(`${scheme}: Coding agents: key is write-only, bad context refused, Save writes one agent, Remove asks first; hostile file name stays text (B4)`, async () => {
+    await page.getByRole("button", { name: "Coding agents" }).click();
+    await page.getByText("No key yet").waitFor();
+    const claude = page.locator('tr[data-agent="claude-code"]');
+    const codex = page.locator('tr[data-agent="codex"]');
+    assert.equal(await claude.getByRole("button", { name: "Save" }).isDisabled(), true, "no Save before a key");
+    // SECURITY: the key goes to Rust once and the field is cleared; nothing on the page shows it (CWE-522).
+    await page.getByLabel("Gateway key for the agents").fill("p2p-smoke-secret-0123");
+    await page.getByRole("button", { name: "Save key" }).click();
+    await page.getByText("Key saved").waitFor();
+    assert.equal(await page.getByLabel("Gateway key for the agents").inputValue(), "", "key field cleared");
+    assert.equal((await calls()).find((c) => c.cmd === "agents_save_key").args.key, "p2p-smoke-secret-0123");
+    assert.equal(await page.locator("main").getByText("p2p-smoke-secret-0123").count(), 0, "the key is never shown");
+    // The address starts at this setup's own gateway; Codex shows what its file holds.
+    assert.equal(await page.getByLabel("Gateway address").inputValue(), "https://127.0.0.1:8090");
+    assert.equal(await page.getByLabel("Model for Codex CLI").inputValue(), "qwen2.5:7b");
+    assert.equal(await codex.getByText("Not found on PATH").count(), 1);
+    assert.equal(await page.locator("main img").count(), 0, "hostile file name stays text");
+    // A context window outside 8192..2000000 is refused before Rust is asked.
+    await page.getByLabel("Context window (tokens)").fill("12");
+    await claude.getByLabel("Model for Claude Code").fill("qwen2.5:7b");
+    await claude.getByRole("button", { name: "Save" }).click();
+    await page.getByText("from 8192 to 2000000").waitFor();
+    assert.ok(!(await calls()).some((c) => c.cmd === "agents_apply"), "nothing written");
+    await page.getByLabel("Context window (tokens)").fill("131072");
+    await claude.getByLabel("Effort for Claude Code").selectOption("medium");
+    await claude.getByRole("button", { name: "Save" }).click();
+    await claude.getByText("p2p-claude.cmd").first().waitFor();
+    const a = (await calls()).find((c) => c.cmd === "agents_apply").args;
+    assert.deepEqual({ agent: a.agent, url: a.url, model: a.model, effort: a.effort, context: a.context },
+      { agent: "claude-code", url: "https://127.0.0.1:8090", model: "qwen2.5:7b", effort: "medium", context: 131072 });
+    if (scheme === "light") await page.screenshot({ path: join(shots, "coding-agents-light.png"), fullPage: true });
+    // Remove asks first; Cancel changes nothing; the dialog lists the hostile file name as text.
+    await codex.getByRole("button", { name: "Remove" }).click();
+    await page.getByRole("heading", { name: "Remove the app's files for Codex CLI?" }).waitFor();
+    assert.equal(await page.getByRole("dialog").locator("img").count(), 0);
+    await page.getByRole("button", { name: "Cancel" }).last().click();
+    assert.ok(!(await calls()).some((c) => c.cmd === "agents_remove"), "Cancel changes nothing");
+    await codex.getByRole("button", { name: "Remove" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
+    await page.getByText("The app's files for Codex CLI are removed.").waitFor();
+    assert.equal((await calls()).find((c) => c.cmd === "agents_remove").args.agent, "codex");
+    // Forget key asks first too.
+    await page.getByRole("button", { name: "Forget key" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Forget key" }).click();
+    await page.getByText("No key yet").waitFor();
+  });
   await check(`${scheme}: Rebalance and node Drain ask first, then call the gateway (R2b)`, async () => {
     await page.getByRole("button", { name: "Gateway overview" }).click();
     await page.getByText("1 of 2").waitFor();
@@ -1060,6 +1176,11 @@ for (const scheme of ["light", "dark"]) {
     await page.getByText("3 of at most 1024").waitFor();
     await page.getByText("1234567890ab...", { exact: true }).waitFor();
     await page.getByText("4.0 KiB / 8.0 KiB").waitFor();
+    // PRC-B-38: the reach mode row and the settings it turned off.
+    await page.getByText("Public address only", { exact: false }).waitFor();
+    await page.getByText("GATEWAY_REACH_SERVE, GATEWAY_DISCOVERY_REACH_RELAYS", { exact: true }).waitFor();
+    // PRC-B-38: a direct path to a LAN address shows as LAN, not as an internet punch.
+    await page.getByText("LAN (direct, QUIC)", { exact: true }).first().waitFor();
   });
   if (scheme === "light") await page.screenshot({ path: join(shots, "connectivity-light.png"), fullPage: true });
   await check(`${scheme}: Account: sign in, profile as text, own password, sessions, gateway value and check, sign out (ADR-030 A3)`, async () => {
@@ -1090,12 +1211,22 @@ for (const scheme of ["light", "dark"]) {
     await page.getByText(/Setup's "Account sign-in" option now names accounts\.example\.org/).waitFor();
     await page.getByRole("button", { name: "Check my gateway" }).click();
     await page.getByText("Your gateway accepts this account.", { exact: false }).waitFor();
+    // Contributor screen: opt-in buttons, results as text, unbind asks first and shows the gateway's refusal.
+    await page.getByRole("heading", { name: "Contribute this computer" }).waitFor();
+    await page.getByRole("button", { name: "Show my nodes and score" }).click();
+    await page.getByText("0.42", { exact: false }).waitFor();
+    await page.getByText("<i>pc</i>", { exact: false }).waitFor(); // SECURITY: markup stays text (CWE-79)
+    assert.equal(await page.locator("main i").count(), 0);
+    await page.getByRole("button", { name: "Unbind this node" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Unbind" }).click();
+    await page.getByText("a quarantined node cannot be unbound by its owner", { exact: false }).first().waitFor();
     await page.getByRole("button", { name: "Sign out" }).first().click();
     await page.getByRole("dialog").getByRole("button", { name: "Sign out" }).click();
     await page.getByRole("heading", { name: "Sign in with a P2P-AI account" }).waitFor();
     const sent = (await calls()).filter((c) => c.cmd.startsWith("account_"));
     assert.ok(sent.some((c) => c.cmd === "account_change_password" && c.args.new === "a long new passphrase"));
     assert.ok(!JSON.stringify(sent).includes("refresh"), "no token crosses the IPC");
+    assert.ok(sent.some((c) => c.cmd === "account_contributor_begin" && c.args.action === "status" && c.args.home === "https://accounts.example.org"));
   });
   await check(`${scheme}: Home and Settings render (no planned pages are left)`, async () => {
     await page.getByRole("button", { name: "Home" }).click();

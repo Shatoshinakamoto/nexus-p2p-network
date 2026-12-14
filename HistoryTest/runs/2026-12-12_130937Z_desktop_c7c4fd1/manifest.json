@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "076f4e3823f0b391088e3e2b7c95a022c7849d94a14f91aeff3f7b9df08cc9f5",
+   "size": 1448
+  },
+  "command.txt": {
+   "sha256": "52c58ffa17c71131f94e5897a52ff5328a2e9bd22fafe48215e318c66fa7000f",
+   "size": 98
+  },
+  "environment.md": {
+   "sha256": "eeb2f203e26eca5c035d8a70a8df01a62b45a184a58ec2e1011e3b839045dbf6",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "8c12a0d0c8b626bb488021279e05abda626c27d9ec0e81bf434fea19dfda7334",
+   "size": 7575
+  },
+  "results/summary.txt": {
+   "sha256": "a0d49b08fcbe0ee6f8c23992682da1061a0162e52872a4fbe78d2c74dd1e29a2",
+   "size": 255
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4f78f7563abac460250f3df0e5d95572525e79fa1c9bf6c4172a610a4437354d",
+  "run_id": "2026-12-12_130731Z_node-go_c7c4fd1"
+ },
+ "run": {
+  "area": "desktop",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c7c4fd17",
+  "count_unit": "",
+  "date_utc": "2026-12-12T13:09:37Z",
+  "dirty": false,
+  "duration_s": 0.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_130937Z_desktop_c7c4fd1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop core cargo tests: connectivity LAN links and reach_ops reach mode (PRC-B-38)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

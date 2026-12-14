@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c PK=$(python3 -c "import json;print(json.load(open(\"/tmp/interop/pack-vector.json\"))[\"public_key\"])"); /tmp/embtarget/debug/nexus-embodb pack-verify --in /tmp/interop/pack-vector.json --trust $PK && /tmp/embtarget/debug/nexus-embodb pack-verify --in /tmp/interop/go-subset.json --trust $PK && echo BOTH_VERIFIED

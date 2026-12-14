@@ -73,6 +73,7 @@ var acctSubRe = regexp.MustCompile(`^u_[a-z2-7]{26}$`)
 // acctRev is one revocation for one member.
 type acctRev struct {
 	sub string
+	sid string // PRC-B-39: pairwise session id of a session revocation; "" = the whole account
 	at  int64
 }
 
@@ -205,17 +206,31 @@ func (h *fedHub) queueAccountsLocked(l *hubLink) {
 		return
 	}
 	rec, ok := h.members[l.memberID]
-	if !ok || rec.Status != "approved" || rec.Audience == "" || (l.acctSent && len(l.acctRevs) == 0) {
+	if !ok || rec.Status != "approved" || rec.Audience == "" || (l.acctSent && len(l.acctRevs) == 0 && len(l.acctSess) == 0) {
 		return
 	}
-	n := min(len(l.acctRevs), hubAcctPerCommand)
-	revs := make([]Map, 0, n)
-	for _, r := range l.acctRevs[:n] {
-		revs = append(revs, Map{"sub": r.sub, "at": r.at})
+	if !l.acctSent || len(l.acctRevs) > 0 {
+		n := min(len(l.acctRevs), hubAcctPerCommand)
+		revs := make([]Map, 0, n)
+		for _, r := range l.acctRevs[:n] {
+			revs = append(revs, Map{"sub": r.sub, "at": r.at})
+		}
+		body := Map{"home": Map{"issuer": h.acct.home.issuer, "key": h.acct.keyB64}, "revoked": revs}
+		if _, _, queued := h.enqueueLocked(l, "fed_accounts", body, false); queued {
+			l.acctSent, l.acctRevs = true, l.acctRevs[n:]
+		}
 	}
-	body := Map{"home": Map{"issuer": h.acct.home.issuer, "key": h.acct.keyB64}, "revoked": revs}
-	if _, _, queued := h.enqueueLocked(l, "fed_accounts", body, false); queued {
-		l.acctSent, l.acctRevs = true, l.acctRevs[n:]
+	// PRC-B-39: session revocations go in their own command, after the home was announced, so a member that predates
+	// them refuses only this command (unsupported_command) and still gets every account revocation.
+	if l.acctSent && len(l.acctSess) > 0 {
+		n := min(len(l.acctSess), hubAcctPerCommand)
+		revs := make([]Map, 0, n)
+		for _, r := range l.acctSess[:n] {
+			revs = append(revs, Map{"sub": r.sub, "sid": r.sid, "at": r.at})
+		}
+		if _, _, queued := h.enqueueLocked(l, "fed_acct_sessions", Map{"issuer": h.acct.home.issuer, "revoked": revs}, false); queued {
+			l.acctSess = l.acctSess[n:]
+		}
 	}
 }
 
@@ -286,6 +301,7 @@ func (h *fedHub) acctSync(ctx context.Context) {
 		Revocations []struct {
 			Aud string `json:"aud"`
 			Sub string `json:"sub"`
+			Sid string `json:"sid"` // PRC-B-39: set for a session revocation
 			At  int64  `json:"at"`
 		} `json:"revocations"`
 	}
@@ -308,10 +324,10 @@ func (h *fedHub) acctSync(ctx context.Context) {
 	for _, r := range ans.Revocations {
 		// SECURITY: allow-listed fields (CWE-20): an audience the hub listed, a pairwise subject,
 		// a time within the last day.
-		if !acctSubRe.MatchString(r.Sub) || r.At < now.Add(-24*time.Hour).Unix() || r.At > now.Add(time.Minute).Unix() {
+		if !acctSubRe.MatchString(r.Sub) || (r.Sid != "" && !acctSidRe.MatchString(r.Sid)) || r.At < now.Add(-24*time.Hour).Unix() || r.At > now.Add(time.Minute).Unix() {
 			continue
 		}
-		key := r.Aud + "|" + r.Sub + "|" + strconv.FormatInt(r.At, 10)
+		key := r.Aud + "|" + r.Sub + "|" + r.Sid + "|" + strconv.FormatInt(r.At, 10)
 		a.mu.Lock()
 		_, dup := a.seen[key]
 		if !dup && len(a.seen) < 4*accounts.MaxHubRevocations {
@@ -322,6 +338,11 @@ func (h *fedHub) acctSync(ctx context.Context) {
 			continue
 		}
 		if self && r.Aud == h.g.Cfg.GatewayID {
+			if r.Sid != "" {
+				h.g.revokeSession(a.home.issuer, r.Sub, r.Sid, r.At, now)
+				passed++
+				continue
+			}
 			h.g.revokeAccount(a.home.issuer, r.Sub, r.At, now)
 			passed++
 			continue
@@ -333,6 +354,14 @@ func (h *fedHub) acctSync(ctx context.Context) {
 		l := h.links[mid]
 		if l == nil {
 			continue // offline: its tokens cannot reach it through us, and they expire in minutes
+		}
+		if r.Sid != "" {
+			if len(l.acctSess) >= hubAcctMaxWaiting {
+				l.acctSess = l.acctSess[1:] // SECURITY: bounded (CWE-770)
+			}
+			l.acctSess = append(l.acctSess, acctRev{sub: r.Sub, sid: r.Sid, at: r.At})
+			passed++
+			continue
 		}
 		if len(l.acctRevs) >= hubAcctMaxWaiting {
 			l.acctRevs = l.acctRevs[1:] // SECURITY: bounded (CWE-770); the oldest is closest to expiry

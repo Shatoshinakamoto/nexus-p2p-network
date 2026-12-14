@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1eb5c0cd4107cd21aef6117cb1ebe431cfee42de22d53e68b31695b9856e3fb5",
+   "size": 1460
+  },
+  "command.txt": {
+   "sha256": "65de16adf890540b98894867e90f065023ea5b1226016d58ede82b5f6d035aa9",
+   "size": 265
+  },
+  "environment.md": {
+   "sha256": "e7a1ae23bf12ab8303f21a452097276e51a366086c83f95926e6b8d536afe910",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "8e7f4589770ed9873823d37014dda350b0da8836bbb686cc362e5af2c16f9a1b",
+   "size": 144
+  },
+  "results/summary.txt": {
+   "sha256": "4f0357bc503cb6506367c3da8fa2c492b84e223670ae788c3df37e38bc4c2292",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ff5c31276c86ea504cfa7e4b0373a020d71b6c5bd5622ac43e8214a93692d378",
+  "run_id": "2026-12-12_134201Z_gateway_7497182"
+ },
+ "run": {
+  "area": "gateway-race",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "749718248e73ecaefc4c53193be7538c0312e29f",
+  "count_unit": "packages",
+  "date_utc": "2026-12-12T13:44:38Z",
+  "dirty": false,
+  "duration_s": 58.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_134438Z_gateway-race_7497182",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-B-39 race detector on accounts + feed/session tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

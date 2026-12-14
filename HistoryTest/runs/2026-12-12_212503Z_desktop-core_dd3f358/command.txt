@@ -1,0 +1,1 @@
+cd P2P-AI-Desktop/core && cargo fmt -- --check && cargo test -j 4 --no-fail-fast; cd ../app/src-tauri && cargo test -j 4

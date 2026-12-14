@@ -32,6 +32,9 @@
 //	P2P_SANDBOX_NATIVEBOX            absolute path of p2p-nativebox (required with linux-native)
 //	P2P_SANDBOX_CODEXBOX             absolute path of p2p-codexbox-linux (required with codex-linux, ADR-039 M11)
 //	P2P_SANDBOX_CODEX_BWRAP_UNFIXED  codex-linux: refuse (default) | accept a bubblewrap older than 0.12.0
+//	P2P_SANDBOX_CODEX_CLI            codex-linux, opt-in: absolute path of an installed Codex CLI (`codex`) to run
+//	                                 Codex's sandbox stage instead of the pinned helper (ADR-039 O10); checked
+//	                                 every step, pinned helper used when it fails (tested range in the helper)
 //	                                 (only when the distribution package carries the CVE-2026-87766 fix)
 //	P2P_SANDBOX_READ_ROOTS           linux-native: ':'-separated read-only roots (default: system folders)
 //	P2P_SANDBOX_PACKS_DIR            linux-native: folder of toolchain packs (NB5); `--install-packs [--packs a,b]` fills it
@@ -41,9 +44,14 @@
 //	P2P_SANDBOX_LAB_KEY_FILE         lab: file with the runner's Ed25519 lab key seed, 64 hex, mode 0600 (required with on;
 //	                                 create it with `p2psandbox --lab-keygen FILE`)
 //	P2P_SANDBOX_LAB_ENGINES          lab: engines this image carries, ',' list of native|artex (default native)
+//	P2P_SANDBOX_LAB_ARTEX_MODE       lab: run mode for the artex engine, dynamic|static (default dynamic; only with artex)
 //	P2P_SANDBOX_LAB_INFER_SOCKET     lab: absolute path of the node's chat-only model broker socket inside this container
 //	                                 (default none: engines run without a model)
 //	P2P_SANDBOX_LAB_CANARY_PORTS     lab: host-loopback ports that must be closed, ',' list (default 11434,8080,8000,7400,3000)
+//	P2P_SANDBOX_ALLOW_CONTAINER_ROOT 0 (default) | 1  -- lab (ARTEX image only): permit running as container-root
+//	                                 BUT ONLY when a user namespace remaps uid 0 to a non-zero host uid (so it is NOT
+//	                                 real host root). The ARTEX engine must be container-root to drop its own agents to
+//	                                 a separate user; the native image never sets this. Fails closed if uid 0 is real root.
 //
 // Exit codes: 0 clean stop or --check ok, 1 runtime failure, 2 invalid configuration or an
 // unsafe environment (root, network, not PID 1), 3 the sandbox detected tampering and stopped.
@@ -55,9 +63,9 @@
 package main
 
 import (
-	"crypto/ed25519"
 	"bytes"
 	"context"
+	"crypto/ed25519"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -71,6 +79,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -201,6 +210,53 @@ func run() int {
 	return 0
 }
 
+// containerRootAllowed reports whether running as (container) root is explicitly permitted AND safe:
+// P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1 is set (only the sealed ARTEX lab image sets it) AND this
+// process's uid 0 is remapped by a user namespace to a non-zero host uid, so "root" here is NOT real
+// host root. SECURITY (CWE-250, CIS Docker 4.1/5.25): the root refusal stays for real root; it is
+// lifted only for a userns-remapped container-root, which the ARTEX engine needs to drop its own
+// agents to a separate user. Fails closed: any doubt about the uid_map means not allowed.
+func containerRootAllowed() bool {
+	if os.Getenv("P2P_SANDBOX_ALLOW_CONTAINER_ROOT") != "1" {
+		return false
+	}
+	return uid0IsRemapped()
+}
+
+// uid0IsRemapped reports whether /proc/self/uid_map maps container uid 0 to a non-zero host uid (a
+// user namespace). An identity map (host uid 0) or an unreadable/absent map returns false (fail
+// closed): we only trust that we are not host root when the kernel says uid 0 is remapped.
+func uid0IsRemapped() bool {
+	data, err := os.ReadFile("/proc/self/uid_map")
+	if err != nil {
+		return false
+	}
+	return uid0RemappedFrom(string(data))
+}
+
+// uid0RemappedFrom is the pure parse of a uid_map body, split out so it can be unit-tested. Each line
+// is "containerStart hostStart count"; the row that covers container uid 0 decides, and uid 0 is
+// remapped iff that row's host start is not 0. No covering row, or an unparsable map, means not
+// remapped (fail closed).
+func uid0RemappedFrom(data string) bool {
+	for _, line := range strings.Split(data, "\n") {
+		f := strings.Fields(line)
+		if len(f) != 3 {
+			continue
+		}
+		cStart, e1 := strconv.Atoi(f[0])
+		hStart, e2 := strconv.Atoi(f[1])
+		count, e3 := strconv.Atoi(f[2])
+		if e1 != nil || e2 != nil || e3 != nil || count <= 0 {
+			continue
+		}
+		if cStart <= 0 && 0 < cStart+count {
+			return hStart != 0
+		}
+	}
+	return false
+}
+
 // setup validates everything and opens the socket. code >= 0 means "exit with code".
 func setup(checkOnly bool) (*sandbox.Server, net.Listener, int) {
 	die := func(code int, err error) (*sandbox.Server, net.Listener, int) {
@@ -210,9 +266,15 @@ func setup(checkOnly bool) (*sandbox.Server, net.Listener, int) {
 	if !sandbox.Supported() {
 		return die(2, errors.New("the sandbox runner needs Linux"))
 	}
-	// SECURITY: never as root (CWE-250, CIS Docker 4.1).
+	// SECURITY: never as REAL root (CWE-250, CIS Docker 4.1). The one exception is a user-namespace
+	// remapped container-root in the sealed ARTEX lab image (P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1), where
+	// uid 0 is not host root and ARTEX needs container-root to drop its agents to a separate user.
 	if os.Geteuid() == 0 {
-		return die(2, errors.New("refusing to run as root; run as a dedicated non-root UID"))
+		if !containerRootAllowed() {
+			return die(2, errors.New("refusing to run as root; run as a dedicated non-root UID "+
+				"(the ARTEX lab image sets P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1 and runs in a userns that remaps uid 0)"))
+		}
+		log.Printf("p2psandbox: running as container-root (userns-remapped, P2P_SANDBOX_ALLOW_CONTAINER_ROOT=1); not host root")
 	}
 	backend, nativeBox, err := readBackend()
 	if err != nil {
@@ -430,6 +492,62 @@ func setupLab(native, allowNet bool, kind string, runner *sandbox.Runner) (*sand
 			engines = append(engines, strings.TrimSpace(e))
 		}
 	}
+	// The artex engine's run mode (ADR-063 section 8.3.2). It is only meaningful when the image
+	// carries the artex engine; it rides in the lab capability record and is attested.
+	artexMode := ""
+	carriesArtex := false
+	for _, e := range engines {
+		carriesArtex = carriesArtex || e == "artex"
+	}
+	if carriesArtex {
+		artexMode = sandbox.DefaultLabArtexMode
+		if v := strings.TrimSpace(os.Getenv("P2P_SANDBOX_LAB_ARTEX_MODE")); v != "" {
+			ok := false
+			for _, m := range sandbox.LabArtexModes {
+				ok = ok || v == m
+			}
+			if !ok {
+				return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_MODE must be dynamic or static"}
+			}
+			artexMode = v
+		}
+	} else if strings.TrimSpace(os.Getenv("P2P_SANDBOX_LAB_ARTEX_MODE")) != "" {
+		return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_MODE is set but this image does not carry the artex engine (add it to P2P_SANDBOX_LAB_ENGINES)"}
+	}
+	// SECURITY (ADR-063 §8.3.4, CWE-20): native tool-calling widens the deliberately chat-only
+	// inference broker so an agent engine (ARTEX) can receive and emit model tool calls. It is
+	// opt-in, off by default, meaningful only for an artex-carrying image, and the broker still
+	// never executes a tool — it only relays the model's structured output. Rejected when set on
+	// an image without the artex engine, so the setting cannot silently widen a non-agent lab.
+	artexNativeTools := false
+	if v := strings.TrimSpace(os.Getenv("P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS")); v != "" {
+		switch v {
+		case "1", "true":
+			if !carriesArtex {
+				return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS is set but this image does not carry the artex engine (add it to P2P_SANDBOX_LAB_ENGINES)"}
+			}
+			artexNativeTools = true
+		case "0", "false":
+			artexNativeTools = false
+		default:
+			return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_NATIVE_TOOLS must be 1 or 0"}
+		}
+	}
+	// ARTEX idle-settle grace (seconds): operational tuning for how long a static review may go with no
+	// model-call activity before the driver exports and stops, instead of running to the wall budget. 0
+	// (default) keeps the driver's built-in 300 s. Meaningful only for an artex-carrying image; rejected
+	// otherwise so it cannot silently do nothing. Bounds mirror the driver (1..86400 s, or 0 to default).
+	artexIdleGraceS := 0
+	if v := strings.TrimSpace(os.Getenv("P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S")); v != "" {
+		if !carriesArtex {
+			return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S is set but this image does not carry the artex engine (add it to P2P_SANDBOX_LAB_ENGINES)"}
+		}
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 || n > 86400 {
+			return nil, cfgError{"P2P_SANDBOX_LAB_ARTEX_IDLE_GRACE_S must be an integer 0..86400 (seconds; 0 = default)"}
+		}
+		artexIdleGraceS = n
+	}
 	infer := os.Getenv("P2P_SANDBOX_LAB_INFER_SOCKET")
 	if infer != "" && (!strings.HasPrefix(infer, "/") || len(infer) > 100) {
 		return nil, cfgError{"P2P_SANDBOX_LAB_INFER_SOCKET must be an absolute path of at most 100 bytes"}
@@ -448,7 +566,7 @@ func setupLab(native, allowNet bool, kind string, runner *sandbox.Runner) (*sand
 	if !imageDigestRe.MatchString(digest) {
 		digest = ""
 	}
-	l := &sandbox.Lab{Key: key, Engines: engines, InferSocket: infer, CanaryPorts: ports, ImageDigest: digest,
+	l := &sandbox.Lab{Key: key, Engines: engines, ArtexMode: artexMode, ArtexNativeTools: artexNativeTools, ArtexIdleGraceS: artexIdleGraceS, InferSocket: infer, CanaryPorts: ports, ImageDigest: digest,
 		Profile: sandbox.LabProfile(map[string]any{"backend": "container", "network": "none", "confinement": runner.Confinement(),
 			"landlock_abi": runner.ConfineABI, "sessions": false, "max_wall_s": runner.Limits.MaxWallS, "infer": infer != ""})}
 	if r := l.Check(); !r.OK {
@@ -459,7 +577,11 @@ func setupLab(native, allowNet bool, kind string, runner *sandbox.Runner) (*sand
 		}
 		return nil, errors.New("an egress canary failed at start; this container is not offline (use network_mode: none, cap_drop: ALL)")
 	}
-	log.Printf("p2psandbox: offline lab mode on (engines %s, model broker %v)", strings.Join(engines, ","), infer != "")
+	if artexMode != "" {
+		log.Printf("p2psandbox: offline lab mode on (engines %s, artex mode %s, model broker %v)", strings.Join(engines, ","), artexMode, infer != "")
+	} else {
+		log.Printf("p2psandbox: offline lab mode on (engines %s, model broker %v)", strings.Join(engines, ","), infer != "")
+	}
 	return l, nil
 }
 
@@ -531,6 +653,11 @@ func setupNative(r *sandbox.Runner, backend, helper, work string) ([]packs.Insta
 		if err != nil {
 			return nil, err
 		}
+		cliOpt, err := codexCLIOption(os.Getenv("P2P_SANDBOX_CODEX_CLI"))
+		if err != nil {
+			return nil, err
+		}
+		extra = append(extra, cliOpt...)
 	}
 	rep, err := sandbox.NativeCheck(helper, work, reads, extra...)
 	if err != nil {
@@ -544,7 +671,31 @@ func setupNative(r *sandbox.Runner, backend, helper, work string) ([]packs.Insta
 		r.NativeBackend, r.NativeExtra = backend, extra
 	}
 	log.Printf("p2psandbox: jobs confined by %s %s (%v); %d toolchain pack(s)", filepath.Base(helper), rep.Version, rep.Confinement, len(in))
+	if stage, _ := rep.Confinement["stage"].(map[string]any); stage != nil {
+		if why, _ := stage["installed_cli_refused"].(string); why != "" {
+			// The owner asked for their installed Codex CLI but it failed a check: say why, loudly.
+			log.Printf("p2psandbox: WARNING: P2P_SANDBOX_CODEX_CLI not used (%s); the pinned helper runs the Codex stage", why)
+		}
+	}
 	return in, nil
+}
+
+// codexCLIOption reads P2P_SANDBOX_CODEX_CLI: "" (default) keeps the pinned helper as Codex's sandbox
+// stage; an absolute path to a program named codex asks the helper to use that installed Codex CLI
+// instead (ADR-039 choice O10, option B). The helper re-checks the file, its owner, its version
+// against the tested range and the bundled-bubblewrap rule on every step, and falls back to itself.
+//
+// SECURITY: operator configuration only, never from a job; absolute and clean, no PATH lookup
+// (CWE-426); passed as one argv element in front of the job part (CWE-88).
+func codexCLIOption(v string) ([]string, error) {
+	if v == "" {
+		return nil, nil
+	}
+	if !filepath.IsAbs(v) || filepath.Clean(v) != v || filepath.Base(v) != "codex" {
+		return nil, cfgError{"P2P_SANDBOX_CODEX_CLI must be the absolute path of a program named codex"}
+	}
+	log.Printf("p2psandbox: P2P_SANDBOX_CODEX_CLI set: Codex's sandbox stage comes from your Codex install (not pinned) when it passes the helper's checks")
+	return []string{"--codex-cli", v}, nil
 }
 
 // codexBwrapOption reads P2P_SANDBOX_CODEX_BWRAP_UNFIXED: "" or "refuse" (default) keeps the helper's

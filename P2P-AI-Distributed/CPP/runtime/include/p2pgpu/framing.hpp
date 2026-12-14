@@ -26,7 +26,10 @@ constexpr size_t kDefaultMaxPayload = 256ull * 1024 * 1024;  // 256 MiB default 
 enum class MsgType : uint16_t {
   Activation = 1, Cancel = 2, Ack = 3, Error = 4,
   Hello = 5, Challenge = 6, Register = 7, RegisterAck = 8,
-  Heartbeat = 9, Checkpoint = 10, TokenEvent = 11, Metrics = 12
+  Heartbeat = 9, Checkpoint = 10, TokenEvent = 11, Metrics = 12,
+  // 13: Activation whose body is a CompressedFrame (1-byte codec tag + codec bytes). Only ever sent after the tail's
+  // signed Ack announced it accepts it (per-session negotiation, PRC-D-03); default off.
+  CompressedActivation = 13
 };
 
 struct FrameHeader {
@@ -59,7 +62,7 @@ inline uint32_t crc32(const uint8_t* d, size_t n) {
   return c ^ 0xFFFFFFFFu;
 }
 
-inline bool known_type(uint16_t t) { return t >= 1 && t <= 12; }
+inline bool known_type(uint16_t t) { return t >= 1 && t <= 13; }
 
 inline Result<std::vector<uint8_t>> encode_frame(MsgType type, uint64_t session_id, uint64_t seq,
                                                  const std::vector<uint8_t>& payload,

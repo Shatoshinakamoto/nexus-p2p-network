@@ -1,0 +1,11 @@
+id: 2026-12-12_134438Z_gateway-race_7497182
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 2
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 58.3
+commit: 749718248e73ecaefc4c53193be7538c0312e29f
+machine: cloud

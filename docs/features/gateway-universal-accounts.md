@@ -103,10 +103,13 @@ no vulnerabilities (2026-11-17).
 
 * **A home can sign in anyone it likes**, whether pinned by hand or announced by a hub you joined, so pin only services
   you trust and join only hubs you trust. An operator's pin for an issuer always wins over the hub's announcement.
-* **Revocation is pushed only inside a hub** (A2b, section 9), and only for whole-account events: disable, delete and
-  password change. Ending one app session at the home does not revoke tokens already issued from it; they run out within
-  5 minutes. A gateway that uses pinned homes and no hub still has no live revocation. An operator can always delete the
-  `acct u_…` key at once; the next token makes a fresh key.
+* **Revocation reaches a gateway through its hub (section 9) or its own feed (section 10)**, within one heartbeat (5 s)
+  or one poll (`GATEWAY_ACCOUNTS_FEED_POLL_SEC`, 30 s by default). A pinned home without a hub and without
+  `GATEWAY_ACCOUNTS_FEED_KEY` still has no live revocation; tokens then run out within 5 minutes. An operator can always
+  delete the `acct u_…` key at once; the next token makes a fresh key.
+* **A stale feed refuses sign-ins** (503 `accounts_unavailable`) after `GATEWAY_ACCOUNTS_FEED_MAX_STALE_SEC` (600 s)
+  without a good answer from the home. That is the fail-closed choice; `0` keeps accepting tokens while the home is down
+  and accepts the risk that a revocation in that window is missed.
 * **Changing `GATEWAY_ACCOUNTS_KEY`** gives every account a new key. Usage and projects stay with the old keys, which
   the operator can delete.
 * **One signing key per home** in this phase; when a home rotates its key, update `GATEWAY_ACCOUNTS_HOMES`.
@@ -201,3 +204,74 @@ On each member: `GATEWAY_ID=<unique id>`, `GATEWAY_ACCOUNTS_ACCEPT=on` and `GATE
 member at the hub; its id appears as `accounts_audience` in `GET /v1/admin/federation/members`, and
 `GET /v1/admin/federation/hub` shows `accounts.last_sync`. `scripts/hub_accounts_e2e.py`
 ([command](../commands/hub-accounts-e2e.md)) runs all three on one machine.
+
+## 10. PRC-B-39: one ended session, and revocations without a hub
+
+Two gaps closed on 2026-12-12 (P2P-AI roadmap PRC-B-39):
+
+1. **Signing out one app revokes that app's tokens only.** Gateway tokens now carry a pairwise session id
+   `sid` = `s_` + 26 base32 characters of HMAC-SHA-256(pairwise key, session id, gateway id), so two gateways cannot
+   link the same session and no real session id leaves the service. Every way a session ends (sign-out, the person
+   ending it on the account page, refresh-token reuse detection, the per-account session cap) records a session
+   revocation. Gateways refuse tokens of that `(sub, sid)` issued at or before that time; the account's other sessions
+   keep working. Whole-account revocations (disable, delete, password change) work as before.
+2. **A gateway that pins its home without a hub gets revocations too.** The account service offers
+   `GET /v1/revocations?since=<unix>` to gateways that hold a feed key; the gateway polls it.
+
+```mermaid
+sequenceDiagram
+  participant G as Gateway (GATEWAY_ID = gw-x, pinned home)
+  participant A as Account service
+  loop every GATEWAY_ACCOUNTS_FEED_POLL_SEC (30 s)
+    G->>A: GET /v1/revocations?since=t  (Bearer: gw-x feed key)
+    A-->>G: {now, aud: gw-x, revocations: [{sub, sid?, at}], more}
+    G->>G: apply; remember last good answer
+  end
+  Note over G: no good answer for MAX_STALE_SEC: refuse this home's tokens (503)
+```
+
+Inside a hub, session revocations travel in a separate hub-signed command `fed_acct_sessions`
+(`{issuer, revoked: [{sub, sid, at}]}`), so members that do not know it yet refuse only that command and keep
+taking `fed_accounts`.
+
+| Threat (STRIDE) | Control | Reference |
+|---|---|---|
+| A signed-out device's token keeps working (Elevation) | Session revocation per pairwise `sid`, carried by hub or feed | NIST AC-12, IA-11, ASVS V3.3 |
+| Linking one person's sessions across gateways (Information disclosure) | `sid` and `sub` are pairwise per gateway; the feed answers only the key's own gateway | CWE-359, NIST AC-4 |
+| A feed key is guessed or reused (Spoofing) | One 32+ character key per gateway; the service stores only SHA-256 digests in a 0600 file, compares every entry in constant time, rate limits failures (`feed_refused` audit); the key differs from the admin, hub, accounts and enroll keys | CWE-208, CWE-256, CWE-307, CWE-321, NIST SP 800-57 |
+| The home is cut off so revocations stop (Denial of service used as bypass) | Fail closed: tokens of a pinned home whose feed has had no good answer for `GATEWAY_ACCOUNTS_FEED_MAX_STALE_SEC` are refused with 503 | CWE-636, NIST SI-17 |
+| A hostile home or hub answer (Tampering) | Feed over https (loopback http for development), TLS 1.2+, no redirects, 10 s timeout, 4 MiB cap, at most 16 pages a poll; only own-audience entries with valid `u_`/`s_` ids and times within the last day; `fed_acct_sessions` exactly `{issuer, revoked}`, issuer must be an accepted home, at most 256 entries of exactly `{sub, sid, at}` | CWE-20, CWE-345, CWE-400, CWE-601, CWE-770 |
+
+**How to use it.** On the account service, for each gateway make a 32+ character key, and write its SHA-256 to an
+owner-only file:
+
+```bash
+set -euo pipefail
+key="$(openssl rand -base64 48 | tr -d '\n')"           # give this to the gateway operator over a safe channel
+printf '%s %s\n' gw-x "$(printf '%s' "$key" | sha256sum | cut -d' ' -f1)" >> /etc/p2p-accounts/feed-keys
+chmod 600 /etc/p2p-accounts/feed-keys
+# start the service with ACCOUNTS_GATEWAY_FEED_KEYS_FILE=/etc/p2p-accounts/feed-keys
+```
+
+On the gateway (`GATEWAY_ID=gw-x`, its home in `GATEWAY_ACCOUNTS_HOMES`):
+
+```dotenv
+GATEWAY_ACCOUNTS_FEED_KEY_FILE=/run/secrets/accounts_feed_key   # the key itself
+GATEWAY_ACCOUNTS_FEED_POLL_SEC=30          # 5..600
+GATEWAY_ACCOUNTS_FEED_MAX_STALE_SEC=600    # 60..86400, or 0 = never refuse for staleness
+```
+
+`GET /v1/admin/accounts/feed` (admin key) shows per home the last good sync, the last error and how many revocations
+were applied.
+
+| Symptom | Cause and fix |
+|---|---|
+| 503 `accounts_unavailable` with a valid token | The feed has had no good answer for the stale limit; see `/v1/admin/accounts/feed` `last_error` |
+| `last_error: account service answered 401` | The key's digest is missing from `ACCOUNTS_GATEWAY_FEED_KEYS_FILE`, or listed under another gateway id |
+| Start-up: `GATEWAY_ACCOUNTS_FEED_KEY needs ...` | The feed needs `GATEWAY_ACCOUNTS_ACCEPT=on`, at least one pinned home, a 32+ character key different from the other keys |
+| Account service start-up: `a feed key must differ from the admin and hub keys` | Use a new key for each gateway |
+
+Test evidence: [full gateway module, first run failed one stale test expectation](../../HistoryTest/runs/2026-12-12_133847Z_gateway_c6873cf/RUN.md),
+[pass after the fix](../../HistoryTest/runs/2026-12-12_134201Z_gateway_7497182/RUN.md),
+[race detector](../../HistoryTest/runs/2026-12-12_134438Z_gateway-race_7497182/RUN.md). Tests:
+`internal/accounts/session_revoke_test.go`, `internal/gateway/accounts_feed_test.go`.

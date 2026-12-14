@@ -108,7 +108,11 @@ export interface ServiceStats {
   bytes_up: number; bytes_down: number; gateways_seen: number; gateways: ServiceGateway[];
 }
 /** Operator statistics; a service is null when the gateway does not run it. */
-export interface ReachOpStats { since: string; relay_offer: ServiceStats | null; rendezvous: ServiceStats | null }
+export interface ReachOpStats {
+  since: string; relay_offer: ServiceStats | null; rendezvous: ServiceStats | null;
+  /** PRC-B-38: GATEWAY_REACH_MODE (auto | public | off; empty from older gateways) and the setting names it turned off. */
+  mode: string; mode_off: string[];
+}
 export const reachOpStats = (dir: string) => call<ReachOpStats>("reach_op_stats", { dir });
 /** Lift a key's block or free a slot node's place (the peer id is checked again in Rust; admin key stays there). */
 export const slotAction = (dir: string, peerId: string, action: "unblock" | "release") =>
@@ -179,6 +183,8 @@ export interface AgentStatus {
 export interface ReachLink {
   gateway: string; path: string; direct: number; relayed: number; failed: number; bytes_up: number; bytes_down: number;
   rtt_ms: number | null; since: string; last_upgrade: ReachEvent | null;
+  /** PRC-B-38: the latest direct connection went to a LAN address (dialer net=lan). */
+  lan: boolean;
 }
 export interface ReachSetup {
   gateway_relay: string; gateway_rendezvous: string[]; reach_name: string; node_relays: string[]; node_rendezvous: string[]; image: string;
@@ -250,6 +256,48 @@ export interface AuditRow {
 export interface Audit { events: AuditRow[]; replica_only: boolean }
 /** The gateway at a glance (status, nodes, 24 hours of tokens). Read-only; the admin key stays in Rust. */
 export const gatewayOverview = (dir: string) => call<Overview>("gateway_overview", { dir });
+/** One key in the tokens-saved ledger (B4). `tool_output_tokens_saved_est` is bytes / 4, an estimate. */
+export interface SavedKey { key_id: string; nexus_tokens_saved: number; tool_output_tokens_saved_est: number; tokens_saved: number }
+/** The Usage page (B4, core usage.rs): this month's tokens over every key, a year of UTC days, the week's top models
+ *  and the tokens-saved ledger. Tokens only, no prices. `cached_prompt_tokens` null = not measured yet. */
+export interface Usage {
+  month: { period: string; prompt_tokens: number; completion_tokens: number; requests: number; keys_used: number };
+  cached_prompt_tokens: number | null;
+  days: { start: number; tokens: number; requests: number }[];
+  days_replica_only: boolean;
+  saved: {
+    period: string; nexus_tokens_saved: number; nexus_tokens_original: number; tool_output_bytes_saved: number;
+    tool_output_tokens_saved_est: number; tokens_saved: number; top_keys: SavedKey[]; replica_only: boolean;
+  };
+  week_models: ModelUse[]; week_keys: { key_id: string; tokens: number }[];
+}
+/** Reads the Usage page (GET /v1/admin/usage/summary and the week's history). Read-only; the admin key stays in Rust. */
+export const gatewayUsage = (dir: string) => call<Usage>("gateway_usage", { dir });
+
+// ---- B4 agents matrix (core agents.rs): point coding-agent CLIs on this computer at a gateway. The key is written by
+// Rust to an owner-only file and never comes back to the webview; the agents read it through a command at start.
+
+/** One coding agent: whether it is on PATH (it is never run to find out), and the app's files for it. */
+export interface AgentRow {
+  id: string; label: string; dialect: string; installed: boolean; configured: boolean;
+  gateway_url: string; model: string; effort: string; launch: string; files: string[];
+}
+export interface AgentsView { rows: AgentRow[]; key_saved: boolean; bin_dir: string; efforts: string[] }
+/** `local_url` = this setup's own gateway (its CA is trusted only for that address), or null. */
+export interface AgentsPage { view: AgentsView; local_url: string | null }
+/** Reads the Coding agents page. Read-only. */
+export const agentsView = (dir: string) => call<AgentsPage>("agents_view", { dir });
+/** Writes one agent's settings or profile file and its launcher. Rust allow-lists every value. */
+export const agentsApply = (dir: string, agent: string, url: string, model: string, effort: string, context: number) =>
+  call<AgentRow>("agents_apply", { dir, agent, url, model, effort, context });
+/** Deletes only the files the app wrote for this agent. */
+export const agentsRemove = (agent: string) => call<null>("agents_remove", { agent });
+/** Saves a key for the agents to the owner-only key file (never returned). */
+export const agentsSaveKey = (key: string) => call<null>("agents_save_key", { key });
+/** Deletes the saved key. */
+export const agentsForgetKey = () => call<null>("agents_forget_key", {});
+/** Makes a key named "coding agents" on this setup's own gateway and saves it, without showing it. */
+export const agentsMakeKey = (dir: string) => call<null>("agents_make_key", { dir });
 /** A node a rebalance moved to another cluster. */
 export interface Moved { node: string; from: string; to: string }
 /** Re-evaluates every node's cluster and prunes long-dead nodes (admin action, ported from the website). */
@@ -531,6 +579,20 @@ export const accountOperatorStatus = (dir: string) => call<OperatorStatus>("acco
 export const accountOperatorBegin = (dir: string) => call<{ url: string; opened: boolean }>("account_operator_begin", { dir });
 export const accountOperatorWait = (dir: string) => call<OperatorStatus>("account_operator_wait", { dir });
 export const accountOperatorSignOut = (dir: string) => call<OperatorStatus>("account_operator_sign_out", { dir });
+
+/** Contributor screen (core/src/contributor.rs): the built-in node this setup runs. */
+export interface ContributorTarget { gateway_id: string; program_ready: boolean }
+export interface ContributorNode { peer_id: string; node: string; approved: boolean | null; quarantined: boolean; this_node: boolean }
+/** One contributor action's result. Never a token. */
+export interface ContributorOutcome {
+  ok: boolean; action: string; peer_id: string; gateway_id: string; message: string; status: number;
+  nodes: ContributorNode[]; max_nodes: number; combined: number | null; quarantined_nodes: number;
+}
+export type ContributorAction = "bind" | "status" | "unbind";
+export const accountContributorInfo = (dir: string) => call<ContributorTarget | null>("account_contributor_info", { dir });
+export const accountContributorBegin = (dir: string, home: string, action: ContributorAction) =>
+  call<{ url: string; opened: boolean }>("account_contributor_begin", { dir, home, action });
+export const accountContributorWait = (dir: string) => call<ContributorOutcome>("account_contributor_wait", { dir });
 
 /** The split model of this setup (setup.sh --split-model) and whether this app runs its helper now. */
 export interface SplitStatus {

@@ -1,0 +1,64 @@
+models: qwen2.5-1.5b-instruct-q4_k_m.gguf 6a1a2eb6...; qwen2.5-3b-instruct-q4_k_m.gguf 626b4a66... (full digests in the run before)
+runtime: nexus-engine fed9d9eef nexus-runtime serve (direct GGUF)
+{"task": 0, "drift": false, "replay": true, "hybrid": true}
+{"task": 1, "drift": false, "replay": true, "hybrid": true}
+{"task": 2, "drift": true, "replay": false, "hybrid": false}
+{"task": 3, "drift": false, "replay": true, "hybrid": true}
+{"task": 4, "drift": false, "replay": true, "hybrid": true}
+{"task": 5, "drift": true, "replay": false, "hybrid": true}
+{"task": 6, "drift": false, "replay": true, "hybrid": true}
+{"task": 7, "drift": false, "replay": true, "hybrid": true}
+{"task": 8, "drift": true, "replay": false, "hybrid": false}
+{"task": 9, "drift": false, "replay": true, "hybrid": true}
+{"task": 10, "drift": false, "replay": true, "hybrid": true}
+{"task": 11, "drift": true, "replay": false, "hybrid": false}
+{"task": 12, "drift": false, "replay": true, "hybrid": true}
+{"task": 13, "drift": false, "replay": true, "hybrid": true}
+{"task": 14, "drift": true, "replay": false, "hybrid": false}
+{"task": 15, "drift": false, "replay": true, "hybrid": true}
+{"task": 16, "drift": false, "replay": true, "hybrid": true}
+{"task": 17, "drift": true, "replay": false, "hybrid": false}
+{"task": 18, "drift": false, "replay": true, "hybrid": true}
+{"task": 19, "drift": false, "replay": true, "hybrid": true}
+{"task": 20, "drift": true, "replay": false, "hybrid": false}
+{"task": 21, "drift": false, "replay": true, "hybrid": true}
+{"task": 22, "drift": false, "replay": true, "hybrid": true}
+{"task": 23, "drift": true, "replay": false, "hybrid": false}
+condition/part          n  ok  rate   s/task  steps
+replay/all              24  16  0.667    0.00   2.92
+replay/no_drift         16  16  1.000    0.00   3.56
+replay/drift             8   0  0.000    0.00   1.62
+hybrid/all              24  17  0.708    1.27   3.88
+hybrid/no_drift         16  16  1.000    0.00   3.56
+hybrid/drift             8   1  0.125    3.82   4.50
+{"task": 0, "drift": false, "replay": true, "hybrid": true}
+{"task": 1, "drift": false, "replay": true, "hybrid": true}
+{"task": 2, "drift": true, "replay": false, "hybrid": true}
+{"task": 3, "drift": false, "replay": true, "hybrid": true}
+{"task": 4, "drift": false, "replay": true, "hybrid": true}
+{"task": 5, "drift": true, "replay": false, "hybrid": true}
+{"task": 6, "drift": false, "replay": true, "hybrid": true}
+{"task": 7, "drift": false, "replay": true, "hybrid": true}
+{"task": 8, "drift": true, "replay": false, "hybrid": false}
+{"task": 9, "drift": false, "replay": true, "hybrid": true}
+{"task": 10, "drift": false, "replay": true, "hybrid": true}
+{"task": 11, "drift": true, "replay": false, "hybrid": true}
+{"task": 12, "drift": false, "replay": true, "hybrid": true}
+{"task": 13, "drift": false, "replay": true, "hybrid": true}
+{"task": 14, "drift": true, "replay": false, "hybrid": true}
+{"task": 15, "drift": false, "replay": true, "hybrid": true}
+{"task": 16, "drift": false, "replay": true, "hybrid": true}
+{"task": 17, "drift": true, "replay": false, "hybrid": false}
+{"task": 18, "drift": false, "replay": true, "hybrid": true}
+{"task": 19, "drift": false, "replay": true, "hybrid": true}
+{"task": 20, "drift": true, "replay": false, "hybrid": false}
+{"task": 21, "drift": false, "replay": true, "hybrid": true}
+{"task": 22, "drift": false, "replay": true, "hybrid": true}
+{"task": 23, "drift": true, "replay": false, "hybrid": true}
+condition/part          n  ok  rate   s/task  steps
+replay/all              24  16  0.667    0.00   2.92
+replay/no_drift         16  16  1.000    0.00   3.56
+replay/drift             8   0  0.000    0.00   1.62
+hybrid/all              24  21  0.875    1.76   3.71
+hybrid/no_drift         16  16  1.000    0.00   3.56
+hybrid/drift             8   5  0.625    5.28   4.00

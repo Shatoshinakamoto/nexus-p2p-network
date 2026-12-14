@@ -991,6 +991,15 @@ func (g *Gateway) runs(w http.ResponseWriter, r *http.Request, ip string) *apiEr
 				g.storeRunArtifact(out, art, zip, ArtifactInfo{Owner: key.ID, JobID: jobID, PeerID: peerID,
 					Filename: jobID + ".zip", TTL: time.Duration(g.Cfg.ExportTTLSec * float64(time.Second))})
 			}
+			if len(zip) > 0 {
+				// Slice D (docs/features/job-artifacts.md): every collected file is also its own artifact of
+				// this job, owned by the caller's key; the run answer carries id, sha256, bytes, download_url.
+				if res, err := g.registerJobOutputs(key.ID, jobID, "", peerID, "", runOutputsFromZip(zip)); err != nil {
+					log.Printf("run: job %s outputs not registered", jobID)
+				} else if len(res.Artifacts)+len(res.Skipped) > 0 {
+					out["outputs"] = res.Map()
+				}
+			}
 			// AU-2/AU-3: who ran what where, and the outcome. No argv, env, files or output.
 			log.Printf("run: job %s key %s peer %s status %v in %d ms", jobID, key.ID, name, ev["status"], time.Since(started).Milliseconds())
 			return ok(w, out)
@@ -1311,6 +1320,26 @@ func validRunConfig(c *Config) error {
 		}
 		if c.OfflineLabPerKeyDay < 1 || c.OfflineLabPerKeyDay > 1000 {
 			return errors.New("GATEWAY_OFFLINE_LAB_PER_KEY_DAY must be 1-1000")
+		}
+	}
+	// SECURITY: tool ids or "all" alone; anything else stops start-up (CWE-20, fail closed).
+	if len(c.OfflineLabApprovable) > 64 {
+		return errors.New("GATEWAY_OFFLINE_LAB_APPROVABLE lists at most 64 tools")
+	}
+	for _, id := range c.OfflineLabApprovable {
+		if (id == "all" && len(c.OfflineLabApprovable) != 1) || (id != "all" && !labToolIDRe.MatchString(id)) {
+			return errors.New(`GATEWAY_OFFLINE_LAB_APPROVABLE must be "all" or a list of lab tool ids`)
+		}
+	}
+	// SECURITY: at most maxLabApprovals plain tool ids with no repeats, so the signed list fits the runner's own
+	// cap (CWE-20, CWE-770); anything else stops start-up (fail closed).
+	if len(c.OfflineLabRequireApproval) > maxLabApprovals {
+		return fmt.Errorf("GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL lists at most %d tools", maxLabApprovals)
+	}
+	for i, id := range c.OfflineLabRequireApproval {
+		// "all" is refused on purpose: it would need an approval for every tool, more than one request can give.
+		if id == "all" || !labToolIDRe.MatchString(id) || (i > 0 && c.OfflineLabRequireApproval[i-1] == id) {
+			return errors.New("GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL must be a list of lab tool ids, each once")
 		}
 	}
 	return nil

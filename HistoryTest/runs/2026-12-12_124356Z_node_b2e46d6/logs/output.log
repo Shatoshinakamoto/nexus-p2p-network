@@ -1,0 +1,35 @@
+=== RUN   TestPunchTCPPathWhenUDPBlocked
+--- PASS: TestPunchTCPPathWhenUDPBlocked (0.27s)
+=== RUN   TestPunchTCPPathWhenUDPBlocked
+--- PASS: TestPunchTCPPathWhenUDPBlocked (0.26s)
+=== RUN   TestPunchTCPPathWhenUDPBlocked
+--- PASS: TestPunchTCPPathWhenUDPBlocked (0.26s)
+=== RUN   TestPunchTCPPathWhenUDPBlocked
+--- PASS: TestPunchTCPPathWhenUDPBlocked (0.26s)
+=== RUN   TestPunchTCPPathWhenUDPBlocked
+--- PASS: TestPunchTCPPathWhenUDPBlocked (0.26s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	1.430s
+=== RUN   TestRunWritesReport
+p2plab: 6 findings over 3 files; report in C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport87924213\002
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport87924213\001: The process cannot access the file because it is being used by another process.
+--- FAIL: TestRunWritesReport (1.98s)
+=== RUN   TestRunWritesReport
+p2plab: 6 findings over 3 files; report in C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport2275031815\002
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport2275031815\001: The process cannot access the file because it is being used by another process.
+--- FAIL: TestRunWritesReport (1.71s)
+=== RUN   TestRunWritesReport
+p2plab: 6 findings over 3 files; report in C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport2565652578\002
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport2565652578\001: The process cannot access the file because it is being used by another process.
+--- FAIL: TestRunWritesReport (1.72s)
+=== RUN   TestRunWritesReport
+p2plab: 6 findings over 3 files; report in C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport1029654447\002
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport1029654447\001: The process cannot access the file because it is being used by another process.
+--- FAIL: TestRunWritesReport (1.38s)
+=== RUN   TestRunWritesReport
+p2plab: 6 findings over 3 files; report in C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport2619816186\002
+    testing.go:1619: TempDir RemoveAll cleanup: unlinkat C:\Users\[REDACTED:username]\AppData\Local\Temp\TestRunWritesReport2619816186\001: The process cannot access the file because it is being used by another process.
+--- FAIL: TestRunWritesReport (1.70s)
+FAIL
+FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	9.196s
+FAIL

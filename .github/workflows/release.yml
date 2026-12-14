@@ -1,0 +1,148 @@
+# release.yml: multi-arch (linux/amd64 + linux/arm64) release images with SLSA provenance (PRC-E-19).
+#
+# Purpose: on a version tag, build the four release images named in docs/features/release-process.md section 4.5b
+# (gateway, node-go, egress, web), push them to GHCR as multi-arch manifests, attach BuildKit's SBOM and max-detail
+# provenance, then have the SLSA container generator sign a SLSA Build L3 provenance for each pushed digest.
+# This file only DEFINES the pipeline. It has NOT been run (Actions minutes and the live GHCR publish are PRC-A-25
+# and PRC-E-18). The offline path (scripts/release.py, cosign-signed SHA256SUMS) stays the primary, tested release.
+#
+# Trust boundaries: the tag (a maintainer pushes it), the repository source at that tag, GITHUB_TOKEN (short-lived,
+# scoped per job below), the registry. No long-lived secret is used or stored.
+# Controls: SLSA build provenance (SLSA v1.0 L3 via the generator), NIST SP 800-218 PS.2 / PS.3, NIST SA-10, SI-7,
+# CM-2; every third-party action pinned by commit SHA (CWE-1357, SLSA); least-privilege `permissions` per job
+# (NIST AC-6); persist-credentials false; timeouts (NIST SC-5, CWE-400).
+#
+# SECURITY-WARNING: the SLSA generator is referenced by TAG (@v2.1.0), not by SHA. That is required by the generator:
+# its builder identity is verified from the tag ref, and a SHA ref makes `slsa-verifier` refuse the provenance. The tag
+# is a signed release of an OpenSSF project; re-check it at each upgrade. Every other action is pinned by SHA.
+# SHAs below were read from `git ls-remote --tags` on 2026-12-12 (annotated tags would need the peeled ^{} line;
+# these tags are lightweight so the listed SHA is the commit).
+name: Release
+
+on:
+  push:
+    # SECURITY: only version tags publish. No workflow_dispatch, so a publish needs a pushed tag.
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+# SECURITY: nothing by default; each job asks for exactly what it needs (NIST AC-6).
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false # never cancel a half-published release
+
+jobs:
+  build:
+    name: Build and push ${{ matrix.image }} (amd64 + arm64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90 # QEMU arm64 builds are slow; still bounded (CWE-400)
+    permissions:
+      contents: read
+      packages: write # push to GHCR with GITHUB_TOKEN
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Same name -> (context, Dockerfile) table as IMAGES in scripts/release.py.
+          - { image: gateway, context: ".", dockerfile: deploy/Dockerfile.gateway.go }
+          - { image: node-go, context: ".", dockerfile: deploy/Dockerfile.node.go }
+          - { image: egress, context: ".", dockerfile: deploy/Dockerfile.egress }
+          - { image: web, context: P2P-AI-Web/TypeScript, dockerfile: P2P-AI-Web/TypeScript/Dockerfile }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # SECURITY: the build needs no git credentials
+      - name: Compute lower-case image name
+        id: names
+        env:
+          OWNER: ${{ github.repository_owner }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          set -euo pipefail
+          # GHCR names must be lower case. Same scheme as scripts/release.py: <prefix>-<name>.
+          echo "ref=ghcr.io/${OWNER,,}/p2p-ai-${IMAGE}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0 (arm64 emulation)
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }} # SECURITY: short-lived token, not a stored secret
+      - name: Build and push multi-arch image
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.names.outputs.ref }}:${{ github.ref_name }}
+          provenance: mode=max # BuildKit SLSA provenance attached to every platform manifest
+          sbom: true # BuildKit SPDX SBOM per platform
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ github.ref_name }}
+            org.opencontainers.image.licenses=Apache-2.0
+      - name: Save digest for the provenance job
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+          IMAGE: ${{ matrix.image }}
+          REF: ${{ steps.names.outputs.ref }}
+        run: |
+          set -euo pipefail
+          # SECURITY: the digest must look like sha256:<64 hex> before it is passed on (CWE-20).
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "bad digest" >&2; exit 1; }
+          mkdir -p out
+          printf '{"image":"%s","name":"%s","digest":"%s"}\n' "$REF" "$IMAGE" "$DIGEST" > "out/${IMAGE}.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (same pin as ci-cd.yml)
+        with:
+          name: digest-${{ matrix.image }}
+          path: out/${{ matrix.image }}.json
+          if-no-files-found: error
+          retention-days: 7
+
+  digests:
+    name: Collect digests
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.collect.outputs.matrix }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: digest-*
+          path: digests
+          merge-multiple: true
+      - id: collect
+        run: |
+          set -euo pipefail
+          # One JSON object per image -> a JSON array for the provenance job's matrix.
+          echo "matrix=$(jq -cs '.' digests/*.json)" >> "$GITHUB_OUTPUT"
+
+  provenance:
+    name: SLSA provenance ${{ matrix.name }}
+    needs: digests
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.digests.outputs.matrix) }}
+    permissions:
+      actions: read # the generator reads the workflow run
+      id-token: write # OIDC token for keyless signing (Sigstore)
+      packages: write # attach the provenance to the image in GHCR
+    # SECURITY-WARNING: referenced by tag on purpose (see the header); this is the one non-SHA action.
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@v2.1.0
+    with:
+      image: ${{ matrix.image }}
+      digest: ${{ matrix.digest }}
+      registry-username: ${{ github.actor }}
+    secrets:
+      registry-password: ${{ secrets.GITHUB_TOKEN }}
+
+# Verify a published image (consumer side), after the first real run:
+#   slsa-verifier verify-image <image>@<digest> --source-uri github.com/<owner>/<repo> --source-tag <tag>
+# TODO(security): the first run is PRC-E-18 / PRC-A-25; until then this pipeline is unproven.

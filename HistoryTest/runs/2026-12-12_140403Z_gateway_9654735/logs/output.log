@@ -1,0 +1,6 @@
+=== RUN   TestDecodeResultZstd
+--- PASS: TestDecodeResultZstd (0.03s)
+=== RUN   TestPeerAcceptsZstd
+--- PASS: TestPeerAcceptsZstd (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.088s

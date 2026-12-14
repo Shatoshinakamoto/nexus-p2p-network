@@ -1,0 +1,11 @@
+id: 2026-12-13_080904Z_labartex_e1bf9ff
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 0.1
+commit: e1bf9ff8c7c063663b08d67e0fceb7b0d07ed3db
+machine: cloud

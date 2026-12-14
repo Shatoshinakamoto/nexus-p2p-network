@@ -336,6 +336,12 @@ type MockGateway struct {
 	// Handle, when set, answers authenticated paths the mock does not know (foreman_test.go: model_call, reports);
 	// status 0 means "not handled". Called with g.mu held.
 	Handle func(path string, body map[string]any) (int, any)
+	// PRC-B-01a (event_seq_test.go): Features go in the auth answer; FailTokens answers the next N non-terminal
+	// events with FailStatus after receiving them (a lost answer); Seqs logs each event's "seq" per job (nil when
+	// none), copies included.
+	Features   []string
+	FailTokens int
+	Seqs       map[string][]any
 }
 
 func NewMockGateway() *MockGateway {
@@ -368,6 +374,10 @@ func NewMockGateway() *MockGateway {
 			t := make([]byte, 16)
 			_, _ = rand.Read(t)
 			g.token = hex.EncodeToString(t)
+			if len(g.Features) > 0 {
+				writeJSON(w, map[string]any{"session_token": g.token, "features": g.Features})
+				return
+			}
 			writeJSON(w, map[string]any{"session_token": g.token})
 			return
 		}
@@ -406,6 +416,15 @@ func NewMockGateway() *MockGateway {
 		case "/v1/node/events":
 			id := b["job_id"].(string)
 			ev := b["event"].(map[string]any)
+			if g.Seqs == nil {
+				g.Seqs = map[string][]any{}
+			}
+			g.Seqs[id] = append(g.Seqs[id], b["seq"])
+			if !isTerminal(ev) && g.FailTokens > 0 {
+				g.FailTokens--
+				w.WriteHeader(g.FailStatus)
+				return
+			}
 			if isTerminal(ev) {
 				g.TerminalAttempts[id]++
 				if g.FailTerminal > 0 {

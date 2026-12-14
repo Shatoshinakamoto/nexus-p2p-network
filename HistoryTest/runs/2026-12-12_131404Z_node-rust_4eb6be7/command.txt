@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Nodes/Rust && cargo test 2>&1 | grep -E "^test result|FAILED|panicked"

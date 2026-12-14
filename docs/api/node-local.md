@@ -31,7 +31,7 @@ Every node (Python, Go, Rust, TypeScript, C++) can serve a small read-only statu
 |---|---|---|---|
 | `GET` | `/healthz` | none (loopback only) | `{"ok": true}` |
 | `POST` | `/v1/lab/chat` | none (Unix socket only, offline-lab runner via the shared socket) | Offline-lab model broker (ADR-063): the no-network lab runner asks the node's local model to triage findings. Chat only — body allow-list `{messages, max_tokens?}`, roles `system`/`user`/`assistant`, no tools/URLs/file refs; rate-limited, one at a time. [offline-security-lab.md](../features/offline-security-lab.md) |
-| `GET` | `/status` | none (loopback only) | `peer_id`, `mode`, `registered`, `version`, loaded models, hardware (`cpu_cores`, `ram_gb`, `gpus`), counters, active jobs |
+| `GET` | `/status` | none (loopback only) | `peer_id`, `mode`, `registered`, `version`, loaded models, hardware (`cpu_cores`, `ram_gb`, `gpus`), counters, active jobs, `readings` (`cpu_util_pct`, `gpu_util_pct`, `ram_util_pct`, `temp_c`, null when unknown, and the four `max_*` limits; Go node, G3) |
 | `GET` | `/activity?limit=N` | none (loopback only) | All five nodes (Go 2026-11-17; Python, TypeScript, Rust and C++ 2026-11-21): the last commands from the gateway, newest first, metadata only (type, workspace tool and path, model name, outcome, error code, ms). N is 1 to 500, default 100. Older node builds answer 404. Writes answer 405. NODE-SPEC 9.1 |
 | `GET` | `/changes` | none (loopback only) | Go (2026-11-17) and Python (2026-11-21) nodes, the two that hold project copies: the copies with a file history, `[{workspace, last_time, bytes}]`, most recently changed first. The other nodes answer 404. NODE-SPEC 9.2 |
 | `GET` | `/changes?workspace=<prj id>&limit=N` | none (loopback only) | That copy's changes, newest first: kind (`created`, `changed`, `deleted`, `moved`, `mkdir`, `restored`, `synced`), path, sizes, lines added and removed, tool, time. Metadata only, never contents. N is 1 to 1000, default 200; an id that is not a copy id answers 400. Writes answer 405. NODE-SPEC 9.2 |
@@ -201,6 +201,17 @@ A deterministic Ollama stand-in for Compose tests: no model download, no GPU. Ne
 | `GET` | `/api/tags` · `/api/ps` · `/api/version` | Fixed answers for the installed test models |
 | `POST` | `/api/chat` · `/api/generate` | Answer "hi there"; a prompt with `[mock-slow-stream]` streams slowly for cancellation tests |
 | `GET` | `/mock/stats` | Counters the smoke tests read (slow streams, generations per model) |
+
+## Gateway routes that node tools call
+
+Two node-side tools call gateway routes on their own. They serve nothing: each is a client of the gateway, listed here
+so every route literal in the node source is accounted for. The routes themselves are documented on
+[gateway.md](gateway.md).
+
+| Tool | Calls | Why | Secrets |
+|---|---|---|---|
+| `p2pnode --contributor` (`P2P-AI-Nodes/Go/internal/node/contributor_bind.go`) | `POST /v1/contributor/challenge`, `POST /v1/contributor/nodes`, `GET /v1/contributor/score`, `DELETE /v1/contributor/nodes/{peer_id}` | Bind or unbind this node's existing key to a contributor account and print the combined score ([contributor-accounts.md](../features/contributor-accounts.md) section 4.1). Signs the challenge with the node's own identity key, which never leaves the machine | The 5-minute account token with scope `contribute`; never printed |
+| `p2phands serve` and `p2phands request` (`P2P-AI-Nodes/Go/cmd/p2phands/main.go`; the provider side goes through the `P2P-AI-Nodes/Go/embodiedhands` package) | Provider: `POST /v1/embodied/hands`, `DELETE /v1/embodied/hands/{hp}`, `GET /v1/embodied/hands/{hp}/tasks`, `POST /v1/embodied/hands/{hp}/tasks/{ht}`, `GET /v1/embodied/hands/tasks/{ht}`, and when enabled `GET /v1/embodied/hands/{hp}/witness`, `POST /v1/embodied/hands/{hp}/witness/{ht}`, `POST /v1/embodied/body/signals`, `POST /v1/embodied/hands/{hp}/signals`. Requester: `POST /v1/embodied/hands/{hp}/tasks`, `GET /v1/embodied/hands/tasks/{ht}`, `POST /v1/embodied/hands/tasks/{ht}/heartbeat` | Provider and requester sides of remote hands ([p2phands.md](../commands/p2phands.md), [embodied-hands.md](../features/embodied-hands.md)) | Gateway key from `P2P_HANDS_KEY_FILE` (mode 0600); https only unless `--allow-http` (**INSECURE — DEV ONLY**) |
 
 ## Test evidence
 

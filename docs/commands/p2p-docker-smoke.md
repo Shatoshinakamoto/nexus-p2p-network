@@ -47,7 +47,9 @@ From the repository root:
 | `--latency-baseline` | integer N | `0` (off) | 0-200 | After the smoke checks and the web smoke, send N streamed and N non-streamed fixed requests and record the gateway's latency histograms ([latency-baseline.md](latency-baseline.md)). Turns on the run's `/metrics` with a new random token that reaches only the gateway and the baseline script, through the environment, and is redacted from reports and logs. A value outside 0-200 exits 2 before Docker runs. |
 | `--no-build` | flag | off | | Use the `p2p-ai/*` images already on this host (built from the same Dockerfiles) instead of building them; Compose is told `--pull never`, so a missing image stops the run instead of being fetched. |
 | `--no-pull` | flag | off | | Do not download the model: copy it from a local Ollama models folder into this run's provider Ollama volume ([No-download model](#no-download-model---no-pull)). Saves the download on every run. |
-| `--models-dir` | folder | `OLLAMA_MODELS`, else `~/.ollama/models` | an existing folder | With `--no-pull`: the Ollama models folder (with `manifests/` and `blobs/`) to copy the model from. Mounted read-only. Without `--no-pull` it exits 2. |
+| `--models-dir` | folder | `OLLAMA_MODELS`, else `~/.ollama/models` | an existing folder | With `--no-pull`: the Ollama models folder (with `manifests-v2/` or `manifests/`, and `blobs/`) to copy the model from. Mounted read-only. Without `--no-pull` it exits 2. |
+| `--backend` | string | `cpu` | `cpu`, `gpu` | `gpu` is opt-in: reserves GPU device(s) for the provider Ollama through a generated Compose override and bounds the jobs; prints a warning that the GPU may also draw the display ([features/docker-gpu-backend.md](../features/docker-gpu-backend.md)). |
+| `--gpu-count` | integer | `1` | 1-8, only with `--backend gpu` | Number of GPU devices to reserve. With `--backend cpu` any value but 1 exits 2. |
 | `--e2e-check` | flag | off | | After the API smoke and before the web smoke, run `scripts/e2e_check.py` through the ingress (18 checks: keys, OpenAI and Ollama APIs, streams, a client tool call, caps, rate limit). The admin key reaches it through `E2E_ADMIN_KEY` only. |
 | `--browser` | flag | off | | After the API smoke and before the web smoke (which revokes the web's temporary gateway key at its end), run the web app's Compose Playwright test `P2P-AI-Web/TypeScript/tests/compose` in a real Chromium against the ingress. Needs Node.js and `npm ci` in `P2P-AI-Web/TypeScript` (exit 2 otherwise). |
 | `--chromium` | file | none | an existing file | With `--browser`: a Chromium binary for Playwright (`PW_CHROMIUM_PATH`), for machines whose browser revision differs from the project's Playwright. Give it a browser you trust. |
@@ -56,7 +58,7 @@ From the repository root:
 | `--logs` | directory path | none | a directory, not a symbolic link | Save every container log of the run to `DIR/<project>.log` before cleanup, secrets redacted, owner-only. See [p2p-test-report.md](p2p-test-report.md). |
 
 Exit code: 0 when every stage passes; otherwise the exit code of the first failing step (2 for a bad option,
-or for a passing run whose `--report` could not be written).
+or for a passing run whose `--report` could not be written); 3 before any build when rootless Podman lacks the `memory`, `pids` or `cpu` cgroup controllers, for example Podman's WSL machine on Windows: use Docker Desktop there, see [container-engines](../features/container-engines.md)). Every `docker-*` command and `stack-up` make this check.
 
 The runner creates a random Compose project, unique networks/volumes, and fresh per-run gateway credentials
 in a temporary secret file. It asks Docker to allocate ephemeral loopback-only ingress ports and discovers
@@ -138,9 +140,15 @@ those attributes).
 ### No-download model (`--no-pull`)
 
 Instead of `p2p-model-init` (which downloads the model through `model_egress`), the runner reads the model's
-manifest in the local models folder (`manifests/<registry>/<namespace>/<model>/<tag>`), lists the blobs it
+manifest in the local models folder, lists the blobs it
 names, and copies only those into the run's `p2p_ollama_data` volume. Then it loads the model once, as
 model-init does after a pull.
+
+The manifest is looked up in both Ollama layouts, newest first: `manifests-v2/ollama.com/<namespace>/<model>/<tag>`
+(Ollama 0.40 and newer, seen on Windows with 0.40.22 on 2026-12-12) and `manifests/registry.ollama.ai/<namespace>/<model>/<tag>`.
+A name with its own registry host is looked up under that host only. Whatever layout it was found in, the copy is
+written in the `manifests/registry.ollama.ai/...` layout, which the stack's Ollama reads. A missing model's error lists
+every path that was tried.
 
 * The copy runs in a throw-away container of the image `p2p-ollama` already runs (no pull), with
   `--network none --cap-drop ALL --security-opt no-new-privileges:true --read-only`, the models folder

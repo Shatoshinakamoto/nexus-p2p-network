@@ -122,9 +122,14 @@ def main():
 
     s, k2, _ = call(g, "POST", "/v1/admin/keys", ak, {"name": "e2e-capped", "monthly_token_cap": 5})
     ck = k2.get("key") or k2.get("secret") or k2.get("api_key") or ""
-    call(g, "POST", "/v1/chat/completions", ck, {"model": m, "messages": [{"role": "user", "content": "Say a long sentence about the sea."}]})
+    # The cap may refuse the FIRST request (the pre-check estimate alone is
+    # over 5 tokens) or the SECOND one (the first answer's measured tokens
+    # used the budget up). Either is correct enforcement, so the check
+    # passes when either answer is 429 (PC finding 2026-12-12, run
+    # 182647Z_gateway_72e270e: first 429, second 200 was read as a fail).
+    s1, j1, _ = call(g, "POST", "/v1/chat/completions", ck, {"model": m, "messages": [{"role": "user", "content": "Say a long sentence about the sea."}]})
     s, j, h = call(g, "POST", "/v1/chat/completions", ck, {"model": m, "messages": [{"role": "user", "content": "again"}]})
-    check("monthly token cap enforced -> 429", s == 429, (s, j))
+    check("monthly token cap enforced -> 429", s1 == 429 or s == 429, ((s1, j1), (s, j)))
 
     s, k3, _ = call(g, "POST", "/v1/admin/keys", ak, {"name": "e2e-rate", "rps": 1})
     rk = k3.get("key") or k3.get("secret") or k3.get("api_key") or ""

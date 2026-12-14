@@ -122,6 +122,15 @@ A workspace path must be safe to create on Linux, macOS and Windows:
 - no two paths in one manifest may collide on a case-insensitive file system (`Readme.md` and `README.md`, `s.txt`
   and `ſ.txt`), and no path may be both a file and a directory (`docs` and `docs/a.md`).
 
+### Workspace version history
+
+`GET /v1/projects/{id}/workspace/versions[?limit=N]` (viewer; N 1 to 500, default 50) lists versions newest first:
+`version`, `at`, `key_id`, `source` (`editor`, `restore`, `draft_main`, `node_sync`), `added`, `changed`, `deleted`.
+`.../versions/{n}` adds `paths` (`path`, `op`; at most 200, `paths_truncated` when more). The gateway keeps the last 500
+versions per project (`versions.go`, G5, PRC-B-36b); versions made before this feature are not listed (404). No file
+content, file ids or hashes are returned. A version-to-version diff is not built: use the paths of each step, or
+snapshots and checkpoint patches for content. Tests: `versions_test.go`.
+
 ### Snapshots and restore
 
 - A snapshot records the current manifest and version. At most 50 per project; delete old ones to make room.

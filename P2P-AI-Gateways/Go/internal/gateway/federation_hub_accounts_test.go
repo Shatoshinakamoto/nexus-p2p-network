@@ -356,10 +356,10 @@ func TestMemberFedAccountsHostile(t *testing.T) {
 	if hs := fe.gw.accountHomes(); len(hs) != 1 || hs[0].issuer != "https://accounts.example" {
 		t.Fatalf("home: %v", hs)
 	}
-	if !fe.gw.accountRevoked("https://accounts.example", "u_"+strings.Repeat("a", 26), time.Now().Unix()-5) {
+	if !fe.gw.accountRevoked("https://accounts.example", "u_"+strings.Repeat("a", 26), "", time.Now().Unix()-5) {
 		t.Fatal("revocation not applied")
 	}
-	if fe.gw.accountRevoked("https://accounts.example", "u_"+strings.Repeat("a", 26), time.Now().Unix()+5) {
+	if fe.gw.accountRevoked("https://accounts.example", "u_"+strings.Repeat("a", 26), "", time.Now().Unix()+5) {
 		t.Fatal("a token issued after the revocation is refused")
 	}
 }

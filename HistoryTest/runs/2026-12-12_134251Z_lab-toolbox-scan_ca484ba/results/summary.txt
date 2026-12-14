@@ -1,0 +1,11 @@
+id: 2026-12-12_134251Z_lab-toolbox-scan_ca484ba
+verdict: partial
+verdict_reason: The command ended with exit code 1.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 1
+duration_s: 9.2
+commit: ca484ba93f8c28b0456f7cb4b09e0e5b117f3eb3
+machine: cloud

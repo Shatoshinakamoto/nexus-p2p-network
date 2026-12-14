@@ -1,0 +1,20 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/20 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 20/20 completed, now fuzzing with 4 workers
+fuzz: elapsed: 3s, execs: 337 (112/sec), new interesting: 1 (total: 21)
+fuzz: elapsed: 6s, execs: 337 (0/sec), new interesting: 1 (total: 21)
+fuzz: elapsed: 9s, execs: 4649 (1438/sec), new interesting: 3 (total: 23)
+fuzz: elapsed: 12s, execs: 4649 (0/sec), new interesting: 3 (total: 23)
+fuzz: elapsed: 15s, execs: 23245 (6187/sec), new interesting: 10 (total: 30)
+fuzz: elapsed: 18s, execs: 25438 (733/sec), new interesting: 11 (total: 31)
+fuzz: elapsed: 21s, execs: 25438 (0/sec), new interesting: 11 (total: 31)
+fuzz: elapsed: 24s, execs: 29091 (1217/sec), new interesting: 12 (total: 32)
+fuzz: elapsed: 27s, execs: 29091 (0/sec), new interesting: 12 (total: 32)
+fuzz: elapsed: 30s, execs: 47608 (6172/sec), new interesting: 15 (total: 35)
+fuzz: elapsed: 33s, execs: 50348 (914/sec), new interesting: 16 (total: 36)
+fuzz: elapsed: 36s, execs: 54054 (1235/sec), new interesting: 19 (total: 39)
+fuzz: elapsed: 39s, execs: 64559 (3502/sec), new interesting: 23 (total: 43)
+fuzz: elapsed: 42s, execs: 67245 (895/sec), new interesting: 25 (total: 45)
+fuzz: elapsed: 45s, execs: 70513 (1089/sec), new interesting: 26 (total: 46)
+fuzz: elapsed: 46s, execs: 70513 (0/sec), new interesting: 26 (total: 46)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	46.076s

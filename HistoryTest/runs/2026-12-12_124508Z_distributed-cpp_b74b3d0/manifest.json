@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "be680d9676b46ce1319e009c72e1544de74e59dab07266f2de944b5e01076c97",
+   "size": 1521
+  },
+  "artifacts/cmake-shims.tgz": {
+   "sha256": "0b3cc12b05553b30864acec0ac8a5f3e09f0d61ccd22dfd207cb8e0fa74e9761",
+   "size": 449
+  },
+  "command.txt": {
+   "sha256": "3bb4d5dd15c01d35024559d3017f052ef482a0d5f09f3123f419b3ec21ba66d9",
+   "size": 350
+  },
+  "environment.md": {
+   "sha256": "46b96b5cfc0dfc0fbbcd684d5a59046c9bb4e990da1286a4cb793e95f70156fd",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "13c49ad7d71b1da2791b972b1bce2202689c954301650ab7161219aee2bef2a8",
+   "size": 1540
+  },
+  "results/summary.txt": {
+   "sha256": "82f51848ff639c28549dfe7661598594bdeab039b47b30564de85d63420d62de",
+   "size": 296
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ac8f994804182b4db3a8f100b2074f6a071339a75afb349f808a2a9008c3398a",
+  "run_id": "2026-12-12_124145Z_scripts_b74b3d0"
+ },
+ "run": {
+  "area": "distributed-cpp",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b74b3d07b0fc523172d762405f03bb00857b7598",
+  "count_unit": "",
+  "date_utc": "2026-12-12T12:45:08Z",
+  "dirty": false,
+  "duration_s": 82.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_124508Z_distributed-cpp_b74b3d0",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude-thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "C++ runtime ctest (rerun with lz4/sodium CMake config shims for Debian packages)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,11 @@
+id: 2026-12-12_185550Z_embodied-hands-smoke_dbce501
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 12
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 25.0
+commit: dbce501
+machine: cloud

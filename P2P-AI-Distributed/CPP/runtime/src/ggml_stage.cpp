@@ -3,6 +3,7 @@
 // StageCompute view of one slot; every graph run takes Impl::mu, because the one ggml scheduler (and its compute
 // buffers) is shared by all slots and is not thread-safe (CWE-362).
 #include "p2pgpu/ggml_stage.hpp"
+#include "p2pgpu/verified_model.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -325,9 +326,12 @@ Result<uint32_t> ggml_stage_layer_count(const std::filesystem::path& model, cons
   ic.expected_sha256 = sha;
   ic.max_model_bytes = max_model_bytes;  // same bounded cap as load(); the caller chooses it
   std::string arch;
-  if (auto s = validate_gguf_for_inference(model, ic, &arch); !s.ok()) return s.error();
+  // SECURITY: one open file for the digest check and the metadata parse (CWE-367, PRC-D-06).
+  auto vmr = VerifiedModelFile::open(model, std::string(), max_model_bytes);
+  if (!vmr.ok()) return vmr.error();
+  if (auto s = validate_gguf_for_inference(vmr.value(), ic, &arch); !s.ok()) return s.error();
   GgufHandle h;
-  if (auto s = open_gguf(model, h); !s.ok()) return s.error();
+  if (auto s = open_gguf(vmr.value().stable_path(), h); !s.ok()) return s.error();
   auto m = read_meta(h.g);
   if (!m.ok()) return m.error();
   return m.value().n_layer;
@@ -341,9 +345,15 @@ Result<std::unique_ptr<GgmlStageExecutor>> GgmlStageExecutor::load(const GgmlSta
   ic.expected_sha256 = cfg.expected_sha256;
   ic.max_model_bytes = cfg.max_model_bytes;
   std::string arch;
-  if (auto s = validate_gguf_for_inference(cfg.model, ic, &arch); !s.ok()) return s.error();
+  // SECURITY: the model is opened ONCE. The digest, the structural check, ggml's metadata parse and every tensor
+  // read below use this one open file (stable_path / read_at), so the file cannot be swapped between the hash
+  // and the load (CWE-367, PRC-D-06).
+  auto vmr = VerifiedModelFile::open(cfg.model, std::string(), cfg.max_model_bytes);
+  if (!vmr.ok()) return vmr.error();
+  const VerifiedModelFile& vm = vmr.value();
+  if (auto s = validate_gguf_for_inference(vm, ic, &arch); !s.ok()) return s.error();
   GgufHandle h;
-  if (auto s = open_gguf(cfg.model, h); !s.ok()) return s.error();
+  if (auto s = open_gguf(vm.stable_path(), h); !s.ok()) return s.error();
   auto meta = read_meta(h.g);
   if (!meta.ok()) return meta.error();
   const Meta m = meta.value();
@@ -491,10 +501,7 @@ Result<std::unique_ptr<GgmlStageExecutor>> GgmlStageExecutor::load(const GgmlSta
       I.host_wbytes += ggml_nbytes(t);
   }
 
-  std::ifstream f(cfg.model, std::ios::binary);
-  if (!f) return Err(ErrorCode::InvalidArgument, "open model");
-  f.seekg(0, std::ios::end);
-  const uint64_t fsize = static_cast<uint64_t>(f.tellg());
+  const uint64_t fsize = vm.size();  // size of the verified file, not of whatever the path names now
   const uint64_t data_off = gguf_get_data_offset(h.g);
   std::vector<uint8_t> tmp;
   for (auto& w : wants) {
@@ -504,12 +511,13 @@ Result<std::unique_ptr<GgmlStageExecutor>> GgmlStageExecutor::load(const GgmlSta
     // SECURITY: tensor data must lie inside the file (CWE-125); bounded by max_model_bytes via pre-validation.
     if (off > fsize || n > fsize - off) return Err(ErrorCode::Truncated, "tensor data out of file range");
     tmp.resize(static_cast<size_t>(n));
-    f.seekg(static_cast<std::streamoff>(off));
-    f.read(reinterpret_cast<char*>(tmp.data()), static_cast<std::streamsize>(n));
-    if (!f) return Err(ErrorCode::Truncated, "tensor read");
+    // SECURITY: read from the verified descriptor (no second open by path, CWE-367).
+    if (auto rs = vm.read_at(off, tmp.data(), tmp.size()); !rs.ok()) return Err(ErrorCode::Truncated, "tensor read");
     ggml_backend_tensor_set(*w.slot, tmp.data(), 0, tmp.size());
     I.wbytes += n;
   }
+  // SECURITY: an in-place rewrite of the verified inode while tensors were read is refused (CWE-367, best effort).
+  if (auto rs = vm.recheck(); !rs.ok()) return rs.error();
 
   // KV caches, one per session slot: per local layer two f32 tensors [kv_dim, n_ctx] (row = position).
   I.slots.resize(cfg.sessions);

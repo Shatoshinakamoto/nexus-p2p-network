@@ -100,7 +100,7 @@ func parseNxmSlices(caps Map, peerID, digest string) []nxmSlice {
 }
 
 // nxmCandidates collects the usable slices of digest from attached nodes.
-func (g *Gateway) nxmCandidates(digest string) []nxmSlice {
+func (g *Gateway) nxmCandidates(digest string, need Trust) []nxmSlice {
 	type peerCaps struct {
 		id, name string
 		caps     Map
@@ -119,6 +119,11 @@ func (g *Gateway) nxmCandidates(digest string) []nxmSlice {
 	for _, p := range peers {
 		// SECURITY: the operator's drain/quarantine applies to plans too.
 		if st := g.Reg.AdminStateOf(p.name); st == StateDraining || st == StateQuarantined {
+			continue
+		}
+		// SECURITY (PRC-A-22/PRC-B-22): only peers whose node level meets the request's level, and that are
+		// still approved (NIST AC-4, AC-3, CWE-284). An unknown node or an unapproved one gets no stage.
+		if t, found := g.Reg.TrustOfPeer(p.id); !found || !t.Meets(need) || !g.attach.approved(p.id) {
 			continue
 		}
 		out = append(out, parseNxmSlices(p.caps, p.id, digest)...)
@@ -199,7 +204,12 @@ func (g *Gateway) adminAutoPlan(w http.ResponseWriter, r *http.Request, ip strin
 		}
 		maxStages = int(f)
 	}
-	cands := g.nxmCandidates(digest)
+	// SECURITY: the request's level is the key's min_trust raised by X-P2P-Trust; stages come only from peers at it.
+	need, te := g.requiredTrust(r, k)
+	if te != nil {
+		return te
+	}
+	cands := g.nxmCandidates(digest, need)
 	if len(cands) == 0 {
 		return newErr(409, "no attached node advertises a slice of this model", "no_slices")
 	}
@@ -221,7 +231,7 @@ func (g *Gateway) adminAutoPlan(w http.ResponseWriter, r *http.Request, ip strin
 	if v, has := b["ttl_s"]; has {
 		req["ttl_s"] = v
 	}
-	out, e := g.adminSignPlan(req, k.ID, requestID(r.Context()))
+	out, e := g.adminSignPlanMeta(req, k.ID, requestID(r.Context()), planMeta{Trust: need.String(), Auto: true})
 	if e != nil {
 		return e
 	}

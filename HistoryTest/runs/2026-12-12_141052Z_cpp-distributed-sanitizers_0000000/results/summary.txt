@@ -1,0 +1,11 @@
+id: 2026-12-12_141052Z_cpp-distributed-sanitizers_0000000
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 21
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 36.9
+commit: 0000000
+machine: cloud

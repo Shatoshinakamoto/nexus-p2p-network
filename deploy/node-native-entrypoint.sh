@@ -82,6 +82,9 @@
 #   P2P_NODE_MCP_READ_ONLY        optional, "1" allows only the read-only tools (default 0)
 #   P2P_NODE_SERVE_PUBLIC_NETWORK optional, Go node only (ADR-037 P4): 0 (default) or 1, run requests that came from
 #                                 the public network (serve_public_network); with 0 the node refuses them
+#   P2P_NODE_CONCURRENCY_FROM_OLLAMA optional, Go node only (ADR-048 A7): 0 (default) or 1, take max_concurrent_jobs
+#                                 from the OLLAMA_NUM_PARALLEL variable of the node's own environment
+#                                 (concurrency_from_ollama); an unset variable keeps the node's default
 #   P2P_NODE_SERVE_MASTER         optional, 0 or 1 (default 0 since ADR-037, opt in): run work from the P2P-AI master gateway
 #                                 (serve_master, ADR-032); 0 makes the node refuse origin "master"
 #   P2P_NODE_SELF_TRAINING        optional, "1" opts the node in to idle-time evaluation jobs (default 0;
@@ -497,7 +500,7 @@ fi
 # SECURITY: opt-in (NIST CM-7), Go node only, fail closed otherwise. The socket path is checked
 # against an allow-list pattern before it is written into node.json (CWE-73, no JSON injection), and
 # the model tag against its own pattern (the Go config re-checks both and forbids "//"; CWE-20).
-lab_infer_socket_line="" lab_infer_model_line=""
+lab_infer_socket_line="" lab_infer_model_line="" lab_infer_tools_line="" lab_infer_num_ctx_line=""
 if [ -n "${P2P_NODE_LAB_INFER_SOCKET:-}" ]; then
     [ "$lang" = "go" ] || die "P2P_NODE_LAB_INFER_SOCKET is supported by the Go node only (P2P_NODE_LANG=go)"
     check P2P_NODE_LAB_INFER_SOCKET "$P2P_NODE_LAB_INFER_SOCKET" '/[A-Za-z0-9._/-]{1,99}'
@@ -505,6 +508,22 @@ if [ -n "${P2P_NODE_LAB_INFER_SOCKET:-}" ]; then
     check P2P_NODE_LAB_INFER_MODEL "$P2P_NODE_LAB_INFER_MODEL" '[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}'
     lab_infer_socket_line="  \"lab_infer_socket\": \"$P2P_NODE_LAB_INFER_SOCKET\","
     lab_infer_model_line="  \"lab_infer_model\": \"$P2P_NODE_LAB_INFER_MODEL\","
+    # SECURITY: optional model context window for the broker (CWE-20). Digits only, re-checked and
+    # range-bounded (2048..262144) by the Go config; empty leaves the model/profile default in place.
+    if [ -n "${P2P_NODE_LAB_INFER_NUM_CTX:-}" ]; then
+        check P2P_NODE_LAB_INFER_NUM_CTX "$P2P_NODE_LAB_INFER_NUM_CTX" '[0-9]{1,6}'
+        lab_infer_num_ctx_line="  \"lab_infer_num_ctx\": $P2P_NODE_LAB_INFER_NUM_CTX,"
+    fi
+    # SECURITY: opt-in (NIST CM-7), fail closed. Native tool-calling widens the chat-only broker so
+    # an agent engine can exchange model tool calls; off unless an operator sets it to 1, and the
+    # Go config rejects it without a socket (CWE-20). The broker still never executes a tool.
+    case "${P2P_NODE_LAB_INFER_TOOLS:-0}" in
+        0) : ;;
+        1) lab_infer_tools_line="  \"lab_infer_tools\": true," ;;
+        *) die "P2P_NODE_LAB_INFER_TOOLS must be 0 or 1" ;;
+    esac
+elif [ -n "${P2P_NODE_LAB_INFER_TOOLS:-}" ]; then
+    die "P2P_NODE_LAB_INFER_TOOLS needs P2P_NODE_LAB_INFER_SOCKET"
 fi
 
 # ---- Workspace tools (Go node only, off unless an operator names a Node.js binary).
@@ -609,6 +628,14 @@ case "${P2P_NODE_SERVE_PUBLIC_NETWORK:-0}" in
     *) die "P2P_NODE_SERVE_PUBLIC_NETWORK must be 0 or 1" ;;
 esac
 
+# ADR-048 A7: concurrency_from_ollama, strict 0/1 (CWE-20); default 0. Go node only (the other nodes do not know the
+# key, so a 1 is refused instead of ignored, fail closed). The node itself validates OLLAMA_NUM_PARALLEL (1..64).
+case "${P2P_NODE_CONCURRENCY_FROM_OLLAMA:-0}" in
+    1) [ "$lang" = go ] || die "P2P_NODE_CONCURRENCY_FROM_OLLAMA is only supported by the Go node"; conc_ollama=true ;;
+    0) conc_ollama=false ;;
+    *) die "P2P_NODE_CONCURRENCY_FROM_OLLAMA must be 0 or 1" ;;
+esac
+
 cfg=/tmp/node.json
 # SECURITY: owner-only config file (it holds no secret, but nothing else needs to read it).
 umask 077
@@ -647,12 +674,15 @@ umask 077
     if [ -n "$compose_line" ]; then printf '%s\n' "$compose_line"; fi
     if [ -n "$lab_infer_socket_line" ]; then printf '%s\n' "$lab_infer_socket_line"; fi
     if [ -n "$lab_infer_model_line" ]; then printf '%s\n' "$lab_infer_model_line"; fi
+    if [ -n "$lab_infer_tools_line" ]; then printf '%s\n' "$lab_infer_tools_line"; fi
+    if [ -n "$lab_infer_num_ctx_line" ]; then printf '%s\n' "$lab_infer_num_ctx_line"; fi
     if [ -n "$mcp_line" ]; then printf '%s\n' "$mcp_line"; fi
     if [ -n "$st_line" ]; then printf '%s\n' "$st_line"; fi
     printf '  "serve_master": %s,\n' "$serve_master"
     # Fixed word from the allow-list above; written for the Go node only (other nodes do not know the key).
     if [ "$lang" = go ]; then printf '  "role": "%s",\n' "$role"; fi
     if [ "$lang" = go ]; then printf '  "serve_public_network": %s,\n' "$serve_public"; fi
+    if [ "$lang" = go ] && [ "$conc_ollama" = true ]; then printf '  "concurrency_from_ollama": true,\n'; fi
     # SECURITY: the status server stays on loopback inside the container (CWE-668).
     # Last key, so it carries no trailing comma whichever optional lines were written.
     printf '  "status_listen": "127.0.0.1:8081"\n'

@@ -105,9 +105,30 @@ func findingSummary(rep *Report) string {
 		return m[keys[i]].count > m[keys[j]].count
 	})
 	var b strings.Builder
-	fmt.Fprintf(&b, "Target: %s. %d findings across %d files.\n", rep.Target, len(rep.Findings), rep.Files)
+	// Only name the file count for the native tree-scanner; an agent-driven engine (ARTEX) has none.
+	if rep.ScansFileTree() {
+		fmt.Fprintf(&b, "Target: %s. %d findings across %d files.\n", rep.Target, len(rep.Findings), rep.Files)
+	} else {
+		fmt.Fprintf(&b, "Target: %s. %d findings.\n", rep.Target, len(rep.Findings))
+	}
 	for _, k := range keys {
 		fmt.Fprintf(&b, "- %s: %d (%s)\n", k, m[k].count, m[k].sev)
+	}
+	// The tool plan tells the model what was NOT checked, so it does not read silence as safety. Plan text is
+	// engine-generated (tool ids and fixed reasons), never target content.
+	if rep.Plan != nil {
+		var ran, skipped []string
+		for _, it := range rep.Plan.Items {
+			if it.Run {
+				ran = append(ran, it.ID)
+			} else if !strings.HasPrefix(it.Reason, "planned:") {
+				skipped = append(skipped, it.ID+" ("+it.Reason+")")
+			}
+		}
+		fmt.Fprintf(&b, "Tools run: %s.\n", strings.Join(ran, ", "))
+		if len(skipped) > 0 {
+			fmt.Fprintf(&b, "Not run: %s.\n", strings.Join(skipped, "; "))
+		}
 	}
 	return b.String()
 }

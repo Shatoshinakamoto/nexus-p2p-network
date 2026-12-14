@@ -76,12 +76,23 @@ func sendWithRetry(send func() error, stopping func() bool) error {
 
 // sendWithRetryIf is sendWithRetry with its own test of which HTTP statuses (0 = no answer) may be tried again.
 func sendWithRetryIf(send func() error, stopping func() bool, retryable func(int) bool) error {
+	return sendWithDelays(send, stopping, retryable, RetryDelaysS)
+}
+
+// SeqRetryDelaysS are the waits between attempts of a numbered job event (event_seq_v1, PRC-B-01a): 7.5 s in all,
+// long enough for another gateway replica to take the node's session over after its replica stopped (the forwarding
+// replica waits up to 5 s for a stopped one, then counts it as gone).
+var SeqRetryDelaysS = []float64{0.5, 1.0, 2.0, 4.0}
+
+// sendWithDelays calls send once plus once per delay while the failure is retryable and stopping() is false.
+// SECURITY: bounded attempts and fixed delays (CWE-400); never holds up shutdown.
+func sendWithDelays(send func() error, stopping func() bool, retryable func(int) bool, delays []float64) error {
 	for attempt := 0; ; attempt++ {
 		err := send()
-		if err == nil || attempt+1 >= RetryAttempts || stopping() || !retryable(statusOf(err)) {
+		if err == nil || attempt >= len(delays) || stopping() || !retryable(statusOf(err)) {
 			return err
 		}
-		retrySleep(RetryDelaysS[attempt])
+		retrySleep(delays[attempt])
 		if stopping() {
 			return err
 		}

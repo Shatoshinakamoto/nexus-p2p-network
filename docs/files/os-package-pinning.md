@@ -136,6 +136,7 @@ package are in each image's `/usr/share/p2p-ai/apt-packages.txt`.
 | `deploy/Dockerfile.node.python` | runtime | python:3.13-slim (Debian trixie) | none (upgrade only) | the base image's own packages to the snapshot date (added 2026-11-09 for apt CVE-2026-109518 and zlib1g) |
 | `deploy/Dockerfile.node.typescript` | runtime | node:22-trixie-slim (Debian trixie; bookworm until 2026-11-09) | none (upgrade only) | the same, for apt CVE-2026-109518 (added 2026-11-09) |
 | `deploy/Dockerfile.sandbox` | runtime | python:3.13-slim (Debian trixie) | none (upgrade only) | the same as the Python node, for the sandbox runner image (added 2026-11-09, after PR #77 added the image) |
+| `deploy/Dockerfile.sandbox.lab-toolbox-debian13` | runtime | python:3.13-slim (Debian trixie) | `flawfinder`, `shellcheck`, `checksec` (pulls in `binutils`, `file`) | static security scanners the offline lab toolbox runs on the person's own code (ADR-063; added 2026-12-12 by the tool-integrations thread for Pheonix's tool-catalogue request); [lab-toolbox-requirements.md](lab-toolbox-requirements.md) |
 | `deploy/Dockerfile.sandbox.dev-core-debian12` | runtime | python:3.13-slim-bookworm (Debian bookworm) | `git`, `build-essential` | the dev-core toolkit for sandbox jobs (git, gcc, g++, make); added 2026-11-09 for platform roadmap phase 4 ([features/dev-images.md](../features/dev-images.md)) |
 
 RPM pins (no snapshot archive; each named package at its exact name-version-release, rule D8). Requested by

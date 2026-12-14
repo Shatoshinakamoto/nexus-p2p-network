@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+ctest --test-dir /tmp/nb --output-on-failure

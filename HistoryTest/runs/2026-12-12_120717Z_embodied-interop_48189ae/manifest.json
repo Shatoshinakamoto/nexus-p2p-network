@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "58855c5754262aec2334e3a4eea8625e56ebd630fab8d6c3c0839ce52f7727a6",
+   "size": 1997
+  },
+  "command.txt": {
+   "sha256": "4e92a2865ee82dd83a50213f8a0b16d3d1729e12a5c372154982b2e5ccbe9815",
+   "size": 386
+  },
+  "environment.md": {
+   "sha256": "9927a0ec9412566fd5b5cd6738d11e3bcb3518331706229065a6688adfef5749",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "0dcc118bd12fbc660d213d83ab64929f4595c2022d2840128d54140fe4fb3da2",
+   "size": 1147
+  },
+  "projects/input/go-subset.json": {
+   "sha256": "338bb2647803dca73b9320b7eb730235611c65e0da7bbbc6660f9a7d8cc182e3",
+   "size": 1563
+  },
+  "projects/input/pack-vector.json": {
+   "sha256": "0e458241ed32e370a0589ae5f4149d5f21a8a6029f42f3da3b2a5dbaeaa7b263",
+   "size": 2527
+  },
+  "results/summary.txt": {
+   "sha256": "17e6fdbf1764489523cd80397a67e8e122e62c01a79079d95eac88cfa94fd4f4",
+   "size": 296
+  }
+ },
+ "previous": {
+  "manifest_sha256": "168e7685397d9adabfc06e50c3f07cb2823b7c82e0c772d6c91539dfb3174f61",
+  "run_id": "2026-12-12_120405Z_gateway_48189ae"
+ },
+ "run": {
+  "area": "embodied-interop",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "48189ae7139a783291fc42badaa05377579d36c7",
+  "count_unit": "",
+  "date_utc": "2026-12-12T12:07:17Z",
+  "dirty": false,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_120717Z_embodied-interop_48189ae",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread Build embodied AI network in P2P-AI",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Rust nexus-embodb pack-verify accepts the Go commons' skills-only subset",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

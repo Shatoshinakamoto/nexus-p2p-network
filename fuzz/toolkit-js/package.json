@@ -1,0 +1,20 @@
+{
+  "name": "toolkit-js-fuzz",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Coverage-guided fuzz targets (dev only, never shipped)",
+  "type": "module",
+  "devDependencies": {
+    "@jazzer.js/core": "4.0.0"
+  },
+  "overrides": {
+    "tar": "8.1.7"
+  },
+  "scripts": {
+    "paths": "mkdir -p .work/paths && jazzer targets/paths.fuzz.mjs .work/paths corpus/paths --sync -i fs-workspace -e node_modules -- -max_total_time=${FUZZ_SECONDS:-60} -max_len=65536",
+    "diff": "mkdir -p .work/diff && jazzer targets/diff.fuzz.mjs .work/diff corpus/diff --sync -i fs-workspace -e node_modules -- -max_total_time=${FUZZ_SECONDS:-60} -max_len=65536",
+    "glob": "mkdir -p .work/glob && jazzer targets/glob.fuzz.mjs .work/glob corpus/glob --sync -i fs-workspace -e node_modules -- -max_total_time=${FUZZ_SECONDS:-60} -max_len=65536",
+    "extract": "mkdir -p .work/extract && jazzer targets/extract.fuzz.mjs .work/extract corpus/extract --sync -i fs-workspace -e node_modules -- -max_total_time=${FUZZ_SECONDS:-60} -max_len=65536",
+    "html": "mkdir -p .work/html && jazzer targets/html.fuzz.mjs .work/html corpus/html --sync -i fs-workspace -e node_modules -- -max_total_time=${FUZZ_SECONDS:-60} -max_len=65536"
+  }
+}

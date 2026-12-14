@@ -396,6 +396,10 @@ func (g *Gateway) missionCreate(w http.ResponseWriter, r *http.Request, k *APIKe
 			return errModelNotFound()
 		}
 	}
+	// PRC-B-60: no assist_model named and the operator turned on score selection: the stored scorecard score picks it.
+	if assist == "" && kind == missionAutopilot && g.Cfg.AutopilotAssistByScore {
+		assist = pickAssistByScore(g.Cfg.AutopilotAssistModels, g.Cfg.ToolScore.Scores, k.MayUse, model)
+	}
 	// EXPERIMENTAL Auto-approve (Autopilot only): the operator must allow it.
 	autoApprove, _ := body["auto_approve"].(bool)
 	if autoApprove && (kind != missionAutopilot || !g.Cfg.AutopilotAutoApprove) {

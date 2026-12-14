@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "998a92ee9670711f74b687a340c4f9130b8acd15c0e49c0c9e7368272a8a0a1c",
+   "size": 1833
+  },
+  "command.txt": {
+   "sha256": "6d0affccf0aaa2c12f90b84763e83753640832d4eb2e00004c1765fcc11615d1",
+   "size": 108
+  },
+  "environment.md": {
+   "sha256": "8688a66e5af24ea189b3359677e0b42ee2bfa6b4d84111432bbcbb42a05dfc2b",
+   "size": 226
+  },
+  "logs/output.log": {
+   "sha256": "c08d8b426e0cd130e970770e870959bcd31bbad28bb2043d9cb086014db79571",
+   "size": 246
+  },
+  "results/summary.txt": {
+   "sha256": "ff936067b6ba87063b0797d095775667cfa1ec5a23e83acad46812a56198e991",
+   "size": 236
+  }
+ },
+ "previous": {
+  "manifest_sha256": "14f5a6292958e70b7df04ee425f29b75f352e6c584d31f19931aa98d6470bbe2",
+  "run_id": "2026-12-12_141052Z_cpp-distributed-sanitizers_0000000"
+ },
+ "run": {
+  "area": "node-cpp",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0000000",
+  "count_unit": "",
+  "date_utc": "2026-12-12T14:11:29Z",
+  "dirty": false,
+  "duration_s": 51.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_141129Z_node-cpp_0000000",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 181,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "PRC-F-32 build",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "P2P-AI-Nodes/CPP p2pnode_tests (hello protocol range and answer check)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

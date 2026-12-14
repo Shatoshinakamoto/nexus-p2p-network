@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1a49834fb4deaa4562fb7674d81c873bd9ed8a8d1fc81beafb20769acfd0bc03",
+   "size": 1638
+  },
+  "command.txt": {
+   "sha256": "b05e1e685638f5c2af04d2e6c4585f2efedbc6c5937ad88798639006ef467c21",
+   "size": 475
+  },
+  "environment.md": {
+   "sha256": "4aaae7a45821877bce143e6f00198cbfb0bbf91ce1a9263a71741030c45090ea",
+   "size": 204
+  },
+  "logs/output.log": {
+   "sha256": "c2e68702031e13e7026b9fd98adca9b6a1b222f157d935334e3aa374de97d794",
+   "size": 1575
+  },
+  "results/summary.txt": {
+   "sha256": "ccc914c4e4ae11131d7414fc3db268e43d18d851f60beb04963b3367daa90beb",
+   "size": 224
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e7ccf1dd7e35b571381e86b1386604ab9abdc289b48040c84bd192c33fbab877",
+  "run_id": "2026-12-12_181815Z_scripts_6ae68ec"
+ },
+ "run": {
+  "area": "embodied-hands",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b823fc3",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T18:26:16Z",
+  "dirty": false,
+  "duration_s": 190.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_182616Z_embodied-hands_b823fc3",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 32,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Remote hands relay + provider helper (EMB-43, ENW-2, ENW-6, EMB-47): full gateway suite + node packages",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

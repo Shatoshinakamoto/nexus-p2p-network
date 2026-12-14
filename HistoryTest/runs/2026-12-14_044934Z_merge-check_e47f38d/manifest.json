@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "09433a71de03622c30d7a7a4ec18bd6ef6b5ac88c498c5d65212a21031f4bd8e",
+   "size": 1929
+  },
+  "command.txt": {
+   "sha256": "98ceb6a75becec15c8af2e21dda2c50607badd1fa168990d4c98eafc9ee5adba",
+   "size": 295
+  },
+  "environment.md": {
+   "sha256": "64142127b40feea534b6b15419a8bc91199d01accbadeebc5ff9e9b98a989b9b",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "1f63b7996d40e73642a5358e2c1e4c77c9eade2e6443751eb5b907951d6fedee",
+   "size": 18395
+  },
+  "results/summary.txt": {
+   "sha256": "1fa7eb51291b3ebb9f2d0e99a94c2579fddb3c66146177d05af4996f47384dda",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e1f0efecf786d139afeb5c45518eb70e820834df370f0bda96445a2377f91367",
+  "run_id": "2026-12-13_155356Z_labartex-grace-cwe_473d5c2"
+ },
+ "run": {
+  "area": "merge-check",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "e47f38de97d615c50737b058464f3c0f827171f5",
+  "count_unit": "tests",
+  "date_utc": "2026-12-14T04:49:34Z",
+  "dirty": false,
+  "duration_s": 14.3,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-14_044934Z_merge-check_e47f38d",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 153,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread",
+  "shortened_logs": [],
+  "skipped": 5,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "After merging main with ARTEX PR 720 (0a35079e): nodes lab/sandbox/labartex/labattest/labreplica + gateway package",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

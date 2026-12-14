@@ -8,6 +8,7 @@ import sys
 import threading
 import time
 
+from . import logjson
 from .config import VERSION, ConfigError, load
 
 
@@ -17,6 +18,7 @@ def main(argv=None):
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--print-capabilities", action="store_true")
     ap.add_argument("--version", action="store_true")
+    ap.add_argument("--log-json", action="store_true", help="write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
     ap.add_argument("--discover", action="store_true", help="list gateways found through the discovery directories, ranked by latency, and exit (needs discovery=suggest)")
     try:
         a = ap.parse_args(argv)
@@ -25,7 +27,7 @@ def main(argv=None):
     if a.version:
         print("p2pnode-python " + VERSION)
         return 0
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    logjson.configure(logjson.wanted(a.log_json))  # SECURITY: JSON mode escapes control chars (CWE-117)
     try:
         cfg = load(a.config)
     except ConfigError as e:

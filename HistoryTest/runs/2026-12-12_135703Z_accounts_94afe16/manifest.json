@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "712ed339bce48ea8f231af71786e6c714fc8083081cbb5692610acccc29dd67d",
+   "size": 1618
+  },
+  "command.txt": {
+   "sha256": "e114d6f14a4f4985001915467442d62ff07e4f7df2009e1c121eb9d07cfcb826",
+   "size": 104
+  },
+  "environment.md": {
+   "sha256": "6bb12516942655b8c3b84803765bd4dda3c7536ebf85327804b0f37e9f913588",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "1103a6598d6516700255d63bdcb56f8520e0dcad0bb669f7174f1124e1d7d910",
+   "size": 1250
+  },
+  "results/summary.txt": {
+   "sha256": "7bceb1f5e203e5c55b826f069ab31a3ed31af505d2a1a0d30e854d4b45d4942d",
+   "size": 288
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d94d989703e2edabc6b47337011f0acb96c3e2a5ca5edc819829f5fd1aea4172",
+  "run_id": "2026-12-12_135611Z_accounts_d41c19c"
+ },
+ "run": {
+  "area": "accounts",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "94afe162d65cf6cb1a8fd32a4611eece9e65ec75",
+  "count_unit": "",
+  "date_utc": "2026-12-12T13:57:03Z",
+  "dirty": false,
+  "duration_s": 1.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_135703Z_accounts_94afe16",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Account service smoke with real binary, now with email verification",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

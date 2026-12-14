@@ -427,6 +427,9 @@ pub struct LinkStats {
     pub bytes_down: u64,
     /// The latest direct round trip in milliseconds (QUIC smoothed RTT, or the TCP connect time); none if unknown.
     pub rtt_ms: Option<u32>,
+    /// PRC-B-38 (2026-12-12): the latest direct connection went to a LAN address (dialer field `net=lan`: private,
+    /// link-local or loopback). False for internet paths, relayed paths and older dialers that log no `net=`.
+    pub lan: bool,
     /// The timestamp of the first line that named this gateway.
     pub since: String,
     /// The latest punch (upgrade to a direct path) for this gateway.
@@ -845,6 +848,8 @@ pub fn agent_status(log: &str) -> AgentStatus {
                             Some(p @ ("quic" | "tcp" | "turn")) => {
                                 l.direct += 1;
                                 l.path = p.into();
+                                // SECURITY: only the exact word "lan" counts; anything else reads as not LAN (CWE-20).
+                                l.lan = field(body, "net").as_deref() == Some("lan");
                                 // -1 (relayed) or text is no sample; a round trip over 10 minutes is cut.
                                 if let Some(r) =
                                     field(body, "rtt_ms").and_then(|x| x.parse::<u32>().ok())
@@ -854,7 +859,8 @@ pub fn agent_status(log: &str) -> AgentStatus {
                             }
                             Some(_) => {
                                 l.relayed += 1;
-                                l.path = "relay".into()
+                                l.path = "relay".into();
+                                l.lan = false
                             }
                             None if !ok => l.failed += 1,
                             None => {}
@@ -1080,6 +1086,24 @@ gateway-relay-1  | 2026-11-23T09:00:05.0Z x reach dial kind=path gateway={g1} pa
         assert!(b.last_upgrade.is_none());
         // The totals still count every connection.
         assert_eq!((s.direct, s.relayed), (1, 2));
+    }
+
+    #[test]
+    fn lan_path_is_told_apart() {
+        // PRC-B-38: net=lan marks a direct path to a LAN address; net=wan, no net= (older dialers), a relayed line or
+        // a forged word all read as not LAN.
+        let g = "0123456789abcdef0123456789abcdef01234567";
+        let line = |path: &str, net: &str| {
+            format!("gateway-relay-1  | 2026-12-12T09:00:02.0Z x p2preach dial outcome=ok path={path} rtt_ms=1 bytes_up=1 bytes_down=1 ms=1 gateway={g}{net}\n")
+        };
+        assert!(agent_status(&line("quic", " net=lan")).links[0].lan);
+        assert!(agent_status(&line("tcp", " net=lan")).links[0].lan);
+        assert!(!agent_status(&line("quic", " net=wan")).links[0].lan);
+        assert!(!agent_status(&line("quic", "")).links[0].lan);
+        assert!(!agent_status(&line("quic", " net=LAN<b>")).links[0].lan);
+        let both = line("quic", " net=lan") + &line("relay", " net=wan");
+        let l = &agent_status(&both).links[0];
+        assert!(!l.lan && l.path == "relay");
     }
 
     #[test]

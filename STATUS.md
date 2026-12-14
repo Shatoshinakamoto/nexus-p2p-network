@@ -115,8 +115,7 @@ Branch `shatoshinakamoto-integration-validation`. Toolchains: Go 1.27, Rust 1.99
 | Runtime C++ (`P2P-AI-Distributed/CPP`, then `distributed-ai-model-network`) | cmake+Ninja, ctest | PASS 4/4 (incl. two-stage smoke, Python interop) |
 | Runtime via `Makefile` | `mingw32-make test smoke` | FAIL on Windows: OpenSSL headers absent for MinGW (mTLS unverified) |
 | Web `P2P-AI-Web/TypeScript` | ci, typecheck, lint, vitest, `next build` | PASS (11 tests) |
-| `p2p-ai-model-network/worker` | go vet/test | PASS |
-| Legacy `p2p-ai-model-network/gateway` | go test | FAIL (does not compile; superseded by `P2P-AI-Gateways/Go`; excluded from test-all/CI) |
+| `p2p-ai-model-network/worker` and legacy `/gateway` | go vet/test | Folder removed 2026-11-08 (gateway never compiled; worker policy rules live in `P2P-AI-Nodes/Go`); frozen copy in `docs/history/p2p-ai-model-network/` |
 | **E2E matrix** gateway{py,go,rust,ts} × node{py,ts,go,rust,cpp} via NodeBridge, real Ollama | `scripts\e2e-matrix.ps1` | **20/20 combos PASS** (20 checks each; Go gateway runs 18, 2 checks N/A) |
 
 **Key integration finding:** gateways and nodes spoke different wire protocols (gateway: `/v1/nodes/register` + inbound `/api/chat` with HMAC; node: outbound-only NODE-SPEC `/v1/node/*` with Ed25519-signed commands). Fixed by the new [P2P-AI-Gateways/NodeBridge](P2P-AI-Gateways/NodeBridge/README.md), which translates between them. E2E checks: auth (401/403), OpenAI + Ollama endpoints (stream and non-stream), client-executed tool call + result round-trip, usage metering, monthly token cap → 429, per-key rate limit → 429, job status with byte counters.
@@ -129,13 +128,12 @@ Branch `shatoshinakamoto-integration-validation`. Toolchains: Go 1.27, Rust 1.99
 
 | Component | Location | Status |
 |---|---|---|
-| Nodes (Python, TypeScript, Go, Rust, C++) | `P2P-AI-Nodes/<Lang>/` + `spec/NODE-SPEC.md`, `vectors.json` | Implemented, tests pass, e2e-verified with Ollama; Rust https/mTLS/CA/pin via rustls (2026-11-08); C++ https/mTLS/pin on OpenSSL builds; Python GUI never launched |
+| Nodes (Python, TypeScript, Go, Rust, C++) | `P2P-AI-Nodes/<Lang>/` + `spec/NODE-SPEC.md`, `vectors.json` | Implemented, tests pass, e2e-verified with Ollama; Rust https/mTLS/CA/pin via rustls (2026-11-08); C++ https/mTLS/pin on OpenSSL builds; the never-launched Tkinter prototype was deleted 2026-12-12 (Node Manager replaces it) |
 | Gateways (Go, Rust, Python, TypeScript) | `P2P-AI-Gateways/<Lang>/` + `SPEC.md` | Implemented: OpenAI + Ollama APIs, tool calls, metering, limits, tiers, `/admin` GUI; tests + e2e pass; Rust no native TLS |
 | NodeBridge | `P2P-AI-Gateways/NodeBridge/` | 15 tests pass; single-process, in-memory |
 | C++ distributed runtime | `P2P-AI-Distributed/CPP/` (moved from `distributed-ai-model-network/` on 2026-11-08) | cmake ctest 4/4; sharding only in `smoke_two_stage`; GPU stages via ggml since 2026-11-17; on 2026-11-23 Vulkan on two real AMD GPUs in one PC ran Qwen2.5-32B split 46:18 and qwen3-coder:30b (MoE) equal to llama.cpp; two machines not yet run; mTLS unverified |
 | Web frontend | `P2P-AI-Web/TypeScript/` | scrypt + server-side sessions + CSRF, caps, rate limits; vitest 11, build, Playwright 3/3 |
-| Worker | `p2p-ai-model-network/worker/` | go vet/test pass |
-| Legacy Go gateway | `p2p-ai-model-network/gateway/` | Does not compile; superseded; excluded |
+| Worker and legacy Go gateway | `p2p-ai-model-network/` | Folder removed 2026-11-08; frozen copy in `docs/history/p2p-ai-model-network/` |
 | Docker Compose, CI | root, `.github/workflows/ci-cd.yml` | Written; compose never run, CI never run on GitHub |
 | LICENSE / SBOM / vuln scans | `LICENSE`, `NOTICE`, CI `security-scans` | Apache-2.0 (2026-11-02); SBOM + npm/go/cargo/pip audits run in CI |
 ## Documentation set (this pass)

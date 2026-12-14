@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "53456469f5b290fd417139395a08d6ccd4cfde9979927e61163afc40c35cb966",
+   "size": 1798
+  },
+  "command.txt": {
+   "sha256": "7670a712364514437a5fdd7cbb85399186c79490a48e0ef1059c3f700cbe218a",
+   "size": 257
+  },
+  "environment.md": {
+   "sha256": "3aa4403612c0c3c1de960319e719ed42681f1a9b74d90dfb0717423ea447ff1e",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "eda762edf8ad2acf85f6cc7d06ccddee3e4bab83b6beb64c276a0acf64367f92",
+   "size": 3371558
+  },
+  "results/summary.txt": {
+   "sha256": "b896e4314d069a9191c9294c043c3c332d99b1e699644a210e87069876ecd37c",
+   "size": 257
+  }
+ },
+ "previous": {
+  "manifest_sha256": "868ab78991b25a2417fcbd98c040bef33d56a3a89974e79240113707aa95f73e",
+  "run_id": "2026-12-12_192943Z_gateway_785f745"
+ },
+ "run": {
+  "area": "merge-check",
+  "branch_or_pr": "PR 725",
+  "collected_utc": "",
+  "commit": "90f76833dc7b278cec64427ad35fa0a80a8f0e5d",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T19:33:39Z",
+  "dirty": false,
+  "duration_s": 182.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_193339Z_merge-check_90f7683",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1731,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "tool-integrations thread, B5 part 2",
+  "shortened_logs": [],
+  "skipped": 19,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PR 725 after merging main f223af3b: gateway package + nodes lab/sandbox/labattest",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,30 @@
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	148.564s
+=== RUN   TestRustVectorVerifies
+--- PASS: TestRustVectorVerifies (0.00s)
+=== RUN   TestTamperRefused
+--- PASS: TestTamperRefused (0.00s)
+=== RUN   TestGoMadePack
+--- PASS: TestGoMadePack (0.00s)
+=== RUN   TestSizeCaps
+--- PASS: TestSizeCaps (0.00s)
+=== RUN   TestSignRoundTrip
+--- PASS: TestSignRoundTrip (0.00s)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	0.008s
+=== RUN   TestAdmitAndSteps
+--- PASS: TestAdmitAndSteps (0.00s)
+=== RUN   TestUndoableLimitAndLease
+--- PASS: TestUndoableLimitAndLease (0.00s)
+=== RUN   TestShapeRefusals
+--- PASS: TestShapeRefusals (0.00s)
+=== RUN   TestTamperAndNodeChecks
+--- PASS: TestTamperAndNodeChecks (0.00s)
+=== RUN   TestRobotEnvelope
+--- PASS: TestRobotEnvelope (0.00s)
+=== RUN   TestRevocations
+--- PASS: TestRevocations (0.00s)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	0.007s
+=== RUN   TestSTH
+--- PASS: TestSTH (0.00s)
+=== RUN   TestProofs
+--- PASS: TestProofs (0.00s)
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	0.004s

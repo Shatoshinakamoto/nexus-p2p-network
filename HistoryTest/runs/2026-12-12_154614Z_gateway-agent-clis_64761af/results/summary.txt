@@ -1,0 +1,11 @@
+id: 2026-12-12_154614Z_gateway-agent-clis_64761af
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 0
+failed: 0
+skipped: 1
+count_unit: tests
+exit_code: 0
+duration_s: 1.9
+commit: 64761af9e97696c5ba2b51ecdd91f5659102d998
+machine: cloud

@@ -431,7 +431,10 @@ func TestWorkspaceToolsNodeCapabilities(t *testing.T) {
 }
 
 func TestWorkspaceToolsNodeAnswers(t *testing.T) {
-	ae := toolsEnv(t, nil)
+	// A longer heartbeat allowance (3 s) than toolsEnv's 1 s: the "never answers" case waits about 1.2 s for its own
+	// timeout, and on a loaded Windows PC a 1 s allowance let the fake node be dropped first (409 copy_stale instead
+	// of 504; PC run 2026-12-12_131119Z_gateway_9bfb8b0). The "node left" case below uses an explicit shutdown.
+	ae := toolsEnv(t, func(c *Config) { c.HeartbeatTimeoutSec = 3 })
 	f, tn := newToolNode(t, ae, toolCaps(false))
 	owner, _, pid := copiedProject(t, ae)
 	call := func() resp {

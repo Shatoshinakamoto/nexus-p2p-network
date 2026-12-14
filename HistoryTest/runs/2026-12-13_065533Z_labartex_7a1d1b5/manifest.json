@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5647c203e07c56aa52c556fb8950ec5df51b7a046331730f3353e0e4392d9591",
+   "size": 2259
+  },
+  "command.txt": {
+   "sha256": "9c2f59ca0af3a87719f28e4cd4d43e99abe7521cd10419992258b6133531d0a0",
+   "size": 156
+  },
+  "environment.md": {
+   "sha256": "85ed2cc8ca31c6176d592722b75194e46bf6b05bee89f0e7980617a3111a9cda",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "de87c56f3e765e720aaa5fd5134b854e1996f3615c46b7d997cad7f6eb818fbf",
+   "size": 302
+  },
+  "results/summary.txt": {
+   "sha256": "b20efeae28c318e3b6dc7cde975553ebb0a5e29437341dbf41b2d6c83c783c06",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "bd16892f6c982e297af9e77632aae8bd9ae6bdf1e883ad797b1fc71ea4e08664",
+  "run_id": "2026-12-13_061342Z_labartex_9e44104"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "claude/artex-engine-179707757131193",
+  "collected_utc": "",
+  "commit": "7a1d1b5bec87ffa0817694ce812a164da7df7c8e",
+  "count_unit": "packages",
+  "date_utc": "2026-12-13T06:55:33Z",
+  "dirty": true,
+  "duration_s": 0.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_065533Z_labartex_7a1d1b5",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX second-e2e code fixes: cloud unit/vet/build + hardening",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

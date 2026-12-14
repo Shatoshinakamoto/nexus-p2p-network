@@ -1,0 +1,29 @@
+PASS: PRC-C-01 gateway answers https with a verified certificate
+PASS: PRC-C-01 negotiated TLSv1.3 with the expected certificate
+PASS: PRC-C-01 client limited to TLSv1_2: TLSv1.2
+PASS: PRC-C-01 client limited to TLSv1_1: refused: TLSV1_ALERT_PROTOCOL_VERSION
+PASS: PRC-C-01 a client that trusts another CA refuses the gateway
+PASS: PRC-C-01 plain http on the TLS port is not served (400)
+  (timed out after 10 s waiting for: wrongca online)
+PASS: PRC-C-04 node 'wrongca' is refused
+   alive: True log: []
+   gateway saw: ['TLS handshake error: remote error: tls: bad certificate']
+   node status: {}
+  (timed out after 10 s waiting for: noca online)
+PASS: PRC-C-04 node 'noca' is refused
+   alive: True log: []
+   gateway saw: ['TLS handshake error: remote error: tls: bad certificate']
+   node status: {}
+  (timed out after 10 s waiting for: wrongpin online)
+PASS: PRC-C-04 node 'wrongpin' is refused
+   alive: True log: []
+   gateway saw: ['TLS handshake error: remote error: tls: bad certificate']
+   node status: {}
+PASS: PRC-C-04 node 'good' attaches
+   alive: True log: ['node: model class small (mock-model:1b, 1.236B parameters), measured from the backend', '2026/12/12 08:50:03 workspace sync: prune removed 0 copy(ies), kept 0, skipped 0 busy']
+   gateway saw: no TLS error
+   node status: {}
+PASS: PRC-C-04 a chat over https is answered through the pinned node (200)
+PASS: PRC-C-01 a renewed certificate is served without a restart
+PASS: PRC-C-04 the node stays attached on its backup pin after the renewal (200)
+tls-e2e: 13 passed, 0 failed

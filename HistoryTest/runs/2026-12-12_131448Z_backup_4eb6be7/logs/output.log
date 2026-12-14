@@ -1,0 +1,8 @@
+test_backup_encrypt_restore (__main__.Runbook.test_backup_encrypt_restore) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.929s
+
+OK
+PASS gateway_data.tar.gz
+PASS gateway_data.tar.gz
