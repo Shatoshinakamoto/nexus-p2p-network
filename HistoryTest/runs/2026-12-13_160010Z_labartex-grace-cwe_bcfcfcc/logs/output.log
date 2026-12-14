@@ -1,0 +1,6 @@
+[1/4] gateway https://localhost:8080  mode static  wall_s 1800
+[2/4] uploaded target app.py (comments stripped) -> file 7fece5c2...
+[3/4] lab finished in 1234s  engine=artex  status=succeeded  attestation=present
+      captured report + response into HistoryTest\tmp\artex-e2e-grace
+[4/4] outcome=complete  report summary: {"engine": "artex (static)", "incomplete": false, "findings": 3, "model_note": "ARTEX task completed (status: done).", "executionSuccessful": true}
+RESULT: PASS -- full gateway->node->lab-artex container path verified (canaries passed, signed attestation, report with 3 finding(s), outcome=complete, incomplete=False)
