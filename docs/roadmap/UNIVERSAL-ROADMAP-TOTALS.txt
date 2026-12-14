@@ -2,16 +2,16 @@ P2P-AI UNIVERSAL ROADMAP - NUMERICAL CENSUS
 Index: docs/roadmap/UNIVERSAL-ROADMAP.md; generator: scripts/universal_roadmap_inventory.py
 Source documents: 31; problems: 0
 
-ENTRIES_TOTAL = 922
-DONE = 535
+ENTRIES_TOTAL = 924
+DONE = 537
 PARTIAL = 181
 OPEN = 167
 DEFERRED = 4
 UNMARKED = 35
 NOT_DONE = 387
-DONE_PERCENT_OF_ENTRIES = 58.0
+DONE_PERCENT_OF_ENTRIES = 58.1
 CHECKBOX_ENTRIES = 591
-TABLE_STATUS_ROWS = 331
+TABLE_STATUS_ROWS = 333
 
 These numbers count source entries, NOT distinct engineering work.
 Entries can overlap across documents, be nested, recurring or blocked on hardware.
@@ -29,7 +29,7 @@ Master to-do: total=227; done=134; partial=45; open=47; deferred=1; unmarked=0
 Owner goals 2026-12-05: total=30; done=4; partial=19; open=6; deferred=1; unmarked=0
 Release: total=25; done=13; partial=11; open=0; deferred=0; unmarked=1
 Requirements: total=54; done=29; partial=22; open=1; deferred=0; unmarked=2
-Restructure: total=33; done=24; partial=3; open=1; deferred=0; unmarked=5
+Restructure: total=35; done=26; partial=3; open=1; deferred=0; unmarked=5
 Security: total=62; done=42; partial=8; open=9; deferred=0; unmarked=3
 Test ladder and release gates: total=260; done=167; partial=52; open=40; deferred=1; unmarked=0
 Test plans: total=3; done=1; partial=0; open=0; deferred=0; unmarked=2
@@ -59,7 +59,7 @@ docs/history/p2p-ai-model-network/TODO.md: total=10; done=3; partial=0; open=7; 
 docs/production-readiness.md: total=12; done=1; partial=11; open=0; deferred=0; unmarked=0
 docs/protocol-and-api.md: total=11; done=9; partial=2; open=0; deferred=0; unmarked=0
 docs/release-variants.md: total=13; done=12; partial=0; open=0; deferred=0; unmarked=1
-docs/restructure/NEXUS-NODES-RESTRUCTURE.md: total=33; done=24; partial=3; open=1; deferred=0; unmarked=5
+docs/restructure/NEXUS-NODES-RESTRUCTURE.md: total=35; done=26; partial=3; open=1; deferred=0; unmarked=5
 docs/roadmap/OWNER-GOALS-2026-12-05.md: total=30; done=4; partial=19; open=6; deferred=1; unmarked=0
 docs/security-model.md: total=10; done=3; partial=3; open=1; deferred=0; unmarked=3
 docs/security/audit-2026-12-05.md: total=26; done=19; partial=0; open=7; deferred=0; unmarked=0
