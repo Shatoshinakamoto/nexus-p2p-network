@@ -1,0 +1,11 @@
+id: 2026-12-13_155356Z_labartex-grace-cwe_473d5c2
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 4
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 0.4
+commit: 473d5c24d01249b468d6d9d2557d076b8076d4af
+machine: cloud

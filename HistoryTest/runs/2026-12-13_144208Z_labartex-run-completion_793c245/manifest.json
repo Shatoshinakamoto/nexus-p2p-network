@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "382b27ab4c0611db6be9facc6271adfef4b86501cf0a2c375e887cb5335e46e9",
+   "size": 1961
+  },
+  "command.txt": {
+   "sha256": "e14ab6e0567f63e93473e6e3e60e873209f2acc0c78ab1d06c1cfced274fd372",
+   "size": 172
+  },
+  "environment.md": {
+   "sha256": "020a95c9fb64ea3734e6a4ae29743d79b255bbe3c74af5fc628a3930ba3bcce6",
+   "size": 213
+  },
+  "logs/go-vet.log": {
+   "sha256": "de046286397a16fedc7ea4090c353a1a08270d43e5d4b08a3de1bd5baac51b84",
+   "size": 6
+  },
+  "logs/output.log": {
+   "sha256": "efa51543b2e343099f6fb7e4dfb618d38d5747baed25b57d5c2dea013d22e5eb",
+   "size": 365
+  },
+  "results/summary.txt": {
+   "sha256": "3a394eca4b64a703fcf6e631694f33f7f7c3a48864224673c14763ac13f8c596",
+   "size": 266
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8d0a106bd686494e5622ce6522289850814a82c2b51722f00a01a0d6a725f709",
+  "run_id": "2026-12-13_135327Z_labartex-gate-fixes_62c5c90"
+ },
+ "run": {
+  "area": "labartex-run-completion",
+  "branch_or_pr": "720",
+  "collected_utc": "",
+  "commit": "793c245746daee97531d27577248cbbc6b406698",
+  "count_unit": "packages",
+  "date_utc": "2026-12-13T14:42:08Z",
+  "dirty": true,
+  "duration_s": 0.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-13_144208Z_labartex-run-completion_793c245",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 5,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "offline-security-lab thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX run-completion fixes: stop PostgreSQL before exit + idle-settle for static reviews",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

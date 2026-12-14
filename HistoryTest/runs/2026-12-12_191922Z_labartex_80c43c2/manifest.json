@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "af7a404b6fe890005ab8cf8fc88607f6ae73cfdfb5569eb98c9653f341036aba",
+   "size": 1589
+  },
+  "command.txt": {
+   "sha256": "985af41d1a86e3a960ae517e49f622ca20ce159426d161b95ad2740170f94168",
+   "size": 167
+  },
+  "environment.md": {
+   "sha256": "b02004e1cdcc3d6b07a5ab00fcac5435a28ebb695e18e1fcdac7345356863542",
+   "size": 254
+  },
+  "logs/output.log": {
+   "sha256": "1f0d456be010b36ea323c9a645a5eb5746f217a07967efee75b8fe8d2bcb0836",
+   "size": 7022
+  },
+  "results/summary.txt": {
+   "sha256": "873a48dca00cbafad6d383ce85d1a03a8d16928eb7af5740bfd664f9ff8df217",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "98b7b814dc9c604bdcd5c16e710220d3d301a7f95799737a6db1d6ccb605d077",
+  "run_id": "2026-12-12_190146Z_labartex_215835a"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "720",
+  "collected_utc": "",
+  "commit": "80c43c2a76b1ca9ce35ce2dd44a4e3f6ce668850",
+  "count_unit": "",
+  "date_utc": "2026-12-12T19:19:22Z",
+  "dirty": false,
+  "duration_s": 42.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_191922Z_labartex_80c43c2",
+  "kind": "build",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "ADR-063 increment 3 PC validation",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ARTEX lab image build, increment 3 (mode A)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

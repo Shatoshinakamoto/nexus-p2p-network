@@ -37,6 +37,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -47,6 +48,24 @@ import (
 // LabEngines is the allow-list of engines a lab job may name (ADR-063 L1/L2): "native" is
 // P2P-AI's own engine; "artex" drives a separately installed ARTEX inside the lab image.
 var LabEngines = []string{"native", "artex"}
+
+// LabArtexModes is the allow-list of run modes for the "artex" engine (ADR-063 section 8.3.2).
+// The mode is a property of how the operator built/configured the lab runner, not a per-job field
+// (the strict job intake only names the engine), so it is reported in the lab capability record and
+// attested, never chosen by the caller.
+//
+//	dynamic -- ARTEX and the person's own app run together in the one sealed, no-egress container;
+//	           ARTEX drives HTTP at the app on loopback. The fuller pentest, and the default.
+//	static  -- ARTEX reviews the target source only; its own network tooling stays off.
+//
+// SECURITY: either mode runs ARTEX only inside the no-network lab envelope; the pre/post egress
+// canaries (lab_egress_detected) are the backstop that keeps it from becoming an attack platform
+// (NIST SC-7, AC-4). Native-only labs are the third capability: an operator that does not build the
+// artex engine into a runner image simply never offers it.
+var LabArtexModes = []string{"dynamic", "static"}
+
+// DefaultLabArtexMode is the mode used when a runner carries the artex engine but names no mode.
+const DefaultLabArtexMode = "dynamic"
 
 // LabEntry is the only program a lab job may run as a step (the lab driver, cmd/p2plab). It and the
 // attestation format live in the shared labattest package, so the gateway (a separate module) can
@@ -83,6 +102,19 @@ type Lab struct {
 	Key ed25519.PrivateKey
 	// Engines this runner's image carries (a subset of LabEngines), reported in info.
 	Engines []string
+	// ArtexMode is the run mode for the "artex" engine on this runner (one of LabArtexModes), set
+	// only when Engines carries "artex". Reported in info and attested; never chosen by a job.
+	ArtexMode string
+	// ArtexNativeTools turns on native tool-calling for the "artex" engine: the in-lab bridge forwards
+	// ARTEX's tools to the (bounded) broker natively instead of the prompted-JSON protocol. A runner
+	// setting, never a job field; reported in info and attested.
+	ArtexNativeTools bool
+	// ArtexIdleGraceS, when > 0, overrides the ARTEX driver's idle-settle grace (seconds): how long a
+	// static review may go with no model-call activity before the driver exports what was found and
+	// stops, instead of idling to the wall budget. 0 leaves the driver's built-in default (300 s). An
+	// operational tuning knob, never a job field; it only trades an early export for running to budget,
+	// and the run is bounded by the budget either way (CWE-400), so it is not part of the attestation.
+	ArtexIdleGraceS int
 	// InferSocket is the path of the node's chat-only model broker inside the container, or "".
 	InferSocket string
 	// CanaryPorts are host-loopback ports that must be closed before a lab starts.
@@ -194,8 +226,17 @@ func (l *Lab) Refused() bool { return l.refused.Load() }
 func (l *Lab) Info() map[string]any {
 	engines := append([]string{}, l.Engines...)
 	sort.Strings(engines)
-	return map[string]any{"version": 1, "pubkey": l.PublicKeyHex(), "engines": engines,
+	info := map[string]any{"version": 1, "pubkey": l.PublicKeyHex(), "engines": engines,
 		"infer": l.InferSocket != "", "ok": !l.Refused(), "checked_at": l.checkedAt.Load(), "profile": l.Profile}
+	// The artex engine's run mode is visible to the gateway and to whoever reads the attestation,
+	// so a user can tell from the result whether a dynamic or static ARTEX run produced it.
+	if l.ArtexMode != "" {
+		info["artex_mode"] = l.ArtexMode
+	}
+	if l.ArtexNativeTools {
+		info["artex_native_tools"] = true
+	}
+	return info
 }
 
 // Sign signs an attestation with this runner's lab key (labattest).
@@ -252,6 +293,27 @@ func (s *Server) runLab(job *Job, run func() (*Evidence, error)) (*Evidence, map
 	// The runner, not the gateway, tells the driver where the model broker is and which engine
 	// runs: these overwrite anything the job set (the names are not reserved for jobs otherwise).
 	job.Env["P2P_LAB_ENGINE"] = job.Lab.Engine
+	// The artex engine's mode comes from the runner, never the job. For any other engine the name is
+	// not reserved, so it is cleared to avoid a job smuggling it in.
+	if job.Lab.Engine == "artex" && l.ArtexMode != "" {
+		job.Env["P2P_LAB_ARTEX_MODE"] = l.ArtexMode
+	} else {
+		delete(job.Env, "P2P_LAB_ARTEX_MODE")
+	}
+	// Native tool-calling for the artex engine is a runner setting too (never a job field): it only
+	// turns on the native tool path in the in-lab bridge, which still talks only to the bounded broker.
+	if job.Lab.Engine == "artex" && l.ArtexNativeTools {
+		job.Env["P2P_LAB_ARTEX_NATIVE_TOOLS"] = "1"
+	} else {
+		delete(job.Env, "P2P_LAB_ARTEX_NATIVE_TOOLS")
+	}
+	// The ARTEX idle-settle grace is a runner tuning knob, never a job field: clear any job-supplied
+	// value and set it only from the runner config so a job cannot change how long a scan may run.
+	if job.Lab.Engine == "artex" && l.ArtexIdleGraceS > 0 {
+		job.Env["P2P_LAB_ARTEX_IDLE_GRACE_S"] = strconv.Itoa(l.ArtexIdleGraceS)
+	} else {
+		delete(job.Env, "P2P_LAB_ARTEX_IDLE_GRACE_S")
+	}
 	if l.InferSocket != "" {
 		job.Env["P2P_LAB_INFER_SOCKET"] = l.InferSocket
 	} else {

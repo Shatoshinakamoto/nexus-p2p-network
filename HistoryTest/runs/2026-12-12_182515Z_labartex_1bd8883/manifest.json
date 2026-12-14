@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5c9b484deda6558caae1e5ac68e5c6b78e1dad65b202cc0cfe77c35aded0ee69",
+   "size": 1507
+  },
+  "command.txt": {
+   "sha256": "15a5c8d5d28b3e6abf6b1bd309454d7cf9ec42cd99283c0f4741b4ca94f5ec56",
+   "size": 129
+  },
+  "environment.md": {
+   "sha256": "52b196870b999547e6855f8a7750b6093e6d8723e1399b8c8ceadd9a367837e2",
+   "size": 169
+  },
+  "logs/output.log": {
+   "sha256": "17d68910c80bea05c66b385da06d3559d22335e7542c01f00f833a70f881252e",
+   "size": 1300
+  },
+  "results/summary.txt": {
+   "sha256": "0430ff0a2e47e38860d9b81e809af1766e04caa4a70901962dad8123bced2731",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2e9e9356bead695429bc6404f25a00d1b6c45ab88294dcba380a4fc99ff5223c",
+  "run_id": "2026-12-12_182326Z_labartex_c69b129"
+ },
+ "run": {
+  "area": "labartex",
+  "branch_or_pr": "claude/artex-engine-179707757131193",
+  "collected_utc": "",
+  "commit": "1bd88838c7805c096c18ed5bf1cd79a623cdf77c",
+  "count_unit": "tests",
+  "date_utc": "2026-12-12T18:25:15Z",
+  "dirty": false,
+  "duration_s": 6.4,
+  "exit_code": 1,
+  "failed": 3,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-12_182515Z_labartex_1bd8883",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "username": 6
+   }
+  },
+  "requested_by": "ADR-063 increment 2 PC verification",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "labartex, lab and sandbox unit tests after the bring-up fixes (Windows)",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

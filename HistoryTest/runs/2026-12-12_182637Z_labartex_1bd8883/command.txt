@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+python C:/Users/[REDACTED:username]/AppData/Local/Temp/claude/s/539453857748/scratchpad/smoke/smoke.py p2p-lab-artex:fix1 C:/Users/[REDACTED:username]/AppData/Local/Temp/claude/s/539453857748/scratchpad/broker/broker qwen2.5:3b 300

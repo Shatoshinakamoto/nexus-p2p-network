@@ -1,0 +1,11 @@
+id: 2026-12-12_193943Z_labartex_1cefc4f
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 48
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 13.3
+commit: 1cefc4fc771d867fb07cddf6634668a7e7ff583b
+machine: cloud

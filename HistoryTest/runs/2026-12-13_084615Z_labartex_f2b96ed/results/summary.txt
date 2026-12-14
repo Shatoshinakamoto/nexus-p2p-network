@@ -1,0 +1,11 @@
+id: 2026-12-13_084615Z_labartex_f2b96ed
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 2
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 0.1
+commit: f2b96ed1ff75c1586fd68cb558d2b39a81933307
+machine: cloud
