@@ -407,26 +407,22 @@ func TestReplicaServesCaptureOnLoopback(t *testing.T) {
 // loopback, the passive checks, and an approved dynamic tool (a fake WhatWeb that fetches the replica and writes
 // WhatWeb's JSON shape) -- then the report, with no recorded value in it and the replica stopped.
 func TestRunScanWithHARAndApprovedWhatWeb(t *testing.T) {
-	_, err1 := exec.LookPath("sh")
-	curl, err2 := exec.LookPath("curl")
-	if err1 != nil || err2 != nil {
-		t.Skip("needs sh and curl for the fake WhatWeb")
-	}
 	target := harTree(t)
 	out := t.TempDir()
 	bin := t.TempDir()
+	// The fake is the compiled helper built as the catalogue's name ("whatweb"), not a POSIX shell
+	// script: Windows exec does not run shebangs. It records its argv, fetches the URL (its last
+	// argument) through the replica, and reports the Server header it saw as a WhatWeb plugin version,
+	// so the finding proves the replica answered from the recording. The record path travels in the
+	// tool's own argv (ARGS=) because the lab builds a minimal tool environment that cannot carry a
+	// variable (NIST AC-6, CWE-526). It is built as "whatweb" so the catalogue's bin name resolves.
 	argsFile := filepath.Join(t.TempDir(), "args")
-	// The fake records its argv, fetches the URL (its last argument) through the replica, and reports the Server
-	// header it saw as a WhatWeb plugin version, so the finding proves the replica answered from the recording.
-	script := `#!/bin/sh
-printf '%s\n' "$@" > '` + argsFile + `'
-for a in "$@"; do case "$a" in --log-json=*) rep="${a#--log-json=}";; esac; url="$a"; done
-srv=$(` + curl + ` -sS -o /dev/null -D - --max-time 5 --noproxy '*' "$url" | tr -d '\r' | sed -n 's/^[Ss]erver: nginx\/\(.*\)$/\1/p')
-printf '[\n{"target":"%s","plugins":{"nginx":{"version":["%s"]},"Title":{"string":["Shop"]}}}\n]\n' "$url" "$srv" > "$rep"
-`
-	if err := os.WriteFile(filepath.Join(bin, "whatweb"), []byte(script), 0o755); err != nil {
+	if err := buildFakes(t, bin, "silent-tool", "garbage-tool", "ok-tool", "env-tool", "whatweb"); err != nil {
 		t.Fatal(err)
 	}
+	// The runner injects this into the tool's argv (P2P_LAB_TOOL_ARGS, see external.go): the fake
+	// takes the record path from it and never sees it in the report.
+	t.Setenv("P2P_LAB_TOOL_ARGS", "ARGS="+argsFile)
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	t.Setenv("P2P_LAB_TARGET", "")
 	t.Setenv("P2P_LAB_OUT", out)
@@ -480,7 +476,10 @@ printf '[\n{"target":"%s","plugins":{"nginx":{"version":["%s"]},"Title":{"string
 		}
 	}
 	// The tool was pointed at the loopback replica, and the replica is gone after the run.
-	args, _ := os.ReadFile(argsFile)
+	args, err := os.ReadFile(argsFile)
+	if err != nil {
+		t.Fatalf("the fake whatweb did not record its argv: %v", err)
+	}
 	lines := strings.Split(strings.TrimSpace(string(args)), "\n")
 	url := lines[len(lines)-1]
 	if !strings.HasPrefix(url, "http://127.0.0.1:") {

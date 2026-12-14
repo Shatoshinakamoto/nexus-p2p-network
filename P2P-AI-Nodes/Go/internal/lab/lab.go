@@ -241,13 +241,18 @@ func Run(mode string) error {
 // runner sets TMPDIR to a directory inside the workspace, which is the target; then the output directory is used
 // instead (it is writable on the lab's read-only root, and is the next thing collected). The directory is removed
 // when the scan ends, before the output is collected.
+//
+// Note on the last fallback: when even the output directory is inside the target, the scratch directory still has
+// to be writable, so it is created under the OS temp directory. That is a compromise, not an escape: each tool
+// gets its own private directory inside it and the lab removes the whole tree when the scan ends.
 func scratchDir(target, out string) (string, error) {
 	base := os.TempDir()
 	if inside(target, base) {
 		base = out
 	}
 	if inside(target, base) {
-		// Both are in the target: use TMPDIR anyway; each tool's directory exists only while it runs.
+		// The output directory is in the target too: fall back to the OS temp directory, which is writable.
+		// The directory is private and removed with the scan, so no other tool sees it; this is the last choice.
 		base = os.TempDir()
 	}
 	dir, err := os.MkdirTemp(base, ".p2plab-scratch-")
@@ -265,6 +270,10 @@ func inside(target, p string) bool {
 		return true // unknown: treat as inside, the safer answer
 	}
 	r, err := filepath.Rel(t, q)
+	r = filepath.ToSlash(r)
+	// SECURITY: filepath.Rel returns backslash separators on Windows, so the escape check must run
+	// on the slash-normalized form; testing the raw result against "../" would let a sibling path
+	// (differing by "..\..\" instead of "../../") pass as inside the target (CWE-22).
 	return err == nil && r != ".." && !strings.HasPrefix(r, "../")
 }
 
