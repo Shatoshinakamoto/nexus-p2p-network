@@ -8,6 +8,15 @@
 - **Verification:** gate on real reports — clean: pass, 1102/1102, exit 0; one required Python test forced skipped: `SKIPPED: ...`, exit 1; required Go test renamed: exit 1; required Go test removed: exit 1; empty required list: exit 2. Gate unit tests: 24/24 OK. The 4 lab tests pass (`go test ./internal/lab/`), full node Go suite is green (933 pass, 0 fail, 27 skip), gateway Go 1970 pass, clients Go 27 pass, node Python 1037 passed / 53 skipped; `test-all.ps1` end-to-end run: see the HistoryTest run linked below.
 - **Accepted-risk note:** the gate trusts the report it is given; it cannot tell a real pass from an edited report, which is why it is wired to the runner's own captured report rather than a file a test can write.
 
+## 2026-12-14 — Traceability audit: a ✅ row must agree with its cited run verdict (PRC-H-13)
+- **Type:** hardening (a false-green path in the audit)
+- **CVE / CWE / advisory:** none fixed. CWE-693 (protection mechanism failure: the audit accepted a ✅ whose cited runs were all `partial`), CWE-754 (improper check for unusual conditions); NIST AV-2, SA-11, AC-6.
+- **Severity:** not scored (no live vulnerability; an audit gap that let a stale or partial result read as done).
+- **Affected:** `scripts/audit_traceability.py` (`status_mismatch`, `DONE_SYMBOL`, `run_verdict`), `docs/audits/traceability-audit-2026-12-14.md`.
+- **What changed:** a row marked ✅ now requires at least one cited HistoryTest run whose manifest verdict is `pass`; if every cited run is `partial`, the audit reports `symbol-verdict` "a ✅ row cites only partial runs". No cited run, an unreadable manifest, or a mix including a `pass` is left alone, so the check cannot fail closed on a row that cites a test or a path instead of a run.
+- **Why it is secure now:** the audit now compares the claimed status with the evidence rather than checking the evidence alone, so a row cannot be marked done while the only runs behind it were partial. A missing/unreadable run still reports the pre-existing missing-verdict problem, so nothing new fails closed on malformed input.
+- **Verification:** negative control on the committed tree — synthetic matrix with R-999 (✅ citing only a partial run) is flagged `symbol-verdict` and `--check` exits 1; a ✅ row citing a pass run and a 🟡 row with mixed verdicts exit 0; the synthetic rows were removed. Real matrix re-run: 54 rows, 140 references, 0 broken, exit 0. Re-run from a clean `git archive` of HEAD: same result.
+
 ## 2026-12-14 — Tier prompt check: retry once, stronger content coverage (PRC-H-05)
 - **Type:** hardening (false-positive reduction on the Jidoka check) + feature
 - **CVE / CWE / advisory:** none fixed. CWE-693 (protection mechanism failure: the keyword heuristic alone could be passed by boilerplate), CWE-754 (a drifted note stopping the line without a retry), CWE-20 (bounded work); NIST SC-4, SA-11, ASVS V5.3.

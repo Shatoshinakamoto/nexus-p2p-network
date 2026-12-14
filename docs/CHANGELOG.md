@@ -14,6 +14,17 @@
 - The runner runs each tool once and gates on the same report, so there is no second test run to disagree with the run that passed.
 - Two pre-existing gofmt issues remain outside this change: `internal/egress/proxy_test.go` and `internal/node/nexus_receipt_test.go`.
 
+## 2026-12-14 - Traceability audit: a ✅ row must agree with its cited run verdict (PRC-H-13)
+
+`scripts/audit_traceability.py` checked that every cited HistoryTest run exists and reports its verdict, but never compared that verdict with the row's status symbol: a ✅ row citing only a `partial` run still passed. Added the missing check.
+
+### Added
+- `scripts/audit_traceability.py`: `status_mismatch()` flags a ✅ row whose cited runs all have verdict `partial` as `symbol-verdict`. A row with no cited run, an unreadable manifest, or a mix that includes a `pass` is left alone; a missing or unverifiable run keeps the existing missing-verdict problem rather than failing closed on a new condition.
+- `docs/audits/traceability-audit-2026-12-14.md`: re-run of the real matrix.
+
+### Tests
+Negative control on the committed tree (synthetic matrix, removed afterwards): R-999 (✅ citing only a partial run) is flagged `symbol-verdict` and `--check` exits 1; a ✅ row citing a pass run and a 🟡 row with mixed verdicts exit 0. The real matrix re-run: 54 rows, 140 references, 0 broken, exit 0. Also re-verified from a clean `git archive` of HEAD.
+
 ## 2026-12-14 - Tier prompt check: retry once, stronger content coverage (PRC-H-05)
 
 `docs/features/tier-prompt-check.md` gains a second, stronger check and the lower tier gets one retry before the climb stops, closing PRC-H-05.

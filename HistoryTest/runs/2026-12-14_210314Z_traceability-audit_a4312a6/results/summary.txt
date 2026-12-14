@@ -1,0 +1,11 @@
+id: 2026-12-14_210314Z_traceability-audit_a4312a6
+verdict: pass
+verdict_reason: not recorded
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: a4312a67d9dad8dfd3c632ae28e3211c436cd35c
+machine: ci
