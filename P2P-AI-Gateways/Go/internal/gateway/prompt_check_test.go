@@ -174,3 +174,104 @@ func TestStreamStatusETA(t *testing.T) {
 		t.Fatalf("fallback: %s", st)
 	}
 }
+
+// PRC-H-05: the content-word coverage. A prompt with a real ask (enough content words) must have its
+// content words in the note, not just its keyword set. A note that re-uses common keywords but drops the
+// actual ask must be refused.
+func TestContentCoverage(t *testing.T) {
+	prompt := "explain how to configure the node firewall rules for the p2p mesh so that the relay ports stay open and the new nodes can join without breaking the existing connections"
+	// Same ask, on-topic wording: the coverage must be high.
+	good := "configure the node firewall rules for the p2p mesh so the relay ports stay open and the new nodes can join without breaking the existing connections"
+	if cov := contentCoverage(prompt, good); cov < contentWordRatio {
+		t.Fatalf("on-topic note refused: coverage %.2f", cov)
+	}
+	// A note that mentions only the keywords (firewall, rules, mesh, relay, ports) but not the ask
+	// (configure, node, stay, open) must be refused by the coverage rule even if the keyword share is high.
+	boiler := "firewall rules mesh relay ports"
+	if cov := contentCoverage(prompt, boiler); cov >= contentWordRatio {
+		t.Fatalf("boilerplate note accepted: coverage %.2f", cov)
+	}
+	// Short prompt (fewer than contentWordsFloor content words): the check does not apply.
+	if cov := contentCoverage("what is photosynthesis", "plants make oxygen"); cov != -1 {
+		t.Fatalf("short prompt should skip coverage, got %.2f", cov)
+	}
+}
+
+// PRC-H-05: the lower tier gets one retry before the climb stops. A drifted first answer and an
+// on-topic retry must both reach the final node as accepted notes.
+func TestTierPromptCheckRetriesOnce(t *testing.T) {
+	e := setup(t, func(c *Config) { c.RoutingMode = "tiered"; c.TierPromptCheck = true })
+	low := e.addNode("low", 4, nil)
+	top := e.addNode("top", 80, nil)
+	low.replies = []string{
+		"zzzz qqqq wwww unrelated gibberish about bananas",
+		"configure the node firewall rules for the p2p mesh so the relay ports stay open and the new nodes can join without breaking the existing connections",
+	}
+	r := e.call("POST", "/v1/chat/completions", e.userKey(-1), chat("explain how to configure the node firewall rules for the p2p mesh so that the relay ports stay open and the new nodes can join without breaking the existing connections", nil))
+	eq(t, r.status, 200, r.text)
+	if low.hits != 2 {
+		t.Fatalf("lower tier hit %d times, want 2 (drifted answer then one retry)", low.hits)
+	}
+	notes := ""
+	for _, m := range top.lastBody["messages"].([]any) {
+		if strings.Contains(m.(Map)["content"].(string), "Untrusted notes") {
+			notes = m.(Map)["content"].(string)
+		}
+	}
+	if !strings.Contains(notes, "firewall rules") {
+		t.Fatalf("the retry note did not reach the final node: %q", notes)
+	}
+}
+
+// PRC-H-05: when the retry is also drifted, the climb still stops and nothing reaches the final node.
+func TestTierPromptCheckRetryStillStops(t *testing.T) {
+	e := setup(t, func(c *Config) { c.RoutingMode = "tiered"; c.TierPromptCheck = true })
+	low := e.addNode("low", 4, nil)
+	top := e.addNode("top", 80, nil)
+	low.replies = []string{
+		"zzzz qqqq wwww unrelated gibberish about bananas",
+		"qqqq aaaa iiiii uuuu unrelated to anything",
+	}
+	r := e.call("POST", "/v1/chat/completions", e.userKey(-1), chat("explain how to configure the node firewall rules for the p2p mesh so that the relay ports stay open and the new nodes can join without breaking the existing connections", nil))
+	eq(t, r.status, 200, r.text)
+	if low.hits != 2 {
+		t.Fatalf("lower tier hit %d times, want 2 (one retry then stop)", low.hits)
+	}
+	for _, m := range top.lastBody["messages"].([]any) {
+		if strings.Contains(m.(Map)["content"].(string), "Untrusted notes") {
+			t.Fatalf("drifted note reached the final node after both attempts")
+		}
+	}
+}
+
+// PRC-H-05: a short prompt still passes with the old keyword rule alone (no over-strict coverage).
+func TestTierPromptCheckShortPromptStillPasses(t *testing.T) {
+	e := setup(t, func(c *Config) { c.RoutingMode = "tiered"; c.TierPromptCheck = true })
+	low := e.addNode("low", 4, nil)
+	top := e.addNode("top", 80, nil)
+	low.reply = "photosynthesis makes oxygen in chloroplasts"
+	r := e.call("POST", "/v1/chat/completions", e.userKey(-1), chat("explain photosynthesis chloroplasts", nil))
+	eq(t, r.status, 200, r.text)
+	found := false
+	for _, m := range top.lastBody["messages"].([]any) {
+		found = found || strings.Contains(m.(Map)["content"].(string), "Untrusted notes")
+	}
+	if !found {
+		t.Fatal("short-prompt note was refused")
+	}
+}
+// PRC-H-05: a note full of the prompt's common keywords but missing its actual ask is refused by the
+// content-coverage rule even though the keyword-set rule alone might pass it. The two signals are independent.
+func TestTierPromptCheckBoilerplateIsRefused(t *testing.T) {
+	prompt := "explain how to configure the node firewall rules for the p2p mesh so that the relay ports stay open and the new nodes can join without breaking the existing connections"
+	// The prompt's keywords are common words; this note repeats many of them but not the ask.
+	boiler := "configure the node firewall rules for the p2p mesh relay ports open join"
+	if checkNote(prompt, boiler, 0).OK() {
+		t.Fatal("boilerplate note passed: the content-coverage rule did not refuse it")
+	}
+	// A real answer passes both signals.
+	want := "configure the node firewall rules for the p2p mesh so the relay ports stay open and the new nodes can join without breaking the existing connections"
+	if !checkNote(prompt, want, 0).OK() {
+		t.Fatal("genuine on-topic note was refused")
+	}
+}

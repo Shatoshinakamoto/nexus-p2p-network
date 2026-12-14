@@ -3541,9 +3541,34 @@ func (g *Gateway) preStages(ctx context.Context, c *Canon, pre []*Node, j *job) 
 		}
 		pt, ct = pt+p, ct+k
 		if g.Cfg.TierPromptCheck {
-			// PRC-G-08 (R-012, Jidoka): check the note against the ORIGINAL prompt; a drifted note is dropped and
-			// the climb stops (prompt_check.go). Nothing of either text is logged (CWE-532).
-			if chk := checkNote(origPrompt, txt, i); !chk.OK() {
+			// PRC-G-08 (R-012, Jidoka) / PRC-H-05: check the note against the ORIGINAL prompt; a drifted note is
+			// dropped and the climb stops (prompt_check.go). PRC-H-05 gives the lower tier one retry first: a
+			// transient or garbage first answer costs one extra lower-tier call, and only a second failure stops
+			// the climb. Nothing of either text is logged (CWE-532).
+			chk := checkNote(origPrompt, txt, i)
+			for attempt := 0; !chk.OK() && attempt < 1; attempt++ {
+				t0 := time.Now()
+				r, err := g.callNonStream(ctx, []*Node{n}, c.nodeBody(prompt, false, nil, Map{"num_predict": 128, "temperature": 0.2}), j, nil)
+				if err != nil {
+					chk = promptCheck{Consistent: false, Confidence: 0, Risk: true}
+					break
+				}
+				msg, _ := r["message"].(Map)
+				txt = strings.TrimSpace(contentOf(msg))
+				p, k := asInt(r["prompt_eval_count"]), asInt(r["eval_count"])
+				if p == 0 {
+					p = EstimateTokens(msgText(prompt))
+				}
+				if k == 0 {
+					k = EstimateTokens(txt)
+				}
+				pt, ct = pt+p, ct+k
+				g.mu.Lock()
+				g.avgStageS = 0.7*g.avgStageS + 0.3*time.Since(t0).Seconds()
+				g.mu.Unlock()
+				chk = checkNote(origPrompt, txt, i)
+			}
+			if !chk.OK() {
 				log.Printf("gateway: tier note from cluster %q failed the prompt check (confidence %.2f); climb stopped", n.Cluster, chk.Confidence)
 				break
 			}

@@ -51,6 +51,10 @@ type mockNode struct {
 	timings Map
 	// reply, when set, replaces the default "mock:<prompt>" text of a non-tool answer (prompt_check_test.go).
 	reply string
+	// replies, when non-empty, is a per-hit sequence of answers: hit 1 gets replies[0], hit 2 replies[1],
+	// and so on, then the last one repeats. Used by PRC-H-05's retry test, where the first tier answer must
+	// be drifted and the retry must be on-topic.
+	replies []string
 }
 
 // withTimings adds m.timings to a final answer.
@@ -115,6 +119,13 @@ func newMock(t *testing.T) *mockNode {
 		content := "mock:" + last["content"].(string)
 		if m.reply != "" {
 			content = m.reply
+		} else if len(m.replies) > 0 {
+			// PRC-H-05: per-hit sequence; the last entry repeats once exhausted.
+			idx := m.hits - 1
+			if idx >= len(m.replies) {
+				idx = len(m.replies) - 1
+			}
+			content = m.replies[idx]
 		}
 		var calls []any
 		if last["role"] == "tool" {

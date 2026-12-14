@@ -1,3 +1,8 @@
+github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.TestContentCoverage
+github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.TestTierPromptCheckBoilerplateIsRefused
+github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.TestTierPromptCheckRetriesOnce
+github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.TestTierPromptCheckRetryStillStops
+github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.TestTierPromptCheckShortPromptStillPasses
 github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin.TestPeerIDIsStableAndKeyOwnerOnly
 github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin.TestStartRefusesBadOptions
 github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress.TestGatewayModeReachExtra
