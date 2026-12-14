@@ -1,6 +1,6 @@
 # `scripts/check_required_tests.py` - fail a run when a required test was skipped, missing or failed
 
-**Purpose.** A run that "passes" because a required test was skipped or never found is a false green. This gate reads test reports and a list of required tests and exits 1 unless each required test is present and passing. It can also check [HistoryTest](../../HistoryTest/README.md) run folders. Wiring it into CI is PRC-A-25 (not done); this page covers the script and its tests.
+**Purpose.** A run that "passes" because a required test was skipped or never found is a false green. This gate reads test reports and a list of required tests and exits 1 unless each required test is present and passing. It can also check [HistoryTest](../../HistoryTest/README.md) run folders. Since 2026-12-14 (PRC-H-01) it is wired into the maintainer's local runners: `scripts/test-all.sh` and `scripts/test-all.ps1` capture a report from each Go and Python run they make and pass them to the gate before the run is declared complete, so an unexpected skip fails the local run today. GitHub gating stays PRC-A-25 (not done). This page covers the script, the list and its tests.
 
 **Synopsis.** `python3 -I scripts/check_required_tests.py --required FILE [--report FILE ...] [--history-run DIR ...] [--allow-history-skips]`
 
@@ -26,5 +26,7 @@ python3 -I scripts/check_required_tests.py --required required-tests.txt --histo
 ```
 
 **Tests.** `python3 -I scripts/test_check_required_tests.py` (24 tests). Archived: [2026-12-12_135512Z_skip-gate_9654735](../../HistoryTest/runs/2026-12-12_135512Z_skip-gate_9654735/RUN.md).
+
+**The required list.** `scripts/required-tests.txt` holds 1102 ids: 845 Go ids as the full import path (`github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab.TestScratchDirOutsideTarget`) and 257 Python ids as `<module>.<function>` (`tests.test_activity.test_limit_parse_rejects_odd_input`). It is generated from real reports, excludes fuzz `/seed` entries (not stable ids) and skip-only tests, and must be regenerated when a test is renamed or removed. Run the gate on clean reports to check it passes, then on a report with one required test skipped, renamed or removed to check it fails (exit 1); an empty list must exit 2.
 
 **Limits.** The tool trusts the report: it cannot tell a real pass from a report that was edited. The required list must be kept in step with the tests by hand.

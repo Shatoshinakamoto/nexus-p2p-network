@@ -1,3 +1,19 @@
+## 2026-12-14 - Test gate wired into the local runners (PRC-H-01)
+
+`scripts/test-all.sh` and `scripts/test-all.ps1` now capture a report from every Go and Python run and pass it to `scripts/check_required_tests.py` with `scripts/required-tests.txt` before declaring success, so a required test that is skipped, missing or failed fails the local run. GitHub gating stays PRC-A-25.
+
+### Fixed
+- Windows path bugs in `P2P-AI-Nodes/Go/internal/lab` that made the package untestable there and would have let a sibling path pass as inside the target: `inside()` now runs the escape check on the slash-normalized `filepath.Rel` result (backslash separator, CWE-22), and `relToTarget()` splits both paths on the normalized form instead of flattening a Windows path to its base name (CWE-22/CWE-200).
+- `testhelpers/main.go` (new) builds portable fake tools; `catalog_test.go` and `b5_test.go` build them with `go build` into a temp dir and drop the POSIX `sh`/`curl` skips, so the Windows runner exercises them.
+
+### Added
+- `scripts/required-tests.txt`: 1102 ids (845 Go full import paths, 257 Python dotted functions), generated from real passing reports and excluding fuzz seeds and skip-only tests.
+- `P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go`: portable fake-tool helper (`silent-tool`, `garbage-tool`, `ok-tool`, `env-tool`, `whatweb`) that the lab tests build and run.
+
+### Notes
+- The runner runs each tool once and gates on the same report, so there is no second test run to disagree with the run that passed.
+- Two pre-existing gofmt issues remain outside this change: `internal/egress/proxy_test.go` and `internal/node/nexus_receipt_test.go`.
+
 ## 2026-12-13 - Offline security lab: ARTEX idle grace tuned + CWE-name fallback
 
 Follow-ups to the activity-based idle fix, from the confirming PC run (gpt-oss:20b found all three

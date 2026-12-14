@@ -10,7 +10,7 @@ lacks; **OWNER** = owner decision. No code was written in this pass; evidence is
 
 ## New items
 
-- [ ] PRC-H-01 (BUILD) Call `scripts/check_required_tests.py` from the maintainer's local CI (`docker-p2p` / `p2p.py` test runs) so an unexpected skip fails the local run today; GitHub gating stays PRC-A-25.
+- [x] PRC-H-01 (BUILD) Call `scripts/check_required_tests.py` from the maintainer's local CI (`docker-p2p` / `p2p.py` test runs) so an unexpected skip fails the local run today; GitHub gating stays PRC-A-25. Built 2026-12-14: `scripts/test-all.sh` and `scripts/test-all.ps1` capture a `go test -json`/JUnit report from each Go and Python run and pass every report to `check_required_tests.py --required scripts/required-tests.txt` before declaring success; a required test that is skipped, missing or failed exits 1 and the run stops. `scripts/required-tests.txt` holds 1102 ids (845 Go full import paths, 257 Python dotted functions), generated from real reports and excluding fuzz seeds and skip-only tests. Lab fixes that let the Windows runner be green and give the gate real tests: `inside()` and `relToTarget()` separator handling (`lab.go`, `external.go`), and the portable `testhelpers/main.go` fake tools with the POSIX skips removed (`catalog_test.go`, `b5_test.go`). Verification: gate on clean real reports exit 0 (1102/1102); forced Python skip, renamed Go test and removed Go test each exit 1; empty required list exit 2 (fail closed); gate unit tests 24/24 OK; the four lab tests and the full node Go suite pass. See the HistoryTest run for the full runner evidence.
 - [ ] PRC-H-02 (BUILD) Full JSON job-log fields (`event_id`, `peer_id`, `job_id`, `stage_id`, `model_digest`, timings) in the Rust, TypeScript and C++ nodes; today they carry the request-id job lines and opt-in JSON only (Go and Python have all fields).
 - [ ] PRC-H-03 (PC) C++ stage head caller cancel, token streaming and version negotiation across two real hosts with real GPU stages (loopback tests only so far); the gateway route is PRC-G-04, ROCm/CUDA builds PRC-D-05.
 - [ ] PRC-H-04 (PC) IDE checks of IDE ROADMAP I8g: I6a live Open VSX install, I6b webview, I7 side-by-side TandemForge real-model run, X in a real VSCodium (I6, I7 and X are built, PRC-F-12 to PRC-F-14).
@@ -32,7 +32,7 @@ lacks; **OWNER** = owner decision. No code was written in this pass; evidence is
 (Fourth pass, 2026-12-12: NEXT_TODO 110 and NEXUS-NODES-RESTRUCTURE 13 closed; see the end of this page.)
 
 - NEXT_TODO 95 (project/session APIs ... failover) and 101 (file-to-artifact tests ... cross-node recovery): job failover and the fake-node artifact test are built (PRC-E-26); remaining PRC-E-27 (PC), PRC-A-12 (PC), PRC-B-59 (HW).
-- NEXT_TODO 285 (shared result format, skip gate): remaining PRC-A-25 (OWNER), PRC-H-01.
+- NEXT_TODO 285 (shared result format, skip gate): remaining PRC-A-25 (OWNER) only; PRC-H-01 is built (local runners wired, this page).
 - NEXT_TODO 313 and 410 (structured logs, status schema): `test_status_schema.py` and Go/Python node JSON fields built (PRC-E-10, PRC-E-11); remaining PRC-H-02.
 - NEXT_TODO 367 (session cancellation): C++ caller cancel and bounded cleanup tests built (PRC-E-16); remaining PRC-H-03.
 - MASTER-TODO 222 (negotiation, streaming, cancel): PRC-F-09 to PRC-F-11 built; remaining PRC-H-03, PRC-G-04, PRC-G-13.
