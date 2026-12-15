@@ -233,6 +233,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/gateway-head-driver.md](features/gateway-head-driver.md) | Go gateway starts and supervises the C++ head driver and routes models with approved signed plans to it (opt-in) |
 | [features/split-sessions.md](features/split-sessions.md) | Split (sharded) model sessions started by the gateway: pipelines file, signed per-request plans, the p2pshard head node, native Windows stages, and the desktop app's split helper |
 | [features/gateway-structured-logs.md](features/gateway-structured-logs.md) | Go gateway: per-request access log, request ids (`X-Request-Id`) and JSON log format |
+| [features/node-job-log.md](features/node-job-log.md) | Nodes: structured JSON job-log fields in all five languages (`event_id`, `peer_id`, `job_id`, `stage_id`, `model_digest`, timings) behind `--log-json`; plain text unchanged |
 | [features/request-tracing.md](features/request-tracing.md) | Go gateway: opt-in OpenTelemetry request tracing (OTLP/HTTP JSON), the span tree, node-reported model stages, the local trace viewer of the volunteer setup; no prompts or secrets in spans |
 | [features/node-output-token-cap.md](features/node-output-token-cap.md) | Nodes: `max_output_tokens` cap on generated tokens per job (NODE-SPEC 7) in all five languages |
 | [features/node-windows-hardening.md](features/node-windows-hardening.md) | Nodes on Windows: real CPU utilisation (NODE-SPEC 8.1) and the C++ owner-only identity key ACL |

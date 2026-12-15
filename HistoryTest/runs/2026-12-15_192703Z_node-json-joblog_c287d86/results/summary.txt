@@ -1,0 +1,11 @@
+id: 2026-12-15_192703Z_node-json-joblog_c287d86
+verdict: pass
+verdict_reason: not recorded
+passed: 31
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: c287d86db
+machine: ci

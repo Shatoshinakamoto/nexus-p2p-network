@@ -1,3 +1,21 @@
+## 2026-12-15 - Structured JSON job-log fields in the TypeScript, Rust and C++ nodes (PRC-H-02)
+
+`Go` and `Python` already emitted full job-log fields; `TypeScript` had no JSON job lines at all and `Rust`/`C++` emitted flat `msg` lines. This closes PRC-H-02 by adding the same structured fields to all three: `event_id`, `peer_id`, `job_id`, `stage_id`, `model_digest`, `gateway_request_id` on the accepted line, and the timing fields (`duration_ms`, `load_duration_ns`, `prompt_eval_duration_ns`, `eval_duration_ns`, `tokens`) on the ended line, matching Go/Python. Off by default, so plain text and the shared vectors are unchanged.
+
+### Added
+- `P2P-AI-Nodes/TypeScript/src/joblog.ts`: `set_job_json`/`set_job_peer_id`, a bounded per-job context (4096 entries), `event_id` (random 8-byte label), and `fields()` with allow-listed ids/digest; `src/cli.ts` calls `set_job_json(true)` under `--log-json`, `src/node.ts` calls `set_job_peer_id` after `register()`.
+- `P2P-AI-Nodes/Rust/src/joblog.rs` + `src/logjson.rs`: `json_line_ext` (extra allow-listed string/number fields), `note`/`fields`/`job_records`, `set_job_json`/`set_job_peer_id`, wired in `src/main.rs` and `src/node.rs`; `tests/joblog.rs` gains `structured_job_log_fields_in_json_mode`.
+- `P2P-AI-Nodes/CPP/src/joblog.cpp`, `src/logjson.cpp` (new `json_log_line_ext`), `src/p2p.hpp`, `src/node.cpp` (`jobs_ctx_` per-job map under `jobs_mu_`, JSON/text emitters in `post_event` and `run_inference`); `tests/logjson.cpp` gains `joblog_structured_fields_in_json_mode`.
+
+### Security
+- IDs and the digest are allow-listed before writing (`^[A-Za-z0-9._:-]{1,64}$`, 64 lower-case hex), so a peer-influenced id cannot add a JSON key or break the line (CWE-117, no regex engine, no ReDoS). Event ids are random labels, not secrets. Only ids, outcome codes and non-negative integer timings are written — never a prompt, answer, file, tool argument, key or token (NIST AU-3, CWE-532). Per-job context is bounded (CWE-400).
+
+### Tests
+- TypeScript: 4/4 pass (`node --test dist/test/joblog.test.js`), including a real node run asserting both lines are JSON objects carrying all six fields and that the prompt never appears.
+- Rust: `cargo test --test joblog` 3/3 pass (incl. `structured_job_log_fields_in_json_mode`); full suite green.
+- C++: `./p2pnode_tests.exe` 157/157 pass (incl. `joblog_structured_fields_in_json_mode` and the unchanged `job_log_vectors_and_lines`).
+- HistoryTest run `2026-12-15_192703Z_node-json-joblog_c287d86` (verdict pass). Feature page: `docs/features/node-job-log.md`, linked from `docs/README.md`.
+
 ## 2026-12-14 - Test gate wired into the local runners (PRC-H-01)
 
 `scripts/test-all.sh` and `scripts/test-all.ps1` now capture a report from every Go and Python run and pass it to `scripts/check_required_tests.py` with `scripts/required-tests.txt` before declaring success, so a required test that is skipped, missing or failed fails the local run. GitHub gating stays PRC-A-25.
