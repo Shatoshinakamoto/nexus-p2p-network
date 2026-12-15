@@ -37,11 +37,11 @@ non-negative numbers are written. The prompt, the answer, a key and any secret a
 
 | Language | Module / function | `--log-json` switch | Config |
 |---|---|---|---|
-| Go | `joblog` package; `logJobAccepted` / `logJobEnded` | `LOG_JSON` / `--log-json` | — |
-| Python | `p2pnode.joblog` | `--log-json` / `P2P_NODE_LOG_JSON` | — |
-| TypeScript | `joblog.ts`; `logJobAccepted` / `logJobEnded` | `--log-json` (cli) | — |
-| Rust | `joblog` / `logjson` modules; `accepted_line` / `ended_line` | `--log-json` / `P2P_NODE_LOG_JSON` | — |
-| C++ | `joblog.cpp` / `logjson.cpp`; `job_accepted_json` / `job_ended_json` | `--log-json` / `P2P_NODE_LOG_JSON` | — |
+| Go | `internal/node/joblog.go`; `logJobAccepted` / `logJobEnded` | `--log-json` / `P2P_NODE_LOG_JSON` (`cmd/p2pnode/main.go` sets `JobLogJSON`) | — |
+| Python | `p2pnode/joblog.py`; `accepted` / `ended` | `--log-json` / `P2P_NODE_LOG_JSON` (`p2pnode/logjson.py`, `json_enabled`) | — |
+| TypeScript | `src/joblog.ts`; `logJobAccepted` / `logJobEnded` | `--log-json` (cli) / `P2P_NODE_LOG_JSON` (`src/logjson.ts`, `json_enabled`) | — |
+| Rust | `src/joblog.rs` / `src/logjson.rs`; `log_accepted` / `log_ended` | `--log-json` / `P2P_NODE_LOG_JSON` (`src/main.rs` / `logjson::set_json`) | — |
+| C++ | `src/joblog.cpp` / `src/logjson.cpp`; `job_accepted_json` / `job_ended_json` | `--log-json` / `P2P_NODE_LOG_JSON` (`src/main.cpp` → `p2p::set_json_logs`) | — |
 
 ## 2. How it works
 
@@ -79,7 +79,7 @@ flowchart LR
 | `gateway_request_id` | accepted line; ended line when the job context was still there | The gateway's request id, when the gateway sent one. Go and Python keep it on the accepted line and drop the context at the end; Rust and C++ repeat it on the ended line. |
 | `stage_id` | both lines | The stage that accepted the job (`run_inference` or the plan stage id), when known. |
 | `model_digest` | both lines | The 64-hex digest of the model the job runs. |
-| `duration_ms`, `load_duration_ns`, `prompt_eval_duration_ns`, `eval_duration_ns`, `tokens` | ended line | Wall time in ms and the phase timings in ns and the token count, all non-negative integers. Go, Python and TypeScript write `duration_ms` even when it rounds to 0; C++ omits it when it is not greater than 0 (Rust always writes it, saturating at 0). |
+| `duration_ms`, `load_duration_ns`, `prompt_eval_duration_ns`, `eval_duration_ns`, `tokens` | ended line | Wall time in ms and the phase timings in ns and the token count, all non-negative integers. Go, Python, TypeScript and Rust always write `duration_ms` (Rust saturating at 0); C++ omits it when it is not greater than 0. |
 
 Example (JSON, one line, wrapped here):
 ```json
@@ -101,12 +101,12 @@ Following these references does not by itself make the project compliant; that n
 
 ## 4. How to use it
 
-1. Start a node with JSON logs on. Each node takes the switch the same way:
+1. Start a node with JSON logs on. Every node takes `--log-json` or `P2P_NODE_LOG_JSON=1` (exactly the string `1`):
 
    ```bash
-   # TypeScript / Rust / C++ (flag)
+   # any node, by flag
    p2pnode --config node.json --log-json
-   # Go / Python: the same flag where supported, or the environment variable
+   # any node, by environment variable
    P2P_NODE_LOG_JSON=1 p2pnode --config node.json
    ```
 
@@ -138,7 +138,8 @@ underlying dependencies were already in use before PRC-H-02.
 ## 6. Limitations and known risks
 
 * The timings come from the terminal event the node posts. A backend that reports no timings leaves those fields
-  out rather than writing `0`; only `duration_ms` is computed by the node itself.
+  out rather than writing `0`; only `duration_ms` is computed by the node itself (and, in C++, omitted when it is not
+greater than 0).
 * The per-job context is in memory and capped at 4096 entries. On a node that accepts jobs faster than it can end
   them, older entries are dropped and an ended line would fall back to the ids in the terminal event; the job itself
   is unaffected.

@@ -1,3 +1,19 @@
+## 2026-12-15 - Node enrolment: hardware claims are self-reported and labelled as such (PRC-H-06)
+
+### Added
+- `docs/features/node-hardware-claims.md`: a page on how each node reports its hardware today (`hardware.cpu_cores`, `hardware.ram_gb`, `hardware.gpus` in `capabilities` and `/status`, plus the `devices` array), that every claim is self-reported and labelled so, that the gateway uses it as a routing hint and never as a permission, and what real attestation would need (TPM 2.0 quote / NVIDIA DMI+ROCm measurement, PRC-B-54 HW).
+- `docs/files/node-hardware-claims.md`: the exact wire field names and the current label.
+
+### Changed
+- `docs/features/peer-capabilities.md`: the Capabilities bullet points out that hardware claims are self-reported and are not attestation (links the new page).
+- `docs/features/node-approval.md`: its node-side paragraph points at the config block and the exact field names, and labels them self-reported.
+- `docs/README.md`: two index rows (feature page and files page).
+
+### Not done
+- PRC-H-06 stays open: it is an HW row (real TPM/GPU attestation on real hardware, PRC-B-54), not a code row.
+
+Test evidence: none new — no code was written; the page is documentation of existing behaviour. The code that reports the hardware was re-read (`models.go`, `models.rs`, `models.cpp`, `models.ts`, `config*.go/ts/cpp` and the capabilities builders) and the shared vectors (`spec/vectors.json`) were checked: `max_tokens` only; no `job_log` or hardware key. HistoryTest: not applicable (no run).
+
 ## 2026-12-15 - Structured JSON job-log fields in the TypeScript, Rust and C++ nodes (PRC-H-02)
 
 `Go` and `Python` already emitted full job-log fields; `TypeScript` had no JSON job lines at all and `Rust`/`C++` emitted flat `msg` lines. This closes PRC-H-02 by adding the same structured fields to all three: `event_id`, `peer_id`, `job_id`, `stage_id`, `model_digest`, `gateway_request_id` on the accepted line, and the timing fields (`duration_ms`, `load_duration_ns`, `prompt_eval_duration_ns`, `eval_duration_ns`, `tokens`) on the ended line, matching Go/Python. Off by default, so plain text and the shared vectors are unchanged.
