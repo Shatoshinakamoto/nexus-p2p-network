@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { gatewayRequestId, logJobAccepted, logJobEnded, setJobLogSink } from "../src/joblog.js";
+import { gatewayRequestId, logJobAccepted, logJobEnded, setJobLogSink, setJobJson } from "../src/joblog.js";
 import { parse } from "../src/config.js";
 import { Node } from "../src/node.js";
 import { MockGateway, MockOllama, waitFor } from "./mocks.js";
@@ -63,4 +63,38 @@ test("a run through the node writes both lines", async () => {
     assert.ok(c.lines.includes("job jx accepted (gateway request req-00112233aabbccdd)"), c.lines.join("\n"));
     assert.ok(!c.lines.join("\n").includes("SECRET"));
   } finally { c.restore(); n.shutdown(); await gw.close(); await ol.close(); }
+});
+
+// PRC-H-02: with JSON logs on the job lines are JSON objects carrying the structured fields event_id, peer_id, job_id,
+// stage_id, model_digest and the timing fields of the ended line. A peer-influenced id is not written (CWE-117), and
+// content (the prompt) is never present (CWE-532).
+test("structured job log fields in JSON mode (PRC-H-02)", async () => {
+  const gw = await new MockGateway().start();
+  const ol = await new MockOllama({ "llama3.2:1b": D1 }).start();
+  const dir = mkdtempSync(path.join(os.tmpdir(), "p2pnode-"));
+  const n = new Node(parse(JSON.stringify({ node_name: "t", gateway_url: gw.url, gateway_id: "gw-1",
+    gateway_public_key_hex: gw.pub.toString("hex"), identity_key_file: path.join(dir, "k"), ollama_url: ol.url,
+    status_listen: "", hardware: { cpu_cores: 4, ram_gb: 16, gpus: [] }, max_cpu_util_pct: 100, max_ram_util_pct: 100 })));
+  const c = capture();
+  setJobJson(true);
+  try {
+    await n.cycle(); ol.loaded.add("llama3.2:1b");
+    gw.send({ command_id: "c1", type: "run_inference", run_inference: { job_id: "jx", model_digest: D1,
+      prompt: "SECRET PROMPT", options: { max_tokens: 4 }, gateway_request_id: "req-00112233aabbccdd", stage_id: "stg-1" } });
+    await n.cycle();
+    assert.ok(await waitFor(() => c.lines.some((l) => l.includes("ended"))));
+    const objs = c.lines.filter((l) => l.startsWith("{")).map((l) => JSON.parse(l));
+    assert.ok(objs.length >= 2, "expected at least the accepted and ended JSON lines");
+    const acc = objs.find((o) => o.msg.includes("accepted"));
+    const end = objs.find((o) => o.msg.includes("ended"));
+    for (const f of ["event_id", "peer_id", "job_id", "stage_id", "model_digest", "gateway_request_id"]) {
+      assert.ok(f in acc, `accepted line missing ${f}`);
+      assert.ok(f in end, `ended line missing ${f}`);
+    }
+    assert.equal(acc.stage_id, "stg-1");
+    assert.equal(acc.model_digest, D1);
+    assert.match(String(acc.peer_id), /^[0-9a-f]+$/); // the node's own 32-hex ed25519 fingerprint, set at registration
+    assert.ok("duration_ms" in end, "ended line carries duration_ms");
+    assert.ok(!c.lines.join("\n").includes("SECRET"), "prompt content is never logged");
+  } finally { setJobJson(false); c.restore(); n.shutdown(); await gw.close(); await ol.close(); }
 });

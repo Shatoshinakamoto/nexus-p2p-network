@@ -36,10 +36,13 @@ fn run() -> i32 {
         i += 1;
     }
     // SECURITY: JSON mode escapes control characters in every log line (CWE-117).
-    p2pnode::logjson::set_json(p2pnode::logjson::wanted(
+    let json_on = p2pnode::logjson::wanted(
         log_json,
         std::env::var("P2P_NODE_LOG_JSON").ok().as_deref(),
-    ));
+    );
+    p2pnode::logjson::set_json(json_on);
+    // PRC-H-02: structured job log fields ride alongside the JSON logs, same decision.
+    p2pnode::joblog::set_job_json(json_on);
     let mut cfg = match config::load(cfg_path.as_deref()) {
         Ok(c) => c,
         Err(e) => {

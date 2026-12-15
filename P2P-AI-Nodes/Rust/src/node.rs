@@ -348,6 +348,8 @@ impl Node {
             .authed("/v1/node/capabilities", &self.capabilities())
             .map_err(e)?;
         self.gw.registered.store(true, Ordering::SeqCst);
+        // PRC-H-02: the `peer_id` field of the structured job log records is this node's own id (never a peer's claim).
+        crate::joblog::set_job_peer_id(&self.ident.peer_id);
         Ok(())
     }
 

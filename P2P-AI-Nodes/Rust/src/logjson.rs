@@ -62,6 +62,31 @@ pub fn json_line(level: &str, msg: &str, secs: u64, millis: u32) -> String {
         .replace('\u{2029}', "\\u2029")
 }
 
+/// Builds one JSON log line with extra allow-listed fields alongside ts/level/msg (PRC-H-02, CWE-532).
+/// The caller passes only the fields it computed; this function owns the time stamp and the escaping, so the
+/// result is always one line that a structured log collector can parse.
+pub fn json_line_ext(
+    level: &str,
+    msg: &str,
+    secs: u64,
+    millis: u32,
+    fields: &[(String, serde_json::Value)],
+) -> String {
+    let mut v = serde_json::Map::new();
+    v.insert("ts".to_string(), serde_json::Value::String(rfc3339(secs, millis)));
+    v.insert("level".to_string(), serde_json::Value::String(level.to_string()));
+    v.insert("msg".to_string(), serde_json::Value::String(msg.to_string()));
+    for (k, fv) in fields {
+        v.insert(k.clone(), fv.clone());
+    }
+    // SECURITY: serde_json escapes < 0x20; also escape DEL and the Unicode line separators (CWE-117).
+    serde_json::Value::Object(v)
+        .to_string()
+        .replace('\u{7f}', "\\u007f")
+        .replace('\u{2028}', "\\u2028")
+        .replace('\u{2029}', "\\u2029")
+}
+
 /// Writes one log line to stderr: JSON when enabled, otherwise the message as before.
 pub fn emit(msg: &str) {
     if !JSON_ON.load(Ordering::Relaxed) {
