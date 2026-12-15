@@ -23,7 +23,7 @@ lacks; **OWNER** = owner decision. No code was written in this pass; evidence is
 - [ ] PRC-H-09 (PC) Live chaos run on the owner's PC: `scripts/load-soak.sh --chaos daemon|disk|memory` with the `--allow-*` flags (dry-run first), archived in HistoryTest; also check `deploy/compose.chaos-disk.yml` with `docker compose config` and that the memory stress really gets node-b OOM-killed (the `head | tr` stress is untested on a real node image).
 - [x] PRC-H-10 (BUILD) G-17: boards on the Develop tab (D25, D26, engine thread); the desktop "My boards" are local only. Built 2026-12-12 in nexus-engine f1ff7a60 (opt-in "Edit boards" on the Plan tab's four boards; claude-ui 479 pass, run bc6d7511). Remaining: PRC-H-15 (PC) screen check of Edit mode on Windows; D26 ADE/IDE app stays design-only (PRC-H-16).
 - [ ] PRC-H-15 (PC) G-17: screen check of the Develop tab Edit boards mode on the owner's PC.
-- [ ] PRC-H-16 (BUILD) G-17 / D26: the ADE/IDE app part of the Develop-tab design (design only today).
+- [ ] PRC-H-16 (BUILD) G-17 / D26: the ADE/IDE app part of the Develop-tab design. The design exists: [D25/D26 in docs/brainstorm/10-develop-tab.md](../brainstorm/10-develop-tab.md) section 3 (options (a) the IDE grows an ADE layer vs (b) a separate ADE app, recommendation (b) for the ADE and (a) for the IDE, one front door, one gateway client). What is missing is the app itself: no code exists, so this row stays open and buildable by design work — it is not PC-only.
 - [x] PRC-H-11 (BUILD) G-08: debug inside the dev stack. Built 2026-12-12: scripts/p2p.py (`dev debug`, `dev exec`), deploy/Dockerfile.debug.gateway, deploy/Dockerfile.debug.node-python, docs/commands/p2p-dev.md, 9 new tests in scripts/test_p2p_runner.py; `python3 -I scripts/test_p2p_runner.py` 77 OK (docker faked, images not built live).
 - [ ] PRC-H-14 (PC) G-08: build and start `dev debug gateway`, attach from the IDE on the PC with the written launch.json, hit a breakpoint; same for `tools-node`.
 
@@ -44,7 +44,7 @@ lacks; **OWNER** = owner decision. No code was written in this pass; evidence is
 
 ## Left partial (19), with the reason
 
-- PRC-H-03, PRC-H-04, PRC-H-09, PRC-H-14, PRC-H-15 (PC): need the owner's Windows PC or a live run, which this machine cannot produce. They stay unchecked on this page and in the checklist; the next pass records the result on the PC. PRC-H-16 (BUILD) is design-only by definition: the ADE/IDE app is not built, so there is nothing to run.
+- PRC-H-03, PRC-H-04, PRC-H-09, PRC-H-14, PRC-H-15 (PC): need the owner's Windows PC or a live run, which this machine cannot produce. They stay unchecked on this page and in the checklist; the next pass records the result on the PC.
 
 - NEXT_TODO 110 and 137: per-row audit of REQUIREMENTS_TRACEABILITY not written (PRC-E-25).
 - NEXT_TODO 388, R-067: ROCm/CUDA/Metal need hardware (PRC-A-10, PRC-D-05, PRC-G-17); native engine option not built (PRC-G-16).
@@ -61,6 +61,7 @@ Evidence: [scripts run](../../HistoryTest/runs/2026-12-12_160443Z_scripts_af7293
 - Closed: NEXT_TODO 110 (per-row audit built, `scripts/audit_traceability.py`; remaining PRC-H-07, PRC-H-08) and NEXUS-NODES-RESTRUCTURE 13 (`p2p.py dev up` built; remaining PRC-G-27).
 - NEXT_TODO 137: closed in the fifth pass; every matrix row now has a reference; remaining PRC-H-12 (and PRC-H-13 closed in the sixth pass, 2026-12-14).
 - Fifth pass (2026-12-15): PRC-H-12 closed as a design-only item — the design page is delivered ([features/gateway-tool-executor-design.md](../features/gateway-tool-executor-design.md)); R-023 stays 📄 until the executor is built. No code was written in this pass.
-- PC-only rows (PRC-H-03, PRC-H-04, PRC-H-09, PRC-H-14, PRC-H-15) are **not** closed in this pass: every one of them needs the owner's Windows PC or a live two-host run, and nothing on this machine can produce that evidence. They stay `[ ]` on this page, in `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and in `docs/REQUIREMENTS_TRACEABILITY.md`; the next pass runs them on the PC and this page records the result. PRC-H-16 stays design-only by definition (the ADE/IDE app is not built).
+- PC-only rows (PRC-H-03, PRC-H-04, PRC-H-09, PRC-H-14, PRC-H-15) are **not** closed in this pass: every one of them needs the owner's Windows PC or a live two-host run, and nothing on this machine can produce that evidence. They stay `[ ]` on this page, in `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and in `docs/REQUIREMENTS_TRACEABILITY.md`; the next pass runs them on the PC and this page records the result.
+- PRC-H-16 (BUILD, D26 ADE/IDE app): the design is delivered ([docs/brainstorm/10-develop-tab.md](../brainstorm/10-develop-tab.md) section 3), but the app is not built, so the row stays `[ ]` and is buildable by design work — not PC-only.
 - NEXT_TODO 414: chaos modes built but never run live (PRC-H-09).
 - G-08: live run PRC-G-27; debug path PRC-H-11. G-17: PC screen check PRC-G-28b; Develop-tab boards PRC-H-10. G-26: EV-1 built; EV-2 to EV-4 PRC-G-29a to PRC-G-29c.
