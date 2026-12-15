@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0fbc8269823bd43d3bb8a89d312d767fa71118be7c37863626dff8911b311e9f",
+   "size": 1650
+  },
+  "command.txt": {
+   "sha256": "fc1a38c720edff6bb6fb993feddb836786cbbbe95f2624f9d3f8b4e1539aa80e",
+   "size": 212
+  },
+  "environment.md": {
+   "sha256": "5665440e85aa78f25c3bb6c8415eefedf5886cd20d4b60945aefc4ae88e8e82e",
+   "size": 166
+  },
+  "logs/output.log": {
+   "sha256": "95041df37c408b8b89b05aed40a9602dfde195ea4f5b54a6885779b5b0f03305",
+   "size": 71
+  },
+  "results/summary.txt": {
+   "sha256": "7d5d702472b2184849dfc78fb292600a2e9cbdf538ad50bd411c81e02e6e3915",
+   "size": 223
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e23361273b88207be80c8d2522697560bfc97a07922da81bb003559d2ba859fe",
+  "run_id": "2026-12-15_192703Z_node-json-joblog_c287d86"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "52a2fe413",
+  "count_unit": "",
+  "date_utc": "2026-12-15T21:55:53Z",
+  "dirty": false,
+  "duration_s": 2.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-15_215553Z_gateway_52a2fe4",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude (this pass)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-A-22 placement, lease and re-placement tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

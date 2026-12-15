@@ -2138,3 +2138,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-14_205010Z_gateway-tier-check_4d97fda,2026-12-14T20:50:10Z,gateway-tier-check,4d97fda,main (direct commits),user PC (Windows),pass,,,,PRC-H-05 tier prompt check: retry once + content coverage
 2026-12-14_210314Z_traceability-audit_a4312a6,2026-12-14T21:03:14Z,traceability-audit,a4312a6,,CI runner,pass,,,,"PRC-H-13 status-symbol vs run verdict: build, negative control, clean matrix re-run"
 2026-12-15_192703Z_node-json-joblog_c287d86,2026-12-15T19:27:03Z,node-json-joblog,c287d86,,CI runner,pass,31,0,0,"PRC-H-02 structured JSON job-log fields in TypeScript, Rust and C++ nodes"
+2026-12-15_215553Z_gateway_52a2fe4,2026-12-15T21:55:53Z,gateway,52a2fe4,,cloud container,pass,3,0,0,"PRC-A-22 placement, lease and re-placement tests"
