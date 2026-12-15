@@ -128,7 +128,7 @@ runs only **p2p-node and ollama** and points the node at a gateway somewhere els
 - [x] Python gateway streams lower-tier progress like the others. (REQUIREMENTS R-015) *(superseded by ADR-031, 2026-11-17: Go is the sole gateway; Python/TS/Rust gateways and NodeBridge retired)*
 - [ ] ETA accuracy check; quality check of tier output against the original prompt. (REQUIREMENTS R-012, R-015)
 - [ ] Per-peer compression negotiation; zstd and lz4 outside the C++ runtime; adaptive compression. (REQUIREMENTS R-042; features/compression.md)
-- [ ] Separately sandboxed gateway tool executor (design only). (REQUIREMENTS R-023)
+- [ ] Separately sandboxed gateway tool executor (design only). (REQUIREMENTS R-023) Design delivered 2026-12-15: [features/gateway-tool-executor-design.md](features/gateway-tool-executor-design.md) records the scope, trust model, approval and build order (E0-E4, `GATEWAY_EXEC_GATEWAY` proposed, ADR-064 proposed). Not built: the executor itself; R-023 stays 📄 (PRC-H-12).
 - [x] Gateway admin GUI (Go gateway): config wizard, cluster map, live job view, presets, node approval controls; deny-by-default admin guard. (docs/features/gateway-admin-gui.md, 2026-11-08)
 - [x] Gateway admin GUI Data tab (2026-11-10). Shared smaller page for the Python, Rust and TypeScript gateways (2026-11-10).
 - [x] Gateway admin GUI catch-up: Scheduler, Discovery and Tools tabs, release info, approval trust level, wizard regrouping (2026-11-10).

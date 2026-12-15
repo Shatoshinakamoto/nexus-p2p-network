@@ -1,3 +1,36 @@
+## 2026-12-15 - Gateway tool executor: design page delivered (PRC-H-12, R-023)
+
+`R-023` ("Later: separately secured gateway tool executor") is still 📄 — no implementation exists — but its
+design is now written, so the item has a scope, a trust model and a build order before anyone writes code. This
+adds the page and links it from the roadmap surfaces; nothing is enabled, nothing changes in the gateway.
+
+### Added
+- `docs/features/gateway-tool-executor-design.md`: what exists and what is missing; what the executor is and is
+  not (gateway-signed jobs to a separate sandbox, fixed argv from a pinned manifest, no network, read-only root,
+  non-root, one job at a time, kill on deadline); a mermaid sequence and six steps; limits reusing the gateway's
+  own constants (`MaxToolArgBytes` 2 MiB, 1/300 s tool timeouts, 32 concurrent calls, 48 KiB results, 16 run
+  tools) plus proposed executor values; a STRIDE table with CWE/NIST/STIG references; approval and trust
+  (`GATEWAY_EXEC_GATEWAY` proposed as a separate switch from `GATEWAY_EXEC`, re-checks after approval, MCP
+  exclusion); a build order E0 spike to E4 hardening with tests named per stage; a Dependencies table with "no new
+  third-party Go module planned"; limitations (a compromised gateway is not defended against; the copy hop);
+  a Troubleshooting table; and test evidence "none new — no code was written, so no test was run and nothing is
+  archived".
+- `docs/MASTER-TODO.md` section 3: the R-023 line now points at the design page and records what is still not
+  built.
+- `docs/REQUIREMENTS_TRACEABILITY.md`: the R-023 row keeps 📄 and cites the design page as its design reference.
+- `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md`: the PRC-H-12 row is marked delivered (design only) and a
+  fifth-pass note is added.
+- `docs/README.md`: one index row for the design page.
+
+### Not done
+- The executor itself is not built, not enabled and not the default. R-023 stays 📄; ADR-064 is proposed only,
+  until E0 is built. PRC-H-12's remaining work is E0 (a spike: echo tool, unsigned/replayed/foreign-peer
+  refused, caps enforced, no network visible).
+
+Test evidence: none new — no code was written; the page is a design record. The gateway code was re-read, not
+changed (`tool_registry.go`, `edit_lint.go`, `node_workspace_sandbox.go`, `compose_test_tools.go`,
+`net_tools.go`, `tool_host.go`, `gateway_sandbox.go`). HistoryTest: not applicable (no run).
+
 ## 2026-12-15 - Node enrolment: hardware claims are self-reported and labelled as such (PRC-H-06)
 
 ### Added
