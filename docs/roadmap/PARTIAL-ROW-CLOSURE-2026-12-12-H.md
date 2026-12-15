@@ -44,6 +44,8 @@ lacks; **OWNER** = owner decision. No code was written in this pass; evidence is
 
 ## Left partial (19), with the reason
 
+- PRC-H-03, PRC-H-04, PRC-H-09, PRC-H-14, PRC-H-15 (PC): need the owner's Windows PC or a live run, which this machine cannot produce. They stay unchecked on this page and in the checklist; the next pass records the result on the PC. PRC-H-16 (BUILD) is design-only by definition: the ADE/IDE app is not built, so there is nothing to run.
+
 - NEXT_TODO 110 and 137: per-row audit of REQUIREMENTS_TRACEABILITY not written (PRC-E-25).
 - NEXT_TODO 388, R-067: ROCm/CUDA/Metal need hardware (PRC-A-10, PRC-D-05, PRC-G-17); native engine option not built (PRC-G-16).
 - NEXT_TODO 414: Docker-daemon, disk and memory chaos not built (PRC-E-17).
@@ -59,5 +61,6 @@ Evidence: [scripts run](../../HistoryTest/runs/2026-12-12_160443Z_scripts_af7293
 - Closed: NEXT_TODO 110 (per-row audit built, `scripts/audit_traceability.py`; remaining PRC-H-07, PRC-H-08) and NEXUS-NODES-RESTRUCTURE 13 (`p2p.py dev up` built; remaining PRC-G-27).
 - NEXT_TODO 137: closed in the fifth pass; every matrix row now has a reference; remaining PRC-H-12 (and PRC-H-13 closed in the sixth pass, 2026-12-14).
 - Fifth pass (2026-12-15): PRC-H-12 closed as a design-only item — the design page is delivered ([features/gateway-tool-executor-design.md](../features/gateway-tool-executor-design.md)); R-023 stays 📄 until the executor is built. No code was written in this pass.
+- PC-only rows (PRC-H-03, PRC-H-04, PRC-H-09, PRC-H-14, PRC-H-15) are **not** closed in this pass: every one of them needs the owner's Windows PC or a live two-host run, and nothing on this machine can produce that evidence. They stay `[ ]` on this page, in `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and in `docs/REQUIREMENTS_TRACEABILITY.md`; the next pass runs them on the PC and this page records the result. PRC-H-16 stays design-only by definition (the ADE/IDE app is not built).
 - NEXT_TODO 414: chaos modes built but never run live (PRC-H-09).
 - G-08: live run PRC-G-27; debug path PRC-H-11. G-17: PC screen check PRC-G-28b; Develop-tab boards PRC-H-10. G-26: EV-1 built; EV-2 to EV-4 PRC-G-29a to PRC-G-29c.
