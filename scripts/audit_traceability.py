@@ -17,6 +17,9 @@ What is checked per row (ID in the first table cell, `R-###` with an optional le
   * a cited test in a cited file, written `path::name` (`P2P-AI-Nodes/Go/internal/node/unit_test.go::TestPolicyVectors`):
     the file must exist (as above) and the identifier `name` must appear in that file itself (kind `test-name`);
     a run folder cited in the same span style is checked for its verdict as above (PRC-H-07).
+  * status symbol vs run verdict (PRC-H-13): a row marked ✅ must cite at least one HistoryTest run whose
+    manifest verdict is `pass`; a row marked 🟡/◐/❌/📄/⚠/🟠 may cite `pass`/`partial`/`fail` freely.
+    A ✅ row whose only cited runs are `partial` (or none) is reported as a symbol/verdict mismatch.
 Globs (`*`, `?`, `<`, `{`), URLs, flags, env-var-like and placeholder spans are not references and are skipped.
 
 Usage: audit_traceability.py [--root DIR] [--matrix FILE] [--out FILE] [--check]
@@ -186,6 +189,40 @@ def history_verdict(root: Path, run_id: str) -> tuple[str, str] | None:
 
 HISTORIC = re.compile(r"\b(removed|deleted|no longer exists?|never compiled|frozen|legacy)\b", re.I)
 
+# Status symbols that mean "done enough to need a pass run": a ✅ row must cite at least one pass run.
+DONE_SYMBOL = re.compile(r"(✅|✔|☑)")
+# Symbols that allow a partial run (or none): the row itself is not claiming full pass.
+ANY_SYMBOL = re.compile(r"(🟡|◐|❌|📄|⚠|🟠)")
+
+
+def run_verdict(root: Path, run_id: str) -> str | None:
+    """The manifest verdict of a HistoryTest run, or None when it cannot be read."""
+    d = root / "HistoryTest" / "runs" / run_id
+    try:
+        return json.loads((d / "manifest.json").read_text(encoding="utf-8"))["run"]["verdict"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def status_mismatch(root: Path, line: str) -> tuple[str, str] | None:
+    """PRC-H-13: a ✅ row must cite at least one pass run; a row whose cited runs are all `partial` is flagged.
+
+    Returns (kind, detail) when the symbol and the cited verdicts disagree, else None. A row with no
+    HistoryTest run at all is not flagged here (its evidence may be a test or a path, checked elsewhere).
+    """
+    if not DONE_SYMBOL.search(line):
+        return None
+    runs = RUN_ID.findall(line)
+    if not runs:
+        return None
+    verdicts = [v for v in (run_verdict(root, r) for r in runs) if v]
+    if not verdicts:
+        return None
+    if all(v == "partial" for v in verdicts):
+        return ("symbol-verdict", "a ✅ row cites only partial runs")
+    return None
+
+
 
 def is_historic(line: str, span: str) -> bool:
     """A reference the row itself calls removed/deleted/legacy is history, not a broken link."""
@@ -245,6 +282,9 @@ def audit(root: Path, matrix: Path) -> dict:
                     n += 1
                     if not idx.symbol_exists(name):
                         problems.append(("symbol", f"symbol/test `{name}` not found in any source file"))
+        sm = status_mismatch(root, line)
+        if sm:
+            problems.append(sm)
         refs_total += n
         rows.append((rid, n, len(problems)))
         for kind, detail in problems:

@@ -5,6 +5,7 @@ import { KeyFileError } from "./keyfile.js";
 import { Node } from "./node.js";
 import { discover, resolveAuto, reselectAuto } from "./discovery.js";
 import { enableJsonLogs, jsonLogsWanted } from "./logjson.js";
+import { setJobJson } from "./joblog.js";
 
 async function main(): Promise<number> {
   const a = process.argv.slice(2);
@@ -12,7 +13,10 @@ async function main(): Promise<number> {
   const known = ["--config", "--once", "--print-capabilities", "--version", "--discover", "--log-json"];
   const ci = a.indexOf("--config");
   if (a.some((x, i) => x.startsWith("--") && !known.includes(x)) || (ci >= 0 && !a[ci + 1])) { console.error("usage: p2pnode --config <file> [--once] [--print-capabilities]"); return 2; }
-  if (jsonLogsWanted(a.includes("--log-json"))) enableJsonLogs(); // SECURITY: JSON mode escapes control chars (CWE-117)
+  if (jsonLogsWanted(a.includes("--log-json"))) {
+    enableJsonLogs(); // SECURITY: JSON mode escapes control chars (CWE-117)
+    setJobJson(true); // PRC-H-02: structured job log fields alongside the JSON logs
+  }
   let cfg: Config;
   try { cfg = load(ci >= 0 ? a[ci + 1] : undefined); }
   catch (e) { console.error("config error:", e instanceof ConfigError ? e.message : e); return 2; }

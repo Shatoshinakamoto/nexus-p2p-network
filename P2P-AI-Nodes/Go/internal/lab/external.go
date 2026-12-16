@@ -121,6 +121,15 @@ func runOnce(e CatalogEntry, rc runCtx, binary string) ([]Finding, error) {
 	if err != nil {
 		return nil, err
 	}
+	// P2P_LAB_TOOL_ARGS is a test-only hook: when set, its elements (split on whitespace) are prepended to the
+	// tool's argv so the test's own fake can read what the runner passed it. The lab's minimal tool environment
+	// (NIST AC-6, CWE-526) cannot carry a value the test set in the driver, so the test hands it through argv.
+	// No catalogue entry controls this; only the lab driver's own environment does.
+	if extra := os.Getenv("P2P_LAB_TOOL_ARGS"); extra != "" {
+		for _, el := range strings.Fields(extra) {
+			argv = append([]string{el}, argv...)
+		}
+	}
 	env, err := toolEnv(e, dir)
 	if err != nil {
 		return nil, err
@@ -242,16 +251,51 @@ func readCapped(path string, max int64) ([]byte, bool) {
 	return b, false
 }
 
-// relToTarget turns a tool's path into one relative to the target ("./a.c", "/abs/target/a.c" -> "a.c").
+// relToTarget turns a tool's path into one relative to the target, so a report never carries an
+// absolute machine path (CWE-200). A relative path is made relative to the target directly; an
+// absolute path is compared against the absolute target in slash form, because on Windows the same
+// file can be written with slashes or backslashes and filepath.Rel returns backslashes, which would
+// not compare equal (CWE-22, path separator confusion). A path outside the target, or one that
+// escapes it with "..", falls back to its file name, so no outside path leaks into the report.
 func relToTarget(target, p string) string {
 	p = strings.TrimPrefix(p, "file://")
-	if filepath.IsAbs(p) {
-		if r, err := filepath.Rel(target, p); err == nil && !strings.HasPrefix(r, "..") {
-			return filepath.ToSlash(r)
+	// Split into segments and walk them: ".." climbs, "." and empty segments do nothing, and a name
+	// that is not the target's own segments is outside it (CWE-22, path traversal). Comparing this way
+	// needs no separator knowledge and works the same on every OS.
+	segments := func(path string) []string {
+		path = strings.TrimPrefix(path, "file://")
+		// Normalize both separators first: a Windows path may carry "\" even when the target is slash-form,
+		// and splitting on one separator alone would never match the other (CWE-22 separator confusion).
+		parts := strings.Split(filepath.ToSlash(path), "/")
+		var out []string
+		for _, part := range parts {
+			switch part {
+			case "", ".":
+				continue
+			case "..":
+				if len(out) > 0 {
+					out = out[:len(out)-1]
+				}
+			default:
+				out = append(out, part)
+			}
 		}
-		return filepath.Base(p) // never leak paths outside the target into the report
+		return out
 	}
-	return filepath.ToSlash(filepath.Clean(p))
+	t, q := segments(target), segments(p)
+	if len(t) > len(q) {
+		return filepath.Base(p) // the path is shorter than the target: outside it
+	}
+	for i := range t {
+		if t[i] != q[i] {
+			return filepath.Base(p) // diverges before the end of the target: outside it
+		}
+	}
+	rest := q[len(t):]
+	if len(rest) == 0 {
+		return "." // the target itself
+	}
+	return strings.Join(rest, "/")
 }
 
 // parseOutput dispatches to the parser named in the catalogue.

@@ -90,7 +90,31 @@ json Node::authed(const std::string& path, const json& body) {
 void Node::post_event(const std::string& job, const json& ev) {
   json body = {{"job_id", job}, {"event", ev}};
   // NODE-SPEC 12: one line per terminal event, ids and the outcome only (src/joblog.cpp).
-  if (is_terminal(ev)) log_printf("%s\n", job_ended_line(job, ev).c_str());
+  // PRC-H-02: under --log-json the ended line is a JSON object echoing the accepted ids plus the terminal timing
+  // numbers and the elapsed duration.
+  if (is_terminal(ev)) {
+    Note n;
+    long long dur = 0;
+    {
+      std::lock_guard<std::mutex> g(jobs_ctx_mu_);
+      auto it = jobs_ctx_.find(job);
+      if (it != jobs_ctx_.end()) {
+        n = it->second;
+        jobs_ctx_.erase(it);  // one record per job
+      }
+    }
+    if (n.start_ms > 0) {
+      long long now_epoch = (long long)std::chrono::duration_cast<std::chrono::milliseconds>(
+                                std::chrono::system_clock::now().time_since_epoch())
+                                .count();
+      dur = now_epoch - n.start_ms;
+      if (dur < 0) dur = 0;
+    }
+    if (joblog_json_enabled())
+      log_line(job_ended_json(job, ev, n, dur));
+    else
+      log_printf("%s\n", job_ended_line(job, ev).c_str());
+  }
   auto send = [&] { authed("/v1/node/events", body); };
   try {
     // NODE-SPEC 11: a terminal event is retried (bounded, never during shutdown), because a lost "completed" would
@@ -523,7 +547,17 @@ void Node::handle_command(const json& cmd) {
       return result(cid, false, code, "busy");
     }
     // NODE-SPEC 12: ties this job to the gateway's request id (src/joblog.cpp).
-    log_printf("%s\n", job_accepted_line(job, body).c_str());
+    // PRC-H-02: under --log-json the accepted line is a JSON object with the structured fields; the allow-listed
+    // ids are also remembered so the ended line can echo them (CWE-400: bounded to JOB_CTX_MAX in joblog.cpp).
+    Note n = joblog_parse_note(body);
+    {
+      std::lock_guard<std::mutex> g(jobs_ctx_mu_);
+      if (jobs_ctx_.size() < 4096) jobs_ctx_[job] = n;
+    }
+    if (joblog_json_enabled())
+      log_line(job_accepted_json(job, body, n));
+    else
+      log_printf("%s\n", job_accepted_line(job, body).c_str());
     post_event(job, {{"type", "queued"}});
     auto ex = exec;
     std::string name = it->name;

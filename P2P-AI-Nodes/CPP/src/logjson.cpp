@@ -14,7 +14,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
+#include <sstream>
 #include <string>
+#include <utility>
+#include <vector>
 #include "p2p.hpp"
 
 namespace p2p {
@@ -68,6 +71,33 @@ void log_line(const std::string& msg) {
   auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
   std::string l = json_log_line(level_of(msg), msg, (int64_t)(ms / 1000), (int)(ms % 1000)) + "\n";
   std::fwrite(l.data(), 1, l.size(), stderr);
+}
+
+// PRC-H-02: one JSON log line carrying ts/level/msg plus allow-listed structured fields (event_id, peer_id, job_id,
+// stage_id, model_digest, gateway_request_id and the timing numbers of the ended line), mirroring the Rust and Go
+// nodes. Only the fields the caller passes are added, and the values are already allow-listed/clean, so a
+// peer-influenced id cannot add a key or break the line. Only ever called under --log-json.
+std::string json_log_line_ext(const char* level, const std::string& msg,
+                             const std::vector<std::pair<std::string, std::string>>& str_fields,
+                             const std::vector<std::pair<std::string, long long>>& num_fields) {
+  auto now = std::chrono::system_clock::now();
+  auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+  std::ostringstream o;
+  o << json_log_line(level, "", (int64_t)(ms / 1000), (int)(ms % 1000));
+  // splice the fields in before the closing brace: json_log_line ends with '}' after the msg value.
+  std::string s = o.str();
+  std::string extra;
+  for (const auto& kv : str_fields) {
+    extra += ",\"" + kv.first + "\":\"" + json_escape(kv.second) + "\"";
+  }
+  for (const auto& kv : num_fields) {
+    extra += ",\"" + kv.first + "\":" + std::to_string(kv.second);
+  }
+  // Insert the extra key/values just before the final '}'.
+  if (!s.empty() && s.back() == '}') s.pop_back();
+  s += extra;
+  s += "}";
+  return s;
 }
 
 void log_printf(const char* fmt, ...) {

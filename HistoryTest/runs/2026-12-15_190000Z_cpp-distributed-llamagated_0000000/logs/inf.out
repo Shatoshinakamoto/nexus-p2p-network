@@ -1,0 +1,3 @@
+llama enabled=1 version=v0.8.0
+SKIPPED real-model smoke (P2PGPU_TEST_MODEL not set)
+55 passed, 0 failed

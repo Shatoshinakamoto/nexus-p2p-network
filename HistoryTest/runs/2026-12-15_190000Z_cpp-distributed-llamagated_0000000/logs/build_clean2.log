@@ -1,0 +1,663 @@
+[1/1] Cleaning all built files...
+Cleaning... 1049 files.
+[1/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.obj
+[2/651] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.obj
+[3/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.obj
+[4/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.obj
+[5/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.obj
+[6/651] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml.c.obj
+[7/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.obj
+[8/651] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.obj
+[9/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.obj
+[10/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.obj
+[11/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.obj
+[12/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.obj
+[13/651] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.obj
+[14/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.obj
+[15/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.obj
+[16/651] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.obj
+[17/651] Linking CXX static library _deps\llama-build\ggml\src\ggml-base.a
+[18/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled-kernel.cpp.obj
+[19/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.obj
+[20/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.obj
+[21/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.obj
+[22/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled.cpp.obj
+[23/651] Building C object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/quants.c.obj
+[24/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.obj
+[25/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama.cpp for CXX dependencies
+[26/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-adapter.cpp for CXX dependencies
+[27/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-arch.cpp for CXX dependencies
+[28/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-batch.cpp for CXX dependencies
+[29/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-chat.cpp for CXX dependencies
+[30/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-context.cpp for CXX dependencies
+[31/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.obj
+[32/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-cparams.cpp for CXX dependencies
+[33/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/repack.cpp.obj
+[34/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-grammar.cpp for CXX dependencies
+[35/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-graph.cpp for CXX dependencies
+[36/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-hparams.cpp for CXX dependencies
+[37/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-io.cpp for CXX dependencies
+[38/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-impl.cpp for CXX dependencies
+[39/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-kv-cache.cpp for CXX dependencies
+[40/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-kv-cache-iswa.cpp for CXX dependencies
+[41/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-kv-cache-dsa.cpp for CXX dependencies
+[42/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-kv-cache-dsa-iswa.cpp for CXX dependencies
+[43/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-kv-cache-msa.cpp for CXX dependencies
+[44/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-kv-cache-dsv4.cpp for CXX dependencies
+[45/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-memory.cpp for CXX dependencies
+[46/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-moe-cache.cpp for CXX dependencies
+[47/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-memory-hybrid.cpp for CXX dependencies
+[48/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-memory-hybrid-iswa.cpp for CXX dependencies
+[49/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-memory-hybrid-idx.cpp for CXX dependencies
+[50/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-memory-recurrent.cpp for CXX dependencies
+[51/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-model-saver.cpp for CXX dependencies
+[52/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-model-loader.cpp for CXX dependencies
+[53/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-mmap.cpp for CXX dependencies
+[54/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-model.cpp for CXX dependencies
+[55/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-quant.cpp for CXX dependencies
+[56/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-sampler.cpp for CXX dependencies
+[57/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/unicode-data.cpp for CXX dependencies
+[58/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-vocab.cpp for CXX dependencies
+[59/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/unicode.cpp for CXX dependencies
+[60/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/afmoe.cpp for CXX dependencies
+[61/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/apertus.cpp for CXX dependencies
+[62/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/arcee.cpp for CXX dependencies
+[63/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/arctic.cpp for CXX dependencies
+[64/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/arwkv7.cpp for CXX dependencies
+[65/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/baichuan.cpp for CXX dependencies
+[66/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/bailingmoe.cpp for CXX dependencies
+[67/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/bailingmoe2.cpp for CXX dependencies
+[68/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/bailingmoe3.cpp for CXX dependencies
+[69/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/beam.cpp for CXX dependencies
+[70/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/bert.cpp for CXX dependencies
+[71/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/bitnet.cpp for CXX dependencies
+[72/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/bloom.cpp for CXX dependencies
+[73/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/chameleon.cpp for CXX dependencies
+[74/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/chatglm.cpp for CXX dependencies
+[75/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/clef.cpp for CXX dependencies
+[76/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/clip.cpp for CXX dependencies
+[77/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/codeshell.cpp for CXX dependencies
+[78/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/cogvlm.cpp for CXX dependencies
+[79/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/cohere2.cpp for CXX dependencies
+[80/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/cohere2moe.cpp for CXX dependencies
+[81/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/command-r.cpp for CXX dependencies
+[82/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/dbrx.cpp for CXX dependencies
+[83/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/deci.cpp for CXX dependencies
+[84/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/deepseek.cpp for CXX dependencies
+[85/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/deepseek2ocr.cpp for CXX dependencies
+[86/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/deepseek2.cpp for CXX dependencies
+[87/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/deepseek32.cpp for CXX dependencies
+[88/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/deepseek4.cpp for CXX dependencies
+[89/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/deepseek41.cpp for CXX dependencies
+[90/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/delta-net-base.cpp for CXX dependencies
+[91/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/dflash.cpp for CXX dependencies
+[92/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/dots1.cpp for CXX dependencies
+[93/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/dots3note.cpp for CXX dependencies
+[94/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/dream.cpp for CXX dependencies
+[95/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/eagle3.cpp for CXX dependencies
+[96/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/ernie4-5-moe.cpp for CXX dependencies
+[97/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/ernie4-5.cpp for CXX dependencies
+[98/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/eurobert.cpp for CXX dependencies
+[99/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/exaone-moe.cpp for CXX dependencies
+[100/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.obj
+[101/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/exaone.cpp for CXX dependencies
+[102/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/exaone4.cpp for CXX dependencies
+[103/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/falcon-h1.cpp for CXX dependencies
+[104/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/falcon.cpp for CXX dependencies
+[105/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/flint.cpp for CXX dependencies
+[106/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/gemma-embedding.cpp for CXX dependencies
+[107/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/gemma-embedding2.cpp for CXX dependencies
+[108/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/gemma.cpp for CXX dependencies
+[109/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/gemma3.cpp for CXX dependencies
+[110/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/gemma2.cpp for CXX dependencies
+[111/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/gemma3n.cpp for CXX dependencies
+[112/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/gemma4-assistant.cpp for CXX dependencies
+[113/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/gemma4.cpp for CXX dependencies
+[114/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/glm-dsa.cpp for CXX dependencies
+[115/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/glm4-moe.cpp for CXX dependencies
+[116/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/glm4.cpp for CXX dependencies
+[117/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/glm5-next.cpp for CXX dependencies
+[118/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/gpt2.cpp for CXX dependencies
+[119/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/gptneox.cpp for CXX dependencies
+[120/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/granite-hybrid.cpp for CXX dependencies
+[121/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/granite-moe.cpp for CXX dependencies
+[122/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/granite-swa.cpp for CXX dependencies
+[123/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/granite-switch.cpp for CXX dependencies
+[124/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/granite.cpp for CXX dependencies
+[125/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/grok.cpp for CXX dependencies
+[126/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/grovemoe.cpp for CXX dependencies
+[127/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/hrm-text.cpp for CXX dependencies
+[128/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/hunyuan-dense.cpp for CXX dependencies
+[129/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/hunyuan-moe.cpp for CXX dependencies
+[130/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/hunyuan-vl.cpp for CXX dependencies
+[131/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/hy-v3.cpp for CXX dependencies
+[132/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/hy-v4.cpp for CXX dependencies
+[133/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/internlm2.cpp for CXX dependencies
+[134/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/jais.cpp for CXX dependencies
+[135/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/jais2.cpp for CXX dependencies
+[136/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/jamba.cpp for CXX dependencies
+[137/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/jina-bert-v2.cpp for CXX dependencies
+[138/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/jina-bert-v3.cpp for CXX dependencies
+[139/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/k2-horizon.cpp for CXX dependencies
+[140/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/kimi-k3.cpp for CXX dependencies
+[141/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/kimi-linear.cpp for CXX dependencies
+[142/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/kolibri1.cpp for CXX dependencies
+[143/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/laguna.cpp for CXX dependencies
+[144/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/lfm-base.cpp for CXX dependencies
+[145/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/lfm2.cpp for CXX dependencies
+[146/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/lfm2moe.cpp for CXX dependencies
+[147/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/lfm3.cpp for CXX dependencies
+[148/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/llada-moe.cpp for CXX dependencies
+[149/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/llada.cpp for CXX dependencies
+[150/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/llama-embed.cpp for CXX dependencies
+[151/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/llama.cpp for CXX dependencies
+[152/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/llama4.cpp for CXX dependencies
+[153/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/maincoder.cpp for CXX dependencies
+[154/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/maion-coder.cpp for CXX dependencies
+[155/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/mamba-base.cpp for CXX dependencies
+[156/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/mamba.cpp for CXX dependencies
+[157/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/mamba2.cpp for CXX dependencies
+[158/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/maple.cpp for CXX dependencies
+[159/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/mellum.cpp for CXX dependencies
+[160/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/mimo2.cpp for CXX dependencies
+[161/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/minicpm.cpp for CXX dependencies
+[162/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/minicpm3.cpp for CXX dependencies
+[163/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/minimax-01.cpp for CXX dependencies
+[164/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/minimax-m2.cpp for CXX dependencies
+[165/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/minimax-m3.cpp for CXX dependencies
+[166/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/mistral3.cpp for CXX dependencies
+[167/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/mistral4.cpp for CXX dependencies
+[168/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/modern-bert.cpp for CXX dependencies
+[169/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/mpt.cpp for CXX dependencies
+[170/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/muse-glimmer.cpp for CXX dependencies
+[171/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/muse-spark.cpp for CXX dependencies
+[172/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/nanbeige.cpp for CXX dependencies
+[173/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/nemotron-h-moe.cpp for CXX dependencies
+[174/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/nemotron-h.cpp for CXX dependencies
+[175/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/nemotron.cpp for CXX dependencies
+[176/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/neo-bert.cpp for CXX dependencies
+[177/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/nomic-bert-moe.cpp for CXX dependencies
+[178/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/nomic-bert.cpp for CXX dependencies
+[179/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/olmo.cpp for CXX dependencies
+[180/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/olmo2.cpp for CXX dependencies
+[181/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/olmoe.cpp for CXX dependencies
+[182/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/openai-moe.cpp for CXX dependencies
+[183/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/openelm.cpp for CXX dependencies
+[184/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/orion.cpp for CXX dependencies
+[185/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/paddleocr.cpp for CXX dependencies
+[186/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/pangu-embed.cpp for CXX dependencies
+[187/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/phi2.cpp for CXX dependencies
+[188/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/phi3.cpp for CXX dependencies
+[189/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/phimoe.cpp for CXX dependencies
+[190/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/plamo.cpp for CXX dependencies
+[191/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/plamo2.cpp for CXX dependencies
+[192/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/plamo3.cpp for CXX dependencies
+[193/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/plm.cpp for CXX dependencies
+[194/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/pockettts.cpp for CXX dependencies
+[195/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen.cpp for CXX dependencies
+[196/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen2.cpp for CXX dependencies
+[197/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen2moe.cpp for CXX dependencies
+[198/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen2vl.cpp for CXX dependencies
+[199/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen3.cpp for CXX dependencies
+[200/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen35.cpp for CXX dependencies
+[201/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen35moe.cpp for CXX dependencies
+[202/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen3moe.cpp for CXX dependencies
+[203/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen3next.cpp for CXX dependencies
+[204/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen3tts.cpp for CXX dependencies
+[205/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen3vl.cpp for CXX dependencies
+[206/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen3vlmoe.cpp for CXX dependencies
+[207/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/qwen4exp.cpp for CXX dependencies
+[208/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/refact.cpp for CXX dependencies
+[209/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/rwkv6-base.cpp for CXX dependencies
+[210/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/rnd1.cpp for CXX dependencies
+[211/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/rwkv6.cpp for CXX dependencies
+[212/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/rwkv6qwen2.cpp for CXX dependencies
+[213/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/rwkv7-base.cpp for CXX dependencies
+[214/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/rwkv7.cpp for CXX dependencies
+[215/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/seed-oss.cpp for CXX dependencies
+[216/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/sensenova-u1.cpp for CXX dependencies
+[217/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/smallthinker.cpp for CXX dependencies
+[218/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/smollm3.cpp for CXX dependencies
+[219/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/spark2-5.cpp for CXX dependencies
+[220/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/stablelm.cpp for CXX dependencies
+[221/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/starcoder.cpp for CXX dependencies
+[222/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/starcoder2.cpp for CXX dependencies
+[223/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/step35.cpp for CXX dependencies
+[224/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/t5.cpp for CXX dependencies
+[225/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/t5encoder.cpp for CXX dependencies
+[226/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/talkie.cpp for CXX dependencies
+[227/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/vllm-decision2.cpp for CXX dependencies
+[228/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/wavtokenizer-dec.cpp for CXX dependencies
+[229/651] Scanning C:/Users/john1/AppData/Local/Temp/llama-commit/src/models/xverse.cpp for CXX dependencies
+[230/651] Linking CXX static library _deps\llama-build\ggml\src\ggml-cpu.a
+[231/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/common/debug.c.obj
+[232/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/common/entropy_common.c.obj
+[233/651] Generating CXX dyndep file _deps/llama-build/src/CMakeFiles/llama.dir/CXX.dd
+[234/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/common/error_private.c.obj
+[235/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml.dir/ggml-backend-dl.cpp.obj
+[236/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-arch.cpp.obj
+[237/651] Building CXX object _deps/llama-build/ggml/src/CMakeFiles/ggml.dir/ggml-backend-reg.cpp.obj
+[238/651] Linking CXX static library _deps\llama-build\ggml\src\ggml.a
+[239/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama.cpp.obj
+[240/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-adapter.cpp.obj
+[241/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-cparams.cpp.obj
+[242/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-chat.cpp.obj
+[243/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-batch.cpp.obj
+[244/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-hparams.cpp.obj
+[245/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-impl.cpp.obj
+[246/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-io.cpp.obj
+[247/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-context.cpp.obj
+[248/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-graph.cpp.obj
+[249/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-iswa.cpp.obj
+[250/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-grammar.cpp.obj
+[251/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-dsa.cpp.obj
+[252/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-dsa-iswa.cpp.obj
+[253/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-msa.cpp.obj
+[254/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory.cpp.obj
+[255/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-moe-cache.cpp.obj
+[256/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache.cpp.obj
+[257/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-hybrid.cpp.obj
+[258/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-hybrid-iswa.cpp.obj
+[259/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-kv-cache-dsv4.cpp.obj
+[260/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-recurrent.cpp.obj
+[261/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-memory-hybrid-idx.cpp.obj
+[262/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-mmap.cpp.obj
+C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-mmap.cpp: In constructor 'llama_mmap::impl::impl(llama_file*, size_t, bool, const llama_mmap::ranges&)':
+C:/Users/john1/AppData/Local/Temp/llama-commit/src/llama-mmap.cpp:589:91: warning: unused parameter 'lazy_ranges' [-Wunused-parameter]
+  589 |     impl(struct llama_file * file, size_t prefetch, bool numa, const llama_mmap::ranges & lazy_ranges) {
+      |                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+[263/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-model-saver.cpp.obj
+[264/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-quant.cpp.obj
+[265/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-model-loader.cpp.obj
+[266/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/unicode-data.cpp.obj
+[267/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-sampler.cpp.obj
+[268/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-model.cpp.obj
+[269/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/afmoe.cpp.obj
+[270/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/apertus.cpp.obj
+[271/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/arcee.cpp.obj
+[272/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/arctic.cpp.obj
+[273/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/arwkv7.cpp.obj
+[274/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/baichuan.cpp.obj
+[275/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/llama-vocab.cpp.obj
+[276/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bailingmoe.cpp.obj
+[277/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bailingmoe2.cpp.obj
+[278/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/beam.cpp.obj
+[279/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bailingmoe3.cpp.obj
+[280/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bert.cpp.obj
+[281/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bitnet.cpp.obj
+[282/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/bloom.cpp.obj
+[283/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/chameleon.cpp.obj
+[284/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/chatglm.cpp.obj
+[285/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/clip.cpp.obj
+[286/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/clef.cpp.obj
+[287/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/codeshell.cpp.obj
+[288/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/cogvlm.cpp.obj
+[289/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/cohere2.cpp.obj
+[290/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/unicode.cpp.obj
+[291/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/cohere2moe.cpp.obj
+[292/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/command-r.cpp.obj
+[293/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dbrx.cpp.obj
+[294/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deci.cpp.obj
+[295/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek.cpp.obj
+[296/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek2.cpp.obj
+[297/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek2ocr.cpp.obj
+[298/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek32.cpp.obj
+[299/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/delta-net-base.cpp.obj
+[300/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek4.cpp.obj
+[301/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/deepseek41.cpp.obj
+[302/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dots1.cpp.obj
+[303/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dots3note.cpp.obj
+[304/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dflash.cpp.obj
+[305/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/dream.cpp.obj
+[306/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/eagle3.cpp.obj
+[307/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/ernie4-5-moe.cpp.obj
+[308/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/ernie4-5.cpp.obj
+[309/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/eurobert.cpp.obj
+[310/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/exaone-moe.cpp.obj
+[311/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/exaone.cpp.obj
+[312/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/exaone4.cpp.obj
+[313/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/falcon-h1.cpp.obj
+[314/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/falcon.cpp.obj
+[315/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/flint.cpp.obj
+[316/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma-embedding.cpp.obj
+[317/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma-embedding2.cpp.obj
+[318/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma.cpp.obj
+[319/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma2.cpp.obj
+[320/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma3.cpp.obj
+[321/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma3n.cpp.obj
+[322/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma4-assistant.cpp.obj
+[323/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gemma4.cpp.obj
+[324/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm-dsa.cpp.obj
+[325/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm4.cpp.obj
+[326/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm4-moe.cpp.obj
+[327/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/glm5-next.cpp.obj
+[328/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gpt2.cpp.obj
+[329/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/gptneox.cpp.obj
+[330/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-hybrid.cpp.obj
+[331/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-moe.cpp.obj
+[332/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-swa.cpp.obj
+[333/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite-switch.cpp.obj
+[334/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/granite.cpp.obj
+[335/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/grok.cpp.obj
+[336/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/grovemoe.cpp.obj
+[337/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hunyuan-dense.cpp.obj
+[338/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hrm-text.cpp.obj
+[339/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hunyuan-moe.cpp.obj
+[340/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hunyuan-vl.cpp.obj
+[341/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hy-v3.cpp.obj
+[342/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/hy-v4.cpp.obj
+[343/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/internlm2.cpp.obj
+[344/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jais.cpp.obj
+[345/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jais2.cpp.obj
+[346/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jamba.cpp.obj
+[347/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jina-bert-v2.cpp.obj
+[348/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/jina-bert-v3.cpp.obj
+[349/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/k2-horizon.cpp.obj
+[350/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/kimi-k3.cpp.obj
+[351/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/kimi-linear.cpp.obj
+[352/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/kolibri1.cpp.obj
+[353/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/laguna.cpp.obj
+[354/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm-base.cpp.obj
+[355/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm2moe.cpp.obj
+[356/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm2.cpp.obj
+[357/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/lfm3.cpp.obj
+[358/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llada-moe.cpp.obj
+[359/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llada.cpp.obj
+[360/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llama-embed.cpp.obj
+[361/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llama.cpp.obj
+[362/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/llama4.cpp.obj
+[363/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/maincoder.cpp.obj
+[364/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/maion-coder.cpp.obj
+[365/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mamba-base.cpp.obj
+[366/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mamba.cpp.obj
+[367/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mamba2.cpp.obj
+[368/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/maple.cpp.obj
+[369/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minicpm.cpp.obj
+[370/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mimo2.cpp.obj
+[371/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mellum.cpp.obj
+[372/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minicpm3.cpp.obj
+[373/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minimax-m2.cpp.obj
+[374/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minimax-01.cpp.obj
+[375/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mistral3.cpp.obj
+[376/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/minimax-m3.cpp.obj
+[377/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mistral4.cpp.obj
+[378/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/modern-bert.cpp.obj
+[379/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/mpt.cpp.obj
+[380/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/muse-glimmer.cpp.obj
+[381/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/muse-spark.cpp.obj
+[382/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nanbeige.cpp.obj
+[383/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nemotron-h-moe.cpp.obj
+[384/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nemotron-h.cpp.obj
+[385/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nemotron.cpp.obj
+[386/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/neo-bert.cpp.obj
+[387/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nomic-bert-moe.cpp.obj
+[388/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/nomic-bert.cpp.obj
+[389/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/olmo.cpp.obj
+[390/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/olmo2.cpp.obj
+[391/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/olmoe.cpp.obj
+[392/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/openai-moe.cpp.obj
+[393/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/openelm.cpp.obj
+[394/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/orion.cpp.obj
+[395/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/paddleocr.cpp.obj
+[396/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/pangu-embed.cpp.obj
+[397/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/phi2.cpp.obj
+[398/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/phi3.cpp.obj
+[399/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/phimoe.cpp.obj
+[400/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plamo.cpp.obj
+[401/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plamo2.cpp.obj
+[402/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plm.cpp.obj
+[403/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/plamo3.cpp.obj
+[404/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/pockettts.cpp.obj
+[405/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen.cpp.obj
+[406/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen2.cpp.obj
+[407/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen2moe.cpp.obj
+[408/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen2vl.cpp.obj
+[409/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3.cpp.obj
+[410/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3moe.cpp.obj
+[411/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen35.cpp.obj
+[412/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen35moe.cpp.obj
+[413/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3next.cpp.obj
+[414/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3tts.cpp.obj
+[415/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3vl.cpp.obj
+[416/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen3vlmoe.cpp.obj
+[417/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/refact.cpp.obj
+[418/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rnd1.cpp.obj
+[419/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv6-base.cpp.obj
+[420/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/qwen4exp.cpp.obj
+[421/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv6.cpp.obj
+[422/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv7-base.cpp.obj
+[423/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv6qwen2.cpp.obj
+[424/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/rwkv7.cpp.obj
+[425/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/seed-oss.cpp.obj
+[426/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/sensenova-u1.cpp.obj
+[427/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/smallthinker.cpp.obj
+[428/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/smollm3.cpp.obj
+[429/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/spark2-5.cpp.obj
+[430/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/stablelm.cpp.obj
+[431/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/starcoder.cpp.obj
+[432/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/starcoder2.cpp.obj
+[433/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/step35.cpp.obj
+[434/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/t5encoder.cpp.obj
+[435/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/t5.cpp.obj
+[436/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/talkie.cpp.obj
+[437/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/common/fse_decompress.c.obj
+[438/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/vllm-decision2.cpp.obj
+[439/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/common/pool.c.obj
+[440/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/wavtokenizer-dec.cpp.obj
+[441/651] Building CXX object _deps/llama-build/src/CMakeFiles/llama.dir/models/xverse.cpp.obj
+[442/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/common/zstd_common.c.obj
+[443/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/common/xxhash.c.obj
+[444/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/hist.c.obj
+[445/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/fse_compress.c.obj
+[446/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/common/threading.c.obj
+[447/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/zstd_compress_literals.c.obj
+[448/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/zstd_compress_sequences.c.obj
+[449/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/zstd_compress_superblock.c.obj
+[450/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/huf_compress.c.obj
+[451/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/zstd_compress.c.obj
+[452/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/zstd_ldm.c.obj
+[453/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/zstd_fast.c.obj
+[454/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/zstd_preSplit.c.obj
+[455/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/zstd_double_fast.c.obj
+[456/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/zstdmt_compress.c.obj
+[457/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/decompress/zstd_ddict.c.obj
+[458/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/zstd_opt.c.obj
+[459/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/decompress/zstd_decompress.c.obj
+[460/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/decompress/huf_decompress.c.obj
+[461/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/dictBuilder/cover.c.obj
+[462/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/dictBuilder/divsufsort.c.obj
+[463/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/dictBuilder/fastcover.c.obj
+[464/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/decompress/zstd_decompress_block.c.obj
+[465/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/dictBuilder/zdict.c.obj
+[466/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/legacy/zstd_v01.c.obj
+[467/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/legacy/zstd_v03.c.obj
+[468/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/legacy/zstd_v02.c.obj
+[469/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/legacy/zstd_v04.c.obj
+[470/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/legacy/zstd_v05.c.obj
+[471/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/legacy/zstd_v06.c.obj
+[472/651] Building C object _deps/lz4-build/CMakeFiles/lz4_static.dir/__/lz4-src/lib/lz4file.c.obj
+[473/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/legacy/zstd_v07.c.obj
+[474/651] Building C object _deps/lz4-build/CMakeFiles/lz4_static.dir/__/lz4-src/lib/lz4frame.c.obj
+[475/651] Building C object _deps/lz4-build/CMakeFiles/lz4_static.dir/__/lz4-src/lib/xxhash.c.obj
+[476/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/aegis128l/aead_aegis128l.c.obj
+[477/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/aegis128l/aegis128l_aesni.c.obj
+[478/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/aegis128l/aegis128l_armcrypto.c.obj
+[479/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/aegis128l/aegis128l_soft.c.obj
+[480/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/aegis256/aead_aegis256.c.obj
+[481/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/aegis256/aegis256_aesni.c.obj
+[482/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/aegis256/aegis256_armcrypto.c.obj
+[483/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/aegis256/aegis256_soft.c.obj
+[484/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/aes256gcm/aesni/aead_aes256gcm_aesni.c.obj
+[485/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/aes256gcm/aead_aes256gcm.c.obj
+[486/651] Building C object _deps/zstd-build/lib/CMakeFiles/libzstd_static.dir/__/__/zstd-src/lib/compress/zstd_lazy.c.obj
+[487/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/chacha20poly1305/aead_chacha20poly1305.c.obj
+[488/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_aead/xchacha20poly1305/aead_xchacha20poly1305.c.obj
+[489/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_auth/crypto_auth.c.obj
+[490/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_auth/hmacsha256/auth_hmacsha256.c.obj
+[491/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_auth/hmacsha512/auth_hmacsha512.c.obj
+[492/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_auth/hmacsha512256/auth_hmacsha512256.c.obj
+[493/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_box/crypto_box.c.obj
+[494/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_box/crypto_box_easy.c.obj
+[495/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_box/crypto_box_seal.c.obj
+[496/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_box/curve25519xsalsa20poly1305/box_curve25519xsalsa20poly1305.c.obj
+[497/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_core/hchacha20/core_hchacha20.c.obj
+[498/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_core/hsalsa20/core_hsalsa20.c.obj
+[499/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_core/hsalsa20/ref2/core_hsalsa20_ref2.c.obj
+[500/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_core/salsa/ref/core_salsa_ref.c.obj
+[501/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_core/softaes/softaes.c.obj
+C:/Users/john1/AppData/Local/Temp/b-p2pgpu-mingw/_deps/sodium-wrapper/libsodium/src/libsodium/crypto_core/softaes/softaes.c:143:1: warning: visibility attribute not supported in this configuration; ignored [-Wattributes]
+  143 | }
+      | ^
+[502/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_generichash/blake2b/generichash_blake2.c.obj
+[503/651] Building C object _deps/lz4-build/CMakeFiles/lz4_static.dir/__/lz4-src/lib/lz4.c.obj
+[504/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_generichash/blake2b/ref/blake2b-compress-avx2.c.obj
+[505/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_generichash/blake2b/ref/blake2b-compress-sse41.c.obj
+[506/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_generichash/blake2b/ref/blake2b-compress-ssse3.c.obj
+[507/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_generichash/blake2b/ref/blake2b-compress-ref.c.obj
+[508/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_core/ed25519/ref10/ed25519_ref10.c.obj
+[509/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_generichash/blake2b/ref/generichash_blake2b.c.obj
+[510/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_generichash/blake2b/ref/blake2b-ref.c.obj
+[511/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_generichash/crypto_generichash.c.obj
+[512/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_hash/crypto_hash.c.obj
+[513/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_hash/sha256/hash_sha256.c.obj
+[514/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_hash/sha512/hash_sha512.c.obj
+[515/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_kdf/blake2b/kdf_blake2b.c.obj
+[516/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_hash/sha256/cp/hash_sha256_cp.c.obj
+[517/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_hash/sha512/cp/hash_sha512_cp.c.obj
+[518/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_kdf/crypto_kdf.c.obj
+[519/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_kdf/hkdf/kdf_hkdf_sha256.c.obj
+[520/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_kdf/hkdf/kdf_hkdf_sha512.c.obj
+[521/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_kx/crypto_kx.c.obj
+[522/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_onetimeauth/crypto_onetimeauth.c.obj
+[523/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_onetimeauth/poly1305/sse2/poly1305_sse2.c.obj
+[524/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_onetimeauth/poly1305/onetimeauth_poly1305.c.obj
+[525/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_onetimeauth/poly1305/donna/poly1305_donna.c.obj
+[526/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/argon2/argon2-fill-block-avx2.c.obj
+[527/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/argon2/argon2-core.c.obj
+[528/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/argon2/argon2-encoding.c.obj
+[529/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/argon2/argon2-fill-block-avx512f.c.obj
+[530/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/argon2/argon2-fill-block-ssse3.c.obj
+[531/651] Building C object _deps/lz4-build/CMakeFiles/lz4_static.dir/__/lz4-src/lib/lz4hc.c.obj
+[532/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/argon2/blake2b-long.c.obj
+[533/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/argon2/argon2.c.obj
+[534/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/argon2/pwhash_argon2i.c.obj
+[535/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/crypto_pwhash.c.obj
+[536/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/argon2/pwhash_argon2id.c.obj
+[537/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_scalarmult/crypto_scalarmult.c.obj
+[538/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/argon2/argon2-fill-block-ref.c.obj
+[539/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_scalarmult/curve25519/sandy2x/curve25519_sandy2x.c.obj
+[540/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_scalarmult/curve25519/sandy2x/fe51_invert.c.obj
+[541/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_scalarmult/curve25519/sandy2x/fe_frombytes_sandy2x.c.obj
+[542/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_scalarmult/curve25519/scalarmult_curve25519.c.obj
+[543/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_secretbox/crypto_secretbox.c.obj
+[544/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_scalarmult/curve25519/ref10/x25519_ref10.c.obj
+[545/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_secretbox/xsalsa20poly1305/secretbox_xsalsa20poly1305.c.obj
+[546/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_secretbox/crypto_secretbox_easy.c.obj
+[547/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_shorthash/crypto_shorthash.c.obj
+[548/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_secretstream/xchacha20poly1305/secretstream_xchacha20poly1305.c.obj
+[549/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_shorthash/siphash24/shorthash_siphash24.c.obj
+[550/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_shorthash/siphash24/ref/shorthash_siphash24_ref.c.obj
+[551/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_sign/crypto_sign.c.obj
+[552/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_sign/ed25519/ref10/open.c.obj
+[553/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_sign/ed25519/ref10/keypair.c.obj
+[554/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_sign/ed25519/ref10/sign.c.obj
+[555/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_sign/ed25519/sign_ed25519.c.obj
+[556/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/chacha20/dolbeau/chacha20_dolbeau-avx2.c.obj
+[557/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/chacha20/dolbeau/chacha20_dolbeau-ssse3.c.obj
+[558/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/chacha20/stream_chacha20.c.obj
+[559/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/crypto_stream.c.obj
+[560/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/chacha20/ref/chacha20_ref.c.obj
+[561/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/salsa20/ref/salsa20_ref.c.obj
+[562/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/salsa20/xmm6/salsa20_xmm6.c.obj
+[563/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/salsa20/stream_salsa20.c.obj
+[564/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/salsa20/xmm6int/salsa20_xmm6int-avx2.c.obj
+[565/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/salsa20/xmm6int/salsa20_xmm6int-sse2.c.obj
+[566/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/xsalsa20/stream_xsalsa20.c.obj
+[567/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_verify/verify.c.obj
+[568/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/randombytes/randombytes.c.obj
+[569/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/sodium/codecs.c.obj
+[570/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/sodium/runtime.c.obj
+[571/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/randombytes/internal/randombytes_internal_random.c.obj
+C:/Users/john1/AppData/Local/Temp/b-p2pgpu-mingw/_deps/sodium-wrapper/libsodium/src/libsodium/randombytes/internal/randombytes_internal_random.c:136:1: warning: 'thread' attribute directive ignored [-Wattributes]
+  136 | static TLS InternalRandom stream = {
+      | ^~~~~~
+[572/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/randombytes/sysrandom/randombytes_sysrandom.c.obj
+[573/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/sodium/version.c.obj
+[574/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/sodium/core.c.obj
+[575/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_box/curve25519xchacha20poly1305/box_curve25519xchacha20poly1305.c.obj
+[576/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_box/curve25519xchacha20poly1305/box_seal_curve25519xchacha20poly1305.c.obj
+[577/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_core/ed25519/core_ed25519.c.obj
+[578/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_core/ed25519/core_ristretto255.c.obj
+[579/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/scryptsalsa208sha256/crypto_scrypt-common.c.obj
+[580/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/scryptsalsa208sha256/pbkdf2-sha256.c.obj
+[581/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/scryptsalsa208sha256/nosse/pwhash_scryptsalsa208sha256_nosse.c.obj
+[582/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/sodium/utils.c.obj
+[583/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/scryptsalsa208sha256/scrypt_platform.c.obj
+[584/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/scryptsalsa208sha256/pwhash_scryptsalsa208sha256.c.obj
+[585/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_pwhash/scryptsalsa208sha256/sse/pwhash_scryptsalsa208sha256_sse.c.obj
+[586/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_scalarmult/ristretto255/ref10/scalarmult_ristretto255_ref10.c.obj
+[587/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_scalarmult/ed25519/ref10/scalarmult_ed25519_ref10.c.obj
+[588/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_secretbox/xchacha20poly1305/secretbox_xchacha20poly1305.c.obj
+[589/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_shorthash/siphash24/ref/shorthash_siphashx24_ref.c.obj
+[590/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_shorthash/siphash24/shorthash_siphashx24.c.obj
+[591/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_sign/ed25519/ref10/obsolete.c.obj
+[592/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/salsa2012/stream_salsa2012.c.obj
+[593/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/salsa2012/ref/stream_salsa2012_ref.c.obj
+[594/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/salsa208/stream_salsa208.c.obj
+[595/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/salsa208/ref/stream_salsa208_ref.c.obj
+[596/651] Building C object _deps/sodium-build/CMakeFiles/sodium.dir/libsodium/src/libsodium/crypto_stream/xchacha20/stream_xchacha20.c.obj
+[597/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/cluster_planner.cpp.obj
+[598/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/llama_adapter.cpp.obj
+[599/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/gguf.cpp.obj
+[600/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/prompt_verifier.cpp.obj
+[601/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/cluster_runtime.cpp.obj
+[602/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/tcp_channel.cpp.obj
+[603/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/ed25519_verifier.cpp.obj
+[604/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/compression.cpp.obj
+[605/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/control_plane.cpp.obj
+[606/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/gguf_cpu_backend.cpp.obj
+[607/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/backend_registry.cpp.obj
+[608/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/verified_model.cpp.obj
+[609/651] Linking CXX static library _deps\llama-build\src\libllama.a
+[610/651] Linking C static library _deps\zstd-build\lib\libzstd.a
+[611/651] Linking C static library _deps\lz4-build\liblz4.a
+[612/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/gguf_inference.cpp.obj
+[613/651] Linking C static library _deps\sodium-build\libsodium.a
+[614/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/ggml_stage.cpp.obj
+[615/651] Building CXX object CMakeFiles/p2pgpu_runtime.dir/runtime/src/stage_protocol.cpp.obj
+[616/651] Linking CXX static library libp2pgpu_runtime.a
+[617/651] Building CXX object CMakeFiles/test_backend.dir/runtime/tests/test_backend.cpp.obj
+[618/651] Building CXX object CMakeFiles/interop_tool.dir/runtime/src/interop_tool.cpp.obj
+[619/651] Building CXX object CMakeFiles/test_integration.dir/runtime/tests/test_integration.cpp.obj
+[620/651] Building CXX object CMakeFiles/test_inference.dir/runtime/tests/test_inference.cpp.obj
+[621/651] Building CXX object CMakeFiles/smoke.dir/runtime/src/smoke_main.cpp.obj
+[622/651] Building CXX object CMakeFiles/test_verified_model.dir/runtime/tests/test_verified_model.cpp.obj
+[623/651] Building CXX object CMakeFiles/infer_cli.dir/runtime/src/infer_cli.cpp.obj
+[624/651] Building CXX object CMakeFiles/test_runtime.dir/runtime/tests/test_runtime.cpp.obj
+[625/651] Building CXX object CMakeFiles/fuzz_plan.dir/runtime/fuzz/fuzz_plan.cpp.obj
+[626/651] Building CXX object CMakeFiles/test_cluster_runtime.dir/runtime/tests/test_cluster_runtime.cpp.obj
+[627/651] Building CXX object CMakeFiles/fuzz_plan.dir/runtime/fuzz/fuzz_replay_main.cpp.obj
+[628/651] Building CXX object CMakeFiles/fuzz_frame.dir/runtime/fuzz/fuzz_frame.cpp.obj
+[629/651] Building CXX object CMakeFiles/fuzz_frame.dir/runtime/fuzz/fuzz_replay_main.cpp.obj
+[630/651] Building CXX object CMakeFiles/fuzz_messages.dir/runtime/fuzz/fuzz_messages.cpp.obj
+[631/651] Building CXX object CMakeFiles/fuzz_messages.dir/runtime/fuzz/fuzz_replay_main.cpp.obj
+[632/651] Building CXX object CMakeFiles/fuzz_decompress.dir/runtime/fuzz/fuzz_decompress.cpp.obj
+[633/651] Building CXX object CMakeFiles/fuzz_gguf.dir/runtime/fuzz/fuzz_gguf.cpp.obj
+[634/651] Linking CXX executable test_runtime.exe
+[635/651] Building CXX object CMakeFiles/fuzz_gguf.dir/runtime/fuzz/fuzz_replay_main.cpp.obj
+[636/651] Linking CXX executable test_integration.exe
+[637/651] Linking CXX executable test_backend.exe
+[638/651] Linking CXX executable interop_tool.exe
+[639/651] Linking CXX executable smoke.exe
+[640/651] Linking CXX executable test_inference.exe
+[641/651] Linking CXX executable test_verified_model.exe
+[642/651] Linking CXX executable test_cluster_runtime.exe
+[643/651] Linking CXX executable fuzz_plan.exe
+[644/651] Building CXX object CMakeFiles/fuzz_decompress.dir/runtime/fuzz/fuzz_replay_main.cpp.obj
+[645/651] Linking CXX executable fuzz_frame.exe
+[646/651] Linking CXX executable infer_cli.exe
+[647/651] Linking CXX executable fuzz_messages.exe
+[648/651] Linking CXX executable fuzz_gguf.exe
+[649/651] Linking CXX executable fuzz_decompress.exe
+[650/651] Building CXX object CMakeFiles/test_sharded.dir/runtime/tests/test_sharded.cpp.obj
+[651/651] Linking CXX executable test_sharded.exe

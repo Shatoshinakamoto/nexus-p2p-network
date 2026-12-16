@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+C:/Users/[REDACTED:username]/AppData/Local/Programs/Python/Python314/python.exe -I -m unittest discover -s scripts -p test_capacity_model.py -v

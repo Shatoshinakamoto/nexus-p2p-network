@@ -1,3 +1,205 @@
+## 2026-12-16 - Direct-gateway DNS bound for dead-Ollama failover (PRC-F-05, NIST SC-5)
+
+Direct-gateway peer-node layouts (Rust, C++, TypeScript, Python, and the three per-OS twins) no longer wait 4-8 s
+for a dead `ollama` container name lookup before the backend breaker opens.
+
+### Changed
+- `deploy/peer-node/compose.direct-gateway.yml` and `compose.direct-gateway.os.{debian12,ubi9,ubuntu2604}.yml`: set
+  `dns_opt: !override ["timeout:2","attempts:1"]` (one 2 s attempt) instead of resetting the resolver to the system
+  default. The bound is looser than the Go-relay layout's `["timeout:1","attempts:2"]` so a slow public resolver still
+  gets a 2 s window, while a dead `ollama` lookup fails in about 2 s instead of 4-8 s (availability, NIST SC-5).
+  `!override` is required because Compose merges list-valued options across overlay layers.
+- `scripts/test_node_dns_opt.py`: asserts the looser direct-gateway bound and rejects an empty/default resolver.
+- `docs/configuration/peer-node-compose.md`, `docs/configuration/deploy-compose.md`, `docs/MASTER-TODO.md`: doc
+  alignment.
+- `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md`: PRC-F-05 closed (BUILD); real Docker run remains PRC-F-03/F-04.
+- `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` / `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated (DONE 847, NOT_DONE 367).
+
+Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-16_125121Z_node-dns-opt_28ef77b/RUN.md) (`python -I -m unittest discover -s scripts -p "test_node_dns_opt.py" -v`, 5/5 OK).
+
+## 2026-12-16 - D6 eta probe in the Auto benchmark arithmetic (PRC-G-24, G-02)
+
+The Auto benchmark's model side (`scripts/capacity_model.py`) now reports the D6 eta probe: the machine's
+efficiency factor `eta = measured / roofline`, the predicted speed of a second model (`eta x its roofline`),
+the signed prediction error against the D6 +/-20 % acceptance, and a 60 s probe-budget check that fails
+closed when a measured rate is missing. Real-hardware confirmation of the guardrails remains PRC-G-07.
+
+### Added
+- `scripts/capacity_model.py`: `eta_factor`, `eta_error_pct`, `probe_budget_ok`, `eta_table`, and the `eta`
+  command in `COMMANDS` with `--model`, `--measured`, `--measured-prefill`, `--measured-other`, `--other-model`
+  (all operator inputs range-checked, CWE-20, exit 2).
+- `scripts/test_capacity_model.py`: 7 new `EtaProbeTests` cases (ratio, refusal of zero roofline / negative
+  measured / zero measured, signed ±20 % error, budget fit vs over-budget, fail-closed without rates, table
+  contents with and without measurements, CLI accept + refusal incl. argparse `SystemExit(2)` for an unknown
+  model). Suite: 58 tests OK.
+- `docs/commands/capacity-model.md`: `eta` command row, new option rows, example, and test-suite notes (now 58).
+
+### Changed
+- `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md`: PRC-G-24 row `[x]` with evidence.
+- `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated.
+
+`python -I -m unittest discover -s scripts -p test_capacity_model.py`: 58 tests OK (4.77 s). Evidence:
+[HistoryTest run](../../HistoryTest/runs/2026-12-16_050726Z_capacity-model_3081b0d/RUN.md).
+
+## 2026-12-15 - Context-pool chunker for tiered attached files (PRC-G-05, R-011)
+
+Tiered chat requests with attached files now split the attachment text into bounded chunks and fan one chunk per
+lower-tier model, merging the per-chunk notes into the notes the final tier receives. This closes PRC-G-05 (the
+remaining R-011 work after the context pool / attachment intake landed).
+
+### Added
+- `internal/gateway/context_pool_chunker.go`: `contextPoolChunker` + `buildChunks`. Reads attachment text via
+  `AttachmentStore.ContentPath` (quarantine-respecting); skips binary content (NUL sniff, no untrusted-byte
+  deserialization, NIST SI-3); caps each file at 64 KiB and splits by line/token budget (`ContextBudgetTokens`,
+  default 2048); fans one chunk per lower-tier node (round-robin over `pre`, capped at 8 chunks, CWE-400/770) via
+  `callNonStream` with a bounded "context-pool helper" system prompt (128-token `num_predict`, temp 0.2). Failed
+  chunks are logged and skipped (fail-closed, no retry). No prompt/body content is logged (CWE-532/200).
+- `internal/gateway/context_pool_chunker_test.go`: `TestBuildChunksSplitsByBudget`, `TestBuildChunksByteCap`,
+  `TestBuildChunksMultipleFiles`, `TestContextPoolChunkerIntegration` (4 GB edge + 20 GB mid mock nodes, tiered HTTP
+  chat with an uploaded text attachment; asserts the lower-tier node received the chunker prompt and the top-tier
+  node served the final).
+
+### Changed
+- `internal/gateway/server.go` (`infer()`): after `preStages` in the `len(pre) > 0` tiered branch, chunk attached
+  text files and merge chunker notes into the final-tier notes (token counts accumulated).
+- `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md`: PRC-G-05 row `[x]`.
+- `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated (DONE 845, OPEN 312).
+
+`go test ./internal/gateway -count=1` PASS (208.9 s). Evidence: [HistoryTest run](../../HistoryTest/runs/2026-12-16_043325Z_gateway_6f0b9aa/RUN.md) (pass); bad recorder attempt marked invalid [2026-12-16_043139Z_gateway_6f0b9aa](../../HistoryTest/runs/2026-12-16_043139Z_gateway_6f0b9aa/RUN.md).
+
+## 2026-12-15 - Sharded-pipeline live-route bridge (PRC-G-04, R-007)
+
+The sharded stage path (head driver, `p2p_stage_worker`) is now confirmed as the gateway's live chat route, not just
+an opt-in side route. The code already did this: `plan()` (`server.go`) sets `useDist` when `g.pipelineFor(c.Model) != nil`
+and returns `g.pipelineHeads(c.Model, dist)`, so a model in `GATEWAY_SHARDED_PIPELINES_FILE` is planned onto its
+configured head node on the normal chat route; `postNodeOnce` (`server.go:3047`) signs a fresh single-use plan per
+attempt via `planForRequest` (`sharded_pipelines.go`) and sends it in the `X-P2P-Plan` header. `serveChat`
+(`head_driver.go`) returns `false` when `GATEWAY_HEAD_DRIVER` is off, so the two paths never both answer a request.
+
+### Added
+- `TestShardedPipelineModelUsesNormalRouteWhenHeadDriverOff` (`sharded_pipelines_test.go`): with the head driver off,
+  three live chat requests for the pipeline model reach only the pipeline head (not a non-head distributed node,
+  not a plain GPU node) and each carries a non-empty signed plan header.
+- `head_driver.go` `serveChat`: doc comment now states the PRC-G-04 bridge explicitly.
+- `features/gateway-head-driver.md` §2 step 3: the live-route bridge.
+
+### Changed
+- `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md`: PRC-G-04 row `[x]`.
+- `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated (DONE 844, OPEN 313,
+  NOT_DONE 370, 69.5%).
+
+`go test ./internal/gateway -count=1` PASS (245.8 s).
+
+## 2026-12-15 - Gateway tool executor: design page delivered (PRC-H-12, R-023)
+
+`R-023` ("Later: separately secured gateway tool executor") is still 📄 — no implementation exists — but its
+design is now written, so the item has a scope, a trust model and a build order before anyone writes code. This
+adds the page and links it from the roadmap surfaces; nothing is enabled, nothing changes in the gateway.
+
+### Added
+- `docs/features/gateway-tool-executor-design.md`: what exists and what is missing; what the executor is and is
+  not (gateway-signed jobs to a separate sandbox, fixed argv from a pinned manifest, no network, read-only root,
+  non-root, one job at a time, kill on deadline); a mermaid sequence and six steps; limits reusing the gateway's
+  own constants (`MaxToolArgBytes` 2 MiB, 1/300 s tool timeouts, 32 concurrent calls, 48 KiB results, 16 run
+  tools) plus proposed executor values; a STRIDE table with CWE/NIST/STIG references; approval and trust
+  (`GATEWAY_EXEC_GATEWAY` proposed as a separate switch from `GATEWAY_EXEC`, re-checks after approval, MCP
+  exclusion); a build order E0 spike to E4 hardening with tests named per stage; a Dependencies table with "no new
+  third-party Go module planned"; limitations (a compromised gateway is not defended against; the copy hop);
+  a Troubleshooting table; and test evidence "none new — no code was written, so no test was run and nothing is
+  archived".
+- `docs/MASTER-TODO.md` section 3: the R-023 line now points at the design page and records what is still not
+  built.
+- `docs/REQUIREMENTS_TRACEABILITY.md`: the R-023 row keeps 📄 and cites the design page as its design reference.
+- `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md`: the PRC-H-12 row is marked delivered (design only) and a
+  fifth-pass note is added.
+- `docs/README.md`: one index row for the design page.
+
+### Not done
+- The executor itself is not built, not enabled and not the default. R-023 stays 📄; ADR-064 is proposed only,
+  until E0 is built. PRC-H-12's remaining work is E0 (a spike: echo tool, unsigned/replayed/foreign-peer
+  refused, caps enforced, no network visible).
+
+Test evidence: none new — no code was written; the page is a design record. The gateway code was re-read, not
+changed (`tool_registry.go`, `edit_lint.go`, `node_workspace_sandbox.go`, `compose_test_tools.go`,
+`net_tools.go`, `tool_host.go`, `gateway_sandbox.go`). HistoryTest: not applicable (no run).
+
+## 2026-12-15 - Node enrolment: hardware claims are self-reported and labelled as such (PRC-H-06)
+
+### Added
+- `docs/features/node-hardware-claims.md`: a page on how each node reports its hardware today (`hardware.cpu_cores`, `hardware.ram_gb`, `hardware.gpus` in `capabilities` and `/status`, plus the `devices` array), that every claim is self-reported and labelled so, that the gateway uses it as a routing hint and never as a permission, and what real attestation would need (TPM 2.0 quote / NVIDIA DMI+ROCm measurement, PRC-B-54 HW).
+- `docs/files/node-hardware-claims.md`: the exact wire field names and the current label.
+
+### Changed
+- `docs/features/peer-capabilities.md`: the Capabilities bullet points out that hardware claims are self-reported and are not attestation (links the new page).
+- `docs/features/node-approval.md`: its node-side paragraph points at the config block and the exact field names, and labels them self-reported.
+- `docs/README.md`: two index rows (feature page and files page).
+
+### Not done
+- PRC-H-06 stays open: it is an HW row (real TPM/GPU attestation on real hardware, PRC-B-54), not a code row.
+
+Test evidence: none new — no code was written; the page is documentation of existing behaviour. The code that reports the hardware was re-read (`models.go`, `models.rs`, `models.cpp`, `models.ts`, `config*.go/ts/cpp` and the capabilities builders) and the shared vectors (`spec/vectors.json`) were checked: `max_tokens` only; no `job_log` or hardware key. HistoryTest: not applicable (no run).
+
+## 2026-12-15 - Structured JSON job-log fields in the TypeScript, Rust and C++ nodes (PRC-H-02)
+
+`Go` and `Python` already emitted full job-log fields; `TypeScript` had no JSON job lines at all and `Rust`/`C++` emitted flat `msg` lines. This closes PRC-H-02 by adding the same structured fields to all three: `event_id`, `peer_id`, `job_id`, `stage_id`, `model_digest`, `gateway_request_id` on the accepted line, and the timing fields (`duration_ms`, `load_duration_ns`, `prompt_eval_duration_ns`, `eval_duration_ns`, `tokens`) on the ended line, matching Go/Python. Off by default, so plain text and the shared vectors are unchanged.
+
+### Added
+- `P2P-AI-Nodes/TypeScript/src/joblog.ts`: `set_job_json`/`set_job_peer_id`, a bounded per-job context (4096 entries), `event_id` (random 8-byte label), and `fields()` with allow-listed ids/digest; `src/cli.ts` calls `set_job_json(true)` under `--log-json`, `src/node.ts` calls `set_job_peer_id` after `register()`.
+- `P2P-AI-Nodes/Rust/src/joblog.rs` + `src/logjson.rs`: `json_line_ext` (extra allow-listed string/number fields), `note`/`fields`/`job_records`, `set_job_json`/`set_job_peer_id`, wired in `src/main.rs` and `src/node.rs`; `tests/joblog.rs` gains `structured_job_log_fields_in_json_mode`.
+- `P2P-AI-Nodes/CPP/src/joblog.cpp`, `src/logjson.cpp` (new `json_log_line_ext`), `src/p2p.hpp`, `src/node.cpp` (`jobs_ctx_` per-job map under `jobs_mu_`, JSON/text emitters in `post_event` and `run_inference`); `tests/logjson.cpp` gains `joblog_structured_fields_in_json_mode`.
+
+### Security
+- IDs and the digest are allow-listed before writing (`^[A-Za-z0-9._:-]{1,64}$`, 64 lower-case hex), so a peer-influenced id cannot add a JSON key or break the line (CWE-117, no regex engine, no ReDoS). Event ids are random labels, not secrets. Only ids, outcome codes and non-negative integer timings are written — never a prompt, answer, file, tool argument, key or token (NIST AU-3, CWE-532). Per-job context is bounded (CWE-400).
+
+### Tests
+- TypeScript: 4/4 pass (`node --test dist/test/joblog.test.js`), including a real node run asserting both lines are JSON objects carrying all six fields and that the prompt never appears.
+- Rust: `cargo test --test joblog` 3/3 pass (incl. `structured_job_log_fields_in_json_mode`); full suite green.
+- C++: `./p2pnode_tests.exe` 157/157 pass (incl. `joblog_structured_fields_in_json_mode` and the unchanged `job_log_vectors_and_lines`).
+- HistoryTest run `2026-12-15_192703Z_node-json-joblog_c287d86` (verdict pass). Feature page: `docs/features/node-job-log.md`, linked from `docs/README.md`.
+
+## 2026-12-14 - Test gate wired into the local runners (PRC-H-01)
+
+`scripts/test-all.sh` and `scripts/test-all.ps1` now capture a report from every Go and Python run and pass it to `scripts/check_required_tests.py` with `scripts/required-tests.txt` before declaring success, so a required test that is skipped, missing or failed fails the local run. GitHub gating stays PRC-A-25.
+
+### Fixed
+- Windows path bugs in `P2P-AI-Nodes/Go/internal/lab` that made the package untestable there and would have let a sibling path pass as inside the target: `inside()` now runs the escape check on the slash-normalized `filepath.Rel` result (backslash separator, CWE-22), and `relToTarget()` splits both paths on the normalized form instead of flattening a Windows path to its base name (CWE-22/CWE-200).
+- `testhelpers/main.go` (new) builds portable fake tools; `catalog_test.go` and `b5_test.go` build them with `go build` into a temp dir and drop the POSIX `sh`/`curl` skips, so the Windows runner exercises them.
+
+### Added
+- `scripts/required-tests.txt`: 1102 ids (845 Go full import paths, 257 Python dotted functions), generated from real passing reports and excluding fuzz seeds and skip-only tests.
+- `P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go`: portable fake-tool helper (`silent-tool`, `garbage-tool`, `ok-tool`, `env-tool`, `whatweb`) that the lab tests build and run.
+
+### Notes
+- The runner runs each tool once and gates on the same report, so there is no second test run to disagree with the run that passed.
+- Two pre-existing gofmt issues remain outside this change: `internal/egress/proxy_test.go` and `internal/node/nexus_receipt_test.go`.
+
+## 2026-12-14 - Traceability audit: a ✅ row must agree with its cited run verdict (PRC-H-13)
+
+`scripts/audit_traceability.py` checked that every cited HistoryTest run exists and reports its verdict, but never compared that verdict with the row's status symbol: a ✅ row citing only a `partial` run still passed. Added the missing check.
+
+### Added
+- `scripts/audit_traceability.py`: `status_mismatch()` flags a ✅ row whose cited runs all have verdict `partial` as `symbol-verdict`. A row with no cited run, an unreadable manifest, or a mix that includes a `pass` is left alone; a missing or unverifiable run keeps the existing missing-verdict problem rather than failing closed on a new condition.
+- `docs/audits/traceability-audit-2026-12-14.md`: re-run of the real matrix.
+
+### Tests
+Negative control on the committed tree (synthetic matrix, removed afterwards): R-999 (✅ citing only a partial run) is flagged `symbol-verdict` and `--check` exits 1; a ✅ row citing a pass run and a 🟡 row with mixed verdicts exit 0. The real matrix re-run: 54 rows, 140 references, 0 broken, exit 0. Also re-verified from a clean `git archive` of HEAD.
+
+## 2026-12-14 - Tier prompt check: retry once, stronger content coverage (PRC-H-05)
+
+`docs/features/tier-prompt-check.md` gains a second, stronger check and the lower tier gets one retry before the climb stops, closing PRC-H-05.
+
+### Added
+- `prompt_check.go`: `contentCoverage()` and a small closed `stopWords` list. When the prompt carries at least `contentWordsFloor` (12) content words after stop-word removal, the note must also carry at least `contentWordRatio` (0.8) of them, so a note that re-uses common keywords but drops the actual ask is refused. A short prompt (< 12 content words) keeps the old keyword rule alone. The content check is defence in depth (CWE-693): two independent signals, and the stop-word list can only make the check stricter, never looser.
+- `server.go` `preStages`: a failed check re-sends the same lower tier once before the climb stops (PRC-H-05), re-accumulating token counters/ETA. Bounded to one extra lower-tier call per rung.
+- `gateway_test.go` `mockNode`: per-hit `replies` sequence so a test can answer drifted first and on-topic second.
+- `scripts/required-tests.txt`: 1107 ids (the 5 new PRC-H-05 tests added, now gated too).
+
+### Changed
+- `docs/features/tier-prompt-check.md`: documents the retry and content coverage, and the new limitations (short prompts keep the keyword rule alone; one retry only).
+
+### Tests
+New: `TestContentCoverage`, `TestTierPromptCheckRetriesOnce`, `TestTierPromptCheckRetryStillStops`, `TestTierPromptCheckShortPromptStillPasses`, `TestTierPromptCheckBoilerplateIsRefused`. Full gateway suite 21/21 packages ok, `go vet` clean, gofmt clean. Full runner `test-all.ps1` exit 0 with `GATE PASSED: 1102 required pattern(s)` (before this change; the gate now checks 1107).
+
 ## 2026-12-13 - Offline security lab: ARTEX idle grace tuned + CWE-name fallback
 
 Follow-ups to the activity-based idle fix, from the confirming PC run (gpt-oss:20b found all three

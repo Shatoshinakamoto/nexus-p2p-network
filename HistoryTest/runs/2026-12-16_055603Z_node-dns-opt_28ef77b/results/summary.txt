@@ -1,0 +1,11 @@
+id: 2026-12-16_055603Z_node-dns-opt_28ef77b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 5
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 6.4
+commit: 28ef77b46fc2338c91774e44f30f736deafd5dbc
+machine: cloud

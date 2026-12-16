@@ -191,6 +191,20 @@ class EnvelopeVerifier {
   std::deque<std::string> order_;
 };
 
+// PRC-H-02: structured job log fields (see src/joblog.cpp). Only called when JSON logs are on.
+void joblog_set_json(bool on);
+void joblog_set_peer_id(const std::string& peer_id);
+// The allow-listed ids/digest/start of an accepted command, stored per job by the Node (CWE-400: bounded).
+struct Note {
+  std::string digest, stage, rid;
+  long long start_ms = 0;
+};
+bool joblog_json_enabled();
+Note joblog_parse_note(const json& body);
+// The JSON objects of the job lines (PRC-H-02); used only under --log-json.
+std::string job_accepted_json(const std::string& job, const json& body, const Note& n);
+std::string job_ended_json(const std::string& job, const json& ev, const Note& n, long long duration_ms);
+
 // ---- compression ----
 std::string compress_b64(const std::vector<uint8_t>& b);
 std::vector<uint8_t> decompress_b64(const std::string& s, size_t limit);  // throws std::runtime_error
@@ -780,6 +794,10 @@ void set_json_logs(bool on);
 bool json_logs_wanted(bool flag_on, const char* env);
 std::string json_escape(const std::string& s);
 std::string json_log_line(const char* level, const std::string& msg, int64_t secs, int millis);
+// PRC-H-02: JSON log line with allow-listed extra string and integer fields (see logjson.cpp).
+std::string json_log_line_ext(const char* level, const std::string& msg,
+                             const std::vector<std::pair<std::string, std::string>>& str_fields,
+                             const std::vector<std::pair<std::string, long long>>& num_fields);
 void log_line(const std::string& msg);
 void log_printf(const char* fmt, ...)
 #if defined(__GNUC__)
@@ -918,6 +936,11 @@ class Node {
   std::atomic<bool> eval_busy_{false};      // at most one idle eval (CWE-770)
   IdleTracker idle_;
   std::vector<std::thread> jobs_;
+  // PRC-H-02: per-job context (stage id, model digest, gateway request id, start ms) so the ended line can echo
+  // them. Bounded to JOB_CTX_MAX entries and never holds a prompt or answer. Job ids are untrusted input, so the key
+  // is kept as given but the values come from the allow-listed fields of the accepted command.
+  std::mutex jobs_ctx_mu_;
+  std::unordered_map<std::string, Note> jobs_ctx_;
   struct StatusSrv;
   std::unique_ptr<StatusSrv> status_;
   // Sandbox forwarding. The threads hold `sandbox_` and `sbx_` by shared_ptr and post their result through sbx_->node

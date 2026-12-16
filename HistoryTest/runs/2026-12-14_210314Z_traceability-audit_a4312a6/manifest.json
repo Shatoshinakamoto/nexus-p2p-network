@@ -1,0 +1,54 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "050291d5bf6b15ba8fb2d8be43f4cc52896f1e33a7a2b093531e1f0fb434a230",
+   "size": 2515
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "b12017221265006a1708be4e1351beaa45bbc173a6415f63fbc81dcafd0a7c9c",
+   "size": 131
+  },
+  "results/summary.txt": {
+   "sha256": "2312738d4710ed3f6998b74e1129383393cb439e9b731f878d80a55a53fba885",
+   "size": 292
+  }
+ },
+ "previous": {
+  "manifest_sha256": "61ec0b3b9ad86d1991edb8fc24ff9e83c353188da0d4490cbfb53d64dccdd540",
+  "run_id": "2026-12-14_205010Z_gateway-tier-check_4d97fda"
+ },
+ "run": {
+  "area": "traceability-audit",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-14T21:03:14Z",
+  "commit": "a4312a67d9dad8dfd3c632ae28e3211c436cd35c",
+  "count_unit": "",
+  "date_utc": "2026-12-14T21:03:14Z",
+  "dirty": true,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-14_210314Z_traceability-audit_a4312a6",
+  "kind": "build",
+  "machine": "ci",
+  "passed": null,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "PRC-H-13 (BUILD)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-H-13 status-symbol vs run verdict: build, negative control, clean matrix re-run",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

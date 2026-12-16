@@ -190,7 +190,8 @@ services:
     # name takes 4 to 8 s before it fails, so a node whose backend container died waited that long before its
     # backend breaker opened, and the jobs it had just been sent waited with it. With these options the lookup fails
     # in about 2 s (3 s in Node.js). Every name this node resolves (gateway, mock-ollama, the sandbox and web
-    # sockets are files) is a compose service on the private network, which answers in milliseconds.
+    # sockets are files) is a compose service on the private network, which answers in milliseconds. The
+    # direct-gateway layouts bound the same lookups at 2 s with one attempt (PRC-F-05, 2026-12-16).
     # SECURITY: availability only (NIST SC-5); the address policy still checks every resolved address (CWE-918).
     dns_opt: ["timeout:1", "attempts:2"]
     build: { context: .., dockerfile: "deploy/Dockerfile.node.${NODE_LANG:-python}" }

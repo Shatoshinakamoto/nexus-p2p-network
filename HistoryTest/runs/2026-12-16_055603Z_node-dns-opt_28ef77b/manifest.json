@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c84f463cba6753882eea166d706dcd1fcb9edb886fc536839b96b6e682aaa27f",
+   "size": 1661
+  },
+  "command.txt": {
+   "sha256": "bd7748c3a641c6eee295243707e7dfd446bdcbd2817f9cd8203b5348c0edebdf",
+   "size": 205
+  },
+  "environment.md": {
+   "sha256": "188a817aea05ddb48a923673b19ea6e340910ae8cdd3c1e04399d3c8490b0d57",
+   "size": 171
+  },
+  "logs/output.log": {
+   "sha256": "43bf5f58bcbb3a104cd4cf355edac5255dbeb99c8d130dee2a9f2e62fa9c18d6",
+   "size": 702
+  },
+  "results/summary.txt": {
+   "sha256": "244af5672e791fdd41f7d36b659b5b632de15065cb1fd169aea3c402bad90ff2",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "807286da2a635da0c4f2d4f99a64d7698d2f26c885471b0322ce209d3caac14c",
+  "run_id": "2026-12-16_050726Z_capacity-model_3081b0d"
+ },
+ "run": {
+  "area": "node-dns-opt",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "28ef77b46fc2338c91774e44f30f736deafd5dbc",
+  "count_unit": "tests",
+  "date_utc": "2026-12-16T05:56:03Z",
+  "dirty": true,
+  "duration_s": 6.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-16_055603Z_node-dns-opt_28ef77b",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 5,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "PRC-F-05 closure",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "node-dns-opt",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

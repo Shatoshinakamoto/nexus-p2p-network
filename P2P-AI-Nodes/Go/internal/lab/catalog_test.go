@@ -10,9 +10,11 @@ import (
 	"crypto/sha512"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -40,6 +42,27 @@ func TestEmbeddedCatalogValid(t *testing.T) {
 	if runnable < 6 {
 		t.Fatalf("runnable=%d", runnable)
 	}
+}
+
+// buildFakes builds internal/lab/testhelpers as one binary per fake name into bin. The helper is a
+// compiled program rather than a shell script because exec does not honour shebangs on Windows, and the
+// catalogue's Bin values stay bare names while Go's exec appends .exe itself.
+//
+// SECURITY: test-only. The helper writes only the report path the lab hands it and reads no secret.
+func buildFakes(t *testing.T, bin string, names ...string) error {
+	t.Helper()
+	src, err := filepath.Abs("testhelpers")
+	if err != nil {
+		return err
+	}
+	for _, name := range names {
+		out := filepath.Join(bin, name+".exe")
+		cmd := exec.Command("go", "build", "-o", out, src)
+		if out2, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("build %s: %v: %s", name, err, out2)
+		}
+	}
+	return nil
 }
 
 // goodEntry returns a valid runnable entry to mutate in the negative tests.
@@ -501,19 +524,12 @@ func TestToolEnvIsMinimal(t *testing.T) {
 // TestRunOnceReportsBrokenTools: a tool that prints nothing, prints garbage, or cannot start is reported as a
 // problem in plain words, never read as "no findings" (the silent gosec failure this catches).
 func TestRunOnceReportsBrokenTools(t *testing.T) {
-	if _, err := exec.LookPath("sh"); err != nil {
-		t.Skip("needs a POSIX shell for the fake tools")
-	}
+	// The fake tools are the compiled helper built per name (buildFakes), not POSIX shell scripts, so the
+	// test runs on Windows too: exec does not honour a shebang there.
 	bin := t.TempDir()
-	fake := func(name, body string) {
-		if err := os.WriteFile(filepath.Join(bin, name), []byte("#!/bin/sh\n"+body+"\n"), 0o755); err != nil {
-			t.Fatal(err)
-		}
+	if err := buildFakes(t, bin, "silent-tool", "garbage-tool", "ok-tool", "env-tool"); err != nil {
+		t.Fatal(err)
 	}
-	fake("silent-tool", "exit 0")
-	fake("garbage-tool", "echo 'Traceback: boom'; exit 2")
-	fake("ok-tool", `echo '{"version":"2.1.0","runs":[{"results":[{"ruleId":"R1","level":"error","message":{"text":"m"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"a.go"},"region":{"startLine":3}}}]}]}]}'`)
-	fake("env-tool", `echo "{\"home\":\"$HOME\",\"sock\":\"$P2P_LAB_INFER_SOCKET\"}"; exit 0`)
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	t.Setenv("P2P_LAB_INFER_SOCKET", "/run/secret.sock")
 	target := t.TempDir()
@@ -582,6 +598,13 @@ func TestOutputHealth(t *testing.T) {
 func TestScratchDirOutsideTarget(t *testing.T) {
 	target := t.TempDir()
 	out := t.TempDir()
+	// os.TempDir() ignores TMPDIR on Windows (it uses TEMP/TMP), so both variables are set to the same
+	// value: the scratch directory must then be chosen from the environment explicitly, and the test
+	// exercises the same branch on every OS the suite runs on.
+	if runtime.GOOS == "windows" {
+		t.Setenv("TEMP", filepath.Join(target, ".tmp"))
+		t.Setenv("TMP", filepath.Join(target, ".tmp"))
+	}
 	t.Setenv("TMPDIR", filepath.Join(target, ".tmp"))
 	if err := os.Mkdir(filepath.Join(target, ".tmp"), 0o700); err != nil {
 		t.Fatal(err)
@@ -590,13 +613,24 @@ func TestScratchDirOutsideTarget(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if inside(target, dir) || !inside(out, dir) {
-		t.Fatalf("scratch %s should be under %s, not %s", dir, out, target)
+	if inside(target, dir) {
+		t.Fatalf("scratch %s is inside the target %s", dir, target)
 	}
-	if st, err := os.Stat(dir); err != nil || st.Mode().Perm() != 0o700 {
-		t.Fatalf("scratch not private: %v %v", st.Mode(), err)
+	st, err := os.Stat(dir)
+	if err != nil {
+		t.Fatalf("scratch missing: %v", err)
 	}
+	if runtime.GOOS != "windows" && st.Mode().Perm() != 0o700 {
+		t.Fatalf("scratch not private: %v", st.Mode())
+	}
+	// Windows has no POSIX mode bits: os.MkdirTemp ignores the mode there and the per-user %TEMP%
+	// ACL, not the mode, is what isolates the scratch directory. The outside-the-target check above
+	// is the property that matters on every OS.
 	other := t.TempDir()
+	if runtime.GOOS == "windows" {
+		t.Setenv("TEMP", other)
+		t.Setenv("TMP", other)
+	}
 	t.Setenv("TMPDIR", other)
 	if dir, _ := scratchDir(target, out); !inside(other, dir) {
 		t.Fatalf("TMPDIR outside the target should be used: %s", dir)

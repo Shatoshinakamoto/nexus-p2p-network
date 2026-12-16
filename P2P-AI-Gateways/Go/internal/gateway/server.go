@@ -896,7 +896,7 @@ func (g *Gateway) Close() {
 	default:
 		close(g.stop)
 	}
-	defer g.heads.Close() // stops the head driver child (nil-safe)
+	defer g.heads.Close()  // stops the head driver child (nil-safe)
 	defer g.tracer.close() // last: spans of requests ended by the shutdown below are still sent
 	g.stopBuiltinSandbox() // the built-in tools node drains its jobs before the listeners close
 	if g.mcp != nil {
@@ -988,10 +988,10 @@ func (g *Gateway) maintainLoop() {
 		case <-t.C:
 			g.RefreshLocal()
 			g.Reg.Rebalance()
-			g.Reg.SweepIdle()               // idle-TTL unload policy (scheduler.go)
-			g.attach.slotSweep()            // Dev-Orchestrator slot leases and promotions (orchestrator_slots.go); no-op otherwise
-			g.trainingGrantTick(time.Now()) // ADR-038 E9d training groups (nexus_swarm.go); no-op unless switched on
-			g.Reg.SaveReputation()          // reputation records, when changed (reputation.go)
+			g.Reg.SweepIdle()                        // idle-TTL unload policy (scheduler.go)
+			g.attach.slotSweep()                     // Dev-Orchestrator slot leases and promotions (orchestrator_slots.go); no-op otherwise
+			g.trainingGrantTick(time.Now())          // ADR-038 E9d training groups (nexus_swarm.go); no-op unless switched on
+			g.Reg.SaveReputation()                   // reputation records, when changed (reputation.go)
 			g.replaceExpiredPlans(time.Now().Unix()) // PRC-A-22: re-place auto plans whose lease expired (plan_place.go); no-op without a journal
 			if g.credits != nil {
 				g.credits.save() // credits ledger, when changed (credits.go)
@@ -3541,9 +3541,34 @@ func (g *Gateway) preStages(ctx context.Context, c *Canon, pre []*Node, j *job) 
 		}
 		pt, ct = pt+p, ct+k
 		if g.Cfg.TierPromptCheck {
-			// PRC-G-08 (R-012, Jidoka): check the note against the ORIGINAL prompt; a drifted note is dropped and
-			// the climb stops (prompt_check.go). Nothing of either text is logged (CWE-532).
-			if chk := checkNote(origPrompt, txt, i); !chk.OK() {
+			// PRC-G-08 (R-012, Jidoka) / PRC-H-05: check the note against the ORIGINAL prompt; a drifted note is
+			// dropped and the climb stops (prompt_check.go). PRC-H-05 gives the lower tier one retry first: a
+			// transient or garbage first answer costs one extra lower-tier call, and only a second failure stops
+			// the climb. Nothing of either text is logged (CWE-532).
+			chk := checkNote(origPrompt, txt, i)
+			for attempt := 0; !chk.OK() && attempt < 1; attempt++ {
+				t0 := time.Now()
+				r, err := g.callNonStream(ctx, []*Node{n}, c.nodeBody(prompt, false, nil, Map{"num_predict": 128, "temperature": 0.2}), j, nil)
+				if err != nil {
+					chk = promptCheck{Consistent: false, Confidence: 0, Risk: true}
+					break
+				}
+				msg, _ := r["message"].(Map)
+				txt = strings.TrimSpace(contentOf(msg))
+				p, k := asInt(r["prompt_eval_count"]), asInt(r["eval_count"])
+				if p == 0 {
+					p = EstimateTokens(msgText(prompt))
+				}
+				if k == 0 {
+					k = EstimateTokens(txt)
+				}
+				pt, ct = pt+p, ct+k
+				g.mu.Lock()
+				g.avgStageS = 0.7*g.avgStageS + 0.3*time.Since(t0).Seconds()
+				g.mu.Unlock()
+				chk = checkNote(origPrompt, txt, i)
+			}
+			if !chk.OK() {
 				log.Printf("gateway: tier note from cluster %q failed the prompt check (confidence %.2f); climb stopped", n.Cluster, chk.Confidence)
 				break
 			}
@@ -3793,6 +3818,33 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		var p, k int
 		notes, p, k = g.preStages(ctx, c, pre, j)
 		pt, ct = pt+p, ct+k
+		// PRC-G-05: in tiered mode with attached files, the context-pool chunker splits the
+		// attachment text into bounded chunks and fans one chunk per lower-tier model,
+		// merging the per-chunk notes into the notes string the final tier receives.
+		if len(c.Attachments) > 0 && g.AttachmentStore != nil {
+			var fileTexts []string
+			for _, id := range c.Attachments {
+				path, _, aerr := g.AttachmentStore.ContentPath(key.ID, id)
+				if aerr != nil {
+					continue // quarantined or missing: the chunker skips it, the normal path will 400
+				}
+				data, rerr := os.ReadFile(path)
+				if rerr != nil || len(data) == 0 {
+					continue
+				}
+				// SECURITY: only text content is chunked; binary files are passed through
+				// the normal attachment path (NIST SI-3, no deserialization of untrusted bytes).
+				if strings.Contains(string(data[:min(4, len(data))]), "\x00") {
+					continue
+				}
+				fileTexts = append(fileTexts, string(data))
+			}
+			if len(fileTexts) > 0 {
+				cn, cp, ck := g.contextPoolChunker(ctx, c, pre, j, fileTexts)
+				notes = strings.TrimSpace(notes + "\n" + cn)
+				pt, ct = pt+cp, ct+ck
+			}
+		}
 	}
 	msgs := g.finalMessages(c, notes)
 	g.noteStage(j, "final", 1)

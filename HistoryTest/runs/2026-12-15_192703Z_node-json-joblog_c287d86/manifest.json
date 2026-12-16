@@ -1,0 +1,54 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b237a207c71b983c683dd582da8c3b3060045189e41675a492b7142a7ba17eae",
+   "size": 2161
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "1165a79ebfb9a61413f1793d9a8dfcf0b0e8bcf87cb8c062245494b797e1534a",
+   "size": 129
+  },
+  "results/summary.txt": {
+   "sha256": "6abf0f1d8a6f8c442d72dce171292eed8c9b2219749f47234cd1f6a659d362ad",
+   "size": 227
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d6a0da70d0b1c6b3962015e97b1ff2a59308c149daf5c559dec2515b6a177fcf",
+  "run_id": "2026-12-14_210314Z_traceability-audit_a4312a6"
+ },
+ "run": {
+  "area": "node-json-joblog",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-15T19:27:03Z",
+  "commit": "c287d86db",
+  "count_unit": "",
+  "date_utc": "2026-12-15T19:27:03Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-15_192703Z_node-json-joblog_c287d86",
+  "kind": "unit",
+  "machine": "ci",
+  "passed": 31,
+  "record": "reported",
+  "redactions": {},
+  "requested_by": "PRC-H-02",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-H-02 structured JSON job-log fields in TypeScript, Rust and C++ nodes",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

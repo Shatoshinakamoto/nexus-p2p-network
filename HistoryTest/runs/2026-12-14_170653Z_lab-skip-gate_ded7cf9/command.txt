@@ -1,0 +1,1 @@
+check_required_tests.py --required scripts/required-tests.txt --report <go.json|gateway.json|clients.json|node-python.xml> ; plus negative reports and test_check_required_tests.py

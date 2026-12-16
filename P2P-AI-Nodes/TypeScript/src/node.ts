@@ -5,7 +5,7 @@
 // block, the heartbeat reports whether the node is idle by its own readings, and `eval_job` commands run through
 // `EvalWorker` (selftrain_eval.ts). `eval_job` and `train_job` are refused before any handler otherwise.
 import { randomBytes } from "node:crypto";
-import { logJobAccepted, logJobEnded } from "./joblog.js";
+import { logJobAccepted, logJobEnded, setJobPeerId } from "./joblog.js";
 import { Activity, parseLimit } from "./activity.js";
 import http from "node:http";
 import { HARD_MAX_MODELS, VERSION, readEnrollToken, readPlatform, type Config } from "./config.js";
@@ -102,6 +102,7 @@ export class Node implements EvalHost {
     this.token = auth.session_token;
     await this.gw.json("POST", "/v1/node/capabilities", await this.capabilities(), this.auth());
     this.registered = true;
+    setJobPeerId(this.ident.peerId); // PRC-H-02: peer_id field of the structured job logs
   }
 
   async authed(path: string, body: any) {

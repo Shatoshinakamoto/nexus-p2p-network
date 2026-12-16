@@ -161,6 +161,48 @@ func TestPipelineRequestsCarryFreshPlans(t *testing.T) {
 	}
 }
 
+// PRC-G-04: a sharded-pipeline model with the head driver off goes through the normal live route
+// (plan() -> pipelineHeads, postNodeOnce -> planForRequest), not the head-driver side route
+// (serveChat) and not Ollama or a plain node. This is the bridge the row asks for.
+func TestShardedPipelineModelUsesNormalRouteWhenHeadDriverOff(t *testing.T) {
+	dir := t.TempDir()
+	pf := filepath.Join(dir, "pipelines.json")
+	if err := os.WriteFile(pf, []byte(pipelinesJSON("shard-head", goodStages)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	e, _ := withLog(t, func(c *Config) {
+		c.PlanKeyFile = filepath.Join(dir, "plan.key")
+		c.GatewayID = "gw-test"
+		c.ShardedPipelinesFile = pf
+	})
+	head := e.addNode("shard-head", 0, Map{"kind": "distributed", "models": []string{"qwen3-coder:30b"}})
+	other := e.addNode("other-dist", 0, Map{"kind": "distributed", "models": []string{"qwen3-coder:30b"}})
+	gpu := e.addNode("gpu-1", 48, Map{"models": []string{"qwen3-coder:30b"}})
+	// SECURITY: the head driver is off (no GATEWAY_HEAD_DRIVER), so this is the live chat route,
+	// not the supervised in-process head (head_driver.go). NIST AC-3: only the configured head
+	// may receive the split model.
+	if e.gw.heads != nil {
+		t.Fatal("test requires the head driver to be off")
+	}
+	k := e.userKey(-1)
+	for i := 0; i < 3; i++ {
+		b := chat("hello", nil)
+		b["model"] = "qwen3-coder:30b"
+		if st := e.call("POST", "/v1/chat/completions", k, b).status; st != 200 {
+			t.Fatalf("live split request %d answered %d", i, st)
+		}
+	}
+	eq(t, head.hits, 3, "the pipeline head served the live route")
+	eq(t, other.hits, 0, "a non-head distributed node got the split model")
+	eq(t, gpu.hits, 0, "a plain node got the split model")
+	head.mu.Lock()
+	planB64 := head.lastPlan
+	head.mu.Unlock()
+	if planB64 == "" {
+		t.Fatal("live split request carried no signed plan header")
+	}
+}
+
 func TestPipelineHeadOfflineFailsClosed(t *testing.T) {
 	dir := t.TempDir()
 	pf := filepath.Join(dir, "pipelines.json")

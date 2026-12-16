@@ -1,3 +1,71 @@
+## 2026-12-16 — Direct-gateway DNS bound for dead-Ollama failover (PRC-F-05)
+- **Type:** hardening (availability/failover latency; bounds a lookup so a dead backend cannot stall the node).
+- **CVE / CWE / advisory:** none fixed. CWE-400 (unbounded resource use in a wait path: a single lookup of a dead
+  container name held the failover for 4-8 s on Docker Desktop); NIST SC-5 (availability), SI-2 (configuration
+  baseline), ASVS V4.1.2.
+- **Severity:** not scored (no live vulnerability; the fix bounds an existing 4-8 s wait, it does not remove the
+  wait on a healthy host).
+- **Affected:** `deploy/peer-node/compose.direct-gateway.yml` and the three per-OS twins
+  (`compose.direct-gateway.os.debian12.yml`, `.os.ubi9.yml`, `.os.ubuntu2604.yml`), `deploy/peer-node/compose.yml`
+  (comment), `deploy/compose.yml` (comment), `scripts/test_node_dns_opt.py`,
+  `docs/configuration/peer-node-compose.md`, `docs/configuration/deploy-compose.md`, `docs/MASTER-TODO.md`,
+  `docs/CHANGELOG.md`, `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md`,
+  `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` / `UNIVERSAL-ROADMAP-TOTALS.txt`.
+- **What changed:** the direct-gateway overlays set `dns_opt: !override ["timeout:2", "attempts:1"]` instead of
+  `!reset []` (system default). `!override` is required because Compose merges list-valued options across overlay
+  layers — a plain list append would have produced `timeout:1, attempts:2, timeout:2, attempts:1` in the rendered
+  config. The bound is looser than the Go-relay layout's `["timeout:1", "attempts:2"]`: one 2 s attempt lets a slow
+  public resolver finish a lookup for the gateway name, while a dead `ollama` name fails in about 2 s instead of
+  4-8 s. The relay layouts and the volunteer stack keep the tighter bound, which stays safe there because those
+  nodes resolve only Compose names.
+- **Why it is secure now:** the failover path is bounded by construction (max one 2 s lookup per attempt, one attempt),
+  so a stopped container's name cannot delay the backend breaker or the failover; the public-resolver window is
+  preserved (2 s vs 1 s for the relay layouts), so a slow public DNS answer is not turned into a failed lookup by
+  the tighter value. The address policy (CWE-918) is untouched; no resolution control is disabled, only bounded.
+  The test now fails if any layout resets or empties the resolver.
+- **Verification:** `python -I -m unittest discover -s scripts -p "test_node_dns_opt.py" -v` — 5/5 OK, including
+  `test_peer_node_direct_gateway_is_bound_with_the_looser_limit` (renders both single and second-OS direct layouts
+  with `docker compose config` and asserts `["timeout:2","attempts:1"]`, and rejects an empty list). HistoryTest run
+  `2026-12-16_055603Z_node-dns-opt_28ef77b` (verdict pass; index rebuilt).
+- **Accepted-risk note:** a real Docker run measuring the 2 s failover is still PRC-F-03/F-04 (load/soak, PC/cloud);
+  this PR asserts the configuration, not the end-to-end timing.
+- **Type:** feature + hardening (consistent, allow-listed structured logging)
+- **CVE / CWE / advisory:** none fixed. CWE-532 (sensitive information in log files: the gap was flat/no JSON lines, and the fix writes only ids/codes/integers, never secrets), CWE-117/CWE-113 (log forging: ids are allow-listed and the line is one object), CWE-400 (unbounded per-job context), CWE-1333/1361 (no regex engine, so no ReDoS); NIST AU-3/AU-12, ASVS V5.3, AC-6.
+- **Severity:** not scored (no live vulnerability; a logging-consistency and hardening change).
+- **Affected:** `P2P-AI-Nodes/TypeScript/src/{joblog.ts,cli.ts,node.ts}` and `test/joblog.test.ts`; `P2P-AI-Nodes/Rust/src/{joblog.rs,logjson.rs,main.rs,node.rs}` and `tests/joblog.rs`; `P2P-AI-Nodes/CPP/src/{joblog.cpp,logjson.cpp,node.cpp,p2p.hpp}` and `tests/logjson.cpp`; `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md`, `docs/features/node-job-log.md`, `docs/README.md`, `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md`.
+- **What changed:** added the full structured job-log field set to the three nodes that lacked it (TypeScript had no JSON job lines; Rust and C++ emitted flat `msg`). Accepted line: `event_id`, `peer_id`, `job_id`, `stage_id`, `model_digest`, `gateway_request_id`; ended line adds `duration_ms`, `load_duration_ns`, `prompt_eval_duration_ns`, `eval_duration_ns`, `tokens`. Off by default (`--log-json` / `P2P_NODE_LOG_JSON=1`), matching Go/Python. Per-job context is mutex-guarded and bounded (TS 4096, C++ JOB_CTX_MAX); event ids are random 8-byte labels; ids and the digest are allow-listed before writing.
+- **Why it is secure now:** only allow-listed id/digest strings and non-negative integer timings are written, so a peer-influenced id cannot add a JSON key, break the line, or leak a prompt/answer/key/token; no regular expression is used (no ReDoS); the plain-text lines and the shared vectors are untouched, and text mode is the default. The C++ and Rust ended lines read their recorded context from a mutex-guarded map and drop it, so one record per job.
+- **Verification:** TypeScript 4/4 (`node --test dist/test/joblog.test.js`, incl. a real-run test asserting both lines are JSON objects with all fields and no prompt text); Rust `cargo test --test joblog` 3/3 (incl. `structured_job_log_fields_in_json_mode`); C++ `./p2pnode_tests.exe` 157/157 (incl. `joblog_structured_fields_in_json_mode` and the unchanged `job_log_vectors_and_lines`); `cargo build`, `ninja` and `npx tsc` clean (no new warnings). HistoryTest run `2026-12-15_192703Z_node-json-joblog_c287d86` (verdict pass).
+
+## 2026-12-14 — Required-tests skip gate wired into the local runners (PRC-H-01)
+- **Type:** hardening (a false green is closed at the local-run level)
+- **CVE / CWE / advisory:** none fixed. CWE-754 (improper check for unusual conditions: a skipped or missing test is a failure), CWE-22 (path separator confusion in the lab's containment check), CWE-200 (absolute paths in a lab report); NIST SI-10, SA-11, SC-4, AC-6.
+- **Severity:** not scored (no vulnerability fixed; the gate closes a false-green path, not a live exploit).
+- **Affected:** `scripts/test-all.sh`, `scripts/test-all.ps1`, new `scripts/required-tests.txt`, `P2P-AI-Nodes/Go/internal/lab/{lab.go,external.go,catalog_test.go,b5_test.go}`, new `P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go`.
+- **What changed:** the local runners now capture a `go test -json` or JUnit XML report from the same invocation that produces the run and pass every report to `check_required_tests.py` with `required-tests.txt` (1102 ids) before declaring success; a required test that is skipped, missing or failed exits 1 and the run stops. The lab fixes close two Windows-only containment defects: `inside()` tested the raw `filepath.Rel` result (backslashes on Windows) against a forward-slash `../` prefix, so a sibling or escaping path could pass as inside the target; and `relToTarget()` split only on `/`, so a Windows path never matched the target and fell back to its base name instead of its in-target relative path. The test-only `P2P_LAB_TOOL_ARGS` hook hands a test's own fake the argv the runner passed, because the lab's minimal tool environment (NIST AC-6, CWE-526) cannot carry a value set in the driver.
+- **Why it is secure now:** the gate fails closed (exit 2) on unreadable, empty or malformed input and on an empty required list; it merges reports with worst-status-wins so a retry cannot hide a failure; unknown status words are failures. The containment fixes make the target-relative logic separator-agnostic, so a path cannot be classified inside by using the other separator, and an outside path falls back to its base name so no absolute path leaks into a report.
+- **Verification:** gate on real reports — clean: pass, 1102/1102, exit 0; one required Python test forced skipped: `SKIPPED: ...`, exit 1; required Go test renamed: exit 1; required Go test removed: exit 1; empty required list: exit 2. Gate unit tests: 24/24 OK. The 4 lab tests pass (`go test ./internal/lab/`), full node Go suite is green (933 pass, 0 fail, 27 skip), gateway Go 1970 pass, clients Go 27 pass, node Python 1037 passed / 53 skipped; `test-all.ps1` end-to-end run: see the HistoryTest run linked below.
+- **Accepted-risk note:** the gate trusts the report it is given; it cannot tell a real pass from an edited report, which is why it is wired to the runner's own captured report rather than a file a test can write.
+
+## 2026-12-14 — Traceability audit: a ✅ row must agree with its cited run verdict (PRC-H-13)
+- **Type:** hardening (a false-green path in the audit)
+- **CVE / CWE / advisory:** none fixed. CWE-693 (protection mechanism failure: the audit accepted a ✅ whose cited runs were all `partial`), CWE-754 (improper check for unusual conditions); NIST AV-2, SA-11, AC-6.
+- **Severity:** not scored (no live vulnerability; an audit gap that let a stale or partial result read as done).
+- **Affected:** `scripts/audit_traceability.py` (`status_mismatch`, `DONE_SYMBOL`, `run_verdict`), `docs/audits/traceability-audit-2026-12-14.md`.
+- **What changed:** a row marked ✅ now requires at least one cited HistoryTest run whose manifest verdict is `pass`; if every cited run is `partial`, the audit reports `symbol-verdict` "a ✅ row cites only partial runs". No cited run, an unreadable manifest, or a mix including a `pass` is left alone, so the check cannot fail closed on a row that cites a test or a path instead of a run.
+- **Why it is secure now:** the audit now compares the claimed status with the evidence rather than checking the evidence alone, so a row cannot be marked done while the only runs behind it were partial. A missing/unreadable run still reports the pre-existing missing-verdict problem, so nothing new fails closed on malformed input.
+- **Verification:** negative control on the committed tree — synthetic matrix with R-999 (✅ citing only a partial run) is flagged `symbol-verdict` and `--check` exits 1; a ✅ row citing a pass run and a 🟡 row with mixed verdicts exit 0; the synthetic rows were removed. Real matrix re-run: 54 rows, 140 references, 0 broken, exit 0. Re-run from a clean `git archive` of HEAD: same result.
+
+## 2026-12-14 — Tier prompt check: retry once, stronger content coverage (PRC-H-05)
+- **Type:** hardening (false-positive reduction on the Jidoka check) + feature
+- **CVE / CWE / advisory:** none fixed. CWE-693 (protection mechanism failure: the keyword heuristic alone could be passed by boilerplate), CWE-754 (a drifted note stopping the line without a retry), CWE-20 (bounded work); NIST SC-4, SA-11, ASVS V5.3.
+- **Severity:** not scored (no live vulnerability; a check-quality improvement).
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/prompt_check.go` (`contentCoverage`, `stopWords`, `contentWordsFloor`, `contentWordRatio`), `P2P-AI-Gateways/Go/internal/gateway/server.go` (`preStages` retry), `P2P-AI-Gateways/Go/internal/gateway/gateway_test.go` (`mockNode.replies`), `scripts/required-tests.txt` (1107 ids).
+- **What changed:** (1) a stronger check — when the prompt has at least 12 content words (after a small closed stop-word list), the note must carry at least 0.8 of them, so a keyword-boilerplate note that drops the actual ask is refused; short prompts keep the keyword rule alone. (2) a retry — a failed check re-sends the same lower tier once before the climb stops, so a transient first answer costs one extra call and only a second failure stops the climb. Both bounded; no prompt/note text logged (CWE-532).
+- **Why it is secure now:** the check now has two independent signals (keyword set + content-word coverage), and the stop path is reachable after one retry instead of immediately, so a single transient answer no longer ends the climb. The check still only removes untrusted content and never logs text.
+- **Verification:** new tests `TestContentCoverage`, `TestTierPromptCheckRetriesOnce`, `TestTierPromptCheckRetryStillStops`, `TestTierPromptCheckShortPromptStillPasses`, `TestTierPromptCheckBoilerplateIsRefused` all pass; full gateway suite 21/21 packages ok, `go vet` clean, gofmt clean; the 5 new ids pass `check_required_tests.py` (in `scripts/required-tests.txt`, now 1107).
+- **Accepted-risk note:** the content-word check needs a prompt with >= 12 content words; shorter prompts keep the keyword rule alone, so a short-prompt drift is caught by the keyword heuristic only. The retry is one extra lower-tier call per rung (bounded), and it still stops on the second failure.
+
 ## 2026-12-13 — Offline lab ARTEX engine: idle grace tuned + CWE-name fallback
 - **Type:** hardening (report accuracy) + tuning
 - **CVE / CWE / advisory:** none (CWE-1078 accurate classification; CWE-400 bounded)

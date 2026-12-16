@@ -94,7 +94,7 @@ Following these controls does not make a deployment compliant with any standard 
    ```
 5. Test it with the component stack: `GATEWAY_NODE_REQUIRE_APPROVAL=true docker compose -f deploy/compose.yml --env-file deploy/.env --profile test run --rm smoke`. The smoke then checks that the new node gets no work (503), approves it with small limits, checks that `/v1/status` shows those limits instead of the claim, runs a chat, and revokes the approval.
 
-Node side: the node image reports real hardware now (cgroup limits or its own detection, or `P2P_NODE_CPU_CORES`, `P2P_NODE_RAM_GB`, `P2P_NODE_GPUS`; see [commands/node-entrypoint.md](../commands/node-entrypoint.md)). Approval is what makes those values safe to use.
+Node side: the node image reports real hardware now (cgroup limits or its own detection, or `P2P_NODE_CPU_CORES`, `P2P_NODE_RAM_GB`, `P2P_NODE_GPUS`; see [commands/node-entrypoint.md](../commands/node-entrypoint.md)). The `hardware` config block and the exact field names are in [files/node-hardware-claims.md](../files/node-hardware-claims.md); those values are self-reported and never a permission, and approval is what makes them safe to use — see [node-hardware-claims.md](node-hardware-claims.md) for the whole picture and what real attestation would need.
 
 ## 5. Dependencies
 Go standard library only (`encoding/json`, `os`, `sync`, `math`). No new third-party package, so there was nothing new to check for CVEs. `govulncheck` was not run in this session.

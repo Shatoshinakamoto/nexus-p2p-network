@@ -7,10 +7,12 @@ arguments are refused (CWE-20) and that the generated page is up to date.
 Security: offline; no network, no subprocess. Dependencies: Python standard library (unittest).
 Run: python3 -I -m unittest discover -s scripts -p test_capacity_model.py   (from the repository root)
 """
+import io
 import math
 import os
 import sys
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import capacity_model as cm  # noqa: E402  (imported after the path is set)
@@ -285,6 +287,69 @@ class Pass9Tests(unittest.TestCase):
         self.assertAlmostEqual(cm.hedge_regret(1000, 2), math.sqrt(500 * math.log(2)))
         with self.assertRaises(ValueError):
             cm.hedge_regret(10, 1)
+
+
+class EtaProbeTests(unittest.TestCase):
+    """Section 12 (D6 eta probe, brainstorm 02): eta, prediction error, probe budget guardrails."""
+
+    def test_eta_is_measured_over_roofline(self):
+        a = cm.ARCHS["qwen2.5:7b"]
+        roof = cm.decode_tps_upper(a, "q4_k_m", 360.0, ctx=2048)
+        self.assertAlmostEqual(cm.eta_factor(25.5, roof), 25.5 / roof, places=9)
+
+    def test_eta_refuses_zero_roofline_and_negative_measured(self):
+        with self.assertRaises(ValueError):
+            cm.eta_factor(10.0, 0.0)
+        with self.assertRaises(ValueError):
+            cm.eta_factor(-1.0, 100.0)
+
+    def test_eta_error_is_signed_percent(self):
+        self.assertAlmostEqual(cm.eta_error_pct(120.0, 100.0), 20.0, places=9)
+        self.assertAlmostEqual(cm.eta_error_pct(80.0, 100.0), -20.0, places=9)
+
+    def test_eta_error_refuses_zero_measured(self):
+        with self.assertRaises(ValueError):
+            cm.eta_error_pct(1.0, 0.0)
+
+    def test_probe_budget_fits_and_over_budget_fails_closed(self):
+        # 256 decode at 30 tok/s (~8.5 s) + 2048 prefill at 1000 tok/s (~2 s) is far inside 60 s.
+        self.assertTrue(cm.probe_budget_ok(256, 2048, 30.0, 1000.0, 60.0))
+        # A 10x slower prefill makes the probe miss the D6 60 s guardrail.
+        self.assertFalse(cm.probe_budget_ok(256, 2048, 30.0, 5.0, 60.0))
+
+    def test_probe_budget_fails_closed_without_rates(self):
+        self.assertFalse(cm.probe_budget_ok(256, 2048, 0.0, 1000.0))
+        self.assertFalse(cm.probe_budget_ok(256, 2048, 30.0, 0.0))
+
+    def test_eta_table_reports_roofline_and_eta(self):
+        text = cm.eta_table("qwen2.5:7b", "q4_k_m", 360.0, 2048, 25.5, 1200.0, 30.0, "qwen2.5:14b")
+        self.assertIn("| eta = measured / roofline |", text)
+        self.assertIn("| measured qwen2.5:14b decode | 30.00 tok/s |", text)
+        self.assertIn("| 256-decode + 2k-prefill probe within 60 s | yes |", text)
+
+    def test_eta_table_without_measured_says_not_supplied(self):
+        text = cm.eta_table("qwen2.5:7b", "q4_k_m", 360.0, 2048)
+        self.assertIn("not supplied", text)
+        self.assertNotIn("| eta = measured / roofline |", text)
+
+    def test_eta_cli_accepts_measured_and_refuses_bad_input(self):
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        buf, err = io.StringIO(), io.StringIO()
+        # SECURITY: capturing stdout/stderr keeps test output deterministic and avoids leaking
+        # operator-supplied sample numbers into logs (CWE-532 hygiene in test harness).
+        with redirect_stdout(buf), redirect_stderr(err):
+            self.assertEqual(cm.main(["eta", "--measured", "25.5", "--measured-prefill", "1200",
+                                     "--measured-other", "30.0"]), 0)
+            # An out-of-range measurement is refused by main() with exit 2.
+            self.assertEqual(cm.main(["eta", "--measured", "-1"]), 2)
+            self.assertEqual(cm.main(["eta", "--measured-prefill", "1e9"]), 2)
+        self.assertIn("eta = measured / roofline", buf.getvalue())
+
+    def test_eta_cli_rejects_unknown_model(self):
+        # argparse exits with SystemExit(2) for a value not in its choices (does not return 2).
+        with self.assertRaises(SystemExit):
+            cm.main(["eta", "--model", "not-a-model"])
 
 
 class CliTests(unittest.TestCase):

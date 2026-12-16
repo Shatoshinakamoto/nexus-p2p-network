@@ -1,11 +1,13 @@
-"""Where the node's resolver bound (dns_opt timeout:1 attempts:2) applies, checked on the rendered Compose configs.
+"""Where every node's resolver bound (dns_opt) is, checked on the rendered Compose configs.
 
 Purpose: on Docker Desktop a lookup of a stopped container's name takes 4 to 8 s before it fails, so a node whose
 Ollama container died waited that long before its backend breaker opened (docs/commands/load-test.md, 2026-11-15).
-`dns_opt: ["timeout:1", "attempts:2"]` makes it about 2 s. It is safe only where the node resolves Compose names
-alone: the integration stack, the volunteer stack, and the peer-node stack's default Go node behind the gateway
-relay. Where the node resolves the public gateway name itself (compose.direct-gateway*.yml, the other node
-languages), a 1 s timeout could fail lookups on a slow resolver, so those files reset it (decision of 2026-11-16).
+Layouts that resolve only Compose names (the integration stack, the volunteer stack, and the peer-node stack's
+default Go node behind the gateway relay) use the tight bound `["timeout:1", "attempts:2"]` (about 2 s). The
+direct-gateway layouts — where the node also resolves the public gateway name, and a 1 s timeout could fail a
+slow public resolver — use the looser `["timeout:2", "attempts:1"]` (still about 2 s for a dead `ollama`, one
+attempt instead of two so the total window is shorter) (PRC-F-05; NIST SC-5 availability). No layout is allowed
+to reset the resolver to the system default anymore.
 
 How: `docker compose config --format json` renders each layout (no daemon needed, nothing is started) with
 placeholder values for the required variables, and the test reads the node service's dns_opt.
@@ -24,7 +26,12 @@ REPO = Path(__file__).resolve().parents[1]
 P = REPO / "deploy" / "peer-node"
 V = REPO / "deploy" / "volunteer"
 D = REPO / "deploy"
+# Tight bound for nodes that resolve only Compose names (ollama, gateway-relay): 1 s * 2 attempts = ~2 s.
 BOUND = ["timeout:1", "attempts:2"]
+# Looser bound for direct-gateway nodes that also resolve the public gateway name (PRC-F-05): one 2 s
+# attempt = ~2 s, so a dead `ollama` lookup is bounded like the relay layout while a slow public resolver
+# still gets a full 2 s window (and only one try, not two). Never the empty default.
+DIRECT_GATEWAY_BOUND = ["timeout:2", "attempts:1"]
 # Placeholders for the variables the files require (${VAR:?...}); none is a secret.
 PLACEHOLDERS = {
     "P2P_NODE_NAME": "dns-check", "P2P_GATEWAY_NODE_URL": "https://gateway.example.org:8090",
@@ -76,8 +83,15 @@ class NodeDnsOpt(unittest.TestCase):
         self.assertEqual(self.dns_opt("p2p-node", [P / "compose.yml"]), BOUND)
         self.assertEqual(self.dns_opt("p2p-node", [P / "compose.yml", P / "compose.host-ollama.yml"]), BOUND)
 
-    def test_peer_node_direct_gateway_is_not_bound(self):
-        self.assertEqual(self.dns_opt("p2p-node", [P / "compose.yml", P / "compose.direct-gateway.yml"]), [])
+    def test_peer_node_direct_gateway_is_bound_with_the_looser_limit(self):
+        # PRC-F-05: direct-gateway nodes also resolve the public gateway name, so they keep a bound that is
+        # looser than the relay layout's (2 s, one attempt) instead of the system default.
+        self.assertEqual(self.dns_opt("p2p-node", [P / "compose.yml", P / "compose.direct-gateway.yml"]),
+                         DIRECT_GATEWAY_BOUND)
+        # No layout may drop the resolver bound back to the 4-8 s system default.
+        for files in ([P / "compose.yml", P / "compose.direct-gateway.yml"],
+                      [P / "compose.yml", P / "compose.host-ollama.yml", P / "compose.direct-gateway.yml"]):
+            self.assertNotEqual(self.dns_opt("p2p-node", files), [])
 
     def test_second_os_follows_its_layout(self):
         for osn in ("debian12", "ubi9", "ubuntu2604"):
@@ -87,7 +101,7 @@ class NodeDnsOpt(unittest.TestCase):
                 direct = [P / "compose.yml", P / "compose.direct-gateway.yml", P / f"compose.os.{osn}.yml",
                           P / f"compose.direct-gateway.os.{osn}.yml"]
                 self.assertEqual(self.dns_opt(svc, go, ["sandbox"]), BOUND)
-                self.assertEqual(self.dns_opt(svc, direct, ["sandbox"]), [])
+                self.assertEqual(self.dns_opt(svc, direct, ["sandbox"]), DIRECT_GATEWAY_BOUND)
 
     def test_volunteer_nodes_are_bound(self):
         self.assertEqual(self.dns_opt("p2p-node", [V / "compose.yml"]), BOUND)

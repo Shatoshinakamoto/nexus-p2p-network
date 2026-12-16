@@ -49,6 +49,7 @@ python3 -I scripts/capacity_model.py COMMAND [--ctx 32768] [--fmt q4_k_m] [--bud
 | `sketch` | — | Bloom filter, Count-Min and HyperLogLog sizes for prefix adverts and gateway statistics (13 §5) |
 | `energy` | — | Joules per token from reading the weights at Horowitz's 45 nm DRAM cost (batch 1 / 8 / 32), against the Landauer floor (13 §6) |
 | `hedge` | — | Hedge regret bound `√(T ln N / 2)` for 2 and 4 engine options (13 §7) |
+| `eta` | `--model`, `--bw`, `--ctx`, `--measured`, `--measured-prefill`, `--measured-other`, `--other-model` | The D6 eta probe of the Auto benchmark (brainstorm [02](../brainstorm/02-auto-benchmark-and-recommendation.md) D6): the machine's efficiency factor `eta = measured / roofline`, the predicted speed of a second model as `eta x its roofline`, the signed prediction error and whether it is inside the ±20 % acceptance, and whether a short 256-decode + 2k-prefill probe fits the 60 s budget |
 | `report` | — | All of the above as one Markdown page |
 
 ## Options
@@ -60,6 +61,11 @@ python3 -I scripts/capacity_model.py COMMAND [--ctx 32768] [--fmt q4_k_m] [--bud
 | `--budget` | GB | 21.6 | 0.5 to 4096 | Memory budget for `fit` and `kvfmt` (the default is 90 % of a 24 GB card) |
 | `--mem` | GB | 10.8 | 0.5 to 4096 | Usable memory for `recommend` (the default is 90 % of 12 GB) |
 | `--bw` | GB/s | 360 | 1 to 20000 | Memory bandwidth for `recommend` (the default is an RTX 3060 12 GB) |
+| `--model` | choice | `qwen2.5:7b` | any entry of `ARCHS` | The model the `eta` probe is measuring (its roofline sets the denominator) |
+| `--measured` | tok/s | 0 (= not supplied) | 0 to 1e7 | Measured decode rate of `--model` from a real probe (`cpu_bench.py`); when 0 the table reports the roofline only and tells you to pass it |
+| `--measured-prefill` | tok/s | 0 (= not supplied) | 0 to 1e7 | Measured prefill rate; enables the 60 s probe budget check (fail-closed: a missing rate means the check is not claimed) |
+| `--measured-other` | tok/s | 0 (= not supplied) | 0 to 1e7 | Measured decode rate of `--other-model`; enables the prediction-error and ±20 % acceptance rows |
+| `--other-model` | choice | `qwen2.5:14b` | any entry of `ARCHS` | Second model whose decode speed the probe predicts from `eta x roofline` |
 | `--out` | path | none | writable file | Write the output there instead of stdout |
 
 The device table (`DEVICES`), the architecture table (`ARCHS`), bits per weight (`BPW`) and compute peaks (`TFLOPS`)
@@ -96,7 +102,17 @@ python3 -I scripts/capacity_model.py kvfmt --ctx 8192
 
 # Decode upper bounds if everything were ternary.
 python3 -I scripts/capacity_model.py decode --fmt tq1_0
+
+# D6 eta probe (brainstorm 02): measure eta from a real decode/prefill probe, predict another model.
+python3 -I scripts/capacity_model.py eta --model qwen2.5:7b --measured 25.5 --measured-prefill 1200 \
+  --other-model qwen2.5:14b --measured-other 30.0
 ```
+
+Reading the `eta` output: `roofline` is the arithmetic upper bound, `eta` is measured/roofline (typically 0.3 to 0.8
+once measured), and `predicted <other-model>` is `eta x that model's roofline`. Prediction error is signed
+`(predicted - measured) / measured x 100`; D6 accepts within +/-20 % for three other models and a probe that stays
+inside 60 s. Without `--measured` the table prints the roofline only and says so, rather than claiming an efficiency
+factor it did not measure. Real-hardware confirmation of the D6 guardrails is PRC-G-07.
 
 ## Troubleshooting
 
@@ -108,7 +124,7 @@ python3 -I scripts/capacity_model.py decode --fmt tq1_0
 ## Tests
 
 `python3 -I scripts/test_capacity_model.py` (or `python3 -I -m unittest discover -s scripts -p test_capacity_model.py`)
-runs 48 tests. They cover:
+runs 58 tests. They cover:
 
 * the KV formula against hand-computed values;
 * roofline monotonicity;
@@ -124,6 +140,7 @@ runs 48 tests. They cover:
   uncached agent steps and helps cached ones, the KV break-even formula, the fixed Mamba state, Pollaczek–Khinchine
   and Cobham waits (with Kleinrock's conservation law as a cross-check), sketch sizes, energy scaling with batch and
   the Hedge bound;
+* D6 eta probe: `eta = measured / roofline`, signed prediction error, the 60 s budget check (fail-closed when a rate is missing), the table's "not supplied" path, and the `eta` CLI accepting measured inputs while refusing out-of-range values (CWE-20) and unknown model choices;
 * argument range errors and exit code 2;
 * a check that calculations.md is current.
 

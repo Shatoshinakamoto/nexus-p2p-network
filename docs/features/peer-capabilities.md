@@ -99,7 +99,15 @@ sequenceDiagram
 | `mcp_toolkit` | `{name, version}`, both required when present (roadmap phase 5); kept for older nodes, equals the first entry of `mcp_toolkits` | no |
 | `mcp_toolkits` | at most 16 entries `{name, version}`, name `[a-z0-9][a-z0-9._-]{0,31}`, version `N[.N[.N[.N]]]`, no name twice (the toolkits a node's image bundles, [files/mcp-toolkits.md](../files/mcp-toolkits.md)). A record with only `mcp_toolkit` becomes a one-entry list; a record with only the list gets `mcp_toolkit` set to its first entry | no |
 
-Unknown keys are ignored, so later versions can add fields. Any known field that breaks its rule drops the whole record.
+Unknown keys are ignored, so later versions can add fields. Any known field that breaks its rule drops the whole
+record.
+
+**Hardware is a separate, self-reported claim.** The platform record above is about the image and toolchains; it
+says nothing about the machine. The node's hardware is in its `/status` (`hardware`: cores, RAM in GiB, and
+`gpus` with vendor/model/`vram_gb`/backend) and in the capabilities message as `devices[]` (byte counts, free
+VRAM, driver). Both are the node operator's claims: nothing attests them, the gateway caps them at an approval's
+limits when approval is on, and a claim above the limits is clamped and logged — see
+[node-hardware-claims.md](node-hardware-claims.md).
 
 ### Requirements
 

@@ -1,0 +1,35 @@
+Test project C:/Users/john1/AppData/Local/Temp/b-p2pgpu-mingw
+      Start  1: runtime_unit
+ 1/15 Test  #1: runtime_unit .....................   Passed    1.33 sec
+      Start  2: integration
+ 2/15 Test  #2: integration ......................   Passed    3.09 sec
+      Start  3: backend_selection
+ 3/15 Test  #3: backend_selection ................   Passed    0.69 sec
+      Start  4: gguf_inference_boundaries
+ 4/15 Test  #4: gguf_inference_boundaries ........   Passed    1.73 sec
+      Start  5: verified_model_toctou
+ 5/15 Test  #5: verified_model_toctou ............   Passed    0.84 sec
+      Start  6: cluster_runtime
+ 6/15 Test  #6: cluster_runtime ..................   Passed    0.96 sec
+      Start  7: gpu_option_configure
+ 7/15 Test  #7: gpu_option_configure .............   Passed   76.63 sec
+      Start  8: sharded_inference
+ 8/15 Test  #8: sharded_inference ................   Passed   43.76 sec
+      Start  9: smoke_two_stage
+ 9/15 Test  #9: smoke_two_stage ..................   Passed    0.01 sec
+      Start 10: interop_python
+10/15 Test #10: interop_python ...................   Passed    0.14 sec
+      Start 11: fuzz_plan
+11/15 Test #11: fuzz_plan ........................   Passed    0.03 sec
+      Start 12: fuzz_frame
+12/15 Test #12: fuzz_frame .......................   Passed    0.02 sec
+      Start 13: fuzz_messages
+13/15 Test #13: fuzz_messages ....................   Passed    0.02 sec
+      Start 14: fuzz_gguf
+14/15 Test #14: fuzz_gguf ........................   Passed   72.06 sec
+      Start 15: fuzz_decompress
+15/15 Test #15: fuzz_decompress ..................   Passed    0.22 sec
+
+100% tests passed out of 15
+
+Total Test time (real) = 201.57 sec

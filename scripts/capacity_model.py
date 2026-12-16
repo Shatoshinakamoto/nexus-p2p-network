@@ -451,6 +451,82 @@ def spec_speedup(alpha: float, k: int, c: float) -> float:
     return spec_tokens(alpha, k) / (k * c + 1)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# 12. D6 eta probe (Auto benchmark): measured / roofline ratio and prediction error
+# ---------------------------------------------------------------------------------------------------------------
+def eta_factor(measured_tps: float, roofline_tps: float) -> float:
+    """Return eta = measured / roofline, the machine's real efficiency factor (brainstorm 02, D6).
+
+    Both inputs are operator-supplied numbers. Ranges are validated so a zero roofline
+    cannot divide by zero and a negative measured rate cannot invert the ratio (CWE-20).
+    """
+    check_range("measured_tps", measured_tps, 0.0, 1e7)
+    check_range("roofline_tps", roofline_tps, 1e-9, 1e9)
+    return measured_tps / roofline_tps
+
+
+def eta_error_pct(predicted_tps: float, measured_tps: float) -> float:
+    """Signed prediction error in percent: (predicted - measured) / measured * 100.
+
+    Used by the D6 probe acceptance check (brainstorm 02 section 9): predicted vs measured
+    decode within +/-20 % for three other models. A zero measured rate is refused (CWE-20).
+    """
+    check_range("predicted_tps", predicted_tps, 0.0, 1e7)
+    check_range("measured_tps", measured_tps, 1e-9, 1e9)
+    return (predicted_tps - measured_tps) / measured_tps * 100.0
+
+
+def probe_budget_ok(decode_tokens: int, prefill_tokens: int, measured_decode_tps: float,
+                    measured_prefill_tps: float, budget_s: float = 60.0) -> bool:
+    """True when the probe fits within budget_s seconds (D6 guardrail: probe <= 60 s).
+
+    A missing rate (0) fails closed: an unmeasured probe cannot claim to be within
+    budget (CWE-20 / fail-closed default).
+    """
+    check_range("decode_tokens", decode_tokens, 0, 10 ** 9)
+    check_range("prefill_tokens", prefill_tokens, 0, 10 ** 9)
+    check_range("budget_s", budget_s, 1.0, 3600.0)
+    if measured_decode_tps <= 0 or measured_prefill_tps <= 0:
+        return False
+    t = decode_tokens / measured_decode_tps + prefill_tokens / measured_prefill_tps
+    return t <= budget_s
+
+
+def eta_table(model="qwen2.5:7b", fmt="q4_k_m", bw_gbs=360.0, ctx=2048, measured_decode_tps=0.0,
+              measured_prefill_tps=0.0, measured_other_decode_tps=0.0, other_model="qwen2.5:14b") -> str:
+    """Report the D6 eta probe: roofline, eta, a second model's prediction and the budget check."""
+    a = ARCHS[model]
+    roof = decode_tps_upper(a, fmt, bw_gbs, ctx=ctx)
+    rows = ["# D6 eta probe", "",
+            f"Model {model} {fmt} on {bw_gbs:.1f} GB/s at ctx {ctx}.", "",
+            "| quantity | value |", "|---|---:|",
+            f"| roofline decode upper bound | {roof:.2f} tok/s |"]
+    if measured_decode_tps > 0:
+        eta = eta_factor(measured_decode_tps, roof)
+        rows.append(f"| measured decode | {measured_decode_tps:.2f} tok/s |")
+        rows.append(f"| eta = measured / roofline | {eta:.4f} |")
+        if measured_prefill_tps > 0:
+            rows.append(f"| measured prefill | {measured_prefill_tps:.2f} tok/s |")
+            ok = probe_budget_ok(256, 2048, measured_decode_tps, measured_prefill_tps, 60.0)
+            rows.append(f"| 256-decode + 2k-prefill probe within 60 s | {'yes' if ok else 'no'} |")
+        b = ARCHS.get(other_model)
+        if b is not None:
+            roof_b = decode_tps_upper(b, fmt, bw_gbs, ctx=ctx)
+            pred_b = eta * roof_b
+            rows.append(f"| predicted {other_model} decode (eta x roofline) | {pred_b:.2f} tok/s |")
+            if measured_other_decode_tps > 0:
+                err = eta_error_pct(pred_b, measured_other_decode_tps)
+                rows.append(f"| measured {other_model} decode | {measured_other_decode_tps:.2f} tok/s |")
+                rows.append(f"| prediction error | {err:+.1f} % |")
+                rows.append(f"| within +/-20 % acceptance | {'yes' if abs(err) <= 20.0 else 'no'} |")
+    else:
+        rows.append("| measured decode | (not supplied; pass --measured) |")
+    rows += ["",
+             "Note: eta is a machine/engine factor measured by a short probe (brainstorm 02, D6).",
+             "The 20 % acceptance and 60 s budget are D6 guardrails; confirm on real hardware (PRC-G-07)."]
+    return "\n".join(rows)
+
+
 def spec_table() -> str:
     rows = ["| acceptance alpha | k drafted | tokens per target pass | speed-up, draft cost 0.05 | draft cost 0.15 | same, but each target pass crosses a 40 ms WAN hop at 15 ms/token |",
             "|---:|---:|---:|---:|---:|---:|"]
@@ -1107,6 +1183,8 @@ COMMANDS = {
     "sketch": lambda a: sketch_table(),
     "energy": lambda a: energy_table(),
     "hedge": lambda a: hedge_table(),
+    "eta": lambda a: eta_table(a.model, a.fmt, a.bw, a.ctx, a.measured, a.measured_prefill,
+                               a.measured_other, a.other_model),
     "report": lambda a: report(),
 }
 
@@ -1119,11 +1197,23 @@ def main(argv=None) -> int:
     ap.add_argument("--budget", type=float, default=21.6, help="memory budget GB for fit (0.5..4096)")
     ap.add_argument("--mem", type=float, default=10.8, help="usable memory GB for recommend (0.5..4096)")
     ap.add_argument("--bw", type=float, default=360.0, help="memory bandwidth GB/s for recommend (1..20000)")
+    ap.add_argument("--model", default="qwen2.5:7b", choices=sorted(ARCHS), help="model for the eta probe")
+    ap.add_argument("--measured", type=float, default=0.0, help="measured decode tok/s for the eta probe (0 = not supplied)")
+    ap.add_argument("--measured-prefill", type=float, default=0.0, dest="measured_prefill",
+                    help="measured prefill tok/s for the eta probe budget check")
+    ap.add_argument("--measured-other", type=float, default=0.0, dest="measured_other",
+                    help="measured decode tok/s for --other-model (to compute prediction error)")
+    ap.add_argument("--other-model", default="qwen2.5:14b", dest="other_model", choices=sorted(ARCHS),
+                    help="second model to predict from eta")
     ap.add_argument("--out", help="write the output to this file instead of stdout")
     try:
         a = ap.parse_args(argv)
         check_range("ctx", a.ctx, 512, 1 << 20)
         check_range("budget", a.budget, 0.5, 4096)
+        # SECURITY (CWE-20): validate every operator-supplied measurement.
+        for name, val, lo in (("measured", a.measured, 0.0), ("measured-prefill", a.measured_prefill, 0.0),
+                              ("measured-other", a.measured_other, 0.0)):
+            check_range(name, val, lo, 1e7)
         text = COMMANDS[a.command](a)
     except ValueError as e:
         print(f"capacity_model: {e}", file=sys.stderr)

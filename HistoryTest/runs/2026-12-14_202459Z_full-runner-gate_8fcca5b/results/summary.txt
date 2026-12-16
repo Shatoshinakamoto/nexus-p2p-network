@@ -1,0 +1,11 @@
+id: 2026-12-14_202459Z_full-runner-gate_8fcca5b
+verdict: pass
+verdict_reason: not recorded
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 8fcca5b07
+machine: pc

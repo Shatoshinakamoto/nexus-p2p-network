@@ -1,4 +1,4 @@
-# Gateway-supervised head driver (PRC-B-21, PRC-C-07)
+# Gateway-supervised head driver (PRC-B-21, PRC-C-07; live-route bridge PRC-G-04)
 
 Status: built 2026-12-12, off by default (`GATEWAY_HEAD_DRIVER=on`). Code: `P2P-AI-Gateways/Go/internal/gateway/head_driver.go`.
 
@@ -25,6 +25,13 @@ flowchart LR
    and validity window before pooling it (max 16 models, 64 plans each).
 2. A chat (non-streaming, plain text, system/user/assistant turns) for such a model takes one unused plan, re-verified
    at use, and sends it with the ChatML prompt to the child. The child starts lazily on the first request.
+3. **Live-route bridge (PRC-G-04):** a model in `GATEWAY_SHARDED_PIPELINES_FILE` without an approved head-driver plan is
+   not a head-driver request — `serveChat` (`head_driver.go`) only claims the models whose plans were approved into the
+   in-process pool. A pipeline model falls through to the normal route (`Gateway.infer` -> `plan()` -> `pipelineHeads`),
+   which plans it onto its configured head node and signs a fresh single-use plan per attempt
+   (`postNodeOnce` -> `planForRequest`, the `X-P2P-Plan` header, `sharded_pipelines.go`). So the sharded stage path is
+   live in the gateway's ordinary chat route, not just the opt-in side route. `serveChat` returns `false` when
+   `GATEWAY_HEAD_DRIVER` is off, so the two paths never both answer a request.
 3. A crash restarts the child on the next request, at most `MAX_RESTARTS` times in a row; then the driver answers 503
    `head_driver_unavailable` until the cool-down passes. A successful answer resets the count.
 

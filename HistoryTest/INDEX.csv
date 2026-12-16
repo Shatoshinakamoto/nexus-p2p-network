@@ -2133,3 +2133,13 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-13_155356Z_labartex-grace-cwe_473d5c2,2026-12-13T15:53:56Z,labartex-grace-cwe,473d5c2,720,cloud container,pass,4,0,0,ARTEX static idle grace 120s + CWE name->id fallback
 2026-12-14_044934Z_merge-check_e47f38d,2026-12-14T04:49:34Z,merge-check,e47f38d,PR 725,cloud container,fail,153,1,5,After merging main with ARTEX PR 720 (0a35079e): nodes lab/sandbox/labartex/labattest/labreplica + gateway package
 2026-12-14_045011Z_merge-check_ca01420,2026-12-14T04:50:11Z,merge-check,ca01420,PR 725,cloud container,pass,1798,0,19,"After merging main with ARTEX PR 720, with the report wording fix: nodes lab packages + gateway"
+2026-12-14_170653Z_lab-skip-gate_ded7cf9,2026-12-14T17:06:53Z,lab-skip-gate,ded7cf9,,user PC (Windows),pass,1102,0,0,PRC-H-01 skip gate wired into local runners: gate controls on real reports
+2026-12-14_202459Z_full-runner-gate_8fcca5b,2026-12-14T20:24:59Z,full-runner-gate,8fcca5b,main (direct commits),user PC (Windows),pass,,,,Full scripts/test-all.ps1 end-to-end with the PRC-E-09 skip gate (PRC-H-01)
+2026-12-14_205010Z_gateway-tier-check_4d97fda,2026-12-14T20:50:10Z,gateway-tier-check,4d97fda,main (direct commits),user PC (Windows),pass,,,,PRC-H-05 tier prompt check: retry once + content coverage
+2026-12-14_210314Z_traceability-audit_a4312a6,2026-12-14T21:03:14Z,traceability-audit,a4312a6,,CI runner,pass,,,,"PRC-H-13 status-symbol vs run verdict: build, negative control, clean matrix re-run"
+2026-12-15_192703Z_node-json-joblog_c287d86,2026-12-15T19:27:03Z,node-json-joblog,c287d86,,CI runner,pass,31,0,0,"PRC-H-02 structured JSON job-log fields in TypeScript, Rust and C++ nodes"
+2026-12-15_215553Z_gateway_52a2fe4,2026-12-15T21:55:53Z,gateway,52a2fe4,,cloud container,pass,3,0,0,"PRC-A-22 placement, lease and re-placement tests"
+2026-12-16_043139Z_gateway_6f0b9aa,2026-12-16T04:31:39Z,gateway,6f0b9aa,main,CI runner,invalid,0,0,0,INVALID (Recorder ran go test from repo root instead of P2P-AI-Gateways/Go; command failed to locate package (exit 1). The actual test command passed (see 2026-12-16_043139Z replacement run).): PRC-G-
+2026-12-16_043325Z_gateway_6f0b9aa,2026-12-16T04:33:25Z,gateway,6f0b9aa,main,CI runner,pass,0,0,0,"PRC-G-05 context-pool chunker: tiered chat with attachments, chunker unit tests, full gateway suite"
+2026-12-16_050726Z_capacity-model_3081b0d,2026-12-16T05:07:26Z,capacity-model,3081b0d,,cloud container,pass,58,0,0,"PRC-G-24: D6 eta probe in capacity_model.py (eta, error, budget, table, CLI)"
+2026-12-16_055603Z_node-dns-opt_28ef77b,2026-12-16T05:56:03Z,node-dns-opt,28ef77b,,cloud container,pass,5,0,0,node-dns-opt

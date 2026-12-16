@@ -1,0 +1,11 @@
+id: 2026-12-14_170653Z_lab-skip-gate_ded7cf9
+verdict: pass
+verdict_reason: not recorded
+passed: 1102
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: ded7cf97c4d634ed5c59a6cda77483537fbdf3fa
+machine: pc

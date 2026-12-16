@@ -671,6 +671,12 @@ func chatmlPrompt(msgs []Map) ([]byte, *apiErr) {
 
 // serveChat is the Gateway.infer hook. handled=false means the model has no approved plan: normal routing goes on.
 // Called after key entitlement, trust and slot checks.
+//
+// PRC-G-04: a sharded-pipeline model (GATEWAY_SHARDED_PIPELINES_FILE, sharded_pipelines.go) with the
+// head driver off is NOT a head-driver request: it falls through to the normal route, which plans it
+// onto its head node (plan()) and signs a fresh plan per attempt (postNodeOnce -> planForRequest,
+// X-P2P-Plan header). So this hook only claims the models whose plans were approved for the in-process
+// head driver; a pipeline model must never be sent to Ollama or a plain node (NIST AC-3).
 func (g *Gateway) serveChat(w http.ResponseWriter, r *http.Request, key *APIKey, c *Canon, trust Trust) (handled bool, e *apiErr) {
 	h := g.heads
 	if h == nil || !h.handles(c.Model) {
