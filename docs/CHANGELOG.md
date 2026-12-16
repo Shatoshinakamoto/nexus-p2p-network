@@ -1,3 +1,27 @@
+## 2026-12-16 - D6 eta probe in the Auto benchmark arithmetic (PRC-G-24, G-02)
+
+The Auto benchmark's model side (`scripts/capacity_model.py`) now reports the D6 eta probe: the machine's
+efficiency factor `eta = measured / roofline`, the predicted speed of a second model (`eta x its roofline`),
+the signed prediction error against the D6 +/-20 % acceptance, and a 60 s probe-budget check that fails
+closed when a measured rate is missing. Real-hardware confirmation of the guardrails remains PRC-G-07.
+
+### Added
+- `scripts/capacity_model.py`: `eta_factor`, `eta_error_pct`, `probe_budget_ok`, `eta_table`, and the `eta`
+  command in `COMMANDS` with `--model`, `--measured`, `--measured-prefill`, `--measured-other`, `--other-model`
+  (all operator inputs range-checked, CWE-20, exit 2).
+- `scripts/test_capacity_model.py`: 7 new `EtaProbeTests` cases (ratio, refusal of zero roofline / negative
+  measured / zero measured, signed ±20 % error, budget fit vs over-budget, fail-closed without rates, table
+  contents with and without measurements, CLI accept + refusal incl. argparse `SystemExit(2)` for an unknown
+  model). Suite: 58 tests OK.
+- `docs/commands/capacity-model.md`: `eta` command row, new option rows, example, and test-suite notes (now 58).
+
+### Changed
+- `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md`: PRC-G-24 row `[x]` with evidence.
+- `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated.
+
+`python -I -m unittest discover -s scripts -p test_capacity_model.py`: 58 tests OK (4.77 s). Evidence:
+[HistoryTest run](../../HistoryTest/runs/2026-12-16_050726Z_capacity-model_3081b0d/RUN.md).
+
 ## 2026-12-15 - Context-pool chunker for tiered attached files (PRC-G-05, R-011)
 
 Tiered chat requests with attached files now split the attachment text into bounded chunks and fan one chunk per

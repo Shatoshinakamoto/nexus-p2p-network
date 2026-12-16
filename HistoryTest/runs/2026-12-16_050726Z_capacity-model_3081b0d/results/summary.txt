@@ -1,0 +1,11 @@
+id: 2026-12-16_050726Z_capacity-model_3081b0d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 58
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 4.8
+commit: 3081b0d4e
+machine: cloud

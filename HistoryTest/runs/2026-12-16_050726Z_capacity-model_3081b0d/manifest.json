@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3298c88b43687633ee59c8e00a972aef7cd2fd7cfe2fdeecb71d802a7a388884",
+   "size": 1744
+  },
+  "command.txt": {
+   "sha256": "0b9fa55592e8e90e9b296c5e9d3033e48293c95f52f00b1bddf666787a209668",
+   "size": 207
+  },
+  "environment.md": {
+   "sha256": "970de820772fd027deb024bfee9f82c06a3e2fbb406149f55c790278b763e49e",
+   "size": 173
+  },
+  "logs/output.log": {
+   "sha256": "f2621874f87a03c65a18e2fae22673ab22991e1105c9cfb258c08145a9b9581b",
+   "size": 8129
+  },
+  "results/summary.txt": {
+   "sha256": "e8aa350eedecb0f77726f46bafc784bdec5d34e257593dd8541272fadfb0e261",
+   "size": 231
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4be60f8afd462e69e38f0b87ee1d67780f790b2e9d2692afcf3f64d9943351a1",
+  "run_id": "2026-12-16_043325Z_gateway_6f0b9aa"
+ },
+ "run": {
+  "area": "capacity-model",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3081b0d4e",
+  "count_unit": "",
+  "date_utc": "2026-12-16T05:07:26Z",
+  "dirty": false,
+  "duration_s": 4.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "3081b0d4e",
+  "id": "2026-12-16_050726Z_capacity-model_3081b0d",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 58,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "PRC-G-24",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-G-24: D6 eta probe in capacity_model.py (eta, error, budget, table, CLI)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

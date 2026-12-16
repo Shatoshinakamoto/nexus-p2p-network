@@ -1,0 +1,75 @@
+test_bad_ctx_exits_2 (test_capacity_model.CliTests.test_bad_ctx_exits_2) ... capacity_model: ctx must be between 512 and 1048576, got 10
+ok
+test_generated_page_is_current (test_capacity_model.CliTests.test_generated_page_is_current) ... ok
+test_eta_cli_accepts_measured_and_refuses_bad_input (test_capacity_model.EtaProbeTests.test_eta_cli_accepts_measured_and_refuses_bad_input) ... ok
+test_eta_cli_rejects_unknown_model (test_capacity_model.EtaProbeTests.test_eta_cli_rejects_unknown_model) ... usage: python.exe -m unittest [-h] [--ctx CTX]
+                              [--fmt {f16,q4_0,q4_k_m,q8_0,ternary-2bit,ternary-base3,tq1_0,tq2_0}]
+                              [--budget BUDGET] [--mem MEM] [--bw BW]
+                              [--model {hybrid-8b-1:7,llama3.1:70b,llama3.1:8b,llama3.2:1b,llama3.2:3b,qwen2.5:14b,qwen2.5:32b,qwen2.5:7b,qwen3:30b-a3b}]
+                              [--measured MEASURED]
+                              [--measured-prefill MEASURED_PREFILL]
+                              [--measured-other MEASURED_OTHER]
+                              [--other-model {hybrid-8b-1:7,llama3.1:70b,llama3.1:8b,llama3.2:1b,llama3.2:3b,qwen2.5:14b,qwen2.5:32b,qwen2.5:7b,qwen3:30b-a3b}]
+                              [--out OUT]
+                              {agent,decode,energy,erlang,eta,fit,golden,hedge,kv,kvfmt,ladder,migrate,pipeline,prefix,queue,recommend,report,sketch,speculative,strassen,stream,tensor,vote,yoyo}
+python.exe -m unittest: error: argument --model: invalid choice: 'not-a-model' (choose from 'hybrid-8b-1:7', 'llama3.1:70b', 'llama3.1:8b', 'llama3.2:1b', 'llama3.2:3b', 'qwen2.5:14b', 'qwen2.5:32b', 'qwen2.5:7b', 'qwen3:30b-a3b')
+ok
+test_eta_error_is_signed_percent (test_capacity_model.EtaProbeTests.test_eta_error_is_signed_percent) ... ok
+test_eta_error_refuses_zero_measured (test_capacity_model.EtaProbeTests.test_eta_error_refuses_zero_measured) ... ok
+test_eta_is_measured_over_roofline (test_capacity_model.EtaProbeTests.test_eta_is_measured_over_roofline) ... ok
+test_eta_refuses_zero_roofline_and_negative_measured (test_capacity_model.EtaProbeTests.test_eta_refuses_zero_roofline_and_negative_measured) ... ok
+test_eta_table_reports_roofline_and_eta (test_capacity_model.EtaProbeTests.test_eta_table_reports_roofline_and_eta) ... ok
+test_eta_table_without_measured_says_not_supplied (test_capacity_model.EtaProbeTests.test_eta_table_without_measured_says_not_supplied) ... ok
+test_probe_budget_fails_closed_without_rates (test_capacity_model.EtaProbeTests.test_probe_budget_fails_closed_without_rates) ... ok
+test_probe_budget_fits_and_over_budget_fails_closed (test_capacity_model.EtaProbeTests.test_probe_budget_fits_and_over_budget_fails_closed) ... ok
+test_base3_packing_is_smaller_than_2bit (test_capacity_model.FormatTests.test_base3_packing_is_smaller_than_2bit) ... ok
+test_q4km_size_matches_ollama_listing (test_capacity_model.FormatTests.test_q4km_size_matches_ollama_listing) ... ok
+test_gateway_rules_match_core_and_scheduler (test_capacity_model.KVTests.test_gateway_rules_match_core_and_scheduler) ... ok
+test_hybrid_keeps_one_eighth_of_the_kv (test_capacity_model.KVTests.test_hybrid_keeps_one_eighth_of_the_kv) ... ok
+test_llama31_8b_kv_is_128_kib_per_token (test_capacity_model.KVTests.test_llama31_8b_kv_is_128_kib_per_token) ... ok
+test_qwen25_7b_kv_is_56_kib_per_token (test_capacity_model.KVTests.test_qwen25_7b_kv_is_56_kib_per_token) ... ok
+test_balanced_split_beats_today_for_throughput (test_capacity_model.LadderPipelineVoteTests.test_balanced_split_beats_today_for_throughput) ... ok
+test_climb_expected_cost (test_capacity_model.LadderPipelineVoteTests.test_climb_expected_cost) ... ok
+test_gpipe_bubble (test_capacity_model.LadderPipelineVoteTests.test_gpipe_bubble) ... ok
+test_two_of_three_vote (test_capacity_model.LadderPipelineVoteTests.test_two_of_three_vote) ... ok
+test_unknown_strategy_is_refused (test_capacity_model.LadderPipelineVoteTests.test_unknown_strategy_is_refused) ... ok
+test_fewer_kv_bits_never_give_fewer_slots (test_capacity_model.Pass6Tests.test_fewer_kv_bits_never_give_fewer_slots) ... ok
+test_prefill_is_compute_bound (test_capacity_model.Pass6Tests.test_prefill_is_compute_bound) ... ok
+test_stream_ceiling_is_batch_over_rtt (test_capacity_model.Pass6Tests.test_stream_ceiling_is_batch_over_rtt) ... ok
+test_stream_ceiling_refuses_bad_input (test_capacity_model.Pass6Tests.test_stream_ceiling_refuses_bad_input) ... ok
+test_tt_params_hand_checked (test_capacity_model.Pass6Tests.test_tt_params_hand_checked) ... ok
+test_classifier_endpoints_and_monotone (test_capacity_model.Pass7Tests.test_classifier_endpoints_and_monotone) ... ok
+test_climb_cost_matches_section_6 (test_capacity_model.Pass7Tests.test_climb_cost_matches_section_6) ... ok
+test_last_task_class_beats_yoyo_on_runs (test_capacity_model.Pass7Tests.test_last_task_class_beats_yoyo_on_runs) ... ok
+test_overhead_adds_to_every_attempt (test_capacity_model.Pass7Tests.test_overhead_adds_to_every_attempt) ... ok
+test_yoyo_loses_to_climbing_without_overhead (test_capacity_model.Pass7Tests.test_yoyo_loses_to_climbing_without_overhead) ... ok
+test_yoyo_never_beats_per_class_best_start (test_capacity_model.Pass7Tests.test_yoyo_never_beats_per_class_best_start) ... ok
+test_yoyo_refuses_bad_input (test_capacity_model.Pass7Tests.test_yoyo_refuses_bad_input) ... ok
+test_yoyo_wins_over_climbing_with_big_overhead_and_runs (test_capacity_model.Pass7Tests.test_yoyo_wins_over_climbing_with_big_overhead_and_runs) ... ok
+test_amdahl_reproduces_the_tds_measurements (test_capacity_model.Pass9Tests.test_amdahl_reproduces_the_tds_measurements) ... ok
+test_draft_without_cache_slows_agent_steps_and_helps_once_cached (test_capacity_model.Pass9Tests.test_draft_without_cache_slows_agent_steps_and_helps_once_cached) ... ok
+test_energy_scales_with_batch_and_dwarfs_landauer (test_capacity_model.Pass9Tests.test_energy_scales_with_batch_and_dwarfs_landauer) ... ok
+test_hedge_regret (test_capacity_model.Pass9Tests.test_hedge_regret) ... ok
+test_kv_breakeven_is_bytes_times_prefill_rate (test_capacity_model.Pass9Tests.test_kv_breakeven_is_bytes_times_prefill_rate) ... ok
+test_mamba_state_is_fixed_size (test_capacity_model.Pass9Tests.test_mamba_state_is_fixed_size) ... ok
+test_queueing_formulas (test_capacity_model.Pass9Tests.test_queueing_formulas) ... ok
+test_sketch_sizes (test_capacity_model.Pass9Tests.test_sketch_sizes) ... ok
+test_erlang_c_single_server_equals_load (test_capacity_model.QueueStrassenGoldenTests.test_erlang_c_single_server_equals_load) ... ok
+test_golden_section_probe_count (test_capacity_model.QueueStrassenGoldenTests.test_golden_section_probe_count) ... ok
+test_servers_needed_is_minimal (test_capacity_model.QueueStrassenGoldenTests.test_servers_needed_is_minimal) ... ok
+test_strassen_counts (test_capacity_model.QueueStrassenGoldenTests.test_strassen_counts) ... ok
+test_bad_input_is_refused (test_capacity_model.RecommendTests.test_bad_input_is_refused) ... ok
+test_everything_recommended_fits (test_capacity_model.RecommendTests.test_everything_recommended_fits) ... ok
+test_more_memory_never_lowers_the_best_score (test_capacity_model.RecommendTests.test_more_memory_never_lowers_the_best_score) ... ok
+test_batching_raises_aggregate_and_lowers_per_stream (test_capacity_model.RooflineTests.test_batching_raises_aggregate_and_lowers_per_stream) ... ok
+test_compute_ceiling_caps_large_batches (test_capacity_model.RooflineTests.test_compute_ceiling_caps_large_batches) ... ok
+test_decode_upper_bound_is_bandwidth_over_bytes (test_capacity_model.RooflineTests.test_decode_upper_bound_is_bandwidth_over_bytes) ... ok
+test_moe_reads_only_active_experts (test_capacity_model.RooflineTests.test_moe_reads_only_active_experts) ... ok
+test_alpha_one_is_refused (test_capacity_model.SpeculativeTests.test_alpha_one_is_refused) ... ok
+test_draft_cost_reduces_speedup (test_capacity_model.SpeculativeTests.test_draft_cost_reduces_speedup) ... ok
+test_expected_tokens (test_capacity_model.SpeculativeTests.test_expected_tokens) ... ok
+
+----------------------------------------------------------------------
+Ran 58 tests in 4.588s
+
+OK
