@@ -28,7 +28,7 @@ Code built in this pass: one (A7, `setup.sh` / entrypoint `P2P_NODE_CONCURRENCY_
 ### Load, soak and chaos (line 114)
 - [ ] PRC-F-03 (PC) Full 24 h soak on a stable host (two attempts ended in host crashes, runs invalid).
 - [ ] PRC-F-04 (PC) A passing real-model load run (`load-soak.sh --real-model`); the busy-node-taken-for-gone fault was fixed by PR #592, the re-run is not recorded.
-- [ ] PRC-F-05 (BUILD) The 4 to 8 s wait of direct-gateway volunteer nodes (Rust, C++, TypeScript, Python) after their Ollama container dies (the Go layouts have the DNS bound).
+- [x] PRC-F-05 (BUILD) The 4 to 8 s wait of direct-gateway volunteer nodes (Rust, C++, TypeScript, Python) after their Ollama container dies (the Go layouts have the DNS bound). Built 2026-12-16: `deploy/peer-node/compose.direct-gateway.yml` and the three per-OS twins set `dns_opt: ["timeout:2", "attempts:1"]` instead of `!reset []`, so a dead `ollama` lookup fails in about 2 s while a slow public resolver still gets a 2 s window; the Go-relay layouts keep the tighter `["timeout:1", "attempts:2"]`. Updated the doc, `scripts/test_node_dns_opt.py` (now asserts the bound on direct-gateway layouts instead of asserting an empty resolver). Real Docker run still open as PRC-F-03/F-04 (load, soak).
 
 ### Workspaces (lines 145, 146)
 - [x] PRC-F-06 (BUILD) Slice D2: failover of a running job to another node. Built 2026-12-12: see PRC-E-26 ([E](PARTIAL-ROW-CLOSURE-2026-12-12-E.md)): `internal/gateway/job_failover.go`, `GATEWAY_JOB_FAILOVER` (default off); `go test ./internal/gateway -run 'JobFailover|JobMover'` pass; [feature](../features/job-failover.md). Real two-node run: PRC-E-27.

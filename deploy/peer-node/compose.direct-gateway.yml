@@ -19,6 +19,9 @@ services:
       P2P_NODE_GATEWAY_PROXY: ""
     # Added to compose.yml's [backend, relay_internal] (Compose merges the lists).
     networks: [gateway_egress]
-    # This node resolves the public gateway name itself, so compose.yml's 1 s resolver timeout is reset to the
-    # system default: a slow public resolver must not fail its lookups (decision of 2026-11-16).
-    dns_opt: !reset []
+    # This node resolves the public gateway name itself (so a tight timeout can break a slow public resolver) but
+    # also resolves the internal `ollama` name: a dead Ollama container's name then hangs 4-8 s before it fails on
+    # Docker Desktop, which delays the backend breaker. Keep a bound that is looser than the Go-relay layout's 1 s
+    # (2 s, one attempt) so a slow public resolver still has a full 2 s window while a dead `ollama` lookup fails
+    # in about 2 s instead of 4-8 s (PRC-F-05; NIST SC-5 availability). The Go layouts keep the tighter 1 s / 2 tries.
+    dns_opt: !override ["timeout:2", "attempts:1"]

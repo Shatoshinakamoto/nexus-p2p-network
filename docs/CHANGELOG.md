@@ -1,3 +1,22 @@
+## 2026-12-16 - Direct-gateway DNS bound for dead-Ollama failover (PRC-F-05, NIST SC-5)
+
+Direct-gateway peer-node layouts (Rust, C++, TypeScript, Python, and the three per-OS twins) no longer wait 4-8 s
+for a dead `ollama` container name lookup before the backend breaker opens.
+
+### Changed
+- `deploy/peer-node/compose.direct-gateway.yml` and `compose.direct-gateway.os.{debian12,ubi9,ubuntu2604}.yml`: set
+  `dns_opt: !override ["timeout:2","attempts:1"]` (one 2 s attempt) instead of resetting the resolver to the system
+  default. The bound is looser than the Go-relay layout's `["timeout:1","attempts:2"]` so a slow public resolver still
+  gets a 2 s window, while a dead `ollama` lookup fails in about 2 s instead of 4-8 s (availability, NIST SC-5).
+  `!override` is required because Compose merges list-valued options across overlay layers.
+- `scripts/test_node_dns_opt.py`: asserts the looser direct-gateway bound and rejects an empty/default resolver.
+- `docs/configuration/peer-node-compose.md`, `docs/configuration/deploy-compose.md`, `docs/MASTER-TODO.md`: doc
+  alignment.
+- `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md`: PRC-F-05 closed (BUILD); real Docker run remains PRC-F-03/F-04.
+- `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` / `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated (DONE 847, NOT_DONE 367).
+
+Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-16_125121Z_node-dns-opt_28ef77b/RUN.md) (`python -I -m unittest discover -s scripts -p "test_node_dns_opt.py" -v`, 5/5 OK).
+
 ## 2026-12-16 - D6 eta probe in the Auto benchmark arithmetic (PRC-G-24, G-02)
 
 The Auto benchmark's model side (`scripts/capacity_model.py`) now reports the D6 eta probe: the machine's

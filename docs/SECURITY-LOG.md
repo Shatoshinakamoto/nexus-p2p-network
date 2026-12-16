@@ -1,4 +1,34 @@
-## 2026-12-15 — Structured JSON job-log fields in the TypeScript, Rust and C++ nodes (PRC-H-02)
+## 2026-12-16 — Direct-gateway DNS bound for dead-Ollama failover (PRC-F-05)
+- **Type:** hardening (availability/failover latency; bounds a lookup so a dead backend cannot stall the node).
+- **CVE / CWE / advisory:** none fixed. CWE-400 (unbounded resource use in a wait path: a single lookup of a dead
+  container name held the failover for 4-8 s on Docker Desktop); NIST SC-5 (availability), SI-2 (configuration
+  baseline), ASVS V4.1.2.
+- **Severity:** not scored (no live vulnerability; the fix bounds an existing 4-8 s wait, it does not remove the
+  wait on a healthy host).
+- **Affected:** `deploy/peer-node/compose.direct-gateway.yml` and the three per-OS twins
+  (`compose.direct-gateway.os.debian12.yml`, `.os.ubi9.yml`, `.os.ubuntu2604.yml`), `deploy/peer-node/compose.yml`
+  (comment), `deploy/compose.yml` (comment), `scripts/test_node_dns_opt.py`,
+  `docs/configuration/peer-node-compose.md`, `docs/configuration/deploy-compose.md`, `docs/MASTER-TODO.md`,
+  `docs/CHANGELOG.md`, `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md`,
+  `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` / `UNIVERSAL-ROADMAP-TOTALS.txt`.
+- **What changed:** the direct-gateway overlays set `dns_opt: !override ["timeout:2", "attempts:1"]` instead of
+  `!reset []` (system default). `!override` is required because Compose merges list-valued options across overlay
+  layers — a plain list append would have produced `timeout:1, attempts:2, timeout:2, attempts:1` in the rendered
+  config. The bound is looser than the Go-relay layout's `["timeout:1", "attempts:2"]`: one 2 s attempt lets a slow
+  public resolver finish a lookup for the gateway name, while a dead `ollama` name fails in about 2 s instead of
+  4-8 s. The relay layouts and the volunteer stack keep the tighter bound, which stays safe there because those
+  nodes resolve only Compose names.
+- **Why it is secure now:** the failover path is bounded by construction (max one 2 s lookup per attempt, one attempt),
+  so a stopped container's name cannot delay the backend breaker or the failover; the public-resolver window is
+  preserved (2 s vs 1 s for the relay layouts), so a slow public DNS answer is not turned into a failed lookup by
+  the tighter value. The address policy (CWE-918) is untouched; no resolution control is disabled, only bounded.
+  The test now fails if any layout resets or empties the resolver.
+- **Verification:** `python -I -m unittest discover -s scripts -p "test_node_dns_opt.py" -v` — 5/5 OK, including
+  `test_peer_node_direct_gateway_is_bound_with_the_looser_limit` (renders both single and second-OS direct layouts
+  with `docker compose config` and asserts `["timeout:2","attempts:1"]`, and rejects an empty list). HistoryTest run
+  `2026-12-16_055603Z_node-dns-opt_28ef77b` (verdict pass; index rebuilt).
+- **Accepted-risk note:** a real Docker run measuring the 2 s failover is still PRC-F-03/F-04 (load/soak, PC/cloud);
+  this PR asserts the configuration, not the end-to-end timing.
 - **Type:** feature + hardening (consistent, allow-listed structured logging)
 - **CVE / CWE / advisory:** none fixed. CWE-532 (sensitive information in log files: the gap was flat/no JSON lines, and the fix writes only ids/codes/integers, never secrets), CWE-117/CWE-113 (log forging: ids are allow-listed and the line is one object), CWE-400 (unbounded per-job context), CWE-1333/1361 (no regex engine, so no ReDoS); NIST AU-3/AU-12, ASVS V5.3, AC-6.
 - **Severity:** not scored (no live vulnerability; a logging-consistency and hardening change).

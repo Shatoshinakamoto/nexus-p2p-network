@@ -256,7 +256,9 @@ services:
     # container's name takes 4 to 8 s before it fails, so after the Ollama container dies the node waited that
     # long before its backend breaker opened and its jobs failed over; with these options about 2 s. Safe here
     # because this node resolves only Compose names (ollama, and gateway-relay, which resolves the gateway
-    # itself); compose.direct-gateway*.yml, where the node resolves the public gateway name, resets it.
+    # itself); compose.direct-gateway*.yml, where the node resolves the public gateway name, keeps a bound but
+    # looser one (timeout:2, attempts:1, PRC-F-05 of 2026-12-16), so a dead `ollama` lookup still fails in
+    # about 2 s while a slow public resolver gets a full 2 s window.
     # SECURITY: availability only (NIST SC-5); the address policy still checks every resolved address (CWE-918).
     dns_opt: ["timeout:1", "attempts:2"]
     # backend: this host's Ollama only. relay_internal: the gateway relay only.
