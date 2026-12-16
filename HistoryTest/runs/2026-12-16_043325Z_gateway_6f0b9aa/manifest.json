@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "af3af229e7a3082fcce1501a845b10a5d3a6ce8d0138d1c6b70b6c1b3ce5e53b",
+   "size": 2306
+  },
+  "command.txt": {
+   "sha256": "078f04d9d69bf8da2434da276c87d393e9395159663d0007550d6d4044cc3c00",
+   "size": 158
+  },
+  "environment.md": {
+   "sha256": "8d99a96bb39a15abdaf6b2883fed09ec00e4cd6c57a60d11e1e2430e7bd03d96",
+   "size": 160
+  },
+  "logs/output.log": {
+   "sha256": "69e659518d2d2e4478a9056d00708b9961a3cfd63d7fb7cd90fe613bcef815e6",
+   "size": 1181
+  },
+  "results/summary.txt": {
+   "sha256": "11e0e79307d61159a7b1365972b29ce4ce6afc5a2c0bb587ed194e6f056a98ee",
+   "size": 220
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a2b9ba36344484d3c2138ebc50f707b27e9507e11669d9b6f8e29f46e35aa87f",
+  "run_id": "2026-12-16_043139Z_gateway_6f0b9aa"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "main",
+  "collected_utc": "",
+  "commit": "6f0b9aa5d",
+  "count_unit": "",
+  "date_utc": "2026-12-16T04:33:25Z",
+  "dirty": false,
+  "duration_s": 2.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-16_043325Z_gateway_6f0b9aa",
+  "kind": "integration",
+  "machine": "ci",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "PRC-G-05",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PRC-G-05 context-pool chunker: tiered chat with attachments, chunker unit tests, full gateway suite",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

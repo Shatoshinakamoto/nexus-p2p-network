@@ -1,3 +1,29 @@
+## 2026-12-15 - Context-pool chunker for tiered attached files (PRC-G-05, R-011)
+
+Tiered chat requests with attached files now split the attachment text into bounded chunks and fan one chunk per
+lower-tier model, merging the per-chunk notes into the notes the final tier receives. This closes PRC-G-05 (the
+remaining R-011 work after the context pool / attachment intake landed).
+
+### Added
+- `internal/gateway/context_pool_chunker.go`: `contextPoolChunker` + `buildChunks`. Reads attachment text via
+  `AttachmentStore.ContentPath` (quarantine-respecting); skips binary content (NUL sniff, no untrusted-byte
+  deserialization, NIST SI-3); caps each file at 64 KiB and splits by line/token budget (`ContextBudgetTokens`,
+  default 2048); fans one chunk per lower-tier node (round-robin over `pre`, capped at 8 chunks, CWE-400/770) via
+  `callNonStream` with a bounded "context-pool helper" system prompt (128-token `num_predict`, temp 0.2). Failed
+  chunks are logged and skipped (fail-closed, no retry). No prompt/body content is logged (CWE-532/200).
+- `internal/gateway/context_pool_chunker_test.go`: `TestBuildChunksSplitsByBudget`, `TestBuildChunksByteCap`,
+  `TestBuildChunksMultipleFiles`, `TestContextPoolChunkerIntegration` (4 GB edge + 20 GB mid mock nodes, tiered HTTP
+  chat with an uploaded text attachment; asserts the lower-tier node received the chunker prompt and the top-tier
+  node served the final).
+
+### Changed
+- `internal/gateway/server.go` (`infer()`): after `preStages` in the `len(pre) > 0` tiered branch, chunk attached
+  text files and merge chunker notes into the final-tier notes (token counts accumulated).
+- `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md`: PRC-G-05 row `[x]`.
+- `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated (DONE 845, OPEN 312).
+
+`go test ./internal/gateway -count=1` PASS (208.9 s). Evidence: [HistoryTest run](../../HistoryTest/runs/2026-12-16_043325Z_gateway_6f0b9aa/RUN.md) (pass); bad recorder attempt marked invalid [2026-12-16_043139Z_gateway_6f0b9aa](../../HistoryTest/runs/2026-12-16_043139Z_gateway_6f0b9aa/RUN.md).
+
 ## 2026-12-15 - Sharded-pipeline live-route bridge (PRC-G-04, R-007)
 
 The sharded stage path (head driver, `p2p_stage_worker`) is now confirmed as the gateway's live chat route, not just

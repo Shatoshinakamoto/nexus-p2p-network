@@ -1,0 +1,11 @@
+id: 2026-12-16_043325Z_gateway_6f0b9aa
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 0
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 2.0
+commit: 6f0b9aa5d
+machine: ci
