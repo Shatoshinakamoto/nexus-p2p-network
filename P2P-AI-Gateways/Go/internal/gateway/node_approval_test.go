@@ -18,7 +18,9 @@ import (
 	"testing"
 )
 
-// sendCaps re-sends capabilities with the given claimed hardware (GiB values).
+// sendCaps re-sends capabilities with the given claimed hardware (GiB values) and
+// attestation status (default "self-reported"). PRC-H-06: the gateway exposes the level in
+// GET /v1/admin/nodes/attached; a node that omits the field is treated as self-reported.
 func (f *fakeNode) sendCaps(vramGB, ramGB float64, cores int) {
 	f.t.Helper()
 	caps := Map{"peer_id": f.peer, "node_name": "docker-live-node", "cpu_cores": cores, "system_ram_bytes": ramGB * (1 << 30),
@@ -31,6 +33,43 @@ func (f *fakeNode) sendCaps(vramGB, ramGB float64, cores int) {
 
 func approvalOn(file string) func(*Config) {
 	return func(c *Config) { c.NodeRequireApproval, c.NodeApprovalsFile = true, file }
+}
+
+// PRC-H-06: the admin attached-nodes list exposes attestation_status so operators can see
+// that hardware claims are self-reported (today) and can later check for "tpm-attested"
+// or "gpu-attested" when PRC-B-54 (HW) is built. A node that omits the field gets
+// "self-reported" (CWE-20, NIST AC-6: deny by default, no attestation believed without an
+// explicit allow-listed claim).
+func TestNodeApprovalAttestationStatusExposed(t *testing.T) {
+	ae := setupAttach(t, approvalOn(""))
+	f := newFakeNode(t, ae)
+	f.attach(enroll)
+	// Send capabilities with the default (omitted) attestation_status: the gateway must
+	// expose "self-reported" in the admin list.
+	f.sendCaps(0, 16, 4)
+	list := ae.call("GET", "/v1/admin/nodes/attached", adminKey, nil)
+	eq(t, list.status, 200, list.text)
+	node := list.json["nodes"].([]any)[0].(Map)
+	claimed, ok := node["claimed"].(Map)
+	eq(t, ok, true, "claimed object present in admin list")
+	eq(t, claimed["attestation_status"], "self-reported",
+		"omitted attestation_status defaults to self-reported (PRC-H-06, NIST AC-6)")
+
+	// An unknown attestation_status value must fall back to "self-reported" (CWE-20).
+	caps := Map{
+		"peer_id": f.peer, "node_name": "docker-live-node",
+		"cpu_cores": 4, "system_ram_bytes": 16 << 30,
+		"devices":            []Map{{"index": 0, "vendor": "nvidia", "model": "claimed", "vram_total_bytes": 0, "backend": "cuda"}},
+		"loaded":             []Map{{"name": "m", "digest": strings.Repeat("a", 64), "vram_bytes": 0}},
+		"attestation_status": "bogus-attestation",
+	}
+	st, _ := f.post("/v1/node/capabilities", f.token, caps)
+	eq(t, st, 200, "bogus attestation accepted but not believed")
+	list2 := ae.call("GET", "/v1/admin/nodes/attached", adminKey, nil)
+	node2 := list2.json["nodes"].([]any)[0].(Map)
+	claimed2, _ := node2["claimed"].(Map)
+	eq(t, claimed2["attestation_status"], "self-reported",
+		"unknown attestation_status falls back to self-reported (CWE-20)")
 }
 
 func TestNodeApprovalRequiredBeforeWork(t *testing.T) {

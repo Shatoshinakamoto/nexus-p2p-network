@@ -467,6 +467,14 @@ func (n *Node) Capabilities() map[string]any {
 	running := n.loaded()
 	sizes := n.sizesOf(running, true)
 	loaded := append(loadedWireSized(running, sizes), nativeWire(native)...)
+	// PRC-H-06 (R-067): the attestation level of the hardware claims. Today every value in
+	// the hardware block is self-reported by the node's operator: the node probes the OS for
+	// CPU cores, total RAM and GPU VRAM and sends those numbers without a TPM quote or GPU
+	// attestation. The gateway exposes this in GET /v1/admin/nodes/attached so operators can
+	// see the level without reading source. PRC-B-54 (HW) will add "tpm-attested" /
+	// "gpu-attested" once TPM 2.0 and NVIDIA DMI/ROCm attestation are built.
+	// SECURITY: the value is a fixed string, not operator input (CWE-20, NIST AC-6).
+	attestationStatus := "self-reported"
 	caps := map[string]any{"peer_id": n.Ident.PeerID, "node_name": n.Cfg.NodeName, "cpu_cores": n.HW.CPUCores, "system_ram_bytes": int64(n.HW.RAMGB * gb),
 		"devices": devices, "max_loaded_models": min(n.Cfg.MaxLoadedModels, HardMaxModel), "serve_public_network": n.Cfg.ServePublicNetwork, "serve_master": n.Cfg.ServeMaster, "loaded": loaded, "mode": n.Cfg.Mode,
 		"recommended_models": recommended, "models": modelNames, "compression": zcodec.Offered(n.Cfg.CompressZstd), "version": Version,
@@ -477,7 +485,9 @@ func (n *Node) Capabilities() map[string]any {
 		// embed_v1 / model_info_v1.
 		"features": n.featuresWire(),
 		// ADR-037 P3: which work this node takes (role.go); the gateway routes by it and the node enforces it.
-		"role": n.Cfg.Role}
+		"role": n.Cfg.Role,
+		// PRC-H-06: attestation level of the hardware claims.
+		"attestation_status": attestationStatus}
 	if n.servesModels() {
 		// ADR-038 E1: the engine inference goes to now, and the NEXUS Engine handshake record while Nexus is in use.
 		// Informational for the gateway; it never widens what the node may do.

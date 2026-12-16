@@ -419,13 +419,37 @@ func (s *approvalStore) applySharedLocked(ver int64, change func(map[string]node
 }
 
 // claimedHardware is what a node says about itself, already clamped to sane ranges.
+// AttestationStatus is one of "self-reported" (default, no hardware attestation),
+// "tpm-attested" (TPM 2.0 quote + policy, PRC-B-54 HW) or "gpu-attested" (NVIDIA
+// DMI/ROCm measurement, PRC-B-54 HW). Today only "self-reported" is used: the node
+// operator states the values and no TPM or GPU attestation has been built. The field
+// is exposed in GET /v1/admin/nodes/attached so operators can see the attestation level
+// without reading source (PRC-H-06, R-067).
 type claimedHardware struct {
-	VRAMGB   float64
-	RAMGB    float64
-	CPUCores int
+	VRAMGB            float64
+	RAMGB             float64
+	CPUCores          int
+	AttestationStatus string // "self-reported" | "tpm-attested" | "gpu-attested"
+}
+
+// attestationStatusOf reads the optional "attestation_status" field from a capabilities
+// message. The value must be an exact allow-list entry; any other value (missing, empty,
+// unknown string) falls back to "self-reported" (CWE-20, NIST AC-6: deny by default, no
+// attestation claim is believed unless the node operator explicitly states it and the
+// operator has not overridden it in the approval).
+func attestationStatusOf(caps Map) string {
+	s, _ := caps["attestation_status"].(string)
+	switch s {
+	case "self-reported", "tpm-attested", "gpu-attested":
+		return s
+	}
+	return "self-reported"
 }
 
 // claimsOf extracts and clamps the hardware in a capabilities message (CWE-20).
+// AttestationStatus is taken from the optional "attestation_status" field; a missing or
+// unrecognised value defaults to "self-reported" (NIST AC-6: no attestation is believed
+// without an explicit, allow-listed claim).
 func claimsOf(caps Map) claimedHardware {
 	vram := 0.0
 	if devs, ok := caps["devices"].([]any); ok {
@@ -435,9 +459,10 @@ func claimsOf(caps Map) claimedHardware {
 		}
 	}
 	return claimedHardware{
-		VRAMGB:   math.Round(vram*100) / 100,
-		RAMGB:    math.Round(clampNum(caps["system_ram_bytes"], 1<<50)/(1<<30)*100) / 100,
-		CPUCores: int(clampNum(caps["cpu_cores"], maxApprovedCores)),
+		VRAMGB:            math.Round(vram*100) / 100,
+		AttestationStatus: attestationStatusOf(caps),
+		RAMGB:             math.Round(clampNum(caps["system_ram_bytes"], 1<<50)/(1<<30)*100) / 100,
+		CPUCores:          int(clampNum(caps["cpu_cores"], maxApprovedCores)),
 	}
 }
 
@@ -502,8 +527,15 @@ func (a *nodeAttach) adminNodes() Map {
 		e := Map{
 			"peer_id": p.peerID, "node_name": registryName(p.nodeName, p.peerID),
 			"capabilities_received": p.caps != nil, "routed": p.node != nil,
-			"claimed": Map{"vram_gb": h.VRAMGB, "ram_gb": h.RAMGB, "cpu_cores": h.CPUCores},
-			"models":  models, "last_seen_s": math.Round(now.Sub(p.lastSeen).Seconds()),
+			"claimed": Map{
+				"vram_gb":   h.VRAMGB,
+				"ram_gb":    h.RAMGB,
+				"cpu_cores": h.CPUCores,
+				// PRC-H-06 (R-067): expose the attestation level so operators can see
+				// that hardware claims are self-reported until PRC-B-54 (HW) is built.
+				"attestation_status": h.AttestationStatus,
+			},
+			"models": models, "last_seen_s": math.Round(now.Sub(p.lastSeen).Seconds()),
 		}
 		nodes = append(nodes, e)
 	}
