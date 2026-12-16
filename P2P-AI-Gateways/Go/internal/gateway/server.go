@@ -896,7 +896,7 @@ func (g *Gateway) Close() {
 	default:
 		close(g.stop)
 	}
-	defer g.heads.Close() // stops the head driver child (nil-safe)
+	defer g.heads.Close()  // stops the head driver child (nil-safe)
 	defer g.tracer.close() // last: spans of requests ended by the shutdown below are still sent
 	g.stopBuiltinSandbox() // the built-in tools node drains its jobs before the listeners close
 	if g.mcp != nil {
@@ -988,10 +988,10 @@ func (g *Gateway) maintainLoop() {
 		case <-t.C:
 			g.RefreshLocal()
 			g.Reg.Rebalance()
-			g.Reg.SweepIdle()               // idle-TTL unload policy (scheduler.go)
-			g.attach.slotSweep()            // Dev-Orchestrator slot leases and promotions (orchestrator_slots.go); no-op otherwise
-			g.trainingGrantTick(time.Now()) // ADR-038 E9d training groups (nexus_swarm.go); no-op unless switched on
-			g.Reg.SaveReputation()          // reputation records, when changed (reputation.go)
+			g.Reg.SweepIdle()                        // idle-TTL unload policy (scheduler.go)
+			g.attach.slotSweep()                     // Dev-Orchestrator slot leases and promotions (orchestrator_slots.go); no-op otherwise
+			g.trainingGrantTick(time.Now())          // ADR-038 E9d training groups (nexus_swarm.go); no-op unless switched on
+			g.Reg.SaveReputation()                   // reputation records, when changed (reputation.go)
 			g.replaceExpiredPlans(time.Now().Unix()) // PRC-A-22: re-place auto plans whose lease expired (plan_place.go); no-op without a journal
 			if g.credits != nil {
 				g.credits.save() // credits ledger, when changed (credits.go)
@@ -3818,6 +3818,33 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		var p, k int
 		notes, p, k = g.preStages(ctx, c, pre, j)
 		pt, ct = pt+p, ct+k
+		// PRC-G-05: in tiered mode with attached files, the context-pool chunker splits the
+		// attachment text into bounded chunks and fans one chunk per lower-tier model,
+		// merging the per-chunk notes into the notes string the final tier receives.
+		if len(c.Attachments) > 0 && g.AttachmentStore != nil {
+			var fileTexts []string
+			for _, id := range c.Attachments {
+				path, _, aerr := g.AttachmentStore.ContentPath(key.ID, id)
+				if aerr != nil {
+					continue // quarantined or missing: the chunker skips it, the normal path will 400
+				}
+				data, rerr := os.ReadFile(path)
+				if rerr != nil || len(data) == 0 {
+					continue
+				}
+				// SECURITY: only text content is chunked; binary files are passed through
+				// the normal attachment path (NIST SI-3, no deserialization of untrusted bytes).
+				if strings.Contains(string(data[:min(4, len(data))]), "\x00") {
+					continue
+				}
+				fileTexts = append(fileTexts, string(data))
+			}
+			if len(fileTexts) > 0 {
+				cn, cp, ck := g.contextPoolChunker(ctx, c, pre, j, fileTexts)
+				notes = strings.TrimSpace(notes + "\n" + cn)
+				pt, ct = pt+cp, ct+ck
+			}
+		}
 	}
 	msgs := g.finalMessages(c, notes)
 	g.noteStage(j, "final", 1)
