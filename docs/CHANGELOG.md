@@ -1,3 +1,26 @@
+## 2026-12-15 - Sharded-pipeline live-route bridge (PRC-G-04, R-007)
+
+The sharded stage path (head driver, `p2p_stage_worker`) is now confirmed as the gateway's live chat route, not just
+an opt-in side route. The code already did this: `plan()` (`server.go`) sets `useDist` when `g.pipelineFor(c.Model) != nil`
+and returns `g.pipelineHeads(c.Model, dist)`, so a model in `GATEWAY_SHARDED_PIPELINES_FILE` is planned onto its
+configured head node on the normal chat route; `postNodeOnce` (`server.go:3047`) signs a fresh single-use plan per
+attempt via `planForRequest` (`sharded_pipelines.go`) and sends it in the `X-P2P-Plan` header. `serveChat`
+(`head_driver.go`) returns `false` when `GATEWAY_HEAD_DRIVER` is off, so the two paths never both answer a request.
+
+### Added
+- `TestShardedPipelineModelUsesNormalRouteWhenHeadDriverOff` (`sharded_pipelines_test.go`): with the head driver off,
+  three live chat requests for the pipeline model reach only the pipeline head (not a non-head distributed node,
+  not a plain GPU node) and each carries a non-empty signed plan header.
+- `head_driver.go` `serveChat`: doc comment now states the PRC-G-04 bridge explicitly.
+- `features/gateway-head-driver.md` §2 step 3: the live-route bridge.
+
+### Changed
+- `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-G.md`: PRC-G-04 row `[x]`.
+- `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` and `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated (DONE 844, OPEN 313,
+  NOT_DONE 370, 69.5%).
+
+`go test ./internal/gateway -count=1` PASS (245.8 s).
+
 ## 2026-12-15 - Gateway tool executor: design page delivered (PRC-H-12, R-023)
 
 `R-023` ("Later: separately secured gateway tool executor") is still 📄 — no implementation exists — but its
