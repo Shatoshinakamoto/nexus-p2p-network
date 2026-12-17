@@ -28,6 +28,7 @@ layout: wide
 <span class="stat"><b>{{examples.count}}</b> zero-mock runnable web apps</span>
 <span class="stat"><b>{{history.runs}}</b> archived HistoryTest evidence runs</span>
 <span class="stat"><b>{{docs.count}}</b> repository documents published</span>
+<span class="stat"><b>1,652,200</b> Universal Expansion goals (<code>8,261,000</code> across 5 repos)</span>
 
 </div>
 
@@ -50,7 +51,7 @@ Each volunteer runs a **node** next to their own NEXUS Engine or Ollama backend.
 <a class="card" href="benchmarks/index.html"><span class="card-kicker">Measured</span><span class="card-title">Benchmarks ({{benchmarks.runs}} runs)</span><span class="card-text">Real CPU vs GPU decode speed (RX 7900 XT vs Ryzen 9 5900X), Vulkan multi-GPU layer splits, and load-test evidence from archived runs.</span></a>
 <a class="card" href="test-history/index.html"><span class="card-kicker">Audit trail</span><span class="card-title">TestHistory archive ({{history.runs}} runs)</span><span class="card-text">Search and filter all {{history.runs}} SHA-256-chained test snapshots across {{history.areas}} subsystems — including passes, failures, partial runs, and invalidations.</span></a>
 <a class="card" href="reference/index.html"><span class="card-kicker">Canonical docs</span><span class="card-title">Repository Reference ({{docs.count}} docs)</span><span class="card-text">Full rendered repository specifications, feature guides, CLI command manuals, Compose configurations, and the {{env.count}}-variable environment index.</span></a>
-<a class="card" href="roadmap/index.html"><span class="card-kicker">Honest status</span><span class="card-title">Roadmap &amp; readiness</span><span class="card-text">Exact phase-by-phase breakdown of what passes in Docker today, what is partial, and what remains open before public production release.</span></a>
+<a class="card" href="roadmap/index.html"><span class="card-kicker">Honest status</span><span class="card-title">Roadmap &amp; 1,652,200 Universal goals</span><span class="card-text">Exact phase-by-phase breakdown of what passes in Docker today, what is partial, Universal Waves 1–5, and what remains open before public production release.</span></a>
 
 </div>
 

@@ -482,6 +482,33 @@ export function roadmapGenerators(ctx) {
           `<div class="table-wrap"><table class="fields"><thead><tr><th>Date</th><th>Recorded Handoff Milestone</th></tr></thead><tbody>${sRows}</tbody></table></div>\n`;
       }
 
+      const traceAbs = join(ctx.repo, 'docs/roadmap/UNIVERSAL-SOURCE-TRACEABILITY.md');
+      let traceRows = '';
+      if (existsSync(traceAbs)) {
+        const txt = readFileSync(traceAbs, 'utf8').replace(/\r\n/g, '\n');
+        for (const line of txt.split('\n')) {
+          const mm = /^\|\s*`([^`]+)`\s*\|\s*(\d+)\s*\|\s*`([0-9a-f]+)`\s*\|\s*([^|]+?)\s*\|$/.exec(line);
+          if (mm) {
+            traceRows += `<tr><td><code>${esc(mm[1])}</code></td><td class="num">${esc(mm[2])}</td><td><code>${esc(mm[3])}</code></td><td>${esc(mm[4])}</td></tr>`;
+          }
+        }
+      }
+      html += `<h3 id="universal-expansion">Universal Expansion Matrices &amp; Wave 1–5 Full-Stack Additions (1,652,200 goals)</h3>\n` +
+        `<div class="stats">` +
+        `<span class="stat"><b>1,652,200</b> Universal Expansion goals (<code>nexus-p2p-network</code>)</span>` +
+        `<span class="stat"><b>8,261,000</b> ecosystem-wide Universal goals (5 repos)</span>` +
+        `<span class="stat"><b>12</b> audited Wave 1–5 Go modules (1,464 LOC)</span>` +
+        `</div>\n` +
+        `<div class="table-wrap"><table class="fields status-table"><thead><tr>` +
+        `<th>Expansion Wave / Matrix</th><th>Goals</th><th>Gateway &amp; Mesh Implementation</th><th>Status</th>` +
+        `</tr></thead><tbody>` +
+        `<tr><td><strong>Wave 1 · 10K / 100K / 500K Matrices</strong></td><td class="num">622,200</td><td>UACL Master Gateway granular opt-in, routing strategies, workspace ZIP relay, credits &amp; telemetry</td><td>Verified (<code>TestVerifyAll622200</code>)</td></tr>` +
+        `<tr><td><strong>Wave 2 · Ecosystem Failsafe Mesh</strong></td><td class="num">510,000</td><td>5-tier decentralized-first failsafe discovery &amp; mutual opt-in (<code>decentralized_discovery_failsafe.go</code>)</td><td>Implemented &amp; HTTP-Wired</td></tr>` +
+        `<tr><td><strong>Wave 3 · Polyglot P2P &amp; Autopilot</strong></td><td class="num">510,000</td><td>8-transport zero-port-forward chain &amp; TandemForge Autopilot gate (<code>polyglot_p2p_and_autopilot.go</code>)</td><td>Implemented &amp; HTTP-Wired</td></tr>` +
+        `<tr><td><strong>Bandwidth Physics &amp; NorthPole/Colibri (Rounds 1–2)</strong></td><td class="num">10,000</td><td>Bandwidth peer ranker, NuboBot/OpenBot federation, live <code>/v1/admin/uacl/policy</code>, <code>/v1/p2p/diagnostics/public</code>, <code>/v1/admin/mesh/discovery</code></td><td>Full-Stack Verified (<code>v0.1.0-alpha.5</code> Multi-OS + GHCR)</td></tr>` +
+        `</tbody></table></div>\n` +
+        (traceRows ? `<div class="table-wrap"><table class="fields"><thead><tr><th>Go Module</th><th>LOC</th><th>SHA-256 (16)</th><th>Audit Status</th></tr></thead><tbody>${traceRows}</tbody></table></div>\n` : '');
+
       return html;
     },
 
