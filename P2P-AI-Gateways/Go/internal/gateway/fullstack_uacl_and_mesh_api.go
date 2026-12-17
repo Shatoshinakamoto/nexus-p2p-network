@@ -1,0 +1,524 @@
+// fullstack_uacl_and_mesh_api.go: Live HTTP API & atomic disk persistence for:
+//   - GET/POST /v1/admin/uacl/policy         (Operator UACL Master Gateway granular + fine-grained opt-in)
+//   - GET      /v1/p2p/diagnostics/public    (Zero-central-server decentralized opt-in diagnostics/benchmarks/debug feed)
+//   - GET/POST /v1/admin/mesh/discovery      (5-tier failsafe + 8-transport polyglot zero-port-forward chain & bandwidth peer ranking)
+//
+// Security controls:
+//   - NIST AC-3 / AC-6 / CWE-285: /v1/admin/uacl/policy and /v1/admin/mesh/discovery require full Role == "admin"
+//     (scoped observe/propose keys cannot alter or read UACL operator consent).
+//   - Deny-by-default privacy (CWE-200 / CWE-285): /v1/p2p/diagnostics/public returns 404 when no
+//     `diagnostics_*_public` UACL scope is granted; when opted in, it emits only the exact granted
+//     scopes and fine-grained `service:metric` fields, with regex secret redaction on debug lines.
+//   - CWE-22 / CWE-367: optional UACL policy persistence path refuses `..` traversal and writes via
+//     sibling temp file + fsync + atomic rename.
+//   - CWE-400 / CWE-770: request bodies are capped at 64 KiB via g.readBodyLimit.
+package gateway
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
+const uaclMaxBodyBytes = 64 << 10
+
+var uaclSecretRedactPatterns = []*regexp.Regexp{
+	regexp.MustCompile(`ghp_[A-Za-z0-9]{20,}`),
+	regexp.MustCompile(`sk-[A-Za-z0-9]{16,}`),
+	regexp.MustCompile(`(?i)Bearer\s+[A-Za-z0-9._-]{12,}`),
+	regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}`),
+}
+
+func redactDiagnosticLine(s string) string {
+	out := s
+	for _, pat := range uaclSecretRedactPatterns {
+		out = pat.ReplaceAllString(out, "[REDACTED]")
+	}
+	return out
+}
+
+type persistedUACLFile struct {
+	SubjectID   string                `json:"subject_id"`
+	Granted     []string              `json:"granted"`
+	FineGrained map[string][]string   `json:"fine_grained"`
+	Warnings    []string              `json:"warnings"`
+	UpdatedUnix int64                 `json:"updated_unix"`
+}
+
+// SaveUACLPolicyAtomic persists a UACLPolicy to disk atomically (temp + sync + rename, CWE-367).
+func SaveUACLPolicyAtomic(path string, pol *UACLPolicy) error {
+	clean := filepath.Clean(path)
+	for _, seg := range strings.Split(filepath.ToSlash(path), "/") {
+		if seg == ".." {
+			return errors.New("refused UACL policy path containing '..' (CWE-22)")
+		}
+	}
+	granted := make([]string, 0, len(pol.Granted))
+	for s, on := range pol.Granted {
+		if on {
+			granted = append(granted, string(s))
+		}
+	}
+	sort.Strings(granted)
+
+	fg := make(map[string][]string, len(pol.FineGrained))
+	for s, rules := range pol.FineGrained {
+		list := make([]string, 0, len(rules))
+		for rule, on := range rules {
+			if on {
+				list = append(list, rule)
+			}
+		}
+		sort.Strings(list)
+		if len(list) > 0 {
+			fg[string(s)] = list
+		}
+	}
+
+	doc := persistedUACLFile{
+		SubjectID:   pol.SubjectID,
+		Granted:     granted,
+		FineGrained: fg,
+		Warnings:    append([]string(nil), pol.Warnings...),
+		UpdatedUnix: time.Now().Unix(),
+	}
+	raw, err := json.MarshalIndent(doc, "", "  ")
+	if err != nil {
+		return err
+	}
+	dir := filepath.Dir(clean)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(dir, ".uacl-policy-*.tmp")
+	if err != nil {
+		return err
+	}
+	tmpName := tmp.Name()
+	if _, err := tmp.Write(raw); err != nil {
+		_ = tmp.Close()
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		_ = tmp.Close()
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := os.Rename(tmpName, clean); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	return nil
+}
+
+// LoadUACLPolicyFromFile loads and validates a persisted UACLPolicy JSON file (capped at 1 MiB, CWE-400).
+func LoadUACLPolicyFromFile(path string) (*UACLPolicy, error) {
+	for _, seg := range strings.Split(filepath.ToSlash(path), "/") {
+		if seg == ".." {
+			return nil, errors.New("refused UACL policy path containing '..' (CWE-22)")
+		}
+	}
+	st, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if st.Size() > (1 << 20) {
+		return nil, errors.New("UACL policy file exceeds 1 MiB cap (CWE-400)")
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var doc persistedUACLFile
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return nil, err
+	}
+	subj := doc.SubjectID
+	if subj == "" {
+		subj = "gateway-local"
+	}
+	pol := NewUACLPolicy(subj)
+	for _, s := range doc.Granted {
+		if err := pol.Grant(UACLScope(s)); err != nil {
+			return nil, err
+		}
+	}
+	for s, rules := range doc.FineGrained {
+		for _, rule := range rules {
+			parts := strings.SplitN(rule, ":", 2)
+			if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
+				return nil, errors.New("invalid fine-grained UACL rule format")
+			}
+			if err := pol.GrantResource(UACLScope(s), parts[0], parts[1]); err != nil {
+				return nil, err
+			}
+		}
+	}
+	pol.Warnings = append(pol.Warnings, doc.Warnings...)
+	return pol, nil
+}
+
+type uaclMeshState struct {
+	mu         sync.RWMutex
+	policy     *UACLPolicy
+	policyFile string
+	mutual     MutualDiscoveryPolicy
+	debugRing  []string
+}
+
+func (g *Gateway) getUACLMeshState() *uaclMeshState {
+	g.uaclMeshOnce.Do(func() {
+		subj := g.Cfg.GatewayID
+		if subj == "" {
+			subj = "nexus-p2p-gateway"
+		}
+		pfile := strings.TrimSpace(os.Getenv("GATEWAY_UACL_POLICY_FILE"))
+		var pol *UACLPolicy
+		if pfile != "" {
+			if loaded, err := LoadUACLPolicyFromFile(pfile); err == nil {
+				pol = loaded
+			}
+		}
+		if pol == nil {
+			pol = NewUACLPolicy(subj)
+		}
+		g.uaclMesh = &uaclMeshState{
+			policy:     pol,
+			policyFile: pfile,
+			mutual: MutualDiscoveryPolicy{
+				AllowDecentralizedDiscovery: true,
+				AllowCentralizedDiscovery:   false,
+				CentralAdvertisesToMesh:     false,
+				MeshDiscoversCentral:        false,
+			},
+			debugRing: []string{
+				"gateway startup complete; uacl deny-by-default active",
+			},
+		}
+	})
+	return g.uaclMesh
+}
+
+func serializeUACLPolicy(pol *UACLPolicy) Map {
+	granted := make([]string, 0, len(pol.Granted))
+	for s, on := range pol.Granted {
+		if on {
+			granted = append(granted, string(s))
+		}
+	}
+	sort.Strings(granted)
+
+	fg := Map{}
+	for s, rules := range pol.FineGrained {
+		list := make([]string, 0, len(rules))
+		for rule, on := range rules {
+			if on {
+				list = append(list, rule)
+			}
+		}
+		sort.Strings(list)
+		if len(list) > 0 {
+			fg[string(s)] = list
+		}
+	}
+	allCatalog := make([]string, 0, len(allUaclScopes))
+	for _, s := range allUaclScopes {
+		allCatalog = append(allCatalog, string(s))
+	}
+	return Map{
+		"subject_id":      pol.SubjectID,
+		"granted_scopes":  granted,
+		"fine_grained":    fg,
+		"warnings":        pol.Warnings,
+		"available_scopes": allCatalog,
+	}
+}
+
+func (g *Gateway) uaclAndMeshRoute(w http.ResponseWriter, r *http.Request, ip string) (bool, *apiErr) {
+	switch r.URL.Path {
+	case "/v1/admin/uacl/policy":
+		k, e := g.auth(ip, r, true)
+		if e != nil {
+			return true, e
+		}
+		if k.Role != "admin" {
+			return true, newErr(403, "full admin key required for UACL policy changes", "forbidden")
+		}
+		st := g.getUACLMeshState()
+		if r.Method == http.MethodGet {
+			st.mu.RLock()
+			resp := serializeUACLPolicy(st.policy)
+			st.mu.RUnlock()
+			return true, ok(w, resp)
+		}
+		if r.Method != http.MethodPost {
+			return true, newErr(405, "method not allowed", "method_not_allowed")
+		}
+		body, be := g.readBodyLimit(w, r, uaclMaxBodyBytes)
+		if be != nil {
+			return true, be
+		}
+		st.mu.Lock()
+		defer st.mu.Unlock()
+
+		subj := st.policy.SubjectID
+		var next *UACLPolicy
+		if optAll, _ := body["opt_in_all"].(bool); optAll {
+			next = OptInAllWithWarning(subj)
+		} else {
+			if reset, _ := body["reset"].(bool); reset {
+				next = NewUACLPolicy(subj)
+			} else {
+				// Clone existing policy before applying updates so errors leave state untouched.
+				next = NewUACLPolicy(subj)
+				for s, on := range st.policy.Granted {
+					if on {
+						_ = next.Grant(s)
+					}
+				}
+				for s, rules := range st.policy.FineGrained {
+					for rule, on := range rules {
+						if on {
+							parts := strings.SplitN(rule, ":", 2)
+							if len(parts) == 2 {
+								_ = next.GrantResource(s, parts[0], parts[1])
+							}
+						}
+					}
+				}
+			}
+			if rawScopes, okCast := body["grant_scopes"].([]any); okCast {
+				for _, item := range rawScopes {
+					s, isStr := item.(string)
+					if !isStr || len(s) > 96 {
+						return true, newErr(400, "invalid UACL scope string", "invalid_request")
+					}
+					if err := next.Grant(UACLScope(s)); err != nil {
+						return true, newErr(400, "unknown UACL scope", "invalid_request")
+					}
+				}
+			}
+			if rawRevoke, okCast := body["revoke_scopes"].([]any); okCast {
+				for _, item := range rawRevoke {
+					if s, isStr := item.(string); isStr {
+						delete(next.Granted, UACLScope(s))
+						delete(next.FineGrained, UACLScope(s))
+					}
+				}
+			}
+			if rawFG, okCast := body["fine_grained"].(map[string]any); okCast {
+				for scopeName, rulesAny := range rawFG {
+					ruleList, okList := rulesAny.([]any)
+					if !okList {
+						return true, newErr(400, "fine_grained values must be arrays of service:metric strings", "invalid_request")
+					}
+					for _, rItem := range ruleList {
+						ruleStr, isStr := rItem.(string)
+						parts := strings.SplitN(ruleStr, ":", 2)
+						if !isStr || len(parts) != 2 || parts[0] == "" || parts[1] == "" || len(ruleStr) > 128 {
+							return true, newErr(400, "invalid fine_grained service:metric rule", "invalid_request")
+						}
+						if err := next.GrantResource(UACLScope(scopeName), parts[0], parts[1]); err != nil {
+							return true, newErr(400, "unknown UACL scope in fine_grained", "invalid_request")
+						}
+					}
+				}
+			}
+		}
+
+		if pfile, okPath := body["persist_file"].(string); okPath && strings.TrimSpace(pfile) != "" {
+			if err := SaveUACLPolicyAtomic(pfile, next); err != nil {
+				return true, newErr(400, "cannot persist UACL policy file", "invalid_request")
+			}
+			st.policyFile = pfile
+		} else if st.policyFile != "" {
+			if err := SaveUACLPolicyAtomic(st.policyFile, next); err != nil {
+				return true, newErr(500, "failed updating UACL policy file", "internal")
+			}
+		}
+		st.policy = next
+		return true, ok(w, serializeUACLPolicy(st.policy))
+
+	case "/v1/p2p/diagnostics/public":
+		if r.Method != http.MethodGet {
+			return true, newErr(405, "method not allowed", "method_not_allowed")
+		}
+		st := g.getUACLMeshState()
+		st.mu.RLock()
+		pol := st.policy
+		hasTelem := pol.IsAllowed(UaclDiagnosticsTelemetryPublic)
+		hasBench := pol.IsAllowed(UaclDiagnosticsBenchmarksPublic)
+		hasDebug := pol.IsAllowed(UaclDiagnosticsDebugRedacted)
+		if !hasTelem && !hasBench && !hasDebug {
+			st.mu.RUnlock()
+			// Deny by default: reveal nothing when diagnostics sharing is not opted in (CWE-200).
+			return true, newErr(404, "decentralized diagnostics opt-in is off", "not_found")
+		}
+
+		const svc = "nexus-p2p-network"
+		activeScopes := []string{}
+		fgOut := Map{}
+		collectFG := func(sc UACLScope) {
+			if rules := pol.FineGrained[sc]; len(rules) > 0 {
+				arr := make([]string, 0, len(rules))
+				for k, on := range rules {
+					if on {
+						arr = append(arr, k)
+					}
+				}
+				sort.Strings(arr)
+				fgOut[string(sc)] = arr
+			}
+		}
+
+		nodesOnline, nodesTotal := g.Reg.NodeCounts()
+		uptimeSec := int64(time.Since(g.started).Seconds())
+
+		out := Map{
+			"peer_id":            pol.SubjectID,
+			"service":            svc,
+			"opt_in_diagnostics": true,
+		}
+
+		canonicalFiltered := Map{}
+		if hasTelem {
+			activeScopes = append(activeScopes, string(UaclDiagnosticsTelemetryPublic))
+			collectFG(UaclDiagnosticsTelemetryPublic)
+			rawTelem := map[string]any{
+				"nodes_online": nodesOnline,
+				"nodes_total":  nodesTotal,
+				"uptime_sec":   uptimeSec,
+			}
+			telemFiltered := Map{}
+			for k, v := range rawTelem {
+				if pol.IsResourceAllowed(UaclDiagnosticsTelemetryPublic, svc, k) {
+					telemFiltered[k] = v
+				}
+			}
+			out["telemetry"] = telemFiltered
+			canonicalFiltered["telemetry"] = telemFiltered
+		}
+		if hasBench {
+			activeScopes = append(activeScopes, string(UaclDiagnosticsBenchmarksPublic))
+			collectFG(UaclDiagnosticsBenchmarksPublic)
+			samplePeer := PeerBandwidthSpec{
+				PeerID:    pol.SubjectID,
+				VramGB:    20,
+				VramBwGBs: 800,
+				RamGB:     64,
+				RamBwGBs:  38.1,
+				NvmeBwGBs: 7.0,
+			}
+			rawBench := map[string]any{
+				"predicted_colibri_moe_tok_per_sec": PredictPeerMoETokPerSec(samplePeer, 12.0, 0.75, 0.05),
+				"avg_stage_sec":                     g.avgStageS,
+			}
+			benchFiltered := Map{}
+			for k, v := range rawBench {
+				if pol.IsResourceAllowed(UaclDiagnosticsBenchmarksPublic, svc, k) {
+					benchFiltered[k] = v
+				}
+			}
+			out["benchmarks"] = benchFiltered
+			canonicalFiltered["benchmarks"] = benchFiltered
+		}
+		if hasDebug {
+			activeScopes = append(activeScopes, string(UaclDiagnosticsDebugRedacted))
+			collectFG(UaclDiagnosticsDebugRedacted)
+			redacted := make([]string, 0, len(st.debugRing))
+			for _, line := range st.debugRing {
+				redacted = append(redacted, redactDiagnosticLine(line))
+			}
+			out["debug_logs"] = redacted
+			canonicalFiltered["debug_logs"] = redacted
+		}
+		sort.Strings(activeScopes)
+		out["uacl_scopes"] = activeScopes
+		out["uacl_fine_grained"] = fgOut
+		st.mu.RUnlock()
+
+		canonBytes, _ := json.Marshal(canonicalFiltered)
+		sum := sha256.Sum256(canonBytes)
+		out["bundle_sha256"] = hex.EncodeToString(sum[:])
+		return true, ok(w, out)
+
+	case "/v1/admin/mesh/discovery":
+		k, e := g.auth(ip, r, true)
+		if e != nil {
+			return true, e
+		}
+		if k.Role != "admin" {
+			return true, newErr(403, "full admin key required", "forbidden")
+		}
+		st := g.getUACLMeshState()
+		if r.Method == http.MethodPost {
+			body, be := g.readBodyLimit(w, r, uaclMaxBodyBytes)
+			if be != nil {
+				return true, be
+			}
+			st.mu.Lock()
+			if v, okB := body["allow_decentralized"].(bool); okB {
+				st.mutual.AllowDecentralizedDiscovery = v
+			}
+			if v, okB := body["allow_centralized"].(bool); okB {
+				st.mutual.AllowCentralizedDiscovery = v
+			}
+			if v, okB := body["central_advertises_to_mesh"].(bool); okB {
+				st.mutual.CentralAdvertisesToMesh = v
+			}
+			if v, okB := body["mesh_discovers_central"].(bool); okB {
+				st.mutual.MeshDiscoversCentral = v
+			}
+			st.mu.Unlock()
+		} else if r.Method != http.MethodGet {
+			return true, newErr(405, "method not allowed", "method_not_allowed")
+		}
+
+		st.mu.RLock()
+		mut := st.mutual
+		st.mu.RUnlock()
+
+		availTiers := map[DiscoveryTier]bool{
+			TierDecentralizedDHT:      true,
+			TierLanMdns:               true,
+			TierPublicStun:            true,
+			TierMeshDiscoveredCentral: true,
+			TierStaticCentralFallback: true,
+		}
+		failsafeChain := ResolveFailsafeDiscoveryChain(mut, availTiers)
+
+		availTransports := map[PolyglotTransport]bool{
+			TransportLanMdnsDevMesh:     true,
+			TransportNexusQuicStun:      true,
+			TransportWebRtcIceStun:      true,
+			TransportLibp2pAutoNatDcutr: true,
+			TransportIrohDerpMagic:      true,
+			TransportMainlineDhtTorrent: true,
+			TransportNostrRelaySignal:   true,
+			TransportCentralOptInDir:    true,
+		}
+		allowCentral := mut.AllowCentralizedDiscovery && mut.CentralAdvertisesToMesh && mut.MeshDiscoversCentral
+		zeroPortChain := SelectZeroPortForwardChain(availTransports, allowCentral)
+
+		return true, ok(w, Map{
+			"mutual_policy":            mut,
+			"failsafe_discovery_tiers": failsafeChain,
+			"zero_port_forward_chain":  zeroPortChain,
+		})
+	}
+	return false, nil
+}

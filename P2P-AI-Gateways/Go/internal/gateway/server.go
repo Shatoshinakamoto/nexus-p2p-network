@@ -236,6 +236,9 @@ type Gateway struct {
 	// relayTab: ADR-039 M9 mid-prompt injection relay sessions (routing_inject.go), created on first use.
 	relayTab  *injectRelay
 	relayOnce sync.Once
+	// uaclMesh: UACL Master Gateway granular opt-in, decentralized diagnostics feed & polyglot mesh discovery state.
+	uaclMesh     *uaclMeshState
+	uaclMeshOnce sync.Once
 }
 
 func New(cfg Config) *Gateway {
@@ -1414,6 +1417,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// ADR-062 media generation jobs (media_jobs.go); 404 media_off unless GATEWAY_MEDIA=on.
 	if handled, e := g.mediaRoute(w, r, ip); handled {
+		return e
+	}
+	// UACL Master Gateway granular opt-in, decentralized public diagnostics feed, and polyglot discovery chain.
+	if handled, e := g.uaclAndMeshRoute(w, r, ip); handled {
 		return e
 	}
 	if r.URL.Path == "/v1/admin/nexus/receipts" {

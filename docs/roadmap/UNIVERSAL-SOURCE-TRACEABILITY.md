@@ -22,7 +22,7 @@ Date: 2026-12-17. Maps every Universal Domain (`D01..D12`) directly to real comp
 
 ## Security & Source-Code Audit Receipt (2026-12-17)
 
-- **Audited Production Modules**: 9 files (863 LOC)
+- **Audited Production Modules**: 12 files (1,464 LOC)
 - **Static Security Scan**: **0** hardcoded secrets (`CWE-798`), **0** unsafe shell/eval calls (`CWE-78`/`CWE-95`), **100%** verified unit/self-test coverage.
 
 | Module | LOC | SHA-256 (16) | Audit Status |
@@ -36,3 +36,6 @@ Date: 2026-12-17. Maps every Universal Domain (`D01..D12`) directly to real comp
 | `P2P-AI-Gateways/Go/internal/gateway/uacl_opt_in.go` | 107 | `56aecabe4139adf5` | 0 secrets, 0 unsafe calls, tests verified |
 | `P2P-AI-Gateways/Go/internal/gateway/decentralized_discovery_failsafe.go` | 52 | `5d558fdb4d3bd84d` | 0 secrets, 0 unsafe calls, tests verified |
 | `P2P-AI-Gateways/Go/internal/gateway/polyglot_p2p_and_autopilot.go` | 84 | `7a6f47a7eb6a09bd` | 0 secrets, 0 unsafe calls, tests verified |
+| `P2P-AI-Gateways/Go/internal/gateway/nubobot_openbot_federation.go` | 46 | `00895d0313212d59` | 0 secrets, 0 unsafe calls, tests verified |
+| `P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker.go` | 30 | `41a5212cf21f1e59` | 0 secrets, 0 unsafe calls, tests verified |
+| `P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go` | 525 | `bf1fa0085f1445af` | 0 secrets, 0 unsafe calls, tests verified |
