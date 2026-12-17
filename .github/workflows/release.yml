@@ -146,3 +146,16 @@ jobs:
 # Verify a published image (consumer side), after the first real run:
 #   slsa-verifier verify-image <image>@<digest> --source-uri github.com/<owner>/<repo> --source-tag <tag>
 # TODO(security): the first run is PRC-E-18 / PRC-A-25; until then this pipeline is unproven.
+
+
+  signpath-optional:
+    name: Optional SignPath Foundation Code Signing (Windows Installers)
+    needs: digests
+    if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+    runs-on: windows-latest
+    environment: signpath
+    permissions:
+      contents: read
+    steps:
+      - name: SignPath submission placeholder (enabled when SIGNPATH_ENABLED=true)
+        run: Write-Output "Ready for signpath/github-action-submit-signing-request@v1 with SIGNPATH_API_TOKEN"

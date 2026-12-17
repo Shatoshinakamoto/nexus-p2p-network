@@ -36,10 +36,8 @@ fn run() -> i32 {
         i += 1;
     }
     // SECURITY: JSON mode escapes control characters in every log line (CWE-117).
-    let json_on = p2pnode::logjson::wanted(
-        log_json,
-        std::env::var("P2P_NODE_LOG_JSON").ok().as_deref(),
-    );
+    let json_on =
+        p2pnode::logjson::wanted(log_json, std::env::var("P2P_NODE_LOG_JSON").ok().as_deref());
     p2pnode::logjson::set_json(json_on);
     // PRC-H-02: structured job log fields ride alongside the JSON logs, same decision.
     p2pnode::joblog::set_job_json(json_on);
@@ -123,7 +121,8 @@ fn run() -> i32 {
                         {
                             p2pnode::elog!(
                                 "discovery auto: switching to gateway {} ({:.0} ms)",
-                                p.gateway_id, p.median_ms
+                                p.gateway_id,
+                                p.median_ms
                             );
                             switched.store(true, Ordering::SeqCst);
                             stop.store(true, Ordering::SeqCst);
@@ -168,7 +167,8 @@ fn pick_gateway(base: &config::Config, cfg: &mut config::Config) -> String {
             Ok(p) => {
                 p2pnode::elog!(
                     "discovery auto: gateway {} ({:.0} ms)",
-                    p.gateway_id, p.median_ms
+                    p.gateway_id,
+                    p.median_ms
                 );
                 *cfg = base.clone();
                 cfg.gateway_url = p.attach.trim_end_matches('/').to_string();

@@ -3,7 +3,7 @@
 //! (PRC-H-02) that in JSON mode the accepted/ended lines are objects carrying the structured fields
 //! `event_id`, `peer_id`, `job_id`, `stage_id`, `model_digest` and the timing numbers.
 use p2pnode::joblog::{
-    accepted_line, ended_line, gateway_request_id, job_records, set_job_peer_id, set_job_json,
+    accepted_line, ended_line, gateway_request_id, job_records, set_job_json, set_job_peer_id,
 };
 use serde_json::{json, Value};
 
@@ -57,8 +57,18 @@ fn structured_job_log_fields_in_json_mode() {
     // Both records are JSON objects with a ts/level/msg plus the structured fields.
     assert!(acc.get("ts").map(|v| v.is_string()).unwrap_or(false));
     assert!(acc.get("msg").map(|v| v.is_string()).unwrap_or(false));
-    for k in ["event_id", "peer_id", "job_id", "stage_id", "model_digest", "gateway_request_id"] {
-        assert!(acc.get(k).map(|v| v.is_string()).unwrap_or(false), "accepted missing {k}");
+    for k in [
+        "event_id",
+        "peer_id",
+        "job_id",
+        "stage_id",
+        "model_digest",
+        "gateway_request_id",
+    ] {
+        assert!(
+            acc.get(k).map(|v| v.is_string()).unwrap_or(false),
+            "accepted missing {k}"
+        );
     }
     assert_eq!(acc["job_id"], "jx");
     assert_eq!(acc["peer_id"], "peer-rust-01");
@@ -67,8 +77,17 @@ fn structured_job_log_fields_in_json_mode() {
     assert_eq!(acc["gateway_request_id"], "req-a1b2c3");
 
     // The ended record carries the timing fields as numbers.
-    for k in ["duration_ms", "load_duration_ns", "prompt_eval_duration_ns", "eval_duration_ns", "tokens"] {
-        assert!(end.get(k).map(|v| v.is_number()).unwrap_or(false), "ended missing {k}");
+    for k in [
+        "duration_ms",
+        "load_duration_ns",
+        "prompt_eval_duration_ns",
+        "eval_duration_ns",
+        "tokens",
+    ] {
+        assert!(
+            end.get(k).map(|v| v.is_number()).unwrap_or(false),
+            "ended missing {k}"
+        );
     }
     assert_eq!(end["tokens"], 7);
     assert_eq!(end["load_duration_ns"], 1200);

@@ -536,7 +536,9 @@ pub fn verify_advert(t: &str, now: i64, allow_private: bool) -> Result<Advert, &
                     let mut seen = std::collections::HashSet::new();
                     for e in list {
                         match e.as_str() {
-                            Some(x) if ["linux", "windows", "mac", "universal"].contains(&x) && seen.insert(x) => {}
+                            Some(x)
+                                if ["linux", "windows", "mac", "universal"].contains(&x)
+                                    && seen.insert(x) => {}
                             _ => return Err("bad_shape"),
                         }
                     }
@@ -563,7 +565,9 @@ pub fn verify_advert(t: &str, now: i64, allow_private: bool) -> Result<Advert, &
     match m.get("tls_pin_sha256") {
         None => {}
         Some(Value::String(p))
-            if p.len() == 64 && p.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c)) => {}
+            if p.len() == 64
+                && p.bytes()
+                    .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c)) => {}
         Some(_) => return Err("bad_shape"),
     }
     // Checked against the key below; a mismatch fails closed there.

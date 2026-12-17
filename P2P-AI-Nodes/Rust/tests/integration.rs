@@ -3460,7 +3460,10 @@ fn embed_vectors() {
         json!(["embed_v1", "model_info_v1"])
     );
     // NR-9: only the lane this node serves.
-    assert_eq!(gw.st.lock().unwrap().caps["engines"], json!([{"kind": "ollama"}]));
+    assert_eq!(
+        gw.st.lock().unwrap().caps["engines"],
+        json!([{"kind": "ollama"}])
+    );
     let r = embed_answer(
         &gw,
         &n,

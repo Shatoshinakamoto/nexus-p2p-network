@@ -89,7 +89,10 @@ fn slow_status_read_returns_last_good_answer_fast() {
     assert_eq!(o.tags().unwrap()[0].name, "m:1b");
     assert_eq!(o.ps().unwrap()[0].name, "m:1b");
     let took = t0.elapsed();
-    assert!(took < Duration::from_millis(1500), "a slow backend held the status reads up for {took:?}");
+    assert!(
+        took < Duration::from_millis(1500),
+        "a slow backend held the status reads up for {took:?}"
+    );
     assert!(!o.down(), "a read time-out opened the breaker");
     b.stop.store(true, Ordering::SeqCst);
 }
@@ -103,7 +106,10 @@ fn within_retry_window_cached_answer_is_used_without_new_wait() {
     o.ps().unwrap(); // times out once (300 ms)
     let t0 = Instant::now();
     o.ps().unwrap();
-    assert!(t0.elapsed() < Duration::from_millis(150), "the read waited for the backend again inside the retry window");
+    assert!(
+        t0.elapsed() < Duration::from_millis(150),
+        "the read waited for the backend again inside the retry window"
+    );
     b.stop.store(true, Ordering::SeqCst);
 }
 
@@ -124,13 +130,19 @@ fn with_nothing_cached_a_read_gets_the_longer_cold_bound() {
     let b = slow_backend();
     let o = client(&b.url);
     b.delay.store(600, Ordering::SeqCst); // longer than `timeout`, shorter than `cold`
-    assert_eq!(o.tags().expect("a first read was cut at the short bound")[0].name, "m:1b");
+    assert_eq!(
+        o.tags().expect("a first read was cut at the short bound")[0].name,
+        "m:1b"
+    );
     b.delay.store(1500, Ordering::SeqCst); // longer than the cold bound too
     let o2 = client(&b.url);
     let t0 = Instant::now();
     let e = o2.ps().unwrap_err();
     assert!(format!("{e:?}").contains(READ_TIMEOUT), "{e:?}");
-    assert!(t0.elapsed() < Duration::from_millis(1400), "the cold read was not bounded");
+    assert!(
+        t0.elapsed() < Duration::from_millis(1400),
+        "the cold read was not bounded"
+    );
     assert!(!o2.down(), "a read time-out opened the breaker");
     b.stop.store(true, Ordering::SeqCst);
 }

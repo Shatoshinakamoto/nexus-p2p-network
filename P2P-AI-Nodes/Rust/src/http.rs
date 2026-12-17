@@ -226,7 +226,10 @@ impl Client {
             .map_err(|e| {
                 // The headers came but the body did not finish in time: the same busy-backend case as above.
                 if self.read_timeout_keeps_breaker
-                    && matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock)
+                    && matches!(
+                        e.kind(),
+                        std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+                    )
                 {
                     HttpErr::Other(READ_TIMEOUT.into())
                 } else {

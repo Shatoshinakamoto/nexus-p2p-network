@@ -108,7 +108,12 @@ impl Ollama {
     }
 
     /// Same as `with_pull_idle` with other status-read bounds (tests use short ones).
-    pub fn with_limits(base: &str, allow_remote: bool, idle: Duration, bounds: StatusBounds) -> Self {
+    pub fn with_limits(
+        base: &str,
+        allow_remote: bool,
+        idle: Duration,
+        bounds: StatusBounds,
+    ) -> Self {
         // The probe goes through its own client without the breaker, with the same address policy (CWE-918) and a
         // 10 s limit, so one probe of a silent backend cannot hang (CWE-400).
         let probe = Client::new_with_policy(base, Duration::from_secs(10), allow_remote);

@@ -73,9 +73,18 @@ pub fn json_line_ext(
     fields: &[(String, serde_json::Value)],
 ) -> String {
     let mut v = serde_json::Map::new();
-    v.insert("ts".to_string(), serde_json::Value::String(rfc3339(secs, millis)));
-    v.insert("level".to_string(), serde_json::Value::String(level.to_string()));
-    v.insert("msg".to_string(), serde_json::Value::String(msg.to_string()));
+    v.insert(
+        "ts".to_string(),
+        serde_json::Value::String(rfc3339(secs, millis)),
+    );
+    v.insert(
+        "level".to_string(),
+        serde_json::Value::String(level.to_string()),
+    );
+    v.insert(
+        "msg".to_string(),
+        serde_json::Value::String(msg.to_string()),
+    );
     for (k, fv) in fields {
         v.insert(k.clone(), fv.clone());
     }
@@ -96,7 +105,10 @@ pub fn emit(msg: &str) {
     let d = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default();
-    eprintln!("{}", json_line(level_of(msg), msg, d.as_secs(), d.subsec_millis()));
+    eprintln!(
+        "{}",
+        json_line(level_of(msg), msg, d.as_secs(), d.subsec_millis())
+    );
 }
 
 /// Drop-in for `eprintln!` that honours JSON mode.

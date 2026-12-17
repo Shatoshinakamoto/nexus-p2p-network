@@ -22,7 +22,9 @@ fn leap_day_timestamp() {
 fn injection_is_one_line() {
     let evil = "a\"\r\n{\"ts\":\"x\",\"level\":\"error\",\"msg\":\"forged\"}\u{0}\u{1b}[31m\u{2028}\u{2029}\u{7f}";
     let l = json_line("info", &format!("peer said {evil}"), 0, 0);
-    assert!(!l.chars().any(|c| c.is_control() || c == '\u{2028}' || c == '\u{2029}'));
+    assert!(!l
+        .chars()
+        .any(|c| c.is_control() || c == '\u{2028}' || c == '\u{2029}'));
     let v: serde_json::Value = serde_json::from_str(&l).unwrap();
     assert_eq!(v["msg"], format!("peer said {evil}"));
 }

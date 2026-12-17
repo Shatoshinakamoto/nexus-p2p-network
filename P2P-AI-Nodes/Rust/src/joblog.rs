@@ -44,15 +44,13 @@ struct Ctx {
 
 const MAX_CTX: usize = 4096;
 /// Lazy so the map is built only on first use (a plain `Mutex::new(HashMap::new())` static is not const-stable here).
-static CTX: LazyLock<Mutex<HashMap<String, Ctx>>> =
-    LazyLock::new(|| Mutex::new(HashMap::new()));
+static CTX: LazyLock<Mutex<HashMap<String, Ctx>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
 /// The allow-listed id characters the shared vectors allow for request/stage ids (CWE-117 allow-list).
 fn id_ok(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 64
-        && s
-            .bytes()
+        && s.bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'-'))
 }
 
@@ -94,7 +92,12 @@ fn event_id() -> String {
 
 /// The structured fields (event_id, peer_id, job_id, stage_id, model_digest and the timing fields) for a job log line
 /// (PRC-H-02, CWE-532: ids, codes and non-negative integers only — never a prompt, answer, key or token).
-fn fields(job: &str, accepted: Option<&Ctx>, ended: Option<&Value>, timing: bool) -> Vec<(String, Value)> {
+fn fields(
+    job: &str,
+    accepted: Option<&Ctx>,
+    ended: Option<&Value>,
+    timing: bool,
+) -> Vec<(String, Value)> {
     let mut out = vec![
         ("event_id".to_string(), Value::String(event_id())),
         ("peer_id".to_string(), Value::String(peer_id())),
@@ -108,7 +111,10 @@ fn fields(job: &str, accepted: Option<&Ctx>, ended: Option<&Value>, timing: bool
             out.push(("model_digest".to_string(), Value::String(c.digest.clone())));
         }
         if !c.rid.is_empty() {
-            out.push(("gateway_request_id".to_string(), Value::String(c.rid.clone())));
+            out.push((
+                "gateway_request_id".to_string(),
+                Value::String(c.rid.clone()),
+            ));
         }
     }
     if timing {
