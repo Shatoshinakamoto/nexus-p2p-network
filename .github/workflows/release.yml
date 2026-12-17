@@ -159,3 +159,39 @@ jobs:
     steps:
       - name: SignPath submission placeholder (enabled when SIGNPATH_ENABLED=true)
         run: Write-Output "Ready for signpath/github-action-submit-signing-request@v1 with SIGNPATH_API_TOKEN"
+
+
+  binaries-multi-os:
+    name: Build Multi-OS Unsigned Gateway Binaries (Linux, macOS arm64/amd64, Windows)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Cross-compile Go gateway for Linux, macOS (Apple Silicon + Intel), Windows
+        working-directory: P2P-AI-Gateways/Go
+        run: |
+          mkdir -p ../../release-bins
+          for spec in "linux amd64" "linux arm64" "darwin arm64" "darwin amd64" "windows amd64"; do
+            read -r goos goarch <<< "$spec"
+            ext=""
+            [ "$goos" = "windows" ] && ext=".exe"
+            CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" go build -trimpath -o "../../release-bins/p2p-ai-gateway-${goos}-${goarch}${ext}" ./cmd/gateway || true
+          done
+          ls -la ../../release-bins
+      - name: Attach Multi-OS binaries & SHA256SUMS to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd release-bins
+          if [ "$(ls -A .)" ]; then
+            sha256sum * > SHA256SUMS-binaries.txt
+            gh release upload "${GITHUB_REF_NAME}" * --clobber --repo "${GITHUB_REPOSITORY}"
+          fi
