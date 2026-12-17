@@ -1,41 +1,39 @@
 ---
 title: Visual Lab
-description: Thirteen dual-engine interactive Three.js 3D architectural simulations of NEXUS P2P Network (26 total scenes) — mandatory P2P inference routing, C++20 distributed tensor pipelines, NEXUS Engine lanes and fit routing, SyncFabric shared-state foreman, project-licence capability routing and security lab, NEXUS parity & dual smart routing, STUN/QUIC NAT hole punching, atomic project drafts, Ed25519 federation & universal accounts, segmented Docker/Windows sandboxes, quorum scheduling, multi-upstream Dev-Orchestrators, and Hermes remote MCP workspaces.
+description: Interactive Three.js 3D architectural simulations of NEXUS P2P Network ({{lab.scenes}} dual-engine topics) — mandatory P2P inference routing, C++20 distributed tensor pipelines, NEXUS Engine lanes and fit routing, SyncFabric boards, licence routing, NAT hole punching, Ed25519 federation, segmented sandboxes, quorum scheduling, and Hermes remote MCP workspaces.
 layout: wide
 ---
-# Visual Lab ({{lab.scenes}} interactive 3D topics · 26 dual-engine scenes)
+# Visual Lab ({{lab.scenes}} interactive 3D topics)
 
-Inspect NEXUS P2P Network's control plane, worker-to-worker tensor pipeline, NEXUS Engine lanes and fit-score router, SyncFabric distributed boards and foreman state, licence-gated capability routing, NEXUS parity gate, NAT traversal ladder, nested Ed25519 federation mesh, copy-on-write project drafts, zero-egress container sandboxes, VRAM-aware scheduler, multi-upstream Dev-Orchestrator slot pools, and Hermes remote MCP workspaces directly in interactive Three.js scenes rendered from locally vendored WebGL code (`script-src 'self'`). Every topic includes both a **Structural Visualizer** and a **Gemini 3D Packet &amp; Math Simulation** with live in-place switching.
+Inspect NEXUS P2P Network's control plane, worker-to-worker tensor pipeline, NEXUS Engine lanes and fit-score router, SyncFabric distributed boards and foreman state, licence-gated capability routing, NAT traversal ladder, nested Ed25519 federation mesh, copy-on-write project drafts, zero-egress container sandboxes, VRAM-aware scheduler, multi-upstream Dev-Orchestrator slot pools, and Hermes remote MCP workspaces directly in interactive Three.js scenes (`script-src 'self'`). Every topic includes both a **Claude Structural Visualizer** and a **Gemini 3D Math & Telemetry Simulation** with live in-place switching.
 
 :::plain In plain English
-Distributed networking, cryptographic trust floors, licence enforcement, and GPU memory math are much easier to grasp when you can orbit around the machines and watch packets, Ed25519 signatures, activations, slot reservations, and firewall walls behave in real time. Every scene below lets you switch visualizer engines, play, pause, adjust parameters, and inspect the exact invariants enforced by the real Go, Rust, and C++20 code.
+Distributed networking, cryptographic trust floors, licence enforcement, and GPU memory math are much easier to grasp when you can orbit around the machines and watch packets, Ed25519 signatures, activations, slot reservations, and firewall walls behave in real time. Every scene below appears once under its subsystem group and lets you switch visualizer engines, play, pause, adjust parameters, and inspect exact invariants.
 :::
 
-## All interactive 3D scenes
+## Inference &amp; Pipelines
 
-```gen lab-list
+```gen lab-list group="Inference & Pipelines"
 ```
 
-## Browse by theme
+## Networking &amp; Consensus
 
-### Inference &amp; Pipelines
-
-```gen pages section=lab group="Inference & Pipelines"
+```gen lab-list group="Networking & Consensus"
 ```
 
-### Networking &amp; Consensus
+## Isolation &amp; Scheduling
 
-```gen pages section=lab group="Networking & Consensus"
+```gen lab-list group="Isolation & Scheduling"
 ```
 
-### Isolation &amp; Scheduling
+## NEXUS Engine &amp; Security
 
-```gen pages section=lab group="Isolation & Scheduling"
+```gen lab-list group="NEXUS Engine & Security"
 ```
 
-### NEXUS Engine &amp; Security
+## Federation &amp; Universal Accounts
 
-```gen pages section=lab group="NEXUS Engine & Security"
+```gen lab-list group="Federation & Universal Accounts"
 ```
 
 :::honest Simulations vs. measured evidence

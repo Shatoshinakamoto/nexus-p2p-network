@@ -31,10 +31,10 @@
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
 <details class="side-group" open><summary>API Guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API Guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html" aria-current="page">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -201,6 +201,27 @@ setting off, the route answers 404 or 503.</p>
 </tr>
 <tr>
 <td><code>POST</code></td>
+<td><code>/v1/messages</code></td>
+<td>key (<code>Authorization: Bearer</code> or <code>x-api-key</code>)</td>
+<td>Anthropic Messages on the chat path: text, tool_use/tool_result, thinking, named-event streaming; server-tool declarations left out (<code>X-P2P-Tools-Dropped</code>); Anthropic error shape. 404 unless <code>GATEWAY_API_DIALECTS</code> lists <code>anthropic</code></td>
+<td><a href="../features/gateway-api-dialects.html">gateway-api-dialects.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/messages/count_tokens</code></td>
+<td>key</td>
+<td>Anthropic token count: <code>{input_tokens}</code> from the gateway's estimate; never reaches a node</td>
+<td><a href="../features/gateway-api-dialects.html">gateway-api-dialects.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/responses</code></td>
+<td>key</td>
+<td>OpenAI Responses on the chat path: function calls, reasoning items, <code>text.format</code>, streaming with <code>sequence_number</code>; stateless (<code>store: false</code>, no <code>previous_response_id</code>); built-in tools left out (<code>X-P2P-Tools-Dropped</code>). 404 unless <code>GATEWAY_API_DIALECTS</code> lists <code>responses</code></td>
+<td><a href="../features/gateway-api-dialects.html">gateway-api-dialects.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
 <td><code>/v1/embeddings</code></td>
 <td>key</td>
 <td>OpenAI embeddings (<code>float</code> or <code>base64</code>), up to 256 inputs</td>
@@ -236,7 +257,7 @@ setting off, the route answers 404 or 503.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Since 2026-12-08 every chat answer (<code>/v1/chat/completions</code>, <code>/v1/completions</code>, <code>/api/chat</code>, <code>/api/generate</code>) carries <code>served_model_engine</code> (<code>ollama</code> or <code>nexus-proxy</code>, the engine kind only, never a node): in the non-stream body, and in the last stream chunk (the one with <code>finish_reason</code>; the last JSON line for Ollama-style streams). Headers cannot carry it because they leave before a node is picked (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/served_engine.go" rel="noopener noreferrer" class="src-link">served_engine.go</a>).</p>
+<p>Since 2026-12-08 every chat answer (<code>/v1/chat/completions</code>, <code>/v1/completions</code>, <code>/api/chat</code>, <code>/api/generate</code>; since 2026-12-12 also <code>/v1/messages</code> in the body or the <code>message_delta</code> event and <code>/v1/responses</code> in the response object) carries <code>served_model_engine</code> (<code>ollama</code> or <code>nexus-proxy</code>, the engine kind only, never a node): in the non-stream body, and in the last stream chunk (the one with <code>finish_reason</code>; the last JSON line for Ollama-style streams). Headers cannot carry it because they leave before a node is picked (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Gateways/Go/internal/gateway/served_engine.go" rel="noopener noreferrer" class="src-link">served_engine.go</a>).</p>
 <p>Every inference route takes the optional header <code>X-P2P-Trust: private|trusted|public</code>, the lowest node trust level the
 request may use (<a href="../features/gateway-trust-levels.html">gateway-trust-levels.md</a>). Extension routes of a private build (ADR-051 RS-1) live only under <code>/v1/ext/</code> (any valid key) and <code>/v1/admin/ext/</code> (admin key); the public build answers 404 there (<a href="../features/gateway-extensions.html">features/gateway-extensions.md</a>). Answers carry <code>X-P2P-Job-Id</code>, and, when the model's licence is known and <code>GATEWAY_LICENCE_RECEIPTS</code> is on (default), <code>X-P2P-Model-License</code> (SPDX) and <code>X-P2P-License-Obligations</code> (comma list) (ADR-056 D59). With <code>GATEWAY_LICENCE_SHARED_NETWORK</code> on (default) a model whose licence forbids hosting is refused with 403 <code>licence_conflict</code> (<a href="../configuration/model-licenses.html">configuration/model-licenses.md</a>).
 On a Federation Hub the chat routes also take <code>X-P2P-Project</code>: the site's project pseudonym (32 lowercase hex, else
@@ -273,8 +294,8 @@ both.</p>
 <td><code>GET</code></td>
 <td><code>/v1/usage</code></td>
 <td>key</td>
-<td>The key's own usage, cap and what is left this month; <code>nexus_tokens_saved</code> / <code>nexus_tokens_original</code> when NEXUS nodes answered this month</td>
-<td></td>
+<td>The key's own usage, cap and what is left this month; <code>nexus_tokens_saved</code> / <code>nexus_tokens_original</code> when NEXUS nodes answered this month; <code>tool_output_bytes_saved</code> / <code>tool_output_tokens_saved_est</code> (bytes / 4) when the tool-output reducers shortened this key's agent runs this month (B4, 2026-12-12)</td>
+<td><a href="../features/usage-page.html">usage-page.md</a></td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -636,6 +657,13 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td>viewer</td>
 <td>Workspace summary: version, file count, bytes</td>
 <td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/projects/{id}/workspace/versions[/{n}]</code></td>
+<td>viewer</td>
+<td>Version history (counts, key id, source; paths in the detail), <code>?limit=</code></td>
+<td><a href="../features/projects-and-workspaces.html#workspace-version-history">projects-and-workspaces.md</a></td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -1033,7 +1061,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>GET</code></td>
 <td><code>/v1/agents/runs/{id}</code></td>
 <td>the run's key or admin</td>
-<td>State, counters, final answer</td>
+<td>State, counters, final answer; <code>reduced_tool_bytes</code> when <code>GATEWAY_TOOL_OUTPUT_REDUCERS</code> shortened tool output (<a href="../features/tool-output-reducers.html">tool-output-reducers.md</a>)</td>
 <td></td>
 </tr>
 <tr>
@@ -1299,7 +1327,7 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 <td><code>POST</code></td>
 <td><code>/v1/labs</code></td>
 <td>key or admin, per <code>EXEC</code></td>
-<td>Offline security lab (ADR-063): a sandbox-only pentest of your OWN code in a no-network lab runner. Strict allow-list body <code>{engine?, inputs, wall_s?, authorization?, max_findings?}</code> — <code>inputs</code> is a <code>file_id</code> upload <strong>xor</strong> <code>project_id</code>+<code>path</code>; any other field is refused (<code>lab_field_not_allowed</code>), so there is no URL/host/IP to aim it anywhere. 404 unless <code>GATEWAY_OFFLINE_LAB=on</code> and <code>EXEC</code> on. Returns the SARIF/Markdown report and a signed attestation; rejects a run where egress was possible (<code>lab_egress_detected</code>)</td>
+<td>Offline security lab (ADR-063): a sandbox-only pentest of your OWN code in a no-network lab runner. Strict allow-list body <code>{engine?, inputs, wall_s?, authorization?, max_findings?, approve_tools?}</code> — <code>inputs</code> is a <code>file_id</code> upload <strong>xor</strong> <code>project_id</code>+<code>path</code>; any other field is refused (<code>lab_field_not_allowed</code>), so there is no URL/host/IP to aim it anywhere. <code>approve_tools</code> (added 2026-12-12) is a list of at most 16 lab catalogue tool ids the caller approves for this lab only (for example <code>[&quot;whatweb&quot;]</code>, which then fingerprints the loopback replica of an uploaded <code>.har</code> recording); each id must be allowed by <code>GATEWAY_OFFLINE_LAB_APPROVABLE</code>, else 403 <code>lab_tool_not_approvable</code>; a malformed or repeated list is 400. 404 unless <code>GATEWAY_OFFLINE_LAB=on</code> and <code>EXEC</code> on. Tools listed in <code>GATEWAY_OFFLINE_LAB_REQUIRE_APPROVAL</code> (empty by default; e.g. <code>rea</code>) also need an approval here. Returns the SARIF/Markdown report, <code>approved_tools</code> when any were approved, <code>require_approval</code> when the operator set extra gates, and a signed attestation that must name exactly the approved tools and the operator's gates (else 422 <code>lab_attestation_invalid</code>); rejects a run where egress was possible (<code>lab_egress_detected</code>)</td>
 <td><code>OFFLINE_LAB</code>, <code>EXEC</code>; <a href="../features/offline-security-lab.html">offline-security-lab.md</a></td>
 </tr>
 <tr>
@@ -1628,6 +1656,295 @@ federation hub's member port when the hub runs with the setting on, so members a
 </tr>
 </tbody>
 </table></div>
+<h2 id="embodied-skill-and-atlas-commons-emb-4042-go-gateway-only">Embodied skill and atlas commons (EMB-40..42, Go gateway only)</h2>
+<p>Off by default: every route answers 404 unless <code>GATEWAY_EMBODIED_COMMONS=on</code>. Every route needs a key. Packs are
+verified (Ed25519 signature, Merkle root, segment hashes) before they are stored and again when served; the commons
+never decides trust for a node. Limits, privacy rules and storage are in
+<a href="../features/embodied-commons.html">embodied-commons.md</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Auth</th>
+<th>What it does</th>
+<th>Needs / more</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/packs</code></td>
+<td>key</td>
+<td>Publish a signed pack <code>{pack, app_version}</code> (201; 200 when already held); 8 MiB per pack, one publish per key per 5 s</td>
+<td><code>GATEWAY_EMBODIED_COMMONS=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/packs</code></td>
+<td>key</td>
+<td>Pack summaries, best score first, <code>?app=&amp;publisher=&amp;limit=</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/packs/{id}</code></td>
+<td>key</td>
+<td>One pack summary (<code>id</code> is <code>pk_</code> + 32 hex)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/embodied/packs/{id}</code></td>
+<td>the uploader or admin</td>
+<td>Remove a pack</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/packs/{id}/pack</code></td>
+<td>key</td>
+<td>The verified pack, re-encoded from verified values, <code>?segments=skills</code> for a subset</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/packs/{id}/replays</code></td>
+<td>key</td>
+<td>Replay counts <code>{app_version, ok, fail}</code>; one vote per key and app version, the latest replaces the earlier one</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/warnings</code></td>
+<td>key</td>
+<td>App-update early warnings, <code>?app=</code>; listed only once at least k distinct keys reported (<code>GATEWAY_EMBODIED_WARN_K</code>, default 5, minimum 3)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/consensus</code></td>
+<td>key</td>
+<td>Consensus skills or recipes, <code>?kind=skills|recipes&amp;app=&amp;name=</code>: grouped by app, app fingerprint and name over the newest pack of each distinct publisher; listed only with at least k publishers (<code>GATEWAY_EMBODIED_WARN_K</code>); per-step <code>agree</code> of <code>of</code>, <code>agreed</code>, <code>disputed</code>; never publisher keys or uploader ids (ENW-3, EMB-45)</td>
+<td><a href="../features/embodied-commons.html">embodied-commons.md</a> section 12</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/gaps</code></td>
+<td>key</td>
+<td>Gap report: <code>{kind: cannot_do, app, app_version, intent}</code> (ENW-8) or <code>{kind: a11y, app, app_version, controls, unlabeled, unreachable}</code> (ENW-7); counts and menu words only, no free text; one entry per key per row, 200 per key per day</td>
+<td><a href="../features/embodied-commons.html">embodied-commons.md</a> section 10</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/gaps</code></td>
+<td>key</td>
+<td>Bounty board, <code>?kind=&amp;app=</code>: rows with at least k distinct reporters, most reported first, with <code>reporters</code> and medians; never reporter ids</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/federated</code></td>
+<td>key</td>
+<td>Pack heads learned from other federation members, <code>?app=&amp;publisher=</code> (64 hex); <code>from</code>, <code>from_trust</code> stamped by the hub and a <code>fetch</code> link when the origin gave an https source; the gateway never fetches it</td>
+<td><code>GATEWAY_EMBODIED_FEDERATION=accept|both</code>; <a href="../features/embodied-commons.html">embodied-commons.md</a> section 9</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="remote-hands-bodies-and-trust-emb-43-enw-2-enw-5-enw-6-enw-9-go-gateway-only">Remote hands, bodies and trust (EMB-43, ENW-2, ENW-5, ENW-6, ENW-9, Go gateway only)</h2>
+<p>Off by default: every route answers 404 unless <code>GATEWAY_EMBODIED_HANDS=on</code>. Every route needs a key; writes count
+against the key's rate limit. The gateway is only a relay: a provider (a body owner's node) advertises a menu, a
+requester submits an Ed25519-signed scope, and the provider re-verifies and admits the scope with its own owner policy
+before it runs anything. Tasks name a commons skill, never free text. State is kept in memory only, so a gateway
+restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, task <code>ht_</code> + 16 hex, node key 64 hex. Guides:
+<a href="../features/embodied-hands.html">embodied-hands.md</a>, <a href="../features/embodied-trust.html">embodied-trust.md</a>,
+<a href="../features/embodied-body.html">embodied-body.md</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Auth</th>
+<th>What it does</th>
+<th>Needs / more</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/hands</code></td>
+<td>key (provider)</td>
+<td>Advertise a body <code>{node_key, os, capabilities, apps, sandboxes, devices, witness?, ttl_s?}</code> (allow-listed words; <code>ttl_s</code> 60 to 28,800, default 2 h; 4 open providers per key); answers <code>hp_...</code></td>
+<td><code>GATEWAY_EMBODIED_HANDS=on</code>; <a href="../features/embodied-hands.html">embodied-hands.md</a></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/embodied/hands/{hp}</code></td>
+<td>the provider's key</td>
+<td>Stop advertising; queued and running tasks become <code>stopped</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/bodies</code></td>
+<td>key</td>
+<td>Directory of live providers, <code>?capability=&amp;app=&amp;os=</code>: menus, node public keys and reputation only</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/hands/{hp}/tasks</code></td>
+<td>key (requester)</td>
+<td>Submit <code>{scope: {scope, sig}, task?: {pack: pk_..., skill}}</code>; the gateway checks the scope's signature, node key, offered capability, app and sandbox, replay and caps; answers <code>ht_...</code> (queued)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/hands/{hp}/tasks</code></td>
+<td>the provider's key</td>
+<td>Long poll for the next task with its exact signed scope, <code>?wait_s=0..30</code>; also the provider's liveness signal (dropped after 90 s without a poll)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/hands/{hp}/tasks/{ht}</code></td>
+<td>the provider's key</td>
+<td>Final report, once: <code>{status: done|refused|failed|stopped, receipt_digest?, steps?, error?, rehearsal?}</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/hands/tasks/{ht}</code></td>
+<td>the requester or the provider's owner</td>
+<td>Task status, <code>last_beat_ms</code>, <code>receipt_digest</code>, <code>steps</code>; other keys get 404</td>
+<td></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/embodied/hands/tasks/{ht}</code></td>
+<td>the requester</td>
+<td>Cancel the task</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/hands/tasks/{ht}/heartbeat</code></td>
+<td>the requester</td>
+<td>Lease heartbeat (at most one a second); the provider stops when the lease runs out</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/hands/tasks/{ht}/logged</code></td>
+<td>the requester or the provider's owner</td>
+<td><code>{sth, index, proof}</code>: proves the task's receipt digest is in a signed transparency log (pinned <code>GATEWAY_EMBODIED_RECEIPT_LOG_KEYS</code>, RFC 9162 inclusion)</td>
+<td><a href="../features/embodied-trust.html">embodied-trust.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/hands/tasks/{ht}/dispute</code></td>
+<td>the requester</td>
+<td><code>{reason: not_done|wrong_result|damage|other}</code>; once per done task, within 7 days</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/hands/tasks/{ht}/witness</code></td>
+<td>the requester</td>
+<td>Ask an independent witness provider <code>{witness: hp_..., criterion}</code>; one pending ask, at most 3 witnesses per task</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/hands/{hp}/witness</code></td>
+<td>the witness provider's key</td>
+<td>Pending checks for this witness</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/hands/{hp}/witness/{ht}</code></td>
+<td>the witness provider's key</td>
+<td>Signed verdict <code>{verdict: confirmed|rejected, sig}</code>; the gateway verifies the Ed25519 signature with the witness node key</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/reputation/{node_key}</code></td>
+<td>key</td>
+<td>Counts and score (Wilson lower bound of good tasks) of one node key (64 hex)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/body/signals</code></td>
+<td>key</td>
+<td>Send a body signal <code>{cert: {text, sig}, signal: {text, sig}}</code>: the owner-signed body cert and the sender node's signed signal are both verified (freshness, nonce, sender in the cert) before it is queued for the other nodes of that body</td>
+<td><a href="../features/embodied-body.html">embodied-body.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/hands/{hp}/signals</code></td>
+<td>the provider's key</td>
+<td>Pull queued signals for this body node <code>{ts, sig, owner}</code> (<code>sig</code> by the node key over the pull proof); the node verifies each signal again</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="contributor-accounts-prc-b-31-go-gateway-only">Contributor accounts (PRC-B-31, Go gateway only)</h2>
+<p>Off by default: every route answers 404 unless <code>GATEWAY_CONTRIBUTOR_ACCOUNTS=on</code> or <code>require</code> (needs
+<code>GATEWAY_ACCOUNTS_ACCEPT=on</code> and <code>GATEWAY_NODE_REQUIRE_APPROVAL=true</code>). The contributor routes take only an account
+sign-in token that carries the MFA-only scope <code>contribute</code>; plain API keys, even admin keys, get 403. The node
+attachment listener serves the same four contributor routes, so <code>p2pnode --contributor</code> works with the node's own
+<code>gateway_url</code>. Guide: <a href="../features/contributor-accounts.html">contributor-accounts.md</a> section 2.1.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Auth</th>
+<th>What it does</th>
+<th>Needs / more</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/contributor/challenge</code></td>
+<td>account token with <code>contribute</code></td>
+<td>Single-use challenge (256 random bits, 10 minutes, bound to this account) plus <code>gateway_id</code> and the <code>p2pnode --contributor-proof</code> line to sign it; 429 when too many are open</td>
+<td><code>GATEWAY_CONTRIBUTOR_ACCOUNTS</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/contributor/nodes</code></td>
+<td>account token with <code>contribute</code></td>
+<td>Bind a node <code>{challenge, peer_id, public_key_hex, signature_hex}</code>; the challenge is used up first, then the key must hash to <code>peer_id</code> and the Ed25519 signature must verify; 409 when bound elsewhere or at <code>GATEWAY_CONTRIBUTOR_MAX_NODES</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/contributor/nodes</code></td>
+<td>account token with <code>contribute</code></td>
+<td>Own nodes, credits and combined score</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/contributor/score</code></td>
+<td>account token with <code>contribute</code></td>
+<td>Same answer as <code>GET /v1/contributor/nodes</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/contributor/nodes/{peer_id}</code></td>
+<td>account token with <code>contribute</code></td>
+<td>Unbind an own node (40 hex); 409 while it is quarantined; 404 for a node that is not yours (same answer as not bound)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="administration">Administration</h2>
 <p>All <code>/v1/admin/*</code> routes need the admin key and are refused before routing otherwise. <code>GATEWAY_ADMIN_ALLOW_CIDRS</code> can
 also limit them to listed networks. Every change is written to the audit log.</p>
@@ -1672,6 +1989,13 @@ also limit them to listed networks. Every change is written to the audit log.</p
 </tr>
 <tr>
 <td><code>GET</code></td>
+<td><code>/v1/admin/recommend</code></td>
+<td>admin</td>
+<td>Auto mode's ranked model pick for a machine, <code>?memory_gb=&amp;decode_tps=&amp;reference_params_b=&amp;context_tokens=&amp;max_slots=&amp;use=</code> plus the licence policy; every number is bounds-checked (400 on a bad value) and the licence gate is the same as routing; reads no secrets, changes nothing</td>
+<td><a href="../features/model-catalog.html">model-catalog.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
 <td><code>/v1/admin/agents/runs?limit=N</code></td>
 <td>admin</td>
 <td><strong>Go gateway only</strong> (2026-11-17). Every key's agent runs, newest first (<code>limit</code> 1 to 1000, default 200): state, key id, model, step counts, approvals waiting, timestamps, plus <code>states</code> (counts) and <code>waiting_approval</code>. Never a run's result or a tool call's arguments. 404 when <code>AGENT_RUNS</code> is off; 400 for a bad <code>limit</code> (desktop app Agent runs page)</td>
@@ -1700,6 +2024,27 @@ also limit them to listed networks. Every change is written to the audit log.</p
 </tr>
 <tr>
 <td><code>GET</code></td>
+<td><code>/v1/admin/accounts/feed</code></td>
+<td>admin</td>
+<td>Revocation feed state of each pinned account home: <code>home</code>, <code>applied</code>, <code>last_sync</code>, <code>last_error</code>, plus <code>enabled</code> and <code>max_stale_sec</code>; never tokens or keys (PRC-B-39)</td>
+<td><code>GATEWAY_ACCOUNTS_ACCEPT=on</code>; <a href="../features/gateway-universal-accounts.html">gateway-universal-accounts.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/contributors</code></td>
+<td>admin</td>
+<td>Every contributor account key with its bound nodes and score</td>
+<td><code>GATEWAY_CONTRIBUTOR_ACCOUNTS</code>; <a href="../features/contributor-accounts.html">contributor-accounts.md</a></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/admin/contributors/nodes/{peer_id}</code></td>
+<td>admin</td>
+<td>Unbind any node (40 hex), also a quarantined one; written to the log with the admin key id</td>
+<td><code>GATEWAY_CONTRIBUTOR_ACCOUNTS</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
 <td><code>/v1/admin/projects</code></td>
 <td>admin</td>
 <td>Every project's metadata, <code>?owner=&amp;orphaned=1&amp;limit=&amp;offset=</code></td>
@@ -1725,6 +2070,13 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td>admin</td>
 <td>Hourly token and request buckets, top keys, and (Go gateway, 2026-11-17) <code>top_models</code>, <code>?hours=1..168</code></td>
 <td><a href="../features/gateway-admin-gui.html">gateway-admin-gui.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/usage/summary</code></td>
+<td>admin (or observe key)</td>
+<td>Go gateway (B4, 2026-12-12): this month's prompt and completion tokens over every key, daily totals <code>?days=1..366</code> (default 365, oldest first, empty days included; 400 outside the range), <code>days_replica_only</code>, <code>cached_prompt_tokens: null</code> (not measured), and the tokens-saved ledger <code>saved</code> (NEXUS-reported and tool-output reducer savings, top ten keys, <code>replica_only: true</code>). Counts only, no prices</td>
+<td><a href="../features/usage-page.html">usage-page.md</a></td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -1972,6 +2324,13 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td><code>NXM_PLANS=on</code> + <code>PLAN_KEY_FILE</code>; <a href="../features/nxm-auto-plans.html">nxm-auto-plans.md</a></td>
 </tr>
 <tr>
+<td><code>POST</code></td>
+<td><code>/v1/admin/head-driver/plans</code></td>
+<td>admin</td>
+<td>Approve a signed two-stage plan for the gateway-supervised head <code>{plan_b64, trust?}</code> (<code>public</code> default, <code>trusted</code> or <code>private</code>; any other field is refused); the plan is decoded canonically and its signature, gateway id and stages are checked; answers <code>{approved, plan_id, model, expires_at_s}</code></td>
+<td><code>GATEWAY_HEAD_DRIVER=on</code> + <code>PLAN_KEY_FILE</code>; <a href="../features/gateway-head-driver.html">gateway-head-driver.md</a></td>
+</tr>
+<tr>
 <td><code>GET</code></td>
 <td><code>/v1/admin/plans/key</code></td>
 <td>admin</td>
@@ -2148,7 +2507,7 @@ gateways and the conformance suite). Runs are archived under <code>HistoryTest/r
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/api/gateway.md"><code>docs/api/gateway.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/api/readme.html"><span>Previous</span>Developer API reference</a><a class="pager-next" href="../../reference/api/node-port.html"><span>Next</span>Node port and federation hub port</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#health-metrics-and-the-admin-page">Health, metrics and the admin page</a></li><li class="toc-l2"><a href="#models-and-inference-openai-and-ollama-compatible">Models and inference (OpenAI and Ollama compatible)</a></li><li class="toc-l2"><a href="#jobs-and-usage">Jobs and usage</a></li><li class="toc-l2"><a href="#node-registration-over-http-older-gateway-contract">Node registration over HTTP (older gateway contract)</a></li><li class="toc-l2"><a href="#files-uploads-artifacts-and-exports">Files, uploads, artifacts and exports</a></li><li class="toc-l2"><a href="#workspaces-session-workspaces">Workspaces (session workspaces)</a></li><li class="toc-l2"><a href="#projects">Projects</a></li><li class="toc-l2"><a href="#agent-runs-toolkits-and-sandbox-runs">Agent runs, toolkits and sandbox runs</a></li><li class="toc-l2"><a href="#experimental-features-auto-improve-autopilot-experience-self-training">Experimental features (Auto Improve, Autopilot, experience, self-training)</a></li><li class="toc-l2"><a href="#discovery">Discovery</a></li><li class="toc-l3"><a href="#master-grants-and-owner-opt-in-nr-13-go-gateway-only">Master grants and owner opt-in (NR-13, Go gateway only)</a></li><li class="toc-l2"><a href="#reach-rendezvous-hole-punch-signaling">Reach rendezvous (hole-punch signaling)</a></li><li class="toc-l2"><a href="#administration">Administration</a></li><li class="toc-l2"><a href="#other-gateway-languages-removed">Other gateway languages (removed)</a></li><li class="toc-l2"><a href="#how-it-is-secure">How it is secure</a></li><li class="toc-l2"><a href="#test-evidence">Test evidence</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#health-metrics-and-the-admin-page">Health, metrics and the admin page</a></li><li class="toc-l2"><a href="#models-and-inference-openai-and-ollama-compatible">Models and inference (OpenAI and Ollama compatible)</a></li><li class="toc-l2"><a href="#jobs-and-usage">Jobs and usage</a></li><li class="toc-l2"><a href="#node-registration-over-http-older-gateway-contract">Node registration over HTTP (older gateway contract)</a></li><li class="toc-l2"><a href="#files-uploads-artifacts-and-exports">Files, uploads, artifacts and exports</a></li><li class="toc-l2"><a href="#workspaces-session-workspaces">Workspaces (session workspaces)</a></li><li class="toc-l2"><a href="#projects">Projects</a></li><li class="toc-l2"><a href="#agent-runs-toolkits-and-sandbox-runs">Agent runs, toolkits and sandbox runs</a></li><li class="toc-l2"><a href="#experimental-features-auto-improve-autopilot-experience-self-training">Experimental features (Auto Improve, Autopilot, experience, self-training)</a></li><li class="toc-l2"><a href="#discovery">Discovery</a></li><li class="toc-l3"><a href="#master-grants-and-owner-opt-in-nr-13-go-gateway-only">Master grants and owner opt-in (NR-13, Go gateway only)</a></li><li class="toc-l2"><a href="#reach-rendezvous-hole-punch-signaling">Reach rendezvous (hole-punch signaling)</a></li><li class="toc-l2"><a href="#embodied-skill-and-atlas-commons-emb-4042-go-gateway-only">Embodied skill and atlas commons (EMB-40..42, Go gateway only)</a></li><li class="toc-l2"><a href="#remote-hands-bodies-and-trust-emb-43-enw-2-enw-5-enw-6-enw-9-go-gateway-only">Remote hands, bodies and trust (EMB-43, ENW-2, ENW-5, ENW-6, ENW-9, Go gateway only)</a></li><li class="toc-l2"><a href="#contributor-accounts-prc-b-31-go-gateway-only">Contributor accounts (PRC-B-31, Go gateway only)</a></li><li class="toc-l2"><a href="#administration">Administration</a></li><li class="toc-l2"><a href="#other-gateway-languages-removed">Other gateway languages (removed)</a></li><li class="toc-l2"><a href="#how-it-is-secure">How it is secure</a></li><li class="toc-l2"><a href="#test-evidence">Test evidence</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
@@ -2158,7 +2517,7 @@ gateways and the conformance suite). Runs are archived under <code>HistoryTest/r
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

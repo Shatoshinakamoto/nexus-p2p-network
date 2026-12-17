@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributor accounts with MFA bound to node keys, combined score, shared ledger · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Contributor accounts with MFA bound to node keys, combined score, shared ledger">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">226</span></summary><ul><li><a href="../../reference/features/index.html">Features: overview</a></li><li><a href="../../reference/features/gateway-tool-executor-design.html">A separately sandboxed gateway tool executor: design</a></li><li><a href="../../reference/features/account-service.html">Account service</a></li><li><a href="../../reference/features/decentralized-accounts.html">Accounts on the decentralized gateway (DGWACCOUNTS)</a></li><li><a href="../../reference/features/agent-guardrail.html">Agent guardrail for agent runs and foreman loops (opt-in)</a></li><li><a href="../../reference/features/agent-runs.html">Agent runs (Go gateway)</a></li><li><a href="../../reference/features/volunteer-all-in-one.html">All-in-one volunteer stack (deploy/volunteer/)</a></li><li><a href="../../reference/features/approval-window-run-trees.html">Approval window, run trees and helper agents (ADR-060)</a></li><li><a href="../../reference/features/artifacts-and-exports.html">Artifacts and ZIP exports (Go gateway)</a></li><li><a href="../../reference/features/bounded-security-state.html">Bounded security state</a></li><li><a href="../../reference/features/branding.html">Branding: one logo, one badge per app</a></li><li><a href="../../reference/features/native-sandbox.html">Built-in native sandbox (p2p-nativebox, no Docker, no VM)</a></li><li><a href="../../reference/features/bundled-setup.html">Bundled setup: the desktop app carries its own setup files</a></li><li><a href="../../reference/features/chat-answer-options.html">Chat answer options</a></li><li><a href="../../reference/features/chat-channels.html">Chat channels: Telegram, Slack and Discord (PRV-23m H3)</a></li><li><a href="../../reference/features/ci-security-scanning.html">CI security scanning and pinned build inputs</a></li><li><a href="../../reference/features/cluster-architecture.html">Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a></li><li><a href="../../reference/features/codex-linux-sandbox.html">Codex Linux sandbox backend (codex-linux, ADR-039 M11)</a></li><li><a href="../../reference/features/codex-windows-sandbox.html">Codex Windows sandbox backend (p2p-winbox-codex)</a></li><li><a href="../../reference/features/coding-agents.html">Coding agents page (B4 agents matrix)</a></li><li><a href="../../reference/features/compression.html">Compression — Eco-Friendly Bandwidth Reduction</a></li><li><a href="../../reference/features/container-engines.html">Container engines: Docker or Podman</a></li><li><a href="../../reference/features/context-pool.html">Context pool</a></li><li><a href="../../reference/features/contributor-accounts.html" aria-current="page">Contributor accounts with MFA bound to node keys, combined scor…</a></li><li><a href="../../reference/features/contributor-credits.html">Contributor credits (no money) and the contributor terms version</a></li><li><a href="../../reference/features/coordinator-queues.html">Coordinator queues</a></li><li><a href="../../reference/features/cpu-speedups.html">CPU speed-ups for Autopilot eval rounds (measurements and plan)</a></li><li><a href="../../reference/features/decentralized-network-design.html">decentralized discovery, public network access and the decentra…</a></li><li><a href="../../reference/features/decentralized-gateway.html">Decentralized main gateway (decentralized/gateway)</a></li><li><a href="../../reference/features/decentralized-protocol.html">Decentralized protocol library (decentralized/protocol)</a></li><li><a href="../../reference/features/files-workspaces-agents-mcp-design.html">Design record</a></li><li><a href="../../reference/features/desktop-account-sign-in.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app-core.html">Desktop app core: options list to setup command</a></li><li><a href="../../reference/features/desktop-config-gateway-sandbox.html">Desktop app setup</a></li><li><a href="../../reference/features/desktop-commander-upstream.html">Desktop Commander upstream, opt-in</a></li><li><a href="../../reference/features/desktop-installers.html">Desktop installers</a></li><li><a href="../../reference/features/desktop-local-boards.html">Desktop: editable "My boards" (PRC-G-28 / G-17)</a></li><li><a href="../../reference/features/desktop-boards-page.html">Desktop: task boards panel (NR-11)</a></li><li><a href="../../reference/features/dev-orchestrator.html">Dev-Orchestrator mode of the Go gateway</a></li><li><a href="../../reference/features/dev-images.html">Developer sandbox images (dev-core)</a></li><li><a href="../../reference/features/discovery-advertise.html">Discovery advertising in the Go gateway — phase 1c</a></li><li><a href="../../reference/features/decentralized-directory.html">Discovery directory (decentralized/directory) — phase 1b</a></li><li><a href="../../reference/features/dual-engine-slot-split.html">Dual-engine memory ledger and slot split (NR-7)</a></li><li><a href="../../reference/features/embedding-retrieval.html">Embedding retrieval for Autopilot and large codebases</a></li><li><a href="../../reference/features/embodied-commons.html">Embodied skill and atlas commons (EMB-40, EMB-41, EMB-42)</a></li><li><a href="../../reference/features/backup-encryption.html">Encrypted backups (p2p-backupcrypt)</a></li><li><a href="../../reference/features/engine-routing-and-auto-clusters.html">Engine lanes, engine routing, routing modes and automatic clusters</a></li><li><a href="../../reference/features/engine-routing-shadow-and-replay.html">Engine routing shadow mode and offline replay (NR-14)</a></li><li><a href="../../reference/features/autopilot-and-auto-improve.html">Experimental</a></li><li><a href="../../reference/features/job-failover.html">Failover of a running job to another node (GATEWAYJOBFAILOVER)</a></li><li><a href="../../reference/features/federation-hub.html">Federation hub (Go gateway)</a></li><li><a href="../../reference/features/federation-member.html">Federation member (Go gateway)</a></li><li><a href="../../reference/features/federation-design.html">federation v1 (gateway of gateways)</a></li><li><a href="../../reference/features/file-attachments-and-agentic-workspaces.html">File Input / Output and Agentic Workspace System (Go Gateway + …</a></li><li><a href="../../reference/features/fit-card-routing.html">Fit-card routing (NR-15)</a></li><li><a href="../../reference/features/foreman-run-grants.html">Foreman run grants for tools nodes (NR-10)</a></li><li><a href="../../reference/features/fuzz-testing.html">Fuzz testing</a></li><li><a href="../../reference/features/gateway-admin-gui.html">Gateway admin GUI (Go gateway)</a></li><li><a href="../../reference/features/gateway-conformance.html">Gateway API conformance suite</a></li><li><a href="../../reference/features/gateway-api-dialects.html">Gateway API dialects</a></li><li><a href="../../reference/features/gateway-extensions.html">Gateway extensions (ADR-051 RS-1) and the registry restructure …</a></li><li><a href="../../reference/features/gateway-metrics.html">Gateway metrics (GET /metrics)</a></li><li><a href="../../reference/features/nxm-auto-plans.html">Gateway plans that dispatch .nxm slices (NR-21, opt-in)</a></li><li><a href="../../reference/features/gateway-presets.html">Gateway presets and language gateway images</a></li><li><a href="../../reference/features/gateway-routing-setup.html">Gateway routing setup</a></li><li><a href="../../reference/features/gateway-scheduler.html">Gateway scheduler</a></li><li><a href="../../reference/features/gateway-shared-state.html">Gateway shared state (Redis)</a></li><li><a href="../../reference/features/gateway-structured-logs.html">Gateway structured logs and request ids (all four gateways)</a></li><li><a href="../../reference/features/nexus-tool-loop.html">Gateway Tool Loops on NEXUS Nodes (ADR-038 Phase E2)</a></li><li><a href="../../reference/features/gateway-trust-levels.html">Gateway trust levels (private, trusted, public)</a></li><li><a href="../../reference/features/gateway-plan-signing.html">Gateway-signed execution plans (Go gateway)</a></li><li><a href="../../reference/features/gateway-head-driver.html">Gateway-supervised head driver (PRC-B-21, PRC-C-07; live-route …</a></li><li><a href="../../reference/features/git-commit-tool.html">gitcommit: save an agent's work as a checkpoint, a patch or a c…</a></li><li><a href="../../reference/features/client-sdk-go.html">Go client library and CLI (p2pai)</a></li><li><a href="../../reference/features/nexus-model-engine.html">Go node model engine</a></li><li><a href="../../reference/features/multi-upstream-nodes.html">Go node serving several gateways or Dev-Orchestrators</a></li><li><a href="../../reference/features/gpu-speedups.html">GPU speed-ups for Autopilot eval rounds and hardware profiles</a></li><li><a href="../../reference/features/host-ollama.html">Host Ollama behind the ollama-guard proxy (AMD GPU on Windows a…</a></li><li><a href="../../reference/features/network-self-training.html">idle-time network self-training (opt-in)</a></li><li><a href="../../reference/features/desktop-ollama-install.html">Installing Ollama on this computer from the desktop app</a></li><li><a href="../../reference/features/node-net-compose-desktop-design.html">Internet tools, compose testing and desktop-style toolkits on v…</a></li><li><a href="../../reference/features/job-artifacts.html">Job outputs as artifacts (slice D)</a></li><li><a href="../../reference/features/lan-discovery.html">LAN discovery</a></li><li><a href="../../reference/features/latency-optimization.html">Latency Optimization — Simple Improvements</a></li><li><a href="../../reference/features/licence-routing.html">Licence selection, detection and routing</a></li><li><a href="../../reference/features/node-linux-package.html">Linux package for the P2P-AI Node</a></li><li><a href="../../reference/features/discovery-client-access.html">Listing a gateway for users (clientaccess)</a></li><li><a href="../../reference/features/local-ci.html">Local checks without GitHub Actions (local-ci)</a></li><li><a href="../../reference/features/node-macos-package.html">macOS app for the P2P-AI Node</a></li><li><a href="../../reference/features/master-gateway-design.html">Master gateway, P2P-AI-Stuns and the opt-out (design)</a></li><li><a href="../../reference/features/master-scope-grants.html">Master scope grants (NR-13, RS-2b)</a></li><li><a href="../../reference/features/chat-media-jobs-design.html">Media generation jobs and safeguards for the chat app (design, …</a></li><li><a href="../../reference/features/media-jobs.html">Media jobs</a></li><li><a href="../../reference/features/model-catalog.html">Model catalog</a></li><li><a href="../../reference/features/gateway-api-routes.html">Model catalog, completions, embeddings, show, ps and pull (all …</a></li><li><a href="../../reference/features/request-and-project-caps.html">Monthly request caps, per-project caps and the pre-dispatch cap…</a></li><li><a href="../../reference/features/nat-traversal-design.html">NAT traversal</a></li><li><a href="../../reference/features/nexus-native-lane.html">Native NEXUS lane in the Go node (NR-8)</a></li><li><a href="../../reference/features/native-reach.html">Native reach</a></li><li><a href="../../reference/features/nexus-councils.html">Network councils (ADR-038 E9c)</a></li><li><a href="../../reference/features/network-map.html">Network map</a></li><li><a href="../../reference/features/nexus-sweep-jobs.html">Network sweep jobs (ADR-038 E9a)</a></li><li><a href="../../reference/features/nexus-receipts-chat-memory.html">NEXUS answer receipts, token savings and the chat memory store …</a></li><li><a href="../../reference/features/nexus-network-runtime-plan.html">Nexus Engine as the network's runtime (plan)</a></li><li><a href="../../reference/features/nexus-engine-integration-design.html">Nexus Engine models in P2P-AI (design)</a></li><li><a href="../../reference/features/nexus-parity-gate.html">NEXUS Engine parity gate and pass list (ADR-038 E3)</a></li><li><a href="../../reference/features/nexus-swarm-grants.html">NEXUS swarm grants (ADR-038 E10, with E9d) — specification</a></li><li><a href="../../reference/features/node-approval.html">Node approval and approved hardware limits (Go gateway)</a></li><li><a href="../../reference/features/node-discovery.html">Node discovery (suggest mode) and servepublicnetwork</a></li><li><a href="../../reference/features/node-hardware-claims.html">Node hardware claims</a></li><li><a href="../../reference/features/node-manager.html">Node Manager</a></li><li><a href="../../reference/features/node-model-disk-quota.html">Node model disk quota (maxmodeldiskgb)</a></li><li><a href="../../reference/features/node-ollama-url-policy.html">Node ollamaurl policy (SSRF defence)</a></li><li><a href="../../reference/features/node-reputation.html">Node reputation, slow start and quarantine (public nodes)</a></li><li><a href="../../reference/features/node-gateway-tls.html">Node to gateway TLS (C++ and Rust nodes)</a></li><li><a href="../../reference/features/node-workspace-sync.html">Node workspace sync (Go gateway; Go and Python nodes)</a></li><li><a href="../../reference/features/node-workspace-tools.html">Node workspace tools (Go and Python nodes, MCP host)</a></li><li><a href="../../reference/features/node-windows-hardening.html">Nodes on Windows</a></li><li><a href="../../reference/features/multi-upstream-dev-orchestrators-plan.html">Nodes serving several gateways, and Dev-Orchestrators (plan)</a></li><li><a href="../../reference/features/node-output-token-cap.html">Nodes: output-token cap (maxoutputtokens)</a></li><li><a href="../../reference/features/node-key-file.html">Nodes: owner-only identity key file (NODE-SPEC 2.1)</a></li><li><a href="../../reference/features/node-resource-admission.html">Nodes: resource admission (refuse gateway overcommit)</a></li><li><a href="../../reference/features/node-lifecycle.html">Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></li><li><a href="../../reference/features/node-command-envelopes.html">Nodes: signed command envelopes, parsed the same way in every n…</a></li><li><a href="../../reference/features/node-job-log.html">Nodes: structured JSON job-log fields</a></li><li><a href="../../reference/features/offline-security-lab-design.html">Offline security lab</a></li><li><a href="../../reference/features/offline-security-lab.html">Offline security lab</a></li><li><a href="../../reference/features/embodied-body.html">One owner, one body (ENW-9)</a></li><li><a href="../../reference/features/open-enrollment.html">Open enrollment (gateway side)</a></li><li><a href="../../reference/features/operator-identity-and-limits.html">Operator identity on gateway adverts, per-person caps and the r…</a></li><li><a href="../../reference/features/turn-relay.html">Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a></li><li><a href="../../reference/features/docker-gpu-backend.html">Opt-in GPU backend for docker-p2p (--backend gpu)</a></li><li><a href="../../reference/features/runtime-routing.html">Opt-in runtime routing</a></li><li><a href="../../reference/features/node-output-checks.html">Output checks of public nodes</a></li><li><a href="../../reference/features/p2p-ai-stuns.html">P2P-AI-Stuns: the project's own public STUN servers</a></li><li><a href="../../reference/features/p2p-web-decentralized-network.html">P2P-Web: Decentralized network admin page</a></li><li><a href="../../reference/features/peer-capabilities.html">Peer capability records and requirements routing</a></li><li><a href="../../reference/features/phase-routing.html">Phase routing</a></li><li><a href="../../reference/features/sandbox-sessions.html">Process sessions in the sandbox runner (shell-session, runner h…</a></li><li><a href="../../reference/features/project-drafts.html">Project drafts</a></li><li><a href="../../reference/features/project-memory-snapshot.html">Project memory snapshot</a></li><li><a href="../../reference/features/projects-and-workspaces.html">Projects and workspaces (Go gateway)</a></li><li><a href="../../reference/features/tool-capability-plan.html">Proposal: more public MCP tools, and getting more out of small …</a></li><li><a href="../../reference/features/public-consume.html">Public network, consume side</a></li><li><a href="../../reference/features/public-offer-auto.html">Public network, offer side</a></li><li><a href="../../reference/features/public-offer.html">Public network, offer side: joining an open hub</a></li><li><a href="../../reference/features/client-sdk-python.html">Python client library (p2pai)</a></li><li><a href="../../reference/features/python-node-reach.html">Python node</a></li><li><a href="../../reference/features/reach-mode.html">Reach mode switch and LAN paths in link statistics (ADR-026 sec…</a></li><li><a href="../../reference/features/reach-rendezvous.html">Reach rendezvous</a></li><li><a href="../../reference/features/receipt-log-verifier.html">Receipt transparency log verifier (EMB-46)</a></li><li><a href="../../reference/features/recorded-capture-replica.html">Recorded-capture replica and passive web checks (offline lab, B5)</a></li><li><a href="../../reference/features/release-process.html">Release process: manual test gates and signed releases</a></li><li><a href="../../reference/features/release-products.html">Release products: the peer-node and peer-gateway archives</a></li><li><a href="../../reference/features/chat-connectors.html">Remote connectors</a></li><li><a href="../../reference/features/chat-connectors-design.html">Remote connectors and GitHub for chats and agent runs (design, …</a></li><li><a href="../../reference/features/embodied-hands.html">Remote hands and the body directory (EMB-43, ENW-2, ENW-6)</a></li><li><a href="../../reference/features/embodied-remote-hands-scope.html">Remote hands scope grammar (EMB-43, EMB-47, ENW-6, ENW-12)</a></li><li><a href="../../reference/features/remote-mcp-endpoint.html">Remote MCP endpoint (Go gateway)</a></li><li><a href="../../reference/features/embodied-trust.html">Remote-hands trust</a></li><li><a href="../../reference/features/request-tracing.html">Request tracing (OpenTelemetry, opt-in)</a></li><li><a href="../../reference/features/web-results.html">Results page</a></li><li><a href="../../reference/features/upload-sessions.html">Resumable upload sessions, quarantine and downloads (Go gateway)</a></li><li><a href="../../reference/features/retention-and-data-deletion.html">Retention and data deletion (Go gateway)</a></li><li><a href="../../reference/features/reach-portmap.html">Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a></li><li><a href="../../reference/features/routing-presets-endpoint.html">Routing presets on the gateway (NR-13, RS-2d)</a></li><li><a href="../../reference/features/sandbox-runner.html">Sandbox runner and POST /v1/runs</a></li><li><a href="../../reference/features/sandbox-workspace-tools.html">Sandbox workspace tools (exec-sandbox and git)</a></li><li><a href="../../reference/features/chat-schedules-feedback.html">Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a></li><li><a href="../../reference/features/chat-schedules-feedback-design.html">Scheduled prompts and shared ratings for the chat app (design, …</a></li><li><a href="../../reference/features/sched-replay.html">Scheduler weight replay harness (EV-1, PRC-G-29)</a></li><li><a href="../../reference/features/admin-scopes.html">Scoped admin keys: observe and propose (NR-13, RS-2a)</a></li><li><a href="../../reference/features/settings-shares-relay.html">Settings-share relay (/v1/settings-shares)</a></li><li><a href="../../reference/features/hardware-gating.html">Setup options gated by hardware (desktop app)</a></li><li><a href="../../reference/features/gateway-replicas.html">several Go gateway replicas with attached nodes</a></li><li><a href="../../reference/features/shell-session-tools.html">Shell-session toolkit (process, sessionclose)</a></li><li><a href="../../reference/features/toolchain-manifests.html">Signed toolchain manifests</a></li><li><a href="../../reference/features/split-sessions.html">Split sessions started by the gateway</a></li><li><a href="../../reference/features/sync-fabric.html">Sync fabric building blocks (internal/syncfabric)</a></li><li><a href="../../reference/features/tandemforge-interop.html">TandemForge as a P2P-AI node (design, phase 0)</a></li><li><a href="../../reference/features/task-board.html">Task board toolkit (task-board)</a></li><li><a href="../../reference/features/test-matrix.html">testmatrix: the project's tests on every Linux environment</a></li><li><a href="../../reference/features/text-extraction-and-search.html">Text extraction and search (fs-workspace 1.1.0)</a></li><li><a href="../../reference/features/everything-bundle.html">The "everything" bundle</a></li><li><a href="../../reference/features/code-nav.html">The code-nav toolkit: finddefinition for small models</a></li><li><a href="../../reference/features/compose-broker.html">The compose broker</a></li><li><a href="../../reference/features/compose-lab.html">The compose-lab toolkit</a></li><li><a href="../../reference/features/edit-toolkit.html">The edit toolkit</a></li><li><a href="../../reference/features/egress-proxy.html">The egress proxy</a></li><li><a href="../../reference/features/offline-docs.html">The offline-docs toolkit: lookupdocs for small models</a></li><li><a href="../../reference/features/quality-toolkit.html">The quality toolkit</a></li><li><a href="../../reference/features/tier-prompt-check.html">Tier prompt check (Jidoka) in the Go gateway (PRC-G-08, PRC-H-05)</a></li><li><a href="../../reference/features/chat-bypass-subagents-design.html">Time-boxed approval window and run trees for the chat app (desi…</a></li><li><a href="../../reference/features/tool-bundles.html">Tool bundles for agent runs (bundle)</a></li><li><a href="../../reference/features/tool-shares.html">Tool shares</a></li><li><a href="../../reference/features/tool-score-gate.html">Tool-call scorecard as an admission gate (tool-capability item 12)</a></li><li><a href="../../reference/features/tool-output-reducers.html">Tool-output reducers for agent runs (opt-in)</a></li><li><a href="../../reference/features/toolchain-packs.html">Toolchain packs for the built-in native sandbox (ADR-057 NB5)</a></li><li><a href="../../reference/features/probe-jobs.html">Toolchain probe jobs</a></li><li><a href="../../reference/features/toolkit-orchestration.html">Toolkit orchestration (experimental additions to the toolkit re…</a></li><li><a href="../../reference/features/chat-nexus-inspector-design.html">Turn inspector, token savings, memory and add-to-answer for the…</a></li><li><a href="../../reference/features/client-sdk-typescript.html">TypeScript client library (p2pai-client)</a></li><li><a href="../../reference/features/gateway-universal-accounts.html">Universal account sign-in at the Go gateway (ADR-030 phase A2a)</a></li><li><a href="../../reference/features/universal-accounts-design.html">Universal accounts on the gateway of gateways (design, ADR-030)</a></li><li><a href="../../reference/features/universal-sandbox-and-flows-design.html">Universal sandbox, per-OS copies and the project flow file (des…</a></li><li><a href="../../reference/features/usage-page.html">Usage page and tokens-saved ledger (B4)</a></li><li><a href="../../reference/features/volunteer-relay.html">Volunteer relays</a></li><li><a href="../../reference/features/decentralized-web.html">Web app (decentralized/web)</a></li><li><a href="../../reference/features/content-security-policy.html">Web app: Content-Security-Policy with per-request nonces</a></li><li><a href="../../reference/features/onboarding.html">Web app: Getting started page (guided onboarding)</a></li><li><a href="../../reference/features/health-endpoints.html">Web app: liveness and inference readiness</a></li><li><a href="../../reference/features/password-hashing.html">Web app: password hashing (Argon2id evaluation and migration)</a></li><li><a href="../../reference/features/per-user-gateway-keys.html">Web app: per-user gateway keys</a></li><li><a href="../../reference/features/project-instructions.html">Web app: project instructions on the OpenAI- and Ollama-compati…</a></li><li><a href="../../reference/features/support-page.html">Web app: public "Support the network" page</a></li><li><a href="../../reference/features/mfa.html">Web app: two-factor authentication (authenticator app, passkeys…</a></li><li><a href="../../reference/features/web-browse.html">Web browse on a volunteer node</a></li><li><a href="../../reference/features/web-fetch.html">Web fetch on a volunteer node</a></li><li><a href="../../reference/features/web-search.html">Web search and documentation lookup (websearch, docslookup)</a></li><li><a href="../../reference/features/native-web-tools.html">Web tools on native nodes (ADR-057 NB7)</a></li><li><a href="../../reference/features/web-account-sign-in.html">Website: sign in with a P2P-AI account (ADR-030 phase A3, web)</a></li><li><a href="../../reference/features/network-capabilities-brainstorm.html">What else the P2P-AI network could do (brainstorm)</a></li><li><a href="../../reference/features/node-windows-installer.html">Windows installer for the P2P-AI Node</a></li><li><a href="../../reference/features/volunteer-windows-vm.html">Windows VM for the all-in-one volunteer stack (setup.sh --windows)</a></li><li><a href="../../reference/features/workspace-snapshots.html">Workspace snapshots</a></li></ul></details>
+<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>Contributor accounts with MFA bound to node keys, combined score, shared ledger</span></p>
+<article class="content prose">
+<h1 id="contributor-accounts-with-mfa-bound-to-node-keys-combined-score-shared-ledger">Contributor accounts with MFA bound to node keys, combined score, shared ledger</h1>
+<ul>
+<li><strong>Status:</strong> built 2026-12-12, <strong>off by default</strong> (<code>GATEWAY_CONTRIBUTOR_ACCOUNTS=off</code>). Closes PRC-B-31, PRC-B-32 and
+PRC-B-33 of <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md" rel="noopener noreferrer" class="src-link">roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-B.md</a>.
+Requested by Pheonix (2026-12-12, thread &quot;contributor accounts with MFA&quot;).</li>
+<li><strong>Design:</strong> <a href="../project/public-network.html">public-network.md</a> section 5 (&quot;Contributor accounts&quot;) and section 6.</li>
+<li><strong>Code:</strong> gateway <code>P2P-AI-Gateways/Go/internal/gateway/contributor_accounts.go</code> (bindings, routes, score),
+<code>credits_shared.go</code> (ledger in Redis), hooks in <code>node_approval.go</code>, <code>credits.go</code>, <code>accounts_accept.go</code>;
+account service <code>internal/accounts</code> (scope <code>contribute</code>); Go node <code>internal/node/contributor_proof.go</code> and
+<code>p2pnode --contributor-proof</code>.</li>
+<li><strong>Builds on:</strong> <a href="gateway-universal-accounts.html">universal accounts</a> (ADR-030), <a href="mfa.html">MFA</a> in the
+<a href="account-service.html">account service</a>, <a href="node-approval.html">node approval</a>, <a href="node-reputation.html">reputation</a>,
+<a href="contributor-credits.html">contributor credits</a>, <a href="gateway-replicas.html">gateway replicas</a>.</li>
+</ul>
+<h2 id="1-overview">1. Overview</h2>
+<p>On a public network the credits and the record of a node should belong to a <strong>person</strong> who proved who they are with
+two factors, not to whatever API key an admin typed into an approval. This feature adds three things:</p>
+<ol>
+<li><strong>Contributor accounts (PRC-B-31).</strong> A person signs in with their universal account using a passkey, or password
+plus an authenticator code. Only such a sign-in gets the scope <code>contribute</code>. With it they bind each of their nodes
+to the account by proving they hold the node's Ed25519 identity key. A bound node's credits go to the account.</li>
+<li><strong>Shared contribution ledger (PRC-B-32).</strong> <code>GATEWAY_CREDITS</code> now works with <code>GATEWAY_REDIS_URL</code>: the ledger lives
+in Redis and every change is one optimistic transaction, so replicas share one balance.</li>
+<li><strong>Combined score (PRC-B-33).</strong> One score per contributor over all their bound nodes, shown to the contributor and
+to admins.</li>
+</ol>
+<h2 id="2-how-it-works">2. How it works</h2>
+<div class="code" data-lang="mermaid" data-title="diagram source"><pre><code class="hljs">sequenceDiagram
+  participant P as contributor (desktop / CLI)
+  participant H as account service (home)
+  participant G as gateway (GATEWAY_ID = gw-x)
+  participant N as node machine
+  P-&gt;&gt;H: sign in, scope "chat contribute" (passkey, or password + TOTP; password alone = 403)
+  H--&gt;&gt;P: refresh token
+  P-&gt;&gt;H: POST /token resource=gw-x scope=contribute
+  H--&gt;&gt;P: 5-min access token (aud gw-x, scope contribute, pairwise sub)
+  P-&gt;&gt;G: POST /v1/contributor/challenge (Bearer token)
+  G--&gt;&gt;P: {challenge: p2pcb1_..., expires_at, sign_with}
+  P-&gt;&gt;N: p2pnode --contributor-proof KEYFILE --gateway-id gw-x --challenge p2pcb1_...
+  N--&gt;&gt;P: {challenge, peer_id, public_key_hex, signature_hex}
+  P-&gt;&gt;G: POST /v1/contributor/nodes (the proof)
+  G-&gt;&gt;G: challenge single-use + same account? peer_id = sha256(pub)[:40]? Ed25519 signature valid?
+  G--&gt;&gt;P: {bound: true}
+  Note over G: admin approves the node: contributor_key = the account's gateway key
+</code></pre></div>
+<p>Signed message: <code>&quot;P2P-AI-CONTRIBUTOR-BIND-v1&quot; 0x00 gateway_id 0x00 challenge 0x00 peer_id</code>.</p>
+<h3 id="21-routes">2.1 Routes</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Who</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/contributor/challenge</code></td>
+<td>account token with <code>contribute</code></td>
+<td>single-use challenge (256 random bits, 10 minutes, only for this account)</td>
+</tr>
+<tr>
+<td><code>POST /v1/contributor/nodes</code></td>
+<td>same</td>
+<td>bind a node: body <code>{challenge, peer_id, public_key_hex, signature_hex}</code></td>
+</tr>
+<tr>
+<td><code>GET /v1/contributor/nodes</code></td>
+<td>same</td>
+<td>own nodes, credits and combined score</td>
+</tr>
+<tr>
+<td><code>GET /v1/contributor/score</code></td>
+<td>same</td>
+<td>same answer as above</td>
+</tr>
+<tr>
+<td><code>DELETE /v1/contributor/nodes/{peer_id}</code></td>
+<td>same</td>
+<td>unbind an own node (refused while it is quarantined)</td>
+</tr>
+<tr>
+<td><code>GET /v1/admin/contributors</code></td>
+<td>admin key</td>
+<td>every contributor account key with its nodes and score</td>
+</tr>
+<tr>
+<td><code>DELETE /v1/admin/contributors/nodes/{peer_id}</code></td>
+<td>admin key</td>
+<td>unbind any node</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>403 <code>forbidden</code></td>
+<td>not an account token with <code>contribute</code> (plain and admin keys too)</td>
+</tr>
+<tr>
+<td>400 <code>invalid_request</code></td>
+<td>bad format, unknown/used/expired/foreign challenge, peer id not the key's, bad signature</td>
+</tr>
+<tr>
+<td>409 <code>conflict</code></td>
+<td>node bound to another account; account at its node cap; an own node is quarantined</td>
+</tr>
+<tr>
+<td>404 <code>not_found</code></td>
+<td>contributor accounts off; unbinding a node that is not yours (same answer as not bound)</td>
+</tr>
+<tr>
+<td>503 <code>unavailable</code></td>
+<td>bindings could not be read or stored (Redis down): nothing is allowed</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22-approvals-and-credits">2.2 Approvals and credits</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Bound node</th>
+<th>Unbound node</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on</code></td>
+<td>approval books credits to the account; naming another <code>contributor_key</code> is 409</td>
+<td>as before (admin may name a key)</td>
+</tr>
+<tr>
+<td><code>require</code></td>
+<td>same</td>
+<td>public-level approval refused (409); trusted/private as before; at serve time an unbound public node earns nothing</td>
+</tr>
+</tbody>
+</table></div>
+<p>At serve time the gateway looks up the binding first, so after an unbind the node earns for the approval's key
+again (<code>on</code>) or for nobody (<code>require</code>, public nodes).</p>
+<h3 id="23-combined-score">2.3 Combined score</h3>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">pooled   = (sum good + 1) / (sum good + sum bad + 5)   bound nodes' reputation tallies pooled; prior 0.2
+quality  = earned / (earned + voided)                  credits that were not voided by strikes; 1 with no history
+combined = pooled x quality, held below GATEWAY_REPUTATION_QUARANTINE while any bound node is quarantined</code></pre></div>
+<p>Pooling uses the same prior as one node, so ten fresh nodes score like one fresh node (Sybil). The score is a report:
+routing still uses each node's own reputation.</p>
+<h3 id="24-shared-ledger-replicas">2.4 Shared ledger (replicas)</h3>
+<p>Redis keys (<code>P</code> = <code>GATEWAY_REDIS_PREFIX</code>): <code>P:credits:rec:&lt;hash(key id)&gt;</code> (one record as JSON), <code>P:credits:keys</code>
+(set of key ids), <code>P:credits:node:&lt;hash(node)&gt;</code> (key ids holding pending credit of that node, for voiding; expires a
+day after the holding period). Bindings: <code>P:contrib:bind</code> (hash peer id -&gt; JSON) and <code>P:contrib:chal:&lt;hash&gt;</code>
+(challenges, 10-minute expiry, taken with GETDEL). A change WATCHes the record, runs the same Go code as the local
+ledger, and writes back in MULTI/EXEC; a conflict retries up to 8 times.</p>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat (STRIDE)</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Someone binds nodes with a stolen password (Spoofing)</td>
+<td><code>contribute</code> only after passkey with user verification or password + TOTP; never a default scope; only for a gateway audience</td>
+<td>NIST SP 800-63B AAL2, IA-2(1), AC-6</td>
+</tr>
+<tr>
+<td>Plain or admin API key binds nodes</td>
+<td>contributor routes require an account token whose scope was <code>contribute</code></td>
+<td>NIST AC-3, CWE-862</td>
+</tr>
+<tr>
+<td>Binding a node you do not hold</td>
+<td>Ed25519 proof over a gateway-issued challenge; peer id must equal sha256(public key)</td>
+<td>CWE-287, CWE-347, NODE-SPEC</td>
+</tr>
+<tr>
+<td>Replayed or relayed proof</td>
+<td>challenge random (256 bits), single use (consumed before checks), 10 minutes, tied to the account; gateway id inside the signed bytes; domain-separated prefix</td>
+<td>CWE-294</td>
+</tr>
+<tr>
+<td>Taking over another person's node</td>
+<td>one node, one account; unbinding someone else's node answers like &quot;not bound&quot;</td>
+<td>CWE-639, CWE-203</td>
+</tr>
+<tr>
+<td>Sybil: many nodes, or shedding a bad node</td>
+<td>per-account cap (default 8); pooled score with one prior; no new binding and no self-unbind while a node is quarantined</td>
+<td>design 5</td>
+</tr>
+<tr>
+<td>Admin books a bound node's credits elsewhere</td>
+<td>approval refuses another key (409); serve time uses the binding</td>
+<td>NIST AC-3</td>
+</tr>
+<tr>
+<td>Double spending across replicas (Tampering)</td>
+<td>ledger in Redis, optimistic transaction per record</td>
+<td>CWE-362</td>
+</tr>
+<tr>
+<td>Tampered Redis record</td>
+<td>records re-checked on read; an invalid record is neither trusted nor overwritten</td>
+<td>CWE-345, CWE-20</td>
+</tr>
+<tr>
+<td>Redis down</td>
+<td>bindings: 503; ledger: no credit booked, cover answers false (cap applies)</td>
+<td>CWE-636</td>
+</tr>
+<tr>
+<td>Unbounded growth</td>
+<td>10,000 bindings, 4,096 open challenges, 10,000 ledger records, file 4 MiB, body 4 KiB</td>
+<td>CWE-400, CWE-770</td>
+</tr>
+<tr>
+<td>Damaged bindings file</td>
+<td>stops start-up; written atomically, owner-only</td>
+<td>CWE-636, CWE-367, CWE-732</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>binding stores only the account's gateway key id; the gateway sees a pairwise subject, never the email</td>
+<td>CWE-359</td>
+</tr>
+<tr>
+<td>Guessing proofs</td>
+<td>a bad signature counts toward the per-IP lockout</td>
+<td>CWE-307, NIST AC-7</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td>bind/unbind log key id and peer id (allow-listed formats); the home audits <code>contribute_needs_mfa</code></td>
+<td>NIST AU-2, CWE-117</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are implemented controls, not a compliance assessment. Email verification is enforced by the account
+service, not the gateway: with <code>ACCOUNTS_EMAIL_VERIFY=require</code> the <code>contribute</code> scope is granted only to a confirmed
+address (account-service.md, &quot;Email verification&quot;); MFA is always required.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<p>Gateway (needs universal accounts and approvals):</p>
+<div class="code" data-lang="dotenv" data-title="dotenv"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">GATEWAY_ID=gw-berlin-01
+GATEWAY_ACCOUNTS_ACCEPT=on
+GATEWAY_ACCOUNTS_HOMES=https://accounts.example.org|&lt;x from /v1/keys&gt;
+GATEWAY_ACCOUNTS_KEY_FILE=/run/secrets/gateway_accounts_key
+GATEWAY_NODE_REQUIRE_APPROVAL=true
+GATEWAY_REPUTATION=on
+GATEWAY_CREDITS=on
+GATEWAY_CONTRIBUTOR_ACCOUNTS=require          # or on
+GATEWAY_CONTRIBUTOR_ACCOUNTS_FILE=/data/contributors.json   # single gateway; with GATEWAY_REDIS_URL leave empty
+GATEWAY_CONTRIBUTOR_MAX_NODES=8</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Effect and security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GATEWAY_CONTRIBUTOR_ACCOUNTS</code></td>
+<td>enum</td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>on</code>, <code>require</code></td>
+<td>Turns the routes and the binding on. <code>require</code> refuses to approve unbound public nodes. Needs <code>ACCOUNTS_ACCEPT=on</code> and <code>NODE_REQUIRE_APPROVAL</code>. Recommended on a public network: <code>require</code>.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_CONTRIBUTOR_ACCOUNTS_FILE</code></td>
+<td>path</td>
+<td>empty (memory)</td>
+<td>writable path</td>
+<td>Owner-only bindings file. Not with <code>GATEWAY_REDIS_URL</code> (bindings then live in Redis).</td>
+</tr>
+<tr>
+<td><code>GATEWAY_CONTRIBUTOR_MAX_NODES</code></td>
+<td>integer</td>
+<td><code>8</code></td>
+<td>1..1000</td>
+<td>Nodes one account may bind. Lower is more Sybil-resistant.</td>
+</tr>
+<tr>
+<td><code>GATEWAY_CREDITS_FILE</code></td>
+<td>path</td>
+<td>empty</td>
+<td></td>
+<td>Now refused together with <code>GATEWAY_REDIS_URL</code> (the shared ledger lives in Redis).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Contributor:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># 1. Sign in with a passkey or password + authenticator code, asking for &quot;chat contribute&quot; (desktop or p2pai CLI),</span>
+<span class="hljs-comment">#    then get a token for the gateway with scope contribute. TOKEN below is that 5-minute token.</span>
+curl -s -X POST -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$TOKEN</span>&quot;</span> https://gw.example.org/v1/contributor/challenge
+<span class="hljs-comment"># -&gt; {&quot;challenge&quot;:&quot;p2pcb1_...&quot;,&quot;gateway_id&quot;:&quot;gw-berlin-01&quot;,&quot;sign_with&quot;:&quot;p2pnode --contributor-proof ...&quot;}</span>
+
+<span class="hljs-comment"># 2. On the node machine (reads the EXISTING key; never creates one; prints public values only)</span>
+p2pnode --contributor-proof /var/lib/p2pnode/identity.key --gateway-id gw-berlin-01 --challenge p2pcb1_... &gt; proof.json
+
+<span class="hljs-comment"># 3. Bind</span>
+curl -s -X POST -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$TOKEN</span>&quot;</span> -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
+  --data @proof.json https://gw.example.org/v1/contributor/nodes
+curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$TOKEN</span>&quot;</span> https://gw.example.org/v1/contributor/score</code></pre></div>
+<h3 id="41-desktop-app-and-p2pnode---contributor-added-2026-12-12">4.1 Desktop app and <code>p2pnode --contributor</code> (added 2026-12-12)</h3>
+<p>The desktop app's <strong>Account</strong> page has a <strong>Contribute this computer</strong> panel (signed-in view; nothing happens until
+the person presses a button). It binds the desktop's built-in Go node (<code>&lt;setup&gt;/builtin/node.json</code>) to the account:</p>
+<ol>
+<li>The panel opens the account home's sign-in page asking for <code>contribute</code> (passkey or password + authenticator code).
+That session lives in memory only and is signed out right after the action (never written to disk).</li>
+<li>The app gets a 5-minute gateway token with scope <code>contribute</code> for the <code>gateway_id</code> in <code>node.json</code>.</li>
+<li>It runs <code>&lt;setup&gt;/native-bin/p2pnode --config &lt;setup&gt;/builtin/node.json --contributor bind|status|unbind</code> with the
+token on <strong>standard input</strong> (never argv or environment, CWE-214), and shows the one JSON line it prints.</li>
+</ol>
+<p>The node does the gateway call with its own TLS settings (CA or pin, mTLS, relays) and its existing identity key, so
+the desktop never reads the node key. The gateway serves the contributor's own routes (<code>challenge</code>, <code>nodes</code>,
+<code>nodes/{peer}</code>, <code>score</code>) on the <strong>node attachment port</strong> too, because that is the <code>gateway_url</code> a node knows; the
+admin contributor routes and every other API route stay off that port.</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># by hand, same as the desktop does it (TOKEN = a gateway token with scope contribute)</span>
+<span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;%s\n&#x27;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$TOKEN</span>&quot;</span> | p2pnode --config node.json --contributor <span class="hljs-built_in">bind</span>
+<span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;%s\n&#x27;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$TOKEN</span>&quot;</span> | p2pnode --config node.json --contributor status
+<span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;%s\n&#x27;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$TOKEN</span>&quot;</span> | p2pnode --config node.json --contributor unbind [--contributor-peer PEER]</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--contributor</code></td>
+<td>enum</td>
+<td>empty</td>
+<td><code>bind</code>, <code>status</code>, <code>unbind</code></td>
+<td>Needs <code>--config</code>. Reads the token from stdin (one line, 20..4096 of <code>A-Z a-z 0-9 . _ ~ + / = -</code>).</td>
+</tr>
+<tr>
+<td><code>--contributor-peer</code></td>
+<td>hex</td>
+<td>this node</td>
+<td>40 lowercase hex</td>
+<td>Only with <code>unbind</code>: the peer id to unbind (one of the account's own).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Output: one JSON object; <code>{&quot;ok&quot;:true,&quot;action&quot;:...,&quot;peer_id&quot;:...,&quot;gateway_id&quot;:...}</code> plus <code>answer</code> (bind/unbind) or
+<code>summary</code> (status: the <code>/v1/contributor/score</code> answer). Exit codes: <code>0</code> done, <code>1</code> refused (the JSON has <code>status</code>,
+<code>code</code>, <code>message</code> from the gateway), <code>2</code> bad input (no or malformed token, unknown action). The identity key file
+must already exist; the command never creates one. The node also checks that the challenge's <code>gateway_id</code> equals
+<code>gateway_id</code> in <code>node.json</code>, so a token or challenge for another gateway is refused.</p>
+<p>Admin: approve as usual (<code>POST /v1/admin/nodes/approve {&quot;peer_id&quot;: ..., &quot;trust&quot;: &quot;public&quot;}</code>); the answer's
+<code>contributor_key</code> is the account's key. <code>GET /v1/admin/contributors</code> lists accounts and scores.</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>None new. Go standard library (<code>crypto/ed25519</code>, <code>crypto/rand</code>, <code>crypto/sha256</code>) and <code>github.com/redis/go-redis/v9</code>
+v9.23.0 (already pinned in <code>go.mod</code>; tests use <code>miniredis/v2</code> v2.40.0, already pinned). No new third-party module, so
+no new CVE surface; <code>go.mod</code> is unchanged.</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li>The desktop panel binds only the built-in Go node of that computer; other nodes are bound with
+<code>p2pnode --contributor</code> or curl. The p2pai CLI has no contributor command.</li>
+<li>The desktop panel needs the built-in node to have started once (its identity key must exist).</li>
+<li>&quot;Verified email&quot; from design 5 is enforced only when the account service runs with <code>ACCOUNTS_EMAIL_VERIFY=require</code>
+(off by default; it needs a mail relay or pickup folder). MFA is always enforced.</li>
+<li>A session that was granted <code>contribute</code> keeps it until it ends, even if the person later removes their TOTP.</li>
+<li>Only the Go node has <code>--contributor-proof</code>; Rust/Python/TypeScript/C++ nodes are deprecated (ADR-034) and lack it.</li>
+<li>The combined score is a report; it does not change routing or caps.</li>
+<li>The shared ledger retries a busy record 8 times, then drops that one change (logged). Under extreme contention for
+one contributor a few served tokens may go uncounted (never over-counted).</li>
+<li>Moving an existing file ledger into Redis is not automatic: start replicas with an empty Redis ledger.</li>
+<li>Lua scripts for bindings use <code>cjson</code> (built into Redis); a Redis-compatible server without it cannot run them.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start-up: <code>GATEWAY_CONTRIBUTOR_ACCOUNTS needs GATEWAY_ACCOUNTS_ACCEPT=on and ...</code></td>
+<td>accounts or approvals off</td>
+<td>turn both on</td>
+</tr>
+<tr>
+<td>Start-up: <code>..._FILE cannot be combined with GATEWAY_REDIS_URL</code></td>
+<td>file and Redis</td>
+<td>remove the file setting</td>
+</tr>
+<tr>
+<td>Sign-in page: &quot;Contributing nodes needs a passkey or an authenticator code&quot;</td>
+<td>password-only sign-in asked for <code>contribute</code></td>
+<td>add TOTP or a passkey to the account</td>
+</tr>
+<tr>
+<td>403 on <code>/v1/contributor/...</code></td>
+<td>token lacks <code>contribute</code>, or an API key was used</td>
+<td>ask the home for a token with <code>scope=contribute</code></td>
+</tr>
+<tr>
+<td>400 &quot;the challenge is unknown, used, expired...&quot;</td>
+<td>challenges are single use and 10 minutes</td>
+<td>ask for a new one</td>
+</tr>
+<tr>
+<td>400 &quot;signature does not prove...&quot;</td>
+<td>wrong key file or wrong <code>--gateway-id</code></td>
+<td>use the gateway id from the challenge answer</td>
+</tr>
+<tr>
+<td>409 on approve</td>
+<td>node bound to an account and another key named, or <code>require</code> and not bound</td>
+<td>drop <code>contributor_key</code>, or have the owner bind it</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_131348Z_gateway_d65d36d/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_131348Z_gateway_d65d36d</a>:
+<code>go vet ./...</code> + <code>go test ./...</code> of the gateway module (gateway, account service and the rest): 10 packages pass,
+0 fail.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_131744Z_gateway-race_d65d36d/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_131744Z_gateway-race_d65d36d</a>:
+race detector on the contributor, shared-ledger and credits tests and the <code>contribute</code>/<code>operate</code> scope tests: 16 pass.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_131828Z_node-go_d65d36d/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_131828Z_node-go_d65d36d</a>:
+Go node <code>cmd/p2pnode</code> + <code>internal/node</code> incl. <code>TestContributorProof</code>: pass.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_132224Z_gateway_bf3bc4f/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_132224Z_gateway_bf3bc4f</a>:
+the same gateway module suite after merging main (reach mode switch and others): pass.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_141343Z_contributor-e2e_aa93421/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_141343Z_contributor-e2e_aa93421</a>:
+<code>scripts/contributor_desktop_e2e.py</code> with real binaries (account service, gateway with node port, <code>p2pnode</code>): TOTP
+sign-in with <code>contribute</code>, bind/status/unbind over the node port, refusals (password-only, no <code>contribute</code>, bad
+token, missing key, other gateway id), no token/TOTP secret/password in either log: 23 PASS, 0 FAIL. Before the
+node-port fix this path answered 404 (found by this script).</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_141400Z_gateway_aa93421/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_141400Z_gateway_aa93421</a>:
+race detector on <code>TestContributor*</code> incl. <code>TestContributorRoutesOnNodePort</code> and <code>TestNodeAttach*</code>: pass.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_141454Z_node-go_aa93421/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_141454Z_node-go_aa93421</a>:
+<code>go vet</code> + <code>TestContributorAction</code>, <code>TestReadContributorToken</code> (race): pass.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_141504Z_desktop-core_aa93421/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_141504Z_desktop-core_aa93421</a>:
+desktop core <code>contributor.rs</code> tests: 5 pass.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_141511Z_desktop-ui-smoke_aa93421/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_141511Z_desktop-ui-smoke_aa93421</a>:
+desktop UI smoke (mocked IPC) incl. the contributor panel: 80 passed, 0 failed.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_141551Z_desktop-tauri_aa93421/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_141551Z_desktop-tauri_aa93421</a>:
+Tauri shell <code>cargo check</code> with the three new commands: pass.</li>
+<li>PC / live checks (not done here, listed in the single PC pass): a real passkey and TOTP sign-in on the desktop
+asking for <code>contribute</code>; a real two-replica gateway pair on Redis serving one contributor's capped key; the desktop
+<strong>Contribute this computer</strong> panel in a real window on Windows with the built-in node (bind, status, unbind).</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/contributor-accounts.md"><code>docs/features/contributor-accounts.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/context-pool.html"><span>Previous</span>Context pool</a><a class="pager-next" href="../../reference/features/contributor-credits.html"><span>Next</span>Contributor credits (no money) and the contributor terms version</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#21-routes">2.1 Routes</a></li><li class="toc-l3"><a href="#22-approvals-and-credits">2.2 Approvals and credits</a></li><li class="toc-l3"><a href="#23-combined-score">2.3 Combined score</a></li><li class="toc-l3"><a href="#24-shared-ledger-replicas">2.4 Shared ledger (replicas)</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l3"><a href="#41-desktop-app-and-p2pnode---contributor-added-2026-12-12">4.1 Desktop app and p2pnode --contributor (added 2026-12-12)</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

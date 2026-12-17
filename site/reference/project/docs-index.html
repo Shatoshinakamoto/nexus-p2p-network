@@ -31,10 +31,10 @@
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -56,10 +56,6 @@
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><a href="../features/project-memory-snapshot.html">features/project-memory-snapshot.md</a></td>
-<td>Project memory snapshot: the Claude project's memory, instructions and standing workflow rules copied into <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/project-memory/README.md" rel="noopener noreferrer" class="src-link"><code>project-memory/</code></a>; refreshed with <a href="../commands/sync-project-memory.html"><code>commands/sync-project-memory.md</code></a>.</td>
-</tr>
 <tr>
 <td><a href="user-guide.html">user-guide.md</a></td>
 <td><strong>The user guide, a screenshot tour</strong>: every page of the desktop app (Node and Gateway views) and the website, with what it shows and how to use it</td>
@@ -163,62 +159,6 @@
 <td>Security and source audit of 2026-12-05: scanners run, findings AUD-P2P-01..11, open checklist</td>
 </tr>
 <tr>
-<td><a href="../features/chat-answer-options.html">features/chat-answer-options.md</a></td>
-<td>Chat answer options (2026-12-07): sampling options reach the model, Think with <code>reasoning_content</code>, <code>response_format</code> structured output, engine on the job record</td>
-</tr>
-<tr>
-<td><a href="../features/chat-connectors-design.html">features/chat-connectors-design.md</a></td>
-<td>Remote connectors and GitHub for chats and agent runs (2026-12-07, ADR-058 accepted): gateway holds OAuth tokens, per-key consent, approved calls</td>
-</tr>
-<tr>
-<td><a href="../features/approval-window-run-trees.html">features/approval-window-run-trees.md</a></td>
-<td>Approval window (15/30/60 min, writes and check commands approved by the gateway), run trees and opt-in helper agents on the Go gateway (2026-12-07, ADR-060 BW1+BW2 built)</td>
-</tr>
-<tr>
-<td><a href="../features/media-jobs.html">features/media-jobs.md</a></td>
-<td>Media jobs: pictures, speech and music made on NEXUS nodes, prompt gate, signed provenance mark checks, artifacts (2026-12-07, ADR-062 MJ1 + MJ2 built)</td>
-</tr>
-<tr>
-<td><a href="../features/nexus-receipts-chat-memory.html">features/nexus-receipts-chat-memory.md</a></td>
-<td>NEXUS answer receipts and monthly token savings for the job's own key, opt-in admin receipts list, opt-in sealed per-key chat memory store (2026-12-07, ADR-061 NI1 + C1 B + C3 B built)</td>
-</tr>
-<tr>
-<td><a href="../features/chat-channels.html">features/chat-channels.md</a></td>
-<td>Chat channels on the Go gateway: Telegram, Slack and Discord reach the same assistant, Ask only, one-time link codes, signed webhooks (2026-12-07, PRV-23m H3)</td>
-</tr>
-<tr>
-<td><a href="../features/chat-schedules-feedback.html">features/chat-schedules-feedback.md</a></td>
-<td>Scheduled prompts (Ask, Plan, Auto; repeat rules and cron; sealed inbox) and shared ratings on the Go gateway: setup, routes, security (2026-12-07, ADR-059 SF1+SF2 built)</td>
-</tr>
-<tr>
-<td><a href="../features/chat-schedules-feedback-design.html">features/chat-schedules-feedback-design.md</a></td>
-<td>Scheduled prompts and opt-in shared ratings for the chat app (2026-12-07, ADR-059 accepted): sealed gateway schedules, Ask-only unattended runs</td>
-</tr>
-<tr>
-<td><a href="../features/chat-bypass-subagents-design.html">features/chat-bypass-subagents-design.md</a></td>
-<td>Time-boxed approval window and run trees for agent runs (2026-12-07, ADR-060 accepted)</td>
-</tr>
-<tr>
-<td><a href="../features/chat-nexus-inspector-design.html">features/chat-nexus-inspector-design.md</a></td>
-<td>NEXUS receipts, token savings, add to the answer and chat memory (2026-12-07, ADR-061 accepted)</td>
-</tr>
-<tr>
-<td><a href="../features/chat-media-jobs-design.html">features/chat-media-jobs-design.md</a></td>
-<td>Media generation jobs on NEXUS nodes with gateway safeguards (2026-12-07, ADR-062 accepted)</td>
-</tr>
-<tr>
-<td><a href="../features/offline-security-lab.html">features/offline-security-lab.md</a></td>
-<td>Offline security lab (ADR-063, EXPERIMENTAL, built): sandbox-only pentests of your OWN code in a no-network lab runner; <code>POST /v1/labs</code> allow-list intake, egress canaries, signed attestation, native <code>p2plab</code> engine + <code>gosec</code>, ARTEX arm's-length</td>
-</tr>
-<tr>
-<td><a href="../features/offline-security-lab-design.html">features/offline-security-lab-design.md</a></td>
-<td>Offline security lab (2026-12-08, ADR-063 accepted): sandbox-only pentests of your own code and apps with no network at all; isolation, canaries, attestation, ARTEX boundary, decisions L1-L7</td>
-</tr>
-<tr>
-<td><a href="../features/chat-connectors.html">features/chat-connectors.md</a></td>
-<td>Remote connectors CN1 (2026-12-07): OAuth 2.1 sign-in to operator-listed MCP servers, sealed token store, refresh, revoke, <code>/v1/connectors</code> routes</td>
-</tr>
-<tr>
 <td><a href="../features/release-process.html">features/release-process.md</a></td>
 <td>Manual test gates and the signed release procedure (while GitHub Actions minutes are used up)</td>
 </tr>
@@ -237,10 +177,6 @@
 <tr>
 <td><a href="../commands/third-party-notices.html">commands/third-party-notices.md</a></td>
 <td><code>scripts/third_party_notices.py</code>: licence gate and <code>THIRD-PARTY-NOTICES.txt</code> for a Tauri app</td>
-</tr>
-<tr>
-<td><a href="../files/project-checks.html">files/project-checks.md</a></td>
-<td><code>.p2p/checks.json</code>: a project's check commands, read by approval windows (2026-12-07, ADR-060)</td>
 </tr>
 <tr>
 <td><a href="../files/licence-review.html">files/licence-review.md</a></td>
@@ -279,6 +215,10 @@
 <td>Web tools on native nodes (ADR-057 NB7): brokered <code>p2pweb</code> inside <code>p2p-nativebox</code> with a host-side egress proxy, Off, or an INSECURE unsandboxed opt-in (added 2026-12-07)</td>
 </tr>
 <tr>
+<td><a href="../features/gateway-tool-executor-design.html">features/gateway-tool-executor-design.md</a></td>
+<td>Design (2026-12-15, PRC-H-12): a later gateway-side tool executor that would run a separately sandboxed copy of a job (fixed argv from a pinned manifest, no network, non-root, read-only root) with its own <code>GATEWAY_EXEC_GATEWAY</code> gate — R-023 stays 📄, nothing built</td>
+</tr>
+<tr>
 <td><a href="../files/toolchain-packs-manifest.html">files/toolchain-packs-manifest.md</a></td>
 <td>The embedded toolchain pack pins (<code>internal/packs/manifest.json</code>): every entry, why, and how to change it (added 2026-12-07)</td>
 </tr>
@@ -297,6 +237,18 @@
 <tr>
 <td><a href="../commands/p2plab.html">commands/p2plab.md</a></td>
 <td><code>p2plab</code>: the native offline-security-lab engine (ADR-063) — runs as a lab job's single step with no network, scans your own code, writes a SARIF + Markdown report</td>
+</tr>
+<tr>
+<td><a href="../commands/p2plab-artex.html">commands/p2plab-artex.md</a></td>
+<td><code>p2plab-artex</code>: the ARTEX offline-security-lab engine driver (ADR-063) — brings up ARTEX + PostgreSQL + the broker bridge on loopback inside the no-network lab and drives one task</td>
+</tr>
+<tr>
+<td><a href="../commands/offline-lab-artex-e2e.html">commands/offline-lab-artex-e2e.md</a></td>
+<td><code>scripts/offline_lab_artex_e2e.py</code>: full gateway→node→lab-runner container e2e of the ARTEX engine (uploads a target, runs a lab, checks canaries + signed report)</td>
+</tr>
+<tr>
+<td><a href="../files/offline-lab-target.html">files/offline-lab-target.md</a></td>
+<td><code>scripts/testdata/offline-lab-target/app.py</code>: the intentionally vulnerable fixture the ARTEX e2e reviews inside the sealed lab</td>
 </tr>
 <tr>
 <td><a href="../commands/native-sandbox-e2e.html">commands/native-sandbox-e2e.md</a></td>
@@ -387,10 +339,6 @@
 <td><code>scripts/setup_bundle.py update</code> and <code>check</code>: keep the embedded file list current</td>
 </tr>
 <tr>
-<td><a href="../features/hardware-gating.html">features/hardware-gating.md</a></td>
-<td>The desktop Setup page greys out Docker/Podman and options this computer lacks the minimum hardware for, and says which requirement fails and why (added 2026-12-06)</td>
-</tr>
-<tr>
 <td><a href="../features/desktop-app.html">features/desktop-app.md</a></td>
 <td>The desktop app's Node view (phase 1): one window to set up, start and watch the volunteer Docker setup; Gateway, Node and Connectivity pages (NAT check, relays, punch state)</td>
 </tr>
@@ -399,16 +347,8 @@
 <td>npm scripts of the desktop app</td>
 </tr>
 <tr>
-<td><a href="../configuration/model-licenses.html">configuration/model-licenses.md</a></td>
-<td><code>deploy/model-licenses.json</code> and the GATEWAY_MODEL_LICENCES_* / LICENCE_SHARED_NETWORK / LICENCE_RECEIPTS settings (ADR-056)</td>
-</tr>
-<tr>
 <td><a href="../configuration/desktop-app.html">configuration/desktop-app.md</a></td>
 <td>The desktop app's Tauri settings and capability, key by key</td>
-</tr>
-<tr>
-<td><a href="../features/desktop-boards-page.html">features/desktop-boards-page.md</a></td>
-<td>Desktop Gateway view: read-only task boards panel (NR-11 boards, foreman claims)</td>
 </tr>
 <tr>
 <td><a href="../features/desktop-app-core.html">features/desktop-app-core.md</a></td>
@@ -473,6 +413,18 @@
 <tr>
 <td><a href="../features/artifacts-and-exports.html">features/artifacts-and-exports.md</a></td>
 <td>Go gateway: artifact registry, job outputs, ZIP exports with a checksum manifest, export expiry</td>
+</tr>
+<tr>
+<td><a href="../features/job-artifacts.html">features/job-artifacts.md</a></td>
+<td>Slice D: any job registers all its outputs as artifacts (SHA-256, caps, ACL) and embeds them in the job record</td>
+</tr>
+<tr>
+<td><a href="../features/backup-encryption.html">features/backup-encryption.md</a></td>
+<td><code>p2p-backupcrypt</code>: opt-in AES-256-GCM sealing of <code>backup.py</code> backups</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/runbooks/backup-restore.md" rel="noopener noreferrer" class="src-link">runbooks/backup-restore.md</a></td>
+<td>Backup, encrypt, restore and verify runbook, scripted test</td>
 </tr>
 <tr>
 <td><a href="../features/projects-and-workspaces.html">features/projects-and-workspaces.md</a></td>
@@ -723,6 +675,10 @@
 <td>Proposal (nothing built): which public MCP servers to adopt, rebuild or avoid, an adapter for third-party servers, and ranked ways to make small Ollama models call tools reliably</td>
 </tr>
 <tr>
+<td><a href="../features/docker-gpu-backend.html">features/docker-gpu-backend.md</a></td>
+<td>Opt-in <code>docker-p2p --backend gpu</code>: Compose GPU reservation for Ollama with bounded jobs and a display warning</td>
+</tr>
+<tr>
 <td><a href="../features/gpu-speedups.html">features/gpu-speedups.md</a></td>
 <td>GPU speed-ups: settings bench on the RX 7900 XT (flash attention, q8_0 KV, tasks at once), a quick eval round on the GPU (5.4x faster than CPU), a labeled MoE test and draft hardware profiles including unified-memory (Strix Halo class)</td>
 </tr>
@@ -765,6 +721,42 @@
 <tr>
 <td><a href="../features/tool-shares.html">features/tool-shares.md</a></td>
 <td>Go gateway: N6 tool shares, a member lends picked local tools to a project's agent runs (<code>peer</code> tools, <code>GATEWAY_TOOL_SHARES</code>)</td>
+</tr>
+<tr>
+<td><a href="../features/embodied-commons.html">features/embodied-commons.md</a></td>
+<td>Go gateway: embodied skill and atlas commons (EMB-40..42): signed NEXUS packs, replay votes, app-update warnings (<code>GATEWAY_EMBODIED_COMMONS</code>)</td>
+</tr>
+<tr>
+<td><a href="../commands/p2phands.html">commands/p2phands.md</a></td>
+<td><code>p2phands</code>: remote-hands keys, provider (dry or exec executor) and requester from a terminal (EMB-43, ENW-6)</td>
+</tr>
+<tr>
+<td><a href="../features/embodied-hands.html">features/embodied-hands.md</a></td>
+<td>Go gateway + provider helper: remote hands relay, body directory, lease heartbeats and dead-man stop (EMB-43, ENW-2, ENW-6; <code>GATEWAY_EMBODIED_HANDS</code>)</td>
+</tr>
+<tr>
+<td><a href="../features/embodied-trust.html">features/embodied-trust.md</a></td>
+<td>Remote-hands trust: receipt-backed reputation, independent signed witnesses, physical rehearsal (ENW-13, ENW-5, ENW-15)</td>
+</tr>
+<tr>
+<td><a href="../features/embodied-body.html">features/embodied-body.md</a></td>
+<td>One owner, one body: signed body cert and event signals between a person's own nodes (ENW-9)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/research/enw10-small-model-study.md" rel="noopener noreferrer" class="src-link">research/enw10-small-model-study.md</a></td>
+<td>ENW-10 measurement: small local models with and without commons skills; replay plus model-on-drift wins (88 % vs 58 % at 3B)</td>
+</tr>
+<tr>
+<td><a href="../features/embodied-remote-hands-scope.html">features/embodied-remote-hands-scope.md</a></td>
+<td>Go library <code>embodiedscope</code>: deny-by-default remote-hands scopes, owner offers, leases, no irreversible intents, master revocation list (EMB-43/47)</td>
+</tr>
+<tr>
+<td><a href="../features/receipt-log-verifier.html">features/receipt-log-verifier.md</a></td>
+<td>Go library <code>receiptlog</code>: verifies the Private master's receipt transparency log (signed tree heads, RFC 9162 proofs; EMB-46)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/EMBODIED-NETWORK-PLAN.md" rel="noopener noreferrer" class="src-link">roadmap/EMBODIED-NETWORK-PLAN.md</a></td>
+<td>Plan: embodied-capable decentralised network (EMB-40..47, ENW-1..16), safety rules, PC checks</td>
 </tr>
 <tr>
 <td><a href="../features/upload-sessions.html">features/upload-sessions.md</a></td>
@@ -914,6 +906,14 @@
 <td>All four gateways: Prometheus <code>/metrics</code> behind its own token; every metric and label</td>
 </tr>
 <tr>
+<td><a href="../features/request-and-project-caps.html">features/request-and-project-caps.md</a></td>
+<td>Go gateway: opt-in monthly request caps, per-project caps and the pre-dispatch token-estimate check</td>
+</tr>
+<tr>
+<td><a href="../features/tier-prompt-check.html">features/tier-prompt-check.md</a></td>
+<td>Go gateway tiered mode: lower-tier notes checked against the original prompt (Jidoka), <code>GATEWAY_TIER_PROMPT_CHECK</code></td>
+</tr>
+<tr>
 <td><a href="../features/gateway-shared-state.html">features/gateway-shared-state.md</a></td>
 <td>Go gateway: Redis-shared rate limits, usage caps and API keys across replicas</td>
 </tr>
@@ -930,8 +930,8 @@
 <td>Go gateway: signed execution plans for the distributed runtime, the plan key, and the shared Go/C++ test vector</td>
 </tr>
 <tr>
-<td><a href="../features/nxm-auto-plans.html">features/nxm-auto-plans.md</a></td>
-<td>Go gateway + node: signed layer-split plans built from nodes' advertised <code>.nxm</code> slices (<code>GATEWAY_NXM_PLANS</code>, NR-21)</td>
+<td><a href="../features/gateway-head-driver.html">features/gateway-head-driver.md</a></td>
+<td>Go gateway starts and supervises the C++ head driver and routes models with approved signed plans to it (opt-in)</td>
 </tr>
 <tr>
 <td><a href="../features/split-sessions.html">features/split-sessions.md</a></td>
@@ -940,6 +940,18 @@
 <tr>
 <td><a href="../features/gateway-structured-logs.html">features/gateway-structured-logs.md</a></td>
 <td>Go gateway: per-request access log, request ids (<code>X-Request-Id</code>) and JSON log format</td>
+</tr>
+<tr>
+<td><a href="../features/node-hardware-claims.html">features/node-hardware-claims.md</a></td>
+<td>How a node reports its hardware today (<code>hardware</code> in <code>/status</code>, <code>devices[]</code> in capabilities): self-reported and labelled, the gateway's clamping/approval limits, and what real TPM/GPU attestation would need (PRC-B-54 HW)</td>
+</tr>
+<tr>
+<td><a href="../files/node-hardware-claims.html">files/node-hardware-claims.md</a></td>
+<td>The <code>hardware</code> config block (<code>0</code>/empty means probe) and the exact <code>/status</code> and capabilities field names for CPU cores, RAM and each GPU</td>
+</tr>
+<tr>
+<td><a href="../features/node-job-log.html">features/node-job-log.md</a></td>
+<td>Nodes: structured JSON job-log fields in all five languages (<code>event_id</code>, <code>peer_id</code>, <code>job_id</code>, <code>stage_id</code>, <code>model_digest</code>, timings) behind <code>--log-json</code>; plain text unchanged</td>
 </tr>
 <tr>
 <td><a href="../features/request-tracing.html">features/request-tracing.md</a></td>
@@ -1045,9 +1057,21 @@
 | <a href="../commands/account-service-smoke.html">commands/account-service-smoke.md</a> | <code>scripts/account_service_smoke.py</code>: builds and drives the real account service through sign-in, tokens, replay, restart and disable |
 | <a href="../commands/web-accounts-e2e.html">commands/web-accounts-e2e.md</a> | <code>scripts/web_accounts_e2e.py</code>: the website signs in with a real account service and chats through a real gateway (21 checks) |
 | <a href="../commands/gateway-accounts-e2e.html">commands/gateway-accounts-e2e.md</a> | <code>scripts/gateway_accounts_e2e.py</code>: a real Go gateway accepts tokens from the real account service (14 checks) |
+| <a href="../commands/contributor-desktop-e2e.html">commands/contributor-desktop-e2e.md</a> | <code>scripts/contributor_desktop_e2e.py</code>: desktop contributor path (account service + gateway node port + <code>p2pnode --contributor</code>, 23 checks) |
 | <a href="../commands/tandemforge-accounts-e2e.html">commands/tandemforge-accounts-e2e.md</a> | <code>scripts/tandemforge_accounts_e2e.mjs</code>: TandemForge signs in with a real account service through its UI and reaches a real gateway with the account token (23 checks) |
 | <a href="../commands/hub-accounts-e2e.html">commands/hub-accounts-e2e.md</a> | <code>scripts/hub_accounts_e2e.py</code>: a federation hub announces its account service to a member and passes revocations on (13 checks) |
 | <a href="../commands/p2psandbox.html">commands/p2psandbox.md</a> | <code>p2psandbox</code>: the sandbox runner; every flag, variable, socket route and exit code |
+| <a href="../features/offline-security-lab.html">features/offline-security-lab.md</a> | Offline security lab (ADR-063, EXPERIMENTAL): no-network pentests of your own code; section 2.1 is the tool catalogue, profiler and explained tool selection (2026-12-12) |
+| <a href="../features/offline-security-lab-design.html">features/offline-security-lab-design.md</a> | Offline security lab design and ADR-063 decisions L1-L7 |
+| <a href="../commands/p2plab.html">commands/p2plab.md</a> | <code>p2plab</code>: the lab driver; <code>scan</code>, <code>plan</code>, <code>catalog</code> and <code>replica</code> modes, every variable, how tools are chosen and run, redaction, exit codes |
+| <a href="../commands/dialect-sdk-check.html">commands/dialect-sdk-check.md</a> | Conformance check of the gateway's Anthropic Messages and OpenAI Responses dialects with the official Python SDKs (development only) |
+| <a href="../commands/tool-reducer-bench.html">commands/tool-reducer-bench.md</a> | Capture the tool-output reducer corpus from real tool runs and count its tokens with a real tokenizer (keep-or-drop gate, development only) |
+| <a href="../commands/offline-lab-e2e.html">commands/offline-lab-e2e.md</a> | <code>scripts/offline_lab_e2e.py</code>: end-to-end check of the lab engine (report files, redaction, tool plan, <code>--offline</code> no-network run, <code>--require-tools</code>) and the fail-closed runner guard |
+| <a href="../commands/lab-replica-e2e.html">commands/lab-replica-e2e.md</a> | <code>scripts/lab_replica_e2e.py</code>: records a live local app with a real browser, then replays it with <code>p2plab replica</code> in a no-network namespace (cookie redacted, CSP kept, 404 for the rest) (B5) |
+| <a href="../files/pentest-tools-catalog.html">files/pentest-tools-catalog.md</a> | The lab tool catalogue JSON: every field, vocabulary and validation rule, all 30 entries with why and when they were added |
+| <a href="../files/lab-rea-lockfile.html">files/lab-rea-lockfile.md</a> | The REA (rea-agents 7.1.0) npm lock of the lab toolbox image: how its hashes cover the bundled packages, why optional packages are left out, advisories checked |
+| <a href="../files/lab-semgrep-rules.html">files/lab-semgrep-rules.md</a> | The lab's own Apache-2.0 semgrep rule pack (14 rules) and why Semgrep Registry rules are not bundled |
+| <a href="../files/lab-toolbox-requirements.html">files/lab-toolbox-requirements.md</a> | Pins of the lab toolbox image: semgrep/bandit hash lock, gosec/gitleaks Go tools module, advisories checked and accepted |
 | <a href="../commands/volunteer-setup.html">commands/volunteer-setup.md</a> | <code>deploy/volunteer/setup.sh</code>: one-command setup of the all-in-one volunteer stack, every option and exit code |
 | <a href="../commands/volunteer-setup-ps1.html">commands/volunteer-setup-ps1.md</a> | <code>deploy/volunteer/setup.ps1</code>: run the volunteer setup from PowerShell (finds Git Bash, passes options to <code>setup.sh</code>) |
 | <a href="../commands/isolation-probe.html">commands/isolation-probe.md</a> | <code>deploy/volunteer/isolation_probe.py</code>: proves from inside a container that its network reaches no LAN, router, host or metadata address |
@@ -1072,6 +1096,11 @@
 | <a href="../features/onboarding.html">features/onboarding.md</a> | Web app: the Getting started page for new accounts and its progress API |
 | <a href="../features/support-page.html">features/support-page.md</a> | Web app: the public &quot;Support the network&quot; page for compute contributors |
 | <a href="../features/health-endpoints.html">features/health-endpoints.md</a> | Web app: <code>/api/health</code> liveness versus <code>/api/health/inference</code> readiness |
+| <a href="../features/gateway-api-dialects.html">features/gateway-api-dialects.md</a> | Go gateway: Anthropic Messages (<code>/v1/messages</code>) and OpenAI Responses (<code>/v1/responses</code>) on the chat path, for Claude Code, Codex CLI and the vendor SDKs (EXPERIMENTAL) |
+| <a href="../features/tool-output-reducers.html">features/tool-output-reducers.md</a> | Go gateway, agent runs: opt-in reducers that shorten exec tool output for the model (go test, pytest, git status, build logs, repeats) and keep every failure line |
+| <a href="../features/usage-page.html">features/usage-page.md</a> | Desktop app + Go gateway: the Usage page (month tokens over every key, a year heatmap, top models) and the tokens-saved ledger, <code>GET /v1/admin/usage/summary</code> (B4) |
+| <a href="../features/coding-agents.html">features/coding-agents.md</a> | Desktop app: the Coding agents page that points Claude Code and Codex CLI at a P2P-AI gateway with their own settings files and an owner-only key file (B4) |
+| <a href="../features/recorded-capture-replica.html">features/recorded-capture-replica.md</a> | Offline lab: a HAR recording of the person's own web app served on loopback from memory (<code>internal/labreplica</code>, <code>p2plab replica</code>), credentials dropped, one origin only; in lab scans the built-in passive web checks and the target of approved dynamic tools (B5) |
 | <a href="../features/gateway-api-routes.html">features/gateway-api-routes.md</a> | Go gateway: live per-key model catalog and allow-lists, <code>/v1/completions</code>, embeddings, <code>/api/show</code>, <code>/api/ps</code>, admin <code>/api/pull</code> |
 | <a href="../features/gateway-admin-gui.html">features/gateway-admin-gui.md</a> | Go gateway: <code>/admin</code> operator GUI (cluster map, live jobs, node approvals, config wizard with presets) and its admin API |
 | <a href="../features/ci-security-scanning.html">features/ci-security-scanning.md</a> | CI gitleaks, trivy image and config scans, SHA-pinned Actions and scanners |
@@ -1082,8 +1111,7 @@
 | <a href="../commands/p2psplit.html">commands/p2psplit.md</a> | <code>p2psplit</code>: the split helper behind the desktop app's &quot;Split a big model across my GPUs&quot;; prepares keys and the gateway pipeline, runs both stages on this computer's GPUs |
 | <a href="../commands/split-helper-e2e.html">commands/split-helper-e2e.md</a> | <code>scripts/split_helper_e2e.py</code>: end-to-end test of the split helper, native or with the real volunteer gateway |
 | <a href="../commands/cpu-bench.html">commands/cpu-bench.md</a> | <code>scripts/cpu_bench.py</code>: times a loopback Ollama on fixed agent-sized prompts (prefill and decode separately, prefix reuse, parallel slots) |
-| <a href="../commands/license-policy.html">commands/license-policy.md</a> | <code>scripts/license_policy.py</code>: reference rules for license-aware routing (model license bits, project policy, multi-stage jobs, SPDX parser, project license detection, capacity); generates <code>brainstorm/license-matrix.md</code> |
-| <a href="../commands/capacity-model.html">commands/capacity-model.md</a> | <code>scripts/capacity_model.py</code>: offline arithmetic behind the 2026-12-03 brainstorm (KV per token, decode roofline, slots, model fit, Auto score, tier ladder, pipeline balance, voting, Erlang C, Strassen, golden-section, speculative decoding, streaming cap, KV formats, tensor trains, prefix affinity, ladder Markov chains); generates <code>brainstorm/calculations.md</code> |
+| <a href="../commands/capacity-model.html">commands/capacity-model.md</a> | <code>scripts/capacity_model.py</code>: offline arithmetic behind the 2026-12-03 brainstorm (KV per token, decode roofline, slots, model fit, Auto score, tier ladder, pipeline balance, voting, Erlang C, Strassen, golden-section, speculative decoding); generates <code>brainstorm/calculations.md</code> |
 | <a href="../commands/ollama-replay.html">commands/ollama-replay.md</a> | <code>deploy/ollama_replay.py</code> and <code>deploy/compose.replay.yml</code>: record and replay model answers between node and Ollama, so engine-only eval rounds take minutes (test only) |
 | <a href="../commands/latency-baseline.html">commands/latency-baseline.md</a> | <code>scripts/latency_baseline.py</code> and <code>docker-p2p --latency-baseline N</code>: latency stage 0 baseline; fixed requests, then count, mean, p50 and p95 of the gateway's latency histograms |
 | <a href="../commands/p2p-test-report.html">commands/p2p-test-report.md</a> | <code>--report</code> and <code>--logs</code> for the Docker tests: JSON test report (commit, host, Docker, model digest, steps), saved container logs, <code>doctor</code> Docker checks |
@@ -1103,7 +1131,6 @@
 | <a href="../commands/p2p-stage-worker.html">commands/p2p-stage-worker.md</a> | <code>p2p_stage_worker</code>: serve the tail stage of a sharded model over mTLS; every flag, exit code and log event |
 | <a href="../configuration/docker-compose.html">configuration/docker-compose.md</a> | Root <code>docker-compose.yml</code>: every service, variable and security setting |
 | <a href="../configuration/volunteer-compose.html">configuration/volunteer-compose.md</a> | <code>deploy/volunteer/compose.yml</code>, overlays and <code>.env</code>: profiles, networks, every setting and secret |
-| <a href="../configuration/gateway-routing-setup.html">configuration/gateway-routing-setup.md</a> | <code>GATEWAY_ROUTING_SETUP_FILE</code>: every key of the routing setup file (combos, picker, decider, NEXUS inject relay) |
 | <a href="../configuration/nexus-fabric.html">configuration/nexus-fabric.md</a> | <code>GATEWAY_ENGINE_ROUTING</code>, <code>GATEWAY_AUTO_CLUSTERS</code>, <code>GATEWAY_CLUSTER_*</code> and the <code>X-P2P-Engine-Policy</code> / <code>X-P2P-Route</code> headers |
 | <a href="../configuration/gateway-settings-env.html">configuration/gateway-settings-env.md</a> | <code>deploy/volunteer/gateway-settings.env</code>: gateway settings the desktop app saved for one setup, and the rules for them |
 | <a href="../configuration/gateway-tracing.html">configuration/gateway-tracing.md</a> | <code>GATEWAY_TRACING_*</code>: every request-tracing key of the Go gateway with its security impact |
@@ -1125,44 +1152,27 @@
 | <a href="../testing/two-host-tls-test-plan.html">testing/two-host-tls-test-plan.md</a> | Test plan: node and gateway on two machines over TLS (stages, steps, pass criteria) |
 | <a href="../testing/discovery-test-plan.html">testing/discovery-test-plan.md</a> | Test plan: node auto discovery and gateway re-selection on real hosts (setup, steps, pass criteria) |
 | <a href="../features/gateway-replicas.html">features/gateway-replicas.md</a> | Several Go gateway replicas with attached nodes: design, phases; phase 1 (shared node approvals and signing key) and phase 2 as the replica relay (<code>GATEWAY_REPLICA_RELAY</code>) built |
+| <a href="../features/job-failover.html">features/job-failover.md</a> | Failover of a running job to another node (<code>GATEWAY_JOB_FAILOVER</code>): bounded moves, trust and digest rules, streams end with <code>job_moved_restart_required</code> |
+| <a href="../configuration/gateway-job-failover.html">configuration/gateway-job-failover.md</a> | The three <code>GATEWAY_JOB_FAILOVER*</code> keys |
 | <a href="../features/decentralized-network-design.html">features/decentralized-network-design.md</a> | Design: opt-in decentralized discovery (signed advertisements, node-measured latency), public network access, node opt-out, and the <code>decentralized/</code> project (TypeScript gateway, React app, admin view), threat model and phases (ADR-021) |
+| <a href="../features/reach-mode.html">features/reach-mode.md</a> | Reach mode switch (2026-12-12, PRC-B-38): <code>GATEWAY_REACH_MODE</code> and node.json <code>reach_mode</code> (auto, public, off; only turns reach settings off), shown on the desktop Connectivity page; LAN told apart from direct in per-link stats (<code>net=lan</code>) |
 | <a href="../features/nat-traversal-design.html">features/nat-traversal-design.md</a> | Design (accepted 2026-11-16, ADR-026): auto-connect without port forwarding: connectivity ladder (LAN, port-forwarded, router mapping, STUN hole punching over QUIC, relay), one Go agent at the edge for every gateway and node language, rendezvous on directories and hubs, threat model, phases and the maintainer's open questions |
 | <a href="../features/multi-upstream-dev-orchestrators-plan.html">features/multi-upstream-dev-orchestrators-plan.md</a> | Plan (accepted 2026-12-01, ADR-039): Go nodes serving several gateways or Dev-Orchestrators (main first or parallel, bounded queues), the owner-only Dev-Orchestrator role with measured class slots and sandbox-OS tools slots, threat model, phases M0-M6, choices O1-O5 |
 | <a href="../features/nexus-engine-integration-design.html">features/nexus-engine-integration-design.md</a> | Design (accepted 2026-11-23, ADR-033): Nexus Engine models as a Go node backend (proxy first, native runtime after a parity gate), the P2P-AI profile inside Nexus Engine, developer API groups, gateway-run tool loops, OS-named toolkits (<code>linux:filesystem</code>), the tool share connector for coding agents, threat model, phases N0-N10 and choices N1-N8 |
 | <a href="../features/nexus-network-runtime-plan.html">features/nexus-network-runtime-plan.md</a> | Plan (accepted 2026-12-01, ADR-038): Nexus Engine preferred on nodes when found, a Nexus stage worker for split sessions with the C++ runtime as fallback, Nexus capabilities across the network, P2P-AI node and gateway inside NEXUS Desktop, advert-field catch-up, choices X1-X5 |
-| <a href="../features/dev-orchestrator.html">features/dev-orchestrator.md</a> | Dev-Orchestrator mode of the Go gateway (ADR-039 M3a, 2026-12-06): <code>GATEWAY_ROLE=dev-orchestrator</code>, start-up lock-down (no federation, master, open enrollment or client access), lower-only <code>GATEWAY_ORCH_SLOTS_*</code> caps, advert <code>role</code> and <code>open_slots</code> |
 | <a href="../features/multi-upstream-nodes.html">features/multi-upstream-nodes.md</a> | Go node serving several gateways or Dev-Orchestrators (ADR-039 M1a scheduler 2026-12-01, M1b sessions 2026-12-02): one job cap for all, main-first or parallel, bounded queues, model-load guard, per-upstream keys, pins and work folders, config keys |
 | <a href="../features/nexus-parity-gate.html">features/nexus-parity-gate.md</a> | NEXUS Engine parity gate per model (ADR-038 E3, built 2026-12-02): the check against Ollama, the reviewed pass list, how the node and gateway read it |
 | <a href="../commands/nexus-parity-gate.html">commands/nexus-parity-gate.md</a> | <code>scripts/nexus_parity_gate.py</code>: <code>run</code>, <code>check</code> and <code>add</code>, every option, exit codes |
 | <a href="../files/nexus-parity-pass-list.html">files/nexus-parity-pass-list.md</a> | <code>deploy/nexus/parity-pass-list.json</code>: format, every key, entries, how to add one and who approves |
-| <a href="../features/dual-engine-slot-split.html">features/dual-engine-slot-split.md</a> | Dual-engine memory ledger and slot split (NR-7, built 2026-12-07): one budget for Ollama + native NEXUS, node optimiser, lane <code>slots</code>, gateway per-engine caps and <code>engine_demand</code> |
-| <a href="../features/nexus-sweep-jobs.html">features/nexus-sweep-jobs.md</a> | Network sweep jobs (ADR-038 E9a, built 2026-12-07): <code>POST /v1/nexus/sweep</code> asks nodes about ranked slices of a large text until an answer is grounded in its slice |
-| <a href="../features/nexus-councils.html">features/nexus-councils.md</a> | Network councils (ADR-038 E9c, built 2026-12-07): <code>POST /v1/nexus/council</code>, 2-9 model seats, optional ballot round, NEXUS quorum rules, receipt digest |
-| <a href="../features/nexus-swarm-grants.html">features/nexus-swarm-grants.md</a> | NEXUS swarm grants (ADR-038 E10 + E9d, built 2026-12-07): gateway-signed grants for NEXUS inference swarms (<code>POST /v1/nexus/swarm</code>) and shared .nxu training groups |
-| <a href="../features/nexus-native-lane.html">features/nexus-native-lane.md</a> | Native NEXUS lane in the Go node (NR-8, built 2026-12-07): <code>nexus/</code> models served by <code>nexus-runtime</code>, parity-pinned containers only, <code>nexus-native</code> lane, <code>/v1/models</code> <code>engine</code> and <code>engines</code> |
-| <a href="../features/nexus-model-engine.html">features/nexus-model-engine.md</a> | Go node model engine (ADR-038 E1a, built 2026-12-01): prefers a NEXUS Engine proxy found by its P2P-AI profile handshake, falls back to Ollama; config keys, capabilities, entrypoint variables; Pass 8 (ADR-054): C8 limits, token ledger metric, tool-safe routing, profile contract |
-| <a href="../commands/nexus-profile-contract.html">commands/nexus-profile-contract.md</a> | <code>scripts/nexus_profile_contract.py</code> (ADR-054, 2026-12-04): <code>check</code> and <code>show</code>, the two-sided drift check between P2P-AI and nexus-engine, exit codes |
-| <a href="../files/nexus-profile-contract.html">files/nexus-profile-contract.md</a> | <code>deploy/nexus/profile-contract.json</code>: the pinned p2p-ai profile facts (features, routes, limits, copies, headers, advert OS names), how to change it |
+| <a href="../features/nexus-model-engine.html">features/nexus-model-engine.md</a> | Go node model engine (ADR-038 E1a, built 2026-12-01): prefers a NEXUS Engine proxy found by its P2P-AI profile handshake, falls back to Ollama; config keys, capabilities, entrypoint variables |
 | <a href="../features/universal-sandbox-and-flows-design.html">features/universal-sandbox-and-flows-design.md</a> | Design (accepted 2026-11-23, ADR-035): universal sandbox container on by default, one project copy per kind (universal, Linux, Windows, macOS) synced through gateway draft lines, the <code>P2P-AI.md</code> flow file and presets, new containers, threat model, phases U0-U9, choices S1-S6 |
 | <a href="../features/engine-routing-and-auto-clusters.html">features/engine-routing-and-auto-clusters.md</a> | Engine lanes (Ollama vs NEXUS proxy/native/slice), heavy/light engine routing, climb-up/down/custom routes, automatic clusters by engine pool (NR-1..NR-4, built 2026-12-05, opt-in) |
-| <a href="../features/engine-routing-shadow-and-replay.html">features/engine-routing-shadow-and-replay.md</a> | Engine routing shadow mode and offline replay with an EV-1 held-out check (NR-14, built 2026-12-07, opt-in) |
-| <a href="../features/phase-routing.html">features/phase-routing.md</a> | Phase routing: owner-declared eco power mode and draftless decoding hints reorder nodes inside a tier (P11-5, P11-7, built 2026-12-07, opt-in) |
-| <a href="../features/runtime-routing.html">features/runtime-routing.md</a> | Opt-in runtime routing: node context buckets, result copy on request, OLLAMA_NUM_PARALLEL; gateway context and prefix affinity, exact KV, tier spill, bandwidth speed score, climb-best run ladder (ADR-048-052, 2026-12-07/08) |
-| <a href="../features/gateway-extensions.html">features/gateway-extensions.md</a> | ADR-051: registry facade (R-1), opt-in lock-free routing snapshot (R-2, GATEWAY_ROUTE_SNAPSHOT) and the public extension package for private builds (RS-1) |
-| <a href="../features/tool-score-gate.html">features/tool-score-gate.md</a> | Tool-call scorecard as an admission gate: models below GATEWAY_TOOL_SCORE_MIN get no write or exec tools (tool-capability item 12, 2026-12-08) |
-| <a href="../features/fit-card-routing.html">features/fit-card-routing.md</a> | Fit-card routing: order nodes by predicted completion time from fit cards and measured rates (NR-15, built 2026-12-07, opt-in) |
-| <a href="../features/agent-guardrail.html">features/agent-guardrail.md</a> | Agent guardrail: run budgets, approval threshold, host scope and hash-chained decisions for gateway agent runs and node foreman loops (opt-in, 2026-12-08) |
-| <a href="../features/gateway-routing-setup.html">features/gateway-routing-setup.md</a> | Routing setup on the Go gateway (ADR-039 M9/M10, 2026-12-07): combos with fallback, tiers, budgets, RTK, <code>combo:auto</code> pool picker with a local decision model, NEXUS mid-prompt inject relay |
-| <a href="../features/routing-presets-endpoint.html">features/routing-presets-endpoint.md</a> | Routing presets on the gateway: check and store routing studio presets (NR-13 RS-2d, built 2026-12-07, opt-in) |
-| <a href="../features/admin-scopes.html">features/admin-scopes.md</a> | Scoped admin keys: admin_observe and admin_propose (NR-13 RS-2a, built 2026-12-07, opt-in) |
-| <a href="../features/master-scope-grants.html">features/master-scope-grants.md</a> | Master scope grants: owner opt-in to master-signed observe/propose access (NR-13 RS-2b, built 2026-12-07, opt-in) |
-| <a href="../commands/engine-replay.html">commands/engine-replay.md</a> | <code>engine-replay</code>: compare engine routing off vs auto on a trace and fleet file (NR-14) |
-| <a href="../features/foreman-run-grants.html">features/foreman-run-grants.md</a> | Foreman run grants: tools nodes run agent loops and make scoped model calls through the gateway (NR-10, built 2026-12-05/06, opt-in; Go node loop with file tools) |
-| <a href="../features/coordinator-queues.html">features/coordinator-queues.md</a> | Coordinator queues: shared PC/GPU turns across machines with leases, wake-on-turn waits and foreman grants tied to a turn (CWF-11, built 2026-12-07, opt-in) |
-| <a href="../features/sync-fabric.html">features/sync-fabric.md</a> | Sync fabric building blocks (NR-11, built 2026-12-05; inventory digests on the federation link wired): hybrid logical clocks, CRDT task boards with claims, Merkle anti-entropy digests, signed replay-checked envelopes |
-| <a href="../features/licence-routing.html">features/licence-routing.md</a> | Licence selection, detection and routing (ADR-046/047, page 12): registry, 25-licence/11-flag vocabulary (LIC-11), flow file <code>licence</code> block (built 2026-12-04), routing outcomes, CLI flags, checkbox UI, project licence auto-detect (LIC-8) and per-project licence blocks (LIC-9), node licence advisory (LIC-7) and opt-in licence pools (LIC-10), 2026-12-05 |
+| <a href="../features/sched-replay.html">features/sched-replay.md</a> | EV-1 offline replay of a trace against scheduler weights: p50/p95 latency, wait, utilisation, fairness; EV-2 search stub (PRC-G-29, 2026-12-12) |
+| <a href="../commands/sched-replay.html">commands/sched-replay.md</a> | <code>sched-replay --trace --weights [--fleet --baseline --json]</code> |
+| <a href="../features/sync-fabric.html">features/sync-fabric.md</a> | Sync fabric building blocks (NR-11, built 2026-12-05, not wired yet): hybrid logical clocks, CRDT task boards with claims, Merkle anti-entropy digests, signed replay-checked envelopes |
+| <a href="../features/licence-routing.html">features/licence-routing.md</a> | Licence selection, detection and routing (ADR-046/047, page 12): registry, 17-licence/11-flag vocabulary, flow file <code>licence</code> block (built 2026-12-04), routing outcomes, CLI flags, checkbox UI, project licence auto-detect (LIC-8) and per-project licence blocks (LIC-9, 2026-12-05) |
 | <a href="../features/network-capabilities-brainstorm.html">features/network-capabilities-brainstorm.md</a> | Brainstorm (2026-11-23): further network capabilities with and without Nexus Engine (community CI, attestations, remote dev environments, agent teams, batch API, ToolCards per stage, task contracts) |
-| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/Brainstormed.md" rel="noopener noreferrer" class="src-link">brainstorm/Brainstormed.md</a> | <strong>Deep-research brainstorm (2026-12-03, Pass 5)</strong>: index of ideas D1-D63 and EV-1 to EV-6, north star, evidence labels, experiment queue; links pages 01-11 (proposed ADR-040 to ADR-051; Pass 6 added 09-11) |
+| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/Brainstormed.md" rel="noopener noreferrer" class="src-link">brainstorm/Brainstormed.md</a> | <strong>Deep-research brainstorm (2026-12-03, Pass 5)</strong>: index of ideas D1-D30 and EV-1 to EV-4, north star, evidence labels, experiment queue; links pages 01-12 (proposed ADR-040 to ADR-047) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/01-runtime-math-and-throughput.md" rel="noopener noreferrer" class="src-link">brainstorm/01-runtime-math-and-throughput.md</a> | Brainstorm: faster tokens and parallel prompts on one loaded copy, exact KV accounting, smaller resident models, Strassen/AlphaTensor, Gaussian, Pythagorean, Fibonacci, thermodynamics, the assembly line, quantum mimicry, speculative decoding (RT-1 to RT-8) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/02-auto-benchmark-and-recommendation.md" rel="noopener noreferrer" class="src-link">brainstorm/02-auto-benchmark-and-recommendation.md</a> | Brainstorm (proposed ADR-040): Auto benchmark and configuration, universal recommendation score, knapsack packing, signed universal model descriptor |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/03-mid-prompt-and-long-horizon-agents.md" rel="noopener noreferrer" class="src-link">brainstorm/03-mid-prompt-and-long-horizon-agents.md</a> | Brainstorm: small models on projects beyond the context window, plan/act/verify loop, central plan, network steering, post-prompt test, debug and search (MP-1 to MP-6) |
@@ -1176,15 +1186,7 @@
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/11-source-attribution-scraping.md" rel="noopener noreferrer" class="src-link">brainstorm/11-source-attribution-scraping.md</a> | Brainstorm: a source record that travels with every answer (commit not branch, terms at fetch time, exact attribution text), AI scraping by default with optional local scraping, multiple independent sources, and the licence/terms rule the person who ships approves (D27, D28) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/12-license-selection-and-routing.md" rel="noopener noreferrer" class="src-link">brainstorm/12-license-selection-and-routing.md</a> | Brainstorm: the end user accepts licences as checkboxes per project and per request, the network detects what a model is licensed under without guessing, and requests are refused or escalated when a model's licence conflicts with the project's (D29, D30) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/13-barebone-sandboxed-node.md" rel="noopener noreferrer" class="src-link">brainstorm/13-barebone-sandboxed-node.md</a> | Design (2026-12-04): one sandboxed runner with the same posture as a Docker container on every OS — the Codex Windows sandbox reused through one pinned helper, a Linux helper (Landlock + seccomp + cap-drop, no network), a no-egress egress proxy for web/Playwright, and cross-distro confiner plugins behind one JSON contract |
-| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/15-source-audit-hot-path.md" rel="noopener noreferrer" class="src-link">brainstorm/15-source-audit-hot-path.md</a> | Brainstorm Pass 6 (proposed ADR-048 to ADR-050): line-level audit of the node stream, ctx, cancel and scheduler paths (A1 to A9), prefix-affinity routing, measurement plan |
-| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/16-quantum-gates-tensor-networks-and-evolution.md" rel="noopener noreferrer" class="src-link">brainstorm/16-quantum-gates-tensor-networks-and-evolution.md</a> | Brainstorm Pass 6: Hadamard/rotation quantization and rotated low-bit KV, tensor-network (MPO) compression, closed operation sets, exact session migration, mutation-only EP and evolutionary model merging (QG-1 to QG-7, EVO-1, EVO-2) |
-| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/17-restructure-registry-snapshot-and-packages.md" rel="noopener noreferrer" class="src-link">brainstorm/17-restructure-registry-snapshot-and-packages.md</a> | Brainstorm Pass 6 (proposed ADR-051): registry facade, copy-on-write routing snapshot, gateway package seams for the public/private split, node <code>jobstream</code> (R-1 to R-4) |
-| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/18-private-master-audit-and-routing-studio.md" rel="noopener noreferrer" class="src-link">brainstorm/18-private-master-audit-and-routing-studio.md</a> | Brainstorm Pass 7 (proposed ADR-052, ADR-053): P2P-AI-Private's code audited from its local mirror; fixes P7-S1 to P7-S3 and P7-F2; evict-or-refuse rule; the routing studio; the yo-yo ladder measured, per-class best start as the new default; RS-2 admin scopes |
-| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/19-serving-phases-energy-and-queues.md" rel="noopener noreferrer" class="src-link">brainstorm/19-serving-phases-energy-and-queues.md</a> | Brainstorm Pass 9 (ADR-055 built; D43–D52 proposed): the node streams at the model's rate (A1) and cancel reaches prefill (A9), measured; prefix cache before speculation (Amdahl); KV-shipping break-even and Mamba state migration; short-job lanes; sketches for prefix affinity; joules per token; Hedge engine choice |
-| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/21-public-gateway-identity-limits-and-master-hosting.md" rel="noopener noreferrer" class="src-link">brainstorm/21-public-gateway-identity-limits-and-master-hosting.md</a> | NR-16..NR-19 plan: signed-in operator identity on public adverts, per-person and per-address caps with an on/off switch, the public master behind a Cloudflare Tunnel with a Worker failsafe |
-| <a href="../features/operator-identity-and-limits.html">features/operator-identity-and-limits.md</a> | Built NR-16..NR-18: account scope <code>operate</code>, <code>DIRECTORY_OPERATOR</code>, per-person gateway / Dev-Orchestrator caps, <code>DIRECTORY_RATE_LIMITS</code> switch, <code>GATEWAY_DISCOVERY_OPERATOR</code> |
-| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/20-license-aware-routing.md" rel="noopener noreferrer" class="src-link">brainstorm/20-license-aware-routing.md</a> | Brainstorm Pass 10 (ADR-056 proposed; reference rules built): a project's license and a checkbox multi-select of model-license groups decide which models may see its work; four layers of conflict; restriction bits and one AND; narrow-only policy; license receipts; client-side detection; queueing cost |
-| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/license-matrix.md" rel="noopener noreferrer" class="src-link">brainstorm/license-matrix.md</a> | Generated golden tables for license-aware routing (do not edit by hand) |
+| <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/15-auto-recommendation-implementation.md" rel="noopener noreferrer" class="src-link">brainstorm/15-auto-recommendation-implementation.md</a> | <strong>Implementation (2026-12-05, gateway Go)</strong>: optional UMD catalog block + pure recommendation engine + <code>GET /v1/admin/recommend</code> admin route and its tests; follow-ups (CLI command, measured bench priors, desktop wiring) listed on the page |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/calculations.md" rel="noopener noreferrer" class="src-link">brainstorm/calculations.md</a> | Generated numbers for the brainstorm (do not edit by hand) |
 | <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/brainstorm/research-sources.md" rel="noopener noreferrer" class="src-link">brainstorm/research-sources.md</a> | Every external source the brainstorm read, its licence and what it changed |
 | <a href="../features/master-gateway-design.html">features/master-gateway-design.md</a> | Design (accepted 2026-11-21, ADR-032): private master gateway on a Cloudflare domain that gateways and P2P-AI-Stuns register with, signed STUN lists, opt-out for gateways and nodes, the setup STUN list with the &quot;Use TandemForge template&quot; preset (phase 1 built), the master on/off switch on gateways and <code>serve_master</code> on nodes (phase 2 built), phases and the answers M1-M7 |
@@ -1196,16 +1198,12 @@
 | <a href="../features/gateway-universal-accounts.html">features/gateway-universal-accounts.md</a> | Universal accounts phase A2a (2026-11-17): the Go gateway accepts account tokens (<code>GATEWAY_ACCOUNTS_*</code>), scopes per route, a per-account user key |
 | <a href="../features/reach-portmap.html">features/reach-portmap.md</a> | Router port mapping with PCP and NAT-PMP (ADR-026 phase 4): opt-in <code>p2preach serve --portmap</code>, only the agent's own ports, short leases deleted on stop, threat model R9; phase 4b TLS-over-TCP direct path (<code>--punch-tcp</code>) for networks that block UDP |
 | <a href="../features/reach-rendezvous.html">features/reach-rendezvous.md</a> | The HTTPS reach rendezvous (ADR-026 phase 3b): hole-punch signaling as a fallback beside the relays, or alone; protocol <code>/v1/reach/*</code>, shared vectors, threat model, <code>p2preach rendezvous</code>, the Go gateway and hub, the directory |
-| <a href="../features/native-reach.html">features/native-reach.md</a> | Native reach (ADR-026 phase 6): the connectivity agent inside the Go node (node.json <code>reach</code>, discovery probes and auto-join through advert relays) and the Go gateway (<code>GATEWAY_REACH_SERVE</code>), so gateways behind NAT work without <code>p2preach</code> or Docker; the desktop Built-in engine joins them |
-| <a href="../features/turn-relay.html">features/turn-relay.md</a> | Operator-run TURN (ADR-026 phase 7, 2026-12-07): TURN allocations as signed direct-path candidates for UDP-blocked networks; gateways lend short-lived credentials to nodes, nodes may use their own TURN; secret file only, allow-lists, off by default |
-| <a href="../features/bounded-security-state.html">features/bounded-security-state.md</a> | Bounded security state (ADR-053 step 4, 2026-12-07): gateway rate limits, lockouts, rendezvous budgets and account limits evict least recently used entries instead of clearing when full; an IPv6 /64 counts as one source |
-| <a href="../features/volunteer-relay.html">features/volunteer-relay.md</a> | Volunteer relays (ADR-026, 2026-12-07): <code>p2preach relay --self-signed</code>, pinned relay URLs <code>https://host:port/pin/&lt;sha256&gt;</code>, <code>setup.sh --offer-relay</code>, <code>GATEWAY_REACH_RELAY_OFFER</code> and the desktop &quot;Relay you offer&quot; panel, so anyone with a public port can carry gateways behind NAT |
-| <a href="../features/lan-discovery.html">features/lan-discovery.md</a> | LAN discovery (ADR-026 option B, 2026-12-07): Go gateways answer multicast DNS (<code>GATEWAY_DISCOVERY_LAN</code>) and serve their signed advert on the node port; Go nodes with <code>discovery_lan</code> find, verify (signature and certificate pin) and join them directly on the LAN |
 | <a href="../features/decentralized-protocol.html">features/decentralized-protocol.md</a> | Phase 1a library: signed gateway advertisement, signed latency probe, canonical JSON, endpoint rules, test vectors (<code>decentralized/protocol</code>) |
 | <a href="../features/decentralized-directory.html">features/decentralized-directory.md</a> | Phase 1b: the discovery directory service (publish and list signed advertisements, replay rule, caps, rate limit, settings) |
 | <a href="../features/discovery-advertise.html">features/discovery-advertise.md</a> | Phase 1c: the Go gateway publishes a signed advertisement to discovery directories and answers a signed latency probe (off by default); settings, routes, security |
 | <a href="../features/discovery-client-access.html">features/discovery-client-access.md</a> | ADR-028 C1: a gateway lists itself for users with a signed <code>client_access</code> block in its advert (off by default); block rules, settings, security |
 | <a href="../features/node-output-checks.html">features/node-output-checks.md</a> | Rank 9b: known-answer canaries and duplicate checks of public nodes' output, strikes into reputation. |
+| <a href="../features/contributor-accounts.html">features/contributor-accounts.md</a> | PRC-B-31..33: contributor accounts with MFA bound to node keys (<code>GATEWAY_CONTRIBUTOR_ACCOUNTS</code>, off by default), combined score, credits ledger shared by replicas in Redis. |
 | <a href="../features/contributor-credits.html">features/contributor-credits.md</a> | Rank 9c: contributor credits with no money (ledger, holding period, voided by strikes, spent past the cap) and the contributor terms version in approvals. |
 | <a href="../features/node-reputation.html">features/node-reputation.md</a> | Rank 9a: reputation of public nodes, slow start and quarantine of a bad record (<code>GATEWAY_REPUTATION</code>, off by default). |
 | <a href="../features/open-enrollment.html">features/open-enrollment.md</a> | Phase 3a: nodes may attach without the enrollment token, at public trust only and capped (off by default). |
@@ -1245,9 +1243,13 @@
 | <a href="history-test-rules.html">../HistoryTest/README.md</a> | The test history archive: every test run of the project with its evidence, the rules for adding runs and how to verify them (<code>CLAUDE.md</code> Section 9). A development record, not a product feature |
 | <a href="../commands/compose-smoke.html">commands/compose-smoke.md</a> | <code>scripts/compose-smoke.py</code>: end-to-end smoke test of the root compose stack (CI job <code>compose-smoke</code>) |
 | <a href="../commands/proto-lint.html">commands/proto-lint.md</a> | <code>npm run lint</code> / <code>npm run breaking</code> in <code>protocol/control</code>: compile, lint and breaking-change check of <code>control.proto</code> with the pinned buf CLI |
+| <a href="../commands/p2p-dev.html">commands/p2p-dev.md</a> | <code>p2p.py dev up\|down\|status</code>: Windows+Linux dev stack with one shared project store (NX-5) |
 | <a href="../commands/p2p-docker-smoke.html">commands/p2p-docker-smoke.md</a> | Real Ollama + Go gateway + node (any of five languages, <code>--node-lang</code>) Docker integration test |
 | <a href="../commands/node-entrypoint.html">commands/node-entrypoint.md</a> | <code>deploy/node-native-entrypoint.sh</code>: the node images' entrypoint and every <code>P2P_NODE_*</code> variable |
 | <a href="../commands/probe-platform.html">commands/probe-platform.md</a> | <code>deploy/probe-platform.sh</code>: writes the node image's capability record v1 (OS, architecture, toolchains) |
+| <a href="../commands/audit-traceability.html">commands/audit-traceability.md</a> | <code>scripts/audit_traceability.py</code>: check every path, symbol, test and HistoryTest run cited in the requirements matrix; report in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/audits/traceability-audit-2026-12-12.md" rel="noopener noreferrer" class="src-link">audits/traceability-audit-2026-12-12.md</a> |
+| <a href="../commands/check-required-tests.html">commands/check-required-tests.md</a> | <code>scripts/check_required_tests.py</code>: fail a run when a required test was skipped, not found or failed (skip gate) |
+| <a href="../commands/test-status-schema.html">commands/test-status-schema.md</a> | <code>scripts/test_status_schema.py</code>: static check that all five nodes and the gateway name the same health/status fields |
 | <a href="../commands/check-dockerfile-pins.html">commands/check-dockerfile-pins.md</a> | <code>scripts/check-dockerfile-pins.py</code>: fail on unpinned images and packages in any Dockerfile; move the OS package snapshot date |
 | <a href="next-todo.html">../NEXT_TODO.md</a> | Canonical master engineering TODO, ordered test ladder, Docker profiles, release gates and evidence tracking |
 | <a href="../files/gateway-conformance-cases.html">files/gateway-conformance-cases.md</a> | <code>P2P-AI-Gateways/conformance/cases.json</code>: fixture format, every key, how to add or remove a case |
@@ -1256,7 +1258,6 @@
 | <a href="../files/flow-file.html">files/flow-file.md</a> | The <code>P2P-AI.md</code> flow file in its four forms (Markdown + YAML or TOML header, <code>.p2p-ai/flow.yaml</code>, <code>.p2p-ai/flow.json</code>): every key, limits, refusals, who approves changes |
 | <a href="../files/context-pool-files.html">files/context-pool-files.md</a> | <code>GATEWAY_WORKSPACE_DIR/context-pool/</code>: what the context pool writes, every field, load checks, who may change it |
 | <a href="../files/mcp-toolkits.html">files/mcp-toolkits.md</a> | <code>deploy/toolkits/*.json</code>: the MCP toolkit registry, every key, access classes, how to add or change a toolkit |
-| <a href="../files/connectors.html">files/connectors.md</a> | Connector allow-list (<code>GATEWAY_CONNECTORS_FILE</code>): format, every key, how to change it safely |
 | <a href="../files/autopilot-evals.html">files/autopilot-evals.md</a> | <code>deploy/autopilot_evals.py</code>: the Autopilot eval suite (10 small projects with failing tests), how a run is scored, how to add a task |
 | <a href="../files/autopilot-approve-guard.html">files/autopilot-approve-guard.md</a> | The Auto-approve guard: protected paths and credential patterns Autopilot never approves on its own, why each is listed, how to change the list |
 | <a href="../files/model-catalog.html">files/model-catalog.md</a> | <code>GATEWAY_MODEL_CATALOG_FILE</code>: model allow-list format, every key, how to change it safely |
@@ -1289,7 +1290,7 @@
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

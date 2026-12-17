@@ -1,0 +1,25 @@
+---
+title: SyncFabric Lease Renewal & Orphan Sweep
+description: Reclaims stale worker leases automatically when heartbeats expire.
+group: Isolation & Scheduling
+order: 130
+scene: p2p-syncfabric-lease-ttl
+status: verified
+status_note: Deterministic 3D simulation of SyncFabric Lease Renewal & Orphan Sweep.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# SyncFabric Lease Renewal & Orphan Sweep
+
+```lab p2p-syncfabric-lease-ttl
+```
+
+:::plain In plain English
+Reclaims stale worker leases automatically when heartbeats expire.
+:::
+
+:::math Core equations & invariants
+```text
+reclaim iff now - last_hb > ttl_ms
+```
+:::

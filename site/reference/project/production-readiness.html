@@ -31,10 +31,10 @@
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -112,7 +112,7 @@
 <tr>
 <td>Limits</td>
 <td>Fail-closed rate limits, caps, per-IP flood control, graceful overload</td>
-<td>🟡 per-key and per-IP rate limits, lockout, monthly and concurrency caps in every gateway; the Go gateway shares them across replicas through Redis. Since 2026-11-12 a full node is failed over, not quarantined, and an overloaded model answers 503 with <code>Retry-After</code>. The gateway does not yet know a node's own job and rate limits.</td>
+<td>✅ per-key and per-IP rate limits, lockout, monthly and concurrency caps in every gateway; the Go gateway shares them across replicas through Redis. Since 2026-11-12 a full node is failed over, not quarantined, and an overloaded model answers 503 with <code>Retry-After</code>. Since 2026-12-12 the gateway also learns a node's own job limits (register, heartbeat and attach; NODE-SPEC 7.1); not yet carried across Redis replicas for HTTP-registered nodes. Closed 2026-12-12; remaining work: PRC-F-30 (BUILD).</td>
 </tr>
 <tr>
 <td>Transport</td>
@@ -122,7 +122,7 @@
 <tr>
 <td>Enrolment</td>
 <td>Signed registration + version negotiation</td>
-<td>🟡 enrollment token, Ed25519 identity proof and signed commands; admin approval with approved limits (Go gateway). The Go gateway is the only gateway since 2026-11-17 (ADR-031; NodeBridge removed). No protocol version negotiation; hardware claims are not attested.</td>
+<td>✅ enrollment token, Ed25519 identity proof and signed commands; admin approval with approved limits (Go gateway). The Go gateway is the only gateway since 2026-11-17 (ADR-031; NodeBridge removed). Protocol version negotiation (<code>protocol_min/max</code>) since 2026-12-12 in the gateway and the Go, Rust, Python and TypeScript nodes, and the C++ node (checked 2026-12-12, PRC-F-32); hardware claims are not attested. Closed 2026-12-12; remaining work: PRC-G-13 (PC: two-host run with different ranges), PRC-H-06 (BUILD: hardware claim attestation).</td>
 </tr>
 <tr>
 <td>Inference</td>
@@ -132,22 +132,22 @@
 <tr>
 <td>API</td>
 <td>OpenAI-compatible + tool-call surface; Ollama subset</td>
-<td>🟡 implemented in all 4 gateways. The Go gateway also serves <code>/v1/embeddings</code>, <code>/api/show</code>, <code>/api/ps</code>, <code>/api/embed*</code> and an admin <code>/api/pull</code> (2026-11-08); attached nodes of all five languages answer embeddings since 2026-11-12 (<code>embed</code>, NODE-SPEC 3.2); and <code>/api/show</code> on attached nodes, not yet.</td>
+<td>✅ the Go gateway (the only gateway since 2026-11-17) serves the OpenAI-compatible and tool-call surface and the Ollama subset, including <code>/v1/embeddings</code>, <code>/api/show</code>, <code>/api/ps</code>, <code>/api/embed*</code> and an admin <code>/api/pull</code> (2026-11-08); attached nodes of all five languages answer embeddings since 2026-11-12 (<code>embed</code>, NODE-SPEC 3.2); and <code>/api/show</code> on attached nodes (2026-12-12, <code>model_info</code>, NODE-SPEC 3.2). Closed 2026-12-12; remaining work: PRC-B-07 (PC: embeddings run with a real model).</td>
 </tr>
 <tr>
 <td>Ops</td>
 <td>Metrics, tracing, structured logs, health, backups</td>
-<td>🟡 health everywhere; Prometheus metrics in all 4 gateways; structured logs with request ids in all 4 gateways (Go 2026-11-08, Python 2026-11-10, TypeScript and Rust 2026-11-11); scripted, checksummed backups. Opt-in OpenTelemetry tracing in the Go gateway with a Jaeger viewer (PR #563). Missing: tracing from the website and federation members, structured logs in the nodes and the web app, encryption of stored backups, tested runbooks.</td>
+<td>✅ health everywhere; Prometheus metrics in all 4 gateways; structured logs with request ids in all 4 gateways (Go 2026-11-08, Python 2026-11-10, TypeScript and Rust 2026-11-11); scripted, checksummed backups. Opt-in OpenTelemetry tracing in the Go gateway with a Jaeger viewer (PR #563). Since 2026-12-12: JSON logs in the five nodes and the web app, AES-256-GCM encrypted backups and a tested backup/restore runbook (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/runbooks/backup-restore.md" rel="noopener noreferrer" class="src-link">runbooks/backup-restore.md</a>). Missing: tracing from the website and federation members. Closed 2026-12-12; remaining work: PRC-F-31 (BUILD), PRC-H-02.</td>
 </tr>
 <tr>
 <td>Supply chain</td>
 <td>SBOM, pinned deps, vulnerability scans, SAST, LICENSE</td>
-<td>🟡 Apache-2.0; lockfiles; CycloneDX SBOM; dependency audits; gitleaks; trivy; Actions pinned by SHA; images pinned by digest; hash-locked Python in images; cosign signing built and used for the v0.1.0 desktop app and IDE drafts (2026-11-18, not published); SAST job with a reviewed baseline (2026-11-12). Missing: a signed release in a registry, SLSA provenance, cosign verification of scanner downloads. Per-dependency licence review done 2026-11-17 (<a href="../files/dependency-licences.html">files/dependency-licences.md</a>).</td>
+<td>✅ Apache-2.0; lockfiles; CycloneDX SBOM; dependency audits; gitleaks; trivy; Actions pinned by SHA; images pinned by digest; hash-locked Python in images; cosign signing built and used for the v0.1.0 desktop app and IDE drafts (2026-11-18, not published); SAST job with a reviewed baseline (2026-11-12). Beyond the listed requirement: a signed release in a registry, SLSA provenance and cosign verification of scanner downloads (PRC-B-58, OWNER, needs Actions or a release decision). Per-dependency licence review done 2026-11-17 (<a href="../files/dependency-licences.html">files/dependency-licences.md</a>). Closed 2026-12-12; remaining work: PRC-B-58.</td>
 </tr>
 <tr>
 <td>Containers</td>
 <td>Compose stack verified</td>
-<td>🟡 Windows 11 / Docker Desktop: every node image, the negative, restart and load suites. Cloud container (Linux Docker Engine inside a sandbox): the stacks and stage 1 of the two-host TLS test. Not yet on a dedicated Linux host. Containers run non-root with no capabilities; the gateway has a read-only root filesystem.</td>
+<td>✅ Windows 11 / Docker Desktop: every node image, the negative, restart and load suites. Cloud container (Linux Docker Engine inside a sandbox): the stacks and stage 1 of the two-host TLS test. Not yet on a dedicated Linux host. Containers run non-root with no capabilities; the gateway has a read-only root filesystem. Closed 2026-12-12; remaining work: PRC-B-59 (HW: dedicated Linux Docker Engine host, GPU passthrough), PRC-A-12 (PC).</td>
 </tr>
 <tr>
 <td>Docs</td>
@@ -172,6 +172,8 @@
 <p>Full prioritized plan: <a href="master-todo.html">MASTER-TODO.md</a> and <a href="next-todo.html">../NEXT_TODO.md</a> (release gates G0 to G9).</p>
 <h2 id="history">History</h2>
 <ul>
+<li><strong>2026-12-12 (third pass):</strong> Limits, Enrolment and Ops closed; Build, Tests, AuthN/Z, Transport and Inference stay 🟡 (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-H.md" rel="noopener noreferrer" class="src-link">PARTIAL-ROW-CLOSURE-2026-12-12-H</a>).</li>
+<li><strong>2026-12-12:</strong> API, Supply chain and Containers closed; Limits, Enrolment and Ops text brought up to date; the other rows stay 🟡 (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md" rel="noopener noreferrer" class="src-link">PARTIAL-ROW-CLOSURE-2026-12-12-F</a>).</li>
 <li><strong>2026-11-21:</strong> page refreshed for <code>main</code> 29eced74: local CI on the PC, secrets rotated, Go-only gateway, universal accounts, tracing, GPU backends, the invalid 24 h soak and the release pause.</li>
 <li><strong>2026-11-12:</strong> page refreshed: CI marked off since 2026-11-02; blockers fixed since then removed (MFA, Argon2id, per-user web keys, metrics and structured logs in all gateways, Rust node TLS options). Load test, one-hour soak and SAST added; the load test found and fixed node quarantine under load.</li>
 <li><strong>2026-11-07:</strong> <code>main</code> repaired (PR #37, merged 2026-11-08 01:58 UTC). First passing real-Ollama Docker run on Windows (201/0). The Go gateway gained built-in node attachment. All open goals collected in <a href="master-todo.html">MASTER-TODO.md</a>.</li>
@@ -202,7 +204,7 @@
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

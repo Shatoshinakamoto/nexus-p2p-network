@@ -1,0 +1,25 @@
+---
+title: Peer Certificate Revocation Sync
+description: Broadcasts signed CRL entries so compromised devices lose access immediately.
+group: Federation & Universal Accounts
+order: 151
+scene: p2p-revocation-crl-sync
+status: verified
+status_note: Deterministic 3D simulation of Peer Certificate Revocation Sync.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Peer Certificate Revocation Sync
+
+```lab p2p-revocation-crl-sync
+```
+
+:::plain In plain English
+Broadcasts signed CRL entries so compromised devices lose access immediately.
+:::
+
+:::math Core equations & invariants
+```text
+blocked iff peer_id in crl_set
+```
+:::

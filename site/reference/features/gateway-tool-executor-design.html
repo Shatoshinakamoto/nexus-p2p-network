@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A separately sandboxed gateway tool executor: design · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="A separately sandboxed gateway tool executor: design">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">226</span></summary><ul><li><a href="../../reference/features/index.html">Features: overview</a></li><li><a href="../../reference/features/gateway-tool-executor-design.html" aria-current="page">A separately sandboxed gateway tool executor: design</a></li><li><a href="../../reference/features/account-service.html">Account service</a></li><li><a href="../../reference/features/decentralized-accounts.html">Accounts on the decentralized gateway (DGWACCOUNTS)</a></li><li><a href="../../reference/features/agent-guardrail.html">Agent guardrail for agent runs and foreman loops (opt-in)</a></li><li><a href="../../reference/features/agent-runs.html">Agent runs (Go gateway)</a></li><li><a href="../../reference/features/volunteer-all-in-one.html">All-in-one volunteer stack (deploy/volunteer/)</a></li><li><a href="../../reference/features/approval-window-run-trees.html">Approval window, run trees and helper agents (ADR-060)</a></li><li><a href="../../reference/features/artifacts-and-exports.html">Artifacts and ZIP exports (Go gateway)</a></li><li><a href="../../reference/features/bounded-security-state.html">Bounded security state</a></li><li><a href="../../reference/features/branding.html">Branding: one logo, one badge per app</a></li><li><a href="../../reference/features/native-sandbox.html">Built-in native sandbox (p2p-nativebox, no Docker, no VM)</a></li><li><a href="../../reference/features/bundled-setup.html">Bundled setup: the desktop app carries its own setup files</a></li><li><a href="../../reference/features/chat-answer-options.html">Chat answer options</a></li><li><a href="../../reference/features/chat-channels.html">Chat channels: Telegram, Slack and Discord (PRV-23m H3)</a></li><li><a href="../../reference/features/ci-security-scanning.html">CI security scanning and pinned build inputs</a></li><li><a href="../../reference/features/cluster-architecture.html">Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a></li><li><a href="../../reference/features/codex-linux-sandbox.html">Codex Linux sandbox backend (codex-linux, ADR-039 M11)</a></li><li><a href="../../reference/features/codex-windows-sandbox.html">Codex Windows sandbox backend (p2p-winbox-codex)</a></li><li><a href="../../reference/features/coding-agents.html">Coding agents page (B4 agents matrix)</a></li><li><a href="../../reference/features/compression.html">Compression — Eco-Friendly Bandwidth Reduction</a></li><li><a href="../../reference/features/container-engines.html">Container engines: Docker or Podman</a></li><li><a href="../../reference/features/context-pool.html">Context pool</a></li><li><a href="../../reference/features/contributor-accounts.html">Contributor accounts with MFA bound to node keys, combined scor…</a></li><li><a href="../../reference/features/contributor-credits.html">Contributor credits (no money) and the contributor terms version</a></li><li><a href="../../reference/features/coordinator-queues.html">Coordinator queues</a></li><li><a href="../../reference/features/cpu-speedups.html">CPU speed-ups for Autopilot eval rounds (measurements and plan)</a></li><li><a href="../../reference/features/decentralized-network-design.html">decentralized discovery, public network access and the decentra…</a></li><li><a href="../../reference/features/decentralized-gateway.html">Decentralized main gateway (decentralized/gateway)</a></li><li><a href="../../reference/features/decentralized-protocol.html">Decentralized protocol library (decentralized/protocol)</a></li><li><a href="../../reference/features/files-workspaces-agents-mcp-design.html">Design record</a></li><li><a href="../../reference/features/desktop-account-sign-in.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app-core.html">Desktop app core: options list to setup command</a></li><li><a href="../../reference/features/desktop-config-gateway-sandbox.html">Desktop app setup</a></li><li><a href="../../reference/features/desktop-commander-upstream.html">Desktop Commander upstream, opt-in</a></li><li><a href="../../reference/features/desktop-installers.html">Desktop installers</a></li><li><a href="../../reference/features/desktop-local-boards.html">Desktop: editable "My boards" (PRC-G-28 / G-17)</a></li><li><a href="../../reference/features/desktop-boards-page.html">Desktop: task boards panel (NR-11)</a></li><li><a href="../../reference/features/dev-orchestrator.html">Dev-Orchestrator mode of the Go gateway</a></li><li><a href="../../reference/features/dev-images.html">Developer sandbox images (dev-core)</a></li><li><a href="../../reference/features/discovery-advertise.html">Discovery advertising in the Go gateway — phase 1c</a></li><li><a href="../../reference/features/decentralized-directory.html">Discovery directory (decentralized/directory) — phase 1b</a></li><li><a href="../../reference/features/dual-engine-slot-split.html">Dual-engine memory ledger and slot split (NR-7)</a></li><li><a href="../../reference/features/embedding-retrieval.html">Embedding retrieval for Autopilot and large codebases</a></li><li><a href="../../reference/features/embodied-commons.html">Embodied skill and atlas commons (EMB-40, EMB-41, EMB-42)</a></li><li><a href="../../reference/features/backup-encryption.html">Encrypted backups (p2p-backupcrypt)</a></li><li><a href="../../reference/features/engine-routing-and-auto-clusters.html">Engine lanes, engine routing, routing modes and automatic clusters</a></li><li><a href="../../reference/features/engine-routing-shadow-and-replay.html">Engine routing shadow mode and offline replay (NR-14)</a></li><li><a href="../../reference/features/autopilot-and-auto-improve.html">Experimental</a></li><li><a href="../../reference/features/job-failover.html">Failover of a running job to another node (GATEWAYJOBFAILOVER)</a></li><li><a href="../../reference/features/federation-hub.html">Federation hub (Go gateway)</a></li><li><a href="../../reference/features/federation-member.html">Federation member (Go gateway)</a></li><li><a href="../../reference/features/federation-design.html">federation v1 (gateway of gateways)</a></li><li><a href="../../reference/features/file-attachments-and-agentic-workspaces.html">File Input / Output and Agentic Workspace System (Go Gateway + …</a></li><li><a href="../../reference/features/fit-card-routing.html">Fit-card routing (NR-15)</a></li><li><a href="../../reference/features/foreman-run-grants.html">Foreman run grants for tools nodes (NR-10)</a></li><li><a href="../../reference/features/fuzz-testing.html">Fuzz testing</a></li><li><a href="../../reference/features/gateway-admin-gui.html">Gateway admin GUI (Go gateway)</a></li><li><a href="../../reference/features/gateway-conformance.html">Gateway API conformance suite</a></li><li><a href="../../reference/features/gateway-api-dialects.html">Gateway API dialects</a></li><li><a href="../../reference/features/gateway-extensions.html">Gateway extensions (ADR-051 RS-1) and the registry restructure …</a></li><li><a href="../../reference/features/gateway-metrics.html">Gateway metrics (GET /metrics)</a></li><li><a href="../../reference/features/nxm-auto-plans.html">Gateway plans that dispatch .nxm slices (NR-21, opt-in)</a></li><li><a href="../../reference/features/gateway-presets.html">Gateway presets and language gateway images</a></li><li><a href="../../reference/features/gateway-routing-setup.html">Gateway routing setup</a></li><li><a href="../../reference/features/gateway-scheduler.html">Gateway scheduler</a></li><li><a href="../../reference/features/gateway-shared-state.html">Gateway shared state (Redis)</a></li><li><a href="../../reference/features/gateway-structured-logs.html">Gateway structured logs and request ids (all four gateways)</a></li><li><a href="../../reference/features/nexus-tool-loop.html">Gateway Tool Loops on NEXUS Nodes (ADR-038 Phase E2)</a></li><li><a href="../../reference/features/gateway-trust-levels.html">Gateway trust levels (private, trusted, public)</a></li><li><a href="../../reference/features/gateway-plan-signing.html">Gateway-signed execution plans (Go gateway)</a></li><li><a href="../../reference/features/gateway-head-driver.html">Gateway-supervised head driver (PRC-B-21, PRC-C-07; live-route …</a></li><li><a href="../../reference/features/git-commit-tool.html">gitcommit: save an agent's work as a checkpoint, a patch or a c…</a></li><li><a href="../../reference/features/client-sdk-go.html">Go client library and CLI (p2pai)</a></li><li><a href="../../reference/features/nexus-model-engine.html">Go node model engine</a></li><li><a href="../../reference/features/multi-upstream-nodes.html">Go node serving several gateways or Dev-Orchestrators</a></li><li><a href="../../reference/features/gpu-speedups.html">GPU speed-ups for Autopilot eval rounds and hardware profiles</a></li><li><a href="../../reference/features/host-ollama.html">Host Ollama behind the ollama-guard proxy (AMD GPU on Windows a…</a></li><li><a href="../../reference/features/network-self-training.html">idle-time network self-training (opt-in)</a></li><li><a href="../../reference/features/desktop-ollama-install.html">Installing Ollama on this computer from the desktop app</a></li><li><a href="../../reference/features/node-net-compose-desktop-design.html">Internet tools, compose testing and desktop-style toolkits on v…</a></li><li><a href="../../reference/features/job-artifacts.html">Job outputs as artifacts (slice D)</a></li><li><a href="../../reference/features/lan-discovery.html">LAN discovery</a></li><li><a href="../../reference/features/latency-optimization.html">Latency Optimization — Simple Improvements</a></li><li><a href="../../reference/features/licence-routing.html">Licence selection, detection and routing</a></li><li><a href="../../reference/features/node-linux-package.html">Linux package for the P2P-AI Node</a></li><li><a href="../../reference/features/discovery-client-access.html">Listing a gateway for users (clientaccess)</a></li><li><a href="../../reference/features/local-ci.html">Local checks without GitHub Actions (local-ci)</a></li><li><a href="../../reference/features/node-macos-package.html">macOS app for the P2P-AI Node</a></li><li><a href="../../reference/features/master-gateway-design.html">Master gateway, P2P-AI-Stuns and the opt-out (design)</a></li><li><a href="../../reference/features/master-scope-grants.html">Master scope grants (NR-13, RS-2b)</a></li><li><a href="../../reference/features/chat-media-jobs-design.html">Media generation jobs and safeguards for the chat app (design, …</a></li><li><a href="../../reference/features/media-jobs.html">Media jobs</a></li><li><a href="../../reference/features/model-catalog.html">Model catalog</a></li><li><a href="../../reference/features/gateway-api-routes.html">Model catalog, completions, embeddings, show, ps and pull (all …</a></li><li><a href="../../reference/features/request-and-project-caps.html">Monthly request caps, per-project caps and the pre-dispatch cap…</a></li><li><a href="../../reference/features/nat-traversal-design.html">NAT traversal</a></li><li><a href="../../reference/features/nexus-native-lane.html">Native NEXUS lane in the Go node (NR-8)</a></li><li><a href="../../reference/features/native-reach.html">Native reach</a></li><li><a href="../../reference/features/nexus-councils.html">Network councils (ADR-038 E9c)</a></li><li><a href="../../reference/features/network-map.html">Network map</a></li><li><a href="../../reference/features/nexus-sweep-jobs.html">Network sweep jobs (ADR-038 E9a)</a></li><li><a href="../../reference/features/nexus-receipts-chat-memory.html">NEXUS answer receipts, token savings and the chat memory store …</a></li><li><a href="../../reference/features/nexus-network-runtime-plan.html">Nexus Engine as the network's runtime (plan)</a></li><li><a href="../../reference/features/nexus-engine-integration-design.html">Nexus Engine models in P2P-AI (design)</a></li><li><a href="../../reference/features/nexus-parity-gate.html">NEXUS Engine parity gate and pass list (ADR-038 E3)</a></li><li><a href="../../reference/features/nexus-swarm-grants.html">NEXUS swarm grants (ADR-038 E10, with E9d) — specification</a></li><li><a href="../../reference/features/node-approval.html">Node approval and approved hardware limits (Go gateway)</a></li><li><a href="../../reference/features/node-discovery.html">Node discovery (suggest mode) and servepublicnetwork</a></li><li><a href="../../reference/features/node-hardware-claims.html">Node hardware claims</a></li><li><a href="../../reference/features/node-manager.html">Node Manager</a></li><li><a href="../../reference/features/node-model-disk-quota.html">Node model disk quota (maxmodeldiskgb)</a></li><li><a href="../../reference/features/node-ollama-url-policy.html">Node ollamaurl policy (SSRF defence)</a></li><li><a href="../../reference/features/node-reputation.html">Node reputation, slow start and quarantine (public nodes)</a></li><li><a href="../../reference/features/node-gateway-tls.html">Node to gateway TLS (C++ and Rust nodes)</a></li><li><a href="../../reference/features/node-workspace-sync.html">Node workspace sync (Go gateway; Go and Python nodes)</a></li><li><a href="../../reference/features/node-workspace-tools.html">Node workspace tools (Go and Python nodes, MCP host)</a></li><li><a href="../../reference/features/node-windows-hardening.html">Nodes on Windows</a></li><li><a href="../../reference/features/multi-upstream-dev-orchestrators-plan.html">Nodes serving several gateways, and Dev-Orchestrators (plan)</a></li><li><a href="../../reference/features/node-output-token-cap.html">Nodes: output-token cap (maxoutputtokens)</a></li><li><a href="../../reference/features/node-key-file.html">Nodes: owner-only identity key file (NODE-SPEC 2.1)</a></li><li><a href="../../reference/features/node-resource-admission.html">Nodes: resource admission (refuse gateway overcommit)</a></li><li><a href="../../reference/features/node-lifecycle.html">Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></li><li><a href="../../reference/features/node-command-envelopes.html">Nodes: signed command envelopes, parsed the same way in every n…</a></li><li><a href="../../reference/features/node-job-log.html">Nodes: structured JSON job-log fields</a></li><li><a href="../../reference/features/offline-security-lab-design.html">Offline security lab</a></li><li><a href="../../reference/features/offline-security-lab.html">Offline security lab</a></li><li><a href="../../reference/features/embodied-body.html">One owner, one body (ENW-9)</a></li><li><a href="../../reference/features/open-enrollment.html">Open enrollment (gateway side)</a></li><li><a href="../../reference/features/operator-identity-and-limits.html">Operator identity on gateway adverts, per-person caps and the r…</a></li><li><a href="../../reference/features/turn-relay.html">Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a></li><li><a href="../../reference/features/docker-gpu-backend.html">Opt-in GPU backend for docker-p2p (--backend gpu)</a></li><li><a href="../../reference/features/runtime-routing.html">Opt-in runtime routing</a></li><li><a href="../../reference/features/node-output-checks.html">Output checks of public nodes</a></li><li><a href="../../reference/features/p2p-ai-stuns.html">P2P-AI-Stuns: the project's own public STUN servers</a></li><li><a href="../../reference/features/p2p-web-decentralized-network.html">P2P-Web: Decentralized network admin page</a></li><li><a href="../../reference/features/peer-capabilities.html">Peer capability records and requirements routing</a></li><li><a href="../../reference/features/phase-routing.html">Phase routing</a></li><li><a href="../../reference/features/sandbox-sessions.html">Process sessions in the sandbox runner (shell-session, runner h…</a></li><li><a href="../../reference/features/project-drafts.html">Project drafts</a></li><li><a href="../../reference/features/project-memory-snapshot.html">Project memory snapshot</a></li><li><a href="../../reference/features/projects-and-workspaces.html">Projects and workspaces (Go gateway)</a></li><li><a href="../../reference/features/tool-capability-plan.html">Proposal: more public MCP tools, and getting more out of small …</a></li><li><a href="../../reference/features/public-consume.html">Public network, consume side</a></li><li><a href="../../reference/features/public-offer-auto.html">Public network, offer side</a></li><li><a href="../../reference/features/public-offer.html">Public network, offer side: joining an open hub</a></li><li><a href="../../reference/features/client-sdk-python.html">Python client library (p2pai)</a></li><li><a href="../../reference/features/python-node-reach.html">Python node</a></li><li><a href="../../reference/features/reach-mode.html">Reach mode switch and LAN paths in link statistics (ADR-026 sec…</a></li><li><a href="../../reference/features/reach-rendezvous.html">Reach rendezvous</a></li><li><a href="../../reference/features/receipt-log-verifier.html">Receipt transparency log verifier (EMB-46)</a></li><li><a href="../../reference/features/recorded-capture-replica.html">Recorded-capture replica and passive web checks (offline lab, B5)</a></li><li><a href="../../reference/features/release-process.html">Release process: manual test gates and signed releases</a></li><li><a href="../../reference/features/release-products.html">Release products: the peer-node and peer-gateway archives</a></li><li><a href="../../reference/features/chat-connectors.html">Remote connectors</a></li><li><a href="../../reference/features/chat-connectors-design.html">Remote connectors and GitHub for chats and agent runs (design, …</a></li><li><a href="../../reference/features/embodied-hands.html">Remote hands and the body directory (EMB-43, ENW-2, ENW-6)</a></li><li><a href="../../reference/features/embodied-remote-hands-scope.html">Remote hands scope grammar (EMB-43, EMB-47, ENW-6, ENW-12)</a></li><li><a href="../../reference/features/remote-mcp-endpoint.html">Remote MCP endpoint (Go gateway)</a></li><li><a href="../../reference/features/embodied-trust.html">Remote-hands trust</a></li><li><a href="../../reference/features/request-tracing.html">Request tracing (OpenTelemetry, opt-in)</a></li><li><a href="../../reference/features/web-results.html">Results page</a></li><li><a href="../../reference/features/upload-sessions.html">Resumable upload sessions, quarantine and downloads (Go gateway)</a></li><li><a href="../../reference/features/retention-and-data-deletion.html">Retention and data deletion (Go gateway)</a></li><li><a href="../../reference/features/reach-portmap.html">Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a></li><li><a href="../../reference/features/routing-presets-endpoint.html">Routing presets on the gateway (NR-13, RS-2d)</a></li><li><a href="../../reference/features/sandbox-runner.html">Sandbox runner and POST /v1/runs</a></li><li><a href="../../reference/features/sandbox-workspace-tools.html">Sandbox workspace tools (exec-sandbox and git)</a></li><li><a href="../../reference/features/chat-schedules-feedback.html">Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a></li><li><a href="../../reference/features/chat-schedules-feedback-design.html">Scheduled prompts and shared ratings for the chat app (design, …</a></li><li><a href="../../reference/features/sched-replay.html">Scheduler weight replay harness (EV-1, PRC-G-29)</a></li><li><a href="../../reference/features/admin-scopes.html">Scoped admin keys: observe and propose (NR-13, RS-2a)</a></li><li><a href="../../reference/features/settings-shares-relay.html">Settings-share relay (/v1/settings-shares)</a></li><li><a href="../../reference/features/hardware-gating.html">Setup options gated by hardware (desktop app)</a></li><li><a href="../../reference/features/gateway-replicas.html">several Go gateway replicas with attached nodes</a></li><li><a href="../../reference/features/shell-session-tools.html">Shell-session toolkit (process, sessionclose)</a></li><li><a href="../../reference/features/toolchain-manifests.html">Signed toolchain manifests</a></li><li><a href="../../reference/features/split-sessions.html">Split sessions started by the gateway</a></li><li><a href="../../reference/features/sync-fabric.html">Sync fabric building blocks (internal/syncfabric)</a></li><li><a href="../../reference/features/tandemforge-interop.html">TandemForge as a P2P-AI node (design, phase 0)</a></li><li><a href="../../reference/features/task-board.html">Task board toolkit (task-board)</a></li><li><a href="../../reference/features/test-matrix.html">testmatrix: the project's tests on every Linux environment</a></li><li><a href="../../reference/features/text-extraction-and-search.html">Text extraction and search (fs-workspace 1.1.0)</a></li><li><a href="../../reference/features/everything-bundle.html">The "everything" bundle</a></li><li><a href="../../reference/features/code-nav.html">The code-nav toolkit: finddefinition for small models</a></li><li><a href="../../reference/features/compose-broker.html">The compose broker</a></li><li><a href="../../reference/features/compose-lab.html">The compose-lab toolkit</a></li><li><a href="../../reference/features/edit-toolkit.html">The edit toolkit</a></li><li><a href="../../reference/features/egress-proxy.html">The egress proxy</a></li><li><a href="../../reference/features/offline-docs.html">The offline-docs toolkit: lookupdocs for small models</a></li><li><a href="../../reference/features/quality-toolkit.html">The quality toolkit</a></li><li><a href="../../reference/features/tier-prompt-check.html">Tier prompt check (Jidoka) in the Go gateway (PRC-G-08, PRC-H-05)</a></li><li><a href="../../reference/features/chat-bypass-subagents-design.html">Time-boxed approval window and run trees for the chat app (desi…</a></li><li><a href="../../reference/features/tool-bundles.html">Tool bundles for agent runs (bundle)</a></li><li><a href="../../reference/features/tool-shares.html">Tool shares</a></li><li><a href="../../reference/features/tool-score-gate.html">Tool-call scorecard as an admission gate (tool-capability item 12)</a></li><li><a href="../../reference/features/tool-output-reducers.html">Tool-output reducers for agent runs (opt-in)</a></li><li><a href="../../reference/features/toolchain-packs.html">Toolchain packs for the built-in native sandbox (ADR-057 NB5)</a></li><li><a href="../../reference/features/probe-jobs.html">Toolchain probe jobs</a></li><li><a href="../../reference/features/toolkit-orchestration.html">Toolkit orchestration (experimental additions to the toolkit re…</a></li><li><a href="../../reference/features/chat-nexus-inspector-design.html">Turn inspector, token savings, memory and add-to-answer for the…</a></li><li><a href="../../reference/features/client-sdk-typescript.html">TypeScript client library (p2pai-client)</a></li><li><a href="../../reference/features/gateway-universal-accounts.html">Universal account sign-in at the Go gateway (ADR-030 phase A2a)</a></li><li><a href="../../reference/features/universal-accounts-design.html">Universal accounts on the gateway of gateways (design, ADR-030)</a></li><li><a href="../../reference/features/universal-sandbox-and-flows-design.html">Universal sandbox, per-OS copies and the project flow file (des…</a></li><li><a href="../../reference/features/usage-page.html">Usage page and tokens-saved ledger (B4)</a></li><li><a href="../../reference/features/volunteer-relay.html">Volunteer relays</a></li><li><a href="../../reference/features/decentralized-web.html">Web app (decentralized/web)</a></li><li><a href="../../reference/features/content-security-policy.html">Web app: Content-Security-Policy with per-request nonces</a></li><li><a href="../../reference/features/onboarding.html">Web app: Getting started page (guided onboarding)</a></li><li><a href="../../reference/features/health-endpoints.html">Web app: liveness and inference readiness</a></li><li><a href="../../reference/features/password-hashing.html">Web app: password hashing (Argon2id evaluation and migration)</a></li><li><a href="../../reference/features/per-user-gateway-keys.html">Web app: per-user gateway keys</a></li><li><a href="../../reference/features/project-instructions.html">Web app: project instructions on the OpenAI- and Ollama-compati…</a></li><li><a href="../../reference/features/support-page.html">Web app: public "Support the network" page</a></li><li><a href="../../reference/features/mfa.html">Web app: two-factor authentication (authenticator app, passkeys…</a></li><li><a href="../../reference/features/web-browse.html">Web browse on a volunteer node</a></li><li><a href="../../reference/features/web-fetch.html">Web fetch on a volunteer node</a></li><li><a href="../../reference/features/web-search.html">Web search and documentation lookup (websearch, docslookup)</a></li><li><a href="../../reference/features/native-web-tools.html">Web tools on native nodes (ADR-057 NB7)</a></li><li><a href="../../reference/features/web-account-sign-in.html">Website: sign in with a P2P-AI account (ADR-030 phase A3, web)</a></li><li><a href="../../reference/features/network-capabilities-brainstorm.html">What else the P2P-AI network could do (brainstorm)</a></li><li><a href="../../reference/features/node-windows-installer.html">Windows installer for the P2P-AI Node</a></li><li><a href="../../reference/features/volunteer-windows-vm.html">Windows VM for the all-in-one volunteer stack (setup.sh --windows)</a></li><li><a href="../../reference/features/workspace-snapshots.html">Workspace snapshots</a></li></ul></details>
+<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>A separately sandboxed gateway tool executor: design</span></p>
+<article class="content prose">
+<h1 id="a-separately-sandboxed-gateway-tool-executor-design">A separately sandboxed gateway tool executor: design</h1>
+<p><strong>Status:</strong> design only (2026-12-15, this page; item PRC-H-12). No code was written and the requirement is not
+met: R-023 in <a href="../project/requirements-traceability.html">REQUIREMENTS_TRACEABILITY.md</a> stays 📄 &quot;design only. No
+implementation exists&quot;. Nothing here is built, enabled or the default, and the gateway runs no caller-chosen code
+on its own side today. This page is the design record for that later component, so the work has a scope, a trust
+model and a build order before anyone writes it.</p>
+<p><strong>Requested by:</strong> Pheonix, through the R-023 row and <a href="../project/master-todo.html">MASTER-TODO.md</a> section 3 (&quot;Separately
+sandboxed gateway tool executor (design only). (REQUIREMENTS R-023)&quot;). <strong>Owner:</strong> the gateway thread.
+<strong>Deciders:</strong> the maintainer. The isolation building blocks are already decided elsewhere: ADR-019 (one toolkit
+registry, <code>gateway</code> kind runs in the gateway process and touches no node), ADR-004 (no arbitrary remote
+execution, contributor nodes never execute tools), ADR-037 (the gateway's own sandbox), ADR-057 (native
+sandbox) and <a href="sandbox-runner.html">sandbox-runner.md</a> (the <code>p2psandbox</code> runner and its confinement).
+<a href="agent-runs.html">agent-runs.md</a> describes today.</p>
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#1-what-exists-and-what-is-missing">What exists and what is missing</a></li>
+<li><a href="#2-what-the-executor-is-and-what-it-is-not">What the executor is, and what it is not</a></li>
+<li><a href="#3-how-it-would-work">How it would work</a></li>
+<li><a href="#4-tools-caps-and-limits">Tools, caps and limits</a></li>
+<li><a href="#5-approval-trust-and-re-checks">Approval, trust and re-checks</a></li>
+<li><a href="#6-how-it-is-secure">How it is secure</a></li>
+<li><a href="#7-build-order">Build order</a></li>
+<li><a href="#8-dependencies">Dependencies</a></li>
+<li><a href="#9-limitations-and-known-risks">Limitations and known risks</a></li>
+<li><a href="#10-troubleshooting">Troubleshooting</a></li>
+<li><a href="#11-test-evidence">Test evidence</a></li>
+</ol>
+<h2 id="1-what-exists-and-what-is-missing">1. What exists and what is missing</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Today</th>
+<th>After the executor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where does a model's tool call run?</td>
+<td>By kind: <code>host</code> on the project node's MCP host or its <code>host</code> runner; <code>sandbox</code> as a signed <code>run_job</code> in the sandbox runner; <code>gateway</code> in the gateway process; <code>net</code> on a volunteer node through the egress proxy; <code>compose</code> on a node's compose broker</td>
+<td>The same, plus <code>executor</code>: in a separate sandbox on the gateway host, for gateway-kind tools</td>
+</tr>
+<tr>
+<td>Can the gateway process execute caller-chosen code?</td>
+<td>No. Gateway handlers parse untrusted project content (compose files, patches, JSON) but never run it. The code that runs for a tool call runs on a node or its runner. <code>edit_lint.go</code> runs one fixed, read-only checker program, and only through the node's sandbox runner</td>
+<td>Yes, but only pinned tool implementations with a fixed argv, in a separate no-network sandbox, on the gateway host</td>
+</tr>
+<tr>
+<td>Who decides what may run?</td>
+<td>The gateway's tool table plus <code>GATEWAY_EXEC</code> (for <code>/v1/runs</code> and exec-class tools) and, for nodes, <code>GATEWAY_TOOL_HOST</code></td>
+<td>The same, plus a pinned manifest inside the executor and a job that names a tool and validated arguments, never a command line</td>
+</tr>
+<tr>
+<td>Where do the files come from?</td>
+<td>The project copy lives on a node; gateway tools read it through the node (<code>read_file</code>)</td>
+<td>The executor gets a read-only, digest-checked copy for the slices that need files, and nothing else</td>
+</tr>
+<tr>
+<td>What is R-023 today?</td>
+<td>📄 design only. No source file and no test for a gateway tool executor (checked 2026-12-12, PRC-H-07; re-checked 2026-12-15)</td>
+<td>Unchanged until a slice is built</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gateway is the trust anchor for its API keys and holds project manifests, uploads and the context pool, so a
+bug or a hostile input in a gateway-process handler would be a full gateway compromise. Today that risk is small
+because the handlers do not execute code. The executor is what makes the later &quot;gateway tool executor&quot; safe to
+build: it is the first place caller-influenced input would run gateway-side, and it must not run in the gateway
+process.</p>
+<h2 id="2-what-the-executor-is-and-what-it-is-not">2. What the executor is, and what it is not</h2>
+<p><strong>Is.</strong> A separate process or container on the gateway host that runs a pinned list of gateway tools for a
+gateway-signed job, with no network, a read-only root filesystem, dropped capabilities, <code>no-new-privileges</code>, a
+non-root user, cgroup limits and write confinement (Landlock on Linux, the Windows equivalents from the runner).
+It never runs an arbitrary command line: the job names a tool and validated arguments, and the executor maps
+them to a fixed argv from its own pinned manifest. It talks to the gateway over a private socket that only the
+gateway's user (or the gateway's SID on Windows) may open.</p>
+<p><strong>Is not.</strong> A contributor node (ADR-004 is unchanged: a volunteer's machine still never executes a tool on the
+model's behalf). A replacement for the sandbox runner (nodes keep running their jobs in <code>p2psandbox</code>). A way to
+give a model more access than the operator allows: the executor reads and writes under exactly the policy
+<code>GATEWAY_EXEC_GATEWAY</code> and the run's project role already set. A place where a node can inject work: the executor
+accepts gateway-signed jobs only.</p>
+<p><strong>Why gateway-side and not node-side.</strong> ADR-019 rule 3 says the <code>gateway</code> kind runs in the gateway process and
+touches no node. R-023 asks for that kind to be separately secured. Node-side tools already get the runner's
+isolation, so this page is about the tools that must stay on the gateway because their state is there (the
+context pool, the task board) or because the operator wants them on the gateway host.</p>
+<p><strong>ADR-004 stays intact.</strong> &quot;Contributor nodes never execute tools&quot; is about nodes. The gateway is the trusted
+server side and already executes its own policy and its own code; moving a tool into a sandbox does not move
+policy to a contributor machine, and the tool table still decides the class (NIST SP 800-53 AC-3, AC-6;
+CWE-862, CWE-863). A gateway-side executor is still the gateway's own decision, signed by the gateway's own key.</p>
+<h2 id="3-how-it-would-work">3. How it would work</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/226064dfd3456ebb-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/226064dfd3456ebb-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/226064dfd3456ebb-light.svg" title="Open the diagram at full size"><img src="../../diagrams/226064dfd3456ebb-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ol>
+<li><strong>Policy in the gateway, as today.</strong> The run names tools; <code>parseRunTools</code> (agent_runs_api.go) accepts the new
+kind only when it has a runner and the tool is offered, and the same approval, trust and role checks apply
+(<code>toolApproval</code>, <code>agentAccess</code>, <code>agentTrust</code>). Nothing in the executor widens them.</li>
+<li><strong>The gateway builds a job.</strong> Tool id, version and digest from its pinned manifest, arguments as a bounded
+JSON value (reuse <code>parseToolRequest</code> bounds: at most 2 MiB of arguments, canonical paths, 1-300 s timeout,
+default 30 s), a deadline and the caps. It signs the job with its own key and sends it to the executor over a
+private Unix socket (or a Windows named pipe).</li>
+<li><strong>The executor checks the sender.</strong> On Linux, <code>SO_PEERCRED</code> must be the gateway's uid (and a configured gid);
+on Windows, the pipe ACL must allow only the gateway's SID. Then the signature, the TTL and the job id (a
+replay cache, as the runner already keeps) must be good, the tool must be in the pinned manifest with a
+matching digest, and the arguments must validate against the tool's schema with allow-listed strings and the
+same path rules as <code>validToolPath</code> (no <code>..</code>, no absolute paths outside the mount).</li>
+<li><strong>The executor maps the tool to a fixed argv.</strong> The argv comes from the executor's manifest, never from the
+caller, and no shell parses it (<code>execve</code> only, as the runner does). The arguments are passed the way the tool
+expects (argv, a file or stdin), each bounded. The unit runs with the limits below, with the staging copy
+read-only when the slice needs files.</li>
+<li><strong>The executor returns a bounded result.</strong> stdout and stderr are capped, only allow-listed fields are returned,
+a non-zero exit is a normal result rather than a leaked stack, and the gateway marks it untrusted like every
+tool result. The response shape is the one <code>runGatewayTool</code> already returns
+(<code>{&quot;object&quot;:&quot;workspace.tool_result&quot;, ..., &quot;untrusted&quot;:true, &quot;structured&quot;:result}</code>), so callers see one shape.</li>
+<li><strong>The gateway applies the response</strong> through the same path as a gateway-kind tool: the run's context limit,
+the event log, the artifact rules if the tool wrote anything, and the audit line.</li>
+</ol>
+<p><strong>What it would carry, in order.</strong> First the read-only tools that need no files, so the boundary can be proven
+without moving data: the context pool tools (<code>context_search</code>, <code>context_outline</code>, <code>context_summary</code>,
+<code>context_chunk</code>). Then the read-only tools that need the project copy: <code>find_definition</code> and <code>compose_check</code>.
+Write and exec-class tools only later, behind an approval. The task board's writes are not first: a write through
+the executor would need a scoped way to call the gateway's own task-board API, which is a separate design.</p>
+<h2 id="4-tools-caps-and-limits">4. Tools, caps and limits</h2>
+<p>Today's values that the executor would reuse (they are the limits the gateway already applies to tool calls):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Today (gateway)</th>
+<th>Executor proposal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arguments per call</td>
+<td>2 MiB (<code>agent.MaxToolArgBytes</code>, <code>parseToolRequest</code>)</td>
+<td>Reuse: 2 MiB</td>
+</tr>
+<tr>
+<td>Tool timeout</td>
+<td>1-300 s, default 30 s (<code>minToolTimeout</code>/<code>maxToolTimeout</code>/<code>defaultToolTimeout</code>)</td>
+<td>Reuse, plus a job deadline of 120 s default and 300 s max</td>
+</tr>
+<tr>
+<td>Concurrent tool calls</td>
+<td>32 (<code>maxConcurrentToolCalls</code>)</td>
+<td>Reuse; one executor job at a time, a few executors for throughput</td>
+</tr>
+<tr>
+<td>Result in agent context</td>
+<td>48 KiB (<code>agentMaxToolResultBytes</code>)</td>
+<td>Reuse; executor output capped at 256 KiB</td>
+</tr>
+<tr>
+<td>Tools per run / calls</td>
+<td>16 (<code>agentMaxRunTools</code>), 8 per step, 64 per run</td>
+<td>Reuse</td>
+</tr>
+<tr>
+<td>Executor job</td>
+<td>none exists</td>
+<td>Wall 120 s default / 300 s max, memory 512 MiB, 128 processes, no network, read-only root, non-root, tmpfs sizes bounded</td>
+</tr>
+<tr>
+<td>Staging copy</td>
+<td>none</td>
+<td>Per run, 0700, read-only for the job, removed after it, digest-checked against the project manifest</td>
+</tr>
+</tbody>
+</table></div>
+<p>The numbers are proposals for the first slice, not built values. The executor must be bounded by the same rule
+the runner uses: a job that fills its memory, its process table or its output is killed, not allowed to grow
+(CWE-400, CWE-770, NIST SC-5).</p>
+<h2 id="5-approval-trust-and-re-checks">5. Approval, trust and re-checks</h2>
+<ul>
+<li><strong>Read-only</strong> tools run at once for any project member, exactly like the gateway read tools today. No approval.</li>
+<li><strong>Write or exec-class</strong> tools need the editor role and an approval of the run's key, with the arguments and
+their SHA-256 shown, and a re-check of the key, project and trust after the decision, as
+<a href="agent-runs.html">agent-runs.md</a> describes today.</li>
+<li><strong>New setting:</strong> <code>GATEWAY_EXEC_GATEWAY</code> (<code>off</code> default, <code>admin</code>, <code>all</code>), mirroring <code>GATEWAY_EXEC</code>. It governs
+only the executor. <code>GATEWAY_EXEC</code> keeps governing <code>/v1/runs</code> and the node-side exec tools; the two are separate
+on purpose, so an operator who allows node jobs does not accidentally allow gateway-side code.</li>
+<li><strong><code>GATEWAY_TOOL_HOST</code> stays about nodes.</strong> It decides which attached nodes may host tools; it never governs
+the gateway's own executor, and setting it to <code>gateway</code> must not be mistaken for enabling the executor.</li>
+<li><strong>Trust is never lowered.</strong> A job from a lower-trust run cannot read a higher-trust staging copy: staging is
+per run and per key, removed after the job, and the executor still applies the run's trust level.</li>
+<li><strong>Re-checked on every call.</strong> Key, project role, rate limit and quota are re-checked before each executor job
+the way <code>agentAccess</code> re-checks them today, and a revoked key or a changed role stops the call with the same
+error codes (<code>key_revoked</code>, <code>access_revoked</code>, 403/429).</li>
+<li><strong>MCP has no approval path</strong>, so exec-class executor tools stay out of MCP sessions, exactly as sandbox tools
+do today. Read-only executor tools may join MCP only if the read-only rule holds for the session.</li>
+</ul>
+<h2 id="6-how-it-is-secure">6. How it is secure</h2>
+<p>Threat model: the arguments are written by a model that may be steered by text in the project (prompt injection),
+and the tool implementations are third-party or future code that may be buggy. The assets are the gateway host,
+the other tenants' data on it, the gateway's keys, and the integrity of what the model sees. Attackers: a
+prompt-injected model, a malicious tool manifest, a process that reaches the executor socket, and a buggy tool
+that escapes its sandbox.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The tool escapes to the gateway host or another tenant</td>
+<td>Separate process/container; read-only root; <code>cap_drop: ALL</code>; <code>no-new-privileges</code>; non-root user; seccomp (Docker default, never unconfined); Landlock write confinement outside the staging copy; the runner-style check that the unit really has no network before start; PID 1 reaps and kills leftover processes</td>
+<td>CWE-250, CWE-693, CWE-284; NIST SC-39, AC-6; CIS Docker 5.3, 5.12, 5.21, 5.25; NSA/CISA Kubernetes Hardening</td>
+</tr>
+<tr>
+<td>The job reaches the LAN, the host or cloud metadata</td>
+<td><code>network_mode: none</code>; the executor refuses to start when the unit has an interface other than <code>lo</code>; no DNS, no proxy, no host mount except the read-only staging copy</td>
+<td>NIST SC-7, CWE-918, CWE-636</td>
+</tr>
+<tr>
+<td>Another process uses the executor</td>
+<td>Socket mode 0660 in a 0700 directory, or a pipe ACL with only the gateway's SID; <code>SO_PEERCRED</code>/peer check before any work; the executor is started by the gateway with a pinned image digest and no runtime install</td>
+<td>CWE-306, CWE-345, CWE-294; NIST IA-3, AC-6</td>
+</tr>
+<tr>
+<td>A job the gateway did not sign, or a replayed one</td>
+<td>Ed25519 signature, gateway id, TTL and clock skew checked by the executor; replay cache keyed on job id; unknown tool or digest refused; malformed job refused before any work</td>
+<td>CWE-345, CWE-294, NIST SC-8(1)</td>
+</tr>
+<tr>
+<td>Shell injection or argument smuggling through the tool</td>
+<td>The job carries a tool and typed arguments, never argv or a shell string; the executor builds a fixed argv; strings are allow-listed and bounded; paths use the same rules as <code>validToolPath</code></td>
+<td>CWE-78, CWE-88, CWE-20, CWE-22</td>
+</tr>
+<tr>
+<td>A tool reads another tenant's files or the gateway's secrets</td>
+<td>Staging copy is per run and per key, read-only, digest-checked and removed; no gateway secrets in the unit's environment (built from scratch, <code>LD_*</code> refused); the tool's output is allow-listed before it reaches the model</td>
+<td>CWE-639, CWE-200, CWE-459, CWE-377</td>
+</tr>
+<tr>
+<td>A tool exfiltrates over the network</td>
+<td>No network in the unit; the only egress path would be a future proxy tool with its own allow-list and approval, never this executor</td>
+<td>NIST SC-7, CWE-918</td>
+</tr>
+<tr>
+<td>The gateway is compromised and signs anything it likes</td>
+<td>The executor still cannot be made to run an arbitrary command: argv is fixed by the manifest, so the worst is a pinned tool with hostile arguments inside its sandbox. This is an accepted limit, documented, not a control (the gateway is the trust anchor)</td>
+<td>CWE-602 (documented trust boundary), NIST AC-6</td>
+</tr>
+<tr>
+<td>A poisoned tool manifest or an unpinned image</td>
+<td>Manifest and image pinned by digest in the gateway and the executor, shipped inside signed images, no install at run time</td>
+<td>NIST SP 800-161, SLSA, ASVS V1.14</td>
+</tr>
+<tr>
+<td>Resource exhaustion or a runaway job</td>
+<td>Caps in the table, one job at a time per executor, a queue bound, kill on deadline, output and memory limits, exit on crash</td>
+<td>CWE-400, CWE-770, NIST SC-5</td>
+</tr>
+<tr>
+<td>Hostile text reaches logs or the client</td>
+<td>Logs carry the job id, key id, tool, exit and duration, never arguments, paths or output; the result is bounded and UTF-8 checked; peer text passes only for a refusal code</td>
+<td>CWE-117, CWE-209, CWE-532, NIST AU-2, AU-3, AU-12</td>
+</tr>
+<tr>
+<td>Prompt injection in a tool result changes what the model does next</td>
+<td>Results stay untrusted data (OWASP LLM01); the tool call is a proposal (LLM06); the executor does not change trust or policy</td>
+<td>OWASP LLM01, LLM06</td>
+</tr>
+<tr>
+<td>Audit gap</td>
+<td>One line per job in the gateway log and one in the executor log with the same job id</td>
+<td>NIST AU-2, AU-3, AU-12</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are engineering controls, not a compliance claim; formal compliance needs an assessment.</p>
+<h2 id="7-build-order">7. Build order</h2>
+<ol>
+<li><strong>E0 spike.</strong> The executor endpoint, the pinned manifest, the signature and peer checks, the replay cache and
+the caps, with one echo tool that ignores its input. Tests: unsigned job refused, replay refused, foreign
+peer refused, caps enforced, no network visible, malformed job refused before work. This slice proves the
+trust boundary and nothing else.</li>
+<li><strong>E1 read-only, gateway-local data.</strong> The context tools through the executor, with a differential test against
+the in-process results on the same inputs (identical where today returns a result, and the same limits and
+errors). No files move.</li>
+<li><strong>E2 read-only, with a read-only digest-checked copy.</strong> <code>find_definition</code> and <code>compose_check</code>, the staging
+lifecycle (create, check, use, remove, remove after a crash), concurrent jobs and a node that withholds a
+file (job fails closed). This is where the data path is proven.</li>
+<li><strong>E3 write/exec behind approval.</strong> <code>GATEWAY_EXEC_GATEWAY</code>, the approval showing tool, arguments and SHA-256,
+the post-decision re-checks, the MCP exclusion, and the Windows decision (reuse the runner's Windows helper or
+fail closed until then). Nothing here is enabled by default.</li>
+<li><strong>E4 hardening.</strong> Admin stats and metrics for executor jobs, the audit line, a load test, a security review,
+and a decision on whether any slice is on by default. The order exists so that the boundary (E0) and parity
+(E1) are proven before any data (E2) or privilege (E3) is added.</li>
+</ol>
+<h2 id="8-dependencies">8. Dependencies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Version</th>
+<th>Purpose</th>
+<th>CVE check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go standard library</td>
+<td>toolchain of the gateway's image; no new module</td>
+<td>The executor process, the socket and the signature checks</td>
+<td><code>govulncheck</code> before any slice; no new dependency is intended (CLAUDE.md section 2: minimize dependencies)</td>
+</tr>
+<tr>
+<td><code>p2psandbox</code> image or a new minimal image</td>
+<td>pinned by digest</td>
+<td>The sandbox unit and its confinement (Landlock, caps, non-root, no network)</td>
+<td>Trivy or Grype before release; the image is the runner's existing one if reused</td>
+</tr>
+<tr>
+<td>Container runtime (Docker or Podman) or a native Windows helper</td>
+<td>the project's existing stack</td>
+<td>Runs the unit on the gateway host</td>
+<td>Same scan as the runner; no new runtime</td>
+</tr>
+<tr>
+<td><code>deploy/toolkits/*.json</code> manifests</td>
+<td>existing registry format</td>
+<td>The pinned tool list and digests</td>
+<td>Same registry check as ADR-019</td>
+</tr>
+</tbody>
+</table></div>
+<p>No new third-party Go module is planned for the first slices; if a slice needs one, it is added with a digest pin,
+a licence check and a <code>govulncheck</code> entry in this table.</p>
+<h2 id="9-limitations-and-known-risks">9. Limitations and known risks</h2>
+<ul>
+<li><strong>Not built.</strong> This page is design only; R-023 stays 📄 and no code or test exists for an executor.</li>
+<li><strong>A compromised gateway is not defended against.</strong> The executor bounds what a compromised gateway can run
+(pinned tools, fixed argv, no network), but the gateway is the trust anchor and can sign jobs. That is
+accepted and stated, not hidden.</li>
+<li><strong>The copy hop.</strong> Read-only tools that need project files now depend on the node for the files and add a
+staging copy on the gateway host, briefly, with a digest check. That is a new place where project data lives
+and a new failure mode (stale copy, withheld file) to operate.</li>
+<li><strong>No internet.</strong> A unit with no network cannot run a tool that needs the web; those stay on a node through the
+egress proxy or become a separate gateway proxy tool with its own policy, which this page does not design.</li>
+<li><strong>Windows.</strong> Until the runner's Windows helper or VM is reused, the executor is Linux-only and
+<code>GATEWAY_EXEC_GATEWAY</code> refuses to run on Windows (fail closed), so the &quot;with Windows&quot; release stays unaffected.</li>
+<li><strong>Latency and cost.</strong> One extra hop and a staging copy for file tools. A tool that today returns in
+microseconds may take longer; measure before enabling anything by default.</li>
+<li><strong>Scope.</strong> The executor does not make the gateway compliant, and it does not replace the sandbox runner or
+the node's isolation. It bounds the impact of a tool-handler bug. Formal compliance needs an assessment.</li>
+</ul>
+<h2 id="10-troubleshooting">10. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Job refused <code>not_offered</code></td>
+<td>The tool is not in the pinned manifest, or the gateway registry and the manifest disagree</td>
+<td>Check the manifest digest and <code>GET /v1/toolkits</code>; re-pin both</td>
+</tr>
+<tr>
+<td>Job refused <code>foreign_peer</code></td>
+<td>Another user or process reached the socket</td>
+<td>Fix the socket ownership/mode; only the gateway user should be able to open it</td>
+</tr>
+<tr>
+<td>Job refused <code>bad_signature</code> or <code>replayed</code></td>
+<td>A stale, forged or reused job id</td>
+<td>Check the gateway clock and the executor's replay cache; never reuse a job id</td>
+</tr>
+<tr>
+<td><code>staging_missing</code> or <code>digest_mismatch</code></td>
+<td>The copy changed, the node withheld a file, or the staging cleanup ran early</td>
+<td>Re-materialize the copy; the job fails closed by design</td>
+</tr>
+<tr>
+<td><code>busy</code></td>
+<td>The executor is running one job</td>
+<td>Wait, or run a second executor for throughput; do not raise the per-job caps</td>
+</tr>
+<tr>
+<td>Limits hit (output, memory, time)</td>
+<td>The tool produced more than the cap or ran past its deadline</td>
+<td>Reduce the tool's output or the deadline; a killed job is a normal result, not a gateway error</td>
+</tr>
+<tr>
+<td>Executor not started</td>
+<td>The image is not pulled, the digest is wrong, or the start-up check failed</td>
+<td>Check the gateway log for the start-up line; fix the image pin and start again</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="11-test-evidence">11. Test evidence</h2>
+<p>None new — no code was written, so no test was run and nothing is archived. The page is a design record. To
+write it the gateway code was re-read, not changed: the runner table (<code>tool_registry.go</code>), <code>edit_lint.go</code>,
+<code>runSandboxTool</code> (<code>node_workspace_sandbox.go</code>), <code>composeCommand</code> (<code>compose_test_tools.go</code>), <code>netCommand</code>
+(<code>net_tools.go</code>), <code>tool_host.go</code> (<code>GATEWAY_TOOL_HOST</code>), <code>gateway_sandbox.go</code> (<code>GATEWAY_SANDBOX=local</code>) and the
+<code>p2psandbox</code> confinement in <code>docs/features/sandbox-runner.md</code> section 3. R-023 stays 📄 and cites this page
+plus the open items; HistoryTest: not applicable (no run).</p>
+<p><strong>Decision record proposed:</strong> ADR-064, &quot;A separately sandboxed gateway tool executor&quot;, recording the choice in
+section 3 (gateway-signed jobs to a separate sandbox, fixed argv from a pinned manifest, <code>GATEWAY_EXEC_GATEWAY</code>
+separate from <code>GATEWAY_EXEC</code>), the build order and the accepted limit that a compromised gateway is not
+defended against. It is Proposed until E0 is built.</p>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/gateway-tool-executor-design.md"><code>docs/features/gateway-tool-executor-design.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/index.html"><span>Previous</span>Features: overview</a><a class="pager-next" href="../../reference/features/account-service.html"><span>Next</span>Account service</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#contents">Contents</a></li><li class="toc-l2"><a href="#1-what-exists-and-what-is-missing">1. What exists and what is missing</a></li><li class="toc-l2"><a href="#2-what-the-executor-is-and-what-it-is-not">2. What the executor is, and what it is not</a></li><li class="toc-l2"><a href="#3-how-it-would-work">3. How it would work</a></li><li class="toc-l2"><a href="#4-tools-caps-and-limits">4. Tools, caps and limits</a></li><li class="toc-l2"><a href="#5-approval-trust-and-re-checks">5. Approval, trust and re-checks</a></li><li class="toc-l2"><a href="#6-how-it-is-secure">6. How it is secure</a></li><li class="toc-l2"><a href="#7-build-order">7. Build order</a></li><li class="toc-l2"><a href="#8-dependencies">8. Dependencies</a></li><li class="toc-l2"><a href="#9-limitations-and-known-risks">9. Limitations and known risks</a></li><li class="toc-l2"><a href="#10-troubleshooting">10. Troubleshooting</a></li><li class="toc-l2"><a href="#11-test-evidence">11. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

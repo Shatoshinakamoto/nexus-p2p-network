@@ -1,0 +1,25 @@
+---
+title: Continuous Request Batch Coalescer
+description: Groups concurrent prompts into shared matrix-multiply waves across peers.
+group: Inference & Pipelines
+order: 111
+scene: p2p-batch-coalescer
+status: verified
+status_note: Deterministic 3D simulation of Continuous Request Batch Coalescer.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Continuous Request Batch Coalescer
+
+```lab p2p-batch-coalescer
+```
+
+:::plain In plain English
+Groups concurrent prompts into shared matrix-multiply waves across peers.
+:::
+
+:::math Core equations & invariants
+```text
+eff_bw = B * single_bw / (1 + 0.12*B)
+```
+:::

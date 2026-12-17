@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anti-Entropy Merkle Digest Gossip · NEXUS P2P Network</title>
+<meta name="description" content="Syncs only divergent subtrees between peers using compact Merkle roots.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Anti-Entropy Merkle Digest Gossip">
+<meta property="og:description" content="Syncs only divergent subtrees between peers using compact Merkle roots.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="lab" data-notoc>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../learn/index.html">Learn</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html" aria-current="true">Visual Lab</a><a href="../gallery/index.html">Gallery</a><a href="../api/index.html">API</a><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Visual Lab <span class="count">1</span></summary><ul><li><a href="../lab/index.html">Overview</a></li></ul></details>
+<details class="side-group" open><summary>Inference &amp; Pipelines <span class="count">15</span></summary><ul><li><a href="../lab/mandatory-p2p-inference.html">Mandatory P2P Inference Routing</a></li><li><a href="../lab/distributed-tensor-pipeline.html">Distributed C++20 Tensor Pipeline</a></li><li><a href="../lab/nexus-parity-and-dual-router.html">NEXUS Parity Gate &amp; Dual Ollama/NEXUS Router</a></li><li><a href="../lab/p2p-pipeline-stage-split.html">C++20 Split-Model Stage Worker</a></li><li><a href="../lab/p2p-kv-activation-frame.html">Bounded Activation Tensor Wire Frame</a></li><li><a href="../lab/p2p-backpressure-queue.html">Gateway Inference Admission &amp; Backpressure</a></li><li><a href="../lab/p2p-speculative-peer-draft.html">Cross-Node Speculative Draft Verification</a></li><li><a href="../lab/p2p-moe-expert-offload.html">Distributed MoE Expert Routing Mesh</a></li><li><a href="../lab/p2p-vram-budget-balancer.html">Heterogeneous VRAM &amp; Bandwidth Balancer</a></li><li><a href="../lab/p2p-streaming-sse-relay.html">Zero-Copy SSE Token Stream Relay</a></li><li><a href="../lab/p2p-checkpoint-failover.html">Stage Failover &amp; Checkpoint Re-Route</a></li><li><a href="../lab/p2p-fit-card-preflight.html">Pre-Dispatch Roofline Fit-Card Gate</a></li><li><a href="../lab/p2p-quant-transcode-gate.html">Wire Quantization &amp; Parity Check</a></li><li><a href="../lab/p2p-batch-coalescer.html">Continuous Request Batch Coalescer</a></li><li><a href="../lab/p2p-cold-slice-prefetch.html">Lookahead Slice Prefetch Pipeline</a></li></ul></details>
+<details class="side-group" open><summary>Networking &amp; Consensus <span class="count">14</span></summary><ul><li><a href="../lab/stun-nat-hole-punching.html">STUN / ICE NAT Hole Punching &amp; Relay Upgrade</a></li><li><a href="../lab/drafts-node-consensus.html">Project Drafts &amp; Cross-Node Workspace Sync</a></li><li><a href="../lab/ed25519-federation-hub-mesh.html">Ed25519 Federation Hub Mesh &amp; Universal Accounts</a></li><li><a href="../lab/p2p-quic-mtls-handshake.html">Mutual-TLS 1.3 QUIC Peer Handshake</a></li><li><a href="../lab/p2p-stun-nat-mapping.html">Self-Hosted STUN Endpoint Discovery</a></li><li><a href="../lab/p2p-relay-fallback-tunnel.html">Loopback-Safe TURN/Relay Fallback</a></li><li><a href="../lab/p2p-ed25519-trust-ring.html">Ed25519 Key Rotation &amp; Revocation Ring</a></li><li><a href="../lab/p2p-byzantine-quorum-vote.html">Byzantine Quorum Consensus (3f + 1)</a></li><li><a href="../lab/p2p-gossip-anti-entropy.html" aria-current="page">Anti-Entropy Merkle Digest Gossip</a></li><li><a href="../lab/p2p-rate-limit-token-bucket.html">Per-Peer Token Bucket &amp; DoS Guard</a></li><li><a href="../lab/p2p-split-brain-fence.html">Fencing Epoch Token &amp; Split-Brain Guard</a></li><li><a href="../lab/p2p-signed-directory-sync.html">Signed Gateway Directory Verification</a></li><li><a href="../lab/p2p-multi-krum-filter.html">Multi-Krum Gradient Poisoning Filter</a></li><li><a href="../lab/p2p-dp-clip-noise.html">Per-Peer (ε, δ)-DP Clipping &amp; Noise</a></li></ul></details>
+<details class="side-group" open><summary>Isolation &amp; Scheduling <span class="count">15</span></summary><ul><li><a href="../lab/segmented-docker-sandbox.html">Segmented Docker &amp; Windows WFP Sandbox Isolation</a></li><li><a href="../lab/tandemforge-quorum-scheduler.html">Peer Scheduler, VRAM Ledger &amp; Multi-Upstream Quorum</a></li><li><a href="../lab/multi-upstream-dev-orchestrator.html">Multi-Upstream Nodes &amp; Dev-Orchestrators</a></li><li><a href="../lab/hermes-mcp-and-workspace-sync.html">Hermes Remote MCP &amp; Workspace Sync</a></li><li><a href="../lab/p2p-docker-zero-egress.html">Zero-Egress Segmented Docker Sandbox</a></li><li><a href="../lab/p2p-windows-job-sandbox.html">Windows Job Object &amp; Restricted Token</a></li><li><a href="../lab/p2p-tandemforge-slot-pool.html">TandemForge Dual-Slot Fairness Scheduler</a></li><li><a href="../lab/p2p-dev-orchestrator-dag.html">Multi-Upstream Dev-Orchestrator DAG</a></li><li><a href="../lab/p2p-hermes-mcp-jail.html">Hermes Remote MCP Path-Jailed Bridge</a></li><li><a href="../lab/p2p-cow-draft-branch.html">Atomic Copy-on-Write Project Drafts</a></li><li><a href="../lab/p2p-syncfabric-lease-ttl.html">SyncFabric Lease Renewal &amp; Orphan Sweep</a></li><li><a href="../lab/p2p-foreman-work-stealing.html">Foreman Distributed Work-Stealing Queue</a></li><li><a href="../lab/p2p-container-token-gate.html">Mandatory Container Bearer Token Gate</a></li><li><a href="../lab/p2p-artifact-merkle-store.html">Content-Addressed Artifact Exchange</a></li><li><a href="../lab/p2p-cgroup-cpu-quota.html">Bounded CPU Quota &amp; Timeout Enforcer</a></li></ul></details>
+<details class="side-group" open><summary>NEXUS Engine &amp; Security <span class="count">13</span></summary><ul><li><a href="../lab/nexus-engine-lanes-and-fit-routing.html">NEXUS Engine Lanes &amp; Fit Routing</a></li><li><a href="../lab/syncfabric-boards-and-foreman.html">SyncFabric Boards &amp; Foreman State</a></li><li><a href="../lab/licence-routing-and-security-lab.html">Licence Routing &amp; Security Lab</a></li><li><a href="../lab/p2p-ssrf-egress-firewall.html">Loopback &amp; Private-IP SSRF Firewall</a></li><li><a href="../lab/p2p-cwe209-error-sanitizer.html">Fixed-Code Error Sanitizer (CWE-209)</a></li><li><a href="../lab/p2p-keychain-secret-seal.html">OS Keychain &amp; 0600 Secret Sealing</a></li><li><a href="../lab/p2p-nexus-parity-router.html">NEXUS Parity &amp; Dual Smart Router</a></li><li><a href="../lab/p2p-audit-jsonl-chain.html">Tamper-Evident SHA-256 Audit Chain</a></li><li><a href="../lab/p2p-cors-origin-lock.html">Strict Loopback CORS Origin Allow-List</a></li><li><a href="../lab/p2p-prompt-injection-fence.html">OWASP LLM01 Context Delimiter Fence</a></li><li><a href="../lab/p2p-signed-update-verify.html">Signed Binary &amp; Manifest Verifier</a></li><li><a href="../lab/p2p-gpu-consent-guard.html">Remote GPU Consent &amp; TDR Safety Gate</a></li><li><a href="../lab/p2p-telemetry-redactor.html">Public Telemetry PII &amp; Path Redactor</a></li></ul></details>
+<details class="side-group" open><summary>Federation &amp; Universal Accounts <span class="count">11</span></summary><ul><li><a href="../lab/p2p-hub-spoke-federation.html">Nested Hub-and-Spoke Federation Mesh</a></li><li><a href="../lab/p2p-universal-account-id.html">Universal Ed25519 Account Identity</a></li><li><a href="../lab/p2p-capability-token-scope.html">Scoped Capability Token Delegation</a></li><li><a href="../lab/p2p-lesson-bundle-federation.html">Federated share.lessons Trust Graph</a></li><li><a href="../lab/p2p-site-bundle-federation.html">Federated share.sites Documentation Sync</a></li><li><a href="../lab/p2p-diag-collector-caps.html">Capped Public Diagnostics Collector</a></li><li><a href="../lab/p2p-revocation-crl-sync.html">Peer Certificate Revocation Sync</a></li><li><a href="../lab/p2p-quorum-attestation.html">Multi-Gateway Quorum Attestation</a></li><li><a href="../lab/p2p-bandwidth-fair-share.html">Weighted Fair Queuing Across Tenants</a></li><li><a href="../lab/p2p-airgapped-bundle-export.html">Offline Signed Bundle Export &amp; Import</a></li><li><a href="../lab/p2p-nxdb-remote-snapshot.html">Remote NXDB Read-Only Snapshot Client</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../lab/index.html">Visual Lab</a><span class="sep">/</span><span>Networking &amp; Consensus</span><span class="sep">/</span><span>Anti-Entropy Merkle Digest Gossip</span></p>
+<article class="content prose">
+<h1 id="anti-entropy-merkle-digest-gossip">Anti-Entropy Merkle Digest Gossip</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-verified" title="Checked [x] in the canonical plan with recorded test evidence.">done / verified</span> <span class="meta-note">Deterministic 3D simulation of Anti-Entropy Merkle Digest Gossip.</span></p><p class="meta-links"><a class="pill pill-lab" href="../lab/mandatory-p2p-inference.html">Interactive 3D Lab: Mandatory P2P Inference Routing</a><a class="pill pill-lab" href="../lab/ed25519-federation-hub-mesh.html">Interactive 3D Lab: Ed25519 Federation Hub Mesh &amp; Universal Accounts</a><a class="pill" href="../reference/project/docs-index.html">Reference: Documentation Index</a></p></div>
+
+<div class="lab-embed" data-lab-scene="p2p-gossip-anti-entropy"><noscript><p class="muted">This interactive 3D scene needs JavaScript and WebGL.</p></noscript></div>
+<aside class="callout plain"><p class="callout-title">In plain English</p><div class="callout-body">
+<p>Syncs only divergent subtrees between peers using compact Merkle roots.</p>
+</div></aside>
+<aside class="callout formula"><p class="callout-title">Core equations &amp; invariants</p><div class="callout-body">
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">bytes_synced = delta_leaves * leaf_size</code></pre></div>
+</div></aside>
+
+</article>
+
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../lab/p2p-byzantine-quorum-vote.html"><span>Previous</span>Byzantine Quorum Consensus (3f + 1)</a><a class="pager-next" href="../lab/p2p-rate-limit-token-bucket.html"><span>Next</span>Per-Peer Token Bucket &amp; DoS Guard</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+<script type="module" src="../assets/lab/boot.js"></script>
+</body>
+</html>

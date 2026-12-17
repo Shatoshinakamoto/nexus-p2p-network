@@ -1,0 +1,25 @@
+---
+title: Bounded Activation Tensor Wire Frame
+description: Streams FP16/BF16 hidden states with magic header, shape check, and size cap.
+group: Inference & Pipelines
+order: 102
+scene: p2p-kv-activation-frame
+status: verified
+status_note: Deterministic 3D simulation of Bounded Activation Tensor Wire Frame.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Bounded Activation Tensor Wire Frame
+
+```lab p2p-kv-activation-frame
+```
+
+:::plain In plain English
+Streams FP16/BF16 hidden states with magic header, shape check, and size cap.
+:::
+
+:::math Core equations & invariants
+```text
+frame_bytes = seq * hidden * 2 + 32
+```
+:::

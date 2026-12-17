@@ -34,6 +34,15 @@ func TestParseLabRequestEngineAllowList(t *testing.T) {
 	if _, _, _, e := g.parseLabRequest(Map{"engine": "artex", "inputs": in, "authorization": Map{"statement": "own_code"}}); e == nil {
 		t.Fatal("artex accepted though not in the allow-list")
 	}
+	if _, _, _, e := g.parseLabRequest(Map{"engine": "decepticon", "inputs": in, "authorization": Map{"statement": "own_code"}}); e == nil {
+		t.Fatal("decepticon accepted though not in the allow-list")
+	}
+	// When decepticon is explicitly opted into OfflineLabEngines, it parses with authorization.
+	gd := labGateway()
+	gd.Cfg.OfflineLabEngines = []string{"native", "artex", "decepticon"}
+	if rr, eng, auth, e := gd.parseLabRequest(Map{"engine": "decepticon", "inputs": in, "authorization": Map{"statement": "authorized", "note": "RoE-2026-12"}}); e != nil || eng != "decepticon" || rr.labEngine != "decepticon" || auth.Statement != "authorized" {
+		t.Fatalf("decepticon opted-in: %v %v", e, rr)
+	}
 	rr, eng, auth, e := g.parseLabRequest(Map{"engine": "native", "inputs": in, "authorization": Map{"statement": "own_code"}})
 	if e != nil || eng != "native" || rr.labEngine != "native" || auth.Statement != "own_code" || len(rr.inputs) != 1 {
 		t.Fatalf("native: %v %v", e, rr)

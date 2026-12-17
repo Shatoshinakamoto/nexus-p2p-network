@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hardware config block and the node hardware wire fields · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="hardware config block and the node hardware wire fields">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
+<details class="side-group" open><summary>Files &amp; Schemas <span class="count">51</span></summary><ul><li><a href="../../reference/files/index.html">Files &amp; Schemas: overview</a></li><li><a href="../../reference/files/gitleaks-config.html">.gitleaks.toml (secret-scanner allowlist)</a></li><li><a href="../../reference/files/project-checks.html">.p2p/checks.json — a project's check commands</a></li><li><a href="../../reference/files/sast-baseline.html">.sast-baseline.json - reviewed SAST findings</a></li><li><a href="../../reference/files/account-service-data.html">Account service data folder (ACCOUNTSDATADIR)</a></li><li><a href="../../reference/files/autopilot-approve-guard.html">Auto-approve guard list (missionsapproveguard.go)</a></li><li><a href="../../reference/files/autopilot-evals.html">Autopilot eval suite (deploy/autopilotevals.py)</a></li><li><a href="../../reference/files/branding-assets.html">Branding assets</a></li><li><a href="../../reference/files/connectors.html">Connector allow-list (GATEWAYCONNECTORSFILE)</a></li><li><a href="../../reference/files/context-pool-files.html">Context pool files (GATEWAYWORKSPACEDIR/context-pool/)</a></li><li><a href="../../reference/files/ollama-installer-lock.html">core/src/ollama.rs LOCK</a></li><li><a href="../../reference/files/dependency-licences.html">Dependency licences (generated)</a></li><li><a href="../../reference/files/desktop-commander-pin.html">deploy/desktop-commander/</a></li><li><a href="../../reference/files/nexus-parity-pass-list.html">deploy/nexus/parity-pass-list.json</a></li><li><a href="../../reference/files/nexus-profile-contract.html">deploy/nexus/profile-contract.json</a></li><li><a href="../../reference/files/ollama-models.html">deploy/ollama-models.json</a></li><li><a href="../../reference/files/deploy-requirements.html">deploy/requirements/ (hash-pinned Python locks for the images)</a></li><li><a href="../../reference/files/toolcall-tasks.html">deploy/toolcall-tasks.json</a></li><li><a href="../../reference/files/universal-tools-pin.html">deploy/universal-tools/</a></li><li><a href="../../reference/files/images-lock.html">deploy/volunteer/images.lock</a></li><li><a href="../../reference/files/volunteer-options.html">deploy/volunteer/options.json</a></li><li><a href="../../reference/files/windows-toolkits-lock.html">deploy/volunteer/windows/toolkits.lock</a></li><li><a href="../../reference/files/directory-image.html">Discovery directory image (deploy/Dockerfile.directory)</a></li><li><a href="../../reference/files/experience-store.html">Experience store files (GATEWAYWORKSPACEDIR/experience/)</a></li><li><a href="../../reference/files/federation-hub-members.html">Federation hub members file (GATEWAYFEDERATIONHUBMEMBERSFILE)</a></li><li><a href="../../reference/files/site-image.html">Federation Hub site image (deploy/Dockerfile.site)</a></li><li><a href="../../reference/files/gpu-overrides.html">GPU and real-Ollama override files</a></li><li><a href="../../reference/files/node-hardware-claims.html" aria-current="page">hardware config block and the node hardware wire fields</a></li><li><a href="../../reference/files/image-vulnerability-review.html">Image vulnerability review (unfixed and fixable HIGH/CRITICAL f…</a></li><li><a href="../../reference/files/lab-semgrep-rules.html">Lab semgrep rule pack (deploy/lab/semgrep-rules/)</a></li><li><a href="../../reference/files/pentest-tools-catalog.html">Lab tool catalogue (pentest-tools.catalog.json)</a></li><li><a href="../../reference/files/lab-toolbox-requirements.html">Lab toolbox pins (deploy/requirements/sandbox-lab-toolbox., dep…</a></li><li><a href="../../reference/files/licence-policy.html">Licence policy for third-party dependencies</a></li><li><a href="../../reference/files/licence-review.html">Licence review of shipped dependencies</a></li><li><a href="../../reference/files/mcp-toolkits.html">MCP toolkit registry (deploy/toolkits/.json)</a></li><li><a href="../../reference/files/model-catalog.html">Model catalog file (GATEWAYMODELCATALOGFILE)</a></li><li><a href="../../reference/files/os-package-pinning.html">OS package pinning (deploy/apt-install-pinned.sh, ARG APTSNAPSHOT)</a></li><li><a href="../../reference/files/setup-bundle-list.html">P2P-AI-Desktop/core/setup-bundle.list</a></li><li><a href="../../reference/files/gateway-conformance-cases.html">P2P-AI-Gateways/conformance/cases.json</a></li><li><a href="../../reference/files/requirements-gui.html">P2P-AI-Nodes/Python/requirements-gui.txt</a></li><li><a href="../../reference/files/web-dockerignore.html">P2P-AI-Web/TypeScript/.dockerignore (web image build context)</a></li><li><a href="../../reference/files/lab-rea-lockfile.html">REA lock for the lab toolbox image (deploy/lab/rea/)</a></li><li><a href="../../reference/files/offline-lab-target.html">scripts/testdata/offline-lab-target/app.py</a></li><li><a href="../../reference/files/stage-worker-files.html">Stage worker files: identity seed, trust file, plan ledger</a></li><li><a href="../../reference/files/egress-docs-allowlist.html">The built-in allow-list of the egress proxy's docs mode</a></li><li><a href="../../reference/files/compose-allowlist.html">The compose allow-list (composepolicy.go)</a></li><li><a href="../../reference/files/flow-file.html">The flow file: P2P-AI.md and its other forms</a></li><li><a href="../../reference/files/toolchain-manifest.html">Toolchain manifest (toolchain-manifest.json) and its bundle</a></li><li><a href="../../reference/files/toolchain-packs-manifest.html">Toolchain packs manifest</a></li><li><a href="../../reference/files/windows-installer-files.html">Windows installer build files</a></li><li><a href="../../reference/files/windows-vm-oem.html">Windows VM image files (deploy/volunteer/windows/)</a></li></ul></details>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/files/index.html">Files &amp; Schemas</a><span class="sep">/</span><span>hardware config block and the node hardware wire fields</span></p>
+<article class="content prose">
+<h1 id="hardware-config-block-and-the-node-hardware-wire-fields"><code>hardware</code> config block and the node hardware wire fields</h1>
+<p>Reference for the hardware claim: the config key, the two wire payloads (<code>/status</code> and <code>capabilities</code>), and the
+current label. Read with <a href="../features/node-hardware-claims.html">../features/node-hardware-claims.md</a>; that page
+explains that every value is self-reported and never a permission.</p>
+<h2 id="config-key">Config key</h2>
+<p><code>node.json</code> → <code>hardware</code> (an object; defaults are <code>{&quot;cpu_cores&quot;: 0, &quot;ram_gb&quot;: 0, &quot;gpus&quot;: []}</code> in all five
+languages):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed values</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cpu_cores</code></td>
+<td>number (integer)</td>
+<td><code>0</code></td>
+<td><code>0</code> or a positive integer</td>
+<td><code>0</code> = probe (<code>runtime.NumCPU</code> / <code>available_parallelism</code> / <code>os.cpus().length</code> / <code>hardware_concurrency</code>). Positive = use it</td>
+</tr>
+<tr>
+<td><code>ram_gb</code></td>
+<td>number (decimal)</td>
+<td><code>0</code></td>
+<td><code>0</code> or a positive number of GiB</td>
+<td><code>0</code> = probe (total RAM). Positive = use it</td>
+</tr>
+<tr>
+<td><code>gpus</code></td>
+<td>array of objects</td>
+<td><code>[]</code></td>
+<td>empty list, or entries <code>{vendor, model, vram_gb}</code></td>
+<td>Empty/<code>[]</code> = probe (or CPU only when <code>cpu_cores</code>/<code>ram_gb</code> are set and probing is disabled). Entries are the override, in card order</td>
+</tr>
+<tr>
+<td><code>gpus[].vendor</code></td>
+<td>string</td>
+<td><code>&quot;&quot;</code></td>
+<td><code>nvidia</code>, <code>amd</code>, <code>apple</code>, or any other vendor string</td>
+<td>Used as given when present; the probe fills it (<code>nvidia</code>/<code>amd</code>/<code>apple</code>)</td>
+</tr>
+<tr>
+<td><code>gpus[].model</code></td>
+<td>string</td>
+<td><code>&quot;&quot;</code></td>
+<td>free string (no length cap in the config)</td>
+<td>Card model name. <code>&quot;&quot;</code> when the operator did not name one</td>
+</tr>
+<tr>
+<td><code>gpus[].vram_gb</code></td>
+<td>number (decimal)</td>
+<td><code>0</code></td>
+<td>positive GiB per card</td>
+<td>Whole-card VRAM in GiB, not bytes. <code>0</code>/absent = the probe's value for that card, if the operator still probes that card</td>
+</tr>
+</tbody>
+</table></div>
+<p>Semantics: <code>0</code> or an empty <code>gpus</code> means &quot;not set&quot; — the node probes. An explicit <code>gpus: []</code> with positive
+<code>cpu_cores</code>/<code>ram_gb</code> means &quot;CPU only&quot;. <code>P2P_NODE_GPU_PROBE=0</code> (all languages, same name and value) disables
+probing entirely; the <code>hardware</code> block then wins over the probe, so set the block first.</p>
+<p>Flattened internal keys — <strong>not</strong> part of the documented config format, only in Rust and C++: <code>hw_cpu_cores</code>,
+<code>hw_ram_gb</code>, <code>hw_gpu_vram_gb</code> (array), <code>hw_gpu_vendors</code> (array), <code>hw_gpu_models</code> (array). They are filled from
+the <code>hardware</code> block above and are not read from the top level of <code>node.json</code> in any language.</p>
+<h2 id="wire-payload-1-get-status-on-the-node">Wire payload 1: <code>GET /status</code> on the node</h2>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-attr">&quot;hardware&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;cpu_cores&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">16</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;ram_gb&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">64</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;gpus&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;vendor&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;nvidia&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;model&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;RTX 4090&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;vram_gb&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">24</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;backend&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;cuda&quot;</span><span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cpu_cores</code></td>
+<td>number</td>
+<td>Detected or overridden cores</td>
+</tr>
+<tr>
+<td><code>ram_gb</code></td>
+<td>number</td>
+<td>Total RAM in GiB</td>
+</tr>
+<tr>
+<td><code>gpus[].vendor</code></td>
+<td>string</td>
+<td><code>nvidia</code>, <code>amd</code>, <code>apple</code>, <code>intel</code>, <code>other</code> (WMI classification)</td>
+</tr>
+<tr>
+<td><code>gpus[].model</code></td>
+<td>string</td>
+<td>Card name from the probe or config</td>
+</tr>
+<tr>
+<td><code>gpus[].vram_gb</code></td>
+<td>number</td>
+<td>Whole-card VRAM in GiB</td>
+</tr>
+<tr>
+<td><code>gpus[].backend</code></td>
+<td>string</td>
+<td>Runtime implied by the vendor (<code>cuda</code>, <code>rocm</code>, <code>metal</code>, <code>directml</code>, <code>vulkan</code>, <code>cpu</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same object appears in <code>/status</code> on the Python, TypeScript, Go, Rust and C++ nodes. It is for operators and
+the desktop app, not part of the gateway protocol.</p>
+<h2 id="wire-payload-2-post-v1nodecapabilities-and-what-the-gateway-stores">Wire payload 2: <code>POST /v1/node/capabilities</code> (and what the gateway stores)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cpu_cores</code></td>
+<td>number</td>
+<td>Same as <code>/status</code></td>
+</tr>
+<tr>
+<td><code>system_ram_bytes</code></td>
+<td>number</td>
+<td>Total RAM in <strong>bytes</strong> (<code>ram_gb * 2^30</code>)</td>
+</tr>
+<tr>
+<td><code>devices[]</code></td>
+<td>array</td>
+<td>One entry per GPU, or one CPU fallback entry when there are no GPUs</td>
+</tr>
+<tr>
+<td><code>devices[].index</code></td>
+<td>number</td>
+<td>0-based position among the node's GPUs</td>
+</tr>
+<tr>
+<td><code>devices[].vendor</code></td>
+<td>string</td>
+<td>Same values as <code>/status</code></td>
+</tr>
+<tr>
+<td><code>devices[].model</code></td>
+<td>string</td>
+<td>Same values as <code>/status</code></td>
+</tr>
+<tr>
+<td><code>devices[].vram_total_bytes</code></td>
+<td>number</td>
+<td>Whole card in bytes (<code>vram_gb * 2^30</code>)</td>
+</tr>
+<tr>
+<td><code>devices[].vram_free_bytes</code></td>
+<td>number</td>
+<td>Free VRAM at start-up: the probe's free value when the tool reported one, else the whole card</td>
+</tr>
+<tr>
+<td><code>devices[].backend</code></td>
+<td>string</td>
+<td>Runtime (<code>cuda</code>, <code>rocm</code>, <code>metal</code>, <code>directml</code>, <code>vulkan</code>, <code>cpu</code>)</td>
+</tr>
+<tr>
+<td><code>devices[].driver</code></td>
+<td>string</td>
+<td>Driver version from WMI (<code>&quot;&quot;</code> for nvidia/rocm/apple probes and the CPU fallback)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The CPU fallback entry is <code>{&quot;index&quot;:0,&quot;vendor&quot;:&quot;&quot;,&quot;model&quot;:&quot;cpu&quot;,&quot;vram_total_bytes&quot;:0,&quot;vram_free_bytes&quot;:0,&quot;backend&quot;:&quot;cpu&quot;,&quot;driver&quot;:&quot;&quot;}</code>.</p>
+<h2 id="what-the-gateway-does-with-it">What the gateway does with it</h2>
+<p>The Go gateway's <code>claimsOf</code> reads <code>devices[].vram_total_bytes</code> (maximum), <code>system_ram_bytes</code> and <code>cpu_cores</code>,
+clamps each to a sane range and rounds VRAM/RAM to two decimals. With approval on, <code>limit()</code> caps them at the
+approval's <code>max_vram_gb</code> / <code>max_ram_gb</code> / <code>max_cpu_cores</code>; an over-claim is clamped and logged once per node.
+<code>GET /v1/admin/nodes/attached</code> exposes <code>&quot;claimed&quot;: {&quot;vram_gb&quot;, &quot;ram_gb&quot;, &quot;cpu_cores&quot;}</code> (the approved view),
+and <code>/v1/status</code> shows clamped values per routed node. See
+<a href="../features/node-approval.html">../features/node-approval.md</a> and
+<a href="../features/node-hardware-claims.html">../features/node-hardware-claims.md</a> for the control flow.</p>
+<h2 id="current-label">Current label</h2>
+<p>Every value is <strong>self-reported</strong> by the node's operator. The words used in the codebase and docs are &quot;claim&quot;,
+&quot;self-reported&quot; and &quot;not attestation&quot;. Nothing here is TPM or GPU attestation; that is PRC-B-54 (HW), and the
+node spec points at that row.</p>
+<h2 id="changing-it">Changing it</h2>
+<p>Change the <code>hardware</code> block in <code>node.json</code>, restart the node (capabilities are built at start-up), and re-approve
+or re-check the node on the gateway if you changed the limits it was approved with. Do not put real hardware
+figures in this repo's examples or docs — they are the operator's machine. Keep <code>P2P_NODE_GPU_PROBE</code> at its
+default (on) when you want the node to probe at start-up; set it to <code>0</code> only for deterministic CPU-only runs.</p>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/files/node-hardware-claims.md"><code>docs/files/node-hardware-claims.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/files/gpu-overrides.html"><span>Previous</span>GPU and real-Ollama override files</a><a class="pager-next" href="../../reference/files/image-vulnerability-review.html"><span>Next</span>Image vulnerability review (unfixed and fixable HIGH/CRITICAL f…</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#config-key">Config key</a></li><li class="toc-l2"><a href="#wire-payload-1-get-status-on-the-node">Wire payload 1: GET /status on the node</a></li><li class="toc-l2"><a href="#wire-payload-2-post-v1nodecapabilities-and-what-the-gateway-stores">Wire payload 2: POST /v1/node/capabilities (and what the gateway stores)</a></li><li class="toc-l2"><a href="#what-the-gateway-does-with-it">What the gateway does with it</a></li><li class="toc-l2"><a href="#current-label">Current label</a></li><li class="toc-l2"><a href="#changing-it">Changing it</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

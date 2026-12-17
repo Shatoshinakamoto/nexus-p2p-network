@@ -1,0 +1,25 @@
+---
+title: Fixed-Code Error Sanitizer (CWE-209)
+description: Maps internal panics/SQL/IO errors to fixed public codes without leaking paths.
+group: NEXUS Engine & Security
+order: 136
+scene: p2p-cwe209-error-sanitizer
+status: verified
+status_note: Deterministic 3D simulation of Fixed-Code Error Sanitizer (CWE-209).
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Fixed-Code Error Sanitizer (CWE-209)
+
+```lab p2p-cwe209-error-sanitizer
+```
+
+:::plain In plain English
+Maps internal panics/SQL/IO errors to fixed public codes without leaking paths.
+:::
+
+:::math Core equations & invariants
+```text
+public_err in FIXED_ERROR_CODES
+```
+:::

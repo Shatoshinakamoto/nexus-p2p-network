@@ -1,0 +1,25 @@
+---
+title: Per-Peer (ε, δ)-DP Clipping & Noise
+description: Clips update L2 norms before adding calibrated Gaussian noise.
+group: Networking & Consensus
+order: 123
+scene: p2p-dp-clip-noise
+status: verified
+status_note: Deterministic 3D simulation of Per-Peer (ε, δ)-DP Clipping & Noise.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Per-Peer (ε, δ)-DP Clipping & Noise
+
+```lab p2p-dp-clip-noise
+```
+
+:::plain In plain English
+Clips update L2 norms before adding calibrated Gaussian noise.
+:::
+
+:::math Core equations & invariants
+```text
+g_dp = clip(g, C) + N(0, sigma^2 C^2 I)
+```
+:::

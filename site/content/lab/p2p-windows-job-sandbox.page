@@ -1,0 +1,25 @@
+---
+title: Windows Job Object & Restricted Token
+description: Enforces active-process memory caps and kill-on-close on Windows workers.
+group: Isolation & Scheduling
+order: 125
+scene: p2p-windows-job-sandbox
+status: verified
+status_note: Deterministic 3D simulation of Windows Job Object & Restricted Token.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Windows Job Object & Restricted Token
+
+```lab p2p-windows-job-sandbox
+```
+
+:::plain In plain English
+Enforces active-process memory caps and kill-on-close on Windows workers.
+:::
+
+:::math Core equations & invariants
+```text
+JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 1
+```
+:::

@@ -1,0 +1,25 @@
+---
+title: Tamper-Evident SHA-256 Audit Chain
+description: Links every gateway dispatch and approval into an append-only hash chain.
+group: NEXUS Engine & Security
+order: 139
+scene: p2p-audit-jsonl-chain
+status: verified
+status_note: Deterministic 3D simulation of Tamper-Evident SHA-256 Audit Chain.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Tamper-Evident SHA-256 Audit Chain
+
+```lab p2p-audit-jsonl-chain
+```
+
+:::plain In plain English
+Links every gateway dispatch and approval into an append-only hash chain.
+:::
+
+:::math Core equations & invariants
+```text
+entry_hash = SHA256(prev_hash || canonical_json)
+```
+:::

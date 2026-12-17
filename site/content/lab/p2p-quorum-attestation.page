@@ -1,0 +1,25 @@
+---
+title: Multi-Gateway Quorum Attestation
+description: Requires k-of-n gateway signatures before publishing shared registry updates.
+group: Federation & Universal Accounts
+order: 152
+scene: p2p-quorum-attestation
+status: verified
+status_note: Deterministic 3D simulation of Multi-Gateway Quorum Attestation.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Multi-Gateway Quorum Attestation
+
+```lab p2p-quorum-attestation
+```
+
+:::plain In plain English
+Requires k-of-n gateway signatures before publishing shared registry updates.
+:::
+
+:::math Core equations & invariants
+```text
+valid iff count(valid_sigs) >= k_threshold
+```
+:::

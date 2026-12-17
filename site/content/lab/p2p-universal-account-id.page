@@ -1,0 +1,25 @@
+---
+title: Universal Ed25519 Account Identity
+description: Maps one cryptographic identity across IDE, CLI, and gateway without passwords.
+group: Federation & Universal Accounts
+order: 146
+scene: p2p-universal-account-id
+status: verified
+status_note: Deterministic 3D simulation of Universal Ed25519 Account Identity.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Universal Ed25519 Account Identity
+
+```lab p2p-universal-account-id
+```
+
+:::plain In plain English
+Maps one cryptographic identity across IDE, CLI, and gateway without passwords.
+:::
+
+:::math Core equations & invariants
+```text
+id = base32(SHA256(ed25519_pubkey)[0..20])
+```
+:::

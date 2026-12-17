@@ -31,10 +31,10 @@
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -319,14 +319,9 @@ check against Compose).</p>
 <td>PASS (11 tests)</td>
 </tr>
 <tr>
-<td><code>p2p-ai-model-network/worker</code></td>
+<td><code>p2p-ai-model-network/worker</code> and legacy <code>/gateway</code></td>
 <td>go vet/test</td>
-<td>PASS</td>
-</tr>
-<tr>
-<td>Legacy <code>p2p-ai-model-network/gateway</code></td>
-<td>go test</td>
-<td>FAIL (does not compile; superseded by <code>P2P-AI-Gateways/Go</code>; excluded from test-all/CI)</td>
+<td>Folder removed 2026-11-08 (gateway never compiled; worker policy rules live in <code>P2P-AI-Nodes/Go</code>); frozen copy in <code>docs/history/p2p-ai-model-network/</code></td>
 </tr>
 <tr>
 <td><strong>E2E matrix</strong> gateway{py,go,rust,ts} × node{py,ts,go,rust,cpp} via NodeBridge, real Ollama</td>
@@ -351,7 +346,7 @@ check against Compose).</p>
 <tr>
 <td>Nodes (Python, TypeScript, Go, Rust, C++)</td>
 <td><code>P2P-AI-Nodes/&lt;Lang&gt;/</code> + <code>spec/NODE-SPEC.md</code>, <code>vectors.json</code></td>
-<td>Implemented, tests pass, e2e-verified with Ollama; Rust https/mTLS/CA/pin via rustls (2026-11-08); C++ https/mTLS/pin on OpenSSL builds; Python GUI never launched</td>
+<td>Implemented, tests pass, e2e-verified with Ollama; Rust https/mTLS/CA/pin via rustls (2026-11-08); C++ https/mTLS/pin on OpenSSL builds; the never-launched Tkinter prototype was deleted 2026-12-12 (Node Manager replaces it)</td>
 </tr>
 <tr>
 <td>Gateways (Go, Rust, Python, TypeScript)</td>
@@ -374,14 +369,9 @@ check against Compose).</p>
 <td>scrypt + server-side sessions + CSRF, caps, rate limits; vitest 11, build, Playwright 3/3</td>
 </tr>
 <tr>
-<td>Worker</td>
-<td><code>p2p-ai-model-network/worker/</code></td>
-<td>go vet/test pass</td>
-</tr>
-<tr>
-<td>Legacy Go gateway</td>
-<td><code>p2p-ai-model-network/gateway/</code></td>
-<td>Does not compile; superseded; excluded</td>
+<td>Worker and legacy Go gateway</td>
+<td><code>p2p-ai-model-network/</code></td>
+<td>Folder removed 2026-11-08; frozen copy in <code>docs/history/p2p-ai-model-network/</code></td>
 </tr>
 <tr>
 <td>Docker Compose, CI</td>
@@ -435,7 +425,7 @@ check against Compose).</p>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

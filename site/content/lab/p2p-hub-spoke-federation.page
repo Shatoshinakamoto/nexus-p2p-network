@@ -1,0 +1,25 @@
+---
+title: Nested Hub-and-Spoke Federation Mesh
+description: Connects regional hub gateways while keeping leaf nodes behind local trust.
+group: Federation & Universal Accounts
+order: 145
+scene: p2p-hub-spoke-federation
+status: verified
+status_note: Deterministic 3D simulation of Nested Hub-and-Spoke Federation Mesh.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Nested Hub-and-Spoke Federation Mesh
+
+```lab p2p-hub-spoke-federation
+```
+
+:::plain In plain English
+Connects regional hub gateways while keeping leaf nodes behind local trust.
+:::
+
+:::math Core equations & invariants
+```text
+hops <= max_ttl && loop_free
+```
+:::

@@ -1,0 +1,25 @@
+---
+title: Heterogeneous VRAM & Bandwidth Balancer
+description: Balances layer counts across mixed GPUs (e.g. 24 GB + 8 GB) without OOM.
+group: Inference & Pipelines
+order: 106
+scene: p2p-vram-budget-balancer
+status: verified
+status_note: Deterministic 3D simulation of Heterogeneous VRAM & Bandwidth Balancer.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Heterogeneous VRAM & Bandwidth Balancer
+
+```lab p2p-vram-budget-balancer
+```
+
+:::plain In plain English
+Balances layer counts across mixed GPUs (e.g. 24 GB + 8 GB) without OOM.
+:::
+
+:::math Core equations & invariants
+```text
+L_i = floor(L * min(vram_i, cap_i) / sum)
+```
+:::

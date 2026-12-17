@@ -1,0 +1,15 @@
+---
+title: "P2P Fit-Card & Quorum Gateway Console"
+description: "Inspect /health and /v1/models on a local NEXUS P2P Network gateway."
+group: Web pages that call the engine
+order: 75
+---
+# P2P Fit-Card & Quorum Gateway Console
+
+Connects to a local `nexus-p2p-network` gateway (`127.0.0.1:11435`) with Bearer token auth.
+
+[Open the page](../examples/apps/p2p-fit-gateway-console/) (serve locally from `127.0.0.1` or `localhost`).
+
+```js
+fetch(base + '/v1/models', { headers: { Authorization: 'Bearer ' + token } });
+```

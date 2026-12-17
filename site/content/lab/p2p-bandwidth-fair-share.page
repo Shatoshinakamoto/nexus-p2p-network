@@ -1,0 +1,25 @@
+---
+title: Weighted Fair Queuing Across Tenants
+description: Prevents one peer from starving other federated tenants of gateway bandwidth.
+group: Federation & Universal Accounts
+order: 153
+scene: p2p-bandwidth-fair-share
+status: verified
+status_note: Deterministic 3D simulation of Weighted Fair Queuing Across Tenants.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Weighted Fair Queuing Across Tenants
+
+```lab p2p-bandwidth-fair-share
+```
+
+:::plain In plain English
+Prevents one peer from starving other federated tenants of gateway bandwidth.
+:::
+
+:::math Core equations & invariants
+```text
+share_i = w_i / sum_j w_j
+```
+:::

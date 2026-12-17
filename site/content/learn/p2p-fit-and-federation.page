@@ -1,0 +1,19 @@
+---
+title: P2P Fit-Card Routing, Quorum Scheduling & Federation
+description: Developer guide for signed fit-card routing, TandemForge quorum scheduling, SyncFabric boards, and Ed25519 federation in NEXUS P2P Network.
+group: Capabilities and architecture
+order: 95
+---
+# P2P Fit-Card Routing, Quorum Scheduling & Federation
+
+## 1. Signed Fit-Card Routing
+Peers publish salted, Ed25519-signed fit cards describing available RAM, VRAM, and measured `tok/s` bandwidth. Gateways rank heavy 70B+ requests toward high-bandwidth peers while refusing untrusted or unsigned adverts (`CWE-345`).
+
+## 2. TandemForge & SyncFabric
+- **TandemForge** schedules interactive chat slots ahead of background coding missions.
+- **SyncFabric** coordinates multi-agent task leases over SQLite + QUIC with automatic orphan sweep on TTL expiry.
+
+## 3. Security Controls
+- Mandatory CSPRNG bearer token on container startup (`CWE-306`).
+- Loopback/private-IP SSRF firewall on all outbound connectors (`CWE-918`).
+- Zero-egress sandbox (`--network=none` / Windows Job Object) for untrusted execution.

@@ -31,10 +31,10 @@
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -90,13 +90,13 @@ it, the seed and its text are wiped from memory after use.</li>
 <tbody>
 <tr>
 <td>1</td>
-<td><code>POST /v1/node/hello</code> <code>{protocol_version:1, identity:{peer_id, public_key_hex, key_algorithm:&quot;ed25519&quot;}, client_nonce_hex(32B)}</code></td>
-<td><code>{gateway_id, server_nonce_hex(32B)}</code></td>
+<td><code>POST /v1/node/hello</code> <code>{protocol_version:1, protocol_min?, protocol_max?, identity:{peer_id, public_key_hex, key_algorithm:&quot;ed25519&quot;}, client_nonce_hex(32B)}</code></td>
+<td><code>{gateway_id, server_nonce_hex(32B), protocol_version}</code></td>
 </tr>
 <tr>
 <td>2</td>
 <td><code>POST /v1/node/auth</code> <code>{peer_id, signature_hex}</code></td>
-<td><code>{session_token}</code></td>
+<td><code>{session_token, features?:[...]}</code></td>
 </tr>
 <tr>
 <td>3</td>
@@ -110,7 +110,7 @@ it, the seed and its text are wiped from memory after use.</li>
 </tr>
 <tr>
 <td>5</td>
-<td><code>POST /v1/node/events</code> <code>{job_id, event}</code></td>
+<td><code>POST /v1/node/events</code> <code>{job_id, event, seq?}</code></td>
 <td><code>{}</code></td>
 </tr>
 <tr>
@@ -467,6 +467,13 @@ read-only loops; bad values refuse the config) checks every model tool call with
 (<code>write_file</code>, <code>run_tests</code> are <code>write</code>, the rest <code>readonly</code>). A call that needs approval is refused (<code>guard_approval_required</code>,
 nobody approves an unattended loop); refusals come back to the model as <code>{&quot;error&quot;:&quot;guard_&lt;code&gt;&quot;}</code>; each decision is
 logged with its sequence number, verdict and chain hash (<a href="../features/agent-guardrail.html">agent guardrail</a>).</p>
+<p><strong>Numbered events</strong> (<code>event_seq_v1</code>, optional; added 2026-12-12, Go gateway and Go node, PRC-B-01a). A gateway that lists
+<code>&quot;event_seq_v1&quot;</code> in the auth answer's <code>features</code> drops a job event whose <code>seq</code> it already saw for that job. A node that
+sees the feature numbers every event of a job, starting at 1 (<code>seq</code>, a whole number next to <code>job_id</code>), and may send an
+event again, with the same number, after a network error, a 429 or a 5xx answer (the Go node waits 0.5, 1, 2 and 4 s,
+terminal events included). This lets a gateway replica take over a stopped replica's session mid-job without a copy
+being counted twice. A node must not send copies to a gateway that did not list the feature (it would count them, and the
+job's <code>result_sha256</code> check would fail). Unknown <code>features</code> entries are ignored.</p>
 <h3 id="33-jobevent-event-object">3.3 JobEvent (<code>event</code> object)</h3>
 <p><code>{type: queued|scheduled|model_loading|token|completed|error, token?, tool_calls?, reasoning?, result_gzip_b64?, result_sha256?, tokens?, token_events?, load_duration?, prompt_eval_duration?, eval_duration?, prompt_eval_count?, nexus_tokens?{original, packed, saved}, nexus_receipt?{execution_mode?, runtime_mode?, quality_tier?, prefix_hash?, elapsed_ms?, images_deduped?}, error?{code,message}}</code>. Error codes = proto
 <code>ErrorCode</code> names (lower-case). Messages never leak internals.</p>
@@ -698,6 +705,20 @@ shows &gt; cap models, unload the surplus.</p>
 (<code>max_decompressed_bytes</code>, default 16 MiB) — exceeding ⇒ <code>invalid_argument</code> (decompression-bomb defence, CWE-409).
 Completed events carry <code>result_gzip_b64</code>+<code>result_sha256</code> when <code>compress_results</code> and size ≥ threshold. With <code>result_copy: on_request</code> (ADR-048 A6) the <code>result_gzip_b64</code> copy is sent only when the signed <code>run_inference</code> sets <code>result_copy: true</code> (gateways do for non-streamed jobs). Each <code>loaded</code> entry may carry <code>context_tokens</code> (the backend's loaded context, /api/ps <code>context_length</code>) and <code>kv_bytes_per_token</code> (f16 KV cache bytes per token from /api/show); both are whole numbers and only order or size routing. File <code>sha256</code>
 is verified after inflate.</p>
+<h3 id="11-protocol-version-negotiation-added-2026-12-12-prc-b-54">1.1 Protocol version negotiation (added 2026-12-12, PRC-B-54)</h3>
+<p>A node may send <code>protocol_min</code> and <code>protocol_max</code> (whole numbers 1-1000, <code>min &lt;= max</code>, both or neither) in <code>hello</code> (and in
+<code>POST /v1/nodes/register</code>). The gateway picks the highest version in both ranges (<code>min(protocol_max, gateway max)</code>, today</p>
+<ol>
+<li>and answers it as <code>protocol_version</code>. No overlap: HTTP 426, error code <code>unsupported_protocol_version</code>. A malformed or
+half-given range: 400 <code>invalid_request</code>. A node that sends neither is a v1 node (backward compatible; <code>protocol_version:1</code>
+alone is still accepted). A node must refuse a gateway answer it does not speak (the C++ node announces 1..1 and does so since 2026-12-12, PRC-F-32). Attested hardware claims are not part
+of this (they need real TPM/GPU attestation; roadmap PRC-B-54 HW).</li>
+</ol>
+<h3 id="71-the-nodes-own-limits-on-register-and-heartbeat-added-2026-12-12-prc-b-52">7.1 The node's own limits on register and heartbeat (added 2026-12-12, PRC-B-52)</h3>
+<p>Attached nodes send <code>limits</code> in <code>capabilities</code>. Nodes using the older HTTP path (<code>POST /v1/nodes/register</code>, <code>POST /v1/nodes/heartbeat</code>) may send <code>max_concurrent_jobs</code> (1-1024) and <code>rate_limit_per_min</code> (1-100000) in either body; out of
+range or non-whole values are a 400, absent ones leave the last value. The gateway schedules within the smaller of
+<code>GATEWAY_NODE_MAX_INFLIGHT</code> and the node's own value, and the node still refuses excess work itself. In shared (Redis)
+mode these two fields are carried only on the replica that took the register or heartbeat.</p>
 <h2 id="7-resource-and-rate-limits">7. Resource and rate limits</h2>
 <p>Token bucket for <code>run_inference</code> (<code>rate_limit_per_min</code>, default 60) and <code>max_concurrent_jobs</code> (default 2); excess ⇒
 <code>resource_exhausted</code>. <code>max_prompt_bytes</code> (default 1 MiB) caps the aggregate UTF-8 prompt, serialized chat messages, tool definitions and inflated file attachments. When files or an additional prompt accompany chat messages, the node appends that context to the final user turn; it must not silently drop attachments because the Ollama chat endpoint ignores a separate prompt field. Local limits apply regardless of gateway signature.</p>
@@ -1130,7 +1151,7 @@ file contents, tool arguments, a key or a token (CWE-532, NIST AU-3 without cont
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Nodes/spec/NODE-SPEC.md"><code>P2P-AI-Nodes/spec/NODE-SPEC.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/specs/gateway-spec.html"><span>Previous</span>Gateway Specification</a><a class="pager-next" href="../../reference/specs/distributed-cpp/changelog.html"><span>Next</span>Changelog (Keep a Changelog)</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-roles">1. Roles</a></li><li class="toc-l2"><a href="#2-identity-cwe-321">2. Identity (CWE-321)</a></li><li class="toc-l3"><a href="#21-identity-key-file-cwe-732-cwe-59-cwe-367-nist-sp-800-57">2.1 Identity key file (CWE-732, CWE-59, CWE-367; NIST SP 800-57)</a></li><li class="toc-l2"><a href="#3-wire-protocol-json-over-http11-bytes-are-hex-unless-suffixed-_b64">3. Wire protocol (JSON over HTTP/1.1; bytes are hex unless suffixed _b64)</a></li><li class="toc-l3"><a href="#31-signedenvelope">3.1 SignedEnvelope</a></li><li class="toc-l3"><a href="#32-gatewaycommand">3.2 GatewayCommand</a></li><li class="toc-l3"><a href="#33-jobevent-event-object">3.3 JobEvent (event object)</a></li><li class="toc-l3"><a href="#34-node-workspace-extension-optional-go-node-and-the-python-node-in-part">3.4 Node workspace extension (optional; Go node, and the Python node in part)</a></li><li class="toc-l3"><a href="#35-discovery-suggest-mode-optional-all-five-nodes-adr-021">3.5 Discovery, suggest mode (optional; all five nodes, ADR-021)</a></li><li class="toc-l2"><a href="#4-policy-adr-004006-vectors-policy">4. Policy (ADR-004/006; vectors policy)</a></li><li class="toc-l3"><a href="#41-model-disk-quota-max_model_disk_gb-vectors-pull_quota-cwe-400-cwe-770">4.1 Model disk quota (max_model_disk_gb; vectors pull_quota; CWE-400, CWE-770)</a></li><li class="toc-l2"><a href="#5-model-selection-vectors-select">5. Model selection (vectors select)</a></li><li class="toc-l2"><a href="#6-compression-vectors-compression">6. Compression (vectors compression)</a></li><li class="toc-l2"><a href="#7-resource-and-rate-limits">7. Resource and rate limits</a></li><li class="toc-l2"><a href="#8-hardware-detection">8. Hardware detection</a></li><li class="toc-l3"><a href="#81-cpu-utilisation-cpu_util_pct-vectors-cpu_util_windows">8.1 CPU utilisation (cpu_util_pct; vectors cpu_util_windows)</a></li><li class="toc-l3"><a href="#82-ram-use-ram_util_pct-available-ram-vectors-meminfo">8.2 RAM use (ram_util_pct, available RAM; vectors meminfo)</a></li><li class="toc-l2"><a href="#9-local-status-server-optional-loopback-only">9. Local status server (optional, loopback only)</a></li><li class="toc-l3"><a href="#91-activity-list-get-activity-added-2026-11-17-go-node-first">9.1 Activity list (GET /activity, added 2026-11-17; Go node first)</a></li><li class="toc-l3"><a href="#92-file-history-of-project-copies-get-changes-added-2026-11-17-go-node-first">9.2 File history of project copies (GET /changes, added 2026-11-17; Go node first)</a></li><li class="toc-l2"><a href="#10-config-nodejson-every-language-reads-the-same-file">10. Config (node.json; every language reads the same file)</a></li><li class="toc-l3"><a href="#101-ollama_url-policy-ssrf-defence-cwe-918-vectors-ollama_url">10.1 ollama_url policy (SSRF defence, CWE-918; vectors ollama_url)</a></li><li class="toc-l2"><a href="#11-lifecycle-reconnect-retry-cancellation-shutdown-vectors-backoff">11. Lifecycle: reconnect, retry, cancellation, shutdown (vectors backoff)</a></li><li class="toc-l2"><a href="#12-job-log-lines-request-attribution-added-2026-11-21-all-five-nodes">12. Job log lines (request attribution, added 2026-11-21; all five nodes)</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-roles">1. Roles</a></li><li class="toc-l2"><a href="#2-identity-cwe-321">2. Identity (CWE-321)</a></li><li class="toc-l3"><a href="#21-identity-key-file-cwe-732-cwe-59-cwe-367-nist-sp-800-57">2.1 Identity key file (CWE-732, CWE-59, CWE-367; NIST SP 800-57)</a></li><li class="toc-l2"><a href="#3-wire-protocol-json-over-http11-bytes-are-hex-unless-suffixed-_b64">3. Wire protocol (JSON over HTTP/1.1; bytes are hex unless suffixed _b64)</a></li><li class="toc-l3"><a href="#31-signedenvelope">3.1 SignedEnvelope</a></li><li class="toc-l3"><a href="#32-gatewaycommand">3.2 GatewayCommand</a></li><li class="toc-l3"><a href="#33-jobevent-event-object">3.3 JobEvent (event object)</a></li><li class="toc-l3"><a href="#34-node-workspace-extension-optional-go-node-and-the-python-node-in-part">3.4 Node workspace extension (optional; Go node, and the Python node in part)</a></li><li class="toc-l3"><a href="#35-discovery-suggest-mode-optional-all-five-nodes-adr-021">3.5 Discovery, suggest mode (optional; all five nodes, ADR-021)</a></li><li class="toc-l2"><a href="#4-policy-adr-004006-vectors-policy">4. Policy (ADR-004/006; vectors policy)</a></li><li class="toc-l3"><a href="#41-model-disk-quota-max_model_disk_gb-vectors-pull_quota-cwe-400-cwe-770">4.1 Model disk quota (max_model_disk_gb; vectors pull_quota; CWE-400, CWE-770)</a></li><li class="toc-l2"><a href="#5-model-selection-vectors-select">5. Model selection (vectors select)</a></li><li class="toc-l2"><a href="#6-compression-vectors-compression">6. Compression (vectors compression)</a></li><li class="toc-l3"><a href="#11-protocol-version-negotiation-added-2026-12-12-prc-b-54">1.1 Protocol version negotiation (added 2026-12-12, PRC-B-54)</a></li><li class="toc-l3"><a href="#71-the-nodes-own-limits-on-register-and-heartbeat-added-2026-12-12-prc-b-52">7.1 The node's own limits on register and heartbeat (added 2026-12-12, PRC-B-52)</a></li><li class="toc-l2"><a href="#7-resource-and-rate-limits">7. Resource and rate limits</a></li><li class="toc-l2"><a href="#8-hardware-detection">8. Hardware detection</a></li><li class="toc-l3"><a href="#81-cpu-utilisation-cpu_util_pct-vectors-cpu_util_windows">8.1 CPU utilisation (cpu_util_pct; vectors cpu_util_windows)</a></li><li class="toc-l3"><a href="#82-ram-use-ram_util_pct-available-ram-vectors-meminfo">8.2 RAM use (ram_util_pct, available RAM; vectors meminfo)</a></li><li class="toc-l2"><a href="#9-local-status-server-optional-loopback-only">9. Local status server (optional, loopback only)</a></li><li class="toc-l3"><a href="#91-activity-list-get-activity-added-2026-11-17-go-node-first">9.1 Activity list (GET /activity, added 2026-11-17; Go node first)</a></li><li class="toc-l3"><a href="#92-file-history-of-project-copies-get-changes-added-2026-11-17-go-node-first">9.2 File history of project copies (GET /changes, added 2026-11-17; Go node first)</a></li><li class="toc-l2"><a href="#10-config-nodejson-every-language-reads-the-same-file">10. Config (node.json; every language reads the same file)</a></li><li class="toc-l3"><a href="#101-ollama_url-policy-ssrf-defence-cwe-918-vectors-ollama_url">10.1 ollama_url policy (SSRF defence, CWE-918; vectors ollama_url)</a></li><li class="toc-l2"><a href="#11-lifecycle-reconnect-retry-cancellation-shutdown-vectors-backoff">11. Lifecycle: reconnect, retry, cancellation, shutdown (vectors backoff)</a></li><li class="toc-l2"><a href="#12-job-log-lines-request-attribution-added-2026-11-21-all-five-nodes">12. Job log lines (request attribution, added 2026-11-21; all five nodes)</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
@@ -1140,7 +1161,7 @@ file contents, tool arguments, a key or a token (CWE-532, NIST AU-3 without cont
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

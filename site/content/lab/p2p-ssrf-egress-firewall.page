@@ -1,0 +1,25 @@
+---
+title: Loopback & Private-IP SSRF Firewall
+description: Blocks 127.0.0.0/8, 10/8, 169.254/16, ::1 on all outbound connector fetches.
+group: NEXUS Engine & Security
+order: 135
+scene: p2p-ssrf-egress-firewall
+status: verified
+status_note: Deterministic 3D simulation of Loopback & Private-IP SSRF Firewall.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Loopback & Private-IP SSRF Firewall
+
+```lab p2p-ssrf-egress-firewall
+```
+
+:::plain In plain English
+Blocks 127.0.0.0/8, 10/8, 169.254/16, ::1 on all outbound connector fetches.
+:::
+
+:::math Core equations & invariants
+```text
+allow iff ip.is_global() && scheme == https
+```
+:::

@@ -1,0 +1,25 @@
+---
+title: Multi-Krum Gradient Poisoning Filter
+description: Rejects outlier peer updates whose pairwise distance exceeds quorum radius.
+group: Networking & Consensus
+order: 122
+scene: p2p-multi-krum-filter
+status: verified
+status_note: Deterministic 3D simulation of Multi-Krum Gradient Poisoning Filter.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Multi-Krum Gradient Poisoning Filter
+
+```lab p2p-multi-krum-filter
+```
+
+:::plain In plain English
+Rejects outlier peer updates whose pairwise distance exceeds quorum radius.
+:::
+
+:::math Core equations & invariants
+```text
+score(i) = sum_{j in nearest(n-f-2)} ||g_i - g_j||^2
+```
+:::

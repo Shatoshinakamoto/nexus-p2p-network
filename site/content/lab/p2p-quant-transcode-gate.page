@@ -1,0 +1,25 @@
+---
+title: Wire Quantization & Parity Check
+description: Verifies Q8_0 / Q4_K / FP16 shard compatibility before stage handshake.
+group: Inference & Pipelines
+order: 110
+scene: p2p-quant-transcode-gate
+status: verified
+status_note: Deterministic 3D simulation of Wire Quantization & Parity Check.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Wire Quantization & Parity Check
+
+```lab p2p-quant-transcode-gate
+```
+
+:::plain In plain English
+Verifies Q8_0 / Q4_K / FP16 shard compatibility before stage handshake.
+:::
+
+:::math Core equations & invariants
+```text
+abs_err <= tol_dtype
+```
+:::

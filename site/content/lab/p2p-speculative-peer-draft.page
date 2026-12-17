@@ -1,0 +1,25 @@
+---
+title: Cross-Node Speculative Draft Verification
+description: Fast edge peer drafts k tokens while large hub verifies exact logits in one pass.
+group: Inference & Pipelines
+order: 104
+scene: p2p-speculative-peer-draft
+status: verified
+status_note: Deterministic 3D simulation of Cross-Node Speculative Draft Verification.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Cross-Node Speculative Draft Verification
+
+```lab p2p-speculative-peer-draft
+```
+
+:::plain In plain English
+Fast edge peer drafts k tokens while large hub verifies exact logits in one pass.
+:::
+
+:::math Core equations & invariants
+```text
+speedup = (1 + E[accept]) / (1 + c_comm)
+```
+:::

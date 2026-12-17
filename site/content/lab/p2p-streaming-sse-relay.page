@@ -1,0 +1,25 @@
+---
+title: Zero-Copy SSE Token Stream Relay
+description: Forwards SSE delta chunks with strict timeout, UTF-8 check, and cancel propagation.
+group: Inference & Pipelines
+order: 107
+scene: p2p-streaming-sse-relay
+status: verified
+status_note: Deterministic 3D simulation of Zero-Copy SSE Token Stream Relay.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Zero-Copy SSE Token Stream Relay
+
+```lab p2p-streaming-sse-relay
+```
+
+:::plain In plain English
+Forwards SSE delta chunks with strict timeout, UTF-8 check, and cancel propagation.
+:::
+
+:::math Core equations & invariants
+```text
+ttft_ms = prefill_ms + relay_us / 1000
+```
+:::

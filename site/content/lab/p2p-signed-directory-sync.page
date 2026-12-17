@@ -1,0 +1,25 @@
+---
+title: Signed Gateway Directory Verification
+description: Verifies Ed25519 signatures on public gateway directories before listing.
+group: Networking & Consensus
+order: 121
+scene: p2p-signed-directory-sync
+status: verified
+status_note: Deterministic 3D simulation of Signed Gateway Directory Verification.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Signed Gateway Directory Verification
+
+```lab p2p-signed-directory-sync
+```
+
+:::plain In plain English
+Verifies Ed25519 signatures on public gateway directories before listing.
+:::
+
+:::math Core equations & invariants
+```text
+trusted iff verify(dir_pk, manifest) == OK
+```
+:::

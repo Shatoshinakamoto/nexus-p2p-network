@@ -1,0 +1,25 @@
+---
+title: Remote GPU Consent & TDR Safety Gate
+description: Refuses remote GPU execution unless the operator explicitly opted in per device.
+group: NEXUS Engine & Security
+order: 143
+scene: p2p-gpu-consent-guard
+status: verified
+status_note: Deterministic 3D simulation of Remote GPU Consent & TDR Safety Gate.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Remote GPU Consent & TDR Safety Gate
+
+```lab p2p-gpu-consent-guard
+```
+
+:::plain In plain English
+Refuses remote GPU execution unless the operator explicitly opted in per device.
+:::
+
+:::math Core equations & invariants
+```text
+gpu_allow iff consent[device_id] == true
+```
+:::

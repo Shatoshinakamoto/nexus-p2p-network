@@ -1,0 +1,25 @@
+---
+title: Offline Signed Bundle Export & Import
+description: Transfers verified models, lessons, and configs via USB/file without network.
+group: Federation & Universal Accounts
+order: 154
+scene: p2p-airgapped-bundle-export
+status: verified
+status_note: Deterministic 3D simulation of Offline Signed Bundle Export & Import.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Offline Signed Bundle Export & Import
+
+```lab p2p-airgapped-bundle-export
+```
+
+:::plain In plain English
+Transfers verified models, lessons, and configs via USB/file without network.
+:::
+
+:::math Core equations & invariants
+```text
+import iff verify_offline_merkle(bundle) == OK
+```
+:::

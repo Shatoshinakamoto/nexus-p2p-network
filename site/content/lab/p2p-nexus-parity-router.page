@@ -1,0 +1,25 @@
+---
+title: NEXUS Parity & Dual Smart Router
+description: Routes prompts between local NEXUS runtime and remote P2P peers with parity checks.
+group: NEXUS Engine & Security
+order: 138
+scene: p2p-nexus-parity-router
+status: verified
+status_note: Deterministic 3D simulation of NEXUS Parity & Dual Smart Router.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# NEXUS Parity & Dual Smart Router
+
+```lab p2p-nexus-parity-router
+```
+
+:::plain In plain English
+Routes prompts between local NEXUS runtime and remote P2P peers with parity checks.
+:::
+
+:::math Core equations & invariants
+```text
+route = argmin_r (est_latency_r + cost_r)
+```
+:::

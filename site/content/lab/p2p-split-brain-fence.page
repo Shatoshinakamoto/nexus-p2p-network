@@ -1,0 +1,25 @@
+---
+title: Fencing Epoch Token & Split-Brain Guard
+description: Prevents stale leaders from committing after network partitions heal.
+group: Networking & Consensus
+order: 120
+scene: p2p-split-brain-fence
+status: verified
+status_note: Deterministic 3D simulation of Fencing Epoch Token & Split-Brain Guard.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Fencing Epoch Token & Split-Brain Guard
+
+```lab p2p-split-brain-fence
+```
+
+:::plain In plain English
+Prevents stale leaders from committing after network partitions heal.
+:::
+
+:::math Core equations & invariants
+```text
+commit iff token.epoch == max_seen_epoch
+```
+:::

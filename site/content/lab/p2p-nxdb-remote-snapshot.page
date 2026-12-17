@@ -1,0 +1,25 @@
+---
+title: Remote NXDB Read-Only Snapshot Client
+description: Fetches NXDB partition ranges remotely and verifies Merkle root before reading.
+group: Federation & Universal Accounts
+order: 155
+scene: p2p-nxdb-remote-snapshot
+status: verified
+status_note: Deterministic 3D simulation of Remote NXDB Read-Only Snapshot Client.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Remote NXDB Read-Only Snapshot Client
+
+```lab p2p-nxdb-remote-snapshot
+```
+
+:::plain In plain English
+Fetches NXDB partition ranges remotely and verifies Merkle root before reading.
+:::
+
+:::math Core equations & invariants
+```text
+accept iff merkle_root(chunks) == expected_root
+```
+:::

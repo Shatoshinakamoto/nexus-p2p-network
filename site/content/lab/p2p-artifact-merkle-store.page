@@ -1,0 +1,25 @@
+---
+title: Content-Addressed Artifact Exchange
+description: Exchanges build/test artifacts by SHA-256 digest with zero redundant transfers.
+group: Isolation & Scheduling
+order: 133
+scene: p2p-artifact-merkle-store
+status: verified
+status_note: Deterministic 3D simulation of Content-Addressed Artifact Exchange.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Content-Addressed Artifact Exchange
+
+```lab p2p-artifact-merkle-store
+```
+
+:::plain In plain English
+Exchanges build/test artifacts by SHA-256 digest with zero redundant transfers.
+:::
+
+:::math Core equations & invariants
+```text
+transfer iff digest not in local_store
+```
+:::

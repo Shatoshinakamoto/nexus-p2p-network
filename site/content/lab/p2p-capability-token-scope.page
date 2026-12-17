@@ -1,0 +1,25 @@
+---
+title: Scoped Capability Token Delegation
+description: Mints time-bounded, least-privilege tokens for sub-agents and remote runners.
+group: Federation & Universal Accounts
+order: 147
+scene: p2p-capability-token-scope
+status: verified
+status_note: Deterministic 3D simulation of Scoped Capability Token Delegation.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Scoped Capability Token Delegation
+
+```lab p2p-capability-token-scope
+```
+
+:::plain In plain English
+Mints time-bounded, least-privilege tokens for sub-agents and remote runners.
+:::
+
+:::math Core equations & invariants
+```text
+allow iff scope in token.caps && now < exp
+```
+:::

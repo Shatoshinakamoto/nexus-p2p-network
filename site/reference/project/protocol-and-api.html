@@ -31,10 +31,10 @@
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (200)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (116)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (33)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -136,12 +136,12 @@ protocols every language shares, with what is implemented and what is only speci
 <tr>
 <td>Caps</td>
 <td>Monthly tokens/requests per user/project.</td>
-<td>[partial] web <code>api/usage</code></td>
+<td>[impl] per-key monthly token caps in the Go gateway (<code>DEFAULT_MONTHLY_TOKENS</code>) and web <code>api/usage</code>; closed 2026-12-12, remaining work: PRC-F-35 (monthly request and per-project caps)</td>
 </tr>
 <tr>
 <td>Metering</td>
 <td>Tokens as reported by the model tokenizer (<code>prompt_eval_count</code>, <code>eval_count</code> in Ollama; <code>usage</code> in OpenAI). Pre-check with estimate, reconcile after completion.</td>
-<td>[partial]</td>
+<td>[impl] reported counts with an estimate fallback (<code>EstimateTokens</code>); closed 2026-12-12, remaining work: PRC-F-38 (pre-check with an estimate)</td>
 </tr>
 </tbody>
 </table></div>
@@ -149,6 +149,7 @@ protocols every language shares, with what is implemented and what is only speci
 <p><code>400</code> invalid JSON/parameters, <code>401</code> missing/invalid credentials, <code>403</code> forbidden, <code>404</code> unknown model, <code>413</code> body too large, <code>429</code> rate/cap exceeded, <code>502/503</code> no capable cluster or backend down, <code>504</code> stream timeout (<code>GATEWAY_STREAM_TIMEOUT</code>).</p>
 <h2 id="6-control-plane-gateways---nodes-spec-schema-in-protocolcontrolprotop2pv1controlproto">6. Control plane (Gateways &lt;-&gt; Nodes) [spec; schema in <code>protocol/control/proto/p2p/v1/control.proto</code>]</h2>
 <p><code>HELLO</code> (versions, capabilities) -&gt; <code>CHALLENGE</code> (nonce) -&gt; <code>REGISTER</code> (signed identity, VRAM/CPU/RAM/bandwidth, <code>--max-models</code>) -&gt; periodic <code>HEARTBEAT</code> -&gt; <code>EXECUTION_PLAN</code> (Ed25519-signed, model digest, layer range, expiry, nonce) -&gt; <code>STATUS</code>/<code>ABORT</code>. Failure recovery = abort + reschedule (ADR-007). Workers re-validate every plan against local policy (ADR-006).</p>
+<p><strong>Implemented 2026-12-12 (Go gateway, all nodes):</strong> <code>hello</code> and <code>POST /v1/nodes/register</code> accept <code>protocol_min</code>/<code>protocol_max</code>; the gateway answers the highest common <code>protocol_version</code> or HTTP 426 <code>unsupported_protocol_version</code>; senders of neither are v1. Register and heartbeat accept the node's own <code>max_concurrent_jobs</code> and <code>rate_limit_per_min</code> (bounded; the gateway schedules within the smaller of its cap and the node's). See NODE-SPEC 1.1 and 7.1.</p>
 <h2 id="7-data-plane-nodes---nodes">7. Data plane (Nodes &lt;-&gt; Nodes)</h2>
 <p>Framed binary TCP over mTLS, credit-based flow control, sequence numbers + nonce replay cache, optional zstd/lz4 payload compression. See <code>P2P-AI-Distributed/CPP/protocol/protocol-v0.1.md</code>.</p>
 <h2 id="8-streaming-progress-events">8. Streaming progress events</h2>
@@ -168,7 +169,7 @@ protocols every language shares, with what is implemented and what is only speci
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

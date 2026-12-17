@@ -1,0 +1,25 @@
+---
+title: Signed Binary & Manifest Verifier
+description: Verifies publisher Ed25519 signature and SHA-256 checksums before applying updates.
+group: NEXUS Engine & Security
+order: 142
+scene: p2p-signed-update-verify
+status: verified
+status_note: Deterministic 3D simulation of Signed Binary & Manifest Verifier.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Signed Binary & Manifest Verifier
+
+```lab p2p-signed-update-verify
+```
+
+:::plain In plain English
+Verifies publisher Ed25519 signature and SHA-256 checksums before applying updates.
+:::
+
+:::math Core equations & invariants
+```text
+install iff sig_valid && sha256_match
+```
+:::

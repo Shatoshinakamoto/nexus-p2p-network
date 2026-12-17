@@ -1,0 +1,25 @@
+---
+title: Strict Loopback CORS Origin Allow-List
+description: Allows browser calls only from http://127.0.0.1:<port> or http://localhost:<port>.
+group: NEXUS Engine & Security
+order: 140
+scene: p2p-cors-origin-lock
+status: verified
+status_note: Deterministic 3D simulation of Strict Loopback CORS Origin Allow-List.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Strict Loopback CORS Origin Allow-List
+
+```lab p2p-cors-origin-lock
+```
+
+:::plain In plain English
+Allows browser calls only from http://127.0.0.1:<port> or http://localhost:<port>.
+:::
+
+:::math Core equations & invariants
+```text
+cors_ok iff origin in {localhost, 127.0.0.1}
+```
+:::

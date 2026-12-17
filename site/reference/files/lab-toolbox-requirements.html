@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab toolbox pins (deploy/requirements/sandbox-lab-toolbox., deploy/lab/gotools/) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Lab toolbox pins (deploy/requirements/sandbox-lab-toolbox., deploy/lab/gotools/)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
+<details class="side-group" open><summary>Files &amp; Schemas <span class="count">51</span></summary><ul><li><a href="../../reference/files/index.html">Files &amp; Schemas: overview</a></li><li><a href="../../reference/files/gitleaks-config.html">.gitleaks.toml (secret-scanner allowlist)</a></li><li><a href="../../reference/files/project-checks.html">.p2p/checks.json — a project's check commands</a></li><li><a href="../../reference/files/sast-baseline.html">.sast-baseline.json - reviewed SAST findings</a></li><li><a href="../../reference/files/account-service-data.html">Account service data folder (ACCOUNTSDATADIR)</a></li><li><a href="../../reference/files/autopilot-approve-guard.html">Auto-approve guard list (missionsapproveguard.go)</a></li><li><a href="../../reference/files/autopilot-evals.html">Autopilot eval suite (deploy/autopilotevals.py)</a></li><li><a href="../../reference/files/branding-assets.html">Branding assets</a></li><li><a href="../../reference/files/connectors.html">Connector allow-list (GATEWAYCONNECTORSFILE)</a></li><li><a href="../../reference/files/context-pool-files.html">Context pool files (GATEWAYWORKSPACEDIR/context-pool/)</a></li><li><a href="../../reference/files/ollama-installer-lock.html">core/src/ollama.rs LOCK</a></li><li><a href="../../reference/files/dependency-licences.html">Dependency licences (generated)</a></li><li><a href="../../reference/files/desktop-commander-pin.html">deploy/desktop-commander/</a></li><li><a href="../../reference/files/nexus-parity-pass-list.html">deploy/nexus/parity-pass-list.json</a></li><li><a href="../../reference/files/nexus-profile-contract.html">deploy/nexus/profile-contract.json</a></li><li><a href="../../reference/files/ollama-models.html">deploy/ollama-models.json</a></li><li><a href="../../reference/files/deploy-requirements.html">deploy/requirements/ (hash-pinned Python locks for the images)</a></li><li><a href="../../reference/files/toolcall-tasks.html">deploy/toolcall-tasks.json</a></li><li><a href="../../reference/files/universal-tools-pin.html">deploy/universal-tools/</a></li><li><a href="../../reference/files/images-lock.html">deploy/volunteer/images.lock</a></li><li><a href="../../reference/files/volunteer-options.html">deploy/volunteer/options.json</a></li><li><a href="../../reference/files/windows-toolkits-lock.html">deploy/volunteer/windows/toolkits.lock</a></li><li><a href="../../reference/files/directory-image.html">Discovery directory image (deploy/Dockerfile.directory)</a></li><li><a href="../../reference/files/experience-store.html">Experience store files (GATEWAYWORKSPACEDIR/experience/)</a></li><li><a href="../../reference/files/federation-hub-members.html">Federation hub members file (GATEWAYFEDERATIONHUBMEMBERSFILE)</a></li><li><a href="../../reference/files/site-image.html">Federation Hub site image (deploy/Dockerfile.site)</a></li><li><a href="../../reference/files/gpu-overrides.html">GPU and real-Ollama override files</a></li><li><a href="../../reference/files/node-hardware-claims.html">hardware config block and the node hardware wire fields</a></li><li><a href="../../reference/files/image-vulnerability-review.html">Image vulnerability review (unfixed and fixable HIGH/CRITICAL f…</a></li><li><a href="../../reference/files/lab-semgrep-rules.html">Lab semgrep rule pack (deploy/lab/semgrep-rules/)</a></li><li><a href="../../reference/files/pentest-tools-catalog.html">Lab tool catalogue (pentest-tools.catalog.json)</a></li><li><a href="../../reference/files/lab-toolbox-requirements.html" aria-current="page">Lab toolbox pins (deploy/requirements/sandbox-lab-toolbox., dep…</a></li><li><a href="../../reference/files/licence-policy.html">Licence policy for third-party dependencies</a></li><li><a href="../../reference/files/licence-review.html">Licence review of shipped dependencies</a></li><li><a href="../../reference/files/mcp-toolkits.html">MCP toolkit registry (deploy/toolkits/.json)</a></li><li><a href="../../reference/files/model-catalog.html">Model catalog file (GATEWAYMODELCATALOGFILE)</a></li><li><a href="../../reference/files/os-package-pinning.html">OS package pinning (deploy/apt-install-pinned.sh, ARG APTSNAPSHOT)</a></li><li><a href="../../reference/files/setup-bundle-list.html">P2P-AI-Desktop/core/setup-bundle.list</a></li><li><a href="../../reference/files/gateway-conformance-cases.html">P2P-AI-Gateways/conformance/cases.json</a></li><li><a href="../../reference/files/requirements-gui.html">P2P-AI-Nodes/Python/requirements-gui.txt</a></li><li><a href="../../reference/files/web-dockerignore.html">P2P-AI-Web/TypeScript/.dockerignore (web image build context)</a></li><li><a href="../../reference/files/lab-rea-lockfile.html">REA lock for the lab toolbox image (deploy/lab/rea/)</a></li><li><a href="../../reference/files/offline-lab-target.html">scripts/testdata/offline-lab-target/app.py</a></li><li><a href="../../reference/files/stage-worker-files.html">Stage worker files: identity seed, trust file, plan ledger</a></li><li><a href="../../reference/files/egress-docs-allowlist.html">The built-in allow-list of the egress proxy's docs mode</a></li><li><a href="../../reference/files/compose-allowlist.html">The compose allow-list (composepolicy.go)</a></li><li><a href="../../reference/files/flow-file.html">The flow file: P2P-AI.md and its other forms</a></li><li><a href="../../reference/files/toolchain-manifest.html">Toolchain manifest (toolchain-manifest.json) and its bundle</a></li><li><a href="../../reference/files/toolchain-packs-manifest.html">Toolchain packs manifest</a></li><li><a href="../../reference/files/windows-installer-files.html">Windows installer build files</a></li><li><a href="../../reference/files/windows-vm-oem.html">Windows VM image files (deploy/volunteer/windows/)</a></li></ul></details>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/files/index.html">Files &amp; Schemas</a><span class="sep">/</span><span>Lab toolbox pins (deploy/requirements/sandbox-lab-toolbox., deploy/lab/gotools/)</span></p>
+<article class="content prose">
+<h1 id="lab-toolbox-pins-deployrequirementssandbox-lab-toolbox-deploylabgotools">Lab toolbox pins (<code>deploy/requirements/sandbox-lab-toolbox.*</code>, <code>deploy/lab/gotools/</code>)</h1>
+<h2 id="what-they-are">What they are</h2>
+<p>The reviewed, hash-pinned sources of the third-party tools in the offline lab toolbox image
+(<code>deploy/Dockerfile.sandbox.lab-toolbox-debian13</code>, ADR-063):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Read by</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deploy/requirements/sandbox-lab-toolbox.in</code></td>
+<td>maintainers</td>
+<td><code>semgrep==1.189.0</code>, <code>bandit==1.9.4</code></td>
+</tr>
+<tr>
+<td><code>deploy/requirements/sandbox-lab-toolbox.txt</code></td>
+<td>the image's <code>pytools</code> stage (<code>pip install --no-deps --require-hashes --only-binary=:all:</code>), <code>scripts/licence_review.py</code>, <code>pip-audit</code></td>
+<td>the full lock: 70 packages, every file's SHA-256, wheels for Linux x86_64 and aarch64</td>
+</tr>
+<tr>
+<td><code>deploy/lab/gotools/go.mod</code>, <code>go.sum</code></td>
+<td>the image's <code>build</code> stage (<code>go build</code> with <code>-mod=readonly</code>, GOSUMDB on), <code>scripts/licence_review.py</code></td>
+<td>a tools-only Go module: <code>tool</code> directives for gosec v2.30.0 and gitleaks v8.30.1, with raised dependency versions</td>
+</tr>
+<tr>
+<td><code>deploy/lab/NOTICE.md</code></td>
+<td>people; copied to <code>/usr/share/doc/p2p-lab-toolbox/NOTICE.md</code> in the image</td>
+<td>every third-party program in the image, its licence and where its source is</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Debian tools of the image (flawfinder, shellcheck, checksec) are pinned by the Dockerfile's <code>APT_SNAPSHOT</code>
+date instead (<a href="os-package-pinning.html">os-package-pinning.md</a>).</p>
+<h2 id="entries">Entries</h2>
+<p>All added on 2026-12-12 by the tool-integrations thread for Pheonix's tool-catalogue request (ADR-063 lab).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Version</th>
+<th>Why it is there</th>
+<th>CVE / advisory check (2026-12-12)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>semgrep</td>
+<td>1.189.0 (latest)</td>
+<td>AST-aware SAST for Python, JavaScript/TypeScript and Go with the project's own rule pack</td>
+<td>pip-audit: none for semgrep</td>
+</tr>
+<tr>
+<td>bandit</td>
+<td>1.9.4 (latest)</td>
+<td>Python security lint</td>
+<td>pip-audit: none</td>
+</tr>
+<tr>
+<td>mcp (semgrep dependency)</td>
+<td>1.29.0</td>
+<td>semgrep pins it exactly and imports it at start-up (removing it breaks the CLI, tested)</td>
+<td>pip-audit: GHSA-84m7-p3x7-pcfv, GHSA-5h93-6whr-6q8j, GHSA-w4fh-qvv9-3v23, GHSA-rwrf-2pqf-9j8j, GHSA-qx49-fqc8-xw99, fixed in 1.30.0. Accepted risk: all are in MCP HTTP/SSE transports, bearer auth and OAuth, used only by <code>semgrep mcp</code>, which the lab never runs, and the lab has no network</td>
+</tr>
+<tr>
+<td>wcmatch (semgrep dependency)</td>
+<td>8.5.2</td>
+<td>semgrep needs <code>wcmatch~=8.3</code> for file globs</td>
+<td>pip-audit: GHSA-53pm-wgxf-c6qf (polynomial-time glob match on crafted file names), fixed in 11.2, which semgrep does not allow. Accepted risk: CPU only, bounded by the 10-minute tool timeout and the lab's wall clock; the file names are the person's own</td>
+</tr>
+<tr>
+<td>66 other Python packages</td>
+<td>see the lock</td>
+<td>semgrep's and bandit's dependencies</td>
+<td>pip-audit: none</td>
+</tr>
+<tr>
+<td>gosec</td>
+<td>v2.30.0 (latest)</td>
+<td>Go security lint (type-checks with the Go toolchain in the image)</td>
+<td>govulncheck -mode=binary, built with Go 1.27.5 and golang.org/x/net v0.64.0: no vulnerabilities</td>
+</tr>
+<tr>
+<td>gitleaks</td>
+<td>v8.30.1 (latest)</td>
+<td>secrets in source</td>
+<td>govulncheck, built with Go 1.27.5 and the raised dependencies below: no vulnerabilities</td>
+</tr>
+<tr>
+<td>github.com/andybalholm/brotli</td>
+<td>v1.2.7</td>
+<td>raised from the version gitleaks pins</td>
+<td>GO-2026-6888 (reachable in gitleaks v8.30.1 as pinned) fixed here</td>
+</tr>
+<tr>
+<td>github.com/klauspost/compress</td>
+<td>v1.20.2</td>
+<td>raised</td>
+<td>GO-2026-6865 fixed here</td>
+</tr>
+<tr>
+<td>github.com/ulikunitz/xz</td>
+<td>v0.5.15</td>
+<td>raised</td>
+<td>GO-2025-3922 fixed here</td>
+</tr>
+<tr>
+<td>github.com/nwaples/rardecode/v2</td>
+<td>v2.2.0</td>
+<td>raised</td>
+<td>GO-2025-4020 (reachable in a stripped build of gitleaks, found by the recorded scan run) fixed here</td>
+</tr>
+<tr>
+<td>github.com/mholt/archives</td>
+<td>v0.1.5</td>
+<td>raised so it builds with rardecode v2.2.0 (v0.1.2 does not compile against it)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>golang.org/x/net</td>
+<td>v0.64.0</td>
+<td>raised from the version gosec pins</td>
+<td>GO-2026-7051 fixed here</td>
+</tr>
+<tr>
+<td>Go toolchain (image <code>golang:1.27.5-trixie</code>)</td>
+<td>1.27.5</td>
+<td>builds everything in the image and is gosec's type-checker</td>
+<td>Go 1.27.4 builds of both tools had reachable standard-library advisories (GO-2026-7037, -7038, -7039, -7051, -7052), fixed in 1.27.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Licences: <a href="dependency-licences.html">dependency-licences.md</a> (components <code>sandbox-lab-toolbox</code> and
+<code>sandbox-lab-gotools</code>); five packages whose metadata the script could not read were checked by hand and listed in
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/files/licence-exceptions.txt" rel="noopener noreferrer" class="src-link">licence-exceptions.txt</a> (all permissive: BSD-3-Clause, MIT, CC0-1.0, ISC).</p>
+<h2 id="changing-them-safely">Changing them safely</h2>
+<ul>
+<li><strong>Python:</strong> edit the <code>.in</code>, re-lock with the command in the <code>.txt</code> header, put the header back, run
+<code>pip-audit -r deploy/requirements/sandbox-lab-toolbox.txt --require-hashes --disable-pip</code>, and
+<code>python3 scripts/licence_review.py</code>.</li>
+<li><strong>Go:</strong> in <code>deploy/lab/gotools</code>, <code>go get -tool &lt;module&gt;@&lt;version&gt;</code> or <code>go get &lt;dependency&gt;@&lt;version&gt;</code>, then
+<code>go mod tidy</code>, build both tools with the Dockerfile's flags and run <code>govulncheck -mode=binary</code> on each.</li>
+<li>Rebuild the image and run <code>python3 -I scripts/offline_lab_e2e.py --offline --require-tools semgrep,bandit,gosec,gitleaks,flawfinder,shellcheck</code> inside it; archive the run in <code>HistoryTest/</code>.</li>
+<li>Record versions and audit results in this page, <code>docs/CHANGELOG.md</code> and <code>docs/SECURITY-LOG.md</code>. Pheonix approves.</li>
+</ul>
+<h2 id="risks-of-misconfiguring-them">Risks of misconfiguring them</h2>
+<ul>
+<li>Installing without <code>--require-hashes</code> or <code>--no-deps</code>, or building Go without <code>-mod=readonly</code>, would let an
+unreviewed package into the image (CWE-494). <code>scripts/check-dockerfile-pins.py</code> (rule D4) catches a pip install
+without hashes.</li>
+<li>Upgrading semgrep can change which <code>mcp</code> it pins; re-check the accepted advisories at every bump.</li>
+<li>A tool version that changes its output format breaks its parser; the lab then reports a tool error (never &quot;no
+findings&quot;), and <code>TestParsersOnRealToolOutput</code> should get a new real output sample.</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/files/lab-toolbox-requirements.md"><code>docs/files/lab-toolbox-requirements.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/files/pentest-tools-catalog.html"><span>Previous</span>Lab tool catalogue (pentest-tools.catalog.json)</a><a class="pager-next" href="../../reference/files/licence-policy.html"><span>Next</span>Licence policy for third-party dependencies</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-they-are">What they are</a></li><li class="toc-l2"><a href="#entries">Entries</a></li><li class="toc-l2"><a href="#changing-them-safely">Changing them safely</a></li><li class="toc-l2"><a href="#risks-of-misconfiguring-them">Risks of misconfiguring them</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

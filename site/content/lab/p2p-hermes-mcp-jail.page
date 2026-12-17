@@ -1,0 +1,25 @@
+---
+title: Hermes Remote MCP Path-Jailed Bridge
+description: Canonicalizes workspace paths and blocks symlink/traversal escapes (CWE-22).
+group: Isolation & Scheduling
+order: 128
+scene: p2p-hermes-mcp-jail
+status: verified
+status_note: Deterministic 3D simulation of Hermes Remote MCP Path-Jailed Bridge.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Hermes Remote MCP Path-Jailed Bridge
+
+```lab p2p-hermes-mcp-jail
+```
+
+:::plain In plain English
+Canonicalizes workspace paths and blocks symlink/traversal escapes (CWE-22).
+:::
+
+:::math Core equations & invariants
+```text
+realpath(target).starts_with(realpath(root))
+```
+:::

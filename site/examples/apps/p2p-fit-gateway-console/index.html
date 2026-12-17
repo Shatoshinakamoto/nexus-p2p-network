@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>P2P Fit-Card &amp; Quorum Gateway Console · NEXUS P2P Example</title>
+  <link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body class="example-body">
+  <main class="example-main">
+    <h1>P2P Fit-Card &amp; Quorum Gateway Console</h1>
+    <p>Queries <code>GET /health</code> and <code>GET /v1/models</code> on your local P2P-AI gateway.</p>
+    <div class="example-row">
+      <label>Gateway URL <input id="base" value="http://127.0.0.1:11435"></label>
+      <label>Bearer Token <input id="tok" type="password" placeholder="gateway token"></label>
+    </div>
+    <div class="example-row">
+      <button id="btn-health" type="button">GET /health</button>
+      <button id="btn-models" type="button">GET /v1/models</button>
+    </div>
+    <pre id="out">Ready (serve from 127.0.0.1 / localhost).</pre>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

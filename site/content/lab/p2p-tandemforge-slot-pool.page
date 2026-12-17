@@ -1,0 +1,25 @@
+---
+title: TandemForge Dual-Slot Fairness Scheduler
+description: Balances interactive chat slots against background coding missions.
+group: Isolation & Scheduling
+order: 126
+scene: p2p-tandemforge-slot-pool
+status: verified
+status_note: Deterministic 3D simulation of TandemForge Dual-Slot Fairness Scheduler.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# TandemForge Dual-Slot Fairness Scheduler
+
+```lab p2p-tandemforge-slot-pool
+```
+
+:::plain In plain English
+Balances interactive chat slots against background coding missions.
+:::
+
+:::math Core equations & invariants
+```text
+interactive_wait_ms <= sla_ms
+```
+:::

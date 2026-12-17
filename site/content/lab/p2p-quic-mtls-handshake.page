@@ -1,0 +1,25 @@
+---
+title: Mutual-TLS 1.3 QUIC Peer Handshake
+description: Pins Ed25519 peer identities before exchanging any model or prompt bytes.
+group: Networking & Consensus
+order: 113
+scene: p2p-quic-mtls-handshake
+status: verified
+status_note: Deterministic 3D simulation of Mutual-TLS 1.3 QUIC Peer Handshake.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Mutual-TLS 1.3 QUIC Peer Handshake
+
+```lab p2p-quic-mtls-handshake
+```
+
+:::plain In plain English
+Pins Ed25519 peer identities before exchanging any model or prompt bytes.
+:::
+
+:::math Core equations & invariants
+```text
+auth iff cert_pubkey in pinned_peers
+```
+:::

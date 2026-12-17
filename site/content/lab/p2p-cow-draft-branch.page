@@ -1,0 +1,25 @@
+---
+title: Atomic Copy-on-Write Project Drafts
+description: Stages multi-file edits in isolated drafts before atomic workspace commit.
+group: Isolation & Scheduling
+order: 129
+scene: p2p-cow-draft-branch
+status: verified
+status_note: Deterministic 3D simulation of Atomic Copy-on-Write Project Drafts.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Atomic Copy-on-Write Project Drafts
+
+```lab p2p-cow-draft-branch
+```
+
+:::plain In plain English
+Stages multi-file edits in isolated drafts before atomic workspace commit.
+:::
+
+:::math Core equations & invariants
+```text
+commit_ok iff all_hashes_match && tests_pass
+```
+:::

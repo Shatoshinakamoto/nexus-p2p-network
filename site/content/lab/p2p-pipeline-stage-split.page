@@ -1,0 +1,25 @@
+---
+title: C++20 Split-Model Stage Worker
+description: Assigns contiguous transformer layer ranges across tail/head workers over mTLS.
+group: Inference & Pipelines
+order: 101
+scene: p2p-pipeline-stage-split
+status: verified
+status_note: Deterministic 3D simulation of C++20 Split-Model Stage Worker.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# C++20 Split-Model Stage Worker
+
+```lab p2p-pipeline-stage-split
+```
+
+:::plain In plain English
+Assigns contiguous transformer layer ranges across tail/head workers over mTLS.
+:::
+
+:::math Core equations & invariants
+```text
+lat = sum_s (compute_s + comm_s)
+```
+:::

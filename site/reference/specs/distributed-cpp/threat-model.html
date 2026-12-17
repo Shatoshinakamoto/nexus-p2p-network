@@ -31,10 +31,10 @@
 </header>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../../reference/features/index.html">Features (200)</a>
-<a class="side-link" href="../../../reference/commands/index.html">Commands (116)</a>
-<a class="side-link" href="../../../reference/configuration/index.html">Configuration (33)</a>
-<a class="side-link" href="../../../reference/files/index.html">Files &amp; Schemas (44)</a>
+<a class="side-link" href="../../../reference/features/index.html">Features (225)</a>
+<a class="side-link" href="../../../reference/commands/index.html">Commands (129)</a>
+<a class="side-link" href="../../../reference/configuration/index.html">Configuration (34)</a>
+<a class="side-link" href="../../../reference/files/index.html">Files &amp; Schemas (50)</a>
 <a class="side-link" href="../../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../../reference/policies/index.html">Policies (4)</a>
@@ -311,7 +311,7 @@ This is an engineering checklist, not a compliance assessment.</p>
 memory and PID caps (<code>deploy/sharded/compose.yml</code>; <code>scripts/compose-hardening-check.py</code> 84/0 on that file).</li>
 <li class="task done"><span class="task-box" aria-hidden="true">✓</span><span class="sr">Done: </span>Explicit enrollment: node approval in the Go gateway (<code>GATEWAY_NODE_REQUIRE_APPROVAL</code>), peer ids in the
 worker's trust file.</li>
-<li>[~] TLS with peer authentication: mTLS 1.3 between stages, with the peer id from the certificate's SPIFFE ID
+<li class="task done"><span class="task-box" aria-hidden="true">✓</span><span class="sr">Done: </span>TLS with peer authentication: mTLS 1.3 between stages, with the peer id from the certificate's SPIFFE ID Closed 2026-12-12; remaining work: none (the POSIX-only gap above is stale: the Windows build of the stage binaries and Windows mTLS were done 2026-11-23, run <code>2026-11-23_051732Z_security_3a1e4e0</code>; see TODO.md).
 (<code>spiffe_id.hpp</code>; <code>runtime/tests/test_mtls.cpp</code>, 284/0). Gap: the transport is POSIX only (no Windows build of the
 stage binaries yet).</li>
 <li class="task done"><span class="task-box" aria-hidden="true">✓</span><span class="sr">Done: </span>Signed short-lived plans: Ed25519 in the Go gateway (<code>plan_sign.go</code>, TTL 30 to 3600 s), checked by both
@@ -324,14 +324,14 @@ rate limits and concurrency caps in the gateway.</li>
 <li class="task done"><span class="task-box" aria-hidden="true">✓</span><span class="sr">Done: </span>Input and frame bounds: fuzz targets for plans, frames, message bodies (including the stage Error body),
 GGUF files, decompression, <code>plan_b64</code>, trust files and the stage command lines
 (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/P2P-AI-Distributed/CPP/docs/features/fuzzing.md" rel="noopener noreferrer" class="src-link">features/fuzzing.md</a>).</li>
-<li>[~] Private/trusted scheduling: enforced in the TypeScript and Rust gateways; not yet in Go or Python.</li>
-<li>[~] Secrets outside source: the run's keys are random per run and redacted from reports. Gap: a root <code>.env</code> with
+<li class="task done"><span class="task-box" aria-hidden="true">✓</span><span class="sr">Done: </span>Private/trusted scheduling: enforced in the TypeScript and Rust gateways; not yet in Go or Python. Closed 2026-12-12; remaining work: PRC-D-07.</li>
+<li class="task done"><span class="task-box" aria-hidden="true">✓</span><span class="sr">Done: </span>Secrets outside source: the run's keys are random per run and redacted from reports. Gap: a root <code>.env</code> with Closed 2026-12-12; remaining work: PRC-D-08.
 development secrets was committed once (commit 3a6d2fd) and later removed from tracking; it stays in git history,
 so those values must be treated as known and rotated. <code>gitleaks git</code> on 2026-11-08 found only that file and one
 documentation placeholder.</li>
-<li>[~] Sanitized security logs: structured JSON; client-supplied ids are allow-listed before they are logged and
+<li class="task done"><span class="task-box" aria-hidden="true">✓</span><span class="sr">Done: </span>Sanitized security logs: structured JSON; client-supplied ids are allow-listed before they are logged and Closed 2026-12-12; remaining work: PRC-D-09.
 request bodies, prompts and keys are never logged (<code>logging.go</code>, CWE-117, CWE-532). Gap: not tamper-evident; ship them to an append-only store if you need that.</li>
-<li>[~] Dependency/SBOM scanning: <code>scripts/release.py</code> builds an SBOM per image and gates on trivy, and CI has
+<li class="task done"><span class="task-box" aria-hidden="true">✓</span><span class="sr">Done: </span>Dependency/SBOM scanning: <code>scripts/release.py</code> builds an SBOM per image and gates on trivy, and CI has Closed 2026-12-12; remaining work: PRC-D-10.
 <code>govulncheck</code>, <code>pip-audit</code> and <code>npm audit</code> steps. Gap: GitHub Actions minutes have been used up since
 2026-11-02, so CI scans do not run; scans run by hand per PR.</li>
 </ul>
@@ -364,9 +364,9 @@ request bodies, prompts and keys are never logged (<code>logging.go</code>, CWE-
 <td>Owner-only file, separate from the node key, short plan lifetimes, worker-local policy; rotate on suspicion</td>
 </tr>
 <tr>
-<td>Model-file TOCTOU: the worker hashes the file by path, then llama.cpp opens it again</td>
-<td>llama.cpp loads by path</td>
-<td>Read-only model volume in the containers; keep the model directory writable only by the operator</td>
+<td>Model-file in-place rewrite: since 2026-12-12 the worker hashes and loads the same open file (a rename or replace of the path no longer matters, <code>verified_model.hpp</code>), but a user with write permission can still rewrite the same inode's bytes while it loads; <code>recheck()</code> detects this best effort</td>
+<td>Same inode cannot be locked against writers on POSIX</td>
+<td>Read-only model volume in the containers; keep the model directory writable only by the operator; Windows build denies writers while the handle is open (not yet run)</td>
 </tr>
 <tr>
 <td>Logs are not tamper-evident</td>
@@ -397,7 +397,7 @@ Ed25519 (libsodium) are built and tested now.</p>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../../learn/index.html">Architecture guides</a><a href="../../../tutorials/index.html">Tutorials</a><a href="../../../examples/index.html">Examples</a><a href="../../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../../api/index.html">HTTP API overview</a><a href="../../../api/gateway.html">Gateway API</a><a href="../../../api/accounts.html">Accounts API</a><a href="../../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../../benchmarks/index.html">Benchmarks</a><a href="../../../test-history/index.html">TestHistory archive</a><a href="../../../reference/index.html">Reference docs</a><a href="../../../roadmap/index.html">Roadmap</a><a href="../../../gallery/index.html">Screenshots</a><a href="../../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

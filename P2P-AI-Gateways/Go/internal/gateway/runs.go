@@ -301,7 +301,7 @@ func parseSandboxCaps(v any) (*sandboxCaps, error) {
 		if prof, _ := lm["profile"].(string); prof != "" {
 			lc.Profile = prof
 		}
-		for _, e := range []string{"native", "artex"} {
+		for _, e := range []string{"native", "artex", "decepticon"} {
 			if listHas(lm["engines"], e) {
 				lc.Engines = append(lc.Engines, e)
 			}
@@ -1308,12 +1308,12 @@ func validRunConfig(c *Config) error {
 			return errors.New("GATEWAY_OFFLINE_LAB=on needs GATEWAY_EXEC on")
 		}
 		for _, e := range c.OfflineLabEngines {
-			if e != "native" && e != "artex" {
-				return errors.New("GATEWAY_OFFLINE_LAB_ENGINES must list native and/or artex")
+			if e != "native" && e != "artex" && e != "decepticon" {
+				return errors.New("GATEWAY_OFFLINE_LAB_ENGINES must list native, artex and/or decepticon")
 			}
 		}
 		if len(c.OfflineLabEngines) == 0 {
-			return errors.New("GATEWAY_OFFLINE_LAB_ENGINES must list native and/or artex")
+			return errors.New("GATEWAY_OFFLINE_LAB_ENGINES must list native, artex and/or decepticon")
 		}
 		if c.OfflineLabMaxWallS < 60 || c.OfflineLabMaxWallS > 3600 {
 			return errors.New("GATEWAY_OFFLINE_LAB_MAX_WALL_S must be 60-3600")

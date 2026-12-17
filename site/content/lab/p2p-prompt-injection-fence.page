@@ -1,0 +1,25 @@
+---
+title: OWASP LLM01 Context Delimiter Fence
+description: Isolates untrusted peer/web passages in dedicated system/reference envelopes.
+group: NEXUS Engine & Security
+order: 141
+scene: p2p-prompt-injection-fence
+status: verified
+status_note: Deterministic 3D simulation of OWASP LLM01 Context Delimiter Fence.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# OWASP LLM01 Context Delimiter Fence
+
+```lab p2p-prompt-injection-fence
+```
+
+:::plain In plain English
+Isolates untrusted peer/web passages in dedicated system/reference envelopes.
+:::
+
+:::math Core equations & invariants
+```text
+trust_level(context) == UNTRUSTED_DATA
+```
+:::

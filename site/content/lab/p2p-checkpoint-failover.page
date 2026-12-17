@@ -1,0 +1,25 @@
+---
+title: Stage Failover & Checkpoint Re-Route
+description: Detects worker timeout and shifts remaining layers to backup peer or local CPU.
+group: Inference & Pipelines
+order: 108
+scene: p2p-checkpoint-failover
+status: verified
+status_note: Deterministic 3D simulation of Stage Failover & Checkpoint Re-Route.
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Stage Failover & Checkpoint Re-Route
+
+```lab p2p-checkpoint-failover
+```
+
+:::plain In plain English
+Detects worker timeout and shifts remaining layers to backup peer or local CPU.
+:::
+
+:::math Core equations & invariants
+```text
+recovery_ms = heartbeat_timeout + rebind_ms
+```
+:::

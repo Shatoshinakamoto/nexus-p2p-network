@@ -1,0 +1,25 @@
+---
+title: Byzantine Quorum Consensus (3f + 1)
+description: Tolerates f faulty or malicious nodes when finalizing distributed state.
+group: Networking & Consensus
+order: 117
+scene: p2p-byzantine-quorum-vote
+status: verified
+status_note: Deterministic 3D simulation of Byzantine Quorum Consensus (3f + 1).
+ref: docs/README.md
+lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
+---
+# Byzantine Quorum Consensus (3f + 1)
+
+```lab p2p-byzantine-quorum-vote
+```
+
+:::plain In plain English
+Tolerates f faulty or malicious nodes when finalizing distributed state.
+:::
+
+:::math Core equations & invariants
+```text
+quorum >= 2f + 1 out of 3f + 1 nodes
+```
+:::
