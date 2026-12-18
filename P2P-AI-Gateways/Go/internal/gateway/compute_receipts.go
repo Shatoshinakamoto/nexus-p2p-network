@@ -17,15 +17,15 @@ import (
 
 // ComputeReceipt is a peer-signed proof of one inference or sharded-stage execution.
 type ComputeReceipt struct {
-	JobID            string `json:"job_id"`
-	PeerID           string `json:"peer_id"`
-	ModelID          string `json:"model_id"`
-	Engine           string `json:"engine"`
-	OutputSHA256     string `json:"output_sha256"`
-	SpotCheckSHA256  string `json:"spot_check_sha256"`
-	ElapsedMs        int64  `json:"elapsed_ms"`
-	PeerPubkeyHex    string `json:"peer_pubkey_hex"`
-	SignatureHex     string `json:"signature_hex"`
+	JobID           string `json:"job_id"`
+	PeerID          string `json:"peer_id"`
+	ModelID         string `json:"model_id"`
+	Engine          string `json:"engine"`
+	OutputSHA256    string `json:"output_sha256"`
+	SpotCheckSHA256 string `json:"spot_check_sha256"`
+	ElapsedMs       int64  `json:"elapsed_ms"`
+	PeerPubkeyHex   string `json:"peer_pubkey_hex"`
+	SignatureHex    string `json:"signature_hex"`
 }
 
 // CanonicalBytes returns the deterministic byte string covered by Ed25519 signing.

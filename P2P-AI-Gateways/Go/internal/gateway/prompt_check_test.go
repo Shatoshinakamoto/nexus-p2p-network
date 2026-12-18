@@ -260,6 +260,7 @@ func TestTierPromptCheckShortPromptStillPasses(t *testing.T) {
 		t.Fatal("short-prompt note was refused")
 	}
 }
+
 // PRC-H-05: a note full of the prompt's common keywords but missing its actual ask is refused by the
 // content-coverage rule even though the keyword-set rule alone might pass it. The two signals are independent.
 func TestTierPromptCheckBoilerplateIsRefused(t *testing.T) {

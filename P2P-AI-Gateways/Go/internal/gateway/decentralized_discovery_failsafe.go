@@ -4,11 +4,11 @@ package gateway
 type DiscoveryTier string
 
 const (
-	TierDecentralizedDHT       DiscoveryTier = "decentralized_dht_gossip"
-	TierLanMdns                DiscoveryTier = "lan_mdns_broadcast"
-	TierPublicStun             DiscoveryTier = "public_stun_rendezvous"
-	TierMeshDiscoveredCentral  DiscoveryTier = "mesh_discovered_central_directory"
-	TierStaticCentralFallback  DiscoveryTier = "static_central_fallback"
+	TierDecentralizedDHT      DiscoveryTier = "decentralized_dht_gossip"
+	TierLanMdns               DiscoveryTier = "lan_mdns_broadcast"
+	TierPublicStun            DiscoveryTier = "public_stun_rendezvous"
+	TierMeshDiscoveredCentral DiscoveryTier = "mesh_discovered_central_directory"
+	TierStaticCentralFallback DiscoveryTier = "static_central_fallback"
 )
 
 // MutualDiscoveryPolicy enforces explicit opt-in from both decentralized and centralized sides.

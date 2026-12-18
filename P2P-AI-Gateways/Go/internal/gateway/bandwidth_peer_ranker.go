@@ -2,12 +2,12 @@ package gateway
 
 // PeerBandwidthSpec advertises effective memory bandwidth (GB/s), not just raw RAM/VRAM GB.
 type PeerBandwidthSpec struct {
-	PeerID      string
-	VramGB      float64
-	VramBwGBs   float64
-	RamGB       float64
-	RamBwGBs    float64
-	NvmeBwGBs   float64
+	PeerID    string
+	VramGB    float64
+	VramBwGBs float64
+	RamGB     float64
+	RamBwGBs  float64
+	NvmeBwGBs float64
 }
 
 // PredictPeerMoETokPerSec estimates 3-tier Colibri MoE decode speed (tok/s) from bandwidth.

@@ -111,7 +111,9 @@ impl RustyFilesPolicy {
                 None
             };
             if let Some(depth) = matched {
-                if best_depth.map_or(true, |prev| depth > prev || (depth == prev && rule.mode == AccessMode::Denied)) {
+                if best_depth.map_or(true, |prev| {
+                    depth > prev || (depth == prev && rule.mode == AccessMode::Denied)
+                }) {
                     best_depth = Some(depth);
                     best_mode = rule.mode;
                 }
@@ -147,9 +149,26 @@ mod tests {
             allow_hidden: false,
             max_file_bytes: DEFAULT_MAX_FILE_BYTES,
         });
-        assert_eq!(policy.resolve_access(Path::new("/workspace/README.md")).unwrap(), AccessMode::ReadOnly);
-        assert_eq!(policy.resolve_access(Path::new("/workspace/src/main.rs")).unwrap(), AccessMode::ExecAllowed);
-        assert_eq!(policy.resolve_access(Path::new("/workspace/.ssh/id_rsa")).unwrap(), AccessMode::Denied);
-        assert!(policy.resolve_access(Path::new("/workspace/../etc/passwd")).is_err());
+        assert_eq!(
+            policy
+                .resolve_access(Path::new("/workspace/README.md"))
+                .unwrap(),
+            AccessMode::ReadOnly
+        );
+        assert_eq!(
+            policy
+                .resolve_access(Path::new("/workspace/src/main.rs"))
+                .unwrap(),
+            AccessMode::ExecAllowed
+        );
+        assert_eq!(
+            policy
+                .resolve_access(Path::new("/workspace/.ssh/id_rsa"))
+                .unwrap(),
+            AccessMode::Denied
+        );
+        assert!(policy
+            .resolve_access(Path::new("/workspace/../etc/passwd"))
+            .is_err());
     }
 }

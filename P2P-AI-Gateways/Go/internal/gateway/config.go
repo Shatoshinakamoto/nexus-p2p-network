@@ -48,7 +48,7 @@ type Config struct {
 	AllowPrivateNodes bool
 	// TierPromptCheck (GATEWAY_TIER_PROMPT_CHECK, on|off, default on): each lower-tier note is checked against the
 	// original prompt; a drifted note is dropped and the climb stops (prompt_check.go, PRC-G-08).
-	TierPromptCheck bool
+	TierPromptCheck   bool
 	AllowInsecureHTTP bool
 	// TrustedProxies (GATEWAY_TRUSTED_PROXIES) and ClientIPHeader (GATEWAY_CLIENT_IP_HEADER): whose forwarded client
 	// address is believed, and in which header (client_ip.go). Empty = the connection's own address, always.

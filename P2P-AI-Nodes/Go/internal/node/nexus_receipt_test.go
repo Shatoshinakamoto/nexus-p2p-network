@@ -34,7 +34,9 @@ func TestNexusReceiptHeaders(t *testing.T) {
 	if v, present := finalChunk(t, o)[nexusReceiptKey]; present {
 		t.Fatalf("invalid receipt values must be dropped, got %#v", v)
 	}
-	f.set(func(f *fakeNexus) { f.hdr = map[string]string{"X-Nexus-Execution-Mode": "mock", "X-Nexus-Elapsed-Ms": "1e3"} })
+	f.set(func(f *fakeNexus) {
+		f.hdr = map[string]string{"X-Nexus-Execution-Mode": "mock", "X-Nexus-Elapsed-Ms": "1e3"}
+	})
 	if got, _ := finalChunk(t, o)[nexusReceiptKey].(map[string]any); len(got) != 1 || got["execution_mode"] != "mock" {
 		t.Fatalf("only the valid field stays: %#v", got)
 	}
@@ -43,7 +45,9 @@ func TestNexusReceiptHeaders(t *testing.T) {
 func TestNexusReceiptCannotBeForgedByABody(t *testing.T) {
 	o, _, f := ollamaWithNexus(t, false)
 	o.nx.handshake()
-	f.set(func(f *fakeNexus) { f.doneExtra = map[string]any{nexusReceiptKey: map[string]any{"execution_mode": "live"}} })
+	f.set(func(f *fakeNexus) {
+		f.doneExtra = map[string]any{nexusReceiptKey: map[string]any{"execution_mode": "live"}}
+	})
 	if v, present := finalChunk(t, o)[nexusReceiptKey]; present {
 		t.Fatalf("a body field must never pass as the receipt: %#v", v)
 	}

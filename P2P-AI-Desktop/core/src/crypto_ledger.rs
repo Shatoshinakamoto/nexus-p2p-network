@@ -147,7 +147,8 @@ impl ProviderRateCard {
     ) -> u64 {
         let token_linear = || -> u64 {
             let in_cost = (input_tokens as u128 * self.input_per_1m_micro_usd as u128) / 1_000_000;
-            let out_cost = (output_tokens as u128 * self.output_per_1m_micro_usd as u128) / 1_000_000;
+            let out_cost =
+                (output_tokens as u128 * self.output_per_1m_micro_usd as u128) / 1_000_000;
             (in_cost + out_cost) as u64
         };
         let token_block = || -> u64 {
@@ -436,7 +437,11 @@ impl AgentPassport {
             && self.spent_micro_usd.saturating_add(amount_micro_usd) <= self.max_spend_micro_usd
     }
 
-    pub fn charge(&mut self, amount_micro_usd: u64, chain: SupportedChain) -> Result<String, String> {
+    pub fn charge(
+        &mut self,
+        amount_micro_usd: u64,
+        chain: SupportedChain,
+    ) -> Result<String, String> {
         if !self.can_spend(amount_micro_usd, chain) {
             return Err("AgentPassport spending limit or chain policy exceeded".into());
         }
@@ -559,12 +564,24 @@ mod tests {
         let allocs = distribute_payment(
             total,
             &[
-                PayoutShare { recipient_id: "top_model".into(), weight: 63 },
-                PayoutShare { recipient_id: "small_model".into(), weight: 21 },
-                PayoutShare { recipient_id: "tools_node".into(), weight: 16 },
+                PayoutShare {
+                    recipient_id: "top_model".into(),
+                    weight: 63,
+                },
+                PayoutShare {
+                    recipient_id: "small_model".into(),
+                    weight: 21,
+                },
+                PayoutShare {
+                    recipient_id: "tools_node".into(),
+                    weight: 16,
+                },
             ],
         );
-        assert_eq!(allocs.iter().map(|a| a.amount_micro_usd).sum::<u64>(), 1_000);
+        assert_eq!(
+            allocs.iter().map(|a| a.amount_micro_usd).sum::<u64>(),
+            1_000
+        );
         assert_eq!(allocs[0].amount_micro_usd, 630);
     }
 
@@ -585,7 +602,10 @@ mod tests {
             per_tool_call_micro_usd: 250,
             ..Default::default()
         };
-        assert_eq!(sandbox_tool_card.compute_charge_micro_usd(0, 0, 4, 10), 1_000);
+        assert_eq!(
+            sandbox_tool_card.compute_charge_micro_usd(0, 0, 4, 10),
+            1_000
+        );
 
         let filter = ConsumerRateFilter {
             allowed_strategies: vec![ChargingStrategy::Free, ChargingStrategy::PerToolCall],

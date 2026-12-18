@@ -13,9 +13,9 @@ import "errors"
 type PeerModelKind string
 
 const (
-	ModelKindOllamaBrute        PeerModelKind = "ollama_brute"
-	ModelKindNexusTernaryMamba  PeerModelKind = "nexus_ternary_mamba"
-	ModelKindSandboxOnly        PeerModelKind = "sandbox_only"
+	ModelKindOllamaBrute       PeerModelKind = "ollama_brute"
+	ModelKindNexusTernaryMamba PeerModelKind = "nexus_ternary_mamba"
+	ModelKindSandboxOnly       PeerModelKind = "sandbox_only"
 )
 
 type VolunteerPeer struct {

@@ -93,7 +93,9 @@ func TestTrustE2ERehearsal(t *testing.T) {
 
 type fakeChecker struct{ holds bool }
 
-func (f fakeChecker) Check(context.Context, embodiedwitness.Criterion) (bool, error) { return f.holds, nil }
+func (f fakeChecker) Check(context.Context, embodiedwitness.Criterion) (bool, error) {
+	return f.holds, nil
+}
 
 func TestTrustE2EWitness(t *testing.T) {
 	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable")}}

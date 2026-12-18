@@ -576,6 +576,8 @@ def run_gateway(lang: str, suite: dict, cmd, cwd, work: Path, only: str | None, 
             variables[f"mock_url.{mname}"] = f"http://127.0.0.1:{srv.server_address[1]}"
         port = free_port()
         env = base_env(port, variables)
+        env["GATEWAY_ATTACHMENT_DIR"] = str(work / f"{lang}-{pname}-att")
+        env["GATEWAY_WORKSPACE_DIR"] = str(work / f"{lang}-{pname}-ws")
         env.update(substitute(prof.get("env", {}), variables))
         log_path = work / f"{lang}-{pname}.log"
         try:

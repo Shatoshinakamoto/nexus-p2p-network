@@ -28,9 +28,9 @@ func TestPaymentMatchingFreeWithoutWalletAndAutoPay(t *testing.T) {
 		AcceptedChains:    []string{"base"},
 	}
 	provider := PaymentPreferences{
-		WalletConnected:   true,
-		AcceptedTypes:     []string{"free", "crypto_wallet"},
-		AcceptedChains:    []string{"base"},
+		WalletConnected: true,
+		AcceptedTypes:   []string{"free", "crypto_wallet"},
+		AcceptedChains:  []string{"base"},
 	}
 	res := matchPaymentPreferences(consumer, provider)
 	if !res.Compatible || res.SelectedType != "free" {

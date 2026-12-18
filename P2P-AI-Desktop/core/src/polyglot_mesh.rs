@@ -109,14 +109,20 @@ impl Default for PolyglotFallbackPlan {
 }
 
 impl PolyglotFallbackPlan {
-    pub fn first_healthy_centralized(&self, unavailable: &[CentralizedTransport]) -> Option<CentralizedTransport> {
+    pub fn first_healthy_centralized(
+        &self,
+        unavailable: &[CentralizedTransport],
+    ) -> Option<CentralizedTransport> {
         self.centralized_transports
             .iter()
             .copied()
             .find(|t| !unavailable.contains(t))
     }
 
-    pub fn first_healthy_decentralized(&self, unavailable: &[DecentralizedTransport]) -> Option<DecentralizedTransport> {
+    pub fn first_healthy_decentralized(
+        &self,
+        unavailable: &[DecentralizedTransport],
+    ) -> Option<DecentralizedTransport> {
         self.decentralized_transports
             .iter()
             .copied()
@@ -133,7 +139,10 @@ mod tests {
         let plan = PolyglotFallbackPlan::default();
         assert!(plan.zero_trust.require_mtls_or_ed25519);
         assert_eq!(
-            plan.first_healthy_centralized(&[CentralizedTransport::Http3Quic, CentralizedTransport::HttpsHttp2]),
+            plan.first_healthy_centralized(&[
+                CentralizedTransport::Http3Quic,
+                CentralizedTransport::HttpsHttp2
+            ]),
             Some(CentralizedTransport::WebSocketWss)
         );
         assert_eq!(

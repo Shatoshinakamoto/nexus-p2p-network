@@ -61,7 +61,7 @@ function Write-SecurityLog {
         [string]$Details
     )
     $date = Get-Date -Format 'yyyy-MM-dd'
-    $entry = "## $date — $Title`n" +
+    $entry = "## $date - $Title`n" +
              "- **Type:** $Type`n" +
              "- **CVE / CWE / advisory:** none`n" +
              "- **Severity:** Low (operational change)`n" +
@@ -79,7 +79,7 @@ function Write-SecurityLog {
     Add-Content -Path $logPath -Value $entry
 }
 
-# 1️⃣ Verify we are at the repo root
+# 1. Verify we are at the repo root
 $repoRoot = Resolve-Path -Path (Join-Path $PSScriptRoot '..')
 if (-Not (Test-Path -Path (Join-Path $repoRoot 'docker-compose.yml'))) {
     Write-Error "Unable to locate docker-compose.yml. Run this script from the repository root or the scripts/ folder."
@@ -87,28 +87,28 @@ if (-Not (Test-Path -Path (Join-Path $repoRoot 'docker-compose.yml'))) {
 }
 Push-Location -Path $repoRoot | Out-Null
 
-# 2️⃣ Optional system prune
+# 2. Optional system prune
 if ($Prune) {
-    Write-Host "Pruning unused Docker objects …"
+    Write-Host "Pruning unused Docker objects ..."
     docker system prune -f | Out-Null
 }
 
-# 3️⃣ Build the requested services
-$buildArgs = @('docker', 'compose', 'build')
+# 3. Build the requested services
+$buildArgs = @('compose', 'build')
 if ($NoCache) {
     $buildArgs += '--no-cache'
 }
 $buildArgs += $services
 Write-Host "Building services: $($services -join ', ') (NoCache=$NoCache)"
-& $buildArgs @*
+& docker @buildArgs
 if ($LASTEXITCODE -ne 0) {
     Write-Error "docker compose build failed for one or more services."
     popd
     exit 1
 }
 
-# 4️⃣ Restart (force-recreate) the services
-Write-Host "Restarting services with forced recreation …"
+# 4. Restart (force-recreate) the services
+Write-Host "Restarting services with forced recreation ..."
 docker compose up -d --no-deps --force-recreate $services | Out-Null
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Failed to restart services."
@@ -116,7 +116,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# 5️⃣ Wait for healthchecks (max 2 minutes)
+# 5. Wait for healthchecks (max 2 minutes)
 $timeout = [timespan]::FromMinutes(2)
 $stopwatch = [diagnostics.stopwatch]::StartNew()
 while ($stopwatch.Elapsed -lt $timeout) {
@@ -137,7 +137,7 @@ if ($stopwatch.Elapsed -ge $timeout) {
     Write-Host "All targeted services report healthy state."
 }
 
-# 6️⃣ Record the change in the security log
+# 6. Record the change in the security log
 $details = "Re-built and force-recreated Docker images for services: $($services -join ', ')"
 if ($NoCache) { $details += " Built with --no-cache." }
 if ($Prune) { $details += " Pruned unused Docker objects prior to build." }

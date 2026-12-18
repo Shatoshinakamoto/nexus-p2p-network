@@ -12,16 +12,16 @@ import (
 type RoutingStrategy string
 
 const (
-	StrategyNexusDirect          RoutingStrategy = "nexus_direct"
-	StrategyNexusDynamicSlice    RoutingStrategy = "nexus_dynamic_slice"
-	StrategyNexusProxy           RoutingStrategy = "nexus_proxy"
-	StrategyOllamaSingle         RoutingStrategy = "ollama_single"
-	StrategyMultiOllama          RoutingStrategy = "multi_ollama"
-	StrategyHybridCombo          RoutingStrategy = "hybrid_combo"
-	StrategyUntilSolved          RoutingStrategy = "until_solved"
-	StrategyLowerToTier4Apex     RoutingStrategy = "lower_to_tier4_apex"
-	StrategyTierLadderClimb      RoutingStrategy = "tier_ladder_climb"
-	StrategyTierLadderOscillate  RoutingStrategy = "tier_ladder_oscillate"
+	StrategyNexusDirect         RoutingStrategy = "nexus_direct"
+	StrategyNexusDynamicSlice   RoutingStrategy = "nexus_dynamic_slice"
+	StrategyNexusProxy          RoutingStrategy = "nexus_proxy"
+	StrategyOllamaSingle        RoutingStrategy = "ollama_single"
+	StrategyMultiOllama         RoutingStrategy = "multi_ollama"
+	StrategyHybridCombo         RoutingStrategy = "hybrid_combo"
+	StrategyUntilSolved         RoutingStrategy = "until_solved"
+	StrategyLowerToTier4Apex    RoutingStrategy = "lower_to_tier4_apex"
+	StrategyTierLadderClimb     RoutingStrategy = "tier_ladder_climb"
+	StrategyTierLadderOscillate RoutingStrategy = "tier_ladder_oscillate"
 )
 
 // AllRoutingStrategies returns the canonical ordered list of all 10 routing modes.

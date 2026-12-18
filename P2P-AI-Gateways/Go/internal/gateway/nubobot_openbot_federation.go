@@ -5,11 +5,11 @@ import "errors"
 // ColibriExpertAdvert lets volunteer peers advertise Hot-GPU / Warm-RAM / Cold-NVMe
 // expert residency and NorthPole batch-amortization capacity.
 type ColibriExpertAdvert struct {
-	PeerID         string
-	HotGpuExperts  int
-	WarmRamExperts int
+	PeerID          string
+	HotGpuExperts   int
+	WarmRamExperts  int
 	ColdNvmeExperts int
-	MaxBatchUsers  int
+	MaxBatchUsers   int
 }
 
 // ScoreNorthPoleLocality ranks peers higher when hot experts stay load-once in VRAM

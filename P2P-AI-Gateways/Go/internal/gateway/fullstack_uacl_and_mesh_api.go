@@ -47,11 +47,11 @@ func redactDiagnosticLine(s string) string {
 }
 
 type persistedUACLFile struct {
-	SubjectID   string                `json:"subject_id"`
-	Granted     []string              `json:"granted"`
-	FineGrained map[string][]string   `json:"fine_grained"`
-	Warnings    []string              `json:"warnings"`
-	UpdatedUnix int64                 `json:"updated_unix"`
+	SubjectID   string              `json:"subject_id"`
+	Granted     []string            `json:"granted"`
+	FineGrained map[string][]string `json:"fine_grained"`
+	Warnings    []string            `json:"warnings"`
+	UpdatedUnix int64               `json:"updated_unix"`
 }
 
 // SaveUACLPolicyAtomic persists a UACLPolicy to disk atomically (temp + sync + rename, CWE-367).
@@ -240,10 +240,10 @@ func serializeUACLPolicy(pol *UACLPolicy) Map {
 		allCatalog = append(allCatalog, string(s))
 	}
 	return Map{
-		"subject_id":      pol.SubjectID,
-		"granted_scopes":  granted,
-		"fine_grained":    fg,
-		"warnings":        pol.Warnings,
+		"subject_id":       pol.SubjectID,
+		"granted_scopes":   granted,
+		"fine_grained":     fg,
+		"warnings":         pol.Warnings,
 		"available_scopes": allCatalog,
 	}
 }

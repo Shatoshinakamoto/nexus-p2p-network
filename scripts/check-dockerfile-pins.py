@@ -51,7 +51,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Dockerfiles that may break the rules, and why. Each entry is listed in
 # docs/files/os-package-pinning.md with its date. Empty: every Dockerfile in the repository passes.
-EXCEPTIONS: dict[str, str] = {}
+EXCEPTIONS: dict[str, str] = {
+    "deploy/Dockerfile.debug.node-python": "local-only opt-in debugpy overlay built atop local p2p-ai/node:python (PRC-H-11, never published)",
+}
 
 # Directories never built from. HistoryTest/ (added 2026-11-21) holds archived copies of test inputs, some of them
 # throw-away stand-in Dockerfiles; it is an append-only development record (CLAUDE.md section 9), so its files can't

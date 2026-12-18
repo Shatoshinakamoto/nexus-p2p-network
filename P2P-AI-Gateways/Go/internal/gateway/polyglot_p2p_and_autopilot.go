@@ -7,14 +7,14 @@ import "errors"
 type PolyglotTransport string
 
 const (
-	TransportNexusQuicStun       PolyglotTransport = "nexus_native_quic_stun"
-	TransportWebRtcIceStun       PolyglotTransport = "webrtc_ice_public_stun"
-	TransportLibp2pAutoNatDcutr  PolyglotTransport = "libp2p_autonat_dcutr_relay"
-	TransportIrohDerpMagic       PolyglotTransport = "iroh_derp_magic_sock"
-	TransportMainlineDhtTorrent  PolyglotTransport = "mainline_dht_webtorrent"
-	TransportNostrRelaySignal    PolyglotTransport = "nostr_public_relay_signaling"
-	TransportLanMdnsDevMesh      PolyglotTransport = "lan_mdns_open_dev_mesh"
-	TransportCentralOptInDir     PolyglotTransport = "central_opt_in_directory"
+	TransportNexusQuicStun      PolyglotTransport = "nexus_native_quic_stun"
+	TransportWebRtcIceStun      PolyglotTransport = "webrtc_ice_public_stun"
+	TransportLibp2pAutoNatDcutr PolyglotTransport = "libp2p_autonat_dcutr_relay"
+	TransportIrohDerpMagic      PolyglotTransport = "iroh_derp_magic_sock"
+	TransportMainlineDhtTorrent PolyglotTransport = "mainline_dht_webtorrent"
+	TransportNostrRelaySignal   PolyglotTransport = "nostr_public_relay_signaling"
+	TransportLanMdnsDevMesh     PolyglotTransport = "lan_mdns_open_dev_mesh"
+	TransportCentralOptInDir    PolyglotTransport = "central_opt_in_directory"
 )
 
 // SelectZeroPortForwardChain returns all available zero-router-config transports in
