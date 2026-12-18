@@ -1,3 +1,9 @@
+## 2026-12-18 - RustyFiles MCP, Loop Engineering, 12-Chain/12-Exchange Crypto Ecosystem & Polyglot Fallbacks (`P2P-NEXT-*`)
+### Added
+- **Multi-Chain & 12-Exchange Dual-Ledger Economic Ecosystem (`crypto_ledger.rs`, `dual_ledger.go`)**: Preserved the internal credit ledger ("credits, no money") and added opt-in support for 13 public crypto chains, 12 public crypto exchanges, free services without a wallet, auto-pay toggle, explicit purchase agreement, post-session batch charging, automatic bidirectional payment-type pairing (`POST /v1/p2p/payment/match`), configurable provider `ProviderRateCard` strategies (`Free`, `PerTokenLinear`, `PerTokenBlock`, `PerToolCall`, `PerSandboxSecond`, `FlatPerRun`, `HybridTokenAndTool`), `ConsumerRateFilter` range filtering, and exact-sum `distribute_payment`.
+- **RustyFiles MCP, Loop Engineering & Polyglot Zero-Trust Mesh (`P2P-AI-Desktop/core`)**: Added `rustyfiles.rs`, `loop_engine.rs` (supporting free & paid dev orchestrations), and `polyglot_mesh.rs` (centralized + decentralized zero-trust fallback ladders).
+- **Roadmap & API Docs**: Added `docs/roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md` and documented `/v1/admin/uacl/policy`, `/v1/admin/mesh/discovery`, `/v1/p2p/diagnostics/public`, `/v1/p2p/ledger/dual`, `/v1/p2p/payment/match`, and `/v1/p2p/receipts` in `docs/api/gateway.md` (`check_api_docs.py` 503/503 PASS).
+
 ## 2026-12-16 - Direct-gateway DNS bound for dead-Ollama failover (PRC-F-05, NIST SC-5)
 
 Direct-gateway peer-node layouts (Rust, C++, TypeScript, Python, and the three per-OS twins) no longer wait 4-8 s
