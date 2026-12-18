@@ -38,8 +38,88 @@ type PaymentPreferences struct {
 }
 
 type PaymentMatchRequest struct {
-	Consumer PaymentPreferences `json:"consumer"`
-	Provider PaymentPreferences `json:"provider"`
+	Consumer       PaymentPreferences  `json:"consumer"`
+	Provider       PaymentPreferences  `json:"provider"`
+	ConsumerFilter *ConsumerRateFilter `json:"consumer_filter,omitempty"`
+	ProviderRates  *ProviderRateCard   `json:"provider_rates,omitempty"`
+}
+
+type ProviderRateCard struct {
+	Strategy               string `json:"strategy"`
+	InputPer1MMicroUSD     uint64 `json:"input_per_1m_micro_usd"`
+	OutputPer1MMicroUSD    uint64 `json:"output_per_1m_micro_usd"`
+	TokenBlockSize         uint64 `json:"token_block_size"`
+	InputPerBlockMicroUSD  uint64 `json:"input_per_block_micro_usd"`
+	OutputPerBlockMicroUSD uint64 `json:"output_per_block_micro_usd"`
+	PerToolCallMicroUSD    uint64 `json:"per_tool_call_micro_usd"`
+	PerSandboxSecMicroUSD  uint64 `json:"per_sandbox_sec_micro_usd"`
+	FlatPerRunMicroUSD     uint64 `json:"flat_per_run_micro_usd"`
+}
+
+type ConsumerRateFilter struct {
+	AllowedStrategies        []string `json:"allowed_strategies"`
+	MaxInputPer1MMicroUSD    *uint64  `json:"max_input_per_1m_micro_usd,omitempty"`
+	MaxOutputPer1MMicroUSD   *uint64  `json:"max_output_per_1m_micro_usd,omitempty"`
+	MaxPerToolCallMicroUSD   *uint64  `json:"max_per_tool_call_micro_usd,omitempty"`
+	MaxPerSandboxSecMicroUSD *uint64  `json:"max_per_sandbox_sec_micro_usd,omitempty"`
+	MaxFlatRunMicroUSD       *uint64  `json:"max_flat_run_micro_usd,omitempty"`
+}
+
+func (c ProviderRateCard) ComputeChargeMicroUSD(inputTokens, outputTokens, toolCalls, sandboxSecs uint64) uint64 {
+	linear := (inputTokens*c.InputPer1MMicroUSD)/1_000_000 + (outputTokens*c.OutputPer1MMicroUSD)/1_000_000
+	bs := c.TokenBlockSize
+	if bs == 0 {
+		bs = 1_000
+	}
+	inBlocks := (inputTokens + bs - 1) / bs
+	outBlocks := (outputTokens + bs - 1) / bs
+	blockCost := inBlocks*c.InputPerBlockMicroUSD + outBlocks*c.OutputPerBlockMicroUSD
+	toolCost := toolCalls * c.PerToolCallMicroUSD
+	sbxCost := sandboxSecs * c.PerSandboxSecMicroUSD
+
+	switch strings.ToLower(strings.TrimSpace(c.Strategy)) {
+	case "", "free":
+		return 0
+	case "per_token_linear":
+		return linear
+	case "per_token_block":
+		return blockCost
+	case "per_tool_call":
+		return toolCost
+	case "per_sandbox_second":
+		return sbxCost
+	case "flat_per_run":
+		return c.FlatPerRunMicroUSD
+	case "hybrid_token_and_tool":
+		return linear + blockCost + toolCost + sbxCost + c.FlatPerRunMicroUSD
+	default:
+		return 0
+	}
+}
+
+func matchesRateFilter(filter *ConsumerRateFilter, card *ProviderRateCard) bool {
+	if filter == nil || card == nil {
+		return true
+	}
+	if len(filter.AllowedStrategies) > 0 && !containsFold(filter.AllowedStrategies, card.Strategy) {
+		return false
+	}
+	if filter.MaxInputPer1MMicroUSD != nil && card.InputPer1MMicroUSD > *filter.MaxInputPer1MMicroUSD {
+		return false
+	}
+	if filter.MaxOutputPer1MMicroUSD != nil && card.OutputPer1MMicroUSD > *filter.MaxOutputPer1MMicroUSD {
+		return false
+	}
+	if filter.MaxPerToolCallMicroUSD != nil && card.PerToolCallMicroUSD > *filter.MaxPerToolCallMicroUSD {
+		return false
+	}
+	if filter.MaxPerSandboxSecMicroUSD != nil && card.PerSandboxSecMicroUSD > *filter.MaxPerSandboxSecMicroUSD {
+		return false
+	}
+	if filter.MaxFlatRunMicroUSD != nil && card.FlatPerRunMicroUSD > *filter.MaxFlatRunMicroUSD {
+		return false
+	}
+	return true
 }
 
 type PaymentMatchResult struct {
@@ -206,6 +286,12 @@ func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip str
 		var req PaymentMatchRequest
 		if err := json.Unmarshal(raw, &req); err != nil {
 			return true, newErr(400, "invalid match request", "bad_request")
+		}
+		if !matchesRateFilter(req.ConsumerFilter, req.ProviderRates) {
+			return true, ok(w, PaymentMatchResult{
+				Compatible: false,
+				Reason:     "provider rate card outside consumer charging strategy or target range",
+			})
 		}
 		return true, ok(w, matchPaymentPreferences(req.Consumer, req.Provider))
 

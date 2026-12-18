@@ -1,6 +1,8 @@
 //! Loop Engineering, Ralph-Loop & LoopTroop orchestration for `P2P-AI-Desktop`
-//! (`P2P-NEXT-LOOP-*`).
+//! (`P2P-NEXT-LOOP-*`). Supports both free dev orchestrations (no wallet
+//! required) and paid/rate-filtered dev orchestrations across token & tool/sandbox nodes.
 
+use crate::crypto_ledger::{ConsumerRateFilter, PaymentType, ProviderRateCard};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -46,6 +48,9 @@ pub struct LoopTask {
     pub maker_peer_id: String,
     pub checker_peer_id: String,
     pub budget: LoopBudget,
+    pub payment_type: PaymentType,
+    pub rate_card: Option<ProviderRateCard>,
+    pub rate_filter: Option<ConsumerRateFilter>,
     pub human_approved: bool,
 }
 
@@ -75,6 +80,9 @@ mod tests {
             maker_peer_id: "peer-a".into(),
             checker_peer_id: "peer-b".into(),
             budget: LoopBudget::default(),
+            payment_type: PaymentType::Free,
+            rate_card: None,
+            rate_filter: None,
             human_approved: false,
         };
         assert!(task.audit_ok());

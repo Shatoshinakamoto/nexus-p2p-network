@@ -96,6 +96,144 @@ pub enum PaymentType {
     PrepaidEscrow,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChargingStrategy {
+    Free,
+    PerTokenLinear,
+    PerTokenBlock,
+    PerToolCall,
+    PerSandboxSecond,
+    FlatPerRun,
+    HybridTokenAndTool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProviderRateCard {
+    pub strategy: ChargingStrategy,
+    pub input_per_1m_micro_usd: u64,
+    pub output_per_1m_micro_usd: u64,
+    pub token_block_size: u64,
+    pub input_per_block_micro_usd: u64,
+    pub output_per_block_micro_usd: u64,
+    pub per_tool_call_micro_usd: u64,
+    pub per_sandbox_sec_micro_usd: u64,
+    pub flat_per_run_micro_usd: u64,
+}
+
+impl Default for ProviderRateCard {
+    fn default() -> Self {
+        Self {
+            strategy: ChargingStrategy::Free,
+            input_per_1m_micro_usd: 0,
+            output_per_1m_micro_usd: 0,
+            token_block_size: 1_000,
+            input_per_block_micro_usd: 0,
+            output_per_block_micro_usd: 0,
+            per_tool_call_micro_usd: 0,
+            per_sandbox_sec_micro_usd: 0,
+            flat_per_run_micro_usd: 0,
+        }
+    }
+}
+
+impl ProviderRateCard {
+    pub fn compute_charge_micro_usd(
+        &self,
+        input_tokens: u64,
+        output_tokens: u64,
+        tool_calls: u64,
+        sandbox_secs: u64,
+    ) -> u64 {
+        let token_linear = || -> u64 {
+            let in_cost = (input_tokens as u128 * self.input_per_1m_micro_usd as u128) / 1_000_000;
+            let out_cost = (output_tokens as u128 * self.output_per_1m_micro_usd as u128) / 1_000_000;
+            (in_cost + out_cost) as u64
+        };
+        let token_block = || -> u64 {
+            let bs = self.token_block_size.max(1);
+            let in_blocks = input_tokens.div_ceil(bs);
+            let out_blocks = output_tokens.div_ceil(bs);
+            in_blocks
+                .saturating_mul(self.input_per_block_micro_usd)
+                .saturating_add(out_blocks.saturating_mul(self.output_per_block_micro_usd))
+        };
+        let tool_cost = tool_calls.saturating_mul(self.per_tool_call_micro_usd);
+        let sandbox_cost = sandbox_secs.saturating_mul(self.per_sandbox_sec_micro_usd);
+
+        match self.strategy {
+            ChargingStrategy::Free => 0,
+            ChargingStrategy::PerTokenLinear => token_linear(),
+            ChargingStrategy::PerTokenBlock => token_block(),
+            ChargingStrategy::PerToolCall => tool_cost,
+            ChargingStrategy::PerSandboxSecond => sandbox_cost,
+            ChargingStrategy::FlatPerRun => self.flat_per_run_micro_usd,
+            ChargingStrategy::HybridTokenAndTool => token_linear()
+                .saturating_add(token_block())
+                .saturating_add(tool_cost)
+                .saturating_add(sandbox_cost)
+                .saturating_add(self.flat_per_run_micro_usd),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ConsumerRateFilter {
+    pub allowed_strategies: Vec<ChargingStrategy>,
+    pub max_input_per_1m_micro_usd: Option<u64>,
+    pub max_output_per_1m_micro_usd: Option<u64>,
+    pub max_per_tool_call_micro_usd: Option<u64>,
+    pub max_per_sandbox_sec_micro_usd: Option<u64>,
+    pub max_flat_run_micro_usd: Option<u64>,
+}
+
+impl Default for ConsumerRateFilter {
+    fn default() -> Self {
+        Self {
+            allowed_strategies: vec![ChargingStrategy::Free],
+            max_input_per_1m_micro_usd: None,
+            max_output_per_1m_micro_usd: None,
+            max_per_tool_call_micro_usd: None,
+            max_per_sandbox_sec_micro_usd: None,
+            max_flat_run_micro_usd: None,
+        }
+    }
+}
+
+impl ConsumerRateFilter {
+    pub fn matches_rate_card(&self, card: &ProviderRateCard) -> bool {
+        if !self.allowed_strategies.contains(&card.strategy) {
+            return false;
+        }
+        if let Some(max_in) = self.max_input_per_1m_micro_usd {
+            if card.input_per_1m_micro_usd > max_in {
+                return false;
+            }
+        }
+        if let Some(max_out) = self.max_output_per_1m_micro_usd {
+            if card.output_per_1m_micro_usd > max_out {
+                return false;
+            }
+        }
+        if let Some(max_tool) = self.max_per_tool_call_micro_usd {
+            if card.per_tool_call_micro_usd > max_tool {
+                return false;
+            }
+        }
+        if let Some(max_sbx) = self.max_per_sandbox_sec_micro_usd {
+            if card.per_sandbox_sec_micro_usd > max_sbx {
+                return false;
+            }
+        }
+        if let Some(max_flat) = self.max_flat_run_micro_usd {
+            if card.flat_per_run_micro_usd > max_flat {
+                return false;
+            }
+        }
+        true
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AutoPayPolicy {
     pub auto_pay_enabled: bool,
@@ -428,5 +566,34 @@ mod tests {
         );
         assert_eq!(allocs.iter().map(|a| a.amount_micro_usd).sum::<u64>(), 1_000);
         assert_eq!(allocs[0].amount_micro_usd, 630);
+    }
+
+    #[test]
+    fn provider_rate_cards_and_consumer_range_filters() {
+        let block_card = ProviderRateCard {
+            strategy: ChargingStrategy::PerTokenBlock,
+            token_block_size: 1_000,
+            input_per_block_micro_usd: 500,
+            output_per_block_micro_usd: 1_000,
+            ..Default::default()
+        };
+        // 1500 input -> 2 blocks (1000), 500 output -> 1 block (1000) => 2000 micro_usd
+        assert_eq!(block_card.compute_charge_micro_usd(1_500, 500, 0, 0), 2_000);
+
+        let sandbox_tool_card = ProviderRateCard {
+            strategy: ChargingStrategy::PerToolCall,
+            per_tool_call_micro_usd: 250,
+            ..Default::default()
+        };
+        assert_eq!(sandbox_tool_card.compute_charge_micro_usd(0, 0, 4, 10), 1_000);
+
+        let filter = ConsumerRateFilter {
+            allowed_strategies: vec![ChargingStrategy::Free, ChargingStrategy::PerToolCall],
+            max_per_tool_call_micro_usd: Some(300),
+            ..Default::default()
+        };
+        assert!(filter.matches_rate_card(&sandbox_tool_card));
+        assert!(!filter.matches_rate_card(&block_card));
+        assert!(filter.matches_rate_card(&ProviderRateCard::default()));
     }
 }

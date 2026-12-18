@@ -54,3 +54,33 @@ func TestPaymentMatchingFreeWithoutWalletAndAutoPay(t *testing.T) {
 		t.Fatalf("expected auto_pay_session_batch match on coinbase, got %+v", res2)
 	}
 }
+
+func TestProviderRateCardAndConsumerFilter(t *testing.T) {
+	block := ProviderRateCard{
+		Strategy:               "per_token_block",
+		TokenBlockSize:         1000,
+		InputPerBlockMicroUSD:  500,
+		OutputPerBlockMicroUSD: 1000,
+	}
+	if got := block.ComputeChargeMicroUSD(1500, 500, 0, 0); got != 2000 {
+		t.Fatalf("expected 2000 micro_usd, got %d", got)
+	}
+	toolOnly := ProviderRateCard{
+		Strategy:            "per_tool_call",
+		PerToolCallMicroUSD: 250,
+	}
+	if got := toolOnly.ComputeChargeMicroUSD(0, 0, 4, 0); got != 1000 {
+		t.Fatalf("expected 1000 micro_usd for 4 tool calls, got %d", got)
+	}
+	maxTool := uint64(300)
+	filter := &ConsumerRateFilter{
+		AllowedStrategies:      []string{"free", "per_tool_call"},
+		MaxPerToolCallMicroUSD: &maxTool,
+	}
+	if !matchesRateFilter(filter, &toolOnly) {
+		t.Fatalf("expected toolOnly to match filter")
+	}
+	if matchesRateFilter(filter, &block) {
+		t.Fatalf("expected block card to be rejected by filter")
+	}
+}
