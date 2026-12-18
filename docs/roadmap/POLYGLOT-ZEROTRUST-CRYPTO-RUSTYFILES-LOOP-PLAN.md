@@ -1,7 +1,7 @@
 # Polyglot Zero-Trust Network, Crypto Payments, RustyFiles MCP & Loop Engineering Plan (`P2P-NEXT-*`)
 
 **Date:** 2026-12-18  
-**Status:** Proposed / Brainstorming & Architecture Roadmap (not yet implemented; planned for upcoming releases)  
+**Status:** Active Implementation (Rust core & Go gateway HTTP endpoints implemented and tested; desktop Tauri UI views & standalone RustyFiles fork packaging remain open)  
 **Scope:** `nexus-p2p-network` (`P2P-AI-Desktop`, `P2P-AI-Gateways`, `P2P-AI-Nodes`, `decentralized/`, `protocol/`), with downstream sync to `nexus-engine` (which bundles `nexus-p2p-network`).
 
 ---
@@ -46,9 +46,9 @@ This roadmap captures four major architectural expansions for `nexus-p2p-network
 | ID | Milestone | Target | Status |
 |---|---|---|---|
 | `P2P-NEXT-FS-01` | Fork `gelenmedya/rustyfiles` (MIT), add headless/IPC MCP server entrypoint (`stdio` + loopback HTTP) | `rustyfiles` fork | Planned |
-| `P2P-NEXT-FS-02` | Implement recursive folder capability policy engine (`read-only`, `write-only`, `read-write`, `exec-allowed`, `denied`) with CWE-22/CWE-367 guards | `rustyfiles` fork | Planned |
-| `P2P-NEXT-FS-03` | Build native cross-platform `exec` tool (Windows/macOS/Linux) with `p2p-nativebox` sandbox hook | `rustyfiles` fork + `P2P-AI-Nodes` | Planned |
-| `P2P-NEXT-FS-04` | Add MCP Policy Explorer UI in RustyFiles + optional `filesystem` replacement & display panel in `P2P-AI-Desktop` | `P2P-AI-Desktop` | Planned |
+| `P2P-NEXT-FS-02` | Implement recursive folder capability policy engine (`read-only`, `write-only`, `read-write`, `exec-allowed`, `denied`) with CWE-22/CWE-367 guards (`P2P-AI-Desktop/core/src/rustyfiles.rs`) | `P2P-AI-Desktop/core` | Done |
+| `P2P-NEXT-FS-03` | Build native cross-platform `exec` tool (Windows/macOS/Linux) (`P2P-AI-Desktop/core/src/rustyfiles.rs`; `p2p-nativebox` hook pending) | `P2P-AI-Desktop/core` + `P2P-AI-Nodes` | Partial |
+| `P2P-NEXT-FS-04` | Add MCP Policy Explorer UI in RustyFiles + optional `filesystem` replacement & display panel in `P2P-AI-Desktop` | `P2P-AI-Desktop/app` | Planned |
 
 ---
 
@@ -76,9 +76,9 @@ This roadmap captures four major architectural expansions for `nexus-p2p-network
 
 | ID | Milestone | Target | Status |
 |---|---|---|---|
-| `P2P-NEXT-LOOP-01` | Define `STATE.md` + git-worktree loop envelope schema for gateway/desktop task dispatch | `protocol/` + `P2P-AI-Gateways` | Planned |
-| `P2P-NEXT-LOOP-02` | Implement Ralph-Loop fresh-context iteration runner with failure-log recovery & `loop-cost` token/spend caps | `P2P-AI-Desktop` + `P2P-AI-Nodes` | Planned |
-| `P2P-NEXT-LOOP-03` | Add LLM-Council planning + Maker/Checker peer verification + Kanban human-gate UI in `P2P-AI-Desktop` | `P2P-AI-Desktop` | Planned |
+| `P2P-NEXT-LOOP-01` | Define `STATE.md` + git-worktree loop envelope schema (`P2P-AI-Desktop/core/src/loop_engine.rs`) | `P2P-AI-Desktop/core` | Done |
+| `P2P-NEXT-LOOP-02` | Implement Ralph-Loop fresh-context iteration runner with failure-log recovery & `loop-cost` token/spend caps (`P2P-AI-Desktop/core/src/loop_engine.rs`; remote node dispatch pending) | `P2P-AI-Desktop/core` + `P2P-AI-Nodes` | Partial |
+| `P2P-NEXT-LOOP-03` | Add LLM-Council planning + Maker/Checker peer verification + Kanban human-gate UI in `P2P-AI-Desktop` (core logic in `loop_engine.rs`; Tauri UI pending) | `P2P-AI-Desktop` | Partial |
 
 ---
 
@@ -121,10 +121,10 @@ flowchart TB
 
 | ID | Milestone | Target | Status |
 |---|---|---|---|
-| `P2P-NEXT-PAY-01` | Design dual-copy P2P Usage Receipt schema (Ed25519 co-signed, compatible with internal `credits.go` & crypto settlement) | `protocol/` + `P2P-AI-Gateways` | Planned |
-| `P2P-NEXT-PAY-02` | Implement Agent Passport wallet abstraction with human-set spending caps & x402/MCP payment headers | `P2P-AI-Desktop` + `decentralized/` | Planned |
-| `P2P-NEXT-PAY-03` | Multi-chain settlement & `<100ms` receipt-index cache across 12+ chains (EVM L1/L2, Avalanche, Solana, Sui, etc.) | `decentralized/` + `P2P-AI-Desktop` | Planned |
-| `P2P-NEXT-PAY-04` | Desktop UI for Rent/Earn Crypto, dual-ledger viewer (Credits + Crypto), and receipt explorer | `P2P-AI-Desktop` | Planned |
+| `P2P-NEXT-PAY-01` | Dual-copy P2P Usage Receipt schema, dual-ledger HTTP APIs (`/v1/p2p/ledger/dual`, `/v1/p2p/payment/match`, `/v1/p2p/receipts`), charging strategies & rate filters (`P2P-AI-Desktop/core/src/crypto_ledger.rs`, `P2P-AI-Gateways/Go/internal/gateway/dual_ledger.go`) | `P2P-AI-Desktop/core` + `P2P-AI-Gateways` | Done |
+| `P2P-NEXT-PAY-02` | Agent Passport wallet abstraction, free-without-wallet mode, opt-in auto-pay toggle, post-session batch settlement & automatic multi-contributor distribution (`crypto_ledger.rs`, `dual_ledger.go`) | `P2P-AI-Desktop/core` + `P2P-AI-Gateways` | Done |
+| `P2P-NEXT-PAY-03` | Multi-chain (13 chains) & 12 public exchange registry with `<100ms` receipt-index cache (`crypto_ledger.rs`, `dual_ledger.go`; live RPC broadcast adapters pending) | `P2P-AI-Desktop/core` + `P2P-AI-Gateways` | Partial |
+| `P2P-NEXT-PAY-04` | Desktop UI for Rent/Earn Crypto, dual-ledger viewer (Credits + Crypto), and receipt explorer | `P2P-AI-Desktop/app` | Planned |
 
 ---
 
@@ -150,6 +150,6 @@ When centralized gateways are unreachable, censored, or offline:
 
 | ID | Milestone | Target | Status |
 |---|---|---|---|
-| `P2P-NEXT-NET-01` | Formalize Centralized Polyglot Fallback Ladder (QUIC/HTTP2/WSS/gRPC/SSE + Redis/PG/SQLite-WAL/CRDT failover) | `P2P-AI-Gateways` + `protocol/` | Planned |
-| `P2P-NEXT-NET-02` | Formalize Decentralized Polyglot Fallback Ladder (DHT/mDNS/Chain-registry/Nostr/PEX + QUIC/WebRTC/TURN/Gossip/Onion) | `decentralized/` + `P2P-AI-Nodes` | Planned |
-| `P2P-NEXT-NET-03` | Expose live transport-ladder health, active fallback tier, and zero-trust proof status in `P2P-AI-Desktop` & `/v1/admin/mesh/discovery` | `P2P-AI-Desktop` + `P2P-AI-Gateways` | Planned |
+| `P2P-NEXT-NET-01` | Formalize Centralized Polyglot Fallback Ladder (QUIC/HTTP2/WSS/gRPC/SSE + Redis/PG/SQLite-WAL/CRDT failover) (`P2P-AI-Desktop/core/src/polyglot_mesh.rs`) | `P2P-AI-Desktop/core` + `P2P-AI-Gateways` | Done |
+| `P2P-NEXT-NET-02` | Formalize Decentralized Polyglot Fallback Ladder (DHT/mDNS/Chain-registry/Nostr/PEX + QUIC/WebRTC/TURN/Gossip/Onion) (`P2P-AI-Desktop/core/src/polyglot_mesh.rs`) | `P2P-AI-Desktop/core` + `decentralized/` | Done |
+| `P2P-NEXT-NET-03` | Expose live transport-ladder health, active fallback tier, and zero-trust proof status in `/v1/admin/mesh/discovery` (`dual_ledger.go`; `P2P-AI-Desktop/app` UI view pending) | `P2P-AI-Desktop` + `P2P-AI-Gateways` | Partial |

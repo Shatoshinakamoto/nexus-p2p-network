@@ -1,6 +1,8 @@
 // File: P2P-AI-Nodes/Go/internal/node/nexus_receipt_test.go (ADR-061 NI1)
 // Purpose: the NEXUS answer receipt: only allow-listed, valid header values reach the completed event, and a backend
-//   body can never forge one.
+//
+//	body can never forge one.
+//
 // Security: covers CWE-20 (shapes and ranges) and CWE-345 (forged receipts).
 package node
 

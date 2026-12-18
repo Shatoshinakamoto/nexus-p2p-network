@@ -62,11 +62,11 @@ def test_real_repo_passes() -> None:
     assert_true(r.returncode == 0, f"expected rc=0 got {r.returncode}\n{r.stdout}\n{r.stderr}")
     report = json.loads(r.stdout)
     assert_true(report["ok"] is True, f"expected ok:true got {report}")
-    assert_true(report["authoritative_ids"] == 25, f"expected 25 ids got {report['authoritative_ids']}")
+    assert_true(report["authoritative_ids"] == 26, f"expected 26 ids got {report['authoritative_ids']}")
     labels = {m["label"] for m in report["mirrors"]}
     assert_true(labels == {"desktop-ts", "web-ts", "cli-go"}, f"unexpected mirrors {labels}")
     for m in report["mirrors"]:
-        assert_true(m["ids"] == 25, f"mirror {m['label']} has {m['ids']} ids")
+        assert_true(m["ids"] == 26, f"mirror {m['label']} has {m['ids']} ids")
 
 
 def test_corrupted_spdx_detected() -> None:

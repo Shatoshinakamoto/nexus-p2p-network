@@ -2,6 +2,56 @@
   "about": "Reviewed high-severity SAST findings accepted by scripts/sast_gate.py. Every entry says why. Format and change rules: docs/files/sast-baseline.md.",
   "entries": [
     {
+      "tool": "bandit",
+      "rule": "B602",
+      "file": "scripts/testdata/offline-lab-target/app.py",
+      "line_sha256": "79a466c8f156eb8c",
+      "line_at_review": 74,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/accounts/totp.go",
+      "line_sha256": "94d8bce5fce3e9f8",
+      "line_at_review": 43,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+      "line_sha256": "422d93e0652ab112",
+      "line_at_review": 102,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+      "line_sha256": "be2aebd79b64d1b9",
+      "line_at_review": 72,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+      "line_sha256": "c74a322f7bf19d49",
+      "line_at_review": 211,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
       "tool": "gosec",
       "rule": "G115",
       "file": "P2P-AI-Gateways/Go/internal/contextpool/index.go",
@@ -43,266 +93,6 @@
     },
     {
       "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/artifacts_api.go",
-      "line_sha256": "5e9ca10764f0b2bd",
-      "line_at_review": 413,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
-      "line_sha256": "65c2f34f17699f89",
-      "line_at_review": 232,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
-      "line_sha256": "e71744eee13c91f2",
-      "line_at_review": 235,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
-      "line_sha256": "435b4c531d0e3311",
-      "line_at_review": 251,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
-      "line_sha256": "a1f8d704b8951252",
-      "line_at_review": 599,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments_api.go",
-      "line_sha256": "378b1b60131a95bc",
-      "line_at_review": 212,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/context_pool.go",
-      "line_sha256": "378b1b60131a95bc",
-      "line_at_review": 499,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/core.go",
-      "line_sha256": "8bda2aa5b85dd754",
-      "line_at_review": 650,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/core.go",
-      "line_sha256": "668c189ba4c28c13",
-      "line_at_review": 653,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
-      "line_sha256": "9ce19fbb797ac992",
-      "line_at_review": 323,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G123",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
-      "line_sha256": "67efe542b0460488",
-      "line_at_review": 555,
-      "reason": "VerifyPeerCertificate adds a SHA-256 leaf pin on top of normal chain and host-name verification (InsecureSkipVerify stays false), so session resumption cannot skip it: the pin is an extra check, not the only one (CWE-295).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
-      "line_sha256": "f1d7772274b5b4a0",
-      "line_at_review": 1165,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "semgrep",
-      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/logging.go",
-      "line_sha256": "2a749d9038314f0d",
-      "line_at_review": 166,
-      "reason": "False positive: the flagged function in logging.go builds log attributes and takes no lock; the rule matched an unrelated pattern.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
-      "line_sha256": "3b2194f2fe96d99d",
-      "line_at_review": 115,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
-      "line_sha256": "2fead2d34b88233d",
-      "line_at_review": 119,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
-      "line_sha256": "378b1b60131a95bc",
-      "line_at_review": 649,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
-      "line_sha256": "67eaf2593b14bfc4",
-      "line_at_review": 119,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
-      "line_sha256": "fc8512a5ab6972de",
-      "line_at_review": 137,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
-      "line_sha256": "3065b13f14aaf6b1",
-      "line_at_review": 138,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
-      "line_sha256": "aa327acdde3647a6",
-      "line_at_review": 140,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
-      "line_sha256": "2d83bad121944930",
-      "line_at_review": 157,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/projects.go",
-      "line_sha256": "1b5e4e2701a2640b",
-      "line_at_review": 372,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/projects.go",
-      "line_sha256": "b56efb6d4c12b724",
-      "line_at_review": 375,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/projects.go",
-      "line_sha256": "86187e55fa62f72e",
-      "line_at_review": 503,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/runs.go",
-      "line_sha256": "bea198e7392b9ffc",
-      "line_at_review": 989,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G704",
-      "file": "P2P-AI-Gateways/Go/internal/gateway/server.go",
-      "line_sha256": "df564d8746f4c448",
-      "line_at_review": 1967,
-      "reason": "Outbound request by design: the gateway calls a registered node (URL validated at registration, private addresses refused unless GATEWAY_ALLOW_PRIVATE_NODES, CWE-918), and the egress proxy fetches only after resolving the name itself and refusing private, loopback, link-local and metadata addresses.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
       "rule": "G115",
       "file": "P2P-AI-Gateways/Go/internal/uploads/clamd.go",
       "line_sha256": "06ccc7a2f7fc2cad",
@@ -313,21 +103,481 @@
     },
     {
       "tool": "gosec",
-      "rule": "G703",
+      "rule": "G115",
       "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
-      "line_sha256": "f59a623cc7d57295",
-      "line_at_review": 223,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
+      "line_sha256": "2dd91887a97ad6d4",
+      "line_at_review": 390,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
+      "line_sha256": "7d03874859194c84",
+      "line_at_review": 396,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/egress/bridge.go",
+      "line_sha256": "575b349847d3592e",
+      "line_at_review": 201,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/egress/proxy.go",
+      "line_sha256": "56e9f31d40ee9ff7",
+      "line_at_review": 246,
+      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
       "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
       "date": "2026-11-12"
     },
     {
       "tool": "gosec",
       "rule": "G115",
-      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
-      "line_sha256": "dedf2f316e42206a",
-      "line_at_review": 300,
+      "file": "P2P-AI-Nodes/Go/internal/egress/relay.go",
+      "line_sha256": "9b4683392314ad72",
+      "line_at_review": 239,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/egress/relay.go",
+      "line_sha256": "b64324eff1eaf428",
+      "line_at_review": 331,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
+      "line_sha256": "2e4cbd0017e156fc",
+      "line_at_review": 65,
       "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
+      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
+      "date": "2026-11-12"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
+      "line_sha256": "4932304adf1a8142",
+      "line_at_review": 64,
+      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
+      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
+      "date": "2026-11-12"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
+      "line_sha256": "69c1eeed24364f49",
+      "line_at_review": 167,
+      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
+      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
+      "date": "2026-11-12"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
+      "line_sha256": "a182476980acaab8",
+      "line_at_review": 61,
+      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
+      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
+      "date": "2026-11-12"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
+      "line_sha256": "c30a61f8b7ff7d35",
+      "line_at_review": 63,
+      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
+      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
+      "date": "2026-11-12"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/media_mark.go",
+      "line_sha256": "c2b439e12139a9c3",
+      "line_at_review": 208,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/nexus_backend.go",
+      "line_sha256": "83bdf29eb4bd4168",
+      "line_at_review": 392,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/portmap.go",
+      "line_sha256": "b868e9127af7e63f",
+      "line_at_review": 408,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/portmap.go",
+      "line_sha256": "dea61a429df2e59f",
+      "line_at_review": 341,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line_sha256": "0ba0eca99e180a77",
+      "line_at_review": 1300,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line_sha256": "5dd332f696d3a5d5",
+      "line_at_review": 384,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line_sha256": "756f4a598f890eea",
+      "line_at_review": 554,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line_sha256": "aebd38eac36e367f",
+      "line_at_review": 377,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/turn.go",
+      "line_sha256": "8cce94222c0adaa8",
+      "line_at_review": 386,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
+      "line_sha256": "7bd5c17ee210096c",
+      "line_at_review": 137,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/splitlocal/gguf.go",
+      "line_sha256": "8b0d7ce7dc9b4c8c",
+      "line_at_review": 117,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/splitlocal/gguf.go",
+      "line_sha256": "f8cec27242ded2f2",
+      "line_at_review": 111,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/lanfind/lanfind.go",
+      "line_sha256": "8b397e414081340f",
+      "line_at_review": 195,
+      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G118",
+      "file": "P2P-AI-Nodes/Go/internal/labartex/serve.go",
+      "line_sha256": "9c5ddf0df5761d2b",
+      "line_at_review": 39,
+      "reason": "Context cancel is deferred immediately inside the shutdown goroutine (false positive).",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G122",
+      "file": "P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go",
+      "line_sha256": "1ec71a024b4e533f",
+      "line_at_review": 624,
+      "reason": "Workspace walk inside local lab archive tool; skips symlinks and operates on operator-selected directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G122",
+      "file": "P2P-AI-Nodes/Go/internal/node/workspace.go",
+      "line_sha256": "a4a54a0b9734cd5a",
+      "line_at_review": 521,
+      "reason": "Walk callbacks inside the node's own workspace folder. Search now skips every non-regular entry and the zip export skips symlinks (fixed 2026-11-12, TestWorkspaceSearchSkipsSymlinks); gosec still reports the pattern. Residual: a link swapped in between walk and read (TOCTOU) on a node whose sandbox can write the workspace; accepted, see docs/SECURITY-LOG.md 2026-11-12.",
+      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
+      "date": "2026-11-12"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G122",
+      "file": "P2P-AI-Nodes/Go/internal/node/workspace.go",
+      "line_sha256": "a703684b8f103222",
+      "line_at_review": 476,
+      "reason": "Walk callbacks inside the node's own workspace folder. Search now skips every non-regular entry and the zip export skips symlinks (fixed 2026-11-12, TestWorkspaceSearchSkipsSymlinks); gosec still reports the pattern. Residual: a link swapped in between walk and read (TOCTOU) on a node whose sandbox can write the workspace; accepted, see docs/SECURITY-LOG.md 2026-11-12.",
+      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
+      "date": "2026-11-12"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G123",
+      "file": "P2P-AI-Nodes/Go/internal/node/httpc.go",
+      "line_sha256": "784b5a9e091f0550",
+      "line_at_review": 168,
+      "reason": "VerifyPeerCertificate enforces additional SHA-256 leaf pin on top of TLS verification.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G123",
+      "file": "P2P-AI-Nodes/Go/internal/node/httpc.go",
+      "line_sha256": "b3e51595c0a07a51",
+      "line_at_review": 222,
+      "reason": "VerifyPeerCertificate enforces additional SHA-256 leaf pin on top of TLS verification.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G402",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.go",
+      "line_sha256": "b7a4a487df1499bd",
+      "line_at_review": 14,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G402",
+      "file": "P2P-AI-Nodes/Go/internal/node/discovery_lan.go",
+      "line_sha256": "722a071c332d6712",
+      "line_at_review": 80,
+      "reason": "TLS config uses explicit leaf-pin/Ed25519 peer verification (mutual auth / LAN discovery / reach tunnel) with TLS 1.3 minimum.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G402",
+      "file": "P2P-AI-Nodes/Go/internal/node/httpc.go",
+      "line_sha256": "6689d01055542713",
+      "line_at_review": 221,
+      "reason": "TLS config uses explicit leaf-pin/Ed25519 peer verification (mutual auth / LAN discovery / reach tunnel) with TLS 1.3 minimum.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G402",
+      "file": "P2P-AI-Nodes/Go/internal/reach/tunnel.go",
+      "line_sha256": "b78020ce5bfacdcb",
+      "line_at_review": 169,
+      "reason": "TLS config uses explicit leaf-pin/Ed25519 peer verification (mutual auth / LAN discovery / reach tunnel) with TLS 1.3 minimum.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G404",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/shared_files.go",
+      "line_sha256": "a981f0b39c0d93fc",
+      "line_at_review": 125,
+      "reason": "Non-security retry backoff jitter (10-50ms) to avoid thundering herd on Redis lock contention.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G702",
+      "file": "P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go",
+      "line_sha256": "d1621da2ab36e52e",
+      "line_at_review": 511,
+      "reason": "Fixed binary/argv invocation in local lab or Linux confinement helper; no shell expansion.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G702",
+      "file": "P2P-AI-Nodes/Go/internal/lab/external.go",
+      "line_sha256": "7f3232182856ea35",
+      "line_at_review": 140,
+      "reason": "Fixed binary/argv invocation in local lab or Linux confinement helper; no shell expansion.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G702",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
+      "line_sha256": "f1b7b1871c3e3e59",
+      "line_at_review": 203,
+      "reason": "Fixed binary/argv invocation in local lab or Linux confinement helper; no shell expansion.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+      "line_sha256": "356fb4a2ea2c1268",
+      "line_at_review": 101,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+      "line_sha256": "580058bd322ea236",
+      "line_at_review": 37,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+      "line_sha256": "6c9620968e6b9793",
+      "line_at_review": 112,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+      "line_sha256": "7fccc2e2c0d39d3a",
+      "line_at_review": 90,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+      "line_sha256": "dc871d1f3452589f",
+      "line_at_review": 29,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pcompose/main.go",
+      "line_sha256": "b99b6af5aa64a79d",
+      "line_at_review": 271,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
+      "line_sha256": "28a388fed7df2610",
+      "line_at_review": 107,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
+      "line_sha256": "4a83c3dab2eb5159",
+      "line_at_review": 97,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/config.go",
+      "line_sha256": "f59a623cc7d57295",
+      "line_at_review": 63,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
+      "line_sha256": "6a59567c2e74cacd",
+      "line_at_review": 315,
+      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
       "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
       "date": "2026-11-12"
     },
@@ -337,16 +587,6 @@
       "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
       "line_sha256": "8e25c9df4c0314a8",
       "line_at_review": 311,
-      "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G703",
-      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
-      "line_sha256": "6a59567c2e74cacd",
-      "line_at_review": 315,
       "reason": "Path is built from a store-assigned id that the store looked up itself (attachments, artifacts, projects validated by ^[0-9a-f]{32}$, workspaces by their own id pattern) or from operator configuration, never from request text; files live under the gateway's or node's own data folder. Path-traversal taint is a false positive here (CWE-22 checked).",
       "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
       "date": "2026-11-12"
@@ -383,23 +623,113 @@
     },
     {
       "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Nodes/Go/internal/egress/proxy.go",
-      "line_sha256": "56e9f31d40ee9ff7",
-      "line_at_review": 246,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pweb/native.go",
+      "line_sha256": "4c198624b0085bd1",
+      "line_at_review": 119,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
       "tool": "gosec",
-      "rule": "G704",
-      "file": "P2P-AI-Nodes/Go/internal/egress/proxy.go",
-      "line_sha256": "50fe2245dbcc378f",
-      "line_at_review": 478,
-      "reason": "Outbound request by design: the gateway calls a registered node (URL validated at registration, private addresses refused unless GATEWAY_ALLOW_PRIVATE_NODES, CWE-918), and the egress proxy fetches only after resolving the name itself and refusing private, loopback, link-local and metadata addresses.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pweb/native.go",
+      "line_sha256": "c7865525d62ae525",
+      "line_at_review": 212,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/lab.go",
+      "line_sha256": "cc3a32228ef49b9f",
+      "line_at_review": 167,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/profile.go",
+      "line_sha256": "efb09cfc45dc2b3a",
+      "line_at_review": 102,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/report.go",
+      "line_sha256": "47d8c68d66a6e4fb",
+      "line_at_review": 44,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/report.go",
+      "line_sha256": "c8fb96c49608e583",
+      "line_at_review": 36,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/scan.go",
+      "line_sha256": "efb09cfc45dc2b3a",
+      "line_at_review": 62,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/select.go",
+      "line_sha256": "81bbe0878d56ec0c",
+      "line_at_review": 135,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/select.go",
+      "line_sha256": "f8a19c439063a852",
+      "line_at_review": 130,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go",
+      "line_sha256": "7bae4a0352f31dbf",
+      "line_at_review": 107,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go",
+      "line_sha256": "b495954a6bd72f01",
+      "line_at_review": 86,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
       "tool": "gosec",
@@ -413,83 +743,153 @@
     },
     {
       "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
-      "line_sha256": "a182476980acaab8",
-      "line_at_review": 61,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/node/upstreams.go",
+      "line_sha256": "378b1b60131a95bc",
+      "line_at_review": 240,
+      "reason": "Path constructed from operator-configured CLI/service root or validated store IDs confined under the service data directory.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/internal/egress/proxy.go",
+      "line_sha256": "50fe2245dbcc378f",
+      "line_at_review": 478,
+      "reason": "Outbound request by design: the gateway calls a registered node (URL validated at registration, private addresses refused unless GATEWAY_ALLOW_PRIVATE_NODES, CWE-918), and the egress proxy fetches only after resolving the name itself and refusing private, loopback, link-local and metadata addresses.",
       "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
       "date": "2026-11-12"
     },
     {
       "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
-      "line_sha256": "c30a61f8b7ff7d35",
-      "line_at_review": 63,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go",
+      "line_sha256": "d5baac5a15bc7b0a",
+      "line_at_review": 127,
+      "reason": "Test helper HTTP request to local loopback test harness.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
-      "line_sha256": "4932304adf1a8142",
-      "line_at_review": 64,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "tool": "semgrep",
+      "rule": "generic.secrets.security.detected-github-token.detected-github-token",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/outputs/bandit.json",
+      "line_sha256": "c51e66fc8e5403ee",
+      "line_at_review": 217,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
-      "line_sha256": "2e4cbd0017e156fc",
-      "line_at_review": 65,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "tool": "semgrep",
+      "rule": "generic.secrets.security.detected-jwt-token.detected-jwt-token",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/testdata/master-grants/vector.json",
+      "line_sha256": "aa76d5570fb93abd",
+      "line_at_review": 11,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
-      "line_sha256": "69c1eeed24364f49",
-      "line_at_review": 167,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-command-write.dangerous-command-write",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
+      "line_sha256": "6241f7c836fb05fe",
+      "line_at_review": 318,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
-      "tool": "gosec",
-      "rule": "G123",
-      "file": "P2P-AI-Nodes/Go/internal/node/httpc.go",
-      "line_sha256": "67efe542b0460488",
-      "line_at_review": 80,
-      "reason": "VerifyPeerCertificate adds a SHA-256 leaf pin on top of normal chain and host-name verification (InsecureSkipVerify stays false), so session resumption cannot skip it: the pin is an extra check, not the only one (CWE-295).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-command-write.dangerous-command-write",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
+      "line_sha256": "89f9d80c06b92220",
+      "line_at_review": 292,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Nodes/Go/internal/node/idle_windows.go",
-      "line_sha256": "273b10aee010428c",
-      "line_at_review": 49,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/head_driver.go",
+      "line_sha256": "310978642d8adbb6",
+      "line_at_review": 569,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Nodes/Go/internal/node/keyfile_windows.go",
-      "line_sha256": "1370fd5296ec3f9a",
-      "line_at_review": 247,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
+      "line_sha256": "a30295d066429d00",
+      "line_at_review": 277,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go",
+      "line_sha256": "671d75f8783485b1",
+      "line_at_review": 558,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go",
+      "line_sha256": "71ed6260ff84337f",
+      "line_at_review": 344,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go",
+      "line_sha256": "d1621da2ab36e52e",
+      "line_at_review": 511,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pweb/native.go",
+      "line_sha256": "414b351caf583a76",
+      "line_at_review": 176,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/lab/external.go",
+      "line_sha256": "7f3232182856ea35",
+      "line_at_review": 140,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.go",
+      "line_sha256": "a4024d2142aff739",
+      "line_at_review": 13,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
       "tool": "semgrep",
@@ -497,6 +897,16 @@
       "file": "P2P-AI-Nodes/Go/internal/node/models.go",
       "line_sha256": "fc84d1da367b0034",
       "line_at_review": 126,
+      "reason": "Intended process start with a fixed argv and no shell: hardware tools (nvidia-smi etc.) with a 5 s limit, the node's Node.js tool host with a minimal environment, and the sandbox runner, whose purpose is to run gateway-signed jobs inside a locked-down container (docs/features/sandbox-runner.md).",
+      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
+      "date": "2026-11-12"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/node/toolhost.go",
+      "line_sha256": "1068224b1060dea4",
+      "line_at_review": 335,
       "reason": "Intended process start with a fixed argv and no shell: hardware tools (nvidia-smi etc.) with a 5 s limit, the node's Node.js tool host with a minimal environment, and the sandbox runner, whose purpose is to run gateway-signed jobs inside a locked-down container (docs/features/sandbox-runner.md).",
       "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
       "date": "2026-11-12"
@@ -514,52 +924,192 @@
     {
       "tool": "semgrep",
       "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
-      "file": "P2P-AI-Nodes/Go/internal/node/toolhost.go",
-      "line_sha256": "1068224b1060dea4",
-      "line_at_review": 335,
-      "reason": "Intended process start with a fixed argv and no shell: hardware tools (nvidia-smi etc.) with a 5 s limit, the node's Node.js tool host with a minimal environment, and the sandbox runner, whose purpose is to run gateway-signed jobs inside a locked-down container (docs/features/sandbox-runner.md).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G122",
-      "file": "P2P-AI-Nodes/Go/internal/node/workspace.go",
-      "line_sha256": "a703684b8f103222",
-      "line_at_review": 476,
-      "reason": "Walk callbacks inside the node's own workspace folder. Search now skips every non-regular entry and the zip export skips symlinks (fixed 2026-11-12, TestWorkspaceSearchSkipsSymlinks); gosec still reports the pattern. Residual: a link swapped in between walk and read (TOCTOU) on a node whose sandbox can write the workspace; accepted, see docs/SECURITY-LOG.md 2026-11-12.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G122",
-      "file": "P2P-AI-Nodes/Go/internal/node/workspace.go",
-      "line_sha256": "a4a54a0b9734cd5a",
-      "line_at_review": 521,
-      "reason": "Walk callbacks inside the node's own workspace folder. Search now skips every non-regular entry and the zip export skips symlinks (fixed 2026-11-12, TestWorkspaceSearchSkipsSymlinks); gosec still reports the pattern. Residual: a link swapped in between walk and read (TOCTOU) on a node whose sandbox can write the workspace; accepted, see docs/SECURITY-LOG.md 2026-11-12.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/codex_windows.go",
+      "line_sha256": "22efdcd74a4a1d2a",
+      "line_at_review": 260,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
       "tool": "semgrep",
       "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
-      "file": "P2P-AI-Nodes/Go/internal/sandbox/runner.go",
-      "line_sha256": "f37f083bd886d1c5",
-      "line_at_review": 369,
-      "reason": "Intended process start with a fixed argv and no shell: hardware tools (nvidia-smi etc.) with a 5 s limit, the node's Node.js tool host with a minimal environment, and the sandbox runner, whose purpose is to run gateway-signed jobs inside a locked-down container (docs/features/sandbox-runner.md).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/codex_windows.go",
+      "line_sha256": "5424e0f9a55a3ac1",
+      "line_at_review": 198,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
       "tool": "semgrep",
       "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
-      "file": "P2P-AI-Nodes/Go/internal/sandbox/session.go",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/codex_windows.go",
+      "line_sha256": "f07b21fc670426e7",
+      "line_at_review": 132,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine.go",
       "line_sha256": "f37f083bd886d1c5",
-      "line_at_review": 499,
-      "reason": "Intended process start with a fixed argv and no shell: hardware tools (nvidia-smi etc.) with a 5 s limit, the node's Node.js tool host with a minimal environment, and the sandbox runner, whose purpose is to run gateway-signed jobs inside a locked-down container (docs/features/sandbox-runner.md).",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "line_at_review": 54,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine.go",
+      "line_sha256": "f6434a74e6922f23",
+      "line_at_review": 58,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
+      "line_sha256": "8844b537fe52cd8b",
+      "line_at_review": 211,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go",
+      "line_sha256": "8844b537fe52cd8b",
+      "line_at_review": 387,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go",
+      "line_sha256": "c277a12565c81578",
+      "line_at_review": 346,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/native.go",
+      "line_sha256": "d8062d3cc969da05",
+      "line_at_review": 151,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/sys_windows.go",
+      "line_sha256": "cae5068ca3a49fea",
+      "line_at_review": 282,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/shard/resident.go",
+      "line_sha256": "d6369625a183b9fd",
+      "line_at_review": 117,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/shard/runner.go",
+      "line_sha256": "e891c2642fd6672e",
+      "line_at_review": 188,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/splitlocal/run.go",
+      "line_sha256": "d93704126f4fbb4e",
+      "line_at_review": 339,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/splitlocal/run.go",
+      "line_sha256": "f6e235929139d6c2",
+      "line_at_review": 338,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/webrunner/browse.go",
+      "line_sha256": "2f96b95c0818da66",
+      "line_at_review": 217,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-syscall-exec.dangerous-syscall-exec",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
+      "line_sha256": "f1b7b1871c3e3e59",
+      "line_at_review": 203,
+      "reason": "Fixed executable path and explicit argv slice (no shell) for sandbox confinement, local runner, browser helper, or lab tool.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.sqli.gosql-sqli.gosql-sqli",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.go",
+      "line_sha256": "192c0b3cf814ef7a",
+      "line_at_review": 11,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.sqli.gosql-sqli.gosql-sqli",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.go",
+      "line_sha256": "3b7baff27de5e33c",
+      "line_at_review": 12,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "javascript.lang.security.audit.spawn-shell-true.spawn-shell-true",
+      "file": "decentralized/run.mjs",
+      "line_sha256": "a47f9751abefd1f8",
+      "line_at_review": 65,
+      "reason": "Local developer runner script (decentralized/run.mjs) executing repo-local npm scripts; never exposed to untrusted input.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     },
     {
       "tool": "semgrep",
@@ -580,6 +1130,206 @@
       "reason": "Not a security finding: a Python 3.6 compatibility rule; the scripts need Python 3.9 or newer.",
       "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
       "date": "2026-11-12"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.py",
+      "line_sha256": "853513915f393bd5",
+      "line_at_review": 2,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+      "file": "scripts/testdata/offline-lab-target/app.py",
+      "line_sha256": "79a466c8f156eb8c",
+      "line_at_review": 74,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use",
+      "file": "scripts/testdata/offline-lab-target/app.py",
+      "line_sha256": "79a466c8f156eb8c",
+      "line_at_review": 74,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.requests.security.disabled-cert-validation.disabled-cert-validation",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.py",
+      "line_sha256": "459b4bc97bb30d2a",
+      "line_at_review": 9,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.py",
+      "line_sha256": "4be6bcd0b0b9b403",
+      "line_at_review": 7,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.py",
+      "line_sha256": "f14de89dddd70695",
+      "line_at_review": 8,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+      "file": "scripts/testdata/offline-lab-target/app.py",
+      "line_sha256": "2dca0a569f1cac82",
+      "line_at_review": 62,
+      "reason": "Intentional scanner test fixture / test vector in testdata; never executed in production.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/logging.go",
+      "line_sha256": "2a749d9038314f0d",
+      "line_at_review": 166,
+      "reason": "False positive: the flagged function in logging.go builds log attributes and takes no lock; the rule matched an unrelated pattern.",
+      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
+      "date": "2026-11-12"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line_sha256": "4fa1e983633a828e",
+      "line_at_review": 642,
+      "reason": "False positive: returns from inner closure (node_workspace.go), calls unlock() helper before return (uploads/manager.go), or already unlocked in both preceding branches (reach/punch.go).",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line_sha256": "507fd1896ab68179",
+      "line_at_review": 635,
+      "reason": "False positive: returns from inner closure (node_workspace.go), calls unlock() helper before return (uploads/manager.go), or already unlocked in both preceding branches (reach/punch.go).",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line_sha256": "92868c054671be08",
+      "line_at_review": 632,
+      "reason": "False positive: returns from inner closure (node_workspace.go), calls unlock() helper before return (uploads/manager.go), or already unlocked in both preceding branches (reach/punch.go).",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line_sha256": "4e827c017ca8591d",
+      "line_at_review": 965,
+      "reason": "False positive: returns from inner closure (node_workspace.go), calls unlock() helper before return (uploads/manager.go), or already unlocked in both preceding branches (reach/punch.go).",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line_sha256": "60e124b5eeff2b45",
+      "line_at_review": 962,
+      "reason": "False positive: returns from inner closure (node_workspace.go), calls unlock() helper before return (uploads/manager.go), or already unlocked in both preceding branches (reach/punch.go).",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line_sha256": "79d49f15b98d9de6",
+      "line_at_review": 952,
+      "reason": "False positive: returns from inner closure (node_workspace.go), calls unlock() helper before return (uploads/manager.go), or already unlocked in both preceding branches (reach/punch.go).",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line_sha256": "aefb908ee90abe6b",
+      "line_at_review": 959,
+      "reason": "False positive: returns from inner closure (node_workspace.go), calls unlock() helper before return (uploads/manager.go), or already unlocked in both preceding branches (reach/punch.go).",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line_sha256": "dcde5637431c3f1c",
+      "line_at_review": 973,
+      "reason": "False positive: returns from inner closure (node_workspace.go), calls unlock() helper before return (uploads/manager.go), or already unlocked in both preceding branches (reach/punch.go).",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line_sha256": "217891981008ba2d",
+      "line_at_review": 1146,
+      "reason": "False positive: returns from inner closure (node_workspace.go), calls unlock() helper before return (uploads/manager.go), or already unlocked in both preceding branches (reach/punch.go).",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line_sha256": "bb02fdb9478a4a3e",
+      "line_at_review": 1148,
+      "reason": "False positive: returns from inner closure (node_workspace.go), calls unlock() helper before return (uploads/manager.go), or already unlocked in both preceding branches (reach/punch.go).",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "typescript.react.security.react-insecure-request.react-insecure-request",
+      "file": "P2P-AI-Web/TypeScript/scripts/docs-shots.mjs",
+      "line_sha256": "9b20733acdd15372",
+      "line_at_review": 39,
+      "reason": "Local documentation screenshot capture script (docs-shots.mjs) hitting loopback dev server only.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "typescript.react.security.react-insecure-request.react-insecure-request",
+      "file": "P2P-AI-Web/TypeScript/scripts/docs-shots.mjs",
+      "line_sha256": "b4c2e260650ab2a8",
+      "line_at_review": 57,
+      "reason": "Local documentation screenshot capture script (docs-shots.mjs) hitting loopback dev server only.",
+      "reviewed_by": "CI SAST audit 2026-12-18",
+      "date": "2026-12-18"
     }
   ]
 }

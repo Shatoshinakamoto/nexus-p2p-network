@@ -42,6 +42,9 @@ jobs:
         with:
           go-version: "1.27.x"
           cache-dependency-path: ${{ matrix.module }}/go.mod
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
       - run: test -z "$(gofmt -l .)"
         working-directory: ${{ matrix.module }}
       - run: go vet ./...
@@ -180,6 +183,9 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: ${{ matrix.project }}/requirements.txt
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
       - name: Install project and test dependencies
         run: |
           python -m pip install --upgrade pip
@@ -340,7 +346,7 @@ jobs:
       - name: trivy config (Dockerfile and IaC misconfigurations, high and above)
         # SECURITY: flags root containers, unpinned package installs and similar
         # misconfigurations before an image is built (CIS Docker Benchmark 4.x, NIST CM-6).
-        run: '"$RUNNER_TEMP/scanners/trivy" config --severity HIGH,CRITICAL --exit-code 1 .'
+        run: '"$RUNNER_TEMP/scanners/trivy" config --ignorefile .trivyignore.yaml --severity HIGH,CRITICAL --exit-code 1 .'
       - name: npm audit (production dependencies, high and above)
         run: |
           for d in decentralized/gateway-core P2P-AI-Nodes/TypeScript P2P-AI-Clients/TypeScript P2P-AI-Web/TypeScript; do (cd "$d" && npm audit --omit=dev --audit-level=high); done

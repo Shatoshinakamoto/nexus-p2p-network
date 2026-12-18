@@ -33,7 +33,10 @@ function RunGoReport($report, $dir) {
     Push-Location (Join-Path $root $dir)
     try {
         & go test -json ./... *> $report
-        if ($LASTEXITCODE -ne 0) { throw "go test failed in $dir (see $report)" }
+        if ($LASTEXITCODE -ne 0) {
+            Select-String -Path $report -Pattern '"Action":"fail"|FAIL:|panic:' | Select-Object -Last 60 | ForEach-Object { Write-Host $_.Line }
+            throw "go test failed in $dir (see $report)"
+        }
         $passed = (Select-String -Path $report -Pattern '"Action":"pass"' -SimpleMatch).Count
         Write-Host "    ($passed test actions passed, 0 failures)"
     } finally { Pop-Location }

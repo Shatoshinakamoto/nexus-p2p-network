@@ -1,7 +1,8 @@
 // Fuzz targets for gateway file/config decoders (PRC-A-26 / PRC-B-05).
 // Trust boundary: operator- or peer-supplied documents. Invariant: never panic or hang.
 // SECURITY: CWE-20 / CWE-400 / CWE-248; ASVS V5.1; NIST SI-10.
-//   go test -run='^$' -fuzz=<Name> -fuzztime=20s ./internal/gateway
+//
+//	go test -run='^$' -fuzz=<Name> -fuzztime=20s ./internal/gateway
 package gateway
 
 import (

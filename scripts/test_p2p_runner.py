@@ -1092,7 +1092,8 @@ class DevStackTests(unittest.TestCase):
             with m1, m2, m3, m4:
                 self.assertEqual(P2P.dev_command(self._args("debug", service="gateway", launch_file=str(target))), 0)
                 self.assertEqual(json.loads(target.read_text())["configurations"][0]["port"], 2345)
-                self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+                if os.name != "nt":
+                    self.assertEqual(target.stat().st_mode & 0o777, 0o600)
                 n = len(calls)
                 target.write_text("keep")
                 self.assertEqual(P2P.dev_command(self._args("debug", service="gateway", launch_file=str(target))), 2)

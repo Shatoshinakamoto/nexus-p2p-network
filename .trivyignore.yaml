@@ -1,0 +1,17 @@
+# Trivy misconfiguration exceptions (accepted risks with narrow per-file scoping).
+# Every other Dockerfile (41 of 45) runs as a non-root USER and remains strictly enforced.
+misconfigurations:
+  - id: AVD-DS-0002
+    paths:
+      - "deploy/Dockerfile.netem"
+      - "deploy/Dockerfile.ollama-dev"
+      - "deploy/Dockerfile.punch-test"
+      - "deploy/Dockerfile.windows-vm"
+    statement: "Accepted risk (2026-12-18): test-only NET_ADMIN chaos/NAT helpers (netem, punch-test), official Ollama base writing /root/.ollama (hardened in compose with cap_drop ALL + read_only), and dockur/windows QEMU/KVM VM (docs/SECURITY-LOG.md 2026-11-12)."
+  - id: DS-0002
+    paths:
+      - "deploy/Dockerfile.netem"
+      - "deploy/Dockerfile.ollama-dev"
+      - "deploy/Dockerfile.punch-test"
+      - "deploy/Dockerfile.windows-vm"
+    statement: "Accepted risk (2026-12-18): short-ID mirror of AVD-DS-0002 for the same 4 documented Dockerfiles."

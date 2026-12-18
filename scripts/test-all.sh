@@ -24,10 +24,11 @@ trap cleanup EXIT
 # step fails, so set -e stops the run.
 go_json() {
   local report="$1" dir="$2"
-  ( cd "$dir" && go test -json ./... > "$report" 2>&1 )
-  local rc=$?
+  local rc=0
+  ( cd "$dir" && go test -json ./... > "$report" 2>&1 ) || rc=$?
   if [ "$rc" -ne 0 ]; then
     echo "    go test failed in $dir (see $report)" >&2
+    grep -E '"Action":"fail"|FAIL:|panic:' "$report" | tail -n 60 >&2 || true
     return "$rc"
   fi
   echo "    ($(grep -c '"Action":"pass"' "$report") test actions passed, 0 failures)"
