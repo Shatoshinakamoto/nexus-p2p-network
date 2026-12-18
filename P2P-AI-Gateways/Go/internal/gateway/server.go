@@ -1423,6 +1423,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	if handled, e := g.uaclAndMeshRoute(w, r, ip); handled {
 		return e
 	}
+	// Dual-Ledger (Internal Credits + Multi-Chain Crypto Receipts).
+	if handled, e := g.dualLedgerRoute(w, r, ip); handled {
+		return e
+	}
 	if r.URL.Path == "/v1/admin/nexus/receipts" {
 		if _, e := g.auth(ip, r, true); e != nil {
 			return e

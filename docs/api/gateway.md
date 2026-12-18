@@ -446,6 +446,8 @@ also limit them to listed networks. Every change is written to the audit log.
 | `GET, POST` | `/v1/admin/uacl/policy` | admin | Read or update operator UACL Master Gateway granular + fine-grained opt-in consent policy | `fullstack_uacl_and_mesh_api.go` |
 | `GET, POST` | `/v1/admin/mesh/discovery` | admin | Read or update 5-tier failsafe + 8-transport polyglot zero-port-forward mesh discovery & peer ranking | `fullstack_uacl_and_mesh_api.go` |
 | `GET` | `/v1/p2p/diagnostics/public` | public (opt-in) | Zero-central-server decentralized opt-in diagnostics, benchmarks, and redacted debug feed (404 when not opted in) | `fullstack_uacl_and_mesh_api.go` |
+| `GET` | `/v1/p2p/ledger/dual` | user | Read dual-ledger state (internal credits + supported crypto chains and co-signed P2P receipts) | `dual_ledger.go` |
+| `POST` | `/v1/p2p/receipts` | user | Record a co-signed P2P usage & optional multi-chain crypto settlement receipt | `dual_ledger.go` |
 
 ## Other gateway languages (removed)
 
