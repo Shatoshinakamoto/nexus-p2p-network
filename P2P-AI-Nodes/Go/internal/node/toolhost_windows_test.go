@@ -165,7 +165,7 @@ func TestToolHostAppContainerRequired(t *testing.T) {
 	if r, err := call(t, h, "echo", map[string]any{"q": "hi"}, 10*time.Second); err != nil || r.Structured["args"].(map[string]any)["q"] != "hi" {
 		t.Fatalf("echo in the AppContainer: %v %v", r, err)
 	}
-	if r, _ := call(t, h, "readfile", map[string]any{"path": inside}, 10*time.Second); r == nil || r.Structured["read"] != true {
+	if r, _ := call(t, h, "readfile", map[string]any{"path": filepath.Join(h.root, "ws1", "in.txt")}, 10*time.Second); r == nil || r.Structured["read"] != true {
 		t.Fatalf("read inside the workspace: %v", r)
 	}
 	ln, err := net.Listen("tcp", "127.0.0.1:0")

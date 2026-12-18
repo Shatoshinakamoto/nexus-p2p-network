@@ -327,7 +327,8 @@ func TestToolHostSupervision(t *testing.T) {
 		t.Fatalf("environment: %v, want %v", env, want)
 	}
 	// The permission model: the workspace root is readable, a key file elsewhere is not.
-	if r, _ = call(t, h, "readfile", map[string]any{"path": inside}, 5*time.Second); r.Structured["read"] != true {
+	// Use h.root (canonical long path) so Windows 8.3 short paths (e.g. RUNNER~1) match --allow-fs-read.
+	if r, _ = call(t, h, "readfile", map[string]any{"path": filepath.Join(h.root, "ws1", "in.txt")}, 5*time.Second); r.Structured["read"] != true {
 		t.Fatalf("read inside: %v", r.Structured)
 	}
 	if r, _ = call(t, h, "readfile", map[string]any{"path": secret}, 5*time.Second); r.Structured["error"] != "ERR_ACCESS_DENIED" {
