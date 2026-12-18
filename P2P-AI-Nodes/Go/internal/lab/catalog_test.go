@@ -55,9 +55,13 @@ func buildFakes(t *testing.T, bin string, names ...string) error {
 	if err != nil {
 		return err
 	}
+	ext := ""
+	if runtime.GOOS == "windows" {
+		ext = ".exe"
+	}
 	for _, name := range names {
-		out := filepath.Join(bin, name+".exe")
-		cmd := exec.Command("go", "build", "-o", out, src)
+		out := filepath.Join(bin, name+ext)
+		cmd := exec.Command("go", "build", "-buildvcs=false", "-o", out, src)
 		if out2, err := cmd.CombinedOutput(); err != nil {
 			return fmt.Errorf("build %s: %v: %s", name, err, out2)
 		}

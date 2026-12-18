@@ -11,7 +11,30 @@ import (
 	"testing"
 )
 
-func foremanEnv(t *testing.T, on bool) (*attachEnv, *fakeNode, *fakeNode, *[]Map) {
+type grantLog struct {
+	mu    sync.Mutex
+	items []Map
+}
+
+func (g *grantLog) add(m Map) {
+	g.mu.Lock()
+	g.items = append(g.items, m)
+	g.mu.Unlock()
+}
+
+func (g *grantLog) len() int {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return len(g.items)
+}
+
+func (g *grantLog) at(i int) Map {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.items[i]
+}
+
+func foremanEnv(t *testing.T, on bool) (*attachEnv, *fakeNode, *fakeNode, *grantLog) {
 	t.Helper()
 	ae := setupAttach(t, func(c *Config) {
 		c.Fabric = defaultFabric()
@@ -23,15 +46,12 @@ func foremanEnv(t *testing.T, on bool) (*attachEnv, *fakeNode, *fakeNode, *[]Map
 	model.attach(enroll)
 	model.run()
 	t.Cleanup(model.shutdown)
-	var mu sync.Mutex
-	grants := &[]Map{}
+	grants := &grantLog{}
 	tools := newFakeNode(t, ae)
 	tools.extraCaps = Map{"role": "tools", "features": []any{foremanFeature}}
 	tools.onCmd = func(cmd Map) {
 		if cmd["type"] == foremanGrantField || cmd["type"] == "run_grant_revoke" {
-			mu.Lock()
-			*grants = append(*grants, cmd)
-			mu.Unlock()
+			grants.add(cmd)
 		}
 	}
 	tools.attach(enroll)
@@ -53,9 +73,9 @@ func TestForemanGrantAndModelCall(t *testing.T) {
 	if !foremanGrantRe.MatchString(gid) || !strings.HasPrefix(fmt.Sprint(r.json["node"]), "docker-live-node") || r.json["state"] != "active" {
 		t.Fatalf("grant view: %v", r.json)
 	}
-	waitFor(t, func() bool { return len(*grants) == 1 }, "the tools node gets the signed run_grant command")
-	if body, _ := (*grants)[0][foremanGrantField].(Map); body["grant_id"] != gid || body["model"] != "m" {
-		t.Fatalf("run_grant body: %v", (*grants)[0])
+	waitFor(t, func() bool { return grants.len() == 1 }, "the tools node gets the signed run_grant command")
+	if body, _ := grants.at(0)[foremanGrantField].(Map); body["grant_id"] != gid || body["model"] != "m" {
+		t.Fatalf("run_grant body: %v", grants.at(0))
 	}
 	// The model node cannot use the tools node's grant (CWE-639).
 	if st, _ := model.post("/v1/node/model_call", model.token, Map{"grant_id": gid, "messages": userMsg("hi")}); st != 404 {
@@ -130,7 +150,7 @@ func TestForemanRevokeAndCreateValidation(t *testing.T) {
 	if st, out := tools.post("/v1/node/model_call", tools.token, Map{"grant_id": gid, "messages": userMsg("hi")}); st != 410 {
 		t.Fatalf("revoked grant used: %d %v", st, out)
 	}
-	waitFor(t, func() bool { return len(*grants) == 2 && (*grants)[1]["type"] == "run_grant_revoke" }, "the node is told to stop")
+	waitFor(t, func() bool { return grants.len() == 2 && grants.at(1)["type"] == "run_grant_revoke" }, "the node is told to stop")
 }
 
 func TestForemanOffByDefault(t *testing.T) {
@@ -151,8 +171,8 @@ func TestForemanGoalReachesNodeAndReportEndsGrant(t *testing.T) {
 		t.Fatalf("create: %d %s", r.status, r.text)
 	}
 	gid := r.json["id"].(string)
-	waitFor(t, func() bool { return len(*grants) == 1 }, "run_grant delivered")
-	if body := (*grants)[0][foremanGrantField].(Map); body["goal"] != "add a README" || body["workspace_id"] != nil {
+	waitFor(t, func() bool { return grants.len() == 1 }, "run_grant delivered")
+	if body := grants.at(0)[foremanGrantField].(Map); body["goal"] != "add a README" || body["workspace_id"] != nil {
 		t.Fatalf("run_grant body: %v", body)
 	}
 	// Bad reports, and a report from another node, are refused.

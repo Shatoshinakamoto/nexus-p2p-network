@@ -260,11 +260,11 @@ func TestCoordForemanGrantTiedToTicket(t *testing.T) {
 	if exp, lease := r.json["expires_at"].(float64), held["expires_at"].(float64); exp > lease+1 {
 		t.Fatalf("grant expiry %v past lease %v", exp, lease)
 	}
-	waitFor(t, func() bool { return len(*grants) == 1 }, "the tools node gets the run_grant")
+	waitFor(t, func() bool { return grants.len() == 1 }, "the tools node gets the run_grant")
 	// Releasing the ticket revokes the grant and tells the node.
 	ae.call("DELETE", "/v1/coord/tickets/"+held["id"].(string), key, nil)
 	if v := ae.call("GET", "/v1/foreman/grants/"+gid, key, nil); v.json["state"] != "revoked" {
 		t.Fatalf("grant after release: %s", v.text)
 	}
-	waitFor(t, func() bool { return len(*grants) == 2 && (*grants)[1]["type"] == "run_grant_revoke" }, "the node gets the revoke")
+	waitFor(t, func() bool { return grants.len() == 2 && grants.at(1)["type"] == "run_grant_revoke" }, "the node gets the revoke")
 }

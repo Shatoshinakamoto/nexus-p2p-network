@@ -86,8 +86,8 @@ var docsParts = map[string]string{
 	// refused before it is imported, so no project code runs (CWE-94).
 	"python": `
 import builtins, importlib, importlib.util, inspect, pydoc, sysconfig
-cwd = os.path.realpath(os.getcwd())
-inside = lambda p: p and (os.path.realpath(p) == cwd or os.path.realpath(p).startswith(cwd + os.sep))
+cwd = os.path.normcase(os.path.realpath(os.getcwd()))
+inside = lambda p: p and (os.path.normcase(os.path.realpath(p)) == cwd or os.path.normcase(os.path.realpath(p)).startswith(cwd + os.sep))
 sys.path[:] = [p for p in sys.path if p and not inside(p)]
 parts = name.split(".")
 obj = None
@@ -131,8 +131,8 @@ try:
 except (TypeError, ValueError):
     pass
 f = getattr(inspect.getmodule(obj), "__file__", None) or ""
-std = os.path.realpath(sysconfig.get_paths()["stdlib"])
-res["source"] = "builtin" if not f else ("stdlib" if os.path.realpath(f).startswith(std + os.sep) and "-packages" not in f else "installed")
+std = os.path.normcase(os.path.realpath(sysconfig.get_paths()["stdlib"]))
+res["source"] = "builtin" if not f else ("stdlib" if os.path.normcase(os.path.realpath(f)).startswith(std + os.sep) and "-packages" not in f else "installed")
 done(pydoc.render_doc(obj, "%s", renderer=pydoc.plaintext))
 `,
 	// go: go doc for the standard library or a package of the project, offline.

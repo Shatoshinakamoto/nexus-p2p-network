@@ -34,7 +34,16 @@ function RunGoReport($report, $dir) {
     try {
         & go test -json ./... *> $report
         if ($LASTEXITCODE -ne 0) {
-            Select-String -Path $report -Pattern '"Action":"fail"|FAIL:|panic:' | Select-Object -Last 60 | ForEach-Object { Write-Host $_.Line }
+            $failedTests = Select-String -Path $report -Pattern '"Action":"fail"' | ForEach-Object {
+                if ($_.Line -match '"Test":"([^"]+)"') { $Matches[1] }
+            } | Sort-Object -Unique
+            foreach ($ft in $failedTests) {
+                Write-Host "=== FAIL OUTPUT: $ft ==="
+                Select-String -Path $report -Pattern ('"Test":"' + [regex]::Escape($ft) + '"') | Select-Object -Last 30 | ForEach-Object { Write-Host $_.Line }
+            }
+            if (-not $failedTests) {
+                Select-String -Path $report -Pattern '"Action":"fail"|FAIL:|panic:' | Select-Object -Last 40 | ForEach-Object { Write-Host $_.Line }
+            }
             throw "go test failed in $dir (see $report)"
         }
         $passed = (Select-String -Path $report -Pattern '"Action":"pass"' -SimpleMatch).Count
