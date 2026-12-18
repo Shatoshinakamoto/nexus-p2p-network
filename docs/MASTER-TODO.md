@@ -8,6 +8,7 @@ at the end ([Scan record](#scan-record)).
 
 - **Detailed test plan and release gates:** [../NEXT_TODO.md](../NEXT_TODO.md) (gates G0-G9, test vocabulary, evidence format).
 - **Product roadmap (phases):** [platform-roadmap.md](platform-roadmap.md). Other roadmaps are listed in its section 0.
+- **2026-12-18 Next-Gen Expansion Roadmap:** [roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md](roadmap/POLYGLOT-ZEROTRUST-CRYPTO-RUSTYFILES-LOOP-PLAN.md) (`P2P-NEXT-*`: RustyFiles MCP, Loop Engineering, ZettaBlock/Kite AI Crypto & Dual-Ledger, Polyglot Zero-Trust Fallbacks).
 - **Requirement status:** [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md). **Release checklist:** [production-readiness.md](production-readiness.md).
 
 Legend: `[x]` done, with the evidence named · `[~]` partly done · `[ ]` open. An item is `[x]` only when code exists, a

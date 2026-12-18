@@ -443,6 +443,9 @@ also limit them to listed networks. Every change is written to the audit log.
 | `POST` | `/v1/admin/experimental/enable` | admin | Turn missions back on | |
 | `POST` | `/v1/admin/self-training/pause` | admin | Stop sending idle-time evaluations (kept after restart) | `SELF_TRAINING` |
 | `POST` | `/v1/admin/self-training/resume` | admin | Send them again | `SELF_TRAINING` |
+| `GET, POST` | `/v1/admin/uacl/policy` | admin | Read or update operator UACL Master Gateway granular + fine-grained opt-in consent policy | `fullstack_uacl_and_mesh_api.go` |
+| `GET, POST` | `/v1/admin/mesh/discovery` | admin | Read or update 5-tier failsafe + 8-transport polyglot zero-port-forward mesh discovery & peer ranking | `fullstack_uacl_and_mesh_api.go` |
+| `GET` | `/v1/p2p/diagnostics/public` | public (opt-in) | Zero-central-server decentralized opt-in diagnostics, benchmarks, and redacted debug feed (404 when not opted in) | `fullstack_uacl_and_mesh_api.go` |
 
 ## Other gateway languages (removed)
 
