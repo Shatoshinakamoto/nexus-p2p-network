@@ -130,9 +130,9 @@ func TestDocsProgramsWithRealTools(t *testing.T) {
 		cmd := exec.Command(py, st.argv[1:]...)
 		cmd.Dir = filepath.Join(root, filepath.FromSlash(st.cwd))
 		cmd.Env = append(os.Environ(), "PYTHONDONTWRITEBYTECODE=1")
-		out, err := cmd.Output()
+		out, err := cmd.CombinedOutput()
 		if err != nil {
-			t.Fatalf("program %v: %v", args, err)
+			t.Fatalf("program %v: %v\n%s", args, err, out)
 		}
 		d := parseLookupDocs(string(out))
 		if d == nil {

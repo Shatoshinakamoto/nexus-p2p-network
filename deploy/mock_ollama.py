@@ -158,7 +158,7 @@ class ComposeOllamaHandler(OllamaHandler):
             "model_info": {"general.architecture": "llama", "general.parameter_count": 1235814432,
                            "llama.context_length": 131072, "llama.embedding_length": 2048,
                            "tokenizer.ggml.tokens": ["a", "b"]},
-            "capabilities": ["completion", "tools"]})
+            "capabilities": ["embedding"] if "embed" in str(name).lower() else ["completion", "tools"]})
 
     def embed(self, b):
         """POST /api/embed (added 2026-11-12, scripts/embed_e2e.py): vector i is [len(input_i), 0.5, -1], padded with
@@ -174,6 +174,8 @@ class ComposeOllamaHandler(OllamaHandler):
             inputs = [inputs]
         if name not in s.installed or not isinstance(inputs, list) or not 1 <= len(inputs) <= 256:
             return self.reply({"error": "bad embed request"}, 400)
+        if "embed" not in str(name).lower():
+            return self.reply({"error": f"{name} does not support embeddings"}, 400)
         dims = b.get("dimensions") if isinstance(b.get("dimensions"), int) and 3 <= b.get("dimensions") <= 4096 else 3
         vecs = [[float(len(str(x))), 0.5, -1.0] + [0.0] * (dims - 3) for x in inputs]
         return self.reply({"model": name, "embeddings": vecs, "prompt_eval_count": len(inputs)})

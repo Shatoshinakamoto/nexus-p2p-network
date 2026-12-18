@@ -138,12 +138,13 @@ done(pydoc.render_doc(obj, "%s", renderer=pydoc.plaintext))
 	// go: go doc for the standard library or a package of the project, offline.
 	"go": `
 import shutil, subprocess
-if not shutil.which("go"):
+go_bin = shutil.which("go")
+if not go_bin:
     res["error"] = "missing"
     done()
 env = dict(os.environ, GOPROXY="off", GOTOOLCHAIN="local", GOTELEMETRY="off", GOFLAGS="", CGO_ENABLED="0")
 try:
-    p = subprocess.run(["go", "doc", "--", name], capture_output=True, text=True, timeout=20, env=env)
+    p = subprocess.run([go_bin, "doc", "--", name], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20, env=env)
 except subprocess.TimeoutExpired:
     res["error"] = "timeout"
     done()
