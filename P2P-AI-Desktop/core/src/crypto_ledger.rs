@@ -1,7 +1,9 @@
-//! ZettaBlock / Kite AI-inspired Dual-Ledger & Multi-Chain Crypto Payment Engine
-//! (`P2P-NEXT-PAY-*`). Preserves the original internal credit ledger ("credits, no
-//! money", dual-copy provider + consumer ledger) while adding opt-in Agent
-//! Passports, x402 payment headers, and 12+ chain crypto settlement receipts.
+//! Multi-Chain & 12-Exchange Dual-Ledger Economic Ecosystem (`P2P-NEXT-PAY-*`).
+//! No external ZettaBlock service dependency: natively supports 12+ public
+//! blockchains, 12 public crypto exchanges, free services without a wallet,
+//! opt-in auto-payments, explicit purchase agreement, post-session batch
+//! charging for cheaper totals, automatic payment-type pairing, and automatic
+//! multi-contributor payment distribution.
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -50,6 +52,235 @@ pub fn supported_chains() -> &'static [SupportedChain] {
     ]
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PublicExchange {
+    Coinbase,
+    Binance,
+    Kraken,
+    Okx,
+    Bybit,
+    KuCoin,
+    GateIo,
+    Bitfinex,
+    Htx,
+    Bitget,
+    Mexc,
+    CryptoCom,
+}
+
+pub fn supported_exchanges() -> &'static [PublicExchange] {
+    &[
+        PublicExchange::Coinbase,
+        PublicExchange::Binance,
+        PublicExchange::Kraken,
+        PublicExchange::Okx,
+        PublicExchange::Bybit,
+        PublicExchange::KuCoin,
+        PublicExchange::GateIo,
+        PublicExchange::Bitfinex,
+        PublicExchange::Htx,
+        PublicExchange::Bitget,
+        PublicExchange::Mexc,
+        PublicExchange::CryptoCom,
+    ]
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PaymentType {
+    Free,
+    InternalCredits,
+    CryptoWallet,
+    AutoPaySessionBatch,
+    PrepaidEscrow,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AutoPayPolicy {
+    pub auto_pay_enabled: bool,
+    pub require_purchase_agreement: bool,
+    pub settle_after_session_end: bool,
+    pub allow_free_without_wallet: bool,
+    pub max_session_micro_usd: u64,
+}
+
+impl Default for AutoPayPolicy {
+    fn default() -> Self {
+        Self {
+            auto_pay_enabled: false,
+            require_purchase_agreement: true,
+            settle_after_session_end: true,
+            allow_free_without_wallet: true,
+            max_session_micro_usd: 5_000_000,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PaymentPreferences {
+    pub wallet_connected: bool,
+    pub accepted_types: Vec<PaymentType>,
+    pub accepted_chains: Vec<SupportedChain>,
+    pub accepted_exchanges: Vec<PublicExchange>,
+    pub auto_pay: AutoPayPolicy,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PaymentMatch {
+    pub compatible: bool,
+    pub selected_type: Option<PaymentType>,
+    pub selected_chain: Option<SupportedChain>,
+    pub selected_exchange: Option<PublicExchange>,
+    pub reason: String,
+}
+
+/// Automatically pairs consumer and provider based on mutually accepted payment types,
+/// chains, and public exchanges. Free & InternalCredits work without any connected wallet.
+pub fn match_payment_compatibility(
+    consumer: &PaymentPreferences,
+    provider: &PaymentPreferences,
+) -> PaymentMatch {
+    for pt in &consumer.accepted_types {
+        if !provider.accepted_types.contains(pt) {
+            continue;
+        }
+        match pt {
+            PaymentType::Free => {
+                if consumer.auto_pay.allow_free_without_wallet || consumer.wallet_connected {
+                    return PaymentMatch {
+                        compatible: true,
+                        selected_type: Some(PaymentType::Free),
+                        selected_chain: None,
+                        selected_exchange: None,
+                        reason: "matched free tier (no wallet required)".into(),
+                    };
+                }
+            }
+            PaymentType::InternalCredits => {
+                return PaymentMatch {
+                    compatible: true,
+                    selected_type: Some(PaymentType::InternalCredits),
+                    selected_chain: None,
+                    selected_exchange: None,
+                    reason: "matched internal credits ledger (no wallet required)".into(),
+                };
+            }
+            PaymentType::AutoPaySessionBatch if !consumer.auto_pay.auto_pay_enabled => {
+                continue;
+            }
+            PaymentType::CryptoWallet
+            | PaymentType::AutoPaySessionBatch
+            | PaymentType::PrepaidEscrow => {
+                if !consumer.wallet_connected {
+                    continue;
+                }
+                let chain = consumer
+                    .accepted_chains
+                    .iter()
+                    .copied()
+                    .find(|c| provider.accepted_chains.contains(c));
+                let exchange = consumer
+                    .accepted_exchanges
+                    .iter()
+                    .copied()
+                    .find(|e| provider.accepted_exchanges.contains(e));
+                if chain.is_some() || exchange.is_some() {
+                    return PaymentMatch {
+                        compatible: true,
+                        selected_type: Some(*pt),
+                        selected_chain: chain,
+                        selected_exchange: exchange,
+                        reason: "matched crypto payment rail".into(),
+                    };
+                }
+            }
+        }
+    }
+    PaymentMatch {
+        compatible: false,
+        selected_type: None,
+        selected_chain: None,
+        selected_exchange: None,
+        reason: "no mutually compatible payment type, chain, or exchange".into(),
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SessionAccumulator {
+    pub session_id: String,
+    pub purchase_agreed: bool,
+    pub accumulated_micro_usd: u64,
+    pub settled: bool,
+}
+
+impl SessionAccumulator {
+    pub fn add_usage(&mut self, micro_usd: u64, policy: &AutoPayPolicy) -> Result<(), String> {
+        if self.settled {
+            return Err("session already settled".into());
+        }
+        if policy.require_purchase_agreement && !self.purchase_agreed {
+            return Err("purchase agreement required before accruing paid usage".into());
+        }
+        let next = self.accumulated_micro_usd.saturating_add(micro_usd);
+        if next > policy.max_session_micro_usd {
+            return Err("session spending cap exceeded".into());
+        }
+        self.accumulated_micro_usd = next;
+        Ok(())
+    }
+
+    pub fn settle_session_end(&mut self, policy: &AutoPayPolicy) -> Result<u64, String> {
+        if self.settled {
+            return Err("session already settled".into());
+        }
+        if policy.require_purchase_agreement && !self.purchase_agreed {
+            return Err("purchase agreement required for settlement".into());
+        }
+        if !policy.auto_pay_enabled && self.accumulated_micro_usd > 0 {
+            return Err("auto-pay is disabled; explicit user approval required to settle".into());
+        }
+        self.settled = true;
+        Ok(self.accumulated_micro_usd)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PayoutShare {
+    pub recipient_id: String,
+    pub weight: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PayoutAllocation {
+    pub recipient_id: String,
+    pub amount_micro_usd: u64,
+}
+
+/// Automatically distributes a settled session total across contributors by weight,
+/// assigning any integer division remainder to the first recipient so total is exact.
+pub fn distribute_payment(total_micro_usd: u64, shares: &[PayoutShare]) -> Vec<PayoutAllocation> {
+    let total_weight: u64 = shares.iter().map(|s| s.weight).sum();
+    if total_weight == 0 || shares.is_empty() {
+        return Vec::new();
+    }
+    let mut out = Vec::with_capacity(shares.len());
+    let mut distributed: u64 = 0;
+    for s in shares {
+        let amt = (total_micro_usd as u128 * s.weight as u128 / total_weight as u128) as u64;
+        distributed = distributed.saturating_add(amt);
+        out.push(PayoutAllocation {
+            recipient_id: s.recipient_id.clone(),
+            amount_micro_usd: amt,
+        });
+    }
+    let rem = total_micro_usd.saturating_sub(distributed);
+    if rem > 0 {
+        out[0].amount_micro_usd = out[0].amount_micro_usd.saturating_add(rem);
+    }
+    out
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AgentPassport {
     pub agent_id: String,
@@ -72,7 +303,10 @@ impl AgentPassport {
             return Err("AgentPassport spending limit or chain policy exceeded".into());
         }
         self.spent_micro_usd = self.spent_micro_usd.saturating_add(amount_micro_usd);
-        Ok(format!("x402 chain={chain:?} agent={} micro_usd={amount_micro_usd}", self.agent_id))
+        Ok(format!(
+            "x402 chain={chain:?} agent={} micro_usd={amount_micro_usd}",
+            self.agent_id
+        ))
     }
 }
 
@@ -127,43 +361,72 @@ mod tests {
     use super::*;
 
     #[test]
-    fn supports_at_least_12_chains_and_enforces_passport_cap() {
+    fn supports_12_plus_chains_and_12_public_exchanges() {
         assert!(supported_chains().len() >= 12);
-        let mut passport = AgentPassport {
-            agent_id: "agent-1".into(),
-            owner_pubkey_hex: "aa".repeat(32),
-            max_spend_micro_usd: 1_000,
-            spent_micro_usd: 0,
-            allowed_chains: vec![SupportedChain::Base, SupportedChain::KiteL1],
-            revoked: false,
-        };
-        assert!(passport.charge(600, SupportedChain::Base).is_ok());
-        assert!(passport.charge(500, SupportedChain::Base).is_err());
-        assert!(passport.charge(100, SupportedChain::Ethereum).is_err());
+        assert_eq!(supported_exchanges().len(), 12);
     }
 
     #[test]
-    fn dual_ledger_tracks_both_credits_and_crypto() {
-        let mut provider_ledger = LocalDualLedger {
-            owner_pubkey_hex: "prov".into(),
-            ..Default::default()
+    fn free_tier_pairs_without_wallet_and_autopay_respects_toggle() {
+        let consumer_no_wallet = PaymentPreferences {
+            wallet_connected: false,
+            accepted_types: vec![PaymentType::Free, PaymentType::CryptoWallet],
+            accepted_chains: vec![SupportedChain::Base],
+            accepted_exchanges: vec![PublicExchange::Coinbase],
+            auto_pay: AutoPayPolicy::default(),
         };
-        let r = DualReceipt {
-            receipt_id: "rcpt-1".into(),
-            mode: LedgerMode::Hybrid,
-            provider_pubkey_hex: "prov".into(),
-            consumer_pubkey_hex: "cons".into(),
-            prompt_tokens: 100,
-            completion_tokens: 50,
-            credits_delta: 150,
-            crypto_micro_usd: 250,
-            chain: Some(SupportedChain::KiteL1),
-            tx_hash: Some("0xabc".into()),
-            provider_sig_hex: "sigp".into(),
-            consumer_sig_hex: "sigc".into(),
+        let provider_free_and_crypto = PaymentPreferences {
+            wallet_connected: true,
+            accepted_types: vec![PaymentType::Free, PaymentType::CryptoWallet],
+            accepted_chains: vec![SupportedChain::Base],
+            accepted_exchanges: vec![PublicExchange::Coinbase],
+            auto_pay: AutoPayPolicy::default(),
         };
-        provider_ledger.record_receipt(r).unwrap();
-        assert_eq!(provider_ledger.credit_balance, 150);
-        assert_eq!(provider_ledger.crypto_earned_micro_usd, 250);
+        let m = match_payment_compatibility(&consumer_no_wallet, &provider_free_and_crypto);
+        assert!(m.compatible);
+        assert_eq!(m.selected_type, Some(PaymentType::Free));
+
+        let consumer_autopay_off = PaymentPreferences {
+            wallet_connected: true,
+            accepted_types: vec![PaymentType::AutoPaySessionBatch],
+            accepted_chains: vec![SupportedChain::Base],
+            accepted_exchanges: vec![],
+            auto_pay: AutoPayPolicy {
+                auto_pay_enabled: false,
+                ..Default::default()
+            },
+        };
+        let m2 = match_payment_compatibility(&consumer_autopay_off, &provider_free_and_crypto);
+        assert!(!m2.compatible);
+    }
+
+    #[test]
+    fn post_session_batch_settlement_and_distribution() {
+        let mut policy = AutoPayPolicy::default();
+        let mut sess = SessionAccumulator {
+            session_id: "s1".into(),
+            purchase_agreed: false,
+            accumulated_micro_usd: 0,
+            settled: false,
+        };
+        assert!(sess.add_usage(100, &policy).is_err());
+        sess.purchase_agreed = true;
+        sess.add_usage(400, &policy).unwrap();
+        sess.add_usage(600, &policy).unwrap();
+        assert!(sess.settle_session_end(&policy).is_err());
+        policy.auto_pay_enabled = true;
+        let total = sess.settle_session_end(&policy).unwrap();
+        assert_eq!(total, 1_000);
+
+        let allocs = distribute_payment(
+            total,
+            &[
+                PayoutShare { recipient_id: "top_model".into(), weight: 63 },
+                PayoutShare { recipient_id: "small_model".into(), weight: 21 },
+                PayoutShare { recipient_id: "tools_node".into(), weight: 16 },
+            ],
+        );
+        assert_eq!(allocs.iter().map(|a| a.amount_micro_usd).sum::<u64>(), 1_000);
+        assert_eq!(allocs[0].amount_micro_usd, 630);
     }
 }

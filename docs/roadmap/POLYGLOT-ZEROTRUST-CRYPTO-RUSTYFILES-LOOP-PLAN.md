@@ -84,12 +84,16 @@ This roadmap captures four major architectural expansions for `nexus-p2p-network
 
 ## 3. ZettaBlock / Kite AI-Inspired Decentralized LLM & Crypto Payment Network (`P2P-NEXT-PAY-*`)
 
-### 3.1 Reverse-Engineered Insights from ZettaBlock / Kite AI (`zettablock.com`)
-- **Multi-chain real-time indexing (12+ chains):** Pre-decoded, structured schemas across 12+ blockchains (Ethereum, Polygon, Sui, Avalanche, L2s, etc.) served with **`<100ms` API latency** and **1,000+ QPS** via SQL/GraphQL/REST.
-- **Agent-Native Blockchain Layer (Kite AI):**
-  - **Agent Passports (Cryptographic Identity):** Autonomous agents get verifiable cryptographic identities and programmable wallets with human-defined spending caps, rate limits, and allowed scopes.
-  - **Data & Model Attribution:** Transparent attribution ledger rewarding data/model/compute contributors when their assets influence inference or training.
-  - **Autonomous Micro-Payments:** Instant, low-fee stablecoin settlement (USDC, USDT, PYUSD) compatible with agent payment standards (**x402**, **AP2**, **MCP** payment headers).
+### 3.1 Multi-Chain & Exchange Architecture (12+ Public Chains, 12 Public Exchanges — No External ZettaBlock Dependency)
+We are **not** using ZettaBlock as an external service; instead we adopt the same architectural goals natively:
+- **12+ Public Crypto Chains:** Native support for Ethereum, Polygon, Arbitrum, Optimism, Base, Avalanche, KiteL1, BNB Smart Chain, Sui, Solana, zkSync Era, Linea, and Scroll with `<100ms` local/edge receipt caching.
+- **12 Public Crypto Exchanges:** Built-in adapter registry for 12 public crypto exchanges (Coinbase, Binance, Kraken, OKX, Bybit, KuCoin, Gate.io, Bitfinex, HTX, Bitget, MEXC, Crypto.com) for price quoting, conversion, and payout routing.
+- **Free Services Without Wallet:** Users can use free-tier and internal-credit-tier services **without connecting any crypto wallet**.
+- **Auto-Payment & Post-Session Batch Charging:**
+  - Users can **enable or disable auto-payments** at any time, with explicit **purchase agreement** before paid sessions.
+  - **Session-end batch settlement:** Usage is accumulated during a session and charged once after the session ends for cheaper total transaction fees (with automatic charging/paying when enabled).
+- **Payment-Type Matching & Automatic Pairing:** Providers and consumers each declare accepted/allowed payment types (`free`, `internal_credits`, `crypto_wallet`, `auto_pay_session_batch`, `prepaid_escrow`) and supported chains/exchanges; the router automatically pairs mutually compatible peers.
+- **Automatic Payment Distribution:** Automatically splits and distributes session payouts across participating contributors (model nodes, tool nodes, relays) according to accepted payment types and usage shares.
 
 ### 3.2 Dual-Ledger Architecture (Internal Credits + Crypto Payments)
 We **preserve** the existing internal credit ledger (`docs/features/contributor-credits.md`, "credits, no money") and **extend** it with an opt-in decentralized crypto & P2P receipt layer:
