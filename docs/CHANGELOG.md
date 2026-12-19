@@ -1,4 +1,6 @@
-## 2026-12-19 - CI: remove the unused, unpatched Pebble binary from Ubuntu-based images
+## 2026-12-19 - CI: remove the unused, unpatched Pebble binary from Ubuntu-based images; Windows gate reads only reports
+### Fixed
+- `scripts/test-all.ps1` passes only `*.json` / `*.xml` reports to the skip gate, like `test-all.sh`. It also passed the `<report>.stderr` side files; an empty one stopped the gate with "empty report" on windows-latest (69cefdc4).
 ### Security
 - `P2P-AI-Distributed/CPP/Dockerfile` (runtime-tests image), `deploy/Dockerfile.node.rust` and `deploy/Dockerfile.node.cpp` delete `/usr/bin/pebble` from the ubuntu:26.04 base. It is Canonical's Pebble service manager (not a dpkg package, built with Go 1.27.3), never used by these images, and it made the `Gateway + node compose smoke` trivy step fail with six fixable HIGH Go stdlib CVEs (fixed in Go 1.27.5).
 
