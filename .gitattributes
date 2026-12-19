@@ -30,3 +30,9 @@ P2P-AI-Private-main.zip export-ignore
 # core.autocrlf=true a Windows checkout rewrote it to CRLF and the Go check failed on the PC (2026-12-07). Keep LF.
 # SECURITY: the vector pins signed-token bytes across two verifiers (NIST SI-7); only the checkout stops changing them.
 decentralized/directory/tests/fixtures/** text eol=lf
+
+# Gateway shared signature vectors (dual-receipt-vector.json, read by P2P-AI-Desktop/core crypto_ledger.rs too;
+# pay-quote-vector.json, read by 9Router/Desktop clients) are compared byte for byte by TestDualReceiptSharedVector
+# and TestPayQuoteSharedVector. The Windows CI checkout (core.autocrlf=true) rewrote them to CRLF and both tests failed
+# on windows-latest at 8de208e0 (2026-12-19). Keep LF. SECURITY: pinned signed bytes across verifiers (NIST SI-7).
+P2P-AI-Gateways/Go/internal/gateway/testdata/*-vector.json text eol=lf

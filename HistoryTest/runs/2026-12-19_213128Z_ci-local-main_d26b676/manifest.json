@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f0648f62b9594067a3503df495d7ee699b38b9f0d180e2673231d25012d6fcba",
+   "size": 2772
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "e18e00c2b7d43b51332d4b8c14f8e0c49ab6913d1f95b62c4ee43740d8d010c2",
+   "size": 132
+  },
+  "logs/gate-replay.log": {
+   "sha256": "440bd09a67d36eb0e48209f9f94454c5d74a5be0e21ccc296dc278106258d39d",
+   "size": 286
+  },
+  "logs/gate-unit.log": {
+   "sha256": "0e87e766b2934b4ccd4c816d15f627eed0da9ecafc664124615497fc73e5b280",
+   "size": 1865
+  },
+  "logs/gitleaks-full-history.log": {
+   "sha256": "869d8e0782aaf7daa1e97ce152c9edeb0b4b9fc957b7b793385f7fbe61c29c70",
+   "size": 196
+  },
+  "results/summary.txt": {
+   "sha256": "74e86be78bcffbf18ae1dc1dc32525aab4a80f7fb2e9a232ce41e35b77e85a95",
+   "size": 257
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0964890d757d200af2dd58d92db484a7b42a5e90f7e2386a0bcbc8235b4f3333",
+  "run_id": "2026-12-19_190000Z_ci-local-compose_664cbe5"
+ },
+ "run": {
+  "area": "ci-local-main",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-19T21:31:28Z",
+  "commit": "d26b6764e0c14e127b44ebac6deadffaa20447c3",
+  "count_unit": "",
+  "date_utc": "2026-12-19T21:31:28Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_213128Z_ci-local-main_d26b676",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 6,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Sync repos and fix CI with local runs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Local replay of the 5 red main checks (Go 1.27.5 gofmt, skip gate, Go tests, pytest, gitleaks full history)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

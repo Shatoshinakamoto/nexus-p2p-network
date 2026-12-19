@@ -2,7 +2,7 @@
 
 **Purpose.** A run that "passes" because a required test was skipped or never found is a false green. This gate reads test reports and a list of required tests and exits 1 unless each required test is present and passing. It can also check [HistoryTest](../../HistoryTest/README.md) run folders. Since 2026-12-14 (PRC-H-01) it is wired into the maintainer's local runners: `scripts/test-all.sh` and `scripts/test-all.ps1` capture a report from each Go and Python run they make and pass them to the gate before the run is declared complete, so an unexpected skip fails the local run today. GitHub gating stays PRC-A-25 (not done). This page covers the script, the list and its tests.
 
-**Synopsis.** `python3 -I scripts/check_required_tests.py --required FILE [--report FILE ...] [--history-run DIR ...] [--allow-history-skips]`
+**Synopsis.** `python3 -I scripts/check_required_tests.py --required FILE [--report FILE ...] [--history-run DIR ...] [--allow-history-skips] [--platform linux|windows|macos]`
 
 **Privileges.** Ordinary user; reads files only (no network, no subprocess). Python 3.9+, standard library only (no dependency to CVE-check).
 
@@ -12,6 +12,7 @@
 | `--report` | file, repeatable | A report in any supported format (below). Results of all reports are merged; if a name appears twice the worst status wins (fail > skip > pass), so a retry cannot hide a failure. |
 | `--history-run` | folder, repeatable | A `HistoryTest/runs/<id>` folder: `manifest.json` `run.verdict` must be `pass`, `run.failed` 0, and `run.skipped` 0 unless `--allow-history-skips`. |
 | `--allow-history-skips` | flag | Accept skipped tests in `--history-run` folders (the required-list check still fails on skips). |
+| `--platform` | `linux`, `windows` or `macos`; default: the OS the script runs on | Which platform-tagged lines of `--required` apply. A line `[windows] <id>` names a test that only exists on Windows (`//go:build windows` file, `skipif(os.name != "nt")`): it is required when the platform is `windows` and ignored otherwise. An unknown or malformed tag, or a list with no pattern left for the platform, is exit 2 (fails closed, CWE-754). Added 2026-12-19: the Linux run of `scripts/test-all.sh` reported 46 Windows-only ids as `NOT FOUND`. |
 
 **Report formats** (detected from content): p2p.py `--report` JSON (`checks[]` of `{name, ok}`, see [p2p-test-report](p2p-test-report.md)); `go test -json` (id is `<package>.<Test>`); JUnit XML (id is `<classname>.<name>`; pytest `--junitxml`, ctest `--output-junit`, vitest); generic JSON `{"tests":[{"name","status"}]}` with status `pass|fail|skip`. Any unrecognised status word counts as a failure.
 

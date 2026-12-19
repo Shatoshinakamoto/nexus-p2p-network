@@ -5,6 +5,13 @@
 ## 2026-12-19 - Confine UACL policy persist path to the gateway state directory (CWE-22)
 ### Security
 - **`fullstack_uacl_and_mesh_api.go`**: a client-supplied `persist_file` on the UACL policy update route now passes through `confinePersistPath`, which resolves the candidate and requires it to stay within the gateway `StateFile` directory — rejecting absolute paths (`/etc/…`, `C:\…`) and any `..` segment, and requiring a `.json` target — in addition to the existing `..` rejection. Prevents an authenticated admin from pivoting the endpoint into writing files anywhere on disk (CWE-22, NIST AC-3/SC-28). Defense-in-depth on an opt-in, admin-gated path.
+## 2026-12-19 - CI: main green again (Go 1.27.5 gofmt, skip gate per platform, Windows vectors, gitleaks)
+### Fixed
+- `P2P-AI-Nodes/Go/internal/egress/proxy_test.go` formatted with go1.27.5 gofmt (CI's `1.27.x`); 1.27.4 aligned one map literal differently, so `Go (P2P-AI-Nodes/Go)` was red. Use the real 1.27.5 binary (`$(GOTOOLCHAIN=go1.27.5 go env GOMODCACHE)/golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64/bin/gofmt`): bare `gofmt` does not switch toolchains.
+- Skip gate (PRC-E-09): `scripts/required-tests.txt` lines can carry a platform tag (`[windows] <id>`); `check_required_tests.py --platform` (default: current OS). The 46 Windows-only ids are tagged, so `scripts/test-all (ubuntu-latest)` no longer fails with `NOT FOUND`. 7 new gate tests (31 total).
+- CI `scripts/test-all` installs the hash-pinned `P2P-AI-Nodes/Python/requirements-gui.txt`, so the required tray/app-icon tests run instead of skipping for missing Pillow.
+- `.gitattributes`: gateway `testdata/*-vector.json` kept LF, so `TestDualReceiptSharedVector` / `TestPayQuoteSharedVector` pass on `windows-latest` (CRLF checkout broke the byte compare).
+- `.gitleaksignore`: one fingerprint for the public USDC-on-Base contract address in `pay_quotes_test.go` (commit 9a26ced3); see docs/files/gitleaks-config.md.
 
 ## 2026-12-19 - Gateway-signed x402 price quotes for paid network use (NSR-31)
 ### Added

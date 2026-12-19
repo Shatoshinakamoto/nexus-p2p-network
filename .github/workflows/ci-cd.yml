@@ -287,6 +287,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip pytest
           for d in P2P-AI-Nodes/Python; do python -m pip install -r "$d/requirements.txt"; done
+          # Tray/app-icon tests (required by the PRC-E-09 gate) need Pillow: install the hash-pinned GUI extras
+          # (pystray, pillow, six, python-xlib on Linux) so they run instead of skipping. Hashes are enforced
+          # by the file itself (SLSA / NIST SP 800-161 pinned dependencies).
+          python -m pip install --require-hashes -r P2P-AI-Nodes/Python/requirements-gui.txt
       - name: Install native build dependencies (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y cmake ninja-build libssl-dev libsodium-dev libzstd-dev liblz4-dev

@@ -1,3 +1,7 @@
+# Required tests for the PRC-E-09 skip gate (scripts/check_required_tests.py): one test id or fnmatch pattern per line.
+# `[windows] <id>` = the test only exists on Windows (`//go:build windows` file or `skipif(os.name != "nt")`), so it is
+# required in test-all.ps1 and ignored by test-all.sh on Linux. Tagged 2026-12-19 after the Linux gate reported 46
+# Windows-only ids as NOT FOUND. Do not tag a test only because it skips in CI: install what it needs instead.
 github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.TestContentCoverage
 github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.TestTierPromptCheckBoilerplateIsRefused
 github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.TestTierPromptCheckRetriesOnce
@@ -29,10 +33,10 @@ github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.TestStunsRegistrationFo
 github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.TestValidStunsHost
 github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach.TestVersion
 github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestApplyEnvFile
-github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestJobPath
-github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestListenAddr
-github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestOpenLogFile
-github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestPlatformRecord
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestJobPath
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestListenAddr
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestOpenLogFile
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestPlatformRecord
 github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestReadEnvFile
 github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox.TestReadEnvFileRefuses
 github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody.TestCertAndSignal
@@ -559,7 +563,7 @@ github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestSlotGateEnforces
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestSlowStatusReadReturnsTheLastGoodAnswerFast
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestSplitSlotsOptimiser
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestStaleStatusAnswerExpires
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestStartContainedRawChild
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestStartContainedRawChild
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestStatusReadings
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestStreamBatchesAreBounded
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestStreamCancelStopsTokenEvents
@@ -586,8 +590,8 @@ github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestTLSRejectLogsReaso
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestTLSRejectQuietOnSuccessAndNonTLSErrors
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestTerminalEventsAndResultsAreRetried
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestToolCallsAndChat
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestToolHostAppContainerRequired
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestToolHostAutoRefusalNoFallback
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestToolHostAppContainerRequired
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestToolHostAutoRefusalNoFallback
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestToolHostHandshakeChecks
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestToolHostNodeChecks
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestToolHostPing
@@ -612,10 +616,10 @@ github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestValidateSwarmGrant
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestValidateUpstreamPolicy
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestVerifyAdvertHostile
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWaitMs
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWindowsCPUUtilLive
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWindowsKeyFileOwnerOnlyACL
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWindowsKeyFileRejectsBadFiles
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWindowsKeyFileTightenedWhenInheritedACL
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWindowsCPUUtilLive
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWindowsKeyFileOwnerOnlyACL
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWindowsKeyFileRejectsBadFiles
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWindowsKeyFileTightenedWhenInheritedACL
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWorkspaceAcquireAndResolve
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWorkspaceCommandsDispatch
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node.TestWorkspaceCreateZip
@@ -718,41 +722,41 @@ github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.TestTURNWrongSecret
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach.TestTunnelConfigValidation
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestBuildCodexRequestCapsReadRoots
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestBuildCodexRequestNarrowsToTheJob
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestCheckFirewall
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestCheckFirewall
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestCheckLabJob
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestCleanStartRemovesLeftoverWorkspaces
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfineArgvCarriesHomeAndArgvOnce
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfineCheckPasses
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfinedStepCannotOpenTheRunnerOrTheHelper
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfinedStepRunsAtLowIntegrityAndWritesOnlyItsWorkspace
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestCleanStartRemovesLeftoverWorkspaces
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfineArgvCarriesHomeAndArgvOnce
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfineCheckPasses
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfinedStepCannotOpenTheRunnerOrTheHelper
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfinedStepRunsAtLowIntegrityAndWritesOnlyItsWorkspace
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestConfinementNamesTheHelperBackend
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestFixedEnvironmentIgnoresCase
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/disk_usage
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/event_log_tail_application
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/event_log_tail_system
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/os_info
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/packages_list
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/packages_list_filtered
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/processes
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/services_status
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/services_status_filtered
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/toolchains
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayProbeOSCommand
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestFixedEnvironmentIgnoresCase
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/disk_usage
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/event_log_tail_application
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/event_log_tail_system
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/os_info
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/packages_list
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/packages_list_filtered
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/processes
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/services_status
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/services_status_filtered
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayOSToolScripts/toolchains
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestGatewayProbeOSCommand
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperBackendByFileName
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperEndsWhatTheStepLeftBehind
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperEnvReplacesLocalAppDataAnyCase
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperFailsClosedOnBadArguments
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperEndsWhatTheStepLeftBehind
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperEnvReplacesLocalAppDataAnyCase
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperFailsClosedOnBadArguments
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestInfoReportsBackendOnlyWhenSet
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobCannotEndAProtectedRunner
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobEnvironmentIsTheRunners
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobEnvironmentIsTheRunners/confined=false
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobEnvironmentIsTheRunners/confined=true
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobLimitsHold
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobStructSizes
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJunctionsAreNeverFollowed
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobCannotEndAProtectedRunner
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobEnvironmentIsTheRunners
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobEnvironmentIsTheRunners/confined=false
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobEnvironmentIsTheRunners/confined=true
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobLimitsHold
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobStructSizes
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJunctionsAreNeverFollowed
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestLabInfoArtexMode
-github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestLookPathOnWindows
+[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestLookPathOnWindows
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestNativeArgvKeepsJobAfterDoubleDash
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestParseCanaryPorts
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestParseLabSpec
@@ -931,9 +935,9 @@ tests.test_joblog.test_node_logs_a_run
 tests.test_keyfile.test_cli_exits_2_on_bad_key_file
 tests.test_keyfile.test_identity_uses_key_file
 tests.test_keyfile.test_parse_seed_is_strict
-tests.test_keyfile.test_windows_owner_only_acl
-tests.test_keyfile.test_windows_rejects_bad_files
-tests.test_keyfile.test_windows_tightened_when_inherited_acl
+[windows] tests.test_keyfile.test_windows_owner_only_acl
+[windows] tests.test_keyfile.test_windows_rejects_bad_files
+[windows] tests.test_keyfile.test_windows_tightened_when_inherited_acl
 tests.test_logjson.JobFieldsTest.test_job_fields
 tests.test_logjson.LogJsonTest.test_fields
 tests.test_logjson.LogJsonTest.test_injection_is_one_line
@@ -1044,7 +1048,7 @@ tests.test_selftrain.test_gate_and_caps_are_pure
 tests.test_selftrain.test_host_idle_readings_shape
 tests.test_selftrain.test_public_network_gate_comes_before_the_idle_gate
 tests.test_selftrain.test_tracker_uses_the_monotonic_clock_for_settling
-tests.test_selftrain.test_windows_idle_readings
+[windows] tests.test_selftrain.test_windows_idle_readings
 tests.test_status_timeout.test_a_connect_timeout_is_an_outage_not_a_slow_read
 tests.test_status_timeout.test_after_a_timeout_the_cached_answer_is_used_without_waiting_again
 tests.test_status_timeout.test_first_read_slower_than_the_status_timeout_still_succeeds
@@ -1085,7 +1089,7 @@ tests.test_unit.test_rate_limiter
 tests.test_unit.test_rocm_smi_parse_mocked
 tests.test_unit.test_send_with_retry
 tests.test_unit.test_vendor_neutral_helpers_and_apple
-tests.test_unit.test_windows_cpu_util_live
+[windows] tests.test_unit.test_windows_cpu_util_live
 tests.test_unit.test_wmi_parse_mocked_amd_windows
 tests.test_workspace.test_a_bad_download_leaves_the_old_copy
 tests.test_workspace.test_busy_gateway_is_retried
