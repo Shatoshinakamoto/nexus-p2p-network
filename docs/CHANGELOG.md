@@ -23,6 +23,9 @@ component-stack trivy scan. Each cause was reproduced and fixed locally before t
   (`scripts/check-dockerfile-pins.py --bump-snapshot`, 0 violations).
 - `RUN apk upgrade --no-cache` after `FROM alpine:3.24` in `deploy/Dockerfile.gateway`, `Dockerfile.gateway.go` and
   `Dockerfile.ingress` (the alpine:3.24 digest has not moved, so its busybox/OpenSSL fixes only arrive this way).
+- `deploy/Dockerfile.node`, `deploy/Dockerfile.punch-python`: pip is uninstalled after the hash-locked install (as
+  `Dockerfile.node.python` already did); its vendored urllib3/msgpack/pkg_resources had fixable HIGH findings.
+- `P2P-AI-Web/TypeScript/Dockerfile`: `apk upgrade --no-cache` in the runtime stage (busybox 1.38.0-r12 fix).
 
 ### Added
 - `scripts/dco-exemptions.txt` + `load_exemptions()` in `scripts/check_dco.py`: the 53 unsigned commits on `main`

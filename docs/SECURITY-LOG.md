@@ -7,13 +7,18 @@
 - **Affected:** 45 Dockerfiles under `deploy/`, `P2P-AI-Distributed/CPP/`, `P2P-AI-Web/TypeScript/`; `go.mod`/`go.sum`
   of P2P-AI-Nodes/Gateways/Clients.
 - **What changed:** digests re-pinned to the current upstream images; Go toolchain 1.27.5 and x/net v0.64.0; APT
-  snapshot 20261218T000000Z; `apk upgrade --no-cache` in the three alpine:3.24 runtime stages.
+  snapshot 20261218T000000Z; `apk upgrade --no-cache` in the three alpine:3.24 runtime stages and the web runtime stage (alpine 3.25,
+  busybox CVE-2026-124747 fixed in 1.38.0-r12); pip uninstalled after install in `Dockerfile.node` and
+  `Dockerfile.punch-python` (pip's vendored msgpack CVE-2026-114613/GHSA-6v7p-g79w-8964, urllib3
+  CVE-2026-97687/CVE-2026-97689, setuptools CVE-2025-47273, as reported by trivy 0.76.1 on 2026-12-19).
 - **Why it is secure now:** images still build from digest-pinned bases and a dated APT snapshot (reproducible,
   SLSA/NIST SP 800-161), now at versions that carry the fixes (NIST SI-2 flaw remediation).
 - **Verification:** `python3 -I scripts/check-dockerfile-pins.py` 45 files, 0 violations; `go build ./... && go vet
-  ./...` in the three modules. **Not yet verified:** the image rebuild + trivy re-scan. Docker builds cannot reach
-  package mirrors from the cloud session (TLS-intercepting proxy), so the re-scan is queued for the owner's PC and
-  the next Actions run. Open: `node:22-bookworm-slim`, `rust:1.93-bookworm`, `ubi9-minimal` digests not refreshed.
+  ./...` in the three modules. Cloud replay 2026-12-19 (images built with the session proxy CA injected into a
+  temporary copy of each Dockerfile only): `p2p-ai/gateway:dev`, `p2p-ai/node:dev`, `p2p-ai/web:dev` ->
+  `trivy image --severity HIGH,CRITICAL --ignore-unfixed` 0 findings each. **Not replayable here:**
+  `p2p-ai/node:python` (apt over plain HTTP is refused by the proxy) and `p2p-ai/runtime-tests:dev` (github.com
+  archive downloads refused); those two are verified by the next Actions run. Open: `node:22-bookworm-slim`, `rust:1.93-bookworm`, `ubi9-minimal` digests not refreshed.
 
 ## 2026-12-19 — DCO exemptions for owner-era unsigned commits
 - **Type:** accepted risk.

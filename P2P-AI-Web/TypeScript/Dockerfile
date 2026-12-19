@@ -29,6 +29,9 @@ WORKDIR /app
 # (npm, npx, corepack, yarn) are removed. npm's vendored dependencies carried fixable HIGH findings in
 # the trivy image scan on 2026-11-02 (brace-expansion, ip-address, pacote, picomatch, sigstore), and a
 # package manager in a production image is attack surface it never uses (CIS Docker 4.3, NIST CM-7).
+# SECURITY: pull Alpine security fixes published since the pinned base digest (busybox heap overflow
+# fixed in 1.38.0-r12 found by the 2026-12-19 trivy replay). NIST SI-2, RA-5.
+RUN apk upgrade --no-cache
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
       /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
       /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-* \

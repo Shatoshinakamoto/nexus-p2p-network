@@ -18,7 +18,11 @@ WORKDIR /app
 # SECURITY: install only the hash-pinned runtime lock; any changed file, unlisted dependency or
 # source build (setup.py execution) fails the build (CWE-494, CWE-1357). See deploy/requirements/.
 COPY deploy/requirements/node.txt /tmp/requirements.txt
-RUN pip install --require-hashes --only-binary=:all: -r /tmp/requirements.txt && rm /tmp/requirements.txt
+# SECURITY: pip is removed once the hash-locked install is done (as in Dockerfile.node.python): nothing
+# installs at run time, and pip's vendored urllib3/msgpack/pkg_resources carried fixable HIGH findings in
+# the 2026-12-19 trivy replay (CIS Docker 4.3, NIST CM-7).
+RUN pip install --require-hashes --only-binary=:all: -r /tmp/requirements.txt && rm /tmp/requirements.txt \
+    && python -m pip uninstall -y pip
 COPY P2P-AI-Nodes/Python/p2pnode ./p2pnode
 # tests/mocks.py is reused (not duplicated) by deploy/mock_ollama.py
 COPY P2P-AI-Nodes/Python/tests/mocks.py ./tests/mocks.py
