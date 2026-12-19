@@ -2149,3 +2149,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-19_135800Z_ci-local-cpp-web_e799711,2026-12-19T13:58:00Z,ci-local-cpp-web,e799711,,cloud container,pass,,,,"Node C++, Runtime C++ and Web CI steps with offline dependency sources"
 2026-12-19_190000Z_ci-local-compose_664cbe5,2026-12-19T19:00:00Z,ci-local-compose,664cbe5,,cloud container,partial,94,0,,"Local replay of component-stack and root compose-smoke jobs, P2P relay acceptance, Linux script/scan jobs"
 2026-12-19_213128Z_ci-local-main_d26b676,2026-12-19T21:31:28Z,ci-local-main,d26b676,,cloud container,pass,6,0,0,"Local replay of the 5 red main checks (Go 1.27.5 gofmt, skip gate, Go tests, pytest, gitleaks full history)"
+2026-12-19_220649Z_image-scan_8468761,2026-12-19T22:06:49Z,image-scan,8468761,,cloud container,partial,3,0,0,trivy: /usr/bin/pebble in ubuntu:26.04 base before and after removal
