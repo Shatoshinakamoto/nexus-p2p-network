@@ -1,3 +1,52 @@
+## 2026-12-19 — Hybrid post-quantum signatures accepted on embodied packs (Go reader, NTI-106)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (new opt-in capability); controls for CWE-347 (improper verification of cryptographic signature), CWE-20; NIST SC-13; FIPS 204 (ML-DSA)
+- **Severity:** n/a (no vulnerability fixed)
+- **Affected:** `P2P-AI-Nodes/Go/embodiedpack/{hybrid.go, embodiedpack.go, hybrid_test.go}`
+- **What changed:** the Go pack reader accepts v2 envelopes signed with Ed25519 **and** ML-DSA-65, verifying both over a domain-separated message; v1 (Ed25519 only) is still accepted unless `NEXUS_REQUIRE_PQ` forces PQ (fail-closed on unknown values). All signature/public-key hex fields are length- and charset-checked without regexp (Go RE2 repeat cap makes `{3904}`/`{6618}` invalid).
+- **Why it is secure now:** post-quantum readiness (FIPS 204 ML-DSA-65) retained alongside classical Ed25519 as a hybrid AND, so breaking either algorithm alone cannot forge a pack (NIST SC-13); strict input validation on every signature field (CWE-20). The verify message is byte-identical to the Rust writer, proven by a Rust→Go interop vector.
+- **Verification:** `go test ./embodiedpack` (6 hybrid tests) + Rust↔Go ML-DSA-65 interop; HistoryTest run `2026-12-19_200905Z_node-go_62922cb`.
+
+## 2026-12-19 — Confine UACL policy persist path to the gateway state directory
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-22 (path traversal), CWE-23 (relative path traversal); NIST AC-3, SC-28
+- **Severity:** n/a (defense-in-depth on an authenticated, admin-gated, opt-in path)
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go`
+- **What changed:** a client-supplied `persist_file` on the UACL policy update route now passes through `confinePersistPath`, which resolves the candidate and requires it to stay within the gateway `StateFile` directory, rejecting absolute paths (`/etc/…`, `C:\…`) and any `..` segment and requiring a `.json` target — on top of the route's existing `..` rejection.
+- **Why it is secure now:** an authenticated admin cannot pivot the endpoint into writing files outside the state directory (CWE-22); deny-by-default containment relative to a fixed base (NIST AC-3). Note this is distinct from the dual-ledger receipt-signature verification, which is provided by main's `verifyDualReceipt` (NSR-35), not this change.
+- **Verification:** `go build ./...` and `go test -race ./internal/gateway` (UACL/Persist cases) pass; full `internal/gateway` package pass (173s); HistoryTest run `2026-12-19_212342Z_gateway_881113e`.
+
+## 2026-12-19 — Signed, key-bound, one-time price quotes for paid jobs (NSR-31)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (new opt-in feature); controls for CWE-347, CWE-294, CWE-20, CWE-190, CWE-770, CWE-209
+- **Severity:** n/a (no vulnerability fixed); off by default
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/pay_quotes.go`, `config.go`, `admin_ui.go`, `server.go`
+- **What changed:** paid jobs can be priced by a gateway quote signed with its own Ed25519 key (separate from node, plan and federation keys by path and value), bound to the asking key and a job hash, valid 30-600 s, usable once; only USD-pegged assets are priced; strict input and overflow checks; open quotes capped at 10,000.
+- **Why it is secure now:** a client can check that a price and pay-to address came from the gateway it pinned and were not changed (NIST SC-13, CWE-347); old or other people's quotes can't be replayed (CWE-294); key separation per NIST SP 800-57.
+- **Verification:** `go test -race ./...` in `P2P-AI-Gateways/Go` and `pay_quotes_test.go`; HistoryTest run linked in `docs/CHANGELOG.md`.
+
+## 2026-12-19 — Dual-ledger receipts: verify both Ed25519 signatures, refuse replays, hide list
+- **Type:** patch
+- **CVE / CWE / advisory:** none (in-house). CWE-347 (improper verification of cryptographic signature), CWE-294
+  (replay), CWE-200 (receipts of all parties readable by any key).
+- **Severity:** not scored. Impact: any API key could forge provider/consumer usage and earnings receipts and read
+  every stored receipt; no money moved because settlement is not wired yet. KEV: no.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/dual_ledger.go` (`POST /v1/p2p/receipts`,
+  `GET /v1/p2p/ledger/dual`), added 2026-12-18.
+- **What changed:** `verifyDualReceipt` checks receipt id, mode, chain, exchange, tx-hash shape, two distinct 32-byte
+  Ed25519 keys and BOTH signatures over `receiptCanonical` (prefix `NEXUS-DUAL-RECEIPT-v1\0`, fields one per line);
+  a receipt id is stored once (409 on replay); the receipt list is shown to admin keys only.
+- **Why it is secure now:** signatures are verified with Go's standard `crypto/ed25519` (NIST SC-13, IA-7); domain
+  separation stops cross-protocol signature reuse; least privilege on the listing (NIST AC-6). Desktop core
+  (`P2P-AI-Desktop/core/src/crypto_ledger.rs`) got the same check the same day (`DualReceipt::verify` with `ring`,
+  replay refused) and both sides verify one shared signed vector
+  (`P2P-AI-Gateways/Go/internal/gateway/testdata/dual-receipt-vector.json`). Also fixed: Rust wire names for zkSync Era
+  and KuCoin were `zk_sync_era` / `ku_coin`, not the gateway's `zksync_era` / `kucoin`. Remaining: the gateway's
+  replay memory holds the last 2000 ids, in memory.
+- **Verification:** `go test -race ./internal/gateway/ -run 'Dual|VerifyDual'` (new `dual_ledger_verify_test.go`:
+  tampered amount, fake/swapped signatures, same key both sides, bad id/mode/chain/hash refused; route 200/409/400;
+  non-admin list hides receipts). Full `go test -race ./...`, `go vet`, `gofmt -l` in the commit message.
+
 ## 2026-12-19 — `--no-pull` follows Ollama 0.40 manifest links only into blobs/
 - **Type:** hardening
 - **CVE / CWE / advisory:** none (CWE-59, CWE-22, CWE-345 considered)

@@ -1,0 +1,35 @@
+=== RUN   TestConfigSchemaMatchesConfig
+--- PASS: TestConfigSchemaMatchesConfig (0.08s)
+=== RUN   TestPaymentMatchingFreeWithoutWalletAndAutoPay
+--- PASS: TestPaymentMatchingFreeWithoutWalletAndAutoPay (0.00s)
+=== RUN   TestPayChainNetworksCoverEverySupportedChain
+--- PASS: TestPayChainNetworksCoverEverySupportedChain (0.00s)
+=== RUN   TestPayQuotesFileValidation
+--- PASS: TestPayQuotesFileValidation (0.00s)
+=== RUN   TestPayQuoteSignVerifyTamperExpiryOnce
+--- PASS: TestPayQuoteSignVerifyTamperExpiryOnce (0.01s)
+=== RUN   TestPayQuoteFreeAndOverflowAndCap
+--- PASS: TestPayQuoteFreeAndOverflowAndCap (0.02s)
+=== RUN   TestWritePaymentRequiredHeader
+--- PASS: TestWritePaymentRequiredHeader (0.01s)
+=== RUN   TestPayQuotesConfigKeySeparation
+--- PASS: TestPayQuotesConfigKeySeparation (0.00s)
+=== RUN   TestPayQuotesRoute
+2026/12/19 12:50:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/19 12:50:20 WARN request request_id=req-0280017cfdb02001 method=POST route=other path=/v1/p2p/pay/quotes status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/19 12:50:20 WARN request request_id=req-7ad0ec21289af777 method=POST route=other path=/v1/p2p/pay/quotes status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kdd3b1c1c1b error_code=pay_quotes_off
+2026/12/19 12:50:20 pay quotes on (gateway_id=gw-1 quote_public_key_hex=a4ff8b90ea74cc2eae2f9293fa9c4faabc10083c8e1df99be6372deda71f0a2e)
+2026/12/19 12:50:20 master gateway sharing on but dormant: no master address is published yet
+2026/12/19 12:50:20 INFO request request_id=req-74c7e2623f6e233c method=GET route=other path=/v1/p2p/pay/quote-key status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k06ed92f608
+2026/12/19 12:50:20 WARN request request_id=req-2fd161cb4d27c61a method=POST route=other path=/v1/p2p/pay/quotes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k06ed92f608 error_code=bad_request
+2026/12/19 12:50:20 WARN request request_id=req-c62b3e49db5add2d method=POST route=other path=/v1/p2p/pay/quotes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k06ed92f608 error_code=bad_request
+2026/12/19 12:50:20 WARN request request_id=req-aa70290a3bb03db6 method=POST route=other path=/v1/p2p/pay/quotes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k06ed92f608 error_code=bad_request
+2026/12/19 12:50:20 WARN request request_id=req-a32e068547c23098 method=POST route=other path=/v1/p2p/pay/quotes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k06ed92f608 error_code=bad_request
+2026/12/19 12:50:20 WARN request request_id=req-c42d7b0a9a3e0168 method=POST route=other path=/v1/p2p/pay/quotes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k06ed92f608 error_code=bad_request
+2026/12/19 12:50:20 pay quote issued key=k06ed92f608 quote=q_af433fb7e6d8717c795cafdccc06e4be model=qwen2.5:7b price_micro_usd=600 fee_micro_usd=0 expires_at=1797684740
+2026/12/19 12:50:20 INFO request request_id=req-d034b284ea843693 method=POST route=other path=/v1/p2p/pay/quotes status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k06ed92f608
+--- PASS: TestPayQuotesRoute (0.02s)
+=== RUN   TestPayQuoteSharedVector
+--- PASS: TestPayQuoteSharedVector (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.413s

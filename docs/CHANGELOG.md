@@ -1,3 +1,23 @@
+## 2026-12-19 - Accept hybrid v2 (Ed25519 + ML-DSA-65) embodied packs in the Go reader (NTI-106)
+### Added
+- **`P2P-AI-Nodes/Go/embodiedpack`** now reads NEXUS hybrid v2 embodied packs that carry both an Ed25519 and an ML-DSA-65 (FIPS 204) signature, alongside v1 (Ed25519 only). The v2 envelope adds `pq_alg`, `pq_public_key`, `pq_signature`; both signatures must verify over the domain-separated message `NEXUS-HYBRID-SIG-V2\n…` (byte-identical to the Rust writer in nexus-engine `crates/nexus-pq-sign`). Envelope version is chosen by the count of `pq_*` fields present (0 ⇒ v1, 3 ⇒ v2, 1–2 ⇒ rejected). ML-DSA-65 is verified with the Go stdlib `crypto/mldsa` (pure/empty-context, wire-compatible with aws-lc-rs); hex field sizes are checked without regexp (Go RE2 repeat cap). Opt-in fail-closed PQ policy via `NEXUS_REQUIRE_PQ`. Adds an exported `SignHybrid` writer. `Parse` signature unchanged (Gateways module still compiles). Cross-library interop proven (a Rust-signed ML-DSA-65 vector verified by the Go reader). Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-19_200905Z_node-go_62922cb/RUN.md).
+
+## 2026-12-19 - Confine UACL policy persist path to the gateway state directory (CWE-22)
+### Security
+- **`fullstack_uacl_and_mesh_api.go`**: a client-supplied `persist_file` on the UACL policy update route now passes through `confinePersistPath`, which resolves the candidate and requires it to stay within the gateway `StateFile` directory — rejecting absolute paths (`/etc/…`, `C:\…`) and any `..` segment, and requiring a `.json` target — in addition to the existing `..` rejection. Prevents an authenticated admin from pivoting the endpoint into writing files anywhere on disk (CWE-22, NIST AC-3/SC-28). Defense-in-depth on an opt-in, admin-gated path.
+
+## 2026-12-19 - Gateway-signed x402 price quotes for paid network use (NSR-31)
+### Added
+- **`POST /v1/p2p/pay/quotes`, `GET /v1/p2p/pay/quote-key`** (`pay_quotes.go`, off unless `GATEWAY_PAY_QUOTES=on`): price one paid job and answer an x402 v2 `PaymentRequired` object with one `accepts` entry per configured chain (all 13 supported chains mapped to CAIP-2 ids; EVM, Solana, Sui address checks) and the Ed25519-signed quote (`NEXUS-PAY-QUOTE-v1`) in extension `nexus-quote`. Free (price 0) answers `{free:true}`. Settings `GATEWAY_PAY_QUOTES`, `GATEWAY_PAY_QUOTE_KEY_FILE`, `GATEWAY_PAY_QUOTES_FILE`, `GATEWAY_PAY_QUOTE_TTL`. Hooks for NSR-33: `writePaymentRequired` (HTTP 402 + `PAYMENT-REQUIRED` header) and one-time `takeQuote`.
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-19_125018Z_gateway_9a26ced/RUN.md) (pay-quote tests, race) plus full `go vet ./... && go test -race ./...` exit 0 (log in the run).
+- Shared test vector `P2P-AI-Gateways/Go/internal/gateway/testdata/pay-quote-vector.json` for 9Router / Desktop clients; feature page `docs/features/pay-quotes.md`.
+
+## 2026-12-19 - Verified dual-ledger receipts + network selection / 9Router plan (NSR)
+### Security
+- **`/v1/p2p/receipts` now verifies both Ed25519 signatures** over a versioned canonical string (`NEXUS-DUAL-RECEIPT-v1`), checks shape (receipt id, mode, chain, exchange, tx hash, 32-byte keys, distinct parties) and refuses replays with 409. Before, any API key could store a receipt whose signatures were only non-empty text. `GET /v1/p2p/ledger/dual` lists receipts to admin keys only; other keys get counts and the chain/exchange registry (`dual_ledger.go`, `dual_ledger_verify_test.go`).
+### Added
+- **Plan** `docs/features/network-selection-and-9router-plan.md` (NSR ids): one selection model for every client (tier, engine, route, trust, pool, peer, orchestration, budget), 9Router fork support (NSR-1 built in 9router-nexus), NEXUS Engine 9router tab kept separate, free/paid with Agent Passport allowance across all 13 chains, pooled small-device tiers, NEXUS Engine "which model" fixes, plus an audit of the `P2P-NEXT-PAY` code.
+
 ## 2026-12-19 - CI fixes proven by local replay; image and toolchain refresh; DCO exemptions file
 
 GitHub Actions on `main` failed in the Linux test-all job, the Windows Go tests, the compose smoke check and the

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a61526dc86f5308582713c8ed5aa160ce5eb49423034ec8547fbf29167f89373",
+   "size": 1652
+  },
+  "command.txt": {
+   "sha256": "2c436d331d09f6b809ce512fbcd21028a78a511a3a8d33940556136f533e9a37",
+   "size": 164
+  },
+  "environment.md": {
+   "sha256": "2aa97084a4e237e928a2b1512d6b9dd8a35dc4a69b3bfb04aa3738d4311842a0",
+   "size": 197
+  },
+  "logs/nsr31-full-race.log": {
+   "sha256": "26927d83297b3cb02c5735db42bd79c139dfa4196711791a162a0de4cbb19c2b",
+   "size": 1991
+  },
+  "logs/output.log": {
+   "sha256": "377542757a90ec1a5d162b3dea8ec1391d32557b999f87b69ab7c502563f83d3",
+   "size": 3257
+  },
+  "results/summary.txt": {
+   "sha256": "13ae3957945d4fba22ec170f1a38c812b7846e481a03b587acbb343f650a75cb",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6fe10e651658127c4841d692a918da7603ec8eba601547fe260e0b3d04172b22",
+  "run_id": "2026-12-16_055603Z_node-dns-opt_28ef77b"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9a26ced3317c230e015b0ce7e6ccdaa552218932",
+  "count_unit": "tests",
+  "date_utc": "2026-12-19T12:50:18Z",
+  "dirty": false,
+  "duration_s": 4.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_125018Z_gateway_9a26ced",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "NSR-31 pay quotes",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway go vet + go test -race ./... with NSR-31 pay quotes",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
