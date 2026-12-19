@@ -118,4 +118,4 @@ so no new CVE surface; `govulncheck ./...` covers the standard library of the Go
 ## 8. Test evidence
 
 - `pay_quotes_test.go`: price list validation, sign/verify/tamper/expiry/one-time use, overflow and cap, 402
-  header, key separation, route on/off, shared vector. Run folder is listed in `docs/CHANGELOG.md` (2026-12-19).
+  header, key separation, route on/off, shared vector. Run: [HistoryTest/runs/2026-12-19_125018Z_gateway_9a26ced](../../HistoryTest/runs/2026-12-19_125018Z_gateway_9a26ced/RUN.md).

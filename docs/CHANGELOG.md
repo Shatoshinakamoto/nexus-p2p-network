@@ -1,6 +1,7 @@
 ## 2026-12-19 - Gateway-signed x402 price quotes for paid network use (NSR-31)
 ### Added
 - **`POST /v1/p2p/pay/quotes`, `GET /v1/p2p/pay/quote-key`** (`pay_quotes.go`, off unless `GATEWAY_PAY_QUOTES=on`): price one paid job and answer an x402 v2 `PaymentRequired` object with one `accepts` entry per configured chain (all 13 supported chains mapped to CAIP-2 ids; EVM, Solana, Sui address checks) and the Ed25519-signed quote (`NEXUS-PAY-QUOTE-v1`) in extension `nexus-quote`. Free (price 0) answers `{free:true}`. Settings `GATEWAY_PAY_QUOTES`, `GATEWAY_PAY_QUOTE_KEY_FILE`, `GATEWAY_PAY_QUOTES_FILE`, `GATEWAY_PAY_QUOTE_TTL`. Hooks for NSR-33: `writePaymentRequired` (HTTP 402 + `PAYMENT-REQUIRED` header) and one-time `takeQuote`.
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-19_125018Z_gateway_9a26ced/RUN.md) (pay-quote tests, race) plus full `go vet ./... && go test -race ./...` exit 0 (log in the run).
 - Shared test vector `P2P-AI-Gateways/Go/internal/gateway/testdata/pay-quote-vector.json` for 9Router / Desktop clients; feature page `docs/features/pay-quotes.md`.
 
 ## 2026-12-19 - Verified dual-ledger receipts + network selection / 9Router plan (NSR)

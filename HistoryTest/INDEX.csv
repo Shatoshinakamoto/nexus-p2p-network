@@ -2143,3 +2143,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-16_043325Z_gateway_6f0b9aa,2026-12-16T04:33:25Z,gateway,6f0b9aa,main,CI runner,pass,0,0,0,"PRC-G-05 context-pool chunker: tiered chat with attachments, chunker unit tests, full gateway suite"
 2026-12-16_050726Z_capacity-model_3081b0d,2026-12-16T05:07:26Z,capacity-model,3081b0d,,cloud container,pass,58,0,0,"PRC-G-24: D6 eta probe in capacity_model.py (eta, error, budget, table, CLI)"
 2026-12-16_055603Z_node-dns-opt_28ef77b,2026-12-16T05:56:03Z,node-dns-opt,28ef77b,,cloud container,pass,5,0,0,node-dns-opt
+2026-12-19_125018Z_gateway_9a26ced,2026-12-19T12:50:18Z,gateway,9a26ced,,cloud container,pass,10,0,0,Gateway go vet + go test -race ./... with NSR-31 pay quotes
