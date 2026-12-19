@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -136,5 +137,46 @@ func TestDualReceiptRouteVerifiesAndHidesList(t *testing.T) {
 	m := list(cfg.AdminKey)
 	if rs, _ := m["receipts"].([]any); len(rs) != 1 {
 		t.Fatalf("admin list: want 1 receipt, got %v", m["receipt_count"])
+	}
+}
+
+// dualReceiptVectorPath is a fixed, signed receipt shared with P2P-AI-Desktop/core
+// (crypto_ledger.rs test reads the same file), so both languages build the same canonical
+// bytes. UPDATE_VECTOR=1 rewrites it; keys come from fixed test-only seeds.
+const dualReceiptVectorPath = "testdata/dual-receipt-vector.json"
+
+func TestDualReceiptSharedVector(t *testing.T) {
+	pseed, cseed := make([]byte, 32), make([]byte, 32)
+	for i := range pseed {
+		pseed[i], cseed[i] = byte(i+1), byte(100+i)
+	}
+	ppriv, cpriv := ed25519.NewKeyFromSeed(pseed), ed25519.NewKeyFromSeed(cseed)
+	r := DualLedgerReceipt{
+		ReceiptID: "vec-1", Mode: DualLedgerCrypto,
+		ProviderPubkeyHex: hex.EncodeToString(ppriv.Public().(ed25519.PublicKey)),
+		ConsumerPubkeyHex: hex.EncodeToString(cpriv.Public().(ed25519.PublicKey)),
+		PromptTokens:      1000, CompletionTokens: 250, CreditsDelta: -1250, CryptoMicroUSD: 42,
+		Chain: "zksync_era", Exchange: "kucoin", TxHash: "0x00112233445566778899aabbccddeeff",
+	}
+	msg := receiptCanonical(r)
+	r.ProviderSigHex = hex.EncodeToString(ed25519.Sign(ppriv, msg))
+	r.ConsumerSigHex = hex.EncodeToString(ed25519.Sign(cpriv, msg))
+	want, _ := json.MarshalIndent(r, "", "  ")
+	want = append(want, '\n')
+	if os.Getenv("UPDATE_VECTOR") == "1" {
+		if err := os.WriteFile(dualReceiptVectorPath, want, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := os.ReadFile(dualReceiptVectorPath)
+	if err != nil {
+		t.Fatalf("read vector (run with UPDATE_VECTOR=1 to create): %v", err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Fatal("dual receipt vector changed; rerun with UPDATE_VECTOR=1 and update the Desktop core test too")
+	}
+	var back DualLedgerReceipt
+	if err := json.Unmarshal(got, &back); err != nil || verifyDualReceipt(back) != "" {
+		t.Fatalf("vector does not verify: %v %q", err, verifyDualReceipt(back))
 	}
 }

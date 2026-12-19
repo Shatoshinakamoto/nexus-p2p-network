@@ -137,7 +137,7 @@ zkSync Era, Linea, Scroll), not one stablecoin.
 
 | Claim | What the code does | Fix |
 |---|---|---|
-| PAY-01 "Ed25519 co-signed receipts" — Done | Gateway `/v1/p2p/receipts` and Desktop `LocalDualLedger::record_receipt` only checked that the signature fields were **non-empty**; any key could store forged receipts. `GET /v1/p2p/ledger/dual` showed **every** receipt to any key | **Gateway fixed 2026-12-19**: both signatures verified over a versioned canonical string (`NEXUS-DUAL-RECEIPT-v1`), shape checks, replay refused (409), list admin-only (`dual_ledger.go`, `dual_ledger_verify_test.go`). Desktop core still to fix (NSR-35) |
+| PAY-01 "Ed25519 co-signed receipts" — Done | Gateway `/v1/p2p/receipts` and Desktop `LocalDualLedger::record_receipt` only checked that the signature fields were **non-empty**; any key could store forged receipts. `GET /v1/p2p/ledger/dual` showed **every** receipt to any key | **Gateway fixed 2026-12-19**: both signatures verified over a versioned canonical string (`NEXUS-DUAL-RECEIPT-v1`), shape checks, replay refused (409), list admin-only (`dual_ledger.go`, `dual_ledger_verify_test.go`). **Desktop core fixed the same day** (NSR-35, `DualReceipt::verify`), both verify one shared signed vector |
 | PAY-01/02 "dual ledger + auto-pay + batch settlement" — Done | Data structures and a stand-alone match route; nothing is tied to a chat request, receipts live in memory only (lost on restart, one gateway replica) | Wire into the request path (NSR-33), persist |
 | PAY-02 "Agent Passport" — Done | `AgentPassport::charge` returns a formatted text `"x402 chain=... micro_usd=..."`; no wallet, no signature, no payment | Real allowance signing (NSR-32) |
 | PAY-03 "13 chains" — Partial | Name lists only; no RPC, no transfer, no confirmation | Chain adapters (NSR-36) |
@@ -165,7 +165,7 @@ agreement" and "human-set spending caps" of the PAY plan).
   (both parties keep a copy, as the PAY plan says), session-end batch settlement when the passport allows it,
   payouts split to contributors (`distribute_payment`), credits unchanged (hybrid mode). Persist receipts.
 - NSR-34 **Fair limits**: paid requests have their own rate/concurrency budget so paying never starves free use.
-- NSR-35 **Desktop core** (`crypto_ledger.rs`): verify the same canonical receipt signatures (ed25519-dalek).
+- NSR-35 **Desktop core** (`crypto_ledger.rs`): verify the same canonical receipt signatures — **done 2026-12-19** (with `ring`; also fixed zkSync Era / KuCoin wire names that disagreed with the gateway).
 - NSR-36 **All 13 chains**, built as three chain families so every chain is real, not a name in a list:
   - **EVM** (11 chains: Ethereum 1, Polygon 137, Arbitrum One 42161, Optimism 10, Base 8453, Avalanche C 43114,
     BNB Smart Chain 56, zkSync Era 324, Linea 59144, Scroll 534352, KiteL1 — chain id taken from Kite's published
@@ -206,7 +206,7 @@ higher tier, with one rate limit and one bill.
 2. Gateway NSR-10, NSR-13, NSR-14, NSR-11 (small, unblock every client's picker and "served by").
 3. Clients: IDE app + VS Code (picker of 2.1), P2P-AI-Web chat, NEXUS Engine NSR-15..18.
 4. NEXUS Engine 9router tab NSR-40..42.
-5. Payments: gateway receipt fix (done) → NSR-35, NSR-31, NSR-33 → NSR-32 + NSR-36 EVM family → Solana, Sui → NSR-37.
+5. Payments: gateway + Desktop receipt fix (done) → NSR-31, NSR-33 → NSR-32 + NSR-36 EVM family → Solana, Sui → NSR-37.
 6. Pooled tiers NSR-20..27, gated on NSR-27 measurements.
 
 ## 7. Security notes

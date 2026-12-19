@@ -10,8 +10,12 @@
   Ed25519 keys and BOTH signatures over `receiptCanonical` (prefix `NEXUS-DUAL-RECEIPT-v1\0`, fields one per line);
   a receipt id is stored once (409 on replay); the receipt list is shown to admin keys only.
 - **Why it is secure now:** signatures are verified with Go's standard `crypto/ed25519` (NIST SC-13, IA-7); domain
-  separation stops cross-protocol signature reuse; least privilege on the listing (NIST AC-6). Remaining: Desktop
-  core `record_receipt` still checks non-empty only (NSR-35); replay memory holds the last 2000 ids, in memory.
+  separation stops cross-protocol signature reuse; least privilege on the listing (NIST AC-6). Desktop core
+  (`P2P-AI-Desktop/core/src/crypto_ledger.rs`) got the same check the same day (`DualReceipt::verify` with `ring`,
+  replay refused) and both sides verify one shared signed vector
+  (`P2P-AI-Gateways/Go/internal/gateway/testdata/dual-receipt-vector.json`). Also fixed: Rust wire names for zkSync Era
+  and KuCoin were `zk_sync_era` / `ku_coin`, not the gateway's `zksync_era` / `kucoin`. Remaining: the gateway's
+  replay memory holds the last 2000 ids, in memory.
 - **Verification:** `go test -race ./internal/gateway/ -run 'Dual|VerifyDual'` (new `dual_ledger_verify_test.go`:
   tampered amount, fake/swapped signatures, same key both sides, bad id/mode/chain/hash refused; route 200/409/400;
   non-admin list hides receipts). Full `go test -race ./...`, `go vet`, `gofmt -l` in the commit message.
