@@ -24,7 +24,7 @@
 # not carry the build machine's paths or the checkout's state and the same source gives the same file: a local build
 # with the same flags and Go 1.27.4 has the same SHA-256 (docs/files/windows-vm-oem.md "Check the runner program").
 # Only the Go standard library and this module's own packages are compiled in.
-FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS runner
+FROM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS runner
 WORKDIR /src
 COPY P2P-AI-Nodes/Go/ ./
 RUN CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-s -w -buildid=" \
@@ -36,7 +36,7 @@ RUN CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -buildvcs=false -trimpath -
 # SECURITY: the same pinned Go image (only its BusyBox wget and sha256sum are used); every installer must match its
 # pinned SHA-256 or the build fails (CWE-494, NIST SP 800-218 PS.3, SLSA). The download runs on the build machine,
 # never in the VM, which has no network after its prepare step (NIST SC-7). Nothing downloaded is run here.
-FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS toolkits
+FROM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS toolkits
 ARG WINDOWS_TOOLKITS=""
 COPY deploy/volunteer/windows/toolkits.lock deploy/volunteer/windows/fetch-toolkits.sh /in/
 RUN sh /in/fetch-toolkits.sh "$WINDOWS_TOOLKITS" /in/toolkits.lock /out/toolkits

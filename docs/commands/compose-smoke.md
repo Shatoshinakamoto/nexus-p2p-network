@@ -15,7 +15,7 @@ smoke and the P2P-only path.
 
 ## Synopsis
 ```
-COMPOSE_FILE=docker-compose.yml:docker-compose.direct.yml python3 -I scripts/compose-smoke.py [--gateway URL] [--web URL] [--model NAME] [--compose-file FILE] [--compose-env-file FILE] [--expect-unavailable] [--timeout SECONDS]
+COMPOSE_FILE=docker-compose.yml:docker-compose.direct.yml COMPOSE_PROFILES=direct-ollama python3 -I scripts/compose-smoke.py [--gateway URL] [--web URL] [--model NAME] [--compose-file FILE] [--compose-env-file FILE] [--expect-unavailable] [--timeout SECONDS]
 ```
 Run it from the repository root, against a legacy compatibility stack already started with the explicit overlay, with the model pulled.
 
@@ -24,7 +24,7 @@ Run it from the repository root, against a legacy compatibility stack already st
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.direct.yml --profile direct-ollama up --build --wait
 docker compose -f docker-compose.yml -f docker-compose.direct.yml --profile direct-ollama --profile init run --rm ollama-model-init
-COMPOSE_FILE=docker-compose.yml:docker-compose.direct.yml python3 -I scripts/compose-smoke.py --model llama3.2:1b
+COMPOSE_FILE=docker-compose.yml:docker-compose.direct.yml COMPOSE_PROFILES=direct-ollama python3 -I scripts/compose-smoke.py --model llama3.2:1b
 ```
 
 ## Privileges
@@ -39,8 +39,8 @@ It never uses `sudo`.
 ## Options
 | Option | Argument | Default | Allowed values | Description |
 |---|---|---|---|---|
-| `--gateway` | URL | `http://127.0.0.1:8080` | `http://` or `https://` URL | Gateway base URL. Other schemes are refused, so the script cannot be pointed at `file:` or similar URLs. |
-| `--web` | URL | `http://127.0.0.1:3000` | `http://` or `https://` URL | Web app base URL. |
+| `--gateway` | URL | `http://127.0.0.1:$P2P_GATEWAY_HOST_PORT` (8080 when unset or invalid) | `http://` or `https://` URL | Gateway base URL. Other schemes are refused, so the script cannot be pointed at `file:` or similar URLs. The default port follows the host port Compose publishes; only a 1-65535 number is taken from the environment and the host stays 127.0.0.1. |
+| `--web` | URL | `http://127.0.0.1:$P2P_WEB_HOST_PORT` (3000 when unset or invalid) | `http://` or `https://` URL | Web app base URL. The default port follows the host port Compose publishes, validated like `--gateway`. |
 | `--model` | name | `$OLLAMA_MODEL`, else `llama3.2:1b` | 1 to 120 characters | A model Ollama has already pulled. It must appear in the gateway's model list. |
 | `--compose-file` | path | Compose's own lookup (`docker-compose.yml` in the current directory) | any compose file | Passed to `docker compose -f` for the recreate and restart steps. |
 | `--compose-env-file` | path | none | private env file | Passed to `docker compose --env-file`; use this for isolated P2P projects with per-run credentials. |

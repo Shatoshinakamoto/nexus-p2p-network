@@ -5,7 +5,7 @@ go 1.27.0
 // SECURITY: build with Go 1.27.4 or newer. Go 1.26.0-1.26.10 have standard library vulnerabilities that reach
 // the gateway and the account service (govulncheck, 2026-11-17; docs/SECURITY-LOG.md). The go command
 // fetches this toolchain when the installed one is older (GOTOOLCHAIN=auto).
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/alicebob/miniredis/v2 v2.40.0
@@ -31,8 +31,8 @@ require (
 	github.com/wlynxg/anet v0.0.5 // indirect
 	github.com/yuin/gopher-lua v1.1.1 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
-	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 )
 
 replace github.com/shatoshinakamoto/p2p-ai-nodes/go => ../../P2P-AI-Nodes/Go

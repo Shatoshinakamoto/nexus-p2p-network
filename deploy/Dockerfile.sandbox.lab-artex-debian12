@@ -35,7 +35,7 @@ ARG ARTEX_REF=76f8125601451e5b5d2f74dfe63107075ef455ad
 # SECURITY: APT packages come from the Debian archive snapshot of this date, so every build upgrades
 # to the same versions (deploy/apt-install-pinned.sh, docs/files/os-package-pinning.md; NIST CM-2,
 # SLSA). Bump it at every release (scripts/check-dockerfile-pins.py --bump-snapshot).
-ARG APT_SNAPSHOT=20261109T000000Z
+ARG APT_SNAPSHOT=20261218T000000Z
 
 # The snapshot installer as a build stage, bind-mounted into RUN steps (never left in a layer).
 # SECURITY: scratch stage holds only this one script (mirrors Dockerfile.sandbox.lab-debian12).
@@ -76,7 +76,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 # --- Stage: build our runner + ARTEX lab driver ------------------------------------------------
 # SECURITY: CGO off = static binaries; -trimpath keeps build paths out. p2plab-artex is installed as
 # `p2plab` in the runtime because a lab job may only run the `p2plab` entry (internal/sandbox LabEntry).
-FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS labtools
+FROM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS labtools
 WORKDIR /src
 COPY P2P-AI-Nodes/Go/ ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2psandbox ./cmd/p2psandbox \
@@ -85,7 +85,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2psandbox ./cmd/p
 # --- Runtime -----------------------------------------------------------------------------------
 # Debian bookworm slim with PostgreSQL. (The native lab image uses a python slim base; the ARTEX
 # engine needs PostgreSQL, so this image is necessarily larger.)
-FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+FROM docker.io/library/debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 ARG APT_SNAPSHOT
 # SECURITY: PostgreSQL only; no network tools. Packages come from the dated Debian snapshot, so every
 # build installs the same versions and the base image's own packages are upgraded to the same date's

@@ -1,0 +1,11 @@
+id: 2026-12-19_135800Z_ci-local-cpp-web_e799711
+verdict: pass
+verdict_reason: not recorded
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: e7997112
+machine: cloud

@@ -18,7 +18,7 @@
 
 # Build stage: the same pinned Go toolchain image as deploy/Dockerfile.node.go (SLSA, NIST SP
 # 800-161; update the digest only together with its tag and a CVE check, docs/SECURITY-LOG.md).
-FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
+FROM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src
 COPY P2P-AI-Nodes/Go/ ./
 # CGO off: static binaries that use Go's own DNS resolver, the same on every platform.

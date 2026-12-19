@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0112e6e496c034c2fea417dc9bfa8ddeafb703590c932e284a47a13cb9bde0ad",
+   "size": 1818
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "93d54bb581a09a862eded873770cc96a3c11412b996e96caf8f69e874de23665",
+   "size": 135
+  },
+  "logs/cpp-web-offline-sources.log": {
+   "sha256": "8ef4eb5763726d4442db957b3a897c34e90d1106f2833133af69c17467026ac0",
+   "size": 46688
+  },
+  "results/summary.txt": {
+   "sha256": "7da596f5ecad01faf941101219a8d6da7618f0d562faa4f1347513dc2c2dbd04",
+   "size": 261
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ebf1d3689975815019c8816654a0cbb151fe97bfe59347ac3fcbb0434100c52c",
+  "run_id": "2026-12-19_133800Z_ci-local_09abe4c"
+ },
+ "run": {
+  "area": "ci-local-cpp-web",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-19T17:56:30Z",
+  "commit": "e7997112",
+  "count_unit": "",
+  "date_utc": "2026-12-19T13:58:00Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_135800Z_ci-local-cpp-web_e799711",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {
+   "logs/cpp-web-offline-sources.log": {
+    "hostname": 10
+   }
+  },
+  "requested_by": "thread-sync-repos-fix-ci",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Node C++, Runtime C++ and Web CI steps with offline dependency sources",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

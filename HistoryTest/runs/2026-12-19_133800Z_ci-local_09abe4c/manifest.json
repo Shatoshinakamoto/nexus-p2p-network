@@ -1,0 +1,63 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f93babf8de9c92e79f8df28abc8ba35803144f3ad3b541343c6be53494e22e75",
+   "size": 1965
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "1b769459697bd5d95fe62f35e833376646b5e3791e8e576ac4cc426b43a08696",
+   "size": 127
+  },
+  "logs/test-all-linux.log": {
+   "sha256": "cf5bfc5ce4181c4be629bafbcfba21c5ce5f9753cfa5fd07095fae5223ba465f",
+   "size": 167732
+  },
+  "results/summary.txt": {
+   "sha256": "3de8097de90671ac1f47e77383f6c741ab50682602ed13a631f69cb83ec8ebdf",
+   "size": 226
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6fe10e651658127c4841d692a918da7603ec8eba601547fe260e0b3d04172b22",
+  "run_id": "2026-12-16_055603Z_node-dns-opt_28ef77b"
+ },
+ "run": {
+  "area": "ci-local",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-19T17:56:21Z",
+  "commit": "09abe4c9",
+  "count_unit": "",
+  "date_utc": "2026-12-19T13:38:00Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_133800Z_ci-local_09abe4c",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1211,
+  "record": "imported",
+  "redactions": {
+   "logs/test-all-linux.log": {
+    "hostname": 8,
+    "private-ip": 3
+   }
+  },
+  "requested_by": "thread-sync-repos-fix-ci",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Local replay of CI test-all (Linux) before pushing",
+  "verdict": "partial",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

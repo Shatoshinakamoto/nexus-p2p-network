@@ -1,0 +1,11 @@
+id: 2026-12-19_190000Z_ci-local-compose_664cbe5
+verdict: partial
+verdict_reason: not recorded
+passed: 94
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 664cbe51
+machine: cloud

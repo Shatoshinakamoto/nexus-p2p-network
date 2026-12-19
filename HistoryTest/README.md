@@ -153,6 +153,10 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-19 20:09:05 | node-go | `62922cb` | pass | [embodiedpack: hybrid v2 (Ed25519 + ML-DSA-65) envelope reader](runs/2026-12-19_200905Z_node-go_62922cb/RUN.md) |
+| 2026-12-19 19:00:00 | ci-local-compose | `664cbe5` | partial | [Local replay of component-stack and root compose-smoke jobs, P2P relay acceptance, Linux script/scan jobs](runs/2026-12-19_190000Z_ci-local-compose_664cbe5/RUN.md) |
+| 2026-12-19 13:58:00 | ci-local-cpp-web | `e799711` | pass | [Node C++, Runtime C++ and Web CI steps with offline dependency sources](runs/2026-12-19_135800Z_ci-local-cpp-web_e799711/RUN.md) |
+| 2026-12-19 13:42:00 | image-scan | `e799711` | partial | [trivy HIGH/CRITICAL scan of gateway, node and web images after the image fixes](runs/2026-12-19_134200Z_image-scan_e799711/RUN.md) |
+| 2026-12-19 13:38:00 | ci-local | `09abe4c` | partial | [Local replay of CI test-all (Linux) before pushing](runs/2026-12-19_133800Z_ci-local_09abe4c/RUN.md) |
 | 2026-12-16 05:56:03 | node-dns-opt | `28ef77b` | pass | [node-dns-opt](runs/2026-12-16_055603Z_node-dns-opt_28ef77b/RUN.md) |
 | 2026-12-16 05:07:26 | capacity-model | `3081b0d` | pass | [PRC-G-24: D6 eta probe in capacity_model.py (eta, error, budget, table, CLI)](runs/2026-12-16_050726Z_capacity-model_3081b0d/RUN.md) |
 | 2026-12-16 04:33:25 | gateway | `6f0b9aa` | pass | [PRC-G-05 context-pool chunker: tiered chat with attachments, chunker unit tests, full gateway suite](runs/2026-12-16_043325Z_gateway_6f0b9aa/RUN.md) |

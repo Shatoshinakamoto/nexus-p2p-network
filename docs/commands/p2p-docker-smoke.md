@@ -154,7 +154,11 @@ every path that was tried.
   `--network none --cap-drop ALL --security-opt no-new-privileges:true --read-only`, the models folder
   mounted read-only and the run's volume as the only writable place.
 * Every name part is allow-listed (no `..`, nothing hidden; CWE-22). The manifest must be a regular file
-  of at most 1 MiB and every digest `sha256:<64 hex>`. Symbolic links are refused (CWE-59).
+  of at most 1 MiB and every digest `sha256:<64 hex>`. Symbolic links are refused (CWE-59), with one exception:
+  Ollama 0.40+ on Linux stores a `manifests-v2/.../<tag>` entry as a link to the manifest's own blob
+  (`../../../../blobs/sha256-<hex>`). Such a link is followed only when it resolves to a regular file directly in
+  the folder's `blobs/`, and the manifest's bytes must hash to that blob name (NIST SI-7); the copy then reads that
+  blob file, never the link (2026-12-19).
 * Each blob is checked with `sha256sum` against its name after the copy and before it is put in place,
   inside the container, so a file changed between the runner's check and the copy is still caught
   (CWE-367, NIST SI-7). The paths reach the fixed copy script as separate arguments, never through a
