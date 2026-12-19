@@ -1,3 +1,33 @@
+## 2026-12-19 — Base images, Go toolchain and APT snapshot refreshed for trivy HIGH findings
+- **Type:** CVE remediation (dependency refresh).
+- **CVE / CWE / advisory:** the component-stack trivy job on `main` reported 13+ HIGH findings with fixed versions
+  available in busybox, OpenSSL, glibc, shadow, the Go standard library and `golang.org/x/net` (per-CVE ids are in
+  the Actions log of that job; they are not copied here unverified). CWE-1104 (unmaintained third-party components).
+- **Severity:** HIGH per trivy (CVSS from the scanner's feed); EPSS/KEV not checked in this change.
+- **Affected:** 45 Dockerfiles under `deploy/`, `P2P-AI-Distributed/CPP/`, `P2P-AI-Web/TypeScript/`; `go.mod`/`go.sum`
+  of P2P-AI-Nodes/Gateways/Clients.
+- **What changed:** digests re-pinned to the current upstream images; Go toolchain 1.27.5 and x/net v0.64.0; APT
+  snapshot 20261218T000000Z; `apk upgrade --no-cache` in the three alpine:3.24 runtime stages.
+- **Why it is secure now:** images still build from digest-pinned bases and a dated APT snapshot (reproducible,
+  SLSA/NIST SP 800-161), now at versions that carry the fixes (NIST SI-2 flaw remediation).
+- **Verification:** `python3 -I scripts/check-dockerfile-pins.py` 45 files, 0 violations; `go build ./... && go vet
+  ./...` in the three modules. **Not yet verified:** the image rebuild + trivy re-scan. Docker builds cannot reach
+  package mirrors from the cloud session (TLS-intercepting proxy), so the re-scan is queued for the owner's PC and
+  the next Actions run. Open: `node:22-bookworm-slim`, `rust:1.93-bookworm`, `ubi9-minimal` digests not refreshed.
+
+## 2026-12-19 — DCO exemptions for owner-era unsigned commits
+- **Type:** accepted risk.
+- **CVE / CWE / advisory:** none. Provenance control (NIST SA-12/SR-4, SSDF PS.3).
+- **Severity:** low (no code change; affects the contributor-certification record of 53 commits).
+- **Affected:** `scripts/check_dco.py`, new `scripts/dco-exemptions.txt`, `scripts/test_check_dco.py`.
+- **What changed:** the DCO gate skips commits listed by exact full SHA with a reason. The 53 listed commits
+  (2026-12-13 to 2026-12-19) were made by the owner's account and by Claude sessions working for the owner before
+  every session signed off. Rewriting published `main` to add sign-offs would break every clone.
+- **Why it is secure now:** exemptions are an allow-list of exact SHAs (no prefixes, reason required, missing file =
+  no exemptions), so the list cannot be widened by accident and every new commit is still checked.
+- **Verification:** `python3 -I scripts/check_dco.py --since 2026-12-13` -> 56 checked, 0 unsigned;
+  `python3 -I scripts/test_check_dco.py` -> 9/9 OK.
+
 ## 2026-12-16 — Direct-gateway DNS bound for dead-Ollama failover (PRC-F-05)
 - **Type:** hardening (availability/failover latency; bounds a lookup so a dead backend cannot stall the node).
 - **CVE / CWE / advisory:** none fixed. CWE-400 (unbounded resource use in a wait path: a single lookup of a dead

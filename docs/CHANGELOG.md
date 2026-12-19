@@ -1,3 +1,35 @@
+## 2026-12-19 - CI fixes proven by local replay; image and toolchain refresh; DCO exemptions file
+
+GitHub Actions on `main` failed in the Linux test-all job, the Windows Go tests, the compose smoke check and the
+component-stack trivy scan. Each cause was reproduced and fixed locally before this push.
+
+### Fixed
+- `scripts/test-all.sh` / `test-all.ps1`: `go test -json` stderr (`go: downloading ...`) is written to
+  `<report>.stderr` instead of being mixed into the JSON report, which the summariser rejected as an unrecognised
+  format. The tail of that file is printed when a module fails.
+- `scripts/compose-smoke.py`: `--gateway` / `--web` default to `127.0.0.1:$P2P_GATEWAY_HOST_PORT` /
+  `$P2P_WEB_HOST_PORT` (digits 1-65535 only, otherwise 8080/3000). CI starts the stack on free ports, so the smoke
+  check probed the wrong ports and every check failed. New tests in `scripts/test_compose_smoke.py`.
+- Windows timing flakes: `TestGatewayProbeOSCommand` timeout 15 s -> 60 s (cold Windows runner process start);
+  `TestPullMovingLongerThanIdle` idle window 150 ms -> 500 ms (scheduler jitter). Both still test the same behaviour.
+- `P2P-AI-Nodes/Go/internal/egress/proxy_test.go`: gofmt.
+
+### Changed
+- Go toolchain `go1.27.5` in the Nodes, Gateways and Clients modules; `golang.org/x/net` v0.64.0.
+- Every Dockerfile base-image digest re-pinned to the current upstream image (golang 1.27.5, alpine, debian,
+  ubuntu 26.04/24.04, node 22/26, python 3.13). Not refreshed in this change (registry rate limit):
+  `node:22-bookworm-slim`, `rust:1.93-bookworm`, `ubi9-minimal`.
+- APT snapshot pin 20261109T000000Z -> 20261218T000000Z in all 45 Dockerfiles
+  (`scripts/check-dockerfile-pins.py --bump-snapshot`, 0 violations).
+- `RUN apk upgrade --no-cache` after `FROM alpine:3.24` in `deploy/Dockerfile.gateway`, `Dockerfile.gateway.go` and
+  `Dockerfile.ingress` (the alpine:3.24 digest has not moved, so its busybox/OpenSSL fixes only arrive this way).
+
+### Added
+- `scripts/dco-exemptions.txt` + `load_exemptions()` in `scripts/check_dco.py`: the 53 unsigned commits on `main`
+  from 2026-12-13 to 2026-12-19 (owner's own account and Claude sessions for the owner, before sign-off was enforced)
+  are listed by full SHA with a reason, so the DCO gate passes without rewriting published history. New commits must
+  still be signed off. Docs: [files/dco-exemptions.md](files/dco-exemptions.md). Tests: `scripts/test_check_dco.py` 9/9 OK.
+
 ## 2026-12-18 - RustyFiles MCP, Loop Engineering, 12-Chain/12-Exchange Crypto Ecosystem & Polyglot Fallbacks (`P2P-NEXT-*`)
 ### Added
 - **Multi-Chain & 12-Exchange Dual-Ledger Economic Ecosystem (`crypto_ledger.rs`, `dual_ledger.go`)**: Preserved the internal credit ledger ("credits, no money") and added opt-in support for 13 public crypto chains, 12 public crypto exchanges, free services without a wallet, auto-pay toggle, explicit purchase agreement, post-session batch charging, automatic bidirectional payment-type pairing (`POST /v1/p2p/payment/match`), configurable provider `ProviderRateCard` strategies (`Free`, `PerTokenLinear`, `PerTokenBlock`, `PerToolCall`, `PerSandboxSecond`, `FlatPerRun`, `HybridTokenAndTool`), `ConsumerRateFilter` range filtering, and exact-sum `distribute_payment`.

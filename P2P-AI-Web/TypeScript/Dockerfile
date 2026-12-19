@@ -11,7 +11,7 @@
 #   * Non-root user, no secrets baked in (configuration comes from the environment at run time).
 
 # ---- build stage: full toolchain, never shipped
-FROM docker.io/library/node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS builder
+FROM docker.io/library/node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder
 WORKDIR /build
 # NEXT_OUTPUT_STANDALONE=1 makes next.config.ts emit .next/standalone (a self-contained server).
 ENV NEXT_TELEMETRY_DISABLED=1 NEXT_OUTPUT_STANDALONE=1
@@ -22,7 +22,7 @@ COPY . .
 RUN npm run build
 
 # ---- runtime stage
-FROM docker.io/library/node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runtime
+FROM docker.io/library/node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 DB_PATH=/data/p2p.db NODE_NO_WARNINGS=1
 WORKDIR /app
 # SECURITY: the runtime only runs `node server.js`, so the package managers bundled in the base image
