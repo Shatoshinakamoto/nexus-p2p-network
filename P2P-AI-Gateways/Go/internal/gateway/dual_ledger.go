@@ -1,11 +1,65 @@
 package gateway
 
 import (
+	"crypto/ed25519"
+	"encoding/hex"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"sync"
 )
+
+// canonicalReceiptPayload builds the deterministic byte string that both the
+// provider and the consumer sign. It covers every field that fixes the
+// receipt's meaning (ids, pubkeys, token counts, credits, settlement) and
+// EXCLUDES the two signature fields themselves. The format is a fixed,
+// ordered, newline-joined `key=value` list so Go and non-Go signers can
+// reproduce it byte-for-byte. SECURITY: without a stable payload, signatures
+// could be replayed against a mutated receipt (CWE-345/347).
+func canonicalReceiptPayload(rec *DualLedgerReceipt) []byte {
+	s := fmt.Sprintf(
+		"nexus-dual-ledger-v1\nreceipt_id=%s\nmode=%s\nprovider_pubkey_hex=%s\nconsumer_pubkey_hex=%s\nprompt_tokens=%d\ncompletion_tokens=%d\ncredits_delta=%d\ncrypto_micro_usd=%d\nchain=%s\nexchange=%s\ntx_hash=%s",
+		rec.ReceiptID, rec.Mode, rec.ProviderPubkeyHex, rec.ConsumerPubkeyHex,
+		rec.PromptTokens, rec.CompletionTokens, rec.CreditsDelta, rec.CryptoMicroUSD,
+		rec.Chain, rec.Exchange, rec.TxHash,
+	)
+	return []byte(s)
+}
+
+// verifyReceiptSignatures checks that both the provider and consumer Ed25519
+// signatures are valid over canonicalReceiptPayload. SECURITY: previously a
+// receipt was accepted on the mere presence of non-empty signature strings, so
+// any caller could inject fabricated credit/crypto receipts (CWE-347).
+func verifyReceiptSignatures(rec *DualLedgerReceipt) error {
+	type pair struct {
+		who    string
+		pubHex string
+		sigHex string
+	}
+	payload := canonicalReceiptPayload(rec)
+	for _, p := range []pair{
+		{"provider", rec.ProviderPubkeyHex, rec.ProviderSigHex},
+		{"consumer", rec.ConsumerPubkeyHex, rec.ConsumerSigHex},
+	} {
+		pub, err := hex.DecodeString(strings.TrimSpace(p.pubHex))
+		if err != nil || len(pub) != ed25519.PublicKeySize {
+			return fmt.Errorf("%s pubkey must be %d-byte ed25519 hex", p.who, ed25519.PublicKeySize)
+		}
+		sig, err := hex.DecodeString(strings.TrimSpace(p.sigHex))
+		if err != nil || len(sig) != ed25519.SignatureSize {
+			return fmt.Errorf("%s signature must be %d-byte ed25519 hex", p.who, ed25519.SignatureSize)
+		}
+		if !ed25519.Verify(ed25519.PublicKey(pub), payload, sig) {
+			return fmt.Errorf("%s signature does not verify over the receipt payload", p.who)
+		}
+	}
+	return nil
+}
+
+// ErrReceiptSignature is returned when a receipt's signatures do not verify.
+var ErrReceiptSignature = errors.New("receipt signature verification failed")
 
 // DualLedgerMode selects between the original internal credit ledger ("credits, no money")
 // and the opt-in multi-chain & 12-exchange crypto settlement + dual-copy P2P receipt ledger.
@@ -322,6 +376,11 @@ func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip str
 		}
 		if rec.Exchange != "" && !isSupportedExchange(rec.Exchange) {
 			return true, newErr(400, "unsupported exchange", "bad_request")
+		}
+		// SECURITY (CWE-347): verify both signatures before recording, so a
+		// caller cannot inject fabricated settlement receipts.
+		if err := verifyReceiptSignatures(&rec); err != nil {
+			return true, newErr(400, err.Error(), "invalid_signature")
 		}
 		globalDualLedger.mu.Lock()
 		if len(globalDualLedger.receipts) >= 2000 {
