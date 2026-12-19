@@ -1,3 +1,13 @@
+## 2026-12-19 - NXDB packs in the embodied commons and hybrid federation heads (NXDB-58.40)
+### Added
+- `P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-pack-vectors.json`: packs written by an NXDB body (nexus-database
+  `body_pack.rs`), envelope v1 and hybrid v2; tests `nxdb_vectors_test.go` (verify, subset, refusals) and gateway
+  `embodied_nxdb_test.go` (commons publish/serve/subset of both, hybrid federation head relayed end to end).
+### Changed
+- `embodied_federation.go`: federation heads of hybrid packs carry `pq_alg` / `pq_public_key` / `pq_signature`
+  (all or none) and are verified with both signatures at hub and receiver; before, a hybrid pack's head failed the
+  Ed25519-only check and was dropped. Batch body cap raised by 11 KiB per head. Builds on the hybrid reader of PR #746.
+
 ## 2026-12-18 - RustyFiles MCP, Loop Engineering, 12-Chain/12-Exchange Crypto Ecosystem & Polyglot Fallbacks (`P2P-NEXT-*`)
 ### Added
 - **Multi-Chain & 12-Exchange Dual-Ledger Economic Ecosystem (`crypto_ledger.rs`, `dual_ledger.go`)**: Preserved the internal credit ledger ("credits, no money") and added opt-in support for 13 public crypto chains, 12 public crypto exchanges, free services without a wallet, auto-pay toggle, explicit purchase agreement, post-session batch charging, automatic bidirectional payment-type pairing (`POST /v1/p2p/payment/match`), configurable provider `ProviderRateCard` strategies (`Free`, `PerTokenLinear`, `PerTokenBlock`, `PerToolCall`, `PerSandboxSecond`, `FlatPerRun`, `HybridTokenAndTool`), `ConsumerRateFilter` range filtering, and exact-sum `distribute_payment`.

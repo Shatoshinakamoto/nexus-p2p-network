@@ -12,7 +12,9 @@ package gateway
 //	receiver (member, GATEWAY_EMBODIED_FEDERATION=accept|both)   signed command fed_embodied_heads {from, from_trust, heads[]}
 //	         GET /v1/embodied/federated?app=&publisher=  heads learned from other members (any key)
 //
-// A head is {head, public_key, signature, source?}: the publisher-signed head text of a nexus-embodb-pack-v1 pack
+// A head is {head, public_key, signature, source?} plus, for a hybrid pack (envelope v2: nexus-embodb's CLI and swarm
+// share and NXDB bodies write these by default; NXDB-58.40), {pq_alg, pq_public_key, pq_signature}, all three or
+// none: the publisher-signed head text of a nexus-embodb pack
 // (format, created_at, apps, segment digests, Merkle root) and, when the sending gateway set
 // GATEWAY_DISCOVERY_PUBLIC_URL, its public https base URL where the body can be fetched
 // (`<source>/v1/embodied/packs/<id>/pack`, with a key on that gateway). Bodies never travel through the hub: a
@@ -24,8 +26,9 @@ package gateway
 // shown to people and nodes, never fetched by the gateway itself (no SSRF, CWE-918).
 //
 // Security controls:
-//   - Authenticity (CWE-345, CWE-347): every head passes embodiedpack.Parse (Ed25519 over the exact head bytes,
-//     canonical form, Merkle root over the listed segment digests) at the hub and again at the receiver.
+//   - Authenticity (CWE-345, CWE-347): every head passes embodiedpack.Parse (Ed25519 over the exact head bytes, or
+//     Ed25519 AND ML-DSA-65 over the hybrid message; canonical form, Merkle root over the listed segment digests) at
+//     the hub and again at the receiver. A partial post-quantum set is refused (no downgrade, CWE-757).
 //   - Provenance from the hub, not the sender (CWE-807): `from` is derived from the authenticated member id and
 //     `from_trust` from the hub's member file.
 //   - Never re-shared (ENW-R5): only packs held in this gateway's own commons are sent; learned heads are stored apart
@@ -54,7 +57,10 @@ import (
 const (
 	embFedMaxHeads     = 32
 	embFedMaxHeadBytes = 16 << 10
-	embFedMaxBody      = embFedMaxHeads*(embFedMaxHeadBytes+1024) + 4096
+	// embFedPQBytes: the three envelope-v2 fields of one hybrid head (ML-DSA-65 key 1,952 B + signature 3,309 B,
+	// hex, plus the label and JSON).
+	embFedPQBytes      = 11 << 10
+	embFedMaxBody      = embFedMaxHeads*(embFedMaxHeadBytes+embFedPQBytes+1024) + 4096
 	embFedEvery        = 10 * time.Minute
 	embFedHubGap       = 60 * time.Second
 	embFedFanout       = 64
@@ -149,7 +155,7 @@ func parseFedHead(v any, now time.Time) (*embodiedpack.Verified, string, Map, bo
 			m, isMap = mm, true
 		}
 	}
-	if !isMap || len(m) < 3 || len(m) > 4 {
+	if !isMap || len(m) < 3 || len(m) > 7 {
 		return nil, "", nil, false
 	}
 	head, _ := m["head"].(string)
@@ -159,21 +165,45 @@ func parseFedHead(v any, now time.Time) (*embodiedpack.Verified, string, Map, bo
 	if _, present := m["source"]; present && !hasSrc {
 		return nil, "", nil, false
 	}
-	if len(m) == 4 && !hasSrc {
+	// SECURITY: exact key set: the three head keys, an optional source, and the three post-quantum keys all or none
+	// (CWE-20; a partial set is never read as v1, CWE-757).
+	pqKeys := []string{"pq_alg", "pq_public_key", "pq_signature"}
+	pq := map[string]string{}
+	for _, k := range pqKeys {
+		if v, present := m[k]; present {
+			sv, isStr := v.(string)
+			if !isStr {
+				return nil, "", nil, false
+			}
+			pq[k] = sv
+		}
+	}
+	want := 3 + len(pq)
+	if hasSrc {
+		want++
+	}
+	if (len(pq) != 0 && len(pq) != 3) || len(m) != want {
 		return nil, "", nil, false
 	}
 	if len(head) == 0 || len(head) > embFedMaxHeadBytes || !fedSourceOK(src) {
 		return nil, "", nil, false
 	}
-	raw, err := json.Marshal(map[string]any{"head": head, "public_key": pub, "signature": sig, "segments": map[string]string{}})
+	whole := map[string]any{"head": head, "public_key": pub, "signature": sig, "segments": map[string]string{}}
+	for k, v := range pq {
+		whole[k] = v
+	}
+	raw, err := json.Marshal(whole)
 	if err != nil {
 		return nil, "", nil, false
 	}
-	vp, err := embodiedpack.Parse(raw, embFedMaxHeadBytes*2, now)
+	vp, err := embodiedpack.Parse(raw, embFedMaxHeadBytes*2+embFedPQBytes, now)
 	if err != nil {
 		return nil, "", nil, false
 	}
 	w := Map{"head": head, "public_key": vp.Publisher, "signature": strings.ToLower(sig)}
+	for k, v := range pq {
+		w[k] = v
+	}
 	if src != "" {
 		w["source"] = src
 	}
@@ -286,19 +316,26 @@ func (g *Gateway) ownHeads(after string, n int) ([]Map, string) {
 	if start >= len(ids) {
 		start = 0
 	}
-	type three struct {
-		Head      string `json:"head"`
-		PublicKey string `json:"public_key"`
-		Signature string `json:"signature"`
+	type headOnly struct {
+		Head        string `json:"head"`
+		PublicKey   string `json:"public_key"`
+		Signature   string `json:"signature"`
+		PQAlg       string `json:"pq_alg"`
+		PQPublicKey string `json:"pq_public_key"`
+		PQSignature string `json:"pq_signature"`
 	}
 	out, last := []Map{}, ""
 	for i := 0; i < len(ids) && len(out) < n; i++ {
 		p := c.packs[ids[(start+i)%len(ids)]]
-		var t three
+		var t headOnly
 		if json.Unmarshal(p.raw, &t) != nil || len(t.Head) > embFedMaxHeadBytes {
 			continue
 		}
 		m := Map{"head": t.Head, "public_key": t.PublicKey, "signature": t.Signature}
+		// A hybrid pack's head travels with its post-quantum fields: both signatures cover them (NXDB-58.40).
+		if t.PQAlg != "" {
+			m["pq_alg"], m["pq_public_key"], m["pq_signature"] = t.PQAlg, t.PQPublicKey, t.PQSignature
+		}
 		if src != "" {
 			m["source"] = src
 		}

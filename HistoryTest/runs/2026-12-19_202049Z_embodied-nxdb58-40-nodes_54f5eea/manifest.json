@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "469e71e5beda18ffd56c0677f094d2c83ff374140d864bcc6dd4d78fafb0d1ef",
+   "size": 1650
+  },
+  "command.txt": {
+   "sha256": "58c10ef7468ecd587736b0e9176ce6bab0dfed113a80e46b68d66542a068f847",
+   "size": 97
+  },
+  "environment.md": {
+   "sha256": "545a0583503071d98635a6e3a356163f338a65639e18ab1377d0fa8216e4bee0",
+   "size": 214
+  },
+  "logs/output.log": {
+   "sha256": "2b69e5b4d22922f560bc9b83a432c63957ea2c7225624b4dc4179afae95bc6ef",
+   "size": 3234
+  },
+  "results/summary.txt": {
+   "sha256": "e17b1e067aaedd5b774737ff125bfafe51f7f417569898247941d6e8aa602461",
+   "size": 264
+  }
+ },
+ "previous": {
+  "manifest_sha256": "51848a920825fbd71787e2b891d3b1cfa683c744fe16ab4ebb389dde41d9630d",
+  "run_id": "2026-12-19_200905Z_node-go_62922cb"
+ },
+ "run": {
+  "area": "embodied-nxdb58-40-nodes",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "54f5eeab2f1b66ecc67871b9d9198b1dc6740c21",
+  "count_unit": "tests",
+  "date_utc": "2026-12-19T20:20:49Z",
+  "dirty": true,
+  "duration_s": 5.9,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_202049Z_embodied-nxdb58-40-nodes_54f5eea",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NXDB-58.40 on PR #746: NXDB packs (v1 + hybrid) in the Go reader and gateway; full nodes module, race",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

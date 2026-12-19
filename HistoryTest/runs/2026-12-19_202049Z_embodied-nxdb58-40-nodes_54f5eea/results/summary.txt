@@ -1,0 +1,11 @@
+id: 2026-12-19_202049Z_embodied-nxdb58-40-nodes_54f5eea
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 1
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 5.9
+commit: 54f5eeab2f1b66ecc67871b9d9198b1dc6740c21
+machine: cloud

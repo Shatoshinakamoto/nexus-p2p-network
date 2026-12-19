@@ -2144,3 +2144,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-16_050726Z_capacity-model_3081b0d,2026-12-16T05:07:26Z,capacity-model,3081b0d,,cloud container,pass,58,0,0,"PRC-G-24: D6 eta probe in capacity_model.py (eta, error, budget, table, CLI)"
 2026-12-16_055603Z_node-dns-opt_28ef77b,2026-12-16T05:56:03Z,node-dns-opt,28ef77b,,cloud container,pass,5,0,0,node-dns-opt
 2026-12-19_200905Z_node-go_62922cb,2026-12-19T20:09:05Z,node-go,62922cb,claude/project-thread-usvjvd,cloud container,pass,1,0,0,embodiedpack: hybrid v2 (Ed25519 + ML-DSA-65) envelope reader
+2026-12-19_202049Z_embodied-nxdb58-40-nodes_54f5eea,2026-12-19T20:20:49Z,embodied-nxdb58-40-nodes,54f5eea,,cloud container,fail,0,1,0,"NXDB-58.40 on PR #746: NXDB packs (v1 + hybrid) in the Go reader and gateway; full nodes module, race"
+2026-12-19_202055Z_embodied-nxdb58-40-gateway_54f5eea,2026-12-19T20:20:55Z,embodied-nxdb58-40-gateway,54f5eea,,cloud container,pass,21,0,6,"NXDB-58.40 on PR #746: NXDB packs (v1 + hybrid) in the Go reader and gateway; full gateway module, race"
