@@ -1,3 +1,7 @@
+## 2026-12-19 - CI: remove the unused, unpatched Pebble binary from Ubuntu-based images
+### Security
+- `P2P-AI-Distributed/CPP/Dockerfile` (runtime-tests image), `deploy/Dockerfile.node.rust` and `deploy/Dockerfile.node.cpp` delete `/usr/bin/pebble` from the ubuntu:26.04 base. It is Canonical's Pebble service manager (not a dpkg package, built with Go 1.27.3), never used by these images, and it made the `Gateway + node compose smoke` trivy step fail with six fixable HIGH Go stdlib CVEs (fixed in Go 1.27.5).
+
 ## 2026-12-19 - CI: main green again (Go 1.27.5 gofmt, skip gate per platform, Windows vectors, gitleaks)
 ### Fixed
 - `P2P-AI-Nodes/Go/internal/egress/proxy_test.go` formatted with go1.27.5 gofmt (CI's `1.27.x`); 1.27.4 aligned one map literal differently, so `Go (P2P-AI-Nodes/Go)` was red. Use the real 1.27.5 binary (`$(GOTOOLCHAIN=go1.27.5 go env GOMODCACHE)/golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64/bin/gofmt`): bare `gofmt` does not switch toolchains.
