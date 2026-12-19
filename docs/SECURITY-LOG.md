@@ -1,3 +1,17 @@
+## 2026-12-19 — `--no-pull` follows Ollama 0.40 manifest links only into blobs/
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-59, CWE-22, CWE-345 considered)
+- **Severity:** n/a (functional fix; no vulnerability)
+- **Affected:** `scripts/p2p.py` (`model_manifest_files`), `docker-p2p --no-pull`
+- **What changed:** a `manifests-v2/.../<tag>` symbolic link is followed only when it resolves to a regular,
+  `sha256-<hex>`-named file directly inside the models folder's `blobs/`, and the manifest bytes must hash to that
+  name; the copy reads the blob file, never the link. Every other link is still refused.
+- **Why it is secure now:** the link cannot point outside the read-only-mounted folder's `blobs/` (CWE-59/22), and a
+  manifest that was swapped or damaged fails the hash check (NIST SI-7). Blobs keep their existing in-container
+  `sha256sum` check.
+- **Verification:** `python3 -I scripts/test_p2p_runner.py` 86/86 (two new tests); local `docker-p2p --no-build
+  --no-pull` with Ollama 0.40.13 models: 35/35 checks (HistoryTest run of 2026-12-19, compose replay).
+
 ## 2026-12-19 — Base images, Go toolchain and APT snapshot refreshed for trivy HIGH findings
 - **Type:** CVE remediation (dependency refresh).
 - **CVE / CWE / advisory:** the component-stack trivy job on `main` reported 13+ HIGH findings with fixed versions

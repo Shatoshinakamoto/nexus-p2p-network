@@ -1,0 +1,113 @@
+=== scripts-bash
+rc=0
+=== api-docs
+gateway-go: 261 routes, 0 missing  (docs/api/gateway.md, docs/api/node-port.md)
+web: 64 routes, 0 missing  (docs/api/web.md)
+decentralized: 117 routes, 0 missing  (docs/api/decentralized.md, docs/api/node-port.md, docs/api/gateway.md)
+node-local: 53 routes, 0 missing  (docs/api/node-local.md, docs/api/node-port.md)
+deploy-services: 8 routes, 0 missing  (docs/api/node-local.md)
+total: 503 routes, 0 missing
+rc=0
+=== docs-bundle
+rc=0
+=== licence-mirror
+licence_mirror_sync_check: OK -- 26 ids match across 3 mirror(s)
+rc=0
+=== profile-contract
+contract matches P2P-AI (no --nexus-src given)
+rc=0
+=== py-syntax
+rc=0
+=== test_p2p_network_check
+rc=0
+=== test_p2p_runner
+rc=0
+=== test_mock_ollama
+rc=0
+=== test_volunteer_ollama_pick
+rc=0
+=== test_volunteer_roles
+rc=0
+=== test_node_dns_opt
+rc=0
+=== test_volunteer_hardware
+rc=0
+=== test_volunteer_options
+rc=0
+=== test_compose_hardening_check
+rc=0
+=== test_check_dockerfile_pins
+rc=0
+=== test_sast_gate
+rc=0
+=== volunteer-options
+71 options checked, 0 problem(s)
+docs/run-without-the-app.md is up to date
+rc=0
+=== dockerfile-pins
+PASS P2P-AI-Distributed/CPP/Dockerfile
+PASS P2P-AI-Web/TypeScript/Dockerfile
+PASS deploy/Dockerfile.build.tauri-linux
+PASS deploy/Dockerfile.compose-broker
+PASS deploy/Dockerfile.debug.gateway
+SKIP deploy/Dockerfile.debug.node-python: 2 finding(s) (exception: local-only opt-in debugpy overlay built atop local p2p-ai/node:python (PRC-H-11, never published))
+PASS deploy/Dockerfile.directory
+PASS deploy/Dockerfile.egress
+PASS deploy/Dockerfile.gateway
+PASS deploy/Dockerfile.gateway.go
+PASS deploy/Dockerfile.ingress
+PASS deploy/Dockerfile.netem
+PASS deploy/Dockerfile.node
+PASS deploy/Dockerfile.node.cpp
+PASS deploy/Dockerfile.node.go
+PASS deploy/Dockerfile.node.python
+PASS deploy/Dockerfile.node.rust
+PASS deploy/Dockerfile.node.typescript
+PASS deploy/Dockerfile.ollama-dev
+PASS deploy/Dockerfile.ollama-guard
+PASS deploy/Dockerfile.ollama-replay
+PASS deploy/Dockerfile.punch-python
+PASS deploy/Dockerfile.punch-test
+PASS deploy/Dockerfile.sandbox
+PASS deploy/Dockerfile.sandbox.desktop-commander-debian12
+PASS deploy/Dockerfile.sandbox.dev-all-debian12
+PASS deploy/Dockerfile.sandbox.dev-core-debian12
+PASS deploy/Dockerfile.sandbox.dev-core-ubi9
+PASS deploy/Dockerfile.sandbox.dev-core-ubuntu2604
+PASS deploy/Dockerfile.sandbox.dev-data-debian12
+PASS deploy/Dockerfile.sandbox.dev-data-ubi9
+PASS deploy/Dockerfile.sandbox.dev-data-ubuntu2604
+PASS deploy/Dockerfile.sandbox.dev-systems-debian12
+PASS deploy/Dockerfile.sandbox.dev-systems-ubi9
+PASS deploy/Dockerfile.sandbox.dev-systems-ubuntu2604
+PASS deploy/Dockerfile.sandbox.dev-web-debian12
+PASS deploy/Dockerfile.sandbox.lab-artex-debian12
+PASS deploy/Dockerfile.sandbox.lab-debian12
+PASS deploy/Dockerfile.sandbox.lab-toolbox-debian13
+PASS deploy/Dockerfile.sandbox.universal-lite-debian12
+PASS deploy/Dockerfile.site
+PASS deploy/Dockerfile.stage
+PASS deploy/Dockerfile.stuns
+PASS deploy/Dockerfile.web
+PASS deploy/Dockerfile.windows-vm
+check-dockerfile-pins: 45 Dockerfile(s), 0 violation(s); APT snapshot(s): 20261218T000000Z
+rc=0
+=== trivy-config
+rc=0
+=== compose-config
+error while interpolating services.p2p-node.environment.P2P_NODE_ENROLL_TOKEN: [REDACTED:secret] variable GATEWAY_ENROLL_TOKEN is missing a value: Set GATEWAY_ENROLL_TOKEN
+error while interpolating services.p2p-smoke.environment.GATEWAY_ADMIN_KEY: [REDACTED:secret] variable GATEWAY_ADMIN_KEY is missing a value: Set GATEWAY_ADMIN_KEY
+rc=1
+=== dco
+check_dco: 3 commit(s) checked, 0 unsigned
+rc=0
+=== govulncheck
+For details on package patterns, see https://pkg.go.dev/cmd/go#hdr-Package_lists_and_patterns.
+
+For details on package patterns, see https://pkg.go.dev/cmd/go#hdr-Package_lists_and_patterns.
+
+For details on package patterns, see https://pkg.go.dev/cmd/go#hdr-Package_lists_and_patterns.
+
+done
+=== gofmt-vet
+done

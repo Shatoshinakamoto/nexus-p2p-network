@@ -1,0 +1,202 @@
+=== BUILD p2p-ai/gateway:dev
+=== BUILD p2p-ai/gateway:dev rc=0
+=== BUILD p2p-ai/node:dev
+=== BUILD p2p-ai/node:dev rc=0
+=== BUILD p2p-ai/node:python
+=== BUILD p2p-ai/node:python rc=0
+=== fail-closed
+compose accepted missing secrets
+=== env
+deploy/.env exists (kept)
+=== up
+ Network p2p-ai-integration_p2p Creating 
+ Volume p2p-ai-integration_gateway_pub Creating 
+ Volume p2p-ai-integration_node_data Creating 
+ Volume p2p-ai-integration_gateway_data Creating 
+ Volume p2p-ai-integration_web_sock Creating 
+ Volume p2p-ai-integration_sandbox_sock Creating 
+ Volume p2p-ai-integration_web_sock Created 
+ Volume p2p-ai-integration_gateway_pub Created 
+ Volume p2p-ai-integration_sandbox_sock Created 
+ Volume p2p-ai-integration_gateway_data Created 
+ Volume p2p-ai-integration_node_data Created 
+ Network p2p-ai-integration_p2p Created 
+ Container p2p-ai-integration-mock-ollama-1 Creating 
+ Container p2p-ai-integration-gateway-1 Creating 
+ Container p2p-ai-integration-gateway-1 Created 
+ Container p2p-ai-integration-mock-ollama-1 Created 
+ Container p2p-ai-integration-node-1 Creating 
+ Container p2p-ai-integration-node-1 Created 
+ Container p2p-ai-integration-gateway-1 Starting 
+ Container p2p-ai-integration-mock-ollama-1 Starting 
+ Container p2p-ai-integration-gateway-1 Started 
+ Container p2p-ai-integration-gateway-1 Waiting 
+ Container p2p-ai-integration-mock-ollama-1 Started 
+ Container p2p-ai-integration-mock-ollama-1 Waiting 
+ Container p2p-ai-integration-gateway-1 Healthy 
+ Container p2p-ai-integration-mock-ollama-1 Healthy 
+ Container p2p-ai-integration-node-1 Starting 
+ Container p2p-ai-integration-node-1 Started 
+ Container p2p-ai-integration-node-1 Waiting 
+ Container p2p-ai-integration-mock-ollama-1 Waiting 
+ Container p2p-ai-integration-gateway-1 Waiting 
+ Container p2p-ai-integration-gateway-1 Healthy 
+ Container p2p-ai-integration-mock-ollama-1 Healthy 
+ Container p2p-ai-integration-node-1 Healthy 
+up rc=0
+=== smoke
+ Container p2p-ai-integration-gateway-1 Running 
+ Container p2p-ai-integration-mock-ollama-1 Running 
+ Container p2p-ai-integration-node-1 Running 
+ Container p2p-ai-integration-gateway-1 Waiting 
+ Container p2p-ai-integration-mock-ollama-1 Waiting 
+ Container p2p-ai-integration-mock-ollama-1 Healthy 
+ Container p2p-ai-integration-gateway-1 Healthy 
+ Container p2p-ai-integration-smoke-run-423809275fd8 Creating 
+ Container p2p-ai-integration-smoke-run-423809275fd8 Created 
+PASS gateway health
+PASS attached node reports its CPU cores and RAM
+PASS approval is off unless configured
+PASS exactly one online P2P node attached to the gateway (no static Ollama node)
+PASS provider node advertises selected model
+PASS request without key rejected (401)
+PASS wrong admin key rejected
+PASS admin creates user key
+PASS non-empty completion routed gateway->node->ollama
+PASS peer capability listing shows the node's platform record
+PASS request with met requirements is routed (200)
+PASS request with unmet requirements is refused (503)
+PASS request with an unknown requirements key is refused (400)
+PASS chat answer names its job (X-P2P-Job-Id)
+PASS admin job record attributes the run to the attached node
+PASS the job owner's view names no node (CWE-200)
+PASS unknown model is refused with a stable code (404 model_not_found, or 503 no_capacity without a catalog)
+PASS live /v1/models lists the routed model
+PASS /api/ps lists the routed model
+PASS /api/show answers without the modelfile
+PASS /v1/completions returns text through the node
+PASS /v1/embeddings refuses a model without the embedding capability (an error, no vectors)
+PASS user key cannot pull (403)
+PASS key limited to another model neither lists nor calls it (404)
+PASS /v1/chat/completions streams SSE text, a finish_reason, usage, then [DONE]
+PASS /v1/completions streams SSE text, then [DONE]
+PASS /api/chat streams NDJSON text ending in done: true
+PASS /api/generate answers without streaming
+PASS /api/generate streams NDJSON text ending in done: true
+PASS status reports the per-key concurrency limit
+PASS 6 abandoned streams each got a slot within 8 s (per-key limit 4)
+PASS node in-flight count is back to 0 after the clients went away
+PASS a normal request completes right after the abandoned streams
+PASS the node closed its Ollama request for every abandoned stream
+PASS smoke API key revoked
+PASS revoked smoke key rejected
+36/36 checks passed
+smoke rc=0
+NAME                               IMAGE                COMMAND                  SERVICE       CREATED          STATUS                    PORTS
+p2p-ai-integration-gateway-1       p2p-ai/gateway:dev   "gateway"                gateway       11 seconds ago   Up 10 seconds (healthy)   127.0.0.1:8080->8080/tcp, 8090/tcp
+p2p-ai-integration-mock-ollama-1   p2p-ai/node:dev      "python mock_ollama.…"   mock-ollama   11 seconds ago   Up 10 seconds (healthy)   
+p2p-ai-integration-node-1          p2p-ai/node:python   "/bin/sh /app/node-n…"   node          10 seconds ago   Up 6 seconds              
+gateway-1  | 2026/12/19 19:02:27 master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master
+gateway-1  | 2026/12/19 19:02:27 p2p-gateway listening on 0.0.0.0:8080
+gateway-1  | 2026/12/19 19:02:27 node attachment listening on 0.0.0.0:8090 (gateway_id=p2p-gateway gateway_public_key_hex=d67e7a43f8f729bf31e3e622beea90861bf6f245c55b5e6b542c32bd1cc3e261)
+gateway-1  | 2026/12/19 19:02:32 node attach: peer af5853522128fe655c7b50e5eabc4deefa01b5e0 authenticated from [REDACTED:private-ip]
+gateway-1  | 2026/12/19 19:02:32 node attach: peer af5853522128fe655c7b50e5eabc4deefa01b5e0 routed as compose-node-af5853 (cluster edge)
+gateway-1  | 2026/12/19 19:02:33 INFO request request_id=req-4c584acbc19745c6 method=GET route=admin path=/v1/admin/nodes/attached status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=admin-root
+gateway-1  | 2026/12/19 19:02:33 INFO request request_id=req-148e06fd5f2dd29a method=GET route=account path=/v1/status status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=admin-root
+gateway-1  | 2026/12/19 19:02:33 WARN request request_id=req-475f2ecf03ef2c6e method=POST route=inference path=/v1/chat/completions status=401 duration_ms=0 client_ip=[REDACTED:private-ip] error_code=unauthenticated
+gateway-1  | 2026/12/19 19:02:33 WARN request request_id=req-c3f4111895fb3d42 method=GET route=account path=/v1/status status=401 duration_ms=0 client_ip=[REDACTED:private-ip] error_code=unauthenticated
+gateway-1  | 2026/12/19 19:02:33 INFO request request_id=req-2ca1e9f448298589 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=admin-root
+gateway-1  | 2026/12/19 19:02:33 INFO request request_id=req-64513afdcfe18fdc method=POST route=inference path=/v1/chat/completions status=200 duration_ms=17 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-7e63ad9596222c79 model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1
+gateway-1  | 2026/12/19 19:02:33 INFO request request_id=req-596cf85aa71ea1a8 method=GET route=other path=/v1/peers/capabilities status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4
+gateway-1  | 2026/12/19 19:02:33 INFO request request_id=req-e6eb981e2dd5041f method=POST route=inference path=/v1/chat/completions status=200 duration_ms=16 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-f078b1bfd55c8b88 model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1
+gateway-1  | 2026/12/19 19:02:33 ERROR request request_id=req-3f251de694658879 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 error_code=no_capacity model=mock-model:1b
+gateway-1  | 2026/12/19 19:02:33 WARN request request_id=req-f33c36a5384323a5 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 error_code=invalid_request
+gateway-1  | 2026/12/19 19:02:33 INFO request request_id=req-2a99dae8cd0dc1c0 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=21 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-bc3eb84530087ed2 model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1
+gateway-1  | 2026/12/19 19:02:33 INFO request request_id=req-44b58de6fd9d2909 method=GET route=jobs path=/v1/jobs/job-bc3eb84530087ed2 status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=admin-root
+gateway-1  | 2026/12/19 19:02:33 INFO request request_id=req-a26c2afbfbf2e133 method=GET route=jobs path=/v1/jobs/job-bc3eb84530087ed2 status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4
+gateway-1  | 2026/12/19 19:02:33 ERROR request request_id=req-54963496c75d0de3 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 error_code=no_capacity model=no-such-model-mock-model:1b
+gateway-1  | 2026/12/19 19:02:33 INFO request request_id=req-bba974a874daa2f9 method=GET route=models path=/v1/models status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4
+gateway-1  | 2026/12/19 19:02:33 INFO request request_id=req-0e1607edc5e875ba method=GET route=models path=/api/ps status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4
+gateway-1  | 2026/12/19 19:02:34 INFO request request_id=req-fded0e395dbd3857 method=POST route=models path=/api/show status=200 duration_ms=24 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4
+gateway-1  | 2026/12/19 19:02:34 INFO request request_id=req-648cd2716d8d8a1e method=POST route=inference path=/v1/completions status=200 duration_ms=31 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-b942078c2cdcea76 model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1
+gateway-1  | 2026/12/19 19:02:34 ERROR request request_id=req-114419e4b8b952cd method=POST route=inference path=/v1/embeddings status=502 duration_ms=20 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 error_code=upstream_error model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1
+gateway-1  | 2026/12/19 19:02:34 WARN request request_id=req-4a81d440955d9cf5 method=POST route=admin path=/api/pull status=403 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 error_code=forbidden
+gateway-1  | 2026/12/19 19:02:34 INFO request request_id=req-97b687b6d3f297aa method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=[REDACTED:private-ip] key_id=admin-root
+gateway-1  | 2026/12/19 19:02:34 INFO request request_id=req-ca11c54e5a062fcc method=GET route=models path=/v1/models status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=k3b9729c393
+gateway-1  | 2026/12/19 19:02:34 WARN request request_id=req-0cda469afd26f2d5 method=POST route=inference path=/v1/chat/completions status=404 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=k3b9729c393 error_code=model_not_found model=mock-model:1b
+gateway-1  | 2026/12/19 19:02:34 INFO request request_id=req-d1c37dc905548218 method=DELETE route=admin path=/v1/admin/keys/k3b9729c393 status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=admin-root
+gateway-1  | 2026/12/19 19:02:34 INFO request request_id=req-aa2bd8869a42ac2c method=POST route=inference path=/v1/chat/completions status=200 duration_ms=35 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-c804b6f919e6bca2 model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1 ttft_ms=34
+gateway-1  | 2026/12/19 19:02:34 INFO request request_id=req-4b6c80d453a4317d method=POST route=inference path=/v1/completions status=200 duration_ms=30 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-430fcb7b073b943e model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1 ttft_ms=28
+gateway-1  | 2026/12/19 19:02:34 INFO request request_id=req-d4839be6fc04ad14 method=POST route=inference path=/api/chat status=200 duration_ms=18 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-169107a43b476049 model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1 ttft_ms=15
+gateway-1  | 2026/12/19 19:02:34 INFO request request_id=req-5894b186653a6bb5 method=POST route=inference path=/api/generate status=200 duration_ms=28 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-ca6996c2535709db model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1
+gateway-1  | 2026/12/19 19:02:35 INFO request request_id=req-66a0e832988d2a92 method=POST route=inference path=/api/generate status=200 duration_ms=23 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-31bf361c15b8292e model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1 ttft_ms=21
+gateway-1  | 2026/12/19 19:02:35 INFO request request_id=req-f5a97c1141347145 method=GET route=account path=/v1/status status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=admin-root
+gateway-1  | 2026/12/19 19:02:35 INFO request request_id=req-fce0dd8954e33e04 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=211 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-0c44138ddbc0c1d9 model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1 ttft_ms=211
+gateway-1  | 2026/12/19 19:02:36 INFO request request_id=req-fdfdd59a6f72528a method=POST route=inference path=/v1/chat/completions status=200 duration_ms=221 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-dd5c6e7ec32a172c model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1 ttft_ms=219
+gateway-1  | 2026/12/19 19:02:36 INFO request request_id=req-b3ecf7abcd3a0db7 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=211 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-eb4e15275fa4410f model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1 ttft_ms=211
+gateway-1  | 2026/12/19 19:02:36 INFO request request_id=req-fd475b8d4c7115ad method=POST route=inference path=/v1/chat/completions status=200 duration_ms=210 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-1bf6a19529b26210 model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1 ttft_ms=209
+gateway-1  | 2026/12/19 19:02:36 INFO request request_id=req-cd7d931a8bb3a89d method=POST route=inference path=/v1/chat/completions status=200 duration_ms=211 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-02f012a27fc5a6f3 model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1 ttft_ms=211
+gateway-1  | 2026/12/19 19:02:37 INFO request request_id=req-c0d141ae1cfb1679 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=210 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-22ba6e8175720b11 model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1 ttft_ms=209
+gateway-1  | 2026/12/19 19:02:37 INFO request request_id=req-f152a20a129de318 method=GET route=account path=/v1/status status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=admin-root
+gateway-1  | 2026/12/19 19:02:37 INFO request request_id=req-8e5ceaee687268e9 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=11 client_ip=[REDACTED:private-ip] key_id=k7e1e3f94e4 job_id=job-68efd12a85716722 model=mock-model:1b node=compose-node-af5853 tier=edge node_attempts=1
+gateway-1  | 2026/12/19 19:02:37 INFO request request_id=req-5f911c30bc05742e method=DELETE route=admin path=/v1/admin/keys/k7e1e3f94e4 status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=admin-root
+gateway-1  | 2026/12/19 19:02:37 WARN request request_id=req-d6e728519d3cc6b7 method=GET route=account path=/v1/usage status=401 duration_ms=0 client_ip=[REDACTED:private-ip] error_code=unauthenticated
+node-1     | node-native-entrypoint: starting python node compose-node
+node-1     | 2026-12-19 19:02:32,522 INFO registered as af5853522128fe655c7b50e5eabc4deefa01b5e0
+node-1     | 2026-12-19 19:02:33,904 INFO job abc5233425aa3d92 accepted (gateway request req-64513afdcfe18fdc)
+node-1     | 2026-12-19 19:02:33,915 INFO job abc5233425aa3d92 ended: completed
+node-1     | 2026-12-19 19:02:33,926 INFO job ba7faed6bdb38a34 accepted (gateway request req-e6eb981e2dd5041f)
+node-1     | 2026-12-19 19:02:33,935 INFO job ba7faed6bdb38a34 ended: completed
+node-1     | 2026-12-19 19:02:33,954 INFO job c292c817f4030fcb accepted (gateway request req-2a99dae8cd0dc1c0)
+node-1     | 2026-12-19 19:02:33,963 INFO job c292c817f4030fcb ended: completed
+node-1     | 2026-12-19 19:02:34,018 INFO job dbd89f5e3d7d7139 accepted (gateway request req-648cd2716d8d8a1e)
+node-1     | 2026-12-19 19:02:34,037 INFO job dbd89f5e3d7d7139 ended: completed
+node-1     | 2026-12-19 19:02:34,090 INFO job f2457f31599d6bfe accepted (gateway request req-aa2bd8869a42ac2c)
+node-1     | 2026-12-19 19:02:34,110 INFO job f2457f31599d6bfe ended: completed
+node-1     | 2026-12-19 19:02:34,338 INFO job 662ba68577995462 accepted (gateway request req-4b6c80d453a4317d)
+node-1     | 2026-12-19 19:02:34,356 INFO job 662ba68577995462 ended: completed
+node-1     | 2026-12-19 19:02:34,584 INFO job ff05aadfb0c04939 accepted (gateway request req-d4839be6fc04ad14)
+node-1     | 2026-12-19 19:02:34,594 INFO job ff05aadfb0c04939 ended: completed
+node-1     | 2026-12-19 19:02:34,842 INFO job f1595f6d703afaf3 accepted (gateway request req-5894b186653a6bb5)
+node-1     | 2026-12-19 19:02:34,855 INFO job f1595f6d703afaf3 ended: completed
+node-1     | 2026-12-19 19:02:35,086 INFO job 0905040c5e0f803e accepted (gateway request req-66a0e832988d2a92)
+node-1     | 2026-12-19 19:02:35,099 INFO job 0905040c5e0f803e ended: completed
+node-1     | 2026-12-19 19:02:35,582 INFO job ef8524b3c01c831b accepted (gateway request req-fce0dd8954e33e04)
+node-1     | 2026-12-19 19:02:35,838 INFO job 53aa2dbef3098d97 accepted (gateway request req-fdfdd59a6f72528a)
+node-1     | 2026-12-19 19:02:35,841 INFO job ef8524b3c01c831b ended: error cancelled
+node-1     | 2026-12-19 19:02:36,083 INFO job 979a86d58eca7388 accepted (gateway request req-b3ecf7abcd3a0db7)
+node-1     | 2026-12-19 19:02:36,100 INFO job 53aa2dbef3098d97 ended: error cancelled
+node-1     | 2026-12-19 19:02:36,332 INFO job 47fcc8c02b7b9c53 accepted (gateway request req-fd475b8d4c7115ad)
+node-1     | 2026-12-19 19:02:36,338 INFO job 979a86d58eca7388 ended: error cancelled
+node-1     | 2026-12-19 19:02:36,583 INFO job d0e9d112ea49f9c4 accepted (gateway request req-cd7d931a8bb3a89d)
+node-1     | 2026-12-19 19:02:36,587 INFO job 47fcc8c02b7b9c53 ended: error cancelled
+node-1     | 2026-12-19 19:02:36,832 INFO job 0a9005bc1fff7653 accepted (gateway request req-c0d141ae1cfb1679)
+node-1     | 2026-12-19 19:02:36,838 INFO job d0e9d112ea49f9c4 ended: error cancelled
+node-1     | 2026-12-19 19:02:37,085 INFO job 212cb39ca813364f accepted (gateway request req-8e5ceaee687268e9)
+node-1     | 2026-12-19 19:02:37,087 INFO job 0a9005bc1fff7653 ended: error cancelled
+node-1     | 2026-12-19 19:02:37,091 INFO job 212cb39ca813364f ended: completed
+ Container p2p-ai-integration-node-1 Stopping 
+ Container p2p-ai-integration-node-1 Stopped 
+ Container p2p-ai-integration-node-1 Removing 
+ Container p2p-ai-integration-node-1 Removed 
+ Container p2p-ai-integration-gateway-1 Stopping 
+ Container p2p-ai-integration-mock-ollama-1 Stopping 
+ Container p2p-ai-integration-gateway-1 Stopped 
+ Container p2p-ai-integration-gateway-1 Removing 
+ Container p2p-ai-integration-gateway-1 Removed 
+ Container p2p-ai-integration-mock-ollama-1 Stopped 
+ Container p2p-ai-integration-mock-ollama-1 Removing 
+ Container p2p-ai-integration-mock-ollama-1 Removed 
+ Volume p2p-ai-integration_web_sock Removing 
+ Volume p2p-ai-integration_gateway_pub Removing 
+ Volume p2p-ai-integration_gateway_data Removing 
+ Volume p2p-ai-integration_sandbox_sock Removing 
+ Volume p2p-ai-integration_node_data Removing 
+ Network p2p-ai-integration_p2p Removing 
+ Volume p2p-ai-integration_gateway_data Removed 
+ Volume p2p-ai-integration_gateway_pub Removed 
+ Volume p2p-ai-integration_web_sock Removed 
+ Volume p2p-ai-integration_node_data Removed 
+ Volume p2p-ai-integration_sandbox_sock Removed 
+ Network p2p-ai-integration_p2p Removed 
+=== STACK DONE

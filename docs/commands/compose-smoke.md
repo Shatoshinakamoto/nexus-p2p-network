@@ -15,7 +15,7 @@ smoke and the P2P-only path.
 
 ## Synopsis
 ```
-COMPOSE_FILE=docker-compose.yml:docker-compose.direct.yml python3 -I scripts/compose-smoke.py [--gateway URL] [--web URL] [--model NAME] [--compose-file FILE] [--compose-env-file FILE] [--expect-unavailable] [--timeout SECONDS]
+COMPOSE_FILE=docker-compose.yml:docker-compose.direct.yml COMPOSE_PROFILES=direct-ollama python3 -I scripts/compose-smoke.py [--gateway URL] [--web URL] [--model NAME] [--compose-file FILE] [--compose-env-file FILE] [--expect-unavailable] [--timeout SECONDS]
 ```
 Run it from the repository root, against a legacy compatibility stack already started with the explicit overlay, with the model pulled.
 
@@ -24,7 +24,7 @@ Run it from the repository root, against a legacy compatibility stack already st
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.direct.yml --profile direct-ollama up --build --wait
 docker compose -f docker-compose.yml -f docker-compose.direct.yml --profile direct-ollama --profile init run --rm ollama-model-init
-COMPOSE_FILE=docker-compose.yml:docker-compose.direct.yml python3 -I scripts/compose-smoke.py --model llama3.2:1b
+COMPOSE_FILE=docker-compose.yml:docker-compose.direct.yml COMPOSE_PROFILES=direct-ollama python3 -I scripts/compose-smoke.py --model llama3.2:1b
 ```
 
 ## Privileges

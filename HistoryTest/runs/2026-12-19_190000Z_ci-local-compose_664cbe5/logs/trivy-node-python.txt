@@ -1,0 +1,30 @@
+2026-12-19T19:02:56Z	INFO	[vulndb] Need to update DB
+2026-12-19T19:02:56Z	INFO	[vulndb] Downloading vulnerability DB...
+2026-12-19T19:02:56Z	INFO	[vulndb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-db:2"
+2026-12-19T19:03:03Z	INFO	[vulndb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-db:2"
+2026-12-19T19:03:03Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-19T19:03:04Z	WARN	Third-party SBOM may lead to inaccurate vulnerability detection
+2026-12-19T19:03:04Z	WARN	Recommend using Trivy to generate SBOMs
+2026-12-19T19:03:05Z	INFO	Detected OS	family="debian" version="13.8"
+2026-12-19T19:03:05Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=87
+2026-12-19T19:03:05Z	INFO	Number of language-specific files	num=1
+2026-12-19T19:03:05Z	INFO	[python-pkg] Detecting vulnerabilities...
+2026-12-19T19:03:05Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.76/guide/scanner/vulnerability#severity-selection for details.
+
+Report Summary
+
+┌───────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┐
+│                                    Target                                     │    Type    │ Vulnerabilities │
+├───────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ p2p-ai/node:python (debian 13.8)                                              │   debian   │        0        │
+├───────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/cffi-2.1.1.dist-info/METADATA          │ python-pkg │        0        │
+├───────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/cryptography-50.0.2.dist-info/METADATA │ python-pkg │        0        │
+├───────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/pycparser-3.12.dist-info/METADATA      │ python-pkg │        0        │
+└───────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+

@@ -16,6 +16,7 @@ import argparse
 import contextlib
 import io
 import importlib.util
+import hashlib
 import json
 import os
 import stat
@@ -887,6 +888,43 @@ class NoPullSeedTests(unittest.TestCase):
             (Path(tmp) / "elsewhere").write_bytes(b"x")
             with self.assertRaisesRegex(ValueError, "not a regular file"):
                 P2P.model_manifest_files(root, "granite4:3b")
+
+    @unittest.skipUnless(POSIX, "symbolic links need privileges on Windows")
+    def test_ollama_040_linux_manifest_link_into_blobs_is_followed(self):
+        # Cloud replay 2026-12-19: Ollama 0.40.13 on Linux stores manifests-v2/<...>/<tag> as a link to the
+        # manifest's own sha256-named blob; the copy reads that blob, after checking its hash.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            digests = ["sha256:" + "a" * 64, "sha256:" + "b" * 64]
+            raw = json.dumps({"config": {"digest": digests[0]}, "layers": [{"digest": digests[1]}]}).encode()
+            (root / "blobs").mkdir()
+            for d in digests:
+                (root / "blobs" / ("sha256-" + d[7:])).write_bytes(b"x")
+            name = "sha256-" + hashlib.sha256(raw).hexdigest()
+            (root / "blobs" / name).write_bytes(raw)
+            link = root / "manifests-v2" / "ollama.com" / "library" / "llama3.2" / "1b"
+            link.parent.mkdir(parents=True)
+            link.symlink_to(Path("../../../../blobs") / name)
+            self.assertEqual(P2P.model_manifest_files(root, "llama3.2:1b"),
+                             ("registry.ollama.ai/library/llama3.2", "1b",
+                              ["sha256-" + "a" * 64, "sha256-" + "b" * 64], "blobs/" + name))
+            # SECURITY: a blob whose bytes do not match its name is refused (NIST SI-7).
+            (root / "blobs" / name).write_bytes(raw + b" ")
+            with self.assertRaisesRegex(ValueError, "does not match its blob name"):
+                P2P.model_manifest_files(root, "llama3.2:1b")
+
+    @unittest.skipUnless(POSIX, "symbolic links need privileges on Windows")
+    def test_manifest_link_outside_blobs_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "m"
+            (root / "blobs").mkdir(parents=True)
+            outside = Path(tmp) / ("sha256-" + "c" * 64)
+            outside.write_text("{}", encoding="utf-8")
+            link = root / "manifests-v2" / "ollama.com" / "library" / "x" / "1b"
+            link.parent.mkdir(parents=True)
+            link.symlink_to(outside)
+            with self.assertRaisesRegex(ValueError, "not a regular file"):
+                P2P.model_manifest_files(root, "x:1b")
 
     def test_seed_runs_a_locked_down_copy_container_with_argv_only(self):
         calls = []

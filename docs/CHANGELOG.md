@@ -14,6 +14,16 @@ component-stack trivy scan. Each cause was reproduced and fixed locally before t
   `TestPullMovingLongerThanIdle` idle window 150 ms -> 500 ms (scheduler jitter). Both still test the same behaviour.
 - `P2P-AI-Nodes/Go/internal/egress/proxy_test.go`: gofmt.
 
+- `.github/workflows/ci-cd.yml` compose-smoke job: the legacy direct-mode smoke step now sets
+  `COMPOSE_PROFILES=direct-ollama` next to `COMPOSE_FILE`. The smoke's own `docker compose up web` and
+  `restart gateway` calls ran without the profile, so compose refused the project ("gateway depends on undefined
+  service ollama") and 4 of 23 checks failed. This was hidden behind the port bug above and only showed in the local
+  replay. `docs/commands/compose-smoke.md` examples updated.
+- `scripts/p2p.py docker-p2p --no-pull`: Ollama 0.40+ on Linux stores `manifests-v2/.../<tag>` as a link into
+  `blobs/`, which the copy refused as a symbolic link, so `--no-pull` failed with any recent Linux Ollama. Such a link
+  is now followed only into `blobs/sha256-<hex>`, with the manifest's bytes checked against that name. Two new tests
+  in `scripts/test_p2p_runner.py` (link followed; link outside `blobs/` still refused).
+
 ### Changed
 - Go toolchain `go1.27.5` in the Nodes, Gateways and Clients modules; `golang.org/x/net` v0.64.0.
 - Every Dockerfile base-image digest re-pinned to the current upstream image (golang 1.27.5, alpine, debian,
