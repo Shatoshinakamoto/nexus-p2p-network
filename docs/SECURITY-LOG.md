@@ -1,3 +1,21 @@
+## 2026-12-19 — Dual-ledger receipts: verify both Ed25519 signatures, refuse replays, hide list
+- **Type:** patch
+- **CVE / CWE / advisory:** none (in-house). CWE-347 (improper verification of cryptographic signature), CWE-294
+  (replay), CWE-200 (receipts of all parties readable by any key).
+- **Severity:** not scored. Impact: any API key could forge provider/consumer usage and earnings receipts and read
+  every stored receipt; no money moved because settlement is not wired yet. KEV: no.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/dual_ledger.go` (`POST /v1/p2p/receipts`,
+  `GET /v1/p2p/ledger/dual`), added 2026-12-18.
+- **What changed:** `verifyDualReceipt` checks receipt id, mode, chain, exchange, tx-hash shape, two distinct 32-byte
+  Ed25519 keys and BOTH signatures over `receiptCanonical` (prefix `NEXUS-DUAL-RECEIPT-v1\0`, fields one per line);
+  a receipt id is stored once (409 on replay); the receipt list is shown to admin keys only.
+- **Why it is secure now:** signatures are verified with Go's standard `crypto/ed25519` (NIST SC-13, IA-7); domain
+  separation stops cross-protocol signature reuse; least privilege on the listing (NIST AC-6). Remaining: Desktop
+  core `record_receipt` still checks non-empty only (NSR-35); replay memory holds the last 2000 ids, in memory.
+- **Verification:** `go test -race ./internal/gateway/ -run 'Dual|VerifyDual'` (new `dual_ledger_verify_test.go`:
+  tampered amount, fake/swapped signatures, same key both sides, bad id/mode/chain/hash refused; route 200/409/400;
+  non-admin list hides receipts). Full `go test -race ./...`, `go vet`, `gofmt -l` in the commit message.
+
 ## 2026-12-16 — Direct-gateway DNS bound for dead-Ollama failover (PRC-F-05)
 - **Type:** hardening (availability/failover latency; bounds a lookup so a dead backend cannot stall the node).
 - **CVE / CWE / advisory:** none fixed. CWE-400 (unbounded resource use in a wait path: a single lookup of a dead

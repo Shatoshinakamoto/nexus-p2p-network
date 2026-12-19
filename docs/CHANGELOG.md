@@ -1,3 +1,9 @@
+## 2026-12-19 - Verified dual-ledger receipts + network selection / 9Router plan (NSR)
+### Security
+- **`/v1/p2p/receipts` now verifies both Ed25519 signatures** over a versioned canonical string (`NEXUS-DUAL-RECEIPT-v1`), checks shape (receipt id, mode, chain, exchange, tx hash, 32-byte keys, distinct parties) and refuses replays with 409. Before, any API key could store a receipt whose signatures were only non-empty text. `GET /v1/p2p/ledger/dual` lists receipts to admin keys only; other keys get counts and the chain/exchange registry (`dual_ledger.go`, `dual_ledger_verify_test.go`).
+### Added
+- **Plan** `docs/features/network-selection-and-9router-plan.md` (NSR ids): one selection model for every client (tier, engine, route, trust, pool, peer, orchestration, budget), 9Router fork support (NSR-1 built in 9router-nexus), NEXUS Engine 9router tab kept separate, free/paid with Agent Passport allowance across all 13 chains, pooled small-device tiers, NEXUS Engine "which model" fixes, plus an audit of the `P2P-NEXT-PAY` code.
+
 ## 2026-12-18 - RustyFiles MCP, Loop Engineering, 12-Chain/12-Exchange Crypto Ecosystem & Polyglot Fallbacks (`P2P-NEXT-*`)
 ### Added
 - **Multi-Chain & 12-Exchange Dual-Ledger Economic Ecosystem (`crypto_ledger.rs`, `dual_ledger.go`)**: Preserved the internal credit ledger ("credits, no money") and added opt-in support for 13 public crypto chains, 12 public crypto exchanges, free services without a wallet, auto-pay toggle, explicit purchase agreement, post-session batch charging, automatic bidirectional payment-type pairing (`POST /v1/p2p/payment/match`), configurable provider `ProviderRateCard` strategies (`Free`, `PerTokenLinear`, `PerTokenBlock`, `PerToolCall`, `PerSandboxSecond`, `FlatPerRun`, `HybridTokenAndTool`), `ConsumerRateFilter` range filtering, and exact-sum `distribute_payment`.

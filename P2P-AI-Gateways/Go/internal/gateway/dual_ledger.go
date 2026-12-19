@@ -1,8 +1,12 @@
 package gateway
 
 import (
+	"crypto/ed25519"
+	"encoding/hex"
 	"encoding/json"
 	"net/http"
+	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -149,6 +153,73 @@ type DualLedgerReceipt struct {
 type dualLedgerState struct {
 	mu       sync.RWMutex
 	receipts []DualLedgerReceipt
+	seen     map[string]bool // receipt ids held, so a replayed receipt is refused
+}
+
+// receiptCanonicalPrefix domain-separates dual-receipt signatures from every other Ed25519
+// signature the same keys make (fit cards, grants), so one can never be replayed as another.
+const receiptCanonicalPrefix = "NEXUS-DUAL-RECEIPT-v1\x00"
+
+var (
+	receiptIDRe = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,128}$`)
+	txHashRe    = regexp.MustCompile(`^[A-Za-z0-9]{16,128}$`)
+)
+
+// receiptCanonical is the exact byte string both parties sign: the prefix, then every field
+// except the two signatures, one per line, in this fixed order. Clients in other languages
+// (P2P-AI-Desktop core, 9Router) build the same string; the format is versioned by the prefix.
+func receiptCanonical(r DualLedgerReceipt) []byte {
+	parts := []string{
+		r.ReceiptID, string(r.Mode), strings.ToLower(r.ProviderPubkeyHex), strings.ToLower(r.ConsumerPubkeyHex),
+		strconv.FormatUint(r.PromptTokens, 10), strconv.FormatUint(r.CompletionTokens, 10),
+		strconv.FormatInt(r.CreditsDelta, 10), strconv.FormatUint(r.CryptoMicroUSD, 10),
+		r.Chain, r.Exchange, r.TxHash,
+	}
+	return []byte(receiptCanonicalPrefix + strings.Join(parts, "\n"))
+}
+
+// verifyDualReceipt checks the receipt's shape and BOTH Ed25519 signatures. It returns a fixed
+// refusal text ("" = valid) that never echoes client input (CWE-209).
+//
+// SECURITY: before 2026-12-19 the route stored any receipt whose signature fields were merely
+// non-empty, so any API key could forge usage/earnings records (CWE-347). Now each party's
+// signature must verify against its own public key over receiptCanonical (NIST SC-13, IA-7).
+func verifyDualReceipt(r DualLedgerReceipt) string {
+	if !receiptIDRe.MatchString(r.ReceiptID) {
+		return "receipt_id must be 1-128 letters, digits, '.', '_', ':' or '-'"
+	}
+	switch r.Mode {
+	case DualLedgerCredits, DualLedgerCrypto, DualLedgerHybrid:
+	default:
+		return "mode must be internal_credits, crypto_settlement or hybrid"
+	}
+	if r.Chain != "" && !isSupportedChain(r.Chain) {
+		return "unsupported chain"
+	}
+	if r.Exchange != "" && !isSupportedExchange(r.Exchange) {
+		return "unsupported exchange"
+	}
+	if r.TxHash != "" && !txHashRe.MatchString(strings.TrimPrefix(r.TxHash, "0x")) {
+		return "tx_hash must be 16-128 letters or digits (optional 0x prefix)"
+	}
+	pp, err1 := hex.DecodeString(r.ProviderPubkeyHex)
+	cp, err2 := hex.DecodeString(r.ConsumerPubkeyHex)
+	if err1 != nil || err2 != nil || len(pp) != ed25519.PublicKeySize || len(cp) != ed25519.PublicKeySize {
+		return "provider_pubkey_hex and consumer_pubkey_hex must be 32-byte Ed25519 keys in hex"
+	}
+	if strings.EqualFold(r.ProviderPubkeyHex, r.ConsumerPubkeyHex) {
+		return "provider and consumer keys must differ"
+	}
+	ps, err1 := hex.DecodeString(r.ProviderSigHex)
+	cs, err2 := hex.DecodeString(r.ConsumerSigHex)
+	if err1 != nil || err2 != nil || len(ps) != ed25519.SignatureSize || len(cs) != ed25519.SignatureSize {
+		return "provider_sig_hex and consumer_sig_hex must be 64-byte Ed25519 signatures in hex"
+	}
+	msg := receiptCanonical(r)
+	if !ed25519.Verify(ed25519.PublicKey(pp), msg, ps) || !ed25519.Verify(ed25519.PublicKey(cp), msg, cs) {
+		return "receipt signatures do not verify"
+	}
+	return ""
 }
 
 var globalDualLedger = &dualLedgerState{}
@@ -253,7 +324,8 @@ func matchPaymentPreferences(consumer, provider PaymentPreferences) PaymentMatch
 func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip string) (bool, *apiErr) {
 	switch r.URL.Path {
 	case "/v1/p2p/ledger/dual":
-		if _, e := g.auth(ip, r, false); e != nil {
+		k, e := g.auth(ip, r, false)
+		if e != nil {
 			return true, e
 		}
 		if r.Method != http.MethodGet {
@@ -261,12 +333,17 @@ func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip str
 		}
 		globalDualLedger.mu.RLock()
 		defer globalDualLedger.mu.RUnlock()
-		return true, ok(w, map[string]any{
+		out := map[string]any{
 			"supported_chains":    supportedCryptoChains,
 			"supported_exchanges": publicCryptoExchanges,
 			"receipt_count":       len(globalDualLedger.receipts),
-			"receipts":            globalDualLedger.receipts,
-		})
+		}
+		// SECURITY: receipts name both parties' keys, token counts and amounts; only an admin key
+		// sees the list. Others get counts and the chain/exchange registry (CWE-200, NIST AC-6).
+		if k != nil && k.Role == "admin" {
+			out["receipts"] = globalDualLedger.receipts
+		}
+		return true, ok(w, out)
 
 	case "/v1/p2p/payment/match":
 		if _, e := g.auth(ip, r, false); e != nil {
@@ -314,19 +391,23 @@ func (g *Gateway) dualLedgerRoute(w http.ResponseWriter, r *http.Request, ip str
 		if err := json.Unmarshal(raw, &rec); err != nil {
 			return true, newErr(400, "invalid receipt json", "bad_request")
 		}
-		if strings.TrimSpace(rec.ReceiptID) == "" || strings.TrimSpace(rec.ProviderSigHex) == "" || strings.TrimSpace(rec.ConsumerSigHex) == "" {
-			return true, newErr(400, "receipt_id, provider_sig_hex, and consumer_sig_hex are required", "bad_request")
-		}
-		if rec.Chain != "" && !isSupportedChain(rec.Chain) {
-			return true, newErr(400, "unsupported chain", "bad_request")
-		}
-		if rec.Exchange != "" && !isSupportedExchange(rec.Exchange) {
-			return true, newErr(400, "unsupported exchange", "bad_request")
+		if msg := verifyDualReceipt(rec); msg != "" {
+			return true, newErr(400, msg, "bad_request")
 		}
 		globalDualLedger.mu.Lock()
+		if globalDualLedger.seen == nil {
+			globalDualLedger.seen = map[string]bool{}
+		}
+		// SECURITY: a receipt id is recorded once; a replay would double-count usage (CWE-294).
+		if globalDualLedger.seen[rec.ReceiptID] {
+			globalDualLedger.mu.Unlock()
+			return true, newErr(409, "receipt already recorded", "conflict")
+		}
 		if len(globalDualLedger.receipts) >= 2000 {
+			delete(globalDualLedger.seen, globalDualLedger.receipts[0].ReceiptID)
 			globalDualLedger.receipts = globalDualLedger.receipts[1:]
 		}
+		globalDualLedger.seen[rec.ReceiptID] = true
 		globalDualLedger.receipts = append(globalDualLedger.receipts, rec)
 		count := len(globalDualLedger.receipts)
 		globalDualLedger.mu.Unlock()
