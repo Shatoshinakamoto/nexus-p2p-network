@@ -178,6 +178,8 @@ type Gateway struct {
 	conns *connectorService
 	// plans signs execution plans (GATEWAY_PLAN_KEY_FILE, plan_sign.go); nil when it is off.
 	plans *planSigner
+	// payQuotes signs x402 price quotes (GATEWAY_PAY_QUOTES, pay_quotes.go, NSR-31); nil when it is off.
+	payQuotes *payQuoter
 	// heads supervises the head driver child process and its approved plans (head_driver.go); nil when off.
 	heads *headDriver
 	// pipelines are the split models (GATEWAY_SHARDED_PIPELINES_FILE, sharded_pipelines.go); nil when off.
@@ -511,6 +513,25 @@ func New(cfg Config) *Gateway {
 				g.heads = newHeadDriver(cfg.HeadDriver, ps, g.log)
 			}
 			log.Printf("plan signing on (gateway_id=%s plan_public_key_hex=%s)", cfg.GatewayID, ps.publicHex())
+		}
+	}
+	if cfg.PayQuotes {
+		// SECURITY: its own key (NIST SP 800-57); the plan and node public keys in use are compared by value.
+		var others []ed25519.PublicKey
+		if g.plans != nil {
+			others = append(others, g.plans.pub)
+		}
+		if g.attach != nil {
+			others = append(others, g.attach.ident.Pub)
+		}
+		pq, err := newPayQuoter(cfg, others...)
+		if err != nil {
+			if g.initErr == nil {
+				g.initErr = fmt.Errorf("pay quotes: %w", err)
+			}
+		} else {
+			g.payQuotes = pq
+			log.Printf("pay quotes on (gateway_id=%s quote_public_key_hex=%x)", cfg.GatewayID, []byte(pq.pub))
 		}
 	}
 	if cfg.ShardedPipelinesFile != "" {
@@ -1425,6 +1446,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// Dual-Ledger (Internal Credits + Multi-Chain Crypto Receipts).
 	if handled, e := g.dualLedgerRoute(w, r, ip); handled {
+		return e
+	}
+	// NSR-31 gateway-signed x402 price quotes (pay_quotes.go); 404 pay_quotes_off unless GATEWAY_PAY_QUOTES.
+	if handled, e := g.payQuotesRoute(w, r, ip); handled {
 		return e
 	}
 	if r.URL.Path == "/v1/admin/nexus/receipts" {

@@ -1,3 +1,12 @@
+## 2026-12-19 — Signed, key-bound, one-time price quotes for paid jobs (NSR-31)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (new opt-in feature); controls for CWE-347, CWE-294, CWE-20, CWE-190, CWE-770, CWE-209
+- **Severity:** n/a (no vulnerability fixed); off by default
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/pay_quotes.go`, `config.go`, `admin_ui.go`, `server.go`
+- **What changed:** paid jobs can be priced by a gateway quote signed with its own Ed25519 key (separate from node, plan and federation keys by path and value), bound to the asking key and a job hash, valid 30-600 s, usable once; only USD-pegged assets are priced; strict input and overflow checks; open quotes capped at 10,000.
+- **Why it is secure now:** a client can check that a price and pay-to address came from the gateway it pinned and were not changed (NIST SC-13, CWE-347); old or other people's quotes can't be replayed (CWE-294); key separation per NIST SP 800-57.
+- **Verification:** `go test -race ./...` in `P2P-AI-Gateways/Go` and `pay_quotes_test.go`; HistoryTest run linked in `docs/CHANGELOG.md`.
+
 ## 2026-12-19 — Dual-ledger receipts: verify both Ed25519 signatures, refuse replays, hide list
 - **Type:** patch
 - **CVE / CWE / advisory:** none (in-house). CWE-347 (improper verification of cryptographic signature), CWE-294

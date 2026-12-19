@@ -154,6 +154,8 @@ agreement" and "human-set spending caps" of the PAY plan).
   `max=<micro_usd>;day=<micro_usd>;chains=<id,...>`. Free capacity never asks for payment.
 - NSR-31 **Quote (x402)**: a paid-only request gets HTTP 402 with a gateway-**signed** quote: price in
   micro-USD, accepted chains + asset per chain, pay-to address per chain, expiry, quote id, job binding.
+  **Built 2026-12-19** (opt-in, `pay_quotes.go`, [pay-quotes.md](pay-quotes.md)): quote route + key route,
+  all 13 chains mapped to CAIP-2, USD-pegged assets only, one-time use; the 402 answer on the chat path comes with NSR-33.
 - NSR-32 **Network wallet in 9Router** (fork only, its own UI page in 9Router's style): the person creates or
   imports a **spending wallet** that holds only what they fund it with, and signs an **Agent Passport**
   (owner key, max spend, expiry, allowed chains). Within the passport 9Router pays a verified quote on the

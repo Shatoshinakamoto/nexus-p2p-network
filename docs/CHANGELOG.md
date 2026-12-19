@@ -1,3 +1,8 @@
+## 2026-12-19 - Gateway-signed x402 price quotes for paid network use (NSR-31)
+### Added
+- **`POST /v1/p2p/pay/quotes`, `GET /v1/p2p/pay/quote-key`** (`pay_quotes.go`, off unless `GATEWAY_PAY_QUOTES=on`): price one paid job and answer an x402 v2 `PaymentRequired` object with one `accepts` entry per configured chain (all 13 supported chains mapped to CAIP-2 ids; EVM, Solana, Sui address checks) and the Ed25519-signed quote (`NEXUS-PAY-QUOTE-v1`) in extension `nexus-quote`. Free (price 0) answers `{free:true}`. Settings `GATEWAY_PAY_QUOTES`, `GATEWAY_PAY_QUOTE_KEY_FILE`, `GATEWAY_PAY_QUOTES_FILE`, `GATEWAY_PAY_QUOTE_TTL`. Hooks for NSR-33: `writePaymentRequired` (HTTP 402 + `PAYMENT-REQUIRED` header) and one-time `takeQuote`.
+- Shared test vector `P2P-AI-Gateways/Go/internal/gateway/testdata/pay-quote-vector.json` for 9Router / Desktop clients; feature page `docs/features/pay-quotes.md`.
+
 ## 2026-12-19 - Verified dual-ledger receipts + network selection / 9Router plan (NSR)
 ### Security
 - **`/v1/p2p/receipts` now verifies both Ed25519 signatures** over a versioned canonical string (`NEXUS-DUAL-RECEIPT-v1`), checks shape (receipt id, mode, chain, exchange, tx hash, 32-byte keys, distinct parties) and refuses replays with 409. Before, any API key could store a receipt whose signatures were only non-empty text. `GET /v1/p2p/ledger/dual` lists receipts to admin keys only; other keys get counts and the chain/exchange registry (`dual_ledger.go`, `dual_ledger_verify_test.go`).

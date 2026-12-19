@@ -639,6 +639,14 @@ type Config struct {
 	MediaLikeness     string
 	MediaPerDay       int
 	MediaIntimateRule bool
+	// PayQuotes (GATEWAY_PAY_QUOTES, default false; pay_quotes.go, NSR-31) offers gateway-signed x402 v2 price
+	// quotes for paid jobs. PayQuoteKeyFile (GATEWAY_PAY_QUOTE_KEY_FILE) is the quote Ed25519 seed file (0600,
+	// its own key). PayQuotesFile (GATEWAY_PAY_QUOTES_FILE) is the operator price list (rate card, gateway fee,
+	// accepted chains/assets/pay-to addresses). PayQuoteTTL (GATEWAY_PAY_QUOTE_TTL, default 120, 30-600 s).
+	PayQuotes       bool
+	PayQuoteKeyFile string
+	PayQuotesFile   string
+	PayQuoteTTL     int
 	// ComposeTests (GATEWAY_COMPOSE_TESTS, default false; compose_test_tools.go,
 	// docs/features/compose-broker.md) offers the tool compose_up_test: a workspace compose file,
 	// sanitized here, is signed and sent to an attached node whose compose broker starts the stack
@@ -942,7 +950,7 @@ func DefaultConfig() Config {
 		AgentWriteGuard:         true,
 		AutopilotAssistMaxCalls: 40, AutopilotAutoApproveGuard: true, AutopilotPlanFormat: true, AutopilotRepoMap: true, AutopilotRollback: true, AutopilotBestOfN: 3, AutoImproveFormat: true, ExperienceMaxRecords: 5000, ExperienceAcceptTrust: "none", SelfTrainingScoreTrust: "trusted", SelfTrainingEvalHours: 24, MissionMaxActive: 2, MissionMaxPerKey: 1, MissionMaxCycles: 20, MissionMaxHours: 12, MissionMinCycleS: 900,
 		MissionTokensPerDay: 200000, ScheduleMaxPerKey: 20, ScheduleTokensPerDay: 200000,
-		MediaKinds: []string{"image", "speech"}, MediaGate: "gateway", MediaLikeness: "off", MediaPerDay: 50, MediaIntimateRule: true,
+		MediaKinds: []string{"image", "speech"}, MediaGate: "gateway", MediaLikeness: "off", MediaPerDay: 50, MediaIntimateRule: true, PayQuoteTTL: payQuoteDefaultTTL,
 		UploadMaxFileBytes: 1 << 30, UploadPartBytes: 8 << 20, UploadSessionTTLSec: 86400,
 		UploadOwnerQuotaBytes: 10 << 30, UploadStagingQuotaBytes: 20 << 30, UploadMaxOpenSessions: 8,
 		ExportTTLSec: 604800, ExportMaxFiles: 1000,
@@ -1488,6 +1496,11 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.MediaGate = strings.TrimSpace(g("MEDIA_GATE", "gateway"))
 	c.MediaLikeness = strings.TrimSpace(g("MEDIA_LIKENESS", "off"))
 	c.MediaPerDay = int(num("MEDIA_PER_DAY", float64(c.MediaPerDay)))
+	// NSR-31 paid quotes (pay_quotes.go validPayQuotesConfig checks the values).
+	c.PayQuotes = yes(g("PAY_QUOTES", "false"))
+	c.PayQuoteKeyFile = strings.TrimSpace(g("PAY_QUOTE_KEY_FILE", ""))
+	c.PayQuotesFile = strings.TrimSpace(g("PAY_QUOTES_FILE", ""))
+	c.PayQuoteTTL = int(num("PAY_QUOTE_TTL", float64(c.PayQuoteTTL)))
 	// SECURITY: only an explicit "off" switches the intimate rule off; the child-safety rule has no switch.
 	c.MediaIntimateRule = strings.TrimSpace(strings.ToLower(g("MEDIA_INTIMATE_RULE", "on"))) != "off"
 	// SECURITY: only an explicit yes turns compose tests on; anything else leaves them off (fail closed).
@@ -2116,6 +2129,9 @@ func (c *Config) validateRules() error {
 		return err
 	}
 	if err := validMediaConfig(c); err != nil {
+		return err
+	}
+	if err := validPayQuotesConfig(c); err != nil {
 		return err
 	}
 	if err := validComposeConfig(c); err != nil {
