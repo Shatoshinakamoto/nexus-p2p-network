@@ -1,0 +1,11 @@
+id: 2026-12-19_133800Z_ci-local_09abe4c
+verdict: partial
+verdict_reason: not recorded
+passed: 1211
+failed: 0
+skipped: 8
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 09abe4c9
+machine: cloud
