@@ -2144,3 +2144,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-16_050726Z_capacity-model_3081b0d,2026-12-16T05:07:26Z,capacity-model,3081b0d,,cloud container,pass,58,0,0,"PRC-G-24: D6 eta probe in capacity_model.py (eta, error, budget, table, CLI)"
 2026-12-16_055603Z_node-dns-opt_28ef77b,2026-12-16T05:56:03Z,node-dns-opt,28ef77b,,cloud container,pass,5,0,0,node-dns-opt
 2026-12-19_125018Z_gateway_9a26ced,2026-12-19T12:50:18Z,gateway,9a26ced,,cloud container,pass,10,0,0,Gateway go vet + go test -race ./... with NSR-31 pay quotes
+2026-12-19_133800Z_ci-local_09abe4c,2026-12-19T13:38:00Z,ci-local,09abe4c,,cloud container,partial,1211,0,8,Local replay of CI test-all (Linux) before pushing
+2026-12-19_134200Z_image-scan_e799711,2026-12-19T13:42:00Z,image-scan,e799711,,cloud container,partial,,,,"trivy HIGH/CRITICAL scan of gateway, node and web images after the image fixes"
+2026-12-19_135800Z_ci-local-cpp-web_e799711,2026-12-19T13:58:00Z,ci-local-cpp-web,e799711,,cloud container,pass,,,,"Node C++, Runtime C++ and Web CI steps with offline dependency sources"
+2026-12-19_190000Z_ci-local-compose_664cbe5,2026-12-19T19:00:00Z,ci-local-compose,664cbe5,,cloud container,partial,94,0,,"Local replay of component-stack and root compose-smoke jobs, P2P relay acceptance, Linux script/scan jobs"

@@ -29,6 +29,55 @@
   tampered amount, fake/swapped signatures, same key both sides, bad id/mode/chain/hash refused; route 200/409/400;
   non-admin list hides receipts). Full `go test -race ./...`, `go vet`, `gofmt -l` in the commit message.
 
+## 2026-12-19 — `--no-pull` follows Ollama 0.40 manifest links only into blobs/
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-59, CWE-22, CWE-345 considered)
+- **Severity:** n/a (functional fix; no vulnerability)
+- **Affected:** `scripts/p2p.py` (`model_manifest_files`), `docker-p2p --no-pull`
+- **What changed:** a `manifests-v2/.../<tag>` symbolic link is followed only when it resolves to a regular,
+  `sha256-<hex>`-named file directly inside the models folder's `blobs/`, and the manifest bytes must hash to that
+  name; the copy reads the blob file, never the link. Every other link is still refused.
+- **Why it is secure now:** the link cannot point outside the read-only-mounted folder's `blobs/` (CWE-59/22), and a
+  manifest that was swapped or damaged fails the hash check (NIST SI-7). Blobs keep their existing in-container
+  `sha256sum` check.
+- **Verification:** `python3 -I scripts/test_p2p_runner.py` 86/86 (two new tests); local `docker-p2p --no-build
+  --no-pull` with Ollama 0.40.13 models: 35/35 checks (HistoryTest run of 2026-12-19, compose replay).
+
+## 2026-12-19 — Base images, Go toolchain and APT snapshot refreshed for trivy HIGH findings
+- **Type:** CVE remediation (dependency refresh).
+- **CVE / CWE / advisory:** the component-stack trivy job on `main` reported 13+ HIGH findings with fixed versions
+  available in busybox, OpenSSL, glibc, shadow, the Go standard library and `golang.org/x/net` (per-CVE ids are in
+  the Actions log of that job; they are not copied here unverified). CWE-1104 (unmaintained third-party components).
+- **Severity:** HIGH per trivy (CVSS from the scanner's feed); EPSS/KEV not checked in this change.
+- **Affected:** 45 Dockerfiles under `deploy/`, `P2P-AI-Distributed/CPP/`, `P2P-AI-Web/TypeScript/`; `go.mod`/`go.sum`
+  of P2P-AI-Nodes/Gateways/Clients.
+- **What changed:** digests re-pinned to the current upstream images; Go toolchain 1.27.5 and x/net v0.64.0; APT
+  snapshot 20261218T000000Z; `apk upgrade --no-cache` in the three alpine:3.24 runtime stages and the web runtime stage (alpine 3.25,
+  busybox CVE-2026-124747 fixed in 1.38.0-r12); pip uninstalled after install in `Dockerfile.node` and
+  `Dockerfile.punch-python` (pip's vendored msgpack CVE-2026-114613/GHSA-6v7p-g79w-8964, urllib3
+  CVE-2026-97687/CVE-2026-97689, setuptools CVE-2025-47273, as reported by trivy 0.76.1 on 2026-12-19).
+- **Why it is secure now:** images still build from digest-pinned bases and a dated APT snapshot (reproducible,
+  SLSA/NIST SP 800-161), now at versions that carry the fixes (NIST SI-2 flaw remediation).
+- **Verification:** `python3 -I scripts/check-dockerfile-pins.py` 45 files, 0 violations; `go build ./... && go vet
+  ./...` in the three modules. Cloud replay 2026-12-19 (images built with the session proxy CA injected into a
+  temporary copy of each Dockerfile only): `p2p-ai/gateway:dev`, `p2p-ai/node:dev`, `p2p-ai/web:dev` ->
+  `trivy image --severity HIGH,CRITICAL --ignore-unfixed` 0 findings each. **Not replayable here:**
+  `p2p-ai/node:python` (apt over plain HTTP is refused by the proxy) and `p2p-ai/runtime-tests:dev` (github.com
+  archive downloads refused); those two are verified by the next Actions run. Open: `node:22-bookworm-slim`, `rust:1.93-bookworm`, `ubi9-minimal` digests not refreshed.
+
+## 2026-12-19 — DCO exemptions for owner-era unsigned commits
+- **Type:** accepted risk.
+- **CVE / CWE / advisory:** none. Provenance control (NIST SA-12/SR-4, SSDF PS.3).
+- **Severity:** low (no code change; affects the contributor-certification record of 53 commits).
+- **Affected:** `scripts/check_dco.py`, new `scripts/dco-exemptions.txt`, `scripts/test_check_dco.py`.
+- **What changed:** the DCO gate skips commits listed by exact full SHA with a reason. The 53 listed commits
+  (2026-12-13 to 2026-12-19) were made by the owner's account and by Claude sessions working for the owner before
+  every session signed off. Rewriting published `main` to add sign-offs would break every clone.
+- **Why it is secure now:** exemptions are an allow-list of exact SHAs (no prefixes, reason required, missing file =
+  no exemptions), so the list cannot be widened by accident and every new commit is still checked.
+- **Verification:** `python3 -I scripts/check_dco.py --since 2026-12-13` -> 56 checked, 0 unsigned;
+  `python3 -I scripts/test_check_dco.py` -> 9/9 OK.
+
 ## 2026-12-16 — Direct-gateway DNS bound for dead-Ollama failover (PRC-F-05)
 - **Type:** hardening (availability/failover latency; bounds a lookup so a dead backend cannot stall the node).
 - **CVE / CWE / advisory:** none fixed. CWE-400 (unbounded resource use in a wait path: a single lookup of a dead

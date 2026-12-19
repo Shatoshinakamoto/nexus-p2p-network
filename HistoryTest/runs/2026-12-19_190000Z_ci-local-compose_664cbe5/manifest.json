@@ -1,0 +1,88 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d1ce43e001cc3eb6f6a1e7fd1210996c3342ae198741ea8c975aae389a587336",
+   "size": 2997
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "0603fcff289584104c1691a187450c68d265106a4a0d44b69728c18a09669b90",
+   "size": 135
+  },
+  "logs/component-stack.log": {
+   "sha256": "d383ebb301394d87fa88e2507901efeba65b1dc06192ba7a6f37e1549fca0435",
+   "size": 20219
+  },
+  "logs/linux-jobs.log": {
+   "sha256": "8da11edb8a5c4ddc23d3808de7a86e81def2cb5b5f466165f35fc3522121e23a",
+   "size": 3872
+  },
+  "logs/p2p-relay.log": {
+   "sha256": "3e005319fd805a3bf54308347738d130d164b61c038e5dd329648828563ca36d",
+   "size": 33323
+  },
+  "logs/root-compose-smoke.log": {
+   "sha256": "4d66a77609307002d929e6f7a1aefdf34226e554f4c3cf70e5c9117d702d57a4",
+   "size": 53165
+  },
+  "logs/trivy-node-python.txt": {
+   "sha256": "a3ebb04040d33fdd9789555cf8d7dd9184e923637300bdaec98e162fd5de5d23",
+   "size": 3743
+  },
+  "results/summary.txt": {
+   "sha256": "97246c7dd27476dcf7fd13ac49ca3b8c5769672bd2c0c8d568e0c78bc3e79d2e",
+   "size": 243
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c813a20c719c287c9b18219dd5842334c7a86247ffcdc2c7cde15b10a9029e2b",
+  "run_id": "2026-12-19_135800Z_ci-local-cpp-web_e799711"
+ },
+ "run": {
+  "area": "ci-local-compose",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-19T19:44:13Z",
+  "commit": "664cbe51",
+  "count_unit": "",
+  "date_utc": "2026-12-19T19:00:00Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_190000Z_ci-local-compose_664cbe5",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 94,
+  "record": "imported",
+  "redactions": {
+   "logs/component-stack.log": {
+    "private-ip": 41
+   },
+   "logs/linux-jobs.log": {
+    "secret": 2
+   },
+   "logs/p2p-relay.log": {
+    "hostname": 25
+   },
+   "logs/root-compose-smoke.log": {
+    "hostname": 4,
+    "private-ip": 24
+   }
+  },
+  "requested_by": "thread-sync-repos-fix-ci",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Local replay of component-stack and root compose-smoke jobs, P2P relay acceptance, Linux script/scan jobs",
+  "verdict": "partial",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

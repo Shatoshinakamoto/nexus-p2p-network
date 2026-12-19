@@ -32,8 +32,11 @@ function Step($name, $dir, [scriptblock]$cmd) {
 function RunGoReport($report, $dir) {
     Push-Location (Join-Path $root $dir)
     try {
-        & go test -json ./... *> $report
+        # Only stdout (the JSON stream) goes to the report; stderr ("go: downloading ..." notices) goes to its own
+        # file so the skip gate can parse the report (a mixed stream failed the gate on 2026-12-18).
+        & go test -json ./... > $report 2> "$report.stderr"
         if ($LASTEXITCODE -ne 0) {
+            Get-Content "$report.stderr" -Tail 40 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_ }
             $failedTests = Select-String -Path $report -Pattern '"Action":"fail"' | ForEach-Object {
                 if ($_.Line -match '"Test":"([^"]+)"') { $Matches[1] }
             } | Sort-Object -Unique

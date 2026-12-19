@@ -22,7 +22,7 @@
 # this Dockerfile installs the same versions (deploy/apt-install-pinned.sh,
 # docs/files/os-package-pinning.md; NIST CM-2, SLSA). Bump it at every release
 # (scripts/check-dockerfile-pins.py --bump-snapshot).
-ARG APT_SNAPSHOT=20261109T000000Z
+ARG APT_SNAPSHOT=20261218T000000Z
 
 # Build stage: the same pinned Go toolchain image as deploy/Dockerfile.sandbox.
 # The snapshot installer as a build stage. RUN steps bind-mount it from here, not from the build context:
@@ -32,7 +32,7 @@ ARG APT_SNAPSHOT=20261109T000000Z
 FROM scratch AS apt-installer
 COPY deploy/apt-install-pinned.sh /apt-install-pinned.sh
 
-FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
+FROM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src
 COPY P2P-AI-Nodes/Go/ ./
 # CGO off: a static binary with no dependency on the runtime image's libc.
@@ -62,7 +62,7 @@ RUN set -eu; cd /tmp; npm pack playwright-core@1.64.1 --silent >/dev/null; \
     tar -xzf playwright-core-1.64.1.tgz -C /opt/node-lib/playwright-core --strip-components=1; rm -f playwright-core-1.64.1.tgz
 
 # Runtime: Debian 12 (bookworm) slim with Python 3.13, pinned by digest.
-FROM docker.io/library/python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+FROM docker.io/library/python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7
 ARG APT_SNAPSHOT
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 # git and the C/C++ toolchain from the APT_SNAPSHOT date of Debian's signed archive. The installer

@@ -681,6 +681,10 @@ jobs:
       - name: Legacy direct-mode compatibility smoke
         env:
           COMPOSE_FILE: docker-compose.yml:docker-compose.direct.yml
+          # The smoke's own `docker compose up web` / `restart gateway` calls need the direct-ollama profile too:
+          # without it the direct overlay's gateway depends on an undefined `ollama` service and compose refuses
+          # the project (found by the local replay, 2026-12-19).
+          COMPOSE_PROFILES: direct-ollama
         run: python3 -I scripts/compose-smoke.py --model "$OLLAMA_MODEL" --timeout 240
       - name: Test isolated P2P node relay and fail-closed recovery
         # Use the same cross-platform runner developers invoke locally. This proves

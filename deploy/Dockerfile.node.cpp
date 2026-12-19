@@ -2,7 +2,7 @@
 # SECURITY: APT packages come from the Ubuntu archive snapshot of this date, so every build of this
 # Dockerfile installs the same versions (deploy/apt-install-pinned.sh, docs/files/os-package-pinning.md;
 # NIST CM-2, SLSA). Bump it at every release (scripts/check-dockerfile-pins.py --bump-snapshot).
-ARG APT_SNAPSHOT=20261109T000000Z
+ARG APT_SNAPSHOT=20261218T000000Z
 # The snapshot installer as a build stage. RUN steps bind-mount it from here, not from the build context:
 # Podman machines with SELinux enforcing (the Windows Hyper-V machine, Fedora CoreOS) refuse bind mounts of
 # build-context files ("Permission denied"), while mounts from a stage work on Docker and Podman alike
@@ -10,7 +10,7 @@ ARG APT_SNAPSHOT=20261109T000000Z
 FROM scratch AS apt-installer
 COPY deploy/apt-install-pinned.sh /apt-install-pinned.sh
 
-FROM docker.io/library/ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db AS build
+FROM docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS build
 ARG APT_SNAPSHOT
 ENV DEBIAN_FRONTEND=noninteractive
 # SECURITY: packages from the APT_SNAPSHOT date, signature- and hash-checked by apt against the
@@ -24,7 +24,7 @@ WORKDIR /src
 COPY P2P-AI-Nodes/CPP/ ./
 RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build --target p2pnode
 
-FROM docker.io/library/ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
+FROM docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
 ARG APT_SNAPSHOT
 # SECURITY: packages from the APT_SNAPSHOT date, signature- and hash-checked by apt against the
 # distribution keyring (CWE-494). The installer is bind-mounted, so it is not left in a layer.
