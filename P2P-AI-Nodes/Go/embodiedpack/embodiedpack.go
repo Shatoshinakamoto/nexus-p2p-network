@@ -83,12 +83,20 @@ var ErrBad = errors.New("bad_pack")
 // ErrUntrusted is returned when the signature is good but the publisher is not in the caller's trusted list.
 var ErrUntrusted = errors.New("untrusted_publisher")
 
-// Pack is the file as written.
+// Pack is the file as written. The three `pq_*` fields are present only in a v2 (hybrid) envelope and omitted from a
+// v1 one (`omitempty`), so a v1 pack still serialises to exactly four top-level keys and the canonical/subset
+// re-encodes keep their old byte form. See hybrid.go and ParseWithPolicy for the envelope-version rules.
 type Pack struct {
-	Head      string            `json:"head"`
-	PublicKey string            `json:"public_key"`
-	Signature string            `json:"signature"`
-	Segments  map[string]string `json:"segments"`
+	Head      string `json:"head"`
+	PublicKey string `json:"public_key"`
+	Signature string `json:"signature"`
+	// PqAlg is "ml-dsa-65" in a v2 envelope, absent in v1.
+	PqAlg string `json:"pq_alg,omitempty"`
+	// PqPublicKey is the ML-DSA-65 public key (3904 lowercase hex) in a v2 envelope, absent in v1.
+	PqPublicKey string `json:"pq_public_key,omitempty"`
+	// PqSignature is the ML-DSA-65 signature (6618 lowercase hex) in a v2 envelope, absent in v1.
+	PqSignature string            `json:"pq_signature,omitempty"`
+	Segments    map[string]string `json:"segments"`
 }
 
 // Head is the signed head. Field order matches the Rust struct, which the canonical check relies on.
@@ -118,17 +126,33 @@ type Verified struct {
 	Publisher string
 	// ID is a stable id for this exact signed head: hex SHA-256 of head || 0x00 || signature, first 32 characters.
 	ID string
+	// Hybrid is true when the pack carried a v2 (Ed25519 + ML-DSA-65) envelope that both signatures verified.
+	Hybrid bool
+	// PqPublicKey is the lower-case hex ML-DSA-65 public key for a hybrid pack, or "" for a v1 pack.
+	PqPublicKey string
 }
 
-// Parse decodes and verifies a pack without deciding trust.
+// Parse decodes and verifies a pack without deciding trust, under the policy read from the environment
+// (NEXUS_REQUIRE_PQ). It accepts both v1 (Ed25519-only, four top-level keys) and v2 (hybrid Ed25519 + ML-DSA-65,
+// seven top-level keys) envelopes. The signature is used in the function below.
 //
 // * raw - the pack file bytes (untrusted). * maxBytes - the caller's size cap (<= MaxPackBytes; 0 means
 // MaxPackBytes). * now - the current time (for the future-stamp check).
 //
-// Errors: ErrBad for anything malformed, tampered or oversize.
-//
-// Security: see the package comment; the signature is verified before the head is parsed (CWE-347).
+// Errors: ErrBad for anything malformed, tampered or oversize; ErrPQRequired when the environment asks for
+// post-quantum signatures and the pack is v1.
 func Parse(raw []byte, maxBytes int, now time.Time) (*Verified, error) {
+	return ParseWithPolicy(raw, maxBytes, now, PolicyFromEnv())
+}
+
+// ParseWithPolicy is Parse with an explicit policy instead of the environment, for callers (and this package's own
+// writers) that must not depend on a process-wide switch.
+//
+// Security: see the package comment and hybrid.go. For a v1 pack the Ed25519 signature is verified over the exact
+// head bytes before the head is parsed (CWE-347). For a v2 pack both signatures are verified over the
+// NEXUS-HYBRID-SIG-V2 message (which binds both public keys) and BOTH must pass (hybrid AND, CWE-347, NIST SI-7,
+// SC-13). A half-present pq field set is malformed, never silently read as v1 (anti-downgrade, CWE-757).
+func ParseWithPolicy(raw []byte, maxBytes int, now time.Time, policy Policy) (*Verified, error) {
 	if maxBytes <= 0 || maxBytes > MaxPackBytes {
 		maxBytes = MaxPackBytes
 	}
@@ -137,15 +161,33 @@ func Parse(raw []byte, maxBytes int, now time.Time) (*Verified, error) {
 		return nil, ErrBad
 	}
 	// SECURITY: exact top-level key set, case-sensitive like serde (CWE-20). encoding/json alone would match
-	// "Head" to `head` and ignore unknown keys.
+	// "Head" to `head` and ignore unknown keys. The number of pq fields present selects the envelope version: a
+	// partial set (1 or 2) is refused so stripping fields can never downgrade a v2 pack to a v1 read (CWE-757).
 	var top map[string]json.RawMessage
-	if err := json.Unmarshal(raw, &top); err != nil || len(top) != 4 {
+	if err := json.Unmarshal(raw, &top); err != nil {
 		return nil, ErrBad
 	}
-	for _, k := range []string{"head", "public_key", "signature", "segments"} {
+	always := []string{"head", "public_key", "signature", "segments"}
+	pqKeys := []string{"pq_alg", "pq_public_key", "pq_signature"}
+	for _, k := range always {
 		if _, ok := top[k]; !ok {
 			return nil, ErrBad
 		}
+	}
+	pqPresent := 0
+	for _, k := range pqKeys {
+		if _, ok := top[k]; ok {
+			pqPresent++
+		}
+	}
+	hybrid := pqPresent == 3
+	switch {
+	case pqPresent == 0 && len(top) != 4: // v1: exactly head, public_key, signature, segments
+		return nil, ErrBad
+	case hybrid && len(top) != 7: // v2: the four above plus the three pq fields
+		return nil, ErrBad
+	case pqPresent != 0 && !hybrid: // a partial pq set is malformed, never "v1"
+		return nil, ErrBad
 	}
 	var p Pack
 	if err := json.Unmarshal(raw, &p); err != nil {
@@ -162,9 +204,33 @@ func Parse(raw []byte, maxBytes int, now time.Time) (*Verified, error) {
 	if err != nil || len(sig) != ed25519.SignatureSize {
 		return nil, ErrBad
 	}
-	// SECURITY: signature first, over the exact head bytes, before they are parsed (CWE-347, NIST SI-7).
-	if !ed25519.Verify(ed25519.PublicKey(pk), []byte(p.Head), sig) {
-		return nil, ErrBad
+	if hybrid {
+		// SECURITY: shape checks before any ML-DSA library call (CWE-20, CWE-400). In v2 the Ed25519 public key and
+		// signature MUST be lowercase hex, because their exact text is part of the signed message; the pq fields are
+		// exact-length lowercase hex. The algorithm label is pinned.
+		if p.PqAlg != PqAlg || !isLowerHex(p.PublicKey, 64) || !isLowerHex(p.Signature, 128) ||
+			!isLowerHex(p.PqPublicKey, pqPublicKeyHexLen) || !isLowerHex(p.PqSignature, pqSignatureHexLen) {
+			return nil, ErrBad
+		}
+		msg := hybridMessage(SigDomain, p.PublicKey, p.PqPublicKey, []byte(p.Head))
+		// SECURITY: BOTH signatures over the message, which names both keys; the cheap classical check runs first,
+		// then ML-DSA-65, and either failing refuses the pack (hybrid AND, CWE-347, NIST SI-7).
+		if !ed25519.Verify(ed25519.PublicKey(pk), msg, sig) {
+			return nil, ErrBad
+		}
+		if !verifyMLDSA65(p.PqPublicKey, msg, p.PqSignature) {
+			return nil, ErrBad
+		}
+	} else {
+		// SECURITY: v1 downgrade guard — refuse a classical-only pack when the policy asks for post-quantum, before
+		// any signature work (fail closed, matches the Rust reader).
+		if policy.RequirePQ {
+			return nil, ErrPQRequired
+		}
+		// SECURITY: signature first, over the exact head bytes, before they are parsed (CWE-347, NIST SI-7).
+		if !ed25519.Verify(ed25519.PublicKey(pk), []byte(p.Head), sig) {
+			return nil, ErrBad
+		}
 	}
 	h, err := parseHead(p.Head, now)
 	if err != nil {
@@ -180,12 +246,17 @@ func Parse(raw []byte, maxBytes int, now time.Time) (*Verified, error) {
 	sum.Write([]byte(p.Head))
 	sum.Write([]byte{0})
 	sum.Write(sig)
-	return &Verified{
+	v := &Verified{
 		Pack:      p,
 		Head:      *h,
 		Publisher: strings.ToLower(p.PublicKey),
 		ID:        hex.EncodeToString(sum.Sum(nil))[:32],
-	}, nil
+		Hybrid:    hybrid,
+	}
+	if hybrid {
+		v.PqPublicKey = strings.ToLower(p.PqPublicKey)
+	}
+	return v, nil
 }
 
 // parseHead parses the signed head text and checks it is canonical and well formed.
@@ -365,7 +436,29 @@ func SignV2(priv ed25519.PrivateKey, createdAt int64, apps []string, fps []AppFP
 }
 
 func sign(priv ed25519.PrivateKey, h Head, segs map[string]string) ([]byte, error) {
-	createdAt := h.CreatedAt
+	head, err := canonicalHead(h, segs)
+	if err != nil {
+		return nil, err
+	}
+	pub := priv.Public().(ed25519.PublicKey)
+	// v1 envelope: Ed25519 over the bare head bytes (byte-for-byte what the Rust writer wrote before NTI-106).
+	p := Pack{Head: head, PublicKey: hex.EncodeToString(pub), Signature: hex.EncodeToString(ed25519.Sign(priv, []byte(head))), Segments: segs}
+	out, err := encodeCanonical(&p)
+	if err != nil {
+		return nil, err
+	}
+	// SECURITY: self-check with an explicit (not environment) policy, so this writer behaves the same whether or not
+	// NEXUS_REQUIRE_PQ is set in the process; a v1 writer must still be able to emit a v1 pack (NIST SI-7).
+	if _, err := ParseWithPolicy(out, 0, time.UnixMilli(h.CreatedAt), Policy{}); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// canonicalHead computes the segment refs and Merkle root for segs and returns the canonical head text (serde's
+// exact byte form), shared by the v1/v2 Ed25519 writers and the hybrid writer. Segments are taken in Merkle order
+// from Segments; every name in segs must be a known segment (else len(ls) != len(segs)).
+func canonicalHead(h Head, segs map[string]string) (string, error) {
 	var ls []leaf
 	for _, n := range Segments {
 		t, ok := segs[n]
@@ -377,26 +470,24 @@ func sign(priv ed25519.PrivateKey, h Head, segs map[string]string) ([]byte, erro
 		ls = append(ls, leaf{n, d})
 	}
 	if len(ls) != len(segs) {
-		return nil, ErrBad
+		return "", ErrBad
 	}
 	r := MerkleRoot(ls)
 	h.MerkleRoot = hex.EncodeToString(r[:])
+	out, err := encodeCanonical(&h)
+	if err != nil {
+		return "", err
+	}
+	return string(out), nil
+}
+
+// encodeCanonical marshals v the way the Rust writer does: compact JSON, HTML escaping off, no trailing newline.
+func encodeCanonical(v any) ([]byte, error) {
 	var buf bytes.Buffer
 	enc := json.NewEncoder(&buf)
 	enc.SetEscapeHTML(false)
-	if err := enc.Encode(&h); err != nil {
+	if err := enc.Encode(v); err != nil {
 		return nil, ErrBad
 	}
-	head := strings.TrimSuffix(buf.String(), "\n")
-	pub := priv.Public().(ed25519.PublicKey)
-	p := Pack{Head: head, PublicKey: hex.EncodeToString(pub), Signature: hex.EncodeToString(ed25519.Sign(priv, []byte(head))), Segments: segs}
-	buf.Reset()
-	if err := enc.Encode(&p); err != nil {
-		return nil, ErrBad
-	}
-	out := bytes.TrimSuffix(buf.Bytes(), []byte("\n"))
-	if _, err := Parse(out, 0, time.UnixMilli(createdAt)); err != nil {
-		return nil, err
-	}
-	return out, nil
+	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
 }
