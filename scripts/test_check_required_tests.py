@@ -84,6 +84,39 @@ class Gate(Base):
         self.assertEqual(self.run_gate("t1\nt2\n", a, b), 0)
 
 
+
+class PlatformTags(Base):
+    """`[windows] pattern` lines: required on that OS only; unknown tags fail closed (CWE-754)."""
+
+    def setUp(self):
+        super().setUp()
+        self.r = self.w("r.json", json.dumps({"tests": [{"name": "t1", "status": "pass"}]}))
+
+    def test_windows_line_ignored_on_linux(self):
+        self.assertEqual(self.run_gate("t1\n[windows] TestWinOnly\n", self.r, extra=("--platform", "linux")), 0)
+
+    def test_windows_line_required_on_windows(self):
+        self.assertEqual(self.run_gate("t1\n[windows] TestWinOnly\n", self.r, extra=("--platform", "windows")), 1)
+
+    def test_tagged_line_that_passes_on_its_platform(self):
+        self.assertEqual(self.run_gate("[windows] t1\n", self.r, extra=("--platform", "windows")), 0)
+
+    def test_unknown_tag_is_exit_2(self):
+        self.assertEqual(self.run_gate("t1\n[windos] TestWinOnly\n", self.r, extra=("--platform", "linux")), 2)
+
+    def test_unclosed_or_empty_tag_is_exit_2(self):
+        self.assertEqual(self.run_gate("t1\n[windows TestWinOnly\n", self.r, extra=("--platform", "linux")), 2)
+        self.assertEqual(self.run_gate("t1\n[windows]\n", self.r, extra=("--platform", "linux")), 2)
+
+    def test_only_other_platform_lines_is_exit_2(self):
+        # SECURITY: a list with nothing required here must not pass vacuously.
+        self.assertEqual(self.run_gate("[windows] TestWinOnly\n", self.r, extra=("--platform", "linux")), 2)
+
+    def test_repo_required_list_parses_on_every_platform(self):
+        req = Path(__file__).resolve().parent / "required-tests.txt"
+        for plat in G.PLATFORMS:
+            self.assertTrue(G.load_required(req, plat), plat)
+
 class Formats(Base):
     def test_go_test_json(self):
         lines = [{"Action": "pass", "Package": "p", "Test": "TestA"}, {"Action": "skip", "Package": "p", "Test": "TestB"},

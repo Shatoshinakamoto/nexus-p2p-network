@@ -354,15 +354,15 @@ func TestProxyRefusesTargets(t *testing.T) {
 		}
 	}
 	gets := map[string]string{
-		"http://example.com:8080/":     CodePort,
-		"http://example.com:443/":      CodePort,
-		"http://192.168.1.1/":          CodeIPLiteral,
-		"http://127.0.0.1/":            CodeIPLiteral,
-		"http://[::1]/":                CodeIPLiteral,
-		"http://2130706433/":           CodeIPLiteral,
-		"http://localhost/":            CodeLocalName,
-		"http://host.docker.internal/": CodeLocalName,
-		"http://nowhere.example.com/":  CodeResolve,
+		"http://example.com:8080/":                               CodePort,
+		"http://example.com:443/":                                CodePort,
+		"http://192.168.1.1/":                                    CodeIPLiteral,
+		"http://127.0.0.1/":                                      CodeIPLiteral,
+		"http://[::1]/":                                          CodeIPLiteral,
+		"http://2130706433/":                                     CodeIPLiteral,
+		"http://localhost/":                                      CodeLocalName,
+		"http://host.docker.internal/":                           CodeLocalName,
+		"http://nowhere.example.com/":                            CodeResolve,
 		"http://example.com/" + strings.Repeat("a", maxURLBytes): CodeURLTooLong,
 	}
 	for rawURL, want := range gets {

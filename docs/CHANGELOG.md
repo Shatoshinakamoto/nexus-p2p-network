@@ -1,3 +1,11 @@
+## 2026-12-19 - CI: main green again (Go 1.27.5 gofmt, skip gate per platform, Windows vectors, gitleaks)
+### Fixed
+- `P2P-AI-Nodes/Go/internal/egress/proxy_test.go` formatted with go1.27.5 gofmt (CI's `1.27.x`); 1.27.4 aligned one map literal differently, so `Go (P2P-AI-Nodes/Go)` was red. Use the real 1.27.5 binary (`$(GOTOOLCHAIN=go1.27.5 go env GOMODCACHE)/golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64/bin/gofmt`): bare `gofmt` does not switch toolchains.
+- Skip gate (PRC-E-09): `scripts/required-tests.txt` lines can carry a platform tag (`[windows] <id>`); `check_required_tests.py --platform` (default: current OS). The 46 Windows-only ids are tagged, so `scripts/test-all (ubuntu-latest)` no longer fails with `NOT FOUND`. 7 new gate tests (31 total).
+- CI `scripts/test-all` installs the hash-pinned `P2P-AI-Nodes/Python/requirements-gui.txt`, so the required tray/app-icon tests run instead of skipping for missing Pillow.
+- `.gitattributes`: gateway `testdata/*-vector.json` kept LF, so `TestDualReceiptSharedVector` / `TestPayQuoteSharedVector` pass on `windows-latest` (CRLF checkout broke the byte compare).
+- `.gitleaksignore`: one fingerprint for the public USDC-on-Base contract address in `pay_quotes_test.go` (commit 9a26ced3); see docs/files/gitleaks-config.md.
+
 ## 2026-12-19 - Gateway-signed x402 price quotes for paid network use (NSR-31)
 ### Added
 - **`POST /v1/p2p/pay/quotes`, `GET /v1/p2p/pay/quote-key`** (`pay_quotes.go`, off unless `GATEWAY_PAY_QUOTES=on`): price one paid job and answer an x402 v2 `PaymentRequired` object with one `accepts` entry per configured chain (all 13 supported chains mapped to CAIP-2 ids; EVM, Solana, Sui address checks) and the Ed25519-signed quote (`NEXUS-PAY-QUOTE-v1`) in extension `nexus-quote`. Free (price 0) answers `{free:true}`. Settings `GATEWAY_PAY_QUOTES`, `GATEWAY_PAY_QUOTE_KEY_FILE`, `GATEWAY_PAY_QUOTES_FILE`, `GATEWAY_PAY_QUOTE_TTL`. Hooks for NSR-33: `writePaymentRequired` (HTTP 402 + `PAYMENT-REQUIRED` header) and one-time `takeQuote`.

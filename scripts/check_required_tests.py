@@ -8,12 +8,16 @@ Wiring it into CI is a separate item (PRC-A-25); this file only provides the gat
 
 Usage:
   check_required_tests.py --required REQUIRED.txt --report R1 [--report R2 ...] [--history-run RUN_DIR ...]
-                          [--allow-history-skips]
+                          [--allow-history-skips] [--platform linux|windows|macos]
 Exit codes: 0 gate passed; 1 gate failed (a required test skipped, missing or failed; a bad verdict);
             2 usage or input error (unreadable, oversized or malformed input). Unreadable input fails CLOSED.
 
 Required list format: one test id per line; `#` starts a comment; `*` and `?` match as in fnmatch. A pattern that
 matches no test in any report counts as "not found" (a renamed or deleted test cannot silently drop out).
+A line may start with a platform tag, `[windows] <pattern>` (also `[linux]`, `[macos]`): that test only exists on
+that OS (a `//go:build windows` file, a `skipif(os.name != "nt")` test), so it is required there and ignored on
+the other platforms. `--platform` picks the platform (default: the one this script runs on). An unknown tag is an
+input error (fails closed), so a typo cannot quietly drop a requirement.
 
 Report formats, detected from the content (no reliance on the file name):
   * p2p.py `--report` JSON (docs/commands/p2p-test-report.md): `checks[]` of {name, ok}.
@@ -37,6 +41,16 @@ from pathlib import Path
 
 MAX_BYTES = 20 * 1024 * 1024  # SECURITY: cap input size (CWE-400)
 PASS, FAIL, SKIP = "pass", "fail", "skip"
+PLATFORMS = ("linux", "windows", "macos")
+
+
+def current_platform() -> str:
+    """Map sys.platform to one of PLATFORMS (the tag names used in the required list)."""
+    if sys.platform.startswith("win"):
+        return "windows"
+    if sys.platform == "darwin":
+        return "macos"
+    return "linux"
 
 
 class InputError(Exception):
@@ -143,12 +157,32 @@ def parse_report(path: Path) -> dict[str, str]:
     return out
 
 
-def load_required(path: Path) -> list[str]:
+def load_required(path: Path, platform: str | None = None) -> list[str]:
+    """Read the required list and return the patterns that apply on `platform`.
+
+    Args:
+        path: the required-tests file (format in the module docstring).
+        platform: one of PLATFORMS; None means current_platform().
+    Returns:
+        fnmatch patterns required on this platform (untagged lines plus lines tagged for it).
+    Raises:
+        InputError: unreadable/oversized file, an unknown platform tag, or no pattern at all for this platform.
+    Security: an unknown tag or an empty result fails closed (CWE-754), so a typo cannot drop requirements.
+    """
+    platform = platform or current_platform()
     pats = []
     for raw in read_bytes(path).decode("utf-8", errors="replace").splitlines():
         line = raw.split("#", 1)[0].strip()
-        if line:
-            pats.append(line)
+        if not line:
+            continue
+        if line.startswith("["):
+            tag, sep, rest = line[1:].partition("]")
+            if not sep or tag not in PLATFORMS or not rest.strip():
+                raise InputError(f"bad platform tag in required list: {line[:80]!r}")  # SECURITY: fail closed
+            if tag != platform:
+                continue  # this test only exists on another OS
+            line = rest.strip()
+        pats.append(line)
     if not pats:
         raise InputError(f"required list is empty: {path}")  # SECURITY: an empty list must not pass vacuously
     return pats
@@ -194,9 +228,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--report", type=Path, action="append", default=[], help="test report file (repeatable)")
     ap.add_argument("--history-run", type=Path, action="append", default=[], help="HistoryTest run folder (repeatable)")
     ap.add_argument("--allow-history-skips", action="store_true", help="do not fail a HistoryTest run for skipped tests")
+    ap.add_argument("--platform", choices=PLATFORMS, default=None,
+                    help="platform whose [tag]ged lines apply (default: the platform this runs on)")
     args = ap.parse_args(argv)
     try:
-        required = load_required(args.required)
+        required = load_required(args.required, args.platform)
         if not args.report and not args.history_run:
             raise InputError("give at least one --report or --history-run")
         results: dict[str, str] = {}

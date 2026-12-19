@@ -1,3 +1,21 @@
+## 2026-12-19 — gitleaks false positive: public USDC contract address in a test (accepted risk)
+- **Type:** accepted risk
+- **CVE / CWE / advisory:** none (scanner false positive; CWE-798 rule class)
+- **Severity:** none: the value is a published on-chain token contract address, not a credential
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/pay_quotes_test.go:25` in commit 9a26ced3 (`testEVMToken`)
+- **What changed:** one exact fingerprint (commit, file, rule, line) added to `.gitleaksignore`, row added to docs/files/gitleaks-config.md. No path or regex allowlist, so any other finding in the file or a later commit is still reported.
+- **Why it is secure now:** the full-history secret scan stays on with upstream rules (NIST SA-11, IA-5(7)); the exception covers one known public identifier only.
+- **Verification:** `gitleaks git --config .gitleaks.toml --redact --exit-code 1 .` (8.30.1) on a full clone: see the HistoryTest run for this change.
+
+## 2026-12-19 — Skip gate: platform-tagged required tests fail closed
+- **Type:** hardening
+- **CVE / CWE / advisory:** CWE-754
+- **Severity:** none (CI correctness)
+- **Affected:** `scripts/check_required_tests.py`, `scripts/required-tests.txt`, `.github/workflows/ci-cd.yml`
+- **What changed:** required ids can be tagged `[windows]`/`[linux]`/`[macos]`; tagged ids are required only on that OS. An unknown or malformed tag, or a list left empty for the platform, exits 2. CI installs the hash-pinned GUI extras so required tray tests run instead of skipping.
+- **Why it is secure now:** the gate still refuses skipped, missing or failed required tests on each platform, and a tag typo cannot silently drop a requirement (NIST SA-11, SI-10).
+- **Verification:** `python3 -I scripts/test_check_required_tests.py` (31 tests OK) and the gate over local Go/pytest reports; see the HistoryTest run for this change.
+
 ## 2026-12-19 — Signed, key-bound, one-time price quotes for paid jobs (NSR-31)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none (new opt-in feature); controls for CWE-347, CWE-294, CWE-20, CWE-190, CWE-770, CWE-209
