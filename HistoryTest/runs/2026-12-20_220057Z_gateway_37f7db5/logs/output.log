@@ -1,0 +1,26 @@
+=== RUN   TestSignAndVerifyRoundTrip
+--- PASS: TestSignAndVerifyRoundTrip (0.00s)
+=== RUN   TestVerifyRejectsTamperedPayload
+--- PASS: TestVerifyRejectsTamperedPayload (0.00s)
+=== RUN   TestVerifyRejectsTamperedSignature
+--- PASS: TestVerifyRejectsTamperedSignature (0.00s)
+=== RUN   TestVerifyRejectsWrongKeyPin
+--- PASS: TestVerifyRejectsWrongKeyPin (0.00s)
+=== RUN   TestVerifyRejectsExpiredAndNotYetValid
+--- PASS: TestVerifyRejectsExpiredAndNotYetValid (0.00s)
+=== RUN   TestVerifyRejectsMalformedShape
+--- PASS: TestVerifyRejectsMalformedShape (0.00s)
+=== RUN   TestNegotiateIsMutualIntersection
+--- PASS: TestNegotiateIsMutualIntersection (0.00s)
+=== RUN   TestNegotiateFailsClosedOnBadPeer
+--- PASS: TestNegotiateFailsClosedOnBadPeer (0.00s)
+=== RUN   TestNegotiateRejectsSameSide
+--- PASS: TestNegotiateRejectsSameSide (0.00s)
+=== RUN   TestNegotiatedPolicyFeedsFailsafeChain
+--- PASS: TestNegotiatedPolicyFeedsFailsafeChain (0.00s)
+=== RUN   TestReplayGuard
+--- PASS: TestReplayGuard (0.00s)
+=== RUN   TestReplayGuardBoundedFailsClosed
+--- PASS: TestReplayGuardBoundedFailsClosed (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.750s

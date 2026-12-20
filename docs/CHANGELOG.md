@@ -1,3 +1,25 @@
+## 2026-12-20 - Mutual opt-in handshake for decentralized ↔ centralized discovery
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/mutual_optin_handshake.go`: a real cryptographic mutual opt-in handshake
+  for the discovery boundary. Each side publishes a **signed** `OptInOffer` (Ed25519 over domain-separated
+  canonical bytes, 16-byte nonce, issued/expires window); `VerifySignedOptInOffer` checks shape, an optional
+  peer-key pin (constant-time), freshness and the signature fail-closed; `NegotiateMutualOptIn` returns the
+  effective `MutualDiscoveryPolicy` as the **intersection** of the local and peer offers, so a cross-boundary tier
+  is enabled only when *both* signed offers permit it. `OptInReplayGuard` bounds replays; `GenerateOptInNonce`
+  makes CSPRNG nonces. This replaces the local AND-of-four-booleans that let one side declare a "mutual"
+  relationship by itself (audit: *P06 / E12 Mutual-OptIn-Handshake* was a STUB). The negotiated policy feeds the
+  existing `ResolveFailsafeDiscoveryChain` / `EscalateDiscovery` unchanged. CWE-347/290/345/294/324/613/20/1333/
+  400/770/330/200; FIPS 186-5; NIST SC-13/IA-7/SC-12/AC-3. No new dependency (stdlib `crypto/ed25519`,
+  `crypto/rand`, `crypto/subtle`, `encoding/hex`).
+- `docs/features/mutual-optin-handshake.md`: feature page (flow diagram, threat-model table, usage, limitations,
+  test evidence).
+### Notes
+- Mechanism only: exchanging offers over a concrete transport and wiring the live mesh-discovery API
+  (`fullstack_uacl_and_mesh_api.go`) to negotiate instead of building a local policy is a tracked follow-up, kept
+  out of this change so the shared API file is untouched. Evidence:
+  [HistoryTest run](../HistoryTest/runs/2026-12-20_220057Z_gateway_37f7db5/RUN.md) (12 handshake tests pass under go1.27.5, `-race`). See
+  [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--mutual-opt-in-handshake-for-discovery).
+
 ## 2026-12-20 - Real probe + escalation for the 5-tier failsafe discovery chain
 ### Added
 - `P2P-AI-Gateways/Go/internal/gateway/decentralized_discovery_escalation.go`: `EscalateDiscovery` walks the
