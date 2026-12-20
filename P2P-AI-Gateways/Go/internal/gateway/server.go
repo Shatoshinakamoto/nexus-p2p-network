@@ -180,6 +180,9 @@ type Gateway struct {
 	plans *planSigner
 	// payQuotes signs x402 price quotes (GATEWAY_PAY_QUOTES, pay_quotes.go, NSR-31); nil when it is off.
 	payQuotes *payQuoter
+	// pay is the facilitator + receipt ledger for paid chat jobs (GATEWAY_PAY_FACILITATOR_URL, pay_settle.go,
+	// NSR-33); nil when paid jobs are off.
+	pay *payment
 	// heads supervises the head driver child process and its approved plans (head_driver.go); nil when off.
 	heads *headDriver
 	// pipelines are the split models (GATEWAY_SHARDED_PIPELINES_FILE, sharded_pipelines.go); nil when off.
@@ -532,6 +535,22 @@ func New(cfg Config) *Gateway {
 		} else {
 			g.payQuotes = pq
 			log.Printf("pay quotes on (gateway_id=%s quote_public_key_hex=%x)", cfg.GatewayID, []byte(pq.pub))
+			if cfg.PayFacilitatorURL != "" {
+				// SECURITY: fail closed on a bad facilitator URL, token file or damaged ledger (CWE-636, NIST AU-9).
+				fac, err := newPayFacilitator(cfg)
+				var led *payLedger
+				if err == nil {
+					led, err = openPayLedger(cfg.PayLedgerFile, pq.pub)
+				}
+				if err != nil {
+					if g.initErr == nil {
+						g.initErr = fmt.Errorf("paid jobs: %w", err)
+					}
+				} else {
+					g.pay = &payment{fac: fac, ledger: led}
+					log.Printf("paid jobs on (facilitator=%s)", fac.base)
+				}
+			}
 		}
 	}
 	if cfg.ShardedPipelinesFile != "" {
@@ -1452,6 +1471,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	if handled, e := g.payQuotesRoute(w, r, ip); handled {
 		return e
 	}
+	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.
+	if handled, e := g.payReceiptsRoute(w, r, ip); handled {
+		return e
+	}
 	if r.URL.Path == "/v1/admin/nexus/receipts" {
 		if _, e := g.auth(ip, r, true); e != nil {
 			return e
@@ -2181,6 +2204,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		}
 		// Inline tool use (chat_tools.go): the "p2p" field turns the request into a bounded agent run.
 		if _, withTools := b["p2p"]; withTools {
+			// SECURITY: paid capacity is priced per chat job only; a paid agent run would be unpriced (NSR-33).
+			if len(r.Header.Values(payHeaderOptIn)) > 0 {
+				return newErr(400, "paid capacity is not available for tool runs yet", "invalid_request")
+			}
 			return g.chatWithTools(w, r, k, p, b)
 		}
 		var c *Canon
@@ -2205,7 +2232,16 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		}
 		// ADR-039 M9: only a boolean true counts; it is used only by a nexus combo with the relay on.
 		c.nexusInject, _ = b["nexus_inject"].(bool)
-		return g.infer(w, r, k, c)
+		// NSR-33 paid jobs (pay_settle.go): only with "X-P2P-Pay: paid"; the free path is unchanged.
+		handled, pe, afterPay := g.payGate(w, r, k, c)
+		if handled {
+			return pe
+		}
+		jobErr := g.infer(w, r, k, c)
+		if afterPay != nil {
+			afterPay(jobErr)
+		}
+		return jobErr
 	}
 	return newErr(404, "not found", "not_found")
 }

@@ -1,3 +1,12 @@
+## 2026-12-20 — Paid chat jobs settle through an x402 facilitator with signed receipts (NSR-33)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (new opt-in feature); controls for CWE-347, CWE-294, CWE-639, CWE-918, CWE-117, CWE-532, CWE-20
+- **Severity:** n/a; off by default
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/pay_settle.go`, `server.go`, `config.go`, `admin_ui.go`
+- **What changed:** paid jobs need a payment that matches a gateway-signed, key- and job-bound quote (taken once), verified and settled by an operator-fixed https facilitator before the job runs; output limited to the paid amount; signed receipts kept in an owner-only, fsync'd ledger that must verify at start; facilitator reason codes allow-listed before echoing; bearer token from an owner-only file, never logged.
+- **Why it is secure now:** money is only taken against an offer the gateway signed (CWE-347), once (CWE-294), for the right key (CWE-639); records are tamper-evident (NIST AU-9, AU-10); the gateway connects only to the configured facilitator (CWE-918). Accepted risk: the facilitator is trusted to report settlement truthfully; operators reconcile receipts against the chain.
+- **Verification:** `pay_settle_test.go` with a fake facilitator, full `go vet` + `go test -race ./...`; HistoryTest run linked in `docs/CHANGELOG.md`.
+
 ## 2026-12-20 — Skip gate: protected-runner test required only on unelevated Windows runs
 - **Type:** accepted risk
 - **CVE / CWE / advisory:** none (CWE-754 control scope)

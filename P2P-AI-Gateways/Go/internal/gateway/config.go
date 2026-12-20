@@ -647,6 +647,12 @@ type Config struct {
 	PayQuoteKeyFile string
 	PayQuotesFile   string
 	PayQuoteTTL     int
+	// PayFacilitatorURL (GATEWAY_PAY_FACILITATOR_URL; pay_settle.go, NSR-33) turns on paid chat jobs: the x402
+	// facilitator that verifies and settles payments (https). PayFacilitatorTokenFile (optional, 0600) holds its
+	// bearer token. PayLedgerFile (GATEWAY_PAY_LEDGER_FILE, required with the URL) keeps signed payment receipts.
+	PayFacilitatorURL       string
+	PayFacilitatorTokenFile string
+	PayLedgerFile           string
 	// ComposeTests (GATEWAY_COMPOSE_TESTS, default false; compose_test_tools.go,
 	// docs/features/compose-broker.md) offers the tool compose_up_test: a workspace compose file,
 	// sanitized here, is signed and sent to an attached node whose compose broker starts the stack
@@ -1501,6 +1507,9 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.PayQuoteKeyFile = strings.TrimSpace(g("PAY_QUOTE_KEY_FILE", ""))
 	c.PayQuotesFile = strings.TrimSpace(g("PAY_QUOTES_FILE", ""))
 	c.PayQuoteTTL = int(num("PAY_QUOTE_TTL", float64(c.PayQuoteTTL)))
+	c.PayFacilitatorURL = strings.TrimSpace(g("PAY_FACILITATOR_URL", ""))
+	c.PayFacilitatorTokenFile = strings.TrimSpace(g("PAY_FACILITATOR_TOKEN_FILE", ""))
+	c.PayLedgerFile = strings.TrimSpace(g("PAY_LEDGER_FILE", ""))
 	// SECURITY: only an explicit "off" switches the intimate rule off; the child-safety rule has no switch.
 	c.MediaIntimateRule = strings.TrimSpace(strings.ToLower(g("MEDIA_INTIMATE_RULE", "on"))) != "off"
 	// SECURITY: only an explicit yes turns compose tests on; anything else leaves them off (fail closed).
@@ -2132,6 +2141,9 @@ func (c *Config) validateRules() error {
 		return err
 	}
 	if err := validPayQuotesConfig(c); err != nil {
+		return err
+	}
+	if err := validPaySettleConfig(c); err != nil {
 		return err
 	}
 	if err := validComposeConfig(c); err != nil {
