@@ -102,23 +102,28 @@ const wmiMaxPlausibleVRAMGB = 2048.0
 //
 // The present adapters and their names still come from Win32_VideoController (so the device list never gains a
 // phantom/ghost entry). For each one we additionally look up the true 64-bit VRAM in the registry value
-// HardwareInformation.qwMemorySize, correlated to that exact controller by its PNPDeviceID prefix, because WMI's
-// own AdapterRAM is a 32-bit DWORD capped at ~4 GiB and so reports every card >4 GB as 4 GB (e.g. an RX 7900 XT
-// 20 GB and an RX 580 8 GB both became "4 GB"). The command is read-only, has a fixed argv (no interpolation of
-// any untrusted value, CWE-78) and runs under runTool's 5 s timeout (CWE-400). qwMemorySize is emitted as a 5th
-// field; 0 when the key is absent (older drivers), which makes ParseWMI fall back to AdapterRAM unchanged.
+// HardwareInformation.qwMemorySize, because WMI's own AdapterRAM is a 32-bit DWORD capped at ~4 GiB and so reports
+// every card >4 GB as 4 GB (e.g. an RX 7900 XT 20 GB and an RX 580 8 GB both became "4 GB").
 //
-// SECURITY-WARNING: the PowerShell/registry correlation is verified only on the owner's Windows PC (I cannot run
-// Windows or read its registry here). On any failure the command errors, runTool returns "", and detection falls
-// back exactly as a WMI failure does today — never worse. See docs/files/windows-gpu-detection.md.
+// The controller is mapped to its driver class key the canonical way: the Enum key
+// HKLM\SYSTEM\CurrentControlSet\Enum\<PNPDeviceID> has a `Driver` value of the form "{class-guid}\\000N", and the
+// qwMemorySize lives under HKLM\SYSTEM\CurrentControlSet\Control\Class\<that Driver value>. (A PNPDeviceID-prefix
+// match against MatchingDeviceId does NOT work: the ID splices SUBSYS into the middle, e.g.
+// PCI\VEN_1002&DEV_6FDF&SUBSYS_...&REV_EF vs MatchingDeviceId PCI\VEN_1002&DEV_6FDF&REV_EF — verified on the PC,
+// where the prefix method read the 7900 XT but fell back to 4 GB for the RX 580.) The command is read-only, has a
+// fixed argv (no interpolation of any untrusted value, CWE-78) and runs under runTool's 5 s timeout (CWE-400).
+// qwMemorySize is emitted as a 5th field; 0 when the key is absent (older drivers) or unreadable, which makes
+// ParseWMI fall back to AdapterRAM unchanged.
+//
+// This Enum->Driver->Class mapping is PC-verified (reads both the RX 7900 XT 20 GB and the RX 580 8 GB). On any
+// failure the command errors, runTool returns "", and detection falls back exactly as a WMI failure does today —
+// never worse. See docs/files/node-hardware-claims.md.
 var WMIArgs = []string{"-NoProfile", "-NonInteractive", "-Command",
-	"$cls='HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}';" +
-		"$keys=@(Get-ChildItem $cls -ErrorAction SilentlyContinue);" +
-		"Get-CimInstance Win32_VideoController | ForEach-Object { $c=$_; $qw=0;" +
-		"foreach ($k in $keys) {" +
-		"$md=(Get-ItemProperty $k.PSPath -Name MatchingDeviceId -ErrorAction SilentlyContinue).MatchingDeviceId;" +
-		"if ($md -and $c.PNPDeviceID -and $c.PNPDeviceID.ToUpper().StartsWith($md.ToUpper())) {" +
-		"$m=(Get-ItemProperty $k.PSPath -Name 'HardwareInformation.qwMemorySize' -ErrorAction SilentlyContinue).'HardwareInformation.qwMemorySize';" +
+	"Get-CimInstance Win32_VideoController | ForEach-Object { $c=$_; $qw=0;" +
+		"if ($c.PNPDeviceID) {" +
+		"$drv=(Get-ItemProperty -Path ('HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\'+$c.PNPDeviceID) -Name Driver -ErrorAction SilentlyContinue).Driver;" +
+		"if ($drv) {" +
+		"$m=(Get-ItemProperty -Path ('HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\'+$drv) -Name 'HardwareInformation.qwMemorySize' -ErrorAction SilentlyContinue).'HardwareInformation.qwMemorySize';" +
 		"if ($m) { $qw=$m } } }" +
 		"'{0}|{1}|{2}|{3}|{4}' -f $c.Name,$c.AdapterRAM,$c.AdapterCompatibility,$c.DriverVersion,$qw }"}
 

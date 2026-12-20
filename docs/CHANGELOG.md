@@ -3,8 +3,9 @@
 - `scripts/nexus_parity_gate.py` `run --think {auto,off,on}` (default `auto`, unchanged behaviour). A thinking
   model (Qwen3.x etc.) emits only `<think>…` inside the 32-token greedy window, so it scored 0/7; `--think off`
   disables reasoning on **both** engines so the model is graded on its answer, keeping the comparison
-  apples-to-apples. Recorded as `think` in the result. 3 new tests (default omits the key; off → `false`, on →
-  `true` to both engines).
+  apples-to-apples. Recorded as `think` in the result. A runtime that ignores the flag and still prefixes an
+  (empty) `<think>…</think>` block is handled too: under `--think off` the gate strips a single leading think block
+  from each answer before comparing (PC recheck found the native runtime does exactly this). 5 new tests.
 ### Changed
 - `P2P-AI-Nodes/Go/internal/node/native_lane.go`: native models now report their container byte size as
   `vram_bytes` in capabilities instead of `0`. The gateway's by-name fallback (`ModelVRAMGB`) returns a flat 4 GB
@@ -12,17 +13,21 @@
   dual-engine ledger estimate. Unknown size still sends `0` (gateway estimates).
 - `P2P-AI-Nodes/Go/internal/node/gpu.go`: the Windows WMI fallback (`WMIArgs`/`ParseWMI`) now reads the true
   64-bit VRAM from the registry (`HardwareInformation.qwMemorySize`) and prefers it over the 32-bit `AdapterRAM`
-  (capped at ~4 GiB — it reported an RX 7900 XT 20 GB and an RX 580 8 GB both as 4 GB). The adapter list still
-  comes only from `Win32_VideoController` (no phantom devices); any OS VRAM figure is bounded to 2048 GiB. 2 new
-  parser tests; the live PowerShell/registry read is a PC-pass item.
+  (capped at ~4 GiB — it reported an RX 7900 XT 20 GB and an RX 580 8 GB both as 4 GB). Each controller is mapped
+  to its class key via `Enum\<PNPDeviceID>\Driver` → `Control\Class\{…}\000N` (a `MatchingDeviceId` prefix match
+  fails because `SUBSYS` is spliced into the ID — PC recheck read the 7900 XT but not the RX 580; the
+  Enum→Driver→Class mapping reads both). The adapter list still comes only from `Win32_VideoController` (no phantom
+  devices); any OS VRAM figure is bounded to 2048 GiB. 2 parser tests; the live registry read is PC-verified.
 - `docs/features/dual-engine-slot-split.md`: corrected the discovery-ledger text — a saturated engine with no
   eligible node returns a **retryable 503 `no_capacity`** at once (the bounded `failover_wait` applies only after a
   node *fault*, to an already-full alternate), matching the PC run; added that `max_concurrent_jobs` (default 2)
   caps the split at 1/1 and must be raised for a larger split.
 ### Notes
-- Two follow-ups need the owner's Windows PC (relayed to the coordinator): the live registry VRAM read (expect
-  RX 7900 XT 20 GB / RX 580 8 GB), and a tool-call parity re-run with an instruct model (the coder model writes
-  bare JSON without `<tool_call>` tags). Evidence:
+- A first PC recheck validated the approach and found two gaps now fixed here (the `MatchingDeviceId` prefix map
+  missed the RX 580; the runtime ignores `think:false`). Remaining PC-only follow-ups: re-confirm the RX 580 now
+  reads 8 GB via the Enum→Driver→Class map, and a tool-call parity re-run with an instruct model (the coder model
+  writes bare JSON without `<tool_call>` tags; the native runtime's Qwen3.5 tool-call parsing is a separate
+  runtime-side item relayed to that owner). Evidence:
   [node-go run](../HistoryTest/runs/2026-12-20_223647Z_node-go_d645274/RUN.md) and
   [parity-gate run](../HistoryTest/runs/2026-12-20_223818Z_toolkits_d645274/RUN.md). See
   [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--nr-7nr-8-parity-gate-and-gpu-vram-reporting).

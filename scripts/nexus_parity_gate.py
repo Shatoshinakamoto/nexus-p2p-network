@@ -259,6 +259,28 @@ def normalize(text: str) -> str:
     return text.strip()
 
 
+# SECURITY: linear find only, no regex — no backtracking, so untrusted model output cannot cause ReDoS (CWE-1333).
+_THINK_OPEN = "<think>"
+_THINK_CLOSE = "</think>"
+
+
+def strip_leading_think(text: str) -> str:
+    """Remove one leading ``<think>…</think>`` block (and the whitespace around it) from a model answer.
+
+    A reasoning model asked for ``--think off`` should answer plainly, but some runtimes ignore the flag and
+    still emit an (often empty) ``<think>\\n\\n</think>`` prefix before the same answer (ADR-038 3.1). Dropping
+    that prefix lets the gate compare the actual answers. Applied identically to both engines, so an engine that
+    emits no block (Ollama, which honoured the flag) is unchanged. Only a block at the very start is removed, so
+    a model that merely mentions the tag mid-answer is untouched. One block, one linear scan.
+    """
+    s = text.lstrip()
+    if s.startswith(_THINK_OPEN):
+        end = s.find(_THINK_CLOSE)
+        if end != -1:
+            return s[end + len(_THINK_CLOSE):].lstrip()
+    return text
+
+
 def correct(text: str, expected: str) -> bool:
     """True when the answer, without surrounding whitespace, quotes and a final full stop, is ``expected``."""
     return normalize(text).strip("`'\"").rstrip(".").strip() == expected
@@ -305,10 +327,15 @@ def run_gate(args: argparse.Namespace) -> dict[str, Any]:
             row.update(status="fail", reason=str(exc))
             checks.append(row)
             continue
-        same = normalize(base) == normalize(cand)
-        ok_base, ok_cand = correct(base, p["expected"]), correct(cand, p["expected"])
+        # With --think off, compare the answers after dropping a leading <think>…</think> block that a runtime
+        # may emit even though it was told not to reason (ADR-038 3.1). The raw answers are still recorded below.
+        b_cmp, c_cmp = (strip_leading_think(base), strip_leading_think(cand)) if think == "off" else (base, cand)
+        same = normalize(b_cmp) == normalize(c_cmp)
+        ok_base, ok_cand = correct(b_cmp, p["expected"]), correct(c_cmp, p["expected"])
         row.update(ollama=base[:2000], runtime=cand[:2000], same_output=same, ollama_correct=ok_base,
                    runtime_correct=ok_cand)
+        if think == "off" and c_cmp != cand:
+            row["runtime_think_block_stripped"] = True  # transparency: the runtime ignored think off
         # Tokens: identical greedy output. Answers: the runtime is right wherever Ollama is right.
         row["status"] = "pass" if same and (ok_cand or not ok_base) else "fail"
         checks.append(row)

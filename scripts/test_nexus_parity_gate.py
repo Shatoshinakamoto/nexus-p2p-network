@@ -171,6 +171,23 @@ class RunTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue(all(t is True for t in ollama.seen_think) and all(t is True for t in runtime.seen_think))
 
+    def test_think_off_strips_runtime_think_block(self):
+        # NR-8 PC finding: a runtime can ignore think:false and still emit an empty <think>…</think> prefix before
+        # the same answer. With --think off the gate drops that leading block, so the answers match and it passes.
+        runtime_answers = {p["prompt"]: "<think>\n\n</think>\n\n" + ANSWERS[p["prompt"]] for p in G.PROMPTS}
+        code, res = self.run_gate(self.eng(), self.eng(answers=runtime_answers), think="off")
+        self.assertEqual(code, 0, res)
+        by = {c["name"]: c for c in res["checks"] if c["name"] != "tool_call"}
+        self.assertTrue(all(c.get("runtime_think_block_stripped") for c in by.values()), res["checks"])
+        self.assertTrue(all(c["same_output"] for c in by.values()))
+
+    def test_strip_leading_think_only_at_start(self):
+        self.assertEqual(G.strip_leading_think("<think>\n\n</think>\n\n42"), "42")
+        self.assertEqual(G.strip_leading_think("  <think>reasoning</think>  hi "), "hi ")
+        self.assertEqual(G.strip_leading_think("the answer mentions <think> inline"), "the answer mentions <think> inline")
+        self.assertEqual(G.strip_leading_think("<think>unterminated 42"), "<think>unterminated 42")
+        self.assertEqual(G.strip_leading_think("plain answer"), "plain answer")
+
     def test_different_greedy_output_fails(self):
         answers = dict(ANSWERS)
         answers[G.PROMPTS[0]["prompt"]] = "NEXUS_LIVE_OK_7319 "  # same after strip: still passes
