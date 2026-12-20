@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "04e08c74f4d9572e655b6f61f1e2caf39014f8c8176328f9ea232dc185b259c2",
+   "size": 1651
+  },
+  "command.txt": {
+   "sha256": "d52155327b4c53d06acf7c1e5b9b7713db44ef2ce9cd3ab7164064bc042557fb",
+   "size": 190
+  },
+  "environment.md": {
+   "sha256": "de400b07d42ee85e13c30e14df8ef620d7d888c2832ef1886b491b8f76dca6e2",
+   "size": 197
+  },
+  "logs/nsr33-full-race.log": {
+   "sha256": "b69fee5af2c69f93e66973d279f76585e595d36f77494dbc7ecfd741775ac05c",
+   "size": 1991
+  },
+  "logs/output.log": {
+   "sha256": "9528b5b2feab073a5b9ced2c5fbb7de5c4879632177011997dca2670f4e90933",
+   "size": 10062
+  },
+  "results/summary.txt": {
+   "sha256": "7807fcf2f2b520a88b7789ff3df942c1bb098d5856ae05bf4a523603acecd49d",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b16ec995dd4d2e9018b2ec73f79256109033859257e69ed95edf8ebbbaa7f10e",
+  "run_id": "2026-12-20_041022Z_ci-windows-gate_470b5af"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d8dec17ac0d5020004261bd911c0bef8dd30b0ac",
+  "count_unit": "tests",
+  "date_utc": "2026-12-20T10:36:13Z",
+  "dirty": false,
+  "duration_s": 4.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_103613Z_gateway_d8dec17",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 13,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "NSR-33 paid jobs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway paid chat jobs (NSR-33) + full Go CI job",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

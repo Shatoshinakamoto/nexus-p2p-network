@@ -2,6 +2,7 @@
 ### Added
 - **Paid capacity on chat** (`pay_settle.go`, off unless `GATEWAY_PAY_FACILITATOR_URL` is set): `X-P2P-Pay: paid` gets HTTP 402 with a signed quote for that key and job; the retry with an x402 v2 `PAYMENT-SIGNATURE` is checked against the quote, verified and settled through the operator's x402 facilitator, then the job runs with its completion limit pinned to the quote. Answers carry `PAYMENT-RESPONSE` and a gateway-signed `X-P2P-Pay-Receipt` (`NEXUS-PAY-RECEIPT-v1`); receipts go to an fsync'd ledger (`GATEWAY_PAY_LEDGER_FILE`), a failed job adds a signed `refund_due` entry. `GET /v1/p2p/pay/receipts` lists a key's own receipts. Settings `GATEWAY_PAY_FACILITATOR_URL`, `GATEWAY_PAY_FACILITATOR_TOKEN_FILE`, `GATEWAY_PAY_LEDGER_FILE`. Free use is unchanged.
 - Feature page `docs/features/paid-jobs.md`.
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-20_103613Z_gateway_d8dec17/RUN.md) (paid-job + quote tests, race) and full `go vet ./... && go test -race ./...` on go1.27.5, exit 0 (log in the run).
 
 ## 2026-12-20 - Windows CI gate: elevated-only skip and 8.3 temp path
 ### Fixed

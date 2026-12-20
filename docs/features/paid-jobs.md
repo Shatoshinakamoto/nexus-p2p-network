@@ -112,4 +112,4 @@ Go standard library only. No new modules.
 `pay_settle_test.go`, run against a fake facilitator. It covers: free path unchanged, 402 challenge, pay and run
 with a verified receipt, edited and replayed payments, another key's quote, facilitator refusals with hostile
 reason text, settle failure, refund_due after a failed job, ledger reload and tamper refusal, and the off switch
-and config checks. The run folder is linked in `docs/CHANGELOG.md` (2026-12-20).
+and config checks. Run: [HistoryTest/runs/2026-12-20_103613Z_gateway_d8dec17](../../HistoryTest/runs/2026-12-20_103613Z_gateway_d8dec17/RUN.md).

@@ -1,0 +1,78 @@
+=== RUN   TestConfigSchemaMatchesConfig
+--- PASS: TestConfigSchemaMatchesConfig (0.10s)
+=== RUN   TestPaymentMatchingFreeWithoutWalletAndAutoPay
+--- PASS: TestPaymentMatchingFreeWithoutWalletAndAutoPay (0.00s)
+=== RUN   TestPayChainNetworksCoverEverySupportedChain
+--- PASS: TestPayChainNetworksCoverEverySupportedChain (0.00s)
+=== RUN   TestPayQuotesFileValidation
+--- PASS: TestPayQuotesFileValidation (0.00s)
+=== RUN   TestPayQuoteSignVerifyTamperExpiryOnce
+--- PASS: TestPayQuoteSignVerifyTamperExpiryOnce (0.01s)
+=== RUN   TestPayQuoteFreeAndOverflowAndCap
+--- PASS: TestPayQuoteFreeAndOverflowAndCap (0.03s)
+=== RUN   TestWritePaymentRequiredHeader
+--- PASS: TestWritePaymentRequiredHeader (0.01s)
+=== RUN   TestPayQuotesConfigKeySeparation
+--- PASS: TestPayQuotesConfigKeySeparation (0.01s)
+=== RUN   TestPayQuotesRoute
+2026/12/20 10:36:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 10:36:16 WARN request request_id=req-cacda802f96182b3 method=POST route=other path=/v1/p2p/pay/quotes status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/20 10:36:16 WARN request request_id=req-ca28a7bfc8cbec01 method=POST route=other path=/v1/p2p/pay/quotes status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k97949d6502 error_code=pay_quotes_off
+2026/12/20 10:36:16 pay quotes on (gateway_id=gw-1 quote_public_key_hex=fcffb4ca3a8a69d5ed67d02e5a7ee4b5dc42566726bb2940fb61b6aae6a44255)
+2026/12/20 10:36:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 10:36:16 INFO request request_id=req-c55ea6320ba51f99 method=GET route=other path=/v1/p2p/pay/quote-key status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc032635ce5
+2026/12/20 10:36:16 WARN request request_id=req-4892389de7195a1e method=POST route=other path=/v1/p2p/pay/quotes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc032635ce5 error_code=bad_request
+2026/12/20 10:36:16 WARN request request_id=req-9cca4f9e283593df method=POST route=other path=/v1/p2p/pay/quotes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc032635ce5 error_code=bad_request
+2026/12/20 10:36:16 WARN request request_id=req-24dfd6d41d7296ad method=POST route=other path=/v1/p2p/pay/quotes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc032635ce5 error_code=bad_request
+2026/12/20 10:36:16 WARN request request_id=req-bfeeca5f0617178d method=POST route=other path=/v1/p2p/pay/quotes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc032635ce5 error_code=bad_request
+2026/12/20 10:36:16 WARN request request_id=req-da1e52d609fb14ca method=POST route=other path=/v1/p2p/pay/quotes status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc032635ce5 error_code=bad_request
+2026/12/20 10:36:16 pay quote issued key=kc032635ce5 quote=q_039df57b669267e902d074ca79b34dfc model=qwen2.5:7b price_micro_usd=600 fee_micro_usd=0 expires_at=1797763096
+2026/12/20 10:36:16 INFO request request_id=req-8d9f3858464b5bce method=POST route=other path=/v1/p2p/pay/quotes status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kc032635ce5
+--- PASS: TestPayQuotesRoute (0.03s)
+=== RUN   TestPayQuoteSharedVector
+--- PASS: TestPayQuoteSharedVector (0.00s)
+=== RUN   TestPaidChatFlow
+2026/12/20 10:36:16 pay quotes on (gateway_id=gw-1 quote_public_key_hex=0fb6c72e3f1cd677adc703074062f551dd8a40219c58cac9e6b53e5d033c5838)
+2026/12/20 10:36:16 paid jobs on (facilitator=http://127.0.0.1:46191)
+2026/12/20 10:36:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 10:36:16 INFO request request_id=req-48ad8ed82bf7735b method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/20 10:36:16 INFO request request_id=req-28338f903a60bb1a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 10:36:16 INFO request request_id=req-50eeef32efc18b1f method=POST route=inference path=/v1/chat/completions status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k9c11ae6eb1 job_id=job-0759adef393d960b model=m node=n1 tier=mid node_attempts=1
+2026/12/20 10:36:16 WARN request request_id=req-a09ba15a431c543d method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k9c11ae6eb1 error_code=invalid_request
+2026/12/20 10:36:16 WARN request request_id=req-aa5d57e5787fce80 method=POST route=inference path=/v1/chat/completions status=402 duration_ms=3 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 WARN request request_id=req-152541d648bb707e method=POST route=inference path=/v1/chat/completions status=402 duration_ms=5 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 WARN request request_id=req-81da7dd9ad7eb7d6 method=POST route=inference path=/v1/chat/completions status=402 duration_ms=5 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 pay settled key=k9c11ae6eb1 quote=q_a76f65418d4d1bb52bb54e04f6cd7c49 receipt=r_1f86afa007b1b9aca21c1310506e7d7f network=solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp amount=42 tx=0xabababababababababababababababababababababababababababababababab
+2026/12/20 10:36:16 INFO request request_id=req-e93e57cb17c012f9 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=13 client_ip=127.0.0.1 key_id=k9c11ae6eb1 job_id=job-b6d636c28cded98e model=m node=n1 tier=mid node_attempts=1
+2026/12/20 10:36:16 WARN request request_id=req-ec11ed54c06692bd method=POST route=inference path=/v1/chat/completions status=402 duration_ms=3 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 INFO request request_id=req-e785fcb1c262c361 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 10:36:16 WARN request request_id=req-a1be42004c547931 method=POST route=inference path=/v1/chat/completions status=402 duration_ms=3 client_ip=127.0.0.1 key_id=k7393ff8d4e
+2026/12/20 10:36:16 INFO request request_id=req-c403a969d1897a49 method=GET route=other path=/v1/p2p/pay/receipts status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7393ff8d4e
+2026/12/20 10:36:16 INFO request request_id=req-2f937a77584c34d7 method=GET route=other path=/v1/p2p/pay/receipts status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 INFO request request_id=req-75e2bdb49ad4c226 method=GET route=other path=/v1/p2p/pay/receipts status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 10:36:16 WARN request request_id=req-e72ade4f12ceb9a5 method=POST route=inference path=/v1/chat/completions status=402 duration_ms=3 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 pay verify refused key=k9c11ae6eb1 quote=q_1d85a981628ce84b4496c21f88447a9e reason=insufficient_funds
+2026/12/20 10:36:16 WARN request request_id=req-51de913c2f840370 method=POST route=inference path=/v1/chat/completions status=402 duration_ms=7 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 WARN request request_id=req-deb0c8f90ba24320 method=POST route=inference path=/v1/chat/completions status=402 duration_ms=2 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 pay verify refused key=k9c11ae6eb1 quote=q_0d86b1af4920a853082d8a87877a002d reason=payment_refused
+2026/12/20 10:36:16 WARN request request_id=req-d6e10c3120101821 method=POST route=inference path=/v1/chat/completions status=402 duration_ms=7 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 WARN request request_id=req-c1f2c38c75a587a0 method=POST route=inference path=/v1/chat/completions status=402 duration_ms=3 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 pay settle refused key=k9c11ae6eb1 quote=q_c0a841c68dd7318badd09e3b22d13eac reason=invalid_transaction_state
+2026/12/20 10:36:16 WARN request request_id=req-be6560c5861e2382 method=POST route=inference path=/v1/chat/completions status=402 duration_ms=9 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 WARN request request_id=req-b34c294fd791475a method=POST route=inference path=/v1/chat/completions status=402 duration_ms=3 client_ip=127.0.0.1 key_id=k9c11ae6eb1
+2026/12/20 10:36:16 pay settled key=k9c11ae6eb1 quote=q_d5f7bde940e57bddd5609edccdf04cfc receipt=r_b25a7b27a2790c347336b3843d7e5091 network=eip155:8453 amount=42 tx=0xabababababababababababababababababababababababababababababababab
+2026/12/20 10:36:16 pay refund_due key=k9c11ae6eb1 quote=q_d5f7bde940e57bddd5609edccdf04cfc tx=0xabababababababababababababababababababababababababababababababab (job failed before answering)
+2026/12/20 10:36:16 ERROR request request_id=req-4135ad4b859d1a95 method=POST route=inference path=/v1/chat/completions status=502 duration_ms=10 client_ip=127.0.0.1 key_id=k9c11ae6eb1 error_code=upstream_error job_id=job-9309272ed95148a4 model=m node=n1 tier=mid node_attempts=1
+2026/12/20 10:36:16 WARN request request_id=req-5c6624d2a393587b method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k9c11ae6eb1 error_code=invalid_request
+--- PASS: TestPaidChatFlow (0.16s)
+=== RUN   TestPaidChatOff
+2026/12/20 10:36:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 10:36:16 INFO request request_id=req-b73cdf308312e339 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/20 10:36:16 INFO request request_id=req-9a25ca897b1aa03c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 10:36:16 WARN request request_id=req-f740cc57e734c167 method=POST route=inference path=/v1/chat/completions status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k14d19c96bb error_code=pay_off
+2026/12/20 10:36:16 WARN request request_id=req-7b6f7ec04f68e6ce method=GET route=other path=/v1/p2p/pay/receipts status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k14d19c96bb error_code=pay_off
+--- PASS: TestPaidChatOff (0.01s)
+=== RUN   TestPaySettleConfig
+--- PASS: TestPaySettleConfig (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.752s
