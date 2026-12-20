@@ -1,0 +1,501 @@
+=== fail-closed
+refused ok
+=== up
+ Network p2p-ai_direct_ollama Creating 
+ Volume p2p-ai_gateway_pub Creating 
+ Volume p2p-ai_ollama_data Creating 
+ Network p2p-ai_gateway_bridge Creating 
+ Volume p2p-ai_web_data Creating 
+ Network p2p-ai_host_access Creating 
+ Volume p2p-ai_gateway_data Creating 
+ Network p2p-ai_provider_control Creating 
+ Network p2p-ai_web_control Creating 
+ Volume p2p-ai_gateway_pub Created 
+ Volume p2p-ai_ollama_data Created 
+ Volume p2p-ai_web_data Created 
+ Volume p2p-ai_gateway_data Created 
+ Network p2p-ai_web_control Created 
+ Network p2p-ai_host_access Created 
+ Network p2p-ai_provider_control Created 
+ Network p2p-ai_gateway_bridge Created 
+ Network p2p-ai_direct_ollama Created 
+ Container p2p-ai-ollama-1 Creating 
+ Container p2p-ai-ollama-1 Created 
+ Container p2p-ai-gateway-1 Creating 
+ Container p2p-ai-gateway-1 Created 
+ Container p2p-ai-web-1 Creating 
+ Container p2p-ai-web-1 Created 
+ Container p2p-ai-ingress-1 Creating 
+ Container p2p-ai-ingress-1 Created 
+ Container p2p-ai-ollama-1 Starting 
+ Container p2p-ai-ollama-1 Started 
+ Container p2p-ai-ollama-1 Waiting 
+ Container p2p-ai-ollama-1 Healthy 
+ Container p2p-ai-gateway-1 Starting 
+ Container p2p-ai-gateway-1 Started 
+ Container p2p-ai-gateway-1 Waiting 
+ Container p2p-ai-gateway-1 Healthy 
+ Container p2p-ai-web-1 Starting 
+ Container p2p-ai-web-1 Started 
+ Container p2p-ai-web-1 Waiting 
+ Container p2p-ai-web-1 Healthy 
+ Container p2p-ai-ingress-1 Starting 
+ Container p2p-ai-ingress-1 Started 
+ Container p2p-ai-web-1 Waiting 
+ Container p2p-ai-ingress-1 Waiting 
+ Container p2p-ai-gateway-1 Waiting 
+ Container p2p-ai-ollama-1 Waiting 
+ Container p2p-ai-web-1 Healthy 
+ Container p2p-ai-ollama-1 Healthy 
+ Container p2p-ai-gateway-1 Healthy 
+ Container p2p-ai-ingress-1 Healthy 
+up rc=0
+=== pull
+ Container p2p-ai-ollama-1 Running 
+ Container p2p-ai-ollama-1 Waiting 
+ Container p2p-ai-ollama-1 Healthy 
+ Container p2p-ai-ollama-model-init-run-05f094123c5d Creating 
+ Container p2p-ai-ollama-model-init-run-05f094123c5d Created 
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling 74701a8c35f6:   1% ▕                  ▏  18 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:   4% ▕                  ▏  58 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:   6% ▕█                 ▏  83 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  10% ▕█                 ▏ 135 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  14% ▕██                ▏ 189 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  16% ▕██                ▏ 212 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  19% ▕███               ▏ 247 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  21% ▕███               ▏ 282 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  23% ▕████              ▏ 303 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  26% ▕████              ▏ 344 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  31% ▕█████             ▏ 404 MB/1.3 GB  374 MB/s      2s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  32% ▕█████             ▏ 428 MB/1.3 GB  374 MB/s      2s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  36% ▕██████            ▏ 474 MB/1.3 GB  374 MB/s      2s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  39% ▕███████           ▏ 520 MB/1.3 GB  374 MB/s      2s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  42% ▕███████           ▏ 549 MB/1.3 GB  374 MB/s      2s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  45% ▕████████          ▏ 599 MB/1.3 GB  374 MB/s      1s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  49% ▕████████          ▏ 650 MB/1.3 GB  374 MB/s      1s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  50% ▕█████████         ▏ 664 MB/1.3 GB  374 MB/s      1s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  54% ▕█████████         ▏ 708 MB/1.3 GB  374 MB/s      1s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  57% ▕██████████        ▏ 755 MB/1.3 GB  374 MB/s      1s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  59% ▕██████████        ▏ 776 MB/1.3 GB  387 MB/s      1s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  62% ▕███████████       ▏ 816 MB/1.3 GB  387 MB/s      1s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  65% ▕███████████       ▏ 864 MB/1.3 GB  387 MB/s      1s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  67% ▕████████████      ▏ 884 MB/1.3 GB  387 MB/s      1s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  70% ▕████████████      ▏ 928 MB/1.3 GB  387 MB/s      1s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  74% ▕█████████████     ▏ 977 MB/1.3 GB  387 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  76% ▕█████████████     ▏ 1.0 GB/1.3 GB  387 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  79% ▕██████████████    ▏ 1.0 GB/1.3 GB  387 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  83% ▕██████████████    ▏ 1.1 GB/1.3 GB  387 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  84% ▕███████████████   ▏ 1.1 GB/1.3 GB  387 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  87% ▕███████████████   ▏ 1.1 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  89% ▕████████████████  ▏ 1.2 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  91% ▕████████████████  ▏ 1.2 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  93% ▕████████████████  ▏ 1.2 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  97% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  98% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠙ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠹ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠸ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠼ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠴ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠦ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠧ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠇ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠏ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠙ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  380 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+success [K[?25h[?2026l
+[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠹ [K[?25h[?2026l[?2026h[?25l[1G⠼ [K[?25h[?2026l[?2026h[?25l[1G⠴ [K[?25h[?2026l[?2026h[?25l[1G⠴ [K[?25h[?2026l[?2026h[?25l[1G⠧ [K[?25h[?2026l[?2026h[?25l[1G⠇ [K[?25h[?2026l[?2026h[?25l[1G⠏ [K[?25h[?2026l[?2026h[?25l[1G⠋ [K[?25h[?2026l[?2026h[?25l[1G⠋ [K[?25h[?2026l[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠹ [K[?25h[?2026l[?2026h[?25l[1G⠸ [K[?25h[?2026l[?2026h[?25l[1G⠴ [K[?25h[?2026l[?2026h[?25l[1G⠦ [K[?25h[?2026l[?2026h[?25l[1G⠦ [K[?25h[?2026l[?2026h[?25l[1G⠧ [K[?25h[?2026l[?2026h[?25l[1G⠇ [K[?25h[?2026l[?2026h[?25l[1G⠋ [K[?25h[?2026l[?2026h[?25l[1G⠋ [K[?25h[?2026l[?2026h[?25l[1G⠹ [K[?25h[?2026l[?2026h[?25l[1G⠸ [K[?25h[?2026l[?2026h[?25l[1G⠸ [K[?25h[?2026l[?2026h[?25l[1G⠼ [K[?25h[?2026l[?2026h[?25l[1G⠦ [K[?25h[?2026l[?2026h[?25l[1G⠧ [K[?25h[?2026l[?2026h[?25l[1G⠧ [K[?25h[?2026l[?2026h[?25l[1G⠏ [K[?25h[?2026l[?2026h[?25l[1G⠋ [K[?25h[?2026l[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠹ [K[?25h[?2026l[?2026h[?25l[1G⠹ [K[?25h[?2026l[?2026h[?25l[1G⠸ [K[?25h[?2026l[?2026h[?25l[1G⠴ [K[?25h[?2026l[?2026h[?25l[1G⠦ [K[?25h[?2026l[?2026h[?25l[1G⠧ [K[?25h[?2026l[?2026h[?25l[1G⠇ [K[?25h[?2026l[?2026h[?25l[1G⠇ [K[?25h[?2026l[?2026h[?25l[1G⠏ [K[?25h[?2026l[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠹ [K[?25h[?2026l[?2026h[?25l[1G⠸ [K[?25h[?2026l[?2026h[?25l[1G⠼ [K[?25h[?2026l[?2026h[?25l[1G⠼ [K[?25h[?2026l[?2026h[?25l[1G⠴ [K[?25h[?2026l[?2026h[?25l[1G⠦ [K[?25h[?2026l[?2026h[?25l[1G⠇ [K[?25h[?2026l[?2026h[?25l[1G⠏ [K[?25h[?2026l[?2026h[?25l[1G⠏ [K[?25h[?2026l[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠸ [K[?25h[?2026l[?2026h[?25l[1G⠼ [K[?25h[?2026l[?2026h[?25l[1G⠼ [K[?25h[?2026l[?2026h[?25l[1G⠦ [K[?25h[?2026l[?2026h[?25l[1G⠧ [K[?25h[?2026l[?2026h[?25l[1G⠇ [K[?25h[?2026l[?2026h[?25l[1G⠇ [K[?25h[?2026l[?2026h[?25l[1G⠋ [K[?25h[?2026l[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠸ [K[?25h[?2026l[?2026h[?25l[1G⠼ [K[?25h[?2026l[?2026h[?25l[1G⠼ [K[?25h[?2026l[?2026h[?25l[1G⠴ [K[?25h[?2026l[?2026h[?25l[1G⠧ [K[?25h[?2026l[?2026h[?25l[1G⠇ [K[?25h[?2026l[?2026h[?25l[1G⠇ [K[?25h[?2026l[?2026h[?25l[1G⠏ [K[?25h[?2026l[?2026h[?25l[1G⠋ [K[?25h[?2026l[?2026h[?25l[1G⠹ [K[?25h[?2026l[?2026h[?25l[1G⠹ [K[?25h[?2026l[?2026h[?25l[1G⠸ [K[?25h[?2026l[?2026h[?25l[1G⠴ [K[?25h[?2026l[?2026h[?25l[1G⠴ [K[?25h[?2026l[?2026h[?25l[1G⠧ [K[?25h[?2026l[?2026h[?25l[1G⠇ [K[?25h[?2026l[?2026h[?25l[1G⠏ [K[?25h[?2026l[?2026h[?25l[1G⠋ [K[?25h[?2026l[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠹ [K[?25h[?2026l[?2026h[?25l[1G⠸ [K[?25h[?2026l[?2026h[?25l[1G⠼ [K[?25h[?2026l[?2026h[?25l[1G⠴ [K[?25h[?2026l[?2026h[?25l[1G⠦ [K[?25h[?2026l[?2026h[?25l[1G⠦ [K[?25h[?2026l[?2026h[?25l[1G⠇ [K[?25h[?2026l[?2026h[?25l[1G⠏ [K[?25h[?2026l[?2026h[?25l[1G⠋ [K[?25h[?2026l[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠙ [K[?25h[?2026l[?2026h[?25l[1G⠹ [K[?25h[?2026l[?2026h[?25l[1G⠼ [K[?25h[?2026l[?2026h[?25l[1G⠼ [K[?25h[?2026l[?2026h[?25l[1G⠦ [K[?25h[?2026l[?2026h[?25l[1G⠧ [K[?25h[?2026l[?2026h[?25l[1G[K[?25h[?2026l[?25l[2K[1G[?25hReady[?25l[?25h[?25l[?25h
+
+pull rc=0
+=== smoke
+PASS gateway /health
+PASS web /api/health
+PASS gateway refuses a request without a key (401)
+PASS gateway refuses a wrong admin key
+PASS admin creates a user key
+PASS gateway lists llama3.2:1b
+PASS chat through the gateway (gateway -> selected route)
+PASS gateway /metrics refuses the admin key (401)
+PASS gateway /metrics with the metrics token counts the chat
+ Container p2p-ai-web-1 Recreate 
+ Container p2p-ai-web-1 Recreated 
+ Container p2p-ai-web-1 Starting 
+ Container p2p-ai-web-1 Started 
+ Container p2p-ai-web-1 Waiting 
+ Container p2p-ai-web-1 Healthy 
+PASS web recreated with the gateway key
+PASS web /api/health after recreate
+PASS bootstrap admin signs in to the web
+PASS web refuses /api/models without a session (401)
+PASS web lists the model through the gateway
+PASS web refuses a chat without the CSRF token (403)
+PASS chat through the web (web -> gateway -> selected route)
+ Container p2p-ai-gateway-1 Restarting 
+ Container p2p-ai-gateway-1 Started 
+PASS gateway restarted
+PASS gateway /health after restart
+PASS user key still valid after the gateway restart
+PASS gateway lists llama3.2:1b after restart
+PASS chat through the web after the gateway restart
+PASS admin revokes the user key
+PASS revoked key refused (401)
+23/23 checks passed
+smoke rc=0
+=== model-to-host
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling 74701a8c35f6:   0% ▕                  ▏ 1.2 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:   2% ▕                  ▏  20 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:   7% ▕█                 ▏  89 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  12% ▕██                ▏ 157 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  16% ▕██                ▏ 205 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  24% ▕████              ▏ 320 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  33% ▕█████             ▏ 434 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  37% ▕██████            ▏ 491 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  43% ▕███████           ▏ 568 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  47% ▕████████          ▏ 623 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  49% ▕████████          ▏ 641 MB/1.3 GB                  [K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  52% ▕█████████         ▏ 692 MB/1.3 GB  675 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  59% ▕██████████        ▏ 782 MB/1.3 GB  675 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  67% ▕████████████      ▏ 890 MB/1.3 GB  675 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  72% ▕████████████      ▏ 952 MB/1.3 GB  675 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  80% ▕██████████████    ▏ 1.1 GB/1.3 GB  675 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  84% ▕███████████████   ▏ 1.1 GB/1.3 GB  675 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  92% ▕████████████████  ▏ 1.2 GB/1.3 GB  675 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  96% ▕█████████████████ ▏ 1.3 GB/1.3 GB  675 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  96% ▕█████████████████ ▏ 1.3 GB/1.3 GB  675 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  97% ▕█████████████████ ▏ 1.3 GB/1.3 GB  675 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  98% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6:  99% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K[?25h[?2026l[?2026h[?25l[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠙ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠹ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠸ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠼ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠴ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠦ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠧ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠇ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠏ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest ⠙ [K[?25h[?2026l[?2026h[?25l[A[A[A[1Gpulling manifest [K
+pulling 74701a8c35f6: 100% ▕█████████████████ ▏ 1.3 GB/1.3 GB  642 MB/s      0s[K
+pulling 4f659a1e86d7: 100% ▕██████████████████▏  485 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+success [K[?25h[?2026l
+model rc=0
+=== p2p
+Isolated P2P Docker project: p2p-ai-p2p-9ae93b8a5cef (node language: python)
+
+$ docker compose -p p2p-ai-p2p-9ae93b8a5cef -f [REDACTED:hostname]/nexus-p2p-network/docker-compose.yml --env-file /tmp/p2p-ai-p2p-9ae93b8a5cef-bm6niqpy.env --profile p2p-node config --quiet
+
+$ docker compose -p p2p-ai-p2p-9ae93b8a5cef -f [REDACTED:hostname]/nexus-p2p-network/docker-compose.yml --env-file /tmp/p2p-ai-p2p-9ae93b8a5cef-bm6niqpy.env --profile p2p-node --profile direct-ollama up --no-deps --pull never --wait --wait-timeout 120 -d gateway web ollama p2p-ollama
+ Network p2p-ai-p2p-9ae93b8a5cef_direct_ollama Creating 
+ Network p2p-ai-p2p-9ae93b8a5cef_gateway_bridge Creating 
+ Volume p2p-ai-p2p-9ae93b8a5cef_ollama_data Creating 
+ Network p2p-ai-p2p-9ae93b8a5cef_web_control Creating 
+ Volume p2p-ai-p2p-9ae93b8a5cef_p2p_ollama_data Creating 
+ Volume p2p-ai-p2p-9ae93b8a5cef_gateway_data Creating 
+ Network p2p-ai-p2p-9ae93b8a5cef_provider_backend Creating 
+ Volume p2p-ai-p2p-9ae93b8a5cef_gateway_pub Creating 
+ Volume p2p-ai-p2p-9ae93b8a5cef_web_data Creating 
+ Network p2p-ai-p2p-9ae93b8a5cef_provider_control Creating 
+ Volume p2p-ai-p2p-9ae93b8a5cef_gateway_data Created 
+ Volume p2p-ai-p2p-9ae93b8a5cef_p2p_ollama_data Created 
+ Volume p2p-ai-p2p-9ae93b8a5cef_web_data Created 
+ Volume p2p-ai-p2p-9ae93b8a5cef_gateway_pub Created 
+ Volume p2p-ai-p2p-9ae93b8a5cef_ollama_data Created 
+ Network p2p-ai-p2p-9ae93b8a5cef_provider_control Created 
+ Network p2p-ai-p2p-9ae93b8a5cef_web_control Created 
+ Network p2p-ai-p2p-9ae93b8a5cef_direct_ollama Created 
+ Container p2p-ai-p2p-9ae93b8a5cef-ollama-1 Creating 
+ Network p2p-ai-p2p-9ae93b8a5cef_gateway_bridge Created 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Creating 
+ Network p2p-ai-p2p-9ae93b8a5cef_provider_backend Created 
+ Container p2p-ai-p2p-9ae93b8a5cef-p2p-ollama-1 Creating 
+ Container p2p-ai-p2p-9ae93b8a5cef-ollama-1 Created 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Created 
+ Container p2p-ai-p2p-9ae93b8a5cef-web-1 Creating 
+ Container p2p-ai-p2p-9ae93b8a5cef-p2p-ollama-1 Created 
+ Container p2p-ai-p2p-9ae93b8a5cef-web-1 Created 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Starting 
+ Container p2p-ai-p2p-9ae93b8a5cef-ollama-1 Starting 
+ Container p2p-ai-p2p-9ae93b8a5cef-p2p-ollama-1 Starting 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Started 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Waiting 
+ Container p2p-ai-p2p-9ae93b8a5cef-ollama-1 Started 
+ Container p2p-ai-p2p-9ae93b8a5cef-p2p-ollama-1 Started 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Healthy 
+ Container p2p-ai-p2p-9ae93b8a5cef-web-1 Starting 
+ Container p2p-ai-p2p-9ae93b8a5cef-web-1 Started 
+ Container p2p-ai-p2p-9ae93b8a5cef-p2p-ollama-1 Waiting 
+ Container p2p-ai-p2p-9ae93b8a5cef-web-1 Waiting 
+ Container p2p-ai-p2p-9ae93b8a5cef-ollama-1 Waiting 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Waiting 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Healthy 
+ Container p2p-ai-p2p-9ae93b8a5cef-ollama-1 Healthy 
+ Container p2p-ai-p2p-9ae93b8a5cef-p2p-ollama-1 Healthy 
+ Container p2p-ai-p2p-9ae93b8a5cef-web-1 Healthy 
+--no-pull: the manifest of llama3.2:1b is not a regular file of at most 1 MiB
+
+$ docker compose -p p2p-ai-p2p-9ae93b8a5cef -f [REDACTED:hostname]/nexus-p2p-network/docker-compose.yml --env-file /tmp/p2p-ai-p2p-9ae93b8a5cef-bm6niqpy.env logs --tail=100 p2p-ollama
+p2p-ollama-1  | Couldn't find '/root/.ollama/id_ed25519'. Generating new private key.
+p2p-ollama-1  | Your new public key is: 
+p2p-ollama-1  | 
+p2p-ollama-1  | ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFlHaZsoaMzrr7PlNELb7gmrFes1fun6w7Jh1Ejoibhs
+p2p-ollama-1  | 
+p2p-ollama-1  | time=2026-12-19T19:29:13.138Z level=INFO source=routes.go:2474 msg="server config" env="map[CUDA_VISIBLE_DEVICES: GGML_VK_VISIBLE_DEVICES: GPU_DEVICE_ORDINAL: HIP_VISIBLE_DEVICES: HSA_OVERRIDE_GFX_VERSION: HTTPS_PROXY: HTTP_PROXY: LLAMA_ARG_FIT: LLAMA_ARG_FIT_TARGET: NO_PROXY: OLLAMA_CONTEXT_LENGTH:0 OLLAMA_CREATE_REMOTE:false OLLAMA_DEBUG:INFO OLLAMA_DEBUG_LOG_REQUESTS:false OLLAMA_EDITOR: OLLAMA_FLASH_ATTENTION:false OLLAMA_GO_TEMPLATE:true OLLAMA_GPU_OVERHEAD:0 OLLAMA_HOST:http://0.0.0.0:11434 OLLAMA_IGPU_ENABLE: OLLAMA_KEEP_ALIVE:2562047h47m16.854775807s OLLAMA_KV_CACHE_TYPE: OLLAMA_LLM_LIBRARY: OLLAMA_LOAD_TIMEOUT:5m0s OLLAMA_MAX_LOADED_MODELS:0 OLLAMA_MAX_QUEUE:512 OLLAMA_MAX_TRANSFER_STREAMS:4 OLLAMA_MODELS:/root/.ollama/models OLLAMA_NOHISTORY:false OLLAMA_NOPRUNE:false OLLAMA_NO_CLOUD:false OLLAMA_NUM_PARALLEL:1 OLLAMA_ORIGINS:[http://localhost https://localhost http://localhost:* https://localhost:* http://127.0.0.1 https://127.0.0.1 http://127.0.0.1:* https://127.0.0.1:* http://0.0.0.0 https://0.0.0.0 http://0.0.0.0:* https://0.0.0.0:* app://* file://* tauri://* vscode-webview://* vscode-file://*] OLLAMA_REMOTES:[ollama.com] OLLAMA_SCHED_SPREAD:false OLLAMA_VULKAN:true ROCR_VISIBLE_DEVICES: http_proxy: https_proxy: no_proxy:]"
+p2p-ollama-1  | time=2026-12-19T19:29:13.138Z level=INFO source=routes.go:2476 msg="Ollama cloud disabled: false"
+p2p-ollama-1  | time=2026-12-19T19:29:13.138Z level=INFO source=images.go:1033 msg="total blobs: 0"
+p2p-ollama-1  | time=2026-12-19T19:29:13.139Z level=INFO source=images.go:1042 msg="total unused blobs removed: 0"
+p2p-ollama-1  | time=2026-12-19T19:29:13.139Z level=INFO source=routes.go:2536 msg="Listening on 0.0.0.0:11434 (version 0.40.13)"
+p2p-ollama-1  | time=2026-12-19T19:29:13.141Z level=INFO source=runner.go:60 msg="discovering available GPUs..."
+p2p-ollama-1  | time=2026-12-19T19:29:13.143Z level=WARN source=model_show_cache.go:144 msg="model show cloud cache hydration failed" error="Get \"https://ollama.com:443/api/tags?ts=1797708553\": dial tcp: lookup ollama.com on 127.0.0.11:53: server misbehaving"
+p2p-ollama-1  | time=2026-12-19T19:29:13.143Z level=WARN source=model_recommendations.go:168 msg="model recommendations refresh failed" error="Get \"https://ollama.com/api/experimental/model-recommendations?ts=1797708553\": dial tcp: lookup ollama.com on 127.0.0.11:53: server misbehaving"
+p2p-ollama-1  | time=2026-12-19T19:29:13.145Z level=INFO source=model_recommendations.go:177 msg="model recommendations cache sleep scheduled" wait=4m47.832828589s consecutive_failures=1
+p2p-ollama-1  | time=2026-12-19T19:29:13.390Z level=INFO source=types.go:50 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="15.7 GiB" available="8.3 GiB"
+p2p-ollama-1  | time=2026-12-19T19:29:13.390Z level=INFO source=routes.go:2586 msg="vram-based default context" total_vram="0 B" default_num_ctx=4096
+p2p-ollama-1  | [GIN] 2026/12/19 - 19:29:18 | 200 | 48.361µs |       127.0.0.1 | HEAD     "/"
+p2p-ollama-1  | [GIN] 2026/12/19 - 19:29:18 | 200 | 343.276µs |       127.0.0.1 | GET      "/api/tags"
+
+$ docker compose -p p2p-ai-p2p-9ae93b8a5cef -f [REDACTED:hostname]/nexus-p2p-network/docker-compose.yml --env-file /tmp/p2p-ai-p2p-9ae93b8a5cef-bm6niqpy.env --profile p2p-node --profile p2p-test --profile direct-ollama down --volumes --remove-orphans
+ Container p2p-ai-p2p-9ae93b8a5cef-web-1 Stopping 
+ Container p2p-ai-p2p-9ae93b8a5cef-p2p-ollama-1 Stopping 
+ Container p2p-ai-p2p-9ae93b8a5cef-ollama-1 Stopping 
+ Container p2p-ai-p2p-9ae93b8a5cef-ollama-1 Stopped 
+ Container p2p-ai-p2p-9ae93b8a5cef-ollama-1 Removing 
+ Container p2p-ai-p2p-9ae93b8a5cef-web-1 Stopped 
+ Container p2p-ai-p2p-9ae93b8a5cef-web-1 Removing 
+ Container p2p-ai-p2p-9ae93b8a5cef-p2p-ollama-1 Stopped 
+ Container p2p-ai-p2p-9ae93b8a5cef-p2p-ollama-1 Removing 
+ Container p2p-ai-p2p-9ae93b8a5cef-web-1 Removed 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Stopping 
+ Container p2p-ai-p2p-9ae93b8a5cef-ollama-1 Removed 
+ Container p2p-ai-p2p-9ae93b8a5cef-p2p-ollama-1 Removed 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Stopped 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Removing 
+ Container p2p-ai-p2p-9ae93b8a5cef-gateway-1 Removed 
+ Network p2p-ai-p2p-9ae93b8a5cef_web_control Removing 
+ Network p2p-ai-p2p-9ae93b8a5cef_provider_backend Removing 
+ Network p2p-ai-p2p-9ae93b8a5cef_provider_control Removing 
+ Volume p2p-ai-p2p-9ae93b8a5cef_gateway_data Removing 
+ Volume p2p-ai-p2p-9ae93b8a5cef_web_data Removing 
+ Volume p2p-ai-p2p-9ae93b8a5cef_p2p_ollama_data Removing 
+ Network p2p-ai-p2p-9ae93b8a5cef_gateway_bridge Removing 
+ Network p2p-ai-p2p-9ae93b8a5cef_direct_ollama Removing 
+ Volume p2p-ai-p2p-9ae93b8a5cef_gateway_pub Removing 
+ Volume p2p-ai-p2p-9ae93b8a5cef_ollama_data Removing 
+ Volume p2p-ai-p2p-9ae93b8a5cef_gateway_data Removed 
+ Volume p2p-ai-p2p-9ae93b8a5cef_ollama_data Removed 
+ Volume p2p-ai-p2p-9ae93b8a5cef_gateway_pub Removed 
+ Volume p2p-ai-p2p-9ae93b8a5cef_p2p_ollama_data Removed 
+ Volume p2p-ai-p2p-9ae93b8a5cef_web_data Removed 
+ Network p2p-ai-p2p-9ae93b8a5cef_provider_backend Removed 
+ Network p2p-ai-p2p-9ae93b8a5cef_web_control Removed 
+ Network p2p-ai-p2p-9ae93b8a5cef_provider_control Removed 
+ Network p2p-ai-p2p-9ae93b8a5cef_direct_ollama Removed 
+ Network p2p-ai-p2p-9ae93b8a5cef_gateway_bridge Removed 
+p2p rc=2
+NAME               IMAGE                                                                                                     COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+p2p-ai-gateway-1   p2p-ai/gateway:go                                                                                         "/usr/local/bin/gate…"   gateway   About a minute ago   Up 32 seconds (healthy)       8080/tcp, 8090/tcp
+p2p-ai-ingress-1   p2p-ai/ingress:dev                                                                                        "/usr/local/bin/ingr…"   ingress   About a minute ago   Up About a minute (healthy)   127.0.0.1:49955->3000/tcp, 127.0.0.1:50571->8080/tcp
+p2p-ai-ollama-1    docker.io/ollama/ollama:0.40.13@sha256:b2f0122c476bc9fe7ce679d8bb4bd555351e25e2554eefb156f61cb0a89cf429   "/bin/ollama serve"      ollama    About a minute ago   Up About a minute (healthy)   11434/tcp
+p2p-ai-web-1       p2p-ai/web:dev                                                                                            "docker-entrypoint.s…"   web       43 seconds ago       Up 43 seconds (healthy)       3000/tcp
+gateway-1  | 2026/12/19 19:27:51 master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master
+gateway-1  | 2026/12/19 19:27:51 p2p-gateway listening on 0.0.0.0:8080
+gateway-1  | 2026/12/19 19:27:51 node attachment listening on 0.0.0.0:8090 (gateway_id=p2p-gateway gateway_public_key_hex=f4ba3d6755699be4f79eb1a205c47845b3cc8b777e0c35c0f9298518b7ff4bd3)
+gateway-1  | 2026/12/19 19:28:34 WARN request request_id=req-83c3caa2bf0bc19a method=POST route=inference path=/v1/chat/completions status=401 duration_ms=0 client_ip=[REDACTED:private-ip] error_code=unauthenticated
+gateway-1  | 2026/12/19 19:28:34 WARN request request_id=req-90c779674bd738ef method=GET route=admin path=/v1/admin/keys status=401 duration_ms=0 client_ip=[REDACTED:private-ip] error_code=unauthenticated
+gateway-1  | 2026/12/19 19:28:34 INFO request request_id=req-5a1826b15ffb814b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=admin-root
+gateway-1  | 2026/12/19 19:28:34 INFO request request_id=req-c79cbee84ad21afb method=GET route=models path=/v1/models status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=kec29025eb3
+gateway-1  | 2026/12/19 19:28:36 INFO request request_id=req-40a5afc6fad9fd70 method=GET route=models path=/v1/models status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=kec29025eb3
+gateway-1  | 2026/12/19 19:28:38 INFO request request_id=req-7791f8e9e96640cb method=GET route=models path=/v1/models status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=kec29025eb3
+gateway-1  | 2026/12/19 19:28:42 INFO request request_id=req-160fc959d192902b method=POST route=inference path=/v1/chat/completions status=200 duration_ms=4864 client_ip=[REDACTED:private-ip] key_id=kec29025eb3 job_id=job-23c66794a28dc382 model=llama3.2:1b node=local-ollama tier=mid node_attempts=1
+gateway-1  | 2026/12/19 19:28:42 WARN request request_id=req-1634f72736c2db20 method=GET route=metrics path=/metrics status=401 duration_ms=0 client_ip=[REDACTED:private-ip] error_code=unauthenticated
+web-1      | Warning: Ignoring extra certs from `/tmp/ccr-ca.crt`, load failed: error:80000002:system library::No such file or directory
+gateway-1  | 2026/12/19 19:28:49 INFO request request_id=req-ff08cfb890d8a68e method=GET route=models path=/v1/models status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=kec29025eb3
+gateway-1  | 2026/12/19 19:28:54 INFO request request_id=req-0d53bfef63070382 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=4814 client_ip=[REDACTED:private-ip] key_id=kec29025eb3 job_id=job-689ca4e1ba596455 model=llama3.2:1b node=local-ollama tier=mid node_attempts=1 ttft_ms=1582
+gateway-1  | 2026/12/19 19:28:54 INFO request request_id=req-56408553b0cbcb2e method=GET route=jobs path=/v1/jobs/job-689ca4e1ba596455 status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=kec29025eb3
+gateway-1  | 2026/12/19 19:28:54 master gateway sharing off (GATEWAY_MASTER=off): nothing is sent to the master
+gateway-1  | 2026/12/19 19:28:54 p2p-gateway listening on 0.0.0.0:8080
+gateway-1  | 2026/12/19 19:28:54 node attachment listening on 0.0.0.0:8090 (gateway_id=p2p-gateway gateway_public_key_hex=f4ba3d6755699be4f79eb1a205c47845b3cc8b777e0c35c0f9298518b7ff4bd3)
+gateway-1  | 2026/12/19 19:28:56 INFO request request_id=req-9c8bfd2a1f0a6c01 method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=kec29025eb3
+gateway-1  | 2026/12/19 19:28:56 INFO request request_id=req-7391f71a5968b753 method=GET route=models path=/v1/models status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=kec29025eb3
+gateway-1  | 2026/12/19 19:29:01 INFO request request_id=req-590b2e8e9faff3ab method=POST route=inference path=/v1/chat/completions status=200 duration_ms=4893 client_ip=[REDACTED:private-ip] key_id=kec29025eb3 job_id=job-ca06ce61e5f1ce6f model=llama3.2:1b node=local-ollama tier=mid node_attempts=1 ttft_ms=1637
+gateway-1  | 2026/12/19 19:29:01 INFO request request_id=req-9250e8c8c9b9cdf9 method=GET route=jobs path=/v1/jobs/job-ca06ce61e5f1ce6f status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=kec29025eb3
+web-1      | ▲ Next.js 16.4.6
+web-1      | - Local:         http://localhost:3000
+web-1      | - Network:       http://0.0.0.0:3000
+gateway-1  | 2026/12/19 19:29:01 INFO request request_id=req-99437337703dab6e method=DELETE route=admin path=/v1/admin/keys/kec29025eb3 status=200 duration_ms=0 client_ip=[REDACTED:private-ip] key_id=admin-root
+gateway-1  | 2026/12/19 19:29:01 WARN request request_id=req-e125b76834727564 method=GET route=account path=/v1/usage status=401 duration_ms=0 client_ip=[REDACTED:private-ip] error_code=unauthenticated
+web-1      | ✓ Ready in 0ms
+web-1      | ✓ Running next.config took 3ms
+ollama-1   | srv  update_slots: all slots are idle
+ollama-1   | [GIN] 2026/12/19 - 19:28:42 | 200 |    4.85s |      [REDACTED:private-ip] | POST     "/api/chat"
+ollama-1   | srv  server_strea: conv_id= (empty=1)
+ollama-1   | slot get_availabl: id  0 | task -1 |  - checking sim = 1.000 (31/31) > 0.100
+ollama-1   | slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.939
+ollama-1   | slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> dist 
+ollama-1   | slot launch_slot_: id  0 | task -1 | sampler params: 
+ollama-1   | 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+ollama-1   | 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+ollama-1   | 	top_k = 40, top_p = 0.900, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.800
+ollama-1   | 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+ollama-1   | slot launch_slot_: id  0 | task 7 | processing task, is_child = 0
+ollama-1   | slot   operator(): id  0 | task 7 | new prompt, n_ctx_slot = 4096, n_keep = 4, task.n_tokens = 31
+ollama-1   | slot   operator(): id  0 | task 7 | need to evaluate at least 1 token for each active slot (n_past = 31, task.n_tokens() = 31)
+ollama-1   | slot   operator(): id  0 | task 7 | n_past was set to 30
+ollama-1   | slot   operator(): id  0 | task 7 | cached n_tokens = 30, memory_seq_rm [30, end)
+ollama-1   | slot init_sampler: id  0 | task 7 | init sampler, took 0.01 ms, tokens: text = 31, total = 31
+ollama-1   | [GIN] 2026/12/19 - 19:28:51 | 200 |    1.1ms |      [REDACTED:private-ip] | GET      "/api/tags"
+ollama-1   | [GIN] 2026/12/19 - 19:28:51 | 200 | 57.172µs |       127.0.0.1 | HEAD     "/"
+ollama-1   | [GIN] 2026/12/19 - 19:28:51 | 200 |   1.07ms |       127.0.0.1 | GET      "/api/tags"
+ollama-1   | slot print_timing: id  0 | task 7 | prompt eval time =    1575.18 ms /     1 tokens ( 1575.18 ms per token,     0.63 tokens per second)
+ollama-1   | slot print_timing: id  0 | task 7 |        eval time =    3230.74 ms /     3 tokens ( 1615.37 ms per token,     0.62 tokens per second)
+ollama-1   | slot print_timing: id  0 | task 7 |       total time =    4805.91 ms /     4 tokens
+ollama-1   | slot print_timing: id  0 | task 7 |    graphs reused =          5
+ollama-1   | slot print_timing: id  0 | task 7 |   graph reallocs =          0    /     0        (same size) / (changed size)
+ollama-1   | slot      release: id  0 | task 7 | stop processing: n_tokens = 33, truncated = 0
+ollama-1   | srv  update_slots: all slots are idle
+ollama-1   | [GIN] 2026/12/19 - 19:28:54 | 200 |    4.81s |      [REDACTED:private-ip] | POST     "/api/chat"
+ollama-1   | [GIN] 2026/12/19 - 19:28:54 | 200 |   1.49ms |      [REDACTED:private-ip] | GET      "/api/tags"
+ollama-1   | srv  server_strea: conv_id= (empty=1)
+ollama-1   | slot get_availabl: id  0 | task -1 |  - checking sim = 1.000 (31/31) > 0.100
+ollama-1   | slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.939
+ollama-1   | slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> ?min-p -> ?xtc -> temp-ext -> dist 
+ollama-1   | slot launch_slot_: id  0 | task -1 | sampler params: 
+ollama-1   | 	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+ollama-1   | 	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+ollama-1   | 	top_k = 40, top_p = 0.900, min_p = 0.000, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.800
+ollama-1   | 	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+ollama-1   | slot launch_slot_: id  0 | task 11 | processing task, is_child = 0
+ollama-1   | slot   operator(): id  0 | task 11 | new prompt, n_ctx_slot = 4096, n_keep = 4, task.n_tokens = 31
+ollama-1   | slot   operator(): id  0 | task 11 | need to evaluate at least 1 token for each active slot (n_past = 31, task.n_tokens() = 31)
+ollama-1   | slot   operator(): id  0 | task 11 | n_past was set to 30
+ollama-1   | slot   operator(): id  0 | task 11 | cached n_tokens = 30, memory_seq_rm [30, end)
+ollama-1   | slot init_sampler: id  0 | task 11 | init sampler, took 0.01 ms, tokens: text = 31, total = 31
+ollama-1   | [GIN] 2026/12/19 - 19:29:01 | 200 | 39.498µs |       127.0.0.1 | HEAD     "/"
+ollama-1   | [GIN] 2026/12/19 - 19:29:01 | 200 | 924.215µs |       127.0.0.1 | GET      "/api/tags"
+ollama-1   | slot print_timing: id  0 | task 11 | prompt eval time =    1619.85 ms /     1 tokens ( 1619.85 ms per token,     0.62 tokens per second)
+ollama-1   | slot print_timing: id  0 | task 11 |        eval time =    3255.79 ms /     3 tokens ( 1627.89 ms per token,     0.61 tokens per second)
+ollama-1   | slot print_timing: id  0 | task 11 |       total time =    4875.64 ms /     4 tokens
+ollama-1   | slot print_timing: id  0 | task 11 |    graphs reused =          8
+ollama-1   | slot print_timing: id  0 | task 11 |   graph reallocs =          0    /     0        (same size) / (changed size)
+ollama-1   | slot      release: id  0 | task 11 | stop processing: n_tokens = 33, truncated = 0
+ollama-1   | srv  update_slots: all slots are idle
+ollama-1   | [GIN] 2026/12/19 - 19:29:01 | 200 |    4.89s |      [REDACTED:private-ip] | POST     "/api/chat"
+ollama-1   | [GIN] 2026/12/19 - 19:29:09 | 200 |   1.17ms |      [REDACTED:private-ip] | GET      "/api/tags"
+ollama-1   | [GIN] 2026/12/19 - 19:29:11 | 200 | 28.332µs |       127.0.0.1 | HEAD     "/"
+ollama-1   | [GIN] 2026/12/19 - 19:29:11 | 200 | 775.664µs |       127.0.0.1 | GET      "/api/tags"
+ollama-1   | [GIN] 2026/12/19 - 19:29:21 | 200 | 44.444µs |       127.0.0.1 | HEAD     "/"
+ollama-1   | [GIN] 2026/12/19 - 19:29:21 | 200 |   3.75ms |       127.0.0.1 | GET      "/api/tags"
+ollama-1   | [GIN] 2026/12/19 - 19:29:24 | 200 |   1.11ms |      [REDACTED:private-ip] | GET      "/api/tags"
+ Container p2p-ai-ingress-1 Stopping 
+ Container p2p-ai-ingress-1 Stopped 
+ Container p2p-ai-ingress-1 Removing 
+ Container p2p-ai-ingress-1 Removed 
+ Container p2p-ai-web-1 Stopping 
+ Container p2p-ai-web-1 Stopped 
+ Container p2p-ai-web-1 Removing 
+ Container p2p-ai-web-1 Removed 
+ Container p2p-ai-gateway-1 Stopping 
+ Container p2p-ai-gateway-1 Stopped 
+ Container p2p-ai-gateway-1 Removing 
+ Container p2p-ai-gateway-1 Removed 
+ Container p2p-ai-ollama-1 Stopping 
+ Container p2p-ai-ollama-1 Stopped 
+ Container p2p-ai-ollama-1 Removing 
+ Container p2p-ai-ollama-1 Removed 
+ Network p2p-ai_direct_ollama Removing 
+ Volume p2p-ai_gateway_data Removing 
+ Volume p2p-ai_ollama_data Removing 
+ Network p2p-ai_provider_control Removing 
+ Volume p2p-ai_web_data Removing 
+ Network p2p-ai_web_control Removing 
+ Volume p2p-ai_gateway_pub Removing 
+ Network p2p-ai_host_access Removing 
+ Network p2p-ai_gateway_bridge Removing 
+ Volume p2p-ai_gateway_pub Removed 
+ Network p2p-ai_direct_ollama Removed 
+ Network p2p-ai_web_control Removed 
+ Volume p2p-ai_ollama_data Removed 
+ Volume p2p-ai_gateway_data Removed 
+ Volume p2p-ai_web_data Removed 
+ Network p2p-ai_provider_control Removed 
+ Network p2p-ai_gateway_bridge Removed 
+ Network p2p-ai_host_access Removed 
+=== ROOT DONE

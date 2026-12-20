@@ -1,3 +1,126 @@
+## 2026-12-19 — Remove unpatched /usr/bin/pebble from Ubuntu-based images
+- **Type:** hardening
+- **CVE / CWE / advisory:** Go stdlib CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053 (as reported by trivy 0.76.1 for `usr/bin/pebble`, Go 1.27.3); CWE-1104
+- **Severity:** HIGH per trivy; EPSS / KEV not checked here; the binary is never executed by these images
+- **Affected:** `P2P-AI-Distributed/CPP/Dockerfile` (p2p-ai/runtime-tests), `deploy/Dockerfile.node.rust`, `deploy/Dockerfile.node.cpp`; base `ubuntu:26.04@sha256:a8417def…` (also the current `26.04` tag on 2026-12-19)
+- **What changed:** `rm -f /usr/bin/pebble` in the final stage, before the unprivileged user is created.
+- **Why it is secure now:** least functionality (NIST CM-7) and flaw remediation (SI-2): the vulnerable binary is not in the final filesystem, so trivy no longer reports it. Remove the line when the pinned base ships a rebuilt Pebble.
+- **Verification:** trivy 0.76.1 image scan of the pinned base reports `usr/bin/pebble (gobinary)` 6 HIGH; the same base with the `rm` layer reports no gobinary target (remaining OS findings in that bare test image are fixed by the images' pinned apt step). The full runtime-tests image cannot be built in the cloud container (github.com archive downloads refused), so the GitHub `Gateway + node compose smoke` run is the final check.
+
+## 2026-12-19 — Hybrid post-quantum signatures accepted on embodied packs (Go reader, NTI-106)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (new opt-in capability); controls for CWE-347 (improper verification of cryptographic signature), CWE-20; NIST SC-13; FIPS 204 (ML-DSA)
+- **Severity:** n/a (no vulnerability fixed)
+- **Affected:** `P2P-AI-Nodes/Go/embodiedpack/{hybrid.go, embodiedpack.go, hybrid_test.go}`
+- **What changed:** the Go pack reader accepts v2 envelopes signed with Ed25519 **and** ML-DSA-65, verifying both over a domain-separated message; v1 (Ed25519 only) is still accepted unless `NEXUS_REQUIRE_PQ` forces PQ (fail-closed on unknown values). All signature/public-key hex fields are length- and charset-checked without regexp (Go RE2 repeat cap makes `{3904}`/`{6618}` invalid).
+- **Why it is secure now:** post-quantum readiness (FIPS 204 ML-DSA-65) retained alongside classical Ed25519 as a hybrid AND, so breaking either algorithm alone cannot forge a pack (NIST SC-13); strict input validation on every signature field (CWE-20). The verify message is byte-identical to the Rust writer, proven by a Rust→Go interop vector.
+- **Verification:** `go test ./embodiedpack` (6 hybrid tests) + Rust↔Go ML-DSA-65 interop; HistoryTest run `2026-12-19_200905Z_node-go_62922cb`.
+
+## 2026-12-19 — Confine UACL policy persist path to the gateway state directory
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-22 (path traversal), CWE-23 (relative path traversal); NIST AC-3, SC-28
+- **Severity:** n/a (defense-in-depth on an authenticated, admin-gated, opt-in path)
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go`
+- **What changed:** a client-supplied `persist_file` on the UACL policy update route now passes through `confinePersistPath`, which resolves the candidate and requires it to stay within the gateway `StateFile` directory, rejecting absolute paths (`/etc/…`, `C:\…`) and any `..` segment and requiring a `.json` target — on top of the route's existing `..` rejection.
+- **Why it is secure now:** an authenticated admin cannot pivot the endpoint into writing files outside the state directory (CWE-22); deny-by-default containment relative to a fixed base (NIST AC-3). Note this is distinct from the dual-ledger receipt-signature verification, which is provided by main's `verifyDualReceipt` (NSR-35), not this change.
+- **Verification:** `go build ./...` and `go test -race ./internal/gateway` (UACL/Persist cases) pass; full `internal/gateway` package pass (173s); HistoryTest run `2026-12-19_212342Z_gateway_881113e`.
+## 2026-12-19 — gitleaks false positive: public USDC contract address in a test (accepted risk)
+- **Type:** accepted risk
+- **CVE / CWE / advisory:** none (scanner false positive; CWE-798 rule class)
+- **Severity:** none: the value is a published on-chain token contract address, not a credential
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/pay_quotes_test.go:25` in commit 9a26ced3 (`testEVMToken`)
+- **What changed:** one exact fingerprint (commit, file, rule, line) added to `.gitleaksignore`, row added to docs/files/gitleaks-config.md. No path or regex allowlist, so any other finding in the file or a later commit is still reported.
+- **Why it is secure now:** the full-history secret scan stays on with upstream rules (NIST SA-11, IA-5(7)); the exception covers one known public identifier only.
+- **Verification:** `gitleaks git --config .gitleaks.toml --redact --exit-code 1 .` (8.30.1) on a full clone: see the HistoryTest run for this change.
+
+## 2026-12-19 — Skip gate: platform-tagged required tests fail closed
+- **Type:** hardening
+- **CVE / CWE / advisory:** CWE-754
+- **Severity:** none (CI correctness)
+- **Affected:** `scripts/check_required_tests.py`, `scripts/required-tests.txt`, `.github/workflows/ci-cd.yml`
+- **What changed:** required ids can be tagged `[windows]`/`[linux]`/`[macos]`; tagged ids are required only on that OS. An unknown or malformed tag, or a list left empty for the platform, exits 2. CI installs the hash-pinned GUI extras so required tray tests run instead of skipping.
+- **Why it is secure now:** the gate still refuses skipped, missing or failed required tests on each platform, and a tag typo cannot silently drop a requirement (NIST SA-11, SI-10).
+- **Verification:** `python3 -I scripts/test_check_required_tests.py` (31 tests OK) and the gate over local Go/pytest reports; see the HistoryTest run for this change.
+
+## 2026-12-19 — Signed, key-bound, one-time price quotes for paid jobs (NSR-31)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (new opt-in feature); controls for CWE-347, CWE-294, CWE-20, CWE-190, CWE-770, CWE-209
+- **Severity:** n/a (no vulnerability fixed); off by default
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/pay_quotes.go`, `config.go`, `admin_ui.go`, `server.go`
+- **What changed:** paid jobs can be priced by a gateway quote signed with its own Ed25519 key (separate from node, plan and federation keys by path and value), bound to the asking key and a job hash, valid 30-600 s, usable once; only USD-pegged assets are priced; strict input and overflow checks; open quotes capped at 10,000.
+- **Why it is secure now:** a client can check that a price and pay-to address came from the gateway it pinned and were not changed (NIST SC-13, CWE-347); old or other people's quotes can't be replayed (CWE-294); key separation per NIST SP 800-57.
+- **Verification:** `go test -race ./...` in `P2P-AI-Gateways/Go` and `pay_quotes_test.go`; HistoryTest run linked in `docs/CHANGELOG.md`.
+
+## 2026-12-19 — Dual-ledger receipts: verify both Ed25519 signatures, refuse replays, hide list
+- **Type:** patch
+- **CVE / CWE / advisory:** none (in-house). CWE-347 (improper verification of cryptographic signature), CWE-294
+  (replay), CWE-200 (receipts of all parties readable by any key).
+- **Severity:** not scored. Impact: any API key could forge provider/consumer usage and earnings receipts and read
+  every stored receipt; no money moved because settlement is not wired yet. KEV: no.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/dual_ledger.go` (`POST /v1/p2p/receipts`,
+  `GET /v1/p2p/ledger/dual`), added 2026-12-18.
+- **What changed:** `verifyDualReceipt` checks receipt id, mode, chain, exchange, tx-hash shape, two distinct 32-byte
+  Ed25519 keys and BOTH signatures over `receiptCanonical` (prefix `NEXUS-DUAL-RECEIPT-v1\0`, fields one per line);
+  a receipt id is stored once (409 on replay); the receipt list is shown to admin keys only.
+- **Why it is secure now:** signatures are verified with Go's standard `crypto/ed25519` (NIST SC-13, IA-7); domain
+  separation stops cross-protocol signature reuse; least privilege on the listing (NIST AC-6). Desktop core
+  (`P2P-AI-Desktop/core/src/crypto_ledger.rs`) got the same check the same day (`DualReceipt::verify` with `ring`,
+  replay refused) and both sides verify one shared signed vector
+  (`P2P-AI-Gateways/Go/internal/gateway/testdata/dual-receipt-vector.json`). Also fixed: Rust wire names for zkSync Era
+  and KuCoin were `zk_sync_era` / `ku_coin`, not the gateway's `zksync_era` / `kucoin`. Remaining: the gateway's
+  replay memory holds the last 2000 ids, in memory.
+- **Verification:** `go test -race ./internal/gateway/ -run 'Dual|VerifyDual'` (new `dual_ledger_verify_test.go`:
+  tampered amount, fake/swapped signatures, same key both sides, bad id/mode/chain/hash refused; route 200/409/400;
+  non-admin list hides receipts). Full `go test -race ./...`, `go vet`, `gofmt -l` in the commit message.
+
+## 2026-12-19 — `--no-pull` follows Ollama 0.40 manifest links only into blobs/
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (CWE-59, CWE-22, CWE-345 considered)
+- **Severity:** n/a (functional fix; no vulnerability)
+- **Affected:** `scripts/p2p.py` (`model_manifest_files`), `docker-p2p --no-pull`
+- **What changed:** a `manifests-v2/.../<tag>` symbolic link is followed only when it resolves to a regular,
+  `sha256-<hex>`-named file directly inside the models folder's `blobs/`, and the manifest bytes must hash to that
+  name; the copy reads the blob file, never the link. Every other link is still refused.
+- **Why it is secure now:** the link cannot point outside the read-only-mounted folder's `blobs/` (CWE-59/22), and a
+  manifest that was swapped or damaged fails the hash check (NIST SI-7). Blobs keep their existing in-container
+  `sha256sum` check.
+- **Verification:** `python3 -I scripts/test_p2p_runner.py` 86/86 (two new tests); local `docker-p2p --no-build
+  --no-pull` with Ollama 0.40.13 models: 35/35 checks (HistoryTest run of 2026-12-19, compose replay).
+
+## 2026-12-19 — Base images, Go toolchain and APT snapshot refreshed for trivy HIGH findings
+- **Type:** CVE remediation (dependency refresh).
+- **CVE / CWE / advisory:** the component-stack trivy job on `main` reported 13+ HIGH findings with fixed versions
+  available in busybox, OpenSSL, glibc, shadow, the Go standard library and `golang.org/x/net` (per-CVE ids are in
+  the Actions log of that job; they are not copied here unverified). CWE-1104 (unmaintained third-party components).
+- **Severity:** HIGH per trivy (CVSS from the scanner's feed); EPSS/KEV not checked in this change.
+- **Affected:** 45 Dockerfiles under `deploy/`, `P2P-AI-Distributed/CPP/`, `P2P-AI-Web/TypeScript/`; `go.mod`/`go.sum`
+  of P2P-AI-Nodes/Gateways/Clients.
+- **What changed:** digests re-pinned to the current upstream images; Go toolchain 1.27.5 and x/net v0.64.0; APT
+  snapshot 20261218T000000Z; `apk upgrade --no-cache` in the three alpine:3.24 runtime stages and the web runtime stage (alpine 3.25,
+  busybox CVE-2026-124747 fixed in 1.38.0-r12); pip uninstalled after install in `Dockerfile.node` and
+  `Dockerfile.punch-python` (pip's vendored msgpack CVE-2026-114613/GHSA-6v7p-g79w-8964, urllib3
+  CVE-2026-97687/CVE-2026-97689, setuptools CVE-2025-47273, as reported by trivy 0.76.1 on 2026-12-19).
+- **Why it is secure now:** images still build from digest-pinned bases and a dated APT snapshot (reproducible,
+  SLSA/NIST SP 800-161), now at versions that carry the fixes (NIST SI-2 flaw remediation).
+- **Verification:** `python3 -I scripts/check-dockerfile-pins.py` 45 files, 0 violations; `go build ./... && go vet
+  ./...` in the three modules. Cloud replay 2026-12-19 (images built with the session proxy CA injected into a
+  temporary copy of each Dockerfile only): `p2p-ai/gateway:dev`, `p2p-ai/node:dev`, `p2p-ai/web:dev` ->
+  `trivy image --severity HIGH,CRITICAL --ignore-unfixed` 0 findings each. **Not replayable here:**
+  `p2p-ai/node:python` (apt over plain HTTP is refused by the proxy) and `p2p-ai/runtime-tests:dev` (github.com
+  archive downloads refused); those two are verified by the next Actions run. Open: `node:22-bookworm-slim`, `rust:1.93-bookworm`, `ubi9-minimal` digests not refreshed.
+
+## 2026-12-19 — DCO exemptions for owner-era unsigned commits
+- **Type:** accepted risk.
+- **CVE / CWE / advisory:** none. Provenance control (NIST SA-12/SR-4, SSDF PS.3).
+- **Severity:** low (no code change; affects the contributor-certification record of 53 commits).
+- **Affected:** `scripts/check_dco.py`, new `scripts/dco-exemptions.txt`, `scripts/test_check_dco.py`.
+- **What changed:** the DCO gate skips commits listed by exact full SHA with a reason. The 53 listed commits
+  (2026-12-13 to 2026-12-19) were made by the owner's account and by Claude sessions working for the owner before
+  every session signed off. Rewriting published `main` to add sign-offs would break every clone.
+- **Why it is secure now:** exemptions are an allow-list of exact SHAs (no prefixes, reason required, missing file =
+  no exemptions), so the list cannot be widened by accident and every new commit is still checked.
+- **Verification:** `python3 -I scripts/check_dco.py --since 2026-12-13` -> 56 checked, 0 unsigned;
+  `python3 -I scripts/test_check_dco.py` -> 9/9 OK.
 ## 2026-12-19 — Hybrid federation heads keep their post-quantum fields (NXDB-58.40)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-347, CWE-757, CWE-20, CWE-400

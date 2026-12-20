@@ -1,0 +1,15 @@
+{
+  "receipt_id": "vec-1",
+  "mode": "crypto_settlement",
+  "provider_pubkey_hex": "79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664",
+  "consumer_pubkey_hex": "0bbc346a57667c380120bd9c7fd7e51d2c5fdfea37cd2f5bf405b2c6bf6f2d78",
+  "prompt_tokens": 1000,
+  "completion_tokens": 250,
+  "credits_delta": -1250,
+  "crypto_micro_usd": 42,
+  "chain": "zksync_era",
+  "exchange": "kucoin",
+  "tx_hash": "0x00112233445566778899aabbccddeeff",
+  "provider_sig_hex": "161a1c53673c26bb82d370739dd29c51909fb2a9be21a930012a165d724d05f45d29dc88827422d6cbb7764fd5df2eee559b46284a33b3fc9f2826f2d92eac09",
+  "consumer_sig_hex": "000bce986b9f3d81fdd80eade856b2180004093d6687e829504ecbf86f883ab1506e0ac9784afe113976d91626131d5ac7a4aaa962f8f90e5d9158e9a4089405"
+}

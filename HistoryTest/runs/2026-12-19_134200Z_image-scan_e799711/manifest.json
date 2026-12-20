@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0de19b79ad3516d563d9817f5e244732e135d92c245fb11926fecf0f0a5c5885",
+   "size": 2062
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "0cf1c590aa058ce3b69283b441a739d0a84f7d1aabf745dd65a9f5fec38915f3",
+   "size": 129
+  },
+  "logs/trivy-gateway.txt": {
+   "sha256": "aadcaf870d027d150e56a3d58c908c07ef6884d244f3a2f8ba5d60ba2ea124fa",
+   "size": 1962
+  },
+  "logs/trivy-node.txt": {
+   "sha256": "3e19e41fa51ec68e9eb8868acc43d730280c5a432e2a9a34d48baba0cba8a3a8",
+   "size": 2717
+  },
+  "logs/trivy-web.txt": {
+   "sha256": "6197cd67f369f447b78addb4a241631e35eb0df7daf16d8bc3de2b8ffd58e9a3",
+   "size": 10825
+  },
+  "results/summary.txt": {
+   "sha256": "5808d6edf1326d7e231d1cd1bbe18360d7add604c865727f3d98231804b7a0ec",
+   "size": 258
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c813a20c719c287c9b18219dd5842334c7a86247ffcdc2c7cde15b10a9029e2b",
+  "run_id": "2026-12-19_135800Z_ci-local-cpp-web_e799711"
+ },
+ "run": {
+  "area": "image-scan",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-19T17:56:30Z",
+  "commit": "e7997112",
+  "count_unit": "",
+  "date_utc": "2026-12-19T13:42:00Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_134200Z_image-scan_e799711",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread-sync-repos-fix-ci",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "trivy HIGH/CRITICAL scan of gateway, node and web images after the image fixes",
+  "verdict": "partial",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

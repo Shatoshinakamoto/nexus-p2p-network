@@ -25,9 +25,12 @@ trap cleanup EXIT
 go_json() {
   local report="$1" dir="$2"
   local rc=0
-  ( cd "$dir" && go test -json ./... > "$report" 2>&1 ) || rc=$?
+  # SECURITY/robustness: stderr (e.g. "go: downloading ..." toolchain/module notices) goes to its own file, never
+  # into the JSON stream, so the skip gate can parse the report (a mixed stream failed the gate on 2026-12-18).
+  ( cd "$dir" && go test -json ./... > "$report" 2> "$report.stderr" ) || rc=$?
   if [ "$rc" -ne 0 ]; then
     echo "    go test failed in $dir (see $report)" >&2
+    tail -n 40 "$report.stderr" >&2 || true
     grep -E '"Action":"fail"|FAIL:|panic:' "$report" | tail -n 60 >&2 || true
     return "$rc"
   fi

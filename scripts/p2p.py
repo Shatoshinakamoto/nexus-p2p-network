@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import base64
 import getpass
+import hashlib
 import json
 import os
 import platform
@@ -1229,7 +1230,8 @@ def model_manifest_files(models_dir: Path, model: str) -> tuple[str, str, list[s
 
     Security: every name part is allow-listed (no "..", no separators; CWE-22); the folder and host names
     searched are fixed constants; the manifest is read with a size cap (CWE-400) and must be a regular
-    file, not a symbolic link (CWE-59); every digest must be ``sha256:<64 hex>``. The blobs' contents are
+    file, not a symbolic link (CWE-59), except a ``manifests-v2`` link that resolves directly into
+    ``blobs/sha256-<hex>`` and whose bytes hash to that name (how Ollama 0.40+ stores it on Linux); every digest must be ``sha256:<64 hex>``. The blobs' contents are
     checked against those digests inside the copy container, after the copy, so a file changed between
     this check and the copy is still caught (CWE-367, NIST SI-7).
     """
@@ -1261,11 +1263,33 @@ def model_manifest_files(models_dir: Path, model: str) -> tuple[str, str, list[s
     if manifest is None or info is None:
         raise ValueError(f"{model} is not in {models_dir} (looked for {', '.join(tried)}); "
                          "pull it there first or drop --no-pull")
-    source_manifest = manifest.relative_to(models_dir).as_posix()
+    expect_sha256 = None
+    if stat.S_ISLNK(info.st_mode) and manifest.relative_to(models_dir).parts[0] == "manifests-v2":
+        # Ollama 0.40+ on Linux stores a manifests-v2 entry as a symbolic link to the manifest's own blob
+        # (`../../../../blobs/sha256-<hex>`; cloud replay 2026-12-19). SECURITY (CWE-59, CWE-22): only a link
+        # that resolves to a regular, sha256-named file directly inside this folder's blobs/ is followed, and
+        # the manifest's bytes must hash to that name (NIST SI-7); every other link is still refused below.
+        try:
+            target = manifest.resolve(strict=True)
+            blobs_dir = (models_dir / "blobs").resolve(strict=True)
+        except (OSError, RuntimeError):
+            target = blobs_dir = None
+        found_blob = re.fullmatch(r"sha256-([0-9a-f]{64})", target.name) if target is not None else None
+        if target is not None and target.parent == blobs_dir and found_blob:
+            manifest = target
+            info = target.lstat()
+            expect_sha256 = found_blob.group(1)
+    source_manifest = manifest.relative_to(models_dir.resolve() if expect_sha256 else models_dir).as_posix()
     if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_MANIFEST_BYTES:
         raise ValueError(f"the manifest of {model} is not a regular file of at most 1 MiB")
     try:
-        data = json.loads(manifest.read_bytes())
+        raw = manifest.read_bytes()
+    except OSError:
+        raise ValueError(f"the manifest of {model} is not an Ollama manifest") from None
+    if expect_sha256 is not None and hashlib.sha256(raw).hexdigest() != expect_sha256:
+        raise ValueError(f"the manifest of {model} does not match its blob name")
+    try:
+        data = json.loads(raw)
         digests = [data["config"]["digest"]] + [layer["digest"] for layer in data["layers"]]
     except (OSError, ValueError, KeyError, TypeError):
         raise ValueError(f"the manifest of {model} is not an Ollama manifest") from None

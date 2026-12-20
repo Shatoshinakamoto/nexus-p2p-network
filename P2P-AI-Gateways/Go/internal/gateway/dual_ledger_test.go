@@ -1,11 +1,6 @@
 package gateway
 
-import (
-	"crypto/ed25519"
-	"crypto/rand"
-	"encoding/hex"
-	"testing"
-)
+import "testing"
 
 func TestSupportedCryptoChainsAndExchanges(t *testing.T) {
 	if len(supportedCryptoChains) < 12 {
@@ -87,49 +82,5 @@ func TestProviderRateCardAndConsumerFilter(t *testing.T) {
 	}
 	if matchesRateFilter(filter, &block) {
 		t.Fatalf("expected block card to be rejected by filter")
-	}
-}
-
-// Verifies the dual-ledger signature gate: a correctly signed receipt passes
-// verifyReceiptSignatures, and any tamper or wrong key is rejected (CWE-347).
-func TestDualLedgerReceiptSignatureVerification(t *testing.T) {
-	provPub, provPriv, _ := ed25519.GenerateKey(rand.Reader)
-	consPub, consPriv, _ := ed25519.GenerateKey(rand.Reader)
-	rec := DualLedgerReceipt{
-		ReceiptID:         "rc-1",
-		Mode:              DualLedgerCredits,
-		ProviderPubkeyHex: hex.EncodeToString(provPub),
-		ConsumerPubkeyHex: hex.EncodeToString(consPub),
-		PromptTokens:      100,
-		CompletionTokens:  50,
-		CreditsDelta:      150,
-	}
-	payload := canonicalReceiptPayload(&rec)
-	rec.ProviderSigHex = hex.EncodeToString(ed25519.Sign(provPriv, payload))
-	rec.ConsumerSigHex = hex.EncodeToString(ed25519.Sign(consPriv, payload))
-	if err := verifyReceiptSignatures(&rec); err != nil {
-		t.Fatalf("valid receipt should verify, got: %v", err)
-	}
-
-	// Tamper with a signed field: signatures must no longer verify.
-	tampered := rec
-	tampered.CreditsDelta = 1_000_000
-	if err := verifyReceiptSignatures(&tampered); err == nil {
-		t.Fatal("tampered credits_delta must fail verification")
-	}
-
-	// Wrong signing key for the consumer slot.
-	_, otherPriv, _ := ed25519.GenerateKey(rand.Reader)
-	wrong := rec
-	wrong.ConsumerSigHex = hex.EncodeToString(ed25519.Sign(otherPriv, payload))
-	if err := verifyReceiptSignatures(&wrong); err == nil {
-		t.Fatal("wrong consumer key must fail verification")
-	}
-
-	// Garbage hex is refused, not panicked on.
-	bad := rec
-	bad.ProviderSigHex = "zz"
-	if err := verifyReceiptSignatures(&bad); err == nil {
-		t.Fatal("malformed signature hex must be refused")
 	}
 }

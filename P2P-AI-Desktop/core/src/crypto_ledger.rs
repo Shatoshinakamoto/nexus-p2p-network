@@ -29,6 +29,9 @@ pub enum SupportedChain {
     BnbSmartChain,
     Sui,
     Solana,
+    // Wire name must match the gateway's registry (dual_ledger.go "zksync_era"); plain
+    // snake_case would give "zk_sync_era" and the two sides would disagree.
+    #[serde(rename = "zksync_era")]
     ZkSyncEra,
     Linea,
     Scroll,
@@ -60,6 +63,8 @@ pub enum PublicExchange {
     Kraken,
     Okx,
     Bybit,
+    // Gateway wire name "kucoin" (snake_case alone would give "ku_coin").
+    #[serde(rename = "kucoin")]
     KuCoin,
     GateIo,
     Bitfinex,
@@ -464,6 +469,9 @@ pub struct DualReceipt {
     pub credits_delta: i64,
     pub crypto_micro_usd: u64,
     pub chain: Option<SupportedChain>,
+    /// Exchange used for conversion/payout, if any (gateway field `exchange`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exchange: Option<PublicExchange>,
     pub tx_hash: Option<String>,
     pub provider_sig_hex: String,
     pub consumer_sig_hex: String,
@@ -478,10 +486,91 @@ pub struct LocalDualLedger {
     pub receipts: BTreeMap<String, DualReceipt>,
 }
 
+/// Domain-separation prefix of the signed receipt bytes; identical to the gateway's
+/// `receiptCanonicalPrefix` (P2P-AI-Gateways/Go/internal/gateway/dual_ledger.go).
+const RECEIPT_CANONICAL_PREFIX: &str = "NEXUS-DUAL-RECEIPT-v1\0";
+
+/// Serde wire name of a unit enum value ("" when absent), e.g. `SupportedChain::Base` -> "base".
+fn wire_name<T: Serialize>(v: Option<&T>) -> String {
+    v.and_then(|x| serde_json::to_value(x).ok())
+        .and_then(|j| j.as_str().map(str::to_owned))
+        .unwrap_or_default()
+}
+
+fn decode_hex(s: &str) -> Option<Vec<u8>> {
+    if !s.len().is_multiple_of(2) || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    (0..s.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok())
+        .collect()
+}
+
+impl DualReceipt {
+    /// The exact bytes both parties sign: prefix, then every field except the signatures, one
+    /// per line, in the gateway's fixed order (receiptCanonical in dual_ledger.go).
+    pub fn canonical_bytes(&self) -> Vec<u8> {
+        let parts = [
+            self.receipt_id.clone(),
+            wire_name(Some(&self.mode)),
+            self.provider_pubkey_hex.to_ascii_lowercase(),
+            self.consumer_pubkey_hex.to_ascii_lowercase(),
+            self.prompt_tokens.to_string(),
+            self.completion_tokens.to_string(),
+            self.credits_delta.to_string(),
+            self.crypto_micro_usd.to_string(),
+            wire_name(self.chain.as_ref()),
+            wire_name(self.exchange.as_ref()),
+            self.tx_hash.clone().unwrap_or_default(),
+        ];
+        format!("{RECEIPT_CANONICAL_PREFIX}{}", parts.join("\n")).into_bytes()
+    }
+
+    /// Verify both Ed25519 signatures over [`Self::canonical_bytes`].
+    ///
+    /// Security: before 2026-12-19 a receipt was accepted when the signature fields were merely
+    /// non-empty, so anyone could forge earnings or spending (CWE-347). Keys must be two
+    /// distinct 32-byte Ed25519 keys; verification uses `ring` (already the crate's verifier).
+    pub fn verify(&self) -> Result<(), String> {
+        let ok_id = !self.receipt_id.is_empty()
+            && self.receipt_id.len() <= 128
+            && self
+                .receipt_id
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b));
+        if !ok_id {
+            return Err("receipt_id must be 1-128 letters, digits, '.', '_', ':' or '-'".into());
+        }
+        let pk = decode_hex(&self.provider_pubkey_hex).filter(|k| k.len() == 32);
+        let ck = decode_hex(&self.consumer_pubkey_hex).filter(|k| k.len() == 32);
+        let (Some(pk), Some(ck)) = (pk, ck) else {
+            return Err("receipt keys must be 32-byte Ed25519 keys in hex".into());
+        };
+        if pk == ck {
+            return Err("provider and consumer keys must differ".into());
+        }
+        let ps = decode_hex(&self.provider_sig_hex).filter(|s| s.len() == 64);
+        let cs = decode_hex(&self.consumer_sig_hex).filter(|s| s.len() == 64);
+        let (Some(ps), Some(cs)) = (ps, cs) else {
+            return Err("receipt signatures must be 64-byte Ed25519 signatures in hex".into());
+        };
+        let msg = self.canonical_bytes();
+        let ed = &ring::signature::ED25519;
+        ring::signature::UnparsedPublicKey::new(ed, &pk)
+            .verify(&msg, &ps)
+            .and_then(|_| ring::signature::UnparsedPublicKey::new(ed, &ck).verify(&msg, &cs))
+            .map_err(|_| "receipt signatures do not verify".to_string())
+    }
+}
+
 impl LocalDualLedger {
+    /// Record a co-signed receipt in this party's local copy. Refuses a receipt whose
+    /// signatures do not verify, and a receipt id already held (replay, CWE-294).
     pub fn record_receipt(&mut self, receipt: DualReceipt) -> Result<(), String> {
-        if receipt.provider_sig_hex.is_empty() || receipt.consumer_sig_hex.is_empty() {
-            return Err("dual receipt requires both provider and consumer signatures".into());
+        receipt.verify()?;
+        if self.receipts.contains_key(&receipt.receipt_id) {
+            return Err("receipt already recorded".into());
         }
         if receipt.provider_pubkey_hex == self.owner_pubkey_hex {
             self.credit_balance = self.credit_balance.saturating_add(receipt.credits_delta);
@@ -615,5 +704,43 @@ mod tests {
         assert!(filter.matches_rate_card(&sandbox_tool_card));
         assert!(!filter.matches_rate_card(&block_card));
         assert!(filter.matches_rate_card(&ProviderRateCard::default()));
+    }
+
+    #[test]
+    fn dual_receipt_verifies_shared_gateway_vector_and_refuses_forgery() {
+        // Same file the gateway test signs (TestDualReceiptSharedVector): proves both languages
+        // build identical canonical bytes and wire names.
+        let raw = include_str!(
+            "../../../P2P-AI-Gateways/Go/internal/gateway/testdata/dual-receipt-vector.json"
+        );
+        let r: DualReceipt = serde_json::from_str(raw).expect("vector parses");
+        assert_eq!(r.chain, Some(SupportedChain::ZkSyncEra));
+        assert_eq!(r.exchange, Some(PublicExchange::KuCoin));
+        r.verify().expect("gateway-signed vector verifies");
+
+        let mut ledger = LocalDualLedger {
+            owner_pubkey_hex: r.consumer_pubkey_hex.clone(),
+            ..Default::default()
+        };
+        ledger.record_receipt(r.clone()).expect("recorded");
+        assert_eq!(ledger.crypto_spent_micro_usd, 42);
+        assert!(ledger.record_receipt(r.clone()).is_err(), "replay refused");
+
+        let mut tampered = r.clone();
+        tampered.receipt_id = "vec-2".into();
+        tampered.crypto_micro_usd = 1;
+        assert!(tampered.verify().is_err(), "changed amount refused");
+        let mut swapped = r.clone();
+        swapped.consumer_sig_hex = r.provider_sig_hex.clone();
+        assert!(
+            swapped.verify().is_err(),
+            "provider sig as consumer sig refused"
+        );
+        let mut nonhex = r.clone();
+        nonhex.provider_sig_hex = "x".repeat(128);
+        assert!(nonhex.verify().is_err(), "non-hex signature refused");
+        let mut fake = r;
+        fake.provider_sig_hex = "aa".into();
+        assert!(LocalDualLedger::default().record_receipt(fake).is_err());
     }
 }

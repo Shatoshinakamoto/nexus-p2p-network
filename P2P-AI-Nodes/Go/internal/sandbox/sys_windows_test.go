@@ -698,7 +698,9 @@ func TestGatewayProbeOSCommand(t *testing.T) {
 		argv = append(argv, a)
 	}
 	job, err := ParseJob(map[string]any{"job_id": "probe-win-os", "stop_on_failure": false,
-		"steps": []any{map[string]any{"argv": argv, "timeout_s": float64(15)}}}, r.Limits)
+		// 60 s like the other PowerShell steps here: a cold powershell.exe start on a busy hosted Windows runner
+		// passed 15 s on 2026-12-18 (timed out with no output). The probe's correctness check is unchanged.
+		"steps": []any{map[string]any{"argv": argv, "timeout_s": float64(60)}}}, r.Limits)
 	if err != nil {
 		t.Fatal(err)
 	}

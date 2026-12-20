@@ -47,7 +47,7 @@
 # SECURITY: APT packages come from the Debian archive snapshot of this date, so every build installs the same
 # versions (deploy/apt-install-pinned.sh, docs/files/os-package-pinning.md; NIST CM-2, SLSA). Bump it at every
 # release (scripts/check-dockerfile-pins.py --bump-snapshot).
-ARG APT_SNAPSHOT=20261109T000000Z
+ARG APT_SNAPSHOT=20261218T000000Z
 
 # The snapshot installer as a build stage, bind-mounted by RUN steps (works on Docker and on Podman with SELinux
 # enforcing). SECURITY: never copied into an image; this scratch stage holds only this one file.
@@ -61,7 +61,7 @@ COPY deploy/requirements/sandbox-lab-toolbox.txt /requirements.lock
 # Go build stage: Go 1.27.5 on Debian 13. 1.27.5 fixes standard-library advisories that govulncheck reports as
 # reachable in gosec and gitleaks when built with 1.27.4 (GO-2026-7037/7038/7039/7051/7052; checked 2026-12-12).
 # SECURITY: digest-pinned (CWE-494, SLSA; scripts/check-dockerfile-pins.py D1/D9).
-FROM docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS build
+FROM docker.io/library/golang:1.27.5-trixie@sha256:7431b4b97b9492df0caa432bb1ea7f2c82c7018d2f7a19ae682695d521b74ac2 AS build
 # SECURITY: static binaries (no libc coupling), no build paths in them, go.mod/go.sum are read-only so the build
 # uses exactly the reviewed module hashes, GOSUMDB stays on for anything not yet cached, and the toolchain cannot
 # switch itself (CWE-494).
@@ -86,7 +86,7 @@ RUN cp -a /usr/local/go /out/go \
 
 # Python tools stage: semgrep and bandit into one virtual environment, on the same base as the runtime so the
 # venv's interpreter path is valid there.
-FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS pytools
+FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534 AS pytools
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 # SECURITY: --require-hashes installs only files whose SHA-256 is in the reviewed lock; --no-deps stops pip from
 # adding anything the lock does not list; --only-binary keeps setup.py code from running at build time
@@ -104,7 +104,7 @@ FROM docker.io/hadolint/hadolint:v2.16.1@sha256:e34c5043282e5d76212d5aff8e0cf002
 
 # REA stage: rea-agents from npm with the reviewed lock (deploy/lab/rea/package-lock.json, lockfile v3: the
 # rea-agents tarball's sha512 covers it and the 44 packages bundled inside it).
-FROM docker.io/library/node:22-trixie-slim@sha256:f0960f8dc047f358e3fb428f36ccba21732194fa5f0cac849f401e63e62fb9e6 AS reatools
+FROM docker.io/library/node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS reatools
 # SECURITY: no update check, no funding or audit calls during the build (they would phone the registry).
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false NPM_CONFIG_FUND=false NPM_CONFIG_AUDIT=false NO_UPDATE_NOTIFIER=1 CI=1
 WORKDIR /opt/p2p-lab/rea
@@ -118,7 +118,7 @@ RUN npm ci --ignore-scripts --omit=dev --omit=optional \
     && rm -rf /root/.npm
 
 # Runtime: the same pinned Debian 13 slim Python base as the other sandbox images.
-FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
 ARG APT_SNAPSHOT
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
 # SECURITY: the four Debian tools from the dated snapshot, signature- and hash-checked by apt (CWE-494; NIST

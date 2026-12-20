@@ -5,7 +5,7 @@
 # (mcp_host, docs/features/node-workspace-tools.md), which stays off unless the operator sets
 # P2P_NODE_MCP_NODE_PATH=/usr/local/bin/node. Both base images are pinned by digest (SLSA, NIST
 # SP 800-161); update a digest only together with its tag and a CVE check (docs/SECURITY-LOG.md).
-FROM docker.io/library/golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
+FROM docker.io/library/golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 WORKDIR /src
 COPY P2P-AI-Nodes/Go/ ./
 # A static binary: it needs no C library from the runtime image (no gcompat layer).
@@ -17,7 +17,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/p2pnode ./cmd/p2pn
 # nothing is installed at build time.
 # SECURITY: nothing is installed from the live package index, so the image is exactly the pinned
 # base plus the binary (NIST CM-2, CM-7 least functionality; scripts/check-dockerfile-pins.py).
-FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
 # SECURITY: remove what the node never runs: the package managers (npm, npx, corepack, yarn) and
 # their bundled modules, so no tool can install packages and their CVEs leave the image (CIS
 # Docker 4.3, NIST CM-7 least functionality); the base image's entrypoint script; and its unused

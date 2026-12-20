@@ -446,9 +446,11 @@ also limit them to listed networks. Every change is written to the audit log.
 | `GET, POST` | `/v1/admin/uacl/policy` | admin | Read or update operator UACL Master Gateway granular + fine-grained opt-in consent policy | `fullstack_uacl_and_mesh_api.go` |
 | `GET, POST` | `/v1/admin/mesh/discovery` | admin | Read or update 5-tier failsafe + 8-transport polyglot zero-port-forward mesh discovery & peer ranking | `fullstack_uacl_and_mesh_api.go` |
 | `GET` | `/v1/p2p/diagnostics/public` | public (opt-in) | Zero-central-server decentralized opt-in diagnostics, benchmarks, and redacted debug feed (404 when not opted in) | `fullstack_uacl_and_mesh_api.go` |
-| `GET` | `/v1/p2p/ledger/dual` | user | Read dual-ledger state (internal credits + supported 12+ crypto chains, 12 public exchanges, and co-signed P2P receipts) | `dual_ledger.go` |
+| `GET` | `/v1/p2p/ledger/dual` | user | Read dual-ledger state: supported 12+ crypto chains, 12 public exchanges and the receipt count; the receipt list itself only for admin keys (2026-12-19) | `dual_ledger.go` |
 | `POST` | `/v1/p2p/payment/match` | user | Match consumer & provider payment preferences (free-without-wallet, internal credits, auto-pay session batch, chains, exchanges) | `dual_ledger.go` |
-| `POST` | `/v1/p2p/receipts` | user | Record a co-signed P2P usage & optional multi-chain/exchange crypto settlement receipt | `dual_ledger.go` |
+| `POST` | `/v1/p2p/receipts` | user | Record a co-signed P2P usage & optional multi-chain/exchange crypto settlement receipt. Both Ed25519 signatures must verify over the canonical string (`NEXUS-DUAL-RECEIPT-v1\0` + receipt_id, mode, provider key, consumer key, prompt tokens, completion tokens, credits delta, crypto micro-USD, chain, exchange, tx hash, one per line); 400 on a bad receipt, 409 on a repeated receipt_id | `dual_ledger.go` |
+| `POST` | `/v1/p2p/pay/quotes` | user | NSR-31, off unless `GATEWAY_PAY_QUOTES=on` (404 `pay_quotes_off`): price one paid job `{model, max_prompt_tokens, max_completion_tokens}` (1-2,000,000 each). Answers an x402 v2 `PaymentRequired` object (`accepts` per configured chain, CAIP-2 network, atomic amount of a USD-pegged asset, pay-to address) with the Ed25519-signed quote in extension `nexus-quote` (`NEXUS-PAY-QUOTE-v1`, key-bound, 30-600 s expiry, one-time use), or `{free:true}` when the price is 0; 503 `pay_quotes_busy` past 10,000 open quotes | `pay_quotes.go` |
+| `GET` | `/v1/p2p/pay/quote-key` | user | NSR-31: the quote public key (hex), canonical prefix and TTL, so clients can pin the key that signs quotes | `pay_quotes.go` |
 
 ## Other gateway languages (removed)
 

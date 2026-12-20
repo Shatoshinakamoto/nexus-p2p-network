@@ -3,7 +3,7 @@
 # SECURITY: APT packages come from the Debian archive snapshot of this date, so every build of this
 # Dockerfile installs the same versions (deploy/apt-install-pinned.sh, docs/files/os-package-pinning.md;
 # NIST CM-2, SLSA). Bump it at every release (scripts/check-dockerfile-pins.py --bump-snapshot).
-ARG APT_SNAPSHOT=20261109T000000Z
+ARG APT_SNAPSHOT=20261218T000000Z
 # The snapshot installer as a build stage. RUN steps bind-mount it from here, not from the build context:
 # Podman machines with SELinux enforcing (the Windows Hyper-V machine, Fedora CoreOS) refuse bind mounts of
 # build-context files ("Permission denied"), while mounts from a stage work on Docker and Podman alike
@@ -11,7 +11,7 @@ ARG APT_SNAPSHOT=20261109T000000Z
 FROM scratch AS apt-installer
 COPY deploy/apt-install-pinned.sh /apt-install-pinned.sh
 
-FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+FROM docker.io/library/python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
 ARG APT_SNAPSHOT
 # GPU probing stays on, as in the other node images: it finds a GPU only when one is visible
 # to this container; deploy/node-native-entrypoint.sh switches it off for P2P_NODE_GPUS=none.

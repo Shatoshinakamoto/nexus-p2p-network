@@ -269,7 +269,10 @@ func TestPullStallTimesOut(t *testing.T) {
 // reporting progress succeeds.
 func TestPullMovingLongerThanIdle(t *testing.T) {
 	old := PullIdle
-	PullIdle = 150 * time.Millisecond
+	// 500 ms idle against 80 ms between lines: the whole pull (7 lines, ~560 ms) still outlasts PullIdle, but one
+	// late timer tick on a loaded Windows runner (~15.6 ms granularity, 2026-12-18 failure at 150 ms) no longer
+	// reads as a stall.
+	PullIdle = 500 * time.Millisecond
 	t.Cleanup(func() { PullIdle = old })
 	gw, ol, n := pullNode(t, 5, 0)
 	ev := []map[string]any{}

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import re
+from pathlib import Path
 import subprocess
 import sys
 import unicodedata
@@ -61,11 +62,39 @@ def commits(rev_args: list[str], max_n: int) -> list[tuple[str, str, str, str, i
     return rows
 
 
-def unsigned(rows) -> list[tuple[str, str]]:
-    """Commits (sha, why) without a sign-off by their author; merge commits are skipped."""
+EXEMPTIONS_FILE = Path(__file__).resolve().parent / "dco-exemptions.txt"
+SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def load_exemptions(path: Path = EXEMPTIONS_FILE) -> set[str]:
+    """Full commit SHAs exempted from the sign-off rule (docs/files/dco-exemptions.md).
+
+    Format: one `<40-hex sha>  <reason>` per line; `#` starts a comment. Only exact full SHAs count, so a
+    short or malformed entry can never exempt a commit by prefix (SECURITY: allow-list, CWE-20). A missing
+    file means no exemptions (fail closed). Malformed lines are reported and ignored.
+    """
+    out: set[str] = set()
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return out
+    for n, line in enumerate(text.splitlines(), 1):
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        sha = line.split()[0].lower()
+        if SHA_RE.match(sha) and len(line.split()) >= 2:  # a reason is required with every entry
+            out.add(sha)
+        else:
+            print(f"check_dco: ignoring malformed exemption line {n}", file=sys.stderr)
+    return out
+
+
+def unsigned(rows, exempt: set[str] | frozenset[str] = frozenset()) -> list[tuple[str, str]]:
+    """Commits (sha, why) without a sign-off by their author; merge commits and exempted SHAs are skipped."""
     bad = []
     for sha, _name, email, msg, nparents in rows:
-        if nparents > 1:
+        if nparents > 1 or sha.lower() in exempt:
             continue
         sobs = [m.group(2).lower() for m in SOB_RE.finditer(msg)]
         if not sobs:
@@ -101,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
     except (subprocess.CalledProcessError, OSError) as e:
         print(f"check_dco: git failed: {clean(str(e), 200)}", file=sys.stderr)
         return 2
-    bad = unsigned(rows)
+    bad = unsigned(rows, load_exemptions())
     for sha, why in bad:
         print(f"UNSIGNED {sha[:12]}: {why}")
     print(f"check_dco: {len(rows)} commit(s) checked, {len(bad)} unsigned")

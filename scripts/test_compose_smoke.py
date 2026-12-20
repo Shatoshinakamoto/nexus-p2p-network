@@ -39,5 +39,43 @@ class StatusClass(unittest.TestCase):
         self.assertEqual(name, 'p2p_gateway_http_requests_total{route="inference",code="5xx"}')
 
 
+class HostPortDefaults(unittest.TestCase):
+    """The default URLs follow the published host ports (the CI free-port run of 2026-12-18)."""
+
+    def setUp(self):
+        import os
+        self._saved = {k: os.environ.get(k) for k in ("P2P_GATEWAY_HOST_PORT", "P2P_WEB_HOST_PORT")}
+
+    def tearDown(self):
+        import os
+        for k, v in self._saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    def test_env_ports_are_used(self):
+        import os
+        os.environ["P2P_GATEWAY_HOST_PORT"] = "59285"
+        os.environ["P2P_WEB_HOST_PORT"] = "53723"
+        a = cs.parse_args([])
+        self.assertEqual(a.gateway, "http://127.0.0.1:59285")
+        self.assertEqual(a.web, "http://127.0.0.1:53723")
+
+    def test_hostile_or_bad_values_fall_back(self):
+        import os
+        for bad in ("", "0", "65536", "80@evil.example", "8080/x", "-1", " 12a"):
+            os.environ["P2P_GATEWAY_HOST_PORT"] = bad
+            os.environ.pop("P2P_WEB_HOST_PORT", None)
+            a = cs.parse_args([])
+            self.assertEqual(a.gateway, "http://127.0.0.1:8080", bad)
+            self.assertEqual(a.web, "http://127.0.0.1:3000", bad)
+
+    def test_explicit_flag_wins(self):
+        import os
+        os.environ["P2P_GATEWAY_HOST_PORT"] = "59285"
+        self.assertEqual(cs.parse_args(["--gateway", "http://127.0.0.1:9"]).gateway, "http://127.0.0.1:9")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -239,11 +239,29 @@ def web_chat(web: Http, model: str, csrf: str | None) -> tuple[int, str, Any]:
     return s, text, b
 
 
+def _host_port(var: str, default: int) -> int:
+    """Return the published host port named by environment variable `var`, or `default`.
+
+    SECURITY: allow-list validation (digits only, 1-65535); anything else falls back to the default
+    rather than being placed in a URL (CWE-20).
+    """
+    raw = (os.environ.get(var) or "").strip()
+    if raw.isdigit() and 1 <= int(raw) <= 65535:
+        return int(raw)
+    return default
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
     """Command-line options; see docs/commands/compose-smoke.md."""
     p = argparse.ArgumentParser(description="End-to-end gateway and web smoke for the selected Compose topology.")
-    p.add_argument("--gateway", default="http://127.0.0.1:8080", help="gateway base URL (default: %(default)s)")
-    p.add_argument("--web", default="http://127.0.0.1:3000", help="web base URL (default: %(default)s)")
+    # The defaults follow the host ports Compose publishes (P2P_GATEWAY_HOST_PORT / P2P_WEB_HOST_PORT, the same
+    # variables docker-compose.yml reads), so a CI run on free ports reaches the stack it started (the smoke
+    # probed 8080/3000 while the stack listened elsewhere, 2026-12-18). Only a port number is taken from the
+    # environment; the host stays 127.0.0.1 (SECURITY: no env-controlled host, CWE-918).
+    gw_port = _host_port("P2P_GATEWAY_HOST_PORT", 8080)
+    web_port = _host_port("P2P_WEB_HOST_PORT", 3000)
+    p.add_argument("--gateway", default=f"http://127.0.0.1:{gw_port}", help="gateway base URL (default: %(default)s)")
+    p.add_argument("--web", default=f"http://127.0.0.1:{web_port}", help="web base URL (default: %(default)s)")
     p.add_argument("--model", default=os.environ.get("OLLAMA_MODEL") or "llama3.2:1b",
                    help="model that Ollama has pulled (default: $OLLAMA_MODEL or %(default)s)")
     p.add_argument("--compose-file", default=None, help="compose file passed to docker compose -f (default: Compose's own lookup)")

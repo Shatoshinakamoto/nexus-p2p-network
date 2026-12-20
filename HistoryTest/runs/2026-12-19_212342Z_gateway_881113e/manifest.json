@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e2cef2cd882c55679eaaf1415c43b45db046679e90cd4ea001d4e7d877e603a5",
+   "size": 2004
+  },
+  "command.txt": {
+   "sha256": "28d3168468737db0f5dc668740e8b520e7937e76ae9c3547a30e759706f0b633",
+   "size": 164
+  },
+  "environment.md": {
+   "sha256": "447f14ffb0614b9b8c60e09afbcfe13e941312174efdef546117c897794e241c",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "19b4c2f337d4b5af3843e6cb0d33474ac6cfdd0da11b3a304e700f4f41d4b05b",
+   "size": 71
+  },
+  "results/summary.txt": {
+   "sha256": "0bf8c1fc8c034f065937d25e17be138a17747282153712cd3248b47e2a2ea9da",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "51848a920825fbd71787e2b891d3b1cfa683c744fe16ab4ebb389dde41d9630d",
+  "run_id": "2026-12-19_200905Z_node-go_62922cb"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "746",
+  "collected_utc": "",
+  "commit": "881113e2cc03ff0431c47a9caf72f3f1012b2d2d",
+  "count_unit": "packages",
+  "date_utc": "2026-12-19T21:23:42Z",
+  "dirty": false,
+  "duration_s": 38.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_212342Z_gateway_881113e",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "audit-roadmaps-thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Post-merge #746: dual-ledger collision resolved to main's verifyDualReceipt; UACL confine + embodiedpack intact",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

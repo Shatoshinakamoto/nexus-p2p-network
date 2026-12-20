@@ -1,3 +1,80 @@
+## 2026-12-19 - CI: remove the unused, unpatched Pebble binary from Ubuntu-based images; Windows gate reads only reports
+### Fixed
+- `scripts/test-all.ps1` passes only `*.json` / `*.xml` reports to the skip gate, like `test-all.sh`. It also passed the `<report>.stderr` side files; an empty one stopped the gate with "empty report" on windows-latest (69cefdc4).
+### Security
+- `P2P-AI-Distributed/CPP/Dockerfile` (runtime-tests image), `deploy/Dockerfile.node.rust` and `deploy/Dockerfile.node.cpp` delete `/usr/bin/pebble` from the ubuntu:26.04 base. It is Canonical's Pebble service manager (not a dpkg package, built with Go 1.27.3), never used by these images, and it made the `Gateway + node compose smoke` trivy step fail with six fixable HIGH Go stdlib CVEs (fixed in Go 1.27.5).
+
+## 2026-12-19 - Accept hybrid v2 (Ed25519 + ML-DSA-65) embodied packs in the Go reader (NTI-106)
+### Added
+- **`P2P-AI-Nodes/Go/embodiedpack`** now reads NEXUS hybrid v2 embodied packs that carry both an Ed25519 and an ML-DSA-65 (FIPS 204) signature, alongside v1 (Ed25519 only). The v2 envelope adds `pq_alg`, `pq_public_key`, `pq_signature`; both signatures must verify over the domain-separated message `NEXUS-HYBRID-SIG-V2\n…` (byte-identical to the Rust writer in nexus-engine `crates/nexus-pq-sign`). Envelope version is chosen by the count of `pq_*` fields present (0 ⇒ v1, 3 ⇒ v2, 1–2 ⇒ rejected). ML-DSA-65 is verified with the Go stdlib `crypto/mldsa` (pure/empty-context, wire-compatible with aws-lc-rs); hex field sizes are checked without regexp (Go RE2 repeat cap). Opt-in fail-closed PQ policy via `NEXUS_REQUIRE_PQ`. Adds an exported `SignHybrid` writer. `Parse` signature unchanged (Gateways module still compiles). Cross-library interop proven (a Rust-signed ML-DSA-65 vector verified by the Go reader). Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-19_200905Z_node-go_62922cb/RUN.md).
+
+## 2026-12-19 - Confine UACL policy persist path to the gateway state directory (CWE-22)
+### Security
+- **`fullstack_uacl_and_mesh_api.go`**: a client-supplied `persist_file` on the UACL policy update route now passes through `confinePersistPath`, which resolves the candidate and requires it to stay within the gateway `StateFile` directory — rejecting absolute paths (`/etc/…`, `C:\…`) and any `..` segment, and requiring a `.json` target — in addition to the existing `..` rejection. Prevents an authenticated admin from pivoting the endpoint into writing files anywhere on disk (CWE-22, NIST AC-3/SC-28). Defense-in-depth on an opt-in, admin-gated path.
+## 2026-12-19 - CI: main green again (Go 1.27.5 gofmt, skip gate per platform, Windows vectors, gitleaks)
+### Fixed
+- `P2P-AI-Nodes/Go/internal/egress/proxy_test.go` formatted with go1.27.5 gofmt (CI's `1.27.x`); 1.27.4 aligned one map literal differently, so `Go (P2P-AI-Nodes/Go)` was red. Use the real 1.27.5 binary (`$(GOTOOLCHAIN=go1.27.5 go env GOMODCACHE)/golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64/bin/gofmt`): bare `gofmt` does not switch toolchains.
+- Skip gate (PRC-E-09): `scripts/required-tests.txt` lines can carry a platform tag (`[windows] <id>`); `check_required_tests.py --platform` (default: current OS). The 46 Windows-only ids are tagged, so `scripts/test-all (ubuntu-latest)` no longer fails with `NOT FOUND`. 7 new gate tests (31 total).
+- CI `scripts/test-all` installs the hash-pinned `P2P-AI-Nodes/Python/requirements-gui.txt`, so the required tray/app-icon tests run instead of skipping for missing Pillow.
+- `.gitattributes`: gateway `testdata/*-vector.json` kept LF, so `TestDualReceiptSharedVector` / `TestPayQuoteSharedVector` pass on `windows-latest` (CRLF checkout broke the byte compare).
+- `.gitleaksignore`: one fingerprint for the public USDC-on-Base contract address in `pay_quotes_test.go` (commit 9a26ced3); see docs/files/gitleaks-config.md.
+
+## 2026-12-19 - Gateway-signed x402 price quotes for paid network use (NSR-31)
+### Added
+- **`POST /v1/p2p/pay/quotes`, `GET /v1/p2p/pay/quote-key`** (`pay_quotes.go`, off unless `GATEWAY_PAY_QUOTES=on`): price one paid job and answer an x402 v2 `PaymentRequired` object with one `accepts` entry per configured chain (all 13 supported chains mapped to CAIP-2 ids; EVM, Solana, Sui address checks) and the Ed25519-signed quote (`NEXUS-PAY-QUOTE-v1`) in extension `nexus-quote`. Free (price 0) answers `{free:true}`. Settings `GATEWAY_PAY_QUOTES`, `GATEWAY_PAY_QUOTE_KEY_FILE`, `GATEWAY_PAY_QUOTES_FILE`, `GATEWAY_PAY_QUOTE_TTL`. Hooks for NSR-33: `writePaymentRequired` (HTTP 402 + `PAYMENT-REQUIRED` header) and one-time `takeQuote`.
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-19_125018Z_gateway_9a26ced/RUN.md) (pay-quote tests, race) plus full `go vet ./... && go test -race ./...` exit 0 (log in the run).
+- Shared test vector `P2P-AI-Gateways/Go/internal/gateway/testdata/pay-quote-vector.json` for 9Router / Desktop clients; feature page `docs/features/pay-quotes.md`.
+
+## 2026-12-19 - Verified dual-ledger receipts + network selection / 9Router plan (NSR)
+### Security
+- **`/v1/p2p/receipts` now verifies both Ed25519 signatures** over a versioned canonical string (`NEXUS-DUAL-RECEIPT-v1`), checks shape (receipt id, mode, chain, exchange, tx hash, 32-byte keys, distinct parties) and refuses replays with 409. Before, any API key could store a receipt whose signatures were only non-empty text. `GET /v1/p2p/ledger/dual` lists receipts to admin keys only; other keys get counts and the chain/exchange registry (`dual_ledger.go`, `dual_ledger_verify_test.go`).
+### Added
+- **Plan** `docs/features/network-selection-and-9router-plan.md` (NSR ids): one selection model for every client (tier, engine, route, trust, pool, peer, orchestration, budget), 9Router fork support (NSR-1 built in 9router-nexus), NEXUS Engine 9router tab kept separate, free/paid with Agent Passport allowance across all 13 chains, pooled small-device tiers, NEXUS Engine "which model" fixes, plus an audit of the `P2P-NEXT-PAY` code.
+
+## 2026-12-19 - CI fixes proven by local replay; image and toolchain refresh; DCO exemptions file
+
+GitHub Actions on `main` failed in the Linux test-all job, the Windows Go tests, the compose smoke check and the
+component-stack trivy scan. Each cause was reproduced and fixed locally before this push.
+
+### Fixed
+- `scripts/test-all.sh` / `test-all.ps1`: `go test -json` stderr (`go: downloading ...`) is written to
+  `<report>.stderr` instead of being mixed into the JSON report, which the summariser rejected as an unrecognised
+  format. The tail of that file is printed when a module fails.
+- `scripts/compose-smoke.py`: `--gateway` / `--web` default to `127.0.0.1:$P2P_GATEWAY_HOST_PORT` /
+  `$P2P_WEB_HOST_PORT` (digits 1-65535 only, otherwise 8080/3000). CI starts the stack on free ports, so the smoke
+  check probed the wrong ports and every check failed. New tests in `scripts/test_compose_smoke.py`.
+- Windows timing flakes: `TestGatewayProbeOSCommand` timeout 15 s -> 60 s (cold Windows runner process start);
+  `TestPullMovingLongerThanIdle` idle window 150 ms -> 500 ms (scheduler jitter). Both still test the same behaviour.
+- `P2P-AI-Nodes/Go/internal/egress/proxy_test.go`: gofmt.
+
+- `.github/workflows/ci-cd.yml` compose-smoke job: the legacy direct-mode smoke step now sets
+  `COMPOSE_PROFILES=direct-ollama` next to `COMPOSE_FILE`. The smoke's own `docker compose up web` and
+  `restart gateway` calls ran without the profile, so compose refused the project ("gateway depends on undefined
+  service ollama") and 4 of 23 checks failed. This was hidden behind the port bug above and only showed in the local
+  replay. `docs/commands/compose-smoke.md` examples updated.
+- `scripts/p2p.py docker-p2p --no-pull`: Ollama 0.40+ on Linux stores `manifests-v2/.../<tag>` as a link into
+  `blobs/`, which the copy refused as a symbolic link, so `--no-pull` failed with any recent Linux Ollama. Such a link
+  is now followed only into `blobs/sha256-<hex>`, with the manifest's bytes checked against that name. Two new tests
+  in `scripts/test_p2p_runner.py` (link followed; link outside `blobs/` still refused).
+
+### Changed
+- Go toolchain `go1.27.5` in the Nodes, Gateways and Clients modules; `golang.org/x/net` v0.64.0.
+- Every Dockerfile base-image digest re-pinned to the current upstream image (golang 1.27.5, alpine, debian,
+  ubuntu 26.04/24.04, node 22/26, python 3.13). Not refreshed in this change (registry rate limit):
+  `node:22-bookworm-slim`, `rust:1.93-bookworm`, `ubi9-minimal`.
+- APT snapshot pin 20261109T000000Z -> 20261218T000000Z in all 45 Dockerfiles
+  (`scripts/check-dockerfile-pins.py --bump-snapshot`, 0 violations).
+- `RUN apk upgrade --no-cache` after `FROM alpine:3.24` in `deploy/Dockerfile.gateway`, `Dockerfile.gateway.go` and
+  `Dockerfile.ingress` (the alpine:3.24 digest has not moved, so its busybox/OpenSSL fixes only arrive this way).
+- `deploy/Dockerfile.node`, `deploy/Dockerfile.punch-python`: pip is uninstalled after the hash-locked install (as
+  `Dockerfile.node.python` already did); its vendored urllib3/msgpack/pkg_resources had fixable HIGH findings.
+- `P2P-AI-Web/TypeScript/Dockerfile`: `apk upgrade --no-cache` in the runtime stage (busybox 1.38.0-r12 fix).
+
+### Added
+- `scripts/dco-exemptions.txt` + `load_exemptions()` in `scripts/check_dco.py`: the 53 unsigned commits on `main`
+  from 2026-12-13 to 2026-12-19 (owner's own account and Claude sessions for the owner, before sign-off was enforced)
+  are listed by full SHA with a reason, so the DCO gate passes without rewriting published history. New commits must
+  still be signed off. Docs: [files/dco-exemptions.md](files/dco-exemptions.md). Tests: `scripts/test_check_dco.py` 9/9 OK.
 ## 2026-12-19 - NXDB packs in the embodied commons and hybrid federation heads (NXDB-58.40)
 ### Added
 - `P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-pack-vectors.json`: packs written by an NXDB body (nexus-database

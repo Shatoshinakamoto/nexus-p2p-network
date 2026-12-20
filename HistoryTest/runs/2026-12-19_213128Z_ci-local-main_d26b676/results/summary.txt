@@ -1,0 +1,11 @@
+id: 2026-12-19_213128Z_ci-local-main_d26b676
+verdict: pass
+verdict_reason: not recorded
+passed: 6
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: d26b6764e0c14e127b44ebac6deadffaa20447c3
+machine: cloud

@@ -64,6 +64,21 @@ class DCOTests(unittest.TestCase):
         self.assertEqual(self.run_check("--since", "yesterday; id"), 2)
         self.assertEqual(self.run_check("--max", "0"), 2)
 
+    def test_exempted_unsigned_commit_is_skipped(self):
+        git(self.repo, "commit", "-q", "--allow-empty", "-m", "not signed")
+        sha = git(self.repo, "rev-parse", "HEAD").strip()
+        rows = cd.commits([f"{self.base}..HEAD"], 10)
+        self.assertEqual(len(cd.unsigned(rows)), 1)
+        self.assertEqual(cd.unsigned(rows, {sha}), [])
+
+    def test_exemption_file_accepts_only_full_shas_with_reasons(self):
+        good = "a" * 40
+        f = Path(self.repo) / "ex.txt"
+        f.write_text(f"# comment\n{good}  pre-rule commit by the owner\n{'b' * 12}  short sha\n"
+                     f"{'c' * 40}\nzz{'d' * 38}  not hex\n", encoding="utf-8")
+        self.assertEqual(cd.load_exemptions(f), {good})
+        self.assertEqual(cd.load_exemptions(Path(self.repo) / "missing.txt"), set())
+
     def test_clean_strips_controls(self):
         self.assertNotIn("\n", cd.clean("a\nb\x1b[31m‮"))
 

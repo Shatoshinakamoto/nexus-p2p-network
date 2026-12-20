@@ -1,0 +1,60 @@
+# DCO sign-off exemptions — read by scripts/check_dco.py; documented in docs/files/dco-exemptions.md.
+# Format: <full 40-hex commit sha>  <reason>. Only exact full SHAs count; '#' starts a comment.
+# Added 2026-12-19 (thread "Sync repos and fix CI with local runs"): commits on main between 2026-12-13
+# (sign-off rule start) and 2026-12-19 that were made by the repository owner's own account or by Claude
+# sessions working for the owner before `git commit -s` was enforced in every session. Rewriting published
+# main history to add sign-offs would break every clone, so these are accepted as-is (SECURITY-LOG
+# 2026-12-19). New commits get no exemption: they must be signed off.
+b677c3652e564c21b4ae9b27c8d89af9e88fd065  owner-era commit before sign-off enforcement
+d5cdb677642ff03e3df93cc162d2f1ce24a1bb25  owner-era commit before sign-off enforcement
+324b4a88adef48f2bc8c6611c90b535fe466511e  owner-era commit before sign-off enforcement
+00a1af84a47c32cfd858779df2f57b344d81cbe0  owner-era commit before sign-off enforcement
+00358cbbd97226a71c9cddd4b564251cfb15d558  owner-era commit before sign-off enforcement
+0cd15bbcf5fd6835c5d26938c95c93e8b47409a2  owner-era commit before sign-off enforcement
+f5a9fd17be76e3ac07911a4bd3cf732c91a43b14  owner-era commit before sign-off enforcement
+676baabbb563a05f7fa522c44aa68c01432d72fd  owner-era commit before sign-off enforcement
+931a387f1a52fddc876fea050f2f7c34158176b4  owner-era commit before sign-off enforcement
+e950e69ca0437dcb9a1a8c34eb55ad681a74455f  owner-era commit before sign-off enforcement
+a2c52ae6cf033c20c2f87429af1b0f3dac0e623c  owner-era commit before sign-off enforcement
+8b1a097f82fe2de1274bba611787a6d8abfbd53a  owner-era commit before sign-off enforcement
+1b7b45f74f2be94dc997ef642646204862e499ca  owner-era commit before sign-off enforcement
+df93ab7127f576d639ed2a04b73d419222f50f4c  owner-era commit before sign-off enforcement
+3a953db75536aba111fd501832d6a07e79963fcd  owner-era commit before sign-off enforcement
+11da143cd1fd34a4238a4f1857b5a8cc0b904e01  owner-era commit before sign-off enforcement
+2050ec2d30aaeba4275099409a2038300e7f3d2a  owner-era commit before sign-off enforcement
+061db06ef0ac8485713e9307ea914c8d0358be3e  owner-era commit before sign-off enforcement
+060bd0f6bcf4f746468bf7ec840720da49e202d5  owner-era commit before sign-off enforcement
+be99ad4945c262f400da88cf87143677392933d4  owner-era commit before sign-off enforcement
+3c01d3a3586b6b6276656b305a0d19c5d4b1c50c  owner-era commit before sign-off enforcement
+457c79def3c9156e5273ee124f71ebf7aff01fc5  owner-era commit before sign-off enforcement
+ee3269ac3b4a11426dc4fe50c337d6492bb9b712  owner-era commit before sign-off enforcement
+85d17253c5af5d8cdf2138eee8e8155638858703  owner-era commit before sign-off enforcement
+af5fe00fc067d5a50bedd9cd004932390ff8019b  owner-era commit before sign-off enforcement
+28ef77b46fc2338c91774e44f30f736deafd5dbc  owner-era commit before sign-off enforcement
+3081b0d4e40fc0820d99fb9762af89eeddefb896  owner-era commit before sign-off enforcement
+0c085562f0f87055e37cbff82375af90b212a0cb  owner-era commit before sign-off enforcement
+947488aa1094ed434875c8ae766915197097801c  owner-era commit before sign-off enforcement
+6f0b9aa5dbf70dbdc97240d8d17b29fe6412abcf  owner-era commit before sign-off enforcement
+fc0d7894dd1a1d394ef209e050388f8e423bba67  owner-era commit before sign-off enforcement
+ebe60cacd3e13e25fb33ea9ed82a6602b613b3ea  owner-era commit before sign-off enforcement
+5299417df3af489ed21a919ac85ca777ebbffe20  owner-era commit before sign-off enforcement
+63cdc574743c0bde763451ddc059c4012c552ee2  owner-era commit before sign-off enforcement
+3e3cc4be6fb40ff9b2e999e46297afe9c157b651  owner-era commit before sign-off enforcement
+b7c5172d39817130fa3927bcb40e61dd077cb8bd  owner-era commit before sign-off enforcement
+df6a8e884da7d2a46e1805c4125439b190b07dcc  owner-era commit before sign-off enforcement
+d93ab794a3d53a92de38b3b5f7ae5ca1f4bbefef  owner-era commit before sign-off enforcement
+9f497fb0edbfd6f93260092b1e2187cbf2b2cb19  owner-era commit before sign-off enforcement
+9634ccd70a0f73b67a06750e838ea854c08435a2  owner-era commit before sign-off enforcement
+51a3730d1424e4c6966c7401b9bf9ad9018208ea  owner-era commit before sign-off enforcement
+c287d86dbd979a29a678a68acf03b02da2e6d253  owner-era commit before sign-off enforcement
+93bb4bcbaf6b9ce5f33de74f9aeb548de5ab63ef  owner-era commit before sign-off enforcement
+a4312a67d9dad8dfd3c632ae28e3211c436cd35c  owner-era commit before sign-off enforcement
+436b5fd7852642db0723e3bd980e7dbd984ce06e  owner-era commit before sign-off enforcement
+4d97fdad5bf530efdd2a96b689965cf5f1b462be  owner-era commit before sign-off enforcement
+1182ab933fa9c9bd9a9547e7ca0b3e110f7f7aee  owner-era commit before sign-off enforcement
+8fcca5b0735908f59578773d340deec65406af29  owner-era commit before sign-off enforcement
+c2dfab9abb3eaef9adb637ace32679934be81604  owner-era commit before sign-off enforcement
+ded7cf97c4d634ed5c59a6cda77483537fbdf3fa  owner-era commit before sign-off enforcement
+48a00d6edd6a94f251fe9e09048d3f5dca1b59e2  owner-era commit before sign-off enforcement
+d8747874e770e11e828a5c7a4f97315c1966fdef  owner-era commit before sign-off enforcement
+0a35079e438d96dbb5b85ebd1947198a71f9cf9d  owner-era commit before sign-off enforcement
