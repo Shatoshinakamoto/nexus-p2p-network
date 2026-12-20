@@ -73,14 +73,19 @@ Writing code this way does not by itself make the gateway compliant with any sta
      "gateway_fee_micro_usd": 0,
      "accepts": [
        {"chain": "base", "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "asset_symbol": "USDC",
-        "decimals": 6, "pay_to": "0x<your-receiving-address>", "usd_pegged": true}
+        "decimals": 6, "pay_to": "0x<your-receiving-address>", "usd_pegged": true,
+        "eip712_name": "USD Coin", "eip712_version": "2"}
      ]
    }
    ```
 
    Keys: `rate_card.strategy` is `free`, `per_token_linear`, `per_token_block`, `flat_per_run` or
    `hybrid_token_and_tool` (tool-call and sandbox-second prices can't be known before a job runs). `accepts`
-   holds 1-32 entries, one per chain+asset; `decimals` 6-18; `asset_symbol` 1-16 letters, digits or dots.
+   holds 1-32 entries, one per chain+asset; `decimals` 6-18; `asset_symbol` 1-16 letters, digits or dots. EVM entries also need `eip712_name` and
+   `eip712_version`: the token contract's EIP-712 domain (USDC on Base: `USD Coin` / `2`; read `name()` and
+   `version()` on the token if unsure). Payers sign EIP-3009 transfers over that domain; quotes carry it in
+   `extra.name` / `extra.version`. It is not part of the signed quote string, but a changed value only makes the
+   payer's signature invalid for the token named in the signed `asset`, it can not redirect money.
 2. Set `GATEWAY_PAY_QUOTES=on`, `GATEWAY_PAY_QUOTE_KEY_FILE=/var/lib/gateway/quote.key` (created 0600) and
    `GATEWAY_PAY_QUOTES_FILE=/etc/gateway/prices.json`; optionally `GATEWAY_PAY_QUOTE_TTL` (30-600, default 120).
    See [gateway-compose.md](../configuration/gateway-compose.md).

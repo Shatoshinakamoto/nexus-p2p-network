@@ -35,7 +35,7 @@ func testPriceList() payQuotesFile {
 	return payQuotesFile{
 		RateCard: ProviderRateCard{Strategy: "per_token_linear", InputPer1MMicroUSD: 200_000, OutputPer1MMicroUSD: 800_000},
 		Accepts: []PayAccept{
-			{Chain: "base", Asset: testEVMToken, AssetSymbol: "USDC", Decimals: 6, PayTo: testEVMPayTo, USDPegged: true},
+			{Chain: "base", Asset: testEVMToken, AssetSymbol: "USDC", Decimals: 6, PayTo: testEVMPayTo, USDPegged: true, EIP712Name: "USD Coin", EIP712Version: "2"},
 			{Chain: "solana", Asset: testSolMint, AssetSymbol: "USDC", Decimals: 6, PayTo: testSolPayTo, USDPegged: true},
 			{Chain: "sui", Asset: testSuiCoin, AssetSymbol: "USDC", Decimals: 6, PayTo: testSuiPayTo, USDPegged: true},
 		},
@@ -79,6 +79,8 @@ func TestPayQuotesFileValidation(t *testing.T) {
 		"unpriceable card":    func(p *payQuotesFile) { p.RateCard.Strategy = "per_tool_call" },
 		"unknown strategy":    func(p *payQuotesFile) { p.RateCard.Strategy = "surge" },
 		"pipe in evm address": func(p *payQuotesFile) { p.Accepts[0].Asset = testEVMToken[:41] + "|" },
+		"evm without eip712":  func(p *payQuotesFile) { p.Accepts[0].EIP712Name = "" },
+		"eip712 injection":    func(p *payQuotesFile) { p.Accepts[0].EIP712Version = "2\"|x" },
 	}
 	for name, mutate := range bad {
 		p := testPriceList()

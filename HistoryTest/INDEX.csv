@@ -2158,3 +2158,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-20_033832Z_ci-local-nxdb5840_4949ac6,2026-12-20T03:38:32Z,ci-local-nxdb5840,4949ac6,claude/project-thread-qfx7ch,cloud container,pass,1082,0,8,Local CI replay of NXDB-58.40 merged with main (45a7fe00)
 2026-12-20_041022Z_ci-windows-gate_470b5af,2026-12-20T04:10:22Z,ci-windows-gate,470b5af,main,cloud container,partial,36,0,0,Windows skip-gate fix: 8.3 temp path + [windows-unelevated] tag (Linux-side checks)
 2026-12-20_103613Z_gateway_d8dec17,2026-12-20T10:36:13Z,gateway,d8dec17,,cloud container,pass,13,0,0,Gateway paid chat jobs (NSR-33) + full Go CI job
+2026-12-20_110719Z_gateway_adb7893,2026-12-20T11:07:19Z,gateway,adb7893,,cloud container,pass,14,0,0,Pay quotes EIP-712 domain + receipt vector (NSR-32 support)

@@ -163,6 +163,10 @@ agreement" and "human-set spending caps" of the PAY plan).
   A quote above the per-request cap, past the day cap or past the passport is **not paid**: the client gets a
   clear "budget reached" error and the dashboard shows it. Keys: encrypted at rest with the 9Router secret
   (or OS keychain), never logged, never sent anywhere but as signatures.
+  **Built 2026-12-20** in 9router-nexus PR #2: Network Wallet page + `open-sse/services/nexusPay.js` +
+  `src/lib/networkWallet.js` (EVM chains, EIP-3009; key sealed AES-256-GCM in its own 0600 files; quote and
+  receipt must be signed by the pinned gateway key). Gateway side: EVM price-list entries carry the token's
+  EIP-712 domain; shared receipt vector `testdata/pay-receipt-vector.json`. Solana/Sui wait for NSR-36.
 - NSR-33 **Gateway settlement**: wire `dual_ledger.go` into chat answers: one co-signed receipt per paid job
   (both parties keep a copy, as the PAY plan says), session-end batch settlement when the passport allows it,
   payouts split to contributors (`distribute_payment`), credits unchanged (hybrid mode). Persist receipts.

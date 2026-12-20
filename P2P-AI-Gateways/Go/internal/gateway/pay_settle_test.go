@@ -6,8 +6,10 @@ package gateway
 // ledger reload and tamper refusal, facilitator URL and config checks.
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -312,5 +314,47 @@ func TestPaySettleConfig(t *testing.T) {
 	_ = os.WriteFile(loose, []byte("t"), 0o644)
 	if _, err := readOwnerOnlySmallFile(loose, "x"); err == nil && os.Getenv("GOOS") != "windows" {
 		t.Fatal("group-readable token file accepted")
+	}
+}
+
+// TestPayReceiptSharedVector pins the NEXUS-PAY-RECEIPT-v1 canonical bytes and signature for clients in other
+// languages (9Router's network wallet verifies receipts with it). Fixed test-only seed, ids and time: the
+// Ed25519 signature is deterministic. UPDATE_VECTOR=1 rewrites testdata/pay-receipt-vector.json.
+func TestPayReceiptSharedVector(t *testing.T) {
+	seed := bytes.Repeat([]byte{0x52}, ed25519.SeedSize)
+	priv := ed25519.NewKeyFromSeed(seed)
+	pub := priv.Public().(ed25519.PublicKey)
+	r := PayReceipt{
+		ReceiptID: "r_00112233445566778899aabbccddeeff", Status: "settled", QuoteID: "q_00112233445566778899aabbccddeeff",
+		GatewayID: "gw-test", KeyID: "key-1", Model: "qwen2.5:7b", PriceMicro: 600, FeeMicro: 0,
+		Network: "eip155:8453", Asset: testEVMToken, Amount: "600", PayTo: testEVMPayTo,
+		Payer: "0x3333333333333333333333333333333333333333", Transaction: "0x" + strings.Repeat("ab", 32), At: 1_800_000_010,
+	}
+	canon := payReceiptCanonical(r)
+	r.Signature = hex.EncodeToString(ed25519.Sign(priv, canon))
+	if !verifyPayReceipt(r, pub) {
+		t.Fatal("vector receipt does not verify")
+	}
+	vec := map[string]any{
+		"note":           "Test-only vector for NEXUS-PAY-RECEIPT-v1 (pay_settle.go). The seed is public test data, never a real key.",
+		"seed_hex":       hex.EncodeToString(seed),
+		"gateway_pubkey": hex.EncodeToString(pub),
+		"receipt":        r,
+		"canonical_hex":  hex.EncodeToString(canon),
+	}
+	want, _ := json.MarshalIndent(vec, "", "  ")
+	want = append(want, '\n')
+	path := filepath.Join("testdata", "pay-receipt-vector.json")
+	if os.Getenv("UPDATE_VECTOR") == "1" {
+		if err := os.WriteFile(path, want, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read vector (run with UPDATE_VECTOR=1 to create): %v", err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Fatal("pay-receipt-vector.json differs from the current canonical form; update clients and re-run with UPDATE_VECTOR=1")
 	}
 }

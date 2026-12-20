@@ -1,3 +1,10 @@
+## 2026-12-20 - Pay quotes carry the token's EIP-712 domain; shared receipt vector (NSR-32 support)
+### Changed
+- **Price lists**: EVM entries in `GATEWAY_PAY_QUOTES_FILE` now need `eip712_name` and `eip712_version` (the token's EIP-712 domain, e.g. USDC: `USD Coin` / `2`); quotes carry them in `accepts[].extra.name` / `.version` as x402 "exact" EVM payers expect. Price lists without them are refused at start (allow-listed characters only). Existing NSR-31 price lists must add the two keys.
+### Added
+- `testdata/pay-receipt-vector.json`: fixed NEXUS-PAY-RECEIPT-v1 vector (`TestPayReceiptSharedVector`, `UPDATE_VECTOR=1` rewrites it) used by 9Router's network wallet.
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-20_110719Z_gateway_adb7893/RUN.md) (14 pay tests pass, race) plus full Go CI job on go1.27.5, exit 0.
+
 ## 2026-12-20 - Paid chat jobs: x402 402 challenge, facilitator settlement, signed receipts (NSR-33)
 ### Added
 - **Paid capacity on chat** (`pay_settle.go`, off unless `GATEWAY_PAY_FACILITATOR_URL` is set): `X-P2P-Pay: paid` gets HTTP 402 with a signed quote for that key and job; the retry with an x402 v2 `PAYMENT-SIGNATURE` is checked against the quote, verified and settled through the operator's x402 facilitator, then the job runs with its completion limit pinned to the quote. Answers carry `PAYMENT-RESPONSE` and a gateway-signed `X-P2P-Pay-Receipt` (`NEXUS-PAY-RECEIPT-v1`); receipts go to an fsync'd ledger (`GATEWAY_PAY_LEDGER_FILE`), a failed job adds a signed `refund_due` entry. `GET /v1/p2p/pay/receipts` lists a key's own receipts. Settings `GATEWAY_PAY_FACILITATOR_URL`, `GATEWAY_PAY_FACILITATOR_TOKEN_FILE`, `GATEWAY_PAY_LEDGER_FILE`. Free use is unchanged.

@@ -126,7 +126,14 @@ type PayAccept struct {
 	Decimals    int    `json:"decimals"`     // token decimals, 6-18
 	PayTo       string `json:"pay_to"`       // operator's receiving address on that chain
 	USDPegged   bool   `json:"usd_pegged"`   // must be true: only stablecoins are priced here (see header)
+	// EIP712Name / EIP712Version are the token's EIP-712 domain (e.g. USDC: "USD Coin" / "2"), required for EVM
+	// chains: x402 "exact" EVM payments are EIP-3009 authorizations signed over that domain (extra.name/version).
+	EIP712Name    string `json:"eip712_name,omitempty"`
+	EIP712Version string `json:"eip712_version,omitempty"`
 }
+
+// payEIP712Re allow-lists EIP-712 domain strings (printable ASCII, no "|" or quotes; CWE-20).
+var payEIP712Re = regexp.MustCompile(`^[A-Za-z0-9 ._()-]{1,64}$`)
 
 // payQuotesFile is the operator price list: the default rate card (node rate cards replace it when NSR-33
 // routes a job to a node that publishes one), the gateway fee (default 0) and the accepted payment options.
@@ -184,6 +191,9 @@ func (pf *payQuotesFile) validate() error {
 		}
 		if !paySymbolRe.MatchString(a.AssetSymbol) {
 			return fmt.Errorf("accepts[%d].asset_symbol must be 1-16 letters, digits or dots", i)
+		}
+		if fam == "evm" && (!payEIP712Re.MatchString(a.EIP712Name) || !payEIP712Re.MatchString(a.EIP712Version) || len(a.EIP712Version) > 16) {
+			return fmt.Errorf("accepts[%d]: EVM chains need eip712_name and eip712_version of the token (e.g. \"USD Coin\" and \"2\")", i)
 		}
 		var assetOK, payOK bool
 		switch fam {
@@ -400,10 +410,15 @@ func (pq *payQuoter) quote(keyID string, req payQuoteRequest) (*PayQuote, error)
 		if !okAmt {
 			return nil, errors.New("amount overflow")
 		}
+		// x402 convention: extra.name/version = the token's EIP-712 domain on EVM chains.
+		extra := map[string]string{"symbol": a.AssetSymbol, "chain": a.Chain, "name": a.AssetSymbol}
+		if a.EIP712Name != "" {
+			extra["name"], extra["version"] = a.EIP712Name, a.EIP712Version
+		}
 		q.Accepts = append(q.Accepts, PayQuoteAccept{
 			Scheme: "exact", Network: payChainNetworks[a.Chain], Amount: amt, Asset: a.Asset, PayTo: a.PayTo,
 			MaxTimeoutSeconds: int(pq.ttl / time.Second),
-			Extra:             map[string]string{"name": a.AssetSymbol, "chain": a.Chain},
+			Extra:             extra,
 		})
 	}
 	var idb [16]byte

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "77225790f960ab9a0451ccfcc0d1c7ed0b5d46d7f4c641c2e4d88345024037a1",
+   "size": 1537
+  },
+  "command.txt": {
+   "sha256": "e4aa80bda8bde99454daad1ba3b3dffbef8adff692f593b16bc82de953d6a9ff",
+   "size": 190
+  },
+  "environment.md": {
+   "sha256": "5753b55915bb4754150facedac11f7870773cedefc356b5defaf88e7ee12e892",
+   "size": 216
+  },
+  "logs/output.log": {
+   "sha256": "aaf9ed9f5409cb0cc8e46cc2a7ff79472dfc5b390a634c23f6fd5d876f508b2b",
+   "size": 10143
+  },
+  "results/summary.txt": {
+   "sha256": "da8d0a98278d60680b4ac525a1242edcb719568aa287367561943a6f62c24951",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "12ac274e0a6e45abaf06cc1977057c1322f9300de3f2084c21baa29736add627",
+  "run_id": "2026-12-20_103613Z_gateway_d8dec17"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "adb7893f3149f27752262278d7e0f43fc1b5cc01",
+  "count_unit": "tests",
+  "date_utc": "2026-12-20T11:07:19Z",
+  "dirty": true,
+  "duration_s": 4.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_110719Z_gateway_adb7893",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 14,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Plan network model selection and 9router support thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Pay quotes EIP-712 domain + receipt vector (NSR-32 support)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
