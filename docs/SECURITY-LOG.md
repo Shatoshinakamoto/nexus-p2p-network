@@ -6,7 +6,7 @@
 - **What changed:** added `Reconcile(mesh, central []ReconcileRecord) ReconcileResult` with `ReconcileRecord` / `ReconcileConflict` / `ReconcileStats`, and a `SideOf` helper. Per id: union of disjoint; higher-seq-wins for both-sides same-key; agreed-kept-once; `same_seq_different_content` and `public_key_mismatch` are conflicts excluded from the merge.
 - **Why it is secure now:** a key change for an id across the split is treated as a possible impersonation and never merged (CWE-345); a genuine same-version divergence is left to an operator rather than guessed (fail-closed, AC-3); malformed records are dropped not merged; views are capacity-bounded; output is deterministic (reproducible recovery) and leaks no content.
 - **Accepted / open risk:** resolution layer only — records must already be signature-verified by the advert layer; collecting the views and acting on the result is a follow-up; conflicts are intentionally not auto-resolved.
-- **Verification:** `go test -race` (go1.27.5), 11 tests pass (union, heal-by-seq, agreed-once, same-seq-different-content conflict, key-mismatch conflict, malformed-drop, within-view dedupe, deterministic order, oversized fail-closed, SideOf, keyless merge). Run: [HistoryTest](../HistoryTest/runs/RUN_FOLDER/RUN.md).
+- **Verification:** `go test -race` (go1.27.5), 11 tests pass (union, heal-by-seq, agreed-once, same-seq-different-content conflict, key-mismatch conflict, malformed-drop, within-view dedupe, deterministic order, oversized fail-closed, SideOf, keyless merge). Run: [HistoryTest](../HistoryTest/runs/2026-12-20_221627Z_gateway_39d85fe/RUN.md).
 
 ## 2026-12-20 — Failsafe discovery probe + escalation engine
 - **Type:** hardening (replaces a STUB that reported unverified tier health)

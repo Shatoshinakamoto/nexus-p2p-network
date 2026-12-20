@@ -14,7 +14,7 @@
 - Resolution layer only: collecting the two views over a transport and acting on the merged result / surfacing
   conflicts to an operator is a tracked follow-up. Records are assumed already signature-verified by the
   discovery-advert layer; reconcile adds the cross-view consistency check. Evidence:
-  [HistoryTest run](../HistoryTest/runs/RUN_FOLDER/RUN.md) (11 tests pass under go1.27.5, `-race`). See
+  [HistoryTest run](../HistoryTest/runs/2026-12-20_221627Z_gateway_39d85fe/RUN.md) (11 tests pass under go1.27.5, `-race`). See
   [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--split-brain-reconcile-for-discovery).
 
 ## 2026-12-20 - Real probe + escalation for the 5-tier failsafe discovery chain

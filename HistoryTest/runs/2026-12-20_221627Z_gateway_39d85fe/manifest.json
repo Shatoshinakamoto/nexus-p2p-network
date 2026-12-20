@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3e7e22605fcf3eabaec7743d2ef1917a8bc01d48d5b6ca5e7103b536dd84f0d5",
+   "size": 1835
+  },
+  "command.txt": {
+   "sha256": "77c4dc304896efbe6bf285c477b3b2542d4bddfa7369aa6c021915b6439e03a8",
+   "size": 198
+  },
+  "environment.md": {
+   "sha256": "726a9024903a7d038483a73f47cfe1c5540a0e00d2f1d8819536eeecd0b9423c",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "0f54c3e9ed0f71247626c2e06bf0c374fff5fc681e039ec1e36b4801cb38ba6d",
+   "size": 1092
+  },
+  "results/summary.txt": {
+   "sha256": "eb57fd90621bb297dcd8f4dc6f914f3736f972496b66c542311cf2807d406e9f",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1b7aa93a0c4df3f657907d993fdd15921650cdd3aa78cedf0597c2f2a37fe225",
+  "run_id": "2026-12-20_210142Z_gateway_9f1de64"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-split-brain-reconcile-1797804672",
+  "collected_utc": "",
+  "commit": "39d85fe7ceb60ce6d2dc21d61d50027edfe26995",
+  "count_unit": "tests",
+  "date_utc": "2026-12-20T22:16:27Z",
+  "dirty": false,
+  "duration_s": 35.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_221627Z_gateway_39d85fe",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "audit-and-finish-all-roadmaps thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Split-brain reconcile (P06/E12) unit tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
