@@ -55,7 +55,7 @@ A summary holds `id` (`pk_` + 32 hex of SHA-256(head ‖ 0x00 ‖ signature)), `
 | Privacy (I) | packs have no screen or typed text; votes are counts; reporter key ids never shown; uploader id only to that key/admin; warnings need k ≥ 3 reporters (default 5) | CWE-200, CWE-359 |
 | Vote stuffing / Sybil (T) | one vote per key per pack+version, latest replaces; uploaders of a publisher's packs cannot vote on them; Wilson lower bound; key issuance is the cost | CWE-294 |
 | Flooding (D) | 8 MiB per pack, 32 packs per key, 2,048 packs / 512 MiB per gateway, 32 versions and 4,096 votes per pack, 1 publish per key per 5 s, 120 votes per key per hour | CWE-400, CWE-770 |
-| Storage tampering (T) | owner-only folder/files, atomic writes, tampered or unreadable file stops start-up | CWE-367, CWE-636, CWE-732 |
+| Storage tampering (T) | owner-only folder/files (POSIX 0700/0600; Windows protected owner-only DACL on the folders, re-applied at start, and on every file from creation, since 2026-12-20 after ENW-PC-1), atomic writes, tampered or unreadable file stops start-up | CWE-367, CWE-636, CWE-732 |
 | Log injection / leakage (R, I) | key id, pack id, size and fixed words only | CWE-117, CWE-532, NIST AU-3 |
 
 Writing to these standards does not by itself make a deployment compliant; that needs an assessment.

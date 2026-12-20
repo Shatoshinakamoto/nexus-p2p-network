@@ -30,6 +30,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/api"
 )
 
@@ -681,7 +682,11 @@ func (k *KeyStore) Save() {
 // writeFileAtomic replaces path with data: owner-only temporary file in the same directory,
 // fsync, rename. The temporary file is removed on any error.
 func writeFileAtomic(path string, data []byte) error {
-	f, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*.tmp") // SECURITY: created 0600, unique name (no clobbering, CWE-377)
+	// SECURITY: owner-only from creation on every OS: 0600 on POSIX, and on Windows a protected DACL
+	// for the current user and SYSTEM set by CreateFile, so the renamed file never inherits the
+	// folder's access (os.CreateTemp alone did, CWE-732, found by ENW-PC-1). Unique name, never an
+	// existing file (CWE-377). The ".<base>.*.tmp" name keeps the leftover sweeps working.
+	f, err := accounts.CreatePrivateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*.tmp")
 	if err != nil {
 		return err
 	}

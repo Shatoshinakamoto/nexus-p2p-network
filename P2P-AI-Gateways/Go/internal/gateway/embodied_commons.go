@@ -62,6 +62,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack"
 )
 
@@ -147,9 +148,16 @@ func newEmbodiedCommons(dir string, warnK int) (*embodiedCommons, error) {
 	if dir == "" {
 		return c, nil
 	}
-	// SECURITY: owner-only folder (CWE-732).
+	// SECURITY: owner-only folder (CWE-732). MkdirAll's mode means nothing on Windows (the folder
+	// inherits the drive's DACL, e.g. Authenticated Users: Modify, found by ENW-PC-1), so both folders
+	// get a protected owner-only DACL, re-applied at every start to repair folders made by older builds.
 	if err := os.MkdirAll(filepath.Join(dir, "packs"), 0o700); err != nil {
 		return nil, err
+	}
+	for _, d := range []string{dir, filepath.Join(dir, "packs")} {
+		if err := accounts.RestrictDir(d); err != nil {
+			return nil, fmt.Errorf("embodied commons: make %s owner-only: %w", filepath.Base(d), err)
+		}
 	}
 	return c, c.load()
 }

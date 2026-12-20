@@ -46,6 +46,28 @@ func CheckPrivateDir(dir string) error {
 	return nil
 }
 
+// CreatePrivateTemp creates a new, empty temporary file in dir that only the current user (and, on
+// Windows, SYSTEM) can open, for callers outside this package that write a file and rename it into
+// place. pattern is an os.CreateTemp pattern ("*" becomes random digits) and must be a base name.
+//
+// Security: POSIX mode 0600 set explicitly; on Windows a protected owner-only DACL is given by
+// CreateFile itself, so the file never carries the folder's inherited entries, not even briefly
+// (CWE-732, CWE-276, NIST AC-3/AC-6). os.CreateTemp alone gives no such guarantee on Windows.
+func CreatePrivateTemp(dir, pattern string) (*os.File, error) {
+	return createPrivateTempPattern(dir, pattern)
+}
+
+// RestrictDir makes an existing directory owner-only: 0700 on POSIX; on Windows a protected DACL for
+// the current user and SYSTEM that new files and folders inside inherit (CWE-732). Unlike
+// CheckPrivateDir it repairs a loose directory instead of refusing it, for data folders the gateway
+// owns outright (re-applied at every start, so a folder made by an older build is fixed too).
+func RestrictDir(dir string) error { return restrictDir(dir) }
+
+// CheckPrivateFile refuses an open file that others can read or write: group/other bits on POSIX,
+// any DACL entry beyond the current user, SYSTEM and Administrators on Windows (CWE-732). Used by
+// tests in other packages to prove their files are owner-only.
+func CheckPrivateFile(f *os.File) error { return checkPrivateFile(f) }
+
 // checkPrivateFile refuses an open file that others can read or write.
 func checkPrivateFile(f *os.File) error {
 	st, err := f.Stat()

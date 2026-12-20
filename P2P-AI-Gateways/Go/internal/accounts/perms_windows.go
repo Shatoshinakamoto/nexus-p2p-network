@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -69,7 +70,20 @@ const setDACL = windows.DACL_SECURITY_INFORMATION | windows.PROTECTED_DACL_SECUR
 //
 // SECURITY: CREATE_NEW never opens an existing file (no planted-file or symlink reuse, CWE-59,
 // CWE-367); no sharing while it is open; the name has 64 random bits (CWE-377).
-func createPrivateTemp(dir string) (*os.File, error) {
+func createPrivateTemp(dir string) (*os.File, error) { return createPrivateTempPattern(dir, ".tmp-*") }
+
+// createPrivateTempPattern is createPrivateTemp with a name pattern: the last "*" in pattern is
+// replaced by 16 random hex digits (as in os.CreateTemp), so callers that sweep leftovers by name
+// keep working.
+func createPrivateTempPattern(dir, pattern string) (*os.File, error) {
+	prefix, suffix := pattern, ""
+	if i := strings.LastIndex(pattern, "*"); i >= 0 {
+		prefix, suffix = pattern[:i], pattern[i+1:]
+	}
+	// SECURITY: the pattern must not name another folder (CWE-22); callers pass constants and base names.
+	if strings.ContainsAny(prefix+suffix, `/\`) {
+		return nil, errors.New("temporary file pattern contains a path separator")
+	}
 	acl, err := privateACL(windows.NO_INHERITANCE)
 	if err != nil {
 		return nil, err
@@ -92,7 +106,7 @@ func createPrivateTemp(dir string) (*os.File, error) {
 		if _, err := rand.Read(b); err != nil {
 			return nil, err
 		}
-		name := filepath.Join(dir, ".tmp-"+hex.EncodeToString(b))
+		name := filepath.Join(dir, prefix+hex.EncodeToString(b)+suffix)
 		p, err := windows.UTF16PtrFromString(name)
 		if err != nil {
 			return nil, err

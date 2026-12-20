@@ -18,6 +18,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack"
 )
 
@@ -227,10 +228,7 @@ func TestCommonsDeleteAndPersistence(t *testing.T) {
 	if r := e.call("DELETE", "/v1/embodied/packs/"+id, other, nil); r.status != 404 {
 		t.Fatalf("other key delete: want 404, got %d", r.status)
 	}
-	st, err := os.Stat(filepath.Join(dir, "packs", id+".json"))
-	if err != nil || (!isWindows() && st.Mode().Perm()&0o077 != 0) { // no Unix mode bits on Windows
-		t.Fatalf("pack file must be owner-only: %v %v", err, st)
-	}
+	assertCommonsOwnerOnly(t, dir, id)
 	// Restart on the same folder: pack and vote are back.
 	c, err := newEmbodiedCommons(dir, 5)
 	if err != nil || len(c.packs) != 1 || len(c.votes[id]) != 1 {
@@ -249,6 +247,54 @@ func TestCommonsDeleteAndPersistence(t *testing.T) {
 	}
 	if _, err := os.Stat(p); !os.IsNotExist(err) {
 		t.Fatal("pack file must be removed")
+	}
+}
+
+// assertCommonsOwnerOnly checks that the commons folders, the index and a pack file are owner-only on
+// this OS: mode bits on POSIX, the DACL on Windows (ENW-PC-1 found Authenticated Users: Modify there,
+// CWE-732). The accounts helpers read the real ACL, so this test means the same on both.
+func assertCommonsOwnerOnly(t *testing.T, dir, id string) {
+	t.Helper()
+	for _, d := range []string{dir, filepath.Join(dir, "packs")} {
+		if err := accounts.CheckPrivateDir(d); err != nil {
+			t.Fatalf("commons folder must be owner-only: %v", err)
+		}
+	}
+	for _, p := range []string{filepath.Join(dir, commonsIndexFile), filepath.Join(dir, "packs", id+".json")} {
+		f, err := os.Open(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = accounts.CheckPrivateFile(f)
+		f.Close()
+		if err != nil {
+			t.Fatalf("commons file must be owner-only: %v", err)
+		}
+	}
+}
+
+// TestCommonsRepairsLooseFolder: a folder left world-writable by an older build is made owner-only
+// again at start (CWE-732). POSIX only: the Windows path is covered by the PC recheck of ENW-PC-1.
+func TestCommonsRepairsLooseFolder(t *testing.T) {
+	if isWindows() {
+		t.Skip("mode bits only; Windows DACL repair is checked on the PC")
+	}
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "packs"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range []string{dir, filepath.Join(dir, "packs")} {
+		if err := os.Chmod(d, 0o777); err != nil { // the loose state an older build could leave
+			t.Fatal(err)
+		}
+	}
+	if _, err := newEmbodiedCommons(dir, 5); err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range []string{dir, filepath.Join(dir, "packs")} {
+		if err := accounts.CheckPrivateDir(d); err != nil {
+			t.Fatalf("loose folder not repaired: %v", err)
+		}
 	}
 }
 
@@ -271,5 +317,32 @@ func TestCommonsRefusesIrreversibleSkill(t *testing.T) {
 	}
 	if r := e.call("POST", "/v1/embodied/packs", k, Map{"pack": mk("pane:Compose/button:Save draft"), "app_version": "1.0"}); r.status != 201 {
 		t.Fatalf("harmless step: %d %s", r.status, r.text)
+	}
+}
+
+// TestWriteFileAtomicOwnerOnly: every file the gateway saves through writeFileAtomic (state.json,
+// the commons index and packs, and the other stores) is owner-only on this OS, read from the real
+// mode bits or DACL (CWE-732, ENW-PC-1 finding), and the rename leaves no temporary file behind.
+func TestWriteFileAtomicOwnerOnly(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "state.json")
+	for _, body := range []string{`{"a":1}`, `{"a":2}`} { // create, then replace
+		if err := writeFileAtomic(p, []byte(body)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f, err := os.Open(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	if err := accounts.CheckPrivateFile(f); err != nil {
+		t.Fatalf("state file must be owner-only: %v", err)
+	}
+	if b, _ := os.ReadFile(p); string(b) != `{"a":2}` {
+		t.Fatalf("content: %s", b)
+	}
+	if ents, _ := os.ReadDir(dir); len(ents) != 1 {
+		t.Fatalf("temporary file left behind: %d entries", len(ents))
 	}
 }

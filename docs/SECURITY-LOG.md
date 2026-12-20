@@ -1,3 +1,12 @@
+## 2026-12-20 — Gateway data files and embodied commons owner-only on Windows
+- **Type:** patch
+- **CVE / CWE / advisory:** CWE-732 (incorrect permission assignment), CWE-276; no CVE
+- **Severity:** not scored (local; on a shared Windows machine any signed-in user could read or change gateway state, keys' usage records and commons packs); KEV no
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/core.go` (`writeFileAtomic`), `embodied_commons.go`, Windows builds only, every version before this fix
+- **What changed:** `writeFileAtomic` creates its temp file with `accounts.CreatePrivateTemp` (Windows: protected DACL for the current user and SYSTEM set by `CreateFile`, `CREATE_NEW`, so the renamed file never carries inherited entries); the commons folder and `packs` get `accounts.RestrictDir` (protected, inheritable owner-only DACL) at every start. POSIX behaviour unchanged (0600/0700).
+- **Why it is secure now:** access limited to the owner (NIST AC-3, AC-6; ASVS V12.1), set at creation so there is no window with inherited access (CWE-367); same helper OpenSSH-style rule already used by the accounts service.
+- **Verification:** found by PC check ENW-PC-1 (2026-12-20, adb7893f3); cloud: `GOOS=windows go vet ./internal/accounts ./internal/gateway`, `go vet` + full `go test ./internal/accounts ./internal/gateway` pass, new tests read real mode bits/DACL. Windows recheck of ENW-PC-1 pending (PC pass). HistoryTest run linked in CHANGELOG.
+
 ## 2026-12-20 — Paid chat jobs settle through an x402 facilitator with signed receipts (NSR-33)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none (new opt-in feature); controls for CWE-347, CWE-294, CWE-639, CWE-918, CWE-117, CWE-532, CWE-20

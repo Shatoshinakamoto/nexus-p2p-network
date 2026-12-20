@@ -12,8 +12,11 @@ var errLooseMode = errors.New("group or other permission bits are set")
 
 // createPrivateTemp creates a new temporary file in dir and sets it to 0600 before anything is written
 // (CreateTemp already uses 0600; the Chmod makes it explicit and independent of the umask).
-func createPrivateTemp(dir string) (*os.File, error) {
-	f, err := os.CreateTemp(dir, ".tmp-*")
+func createPrivateTemp(dir string) (*os.File, error) { return createPrivateTempPattern(dir, ".tmp-*") }
+
+// createPrivateTempPattern is createPrivateTemp with an os.CreateTemp name pattern.
+func createPrivateTempPattern(dir, pattern string) (*os.File, error) {
+	f, err := os.CreateTemp(dir, pattern)
 	if err != nil {
 		return nil, err
 	}
