@@ -130,6 +130,18 @@
   no exemptions), so the list cannot be widened by accident and every new commit is still checked.
 - **Verification:** `python3 -I scripts/check_dco.py --since 2026-12-13` -> 56 checked, 0 unsigned;
   `python3 -I scripts/test_check_dco.py` -> 9/9 OK.
+## 2026-12-19 — Hybrid federation heads keep their post-quantum fields (NXDB-58.40)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-347, CWE-757, CWE-20, CWE-400
+- **Severity:** none (no vulnerability fixed)
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_federation.go`
+- **What changed:** a federated head may carry the three envelope-v2 fields; the key set is exact (three head keys,
+  optional `source`, the post-quantum trio all or none), so a hybrid head cannot be relayed with its ML-DSA-65
+  signature stripped; the head is verified with `embodiedpack.Parse` (both signatures) at the hub and at the receiver.
+  The batch size cap grows by 11 KiB per head (32 heads), still far under the hub's 12 MiB command cap.
+- **Why it is secure now:** integrity and no downgrade (NIST SI-7, SC-13; CWE-757), bounded input (CWE-400).
+- **Verification:** `go test -race ./...` in P2P-AI-Gateways/Go and P2P-AI-Nodes/Go (HistoryTest runs of 2026-12-19,
+  area `embodied-nxdb58-40-*`).
 
 ## 2026-12-16 — Direct-gateway DNS bound for dead-Ollama failover (PRC-F-05)
 - **Type:** hardening (availability/failover latency; bounds a lookup so a dead backend cannot stall the node).

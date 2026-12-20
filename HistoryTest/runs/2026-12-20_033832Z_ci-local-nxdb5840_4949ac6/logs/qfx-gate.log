@@ -1,0 +1,8 @@
+pytest rc=0 1082 passed, 8 skipped in 209.27s (0:03:29)
+GATE PASSED: 1061 required pattern(s) present and passing
+gate rc=0
+GATE FAILED: 46 problem(s)
+[90m3:32AM[0m [32mINF[0m [1mno leaks found[0m
+GATE FAILED: 1 problem(s)
+total: 505 routes, 0 missing
+=== 746 DONE

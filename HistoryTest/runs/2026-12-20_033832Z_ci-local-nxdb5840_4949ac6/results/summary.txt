@@ -1,0 +1,11 @@
+id: 2026-12-20_033832Z_ci-local-nxdb5840_4949ac6
+verdict: pass
+verdict_reason: not recorded
+passed: 1082
+failed: 0
+skipped: 8
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 4949ac61f31cde4fe22e7fad69fc38acad395893
+machine: cloud

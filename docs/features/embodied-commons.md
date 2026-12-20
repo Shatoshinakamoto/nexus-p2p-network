@@ -120,6 +120,14 @@ Members of one federation learn which packs exist on the other gateways. Only pa
 signature, apps, segment digests, Merkle root, optional public source URL); bodies stay on the publishing gateway.
 Code: `P2P-AI-Gateways/Go/internal/gateway/embodied_federation.go`.
 
+A head of a hybrid pack (envelope v2, Ed25519 + ML-DSA-65: what nexus-embodb's CLI and swarm share and NXDB bodies
+write by default) travels with its three post-quantum fields `pq_alg`, `pq_public_key`, `pq_signature` (all three
+or none; a head missing one is refused, so no head can be downgraded to Ed25519-only on the way). Both signatures
+are checked at the hub and at the receiver. The batch cap allows 11 KiB more per head for these fields
+(NXDB-58.40). Packs written by an NXDB body are vector-tested: `P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-pack-vectors.json`
+(written and checked by nexus-database `crates/nxdb/tests/body_pack.rs`), tests `embodiedpack/nxdb_vectors_test.go`
+and `internal/gateway/embodied_nxdb_test.go`.
+
 | Party | Switch | What it does |
 |---|---|---|
 | sender (member) | `GATEWAY_EMBODIED_FEDERATION=share` or `both` (needs `GATEWAY_EMBODIED_COMMONS=on`) | every 10 min after a heartbeat, `POST /v1/member/embodied {accept, heads[]}` with up to 32 of its own packs' heads (rotating); `source` = `GATEWAY_DISCOVERY_PUBLIC_URL` when that is an https URL |

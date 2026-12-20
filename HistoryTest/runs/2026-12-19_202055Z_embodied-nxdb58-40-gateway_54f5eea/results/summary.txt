@@ -1,0 +1,11 @@
+id: 2026-12-19_202055Z_embodied-nxdb58-40-gateway_54f5eea
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 21
+failed: 0
+skipped: 6
+count_unit: packages
+exit_code: 0
+duration_s: 282.0
+commit: 54f5eeab2f1b66ecc67871b9d9198b1dc6740c21
+machine: cloud
