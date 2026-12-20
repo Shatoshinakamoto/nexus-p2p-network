@@ -1,0 +1,11 @@
+id: 2026-12-20_223818Z_toolkits_d645274
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 29
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 8.3
+commit: d6452742c551acf4f214d6165e75b251f95b1d4e
+machine: cloud

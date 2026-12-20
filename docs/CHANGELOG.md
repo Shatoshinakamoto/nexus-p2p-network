@@ -23,7 +23,8 @@
 - Two follow-ups need the owner's Windows PC (relayed to the coordinator): the live registry VRAM read (expect
   RX 7900 XT 20 GB / RX 580 8 GB), and a tool-call parity re-run with an instruct model (the coder model writes
   bare JSON without `<tool_call>` tags). Evidence:
-  [HistoryTest run](../HistoryTest/runs/REPLACE_RUN/RUN.md). See
+  [node-go run](../HistoryTest/runs/2026-12-20_223647Z_node-go_d645274/RUN.md) and
+  [parity-gate run](../HistoryTest/runs/2026-12-20_223818Z_toolkits_d645274/RUN.md). See
   [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--nr-7nr-8-parity-gate-and-gpu-vram-reporting).
 
 ## 2026-12-20 - Real probe + escalation for the 5-tier failsafe discovery chain
