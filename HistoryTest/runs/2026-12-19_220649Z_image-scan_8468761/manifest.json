@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "57bf25ddf709eb9895c6d25d31de33f06e9f8b34f8b36b6c6cc08db0c18ee125",
+   "size": 2448
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "278f00ad51756793e6f397879b6fad6dd909fc0ce64d8694ef6fc1867e338e85",
+   "size": 129
+  },
+  "logs/after-rm.log": {
+   "sha256": "4f7a5f3814621af379dff1b956958d63d4df05ae436587b018cd3ee64253efa5",
+   "size": 6393
+  },
+  "logs/base.log": {
+   "sha256": "8eb22f970a5205e238849b096a8ecfb31855ee562273aba716612e9c9c257c5f",
+   "size": 14063
+  },
+  "logs/trivy-config.log": {
+   "sha256": "07f053b0c88dd3022056a8330cbbbbd3eeecb852b9ab9fe5a423558127502086",
+   "size": 43096
+  },
+  "projects/input/Dockerfile.probe": {
+   "sha256": "f57a31a714a823cf4c6cf002d71c41df06066a96998f7b9cfd7ae19a12afc83d",
+   "size": 184
+  },
+  "results/summary.txt": {
+   "sha256": "b278faee91cfa4fd3cde8ac6247b981fcd7a56da3a009096c4540228738df5a1",
+   "size": 257
+  }
+ },
+ "previous": {
+  "manifest_sha256": "33eb60de66afe2348a1265465bde891f81cb27e0cbbc0bdee3ddd0cfdf614261",
+  "run_id": "2026-12-19_213128Z_ci-local-main_d26b676"
+ },
+ "run": {
+  "area": "image-scan",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-19T22:06:49Z",
+  "commit": "84687615a868bf347100a7b7d3192faecdfb0210",
+  "count_unit": "",
+  "date_utc": "2026-12-19T22:06:49Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_220649Z_image-scan_8468761",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Sync repos and fix CI with local runs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "trivy: /usr/bin/pebble in ubuntu:26.04 base before and after removal",
+  "verdict": "partial",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

@@ -2152,3 +2152,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-19_212342Z_gateway_881113e,2026-12-19T21:23:42Z,gateway,881113e,746,cloud container,pass,1,0,0,Post-merge #746: dual-ledger collision resolved to main's verifyDualReceipt; UACL confine + embodiedpack intact
 2026-12-19_213128Z_ci-local-main_d26b676,2026-12-19T21:31:28Z,ci-local-main,d26b676,,cloud container,pass,6,0,0,"Local replay of the 5 red main checks (Go 1.27.5 gofmt, skip gate, Go tests, pytest, gitleaks full history)"
 2026-12-19_214829Z_gateway_806f9df,2026-12-19T21:48:29Z,gateway,806f9df,746,cloud container,pass,1,0,0,#746 re-merge of green main (69cefdc4): dual-receipt/shared-vector pass vs LF'd vector; gofmt 1.27.5 clean
+2026-12-19_220649Z_image-scan_8468761,2026-12-19T22:06:49Z,image-scan,8468761,,cloud container,partial,3,0,0,trivy: /usr/bin/pebble in ubuntu:26.04 base before and after removal

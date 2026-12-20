@@ -66,7 +66,12 @@ COPY --from=builder /build/out/smoke ./smoke
 COPY --from=builder /build/P2P-AI-Distributed/CPP/protocol ./protocol
 
 # SECURITY: run as an unprivileged user with no login shell (CWE-250, CIS Docker 4.1).
-RUN useradd --system --no-create-home --shell /usr/sbin/nologin p2p \
+# SECURITY: the ubuntu:26.04 base ships Canonical's Pebble service manager (/usr/bin/pebble, not a dpkg
+# package) built with Go 1.27.3; trivy flags six fixable HIGH stdlib CVEs in it (fixed in Go 1.27.5). This
+# image never runs it, so remove it: smaller attack surface, no unpatched binary (NIST CM-7, SI-2; CIS Docker 4.3).
+# Drop this line once the pinned base digest ships a rebuilt pebble.
+RUN rm -f /usr/bin/pebble \
+    && useradd --system --no-create-home --shell /usr/sbin/nologin p2p \
     && chown -R p2p:p2p /app
 USER p2p
 

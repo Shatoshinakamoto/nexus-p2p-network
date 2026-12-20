@@ -1,3 +1,12 @@
+## 2026-12-19 — Remove unpatched /usr/bin/pebble from Ubuntu-based images
+- **Type:** hardening
+- **CVE / CWE / advisory:** Go stdlib CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053 (as reported by trivy 0.76.1 for `usr/bin/pebble`, Go 1.27.3); CWE-1104
+- **Severity:** HIGH per trivy; EPSS / KEV not checked here; the binary is never executed by these images
+- **Affected:** `P2P-AI-Distributed/CPP/Dockerfile` (p2p-ai/runtime-tests), `deploy/Dockerfile.node.rust`, `deploy/Dockerfile.node.cpp`; base `ubuntu:26.04@sha256:a8417def…` (also the current `26.04` tag on 2026-12-19)
+- **What changed:** `rm -f /usr/bin/pebble` in the final stage, before the unprivileged user is created.
+- **Why it is secure now:** least functionality (NIST CM-7) and flaw remediation (SI-2): the vulnerable binary is not in the final filesystem, so trivy no longer reports it. Remove the line when the pinned base ships a rebuilt Pebble.
+- **Verification:** trivy 0.76.1 image scan of the pinned base reports `usr/bin/pebble (gobinary)` 6 HIGH; the same base with the `rm` layer reports no gobinary target (remaining OS findings in that bare test image are fixed by the images' pinned apt step). The full runtime-tests image cannot be built in the cloud container (github.com archive downloads refused), so the GitHub `Gateway + node compose smoke` run is the final check.
+
 ## 2026-12-19 — Hybrid post-quantum signatures accepted on embodied packs (Go reader, NTI-106)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none (new opt-in capability); controls for CWE-347 (improper verification of cryptographic signature), CWE-20; NIST SC-13; FIPS 204 (ML-DSA)

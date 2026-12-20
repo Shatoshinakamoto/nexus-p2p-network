@@ -1,0 +1,11 @@
+id: 2026-12-19_220649Z_image-scan_8468761
+verdict: partial
+verdict_reason: not recorded
+passed: 3
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 84687615a868bf347100a7b7d3192faecdfb0210
+machine: cloud

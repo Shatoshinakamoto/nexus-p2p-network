@@ -98,7 +98,12 @@ Step "Web"            "P2P-AI-Web\TypeScript" {
 # that was skipped, missing or failed -> exit 1 -> throw, so the run fails.
 Write-Host "==> Required-tests gate (skip gate, PRC-E-09)"
 $gateArgs = @("--required", (Join-Path $root "scripts\required-tests.txt"))
-Get-ChildItem -Path $reportDir -File | ForEach-Object { $gateArgs += @("--report", $_.FullName) }
+# Only the reports themselves (*.json, *.xml), as test-all.sh does: the "<report>.stderr" side files hold go's
+# console notices and are often empty, and the gate refuses an empty report (exit 2), which failed windows-latest
+# on 2026-12-19 (69cefdc4). SECURITY: the gate still fails closed on any unreadable or empty real report (CWE-754).
+Get-ChildItem -Path $reportDir -File |
+    Where-Object { $_.Extension -in @(".json", ".xml") } |
+    ForEach-Object { $gateArgs += @("--report", $_.FullName) }
 & python -I (Join-Path $root "scripts\check_required_tests.py") @gateArgs
 if ($LASTEXITCODE -ne 0) { throw "Gate failed: a required test was skipped, missing or failed (PRC-E-09)." }
 

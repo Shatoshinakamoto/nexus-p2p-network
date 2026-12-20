@@ -1,3 +1,9 @@
+## 2026-12-19 - CI: remove the unused, unpatched Pebble binary from Ubuntu-based images; Windows gate reads only reports
+### Fixed
+- `scripts/test-all.ps1` passes only `*.json` / `*.xml` reports to the skip gate, like `test-all.sh`. It also passed the `<report>.stderr` side files; an empty one stopped the gate with "empty report" on windows-latest (69cefdc4).
+### Security
+- `P2P-AI-Distributed/CPP/Dockerfile` (runtime-tests image), `deploy/Dockerfile.node.rust` and `deploy/Dockerfile.node.cpp` delete `/usr/bin/pebble` from the ubuntu:26.04 base. It is Canonical's Pebble service manager (not a dpkg package, built with Go 1.27.3), never used by these images, and it made the `Gateway + node compose smoke` trivy step fail with six fixable HIGH Go stdlib CVEs (fixed in Go 1.27.5).
+
 ## 2026-12-19 - Accept hybrid v2 (Ed25519 + ML-DSA-65) embodied packs in the Go reader (NTI-106)
 ### Added
 - **`P2P-AI-Nodes/Go/embodiedpack`** now reads NEXUS hybrid v2 embodied packs that carry both an Ed25519 and an ML-DSA-65 (FIPS 204) signature, alongside v1 (Ed25519 only). The v2 envelope adds `pq_alg`, `pq_public_key`, `pq_signature`; both signatures must verify over the domain-separated message `NEXUS-HYBRID-SIG-V2\n…` (byte-identical to the Rust writer in nexus-engine `crates/nexus-pq-sign`). Envelope version is chosen by the count of `pq_*` fields present (0 ⇒ v1, 3 ⇒ v2, 1–2 ⇒ rejected). ML-DSA-65 is verified with the Go stdlib `crypto/mldsa` (pure/empty-context, wire-compatible with aws-lc-rs); hex field sizes are checked without regexp (Go RE2 repeat cap). Opt-in fail-closed PQ policy via `NEXUS_REQUIRE_PQ`. Adds an exported `SignHybrid` writer. `Parse` signature unchanged (Gateways module still compiles). Cross-library interop proven (a Rust-signed ML-DSA-65 vector verified by the Go reader). Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-19_200905Z_node-go_62922cb/RUN.md).
