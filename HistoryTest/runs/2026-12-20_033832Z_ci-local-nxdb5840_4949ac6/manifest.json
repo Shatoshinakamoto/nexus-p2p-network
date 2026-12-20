@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2b9acc279e3e45c1b77062d1eac4fbf76f7543ff8726550323ce3c0682261f42",
+   "size": 2156
+  },
+  "artifacts/qfx-replay.sh": {
+   "sha256": "4ea6792481baea4a85354dea46504dcdaf9ade00bf895bfe4040c8c9e2b093fa",
+   "size": 1454
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "efca768664079a11e50140b35f7c66a242e73e4167fed786706535920c8d3b6f",
+   "size": 136
+  },
+  "logs/qfx-gate.log": {
+   "sha256": "adfda6e67ff57b6be59ea9ba10e098c2a7b2fb4130520402b09b78ffce8d53a7",
+   "size": 271
+  },
+  "logs/qfx-go.log": {
+   "sha256": "95446c4425394075a617b6d85fe12a6769191600f7ad238f8b193b254afc5982",
+   "size": 121
+  },
+  "results/summary.txt": {
+   "sha256": "57964ca666757b939621e270b55a23ebfb6da5289afc105f1c184ba7e1e90cab",
+   "size": 264
+  }
+ },
+ "previous": {
+  "manifest_sha256": "adf922d543f180530494a93c92490ab5118ba2d4f078c478f651b62fa29657ea",
+  "run_id": "2026-12-19_220649Z_image-scan_8468761"
+ },
+ "run": {
+  "area": "ci-local-nxdb5840",
+  "branch_or_pr": "claude/project-thread-qfx7ch",
+  "collected_utc": "2026-12-20T03:38:32Z",
+  "commit": "4949ac61f31cde4fe22e7fad69fc38acad395893",
+  "count_unit": "",
+  "date_utc": "2026-12-20T03:38:32Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_033832Z_ci-local-nxdb5840_4949ac6",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1082,
+  "record": "imported",
+  "redactions": {
+   "artifacts/qfx-replay.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "Sync repos and fix CI with local runs",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Local CI replay of NXDB-58.40 merged with main (45a7fe00)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

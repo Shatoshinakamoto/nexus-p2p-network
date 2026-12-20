@@ -1,0 +1,6 @@
+gofmt P2P-AI-Clients/Go: []
+gofmt P2P-AI-Gateways/Go: []
+gofmt P2P-AI-Nodes/Go: []
+gateways rc=0
+nodes rc=0
+clients rc=0
