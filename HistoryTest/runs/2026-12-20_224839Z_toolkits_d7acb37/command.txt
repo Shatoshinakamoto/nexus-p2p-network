@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+python3 -I scripts/test_nexus_parity_gate.py

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c5aa0cc23b9a136435c55dd0d2fca65d83b1e80642bbadd37a721087f226a31c",
+   "size": 1441
+  },
+  "command.txt": {
+   "sha256": "8d7755ae9205b56d3cb1e2c7f4c856f1e54fbcd53e8e3956eb9f74423db7eb7e",
+   "size": 108
+  },
+  "environment.md": {
+   "sha256": "9a223027d418fa0a0ccba53c7918aa338c7ef32482e340ea5f53d2910eec7cdd",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "9547ff5856bbcf93334312f733723971554f3ed7804c7191425f7c4431d5e2d7",
+   "size": 2915
+  },
+  "results/summary.txt": {
+   "sha256": "c06569a87231c8057b6477aaa0fe040b2166240562be747bacc9f217a3fc5785",
+   "size": 218
+  }
+ },
+ "previous": {
+  "manifest_sha256": "cde29f4a5ced7482bb27393f42264b802815a095306a9e31c0b587afe87e9442",
+  "run_id": "2026-12-20_223818Z_toolkits_d645274"
+ },
+ "run": {
+  "area": "toolkits",
+  "branch_or_pr": "PR #752",
+  "collected_utc": "",
+  "commit": "d7acb3702",
+  "count_unit": "tests",
+  "date_utc": "2026-12-20T22:48:39Z",
+  "dirty": false,
+  "duration_s": 8.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_224839Z_toolkits_d7acb37",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 31,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Parity gate think-block strip + registry VRAM recheck",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

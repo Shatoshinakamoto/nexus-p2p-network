@@ -2163,3 +2163,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-20_210142Z_gateway_9f1de64,2026-12-20T21:01:42Z,gateway,9f1de64,claude/net-failsafe-escalation-1797800213,cloud container,pass,11,0,0,"failsafe discovery escalation engine: probe + policy-gated escalation, fail-closed (audit: 5-tier failsafe STUB)"
 2026-12-20_223647Z_node-go_d645274,2026-12-20T22:36:47Z,node-go,d645274,claude/net-nr7-nr8-dual-engine-1797806124,cloud container,pass,1,0,0,NR-8 native VRAM sizing + Windows registry VRAM: Go node tests
 2026-12-20_223818Z_toolkits_d645274,2026-12-20T22:38:18Z,toolkits,d645274,claude/net-nr7-nr8-dual-engine-1797806124,cloud container,pass,29,0,0,NR-8 parity gate --think flag: Python gate tests
+2026-12-20_224839Z_toolkits_d7acb37,2026-12-20T22:48:39Z,toolkits,d7acb37,PR #752,cloud container,pass,31,0,0,Parity gate think-block strip + registry VRAM recheck
+2026-12-20_224900Z_node-go_d7acb37,2026-12-20T22:49:00Z,node-go,d7acb37,PR #752,cloud container,pass,1,0,0,Node registry VRAM mapping + native-lane VRAM tests

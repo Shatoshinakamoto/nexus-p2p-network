@@ -28,8 +28,9 @@
   reads 8 GB via the Enum→Driver→Class map, and a tool-call parity re-run with an instruct model (the coder model
   writes bare JSON without `<tool_call>` tags; the native runtime's Qwen3.5 tool-call parsing is a separate
   runtime-side item relayed to that owner). Evidence:
-  [node-go run](../HistoryTest/runs/2026-12-20_223647Z_node-go_d645274/RUN.md) and
-  [parity-gate run](../HistoryTest/runs/2026-12-20_223818Z_toolkits_d645274/RUN.md). See
+  [node-go run](../HistoryTest/runs/2026-12-20_224900Z_node-go_d7acb37/RUN.md) and
+  [parity-gate run](../HistoryTest/runs/2026-12-20_224839Z_toolkits_d7acb37/RUN.md) (both at the
+  recheck head). See
   [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--nr-7nr-8-parity-gate-and-gpu-vram-reporting).
 
 ## 2026-12-20 - Real probe + escalation for the 5-tier failsafe discovery chain
