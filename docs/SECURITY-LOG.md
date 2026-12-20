@@ -5,7 +5,7 @@
 - **Affected:** `P2P-AI-Gateways/Go/internal/gateway/core.go` (`writeFileAtomic`), `embodied_commons.go`, Windows builds only, every version before this fix
 - **What changed:** `writeFileAtomic` creates its temp file with `accounts.CreatePrivateTemp` (Windows: protected DACL for the current user and SYSTEM set by `CreateFile`, `CREATE_NEW`, so the renamed file never carries inherited entries); the commons folder and `packs` get `accounts.RestrictDir` (protected, inheritable owner-only DACL) at every start. POSIX behaviour unchanged (0600/0700).
 - **Why it is secure now:** access limited to the owner (NIST AC-3, AC-6; ASVS V12.1), set at creation so there is no window with inherited access (CWE-367); same helper OpenSSH-style rule already used by the accounts service.
-- **Verification:** found by PC check ENW-PC-1 (2026-12-20, adb7893f3); cloud: `GOOS=windows go vet ./internal/accounts ./internal/gateway`, `go vet` + full `go test ./internal/accounts ./internal/gateway` pass, new tests read real mode bits/DACL. Windows recheck of ENW-PC-1 pending (PC pass). HistoryTest run linked in CHANGELOG.
+- **Verification:** found by PC check ENW-PC-1 (2026-12-20, adb7893f3); cloud: `GOOS=windows go vet ./internal/accounts ./internal/gateway`, `go vet` + full `go test ./internal/accounts ./internal/gateway` pass, new tests read real mode bits/DACL. Windows recheck of ENW-PC-1 PASSED 2026-12-20 on 6281009fe (loose folder repaired at first start; only the user and SYSTEM on commons, packs, index.json, pk_*.json, state.json). HistoryTest run linked in CHANGELOG.
 
 ## 2026-12-20 — Paid chat jobs settle through an x402 facilitator with signed receipts (NSR-33)
 - **Type:** hardening
