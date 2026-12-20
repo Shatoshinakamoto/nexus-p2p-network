@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "47aba3f471c0dfbdd8b203212dcb77960157e7a92e2ca993c6cb8f3cb9a11d74",
+   "size": 2179
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "2cfc95900eaa458b4899e5f6b15e0d8a9169605ad3665564d63acb38905852c2",
+   "size": 134
+  },
+  "logs/winfix-checks.log": {
+   "sha256": "e9bbe4acb2f8664e33933ebef31731bf04c0a2d7fc75cdc5efa364f048b35961",
+   "size": 326
+  },
+  "logs/winfix-gatetests.log": {
+   "sha256": "16982572a14f8ff37296f1687072951c6aee82b9dd2710f84af98acc5ac8b40f",
+   "size": 2482
+  },
+  "results/summary.txt": {
+   "sha256": "16d4fcd9ccd8fd3ca375e3fc58021f3376bad438ba319c6b0b136166ac7fa5ee",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "adf922d543f180530494a93c92490ab5118ba2d4f078c478f651b62fa29657ea",
+  "run_id": "2026-12-19_220649Z_image-scan_8468761"
+ },
+ "run": {
+  "area": "ci-windows-gate",
+  "branch_or_pr": "main",
+  "collected_utc": "2026-12-20T04:10:22Z",
+  "commit": "470b5af5d7d4bd94877485e143271791395c4556",
+  "count_unit": "",
+  "date_utc": "2026-12-20T04:10:22Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_041022Z_ci-windows-gate_470b5af",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 36,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "Sync repos and fix CI with local runs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Windows skip-gate fix: 8.3 temp path + [windows-unelevated] tag (Linux-side checks)",
+  "verdict": "partial",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

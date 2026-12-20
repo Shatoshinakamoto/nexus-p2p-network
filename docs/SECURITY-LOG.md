@@ -1,3 +1,12 @@
+## 2026-12-20 — Skip gate: protected-runner test required only on unelevated Windows runs
+- **Type:** accepted risk
+- **CVE / CWE / advisory:** none (CWE-754 control scope)
+- **Severity:** n/a
+- **Affected:** `scripts/check_required_tests.py`, `scripts/required-tests.txt`, `P2P-AI-Nodes/Go/cmd/p2psandbox/main_windows_test.go`
+- **What changed:** `sandbox.TestJobCannotEndAProtectedRunner` checks that a low-integrity job cannot end the runner. An elevated token's Administrators group bypasses that DACL by design, and the runner refuses to run elevated (`CheckNotElevated`), so the test skips when elevated. GitHub's Windows runners are elevated, so the gate now requires this test only on unelevated Windows runs (`[windows-unelevated]`). `TestOpenLogFile` no longer skips on GitHub: it expands the 8.3 temp path first.
+- **Why it is secure now:** the protection is still verified on every unelevated Windows run (the owner's PC batch), and the runner's own refusal to run elevated is unchanged. The gate drops the requirement only when Windows positively reports an elevated token; a failed check keeps it (fails closed, NIST SA-11, SI-10). Accepted gap: GitHub-hosted CI alone no longer catches a regression in this one protection. The PC batch must run before release.
+- **Verification:** `python3 -I scripts/test_check_required_tests.py` (36 OK, including the new tag cases); the gate on the Linux replay reports passed 1061 patterns; `GOOS=windows go vet` and `go test -c` for `cmd/p2psandbox` and `internal/sandbox` build cleanly. The Windows run itself is pending GitHub and the PC.
+
 ## 2026-12-19 — Remove unpatched /usr/bin/pebble from Ubuntu-based images
 - **Type:** hardening
 - **CVE / CWE / advisory:** Go stdlib CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053 (as reported by trivy 0.76.1 for `usr/bin/pebble`, Go 1.27.3); CWE-1104

@@ -115,7 +115,29 @@ class PlatformTags(Base):
     def test_repo_required_list_parses_on_every_platform(self):
         req = Path(__file__).resolve().parent / "required-tests.txt"
         for plat in G.PLATFORMS:
-            self.assertTrue(G.load_required(req, plat), plat)
+            for elevated in (False, True):
+                self.assertTrue(G.load_required(req, plat, elevated), plat)
+
+    def test_unelevated_line_required_on_an_unelevated_windows_run(self):
+        text = "t1\n[windows-unelevated] TestStdUser\n"
+        self.assertEqual(self.run_gate(text, self.r, extra=("--platform", "windows", "--elevated", "no")), 1)
+
+    def test_unelevated_line_not_required_on_an_elevated_run(self):
+        text = "t1\n[windows-unelevated] TestStdUser\n"
+        self.assertEqual(self.run_gate(text, self.r, extra=("--platform", "windows", "--elevated", "yes")), 0)
+
+    def test_unelevated_line_ignored_off_windows(self):
+        text = "t1\n[windows-unelevated] TestStdUser\n"
+        self.assertEqual(self.run_gate(text, self.r, extra=("--platform", "linux", "--elevated", "no")), 0)
+
+    def test_elevation_check_off_windows_is_false(self):
+        # SECURITY: only a positive Windows answer drops [windows-unelevated] lines (fails closed).
+        if not sys.platform.startswith("win"):
+            self.assertFalse(G.is_elevated())
+
+    def test_bad_elevated_value_is_usage_error(self):
+        with self.assertRaises(SystemExit):
+            G.main(["--required", "x", "--report", "y", "--elevated", "maybe"])
 
 class Formats(Base):
     def test_go_test_json(self):

@@ -1,0 +1,9 @@
+== linux gate
+GATE PASSED: 1061 required pattern(s) present and passing
+== windows view --elevated yes (no Windows reports on Linux; counts only)
+GATE FAILED: 45 problem(s)
+== windows view --elevated no (no Windows reports on Linux; counts only)
+GATE FAILED: 46 problem(s)
+== GOOS=windows vet + test -c
+ok
+== gofmt 1.27.5: []
