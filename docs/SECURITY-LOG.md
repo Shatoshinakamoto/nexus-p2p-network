@@ -7,6 +7,23 @@
 - **Why it is secure now:** least functionality (NIST CM-7) and flaw remediation (SI-2): the vulnerable binary is not in the final filesystem, so trivy no longer reports it. Remove the line when the pinned base ships a rebuilt Pebble.
 - **Verification:** trivy 0.76.1 image scan of the pinned base reports `usr/bin/pebble (gobinary)` 6 HIGH; the same base with the `rm` layer reports no gobinary target (remaining OS findings in that bare test image are fixed by the images' pinned apt step). The full runtime-tests image cannot be built in the cloud container (github.com archive downloads refused), so the GitHub `Gateway + node compose smoke` run is the final check.
 
+## 2026-12-19 — Hybrid post-quantum signatures accepted on embodied packs (Go reader, NTI-106)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (new opt-in capability); controls for CWE-347 (improper verification of cryptographic signature), CWE-20; NIST SC-13; FIPS 204 (ML-DSA)
+- **Severity:** n/a (no vulnerability fixed)
+- **Affected:** `P2P-AI-Nodes/Go/embodiedpack/{hybrid.go, embodiedpack.go, hybrid_test.go}`
+- **What changed:** the Go pack reader accepts v2 envelopes signed with Ed25519 **and** ML-DSA-65, verifying both over a domain-separated message; v1 (Ed25519 only) is still accepted unless `NEXUS_REQUIRE_PQ` forces PQ (fail-closed on unknown values). All signature/public-key hex fields are length- and charset-checked without regexp (Go RE2 repeat cap makes `{3904}`/`{6618}` invalid).
+- **Why it is secure now:** post-quantum readiness (FIPS 204 ML-DSA-65) retained alongside classical Ed25519 as a hybrid AND, so breaking either algorithm alone cannot forge a pack (NIST SC-13); strict input validation on every signature field (CWE-20). The verify message is byte-identical to the Rust writer, proven by a Rust→Go interop vector.
+- **Verification:** `go test ./embodiedpack` (6 hybrid tests) + Rust↔Go ML-DSA-65 interop; HistoryTest run `2026-12-19_200905Z_node-go_62922cb`.
+
+## 2026-12-19 — Confine UACL policy persist path to the gateway state directory
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-22 (path traversal), CWE-23 (relative path traversal); NIST AC-3, SC-28
+- **Severity:** n/a (defense-in-depth on an authenticated, admin-gated, opt-in path)
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go`
+- **What changed:** a client-supplied `persist_file` on the UACL policy update route now passes through `confinePersistPath`, which resolves the candidate and requires it to stay within the gateway `StateFile` directory, rejecting absolute paths (`/etc/…`, `C:\…`) and any `..` segment and requiring a `.json` target — on top of the route's existing `..` rejection.
+- **Why it is secure now:** an authenticated admin cannot pivot the endpoint into writing files outside the state directory (CWE-22); deny-by-default containment relative to a fixed base (NIST AC-3). Note this is distinct from the dual-ledger receipt-signature verification, which is provided by main's `verifyDualReceipt` (NSR-35), not this change.
+- **Verification:** `go build ./...` and `go test -race ./internal/gateway` (UACL/Persist cases) pass; full `internal/gateway` package pass (173s); HistoryTest run `2026-12-19_212342Z_gateway_881113e`.
 ## 2026-12-19 — gitleaks false positive: public USDC contract address in a test (accepted risk)
 - **Type:** accepted risk
 - **CVE / CWE / advisory:** none (scanner false positive; CWE-798 rule class)

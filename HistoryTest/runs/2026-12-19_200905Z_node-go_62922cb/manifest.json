@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "326fc44009ab675d061ed32d62495c3b8281c5461ab0b0f0822b414525c619dc",
+   "size": 1990
+  },
+  "artifacts/aws_lc_rs_mldsa65_vector.txt": {
+   "sha256": "da5374481258d330673491c0ff3c86490ecdfac5077e153602bac4d571a8ce25",
+   "size": 10631
+  },
+  "artifacts/interop-result.md": {
+   "sha256": "3492c6f69d7fb4ad063f7efc8051dfb91bdf41ce58394796701b452e409fb80b",
+   "size": 926
+  },
+  "command.txt": {
+   "sha256": "84089307903dd59063c0c6767b1b72e237c0a51de45c772825fe5f02be2aea59",
+   "size": 110
+  },
+  "environment.md": {
+   "sha256": "7e451ddfdd226bd581d50f17b962bb2d1864879de40b4063a49c6a582976a009",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "01ee9094e767693e2892a757603445423ff1a29bcaff4ae0d437f5b1ab7f13b6",
+   "size": 71
+  },
+  "results/summary.txt": {
+   "sha256": "a58d70453b34a34886920961a7f61b44898d7a7286fa1a3992f3a7e413871eef",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6fe10e651658127c4841d692a918da7603ec8eba601547fe260e0b3d04172b22",
+  "run_id": "2026-12-16_055603Z_node-dns-opt_28ef77b"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/project-thread-usvjvd",
+  "collected_utc": "",
+  "commit": "62922cbea911de72e563177ad37bfa89a8727372",
+  "count_unit": "packages",
+  "date_utc": "2026-12-19T20:09:05Z",
+  "dirty": true,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_200905Z_node-go_62922cb",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: Audit and finish all roadmaps (hybrid-pack reader, NTI-106)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "embodiedpack: hybrid v2 (Ed25519 + ML-DSA-65) envelope reader",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

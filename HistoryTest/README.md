@@ -153,7 +153,10 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-19 22:06:49 | image-scan | `8468761` | partial | [trivy: /usr/bin/pebble in ubuntu:26.04 base before and after removal](runs/2026-12-19_220649Z_image-scan_8468761/RUN.md) |
+| 2026-12-19 21:48:29 | gateway | `806f9df` | pass | [#746 re-merge of green main (69cefdc4): dual-receipt/shared-vector pass vs LF'd vector; gofmt 1.27.5 clean](runs/2026-12-19_214829Z_gateway_806f9df/RUN.md) |
 | 2026-12-19 21:31:28 | ci-local-main | `d26b676` | pass | [Local replay of the 5 red main checks (Go 1.27.5 gofmt, skip gate, Go tests, pytest, gitleaks full history)](runs/2026-12-19_213128Z_ci-local-main_d26b676/RUN.md) |
+| 2026-12-19 21:23:42 | gateway | `881113e` | pass | [Post-merge #746: dual-ledger collision resolved to main's verifyDualReceipt; UACL confine + embodiedpack intact](runs/2026-12-19_212342Z_gateway_881113e/RUN.md) |
+| 2026-12-19 20:09:05 | node-go | `62922cb` | pass | [embodiedpack: hybrid v2 (Ed25519 + ML-DSA-65) envelope reader](runs/2026-12-19_200905Z_node-go_62922cb/RUN.md) |
 | 2026-12-19 19:00:00 | ci-local-compose | `664cbe5` | partial | [Local replay of component-stack and root compose-smoke jobs, P2P relay acceptance, Linux script/scan jobs](runs/2026-12-19_190000Z_ci-local-compose_664cbe5/RUN.md) |
 | 2026-12-19 13:58:00 | ci-local-cpp-web | `e799711` | pass | [Node C++, Runtime C++ and Web CI steps with offline dependency sources](runs/2026-12-19_135800Z_ci-local-cpp-web_e799711/RUN.md) |
 | 2026-12-19 13:42:00 | image-scan | `e799711` | partial | [trivy HIGH/CRITICAL scan of gateway, node and web images after the image fixes](runs/2026-12-19_134200Z_image-scan_e799711/RUN.md) |

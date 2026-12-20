@@ -4,6 +4,13 @@
 ### Security
 - `P2P-AI-Distributed/CPP/Dockerfile` (runtime-tests image), `deploy/Dockerfile.node.rust` and `deploy/Dockerfile.node.cpp` delete `/usr/bin/pebble` from the ubuntu:26.04 base. It is Canonical's Pebble service manager (not a dpkg package, built with Go 1.27.3), never used by these images, and it made the `Gateway + node compose smoke` trivy step fail with six fixable HIGH Go stdlib CVEs (fixed in Go 1.27.5).
 
+## 2026-12-19 - Accept hybrid v2 (Ed25519 + ML-DSA-65) embodied packs in the Go reader (NTI-106)
+### Added
+- **`P2P-AI-Nodes/Go/embodiedpack`** now reads NEXUS hybrid v2 embodied packs that carry both an Ed25519 and an ML-DSA-65 (FIPS 204) signature, alongside v1 (Ed25519 only). The v2 envelope adds `pq_alg`, `pq_public_key`, `pq_signature`; both signatures must verify over the domain-separated message `NEXUS-HYBRID-SIG-V2\n…` (byte-identical to the Rust writer in nexus-engine `crates/nexus-pq-sign`). Envelope version is chosen by the count of `pq_*` fields present (0 ⇒ v1, 3 ⇒ v2, 1–2 ⇒ rejected). ML-DSA-65 is verified with the Go stdlib `crypto/mldsa` (pure/empty-context, wire-compatible with aws-lc-rs); hex field sizes are checked without regexp (Go RE2 repeat cap). Opt-in fail-closed PQ policy via `NEXUS_REQUIRE_PQ`. Adds an exported `SignHybrid` writer. `Parse` signature unchanged (Gateways module still compiles). Cross-library interop proven (a Rust-signed ML-DSA-65 vector verified by the Go reader). Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-19_200905Z_node-go_62922cb/RUN.md).
+
+## 2026-12-19 - Confine UACL policy persist path to the gateway state directory (CWE-22)
+### Security
+- **`fullstack_uacl_and_mesh_api.go`**: a client-supplied `persist_file` on the UACL policy update route now passes through `confinePersistPath`, which resolves the candidate and requires it to stay within the gateway `StateFile` directory — rejecting absolute paths (`/etc/…`, `C:\…`) and any `..` segment, and requiring a `.json` target — in addition to the existing `..` rejection. Prevents an authenticated admin from pivoting the endpoint into writing files anywhere on disk (CWE-22, NIST AC-3/SC-28). Defense-in-depth on an opt-in, admin-gated path.
 ## 2026-12-19 - CI: main green again (Go 1.27.5 gofmt, skip gate per platform, Windows vectors, gitleaks)
 ### Fixed
 - `P2P-AI-Nodes/Go/internal/egress/proxy_test.go` formatted with go1.27.5 gofmt (CI's `1.27.x`); 1.27.4 aligned one map literal differently, so `Go (P2P-AI-Nodes/Go)` was red. Use the real 1.27.5 binary (`$(GOTOOLCHAIN=go1.27.5 go env GOMODCACHE)/golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64/bin/gofmt`): bare `gofmt` does not switch toolchains.

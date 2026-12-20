@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "157d7361b58258242b71959b85a6acf1fcd6c0ca4cec0e09cd3cf7aaf0746b3f",
+   "size": 1976
+  },
+  "command.txt": {
+   "sha256": "ad1df61843926c1f696d5bb663d2a229f7b30857b630bd3570476e40b61e0522",
+   "size": 177
+  },
+  "environment.md": {
+   "sha256": "d83fcfe8ab8dcb8443e22e843b3836c4107c8b3448bc478d6aed5970921f63ce",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "c3e590965666ef4b7482ace48d1156768e335a36788f881974b0d0ff8787f174",
+   "size": 71
+  },
+  "results/summary.txt": {
+   "sha256": "208badf2864a8777b3ed48a98cbb38533df6912c5c9b94a8315d6dad787da3dd",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "33eb60de66afe2348a1265465bde891f81cb27e0cbbc0bdee3ddd0cfdf614261",
+  "run_id": "2026-12-19_213128Z_ci-local-main_d26b676"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "746",
+  "collected_utc": "",
+  "commit": "806f9df158fb028a8774c853d457844e6d90d2bb",
+  "count_unit": "packages",
+  "date_utc": "2026-12-19T21:48:29Z",
+  "dirty": true,
+  "duration_s": 3.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_214829Z_gateway_806f9df",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "audit-roadmaps-thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "#746 re-merge of green main (69cefdc4): dual-receipt/shared-vector pass vs LF'd vector; gofmt 1.27.5 clean",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

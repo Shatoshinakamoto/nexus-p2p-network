@@ -55,12 +55,47 @@ type persistedUACLFile struct {
 }
 
 // SaveUACLPolicyAtomic persists a UACLPolicy to disk atomically (temp + sync + rename, CWE-367).
+// confinePersistPath ensures a client-supplied policy path resolves inside the
+// gateway's state directory (the directory of stateFile). If no state file is
+// configured, the gateway's current working directory is used as the base.
+// SECURITY (CWE-22): blocks `/etc/...`, `C:\...` and `..` escapes from the
+// admin policy endpoint.
+func confinePersistPath(stateFile, candidate string) error {
+	base := filepath.Dir(stateFile)
+	if strings.TrimSpace(stateFile) == "" {
+		if cwd, err := os.Getwd(); err == nil {
+			base = cwd
+		} else {
+			base = "."
+		}
+	}
+	absBase, err := filepath.Abs(base)
+	if err != nil {
+		return errors.New("cannot resolve policy base directory")
+	}
+	absCand, err := filepath.Abs(candidate)
+	if err != nil {
+		return errors.New("cannot resolve persist_file path")
+	}
+	rel, err := filepath.Rel(absBase, absCand)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return errors.New("persist_file must stay within the gateway state directory (CWE-22)")
+	}
+	return nil
+}
+
 func SaveUACLPolicyAtomic(path string, pol *UACLPolicy) error {
 	clean := filepath.Clean(path)
+	// SECURITY (CWE-22): reject any '..' segment and require a .json target.
+	// A client-supplied path is additionally confined to the gateway's state
+	// directory by the HTTP handler before it ever reaches here.
 	for _, seg := range strings.Split(filepath.ToSlash(path), "/") {
 		if seg == ".." {
 			return errors.New("refused UACL policy path containing '..' (CWE-22)")
 		}
+	}
+	if !strings.HasSuffix(clean, ".json") {
+		return errors.New("UACL policy path must end in .json")
 	}
 	granted := make([]string, 0, len(pol.Granted))
 	for s, on := range pol.Granted {
@@ -341,6 +376,12 @@ func (g *Gateway) uaclAndMeshRoute(w http.ResponseWriter, r *http.Request, ip st
 		}
 
 		if pfile, okPath := body["persist_file"].(string); okPath && strings.TrimSpace(pfile) != "" {
+			// SECURITY (CWE-22): a persist path from the request body must stay
+			// inside the gateway's state directory, so an authenticated admin
+			// cannot pivot this endpoint into writing files anywhere on disk.
+			if err := confinePersistPath(g.Cfg.StateFile, pfile); err != nil {
+				return true, newErr(400, err.Error(), "invalid_request")
+			}
 			if err := SaveUACLPolicyAtomic(pfile, next); err != nil {
 				return true, newErr(400, "cannot persist UACL policy file", "invalid_request")
 			}
