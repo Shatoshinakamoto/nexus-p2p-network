@@ -17,7 +17,7 @@
 - Mechanism only: exchanging offers over a concrete transport and wiring the live mesh-discovery API
   (`fullstack_uacl_and_mesh_api.go`) to negotiate instead of building a local policy is a tracked follow-up, kept
   out of this change so the shared API file is untouched. Evidence:
-  [HistoryTest run](../HistoryTest/runs/RUN_FOLDER/RUN.md) (12 handshake tests pass under go1.27.5, `-race`). See
+  [HistoryTest run](../HistoryTest/runs/2026-12-20_220057Z_gateway_37f7db5/RUN.md) (12 handshake tests pass under go1.27.5, `-race`). See
   [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--mutual-opt-in-handshake-for-discovery).
 
 ## 2026-12-20 - Real probe + escalation for the 5-tier failsafe discovery chain
