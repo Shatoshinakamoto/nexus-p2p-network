@@ -1,3 +1,22 @@
+## 2026-12-20 - Split-brain reconcile for decentralized ↔ centralized discovery
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/split_brain_reconcile.go`: `Reconcile(mesh, central)` deterministically
+  merges the two discovery views back into one after a partition heals (roadmap *P06 / E12 Split-Brain-Recovery /
+  Split-Brain-Reconcile*, both were MISSING). Disjoint ids are unioned; a both-sides id heals to the higher
+  advertisement sequence; an agreed same-version record is kept once; a **same-version content divergence** or a
+  **public-key change for the same id** is reported as a conflict and kept OUT of the merged view (fail-closed,
+  never silently guessed). Pure function (no I/O), stably sorted by id so two gateways reach the same merged view;
+  every field bounded/validated, views capped at 100k. CWE-345/20/400/770/190/200/1333; NIST AC-3; CISA
+  Secure-by-Design. No new dependency (stdlib `sort`/`strings`).
+- `docs/features/split-brain-reconcile.md`: feature page (rules table, flow diagram, threat model, usage, limits,
+  test evidence).
+### Notes
+- Resolution layer only: collecting the two views over a transport and acting on the merged result / surfacing
+  conflicts to an operator is a tracked follow-up. Records are assumed already signature-verified by the
+  discovery-advert layer; reconcile adds the cross-view consistency check. Evidence:
+  [HistoryTest run](../HistoryTest/runs/RUN_FOLDER/RUN.md) (11 tests pass under go1.27.5, `-race`). See
+  [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--split-brain-reconcile-for-discovery).
+
 ## 2026-12-20 - Real probe + escalation for the 5-tier failsafe discovery chain
 ### Added
 - `P2P-AI-Gateways/Go/internal/gateway/decentralized_discovery_escalation.go`: `EscalateDiscovery` walks the
