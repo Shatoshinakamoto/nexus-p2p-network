@@ -1,0 +1,24 @@
+=== RUN   TestEscalateSelectsFirstDecentralizedTier
+--- PASS: TestEscalateSelectsFirstDecentralizedTier (0.00s)
+=== RUN   TestEscalatePastUnavailableToNextTier
+--- PASS: TestEscalatePastUnavailableToNextTier (0.00s)
+=== RUN   TestEscalateNeverSelectsPolicyForbiddenTier
+--- PASS: TestEscalateNeverSelectsPolicyForbiddenTier (0.00s)
+=== RUN   TestMeshDiscoveredCentralRequiresFullMutualOptIn
+--- PASS: TestMeshDiscoveredCentralRequiresFullMutualOptIn (0.00s)
+=== RUN   TestNoProbeFailsClosed
+--- PASS: TestNoProbeFailsClosed (0.00s)
+=== RUN   TestProbePanicIsContainedAndUnavailable
+--- PASS: TestProbePanicIsContainedAndUnavailable (0.00s)
+=== RUN   TestProbeTimeoutIsUnavailable
+--- PASS: TestProbeTimeoutIsUnavailable (0.06s)
+=== RUN   TestOverallDeadlineStopsWalk
+--- PASS: TestOverallDeadlineStopsWalk (0.00s)
+=== RUN   TestExhaustedWhenNothingAnswers
+--- PASS: TestExhaustedWhenNothingAnswers (0.00s)
+=== RUN   TestOptionClampingBoundsDurations
+--- PASS: TestOptionClampingBoundsDurations (0.00s)
+=== RUN   TestReasonIsClamped
+--- PASS: TestReasonIsClamped (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.388s

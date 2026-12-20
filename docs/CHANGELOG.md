@@ -1,3 +1,23 @@
+## 2026-12-20 - Real probe + escalation for the 5-tier failsafe discovery chain
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/decentralized_discovery_escalation.go`: `EscalateDiscovery` walks the
+  mutual-opt-in-permitted discovery tiers in decentralized-first order and selects the first tier whose injected
+  liveness **probe** reports it reachable. This replaces the placeholder in the mesh-discovery API, which declared
+  every tier available with a hard-coded `map[DiscoveryTier]bool{...: true}` and never probed or escalated anything
+  (audit: *5-Tier-Failsafe-Escalation* was a STUB). Fully bounded (per-tier timeout + overall deadline, sequential
+  probes, ≤5 tiers) and fail-closed: a tier with no probe, or a probe that errors / times out / panics, counts as
+  unavailable, and a forbidden tier is never reached because the walk reuses `ResolveFailsafeDiscoveryChain`
+  (CWE-285/862/400/770/835/248/200; NIST AC-3, SI-13). `StaticProbe` helper for known-liveness tiers and tests. No
+  new dependency (stdlib `context`/`time` only).
+- `docs/features/failsafe-discovery-escalation.md`: feature page (flow diagram, threat-model table, usage,
+  limitations, test evidence).
+### Notes
+- Mechanism only: the concrete transport probes (DHT/mDNS/STUN) are separate/larger work (P01); wiring the API call
+  site to use `EscalateDiscovery` is a one-line follow-up kept out of this change to avoid touching the shared mesh
+  API file. Evidence:
+  [HistoryTest run](../HistoryTest/runs/2026-12-20_210142Z_gateway_9f1de64/RUN.md) (11 escalation tests pass under
+  go1.27.5, `-race`). See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--failsafe-discovery-probe--escalation-engine).
+
 ## 2026-12-20 - Gateway data files owner-only on Windows (ENW-PC-1 finding)
 ### Fixed
 - **Windows file permissions (CWE-732)**: the PC check ENW-PC-1 found the embodied commons folder (`packs\`, `index.json`, `pk_*.json`) and `GATEWAY_STATE_FILE` inheriting the drive's access list (Authenticated Users: Modify). `os.MkdirAll(0o700)` and `os.CreateTemp` set no access list on Windows. `writeFileAtomic` (every gateway store: state file, commons, credits, projects, schedules and the rest) now creates its temporary file through `accounts.CreatePrivateTemp`, which gives a protected owner-only DACL at creation (POSIX: 0600, unchanged). The commons folder and `packs` get a protected owner-only DACL at every start (`accounts.RestrictDir`), repairing folders made by older builds.
