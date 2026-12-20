@@ -4,6 +4,7 @@
 ### Added
 - `accounts.CreatePrivateTemp`, `accounts.RestrictDir`, `accounts.CheckPrivateFile` (exported wrappers of the existing owner-only helpers); tests `TestWriteFileAtomicOwnerOnly`, `TestCommonsRepairsLooseFolder`, commons persistence test now reads the real mode/DACL.
 - PC results 2026-12-20 on adb7893f3: ENW-PC-3 remote hands PASSED (UIA executor drove real Notepad; no action after the lease lapsed). ENW-PC-1 commons flow passed except this finding; recheck pending.
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-20_111653Z_gateway_fe6973e/RUN.md) (Windows vet, go vet, full accounts + gateway tests, pass).
 
 ## 2026-12-20 - Pay quotes carry the token's EIP-712 domain; shared receipt vector (NSR-32 support)
 ### Changed

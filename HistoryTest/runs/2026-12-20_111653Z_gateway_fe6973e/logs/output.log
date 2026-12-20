@@ -1,0 +1,227 @@
+testing: warning: no tests to run
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	0.005s [no tests to run]
+=== RUN   TestContextPoolPermissionsOnDisk
+2026/12/20 11:16:56 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:56 INFO request request_id=req-f3b8cc451a528bf1 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-273362bc94400187 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-35950030e3427705 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 projects: key k83f8d85bef created project 83e234c3b41a08f985ebe6ead1f91729
+2026/12/20 11:16:56 INFO request request_id=req-4b43b6db5a62c29c method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k83f8d85bef
+2026/12/20 11:16:56 projects: key k83f8d85bef set member k123c69f64a of project 83e234c3b41a08f985ebe6ead1f91729 to viewer
+2026/12/20 11:16:56 INFO request request_id=req-cb3b6bfbc006d4f2 method=PATCH route=projects path=/v1/projects/83e234c3b41a08f985ebe6ead1f91729 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k83f8d85bef
+2026/12/20 11:16:56 INFO request request_id=req-26222de28db35bdd method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k83f8d85bef
+2026/12/20 11:16:56 INFO request request_id=req-a417e19c15f25559 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k83f8d85bef
+2026/12/20 11:16:56 INFO request request_id=req-32ee44d4db7d743f method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k83f8d85bef
+2026/12/20 11:16:56 INFO request request_id=req-cdc0a8ef236cc98d method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k83f8d85bef
+2026/12/20 11:16:56 INFO request request_id=req-b76986f2c0b4146c method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k83f8d85bef
+2026/12/20 11:16:56 projects: key k83f8d85bef committed 5 change(s) to project 83e234c3b41a08f985ebe6ead1f91729 (version 1)
+2026/12/20 11:16:56 INFO request request_id=req-7b8ac8d949ad3ab4 method=POST route=projects path=/v1/projects/83e234c3b41a08f985ebe6ead1f91729/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k83f8d85bef
+2026/12/20 11:16:56 INFO request request_id=req-cd18ebb983ad653b method=POST route=projects path=/v1/projects/83e234c3b41a08f985ebe6ead1f91729/context/build status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k83f8d85bef
+2026/12/20 11:16:56 INFO request request_id=req-42cafdcc082b18af method=GET route=projects path=/v1/projects/83e234c3b41a08f985ebe6ead1f91729/context status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k83f8d85bef
+2026/12/20 11:16:56 context pool: key k83f8d85bef built project 83e234c3b41a08f985ebe6ead1f91729 (version 1): 4 file(s) indexed, 1 skipped, 4 chunk(s) in 1 ms
+2026/12/20 11:16:56 INFO request request_id=req-3782e771025930b1 method=GET route=projects path=/v1/projects/83e234c3b41a08f985ebe6ead1f91729/context status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k83f8d85bef
+--- PASS: TestContextPoolPermissionsOnDisk (0.03s)
+=== RUN   TestCommonsOffAndConfig
+2026/12/20 11:16:56 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:56 INFO request request_id=req-6581726d8c44d8a0 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 WARN request request_id=req-5af8fcc693f283f6 method=GET route=other path=/v1/embodied/packs status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestCommonsOffAndConfig (0.00s)
+=== RUN   TestCommonsPublishFetchVector
+2026/12/20 11:16:56 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:56 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/20 11:16:56 INFO request request_id=req-b0072315b54a5488 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 WARN request request_id=req-536d5e4df2783c52 method=GET route=other path=/v1/embodied/packs status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/20 11:16:56 embodied commons: publish key=kf09160d2d8 pack=pk_46e7919974e6dbd990c139f82cbba897 bytes=2527
+2026/12/20 11:16:56 INFO request request_id=req-39e4fed37146a649 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kf09160d2d8
+2026/12/20 11:16:56 INFO request request_id=req-dd32bb2cf8d24387 method=POST route=other path=/v1/embodied/packs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf09160d2d8
+2026/12/20 11:16:56 INFO request request_id=req-bb1c29b7a66b9190 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-bb0aad991fb38c4c method=GET route=other path=/v1/embodied/packs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k0d558a8b27
+2026/12/20 11:16:56 INFO request request_id=req-f5dfbbbb50b3e17b method=GET route=other path=/v1/embodied/packs/pk_46e7919974e6dbd990c139f82cbba897/pack status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k0d558a8b27
+2026/12/20 11:16:56 INFO request request_id=req-26a3c058046b1c2e method=GET route=other path=/v1/embodied/packs/pk_46e7919974e6dbd990c139f82cbba897/pack status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k0d558a8b27
+2026/12/20 11:16:56 WARN request request_id=req-5c763f623bc75f9f method=GET route=other path=/v1/embodied/packs/pk_46e7919974e6dbd990c139f82cbba897/pack status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k0d558a8b27 error_code=invalid_request
+--- PASS: TestCommonsPublishFetchVector (0.01s)
+=== RUN   TestCommonsRefusals
+2026/12/20 11:16:56 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:56 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/20 11:16:56 INFO request request_id=req-4c774e2ea213aaf8 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 WARN request request_id=req-349d481f358885ab method=POST route=other path=/v1/embodied/packs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kabe47cf526 error_code=bad_pack
+2026/12/20 11:16:56 WARN request request_id=req-b83e57a01dbbce89 method=POST route=other path=/v1/embodied/packs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kabe47cf526 error_code=invalid_request
+2026/12/20 11:16:56 WARN request request_id=req-da39ae6218e7fa16 method=POST route=other path=/v1/embodied/packs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kabe47cf526 error_code=invalid_request
+2026/12/20 11:16:56 WARN request request_id=req-e040df620a64ade8 method=POST route=other path=/v1/embodied/packs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kabe47cf526 error_code=invalid_request
+2026/12/20 11:16:56 WARN request request_id=req-1a1a0ba0899619fe method=POST route=other path=/v1/embodied/packs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kabe47cf526 error_code=invalid_request
+2026/12/20 11:16:56 embodied commons: publish key=kabe47cf526 pack=pk_fbd733b7bbec37d32270a09b97b66043 bytes=752
+2026/12/20 11:16:56 INFO request request_id=req-b9f2e6db8558b32c method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kabe47cf526
+2026/12/20 11:16:56 WARN request request_id=req-6f49ad86b7f80513 method=POST route=other path=/v1/embodied/packs status=429 duration_ms=0 client_ip=127.0.0.1 key_id=kabe47cf526 error_code=rate_limit_exceeded
+2026/12/20 11:16:56 WARN request request_id=req-4ea1458b9fed4f62 method=POST route=other path=/v1/embodied/packs status=409 duration_ms=0 client_ip=127.0.0.1 key_id=kabe47cf526 error_code=limit_reached
+--- PASS: TestCommonsRefusals (0.01s)
+=== RUN   TestCommonsVotesAndWarnings
+2026/12/20 11:16:56 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:56 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/20 11:16:56 INFO request request_id=req-3ab76cd55771872c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 embodied commons: publish key=kefbd8d0549 pack=pk_adaec71611fae4c804a4bd0f7e23e19f bytes=756
+2026/12/20 11:16:56 INFO request request_id=req-0e4303a046901ebf method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kefbd8d0549
+2026/12/20 11:16:56 WARN request request_id=req-a891ca167325d42a method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=403 duration_ms=0 client_ip=127.0.0.1 key_id=kefbd8d0549 error_code=forbidden
+2026/12/20 11:16:56 INFO request request_id=req-faf4f3493a57c54c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 WARN request request_id=req-9c5faec18ce1c926 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kf1f420dd1f error_code=invalid_request
+2026/12/20 11:16:56 INFO request request_id=req-1ecb1446237e53bd method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 WARN request request_id=req-3dc2e68884f0e9f8 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kbd5175577e error_code=invalid_request
+2026/12/20 11:16:56 INFO request request_id=req-93762fdab43f4030 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 WARN request request_id=req-c8f9534b584d35d7 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k15a32142bd error_code=invalid_request
+2026/12/20 11:16:56 INFO request request_id=req-9ec0536c66a669f8 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-e11cbe0dde6fe237 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-ec5e0f0c0f3a5274 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k194cc3b1bf
+2026/12/20 11:16:56 INFO request request_id=req-67559c6a42f22d84 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k194cc3b1bf
+2026/12/20 11:16:56 INFO request request_id=req-34b8bffd254f1788 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k194cc3b1bf
+2026/12/20 11:16:56 INFO request request_id=req-52e54cecaa9f250a method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k194cc3b1bf
+2026/12/20 11:16:56 INFO request request_id=req-99ea02f3f8756ba2 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k194cc3b1bf
+2026/12/20 11:16:56 INFO request request_id=req-fcb43d8521665702 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k194cc3b1bf
+2026/12/20 11:16:56 INFO request request_id=req-848899434f7265f9 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k41417dc1eb
+2026/12/20 11:16:56 INFO request request_id=req-20e48ddb8197154e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-0959984146c6caf5 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3e74978147
+2026/12/20 11:16:56 INFO request request_id=req-7914764bc2e9020b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-15be62a79eddc35a method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k0960fb2bb9
+2026/12/20 11:16:56 INFO request request_id=req-1894931d5736bae5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-33b370f70e324a23 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k881c0b0d0f
+2026/12/20 11:16:56 INFO request request_id=req-c1a4f3a16ff086a8 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-40f993d0344d49f4 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd07e43079b
+2026/12/20 11:16:56 INFO request request_id=req-f42e302af3d1b63f method=GET route=other path=/v1/embodied/warnings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k194cc3b1bf
+2026/12/20 11:16:56 INFO request request_id=req-f06d5329b51c87cf method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-6987c816e6f47802 method=POST route=other path=/v1/embodied/packs/pk_adaec71611fae4c804a4bd0f7e23e19f/replays status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf879c782fc
+2026/12/20 11:16:56 INFO request request_id=req-c46e5591cef8dcec method=GET route=other path=/v1/embodied/warnings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k194cc3b1bf
+--- PASS: TestCommonsVotesAndWarnings (0.01s)
+=== RUN   TestCommonsDeleteAndPersistence
+2026/12/20 11:16:56 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:56 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/20 11:16:56 INFO request request_id=req-11f58cd2af349691 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-538dc3f345c77298 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 embodied commons: publish key=k5212a3b1a6 pack=pk_46e7919974e6dbd990c139f82cbba897 bytes=2527
+2026/12/20 11:16:56 INFO request request_id=req-c1adf33b3e778a6b method=POST route=other path=/v1/embodied/packs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k5212a3b1a6
+2026/12/20 11:16:56 INFO request request_id=req-18105996a1ddb983 method=POST route=other path=/v1/embodied/packs/pk_46e7919974e6dbd990c139f82cbba897/replays status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kd102f0c51e
+2026/12/20 11:16:56 WARN request request_id=req-c95eb1816d06a9d9 method=DELETE route=other path=/v1/embodied/packs/pk_46e7919974e6dbd990c139f82cbba897 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kd102f0c51e error_code=not_found
+2026/12/20 11:16:56 embodied commons: delete key=k5212a3b1a6 pack=pk_46e7919974e6dbd990c139f82cbba897
+2026/12/20 11:16:56 INFO request request_id=req-fdaccb0187101a7c method=DELETE route=other path=/v1/embodied/packs/pk_46e7919974e6dbd990c139f82cbba897 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k5212a3b1a6
+--- PASS: TestCommonsDeleteAndPersistence (0.01s)
+=== RUN   TestCommonsRepairsLooseFolder
+--- PASS: TestCommonsRepairsLooseFolder (0.00s)
+=== RUN   TestCommonsRefusesIrreversibleSkill
+2026/12/20 11:16:56 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:56 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/20 11:16:56 INFO request request_id=req-c3bf6e8fe384edf9 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 WARN request request_id=req-e05ac651881ff498 method=POST route=other path=/v1/embodied/packs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k2261b61952 error_code=irreversible_step
+2026/12/20 11:16:56 embodied commons: publish key=k2261b61952 pack=pk_2396e4940c5682003e5e626a2232cbf3 bytes=754
+2026/12/20 11:16:56 INFO request request_id=req-57aae3a73f184717 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k2261b61952
+--- PASS: TestCommonsRefusesIrreversibleSkill (0.00s)
+=== RUN   TestWriteFileAtomicOwnerOnly
+--- PASS: TestWriteFileAtomicOwnerOnly (0.00s)
+=== RUN   TestCommonsV2VectorAndFP
+2026/12/20 11:16:56 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:56 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/20 11:16:56 INFO request request_id=req-185b0b3b64411723 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 embodied commons: publish key=kf0c37c2351 pack=pk_309ff4560bb32c825ba4ac93a63880b5 bytes=2422
+2026/12/20 11:16:56 INFO request request_id=req-fcfb2eb3a11c9308 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kf0c37c2351
+2026/12/20 11:16:56 INFO request request_id=req-6dd2620309ecf027 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-5d75503283caeec1 method=GET route=other path=/v1/embodied/packs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka680dd094a
+2026/12/20 11:16:56 INFO request request_id=req-ff52165c6df33b2c method=GET route=other path=/v1/embodied/packs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka680dd094a
+2026/12/20 11:16:56 WARN request request_id=req-ccf4f05f5f2ba663 method=GET route=other path=/v1/embodied/packs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=ka680dd094a error_code=invalid_request
+2026/12/20 11:16:56 INFO request request_id=req-7f3dd8792c6470cb method=GET route=other path=/v1/embodied/packs/pk_309ff4560bb32c825ba4ac93a63880b5/pack status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka680dd094a
+--- PASS: TestCommonsV2VectorAndFP (0.01s)
+=== RUN   TestCommonsV2ContentRefusals
+2026/12/20 11:16:56 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:56 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/20 11:16:56 INFO request request_id=req-38490498f977dce0 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 WARN request request_id=req-466f7da96786a9c0 method=POST route=other path=/v1/embodied/packs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k15d9fa4591 error_code=recipe_has_values_or_bad_step
+2026/12/20 11:16:56 INFO request request_id=req-4d6252e7c829dcde method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 WARN request request_id=req-20764deafc80d295 method=POST route=other path=/v1/embodied/packs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1ffdca3f7f error_code=needs_consent
+2026/12/20 11:16:56 INFO request request_id=req-ae3c8f6fd50b0a06 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 embodied commons: publish key=k84298e80cc pack=pk_f04f8098d8f4f878d0b3f2f8f06ef404 bytes=1539
+2026/12/20 11:16:56 INFO request request_id=req-580afa0f24dfed30 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k84298e80cc
+2026/12/20 11:16:56 INFO request request_id=req-8ef5464d8c67cb96 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:56 INFO request request_id=req-64296e7c1d2a5c80 method=GET route=other path=/v1/embodied/packs/pk_f04f8098d8f4f878d0b3f2f8f06ef404/pack status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb285209607
+2026/12/20 11:16:58 INFO request request_id=req-3ab40723a4fcaddf method=GET route=other path=/v1/embodied/packs/pk_f04f8098d8f4f878d0b3f2f8f06ef404/pack status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kb285209607
+--- PASS: TestCommonsV2ContentRefusals (1.61s)
+=== RUN   TestCommonsConsensus
+2026/12/20 11:16:58 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:58 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/20 11:16:58 INFO request request_id=req-a6cea7a9c931a821 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k1fc9843482 pack=pk_417cb195d98762dc1f8220b350852536 bytes=1094
+2026/12/20 11:16:58 INFO request request_id=req-22b390e38b1e1a42 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k1fc9843482
+2026/12/20 11:16:58 INFO request request_id=req-1fb593548255c7ec method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k313de25625 pack=pk_3f172add0c8e2e744da2f8214f103604 bytes=1094
+2026/12/20 11:16:58 INFO request request_id=req-c8576c198813e5e6 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k313de25625
+2026/12/20 11:16:58 INFO request request_id=req-3d7df933654af76f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k9c8c1a437d pack=pk_de897007a20d9683f3431f6831c1fef1 bytes=1094
+2026/12/20 11:16:58 INFO request request_id=req-122b72baed5a202d method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k9c8c1a437d
+2026/12/20 11:16:58 INFO request request_id=req-9ecc23da15a7c38b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k4a4d5ab9ca pack=pk_60543fff6f08fcb2cecd73dc02a0006e bytes=1094
+2026/12/20 11:16:58 INFO request request_id=req-79c4a621e63e8d5b method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k4a4d5ab9ca
+2026/12/20 11:16:58 INFO request request_id=req-796f19b8733a5241 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k9b7f7503d6 pack=pk_655502cffcc7e15dee94fed2efe3c31e bytes=1094
+2026/12/20 11:16:58 INFO request request_id=req-e79984659c0b6a10 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k9b7f7503d6
+2026/12/20 11:16:58 INFO request request_id=req-c3d413b3781c1402 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=ke5d82b7bd2 pack=pk_0829161b676d8912b7719eb065b9ad84 bytes=1094
+2026/12/20 11:16:58 INFO request request_id=req-5009a2b30105c4eb method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ke5d82b7bd2
+2026/12/20 11:16:58 INFO request request_id=req-06406f0d66418fd1 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k440eb2cfed pack=pk_0c8962ae4ac75f8f427788ac4667d894 bytes=1096
+2026/12/20 11:16:58 INFO request request_id=req-831d12cfb04b6214 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k440eb2cfed
+2026/12/20 11:16:58 INFO request request_id=req-ee951dafa846cb83 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=kc8bb1f215b pack=pk_2a25f0843aba6f21bb66e09eab6fefb8 bytes=1096
+2026/12/20 11:16:58 INFO request request_id=req-4481ca9dafea3d8a method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kc8bb1f215b
+2026/12/20 11:16:58 INFO request request_id=req-a7ea9ac5fdf09987 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=kd1da53d76e pack=pk_6c3a68f239fd17742ecd62275e567e5b bytes=1096
+2026/12/20 11:16:58 INFO request request_id=req-c7abcea0b59f4260 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kd1da53d76e
+2026/12/20 11:16:58 INFO request request_id=req-53f8fe0b94eda6bc method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k7547e08560 pack=pk_ff5fae6446f15d721689ab8d20e3509b bytes=1096
+2026/12/20 11:16:58 INFO request request_id=req-b5113136718102a6 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7547e08560
+2026/12/20 11:16:58 INFO request request_id=req-6d19f08b29b6bfd5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 INFO request request_id=req-f6f08b7c6e405247 method=GET route=other path=/v1/embodied/consensus status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd38c28b632
+2026/12/20 11:16:58 WARN request request_id=req-c6ee8c8253c67127 method=GET route=other path=/v1/embodied/consensus status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kd38c28b632 error_code=invalid_request
+2026/12/20 11:16:58 INFO request request_id=req-a6ed43877e6e5d9d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k0b55b51eda pack=pk_1a2a351b062c54505edc609ef6431c25 bytes=891
+2026/12/20 11:16:58 INFO request request_id=req-f4801bfec6beadcb method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k0b55b51eda
+2026/12/20 11:16:58 INFO request request_id=req-e0b6390f7ed5e835 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k05ffbd0ba0 pack=pk_cb873a0beb9c333d2e17003edcbd8a02 bytes=891
+2026/12/20 11:16:58 INFO request request_id=req-710ca709fd27cd4d method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k05ffbd0ba0
+2026/12/20 11:16:58 INFO request request_id=req-0c8c578a7bcbd619 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k7295274e63 pack=pk_9b6dda1ab608e83f29268d1ca063577e bytes=891
+2026/12/20 11:16:58 INFO request request_id=req-d2fc64508c614c95 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7295274e63
+2026/12/20 11:16:58 INFO request request_id=req-c7c79e152c11fdfd method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k763d851107 pack=pk_a71d0dd58ccf5b62307d7f6e65ce08df bytes=876
+2026/12/20 11:16:58 INFO request request_id=req-8b4dc2db0e83a910 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k763d851107
+2026/12/20 11:16:58 INFO request request_id=req-ce82ab4c18ed52ad method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k36dbdea29b pack=pk_25976319c56386237202e6be20fa60f8 bytes=876
+2026/12/20 11:16:58 INFO request request_id=req-a409594ebff7535f method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k36dbdea29b
+2026/12/20 11:16:58 INFO request request_id=req-dc4528cafbff5eb0 method=GET route=other path=/v1/embodied/consensus status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd38c28b632
+--- PASS: TestCommonsConsensus (0.02s)
+=== RUN   TestCommonsServesNXDBPacks
+2026/12/20 11:16:58 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:58 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/20 11:16:58 INFO request request_id=req-3be814c136d53aa2 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 INFO request request_id=req-06fdb8044969d68c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k6a2b02e2ac pack=pk_ce46f58d2b2d04714821207d3e52d376 bytes=2977
+2026/12/20 11:16:58 INFO request request_id=req-d9a9f6140a120e38 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k6a2b02e2ac
+2026/12/20 11:16:58 INFO request request_id=req-b7de5d6b0de708d7 method=GET route=other path=/v1/embodied/packs/pk_ce46f58d2b2d04714821207d3e52d376/pack status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k35d5300535
+2026/12/20 11:16:58 INFO request request_id=req-9a18131198f49aea method=GET route=other path=/v1/embodied/packs/pk_ce46f58d2b2d04714821207d3e52d376/pack status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k35d5300535
+2026/12/20 11:16:58 INFO request request_id=req-3b2102b155dd5ded method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 embodied commons: publish key=k44ae78626a pack=pk_8c373186ca27c58310c3718677717cbb bytes=13557
+2026/12/20 11:16:58 INFO request request_id=req-9d9586f9763d1490 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k44ae78626a
+2026/12/20 11:16:58 INFO request request_id=req-f4b9ed8d31cd8264 method=GET route=other path=/v1/embodied/packs/pk_8c373186ca27c58310c3718677717cbb/pack status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k35d5300535
+2026/12/20 11:16:58 INFO request request_id=req-38a19f9bbc6d1608 method=GET route=other path=/v1/embodied/packs/pk_8c373186ca27c58310c3718677717cbb/pack status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k35d5300535
+2026/12/20 11:16:58 INFO request request_id=req-ed24377af7e252d8 method=GET route=other path=/v1/embodied/packs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k35d5300535
+--- PASS: TestCommonsServesNXDBPacks (0.01s)
+=== RUN   TestParseRoutingProfile_UnknownNeverMappedPermissive
+--- PASS: TestParseRoutingProfile_UnknownNeverMappedPermissive (0.00s)
+=== RUN   TestTrustStaticNodeIsPrivate
+2026/12/20 11:16:58 master gateway sharing on but dormant: no master address is published yet
+2026/12/20 11:16:58 INFO request request_id=req-9ebe0c0b5b6cbdda method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/20 11:16:58 INFO request request_id=req-4ed987bd2dcffec5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 INFO request request_id=req-52296cd205ec8f22 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kff698fc3a6 job_id=job-49a25da840f12fa6 model=m node=local-ollama tier=mid node_attempts=1
+2026/12/20 11:16:58 INFO request request_id=req-a1f0a5e14f7ea69a method=POST route=inference path=/v1/chat/completions status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kff698fc3a6 job_id=job-315fbc84f6ffa90b model=m node=local-ollama tier=mid node_attempts=1
+2026/12/20 11:16:58 INFO request request_id=req-d2c0e8eb79ccf42f method=POST route=inference path=/v1/chat/completions status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kff698fc3a6 job_id=job-fd1cdab65083ce31 model=m node=local-ollama tier=mid node_attempts=1
+2026/12/20 11:16:58 INFO request request_id=req-544ce3ad96ae9004 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/20 11:16:58 INFO request request_id=req-c73dbf0dc63e7dac method=POST route=inference path=/v1/chat/completions status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6ef58bdbd8 job_id=job-46b81e2d22f2c8d3 model=m node=local-ollama tier=mid node_attempts=1
+--- PASS: TestTrustStaticNodeIsPrivate (0.01s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.790s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	1.225s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	176.750s

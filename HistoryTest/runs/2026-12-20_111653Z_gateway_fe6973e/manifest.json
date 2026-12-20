@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "baac5cc282aa53ec8914d87c7c23a7b80cb531680caca9a7fb83697a15cd9dbb",
+   "size": 1629
+  },
+  "command.txt": {
+   "sha256": "00a6039b289999bab2e36440a5be93cff0f478e458d315252e216b691c8d9ca7",
+   "size": 369
+  },
+  "environment.md": {
+   "sha256": "d2facb98140069758ad37222ecd5e34a7c653d581b4f2bf9ac3f78d2a14d52b1",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "fee8f1c6ed231a6b5e8477098d63efc3f6d41c179ac8c044e399162f35cd86c7",
+   "size": 33484
+  },
+  "results/summary.txt": {
+   "sha256": "94d45cf1e3619ae6053cc57a141f319022b0952a77b29cc1a387c5e8c500a54c",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b4b53b4f126c199dc602fcb0db6bbd6b9b5ec391a07bcc24d27a7954c6640629",
+  "run_id": "2026-12-20_110719Z_gateway_adb7893"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "fe6973ebfdcd35777805dcc38024cbe86d55b901",
+  "count_unit": "tests",
+  "date_utc": "2026-12-20T11:16:53Z",
+  "dirty": false,
+  "duration_s": 182.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_111653Z_gateway_fe6973e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 15,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Owner-only gateway files on Windows (ENW-PC-1 CWE-732 fix)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

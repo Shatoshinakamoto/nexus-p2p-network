@@ -1,0 +1,11 @@
+id: 2026-12-20_111653Z_gateway_fe6973e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 15
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 182.9
+commit: fe6973ebfdcd35777805dcc38024cbe86d55b901
+machine: cloud

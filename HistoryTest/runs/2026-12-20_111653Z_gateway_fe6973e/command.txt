@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Gateways/Go && GOOS=windows go vet ./internal/accounts ./internal/gateway && go vet ./internal/accounts ./internal/gateway && go test -count=1 -v ./internal/accounts ./internal/gateway -run "Commons|WriteFileAtomic|Perm|Private" && go test -count=1 ./internal/accounts ./internal/gateway
