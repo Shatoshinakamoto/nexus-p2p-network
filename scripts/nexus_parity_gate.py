@@ -218,10 +218,21 @@ def runtime_version(base: str, token: str | None, timeout: float) -> str:
 
 
 def chat(base: str, model: str, prompt: str, max_tokens: int, token: str | None, timeout: float,
-         tools: list[dict[str, Any]] | None = None) -> dict[str, Any]:
-    """One non-streamed /api/chat call with the fixed greedy options; returns {content, tool_calls}."""
+         tools: list[dict[str, Any]] | None = None, think: str = "auto") -> dict[str, Any]:
+    """One non-streamed /api/chat call with the fixed greedy options; returns {content, tool_calls}.
+
+    ``think`` controls Ollama's reasoning phase for a thinking model (ADR-038 3.1). "auto" leaves it to the
+    model default and omits the key (unchanged behaviour). "off"/"on" send the ``think`` boolean so a reasoning
+    model is graded on its answer phase, not on its <think> tokens — which within the 32-token greedy window are
+    all the runtime emits, so a thinking model otherwise scores 0. The caller sends the SAME value to both the
+    Ollama baseline and the runtime candidate, so the comparison stays apples-to-apples (ADR-038 3.1).
+    """
     body: dict[str, Any] = {"model": model, "stream": False, "messages": [{"role": "user", "content": prompt}],
                             "options": dict(GREEDY, num_predict=max_tokens)}
+    if think != "auto":
+        # SECURITY: operator-chosen flag only, sent identically to both engines so parity is preserved; a model
+        # that rejects `think` makes /api/chat fail, which the gate records as a failed check (fail closed, CWE-636).
+        body["think"] = think == "on"
     if tools:
         body["tools"] = tools
     ans = http_json(base, "/api/chat", body, token, timeout)
@@ -263,9 +274,14 @@ def run_gate(args: argparse.Namespace) -> dict[str, Any]:
         raise GateError("model names must match the gateway's model name rule")
     if not 1 <= args.max_tokens <= 256:
         raise GateError("--max-tokens must be 1-256")
+    # ADR-038 3.1: thinking phase, sent identically to both engines (see chat()). Validate here too so a
+    # hand-built Namespace (tests) can only ever carry one of the three allowed values (fail closed, CWE-20).
+    think = getattr(args, "think", "auto")
+    if think not in ("auto", "off", "on"):
+        raise GateError("--think must be auto, off or on")
     result: dict[str, Any] = {
         "kind": "nexus-parity-result", "format": 1, "model": args.model, "runtime_model": args.runtime_model,
-        "max_tokens": args.max_tokens, "options": GREEDY,
+        "max_tokens": args.max_tokens, "options": GREEDY, "think": think,
         "started": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "checks": [],
     }
     checks: list[dict[str, Any]] = result["checks"]
@@ -282,8 +298,9 @@ def run_gate(args: argparse.Namespace) -> dict[str, Any]:
     for p in PROMPTS:
         row: dict[str, Any] = {"name": p["name"], "expected": p["expected"]}
         try:
-            base = chat(ollama, args.model, p["prompt"], args.max_tokens, None, args.timeout)["content"]
-            cand = chat(runtime, args.runtime_model, p["prompt"], args.max_tokens, token, args.timeout)["content"]
+            base = chat(ollama, args.model, p["prompt"], args.max_tokens, None, args.timeout, think=think)["content"]
+            cand = chat(runtime, args.runtime_model, p["prompt"], args.max_tokens, token, args.timeout,
+                        think=think)["content"]
         except GateError as exc:
             row.update(status="fail", reason=str(exc))
             checks.append(row)
@@ -298,9 +315,9 @@ def run_gate(args: argparse.Namespace) -> dict[str, Any]:
     tool_row: dict[str, Any] = {"name": "tool_call"}
     try:
         base_calls = chat(ollama, args.model, TOOL_PROMPT, max(args.max_tokens, 64), None, args.timeout,
-                          TOOL_SPEC)["tool_calls"]
+                          TOOL_SPEC, think=think)["tool_calls"]
         cand_calls = chat(runtime, args.runtime_model, TOOL_PROMPT, max(args.max_tokens, 64), token, args.timeout,
-                          TOOL_SPEC)["tool_calls"]
+                          TOOL_SPEC, think=think)["tool_calls"]
         tool_row.update(ollama=base_calls, runtime=cand_calls)
         if not base_calls:
             # SECURITY: no baseline means nothing was proven; never a pass (CWE-636).
@@ -441,6 +458,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--runtime-model", help="the same model's name on the runtime (default: --model)")
     r.add_argument("--runtime-token-file", help="bearer token file for the runtime (optional)")
     r.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
+    r.add_argument("--think", choices=("auto", "off", "on"), default="auto",
+                   help="reasoning phase for both engines (ADR-038 3.1): auto=model default (unchanged); "
+                        "off=disable <think> so a thinking model is graded on its answer (use for Qwen3.x etc.); "
+                        "on=force it. Sent identically to Ollama and the runtime so the comparison stays fair.")
     r.add_argument("--timeout", type=float, default=300.0, help="seconds per request (CPU models are slow)")
     r.add_argument("--allow-remote", action="store_true", help="allow non-loopback https URLs")
     r.add_argument("--out", required=True, help="result JSON file to write")

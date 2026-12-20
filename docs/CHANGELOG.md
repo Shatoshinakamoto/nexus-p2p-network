@@ -1,3 +1,31 @@
+## 2026-12-20 - NR-7/NR-8 dual-engine PC findings: parity gate thinking models, native VRAM sizing, Windows VRAM
+### Added
+- `scripts/nexus_parity_gate.py` `run --think {auto,off,on}` (default `auto`, unchanged behaviour). A thinking
+  model (Qwen3.x etc.) emits only `<think>…` inside the 32-token greedy window, so it scored 0/7; `--think off`
+  disables reasoning on **both** engines so the model is graded on its answer, keeping the comparison
+  apples-to-apples. Recorded as `think` in the result. 3 new tests (default omits the key; off → `false`, on →
+  `true` to both engines).
+### Changed
+- `P2P-AI-Nodes/Go/internal/node/native_lane.go`: native models now report their container byte size as
+  `vram_bytes` in capabilities instead of `0`. The gateway's by-name fallback (`ModelVRAMGB`) returns a flat 4 GB
+  for a `nexus/` name with no parameter count, so a 1.9 GB container was sized at 4 GB; the real size fixes the
+  dual-engine ledger estimate. Unknown size still sends `0` (gateway estimates).
+- `P2P-AI-Nodes/Go/internal/node/gpu.go`: the Windows WMI fallback (`WMIArgs`/`ParseWMI`) now reads the true
+  64-bit VRAM from the registry (`HardwareInformation.qwMemorySize`) and prefers it over the 32-bit `AdapterRAM`
+  (capped at ~4 GiB — it reported an RX 7900 XT 20 GB and an RX 580 8 GB both as 4 GB). The adapter list still
+  comes only from `Win32_VideoController` (no phantom devices); any OS VRAM figure is bounded to 2048 GiB. 2 new
+  parser tests; the live PowerShell/registry read is a PC-pass item.
+- `docs/features/dual-engine-slot-split.md`: corrected the discovery-ledger text — a saturated engine with no
+  eligible node returns a **retryable 503 `no_capacity`** at once (the bounded `failover_wait` applies only after a
+  node *fault*, to an already-full alternate), matching the PC run; added that `max_concurrent_jobs` (default 2)
+  caps the split at 1/1 and must be raised for a larger split.
+### Notes
+- Two follow-ups need the owner's Windows PC (relayed to the coordinator): the live registry VRAM read (expect
+  RX 7900 XT 20 GB / RX 580 8 GB), and a tool-call parity re-run with an instruct model (the coder model writes
+  bare JSON without `<tool_call>` tags). Evidence:
+  [HistoryTest run](../HistoryTest/runs/REPLACE_RUN/RUN.md). See
+  [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--nr-7nr-8-parity-gate-and-gpu-vram-reporting).
+
 ## 2026-12-20 - Real probe + escalation for the 5-tier failsafe discovery chain
 ### Added
 - `P2P-AI-Gateways/Go/internal/gateway/decentralized_discovery_escalation.go`: `EscalateDiscovery` walks the

@@ -281,11 +281,25 @@ func (o *Ollama) nativeStream(ctx context.Context, path string, body map[string]
 }
 
 // nativeWire is the capabilities form of the native models (the `loaded` list shape: digest, name, vram_bytes).
-// The runtime does not report memory per model yet, so vram_bytes is 0 (NR-7 adds the per-device ledger).
+//
+// The runtime still reports no live per-model resident memory, so vram_bytes is the container's own byte size
+// (the quantised weights the runtime loads), which the node already knows from /api/tags. That is a far better
+// footprint estimate than the gateway's fallback: without a reported size the gateway falls back to
+// ModelVRAMGB, whose last resort for a name with no parseable parameter count — which `nexus/...` names have —
+// is a flat 4 GB (core.go), so a 1.9 GB container was being sized at 4 GB. The gateway treats this as the
+// reported VRAM and adds its own KV-cache estimate on top (scheduler.go), so it must be the weights only, not a
+// padded guess. When the size is unknown (0) we still send 0 and let the gateway estimate (NR-7).
+// TODO(NR-8): replace with the runtime's live resident bytes once nexus-runtime reports per-model memory.
 func nativeWire(l []NativeModel) []map[string]any {
 	out := make([]map[string]any, 0, len(l))
 	for _, m := range l {
-		out = append(out, map[string]any{"digest": m.Digest, "name": m.Name, "vram_bytes": 0})
+		// SECURITY: m.Size is already non-negative and capped by capSize (CWE-400/190); the gateway clamps it
+		// again to [0, 1<<50] before use (node_attach.go), so a hostile size cannot inflate a resident.
+		vram := int64(0)
+		if m.Size > 0 {
+			vram = m.Size
+		}
+		out = append(out, map[string]any{"digest": m.Digest, "name": m.Name, "vram_bytes": vram})
 	}
 	return out
 }

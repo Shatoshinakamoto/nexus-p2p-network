@@ -67,6 +67,25 @@ the desktop app, not part of the gateway protocol.
 
 The CPU fallback entry is `{"index":0,"vendor":"","model":"cpu","vram_total_bytes":0,"vram_free_bytes":0,"backend":"cpu","driver":""}`.
 
+## Windows GPU VRAM (64-bit registry size)
+
+On Windows the node first tries `nvidia-smi` and `rocm-smi`; if neither answers it falls back to the
+`Win32_VideoController` WMI class (`internal/node/gpu.go`, `WMIArgs` / `ParseWMI`). WMI's `AdapterRAM` is a
+**32-bit DWORD capped at ~4 GiB**, so without help every card larger than 4 GB is reported as 4 GB (an RX 7900 XT
+20 GB and an RX 580 8 GB both became "4 GB"). To avoid that, the fallback additionally reads the true 64-bit VRAM
+from the registry value `HardwareInformation.qwMemorySize`, under
+`HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\<NNNN>`, and correlates it to
+each present controller by a `PNPDeviceID`/`MatchingDeviceId` prefix match. The adapter **list** still comes only
+from `Win32_VideoController`, so no ghost/removed adapter is ever added; the registry value only replaces the VRAM
+number, and only when present and positive (older drivers that lack the key fall back to `AdapterRAM` unchanged).
+Any VRAM figure from an OS source is bounded to `wmiMaxPlausibleVRAMGB` (2048 GiB) so a corrupt value cannot
+inflate a claim (CWE-20). The command is read-only with a fixed argv (no interpolation, CWE-78) under a 5 s timeout
+(CWE-400). The `hardware.gpus[].vram_gb` config override (above) still beats every probe and is the exact path for
+cards the probe still cannot read.
+
+> This registry correlation is verified only on a real Windows host (it cannot run in the Linux cloud CI). The
+> unit test `TestParseWMIRegistryVRAM` covers the parser; the live PowerShell/registry read is a PC-pass item.
+
 ## What the gateway does with it
 
 The Go gateway's `claimsOf` reads `devices[].vram_total_bytes` (maximum), `system_ram_bytes` and `cpu_cores`,

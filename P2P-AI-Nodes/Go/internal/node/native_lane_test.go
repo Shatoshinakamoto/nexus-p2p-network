@@ -618,3 +618,23 @@ func TestNativeLiveRuntime(t *testing.T) {
 		t.Fatal("served a container the list does not pin")
 	}
 }
+
+// TestNativeWireReportsContainerSizeAsVRAM covers NR-8: the capabilities `loaded` list carries the container's
+// byte size as vram_bytes so the gateway sizes the resident from real weights, not its flat 4 GB fallback for a
+// `nexus/` name with no parseable parameter count. An unknown size (0) still reports 0 so the gateway estimates.
+func TestNativeWireReportsContainerSizeAsVRAM(t *testing.T) {
+	const want = int64(1_900_000_000) // a 1.9 GB container (the PC case sized at 4 GB before)
+	wire := nativeWire([]NativeModel{
+		{Name: "nexus/qwen-t", Digest: strings.Repeat("a", 64), Size: want},
+		{Name: "nexus/no-size", Digest: strings.Repeat("b", 64), Size: 0},
+	})
+	if len(wire) != 2 {
+		t.Fatalf("want 2 wire entries, got %d", len(wire))
+	}
+	if got := wire[0]["vram_bytes"]; got != want {
+		t.Fatalf("vram_bytes = %v (%T), want %d: the real container size must be reported", got, got, want)
+	}
+	if got := wire[1]["vram_bytes"]; got != int64(0) {
+		t.Fatalf("vram_bytes = %v, want 0 when the size is unknown (gateway estimates)", got)
+	}
+}

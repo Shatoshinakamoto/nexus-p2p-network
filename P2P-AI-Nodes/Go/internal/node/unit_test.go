@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -410,6 +411,31 @@ func TestParseWMIAndVendorNeutral(t *testing.T) {
 	}
 	if a := AppleGPU("darwin", "arm64", 16); len(a) != 1 || a[0].Backend != "metal" || a[0].VRAMGB != 12 || len(AppleGPU("linux", "amd64", 16)) != 0 {
 		t.Fatal("apple")
+	}
+}
+
+// TestParseWMIRegistryVRAM covers the Windows VRAM fix: the optional 5th field (registry
+// HardwareInformation.qwMemorySize, 64-bit) is preferred over WMI's 4 GiB-capped AdapterRAM. The PC case was an
+// RX 7900 XT (20 GB) and an RX 580 (8 GB) both reporting AdapterRAM 4 GiB; with the registry size they read true.
+func TestParseWMIRegistryVRAM(t *testing.T) {
+	const cap32 = "4293918720"                                                                           // ~4 GiB: the AdapterRAM DWORD ceiling both cards hit
+	fixture := "AMD Radeon RX 7900 XT|" + cap32 + "|Advanced Micro Devices, Inc.|31.0.1|21474836480\n" + // 20 GiB
+		"AMD Radeon RX 580|" + cap32 + "|Advanced Micro Devices, Inc.|31.0.1|8589934592\n" + // 8 GiB
+		"Intel UHD Graphics|1073741824|Intel|30.0|0\n" // no registry value (qw=0) -> AdapterRAM (1 GiB) used
+	g := ParseWMI(fixture)
+	if len(g) != 3 {
+		t.Fatalf("want 3 GPUs, got %d: %+v", len(g), g)
+	}
+	if g[0].VRAMGB != 20 || g[1].VRAMGB != 8 {
+		t.Fatalf("registry VRAM not preferred over the 4 GiB AdapterRAM cap: %+v", g[:2])
+	}
+	if g[2].VRAMGB != 1 { // qw=0 falls back to AdapterRAM, unchanged behaviour
+		t.Fatalf("qw=0 should fall back to AdapterRAM (1 GiB), got %v", g[2].VRAMGB)
+	}
+	// A corrupt/hostile registry value is bounded (CWE-20): 1<<62 bytes would be ~4.6e9 GB.
+	big := ParseWMI("Evil GPU|0|x|1|" + strconv.FormatInt(int64(1)<<62, 10) + "\n")
+	if len(big) != 1 || big[0].VRAMGB != wmiMaxPlausibleVRAMGB {
+		t.Fatalf("an implausible registry VRAM must be clamped to %v, got %+v", wmiMaxPlausibleVRAMGB, big)
 	}
 }
 
