@@ -1,0 +1,11 @@
+id: 2026-12-20_041022Z_ci-windows-gate_470b5af
+verdict: partial
+verdict_reason: not recorded
+passed: 36
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 470b5af5d7d4bd94877485e143271791395c4556
+machine: cloud
