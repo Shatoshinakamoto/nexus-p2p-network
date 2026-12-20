@@ -2,6 +2,10 @@
 # `[windows] <id>` = the test only exists on Windows (`//go:build windows` file or `skipif(os.name != "nt")`), so it is
 # required in test-all.ps1 and ignored by test-all.sh on Linux. Tagged 2026-12-19 after the Linux gate reported 46
 # Windows-only ids as NOT FOUND. Do not tag a test only because it skips in CI: install what it needs instead.
+# `[windows-unelevated] <id>` = a Windows test that only proves its point from a standard account (an elevated token
+# bypasses the protection it checks, so it skips there by design). Required on unelevated Windows runs (the owner's
+# PC batch), not on elevated ones (GitHub's hosted Windows runners are administrators). Added 2026-12-20 for
+# TestJobCannotEndAProtectedRunner only; each new entry needs the same reason in the test's own skip message.
 github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.TestContentCoverage
 github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.TestTierPromptCheckBoilerplateIsRefused
 github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway.TestTierPromptCheckRetriesOnce
@@ -748,7 +752,7 @@ github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperBackendBy
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperEnvReplacesLocalAppDataAnyCase
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestHelperFailsClosedOnBadArguments
 github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestInfoReportsBackendOnlyWhenSet
-[windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobCannotEndAProtectedRunner
+[windows-unelevated] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobCannotEndAProtectedRunner
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobEnvironmentIsTheRunners
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobEnvironmentIsTheRunners/confined=false
 [windows] github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox.TestJobEnvironmentIsTheRunners/confined=true

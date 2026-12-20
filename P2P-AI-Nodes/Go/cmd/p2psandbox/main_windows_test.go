@@ -10,7 +10,7 @@ package main
 // CWE-22); P2P_SANDBOX_PLATFORM takes auto, off or an absolute path; P2P_SANDBOX_LOG_FILE takes an absolute .log
 // path and moves a log over 8 MiB aside (CWE-400).
 //
-// Dependencies: Go standard library only.
+// Dependencies: Go standard library; golang.org/x/sys/windows (already a module dependency) for GetLongPathName.
 
 import (
 	"log"
@@ -18,6 +18,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"golang.org/x/sys/windows"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox"
 )
@@ -85,7 +87,9 @@ func TestOpenLogFile(t *testing.T) {
 			t.Errorf("%q accepted", bad)
 		}
 	}
-	dir := t.TempDir()
+	// GitHub's runners put the temp folder under an 8.3 short name (C:\Users\RUNNER~1\...), which winPathRe
+	// rightly refuses; the long form of the same folder is allowed, so test with that.
+	dir := longPath(t, t.TempDir())
 	if !winPathRe.MatchString(dir) {
 		t.Skipf("the temp folder %q is outside the allowed path form", dir)
 	}
@@ -109,4 +113,23 @@ func TestOpenLogFile(t *testing.T) {
 	if err != nil || !strings.Contains(string(b), "after rotation") {
 		t.Fatalf("the new log does not hold the line: %q %v", b, err)
 	}
+}
+
+// longPath returns the long form of an existing folder (8.3 short names such as RUNNER~1 expanded), using
+// GetLongPathNameW. It fails the test if Windows cannot resolve the path.
+func longPath(t *testing.T, p string) string {
+	t.Helper()
+	in, err := windows.UTF16PtrFromString(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf := make([]uint16, windows.MAX_LONG_PATH)
+	n, err := windows.GetLongPathName(in, &buf[0], uint32(len(buf)))
+	if err != nil {
+		t.Fatalf("GetLongPathName(%q): %v", p, err)
+	}
+	if n == 0 || int(n) >= len(buf) {
+		t.Fatalf("GetLongPathName(%q): unexpected length %d", p, n)
+	}
+	return windows.UTF16ToString(buf[:n])
 }

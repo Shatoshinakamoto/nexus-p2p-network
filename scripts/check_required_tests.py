@@ -8,7 +8,7 @@ Wiring it into CI is a separate item (PRC-A-25); this file only provides the gat
 
 Usage:
   check_required_tests.py --required REQUIRED.txt --report R1 [--report R2 ...] [--history-run RUN_DIR ...]
-                          [--allow-history-skips] [--platform linux|windows|macos]
+                          [--allow-history-skips] [--platform linux|windows|macos] [--elevated auto|yes|no]
 Exit codes: 0 gate passed; 1 gate failed (a required test skipped, missing or failed; a bad verdict);
             2 usage or input error (unreadable, oversized or malformed input). Unreadable input fails CLOSED.
 
@@ -18,6 +18,11 @@ A line may start with a platform tag, `[windows] <pattern>` (also `[linux]`, `[m
 that OS (a `//go:build windows` file, a `skipif(os.name != "nt")` test), so it is required there and ignored on
 the other platforms. `--platform` picks the platform (default: the one this script runs on). An unknown tag is an
 input error (fails closed), so a typo cannot quietly drop a requirement.
+`[windows-unelevated] <pattern>` marks a Windows test that can only prove its point from a standard (non-elevated)
+account, such as the sandbox runner's terminate protection, which an elevated token bypasses by design. It is
+required on Windows when the gate runs unelevated (the owner's PC batch) and not on an elevated run (GitHub's
+hosted Windows runners are elevated administrators). `--elevated auto|yes|no` overrides the detection; detection
+that fails counts as unelevated, so the requirement is kept (fails closed).
 
 Report formats, detected from the content (no reliance on the file name):
   * p2p.py `--report` JSON (docs/commands/p2p-test-report.md): `checks[]` of {name, ok}.
@@ -42,6 +47,8 @@ from pathlib import Path
 MAX_BYTES = 20 * 1024 * 1024  # SECURITY: cap input size (CWE-400)
 PASS, FAIL, SKIP = "pass", "fail", "skip"
 PLATFORMS = ("linux", "windows", "macos")
+# Tag for Windows tests that only prove their point from a standard account (see the module docstring).
+UNELEVATED_TAG = "windows-unelevated"
 
 
 def current_platform() -> str:
@@ -51,6 +58,24 @@ def current_platform() -> str:
     if sys.platform == "darwin":
         return "macos"
     return "linux"
+
+
+def is_elevated() -> bool:
+    """Return True when this process runs with an elevated (administrator) Windows token.
+
+    Returns:
+        False on other platforms and whenever the check itself fails.
+    Security: a failed check returns False, which KEEPS `[windows-unelevated]` requirements (fails closed,
+    CWE-754): the gate can only drop them when Windows positively reports an elevated token.
+    """
+    if not sys.platform.startswith("win"):
+        return False
+    try:
+        import ctypes  # standard library; windll exists only on Windows
+
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except (AttributeError, OSError):
+        return False
 
 
 class InputError(Exception):
@@ -157,12 +182,14 @@ def parse_report(path: Path) -> dict[str, str]:
     return out
 
 
-def load_required(path: Path, platform: str | None = None) -> list[str]:
+def load_required(path: Path, platform: str | None = None, elevated: bool | None = None) -> list[str]:
     """Read the required list and return the patterns that apply on `platform`.
 
     Args:
         path: the required-tests file (format in the module docstring).
         platform: one of PLATFORMS; None means current_platform().
+        elevated: whether the tests ran from an elevated Windows account; None means is_elevated(). Only
+            `[windows-unelevated]` lines depend on it.
     Returns:
         fnmatch patterns required on this platform (untagged lines plus lines tagged for it).
     Raises:
@@ -170,6 +197,8 @@ def load_required(path: Path, platform: str | None = None) -> list[str]:
     Security: an unknown tag or an empty result fails closed (CWE-754), so a typo cannot drop requirements.
     """
     platform = platform or current_platform()
+    if elevated is None:
+        elevated = is_elevated()
     pats = []
     for raw in read_bytes(path).decode("utf-8", errors="replace").splitlines():
         line = raw.split("#", 1)[0].strip()
@@ -177,9 +206,12 @@ def load_required(path: Path, platform: str | None = None) -> list[str]:
             continue
         if line.startswith("["):
             tag, sep, rest = line[1:].partition("]")
-            if not sep or tag not in PLATFORMS or not rest.strip():
+            if not sep or tag not in PLATFORMS + (UNELEVATED_TAG,) or not rest.strip():
                 raise InputError(f"bad platform tag in required list: {line[:80]!r}")  # SECURITY: fail closed
-            if tag != platform:
+            if tag == UNELEVATED_TAG:
+                if platform != "windows" or elevated:
+                    continue  # needs a standard Windows account; an elevated run cannot prove it
+            elif tag != platform:
                 continue  # this test only exists on another OS
             line = rest.strip()
         pats.append(line)
@@ -230,9 +262,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--allow-history-skips", action="store_true", help="do not fail a HistoryTest run for skipped tests")
     ap.add_argument("--platform", choices=PLATFORMS, default=None,
                     help="platform whose [tag]ged lines apply (default: the platform this runs on)")
+    ap.add_argument("--elevated", choices=("auto", "yes", "no"), default="auto",
+                    help="whether the tests ran elevated, for [windows-unelevated] lines (default: detect)")
     args = ap.parse_args(argv)
     try:
-        required = load_required(args.required, args.platform)
+        elevated = None if args.elevated == "auto" else args.elevated == "yes"
+        required = load_required(args.required, args.platform, elevated)
         if not args.report and not args.history_run:
             raise InputError("give at least one --report or --history-run")
         results: dict[str, str] = {}

@@ -1,3 +1,9 @@
+## 2026-12-20 - Windows CI gate: elevated-only skip and 8.3 temp path
+### Fixed
+- `scripts/test-all (windows-latest)` stopped at the skip gate on main (45a7fe00) with two required Windows tests skipped:
+  - `p2psandbox.TestOpenLogFile` skipped because GitHub's temp folder is an 8.3 short path (`C:\Users\RUNNER~1\...`) that the log-path rule rightly refuses. The test now expands it to its long form (`GetLongPathNameW`) and runs.
+  - `sandbox.TestJobCannotEndAProtectedRunner` can only prove its point from a standard account, and GitHub's runners are elevated administrators. A new `[windows-unelevated]` tag in `scripts/required-tests.txt` keeps it required on unelevated runs (the owner's PC batch) and not on elevated ones. `check_required_tests.py` gained `--elevated auto|yes|no`; detection that fails keeps the requirement.
+
 ## 2026-12-19 - CI: remove the unused, unpatched Pebble binary from Ubuntu-based images; Windows gate reads only reports
 ### Fixed
 - `scripts/test-all.ps1` passes only `*.json` / `*.xml` reports to the skip gate, like `test-all.sh`. It also passed the `<report>.stderr` side files; an empty one stopped the gate with "empty report" on windows-latest (69cefdc4).
