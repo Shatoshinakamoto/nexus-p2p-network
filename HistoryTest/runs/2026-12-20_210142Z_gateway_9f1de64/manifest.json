@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3773ebbd7be4a0514d91e8e9cdcdfad12d69529c3f88225538fbcf707dbdfdf6",
+   "size": 1883
+  },
+  "command.txt": {
+   "sha256": "1cb3d30a680d113f48aadf32a7dd78c9bfafbef88a629d9a8b8c74dbf9c17a59",
+   "size": 284
+  },
+  "environment.md": {
+   "sha256": "74759ffb5e1a06e00f2a7224cde31cfdf101af5b931c3ffe0d4362e777e47ca7",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "30ad60710e6f843263948dd1bd9a67932cff5bad0f59a97625c8630e72b13dce",
+   "size": 1146
+  },
+  "results/summary.txt": {
+   "sha256": "78011e8ea49248718809816d222c5afd0b871311ccb1064fb6c4052ce065898f",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9522fe98a56f844612f260eb3357dd29b059ef5dbce68527c999f700e80f80a3",
+  "run_id": "2026-12-20_111653Z_gateway_fe6973e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-failsafe-escalation-1797800213",
+  "collected_utc": "",
+  "commit": "9f1de646b533e14c0c78af159fd8a89062ea86d9",
+  "count_unit": "tests",
+  "date_utc": "2026-12-20T21:01:42Z",
+  "dirty": false,
+  "duration_s": 34.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_210142Z_gateway_9f1de64",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread:audit-and-finish-all-roadmaps (p2p-network audit #6)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "failsafe discovery escalation engine: probe + policy-gated escalation, fail-closed (audit: 5-tier failsafe STUB)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
