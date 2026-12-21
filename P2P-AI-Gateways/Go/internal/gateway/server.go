@@ -182,6 +182,8 @@ type Gateway struct {
 	payQuotes *payQuoter
 	// a2a serves the opt-in Agent2Agent 1.0 facade (GATEWAY_A2A, a2a.go); nil when it is off.
 	a2a *a2aServer
+	// a2aPush keeps A2A push notification webhooks (GATEWAY_A2A_PUSH, a2a_push.go); nil when push is off.
+	a2aPush *a2aPusher
 	// pay is the facilitator + receipt ledger for paid chat jobs (GATEWAY_PAY_FACILITATOR_URL, pay_settle.go,
 	// NSR-33); nil when paid jobs are off.
 	pay *payment
@@ -537,6 +539,9 @@ func New(cfg Config) *Gateway {
 		} else {
 			g.payQuotes = pq
 			log.Printf("pay quotes on (gateway_id=%s quote_public_key_hex=%x)", cfg.GatewayID, []byte(pq.pub))
+			if pq.book != nil {
+				pq.book.start() // NSR-37: exchange tickers for non-pegged assets, read in the background
+			}
 			if cfg.PayFacilitatorURL != "" {
 				// SECURITY: fail closed on a bad facilitator URL, token file or damaged ledger (CWE-636, NIST AU-9).
 				fac, err := newPayFacilitator(cfg)
@@ -575,6 +580,9 @@ func New(cfg Config) *Gateway {
 			}
 		} else {
 			g.a2a = a
+			if cfg.A2APush {
+				g.a2aPush = newA2APusher(cfg.A2APushHosts)
+			}
 			log.Printf("a2a on (card_key_id=%s card_public_key_hex=%x)", a.kid, []byte(a.pub))
 		}
 	}
@@ -1000,6 +1008,9 @@ func (g *Gateway) Close() {
 	if g.disc != nil {
 		g.disc.close()
 	}
+	if g.payQuotes != nil && g.payQuotes.book != nil {
+		g.payQuotes.book.close() // stops the exchange price refresher (pay_prices.go)
+	}
 	g.closeShadowFile() // NR-14 trace file: release the handle (engine_shadow.go)
 	g.Keys.Save()
 	g.saveAdminHistory()
@@ -1067,6 +1078,7 @@ func (g *Gateway) maintainLoop() {
 			g.Keys.Save()
 			g.saveAdminHistory()
 			g.flushUsageHistory()
+			g.paySessionSweep(time.Now()) // NSR-33d: close expired pay sessions, refund_due the rest (pay_session.go)
 		}
 	}
 }
@@ -1497,6 +1509,15 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return e
 	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.
+	if handled, e := g.payoutsRoute(w, r, ip); handled { // NSR-33b payout totals (pay_served.go)
+		return e
+	}
+	if handled, e := g.payPaidRoute(w, r, ip); handled { // NSR-33c payouts marked paid (pay_paid.go)
+		return e
+	}
+	if handled, e := g.paySessionsRoute(w, r, ip); handled { // NSR-33d prepaid pay sessions (pay_session.go)
+		return e
+	}
 	if handled, e := g.payReceiptsRoute(w, r, ip); handled {
 		return e
 	}
@@ -1660,6 +1681,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.handleEngineShadow(w, r) // NR-14 (engine_shadow.go); adminGuard already checked the key
 	case p == "/v1/admin/fabric/boards" || strings.HasPrefix(p, "/v1/admin/fabric/boards/"):
 		return g.handleFabricBoards(w, r) // NR-11 boards (fabric_boards.go); adminGuard already checked the key
+	case isBenchRoute(p):
+		return g.handleBench(w, r, ip) // NBS-15 durable FIFO benchmark queue (bench_queue.go); GATEWAY_BENCH=on only
 	case isCoordRoute(p):
 		return g.handleCoord(w, r, ip) // CWF-11 shared-resource queues (coord_queues.go); GATEWAY_COORD_QUEUES=on only
 	case p == "/v1/foreman/grants" || strings.HasPrefix(p, "/v1/foreman/grants/"):
@@ -2534,6 +2557,8 @@ type Canon struct {
 	// (routing_inject.go); gateway-built only, sent to the node inside the signed command.
 	nexusInject bool
 	injectSID   string
+	// payAttest is the NSR-33b attestation nonce of a paid job (pay_served.go), "" for free jobs. Gateway-built.
+	payAttest string
 }
 
 func toMaps(v any) []Map {
@@ -2820,6 +2845,10 @@ func (c *Canon) nodeBody(msgs []Map, stream bool, tools []Map, opts Map) Map {
 	if c.Think != nil {
 		b["think"] = *c.Think
 	}
+	if c.payAttest != "" {
+		// NSR-33b: gateway-built nonce (never from the client); only in-process attached nodes receive it.
+		b[payAttestBodyKey] = c.payAttest
+	}
 	if c.injectSID != "" {
 		// ADR-039 M9: gateway-built relay session (routing_inject.go); only inject-capable attached nodes get it.
 		b["nexus_inject"], b["p2p_inject_sid"] = true, c.injectSID
@@ -3100,6 +3129,14 @@ func (g *Gateway) postNode(ctx context.Context, n *Node, body Map, j *job) (*htt
 
 // postNodeOnce sends one attempt to n over its transport (federation, attachment or HTTP).
 func (g *Gateway) postNodeOnce(ctx context.Context, n *Node, body Map, j *job) (*http.Response, error) {
+	if _, paid := body[payAttestBodyKey]; paid && !(n.Attached && n.fedMember == "") && !(n.fedMember != "" && g.payFedMemberMode()) {
+		// NSR-33b/33e: the attestation nonce goes only to attached nodes, on this replica or relayed through another
+		// replica of this deployment (MAC-checked relay, shared_relay.go); HTTP nodes and federation members get a
+		// copy without it. payServed checks the node signature again itself, whichever replica collected it.
+		// NSR-33f: with GATEWAY_PAY_FEDERATION_PAYOUT=member a federation member keeps it (the hub's dispatch sends
+		// it only to members that advertised pay_attest_v1, pay_federation.go).
+		body = mapWithout(body, payAttestBodyKey)
+	}
 	if n.fedMember != "" {
 		// In-process: a federation member, reached through the hub's member listener
 		// (federation_hub.go). SECURITY: never over HTTP (its Endpoint is not a URL).
@@ -3394,6 +3431,7 @@ func (g *Gateway) callNonStream(ctx context.Context, nodes []*Node, body Map, j 
 		g.notePrefix(ctx, n) // ADR-050 prefix affinity, opt-in
 		g.served(j, l)
 		g.noteNexus(j, n, body, out)                                             // ADR-061 NI1: the answer's NEXUS receipt
+		g.payServed(n, body, out)                                                // NSR-33b: co-signed served record + payout
 		noteRunNode(ctx, n, out)                                                 // agent-run node affinity (run_affinity.go, P11-2)
 		g.afterPublicAnswer(ctx, n, body, out)                                   // canary and duplicate checks (rank 9b)
 		g.creditServed(n, body, out, ctx.Value(noChecksKey{}) != nil)            // contributor credits (rank 9c)
@@ -3518,6 +3556,7 @@ func (g *Gateway) callStream(ctx context.Context, nodes []*Node, body Map, j *jo
 			g.observeNodeStats(n, final)
 			g.notePrefix(ctx, n)                                            // ADR-050 prefix affinity, opt-in
 			g.noteNexus(j, n, body, final)                                  // ADR-061 NI1: the answer's NEXUS receipt
+			g.payServed(n, body, final)                                     // NSR-33b: co-signed served record + payout
 			g.afterPublicAnswer(ctx, n, body, nil)                          // canary check (rank 9b); streams are not duplicated
 			g.creditServed(n, body, final, ctx.Value(noChecksKey{}) != nil) // contributor credits (rank 9c)
 			return nil

@@ -30,8 +30,14 @@ sequenceDiagram
   `dual_ledger.go`) applied to the token limits, plus `gateway_fee_micro_usd` (default **0**). Node rate cards
   replace the default card when NSR-33 routes a job to a node that publishes one. A price of 0 answers
   `{"x402Version":2,"free":true}`.
-- **Amount**: only USD-pegged assets (stablecoins) are priced: 1 micro-USD = 10^(decimals-6) atomic units.
-  Volatile assets need live exchange prices (NSR-37) and are refused at start.
+- **Amount**: USD-pegged assets (stablecoins) convert 1:1: 1 micro-USD = 10^(decimals-6) atomic units. Any other
+  asset (a EUR coin, SOL, ETH, ...) needs a `price_feed` (NSR-37, `pay_prices.go`): the gateway reads public ticker
+  APIs of the exchanges you name (from the 12 in the PAY registry) in the background, takes the **median** of the
+  fresh answers and rounds the amount **up**. An option whose feed has too few fresh answers, or answers that
+  disagree by more than `max_spread_bps`, is left out of that quote; if no option is left the route answers 503
+  `pay_price_unavailable`. The rate used is shown in the option's `extra.usdPrice` and `extra.priceSources`
+  (not signed: the signed amount and USD price already fix what is paid). The quote's TTL locks the rate: settlement
+  checks the signed quote, not today's price.
 - **Chains**: all 13 supported chains map to a CAIP-2 network id:
 
   | Chain | Network | Family |
@@ -60,6 +66,10 @@ sequenceDiagram
 | Feature probing | Auth before the on/off answer; off = 404 | CWE-200 |
 | Leaking internals | 500 without details; reason only in the log | CWE-209 |
 | Audit | Each quote logged with key id, quote id, price, expiry; never key material | NIST AU-2, AU-12 |
+| Price feed used to reach other hosts | Exchange hosts are constants in code ([pay-price-exchanges](../files/pay-price-exchanges.md)); operators pick only symbols (`^[A-Z0-9]{2,10}$`, quote USD/USDT/USDC); redirects refused; TLS verification on | CWE-918, CWE-601 |
+| One exchange lies or breaks | Median of >= `min_sources` fresh answers; option dropped when (max-min)/median > `max_spread_bps`; answers older than `max_age_s` ignored | CWE-345, CWE-636 |
+| Hostile ticker answer | 64 KiB cap, 5 s timeout, numbers kept as text then parsed by `math/big`, 0 < price < 10^12, crossed book falls back to last trade; bodies never logged | CWE-400, CWE-20, CWE-681, CWE-117 |
+| Payee short-changed by rounding / overflow | Amount rounded up; must fit u64 (Solana, Sui) or uint256 (EVM), else the option is dropped | CWE-190 |
 
 Writing code this way does not by itself make the gateway compliant with any standard; that needs an assessment.
 
@@ -86,6 +96,42 @@ Writing code this way does not by itself make the gateway compliant with any sta
    `version()` on the token if unsure). Payers sign EIP-3009 transfers over that domain; quotes carry it in
    `extra.name` / `extra.version`. It is not part of the signed quote string, but a changed value only makes the
    payer's signature invalid for the token named in the signed `asset`, it can not redirect money.
+   Solana entries (NSR-36, 2026-12-21) also need `fee_payer`, the facilitator's sponsor public key that pays the
+   network fee, and `token_program` (`spl-token` or `token-2022`, the mint's owner program), e.g.
+   `{"chain": "solana", "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "asset_symbol": "USDC",
+   "decimals": 6, "pay_to": "<your-solana-address>", "usd_pegged": true, "fee_payer": "<facilitator-sponsor>",
+   "token_program": "spl-token"}`. The quote's Solana option then carries `extra.feePayer`, `extra.tokenProgram`
+   (program id), `extra.decimals` and `extra.memo` = the quote id, which the payer puts in the transaction's Memo
+   instruction (x402 `exact` SVM). These two keys are refused on other chains. Like the EIP-712 domain, they are not
+   in the signed quote string: a changed fee payer or program only makes the transaction fail; the signed `pay_to`,
+   `asset` and amount decide where money goes. Sui has no x402 `exact` scheme yet, so Sui options are quoted but
+   payers cannot settle them until one is published.
+
+   Assets that are not USD-pegged (NSR-37, 2026-12-21) set `"usd_pegged": false` and a `price_feed`:
+
+   ```json
+   {"chain": "solana", "asset": "So11111111111111111111111111111111111111112", "asset_symbol": "SOL",
+    "decimals": 9, "pay_to": "<your-solana-address>", "usd_pegged": false,
+    "fee_payer": "<facilitator-sponsor>", "token_program": "spl-token",
+    "price_feed": {"sources": [{"exchange": "coinbase", "base": "SOL", "quote": "USD"},
+                               {"exchange": "kraken", "base": "SOL", "quote": "USD"},
+                               {"exchange": "okx", "base": "SOL", "quote": "USDT"}],
+                   "min_sources": 2, "max_spread_bps": 100, "max_age_s": 90}}
+   ```
+
+   | Key | Type | Default | Allowed | Meaning |
+   |---|---|---|---|---|
+   | `price_feed.sources` | list | (required) | 1-6 entries, no duplicates | tickers to read |
+   | `sources[].exchange` | string | (required) | `coinbase`, `binance`, `kraken`, `okx`, `bybit`, `kucoin`, `gate_io`, `bitfinex`, `htx`, `bitget`, `mexc`, `crypto_com` | exchange (host fixed in code) |
+   | `sources[].base` | string | (required) | `^[A-Z0-9]{2,10}$` | the exchange's symbol for the token (e.g. `SOL`, `EURC`; Kraken uses `XBT` for BTC) |
+   | `sources[].quote` | string | (required) | `USD`, `USDT`, `USDC` | quote currency, counted as USD (see limitations) |
+   | `price_feed.min_sources` | int | min(2, sources) | 1..sources | fresh answers needed; **keep >= 2** |
+   | `price_feed.max_spread_bps` | int | 100 (1 %) | 1-2000 | widest allowed disagreement |
+   | `price_feed.max_age_s` | int | 90 | 10-600 | how old an answer may be |
+   | `price_refresh_s` (top level) | int | 30 | 10-300 | how often all tickers are read |
+
+   `usd_pegged: true` with a `price_feed`, or `false` without one, stops the start. On EVM chains the token must
+   support EIP-3009 (e.g. EURC); plain ERC-20 tokens such as WETH can't be paid with x402 `exact`.
 2. Set `GATEWAY_PAY_QUOTES=on`, `GATEWAY_PAY_QUOTE_KEY_FILE=/var/lib/gateway/quote.key` (created 0600) and
    `GATEWAY_PAY_QUOTES_FILE=/etc/gateway/prices.json`; optionally `GATEWAY_PAY_QUOTE_TTL` (30-600, default 120).
    See [gateway-compose.md](../configuration/gateway-compose.md).
@@ -108,6 +154,12 @@ so no new CVE surface; `govulncheck ./...` covers the standard library of the Go
 - Open quotes live in memory: a restart or another gateway replica forgets them, so `takeQuote` refuses them
   (fails closed: the client asks again).
 - Stablecoin peg is taken as 1 USD; a de-pegged token would be priced wrong. List only assets you accept at par.
+- Price feeds count USDT and USDC quotes as USD. Mix in USD-quoted sources (Coinbase, Kraken, Bitfinex,
+  Crypto.com) so the spread check catches a de-pegged quote coin.
+- Binance and Bybit refuse some locations (HTTP 451 / 403, their own terms); from such a host they never answer.
+  Check you may use an exchange's API where the gateway runs before listing it.
+- Prices are read from public APIs without keys and are subject to their rate limits; 30 s refresh with up to
+  6 sources per asset stays far below them.
 - One gateway-wide rate card until node rate cards are wired (NSR-33).
 
 ## 7. Troubleshooting
@@ -119,8 +171,12 @@ so no new CVE surface; `govulncheck ./...` covers the standard library of the Go
 | Start error "must hold its own key" | Quote key file shares a path or seed with the node/plan/federation key |
 | 400 on quote | Body must be exactly `{model, max_prompt_tokens, max_completion_tokens}`, tokens 1-2,000,000 |
 | 503 `pay_quotes_busy` | 10,000 quotes open; retry after the TTL |
+| 503 `pay_price_unavailable` | every option needs an exchange price and none is fresh or they disagree; log lines `pay price read failed exchange=... reason=...` and `pay quote option skipped` say which |
+| Start error "needs a price_feed" | asset has `usd_pegged: false` without `price_feed` |
+| Log `reason=http_451` / `http_403` | exchange refuses this host's location; remove it from `sources` |
 
 ## 8. Test evidence
 
 - `pay_quotes_test.go`: price list validation, sign/verify/tamper/expiry/one-time use, overflow and cap, 402
   header, key separation, route on/off, shared vector. Run: [HistoryTest/runs/2026-12-19_125018Z_gateway_9a26ced](../../HistoryTest/runs/2026-12-19_125018Z_gateway_9a26ced/RUN.md).
+- NSR-37 exchange price feeds (`pay_prices_test.go`, 9 tests + an opt-in live read): [HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23](../../HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23/RUN.md), live [HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23](../../HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23/RUN.md).

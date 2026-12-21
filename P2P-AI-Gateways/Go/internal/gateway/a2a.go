@@ -24,7 +24,8 @@
 //     key's task answers TaskNotFound like an unknown id (CWE-639, OWASP API1).
 //   - Strict allow-listed request fields, types and sizes; only text and data parts; url and raw parts are refused,
 //     so the gateway never fetches a client-supplied URL (CWE-20, CWE-918, OWASP API7, API8).
-//   - Push notifications are not offered (no outbound webhook, no SSRF surface; CWE-918).
+//   - Push notifications are off unless GATEWAY_A2A_PUSH is on; then only to operator-listed hosts at public
+//     addresses (a2a_push.go; CWE-918).
 //   - Every write still waits for the run owner's approval, bound to the SHA-256 of the arguments; A2A cannot skip
 //     or widen it (NIST AC-3, AC-6).
 //   - Protocol version pinned to 1.0 via A2A-Version; anything else is VersionNotSupported (CWE-1287 type confusion).
@@ -264,7 +265,7 @@ func (s *a2aServer) unsignedCard() Map {
 			Map{"url": s.base + a2aRESTPrefix, "protocolBinding": "HTTP+JSON", "protocolVersion": a2aVersion},
 		},
 		"version":              Version,
-		"capabilities":         Map{"streaming": true, "pushNotifications": false, "extendedAgentCard": false},
+		"capabilities":         Map{"streaming": true, "pushNotifications": s.cfg.A2APush, "extendedAgentCard": false},
 		"securitySchemes":      Map{"gatewayKey": Map{"httpAuthSecurityScheme": Map{"scheme": "Bearer", "description": "A gateway API key or a universal account token"}}},
 		"securityRequirements": []any{Map{"schemes": Map{"gatewayKey": Map{}}}},
 		"defaultInputModes":    []any{"text/plain", "application/json"},
@@ -541,6 +542,7 @@ type a2aSendParams struct {
 	tools           []any // tool names for the run; parseRunTools checks them like /v1/agents/runs does
 	returnImmediate bool
 	historyLength   int
+	push            *a2aPushConfig // configuration.taskPushNotificationConfig (push on only)
 }
 
 // parseSendParams validates a SendMessageRequest (proto lf.a2a.v1) against an allow-list.
@@ -573,9 +575,22 @@ func (g *Gateway) parseSendParams(p Map) (*a2aSendParams, *a2aErr) {
 					return nil, newA2AErr(a2aErrContentType, "this agent answers in text/plain and application/json only")
 				}
 			case "taskPushNotificationConfig":
-				if v != nil {
+				if v == nil {
+					break
+				}
+				if g.a2aPush == nil {
 					return nil, newA2AErr(a2aErrPushNotSupported, "push notifications are not supported")
 				}
+				pm, ok := v.(map[string]any)
+				if !ok {
+					return nil, bad("taskPushNotificationConfig must be an object")
+				}
+				// A config may only come with a new task; taskId is checked once the message is read.
+				pc, ae := g.a2aPush.parseA2APushConfig(pm, "")
+				if ae != nil {
+					return nil, ae
+				}
+				out.push = pc
 			case "historyLength":
 				n, ok := v.(float64)
 				if !ok || n < 0 || n > 1000 || n != float64(int(n)) {
@@ -720,6 +735,10 @@ func (g *Gateway) parseSendParams(p Map) (*a2aSendParams, *a2aErr) {
 		return nil, bad("the message text is too large")
 	}
 	out.text = text.String()
+	if out.push != nil && out.taskID != "" {
+		// An existing task takes CreateTaskPushNotificationConfig instead (one path, one set of checks).
+		return nil, bad("taskPushNotificationConfig comes with a new task only; use CreateTaskPushNotificationConfig")
+	}
 	if out.taskID == "" {
 		if out.decision != nil {
 			return nil, newA2AErr(a2aErrContentType, "a new task takes text parts only")
@@ -758,6 +777,12 @@ func (g *Gateway) a2aSend(r *http.Request, k *APIKey, sp *a2aSendParams) (*agent
 		return nil, &a2aErr{api: e} // answered by the binding as the gateway's own 429
 	}
 	if sp.taskID == "" {
+		if sp.push != nil {
+			// Checked before the run starts, so a full table does not leave a run the client did not expect.
+			if ae := g.a2aPush.room(""); ae != nil {
+				return nil, ae
+			}
+		}
 		body := Map{"project_id": sp.projectID, "model": sp.model, "messages": []any{Map{"role": "user", "content": sp.text}}}
 		if sp.bundle != "" {
 			body["bundle"] = sp.bundle
@@ -772,6 +797,12 @@ func (g *Gateway) a2aSend(r *http.Request, k *APIKey, sp *a2aSendParams) (*agent
 			return nil, fromAPIErr(e)
 		}
 		log.Printf("a2a: key %s started task %s", k.ID, run.ID)
+		if sp.push != nil {
+			if _, ae := g.a2aPushAdd(k, run, sp.push); ae != nil {
+				// Only a race with other clients filling the table gets here; the task runs, without a webhook.
+				log.Printf("a2a: key %s task %s push config not stored (table full)", k.ID, run.ID)
+			}
+		}
 		return run, nil
 	}
 	run, err := g.agents.get(k, sp.taskID)
@@ -1295,7 +1326,11 @@ func (g *Gateway) a2aJSONRPC(w http.ResponseWriter, r *http.Request, ip string) 
 	case "GetExtendedAgentCard":
 		return a2aRPCReply(w, id, nil, newA2AErr(a2aErrExtendedCard, "this agent has no extended card"))
 	case "CreateTaskPushNotificationConfig", "GetTaskPushNotificationConfig", "ListTaskPushNotificationConfigs", "DeleteTaskPushNotificationConfig":
-		return a2aRPCReply(w, id, nil, newA2AErr(a2aErrPushNotSupported, "push notifications are not supported"))
+		if g.a2aPush == nil {
+			return a2aRPCReply(w, id, nil, newA2AErr(a2aErrPushNotSupported, "push notifications are not supported"))
+		}
+		res, ae := g.a2aPushRPC(k, req.Method, params)
+		return a2aRPCReply(w, id, res, ae)
 	}
 	return a2aRPCReply(w, id, nil, newA2AErr(a2aErrMethodNotFound, "Method not found"))
 }

@@ -1,0 +1,998 @@
+package gateway
+
+// bench_queue.go — NBS-15 (nexus-engine docs/roadmap/NETWORK-BENCHMARK-SCORING-PLAN.md, this repo's
+// docs/roadmap/NETWORK-BENCHMARK-SCORING.md): the durable first-in-first-out queue of benchmark jobs that opt-in
+// providers run. Opt-in: GATEWAY_BENCH=on (default off; every route answers 404 when off).
+//
+// What it does (owner asks 2026-12-21: a queue that persists until each job finishes, in the order models were posted;
+// only peers with enough storage and memory may take a job):
+//
+//	submitter --POST /v1/bench/jobs {model_cid, suite, tier, shards, needs, request_id}--> job + signed receipt
+//	submitter --GET  /v1/bench/jobs[/{id}]--> state, position (shards ahead), ETA
+//	submitter --DELETE /v1/bench/jobs/{id}--> cancel
+//	provider  --POST /v1/bench/claim {caps}--> the OLDEST queued shard the provider fits (or 204)
+//	provider  --POST /v1/bench/leases/heartbeat|release|submit {job, shard, lease_token, ...}
+//	anyone with a key --GET /v1/bench/queue--> counts only (no key ids)
+//
+// Order: each job gets an order time (the gateway's receipt time; for automatic jobs from the catalog, NBS-16 passes
+// the model's catalog posting time to enqueueLocked) and a sequence number. Providers always get the first queued shard
+// in (order time, sequence, shard index) order that fits them. A lease that expires or is released puts the shard back
+// at its ORIGINAL position, because the position is the job's order key, not the time it was re-queued. Per-key caps
+// refuse new jobs; they never move earlier ones.
+//
+// Durability: with GATEWAY_BENCH_QUEUE_FILE every change is one JSON line appended and fsynced before the answer
+// (NIST AU-9). Each line names the SHA-256 of the line before it and is signed with the queue key
+// (GATEWAY_BENCH_KEY_FILE, Ed25519), so a reorder, edit or removal inside the file fails the load (NIST AU-10). On
+// start the file is replayed; a line that does not verify stops the queue with 503 on every route (fail closed,
+// CWE-636) instead of starting empty and losing jobs. Leases restored from the file get a fresh lease period, so a
+// gateway restart never costs a provider its shard. Without a file the queue lives in memory (tests, development).
+//
+// Trust boundaries and controls:
+//   - Every route needs a user or admin key (auth); jobs are visible and cancellable only by their submitter or a full
+//     admin (CWE-639). The public summary has counts only (CWE-200).
+//   - Strict field allow-lists and ranges on every body (CWE-20); CIDs, suite ids and request ids match patterns.
+//   - A key never gets a shard of its own job (a submitter cannot benchmark its own model, CWE-345).
+//   - Lease tokens are 32 random bytes from crypto/rand (CWE-330), compared in constant time; the file keeps only
+//     their SHA-256 (CWE-312).
+//   - Caps: live jobs per key, leases per provider key, total live jobs, file size (CWE-400, CWE-770). When the file
+//     is full new jobs are refused; queued jobs are never dropped.
+//   - Logs name only key ids, job ids and counts (CWE-117, CWE-532).
+//
+// Dependencies: Go standard library only (crypto/ed25519, crypto/sha256, encoding/json, bufio).
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+)
+
+const (
+	benchRoutePrefix   = "/v1/bench/"
+	benchReceiptDomain = "NEXUS-BENCH-RECEIPT-v1\x00"
+	benchLogDomain     = "NEXUS-BENCH-QUEUE-LOG-v1\x00"
+	benchLineLimit     = 8 << 10   // one log line is far below 8 KiB
+	benchMaxFileBytes  = 512 << 20 // refuse new jobs past 512 MiB of log (compaction is a later row)
+	benchMaxLiveJobs   = 100_000
+	benchMaxShards     = 256
+	benchMaxProvLeases = 4
+	benchDoneKept      = 10_000 // finished jobs kept in memory for views (all stay in the file)
+	benchETASamples    = 50
+	benchMaxMB         = 64 << 20 // 64 TiB in MiB: bound for disk/RAM/VRAM needs and caps
+	benchMaxResult     = 1 << 20  // a signed result record (or small bundle) kept by the gateway: at most 1 MiB
+)
+
+var (
+	// CIDv1 base32 (b...) or CIDv0 base58 (Qm...).
+	benchCIDRe     = regexp.MustCompile(`^(b[a-z2-7]{20,120}|Qm[1-9A-HJ-NP-Za-km-z]{44})$`)
+	benchSuiteRe   = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
+	benchReqIDRe   = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+	benchJobIDRe   = regexp.MustCompile(`^bj_[0-9a-f]{32}$`)
+	benchTokenRe   = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	benchTiers     = map[string]bool{"quick": true, "standard": true, "full": true}
+	benchModalites = map[string]bool{"text": true, "vision": true, "image": true, "video": true, "audio": true,
+		"retrieval": true, "omni": true}
+)
+
+// benchNeeds is what a shard needs from a provider (MiB). The submitter states it; NBS-16 derives it from the model
+// and pack sizes. A provider's claim states its free resources the same way.
+type benchNeeds struct {
+	DiskMB   int64  `json:"disk_mb"`
+	RAMMB    int64  `json:"ram_mb"`
+	VRAMMB   int64  `json:"vram_mb,omitempty"`
+	Modality string `json:"modality"`
+}
+
+// benchShard is one unit of work. State: queued | leased | running | submitted.
+type benchShard struct {
+	State     string
+	Provider  string // key id of the lease holder
+	TokenHash string // SHA-256 hex of the lease token
+	Expires   time.Time
+	Leased    time.Time
+	Attempts  int
+	Result    string // SHA-256 hex of the result bundle
+	Bytes     int64
+	Node      string // NBS-16: Ed25519 public key (hex) from the holder's signed advert, bound at lease time
+
+	// NBS-16 random assignment (memory only; a restart simply draws again).
+	offerTo    string          // key id the shard is offered to
+	offerUntil time.Time       // the offer ends here; then the shard is drawn again without that key
+	passed     map[string]bool // keys that let an offer for this shard lapse
+}
+
+// benchJob is one queued benchmark job. State: queued | running | submitted | cancelled.
+type benchJob struct {
+	ID, KeyID, ModelCID, Suite, Tier, RequestID string
+	Needs                                       benchNeeds
+	OrderAt                                     int64 // Unix milliseconds: receipt time or catalog posting time
+	Seq                                         int64
+	Receipt                                     string // hex Ed25519 signature over benchReceiptCanonical
+	Cancelled                                   bool
+	Shards                                      []*benchShard
+}
+
+// benchLogEntry is one line of the queue file. Sig covers benchLogDomain + the line marshalled with Sig empty.
+type benchLogEntry struct {
+	N       int64       `json:"n"`
+	Prev    string      `json:"prev"`
+	At      int64       `json:"at"`
+	Op      string      `json:"op"` // submit | lease | release | expire | result | cancel
+	Job     string      `json:"job"`
+	Shard   int         `json:"shard,omitempty"`
+	Key     string      `json:"key,omitempty"`
+	Model   string      `json:"model,omitempty"`
+	Suite   string      `json:"suite,omitempty"`
+	Tier    string      `json:"tier,omitempty"`
+	ReqID   string      `json:"request_id,omitempty"`
+	Count   int         `json:"shards,omitempty"`
+	Needs   *benchNeeds `json:"needs,omitempty"`
+	OrderAt int64       `json:"order_at,omitempty"`
+	Seq     int64       `json:"seq,omitempty"`
+	Receipt string      `json:"receipt,omitempty"`
+	Token   string      `json:"token_sha256,omitempty"`
+	Result  string      `json:"result_sha256,omitempty"`
+	Bytes   int64       `json:"result_bytes,omitempty"`
+	Node    string      `json:"node,omitempty"` // NBS-16: the lease holder's advertised node key (hex)
+	Sig     string      `json:"sig"`
+}
+
+// benchBook is this gateway's queue.
+type benchBook struct {
+	mu        sync.Mutex
+	priv      ed25519.PrivateKey
+	pub       ed25519.PublicKey
+	gatewayID string
+	jobs      map[string]*benchJob
+	order     []*benchJob // live and finished jobs in (OrderAt, Seq) order
+	seq       int64
+	leaseFor  time.Duration
+	perKey    int
+	durations []float64 // seconds of the last benchETASamples submitted shards
+	seen      map[string]time.Time
+
+	resultsDir string // GATEWAY_BENCH_RESULTS_DIR: content-addressed result records (<sha256>.json), or empty
+
+	// NBS-16 scheduler (bench_sched.go).
+	assign   string                // random (default) | fifo
+	adverts  string                // optional (default) | required
+	provs    map[string]*benchProv // provider key id -> last caps, last seen, signed advert
+	randIntn func(n int) int       // crypto/rand by default; tests may pin it
+
+	file     *os.File
+	fileSize int64
+	n        int64
+	prev     string
+	loadErr  error
+	now      func() time.Time
+}
+
+var benchBooks sync.Map // *Gateway -> *benchBook
+
+func (g *Gateway) benchOn() bool { return g.Cfg.Fabric.Bench == "on" }
+
+func isBenchRoute(p string) bool { return strings.HasPrefix(p, benchRoutePrefix) || p == "/v1/bench" }
+
+func (g *Gateway) benchBook() *benchBook {
+	if b, has := benchBooks.Load(g); has {
+		return b.(*benchBook)
+	}
+	b, _ := benchBooks.LoadOrStore(g, newBenchBook(g.Cfg))
+	return b.(*benchBook)
+}
+
+// newBenchBook loads the key and replays the queue file. Problems land in loadErr (routes answer 503).
+func newBenchBook(cfg Config) *benchBook {
+	f := cfg.Fabric
+	b := &benchBook{jobs: map[string]*benchJob{}, seen: map[string]time.Time{}, gatewayID: cfg.GatewayID,
+		leaseFor: time.Duration(f.BenchLeaseSec) * time.Second, perKey: f.BenchMaxJobsPerKey, now: time.Now,
+		prev: strings.Repeat("0", 64), resultsDir: f.BenchResultsDir, assign: f.BenchAssign, adverts: f.BenchAdverts,
+		provs: map[string]*benchProv{}, randIntn: benchCryptoIntn}
+	if b.assign == "" {
+		b.assign = "random"
+	}
+	if b.adverts == "" {
+		b.adverts = "optional"
+	}
+	if b.leaseFor <= 0 {
+		b.leaseFor = 10 * time.Minute
+	}
+	if b.perKey <= 0 {
+		b.perKey = 50
+	}
+	if f.BenchKeyFile != "" {
+		priv, err := loadOrCreateSeedKey(f.BenchKeyFile, "GATEWAY_BENCH_KEY_FILE")
+		if err != nil {
+			b.loadErr = err
+			log.Printf("bench: %v; benchmark queue routes answer 503", err)
+			return b
+		}
+		b.priv = priv
+	} else {
+		// Development only: receipts from an ephemeral key verify only while this process runs.
+		_, priv, err := ed25519.GenerateKey(nil)
+		if err != nil {
+			b.loadErr = errors.New("random source failed")
+			return b
+		}
+		b.priv = priv
+	}
+	b.pub = b.priv.Public().(ed25519.PublicKey)
+	if b.resultsDir != "" {
+		// SECURITY: owner-only folder for uploaded records (CWE-732); a link is refused (CWE-59).
+		if st, err := os.Lstat(b.resultsDir); err == nil && !st.IsDir() {
+			b.loadErr = errors.New("GATEWAY_BENCH_RESULTS_DIR is not a folder")
+			return b
+		}
+		if err := os.MkdirAll(b.resultsDir, 0o700); err != nil {
+			b.loadErr = errors.New("cannot create GATEWAY_BENCH_RESULTS_DIR")
+			return b
+		}
+	}
+	if f.BenchQueueFile != "" {
+		if err := b.openFile(f.BenchQueueFile); err != nil {
+			b.loadErr = err
+			log.Printf("bench: GATEWAY_BENCH_QUEUE_FILE not loaded (%v); benchmark queue routes answer 503", err)
+		}
+	}
+	return b
+}
+
+// benchReceiptCanonical is the exact byte string a submission receipt signs.
+func benchReceiptCanonical(gatewayID string, j *benchJob) []byte {
+	return []byte(fmt.Sprintf("%sgateway=%s\njob=%s\nkey=%s\nmodel=%s\nsuite=%s\ntier=%s\nshards=%d\norder_at=%d\nseq=%d\n",
+		benchReceiptDomain, gatewayID, j.ID, j.KeyID, j.ModelCID, j.Suite, j.Tier, len(j.Shards), j.OrderAt, j.Seq))
+}
+
+// VerifyBenchReceipt checks a submission receipt with the gateway's queue public key (exported for clients/tests).
+func VerifyBenchReceipt(pub ed25519.PublicKey, gatewayID, jobID, keyID, model, suite, tier string, shards int,
+	orderAt, seq int64, sigHex string) bool {
+	sig, err := hex.DecodeString(sigHex)
+	if err != nil || len(sig) != ed25519.SignatureSize || len(pub) != ed25519.PublicKeySize {
+		return false
+	}
+	j := &benchJob{ID: jobID, KeyID: keyID, ModelCID: model, Suite: suite, Tier: tier, OrderAt: orderAt, Seq: seq,
+		Shards: make([]*benchShard, shards)}
+	return ed25519.Verify(pub, benchReceiptCanonical(gatewayID, j), sig)
+}
+
+// benchJobID makes the idempotent job id: the same key asking for the same model, suite, tier and request id always
+// gets the same job (a retried POST never queues twice).
+func benchJobID(keyID, model, suite, tier, reqID string) string {
+	h := sha256.Sum256([]byte(strings.Join([]string{"nexus-bench-job-v1", keyID, model, suite, tier, reqID}, "\x00")))
+	return "bj_" + hex.EncodeToString(h[:16])
+}
+
+// ---- the log ----
+
+func (b *benchBook) signEntry(e *benchLogEntry) ([]byte, error) {
+	e.Sig = ""
+	raw, err := json.Marshal(e)
+	if err != nil {
+		return nil, err
+	}
+	e.Sig = hex.EncodeToString(ed25519.Sign(b.priv, append([]byte(benchLogDomain), raw...)))
+	return json.Marshal(e)
+}
+
+// openFile replays an existing file (verifying the chain and every signature) and keeps it open for appends.
+func (b *benchBook) openFile(path string) error {
+	if st, err := os.Lstat(path); err == nil && (st.Mode()&os.ModeSymlink != 0 || !st.Mode().IsRegular()) {
+		return errors.New("must be a regular file, not a link") // SECURITY: CWE-59
+	}
+	fh, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR|os.O_APPEND, 0o600) // SECURITY: owner-only (CWE-732)
+	if err != nil {
+		return errors.New("cannot open the file")
+	}
+	sc := bufio.NewScanner(fh)
+	sc.Buffer(make([]byte, 0, 4096), benchLineLimit)
+	var size int64
+	for sc.Scan() {
+		line := sc.Bytes()
+		size += int64(len(line)) + 1
+		if err := b.replay(line); err != nil {
+			fh.Close()
+			return fmt.Errorf("line %d: %v", b.n+1, err)
+		}
+	}
+	if sc.Err() != nil {
+		fh.Close()
+		return errors.New("unreadable (a line is too long or the file is damaged)")
+	}
+	b.file, b.fileSize = fh, size
+	// Restored leases get a fresh period: the gateway's downtime is not the provider's fault.
+	now := b.now()
+	for _, j := range b.jobs {
+		for _, s := range j.Shards {
+			if s.State == "leased" || s.State == "running" {
+				s.Expires = now.Add(b.leaseFor)
+			}
+		}
+	}
+	log.Printf("bench: replayed %d queue line(s), %d job(s)", b.n, len(b.jobs))
+	return nil
+}
+
+// replay applies one verified line. Every value is re-checked like request input (CWE-20, CWE-502).
+func (b *benchBook) replay(line []byte) error {
+	var e benchLogEntry
+	dec := json.NewDecoder(bytes.NewReader(line))
+	dec.DisallowUnknownFields()
+	if dec.Decode(&e) != nil {
+		return errors.New("not a queue line")
+	}
+	sig, err := hex.DecodeString(e.Sig)
+	if err != nil || len(sig) != ed25519.SignatureSize {
+		return errors.New("bad signature")
+	}
+	if e.N != b.n+1 || e.Prev != b.prev {
+		return errors.New("chain broken (a line was removed, moved or edited)") // SECURITY: NIST AU-10
+	}
+	body := e
+	body.Sig = ""
+	raw, _ := json.Marshal(&body)
+	if !ed25519.Verify(b.pub, append([]byte(benchLogDomain), raw...), sig) {
+		return errors.New("signature does not verify with this gateway's queue key")
+	}
+	if err := b.apply(&e); err != nil {
+		return err
+	}
+	h := sha256.Sum256(line)
+	b.n, b.prev = e.N, hex.EncodeToString(h[:])
+	return nil
+}
+
+// append signs, writes and fsyncs one entry, then applies it. Without a file it only applies.
+// Caller holds b.mu.
+func (b *benchBook) append(e *benchLogEntry) error {
+	e.At = b.now().UnixMilli()
+	if b.file == nil {
+		return b.apply(e)
+	}
+	e.N, e.Prev = b.n+1, b.prev
+	line, err := b.signEntry(e)
+	if err != nil {
+		return err
+	}
+	line = append(line, '\n')
+	if _, err := b.file.Write(line); err != nil {
+		return err
+	}
+	if err := b.file.Sync(); err != nil { // SECURITY: durable before the answer (NIST AU-9)
+		return err
+	}
+	if err := b.apply(e); err != nil {
+		return err
+	}
+	h := sha256.Sum256(line[:len(line)-1])
+	b.n, b.prev, b.fileSize = e.N, hex.EncodeToString(h[:]), b.fileSize+int64(len(line))
+	return nil
+}
+
+// apply changes memory for one entry (new or replayed). Caller holds b.mu (or is loading).
+func (b *benchBook) apply(e *benchLogEntry) error {
+	at := time.UnixMilli(e.At)
+	if e.Op == "submit" {
+		if !benchJobIDRe.MatchString(e.Job) || b.jobs[e.Job] != nil || !benchCIDRe.MatchString(e.Model) ||
+			!benchSuiteRe.MatchString(e.Suite) || !benchTiers[e.Tier] || e.Count < 1 || e.Count > benchMaxShards ||
+			e.Needs == nil || !benchNeedsOK(*e.Needs) || e.Key == "" || len(e.Key) > 128 ||
+			(e.ReqID != "" && !benchReqIDRe.MatchString(e.ReqID)) || e.Seq <= b.seq {
+			return errors.New("bad submit entry")
+		}
+		j := &benchJob{ID: e.Job, KeyID: e.Key, ModelCID: e.Model, Suite: e.Suite, Tier: e.Tier, RequestID: e.ReqID,
+			Needs: *e.Needs, OrderAt: e.OrderAt, Seq: e.Seq, Receipt: e.Receipt}
+		for i := 0; i < e.Count; i++ {
+			j.Shards = append(j.Shards, &benchShard{State: "queued"})
+		}
+		b.seq = e.Seq
+		b.jobs[j.ID] = j
+		// Insert keeping (OrderAt, Seq) order; a catalog posting time earlier than queued jobs goes before them.
+		i := sort.Search(len(b.order), func(i int) bool { return benchBefore(j, b.order[i]) })
+		b.order = append(b.order, nil)
+		copy(b.order[i+1:], b.order[i:])
+		b.order[i] = j
+		return nil
+	}
+	j := b.jobs[e.Job]
+	if j == nil {
+		return errors.New("entry for an unknown job")
+	}
+	if e.Op == "cancel" {
+		j.Cancelled = true
+		return nil
+	}
+	if e.Shard < 0 || e.Shard >= len(j.Shards) {
+		return errors.New("bad shard index")
+	}
+	s := j.Shards[e.Shard]
+	switch e.Op {
+	case "lease":
+		if s.State != "queued" || !benchTokenRe.MatchString(e.Token) || e.Key == "" ||
+			(e.Node != "" && !benchTokenRe.MatchString(e.Node)) {
+			return errors.New("bad lease entry")
+		}
+		s.State, s.Provider, s.TokenHash, s.Leased, s.Expires = "leased", e.Key, e.Token, at, at.Add(b.leaseFor)
+		s.Node, s.offerTo, s.passed = e.Node, "", nil
+		s.Attempts++
+	case "release", "expire":
+		if s.State != "leased" && s.State != "running" {
+			return errors.New("bad release entry")
+		}
+		// The shard keeps its place: position comes from the job's order key, not from this time.
+		s.State, s.Provider, s.TokenHash, s.Node = "queued", "", "", ""
+	case "result":
+		if (s.State != "leased" && s.State != "running") || !benchTokenRe.MatchString(e.Result) || e.Bytes < 1 {
+			return errors.New("bad result entry")
+		}
+		s.State, s.Result, s.Bytes, s.TokenHash = "submitted", e.Result, e.Bytes, ""
+		b.durations = append(b.durations, at.Sub(s.Leased).Seconds())
+		if len(b.durations) > benchETASamples {
+			b.durations = b.durations[len(b.durations)-benchETASamples:]
+		}
+	default:
+		return errors.New("unknown op")
+	}
+	return nil
+}
+
+func benchBefore(a, c *benchJob) bool {
+	return a.OrderAt < c.OrderAt || (a.OrderAt == c.OrderAt && a.Seq < c.Seq)
+}
+
+func benchNeedsOK(n benchNeeds) bool {
+	return n.DiskMB >= 0 && n.DiskMB <= benchMaxMB && n.RAMMB >= 0 && n.RAMMB <= benchMaxMB && n.VRAMMB >= 0 &&
+		n.VRAMMB <= benchMaxMB && benchModalites[n.Modality]
+}
+
+// ---- state helpers (caller holds b.mu) ----
+
+func (j *benchJob) state() string {
+	if j.Cancelled {
+		return "cancelled"
+	}
+	done, moving := 0, false
+	for _, s := range j.Shards {
+		switch s.State {
+		case "submitted":
+			done++
+		case "leased", "running":
+			moving = true
+		}
+	}
+	switch {
+	case done == len(j.Shards):
+		// Verification (NBS-18) moves submitted jobs on to verifying and done.
+		return "submitted"
+	case moving || done > 0:
+		return "running"
+	}
+	return "queued"
+}
+
+func (j *benchJob) live() bool { s := j.state(); return s == "queued" || s == "running" }
+
+// sweep returns expired leases to the queue at their original position.
+func (b *benchBook) sweep(now time.Time) {
+	for _, j := range b.order {
+		if j.Cancelled {
+			continue
+		}
+		for i, s := range j.Shards {
+			if (s.State == "leased" || s.State == "running") && now.After(s.Expires) {
+				if err := b.append(&benchLogEntry{Op: "expire", Job: j.ID, Shard: i}); err != nil {
+					log.Printf("bench: could not record an expired lease (%v); retried on the next request", err)
+					return
+				}
+			}
+		}
+	}
+}
+
+// position counts unfinished shards of jobs ahead of j that still need a provider or are running.
+func (b *benchBook) position(j *benchJob) int {
+	n := 0
+	for _, o := range b.order {
+		if o == j {
+			break
+		}
+		if o.Cancelled {
+			continue
+		}
+		for _, s := range o.Shards {
+			if s.State != "submitted" {
+				n++
+			}
+		}
+	}
+	return n
+}
+
+func (b *benchBook) view(j *benchJob, now time.Time) Map {
+	st := j.state()
+	counts := map[string]int{}
+	for _, s := range j.Shards {
+		counts[s.State]++
+	}
+	m := Map{"object": "bench.job", "id": j.ID, "state": st, "model_cid": j.ModelCID, "suite": j.Suite,
+		"tier": j.Tier, "shards": len(j.Shards), "shard_states": counts, "needs": j.Needs,
+		"order_at": j.OrderAt, "seq": j.Seq,
+		"receipt": Map{"gateway_id": b.gatewayID, "key_id": j.KeyID, "signature": j.Receipt,
+			"public_key": hex.EncodeToString(b.pub), "domain": strings.TrimSuffix(benchReceiptDomain, "\x00")}}
+	if j.RequestID != "" {
+		m["request_id"] = j.RequestID
+	}
+	if st == "queued" || st == "running" {
+		ahead := b.position(j)
+		m["position"] = ahead
+		if eta, okE := b.eta(ahead, now); okE {
+			m["eta_s"] = eta
+		}
+	}
+	return m
+}
+
+// eta estimates seconds until j's turn: shards ahead x mean shard time / providers seen in the last 10 minutes.
+// Only given after 3 measured shards (no made-up numbers).
+func (b *benchBook) eta(ahead int, now time.Time) (int64, bool) {
+	if len(b.durations) < 3 {
+		return 0, false
+	}
+	sum := 0.0
+	for _, d := range b.durations {
+		sum += d
+	}
+	prov := 0
+	for k, t := range b.seen {
+		if now.Sub(t) < 10*time.Minute {
+			prov++
+		} else {
+			delete(b.seen, k)
+		}
+	}
+	if prov < 1 {
+		prov = 1
+	}
+	return int64(float64(ahead)*sum/float64(len(b.durations))/float64(prov) + 0.5), true
+}
+
+// enqueueLocked queues a job (or returns the existing one with the same idempotent id). orderAt is the receipt time;
+// NBS-16 passes the catalog posting time for automatic jobs.
+func (b *benchBook) enqueueLocked(keyID, model, suite, tier, reqID string, shards int, needs benchNeeds,
+	orderAt time.Time) (*benchJob, bool, *apiErr) {
+	id := benchJobID(keyID, model, suite, tier, reqID)
+	if j := b.jobs[id]; j != nil {
+		return j, false, nil // SECURITY/idempotency: a retried POST never queues twice
+	}
+	live, mine := 0, 0
+	for _, j := range b.order {
+		if j.live() {
+			live++
+			if j.KeyID == keyID {
+				mine++
+			}
+		}
+	}
+	if mine >= b.perKey {
+		return nil, false, newErr(429, fmt.Sprintf("this key already has %d unfinished benchmark jobs", mine), "rate_limited")
+	}
+	if live >= benchMaxLiveJobs {
+		return nil, false, newErr(503, "the benchmark queue is full; try again later", "unavailable")
+	}
+	if b.file != nil && b.fileSize > benchMaxFileBytes {
+		// SECURITY: refuse new work rather than drop queued work (CWE-400).
+		return nil, false, newErr(503, "the benchmark queue file is full; the operator must compact it", "unavailable")
+	}
+	j := &benchJob{ID: id, KeyID: keyID, ModelCID: model, Suite: suite, Tier: tier, OrderAt: orderAt.UnixMilli(),
+		Seq: b.seq + 1, Shards: make([]*benchShard, shards)}
+	j.Receipt = hex.EncodeToString(ed25519.Sign(b.priv, benchReceiptCanonical(b.gatewayID, j)))
+	n := needs
+	if err := b.append(&benchLogEntry{Op: "submit", Job: id, Key: keyID, Model: model, Suite: suite, Tier: tier,
+		ReqID: reqID, Count: shards, Needs: &n, OrderAt: j.OrderAt, Seq: j.Seq, Receipt: j.Receipt}); err != nil {
+		log.Printf("bench: writing the queue file failed (%v)", err)
+		return nil, false, newErr(503, "the benchmark queue could not record the job; try again", "unavailable")
+	}
+	b.prune()
+	return b.jobs[id], true, nil
+}
+
+// prune keeps at most benchDoneKept finished jobs in memory (oldest first out). They stay in the file.
+func (b *benchBook) prune() {
+	finished := 0
+	for _, j := range b.order {
+		if !j.live() {
+			finished++
+		}
+	}
+	if finished <= benchDoneKept {
+		return
+	}
+	keep := b.order[:0]
+	for _, j := range b.order {
+		if finished > benchDoneKept && !j.live() {
+			delete(b.jobs, j.ID)
+			finished--
+			continue
+		}
+		keep = append(keep, j)
+	}
+	b.order = keep
+}
+
+// ---- HTTP ----
+
+func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string) *apiErr {
+	if !g.benchOn() {
+		return newErr(404, "benchmark queue is off on this gateway", "not_found")
+	}
+	k, e := g.auth(ip, r, false)
+	if e != nil {
+		return e
+	}
+	if k.Role != "user" && k.Role != "admin" {
+		return newErr(403, "a user key is required", "forbidden")
+	}
+	b := g.benchBook()
+	if b.loadErr != nil {
+		// SECURITY: fail closed; an empty queue would silently lose everyone's place (CWE-636).
+		return newErr(503, "benchmark queue file could not be read; fix GATEWAY_BENCH_QUEUE_FILE or GATEWAY_BENCH_KEY_FILE and restart", "unavailable")
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	now := b.now()
+	b.sweep(now)
+	p := strings.TrimSuffix(r.URL.Path, "/")
+	switch {
+	case p == "/v1/bench/jobs" && r.Method == http.MethodPost:
+		return g.benchSubmit(w, r, b, k, now)
+	case p == "/v1/bench/jobs" && r.Method == http.MethodGet:
+		out := []Map{}
+		for i := len(b.order) - 1; i >= 0 && len(out) < 100; i-- {
+			if j := b.order[i]; j.KeyID == k.ID {
+				out = append(out, b.view(j, now))
+			}
+		}
+		return ok(w, Map{"object": "list", "data": out})
+	case strings.HasPrefix(p, "/v1/bench/jobs/"):
+		id, rest, _ := strings.Cut(strings.TrimPrefix(p, "/v1/bench/jobs/"), "/")
+		j := b.jobs[id]
+		// SECURITY: someone else's job looks exactly like a missing one (CWE-639, CWE-204).
+		if !benchJobIDRe.MatchString(id) || j == nil || (j.KeyID != k.ID && k.Role != "admin") {
+			return newErr(404, "not found", "not_found")
+		}
+		if rest != "" {
+			return b.serveResult(w, r, j, rest)
+		}
+		switch r.Method {
+		case http.MethodGet:
+			return ok(w, b.view(j, now))
+		case http.MethodDelete:
+			if j.live() {
+				if err := b.append(&benchLogEntry{Op: "cancel", Job: j.ID}); err != nil {
+					return newErr(503, "the benchmark queue could not record the cancel; try again", "unavailable")
+				}
+				log.Printf("bench: job %s cancelled by key %s", j.ID, k.ID)
+			}
+			return ok(w, b.view(j, now))
+		}
+		return newErr(405, "method not allowed", "method_not_allowed")
+	case p == "/v1/bench/claim" && r.Method == http.MethodPost:
+		return g.benchClaim(w, r, b, k, now)
+	case p == "/v1/bench/adverts":
+		return g.benchAdvert(w, r, b, k, now)
+	case p == "/v1/bench/auto" && r.Method == http.MethodPost:
+		return g.benchAuto(w, r, b, k, now)
+	case strings.HasPrefix(p, "/v1/bench/leases/") && r.Method == http.MethodPost:
+		return g.benchLease(w, r, b, k, strings.TrimPrefix(p, "/v1/bench/leases/"), now)
+	case p == "/v1/bench/queue" && r.Method == http.MethodGet:
+		counts := map[string]int{}
+		queued := 0
+		for _, j := range b.order {
+			counts[j.state()]++
+			for _, s := range j.Shards {
+				if s.State == "queued" && !j.Cancelled {
+					queued++
+				}
+			}
+		}
+		m := Map{"object": "bench.queue", "jobs": counts, "queued_shards": queued, "durable": b.file != nil}
+		if len(b.durations) > 0 {
+			sum := 0.0
+			for _, d := range b.durations {
+				sum += d
+			}
+			m["mean_shard_s"] = int64(sum/float64(len(b.durations)) + 0.5)
+		}
+		return ok(w, m)
+	}
+	return newErr(404, "not found", "not_found")
+}
+
+func benchWhole(body Map, name string, lo, hi int64) (int64, bool) {
+	v, has := body[name]
+	if !has {
+		return 0, lo <= 0
+	}
+	f, isNum := v.(float64)
+	return int64(f), isNum && f == float64(int64(f)) && int64(f) >= lo && int64(f) <= hi
+}
+
+// benchReadNeeds reads {disk_mb, ram_mb, vram_mb, modality} (strict keys, CWE-20).
+func benchReadNeeds(v any) (benchNeeds, bool) {
+	m, isMap := v.(map[string]any)
+	if !isMap {
+		return benchNeeds{}, false
+	}
+	for key := range m {
+		switch key {
+		case "disk_mb", "ram_mb", "vram_mb", "modality":
+		default:
+			return benchNeeds{}, false
+		}
+	}
+	d, okD := benchWhole(m, "disk_mb", 0, benchMaxMB)
+	ram, okR := benchWhole(m, "ram_mb", 0, benchMaxMB)
+	vr, okV := benchWhole(m, "vram_mb", 0, benchMaxMB)
+	mod, _ := m["modality"].(string)
+	n := benchNeeds{DiskMB: d, RAMMB: ram, VRAMMB: vr, Modality: mod}
+	return n, okD && okR && okV && benchNeedsOK(n)
+}
+
+func (g *Gateway) benchSubmit(w http.ResponseWriter, r *http.Request, b *benchBook, k *APIKey, now time.Time) *apiErr {
+	body, e := g.readBody(w, r)
+	if e != nil {
+		return e
+	}
+	for key := range body {
+		switch key {
+		case "model_cid", "suite", "tier", "shards", "needs", "request_id":
+		default:
+			return newErr(400, "unknown field", "invalid_request") // SECURITY: strict allow-list (CWE-20)
+		}
+	}
+	model, _ := body["model_cid"].(string)
+	suite, _ := body["suite"].(string)
+	tier := "quick"
+	if t, has := body["tier"]; has {
+		tier, _ = t.(string)
+	}
+	reqID := ""
+	if v, has := body["request_id"]; has {
+		reqID, _ = v.(string)
+		if !benchReqIDRe.MatchString(reqID) {
+			return newErr(400, "request_id must be 1-64 of A-Z a-z 0-9 _ -", "invalid_request")
+		}
+	}
+	shards, okS := benchWhole(body, "shards", 1, benchMaxShards)
+	if _, has := body["shards"]; !has {
+		shards, okS = 1, true
+	}
+	needs, okN := benchReadNeeds(body["needs"])
+	if !benchCIDRe.MatchString(model) || !benchSuiteRe.MatchString(suite) || !benchTiers[tier] || !okS || !okN {
+		return newErr(400, "need model_cid (a CID), suite ([a-z0-9-]), tier quick|standard|full, shards 1-256 and "+
+			"needs {disk_mb, ram_mb, vram_mb, modality}", "invalid_request")
+	}
+	j, created, e := b.enqueueLocked(k.ID, model, suite, tier, reqID, int(shards), needs, now)
+	if e != nil {
+		return e
+	}
+	status := http.StatusOK
+	if created {
+		status = http.StatusCreated
+		log.Printf("bench: job %s queued by key %s (%d shard(s), seq %d)", j.ID, k.ID, len(j.Shards), j.Seq)
+	}
+	send(w, status, b.view(j, now), nil)
+	return nil
+}
+
+func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBook, k *APIKey, now time.Time) *apiErr {
+	body, e := g.readBody(w, r)
+	if e != nil {
+		return e
+	}
+	for key := range body {
+		if key != "caps" {
+			return newErr(400, "unknown field", "invalid_request")
+		}
+	}
+	caps, e := benchReadCaps(body["caps"])
+	if e != nil {
+		return e
+	}
+	// NBS-16: a signed capability advert bounds what a claim may say (the provider signed it can run this much).
+	p := b.provs[k.ID]
+	if p == nil {
+		p = &benchProv{}
+		b.provs[k.ID] = p
+	}
+	adv := p.liveAdvert(now)
+	if adv == nil && b.adverts == "required" {
+		return newErr(403, "this gateway needs a signed capability advert first (POST /v1/bench/adverts)", "advert_required")
+	}
+	if adv != nil {
+		caps = caps.within(adv.caps())
+	}
+	p.caps, p.seen = caps, now
+	b.seen[k.ID] = now
+	held := b.heldBy()
+	if held[k.ID] >= benchMaxProvLeases || held[k.ID] >= caps.Slots {
+		return newErr(429, "this key already holds the most leases it may hold", "rate_limited")
+	}
+	for _, j := range b.order {
+		// SECURITY: a key never benchmarks its own submission (CWE-345); a shard only goes to a provider whose free
+		// resources cover it (owner rule: only peers with enough storage and memory run a job).
+		if j.Cancelled || j.KeyID == k.ID || !caps.fits(j.Needs) {
+			continue
+		}
+		for i, s := range j.Shards {
+			if s.State != "queued" {
+				continue
+			}
+			// SECURITY: NBS-16 random assignment; the submitter cannot steer its job to a friendly provider by
+			// polling right after posting (plan 8.4). The queue order itself is unchanged: each shard is offered
+			// in (order time, sequence, shard) order; only WHO runs it is drawn.
+			if b.assign == "random" && !b.offeredTo(j, s, k.ID, held, now) {
+				continue
+			}
+			token := randHex(32) // SECURITY: CSPRNG lease token (CWE-330)
+			node := ""
+			if adv != nil {
+				node = adv.NodePub
+			}
+			if err := b.append(&benchLogEntry{Op: "lease", Job: j.ID, Shard: i, Key: k.ID,
+				Token: sha256Hex([]byte(token)), Node: node}); err != nil {
+				return newErr(503, "the benchmark queue could not record the lease; try again", "unavailable")
+			}
+			out := Map{"object": "bench.lease", "job": j.ID, "shard": i, "shards": len(j.Shards),
+				"model_cid": j.ModelCID, "suite": j.Suite, "tier": j.Tier, "needs": j.Needs,
+				"lease_token": token, "lease_s": int64(b.leaseFor / time.Second),
+				"expires_at": s.Expires.UTC().Format(time.RFC3339)}
+			if node != "" {
+				out["node_public_key"] = node
+			}
+			return ok(w, out)
+		}
+	}
+	w.WriteHeader(http.StatusNoContent)
+	return nil
+}
+
+func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBook, k *APIKey, op string, now time.Time) *apiErr {
+	if op != "heartbeat" && op != "release" && op != "submit" {
+		return newErr(404, "not found", "not_found")
+	}
+	// A submit may carry the result record itself (at most 1 MiB, base64): allow for the encoding overhead.
+	body, e := g.readBodyLimit(w, r, 2<<20)
+	if e != nil {
+		return e
+	}
+	for key := range body {
+		switch key {
+		case "job", "shard", "lease_token":
+		case "result_sha256", "result_bytes", "result_b64":
+			if op != "submit" {
+				return newErr(400, "unknown field", "invalid_request")
+			}
+		default:
+			return newErr(400, "unknown field", "invalid_request")
+		}
+	}
+	id, _ := body["job"].(string)
+	token, _ := body["lease_token"].(string)
+	idx, okI := benchWhole(body, "shard", 0, benchMaxShards-1)
+	if _, has := body["shard"]; !has {
+		okI = false
+	}
+	j := b.jobs[id]
+	if !benchJobIDRe.MatchString(id) || !benchTokenRe.MatchString(token) || !okI || j == nil || int(idx) >= len(j.Shards) {
+		return newErr(404, "no such lease", "not_found")
+	}
+	s := j.Shards[idx]
+	// SECURITY: holder key AND token must match (constant-time compare of the token hash, CWE-208); a lease that
+	// expired or was taken by someone else is simply gone.
+	if (s.State != "leased" && s.State != "running") || s.Provider != k.ID || !SafeEqual(s.TokenHash, sha256Hex([]byte(token))) {
+		return newErr(409, "this lease is no longer yours (expired, released or cancelled); claim again", "lease_lost")
+	}
+	b.seen[k.ID] = now
+	if j.Cancelled {
+		return newErr(409, "the job was cancelled by its submitter", "lease_lost")
+	}
+	switch op {
+	case "heartbeat":
+		// Not written to the file: a restart grants every restored lease a fresh period anyway.
+		s.State, s.Expires = "running", now.Add(b.leaseFor)
+		return ok(w, Map{"object": "bench.lease", "job": j.ID, "shard": idx, "expires_at": s.Expires.UTC().Format(time.RFC3339)})
+	case "release":
+		if err := b.append(&benchLogEntry{Op: "release", Job: j.ID, Shard: int(idx)}); err != nil {
+			return newErr(503, "the benchmark queue could not record the release; try again", "unavailable")
+		}
+		return ok(w, Map{"object": "bench.lease", "job": j.ID, "shard": idx, "released": true})
+	}
+	digest, _ := body["result_sha256"].(string)
+	size, okB := benchWhole(body, "result_bytes", 1, 1<<40)
+	if _, has := body["result_bytes"]; !has {
+		okB = false
+	}
+	if !benchTokenRe.MatchString(digest) || !okB {
+		return newErr(400, "result_sha256 (64 lowercase hex) and result_bytes (1..1 TiB) are required", "invalid_request")
+	}
+	if v, has := body["result_b64"]; has {
+		if e := b.storeResult(v, digest, size, j, s); e != nil {
+			return e
+		}
+	}
+	if err := b.append(&benchLogEntry{Op: "result", Job: j.ID, Shard: int(idx), Result: digest, Bytes: size}); err != nil {
+		return newErr(503, "the benchmark queue could not record the result; try again", "unavailable")
+	}
+	log.Printf("bench: job %s shard %d submitted by key %s", j.ID, idx, k.ID)
+	return ok(w, Map{"object": "bench.lease", "job": j.ID, "shard": idx, "submitted": true, "job_state": j.state()})
+}
+
+// storeResult keeps an uploaded result record under its SHA-256 (content-addressed, so a name can never be chosen by
+// the uploader: no path traversal, CWE-22). The bytes must match the stated digest and size (CWE-345) and stay under
+// benchMaxResult (CWE-400). The gateway never parses or trusts the content: scores are recomputed from signed records
+// by anyone (nexus-bench verify / score).
+//
+// NBS-16: when the lease is bound to a signed advert, the record must name the job's model and be signed with the
+// advertised node key (sig.public_key), so a provider cannot hand in a record made by someone else (CWE-345). The
+// signature itself is checked by nexus-bench verify (and by NBS-18 verification), not here.
+func (b *benchBook) storeResult(v any, digest string, size int64, j *benchJob, sh *benchShard) *apiErr {
+	if b.resultsDir == "" {
+		return newErr(400, "this gateway keeps no result records (GATEWAY_BENCH_RESULTS_DIR is not set); send the digest only", "invalid_request")
+	}
+	s, isStr := v.(string)
+	if !isStr || len(s) > base64.StdEncoding.EncodedLen(benchMaxResult) {
+		return newErr(413, "result_b64 is larger than 1 MiB", "too_large")
+	}
+	raw, err := base64.StdEncoding.DecodeString(s)
+	if err != nil || int64(len(raw)) != size || sha256Hex(raw) != digest {
+		return newErr(400, "result_b64 does not match result_sha256 and result_bytes", "invalid_request")
+	}
+	if sh.Node != "" && !benchRecordMatches(raw, j.ModelCID, sh.Node) {
+		return newErr(400, "the result record must name this job's model and be signed with the advertised node key", "invalid_request")
+	}
+	if err := writeFileAtomic(filepath.Join(b.resultsDir, digest+".json"), raw); err != nil {
+		log.Printf("bench: could not store a result record (%v)", err)
+		return newErr(503, "the result record could not be stored; try again", "unavailable")
+	}
+	return nil
+}
+
+// serveResult answers GET /v1/bench/jobs/{id}/shards/{n}/result for the job's owner or an admin (checked by the
+// caller): the stored bytes of that shard's result record.
+func (b *benchBook) serveResult(w http.ResponseWriter, r *http.Request, j *benchJob, rest string) *apiErr {
+	idx, tail, _ := strings.Cut(strings.TrimPrefix(rest, "shards/"), "/")
+	n := -1
+	if len(idx) >= 1 && len(idx) <= 3 && strings.HasPrefix(rest, "shards/") && tail == "result" {
+		if v, err := fmt.Sscanf(idx, "%d", &n); err != nil || v != 1 || fmt.Sprint(n) != idx {
+			n = -1
+		}
+	}
+	if r.Method != http.MethodGet || n < 0 || n >= len(j.Shards) {
+		return newErr(404, "not found", "not_found")
+	}
+	s := j.Shards[n]
+	if s.State != "submitted" || b.resultsDir == "" {
+		return newErr(404, "no result record for this shard", "not_found")
+	}
+	// SECURITY: the name is the digest from the signed log (64 hex), never request text (CWE-22).
+	raw, err := os.ReadFile(filepath.Join(b.resultsDir, s.Result+".json"))
+	if err != nil || sha256Hex(raw) != s.Result {
+		return newErr(404, "no result record for this shard", "not_found")
+	}
+	send(w, http.StatusOK, raw, map[string]string{"Content-Disposition": "attachment"})
+	return nil
+}

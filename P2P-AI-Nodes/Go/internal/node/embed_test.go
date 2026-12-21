@@ -41,7 +41,8 @@ func TestEmbedVectors(t *testing.T) {
 	ol.Loaded["llama3.2:1b"] = true
 	ol.mu.Unlock()
 	cycle(t, n)
-	if f, _ := gw.Caps["features"].([]any); len(f) != 2 || f[0] != "embed_v1" || f[1] != "model_info_v1" {
+	// NSR-33b: a node with an identity also lists job_attest_v1 (job_attest.go).
+	if f, _ := gw.Caps["features"].([]any); len(f) != 3 || f[0] != "embed_v1" || f[1] != "model_info_v1" || f[2] != jobAttestFeature {
 		t.Fatalf("features %v", gw.Caps["features"])
 	}
 	gw.Send(embedCmd("e1", map[string]any{"input": []any{"hello", "hi"}, "dimensions": 3, "truncate": true,

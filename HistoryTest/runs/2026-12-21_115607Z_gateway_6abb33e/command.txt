@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Gateways/Go && GOTOOLCHAIN=auto go test -race -count=1 ./... 2>&1 | grep -E "^(ok|FAIL|---|panic)" ; s1=${PIPESTATUS[0]}; cd ../../P2P-AI-Nodes/Go && GOTOOLCHAIN=auto go test -race -count=1 ./... 2>&1 | grep -E "^(ok|FAIL|---|panic)"; s2=${PIPESTATUS[0]}; echo "gateway=$s1 nodes=$s2"; [ $s1 -eq 0 ] && [ $s2 -eq 0 ]

@@ -28,7 +28,7 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import activity, crypto, embed, file_history, joblog, logjson, hardware, lifecycle, model_info, policy as pol, pull_quota, reach, sandbox, selftrain, selftrain_eval, toolhost, workspace
+from . import activity, crypto, embed, file_history, job_attest, joblog, logjson, hardware, lifecycle, model_info, policy as pol, pull_quota, reach, sandbox, selftrain, selftrain_eval, toolhost, workspace
 from .config import HARD_MAX_MODELS, VERSION, parse_dial, read_enroll_token, read_platform
 from .executor import Executor
 from .httpx import AbortableStream, Http, HttpError
@@ -97,7 +97,7 @@ class Node:
                                                          "max_entries": wm.max_files})
         self._sandbox_up = False
         self._sandbox_check = 0.0
-        self.executor = Executor(cfg, self.ollama, self.post_event)
+        self.executor = Executor(cfg, self.ollama, self.post_event, self.ident)
         # Activity list for the desktop app (activity.py, NODE-SPEC 9.1): metadata of the last commands, loopback only.
         self.act = activity.Activity()
         self.pool = ThreadPoolExecutor(max_workers=cfg["max_concurrent_jobs"])
@@ -242,8 +242,8 @@ class Node:
                 "limits": {"max_concurrent_jobs": int(self.cfg["max_concurrent_jobs"]),
                            "rate_limit_per_min": int(self.cfg["rate_limit_per_min"])},
                 # Node-level features outside the sandbox (NODE-SPEC 3.2): embed_v1 = this node answers "embed",
-                # model_info_v1 = it answers "model_info".
-                "features": [embed.FEATURE, model_info.FEATURE],
+                # model_info_v1 = it answers "model_info", job_attest_v1 = it co-signs paid jobs (job_attest.py).
+                "features": [embed.FEATURE, model_info.FEATURE, job_attest.FEATURE],
                 # SECURITY: engine lanes (NR-9, NODE-SPEC 3.2 `engines`): this node serves inference only through Ollama, so it
                 # advertises exactly that lane and never a NEXUS lane it cannot serve (honest adverts, CWE-345). The
                 # gateway uses the list only to order or narrow nodes that passed its own filters (NIST AC-6).

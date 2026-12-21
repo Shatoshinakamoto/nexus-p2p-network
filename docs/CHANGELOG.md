@@ -10,6 +10,132 @@
 ### Verified
 - `go test ./internal/gateway/` (incl. `TestResponsesCachedTokensEndToEnd`, `TestCachedPromptTokensClamp`) and the
   full `go test -race ./internal/gateway/` (228 s) pass under go1.27.5; 1.27.5 gofmt + `go vet` clean.
+## 2026-12-21 — Federation members co-sign paid jobs (NSR-33f)
+### Added
+- Gateway `pay_federation.go` and `GATEWAY_PAY_FEDERATION_PAYOUT` (`operator` default, `member`): in member mode a
+  hub announces `pay_attest_v1`, members that advertise `pay_attest` get the paid job's nonce in `fed_infer` and sign
+  their answer with their federation key; the hub verifies it and owes the price to `fed-<member id>` (fee stays with
+  the hub). Options and the choice are written down in the plan (NSR-33f).
+
+## 2026-12-21 — Client budget header for prepaid sessions (NSR-30)
+### Added
+- Gateway `pay_session.go`: session jobs honour `X-P2P-Budget: max=<micro_usd>[;day=..;chains=..]`, the client's
+  per-request cap (9Router sends it from its Network Wallet). A job priced above `max` answers 402
+  `budget_exceeded` before anything is drawn; a malformed header answers 400.
+
+## 2026-12-21 — Payouts marked paid, prepaid pay sessions, co-signing across replicas (NSR-33c/d/e)
+### Added
+- Gateway `pay_paid.go`: `POST /v1/p2p/pay/payouts/paid` (admin) records a payout made to a contributor as a signed
+  `payout_paid` ledger line (`"NEXUS-PAY-PAID-v1\0"`); `GET /v1/p2p/pay/payouts/paid` lists payment records (own key,
+  admins all). Payout totals gain `paid_micro_usd`, `outstanding_micro_usd` and `payments`.
+- Gateway `pay_session.go`: prepaid pay sessions. `POST /v1/p2p/pay/sessions` (402 quote for the deposit, one
+  settle), chat with `X-P2P-Pay: session` + `X-P2P-Pay-Session` drawn from the balance without a chain call
+  (`X-P2P-Pay-Session-Balance`), `GET /v1/p2p/pay/sessions`, `POST /v1/p2p/pay/sessions/{id}/close` and an expiry
+  sweep that write `session_close` plus a scaled `refund_due` receipt. Records signed under `"NEXUS-PAY-SESSION-v1\0"`.
+- Replica relay adverts carry `attest_key` for `job_attest_v1` nodes; failover node sessions ask relayed nodes for
+  their co-signature.
+### Changed
+- Paid jobs on nodes attached to another replica are now co-signed (relay and failover node sessions); before they
+  paid the operator. The replica writing the served record re-verifies the node signature and its peer binding.
+- `pay_settle.go` settlement step factored into `paySettle` (shared by paid jobs and session deposits);
+  `pay_quotes.go` quote pricing split into `priceOf` + `signQuote`. No behaviour change for paid jobs.
+
+## 2026-12-21 - Benchmark scheduler: random assignment, signed adverts, automatic Quick jobs (NBS-16)
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_sched.go`: `GATEWAY_BENCH_ASSIGN=random` (default) offers each queued
+  shard, in queue order, to one capable active provider drawn with crypto/rand (90 s offers, lapsed offers redrawn
+  without that provider, the submitter never drawn); `fifo` keeps first-come. `POST/GET /v1/bench/adverts`: signed
+  capability adverts (Ed25519, `NEXUS-BENCH-ADVERT-v1`, at most 24 h) that bound claims, bind the lease to the node
+  key (logged as `node`) and make an uploaded record acceptable only if signed with that key for the job's model;
+  `GATEWAY_BENCH_ADVERTS=required`. `POST /v1/bench/auto` (full admin): automatic Quick jobs for a catalog item,
+  ordered by `posted_at`, owned by the publisher's key, needs derived from the model size. Claims take `caps.slots`.
+- `p2pbench --advert-key` (nexus-bench `bench-ed25519.pk8`): signs and posts adverts before claiming, claims with one
+  slot, gives back leases bound to another key. Shared vector `testdata/bench-advert-vector.json` in both modules.
+- `scripts/real/nbs_provider_e2e.sh` now runs with adverts required and random assignment, and checks automatic Quick
+  jobs and the lease-to-record key binding. Evidence:
+  [`HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e`](../HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e/RUN.md),
+  race tests [`HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e`](../HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e/RUN.md).
+## 2026-12-21 — Node co-signed paid jobs and contributor payout split (NSR-33b)
+### Added
+- Node (`P2P-AI-Nodes/Go/internal/node/job_attest.go`): lists `job_attest_v1`; when a signed `run_inference` carries
+  `attest_nonce` it signs the `completed` event (`node_attest`) with its identity key. NODE-SPEC 3.3 "Job attestation".
+- Gateway (`internal/gateway/pay_served.go`): per paid job nonce sent only to attached `job_attest_v1` nodes on this
+  replica; node signature verified with the session key; co-signed `"kind":"served"` ledger records signed under
+  `NEXUS-PAY-SERVED-v1`; payout split (price to the node's contributor, fee to the operator; not co-signed -> operator);
+  `GET /v1/p2p/pay/payouts`. Docs: [paid-jobs.md](features/paid-jobs.md), [api/gateway.md](api/gateway.md).
+- Test evidence: gateway [HistoryTest/runs/2026-12-21_115120Z_gateway_7197867](../HistoryTest/runs/2026-12-21_115120Z_gateway_7197867/RUN.md), node [HistoryTest/runs/2026-12-21_114758Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114758Z_node-go_7197867/RUN.md) + [HistoryTest/runs/2026-12-21_114943Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114943Z_node-go_7197867/RUN.md).
+
+## 2026-12-21 - Benchmark provider client p2pbench (NBS-17)
+### Added
+- `P2P-AI-Nodes/Go/cmd/p2pbench` + `internal/benchprov`: opt-in provider that measures free disk (above a floor) and
+  available RAM, claims the oldest fitting shard, re-checks its needs locally, runs the operator's runner in a
+  workspace deleted after every job (and swept at start after a crash), keeps the lease alive (a lost lease stops the
+  runner), and submits the result digest; `--upload` sends the result record, `--keep-dir` is the only way to keep
+  anything. Command page [commands/p2pbench.md](commands/p2pbench.md).
+- Gateway: `GATEWAY_BENCH_RESULTS_DIR` keeps uploaded result records (≤ 1 MiB, content-addressed) and
+  `GET /v1/bench/jobs/{id}/shards/{n}/result` serves them to the job's owner.
+- `internal/node.AvailableRAM`.
+## 2026-12-21 — Exchange prices for paid quotes in non-pegged tokens (NSR-37)
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/pay_prices.go`: price list entries with `"usd_pegged": false` take a
+  `price_feed` (1-6 tickers from the 12 PAY-registry exchanges, `min_sources`, `max_spread_bps`, `max_age_s`;
+  top-level `price_refresh_s`). A background refresher reads the public tickers; quotes use the median of fresh
+  answers, round the amount up and show the rate in `extra.usdPrice` / `extra.priceSources`. Stale or split feeds
+  drop the option; with no option left the quote routes answer 503 `pay_price_unavailable`.
+- Exchange host allow-list documented in [files/pay-price-exchanges.md](files/pay-price-exchanges.md); recorded
+  ticker answers in `internal/gateway/testdata/pay-prices/`.
+### Changed
+- Price lists no longer refuse every non-pegged asset: they refuse one only when it has no `price_feed`.
+  Docs: [pay-quotes.md](features/pay-quotes.md), [gateway-compose.md](configuration/gateway-compose.md).
+- Test evidence: [HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23/RUN.md) (22 packages pass, `-race`), live read [HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23/RUN.md)
+  (10 of 12 exchanges answer; Binance 451 / Bybit 403 refuse the cloud host's location).
+
+## 2026-12-21 - Durable first-in-first-out benchmark queue (NBS-15)
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_queue.go`: with `GATEWAY_BENCH=on` (off by default) the gateway keeps a
+  benchmark job queue (`/v1/bench/jobs`, `/v1/bench/claim`, `/v1/bench/leases/{heartbeat,release,submit}`,
+  `/v1/bench/queue`). Strict order by receipt time (or the model's catalog posting time for automatic jobs), signed
+  submission receipts, idempotent job ids, resource-fit claims (disk, RAM, VRAM, modality), a submitter never gets its
+  own job, released or expired shards keep their original place, per-key caps that never reorder, position and ETA.
+- `GATEWAY_BENCH_QUEUE_FILE` / `GATEWAY_BENCH_KEY_FILE`: append-only log, fsynced per change, hash-chained and signed
+  per line, replayed at start; a damaged file fails closed (503). Also `GATEWAY_BENCH_MAX_JOBS_PER_KEY`,
+  `GATEWAY_BENCH_LEASE_SEC`.
+- Docs: [features/benchmark-queue.md](features/benchmark-queue.md), configuration rows in
+  [configuration/nexus-fabric.md](configuration/nexus-fabric.md); tests `bench_queue_test.go`.
+## 2026-12-21 — Solana pay quotes carry what an x402 SVM payment needs (NSR-36)
+### Added
+- Price list Solana entries need `fee_payer` (facilitator sponsor) and `token_program` (`spl-token` | `token-2022`);
+  the quote's Solana option carries `extra.feePayer`, `extra.tokenProgram`, `extra.decimals` and `extra.memo`
+  (= quote id). Both keys are refused on non-Solana entries. Docs: [pay-quotes.md](features/pay-quotes.md).
+
+## 2026-12-21 - A2A push notifications behind an SSRF guard (A2A-4b)
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/a2a_push.go`: with `GATEWAY_A2A_PUSH=true` (off by default, needs
+  `GATEWAY_A2A` and `GATEWAY_A2A_PUSH_HOSTS`) A2A clients can register webhooks for their own tasks
+  (`Create/Get/List/DeleteTaskPushNotificationConfig`, `POST|GET /a2a/rest/tasks/{id}/pushNotificationConfigs[/{configId}]`,
+  or `configuration.taskPushNotificationConfig` on a new `SendMessage`). Every state change is POSTed as the same
+  `StreamResponse` objects `SubscribeToTask` streams, with `X-A2A-Notification-Token` and an optional Bearer credential.
+  The Agent Card reports `pushNotifications: true` only when on.
+- Guard: listed hosts only, https on port 443, connect-time check of the resolved address (no private, loopback,
+  link-local, CGNAT, documentation, NAT64 or 6to4/Teredo addresses), no environment proxy, no redirects; at most
+  4 configs per task, 256 in all, 8 deliveries at a time; secrets never returned or logged.
+- Tests: `a2a_push_test.go` (config checks, address guard incl. the real dialer refusing loopback, hostile URLs and
+  headers, owner-only access, both bindings, end-to-end delivery to a local TLS webhook).
+- Docs: [features/a2a-server.md](features/a2a-server.md#push-notifications-a2a-4b), API and configuration rows.
+  Evidence: [Go job replay](../HistoryTest/runs/2026-12-21_100905Z_gateway_af028fa/RUN.md) (gofmt, vet, `go test -race ./...`, govulncheck: pass),
+  [docs job replay](../HistoryTest/runs/2026-12-21_101351Z_docs_4486acd/RUN.md) (pass).
+
+## 2026-12-21 - Plan: omasheet concepts (OMS)
+### Added
+- [roadmap/OMASHEET-CONCEPTS.md](roadmap/OMASHEET-CONCEPTS.md): this repo's rows of the omasheet concepts plan (ideas from omasheet, MIT, no code copied); full
+  plan in nexus-engine `docs/roadmap/OMASHEET-CONCEPTS-PLAN.md`, shared `.nxs` format OMS-X1.
+
+## 2026-12-21 - Plan: Sheprd concepts, personal fleet rows (SHP-N)
+### Added
+- [roadmap/SHEPRD-CONCEPTS-PLAN.md](roadmap/SHEPRD-CONCEPTS-PLAN.md): brainstorm of the Sheprd agent workspace
+  (Apache-2.0; concepts only, no code copied). Section 4.7 lists this repository's rows SHP-N1..N15 ("one workspace,
+  every machine"), each mapped to what the gateway already has (NAT traversal, reach rendezvous, turn relay, shared
+  leases, coordinator queues, node workspace sync, sandbox sessions, remote hands). Docs only.
 
 ## 2026-12-21 - Mainline DHT (BEP-5) codec and routing table (P01/P06 tier-1 foundation)
 ### Added

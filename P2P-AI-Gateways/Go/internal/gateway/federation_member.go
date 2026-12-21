@@ -468,6 +468,7 @@ type fedMember struct {
 	lastCapacity  Map
 	hubNested     bool // the hub said it takes gateways, depth and kind in the record (slice 7g)
 	hubTrace      bool // the hub sends its trace context with fed_infer (fedTraceFeature, tracing.go)
+	hubPayAttest  bool // the hub co-signs paid jobs with members (payFedAttestFeature, pay_federation.go, NSR-33f)
 	hubShards     bool // the hub takes shard adverts (fedShardsFeature, federation_shards.go, NR-6)
 	hubAccounts   bool // the hub announces an account service (phase A2b, federation_hub_accounts.go)
 	leftAt        time.Time
@@ -752,6 +753,7 @@ func (m *fedMember) connect(ctx context.Context) error {
 	m.hubID, m.session, m.state, m.lastErr = hello.HubID, auth.Token, "connected", ""
 	m.hubNested = slices.Contains(hello.Features, fedNestedFeature)
 	m.hubTrace = slices.Contains(hello.Features, fedTraceFeature)
+	m.hubPayAttest = slices.Contains(hello.Features, payFedAttestFeature)
 	m.hubShards = slices.Contains(hello.Features, fedShardsFeature)
 	m.noteInventoryHello(hello.Features) // NR-11 (federation_inventory.go)
 	// NR-11 shared boards (federation_boards.go)
@@ -897,11 +899,13 @@ type fedInferReq struct {
 	// hubSpan is the hub's node.attempt span context ("traceparent"), recorded only as a span
 	// link on this member's own trace (tracer.startLinked); zero when the hub sent none.
 	hubSpan spanContext
+	// attestNonce is the hub's paid-job nonce (NSR-33f); the member signs its answer when it is set.
+	attestNonce string
 }
 
 // fedInferFields are the only fields a fed_infer body may carry.
 var fedInferFields = []string{"request_id", "model", "messages", "options", "stream", "min_trust", "user", "hub_path",
-	"traceparent"}
+	"traceparent", payFedNonceField}
 
 // parseFedInfer validates a fed_infer body. It returns the request or an error code and message
 // for the hub.
@@ -944,6 +948,13 @@ func parseFedInfer(v any, maxBytes int64) (*fedInferReq, string, string) {
 		ts, _ := tp.(string)
 		if r.hubSpan, ok = parseTraceparent(ts); !ok {
 			return nil, "invalid_request", "traceparent must be a W3C trace context (version 00)"
+		}
+	}
+	if an, has := b[payFedNonceField]; has {
+		// SECURITY: 32 lower-case hex only (CWE-20); it only becomes part of the string this member signs.
+		r.attestNonce, _ = an.(string)
+		if !payAttestNonceRe.MatchString(r.attestNonce) {
+			return nil, "invalid_request", "attest_nonce must be 32 lower-case hex characters"
 		}
 	}
 	hp, hasPath := b["hub_path"]
@@ -1115,8 +1126,19 @@ func (m *fedMember) runInfer(ctx context.Context, cid string, req *fedInferReq, 
 	case e != nil:
 		finish(&m.counts.Failed, e.code, Map{"status": "error", "error": Map{"code": e.code, "message": e.msg}}, Map{"job_id": jobID})
 	default:
-		finish(&m.counts.Completed, "ok", Map{"status": "ok", "result": fedAnswer(res, req.model, p, k)},
-			Map{"job_id": jobID, "prompt_tokens": p, "completion_tokens": k})
+		ans := fedAnswer(res, req.model, p, k)
+		extra := Map{"job_id": jobID, "prompt_tokens": p, "completion_tokens": k}
+		m.mu.Lock()
+		payAttest := m.hubPayAttest
+		m.mu.Unlock()
+		if req.attestNonce != "" && payAttest {
+			// NSR-33f: sign the exact text and token count sent back, so the hub can owe this operator the price.
+			// The audit line is this member's own record of what it signed.
+			content, _ := ans["message"].(Map)["content"].(string)
+			ans[payFedResultField] = payFedSign(m.priv, req.id, req.attestNonce, req.model, k, content)
+			extra["pay_attested"] = true
+		}
+		finish(&m.counts.Completed, "ok", Map{"status": "ok", "result": ans}, extra)
 	}
 }
 
@@ -1270,8 +1292,13 @@ func (m *fedMember) capacity() Map {
 		rec["accounts_audience"] = m.g.Cfg.GatewayID
 	}
 	m.mu.Lock()
-	trace := m.hubTrace
+	trace, payAttest := m.hubTrace, m.hubPayAttest
 	m.mu.Unlock()
+	if payAttest {
+		// NSR-33f: only to a hub that announced the feature (an older hub refuses unknown fields): this member
+		// signs the answer of a paid job with its federation key, so the hub can owe it the price.
+		rec[payFedCapacityField] = true
+	}
 	if trace {
 		// Only to a hub that announced the feature (an older hub refuses unknown fields): this
 		// member takes a traceparent in fed_infer.

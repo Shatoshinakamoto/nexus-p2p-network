@@ -252,7 +252,9 @@ type attachJob struct {
 	events chan Map
 	// injectSID is the ADR-039 M9 relay session of this job (routing_inject.go), "" for most jobs.
 	injectSID string
-	overflow  atomic.Bool
+	// attest is what the node must sign for a paid job (NSR-33b, pay_served.go); nil for free jobs.
+	attest   *jobAttest
+	overflow atomic.Bool
 	// acked is set once the node acknowledged the run_inference command (its command_result said ok): from then the
 	// node is busy with it, and silentAfterAnswer allows it the longer busy grace. Guarded by nodeAttach.mu.
 	acked bool
@@ -1583,6 +1585,11 @@ func (a *nodeAttach) dispatchOrigin(ctx context.Context, n *Node, body Map, orig
 		run["nexus_inject"] = true
 		job.injectSID = sid
 	}
+	// NSR-33b: a paid job asks a job_attest_v1 node to co-sign its answer; the nonce is inside the signed command.
+	if nonce, _ := body[payAttestBodyKey].(string); payAttestNonceRe.MatchString(nonce) && nodeFeature(p.caps["features"], jobAttestFeature) {
+		run["attest_nonce"] = nonce
+		job.attest = &jobAttest{nonce: nonce, jobID: jobID, digest: digest, peerID: p.peerID, pub: ed25519.PublicKey(p.pub)}
+	}
 	sent := time.Now() // trace: the signed command is queued for the node (tracing.go)
 	cid, resCh, ok := a.enqueueLocked(p, "run_inference", run, true)
 	if !ok {
@@ -1895,6 +1902,9 @@ func chatChunk(model, text string, calls []any, thinking string, done bool, fina
 			if rec := nexusReceiptOf(final[nexusReceiptField]); rec != nil {
 				o[nexusReceiptField] = rec // ADR-061 NI1, for the job record (noteNexus); never sent in the answer body
 			}
+			if att, ok := final[nodeAttestOKField].(Map); ok {
+				o[nodeAttestOKField] = att // NSR-33b, for payServed only (set by checkNodeAttest after verifying)
+			}
 		}
 	}
 	return o
@@ -1985,6 +1995,7 @@ func (a *nodeAttach) collect(ctx context.Context, job *attachJob, deadline time.
 				calls = append(calls, tc...)
 			}
 		case "completed":
+			checkNodeAttest(job.attest, ev) // NSR-33b: verified co-signature or nothing (pay_served.go)
 			if onToken == nil && text.Len() == 0 {
 				if s, ok := decodeResult(ev); ok {
 					text.WriteString(s)

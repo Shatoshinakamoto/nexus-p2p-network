@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f8a4e53236ede8f7c7d5c1e291d685aa18948057a91275b248d0eade685f1497",
+   "size": 1478
+  },
+  "command.txt": {
+   "sha256": "72dee30b901ee107da33686b82c0b0db0d5f0cb737e2d246406e271147ca2f5c",
+   "size": 99
+  },
+  "environment.md": {
+   "sha256": "ce629a48648ba4085d94edbcd41315f4298bb202013e1e0c96956bb13ff3b83a",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "00722ed853acd1a002f536946339fb928da58f842576b5fcb7599b68c9254721",
+   "size": 2148
+  },
+  "results/summary.txt": {
+   "sha256": "7f7eeb3423033818e3172e61c8c9cc889dffb0e77d01dfe83331d9cbcccbba6f",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "eebdee6e88e74679df99259f2aa72b1e3c63b9b933c2cd858ad7f9c1b0c819ed",
+  "run_id": "2026-12-21_084608Z_gateway_f1ccb8e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "af028faedbbe0539a8934a92d5ef9adf8e0857d0",
+  "count_unit": "packages",
+  "date_utc": "2026-12-21T10:09:05Z",
+  "dirty": false,
+  "duration_s": 259.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_100905Z_gateway_af028fa",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 22,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway Go job replay for A2A-4b push notifications",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

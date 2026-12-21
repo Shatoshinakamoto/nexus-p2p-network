@@ -43,7 +43,7 @@ def ready(env):
 
 def test_vectors(ready):
     gw, ol, n = ready
-    assert gw.capabilities["features"] == ["embed_v1", "model_info_v1"]
+    assert gw.capabilities["features"] == ["embed_v1", "model_info_v1", "job_attest_v1"]
     gw.send(embed_cmd("e1", input=["hello", "hi"], dimensions=3, truncate=True, options={"context_tokens": 2048}))
     n.cycle()
     assert wait_for(lambda: "e1" in gw.results)

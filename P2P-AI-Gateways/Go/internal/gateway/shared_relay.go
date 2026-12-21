@@ -49,6 +49,7 @@ package gateway
 
 import (
 	"context"
+	"crypto/ed25519"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
@@ -190,6 +191,10 @@ type relayAdvert struct {
 	Master     bool          `json:"serves_master"`
 	JobLimit   int           `json:"job_limit"`
 	RatePerMin float64       `json:"rate_per_min"`
+	// NSR-33e: the node's Ed25519 identity key (hex) when it co-signs paid jobs (job_attest_v1), so a replica that
+	// sends the job itself (shared_node_failover.go) can ask for and check the co-signature. Bound to Peer: the peer
+	// id is the first 40 hex of sha256(key), checked in validAdvert (CWE-345).
+	AttestKey string `json:"attest_key,omitempty"`
 }
 
 // relayLoaded is one loaded model of an advert (scheduler.go LoadedModel).
@@ -261,14 +266,16 @@ type replicaRelay struct {
 	remote map[string]*remoteNode
 	// digests is each relayed peer's advertised loaded models (name -> digest), for the home-less dispatch
 	// (shared_node_failover.go, PRC-B-01a), which pins the digest itself. Replaced whole on each apply.
-	digests   map[string]map[string]string
-	published map[string]bool   // peers this replica advertised on the last tick
-	serving   map[string]func() // job -> cancel (home side)
-	lastRead  time.Time         // last successful advert read
-	callSlots chan struct{}
-	serveSlot chan struct{}
-	started   bool
-	logAt     map[string]time.Time // rate limit of repeated log lines (CWE-779)
+	digests map[string]map[string]string
+	// attestKeys is each relayed peer's advertised co-signing key (NSR-33e), replaced whole on each apply.
+	attestKeys map[string]ed25519.PublicKey
+	published  map[string]bool   // peers this replica advertised on the last tick
+	serving    map[string]func() // job -> cancel (home side)
+	lastRead   time.Time         // last successful advert read
+	callSlots  chan struct{}
+	serveSlot  chan struct{}
+	started    bool
+	logAt      map[string]time.Time // rate limit of repeated log lines (CWE-779)
 }
 
 // relayKey derives the relay's HMAC key from the node signing seed.
@@ -402,13 +409,14 @@ func (rl *replicaRelay) localAdverts() map[string]*relayAdvert {
 		peer   string
 		n      *Node
 		loaded []LoadedModel
+		attest string
 	}
 	var items []item
 	now := a.now()
 	a.mu.Lock()
 	for id, p := range a.peers {
 		if p.node != nil && !p.departed && now.Sub(p.lastSeen) <= offline {
-			items = append(items, item{id, p.node, loadedList(p)})
+			items = append(items, item{id, p.node, loadedList(p), attestKeyOf(p)})
 		}
 	}
 	a.mu.Unlock()
@@ -426,7 +434,7 @@ func (rl *replicaRelay) localAdverts() map[string]*relayAdvert {
 			ad = &relayAdvert{V: 1, Replica: rl.id, Peer: it.peer, ID: n.ID, Name: n.Name, Kind: n.Kind, VRAMGB: n.VRAMGB,
 				RAMGB: n.RAMGB, CPUCores: n.CPUCores, Devices: append([]float64{}, n.Devices...), MaxLoaded: n.MaxLoaded,
 				Trust: n.Trust().String(), Public: n.ServesPublic, Master: n.ServesMaster, JobLimit: n.JobLimit,
-				RatePerMin: n.RatePerMin}
+				RatePerMin: n.RatePerMin, AttestKey: it.attest}
 			for _, m := range n.Models {
 				if relayModelOK(m) && len(ad.Models) < maxResidents {
 					ad.Models = append(ad.Models, m)
@@ -594,7 +602,28 @@ func (rl *replicaRelay) validAdvert(peer, v string) (*relayAdvert, error) {
 			return nil, bad
 		}
 	}
+	// NSR-33e: a co-signing key must be 32 bytes and hash to the advertised peer id (CWE-345).
+	if ad.AttestKey != "" {
+		if k, err := hex.DecodeString(ad.AttestKey); err != nil || len(k) != ed25519.PublicKeySize || sha256Hex(k)[:40] != peer {
+			return nil, bad
+		}
+	}
 	return &ad, nil
+}
+
+// attestKeyOf is the hex identity key of an attached peer that co-signs paid jobs ("" otherwise). Caller holds a.mu.
+func attestKeyOf(p *attachedPeer) string {
+	if len(p.pub) != ed25519.PublicKeySize || !nodeFeature(p.caps["features"], jobAttestFeature) {
+		return ""
+	}
+	return hex.EncodeToString(p.pub)
+}
+
+// remoteAttestKey returns a relayed peer's advertised co-signing key (nil when it has none).
+func (rl *replicaRelay) remoteAttestKey(peer string) ed25519.PublicKey {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+	return rl.attestKeys[peer]
 }
 
 // relayModelOK accepts a model name of tag characters only (safeModelName), 1..100 bytes.
@@ -659,7 +688,11 @@ func (rl *replicaRelay) apply(ads map[string]*relayAdvert) {
 	rl.mu.Unlock()
 	next := map[string]*remoteNode{}
 	digests := map[string]map[string]string{}
+	keys := map[string]ed25519.PublicKey{}
 	for peer, ad := range want {
+		if k, err := hex.DecodeString(ad.AttestKey); err == nil && len(k) == ed25519.PublicKeySize {
+			keys[peer] = ed25519.PublicKey(k)
+		}
 		sig := advertSig(ad)
 		loaded := make([]LoadedModel, 0, len(ad.Loaded))
 		dg := map[string]string{}
@@ -709,6 +742,7 @@ func (rl *replicaRelay) apply(ads map[string]*relayAdvert) {
 	rl.mu.Lock()
 	rl.remote = next
 	rl.digests = digests
+	rl.attestKeys = keys
 	rl.mu.Unlock()
 }
 

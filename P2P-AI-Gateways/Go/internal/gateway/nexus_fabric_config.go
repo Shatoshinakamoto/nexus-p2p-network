@@ -48,6 +48,29 @@ type FabricConfig struct {
 	// CoordQueuesFile (GATEWAY_COORD_QUEUES_FILE, optional): CWF-16, where resources and live tickets are kept across
 	// restarts (coord_queues_file.go; owner-only, atomic). Empty = in memory only.
 	CoordQueuesFile string
+	// Bench (off|on, default off; GATEWAY_BENCH): NBS-15 durable FIFO benchmark queue (bench_queue.go).
+	Bench string
+	// BenchQueueFile (GATEWAY_BENCH_QUEUE_FILE, optional absolute path): append-only, hash-chained, signed queue log
+	// replayed at start. Empty = in memory only (development).
+	BenchQueueFile string
+	// BenchKeyFile (GATEWAY_BENCH_KEY_FILE, optional absolute path): Ed25519 seed (64 hex, mode 0600) that signs
+	// submission receipts and queue log lines; created when missing. Required with BenchQueueFile.
+	BenchKeyFile string
+	// BenchResultsDir (GATEWAY_BENCH_RESULTS_DIR, optional absolute path): NBS-17, where submitted result records
+	// (at most 1 MiB each) are kept by SHA-256 for the job's owner. Empty = digests only.
+	BenchResultsDir string
+	// BenchMaxJobsPerKey (1..10000, default 50; GATEWAY_BENCH_MAX_JOBS_PER_KEY): unfinished jobs one key may have.
+	BenchMaxJobsPerKey int
+	// BenchLeaseSec (60..86400, default 600; GATEWAY_BENCH_LEASE_SEC): how long a provider holds a shard between
+	// heartbeats before it returns to its place in the queue.
+	BenchLeaseSec int
+	// BenchAssign (random|fifo, default random; GATEWAY_BENCH_ASSIGN): NBS-16. random = each queued shard, in queue
+	// order, is offered to one capable provider drawn with crypto/rand, so a submitter cannot steer its job to a
+	// friendly provider; fifo = whoever asks first gets the oldest shard it fits (tests, single-provider set-ups).
+	BenchAssign string
+	// BenchAdverts (optional|required, default optional; GATEWAY_BENCH_ADVERTS): NBS-16. required = a provider must
+	// post a signed capability advert (POST /v1/bench/adverts) before it may claim; its claims are bounded by it.
+	BenchAdverts string
 	// CoordQueuesFederation (off|on, default off; GATEWAY_COORD_QUEUES_FEDERATION): CWF-17. On a hub: trusted members
 	// may join resources created with "shared": true. On a member: /v1/coord/hub/... reaches the hub's queues.
 	CoordQueuesFederation string
@@ -145,7 +168,8 @@ type FabricConfig struct {
 // environment, so a config built in code with a mode switched on validates (it was 0 before NR-6 part 2).
 func defaultFabric() FabricConfig {
 	return FabricConfig{EngineRouting: "off", AutoClusters: "off", SizeOllama: 8, SizeNexus: 8, SizeMixed: 8, SizeTools: 8,
-		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900}
+		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900,
+		Bench: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional"}
 }
 
 // fabricConfigFromEnv reads the settings with g (the GATEWAY_-prefixed getter of parseEnv). It returns the first
@@ -185,6 +209,14 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.CoordQueues = strings.ToLower(strings.TrimSpace(g("COORD_QUEUES", "off")))
 	f.CoordQueuesFile = strings.TrimSpace(g("COORD_QUEUES_FILE", ""))
 	f.CoordQueuesFederation = strings.ToLower(strings.TrimSpace(g("COORD_QUEUES_FEDERATION", "off")))
+	f.Bench = strings.ToLower(strings.TrimSpace(g("BENCH", "off")))
+	f.BenchQueueFile = strings.TrimSpace(g("BENCH_QUEUE_FILE", ""))
+	f.BenchKeyFile = strings.TrimSpace(g("BENCH_KEY_FILE", ""))
+	f.BenchResultsDir = strings.TrimSpace(g("BENCH_RESULTS_DIR", ""))
+	f.BenchMaxJobsPerKey = intv("BENCH_MAX_JOBS_PER_KEY", f.BenchMaxJobsPerKey)
+	f.BenchLeaseSec = intv("BENCH_LEASE_SEC", f.BenchLeaseSec)
+	f.BenchAssign = strings.ToLower(strings.TrimSpace(g("BENCH_ASSIGN", f.BenchAssign)))
+	f.BenchAdverts = strings.ToLower(strings.TrimSpace(g("BENCH_ADVERTS", f.BenchAdverts)))
 	f.Boards = strings.ToLower(strings.TrimSpace(g("FABRIC_BOARDS", "off")))
 	f.BoardsFile = strings.TrimSpace(g("FABRIC_BOARDS_FILE", ""))
 	f.ShadowFile = strings.TrimSpace(g("ENGINE_SHADOW_FILE", ""))
@@ -248,6 +280,32 @@ func (f FabricConfig) validate() error {
 	case "", "off", "on":
 	default:
 		return errors.New("GATEWAY_COORD_QUEUES_FEDERATION must be off or on")
+	}
+	switch f.Bench {
+	case "", "off", "on":
+	default:
+		return errors.New("GATEWAY_BENCH must be off or on")
+	}
+	switch f.BenchAssign {
+	case "", "random", "fifo":
+	default:
+		return errors.New("GATEWAY_BENCH_ASSIGN must be random or fifo")
+	}
+	switch f.BenchAdverts {
+	case "", "optional", "required":
+	default:
+		return errors.New("GATEWAY_BENCH_ADVERTS must be optional or required")
+	}
+	if (f.BenchQueueFile != "" && !filepath.IsAbs(f.BenchQueueFile)) || (f.BenchKeyFile != "" && !filepath.IsAbs(f.BenchKeyFile)) ||
+		(f.BenchResultsDir != "" && !filepath.IsAbs(f.BenchResultsDir)) {
+		return errors.New("GATEWAY_BENCH_QUEUE_FILE, GATEWAY_BENCH_KEY_FILE and GATEWAY_BENCH_RESULTS_DIR must be absolute paths")
+	}
+	if f.BenchQueueFile != "" && f.BenchKeyFile == "" {
+		// SECURITY: a durable log needs a durable signing key, or the next start could not verify it (NIST AU-10).
+		return errors.New("GATEWAY_BENCH_QUEUE_FILE needs GATEWAY_BENCH_KEY_FILE")
+	}
+	if f.Bench == "on" && (f.BenchMaxJobsPerKey < 1 || f.BenchMaxJobsPerKey > 10000 || f.BenchLeaseSec < 60 || f.BenchLeaseSec > 86400) {
+		return errors.New("GATEWAY_BENCH_MAX_JOBS_PER_KEY must be 1-10000 and GATEWAY_BENCH_LEASE_SEC 60-86400")
 	}
 	if f.CoordQueuesFile != "" && !filepath.IsAbs(f.CoordQueuesFile) {
 		return errors.New("GATEWAY_COORD_QUEUES_FILE must be an absolute path")

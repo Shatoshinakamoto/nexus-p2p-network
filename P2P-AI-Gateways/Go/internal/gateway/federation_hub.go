@@ -206,6 +206,8 @@ type hubCapacity struct {
 	audience string
 	// trace: the member takes the hub's traceparent in fed_infer (fedTraceFeature).
 	trace bool
+	// payAttest: the member signs paid answers when fed_infer carries attest_nonce (NSR-33f, pay_federation.go).
+	payAttest bool
 	// shards: the member's automatic-cluster summary (fedShardsFeature, federation_shards.go); nil when not sent.
 	shards []shardAdvert
 }
@@ -681,6 +683,9 @@ func (h *fedHub) hello(w http.ResponseWriter, r *http.Request, ip string) *apiEr
 	// features: this hub takes the nested record fields (slice 7g); older members ignore it.
 	// trace_v1: this hub sends its trace context with fed_infer to members that take it.
 	features := []string{fedNestedFeature, fedTraceFeature}
+	if h.g.payFedMemberMode() {
+		features = append(features, payFedAttestFeature) // NSR-33f: members may co-sign paid jobs
+	}
 	if h.acct != nil {
 		features = append(features, fedAccountsFeature) // phase A2b: this hub announces an account service
 	}
@@ -982,7 +987,8 @@ func parseHubCapacity(v any) (*hubCapacity, bool) {
 		"gateways": true, "depth": true, "kind": true, // these three: slice 7g, optional
 		"accounts_audience": true, // phase A2b, optional
 		"shards":            true, // NR-6 part 2, optional (federation_shards.go)
-		"trace_context":     true} // tracing, optional: the member takes a traceparent in fed_infer
+		"trace_context":     true, // tracing, optional: the member takes a traceparent in fed_infer
+		payFedCapacityField: true} // NSR-33f, optional: the member signs paid answers
 	for k := range m {
 		if !allowed[k] {
 			return nil, false
@@ -1029,6 +1035,13 @@ func parseHubCapacity(v any) (*hubCapacity, bool) {
 			return nil, false
 		}
 		c.trace = true
+	}
+	if t, has := m[payFedCapacityField]; has {
+		// SECURITY: a boolean true only (CWE-20); it only adds the paid job's nonce to fed_infer.
+		if t != true {
+			return nil, false
+		}
+		c.payAttest = true
 	}
 	if a, has := m["accounts_audience"]; has {
 		// SECURITY: the same format the account service accepts as an audience (CWE-20).
@@ -1404,6 +1417,15 @@ func (h *fedHub) dispatch(ctx context.Context, n *Node, body Map, j *job) (*http
 			infer["traceparent"] = c.sc.traceparent()
 		}
 	}
+	// NSR-33f: the paid job's nonce, only to a member that signs paid answers, only in member payout mode.
+	payNonce, _ := body[payAttestBodyKey].(string)
+	if !payAttestNonceRe.MatchString(payNonce) || !l.capacity.payAttest || !h.g.payFedMemberMode() {
+		payNonce = ""
+	}
+	if payNonce != "" {
+		infer[payFedNonceField] = payNonce
+	}
+	memberKey := rec.PublicKeyHex
 	cid, wt, queued := h.enqueueLocked(l, "fed_infer", infer, true)
 	if !queued {
 		h.mu.Unlock()
@@ -1528,6 +1550,17 @@ func (h *fedHub) dispatch(ctx context.Context, n *Node, body Map, j *job) (*http
 	final := Map{"model": model, "created_at": h.now().UTC().Format(time.RFC3339), "done": true,
 		"message": Map{"role": "assistant", "content": ans.content}, "done_reason": ans.reason,
 		"prompt_eval_count": ans.prompt, "eval_count": ans.completion}
+	if payNonce != "" {
+		// NSR-33f: the member's signature over this answer, checked against its registered key, the tokens charged
+		// and the text received; only a verified one reaches payServed (CWE-345, CWE-347).
+		r, _ := res["result"].(Map)
+		sig, _ := r[payFedResultField].(string)
+		if att := payFedVerify(mid, memberKey, reqID, payNonce, model, ans.completion, ans.content, sig); att != nil {
+			final[nodeAttestOKField] = att
+		} else {
+			log.Printf("pay federation attestation missing or invalid member=%s request=%s", mid, reqID)
+		}
+	}
 	if !stream {
 		out, _ := json.Marshal(final)
 		return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/json"}},

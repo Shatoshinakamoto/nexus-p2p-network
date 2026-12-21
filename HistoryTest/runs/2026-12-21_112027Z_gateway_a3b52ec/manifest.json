@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2af8c652b129d86dbeecd90365c480c660f9b7203b8ecf02852820e5b95cbb76",
+   "size": 2186
+  },
+  "command.txt": {
+   "sha256": "22bc7dfacaeba6d43da1a54d33975df46a15dcd0d4c84503a6ce8c75c7dade2e",
+   "size": 161
+  },
+  "environment.md": {
+   "sha256": "e92b5cb80c8ff43239859477d54b190209039710b0b3c092f630e08945799d01",
+   "size": 197
+  },
+  "logs/nbs15-full-go-race.txt": {
+   "sha256": "86598a6b7e0475b2436229424fb45c161abcdb2dfd9aa027e0ccce434652db90",
+   "size": 1013444
+  },
+  "logs/output.log": {
+   "sha256": "40c3345e90ffbd15a20bcf9edda675b15e5703144007acf75414dd8e59768518",
+   "size": 16543
+  },
+  "results/summary.txt": {
+   "sha256": "d0498a2a5c8ce52b2fc16292dac527fc40aa2d745a870602075049cf342feb6c",
+   "size": 222
+  }
+ },
+ "previous": {
+  "manifest_sha256": "79464e77e471e44b78f96128235f058bd97e2bc710bc748120a1b0dbd1f1fc89",
+  "run_id": "2026-12-21_101351Z_docs_4486acd"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "a3b52ecb",
+  "count_unit": "",
+  "date_utc": "2026-12-21T11:20:27Z",
+  "dirty": false,
+  "duration_s": 5.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_112027Z_gateway_a3b52ec",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 7,
+  "record": "captured",
+  "redactions": {
+   "logs/nbs15-full-go-race.txt": {
+    "secret": 15
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NBS-15 benchmark queue tests (race) + Go job replay",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

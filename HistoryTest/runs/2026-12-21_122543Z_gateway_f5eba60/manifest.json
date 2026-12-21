@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b288d4f825c813079b9ac0509d91f29f62630084712c8a6cee97185deaf2e9f3",
+   "size": 1580
+  },
+  "command.txt": {
+   "sha256": "25d01e8fbe96dba019b568fb936c43c7f53f08ab57c437d6a1098f37f834f6e1",
+   "size": 109
+  },
+  "environment.md": {
+   "sha256": "4a9d824ea6f8c63f510dc04ee02c74b8f05813d23bae316e169b1bebd748b9ac",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "c6f20c5198d5d13dc6f68be3d4c557a17b6f8ec21f1e0c2f93a1ebefd5868811",
+   "size": 2050
+  },
+  "results/summary.txt": {
+   "sha256": "58a127ee5c37db3876deaa92ec5dd3470452115d915660fbe706281de76353e7",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "177065bd12432739365227f7efc5cefd09675e3bbc88c9a2b58161369d3eca0d",
+  "run_id": "2026-12-21_120345Z_node-go_370e09e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f5eba60eed6e0ed9a81b658811f8af6fd4a81eb4",
+  "count_unit": "packages",
+  "date_utc": "2026-12-21T12:25:43Z",
+  "dirty": true,
+  "duration_s": 290.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_122543Z_gateway_f5eba60",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 22,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NSR-33c/d/e: payouts paid, prepaid sessions, co-signing across replicas",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
