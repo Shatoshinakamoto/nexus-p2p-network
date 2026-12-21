@@ -140,5 +140,7 @@ module; `go.mod` unchanged (checked 2026-12-21).
 
 `go test ./internal/gateway -run TestBench` (7 tests): strict bodies, idempotent signed receipts, owner-only views,
 FIFO, own-job refusal, resource fit, original place after release and expiry, caps, cancel, restart replay, and
-edited / reordered / removed / foreign-key files failing closed. Run record: see the HistoryTest run linked from the
-CHANGELOG entry of 2026-12-21 (NBS-15).
+edited / reordered / removed / foreign-key files failing closed. Run record:
+[`HistoryTest/runs/2026-12-21_112027Z_gateway_a3b52ec`](../../HistoryTest/runs/2026-12-21_112027Z_gateway_a3b52ec/RUN.md)
+(7/7 with `-race`; the full Go job log is attached; one unrelated timing test timed out once under CPU load and
+passed 3/3 alone).

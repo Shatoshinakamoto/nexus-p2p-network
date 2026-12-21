@@ -12,8 +12,8 @@
   in total and on the file size refuse new work instead of dropping queued work.
 - **Why it is secure now:** integrity and non-repudiation of queue order (NIST AU-10), durable audit trail (AU-9),
   least privilege on objects (AC-3, OWASP API1), fail-closed load (CWE-636), resource limits (CWE-770).
-- **Verification:** `go test ./internal/gateway -run TestBench -race` (7 tests pass) and the full Go job; HistoryTest
-  run linked from the feature page.
+- **Verification:** `go test ./internal/gateway -run TestBench -race` (7 tests pass) and the full Go job;
+  `HistoryTest/runs/2026-12-21_112027Z_gateway_a3b52ec`.
 
 ## 2026-12-21 — A2A push notifications with an SSRF guard (A2A-4b)
 - **Type:** hardening (new opt-in outbound feature designed fail-closed; no vulnerability remediated)
