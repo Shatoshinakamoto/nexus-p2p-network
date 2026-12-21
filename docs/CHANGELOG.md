@@ -12,7 +12,9 @@
 - Tests: `a2a_push_test.go` (config checks, address guard incl. the real dialer refusing loopback, hostile URLs and
   headers, owner-only access, both bindings, end-to-end delivery to a local TLS webhook).
 - Docs: [features/a2a-server.md](features/a2a-server.md#push-notifications-a2a-4b), API and configuration rows.
-  Evidence: [Go job replay](../HistoryTest/runs/2026-12-21_100905Z_gateway_af028fa/RUN.md) (gofmt, vet, `go test -race ./...`, govulncheck: pass).
+  Evidence: [Go job replay](../HistoryTest/runs/2026-12-21_100905Z_gateway_af028fa/RUN.md) (gofmt, vet, `go test -race ./...`, govulncheck: pass),
+  [docs job replay](../HistoryTest/runs/2026-12-21_101351Z_docs_4486acd/RUN.md) (pass).
+
 ## 2026-12-21 - Plan: omasheet concepts (OMS)
 ### Added
 - [roadmap/OMASHEET-CONCEPTS.md](roadmap/OMASHEET-CONCEPTS.md): this repo's rows of the omasheet concepts plan (ideas from omasheet, MIT, no code copied); full
