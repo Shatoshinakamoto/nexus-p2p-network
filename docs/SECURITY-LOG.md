@@ -11,7 +11,8 @@
   compromised relay can not draw more per job than the person allowed (NIST AC-6, CWE-770); strict parsing keeps
   odd header values from being read as "no limit" (CWE-20).
 - **Verification:** `go test -race ./internal/gateway/` (TestPaySessionFlow covers over-budget, within-budget and
-  malformed headers); HistoryTest run listed in `docs/features/paid-jobs.md`.
+  malformed headers); full gateway module with `-race`, 22 packages pass:
+  `HistoryTest/runs/2026-12-21_125032Z_gateway_d2f63db`.
 
 ## 2026-12-21 — Payouts marked paid, prepaid pay sessions, co-signing across replicas (NSR-33c/d/e)
 - **Type:** hardening

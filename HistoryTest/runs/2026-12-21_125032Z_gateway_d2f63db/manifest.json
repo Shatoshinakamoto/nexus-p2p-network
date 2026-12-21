@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f899d90edbe910b8e89191590210bd54c883162bb71ef4418901e499fc8b30f7",
+   "size": 1596
+  },
+  "command.txt": {
+   "sha256": "25d01e8fbe96dba019b568fb936c43c7f53f08ab57c437d6a1098f37f834f6e1",
+   "size": 109
+  },
+  "environment.md": {
+   "sha256": "5dcfbb1b5b295fba329568ac88e0bfa7d4fda569f9740098140eb655de8b010b",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "2b7e2f1518ad7410c80d85708779a5f5ac0cd405341cb71079f49edab93cfab0",
+   "size": 2051
+  },
+  "results/summary.txt": {
+   "sha256": "a595d0c6c37cc4e21f8189f8ac5fd8105a5035d99bca07b6f6efe86d064de9a9",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b8addf53467c870bd9d29a5ccaf455f7f4377f5f4b8d654a0d7e76f6d78edeba",
+  "run_id": "2026-12-21_123211Z_gateway_6a5d4e0"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d2f63dba5dfd623306c92b823c787f2aefc90ee7",
+  "count_unit": "packages",
+  "date_utc": "2026-12-21T12:50:32Z",
+  "dirty": false,
+  "duration_s": 312.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_125032Z_gateway_d2f63db",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 22,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway race suite with X-P2P-Budget session cap (NSR-30)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
