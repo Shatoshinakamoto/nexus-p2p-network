@@ -1,3 +1,17 @@
+## 2026-12-21 - A2A federation agent directory (A2A-4a, opt-in)
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/a2a_directory.go`: with `GATEWAY_A2A_DIRECTORY=true` (off by default, needs
+  `GATEWAY_A2A`) a federation hub keeps the A2A cards its approved `trusted` members publish over the member link
+  (`POST /v1/member/a2a`, hello feature `a2a_dir_v1`) and serves them at `GET /a2a/directory`, signed with the hub's
+  own card key (JWS EdDSA over RFC 8785), valid one hour, API key required. Members publish on join and retry on
+  heartbeats until the hub accepts. Admin page row, API rows (gateway.md, node-port.md), config row, guide section
+  in [features/a2a-server.md](features/a2a-server.md#federation-agent-directory-a2a-4a).
+- Status rows: A2A-2 (`nexus a2a`) and A2A-3 (IDE dispatch) built, in
+  [features/a2a-protocol-support.md](features/a2a-protocol-support.md).
+### Security
+- See `SECURITY-LOG.md` (2026-12-21, A2A federation directory). Runs: [Go job](../HistoryTest/runs/2026-12-21_043013Z_gateway_ffdadd6/RUN.md)
+  (gofmt, vet, `go test -race ./...` all ok, govulncheck no vulnerabilities; 3 new tests), [docs job](../HistoryTest/runs/2026-12-21_043509Z_docs_ffdadd6/RUN.md).
+
 ## 2026-12-21 - A2A 1.0 server on the Go gateway (A2A-1, opt-in)
 ### Added
 - `P2P-AI-Gateways/Go/internal/gateway/a2a.go`, `a2a_rest.go`: with `GATEWAY_A2A=true` (off by default) the gateway

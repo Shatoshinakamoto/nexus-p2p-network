@@ -1,3 +1,13 @@
+## 2026-12-21 — A2A federation agent directory (opt-in, A2A-4a)
+- **Type:** hardening (new opt-in interface designed fail-closed)
+- **CVE / CWE / advisory:** none (standard library only). CWE-345, CWE-347 (member cards must verify with the published key; the directory is signed with the hub's card key), CWE-306 (directory needs a key), CWE-918, CWE-319 (https card addresses, JSON-RPC on the card's host), CWE-20 (strict body allow-list, 32 KiB cap), CWE-74/CWE-150 (printable names), CWE-770 (512 entries, one per member), CWE-294/CWE-613 (one-hour validity), CWE-117/CWE-779 (fixed-word refusal log, once per join), CWE-522 (only public material leaves a member); NIST AC-2, AC-3, AC-6, IA-2, SC-8, SC-13, AU-3; owner decision D6.
+- **Severity:** not scored. Material property: a hub vouches, with its pinned key, that an approved trusted member published this card and key; nothing more.
+- **Affected:** new `a2a_directory.go`, `a2a_directory_test.go`; `a2a.go` (route), `config.go`, `admin_ui.go`, `federation_hub.go`, `federation_member.go`.
+- **What changed:** `GATEWAY_A2A_DIRECTORY` lets members publish their signed A2A card to their hub and lets the hub serve a signed directory of them.
+- **Why it is secure now:** only admin-approved `trusted` members are accepted and listed, checked again at every directory request so revocation takes effect at once (NIST AC-2/AC-3, D6); each card is verified against the key sent with it and its RPC address must be on its own https host (CWE-347, CWE-918); clients verify the directory with the hub key they pinned and then each member card with the listed key before a person adds it.
+- **Accepted / open risk:** a compromised but still trusted member can publish a misleading card name; clients show entries as suggestions with the member id. Entries are in memory and disappear on hub restart until members re-join.
+- **Verification:** `HistoryTest/runs/2026-12-21_043013Z_gateway_ffdadd6/` (TestA2ADirectory* 3/3 incl. public/revoked members not listed, no-key 401, wrong key / foreign host / plain http / unknown field / bad op refused, switch off 404; full `go test -race ./...` ok; govulncheck: no vulnerabilities), `2026-12-21_043509Z_docs_ffdadd6/` (API docs 0 missing). gosec: no finding in the new file. gitleaks: clean.
+
 ## 2026-12-21 — Opt-in A2A 1.0 server on the gateway
 - **Type:** hardening (new opt-in interface designed fail-closed; no vulnerability being remediated)
 - **CVE / CWE / advisory:** CWE-306, CWE-639, CWE-918, CWE-345, CWE-644, CWE-74, CWE-20, CWE-400, CWE-770, CWE-1287, CWE-209, CWE-532, CWE-319; NIST AC-3, AC-4, AC-6, IA-2, SC-8, SC-13, CM-7, AU-3; OWASP API1, API7, API8. No CVE (standard library only, no dependency change).
