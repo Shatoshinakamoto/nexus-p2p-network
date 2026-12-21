@@ -425,28 +425,44 @@ var errPayQuoteFull = errors.New("too many open quotes")
 
 // quote prices one job for keyID and signs it. A zero price returns (nil, nil): the job is free.
 func (pq *payQuoter) quote(keyID string, req payQuoteRequest) (*PayQuote, error) {
+	price, fee, err := pq.priceOf(req)
+	if err != nil {
+		return nil, err
+	}
+	if price+fee == 0 { // priceOf already refused an overflowing sum
+		return nil, nil
+	}
+	return pq.signQuote(keyID, req, price, fee)
+}
+
+// priceOf is the job's price from the rate card and the gateway fee, both in micro-USD (overflow-checked, CWE-190).
+// Session draws (pay_session.go) use it to charge a job against a prepaid balance without a stored quote.
+func (pq *payQuoter) priceOf(req payQuoteRequest) (uint64, uint64, error) {
 	card := pq.prices.RateCard
 	// SECURITY: overflow-checked price (CWE-190). ComputeChargeMicroUSD multiplies tokens by per-1M rates;
 	// with tokens <= 2e6 the product fits when the rate is below MaxUint64/2e6, checked here first.
 	limit := uint64(math.MaxUint64 / (payQuoteMaxTokens + 1))
 	if card.InputPer1MMicroUSD > limit || card.OutputPer1MMicroUSD > limit ||
 		card.InputPerBlockMicroUSD > limit || card.OutputPerBlockMicroUSD > limit {
-		return nil, errors.New("rate card too large")
+		return 0, 0, errors.New("rate card too large")
 	}
 	price := card.ComputeChargeMicroUSD(req.MaxPromptTokens, req.MaxCompletionTokens, 0, 0)
-	total, carry := bits.Add64(price, pq.prices.GatewayFeeMicroUSD, 0)
-	if carry != 0 {
-		return nil, errors.New("price overflow")
+	if _, carry := bits.Add64(price, pq.prices.GatewayFeeMicroUSD, 0); carry != 0 {
+		return 0, 0, errors.New("price overflow")
 	}
-	if total == 0 {
-		return nil, nil
-	}
+	return price, pq.prices.GatewayFeeMicroUSD, nil
+}
+
+// signQuote builds, signs and registers a quote of price + fee micro-USD for req (one accept per priced option).
+// The caller has checked that price + fee does not overflow and is above zero.
+func (pq *payQuoter) signQuote(keyID string, req payQuoteRequest, price, fee uint64) (*PayQuote, error) {
+	total := price + fee
 	now := pq.now()
 	q := PayQuote{
 		GatewayID: pq.gatewayID, KeyID: keyID, Model: req.Model,
 		JobHash:         payJobHash(keyID, req.Model, req.MaxPromptTokens, req.MaxCompletionTokens),
 		MaxPromptTokens: req.MaxPromptTokens, MaxCompletionTokens: req.MaxCompletionTokens,
-		PriceMicroUSD: price, FeeMicroUSD: pq.prices.GatewayFeeMicroUSD,
+		PriceMicroUSD: price, FeeMicroUSD: fee,
 		IssuedAt: now.Unix(), ExpiresAt: now.Add(pq.ttl).Unix(),
 		GatewayPublicKey: hex.EncodeToString(pq.pub),
 	}

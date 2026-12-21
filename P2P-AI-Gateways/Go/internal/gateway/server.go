@@ -1078,6 +1078,7 @@ func (g *Gateway) maintainLoop() {
 			g.Keys.Save()
 			g.saveAdminHistory()
 			g.flushUsageHistory()
+			g.paySessionSweep(time.Now()) // NSR-33d: close expired pay sessions, refund_due the rest (pay_session.go)
 		}
 	}
 }
@@ -1509,6 +1510,12 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	}
 	// NSR-33 paid job receipts (pay_settle.go); 404 pay_off unless GATEWAY_PAY_FACILITATOR_URL.
 	if handled, e := g.payoutsRoute(w, r, ip); handled { // NSR-33b payout totals (pay_served.go)
+		return e
+	}
+	if handled, e := g.payPaidRoute(w, r, ip); handled { // NSR-33c payouts marked paid (pay_paid.go)
+		return e
+	}
+	if handled, e := g.paySessionsRoute(w, r, ip); handled { // NSR-33d prepaid pay sessions (pay_session.go)
 		return e
 	}
 	if handled, e := g.payReceiptsRoute(w, r, ip); handled {
@@ -3122,8 +3129,10 @@ func (g *Gateway) postNode(ctx context.Context, n *Node, body Map, j *job) (*htt
 
 // postNodeOnce sends one attempt to n over its transport (federation, attachment or HTTP).
 func (g *Gateway) postNodeOnce(ctx context.Context, n *Node, body Map, j *job) (*http.Response, error) {
-	if _, paid := body[payAttestBodyKey]; paid && !(n.Attached && n.relayHome == "" && n.fedMember == "") {
-		// NSR-33b: the attestation nonce goes only to a node attached to this replica; others get a copy without it.
+	if _, paid := body[payAttestBodyKey]; paid && !(n.Attached && n.fedMember == "") {
+		// NSR-33b/33e: the attestation nonce goes only to attached nodes, on this replica or relayed through another
+		// replica of this deployment (MAC-checked relay, shared_relay.go); HTTP nodes and federation members get a
+		// copy without it. payServed checks the node signature again itself, whichever replica collected it.
 		body = mapWithout(body, payAttestBodyKey)
 	}
 	if n.fedMember != "" {

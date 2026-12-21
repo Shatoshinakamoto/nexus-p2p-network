@@ -181,6 +181,7 @@ sequenceDiagram
 | Replay of a forward request | Run once (`P:relay:seen:<job>` `SET NX`, 10 min) and only within 30 s of its creation | CWE-294 |
 | Dropped, repeated or reordered answer records | Records must arrive with sequence numbers 0, 1, 2, ... without gaps; anything else fails the job | CWE-345 |
 | Bad advert fields | Size cap 16 KiB, strict JSON (unknown fields refused), every number range-checked, names against the registry pattern, model names and digests against allow-lists | CWE-20 |
+| A relayed node's paid-job co-signature (NSR-33e) | An advert carries `attest_key` only for `job_attest_v1` nodes; the reader refuses a key that does not hash (sha256, first 40 hex) to the advertised peer id, inside the MAC-checked advert. The replica that writes the served record re-verifies the node signature and its binding to the node the job went to ([paid-jobs.md](paid-jobs.md)) | CWE-345, CWE-347 |
 | A revoked node used through another replica | The home replica checks the approval again before every job; it stops advertising at once and the advert expires within 10 s | NIST AC-3, CWE-284 |
 | Unbounded growth | Index, queue, stream (`MAXLEN ~ 100000`), request size (API body cap plus 64 KiB, at most 16 MiB) and relayed jobs in flight (256 served, 1,024 sent per replica) are capped; every key has a TTL | CWE-770, NIST SC-5 |
 | Redis down | Relayed entries leave routing after 10 s; a forward request that cannot be queued fails over; there is no unsigned fallback | CWE-636 |

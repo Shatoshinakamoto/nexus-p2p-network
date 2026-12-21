@@ -1,3 +1,20 @@
+## 2026-12-21 — Payouts marked paid, prepaid pay sessions, co-signing across replicas (NSR-33c/d/e)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; controls for CWE-841, CWE-362, CWE-294, CWE-639, CWE-20, CWE-190, CWE-345, CWE-347, CWE-400
+- **Severity:** n/a (new, only active with paid jobs on)
+- **Affected:** gateway `pay_paid.go`, `pay_session.go` (new), `pay_settle.go`, `pay_quotes.go`, `pay_served.go`,
+  `shared_relay.go`, `shared_node_failover.go`, `server.go`
+- **What changed:** recording a payout is admin-only and can never exceed what is outstanding or count one
+  transaction twice (checked under the ledger lock). Session draws are checked against the balance and written
+  under the same lock, bound to the paying key, returned at most once, closed once; the ledger loader rebuilds
+  every balance and refuses any line that does not fit. Relay adverts carry a node's co-signing key only when it
+  hashes to the peer id; the replica writing a served record re-verifies the node signature, the key-to-peer
+  binding and that the peer is the node the job went to.
+- **Why it is secure now:** no overpayment or double counting (CWE-841, CWE-294), no race on balances (CWE-362),
+  no cross-key access (CWE-639), signatures checked where money is recorded (CWE-347, CWE-345), tamper-evident
+  append-only ledger (NIST AU-9, AU-10). The payout transaction id is the admin's statement and is not checked
+  on chain (accepted; documented in paid-jobs.md).
+- **Verification:** gateway `go test -race -count=1 ./...` all packages pass, including `pay_paid_test.go`, `pay_session_test.go`, `pay_replica_test.go` ([HistoryTest/runs/2026-12-21_122543Z_gateway_f5eba60](../HistoryTest/runs/2026-12-21_122543Z_gateway_f5eba60/RUN.md)).
 ## 2026-12-21 — Node co-signed served records for paid jobs (NSR-33b)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; controls for CWE-347, CWE-345, CWE-294, CWE-639, CWE-20, CWE-190, CWE-200

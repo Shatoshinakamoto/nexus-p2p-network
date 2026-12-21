@@ -59,6 +59,34 @@ sequenceDiagram
   federation members, nodes attached to another replica, old nodes, a bad signature) pays the `operator` in full.
   `GET /v1/p2p/pay/payouts` shows totals (own key; admins all). The gateway holds no payer key, so the operator
   pays these out; the ledger is the signed record of what is owed.
+- **Marking payouts as paid** (NSR-33c, 2026-12-21, `pay_paid.go`): after paying a contributor from their own
+  wallet, an admin records it with `POST /v1/p2p/pay/payouts/paid`
+  `{"payout_key","micro_usd","network","transaction"}`. The gateway appends a `"kind":"payout_paid"` line signed
+  under `"NEXUS-PAY-PAID-v1\0"` (kind, paid_id, gateway_id, payout_key, micro_usd, network, transaction,
+  admin_key_id, at). A payment can never be more than is still outstanding for that key, the same transaction
+  counts once per key, and the `operator` key cannot be "paid". The payout totals then show `paid_micro_usd`,
+  `outstanding_micro_usd` and `payments`; `GET /v1/p2p/pay/payouts/paid` lists the payment records (own key;
+  admins all), so a contributor can look their transaction up on chain. The transaction is the admin's
+  statement: the gateway has no chain client and does not check it.
+- **Prepaid sessions** (NSR-33d, 2026-12-21, `pay_session.go`, the plan's "session-end batch settlement"): one
+  chain payment for many jobs. `POST /v1/p2p/pay/sessions {"deposit_micro_usd": N}` (N from 10,000 to 10,000,000,
+  that is 0.01 to 10 USD) answers 402 with a quote for exactly N (model `nexus-session`, no gateway fee, job hash
+  bound to the key and N). Paid the usual way, it is settled **once**, and the answer (201) holds the session id
+  (`ps_` + 32 hex), the `session_open` record and the settled receipt. Chat requests with `X-P2P-Pay: session`
+  and `X-P2P-Pay-Session: <id>` are priced like a paid job (rate card + gateway fee) and drawn from the balance
+  with no chain call; the answer carries `X-P2P-Pay-Session-Balance`. A job that fails before answering gets its
+  draw back. Served records and the payout split work exactly as for paid jobs. `POST
+  /v1/p2p/pay/sessions/<id>/close` (owner or admin), or the maintenance sweep once the session is 24 h old, writes
+  `session_close` with the unused balance and a signed `refund_due` receipt in the deposit's own asset and network
+  (amount scaled to the unused part, rounded down). `GET /v1/p2p/pay/sessions` lists sessions with deposit,
+  spent, balance and state. Session records (`session_open`, `session_draw`, `session_return`, `session_close`)
+  are signed under `"NEXUS-PAY-SESSION-v1\0"` and re-checked against the balance when the ledger loads.
+- **Co-signing across replicas** (NSR-33e, 2026-12-21): a paid job that lands on one replica and runs on a node
+  attached to another replica of the same deployment is co-signed too. Through the replica relay the node's home
+  replica asks for and checks the signature; with failover node sessions the replica that took the payment sends
+  the command itself, using the co-signing key from the home replica's advert (`attest_key`, which must hash to
+  the peer id). Either way the replica that writes the served record verifies the node signature again, checks
+  that the key hashes to the peer id and that the peer is the node the job went to.
 
 ## 3. How it is secure
 
@@ -72,6 +100,10 @@ sequenceDiagram
 | SSRF through the facilitator setting | URL fixed at start, https (http only to loopback, DEV ONLY), no redirects, 20 s timeout, 64 KiB answers | CWE-918, CWE-319 |
 | Lost or edited payment records | Signed receipts, fsync per line, 0600 file, symlinks refused, every line verified at start (fail closed) | NIST AU-9, AU-10 |
 | Secrets in logs | Facilitator token from an owner-only file, never logged; payment signatures never logged | CWE-532 |
+| Recording a payout that was not owed, or twice | Admin key only; amount at most what is outstanding (checked under the ledger lock); one transaction per key; every line re-checked at start | NIST AC-3/AC-6, CWE-841, CWE-294 |
+| Spending a session twice in parallel, or another key's session | Every draw checked against the balance and written under the ledger lock; sessions bound to the paying key (others see "unknown"); draw returned once, session closed once | CWE-362, CWE-841, CWE-639 |
+| Edited session lines (raise a draw, repeat a line) | Signed records; the loader rebuilds every balance and refuses a line that does not fit | NIST AU-9, AU-10 |
+| A relayed node's signature credited to another node, or a forged advert key | Served-record writer re-verifies the node signature, the key-to-peer-id hash and that the peer ran the job; adverts are MAC-checked and their key must hash to the peer id | CWE-345, CWE-347 |
 | Oversized payment header | One header of at most 16 KiB; strict x402 v2 shape | CWE-20, CWE-400 |
 
 Writing code this way does not by itself make the gateway compliant with any standard; that needs an assessment.
@@ -94,6 +126,29 @@ Writing code this way does not by itself make the gateway compliant with any sta
    #    extensions["nexus-quote"].info, base64 it, send the same body again with PAYMENT-SIGNATURE: <base64>
    ```
 
+4. Prepaid session (one chain payment for many jobs):
+
+   ```bash
+   # open: 402 with a quote for 0.50 USD, then the same POST with PAYMENT-SIGNATURE -> 201 {"session":{"session_id":"ps_..."}}
+   curl -si -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+     -d '{"deposit_micro_usd":500000}' https://gateway.example/v1/p2p/pay/sessions
+   # use: no chain call per job; X-P2P-Pay-Session-Balance in the answer
+   curl -s -H "Authorization: Bearer $KEY" -H 'X-P2P-Pay: session' -H "X-P2P-Pay-Session: $SID" \
+     -H 'Content-Type: application/json' \
+     -d '{"model":"qwen2.5:7b","max_tokens":200,"messages":[{"role":"user","content":"hi"}]}' \
+     https://gateway.example/v1/chat/completions
+   # close: the unused balance becomes a refund_due receipt for the operator
+   curl -s -X POST -H "Authorization: Bearer $KEY" https://gateway.example/v1/p2p/pay/sessions/$SID/close
+   ```
+
+5. Operator: record a payout made to a contributor.
+
+   ```bash
+   curl -s -H "Authorization: Bearer $ADMIN_KEY" -H 'Content-Type: application/json' \
+     -d '{"payout_key":"k3f9...","micro_usd":1250000,"network":"eip155:8453","transaction":"0x..."}' \
+     https://gateway.example/v1/p2p/pay/payouts/paid
+   ```
+
 ## 5. Dependencies
 
 Go standard library only. No new modules.
@@ -108,10 +163,16 @@ Go standard library only. No new modules.
   back automatically.
 - **Paid tool runs** (the `p2p` field) are refused with 400 for now.
 - **Payouts are owed, not sent**: the gateway records what each contributor is owed; the operator pays it out
-  (the gateway never holds a payer key). Marking payouts as paid is not built yet.
-- **Co-signing reaches only nodes attached to the replica that took the payment**; relayed, federated and HTTP
-  nodes are recorded as not co-signed (operator payout). Python nodes do not sign yet.
-- **Not done yet**: settling in batches at session end.
+  (the gateway never holds a payer key) and records it with `POST /v1/p2p/pay/payouts/paid`. The transaction id
+  is not checked on chain by the gateway.
+- **Co-signing reaches attached nodes** on any replica of the deployment. Federation members and HTTP nodes are
+  recorded as not co-signed (operator payout): federated jobs need a cross-operator settlement rule first.
+  Python nodes do not sign yet.
+- **Replica rollout**: adverts with the new `attest_key` field are refused by replicas older than 2026-12-21
+  (strict JSON), so upgrade all replicas together; relayed routing resumes once they match.
+- **Sessions**: a deposit is held for up to 24 h; the unused part becomes `refund_due`, refunded by the
+  operator like any other. Each replica keeps its own ledger, so a session works on the replica that opened it.
+- **Payout and session ledgers are per replica** (one ledger file per gateway process).
 - Open quotes live in memory, so a restart makes clients ask for a new quote. The ledger survives restarts.
 
 ## 7. Troubleshooting
@@ -126,6 +187,10 @@ Go standard library only. No new modules.
 | Start error "line N does not parse or verify" | The ledger was edited or belongs to another pay key; restore it from backup |
 | Served record `co_signed: false` | Node doesn't list `job_attest_v1` (update it), isn't attached to this replica, or its signature failed (log `pay node attestation did not verify`) |
 | Start error "unknown ledger record kind" | A line with an unknown `kind`; the ledger was edited or written by a newer gateway |
+| 409 `payout_exceeds_outstanding` / `payout_duplicate` | The amount is more than is still owed, or that transaction is already recorded for that key |
+| 402 `session_exhausted` | The job costs more than the session balance; close it and open a new one |
+| 404 `session_unknown` | Wrong id, another key's session, or a session opened on another replica |
+| 409 `session_busy` on close | Jobs are still running on it; close again when they finish |
 
 ## 8. Test evidence
 
@@ -135,3 +200,5 @@ reason text, settle failure, refund_due after a failed job, ledger reload and ta
 and config checks. Run: [HistoryTest/runs/2026-12-20_103613Z_gateway_d8dec17](../../HistoryTest/runs/2026-12-20_103613Z_gateway_d8dec17/RUN.md).
 
 NSR-33b (`pay_served_test.go`, node `job_attest_test.go`): shared attestation vector on both sides, forged and tampered signatures, mixed-ledger reload and tamper refusal, end-to-end co-signed payout to a contributor, payouts visibility, operator payout for a node without the feature. Runs: gateway [HistoryTest/runs/2026-12-21_115120Z_gateway_7197867](../../HistoryTest/runs/2026-12-21_115120Z_gateway_7197867/RUN.md) (22 packages pass); node [HistoryTest/runs/2026-12-21_114758Z_node-go_7197867](../../HistoryTest/runs/2026-12-21_114758Z_node-go_7197867/RUN.md) (1 failing assertion on the feature list, updated) and re-run [HistoryTest/runs/2026-12-21_114943Z_node-go_7197867](../../HistoryTest/runs/2026-12-21_114943Z_node-go_7197867/RUN.md) (pass).
+
+NSR-33c/d/e (`pay_paid_test.go`: payout rules, reload and tamper refusal, end to end admin-only recording with own-key listing; `pay_session_test.go`: deposit quote binding both ways, one settle for three jobs, balance header, pinned completion limit, other key's session unknown, draw returned on a failed job, exhaustion, close and scaled refund receipt, reload, expiry sweep, per-key limit, ledger tamper refusal; `pay_replica_test.go`: co-signed served record on the paying replica through the relay and through failover node sessions, a wrong signer not credited, advert key binding). Run: [HistoryTest/runs/2026-12-21_122543Z_gateway_f5eba60](../../HistoryTest/runs/2026-12-21_122543Z_gateway_f5eba60/RUN.md) (full gateway module with `-race`, pass).

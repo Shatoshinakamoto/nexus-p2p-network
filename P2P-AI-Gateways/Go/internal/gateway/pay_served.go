@@ -218,7 +218,7 @@ func (g *Gateway) payServed(n *Node, body, out Map) {
 		FeeMicroUSD: rec.FeeMicro, At: time.Now().Unix()}
 	att, _ := out[nodeAttestOKField].(Map)
 	if att != nil {
-		if a, ok := payServedFromAttest(att, nonce); ok {
+		if a, ok := payServedFromAttest(att, nonce); ok && payAttestSignerOK(a, n) {
 			s.CoSigned = true
 			s.PeerID, s.NodePublicKey, s.JobID, s.Nonce = a.PeerID, a.NodePublicKey, a.JobID, a.Nonce
 			s.ModelDigest, s.Tokens, s.ResultSHA256, s.NodeSignature = a.ModelDigest, a.Tokens, a.ResultSHA256, a.NodeSignature
@@ -263,12 +263,32 @@ func payServedFromAttest(att Map, nonce string) (PayServed, bool) {
 	return s, ok
 }
 
+// payAttestSignerOK re-checks a co-signature where the served record is written (NSR-33e): the node signature
+// verifies under the key it names, that key hashes to the peer id (as at hello), and the peer is the node this job
+// was sent to. So a verified attestation that crossed the replica relay is checked again on the replica that took
+// the payment, and a valid signature from another node cannot be credited to this one (CWE-345, CWE-347).
+func payAttestSignerOK(a PayServed, n *Node) bool {
+	pub, err1 := hex.DecodeString(a.NodePublicKey)
+	sig, err2 := hex.DecodeString(a.NodeSignature)
+	if err1 != nil || err2 != nil || len(pub) != ed25519.PublicKeySize || len(sig) != ed25519.SignatureSize {
+		return false
+	}
+	if sha256Hex(pub)[:40] != a.PeerID || n == nil || n.attachPeer != a.PeerID {
+		return false
+	}
+	return ed25519.Verify(ed25519.PublicKey(pub), jobAttestCanonical(a.JobID, a.Nonce, a.ModelDigest, a.Tokens, a.ResultSHA256), sig)
+}
+
 // payoutTotal is what is owed to one payout key.
 type payoutTotal struct {
 	PayoutKey string `json:"payout_key"`
 	MicroUSD  uint64 `json:"micro_usd"`
 	Jobs      int    `json:"jobs"`
 	CoSigned  int    `json:"co_signed_jobs"`
+	// NSR-33c (pay_paid.go): what the operator recorded as paid out, and what is still owed.
+	PaidMicroUSD        uint64 `json:"paid_micro_usd"`
+	OutstandingMicroUSD uint64 `json:"outstanding_micro_usd"`
+	Payments            int    `json:"payments"`
 }
 
 // payoutsRoute serves GET /v1/p2p/pay/payouts: owed totals per payout key (admins all; others their own key).
@@ -338,7 +358,11 @@ func (l *payLedger) payoutTotals() []payoutTotal {
 	defer l.mu.Unlock()
 	out := make([]payoutTotal, 0, len(l.payouts))
 	for _, t := range l.payouts {
-		out = append(out, *t)
+		c := *t
+		if c.MicroUSD > c.PaidMicroUSD {
+			c.OutstandingMicroUSD = c.MicroUSD - c.PaidMicroUSD
+		}
+		out = append(out, c)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].PayoutKey < out[j].PayoutKey })
 	return out

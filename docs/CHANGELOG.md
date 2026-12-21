@@ -1,3 +1,20 @@
+## 2026-12-21 — Payouts marked paid, prepaid pay sessions, co-signing across replicas (NSR-33c/d/e)
+### Added
+- Gateway `pay_paid.go`: `POST /v1/p2p/pay/payouts/paid` (admin) records a payout made to a contributor as a signed
+  `payout_paid` ledger line (`"NEXUS-PAY-PAID-v1\0"`); `GET /v1/p2p/pay/payouts/paid` lists payment records (own key,
+  admins all). Payout totals gain `paid_micro_usd`, `outstanding_micro_usd` and `payments`.
+- Gateway `pay_session.go`: prepaid pay sessions. `POST /v1/p2p/pay/sessions` (402 quote for the deposit, one
+  settle), chat with `X-P2P-Pay: session` + `X-P2P-Pay-Session` drawn from the balance without a chain call
+  (`X-P2P-Pay-Session-Balance`), `GET /v1/p2p/pay/sessions`, `POST /v1/p2p/pay/sessions/{id}/close` and an expiry
+  sweep that write `session_close` plus a scaled `refund_due` receipt. Records signed under `"NEXUS-PAY-SESSION-v1\0"`.
+- Replica relay adverts carry `attest_key` for `job_attest_v1` nodes; failover node sessions ask relayed nodes for
+  their co-signature.
+### Changed
+- Paid jobs on nodes attached to another replica are now co-signed (relay and failover node sessions); before they
+  paid the operator. The replica writing the served record re-verifies the node signature and its peer binding.
+- `pay_settle.go` settlement step factored into `paySettle` (shared by paid jobs and session deposits);
+  `pay_quotes.go` quote pricing split into `priceOf` + `signQuote`. No behaviour change for paid jobs.
+
 ## 2026-12-21 — Node co-signed paid jobs and contributor payout split (NSR-33b)
 ### Added
 - Node (`P2P-AI-Nodes/Go/internal/node/job_attest.go`): lists `job_attest_v1`; when a signed `run_inference` carries
