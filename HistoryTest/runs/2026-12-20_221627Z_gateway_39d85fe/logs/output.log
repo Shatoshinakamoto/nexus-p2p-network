@@ -1,0 +1,24 @@
+=== RUN   TestReconcileUnionsDisjoint
+--- PASS: TestReconcileUnionsDisjoint (0.00s)
+=== RUN   TestReconcileHealsByNewerSeq
+--- PASS: TestReconcileHealsByNewerSeq (0.00s)
+=== RUN   TestReconcileAgreedSameVersionKeptOnce
+--- PASS: TestReconcileAgreedSameVersionKeptOnce (0.00s)
+=== RUN   TestReconcileSameSeqDifferentContentIsConflict
+--- PASS: TestReconcileSameSeqDifferentContentIsConflict (0.00s)
+=== RUN   TestReconcileKeyMismatchIsConflict
+--- PASS: TestReconcileKeyMismatchIsConflict (0.00s)
+=== RUN   TestReconcileDropsMalformed
+--- PASS: TestReconcileDropsMalformed (0.00s)
+=== RUN   TestReconcileDedupesWithinView
+--- PASS: TestReconcileDedupesWithinView (0.00s)
+=== RUN   TestReconcileDeterministicOrder
+--- PASS: TestReconcileDeterministicOrder (0.00s)
+=== RUN   TestReconcileRefusesOversizedView
+--- PASS: TestReconcileRefusesOversizedView (0.09s)
+=== RUN   TestSideOf
+--- PASS: TestSideOf (0.00s)
+=== RUN   TestReconcileKeylessViewsMergeOnContent
+--- PASS: TestReconcileKeylessViewsMergeOnContent (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.290s
