@@ -1,3 +1,8 @@
+## 2026-12-21 - Plan: community sharing hub (CSH)
+### Added
+- [roadmap/COMMUNITY-SHARING-HUB.md](roadmap/COMMUNITY-SHARING-HUB.md): this repository's rows of the decentralized
+  community sharing hub plan (full plan: nexus-engine `docs/roadmap/COMMUNITY-SHARING-HUB-PLAN.md`). Docs only.
+
 ## 2026-12-21 - A2A federation agent directory (A2A-4a, opt-in)
 ### Added
 - `P2P-AI-Gateways/Go/internal/gateway/a2a_directory.go`: with `GATEWAY_A2A_DIRECTORY=true` (off by default, needs
