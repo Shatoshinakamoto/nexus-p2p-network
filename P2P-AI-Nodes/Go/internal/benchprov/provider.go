@@ -24,6 +24,7 @@ package benchprov
 import (
 	"bytes"
 	"context"
+	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
@@ -81,6 +82,13 @@ type Config struct {
 	FreeDisk    func(string) int64 // injectable for tests; nil = the OS reading
 	FreeRAM     func() int64       // bytes; nil = unknown unless RAMMB is set
 	Log         func(string, ...any)
+	// AdvertKey (optional, NBS-16): the provider's result-signing Ed25519 key. When set, a signed capability advert
+	// is posted before claiming and the lease must be bound to this key.
+	AdvertKey ed25519.PrivateKey
+
+	keyID                 string    // this provider's API key id, from the gateway (for adverts)
+	advertAt              time.Time // last advert posted
+	advertDisk, advertRAM int64     // caps in the last advert
 }
 
 // Lease is the gateway's answer to a claim, after validation.
@@ -99,6 +107,7 @@ type Lease struct {
 	} `json:"needs"`
 	Token  string `json:"lease_token"`
 	LeaseS int64  `json:"lease_s"`
+	Node   string `json:"node_public_key,omitempty"` // NBS-16: the advert key the gateway bound this lease to
 }
 
 // Outcome says what one RunOnce did.
@@ -148,6 +157,9 @@ func (c *Config) Check() error {
 		if !regexp.MustCompile(`^[A-Z_][A-Z0-9_]{0,63}$`).MatchString(n) || strings.HasPrefix(n, "NEXUS_BENCH_") {
 			return fmt.Errorf("bad pass-env name %q", n)
 		}
+	}
+	if err := checkAdvertKey(c.AdvertKey); err != nil {
+		return err
 	}
 	if c.FloorMB < 0 || c.RAMMB < 0 || c.VRAMMB < 0 || c.RunTimeout < time.Minute || c.Heartbeat < time.Second {
 		return errors.New("floor, RAM and VRAM must be >= 0; run timeout >= 1 minute; heartbeat >= 1 second")
@@ -200,11 +212,20 @@ func (c *Config) caps() (disk, ram int64) {
 }
 
 func (c *Config) post(ctx context.Context, path string, body any) (int, []byte, error) {
-	raw, err := json.Marshal(body)
-	if err != nil {
-		return 0, nil, err
+	return c.do(ctx, http.MethodPost, path, body)
+}
+
+// do sends one request with the API key; body nil sends none.
+func (c *Config) do(ctx context.Context, method, path string, body any) (int, []byte, error) {
+	var rd io.Reader
+	if body != nil {
+		raw, err := json.Marshal(body)
+		if err != nil {
+			return 0, nil, err
+		}
+		rd = bytes.NewReader(raw)
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimSuffix(c.Gateway, "/")+path, bytes.NewReader(raw))
+	req, err := http.NewRequestWithContext(ctx, method, strings.TrimSuffix(c.Gateway, "/")+path, rd)
 	if err != nil {
 		return 0, nil, err
 	}
@@ -233,8 +254,12 @@ func validLease(l *Lease) bool {
 // RunOnce claims at most one shard, runs it and submits. It never leaves a workspace behind.
 func (c *Config) RunOnce(ctx context.Context) Outcome {
 	disk, ram := c.caps()
+	if err := c.advertise(ctx, disk, ram, time.Now()); err != nil {
+		return Outcome{Err: err}
+	}
+	// slots 1: this client runs one shard at a time, so the scheduler never draws it while it is busy (NBS-16).
 	code, body, err := c.post(ctx, "/v1/bench/claim", map[string]any{"caps": map[string]any{
-		"disk_mb": disk, "ram_mb": ram, "vram_mb": c.VRAMMB, "modalities": c.Modalities}})
+		"disk_mb": disk, "ram_mb": ram, "vram_mb": c.VRAMMB, "modalities": c.Modalities, "slots": 1}})
 	if err != nil {
 		return Outcome{Err: err}
 	}
@@ -254,6 +279,13 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 	hasMod := false
 	for _, m := range c.Modalities {
 		hasMod = hasMod || m == l.Needs.Modality
+	}
+	// NBS-16: a lease bound to a node key must be bound to OURS, or the gateway would refuse our signed record.
+	wrongNode := c.AdvertKey != nil && l.Node != "" && l.Node != hex.EncodeToString(c.AdvertKey.Public().(ed25519.PublicKey))
+	if wrongNode {
+		c.release(ref)
+		out.Err = errors.New("the lease is bound to another node key; released")
+		return out
 	}
 	if !hasMod || l.Needs.DiskMB > disk || l.Needs.RAMMB > ram || l.Needs.VRAMMB > c.VRAMMB {
 		c.release(ref)

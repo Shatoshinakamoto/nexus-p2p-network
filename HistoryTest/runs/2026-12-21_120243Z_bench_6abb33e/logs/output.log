@@ -1,0 +1,5 @@
+automatic Quick jobs: gsm8k,math-500,bbh,mmlu-pro,ifeval needs {'disk_mb': 1148, 'ram_mb': 1499, 'modality': 'text'}
+job state after restart: submitted
+downloaded record scores: gsm8k 1.0 N1
+lease bound to node key b6cd2fe207cd8301...
+Provider end-to-end: PASS

@@ -1,3 +1,23 @@
+## 2026-12-21 — Benchmark scheduler: random assignment and signed capability adverts (NBS-16)
+- **Type:** hardening (new opt-in controls; no vulnerability remediated)
+- **CVE / CWE / advisory:** none remediated. Controls: CWE-330, CWE-345, CWE-294, CWE-613, CWE-285, CWE-20, CWE-532; NIST SC-13, SI-10, AC-3, AU-10
+- **Severity:** not scored; KEV n/a.
+- **Affected:** gateway `bench_queue.go`, new `bench_sched.go`, `nexus_fabric_config.go`; `P2P-AI-Nodes/Go/internal/benchprov`, `cmd/p2pbench`
+- **What changed:** who runs a shard is drawn with crypto/rand among active capable providers (the submitter excluded),
+  so a publisher cannot steer its model to a friendly grader; providers can (or, with `GATEWAY_BENCH_ADVERTS=required`,
+  must) sign a short-lived capability advert bound to their API key; the lease records the advert's node key in the
+  signed queue log and an uploaded result record must carry that key and the job's model; back-dated automatic jobs
+  need a full admin key and a posting time within the last year.
+- **Why it is secure now:** unpredictable assignment (CWE-330), integrity binding of results to the advertised signer
+  (CWE-345, AU-10), replay and staleness limits on adverts (CWE-294, CWE-613), least privilege for back-dating (AC-3).
+- **Verification:** `go test -race ./...` in both modules
+  (`HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e`: gateway all ok; one unrelated `internal/reach` timing test
+  failed under load and passed 3/3 alone, see its note); real end to end with adverts required
+  `HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e` (pass). SAST replay (gosec v2.30.0 on the three Go modules,
+  Semgrep 1.184.0 `p/default` on the changed files): one new high finding from NBS-17 fixed (gosec G115 free-disk
+  arithmetic in `benchprov/disk_unix.go`, now bounded), five reviewed and baselined as **accepted risk**
+  (operator-chosen key file paths, operator's own runner with fixed argv; see `docs/files/sast-baseline.md`); gate PASS.
+
 ## 2026-12-21 — Benchmark provider keeps nothing and runs only what fits (NBS-17)
 - **Type:** hardening (new opt-in program designed fail-closed; no vulnerability remediated)
 - **CVE / CWE / advisory:** none remediated. Controls: CWE-250, CWE-319, CWE-522, CWE-526, CWE-532, CWE-78, CWE-59, CWE-22, CWE-377, CWE-459, CWE-20, CWE-345, CWE-400, CWE-732; NIST AC-6, SC-8, SC-28, SI-10, MP-6

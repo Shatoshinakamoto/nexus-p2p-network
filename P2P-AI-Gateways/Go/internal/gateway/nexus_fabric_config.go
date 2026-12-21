@@ -64,6 +64,13 @@ type FabricConfig struct {
 	// BenchLeaseSec (60..86400, default 600; GATEWAY_BENCH_LEASE_SEC): how long a provider holds a shard between
 	// heartbeats before it returns to its place in the queue.
 	BenchLeaseSec int
+	// BenchAssign (random|fifo, default random; GATEWAY_BENCH_ASSIGN): NBS-16. random = each queued shard, in queue
+	// order, is offered to one capable provider drawn with crypto/rand, so a submitter cannot steer its job to a
+	// friendly provider; fifo = whoever asks first gets the oldest shard it fits (tests, single-provider set-ups).
+	BenchAssign string
+	// BenchAdverts (optional|required, default optional; GATEWAY_BENCH_ADVERTS): NBS-16. required = a provider must
+	// post a signed capability advert (POST /v1/bench/adverts) before it may claim; its claims are bounded by it.
+	BenchAdverts string
 	// CoordQueuesFederation (off|on, default off; GATEWAY_COORD_QUEUES_FEDERATION): CWF-17. On a hub: trusted members
 	// may join resources created with "shared": true. On a member: /v1/coord/hub/... reaches the hub's queues.
 	CoordQueuesFederation string
@@ -162,7 +169,7 @@ type FabricConfig struct {
 func defaultFabric() FabricConfig {
 	return FabricConfig{EngineRouting: "off", AutoClusters: "off", SizeOllama: 8, SizeNexus: 8, SizeMixed: 8, SizeTools: 8,
 		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900,
-		Bench: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600}
+		Bench: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional"}
 }
 
 // fabricConfigFromEnv reads the settings with g (the GATEWAY_-prefixed getter of parseEnv). It returns the first
@@ -208,6 +215,8 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.BenchResultsDir = strings.TrimSpace(g("BENCH_RESULTS_DIR", ""))
 	f.BenchMaxJobsPerKey = intv("BENCH_MAX_JOBS_PER_KEY", f.BenchMaxJobsPerKey)
 	f.BenchLeaseSec = intv("BENCH_LEASE_SEC", f.BenchLeaseSec)
+	f.BenchAssign = strings.ToLower(strings.TrimSpace(g("BENCH_ASSIGN", f.BenchAssign)))
+	f.BenchAdverts = strings.ToLower(strings.TrimSpace(g("BENCH_ADVERTS", f.BenchAdverts)))
 	f.Boards = strings.ToLower(strings.TrimSpace(g("FABRIC_BOARDS", "off")))
 	f.BoardsFile = strings.TrimSpace(g("FABRIC_BOARDS_FILE", ""))
 	f.ShadowFile = strings.TrimSpace(g("ENGINE_SHADOW_FILE", ""))
@@ -276,6 +285,16 @@ func (f FabricConfig) validate() error {
 	case "", "off", "on":
 	default:
 		return errors.New("GATEWAY_BENCH must be off or on")
+	}
+	switch f.BenchAssign {
+	case "", "random", "fifo":
+	default:
+		return errors.New("GATEWAY_BENCH_ASSIGN must be random or fifo")
+	}
+	switch f.BenchAdverts {
+	case "", "optional", "required":
+	default:
+		return errors.New("GATEWAY_BENCH_ADVERTS must be optional or required")
 	}
 	if (f.BenchQueueFile != "" && !filepath.IsAbs(f.BenchQueueFile)) || (f.BenchKeyFile != "" && !filepath.IsAbs(f.BenchKeyFile)) ||
 		(f.BenchResultsDir != "" && !filepath.IsAbs(f.BenchResultsDir)) {

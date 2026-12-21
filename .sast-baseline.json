@@ -1330,6 +1330,56 @@
       "reason": "Local documentation screenshot capture script (docs-shots.mjs) hitting loopback dev server only.",
       "reviewed_by": "CI SAST audit 2026-12-18",
       "date": "2026-12-18"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 79,
+      "line_sha256": "378b1b60131a95bc",
+      "reason": "Operator-chosen key file path from the p2pbench command line on the operator's own host (not network input); the file must be a regular, non-link, owner-only file and is read with a 1-4 KiB cap",
+      "reviewed_by": "Plan network benchmark scoring thread (NBS-16/17)",
+      "date": "2026-12-21"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 57,
+      "line_sha256": "378b1b60131a95bc",
+      "reason": "Operator-chosen key file path from the p2pbench command line on the operator's own host (not network input); the file must be a regular, non-link, owner-only file and is read with a 1-4 KiB cap",
+      "reviewed_by": "Plan network benchmark scoring thread (NBS-16/17)",
+      "date": "2026-12-21"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 72,
+      "line_sha256": "907ba20475c89b4e",
+      "reason": "Operator-chosen key file path from the p2pbench command line on the operator's own host (not network input); the file must be a regular, non-link, owner-only file and is read with a 1-4 KiB cap",
+      "reviewed_by": "Plan network benchmark scoring thread (NBS-16/17)",
+      "date": "2026-12-21"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 50,
+      "line_sha256": "907ba20475c89b4e",
+      "reason": "Operator-chosen key file path from the p2pbench command line on the operator's own host (not network input); the file must be a regular, non-link, owner-only file and is read with a 1-4 KiB cap",
+      "reviewed_by": "Plan network benchmark scoring thread (NBS-16/17)",
+      "date": "2026-12-21"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/benchprov/provider.go",
+      "line": 387,
+      "line_sha256": "534ef65c06045505",
+      "reason": "Runs the operator's own runner program (absolute path from the p2pbench command line), argv fixed by the operator, no shell; gateway-supplied lease values reach it only as pattern-checked NEXUS_BENCH_* environment variables, never as program or arguments",
+      "reviewed_by": "Plan network benchmark scoring thread (NBS-16/17)",
+      "date": "2026-12-21"
     }
   ]
 }

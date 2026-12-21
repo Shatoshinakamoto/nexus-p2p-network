@@ -113,6 +113,8 @@ repository use the node port instead ([node-port.md](node-port.md)).
 | `POST` | `/v1/bench/claim` | user (not the submitter) | `{caps:{disk_mb, ram_mb, vram_mb, modalities}}` -> oldest fitting shard + lease token, or 204 | `GATEWAY_BENCH=on` |
 | `POST` | `/v1/bench/leases/{heartbeat\|release\|submit}` | lease holder | `{job, shard, lease_token}`; submit adds `result_sha256`, `result_bytes` (prefix `/v1/bench/leases`) | `GATEWAY_BENCH=on` |
 | `GET` | `/v1/bench/queue` | user | Counts by state, queued shards, mean shard time (no key ids) | `GATEWAY_BENCH=on` |
+| `POST` | `/v1/bench/adverts` | user | NBS-16: signed capability advert `{advert, signature}`; `GET` shows your advert and key id | `GATEWAY_BENCH=on` |
+| `POST` | `/v1/bench/auto` | full admin | NBS-16: automatic Quick jobs for a catalog item, ordered by `posted_at` | `GATEWAY_BENCH=on` |
 | `GET` | `/v1/artifacts` | key | The key's artifacts (run outputs, exports), `?job_id=` filter | [artifacts-and-exports.md](../features/artifacts-and-exports.md) |
 | `GET` | `/v1/artifacts/{id}` | the artifact's key | Metadata | |
 | `GET` · `HEAD` | `/v1/artifacts/{id}/download` | the artifact's key | Content (Range, ETag), same safe headers as files | |

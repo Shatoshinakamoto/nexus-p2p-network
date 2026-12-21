@@ -1,8 +1,9 @@
-# Benchmark queue: durable first-in-first-out jobs for opt-in providers (NBS-15)
+# Benchmark queue: durable first-in-first-out jobs for opt-in providers (NBS-15, NBS-16)
 
-Status: **built 2026-12-21**, opt-in (`GATEWAY_BENCH=on`, default off). Plan: nexus-engine
+Status: **built 2026-12-21** (NBS-15 queue, NBS-16 scheduler), opt-in (`GATEWAY_BENCH=on`, default off). Plan: nexus-engine
 `docs/roadmap/NETWORK-BENCHMARK-SCORING-PLAN.md` (NBS-15); this repo's rows: [NETWORK-BENCHMARK-SCORING](../roadmap/NETWORK-BENCHMARK-SCORING.md).
-Code: `P2P-AI-Gateways/Go/internal/gateway/bench_queue.go`, tests `bench_queue_test.go`.
+Code: `P2P-AI-Gateways/Go/internal/gateway/bench_queue.go` and `bench_sched.go` (NBS-16), tests
+`bench_queue_test.go` and `bench_sched_test.go`.
 
 ## 1. Overview
 
@@ -67,6 +68,58 @@ sequenceDiagram
 | `POST /v1/bench/leases/submit` | lease holder | `result_sha256` (64 hex) + `result_bytes` (1 B..1 TiB); optional `result_b64` (the record itself, ≤ 1 MiB, needs `GATEWAY_BENCH_RESULTS_DIR`; bytes must match the digest) |
 | `GET /v1/bench/jobs/{id}/shards/{n}/result` | owner or full admin | The stored result record of a submitted shard |
 | `GET /v1/bench/queue` | any key | Counts by state, queued shards, mean shard time (no key ids) |
+| `POST /v1/bench/adverts` | any key | NBS-16: `{advert, signature}` signed capability advert (below). `GET` shows your own advert and your key id |
+| `POST /v1/bench/auto` | full admin | NBS-16: automatic Quick jobs for a catalog item: `model_cid`, `publisher_key_id`, `posted_at` (Unix ms, within the last year), `model_bytes`, `modality`, optional `suites` (1-16) |
+
+`POST /v1/bench/claim` also takes `caps.slots` (1-4, default 4): how many shards this provider runs at once.
+
+### Scheduler (NBS-16)
+
+**Random assignment** (`GATEWAY_BENCH_ASSIGN=random`, the default). The queue order does not change: shards are
+still handed out in (order time, sequence, shard) order. What is random is *who* runs each one. When a provider claims
+and the oldest shard it fits has no live offer, the gateway draws one provider with `crypto/rand` from: the caller,
+plus every other provider that asked for work in the last 6 minutes, fits the shard, is not the submitter, has a free
+slot and has not already let an offer for this shard lapse. If the draw names someone else, that provider holds an
+offer for 90 seconds and the caller moves on to the next shard. An offer that lapses is drawn again without that
+provider. Offers live in memory only; after a restart shards are simply drawn again. `fifo` keeps the NBS-15
+behaviour (whoever asks first), for single-provider set-ups and tests.
+
+**Signed capability adverts.** A provider signs what it can run with its result-signing Ed25519 key (the key
+`nexus-bench sign-result` uses, `bench-ed25519.pk8`):
+
+```
+NEXUS-BENCH-ADVERT-v1\0key_id=<api key id>
+node_public_key=<64 hex>
+disk_mb=<n>
+ram_mb=<n>
+vram_mb=<n>
+modalities=<sorted, comma-separated>
+slots=<1-4>
+issued_at=<unix s>
+expires_at=<unix s>
+```
+
+The gateway checks the key id is the posting key, `issued_at` is within 5 minutes of its clock, the advert lives at
+most 24 hours, and the signature. A claim is then bounded by the advert (the smaller of each number, modalities in
+both), the lease is bound to the node key (written to the signed queue log as `node`), and an uploaded result record
+is accepted only if it names the job's model and its `sig.public_key` is that node key.
+`GATEWAY_BENCH_ADVERTS=required` refuses claims (403 `advert_required`) until a provider has a live advert.
+Shared vector: `internal/gateway/testdata/bench-advert-vector.json` (copied to `P2P-AI-Nodes/Go/internal/benchprov/testdata/`).
+
+**Automatic Quick jobs.** The catalog (CSH-14 hub routes, still to be built) or the operator calls `POST
+/v1/bench/auto` with a full admin key when a model is posted. Each Quick suite of the modality becomes a one-shard job
+owned by the publisher's key (the publisher can watch or cancel it and never grades it), ordered by `posted_at`, so
+models are benchmarked in the order they were posted. A repeated call joins the same jobs. Needs are derived:
+
+| Need | Formula |
+|---|---|
+| `disk_mb` | model size in MiB + 256 (pack) + scratch for the modality (text/retrieval 512, vision 1024, audio 2048, image 4096, video/omni 16384) |
+| `ram_mb` | model size in MiB × 1.25 + 1024 |
+| `vram_mb` | 0 (Quick shards may run on CPU, so GPU hosts qualify too) |
+
+Quick suites with a runner today: text = `gsm8k`, `math-500`, `bbh`, `mmlu-pro`, `ifeval` (nexus-engine
+`scripts/bench/nbs_adapters.py`). Other modalities are answered under `skipped` until their adapters exist (NBS-5..11),
+unless the caller names `suites`.
 
 Modalities: `text`, `vision`, `image`, `video`, `audio`, `retrieval`, `omni`.
 
@@ -90,7 +143,11 @@ left-over workspaces at start).
 | Flooding | Live jobs per key (default 50), 4 leases per provider key, 100,000 live jobs, 512 MiB file cap (new jobs refused, none dropped), request body limit | CWE-400, CWE-770 |
 | Hostile bodies | Strict key allow-lists, patterns for CIDs/suites/ids, whole-number ranges; replayed lines re-checked the same way | CWE-20, CWE-502 |
 | Data leaks | Public summary has counts only; logs carry key ids, job ids and counts only; result bundles stay off the gateway (only a digest) | CWE-200, CWE-532, CWE-117 |
-| Wrong host for a job | Claims must cover disk, RAM, VRAM and modality | owner rule 2026-12-21 |
+| Wrong host for a job | Claims must cover disk, RAM, VRAM and modality; with adverts, claims are bounded by what the provider signed | owner rule 2026-12-21 |
+| Publisher steers its job to a friendly provider | Random assignment with crypto/rand among active capable providers; the submitter is never drawn; a lapsed offer is redrawn without that provider | CWE-330, plan 8.4 |
+| A provider hands in a record made elsewhere | A lease bound to an advert accepts only a record for the job's model signed with the advertised node key | CWE-345 |
+| Replayed or stale adverts | The advert names the posting key; issued within 5 minutes; at most 24 hours of life | CWE-294, CWE-613 |
+| Users back-dating jobs | Only a full admin key may call `/v1/bench/auto` (it sets an order time in the past); `posted_at` must be within the last year | CWE-285 |
 
 Keys: the queue key (`GATEWAY_BENCH_KEY_FILE`, 64-hex Ed25519 seed, mode 0600, created when missing) signs only
 receipts and log lines; use its own file (NIST SP 800-57 key separation). Without a key file an ephemeral key is used
@@ -129,7 +186,11 @@ module; `go.mod` unchanged (checked 2026-12-21).
 - The file only grows; at 512 MiB new jobs are refused until an operator compacts it (compaction is a later row).
 - Removing lines from the END of the file is not detectable from the file alone (a chain has no end marker); keep
   backups and compare the newest receipts you handed out.
-- `needs` and `caps` are self-stated until NBS-16 derives needs from model and pack sizes and checks signed adverts.
+- `needs` of manual jobs and `caps` are still self-stated; automatic Quick jobs derive needs from the model size,
+  and adverts make a provider sign its caps, but nothing measures a provider's hardware (NBS-18 calibration jobs).
+- Random assignment needs more than one active provider to mean anything; with a single provider it behaves like
+  FIFO. A drawn provider that is asleep (idle backoff up to 5 minutes) delays its shard by up to 90 seconds per draw.
+- The catalog hub (CSH-14) does not exist yet, so `/v1/bench/auto` is called by the operator or a script for now.
 - Verification (`verifying`, `done`, re-runs, strikes) is NBS-18; for now a job ends at `submitted`.
 - A shard that crashes every provider is retried forever (it never drops); quarantine comes with NBS-18.
 
@@ -143,8 +204,21 @@ module; `go.mod` unchanged (checked 2026-12-21).
 | 204 from `/v1/bench/claim` | Nothing fits your caps, or every queued job is your own |
 | 409 `lease_lost` | The lease expired, was released or the job was cancelled; claim again |
 | 429 on submit | Your key has the most unfinished jobs allowed |
+| 403 `advert_required` on claim | Post a signed advert first (`p2pbench --advert-key`) |
+| 400 on advert | Wrong key id, clock off by more than 5 minutes, life over 24 hours, unsorted modalities, or bad signature |
+| 400 on submit with a record | The lease is bound to your advert key: sign the record with that key and for the job's model |
+| Claims return 204 while shards are queued | With random assignment those shards are offered to other providers for 90 s each |
 
 ## 8. Test evidence
+
+NBS-16: `go test ./internal/gateway -run TestBench` adds 6 tests in `bench_sched_test.go` (random offers keep order
+and exclude the submitter, a lapsed offer is redrawn without that provider, crypto draws spread evenly, advert
+binding/time/field/signature checks and claim bounds, lease-bound record checks, automatic Quick jobs, config checks,
+shared advert vector); `internal/benchprov` adds 2 (vector, advert before claim and renewal, foreign-bound lease given
+back) and `cmd/p2pbench` 1 (advert key file). Real end to end with adverts required:
+`scripts/real/nbs_provider_e2e.sh`, run record
+[`HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e`](../../HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e/RUN.md) (pass);
+race tests [`HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e`](../../HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e/RUN.md).
 
 `go test ./internal/gateway -run TestBench` (7 tests): strict bodies, idempotent signed receipts, owner-only views,
 FIFO, own-job refusal, resource fit, original place after release and expiry, caps, cancel, restart replay, and

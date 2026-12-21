@@ -17,6 +17,9 @@ package main
 
 import (
 	"context"
+	"crypto/ed25519"
+	"crypto/x509"
+	"encoding/pem"
 	"errors"
 	"flag"
 	"fmt"
@@ -63,6 +66,36 @@ func readKey(path string) (string, error) {
 	return strings.TrimSpace(string(b)), nil
 }
 
+// readAdvertKey reads the provider's result-signing Ed25519 key (PKCS#8, DER as nexus-bench writes
+// bench-ed25519.pk8, or PEM) from an owner-only file (CWE-522, CWE-732). NBS-16 signed capability adverts.
+func readAdvertKey(path string) (ed25519.PrivateKey, error) {
+	st, err := os.Lstat(path)
+	if err != nil || !st.Mode().IsRegular() {
+		return nil, errors.New("advert key file must be a regular file")
+	}
+	if runtime.GOOS != "windows" && st.Mode().Perm()&0o077 != 0 {
+		return nil, errors.New("advert key file must not be readable by group or others (chmod 600)")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, errors.New("cannot read the advert key file")
+	}
+	defer f.Close()
+	raw, err := io.ReadAll(io.LimitReader(f, 4096))
+	if err != nil {
+		return nil, errors.New("cannot read the advert key file")
+	}
+	if blk, _ := pem.Decode(raw); blk != nil {
+		raw = blk.Bytes
+	}
+	k, err := x509.ParsePKCS8PrivateKey(raw)
+	ek, isEd := k.(ed25519.PrivateKey)
+	if err != nil || !isEd {
+		return nil, errors.New("advert key must be an Ed25519 PKCS#8 key (nexus-bench bench-ed25519.pk8)")
+	}
+	return ek, nil
+}
+
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		fmt.Fprintln(stderr, "usage: p2pbench run|once|check|version [flags]")
@@ -99,6 +132,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	beat := fs.Duration("heartbeat", time.Minute, "time between lease heartbeats (keep below the gateway's lease)")
 	upload := fs.Bool("upload", false, "also upload result.json (at most 1 MiB) for the job's owner")
 	keep := fs.String("keep-dir", "", "opt-in: keep a copy of each result.json here (default: keep nothing)")
+	advKey := fs.String("advert-key", "", "owner-only Ed25519 PKCS#8 file (nexus-bench bench-ed25519.pk8): sign capability adverts with the result-signing key")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
 	}
@@ -122,6 +156,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 		VRAMMB: *vram, Modalities: mods, Runner: append([]string{*runner}, runnerArgs...), PassEnv: pass,
 		RunTimeout: *timeout, Heartbeat: *beat, Upload: *upload, KeepDir: *keep, FreeRAM: node.AvailableRAM,
 		Log: logger.Printf}
+	if *advKey != "" {
+		ak, err := readAdvertKey(*advKey)
+		if err != nil {
+			fmt.Fprintln(stderr, "p2pbench:", err)
+			return 2
+		}
+		c.AdvertKey = ak
+	}
 	if err := c.Check(); err != nil {
 		fmt.Fprintln(stderr, "p2pbench:", err)
 		return 2

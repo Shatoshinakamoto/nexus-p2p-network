@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # =============================================================================
 # File: scripts/real/nbs_provider_e2e.sh
-# Purpose: end-to-end check of NBS-15 + NBS-17: a real Go gateway with GATEWAY_BENCH=on (durable signed queue file,
-#          result folder), a submitter key queueing a real model's GSM8K job, and `p2pbench once` claiming it, running
-#          the NEXUS adapters against a served model, uploading the signed result record, and keeping nothing.
-#          Then: restart the gateway and check the queue file replays; the owner downloads the record and
-#          `nexus-bench verify --require-pq` accepts it.
+# Purpose: end-to-end check of NBS-15 + NBS-16 + NBS-17: a real Go gateway with GATEWAY_BENCH=on (durable signed
+#          queue file, result folder, random assignment, signed adverts REQUIRED), a submitter key queueing a real
+#          model's GSM8K job, and `p2pbench once` posting a signed capability advert with its result-signing key,
+#          claiming the job, running the NEXUS adapters against a served model, uploading the signed result record
+#          (accepted only because it is signed with the advertised key), and keeping nothing. Then: automatic Quick
+#          jobs follow the catalog posting time; restart the gateway and check the queue file replays (with the
+#          lease bound to the node key); the owner downloads the record and `nexus-bench verify --require-pq`
+#          accepts it.
 # Inputs (environment): NBS_ENGINE (nexus-engine checkout with target/debug/nexus-bench and scripts/bench), NBS_PACK
 #          (a verified gsm8k pack folder), NBS_ENDPOINT, NBS_MODEL, NBS_MODEL_CID, GATEWAY_BIN, P2PBENCH_BIN.
 # Security: loopback only (127.0.0.1); throw-away keys made with a CSPRNG (openssl rand); temporary folder removed on
@@ -25,6 +28,7 @@ start_gw() {
     GATEWAY_ENROLL_TOKEN="$(openssl rand -hex 24)" GATEWAY_SIGNING_KEY="$(openssl rand -hex 24)" \
     GATEWAY_STATE_FILE="$W/state.json" GATEWAY_ATTACHMENT_DIR="$W/attachments" GATEWAY_WORKSPACE_DIR="$W/workspaces" GATEWAY_BENCH=on GATEWAY_BENCH_QUEUE_FILE="$W/queue.jsonl" \
     GATEWAY_BENCH_KEY_FILE="$W/queue-key.hex" GATEWAY_BENCH_RESULTS_DIR="$W/results" \
+    GATEWAY_BENCH_ADVERTS=required GATEWAY_BENCH_ASSIGN=random \
     "$GATEWAY_BIN" >>"$W/gateway.log" 2>&1 &
   GW_PID=$!
   for _ in $(seq 1 50); do curl -fsS "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 && return 0; sleep 0.2; done
@@ -38,19 +42,40 @@ umask 077; printf '%s\n' "$PROV" > "$W/provider.key"
 JOB="$(curl -fsS -H "Authorization: Bearer $SUB" -H 'Content-Type: application/json' \
   -d '{"model_cid":"'"$NBS_MODEL_CID"'","suite":"gsm8k","shards":1,"needs":{"disk_mb":500,"ram_mb":1000,"modality":"text"}}' \
   "http://127.0.0.1:$PORT/v1/bench/jobs" | python3 -I -c 'import json,sys; j=json.load(sys.stdin); assert j["state"]=="queued"; print(j["id"])')"
-mkdir -p "$W/packs" "$W/scratch" "$W/provkey"; ln -s "$NBS_PACK" "$W/packs/gsm8k"
+mkdir -p "$W/packs" "$W/scratch"; ln -s "$NBS_PACK" "$W/packs/gsm8k"
+# The provider's result-signing key (nexus-bench creates it owner-only on first use; the empty record is refused on
+# purpose, after the key exists). p2pbench signs its adverts with the same key.
+printf '{}' > "$W/empty.json"
+"$NBS_ENGINE/target/debug/nexus-bench" sign-result "$W/empty.json" --key-dir "$W/provkey" --out "$W/none.json" \
+  >/dev/null 2>&1 || true
+test -f "$W/provkey/bench-ed25519.pk8"
+# Without an advert the gateway refuses claims (GATEWAY_BENCH_ADVERTS=required).
+if "$P2PBENCH_BIN" once --gateway "http://127.0.0.1:$PORT" --key-file "$W/provider.key" --scratch "$W/scratch" \
+     --floor-mb 1024 --runner "$REPO/scripts/bench/p2pbench-nexus-runner.sh" 2>"$W/p0.log"; then
+  echo "claim without advert was accepted"; exit 1; fi
+grep -q "HTTP 403" "$W/p0.log"
 # A provider that asks for more disk than it has gets nothing (floor larger than the free space).
 if "$P2PBENCH_BIN" once --gateway "http://127.0.0.1:$PORT" --key-file "$W/provider.key" --scratch "$W/scratch" \
-     --floor-mb 999999999 --runner "$REPO/scripts/bench/p2pbench-nexus-runner.sh" 2>"$W/p1.log"; then :; fi
+     --floor-mb 999999999 --advert-key "$W/provkey/bench-ed25519.pk8" \
+     --runner "$REPO/scripts/bench/p2pbench-nexus-runner.sh" 2>"$W/p1.log"; then :; fi
 curl -fsS -H "Authorization: Bearer $SUB" "http://127.0.0.1:$PORT/v1/bench/jobs/$JOB" | python3 -I -c 'import json,sys; j=json.load(sys.stdin); assert j["state"]=="queued", j'
 # The real run.
 NBS_ENGINE="$NBS_ENGINE" NBS_PACK_ROOT="$W/packs" NBS_ENDPOINT="$NBS_ENDPOINT" NBS_MODEL="$NBS_MODEL" \
 NBS_KEY_DIR="$W/provkey" NBS_LIMIT=2 \
   "$P2PBENCH_BIN" once --gateway "http://127.0.0.1:$PORT" --key-file "$W/provider.key" --scratch "$W/scratch" \
-  --floor-mb 1024 --upload --heartbeat 5s --runner "$REPO/scripts/bench/p2pbench-nexus-runner.sh" \
+  --floor-mb 1024 --upload --heartbeat 5s --advert-key "$W/provkey/bench-ed25519.pk8" --runner "$REPO/scripts/bench/p2pbench-nexus-runner.sh" \
   --pass-env NBS_ENGINE --pass-env NBS_PACK_ROOT --pass-env NBS_ENDPOINT --pass-env NBS_MODEL \
   --pass-env NBS_KEY_DIR --pass-env NBS_LIMIT 2>"$W/p2.log" || { cat "$W/p2.log"; exit 1; }
 test -z "$(ls -A "$W/scratch")" || { echo "provider kept files: $(ls -A "$W/scratch")"; exit 1; }
+# Automatic Quick jobs (NBS-16): a full admin key queues them in catalog posting-time order for the publisher.
+SUB_ID="$(curl -fsS -H "Authorization: Bearer $SUB" "http://127.0.0.1:$PORT/v1/bench/adverts" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["key_id"])')"
+POSTED="$(python3 -I -c 'import time; print(int(time.time()*1000) - 3600000)')"
+curl -fsS -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' \
+  -d '{"model_cid":"'"$NBS_MODEL_CID"'","publisher_key_id":"'"$SUB_ID"'","posted_at":'"$POSTED"',"model_bytes":397807936,"modality":"text"}' \
+  "http://127.0.0.1:$PORT/v1/bench/auto" | python3 -I -c '
+import json,sys; a=json.load(sys.stdin); q=a["queued"]
+assert len(q)==5 and all(j["tier"]=="quick" and j["order_at"]=='"$POSTED"' for j in q), a
+print("automatic Quick jobs:", ",".join(j["suite"] for j in q), "needs", a["needs"])'
 # Restart the gateway: the queue file replays and the job is still submitted.
 kill "$GW_PID"; wait "$GW_PID" 2>/dev/null || true; GW_PID=""; start_gw
 curl -fsS -H "Authorization: Bearer $SUB" "http://127.0.0.1:$PORT/v1/bench/jobs/$JOB" | python3 -I -c 'import json,sys; j=json.load(sys.stdin); assert j["state"]=="submitted", j; print("job state after restart:", j["state"])'
@@ -64,4 +89,13 @@ import json,sys; s=json.load(sys.stdin); (r,)=s["reports"]; b=r["benchmarks"][0]
 assert b["benchmark"]=="gsm8k" and b["provenance"]=="N1" and b["usage"]["hardware"]=="cpu-provider", b
 print("downloaded record scores:", b["benchmark"], b["value"], b["provenance"])'
 grep -q "replayed" "$W/gateway.log"
+# The lease in the signed queue file is bound to the node key that signed the record (NBS-16).
+python3 -I - "$W/queue.jsonl" "$W/rec/gsm8k.json" <<'PY'
+import json, sys
+lines = [json.loads(l) for l in open(sys.argv[1])]
+node = [l["node"] for l in lines if l["op"] == "lease"]
+rec = json.load(open(sys.argv[2]))
+assert node and node[-1] == rec["sig"]["public_key"], (node, rec["sig"]["public_key"])
+print("lease bound to node key", node[-1][:16] + "...")
+PY
 echo "Provider end-to-end: PASS"

@@ -41,6 +41,13 @@ group was reviewed against the code; the reason in every entry says what makes i
 | Semgrep missing-unlock-before-return | 1 | False positive: the function takes no lock. |
 | Semgrep python36-compatibility | 2 | Not a security rule; the scripts need Python 3.9+. |
 
+Later additions are listed by date (the file itself has every entry with its reason):
+
+| Date | Added by | Entries | Why accepted |
+|---|---|---|---|
+| 2026-12-21 | Plan network benchmark scoring thread (NBS-16/17) | gosec G703 x4, `P2P-AI-Nodes/Go/cmd/p2pbench/main.go` (`readKey`, `readAdvertKey`) | The paths are the operator's own `--key-file` / `--advert-key` flags on the operator's host, not network input; the file must be regular, not a link, owner-only, and is read with a 1-4 KiB cap. |
+| 2026-12-21 | same | Semgrep dangerous-exec-command x1, `P2P-AI-Nodes/Go/internal/benchprov/provider.go` (`runRunner`) | Runs the operator's own runner (absolute path from the command line), fixed argv, no shell; gateway lease values reach it only as pattern-checked `NEXUS_BENCH_*` variables. The gosec G115 in `disk_unix.go` found in the same review was fixed (bounded arithmetic), not baselined. |
+
 ## Changing it
 * **Add** an entry only after reading the code: run `scripts/sast_gate.py baseline ... --reason ... --by ... --date ...`
   and paste the printed entry. The reason must name the control that makes the line safe. A reviewer other than the
