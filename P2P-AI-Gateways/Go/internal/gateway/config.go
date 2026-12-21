@@ -653,6 +653,20 @@ type Config struct {
 	PayFacilitatorURL       string
 	PayFacilitatorTokenFile string
 	PayLedgerFile           string
+	// A2A (GATEWAY_A2A, default false; a2a.go, docs/features/a2a-server.md) serves the Agent2Agent (A2A) 1.0
+	// protocol as an opt-in door to agent runs: a signed Agent Card at /.well-known/agent-card.json, JSON-RPC at
+	// /a2a/v1 and HTTP+JSON at /a2a/rest. Needs AgentRuns, A2APublicURL (the https base URL the card names) and
+	// A2AKeyFile (the card's Ed25519 seed file, 0600, created if missing, its own key). Refused at start-up when
+	// GATEWAY_NODE_TRUST=public (owner decision D6). A2AName is the card's name; A2ADefaultModel and
+	// A2ADefaultProject fill a task that names no model or project; A2ABlockS (default 60, 1-600) bounds how long a
+	// blocking SendMessage waits before it answers with the task still working.
+	A2A               bool
+	A2APublicURL      string
+	A2AKeyFile        string
+	A2AName           string
+	A2ADefaultModel   string
+	A2ADefaultProject string
+	A2ABlockS         int
 	// ComposeTests (GATEWAY_COMPOSE_TESTS, default false; compose_test_tools.go,
 	// docs/features/compose-broker.md) offers the tool compose_up_test: a workspace compose file,
 	// sanitized here, is signed and sent to an attached node whose compose broker starts the stack
@@ -957,6 +971,7 @@ func DefaultConfig() Config {
 		AutopilotAssistMaxCalls: 40, AutopilotAutoApproveGuard: true, AutopilotPlanFormat: true, AutopilotRepoMap: true, AutopilotRollback: true, AutopilotBestOfN: 3, AutoImproveFormat: true, ExperienceMaxRecords: 5000, ExperienceAcceptTrust: "none", SelfTrainingScoreTrust: "trusted", SelfTrainingEvalHours: 24, MissionMaxActive: 2, MissionMaxPerKey: 1, MissionMaxCycles: 20, MissionMaxHours: 12, MissionMinCycleS: 900,
 		MissionTokensPerDay: 200000, ScheduleMaxPerKey: 20, ScheduleTokensPerDay: 200000,
 		MediaKinds: []string{"image", "speech"}, MediaGate: "gateway", MediaLikeness: "off", MediaPerDay: 50, MediaIntimateRule: true, PayQuoteTTL: payQuoteDefaultTTL,
+		A2AName: "NEXUS P2P gateway", A2ABlockS: 60,
 		UploadMaxFileBytes: 1 << 30, UploadPartBytes: 8 << 20, UploadSessionTTLSec: 86400,
 		UploadOwnerQuotaBytes: 10 << 30, UploadStagingQuotaBytes: 20 << 30, UploadMaxOpenSessions: 8,
 		ExportTTLSec: 604800, ExportMaxFiles: 1000,
@@ -1510,6 +1525,14 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.PayFacilitatorURL = strings.TrimSpace(g("PAY_FACILITATOR_URL", ""))
 	c.PayFacilitatorTokenFile = strings.TrimSpace(g("PAY_FACILITATOR_TOKEN_FILE", ""))
 	c.PayLedgerFile = strings.TrimSpace(g("PAY_LEDGER_FILE", ""))
+	// A2A server facade (a2a.go validA2AConfig checks the values).
+	c.A2A = yes(g("A2A", "false"))
+	c.A2APublicURL = strings.TrimSpace(g("A2A_PUBLIC_URL", ""))
+	c.A2AKeyFile = strings.TrimSpace(g("A2A_KEY_FILE", ""))
+	c.A2AName = strings.TrimSpace(g("A2A_NAME", c.A2AName))
+	c.A2ADefaultModel = strings.TrimSpace(g("A2A_DEFAULT_MODEL", ""))
+	c.A2ADefaultProject = strings.TrimSpace(g("A2A_DEFAULT_PROJECT", ""))
+	c.A2ABlockS = int(num("A2A_BLOCK_S", float64(c.A2ABlockS)))
 	// SECURITY: only an explicit "off" switches the intimate rule off; the child-safety rule has no switch.
 	c.MediaIntimateRule = strings.TrimSpace(strings.ToLower(g("MEDIA_INTIMATE_RULE", "on"))) != "off"
 	// SECURITY: only an explicit yes turns compose tests on; anything else leaves them off (fail closed).
@@ -2051,6 +2074,9 @@ func (c *Config) validateRules() error {
 		return errors.New("GATEWAY_MCP_ENDPOINT needs GATEWAY_WORKSPACE_TOOLS")
 	}
 	if err := validateFlowConfig(c); err != nil {
+		return err
+	}
+	if err := validA2AConfig(c); err != nil {
 		return err
 	}
 	if c.MCPExec && (!c.MCPEndpoint || c.Exec == "" || c.Exec == "off") {

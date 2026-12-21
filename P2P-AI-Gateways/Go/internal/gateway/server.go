@@ -180,6 +180,8 @@ type Gateway struct {
 	plans *planSigner
 	// payQuotes signs x402 price quotes (GATEWAY_PAY_QUOTES, pay_quotes.go, NSR-31); nil when it is off.
 	payQuotes *payQuoter
+	// a2a serves the opt-in Agent2Agent 1.0 facade (GATEWAY_A2A, a2a.go); nil when it is off.
+	a2a *a2aServer
 	// pay is the facilitator + receipt ledger for paid chat jobs (GATEWAY_PAY_FACILITATOR_URL, pay_settle.go,
 	// NSR-33); nil when paid jobs are off.
 	pay *payment
@@ -551,6 +553,29 @@ func New(cfg Config) *Gateway {
 					log.Printf("paid jobs on (facilitator=%s)", fac.base)
 				}
 			}
+		}
+	}
+	if cfg.A2A {
+		// A2A server facade (a2a.go). SECURITY: the card key is its own key (NIST SP 800-57), compared by value
+		// with the other signing keys in use; any error stops the start (fail closed, CWE-636).
+		var others []ed25519.PublicKey
+		if g.plans != nil {
+			others = append(others, g.plans.pub)
+		}
+		if g.attach != nil {
+			others = append(others, g.attach.ident.Pub)
+		}
+		if g.payQuotes != nil {
+			others = append(others, g.payQuotes.pub)
+		}
+		a, err := newA2AServer(cfg, others...)
+		if err != nil {
+			if g.initErr == nil {
+				g.initErr = fmt.Errorf("a2a: %w", err)
+			}
+		} else {
+			g.a2a = a
+			log.Printf("a2a on (card_key_id=%s card_public_key_hex=%x)", a.kid, []byte(a.pub))
 		}
 	}
 	if cfg.ShardedPipelinesFile != "" {
@@ -1487,6 +1512,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 	switch {
 	case m == "GET" && p == "/metrics":
 		return g.serveMetrics(w, r, ip)
+	case isA2ARoute(p):
+		return g.handleA2A(w, r, ip) // opt-in A2A 1.0 facade (a2a.go); 404 when GATEWAY_A2A is off
 	case m == "GET" && p == "/health":
 		n, _ := g.Reg.NodeCounts()
 		return ok(w, Map{"status": "ok", "nodes_online": n})
