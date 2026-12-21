@@ -13,6 +13,16 @@
   jobs and the lease-to-record key binding. Evidence:
   [`HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e`](../HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e/RUN.md),
   race tests [`HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e`](../HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e/RUN.md).
+## 2026-12-21 — Node co-signed paid jobs and contributor payout split (NSR-33b)
+### Added
+- Node (`P2P-AI-Nodes/Go/internal/node/job_attest.go`): lists `job_attest_v1`; when a signed `run_inference` carries
+  `attest_nonce` it signs the `completed` event (`node_attest`) with its identity key. NODE-SPEC 3.3 "Job attestation".
+- Gateway (`internal/gateway/pay_served.go`): per paid job nonce sent only to attached `job_attest_v1` nodes on this
+  replica; node signature verified with the session key; co-signed `"kind":"served"` ledger records signed under
+  `NEXUS-PAY-SERVED-v1`; payout split (price to the node's contributor, fee to the operator; not co-signed -> operator);
+  `GET /v1/p2p/pay/payouts`. Docs: [paid-jobs.md](features/paid-jobs.md), [api/gateway.md](api/gateway.md).
+- Test evidence: gateway [HistoryTest/runs/2026-12-21_115120Z_gateway_7197867](../HistoryTest/runs/2026-12-21_115120Z_gateway_7197867/RUN.md), node [HistoryTest/runs/2026-12-21_114758Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114758Z_node-go_7197867/RUN.md) + [HistoryTest/runs/2026-12-21_114943Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114943Z_node-go_7197867/RUN.md).
+
 ## 2026-12-21 - Benchmark provider client p2pbench (NBS-17)
 ### Added
 - `P2P-AI-Nodes/Go/cmd/p2pbench` + `internal/benchprov`: opt-in provider that measures free disk (above a floor) and

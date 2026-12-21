@@ -18,6 +18,21 @@
   arithmetic in `benchprov/disk_unix.go`, now bounded), five reviewed and baselined as **accepted risk**
   (operator-chosen key file paths, operator's own runner with fixed argv; see `docs/files/sast-baseline.md`); gate PASS.
 
+## 2026-12-21 — Node co-signed served records for paid jobs (NSR-33b)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; controls for CWE-347, CWE-345, CWE-294, CWE-639, CWE-20, CWE-190, CWE-200
+- **Severity:** n/a (new, only active with paid jobs on)
+- **Affected:** gateway `pay_served.go`, `pay_settle.go`, `node_attach.go`, `server.go`; node `job_attest.go`, `executor.go`
+- **What changed:** paid jobs get a gateway nonce inside the signed node command; the node signs what it produced
+  with its identity key under its own domain prefix; the gateway verifies against the hello-proven key, deletes any
+  node-sent "verified" field first, and writes one served record per nonce, signed under a separate prefix. Payouts
+  go to a contributor only for co-signed records; totals are per key (CWE-639). The nonce is stripped for HTTP,
+  federation and relayed nodes; internal fields never reach answers (tested).
+- **Why it is secure now:** a payout needs both the node's and the gateway's signature (CWE-347); a node cannot
+  claim another job's or another node's work (nonce + session key, CWE-294/CWE-345); the ledger refuses edited or
+  unknown lines at start (NIST AU-9).
+- **Verification:** gateway `go test -race ./...` 22 packages pass ([HistoryTest/runs/2026-12-21_115120Z_gateway_7197867](../HistoryTest/runs/2026-12-21_115120Z_gateway_7197867/RUN.md)); node suite
+  ([HistoryTest/runs/2026-12-21_114758Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114758Z_node-go_7197867/RUN.md): one feature-list assertion updated, re-run [HistoryTest/runs/2026-12-21_114943Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114943Z_node-go_7197867/RUN.md) pass).
 ## 2026-12-21 — Benchmark provider keeps nothing and runs only what fits (NBS-17)
 - **Type:** hardening (new opt-in program designed fail-closed; no vulnerability remediated)
 - **CVE / CWE / advisory:** none remediated. Controls: CWE-250, CWE-319, CWE-522, CWE-526, CWE-532, CWE-78, CWE-59, CWE-22, CWE-377, CWE-459, CWE-20, CWE-345, CWE-400, CWE-732; NIST AC-6, SC-8, SC-28, SI-10, MP-6

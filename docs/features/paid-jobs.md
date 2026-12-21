@@ -29,7 +29,9 @@ sequenceDiagram
   G->>F: POST /verify, then POST /settle
   F-->>G: isValid / success + transaction
   G->>G: sign receipt, append to ledger (fsync)
-  G->>N: run job (completion limit = quoted limit)
+  G->>N: run job (completion limit = quoted limit) + attest_nonce in the signed command
+  N-->>G: answer + node_attest (node's Ed25519 signature, NSR-33b)
+  G->>G: verify node signature, append co-signed "served" record + payout split
   G-->>C: answer + PAYMENT-RESPONSE + X-P2P-Pay-Receipt
 ```
 
@@ -44,6 +46,19 @@ sequenceDiagram
   payer, transaction, at. The key is the same pay key that signs quotes, under a different prefix, so a receipt
   and a quote can never be swapped. Status is `settled`, or `refund_due` when the job failed before answering.
   `GET /v1/p2p/pay/receipts` lists the asking key's receipts.
+- **Co-signed served records** (NSR-33b, 2026-12-21, `pay_served.go`): for a paid job the gateway draws a 128-bit
+  nonce. An attached node that lists the `job_attest_v1` feature gets it inside the signed `run_inference`
+  command (`attest_nonce`) and signs its `completed` event with its identity key ([NODE-SPEC 3.3 "Job
+  attestation"](../../P2P-AI-Nodes/spec/NODE-SPEC.md)): `"NEXUS-JOB-ATTEST-v1\0"` + job_id, nonce, model_digest,
+  tokens, result_sha256 joined with `"\n"`. The gateway verifies it with the key the node proved at hello and
+  appends a `"kind":"served"` line to the pay ledger, signed by the pay key under `"NEXUS-PAY-SERVED-v1\0"` over
+  every field (including the node's signature), so the record carries both signatures.
+- **Payout split**: in a co-signed record from a node bound to a contributor (node approval `contributor_key` or a
+  contributor account), the quoted price (`payout_micro_usd`) is owed to that contributor and the gateway fee
+  (`fee_micro_usd`) to the operator; they add up to what was paid. Anything not co-signed (plain HTTP nodes,
+  federation members, nodes attached to another replica, old nodes, a bad signature) pays the `operator` in full.
+  `GET /v1/p2p/pay/payouts` shows totals (own key; admins all). The gateway holds no payer key, so the operator
+  pays these out; the ledger is the signed record of what is owed.
 
 ## 3. How it is secure
 
@@ -92,8 +107,11 @@ Go standard library only. No new modules.
 - **Refunds are not automatic**: `refund_due` entries are signed records for the operator, and nothing is sent
   back automatically.
 - **Paid tool runs** (the `p2p` field) are refused with 400 for now.
-- **Not done yet**: node co-signed dual receipts, splitting payment to contributors, and settling in batches at
-  session end.
+- **Payouts are owed, not sent**: the gateway records what each contributor is owed; the operator pays it out
+  (the gateway never holds a payer key). Marking payouts as paid is not built yet.
+- **Co-signing reaches only nodes attached to the replica that took the payment**; relayed, federated and HTTP
+  nodes are recorded as not co-signed (operator payout). Python nodes do not sign yet.
+- **Not done yet**: settling in batches at session end.
 - Open quotes live in memory, so a restart makes clients ask for a new quote. The ledger survives restarts.
 
 ## 7. Troubleshooting
@@ -106,6 +124,8 @@ Go standard library only. No new modules.
 | 402 `option_not_offered` | The `accepted` option doesn't match the quote exactly |
 | 502 `pay_facilitator` | Facilitator unreachable; nothing was charged |
 | Start error "line N does not parse or verify" | The ledger was edited or belongs to another pay key; restore it from backup |
+| Served record `co_signed: false` | Node doesn't list `job_attest_v1` (update it), isn't attached to this replica, or its signature failed (log `pay node attestation did not verify`) |
+| Start error "unknown ledger record kind" | A line with an unknown `kind`; the ledger was edited or written by a newer gateway |
 
 ## 8. Test evidence
 
@@ -113,3 +133,5 @@ Go standard library only. No new modules.
 with a verified receipt, edited and replayed payments, another key's quote, facilitator refusals with hostile
 reason text, settle failure, refund_due after a failed job, ledger reload and tamper refusal, and the off switch
 and config checks. Run: [HistoryTest/runs/2026-12-20_103613Z_gateway_d8dec17](../../HistoryTest/runs/2026-12-20_103613Z_gateway_d8dec17/RUN.md).
+
+NSR-33b (`pay_served_test.go`, node `job_attest_test.go`): shared attestation vector on both sides, forged and tampered signatures, mixed-ledger reload and tamper refusal, end-to-end co-signed payout to a contributor, payouts visibility, operator payout for a node without the feature. Runs: gateway [HistoryTest/runs/2026-12-21_115120Z_gateway_7197867](../../HistoryTest/runs/2026-12-21_115120Z_gateway_7197867/RUN.md) (22 packages pass); node [HistoryTest/runs/2026-12-21_114758Z_node-go_7197867](../../HistoryTest/runs/2026-12-21_114758Z_node-go_7197867/RUN.md) (1 failing assertion on the feature list, updated) and re-run [HistoryTest/runs/2026-12-21_114943Z_node-go_7197867](../../HistoryTest/runs/2026-12-21_114943Z_node-go_7197867/RUN.md) (pass).
