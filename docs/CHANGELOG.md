@@ -1,8 +1,22 @@
+## 2026-12-21 - Mainline DHT (BEP-5) codec and routing table (P01/P06 tier-1 foundation)
+### Added
+- New Go package `P2P-AI-Gateways/Go/internal/dht`: a dependency-free, transport-independent foundation for real
+  decentralized discovery (the audit's P01/P06 tier-1 gap, #1–#4). `bencode.go` — a bounded, fail-closed bencode
+  codec (size/depth/element caps, overflow-checked lengths, strict canonical form). `node.go` — 160-bit `NodeID`,
+  XOR distance, and compact node/peer contact parsing. `routing_table.go` — a size-bounded Kademlia k-bucket
+  (K=8) routing table with `Closest`. `krpc.go` — the KRPC message layer (ping, find_node, get_peers,
+  announce_peer, plus response and error), built and parsed over bencode. Standard library only; no new
+  dependency. The UDP socket / bootstrap / iterative-lookup transport is a follow-up (pending the owner's
+  reuse-`nexus-swarm`-vs-new-dependency decision).
+- Docs: [features/dht-bep5-codec.md](features/dht-bep5-codec.md). Evidence:
+  `HistoryTest/runs/2026-12-21_084608Z_gateway_f1ccb8e/` (14 unit tests; `go build`/`go vet`/gofmt clean).
+
 ## 2026-12-21 - Plan: network benchmark scoring (NBS)
 ### Added
 - [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md): this repository's rows of the network
   benchmark scoring plan (queue, scheduler, provider client, verification, federation; full plan: nexus-engine
   `docs/roadmap/NETWORK-BENCHMARK-SCORING-PLAN.md`). Docs only.
+
 ## 2026-12-21 - Real measured diagnostics benchmark (P09 truth fix)
 ### Fixed
 - **The public diagnostics benchmark was fabricated.** `GET /v1/p2p/diagnostics/public` computed
