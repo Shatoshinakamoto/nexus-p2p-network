@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f5eaf97b13af05f7e8d95a7e4e70fa190fb6b8baa5a922c1cb175d793e470d1b",
+   "size": 2248
+  },
+  "command.txt": {
+   "sha256": "2b78b624ef2b4678d85d2ec9f1ddb2f4d5fd57496acb65148ee8d3ddc8ec0e5f",
+   "size": 932
+  },
+  "environment.md": {
+   "sha256": "0c3ce90aafb9513a2bc5beb597efc71e798a8bb5c882734410660b78b773240a",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "7b3598ec8d7250cd1e51db5ae21227c68c20c03546ad8598cefdb35842bf4949",
+   "size": 100
+  },
+  "results/summary.txt": {
+   "sha256": "661fa5bd3b9573690c01c235e7a9105bee41e8fdc84ddd31aa2f9753bd99608e",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b2fc0ea17ebedc0093df48c2d73d9537e0cc72a58b17fbaa0a24241e78d0add7",
+  "run_id": "2026-12-21_112027Z_gateway_a3b52ec"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e074ef11",
+  "count_unit": "",
+  "date_utc": "2026-12-21T11:37:29Z",
+  "dirty": false,
+  "duration_s": 13.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_113729Z_bench_e074ef1",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NBS-15/17 provider end to end: real gateway queue + p2pbench + NEXUS adapters",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -12,7 +12,7 @@
 - **Why it is secure now:** least privilege (AC-6), media sanitisation of job data after use (MP-6, owner rule),
   input validation (SI-10), integrity of uploaded results (CWE-345), transport confidentiality of the key (SC-8).
 - **Verification:** `go test -race ./internal/benchprov` (5 tests) and `go test -race ./internal/gateway -run TestBench`
-  (8 tests); end-to-end run in HistoryTest (linked from the command page).
+  (8 tests); end to end `HistoryTest/runs/2026-12-21_113729Z_bench_e074ef1` (pass).
 
 ## 2026-12-21 — Benchmark queue with signed receipts and a tamper-evident log (NBS-15)
 - **Type:** hardening (new opt-in feature designed fail-closed; no vulnerability remediated)

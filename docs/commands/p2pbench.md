@@ -69,6 +69,14 @@ p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --sc
   --runner /opt/bench/run-shard.sh --runner-arg --threads --runner-arg 8
 ```
 
+## Test evidence
+
+- Unit tests: `go test -race ./internal/benchprov` (5 tests: keep-nothing on success, failure and lost lease; release
+  before running a shard that does not fit; no inherited secrets; linked `result.json` and hostile leases refused;
+  stale-workspace sweep touches only its own names and never follows links; config checks).
+- End to end: `scripts/real/nbs_provider_e2e.sh` with a real gateway, `p2pbench` as a non-root user and the NEXUS
+  adapters on the native runtime: [`HistoryTest/runs/2026-12-21_113729Z_bench_e074ef1`](../../HistoryTest/runs/2026-12-21_113729Z_bench_e074ef1/RUN.md) (pass).
+
 ## Limitations
 
 - Needs and caps are self-stated; NBS-16 derives needs from model and pack sizes and checks signed adverts.
