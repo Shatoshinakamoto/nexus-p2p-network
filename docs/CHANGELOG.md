@@ -13,6 +13,18 @@
 - Test evidence: [HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23/RUN.md) (22 packages pass, `-race`), live read [HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23/RUN.md)
   (10 of 12 exchanges answer; Binance 451 / Bybit 403 refuse the cloud host's location).
 
+## 2026-12-21 - Durable first-in-first-out benchmark queue (NBS-15)
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_queue.go`: with `GATEWAY_BENCH=on` (off by default) the gateway keeps a
+  benchmark job queue (`/v1/bench/jobs`, `/v1/bench/claim`, `/v1/bench/leases/{heartbeat,release,submit}`,
+  `/v1/bench/queue`). Strict order by receipt time (or the model's catalog posting time for automatic jobs), signed
+  submission receipts, idempotent job ids, resource-fit claims (disk, RAM, VRAM, modality), a submitter never gets its
+  own job, released or expired shards keep their original place, per-key caps that never reorder, position and ETA.
+- `GATEWAY_BENCH_QUEUE_FILE` / `GATEWAY_BENCH_KEY_FILE`: append-only log, fsynced per change, hash-chained and signed
+  per line, replayed at start; a damaged file fails closed (503). Also `GATEWAY_BENCH_MAX_JOBS_PER_KEY`,
+  `GATEWAY_BENCH_LEASE_SEC`.
+- Docs: [features/benchmark-queue.md](features/benchmark-queue.md), configuration rows in
+  [configuration/nexus-fabric.md](configuration/nexus-fabric.md); tests `bench_queue_test.go`.
 ## 2026-12-21 — Solana pay quotes carry what an x402 SVM payment needs (NSR-36)
 ### Added
 - Price list Solana entries need `fee_payer` (facilitator sponsor) and `token_program` (`spl-token` | `token-2022`);

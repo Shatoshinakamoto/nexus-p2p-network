@@ -14,6 +14,22 @@
   sources are listed (documented in pay-quotes.md).
 - **Verification:** `go test -race -count=1 ./...` 22 packages pass ([HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23/RUN.md)); live read of the
   12 tickers ([HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23/RUN.md)).
+## 2026-12-21 — Benchmark queue with signed receipts and a tamper-evident log (NBS-15)
+- **Type:** hardening (new opt-in feature designed fail-closed; no vulnerability remediated)
+- **CVE / CWE / advisory:** none remediated. Controls: CWE-345, CWE-330, CWE-208, CWE-312, CWE-639, CWE-204, CWE-636, CWE-59, CWE-732, CWE-20, CWE-502, CWE-400, CWE-770, CWE-117, CWE-532; NIST AU-9, AU-10, AC-3, CM-7, SC-13
+- **Severity:** not scored; KEV n/a.
+- **Affected:** new `P2P-AI-Gateways/Go/internal/gateway/bench_queue.go`, `bench_queue_test.go`; `nexus_fabric_config.go`, `server.go`
+- **What changed:** new `/v1/bench/...` routes, off unless `GATEWAY_BENCH=on`. Queue order comes only from the
+  gateway's Ed25519-signed receipt (or the scheduler's catalog posting time); the log file is owner-only, refuses links,
+  is fsynced per change and every line carries the previous line's SHA-256 and a signature with a dedicated queue key;
+  any line that fails stops all routes with 503 and the file is never written over. Lease tokens are 32 CSPRNG bytes
+  bound to the holder key, compared in constant time and stored only as SHA-256. Jobs are owner-only; a key never
+  gets a shard of its own job; claims must cover the shard's disk, RAM, VRAM and modality. Caps per key, per provider,
+  in total and on the file size refuse new work instead of dropping queued work.
+- **Why it is secure now:** integrity and non-repudiation of queue order (NIST AU-10), durable audit trail (AU-9),
+  least privilege on objects (AC-3, OWASP API1), fail-closed load (CWE-636), resource limits (CWE-770).
+- **Verification:** `go test ./internal/gateway -run TestBench -race` (7 tests pass) and the full Go job;
+  `HistoryTest/runs/2026-12-21_112027Z_gateway_a3b52ec`.
 
 ## 2026-12-21 — A2A push notifications with an SSRF guard (A2A-4b)
 - **Type:** hardening (new opt-in outbound feature designed fail-closed; no vulnerability remediated)
