@@ -90,6 +90,11 @@ flowchart LR
    errors use the OpenAI shape of the chat route.
 6. **`count_tokens`** returns `{"input_tokens": n}` from the gateway's own estimate (about 4 characters per token,
    the rule it meters with). It never reaches a node.
+7. **Usage and `cached_tokens` (NR-9).** A Responses object's `usage.input_tokens_details.cached_tokens` is the
+   serving node's real prefix-cache hit count: the gateway reads `prompt_cache_hit_tokens` from the node's final
+   response (emitted by the NEXUS native runtime), range-checks it and clamps it to `input_tokens`. A node that
+   does not report it — upstream Ollama, or the distributed head-driver path — yields `0`, an honest "none / not
+   measured", never a fabricated figure. `output_tokens_details.reasoning_tokens` stays `0` (not yet measured).
 
 ## 3. How it is secure
 

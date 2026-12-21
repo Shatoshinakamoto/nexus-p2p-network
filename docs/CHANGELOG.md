@@ -1,3 +1,16 @@
+## 2026-12-21 - Real cached_tokens on the OpenAI Responses dialect (NR-9)
+### Changed
+- The OpenAI Responses non-stream body and streamed final event now report the serving node's real prefix-cache
+  hit count in `usage.input_tokens_details.cached_tokens`, instead of a hard-coded `0`. The value is read from the
+  node's `prompt_cache_hit_tokens` (emitted by the NEXUS native runtime, NR-9), range-checked and clamped to the
+  prompt-token count; a node that does not send the field (e.g. upstream Ollama) yields `0` — honest "not
+  measured", never fabricated. Wired for direct HTTP nodes (stream + non-stream) and attached nodes (the
+  reassembled final event carries the field through). The distributed head-driver path reports `0` (it has no
+  single prefix-cache-hit notion).
+### Verified
+- `go test ./internal/gateway/` (incl. `TestResponsesCachedTokensEndToEnd`, `TestCachedPromptTokensClamp`) and the
+  full `go test -race ./internal/gateway/` (228 s) pass under go1.27.5; 1.27.5 gofmt + `go vet` clean.
+
 ## 2026-12-21 - Mainline DHT (BEP-5) codec and routing table (P01/P06 tier-1 foundation)
 ### Added
 - New Go package `P2P-AI-Gateways/Go/internal/dht`: a dependency-free, transport-independent foundation for real

@@ -138,10 +138,25 @@ func (g *Gateway) formatDialect(w http.ResponseWriter, c *Canon, text string, ca
 			items = append(items, responsesCallItem(call, "completed"))
 		}
 		incomplete := r["done_reason"] == "length" && len(calls) == 0
-		send(w, 200, responsesObject(c, "resp_"+randHex(12), time.Now().Unix(), items, tp, tc, incomplete, engine), nil)
+		send(w, 200, responsesObject(c, "resp_"+randHex(12), time.Now().Unix(), items, tp, tc, cachedPromptTokens(r, tp), incomplete, engine), nil)
 		return true
 	}
 	return false
+}
+
+// cachedPromptTokens reads the serving node's `prompt_cache_hit_tokens` (NR-9) from a final response map and clamps
+// it to [0, promptTokens]. A cached prefix is always a prefix of the prompt, so it can never exceed the prompt
+// token count; a missing field (upstream Ollama and any backend that does not report it) yields 0 — honest, not
+// fabricated. SECURITY: bounds untrusted node-reported counts before they reach a client usage field (CWE-20).
+func cachedPromptTokens(final Map, promptTokens int) int {
+	c := asInt(final["prompt_cache_hit_tokens"])
+	if c < 0 {
+		c = 0
+	}
+	if c > promptTokens {
+		c = promptTokens
+	}
+	return c
 }
 
 // responsesMessageItem is an assistant message output item with one output_text part.
@@ -176,7 +191,11 @@ func responsesToolEcho(tools []Map) []Map {
 
 // responsesObject is the Responses "response" object, used for the non-streaming body and for the stream's first
 // (in_progress, no output) and last (completed or incomplete) events.
-func responsesObject(c *Canon, id string, created int64, items []Map, tp, tc int, incomplete bool, engine string) Map {
+// cached is how many of the tp prompt tokens the serving node reported as served from its prefix cache
+// (prompt_cache_hit_tokens, NR-9). It is already clamped to [0, tp] by the caller; 0 means the node sent no such
+// field (e.g. upstream Ollama) — an honest "not measured / none", never a fabricated figure (CWE-20, truthful
+// telemetry).
+func responsesObject(c *Canon, id string, created int64, items []Map, tp, tc, cached int, incomplete bool, engine string) Map {
 	status := "completed"
 	var details any
 	if incomplete {
@@ -193,7 +212,9 @@ func responsesObject(c *Canon, id string, created int64, items []Map, tp, tc int
 		"max_output_tokens": c.Options["num_predict"], "temperature": c.Options["temperature"], "top_p": c.Options["top_p"]}
 	if status != "in_progress" {
 		body["completed_at"] = time.Now().Unix()
-		body["usage"] = Map{"input_tokens": tp, "input_tokens_details": Map{"cached_tokens": 0},
+		// NR-9: report the node's real prefix-cache hit count instead of a hard-coded 0 (CWE-20: value is
+		// caller-clamped to the prompt length; CISA Secure by Design: truthful telemetry).
+		body["usage"] = Map{"input_tokens": tp, "input_tokens_details": Map{"cached_tokens": cached},
 			"output_tokens": tc, "output_tokens_details": Map{"reasoning_tokens": 0}, "total_tokens": tp + tc}
 		if engine != "" {
 			body["served_model_engine"] = engine // engine kind only (CWE-200)
@@ -235,7 +256,7 @@ func (s *streamOut) dialectBegin() {
 		s.event("ping", Map{"type": "ping"})
 	case apiResponses:
 		s.ds.id = "resp_" + randHex(12)
-		r := responsesObject(s.c, s.ds.id, s.created, nil, 0, 0, false, "")
+		r := responsesObject(s.c, s.ds.id, s.created, nil, 0, 0, 0, false, "") // in_progress: usage is null anyway
 		s.revent("response.created", Map{"response": r})
 		s.revent("response.in_progress", Map{"response": r})
 	}
@@ -392,7 +413,7 @@ func (s *streamOut) dialectFinish(p, k int) {
 		s.revent("response.output_item.done", Map{"output_index": idx, "item": item})
 	}
 	incomplete := s.final["done_reason"] == "length" && len(s.calls) == 0
-	r := responsesObject(s.c, s.ds.id, s.ds.created, s.ds.items, p, k, incomplete, engine)
+	r := responsesObject(s.c, s.ds.id, s.ds.created, s.ds.items, p, k, cachedPromptTokens(s.final, p), incomplete, engine)
 	if incomplete {
 		s.revent("response.incomplete", Map{"response": r})
 		return
