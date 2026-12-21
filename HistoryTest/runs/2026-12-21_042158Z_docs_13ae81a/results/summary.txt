@@ -1,0 +1,11 @@
+id: 2026-12-21_042158Z_docs_13ae81a
+verdict: fail
+verdict_reason: The command ended with exit code 2.
+passed: 11
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 2
+duration_s: 0.8
+commit: 13ae81a841d69a6251bcd390d4ba38efad5a6122
+machine: cloud

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c python3 -I -B scripts/check_api_docs.py && python3 -I -B scripts/test_build_docs_bundle.py && python3 -I -B scripts/check_dco.py --range origin/main..HEAD

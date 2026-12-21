@@ -2170,3 +2170,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-21_034330Z_gateway_8be47e1,2026-12-21T03:43:30Z,gateway,8be47e1,,cloud container,pass,9,0,0,A2A 1.0 server tests (TestA2A*) with -race
 2026-12-21_034417Z_gateway_8be47e1,2026-12-21T03:44:17Z,gateway,8be47e1,,cloud container,pass,21,0,6,Local replay of the CI go job + govulncheck for the gateway module (A2A-1)
 2026-12-21_035108Z_gateway_8be47e1,2026-12-21T03:51:08Z,gateway,8be47e1,,cloud container,pass,47,0,1,Scripts/docs CI job checks + gateway conformance (A2A-1)
+2026-12-21_042158Z_docs_13ae81a,2026-12-21T04:21:58Z,docs,13ae81a,,cloud container,invalid,11,0,0,INVALID (wrong check_dco.py argument (needs --range); the docs checks themselves passed; rerun in the next run): A2A design record status rows: docs checks
+2026-12-21_042206Z_docs_13ae81a,2026-12-21T04:22:06Z,docs,13ae81a,,cloud container,pass,11,0,0,A2A design record status rows: docs checks (rerun)
