@@ -1,3 +1,8 @@
+## 2026-12-21 - Plan: network benchmark scoring (NBS)
+### Added
+- [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md): this repository's rows of the network
+  benchmark scoring plan (queue, scheduler, provider client, verification, federation; full plan: nexus-engine
+  `docs/roadmap/NETWORK-BENCHMARK-SCORING-PLAN.md`). Docs only.
 ## 2026-12-21 - Real measured diagnostics benchmark (P09 truth fix)
 ### Fixed
 - **The public diagnostics benchmark was fabricated.** `GET /v1/p2p/diagnostics/public` computed
