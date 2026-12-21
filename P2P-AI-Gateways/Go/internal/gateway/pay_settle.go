@@ -425,6 +425,8 @@ func (g *Gateway) payGate(w http.ResponseWriter, r *http.Request, k *APIKey, c *
 		switch {
 		case errors.Is(err, errPayQuoteFull):
 			return true, newErr(503, "too many open quotes; try again shortly", "pay_quotes_busy"), nil
+		case errors.Is(err, errPayPriceUnavailable):
+			return true, newErr(503, "no exchange price is available right now; try again shortly", "pay_price_unavailable"), nil
 		case err != nil:
 			log.Printf("pay quote failed key=%s: %v", k.ID, err)
 			return true, newErr(500, "quote could not be made", "internal"), nil

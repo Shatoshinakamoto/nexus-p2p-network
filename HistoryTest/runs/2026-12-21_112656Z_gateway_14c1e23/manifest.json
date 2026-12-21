@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "19bc1d0d4686fe81f0fe44569c3a192de99af89e328c0d61a9cca5994b6532d1",
+   "size": 1871
+  },
+  "command.txt": {
+   "sha256": "25d01e8fbe96dba019b568fb936c43c7f53f08ab57c437d6a1098f37f834f6e1",
+   "size": 109
+  },
+  "environment.md": {
+   "sha256": "70e3dbd5f3a5b5da7505a63525ff105182a0904587ac479297148bb35afc3e3d",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "b46f3b6a35873717450fa2f654bb22db1ce0d22d71aa374331340e1cb4a3fee7",
+   "size": 2050
+  },
+  "results/summary.txt": {
+   "sha256": "982926a94078862776fa9e83a983c25d5877eeb83ac1fb5cd1767dca2f4e76e1",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7fc7898140e0393ae2742efd47cb567575a747134fc966a45dc8e72ecf66477a",
+  "run_id": "2026-12-21_110508Z_gateway_549c9bd"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "14c1e23edd068ff50a68fbb1ef563639ea1dad7c",
+  "count_unit": "packages",
+  "date_utc": "2026-12-21T11:26:56Z",
+  "dirty": true,
+  "duration_s": 296.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_112656Z_gateway_14c1e23",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 22,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NSR-37 exchange price feeds: gateway go test -race (all packages)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

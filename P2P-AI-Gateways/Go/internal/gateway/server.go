@@ -539,6 +539,9 @@ func New(cfg Config) *Gateway {
 		} else {
 			g.payQuotes = pq
 			log.Printf("pay quotes on (gateway_id=%s quote_public_key_hex=%x)", cfg.GatewayID, []byte(pq.pub))
+			if pq.book != nil {
+				pq.book.start() // NSR-37: exchange tickers for non-pegged assets, read in the background
+			}
 			if cfg.PayFacilitatorURL != "" {
 				// SECURITY: fail closed on a bad facilitator URL, token file or damaged ledger (CWE-636, NIST AU-9).
 				fac, err := newPayFacilitator(cfg)
@@ -1004,6 +1007,9 @@ func (g *Gateway) Close() {
 	}
 	if g.disc != nil {
 		g.disc.close()
+	}
+	if g.payQuotes != nil && g.payQuotes.book != nil {
+		g.payQuotes.book.close() // stops the exchange price refresher (pay_prices.go)
 	}
 	g.closeShadowFile() // NR-14 trace file: release the handle (engine_shadow.go)
 	g.Keys.Save()

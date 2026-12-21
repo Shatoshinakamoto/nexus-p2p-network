@@ -1,3 +1,20 @@
+## 2026-12-21 — Exchange price feeds for paid quotes (NSR-37)
+- **Type:** hardening (new outbound reads, designed fail closed)
+- **CVE / CWE / advisory:** none; controls for CWE-918, CWE-601, CWE-345, CWE-400, CWE-20, CWE-681, CWE-190, CWE-117, CWE-636
+- **Severity:** n/a (new feature, off unless a price list names a `price_feed`)
+- **Affected:** `internal/gateway/pay_prices.go` (new), `pay_quotes.go`, `pay_settle.go`, `server.go`
+- **What changed:** quotes can be priced in non-pegged tokens from public exchange tickers. Hosts and paths are
+  constants (operators choose only symbols matching `^[A-Z0-9]{2,10}$` and USD/USDT/USDC), redirects refused,
+  TLS verification on, 5 s timeout, 64 KiB answers, numbers parsed with `math/big` and range-checked; median of
+  >= `min_sources` fresh answers, option dropped when they disagree by more than `max_spread_bps` or are older than
+  `max_age_s`; amount rounded up and bounded to u64 (Solana/Sui) or uint256 (EVM); answer bodies never logged.
+- **Why it is secure now:** no configuration can reach a non-listed host (CWE-918), one bad exchange cannot set the
+  price (CWE-345), and every failure removes the priced option instead of quoting a guess (CWE-636).
+- **Accepted risk:** USDT/USDC-quoted tickers are counted as USD; mitigated by the spread check when USD-quoted
+  sources are listed (documented in pay-quotes.md).
+- **Verification:** `go test -race -count=1 ./...` 22 packages pass ([HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23/RUN.md)); live read of the
+  12 tickers ([HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23/RUN.md)).
+
 ## 2026-12-21 — A2A push notifications with an SSRF guard (A2A-4b)
 - **Type:** hardening (new opt-in outbound feature designed fail-closed; no vulnerability remediated)
 - **CVE / CWE / advisory:** none remediated. Controls: CWE-918, CWE-350, CWE-601, CWE-319, CWE-295, CWE-113, CWE-522, CWE-532, CWE-639, CWE-400, CWE-770, CWE-183; NIST SC-7, SC-8, AC-3, IA-5, AU-3; OWASP API7
