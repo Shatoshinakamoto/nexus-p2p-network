@@ -69,8 +69,8 @@ Risks the evaluation listed, and how they are handled:
 
 ## 4. How to use it
 
-Server: see [a2a-server.md](a2a-server.md) section 4. Client, IDE dispatch and the federation directory are planned
-(section 6).
+Server and federation directory: see [a2a-server.md](a2a-server.md) section 4. Client: nexus-engine
+`docs/commands/nexus-a2a.md`. IDE dispatch: nexus-p2p-ide `docs/features/a2a-dispatch.md`. Status in section 6.
 
 ## 5. Dependencies
 
@@ -85,7 +85,7 @@ because it pulls in gRPC; the Rust crates available on 2026-12-21 were young sin
 | A2A-1 gateway A2A server (`GATEWAY_A2A`) | nexus-p2p-network | built 2026-12-21 |
 | A2A-2 NEXUS client (`NEXUS_A2A_CLIENT`), `nexus a2a`, Develop › Agents entries | nexus-engine | built 2026-12-21 (terminal client, nexus-engine `0df36cbc`; Develop › Agents entries planned) |
 | A2A-3 IDE/ADE dispatch to A2A agents | nexus-p2p-ide | built 2026-12-21 (Agent workspace "Outside agents (A2A)", nexus-p2p-ide `d91c686`) |
-| A2A-4 federation card directory, TandemForge, push notifications behind the SSRF guard, optional 0.3 read | several | planned |
+| A2A-4 federation card directory, TandemForge, push notifications behind the SSRF guard, optional 0.3 read | several | A2A-4a directory built 2026-12-21 on the gateway (`GATEWAY_A2A_DIRECTORY`, [a2a-server.md](a2a-server.md)); client side, TandemForge and push planned |
 
 Side finding: MCP's 2026-07-28 revision is stateless (no `initialize`); the gateway's MCP endpoint still speaks
 2025-06-18 / 2025-03-26.

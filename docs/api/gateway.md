@@ -255,6 +255,7 @@ Agent2Agent 1.0 in front of agent runs: an A2A task is an agent run (same id). E
 |---|---|---|---|---|
 | `GET` | `/.well-known/agent-card.json` | none | The signed Agent Card (JWS EdDSA over the RFC 8785 form); `ETag`, `If-None-Match` answers 304 | `A2A`; [a2a-server.md](../features/a2a-server.md) |
 | `GET` | `/a2a/jwks.json` | none | The card's public key as a JWK Set (the signature's `jku`) | `A2A` |
+| `GET` | `/a2a/directory` | key | Hub only: the federation A2A agent directory `{version, issuer, issuedAt, expiresAt, agents:[{id, name, cardUrl, key, publishedAt}], signatures}`, signed like the card with this hub's card key, valid one hour; lists only members approved at trust `trusted` right now; 404 when off | `A2A`, `A2A_DIRECTORY`, federation hub; [a2a-server.md](../features/a2a-server.md#federation-agent-directory-a2a-4a) |
 | `POST` | `/a2a/v1` | key | JSON-RPC 2.0: `SendMessage`, `SendStreamingMessage` (SSE), `GetTask`, `ListTasks`, `CancelTask`, `SubscribeToTask` (SSE); `GetExtendedAgentCard` answers -32007 and the push-config methods -32003 | `A2A`, `AGENT_RUNS` |
 | `POST` | `/a2a/rest/message:send` | key | HTTP+JSON `SendMessage`: a new task starts a run (`metadata.nexus.{projectId, model, bundle, tools}`); a message with `taskId` answers the pending write approval with a data part `{decision, approvalId, argumentsSha256}` | `A2A` |
 | `POST` | `/a2a/rest/message:stream` | key | `SendStreamingMessage` as SSE: the task, then `statusUpdate` / `artifactUpdate` events until a terminal or input-required state | `A2A` |

@@ -303,6 +303,8 @@ type fedHub struct {
 	projects hubProjects
 	// acct is the account service beside this hub (federation_hub_accounts.go), or nil.
 	acct *hubAcct
+	// a2aDir is the A2A card directory (a2a_dir_v1, a2a_directory.go): member id -> published card; under mu.
+	a2aDir map[string]a2aDirEntry
 }
 
 // validFederationHubConfig checks the GATEWAY_FEDERATION_HUB* settings without I/O (the admin
@@ -568,6 +570,8 @@ func (h *fedHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		e = h.boards(w, r, ip) // NR-11 shared boards (federation_boards.go)
 	case m == "POST" && p == "/v1/member/coord":
 		e = h.coord(w, r, ip) // CWF-17 hub coordinator queues (coord_federation.go)
+	case m == "POST" && p == "/v1/member/a2a":
+		e = h.a2aMember(w, r, ip) // A2A-4a card directory (a2a_directory.go)
 	case m == "POST" && p == "/v1/member/leave":
 		e = h.leave(w, r, ip)
 	default:
@@ -684,6 +688,7 @@ func (h *fedHub) hello(w http.ResponseWriter, r *http.Request, ip string) *apiEr
 	features = h.hubShardFeatures(features)     // NR-6 part 2: shards_v1 when this hub runs automatic clusters
 	features = h.hubBoardFeatures(features)     // NR-11: boards_v1 when GATEWAY_FABRIC_BOARDS=shared
 	features = h.hubCoordFeatures(features)     // CWF-17: coord_v1 when GATEWAY_COORD_QUEUES_FEDERATION=on
+	features = h.hubA2ADirFeatures(features)    // A2A-4a: a2a_dir_v1 when GATEWAY_A2A_DIRECTORY=on
 	send(w, 200, Map{"hub_id": h.hubID, "server_nonce_hex": hex.EncodeToString(sn), "features": features}, nil)
 	return nil
 }

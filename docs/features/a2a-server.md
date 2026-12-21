@@ -139,6 +139,35 @@ Following these controls does not by itself make a deployment compliant with any
      "parts":[{"data":{"decision":"approve","approvalId":"…","argumentsSha256":"…"}}]}}
    ```
 
+### Federation agent directory (A2A-4a)
+
+With `GATEWAY_A2A_DIRECTORY=true` (default off, needs `GATEWAY_A2A`) on a federation hub and its members, a person
+who pinned the **hub's** card key can discover the A2A agents of the hub's trusted members (`a2a_directory.go`).
+
+```mermaid
+sequenceDiagram
+  participant M as Member gateway
+  participant H as Hub gateway
+  participant C as Client (nexus a2a)
+  M->>H: POST /v1/member/a2a {op: publish, card_url, key, card} (member session)
+  H->>H: approved + trusted? card verifies with key? https? RPC on card host?
+  C->>H: GET /a2a/directory (Bearer)
+  H-->>C: {agents:[{id,name,cardUrl,key}], expiresAt, signatures} signed with the hub card key
+  C->>C: verify with pinned hub key, check expiresAt
+  C->>M: GET member card, verify with the listed key, then add (person's choice)
+```
+
+- A member publishes on every join and again on heartbeats until the hub accepts (members are usually approved
+  after their first join). A refusal is logged once per join; it never breaks the member link.
+- The hub lists a member only while it is approved at trust `trusted`; revoking it or moving it to `public` drops it
+  from the next directory (NIST AC-2, owner decision D6). Entries live in memory; members publish again after a hub
+  restart. `{op: withdraw}` removes an entry.
+- Publish is refused (400) when the card does not verify with the sent key, the card address is not https ending in
+  `/.well-known/agent-card.json`, the card's JSON-RPC address is on another host, the name is not printable or the
+  body has an unknown field; at most 512 entries (429 when full).
+- The directory is signed like the card and valid for one hour; the hub vouches only that an approved member sent
+  that card and key, not for the member's behaviour, so clients present entries as suggestions.
+
 ## 5. Dependencies
 
 Go standard library only (`crypto/ed25519`, `crypto/sha256`, `encoding/json`, `net/http`). No A2A SDK: the official
@@ -148,6 +177,7 @@ Go standard library only (`crypto/ed25519`, `crypto/sha256`, `encoding/json`, `n
 ## 6. Limitations and known risks
 
 - One skill (`agent-run`); no per-project or per-bundle skills on the card yet.
+- The agent directory (A2A-4a) is in memory on the hub and only covers trusted members of one hub.
 - No push notifications (planned for A2A-4 behind the gateway's SSRF guard), no extended card, no gRPC binding, no
   0.3 compatibility (a 0.3 client is refused rather than half served).
 - Text and data parts only; files go through the native upload routes.
@@ -169,6 +199,9 @@ Go standard library only (`crypto/ed25519`, `crypto/sha256`, `encoding/json`, `n
 | Error -32005 / 415 | The client asked only for output modes the gateway does not produce, or sent a file part. |
 | Error -32602 on an approval answer | Wrong `approvalId` or `argumentsSha256`, or the run is no longer waiting. |
 | `TaskNotFound` for a task you started | It was started with a different key, or the run has expired. |
+| Start fails `GATEWAY_A2A_DIRECTORY needs GATEWAY_A2A` | Turn on the A2A facade (the directory is signed with its key). |
+| 404 on `/a2a/directory` | The gateway is not a federation hub, or `GATEWAY_A2A_DIRECTORY` is off. |
+| A member is missing from the directory | It is not approved at trust `trusted`, its own `GATEWAY_A2A_DIRECTORY` is off, or its card failed the checks (member log: `a2a directory publish refused`). |
 
 ## 8. Test evidence
 

@@ -469,7 +469,7 @@ func jcsString(b *bytes.Buffer, s string) {
 
 // isA2ARoute reports whether p belongs to the A2A facade.
 func isA2ARoute(p string) bool {
-	return p == a2aCardPath || p == a2aJWKSPath || p == a2aJSONRPCPath || p == a2aRESTPrefix || strings.HasPrefix(p, a2aRESTPrefix+"/")
+	return p == a2aCardPath || p == a2aJWKSPath || p == a2aJSONRPCPath || p == a2aDirectoryPath || p == a2aRESTPrefix || strings.HasPrefix(p, a2aRESTPrefix+"/")
 }
 
 // handleA2A routes the A2A paths. With the facade off every path is a plain 404, so a gateway that did not opt in
@@ -507,6 +507,8 @@ func (g *Gateway) handleA2A(w http.ResponseWriter, r *http.Request, ip string) *
 		return nil
 	case p == a2aJSONRPCPath:
 		return g.a2aJSONRPC(w, r, ip)
+	case p == a2aDirectoryPath:
+		return g.a2aDirectory(w, r, ip) // A2A-4a hub card directory (a2a_directory.go)
 	default:
 		return g.a2aREST(w, r, ip)
 	}

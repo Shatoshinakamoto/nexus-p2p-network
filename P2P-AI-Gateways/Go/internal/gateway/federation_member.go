@@ -459,6 +459,9 @@ type fedMember struct {
 	mu            sync.Mutex
 	state         string // starting, connected, disconnected, left
 	hubID         string
+	hubA2ADir     bool   // the hub keeps an A2A card directory (a2a_dir_v1, a2a_directory.go)
+	a2aWarned     bool   // a refusal was logged once this join (no log flood on every heartbeat)
+	a2aPublished  bool   // the hub accepted this join's card (retried on heartbeats until then)
 	session       string // SECURITY: never logged or returned (CWE-532)
 	lastErr       string // a fixed code, never hub text
 	lastHeartbeat time.Time
@@ -753,10 +756,12 @@ func (m *fedMember) connect(ctx context.Context) error {
 	m.noteInventoryHello(hello.Features) // NR-11 (federation_inventory.go)
 	// NR-11 shared boards (federation_boards.go)
 	m.hubBoards = slices.Contains(hello.Features, fedBoardsFeature)
-	m.noteCoordHello(hello.Features) // CWF-17 hub queues (coord_federation.go)
+	m.noteCoordHello(hello.Features)  // CWF-17 hub queues (coord_federation.go)
+	m.noteA2ADirHello(hello.Features) // A2A-4a card directory (a2a_directory.go)
 	m.hubAccounts = slices.Contains(hello.Features, fedAccountsFeature)
 	m.mu.Unlock()
 	m.audit("joined", "", "", Map{"hub_id": hello.HubID, "member_id": m.memberID})
+	m.publishA2ACard(ctx) // A2A-4a: list this gateway's A2A card on the hub (opt-in, never fails the join)
 	return nil
 }
 
@@ -768,6 +773,7 @@ func (m *fedMember) heartbeat(ctx context.Context) error {
 	if tok == "" {
 		return errFedSession
 	}
+	m.publishA2ACard(ctx) // A2A-4a: retried until the hub accepts it (e.g. after an admin approves the member)
 	rec := m.capacity()
 	wire, invRoot := m.inventoryWire(rec) // NR-11: only a digest when the inventory is unchanged
 	st, data, err := m.call(ctx, "/v1/member/heartbeat", tok, Map{"capacity": wire}, fedMaxHeartbeatAnswer)
