@@ -22,6 +22,7 @@ two engine URLs. Standard library only; run with `python3 -I` (isolated mode, no
 | `--runtime-url` | URL | `http://127.0.0.1:11436` | The native runtime's base URL (Ollama-compatible `/api/chat`, `/api/version`). Loopback only unless `--allow-remote`. |
 | `--runtime-token-file` | path | none | Bearer token for the runtime (32-4096 visible ASCII). Sent only to `--runtime-url`; never printed or written. |
 | `--max-tokens` | 1-256 | 32 | `num_predict` for the six prompts (the tool prompt uses at least 64). Keep 32 so rounds stay comparable. |
+| `--think` | `auto` \| `off` \| `on` | `auto` | Reasoning phase for **both** engines (ADR-038 3.1). `auto` = model default, key omitted (unchanged). `off` = disable `<think>` so a thinking model is graded on its answer, not its reasoning tokens — **required for thinking models** (Qwen3.x etc.), which otherwise emit only `<think>…` inside the 32-token window and score 0. `on` = force it. The flag is sent identically to Ollama and the runtime, so the greedy comparison stays apples-to-apples; it is recorded in the result as `think`. |
 | `--timeout` | seconds | 300 | Per request. CPU models can be slow. |
 | `--allow-remote` | flag | off | **Use with care:** allows non-loopback URLs, and then only https. Never needed when both engines run on this computer. |
 | `--out` | path | required | Result JSON (atomic write). Holds the answers, the digest and engine version, the verdict; never the token. |

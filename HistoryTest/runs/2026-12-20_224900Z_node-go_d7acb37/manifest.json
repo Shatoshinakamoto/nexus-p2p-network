@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "07467cca46e8b7b6bfe167ffef67fb649675dd41b75499ef8efac0c0c587bb67",
+   "size": 1439
+  },
+  "command.txt": {
+   "sha256": "95081f5426ea4be89e0ca82609bdf62bd98ce50c81ef9975dce4dbb61205ee0f",
+   "size": 135
+  },
+  "environment.md": {
+   "sha256": "67eec89bb8ecc4443f0e0b593d69cfe50aa4a6d33b333bcfd9e8fbf51ecb9850",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "40b26fcc4e3c8e14947a290a83bc6025359cc61ebab30d1c2b7ff95ffcd5a6df",
+   "size": 72
+  },
+  "results/summary.txt": {
+   "sha256": "64792fc96e6ab2b67ec6b3415eb7d74442010c6705f4ef9c9f15c09443c3a332",
+   "size": 219
+  }
+ },
+ "previous": {
+  "manifest_sha256": "75e42995e2367530719386f0aa0134e1686b7f9faf2bc413d4ebf1c9fe77433c",
+  "run_id": "2026-12-20_224839Z_toolkits_d7acb37"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "PR #752",
+  "collected_utc": "",
+  "commit": "d7acb3702",
+  "count_unit": "packages",
+  "date_utc": "2026-12-20T22:49:00Z",
+  "dirty": false,
+  "duration_s": 0.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_224900Z_node-go_d7acb37",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Node registry VRAM mapping + native-lane VRAM tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

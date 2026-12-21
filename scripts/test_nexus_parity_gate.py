@@ -47,6 +47,7 @@ class Engine:
         self.calls, self.digest, self.version = (CALL if calls is None else calls), digest, version
         self.need_token, self.redirect, self.fail_chat = need_token, redirect, fail_chat
         self.seen_auth: list[str | None] = []
+        self.seen_think: list[object] = []  # the `think` field of each /api/chat body ("ABSENT" when omitted)
         engine = self
 
         class H(BaseHTTPRequestHandler):
@@ -87,6 +88,7 @@ class Engine:
                 if not self._auth():
                     return
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                engine.seen_think.append(body.get("think", "ABSENT"))
                 if engine.fail_chat:
                     self._send(500, {"error": "boom"})
                     return
@@ -122,12 +124,14 @@ class RunTests(unittest.TestCase):
         self.engines.append(e)
         return e
 
-    def run_gate(self, ollama: Engine, runtime: Engine, token_file: str | None = None):
+    def run_gate(self, ollama: Engine, runtime: Engine, token_file: str | None = None, think: str | None = None):
         out = self.dir / "result.json"
         argv = ["run", "--ollama-url", ollama.url, "--runtime-url", runtime.url, "--model", "m:1b",
                 "--out", str(out), "--timeout", "5"]
         if token_file:
             argv += ["--runtime-token-file", token_file]
+        if think:
+            argv += ["--think", think]
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             code = G.main(argv)
         return code, (json.loads(out.read_text()) if out.exists() else None)
@@ -140,6 +144,49 @@ class RunTests(unittest.TestCase):
         self.assertEqual(res["ollama_digest"], DIGEST)
         self.assertEqual(res["runtime_digest"], DIGEST)  # NR-8: the runtime's container digest is pinned
         self.assertEqual(res["engine_version"], "0.1.0")
+
+    def test_think_default_auto_omits_the_key(self):
+        # Unchanged behaviour: with no --think, the `think` field is never sent to either engine.
+        ollama, runtime = self.eng(), self.eng()
+        code, res = self.run_gate(ollama, runtime)
+        self.assertEqual(code, 0)
+        self.assertEqual(res["think"], "auto")
+        self.assertTrue(ollama.seen_think and all(t == "ABSENT" for t in ollama.seen_think), ollama.seen_think)
+        self.assertTrue(runtime.seen_think and all(t == "ABSENT" for t in runtime.seen_think), runtime.seen_think)
+
+    def test_think_off_sends_false_to_both_engines(self):
+        # NR-8: a thinking model is graded on its answer phase; think:false goes to BOTH sides so the greedy
+        # comparison stays apples-to-apples. Every /api/chat call (prompts + tool) must carry it.
+        ollama, runtime = self.eng(), self.eng()
+        code, res = self.run_gate(ollama, runtime, think="off")
+        self.assertEqual(code, 0)
+        self.assertEqual(res["think"], "off")
+        self.assertTrue(ollama.seen_think and all(t is False for t in ollama.seen_think), ollama.seen_think)
+        self.assertTrue(runtime.seen_think and all(t is False for t in runtime.seen_think), runtime.seen_think)
+        self.assertEqual(len(ollama.seen_think), len(G.PROMPTS) + 1)  # every prompt and the tool call
+
+    def test_think_on_sends_true_to_both_engines(self):
+        ollama, runtime = self.eng(), self.eng()
+        code, _ = self.run_gate(ollama, runtime, think="on")
+        self.assertEqual(code, 0)
+        self.assertTrue(all(t is True for t in ollama.seen_think) and all(t is True for t in runtime.seen_think))
+
+    def test_think_off_strips_runtime_think_block(self):
+        # NR-8 PC finding: a runtime can ignore think:false and still emit an empty <think>…</think> prefix before
+        # the same answer. With --think off the gate drops that leading block, so the answers match and it passes.
+        runtime_answers = {p["prompt"]: "<think>\n\n</think>\n\n" + ANSWERS[p["prompt"]] for p in G.PROMPTS}
+        code, res = self.run_gate(self.eng(), self.eng(answers=runtime_answers), think="off")
+        self.assertEqual(code, 0, res)
+        by = {c["name"]: c for c in res["checks"] if c["name"] != "tool_call"}
+        self.assertTrue(all(c.get("runtime_think_block_stripped") for c in by.values()), res["checks"])
+        self.assertTrue(all(c["same_output"] for c in by.values()))
+
+    def test_strip_leading_think_only_at_start(self):
+        self.assertEqual(G.strip_leading_think("<think>\n\n</think>\n\n42"), "42")
+        self.assertEqual(G.strip_leading_think("  <think>reasoning</think>  hi "), "hi ")
+        self.assertEqual(G.strip_leading_think("the answer mentions <think> inline"), "the answer mentions <think> inline")
+        self.assertEqual(G.strip_leading_think("<think>unterminated 42"), "<think>unterminated 42")
+        self.assertEqual(G.strip_leading_think("plain answer"), "plain answer")
 
     def test_different_greedy_output_fails(self):
         answers = dict(ANSWERS)

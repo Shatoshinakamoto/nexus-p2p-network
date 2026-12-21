@@ -37,8 +37,14 @@ T(s) = 1 / (1 + 0.15 · (s − 1))
 
 Gateway (`P2P-AI-Gateways/Go/internal/gateway/engine_ledger.go`):
 
-* counts in-flight requests per node per engine bucket; a node at its engine's `slots` is excluded for that engine
-  (and counts as saturated, so a failover waits for it);
+* counts in-flight requests per node per engine bucket; a node at its engine's `slots` is excluded for that engine,
+  so a request is placed on a node with a free slot. When that leaves **no** eligible node (every replica's engine
+  bucket is full), the caller gets a retryable **503 `no_capacity`** with a `Retry-After` header at once — the
+  request is not held open. The bounded `failover_wait` (2 s, `failover_wait.go`) is a different path: it applies
+  only after a node *fault* part-way through an attempt, giving an already-full *alternate* node a short moment to
+  free a slot before the request gives up with the same retryable 503. A single node that is merely over its slots,
+  with no alternate and no fault, is refused immediately (verified: `node.json` `max_concurrent_jobs` 2, one node,
+  over-slot → 503 `no_capacity`, no server-side wait);
 * keeps decayed counts (half-life 10 min) of placed requests per engine and answers native-lane nodes' heartbeats with
   `engine_demand: {"ollama": x, "nexus": 1 − x}` (rounded, only after some traffic);
 * `GET /v1/status` shows `engine_ledger` per dual-engine node: `slots`, `inflight` and resident `gb` per engine.
@@ -88,9 +94,12 @@ None added (standard library only). Checked 2026-12-07.
 
 * `T(s)` with β = 0.15, the 0.05 demand floor and the 128 KiB default are starting points; tune them on the PC with a
   real dual-engine volunteer (served tokens per hour against fixed caps, brainstorm/04 test 2).
-* The runtime reports no memory of its own yet; native residents are sized by their container file. The node treats
-  RAM and VRAM as one pool; a runtime on CPU next to Ollama on GPU gets a looser split than needed (still capped by
-  `max_concurrent_jobs`).
+* The runtime reports no live per-model resident memory yet, so the node sizes each native resident by its
+  container's byte size (the quantised weights), sent as `vram_bytes` in the capabilities `loaded` list; the gateway
+  adds its KV-cache estimate on top. This replaced a flat 4 GB fallback that sized a 1.9 GB container at 4 GB
+  (NR-8). It is still an estimate — the container bytes, not measured VRAM — until the runtime reports its own
+  resident memory (`TODO(NR-8)` in `native_lane.go`). The node treats RAM and VRAM as one pool; a runtime on CPU
+  next to Ollama on GPU gets a looser split than needed (still capped by `max_concurrent_jobs`).
 * Demand shares are per gateway replica and network-wide, not per model.
 
 ## 7. Troubleshooting
@@ -98,7 +107,9 @@ None added (standard library only). Checked 2026-12-07.
 | Symptom | Cause and fix |
 |---|---|
 | No `slots` on the lanes | Not dual-engine right now (no native model served, or nothing loaded in Ollama), or memory unknown |
+| Split stays **1/1** though memory is free | `max_concurrent_jobs` (default **2**) caps the two engines together, and each engine with a model keeps at least one slot — so at 2 the only split is 1 + 1. Raise `max_concurrent_jobs` in `node.json` (e.g. to 4) to let the busier engine take more than one slot; the per-class caps and the memory budget still bound it. |
 | Native jobs refused as busy | The NEXUS share of the split is full; raise `slot_split.memory_gb` or lower `kv_bytes_per_token.nexus_native` for hybrid models |
+| Caller gets 503 `no_capacity` under load | Every replica's engine bucket is full; this is the intended retryable refusal (honour `Retry-After`). Add capacity or raise `max_concurrent_jobs`/`slot_split.memory_gb`. It is not a hang — see §2 on the failover wait. |
 | Start error `slot_split.kv_bytes_per_token keys are ollama and nexus_native` | Typo in the key |
 
 ## 8. Test evidence

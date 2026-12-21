@@ -142,7 +142,10 @@ version 1). Checked 2026-12-07: no new module, nothing new to CVE-check.
 * The pass list's parity gate compares a converted container with its Ollama source. NEXUS-only models with no
   Ollama source (ternary-from-scratch, Mamba hybrids) have no gate yet, so they cannot be served until a native-only
   proof exists (follow-up).
-* The runtime reports no per-model memory yet: native models report `vram_bytes` 0 and the gateway estimates by name.
+* The runtime reports no live per-model memory yet: native models report `vram_bytes` = the container's byte size
+  (the quantised weights), so the gateway sizes the resident from real weights instead of its by-name fallback
+  (which for a `nexus/` name with no parameter count was a flat 4 GB). `vram_bytes` is 0 only when the size is
+  unknown, and the gateway then estimates (NR-8; `TODO(NR-8)`: use the runtime's live resident bytes once reported).
   NR-7 ([dual-engine-slot-split.md](dual-engine-slot-split.md)) splits slots between the engines under one budget.
 * Model metadata (`model_info`) does not go to the runtime. Native embeddings ignore `truncate` and `num_ctx` (the
   OpenAI route has no such fields; the runtime truncates to its own context). Vectors from `nexus/x` and from Ollama's

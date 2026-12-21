@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "84a196066cc7ed30e579a4c8008844b89f9bbec67a3011d805d64d76b2c8abf7",
+   "size": 1738
+  },
+  "command.txt": {
+   "sha256": "8d7755ae9205b56d3cb1e2c7f4c856f1e54fbcd53e8e3956eb9f74423db7eb7e",
+   "size": 108
+  },
+  "environment.md": {
+   "sha256": "b657c19cd2ea7a4d908a982796e7abd8bc455302490c705f5f6748a3cdb61a54",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "2b8e6f1c4f052022aa4656f26d60a42f1de852c8816b365bb201e3b3cdc5a350",
+   "size": 2699
+  },
+  "results/summary.txt": {
+   "sha256": "dae9f7bf9cdec60f1a38a5f1dd7002e5388a1ce3582913743da23261830837f5",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ade4044478be337d131ef85e32155ca65dc60862c9977fcd7ff4fe4391887fdd",
+  "run_id": "2026-12-20_223647Z_node-go_d645274"
+ },
+ "run": {
+  "area": "toolkits",
+  "branch_or_pr": "claude/net-nr7-nr8-dual-engine-1797806124",
+  "collected_utc": "",
+  "commit": "d6452742c551acf4f214d6165e75b251f95b1d4e",
+  "count_unit": "tests",
+  "date_utc": "2026-12-20T22:38:18Z",
+  "dirty": false,
+  "duration_s": 8.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_223818Z_toolkits_d645274",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 29,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: audit-and-finish-roadmaps (NR-7/NR-8 cloud fixes)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NR-8 parity gate --think flag: Python gate tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

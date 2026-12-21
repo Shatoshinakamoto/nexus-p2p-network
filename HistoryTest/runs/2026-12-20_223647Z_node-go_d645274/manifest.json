@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f98d321174b3e90ec7ac5ce030ffbe419926f9284ed06d0e26e92d20203e5af6",
+   "size": 1731
+  },
+  "command.txt": {
+   "sha256": "4a12778e16f69aee9835ec5d195bb2c07d78750c204136a13e9f7896056e4f94",
+   "size": 150
+  },
+  "environment.md": {
+   "sha256": "61580c519f8d93794f9636127bd49382d2397f519e9a4e85424f25d0bc079ad7",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "d668b5a47101a52f475d325d53bfcbb5f7ee6b9b2c4c16c85572880fae9b4832",
+   "size": 71
+  },
+  "results/summary.txt": {
+   "sha256": "5a3d993f5a2c5c6fc2ed97b4dd2467247dfd7d2ea32a1c9da52cb9cad4049475",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1b7aa93a0c4df3f657907d993fdd15921650cdd3aa78cedf0597c2f2a37fe225",
+  "run_id": "2026-12-20_210142Z_gateway_9f1de64"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "claude/net-nr7-nr8-dual-engine-1797806124",
+  "collected_utc": "",
+  "commit": "d6452742c551acf4f214d6165e75b251f95b1d4e",
+  "count_unit": "packages",
+  "date_utc": "2026-12-20T22:36:47Z",
+  "dirty": false,
+  "duration_s": 72.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_223647Z_node-go_d645274",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: audit-and-finish-roadmaps (NR-7/NR-8 cloud fixes)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NR-8 native VRAM sizing + Windows registry VRAM: Go node tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
