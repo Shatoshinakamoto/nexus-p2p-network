@@ -33,6 +33,8 @@ type fakeGW struct {
 	released  int
 	lostAfter int // heartbeats before answering 409 (0 = never)
 	beats     int
+	claims    []map[string]any // claim bodies (NBS-16 tests read caps.slots)
+	adverts   []map[string]any // posted adverts
 }
 
 func (f *fakeGW) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -42,7 +44,15 @@ func (f *fakeGW) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var body map[string]any
 	_ = json.NewDecoder(io.LimitReader(r.Body, 4<<20)).Decode(&body)
 	switch r.URL.Path {
+	case "/v1/bench/adverts":
+		if r.Method == http.MethodGet {
+			w.Write([]byte(`{"object":"bench.advert","live":false,"key_id":"kprov1"}`))
+			return
+		}
+		f.adverts = append(f.adverts, body)
+		w.Write([]byte(`{"object":"bench.advert","live":true}`))
 	case "/v1/bench/claim":
+		f.claims = append(f.claims, body)
 		if f.lease == nil {
 			w.WriteHeader(http.StatusNoContent)
 			return

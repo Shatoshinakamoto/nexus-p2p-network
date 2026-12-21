@@ -15,6 +15,26 @@
   append-only ledger (NIST AU-9, AU-10). The payout transaction id is the admin's statement and is not checked
   on chain (accepted; documented in paid-jobs.md).
 - **Verification:** gateway `go test -race -count=1 ./...` all packages pass, including `pay_paid_test.go`, `pay_session_test.go`, `pay_replica_test.go` ([HistoryTest/runs/2026-12-21_122543Z_gateway_f5eba60](../HistoryTest/runs/2026-12-21_122543Z_gateway_f5eba60/RUN.md)).
+## 2026-12-21 — Benchmark scheduler: random assignment and signed capability adverts (NBS-16)
+- **Type:** hardening (new opt-in controls; no vulnerability remediated)
+- **CVE / CWE / advisory:** none remediated. Controls: CWE-330, CWE-345, CWE-294, CWE-613, CWE-285, CWE-20, CWE-532; NIST SC-13, SI-10, AC-3, AU-10
+- **Severity:** not scored; KEV n/a.
+- **Affected:** gateway `bench_queue.go`, new `bench_sched.go`, `nexus_fabric_config.go`; `P2P-AI-Nodes/Go/internal/benchprov`, `cmd/p2pbench`
+- **What changed:** who runs a shard is drawn with crypto/rand among active capable providers (the submitter excluded),
+  so a publisher cannot steer its model to a friendly grader; providers can (or, with `GATEWAY_BENCH_ADVERTS=required`,
+  must) sign a short-lived capability advert bound to their API key; the lease records the advert's node key in the
+  signed queue log and an uploaded result record must carry that key and the job's model; back-dated automatic jobs
+  need a full admin key and a posting time within the last year.
+- **Why it is secure now:** unpredictable assignment (CWE-330), integrity binding of results to the advertised signer
+  (CWE-345, AU-10), replay and staleness limits on adverts (CWE-294, CWE-613), least privilege for back-dating (AC-3).
+- **Verification:** `go test -race ./...` in both modules
+  (`HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e`: gateway all ok; one unrelated `internal/reach` timing test
+  failed under load and passed 3/3 alone, see its note); real end to end with adverts required
+  `HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e` (pass). SAST replay (gosec v2.30.0 on the three Go modules,
+  Semgrep 1.184.0 `p/default` on the changed files): one new high finding from NBS-17 fixed (gosec G115 free-disk
+  arithmetic in `benchprov/disk_unix.go`, now bounded), five reviewed and baselined as **accepted risk**
+  (operator-chosen key file paths, operator's own runner with fixed argv; see `docs/files/sast-baseline.md`); gate PASS.
+
 ## 2026-12-21 — Node co-signed served records for paid jobs (NSR-33b)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; controls for CWE-347, CWE-345, CWE-294, CWE-639, CWE-20, CWE-190, CWE-200

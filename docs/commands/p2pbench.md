@@ -40,6 +40,10 @@ Privileges: an ordinary user. It refuses to run as root (CWE-250): it needs only
 | `--heartbeat` | duration | `1m` | ≥ 1s, below the gateway's `GATEWAY_BENCH_LEASE_SEC` | Lease heartbeat interval; a 409 stops the runner at once | |
 | `--upload` | bool | false | | Also upload `result.json` (≤ 1 MiB) so the job's owner can download it (gateway needs `GATEWAY_BENCH_RESULTS_DIR`) | The gateway checks bytes against the digest |
 | `--keep-dir` | path | empty | absolute folder | Opt-in copy of each `result.json` as `<sha256>.json` (0600) | Default keeps nothing |
+| `--advert-key` | path | empty | regular file, mode 0600 on POSIX, Ed25519 PKCS#8 (DER as `nexus-bench` writes `bench-ed25519.pk8`, or PEM) | NBS-16: before claiming, sign and post a capability advert (free disk, RAM, VRAM, modalities, 1 slot; 1 hour, renewed every 10 minutes or when the caps grow); leases bound to another key are given back | Use the same key the runner signs results with, or the gateway refuses the uploaded record; the key stays in memory and never reaches the runner (CWE-522) |
+
+Claims always send `slots: 1` (this client runs one shard at a time), so a gateway with random assignment never
+draws it while it is busy.
 
 ## The runner contract
 

@@ -15,6 +15,21 @@
 - `pay_settle.go` settlement step factored into `paySettle` (shared by paid jobs and session deposits);
   `pay_quotes.go` quote pricing split into `priceOf` + `signQuote`. No behaviour change for paid jobs.
 
+## 2026-12-21 - Benchmark scheduler: random assignment, signed adverts, automatic Quick jobs (NBS-16)
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_sched.go`: `GATEWAY_BENCH_ASSIGN=random` (default) offers each queued
+  shard, in queue order, to one capable active provider drawn with crypto/rand (90 s offers, lapsed offers redrawn
+  without that provider, the submitter never drawn); `fifo` keeps first-come. `POST/GET /v1/bench/adverts`: signed
+  capability adverts (Ed25519, `NEXUS-BENCH-ADVERT-v1`, at most 24 h) that bound claims, bind the lease to the node
+  key (logged as `node`) and make an uploaded record acceptable only if signed with that key for the job's model;
+  `GATEWAY_BENCH_ADVERTS=required`. `POST /v1/bench/auto` (full admin): automatic Quick jobs for a catalog item,
+  ordered by `posted_at`, owned by the publisher's key, needs derived from the model size. Claims take `caps.slots`.
+- `p2pbench --advert-key` (nexus-bench `bench-ed25519.pk8`): signs and posts adverts before claiming, claims with one
+  slot, gives back leases bound to another key. Shared vector `testdata/bench-advert-vector.json` in both modules.
+- `scripts/real/nbs_provider_e2e.sh` now runs with adverts required and random assignment, and checks automatic Quick
+  jobs and the lease-to-record key binding. Evidence:
+  [`HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e`](../HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e/RUN.md),
+  race tests [`HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e`](../HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e/RUN.md).
 ## 2026-12-21 — Node co-signed paid jobs and contributor payout split (NSR-33b)
 ### Added
 - Node (`P2P-AI-Nodes/Go/internal/node/job_attest.go`): lists `job_attest_v1`; when a signed `run_inference` carries

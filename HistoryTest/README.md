@@ -154,7 +154,9 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2026-12-21 12:25:43 | gateway | `f5eba60` | pass | [NSR-33c/d/e: payouts paid, prepaid sessions, co-signing across replicas](runs/2026-12-21_122543Z_gateway_f5eba60/RUN.md) |
 | 2026-12-21 12:03:45 | node-go | `370e09e` | pass | [NSR-33b after merging main: node go test -race](runs/2026-12-21_120345Z_node-go_370e09e/RUN.md) |
+| 2026-12-21 12:02:43 | bench | `6abb33e` | pass | [NBS-16 end to end: signed adverts required, random assignment, automatic Quick jobs, real model](runs/2026-12-21_120243Z_bench_6abb33e/RUN.md) |
 | 2026-12-21 11:58:29 | gateway | `370e09e` | pass | [NSR-33b after merging main: gateway go test -race](runs/2026-12-21_115829Z_gateway_370e09e/RUN.md) |
+| 2026-12-21 11:56:07 | gateway | `6abb33e` | fail | [NBS-16 scheduler: gateway + provider Go tests with -race](runs/2026-12-21_115607Z_gateway_6abb33e/RUN.md) |
 | 2026-12-21 11:51:20 | gateway | `7197867` | pass | [NSR-33b node co-signed served records + payout split: gateway go test -race (all packages)](runs/2026-12-21_115120Z_gateway_7197867/RUN.md) |
 | 2026-12-21 11:49:43 | node-go | `7197867` | pass | [NSR-33b node package re-run after updating the features assertion](runs/2026-12-21_114943Z_node-go_7197867/RUN.md) |
 | 2026-12-21 11:47:58 | node-go | `7197867` | fail | [NSR-33b node job attestation: P2P-AI-Nodes Go go test -race (all packages)](runs/2026-12-21_114758Z_node-go_7197867/RUN.md) |

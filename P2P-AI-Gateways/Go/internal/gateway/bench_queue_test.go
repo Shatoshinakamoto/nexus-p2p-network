@@ -21,7 +21,13 @@ import (
 
 const benchCID = "bafybeigftn5b3wtrgftgzqmytpj3pj7ibpkpu7pk4mih6fxpd3v6pdwhfa"
 
-func benchOnCfg(c *Config) { c.Fabric = defaultFabric(); c.Fabric.Bench = "on" }
+// benchOnCfg turns the queue on with first-come assignment: the NBS-15 order tests below need a fixed provider;
+// random assignment (NBS-16) has its own tests in bench_sched_test.go.
+func benchOnCfg(c *Config) {
+	c.Fabric = defaultFabric()
+	c.Fabric.Bench = "on"
+	c.Fabric.BenchAssign = "fifo"
+}
 
 func benchFileCfg(dir string) func(*Config) {
 	return func(c *Config) {
