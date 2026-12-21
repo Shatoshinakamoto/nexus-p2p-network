@@ -653,6 +653,10 @@ type Config struct {
 	PayFacilitatorURL       string
 	PayFacilitatorTokenFile string
 	PayLedgerFile           string
+	// PayFederationPayout (GATEWAY_PAY_FEDERATION_PAYOUT, default "operator"; pay_federation.go, NSR-33f) is the
+	// cross-operator rule for paid jobs a federation member answers: "operator" keeps price and fee with this hub;
+	// "member" has the member co-sign and owes the price to payout key "fed-<member id>".
+	PayFederationPayout string
 	// A2A (GATEWAY_A2A, default false; a2a.go, docs/features/a2a-server.md) serves the Agent2Agent (A2A) 1.0
 	// protocol as an opt-in door to agent runs: a signed Agent Card at /.well-known/agent-card.json, JSON-RPC at
 	// /a2a/v1 and HTTP+JSON at /a2a/rest. Needs AgentRuns, A2APublicURL (the https base URL the card names) and
@@ -1533,6 +1537,7 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.PayFacilitatorURL = strings.TrimSpace(g("PAY_FACILITATOR_URL", ""))
 	c.PayFacilitatorTokenFile = strings.TrimSpace(g("PAY_FACILITATOR_TOKEN_FILE", ""))
 	c.PayLedgerFile = strings.TrimSpace(g("PAY_LEDGER_FILE", ""))
+	c.PayFederationPayout = strings.ToLower(strings.TrimSpace(g("PAY_FEDERATION_PAYOUT", "operator")))
 	// A2A server facade (a2a.go validA2AConfig checks the values).
 	c.A2A = yes(g("A2A", "false"))
 	c.A2APublicURL = strings.TrimSpace(g("A2A_PUBLIC_URL", ""))
@@ -2187,6 +2192,9 @@ func (c *Config) validateRules() error {
 		return err
 	}
 	if err := validPaySettleConfig(c); err != nil {
+		return err
+	}
+	if err := validPayFederationConfig(c); err != nil {
 		return err
 	}
 	if err := validComposeConfig(c); err != nil {

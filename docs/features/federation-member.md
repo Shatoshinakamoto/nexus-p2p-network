@@ -96,6 +96,11 @@ An older hub never sees these fields.
 `"trace_context": true`: this member takes a `traceparent` in `fed_infer`. A hub refuses any other value of the
 field, and sends `traceparent` only to members whose record carried it. An older hub never sees the field.
 
+**Paid-job co-signing (2026-12-21, NSR-33f).** When the hub's hello answer lists `pay_attest_v1` (the hub runs
+`GATEWAY_PAY_FEDERATION_PAYOUT=member`), the record also carries `"pay_attest": true`: this member signs the answer
+of a paid job whose `fed_infer` carries `attest_nonce`. A hub refuses any other value of the field. An older hub
+never sees it ([paid-jobs.md](paid-jobs.md)).
+
 ### 2.3 Commands
 
 `fed_infer` body (unknown fields are refused):
@@ -111,6 +116,8 @@ field, and sends `traceparent` only to members whose record carried it. An older
 | `user` | no | an opaque per-hub-user pseudonym, `[A-Za-z0-9._:-]{1,64}`; one user holds at most half of the federation slots |
 | `hub_path` | no | slice 7g: the ids of the hubs the request crossed, root first; 1-4 distinct hub ids. Sent only to a member whose record carried the nested fields. A member that is also a hub refuses the request (`federation_loop`) when the list holds its own hub id or already has 4 entries |
 | `traceparent` | no | 2026-11-23: the hub's `node.attempt` span as a W3C trace context (version `00`, lower-case hex, non-zero ids); anything else is refused (`invalid_request`). Sent only to a member whose record carried `trace_context`. The member never continues the hub's trace: with tracing on it starts its own `federation.request` trace with its own sampling and records the hub's span only as a span link ([request-tracing.md](request-tracing.md)) |
+
+| `attest_nonce` | no | 2026-12-21 (NSR-33f): the hub's paid-job nonce, 32 lower-case hex; anything else is refused (`invalid_request`). Sent only to a member whose record carried `pay_attest`. On success the member adds `member_attest` (hex Ed25519 signature with its federation key) to the result and logs `pay_attested=true` |
 
 `fed_cancel` body: exactly `{request_id}`. The answer says whether the request was running (`cancelled: true`).
 

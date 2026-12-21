@@ -1,3 +1,10 @@
+## 2026-12-21 — Federation members co-sign paid jobs (NSR-33f)
+### Added
+- Gateway `pay_federation.go` and `GATEWAY_PAY_FEDERATION_PAYOUT` (`operator` default, `member`): in member mode a
+  hub announces `pay_attest_v1`, members that advertise `pay_attest` get the paid job's nonce in `fed_infer` and sign
+  their answer with their federation key; the hub verifies it and owes the price to `fed-<member id>` (fee stays with
+  the hub). Options and the choice are written down in the plan (NSR-33f).
+
 ## 2026-12-21 — Client budget header for prepaid sessions (NSR-30)
 ### Added
 - Gateway `pay_session.go`: session jobs honour `X-P2P-Budget: max=<micro_usd>[;day=..;chains=..]`, the client's

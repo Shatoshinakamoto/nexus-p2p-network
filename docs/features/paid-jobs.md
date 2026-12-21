@@ -68,6 +68,16 @@ sequenceDiagram
   `outstanding_micro_usd` and `payments`; `GET /v1/p2p/pay/payouts/paid` lists the payment records (own key;
   admins all), so a contributor can look their transaction up on chain. The transaction is the admin's
   statement: the gateway has no chain client and does not check it.
+- **Federated paid jobs** (NSR-33f, 2026-12-21, `pay_federation.go`): who is owed the price of a paid job that a
+  federation member answers is the hub's choice, `GATEWAY_PAY_FEDERATION_PAYOUT`. `operator` (default): the hub keeps
+  price and fee, the record is not co-signed. `member`: the hub's hello lists `pay_attest_v1`; a member that takes it
+  sends `"pay_attest": true` in its capacity record; the hub then puts the paid job's nonce in `fed_infer`
+  (`attest_nonce`) and the member signs its answer with its federation identity key in the node attestation format
+  (`"NEXUS-JOB-ATTEST-v1\0"` + request id, nonce, `sha256:`+SHA-256 of the model name, completion tokens, SHA-256 of
+  the text). The hub verifies it with the approved member's registered key, against the tokens it charged and the
+  text it received, and writes a co-signed served record: price owed to `fed-<member id>`, fee to the hub. A missing
+  or wrong signature pays the hub operator, as before. The member logs `pay_attested=true` on its `fed_infer` audit
+  line as its own record.
 - **Prepaid sessions** (NSR-33d, 2026-12-21, `pay_session.go`, the plan's "session-end batch settlement"): one
   chain payment for many jobs. `POST /v1/p2p/pay/sessions {"deposit_micro_usd": N}` (N from 10,000 to 10,000,000,
   that is 0.01 to 10 USD) answers 402 with a quote for exactly N (model `nexus-session`, no gateway fee, job hash
@@ -104,6 +114,7 @@ sequenceDiagram
 | Lost or edited payment records | Signed receipts, fsync per line, 0600 file, symlinks refused, every line verified at start (fail closed) | NIST AU-9, AU-10 |
 | Secrets in logs | Facilitator token from an owner-only file, never logged; payment signatures never logged | CWE-532 |
 | Recording a payout that was not owed, or twice | Admin key only; amount at most what is outstanding (checked under the ledger lock); one transaction per key; every line re-checked at start | NIST AC-3/AC-6, CWE-841, CWE-294 |
+| A federation member claims more than it served, or another member's job | Member signature checked with the approved member's registered key (hash = member id), over the hub's own token count and the hash of the text the hub received; one nonce per paid job; nonce only to members that advertised the feature, only in member mode | CWE-345, CWE-347, CWE-294, NIST AC-6 |
 | Spending a session twice in parallel, or another key's session | Every draw checked against the balance and written under the ledger lock; sessions bound to the paying key (others see "unknown"); draw returned once, session closed once | CWE-362, CWE-841, CWE-639 |
 | Edited session lines (raise a draw, repeat a line) | Signed records; the loader rebuilds every balance and refuses a line that does not fit | NIST AU-9, AU-10 |
 | A relayed node's signature credited to another node, or a forged advert key | Served-record writer re-verifies the node signature, the key-to-peer-id hash and that the peer ran the job; adverts are MAC-checked and their key must hash to the peer id | CWE-345, CWE-347 |
@@ -168,9 +179,11 @@ Go standard library only. No new modules.
 - **Payouts are owed, not sent**: the gateway records what each contributor is owed; the operator pays it out
   (the gateway never holds a payer key) and records it with `POST /v1/p2p/pay/payouts/paid`. The transaction id
   is not checked on chain by the gateway.
-- **Co-signing reaches attached nodes** on any replica of the deployment. Federation members and HTTP nodes are
-  recorded as not co-signed (operator payout): federated jobs need a cross-operator settlement rule first.
-  Python nodes do not sign yet.
+- **Co-signing reaches attached nodes** on any replica of the deployment, and federation members when the hub runs
+  `GATEWAY_PAY_FEDERATION_PAYOUT=member` (below). HTTP nodes are recorded as not co-signed (operator payout).
+- **Federation payouts are owed to the member operator, not its nodes**: the member gateway's own ledger does not
+  record the job; the member operator pays its contributors from what the hub pays it. Payout key `fed-<member id>`
+  is readable by hub admins only.
 - **Replica rollout**: adverts with the new `attest_key` field are refused by replicas older than 2026-12-21
   (strict JSON), so upgrade all replicas together; relayed routing resumes once they match.
 - **Sessions**: a deposit is held for up to 24 h; the unused part becomes `refund_due`, refunded by the

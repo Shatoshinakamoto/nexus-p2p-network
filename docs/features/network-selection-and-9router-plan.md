@@ -185,8 +185,24 @@ agreement" and "human-set spending caps" of the PAY plan).
   fails, own-key receipt list. **2026-12-21 NSR-33b built**: node co-signed served records (`job_attest_v1`,
   `pay_served.go`) and contributor payout split with `GET /v1/p2p/pay/payouts`. **Same day NSR-33c/d/e built**:
   payouts marked paid (`pay_paid.go`), prepaid sessions = one settle for many jobs with a refund_due at close
-  (`pay_session.go`), co-signing for nodes on other replicas (relay and failover node sessions). Still open:
-  federated jobs (need a cross-operator settlement rule), 9Router wallet support for sessions, Python node signing.
+  (`pay_session.go`), co-signing for nodes on other replicas (relay and failover node sessions). 9Router wallet
+  sessions merged the same day (9router-nexus PR #5).
+- NSR-33f **Cross-operator settlement for federated paid jobs** (decided by the thread 2026-12-21 on the owner's
+  standing "pick the recommended option and keep moving" rule; the owner can change it with one setting). Options:
+  1. **Hub keeps it all** (`GATEWAY_PAY_FEDERATION_PAYOUT=operator`, **default**, the behaviour before): a member's
+     answer is not co-signed; price and fee stay with the hub operator, who settles with member operators outside
+     the gateway. Nothing is owed to another operator by the ledger.
+  2. **Owed to the member operator** (`member`, **recommended when hubs and members agree to it**, built): the member
+     signs the paid answer with its federation identity key (the key it proved when it joined), the hub checks it and
+     records the price as owed to payout key `fed-<member id>`; the hub keeps its fee; the member operator pays its
+     own contributors. The hub can verify everything it credits.
+  3. Owed to the member's contributor directly (node signature passed through): **not built**. The hub can not tell
+     whether a node key on another operator's gateway is a real node, and contributor accounts are per gateway.
+  4. Split by a percentage between hub and member: **not built**; the hub's fee already is the hub's share, set per
+     hub in its price list.
+  Default stays option 1 because a hub should not start owing money to other operators until both sides agreed; the
+  safest switch is per hub and needs paid jobs on. Built in `pay_federation.go`
+  ([paid-jobs.md](paid-jobs.md), [federation-member.md](federation-member.md)).
 - NSR-34 **Fair limits**: paid requests have their own rate/concurrency budget so paying never starves free use.
 - NSR-35 **Desktop core** (`crypto_ledger.rs`): verify the same canonical receipt signatures — **done 2026-12-19** (with `ring`; also fixed zkSync Era / KuCoin wire names that disagreed with the gateway).
 - NSR-36 **All 13 chains**, built as three chain families so every chain is real, not a name in a list:

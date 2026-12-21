@@ -226,7 +226,12 @@ func (g *Gateway) payServed(n *Node, body, out Map) {
 	}
 	// Payout split: price to the co-signing node's contributor; fee (and everything not co-signed) to the operator.
 	if s.CoSigned {
-		if key := g.contributorOf(n); key != "" {
+		if n.fedMember != "" {
+			// NSR-33f: owed to the member operator (pay_federation.go); it pays its own contributors.
+			if g.payFedMemberMode() {
+				s.PayoutKey, s.PayoutMicroUSD = payFedPayoutPrefix+n.fedMember, rec.PriceMicro
+			}
+		} else if key := g.contributorOf(n); key != "" {
 			s.PayoutKey, s.PayoutMicroUSD = key, rec.PriceMicro
 		}
 	}
@@ -273,7 +278,15 @@ func payAttestSignerOK(a PayServed, n *Node) bool {
 	if err1 != nil || err2 != nil || len(pub) != ed25519.PublicKeySize || len(sig) != ed25519.SignatureSize {
 		return false
 	}
-	if sha256Hex(pub)[:40] != a.PeerID || n == nil || n.attachPeer != a.PeerID {
+	if sha256Hex(pub)[:40] != a.PeerID || n == nil {
+		return false
+	}
+	// The signer is the attached node the job ran on, or (NSR-33f) the federation member gateway it ran on.
+	if n.fedMember != "" {
+		if n.fedMember != a.PeerID {
+			return false
+		}
+	} else if n.attachPeer != a.PeerID {
 		return false
 	}
 	return ed25519.Verify(ed25519.PublicKey(pub), jobAttestCanonical(a.JobID, a.Nonce, a.ModelDigest, a.Tokens, a.ResultSHA256), sig)

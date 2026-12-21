@@ -3129,10 +3129,12 @@ func (g *Gateway) postNode(ctx context.Context, n *Node, body Map, j *job) (*htt
 
 // postNodeOnce sends one attempt to n over its transport (federation, attachment or HTTP).
 func (g *Gateway) postNodeOnce(ctx context.Context, n *Node, body Map, j *job) (*http.Response, error) {
-	if _, paid := body[payAttestBodyKey]; paid && !(n.Attached && n.fedMember == "") {
+	if _, paid := body[payAttestBodyKey]; paid && !(n.Attached && n.fedMember == "") && !(n.fedMember != "" && g.payFedMemberMode()) {
 		// NSR-33b/33e: the attestation nonce goes only to attached nodes, on this replica or relayed through another
 		// replica of this deployment (MAC-checked relay, shared_relay.go); HTTP nodes and federation members get a
 		// copy without it. payServed checks the node signature again itself, whichever replica collected it.
+		// NSR-33f: with GATEWAY_PAY_FEDERATION_PAYOUT=member a federation member keeps it (the hub's dispatch sends
+		// it only to members that advertised pay_attest_v1, pay_federation.go).
 		body = mapWithout(body, payAttestBodyKey)
 	}
 	if n.fedMember != "" {

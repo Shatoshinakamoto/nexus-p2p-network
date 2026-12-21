@@ -1,3 +1,20 @@
+## 2026-12-21 — Co-signed federated paid jobs (NSR-33f)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; controls for CWE-345, CWE-347, CWE-294, CWE-20
+- **Severity:** n/a (new, off by default: `GATEWAY_PAY_FEDERATION_PAYOUT=operator`)
+- **Affected:** gateway `pay_federation.go` (new), `pay_served.go`, `federation_hub.go`, `federation_member.go`,
+  `server.go`, `config.go`, `admin_ui.go`
+- **What changed:** in member mode a paid job answered by a federation member is credited to that member's operator
+  only when the member signed the answer with the key it proved when it joined (its SHA-256 is the member id), over
+  the request id, the hub's nonce, the model, the completion tokens the hub charged and the hash of the text the hub
+  received. The nonce goes only to members that advertised the feature and is format-checked on the member.
+- **Why it is secure now:** the hub credits only what it can verify (NIST SC-12, CWE-347); a member can not raise its
+  share, claim another member's job or replay a signature (one nonce per paid job, CWE-294). The default keeps the
+  old behaviour, so no hub owes other operators until its admin turns it on.
+- **Verification:** `go test -race ./internal/gateway/` (pay_federation_test.go: signature round trip and 9 refusal
+  cases, config switch, raw member co-signed and 5 not-co-signed cases, real member gateway end to end); HistoryTest
+  run listed in `docs/features/paid-jobs.md`.
+
 ## 2026-12-21 — Client budget cap on session draws (NSR-30)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; controls for CWE-770, CWE-20
