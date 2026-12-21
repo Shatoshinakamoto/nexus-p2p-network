@@ -1,0 +1,203 @@
+=== RUN   TestA2AOffByDefault
+2026/12/21 03:44:05 master gateway sharing on but dormant: no master address is published yet
+2026/12/21 03:44:05 WARN request request_id=req-01ab2f103ab9276e method=GET route=other path=/.well-known/agent-card.json status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2026/12/21 03:44:05 WARN request request_id=req-4f46806cb912cfbc method=GET route=other path=/a2a/jwks.json status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2026/12/21 03:44:05 WARN request request_id=req-f0ed41c5203e66a2 method=GET route=other path=/a2a/v1 status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2026/12/21 03:44:05 WARN request request_id=req-eaa994ea3dc27ae0 method=GET route=other path=/a2a/rest/tasks status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestA2AOffByDefault (0.01s)
+=== RUN   TestA2AConfigChecks
+--- PASS: TestA2AConfigChecks (0.00s)
+=== RUN   TestA2ACanonicalJSON
+--- PASS: TestA2ACanonicalJSON (0.00s)
+=== RUN   TestA2ACardSignedAndPinned
+2026/12/21 03:44:05 a2a on (card_key_id=[REDACTED:secret] card_public_key_hex=115ca66583c358efbd8adcb9639f3b9aa105b8841fb63f1fdc33bc011b3f652b)
+2026/12/21 03:44:05 master gateway sharing on but dormant: no master address is published yet
+2026/12/21 03:44:05 INFO request request_id=req-7afab11ac6445678 method=GET route=other path=/.well-known/agent-card.json status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/21 03:44:05 INFO request request_id=req-594bd958262e2328 method=GET route=other path=/a2a/jwks.json status=200 duration_ms=0 client_ip=127.0.0.1
+2026/12/21 03:44:05 INFO request request_id=req-508275a692547457 method=GET route=other path=/.well-known/agent-card.json status=304 duration_ms=0 client_ip=127.0.0.1
+--- PASS: TestA2ACardSignedAndPinned (0.01s)
+=== RUN   TestA2AJSONRPCEndToEnd
+2026/12/21 03:44:05 a2a on (card_key_id=[REDACTED:secret] card_public_key_hex=9d73bcb838d0e89881d685890633bb98b18a81fc857f8900c9bcbed1caf0f454)
+2026/12/21 03:44:05 master gateway sharing on but dormant: no master address is published yet
+2026/12/21 03:44:05 node attach: peer 5876abd0b6ff1b4c7a0ac6a0da99187393f63bca authenticated from 127.0.0.1
+2026/12/21 03:44:05 node attach: peer 5876abd0b6ff1b4c7a0ac6a0da99187393f63bca routed as docker-live-node-5876ab (cluster edge)
+2026/12/21 03:44:05 workspace sync: keep-list of 0 copy(ies) sent to peer 5876abd0b6ff1b4c7a0ac6a0da99187393f63bca
+2026/12/21 03:44:05 INFO request request_id=req-17ecca173df51d2d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 INFO request request_id=req-5ef87ef58173f63a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 projects: key kc62f869b29 created project f7810b917b65d69bca2d0fe87aa1076b
+2026/12/21 03:44:05 INFO request request_id=req-4fd99e4168df0e89 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 projects: key kc62f869b29 set member kb20d152717 of project f7810b917b65d69bca2d0fe87aa1076b to viewer
+2026/12/21 03:44:05 INFO request request_id=req-4aefab1931900d27 method=PATCH route=projects path=/v1/projects/f7810b917b65d69bca2d0fe87aa1076b status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 INFO request request_id=req-c3f1e08fbba3b278 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 projects: key kc62f869b29 committed 1 change(s) to project f7810b917b65d69bca2d0fe87aa1076b (version 1)
+2026/12/21 03:44:05 INFO request request_id=req-99eecccbeb880047 method=POST route=projects path=/v1/projects/f7810b917b65d69bca2d0fe87aa1076b/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 workspace sync: key kc62f869b29 started copy of project f7810b917b65d69bca2d0fe87aa1076b version 1 draft "" (1 file(s), 6 byte(s)) on peer 5876abd0b6ff1b4c7a0ac6a0da99187393f63bca
+2026/12/21 03:44:05 INFO request request_id=req-9f0cbafe5a1edb89 method=POST route=projects path=/v1/projects/f7810b917b65d69bca2d0fe87aa1076b/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 INFO request request_id=req-42f263a10424181c method=GET route=projects path=/v1/projects/f7810b917b65d69bca2d0fe87aa1076b/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 workspace sync: project f7810b917b65d69bca2d0fe87aa1076b version 1 ready on peer 5876abd0b6ff1b4c7a0ac6a0da99187393f63bca (1 fetched, 0 reused)
+2026/12/21 03:44:05 INFO request request_id=req-0fb506e6de2a3a03 method=GET route=projects path=/v1/projects/f7810b917b65d69bca2d0fe87aa1076b/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 INFO request request_id=req-893348ee4e876cb6 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 agent runs: key kc62f869b29 started run_3a423ac7569a6f00891296a3039f47cf on project f7810b917b65d69bca2d0fe87aa1076b with 1 tool(s), 8 step(s)
+2026/12/21 03:44:05 a2a: key kc62f869b29 started task run_3a423ac7569a6f00891296a3039f47cf
+2026/12/21 03:44:05 agent runs: run_3a423ac7569a6f00891296a3039f47cf step 1: model call started (model m, 2 messages)
+2026/12/21 03:44:05 agent runs: run_3a423ac7569a6f00891296a3039f47cf step 1: model call ended after 12ms (ok)
+2026/12/21 03:44:05 workspace tools: key kc62f869b29 ran read_file on project f7810b917b65d69bca2d0fe87aa1076b for run_3a423ac7569a6f00891296a3039f47cf: ok in 9 ms
+2026/12/21 03:44:05 agent runs: run_3a423ac7569a6f00891296a3039f47cf step 2: model call started (model m, 4 messages)
+2026/12/21 03:44:05 agent runs: run_3a423ac7569a6f00891296a3039f47cf step 2: model call ended after 15ms (ok)
+2026/12/21 03:44:05 INFO request request_id=req-70a63ba8bba950aa method=POST route=other path=/a2a/v1 status=200 duration_ms=44 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 INFO request request_id=req-160e2cca73cea411 method=GET route=agents path=/v1/agents/runs/run_3a423ac7569a6f00891296a3039f47cf status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 INFO request request_id=req-6ca901c0704849db method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 INFO request request_id=req-1493f7e769feaf29 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k4da10e9a00
+2026/12/21 03:44:05 INFO request request_id=req-413bb6dabc63a1d3 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 INFO request request_id=req-a9b707184abf4602 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 INFO request request_id=req-9daab4981581994e method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k4da10e9a00
+2026/12/21 03:44:05 INFO request request_id=req-0f6f978385a2b437 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc62f869b29
+2026/12/21 03:44:05 INFO request request_id=req-a2aa93a80f37872d method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc62f869b29
+--- PASS: TestA2AJSONRPCEndToEnd (0.10s)
+=== RUN   TestA2AHostileRequests
+2026/12/21 03:44:05 a2a on (card_key_id=[REDACTED:secret] card_public_key_hex=26dc706d5ed54ca6df9954d2ce78e71b29d7e42e2244ba9682de2ebc9f15e3b1)
+2026/12/21 03:44:05 master gateway sharing on but dormant: no master address is published yet
+2026/12/21 03:44:05 node attach: peer 3d9e5b62af5b1e8760190eea33ed5e66a8892d83 authenticated from 127.0.0.1
+2026/12/21 03:44:05 node attach: peer 3d9e5b62af5b1e8760190eea33ed5e66a8892d83 routed as docker-live-node-3d9e5b (cluster edge)
+2026/12/21 03:44:05 workspace sync: keep-list of 0 copy(ies) sent to peer 3d9e5b62af5b1e8760190eea33ed5e66a8892d83
+2026/12/21 03:44:05 INFO request request_id=req-a67110ae00d29725 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 INFO request request_id=req-f5dea050d3542851 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 projects: key k080af29789 created project 47b6943f4338f8171cfe2787134192c5
+2026/12/21 03:44:05 INFO request request_id=req-e423adc5c5d64c8a method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 projects: key k080af29789 set member k1aff66e7a6 of project 47b6943f4338f8171cfe2787134192c5 to viewer
+2026/12/21 03:44:05 INFO request request_id=req-d8faab4f192ccfa1 method=PATCH route=projects path=/v1/projects/47b6943f4338f8171cfe2787134192c5 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-791d0b4e32e7c386 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 projects: key k080af29789 committed 1 change(s) to project 47b6943f4338f8171cfe2787134192c5 (version 1)
+2026/12/21 03:44:05 INFO request request_id=req-404ebe95278d1cea method=POST route=projects path=/v1/projects/47b6943f4338f8171cfe2787134192c5/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 workspace sync: key k080af29789 started copy of project 47b6943f4338f8171cfe2787134192c5 version 1 draft "" (1 file(s), 6 byte(s)) on peer 3d9e5b62af5b1e8760190eea33ed5e66a8892d83
+2026/12/21 03:44:05 INFO request request_id=req-f2defe8dea96855d method=POST route=projects path=/v1/projects/47b6943f4338f8171cfe2787134192c5/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-d140aa4eaa22821e method=GET route=projects path=/v1/projects/47b6943f4338f8171cfe2787134192c5/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 workspace sync: project 47b6943f4338f8171cfe2787134192c5 version 1 ready on peer 3d9e5b62af5b1e8760190eea33ed5e66a8892d83 (1 fetched, 0 reused)
+2026/12/21 03:44:05 INFO request request_id=req-75378f14dcbc4ad3 method=GET route=projects path=/v1/projects/47b6943f4338f8171cfe2787134192c5/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 WARN request request_id=req-71f29fe5d102c265 method=POST route=other path=/a2a/v1 status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/21 03:44:05 INFO request request_id=req-f44ff365e263bdf3 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-b77a80d2d5460efc method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-3af46ea08b25db06 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-3221f065a3690e56 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-a8fae0ae62bb3c6e method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-939510902558b0f5 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-df769b74a567e985 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-6740c28119e680b8 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-47168b7358a454fb method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-09a160aa29071f6a method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-7c3092c1cc0e243e method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-95042a74f87568fa method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-925c8f82b72337aa method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-7afb727a4b0931ff method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-bd890879d03ba7d8 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-64ae432048e67689 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-8a7cc6ee1e0f9711 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-d3bc605769e1dfa8 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-f15bab7d90d71325 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-d024ce2fdbf314a9 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+2026/12/21 03:44:05 INFO request request_id=req-5d9b3ee96077840c method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k080af29789
+--- PASS: TestA2AHostileRequests (0.06s)
+=== RUN   TestA2AInputRequiredApproval
+2026/12/21 03:44:05 a2a on (card_key_id=[REDACTED:secret] card_public_key_hex=521576a06c133446183b2a3fa093d188f9fe1369b56bd6823ddb3eb21490bd13)
+2026/12/21 03:44:05 master gateway sharing on but dormant: no master address is published yet
+2026/12/21 03:44:05 node attach: peer 216a9412e700751218a5288a881936cb1245b094 authenticated from 127.0.0.1
+2026/12/21 03:44:05 node attach: peer 216a9412e700751218a5288a881936cb1245b094 routed as docker-live-node-216a94 (cluster edge)
+2026/12/21 03:44:05 workspace sync: keep-list of 0 copy(ies) sent to peer 216a9412e700751218a5288a881936cb1245b094
+2026/12/21 03:44:05 INFO request request_id=req-ef43d4651157ac6e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 INFO request request_id=req-dd211019a94a3401 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 projects: key kab3e72fc00 created project bfbc4a7c4df3defe50a9bae16ddbc8f1
+2026/12/21 03:44:05 INFO request request_id=req-07c6301a3d8f6ac9 method=POST route=projects path=/v1/projects status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kab3e72fc00
+2026/12/21 03:44:05 projects: key kab3e72fc00 set member ka0c6e5e6e8 of project bfbc4a7c4df3defe50a9bae16ddbc8f1 to viewer
+2026/12/21 03:44:05 INFO request request_id=req-bd1abb77ab043824 method=PATCH route=projects path=/v1/projects/bfbc4a7c4df3defe50a9bae16ddbc8f1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kab3e72fc00
+2026/12/21 03:44:05 INFO request request_id=req-2c3c2ca40a64b894 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kab3e72fc00
+2026/12/21 03:44:05 projects: key kab3e72fc00 committed 1 change(s) to project bfbc4a7c4df3defe50a9bae16ddbc8f1 (version 1)
+2026/12/21 03:44:05 INFO request request_id=req-e3f708d9065200a7 method=POST route=projects path=/v1/projects/bfbc4a7c4df3defe50a9bae16ddbc8f1/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kab3e72fc00
+2026/12/21 03:44:05 workspace sync: key kab3e72fc00 started copy of project bfbc4a7c4df3defe50a9bae16ddbc8f1 version 1 draft "" (1 file(s), 6 byte(s)) on peer 216a9412e700751218a5288a881936cb1245b094
+2026/12/21 03:44:05 INFO request request_id=req-691fcc7501cf22a1 method=POST route=projects path=/v1/projects/bfbc4a7c4df3defe50a9bae16ddbc8f1/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=kab3e72fc00
+2026/12/21 03:44:05 INFO request request_id=req-bdaf72afcaafc7b2 method=GET route=projects path=/v1/projects/bfbc4a7c4df3defe50a9bae16ddbc8f1/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kab3e72fc00
+2026/12/21 03:44:05 workspace sync: project bfbc4a7c4df3defe50a9bae16ddbc8f1 version 1 ready on peer 216a9412e700751218a5288a881936cb1245b094 (1 fetched, 0 reused)
+2026/12/21 03:44:05 INFO request request_id=req-6a560f6c1c0a32d4 method=GET route=projects path=/v1/projects/bfbc4a7c4df3defe50a9bae16ddbc8f1/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kab3e72fc00
+2026/12/21 03:44:05 agent runs: key kab3e72fc00 started run_9f9a0f2e484a9c7e4a13bc424b3ea7a7 on project bfbc4a7c4df3defe50a9bae16ddbc8f1 with 2 tool(s), 8 step(s)
+2026/12/21 03:44:05 a2a: key kab3e72fc00 started task run_9f9a0f2e484a9c7e4a13bc424b3ea7a7
+2026/12/21 03:44:05 agent runs: run_9f9a0f2e484a9c7e4a13bc424b3ea7a7 step 1: model call started (model m, 2 messages)
+2026/12/21 03:44:05 agent runs: run_9f9a0f2e484a9c7e4a13bc424b3ea7a7 step 1: model call ended after 4ms (ok)
+2026/12/21 03:44:05 INFO request request_id=req-fe2fb6427d21897a method=POST route=other path=/a2a/v1 status=200 duration_ms=8 client_ip=127.0.0.1 key_id=kab3e72fc00
+2026/12/21 03:44:05 INFO request request_id=req-3941c9d741e6c4dd method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kab3e72fc00
+2026/12/21 03:44:05 INFO request request_id=req-272bb346dc6609d0 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka0c6e5e6e8
+2026/12/21 03:44:05 INFO request request_id=req-c045d733377dacb4 method=POST route=other path=/a2a/v1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kab3e72fc00
+2026/12/21 03:44:05 a2a: key kab3e72fc00 approved call 1 (write_file) of task run_9f9a0f2e484a9c7e4a13bc424b3ea7a7
+2026/12/21 03:44:05 workspace tools: key kab3e72fc00 ran write_file on project bfbc4a7c4df3defe50a9bae16ddbc8f1 for run_9f9a0f2e484a9c7e4a13bc424b3ea7a7: ok in 2 ms
+2026/12/21 03:44:05 agent runs: run_9f9a0f2e484a9c7e4a13bc424b3ea7a7 did not keep the file of call 1.1: the node's answer does not match the call
+2026/12/21 03:44:05 agent runs: run_9f9a0f2e484a9c7e4a13bc424b3ea7a7 step 2: model call started (model m, 4 messages)
+2026/12/21 03:44:05 agent runs: run_9f9a0f2e484a9c7e4a13bc424b3ea7a7 step 2: model call ended after 14ms (ok)
+2026/12/21 03:44:05 INFO request request_id=req-52c5c2e540348b94 method=POST route=other path=/a2a/v1 status=200 duration_ms=19 client_ip=127.0.0.1 key_id=kab3e72fc00
+2026/12/21 03:44:05 INFO request request_id=req-4a0335e8e9190748 method=GET route=agents path=/v1/agents/runs/run_9f9a0f2e484a9c7e4a13bc424b3ea7a7 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kab3e72fc00
+--- PASS: TestA2AInputRequiredApproval (0.08s)
+=== RUN   TestA2AStreaming
+2026/12/21 03:44:05 a2a on (card_key_id=[REDACTED:secret] card_public_key_hex=16f2e24efc8f841a398c7bcf8783c355d15eb794b7c4ff0cc11a1ceffb044d93)
+2026/12/21 03:44:05 master gateway sharing on but dormant: no master address is published yet
+2026/12/21 03:44:05 node attach: peer 331031dc31e6ab0d23432f8ffba9323a192291ef authenticated from 127.0.0.1
+2026/12/21 03:44:05 node attach: peer 331031dc31e6ab0d23432f8ffba9323a192291ef routed as docker-live-node-331031 (cluster edge)
+2026/12/21 03:44:05 workspace sync: keep-list of 0 copy(ies) sent to peer 331031dc31e6ab0d23432f8ffba9323a192291ef
+2026/12/21 03:44:05 INFO request request_id=req-43a126b10c6252aa method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 INFO request request_id=req-9a44955678f50387 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 projects: key k97e39612b7 created project 2019fb8993d58a03c8751397b75c0260
+2026/12/21 03:44:05 INFO request request_id=req-663577ddeee58252 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k97e39612b7
+2026/12/21 03:44:05 projects: key k97e39612b7 set member ke6ab5fd4d1 of project 2019fb8993d58a03c8751397b75c0260 to viewer
+2026/12/21 03:44:05 INFO request request_id=req-fdd98bc0fbaf849b method=PATCH route=projects path=/v1/projects/2019fb8993d58a03c8751397b75c0260 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k97e39612b7
+2026/12/21 03:44:05 INFO request request_id=req-3cfbf48e0875fb75 method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k97e39612b7
+2026/12/21 03:44:05 projects: key k97e39612b7 committed 1 change(s) to project 2019fb8993d58a03c8751397b75c0260 (version 1)
+2026/12/21 03:44:05 INFO request request_id=req-2799f8c95d7d9c70 method=POST route=projects path=/v1/projects/2019fb8993d58a03c8751397b75c0260/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k97e39612b7
+2026/12/21 03:44:05 workspace sync: key k97e39612b7 started copy of project 2019fb8993d58a03c8751397b75c0260 version 1 draft "" (1 file(s), 6 byte(s)) on peer 331031dc31e6ab0d23432f8ffba9323a192291ef
+2026/12/21 03:44:05 INFO request request_id=req-f4c4e20aab7ba275 method=POST route=projects path=/v1/projects/2019fb8993d58a03c8751397b75c0260/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k97e39612b7
+2026/12/21 03:44:05 INFO request request_id=req-4b0f44b192789b1b method=GET route=projects path=/v1/projects/2019fb8993d58a03c8751397b75c0260/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k97e39612b7
+2026/12/21 03:44:05 workspace sync: project 2019fb8993d58a03c8751397b75c0260 version 1 ready on peer 331031dc31e6ab0d23432f8ffba9323a192291ef (1 fetched, 0 reused)
+2026/12/21 03:44:05 INFO request request_id=req-4421f2ea18cfe084 method=GET route=projects path=/v1/projects/2019fb8993d58a03c8751397b75c0260/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k97e39612b7
+2026/12/21 03:44:05 agent runs: key k97e39612b7 started run_3f06b37d98f1764933c06f0151cca578 on project 2019fb8993d58a03c8751397b75c0260 with 0 tool(s), 8 step(s)
+2026/12/21 03:44:05 a2a: key k97e39612b7 started task run_3f06b37d98f1764933c06f0151cca578
+2026/12/21 03:44:05 agent runs: run_3f06b37d98f1764933c06f0151cca578 step 1: model call started (model m, 1 messages)
+2026/12/21 03:44:05 agent runs: run_3f06b37d98f1764933c06f0151cca578 step 1: model call ended after 14ms (ok)
+2026/12/21 03:44:05 INFO request request_id=req-aac700465adffee5 method=POST route=other path=/a2a/v1 status=200 duration_ms=19 client_ip=127.0.0.1 key_id=k97e39612b7
+2026/12/21 03:44:05 agent runs: key k97e39612b7 started run_55e17fdb791f9ad835d7e9d2e5ea1baa on project 2019fb8993d58a03c8751397b75c0260 with 0 tool(s), 8 step(s)
+2026/12/21 03:44:05 a2a: key k97e39612b7 started task run_55e17fdb791f9ad835d7e9d2e5ea1baa
+2026/12/21 03:44:05 agent runs: run_55e17fdb791f9ad835d7e9d2e5ea1baa step 1: model call started (model m, 1 messages)
+2026/12/21 03:44:05 agent runs: run_55e17fdb791f9ad835d7e9d2e5ea1baa step 1: model call ended after 8ms (ok)
+2026/12/21 03:44:05 INFO request request_id=req-5b5802e1b005e781 method=POST route=other path=/a2a/rest/message:stream status=200 duration_ms=12 client_ip=127.0.0.1 key_id=k97e39612b7
+--- PASS: TestA2AStreaming (0.08s)
+=== RUN   TestA2AREST
+2026/12/21 03:44:05 a2a on (card_key_id=[REDACTED:secret] card_public_key_hex=658bb8f1bc01e138b3c223918750522b6c1027c95db9e2e8064747bd8fc3215a)
+2026/12/21 03:44:05 master gateway sharing on but dormant: no master address is published yet
+2026/12/21 03:44:05 node attach: peer 9dbd731f390f13f53dbf900acc6319af3e0736ff authenticated from 127.0.0.1
+2026/12/21 03:44:05 node attach: peer 9dbd731f390f13f53dbf900acc6319af3e0736ff routed as docker-live-node-9dbd73 (cluster edge)
+2026/12/21 03:44:05 workspace sync: keep-list of 0 copy(ies) sent to peer 9dbd731f390f13f53dbf900acc6319af3e0736ff
+2026/12/21 03:44:05 INFO request request_id=req-1ab3978fde11529f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 INFO request request_id=req-8cf226f81c53e490 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 projects: key k2e2f873f87 created project 66af14667a55ef16df50f12e2b835e6b
+2026/12/21 03:44:05 INFO request request_id=req-67dc97962a667b55 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 projects: key k2e2f873f87 set member ke024c48c88 of project 66af14667a55ef16df50f12e2b835e6b to viewer
+2026/12/21 03:44:05 INFO request request_id=req-59ef95d91a27701f method=PATCH route=projects path=/v1/projects/66af14667a55ef16df50f12e2b835e6b status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 INFO request request_id=req-bd51a8a4429d323d method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 projects: key k2e2f873f87 committed 1 change(s) to project 66af14667a55ef16df50f12e2b835e6b (version 1)
+2026/12/21 03:44:05 INFO request request_id=req-15efbfbae7e4f21a method=POST route=projects path=/v1/projects/66af14667a55ef16df50f12e2b835e6b/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 workspace sync: key k2e2f873f87 started copy of project 66af14667a55ef16df50f12e2b835e6b version 1 draft "" (1 file(s), 6 byte(s)) on peer 9dbd731f390f13f53dbf900acc6319af3e0736ff
+2026/12/21 03:44:05 INFO request request_id=req-e79c3fa93f72139b method=POST route=projects path=/v1/projects/66af14667a55ef16df50f12e2b835e6b/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 INFO request request_id=req-b0824195be33ef52 method=GET route=projects path=/v1/projects/66af14667a55ef16df50f12e2b835e6b/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 workspace sync: project 66af14667a55ef16df50f12e2b835e6b version 1 ready on peer 9dbd731f390f13f53dbf900acc6319af3e0736ff (1 fetched, 0 reused)
+2026/12/21 03:44:05 INFO request request_id=req-dee9d0e66a2bc718 method=GET route=projects path=/v1/projects/66af14667a55ef16df50f12e2b835e6b/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 INFO request request_id=req-8db810983eabdb96 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/21 03:44:05 agent runs: key k2e2f873f87 started run_a96a7155a6ce834a4986202e687c196f on project 66af14667a55ef16df50f12e2b835e6b with 0 tool(s), 8 step(s)
+2026/12/21 03:44:05 a2a: key k2e2f873f87 started task run_a96a7155a6ce834a4986202e687c196f
+2026/12/21 03:44:05 agent runs: run_a96a7155a6ce834a4986202e687c196f step 1: model call started (model m, 1 messages)
+2026/12/21 03:44:05 agent runs: run_a96a7155a6ce834a4986202e687c196f step 1: model call ended after 4ms (ok)
+2026/12/21 03:44:05 INFO request request_id=req-241c0652ee4442e7 method=POST route=other path=/a2a/rest/message:send status=200 duration_ms=7 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 INFO request request_id=req-60e7c19dc153c350 method=GET route=other path=/a2a/rest/tasks/run_a96a7155a6ce834a4986202e687c196f status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 INFO request request_id=req-0c871fbbeb24420e method=GET route=other path=/a2a/rest/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 WARN request request_id=req-9899a2c03370e61d method=GET route=other path=/a2a/rest/tasks/run_a96a7155a6ce834a4986202e687c196f status=404 duration_ms=0 client_ip=127.0.0.1 key_id=ke5df199925
+2026/12/21 03:44:05 WARN request request_id=req-f21d6315c7c20bed method=POST route=other path=/a2a/rest/tasks/run_a96a7155a6ce834a4986202e687c196f:cancel status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 WARN request request_id=req-904bcd7c756be753 method=POST route=other path=/a2a/rest/tasks/run_a96a7155a6ce834a4986202e687c196f/pushNotificationConfigs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 WARN request request_id=req-2efb4477185d8d52 method=GET route=other path=/a2a/rest/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 INFO request request_id=req-440a1fa89f00370a method=GET route=other path=/a2a/rest/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2e2f873f87
+2026/12/21 03:44:05 WARN request request_id=req-af8d09a03e268074 method=GET route=other path=/a2a/rest/tasks status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+--- PASS: TestA2AREST (0.06s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.551s

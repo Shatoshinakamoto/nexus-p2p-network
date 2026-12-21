@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c823241a1d3c60052b3541f294c48aaf5aaaa59b5547ca89e4e4dc5224069295",
+   "size": 1791
+  },
+  "command.txt": {
+   "sha256": "72dee30b901ee107da33686b82c0b0db0d5f0cb737e2d246406e271147ca2f5c",
+   "size": 99
+  },
+  "environment.md": {
+   "sha256": "1c162ad1889e9e83bf42899c91e37182b0d617bf0c1a79816d22c4cac952b3c0",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "f5f0ef934ce84f93681eac37292a85e05e3cd7238d013fe4cdce0a374a998cfc",
+   "size": 2081
+  },
+  "results/summary.txt": {
+   "sha256": "bed16fe6ba7349156e63fcefab0d20a947580aa3872ee4f297886c7fd504356c",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d1eeb40f8e3dbd4398b752a0fb6b853e75d40396f965e1b864b3a6bdbaccd226",
+  "run_id": "2026-12-21_034330Z_gateway_8be47e1"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8be47e1cae10e5009613b7103b831ea7e0832011",
+  "count_unit": "packages",
+  "date_utc": "2026-12-21T03:44:17Z",
+  "dirty": false,
+  "duration_s": 262.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_034417Z_gateway_8be47e1",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": 21,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Evaluate A2A protocol support thread (A2A-1)",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Local replay of the CI go job + govulncheck for the gateway module (A2A-1)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

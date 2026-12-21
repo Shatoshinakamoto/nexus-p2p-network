@@ -2167,3 +2167,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-20_223818Z_toolkits_d645274,2026-12-20T22:38:18Z,toolkits,d645274,claude/net-nr7-nr8-dual-engine-1797806124,cloud container,pass,29,0,0,NR-8 parity gate --think flag: Python gate tests
 2026-12-20_224839Z_toolkits_d7acb37,2026-12-20T22:48:39Z,toolkits,d7acb37,PR #752,cloud container,pass,31,0,0,Parity gate think-block strip + registry VRAM recheck
 2026-12-20_224900Z_node-go_d7acb37,2026-12-20T22:49:00Z,node-go,d7acb37,PR #752,cloud container,pass,1,0,0,Node registry VRAM mapping + native-lane VRAM tests
+2026-12-21_034330Z_gateway_8be47e1,2026-12-21T03:43:30Z,gateway,8be47e1,,cloud container,pass,9,0,0,A2A 1.0 server tests (TestA2A*) with -race
+2026-12-21_034417Z_gateway_8be47e1,2026-12-21T03:44:17Z,gateway,8be47e1,,cloud container,pass,21,0,6,Local replay of the CI go job + govulncheck for the gateway module (A2A-1)
+2026-12-21_035108Z_gateway_8be47e1,2026-12-21T03:51:08Z,gateway,8be47e1,,cloud container,pass,47,0,1,Scripts/docs CI job checks + gateway conformance (A2A-1)

@@ -1,0 +1,35 @@
+== gofmt -l
+
+== go vet
+== go test -race
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	1.128s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	1.058s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	1.012s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	2.975s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	1.013s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	1.011s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	1.272s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	1.720s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	1.012s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	1.098s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	224.075s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	1.013s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	1.028s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	1.020s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	1.045s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	1.010s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	1.011s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	1.031s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	10.665s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	8.751s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	1.788s
+== go build
+== govulncheck
+No vulnerabilities found.
+rc=0

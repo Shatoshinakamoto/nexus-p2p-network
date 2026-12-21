@@ -247,6 +247,24 @@ A project the key cannot see answers 404. Guide: [projects-and-workspaces.md](..
 | `GET` | `/v1/foreman/grants/{id}` | the grant's key or admin | The grant's use so far (calls, tokens, state, report); another key's grant answers 404 | `FOREMAN=on` |
 | `DELETE` | `/v1/foreman/grants/{id}` | the grant's key or admin | Revoke the grant at once | `FOREMAN=on` |
 
+## A2A protocol 1.0 (Go gateway only, `GATEWAY_A2A`)
+
+Agent2Agent 1.0 in front of agent runs: an A2A task is an agent run (same id). Every operation needs the `A2A-Version: 1.0` header (or `?A2A-Version=1.0`); a missing header means 0.3 and is refused with `VersionNotSupported` (-32009). Guide: [a2a-server.md](../features/a2a-server.md).
+
+| Method | Path | Auth | What it does | Needs / more |
+|---|---|---|---|---|
+| `GET` | `/.well-known/agent-card.json` | none | The signed Agent Card (JWS EdDSA over the RFC 8785 form); `ETag`, `If-None-Match` answers 304 | `A2A`; [a2a-server.md](../features/a2a-server.md) |
+| `GET` | `/a2a/jwks.json` | none | The card's public key as a JWK Set (the signature's `jku`) | `A2A` |
+| `POST` | `/a2a/v1` | key | JSON-RPC 2.0: `SendMessage`, `SendStreamingMessage` (SSE), `GetTask`, `ListTasks`, `CancelTask`, `SubscribeToTask` (SSE); `GetExtendedAgentCard` answers -32007 and the push-config methods -32003 | `A2A`, `AGENT_RUNS` |
+| `POST` | `/a2a/rest/message:send` | key | HTTP+JSON `SendMessage`: a new task starts a run (`metadata.nexus.{projectId, model, bundle, tools}`); a message with `taskId` answers the pending write approval with a data part `{decision, approvalId, argumentsSha256}` | `A2A` |
+| `POST` | `/a2a/rest/message:stream` | key | `SendStreamingMessage` as SSE: the task, then `statusUpdate` / `artifactUpdate` events until a terminal or input-required state | `A2A` |
+| `GET` | `/a2a/rest/tasks` | key | `ListTasks`: the key's own tasks, `?contextId=`, `?status=`, `?pageSize=` (1-100), `?pageToken=`, `?historyLength=`, `?statusTimestampAfter=`, `?includeArtifacts=` | `A2A` |
+| `GET` | `/a2a/rest/tasks/{id}` | the task's key or admin | `GetTask`; another key's task answers 404 `TASK_NOT_FOUND` | `A2A` |
+| `POST` | `/a2a/rest/tasks/{id}:cancel` | the task's key or admin | `CancelTask`; 409 `TASK_NOT_CANCELABLE` once terminal | `A2A` |
+| `GET` | `/a2a/rest/tasks/{id}:subscribe` | the task's key or admin | `SubscribeToTask` as SSE; 400 `UNSUPPORTED_OPERATION` once terminal | `A2A` |
+| `GET` | `/a2a/rest/tasks/{id}/pushNotificationConfigs` | key | Push notifications are not offered: 400 `PUSH_NOTIFICATION_NOT_SUPPORTED` | `A2A` |
+| `GET` | `/a2a/rest/extendedAgentCard` | key | Not offered: 400 `EXTENDED_AGENT_CARD_NOT_CONFIGURED` | `A2A` |
+
 ## Experimental features (Auto Improve, Autopilot, experience, self-training)
 
 | Method | Path | Auth | What it does | Needs / more |

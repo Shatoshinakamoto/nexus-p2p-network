@@ -1,3 +1,19 @@
+## 2026-12-21 - A2A 1.0 server on the Go gateway (A2A-1, opt-in)
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/a2a.go`, `a2a_rest.go`: with `GATEWAY_A2A=true` (off by default) the gateway
+  answers as an Agent2Agent 1.0 agent in front of agent runs: a signed Agent Card at `/.well-known/agent-card.json`
+  (JWS EdDSA over the RFC 8785 canonical card, key set at `/a2a/jwks.json`), the JSON-RPC binding at `/a2a/v1` and
+  the HTTP+JSON binding under `/a2a/rest`. A task is a run (same id); a write waiting for approval is
+  `TASK_STATE_INPUT_REQUIRED`, answered with a data part bound to the arguments' SHA-256; streaming and
+  subscribe use SSE. Push notifications, the extended card, gRPC, file URLs and A2A 0.3 are not offered.
+- Settings `GATEWAY_A2A`, `GATEWAY_A2A_PUBLIC_URL`, `GATEWAY_A2A_KEY_FILE`, `GATEWAY_A2A_NAME`,
+  `GATEWAY_A2A_DEFAULT_MODEL`, `GATEWAY_A2A_DEFAULT_PROJECT`, `GATEWAY_A2A_BLOCK_S` (also on the admin page). Start
+  fails without agent runs, an https public URL and a separate card key, or with `GATEWAY_NODE_TRUST=public`.
+- Docs: [features/a2a-server.md](features/a2a-server.md), design record and owner decisions D1-D8
+  [features/a2a-protocol-support.md](features/a2a-protocol-support.md), API rows in [api/gateway.md](api/gateway.md),
+  settings in [configuration/gateway-compose.md](configuration/gateway-compose.md). 9 tests in `a2a_test.go`.
+  Evidence: [A2A tests](../HistoryTest/runs/2026-12-21_034330Z_gateway_8be47e1/RUN.md),
+  [Go job replay](../HistoryTest/runs/2026-12-21_034417Z_gateway_8be47e1/RUN.md).
 ## 2026-12-20 - NR-7/NR-8 dual-engine PC findings: parity gate thinking models, native VRAM sizing, Windows VRAM
 ### Added
 - `scripts/nexus_parity_gate.py` `run --think {auto,off,on}` (default `auto`, unchanged behaviour). A thinking

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e34818e194cfffc3379188d2bfa60a2a9171add4086fbf58c9ecf43730a40690",
+   "size": 1766
+  },
+  "command.txt": {
+   "sha256": "50f75d1426c07bf89df6ce1c6d55bdd30cdcae08423fb74985d3c84713c37709",
+   "size": 139
+  },
+  "environment.md": {
+   "sha256": "5b6a165f0836c68546480182b3488c38c8103a5c5d21288b4928715aa3057b8c",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "174183548f686a7122c65c8bcec6ac25990e9e0a202e71bcc23d4068175fd58a",
+   "size": 29764
+  },
+  "results/summary.txt": {
+   "sha256": "c64025da8c868efa207b1a325e08730821e59cc173e8a2c2100d0d344377eb9a",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "90b1ef138c76c0e1bb17beefcc7f5810b3d5568e84374be9deb093e759946581",
+  "run_id": "2026-12-20_224900Z_node-go_d7acb37"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8be47e1cae10e5009613b7103b831ea7e0832011",
+  "count_unit": "tests",
+  "date_utc": "2026-12-21T03:43:30Z",
+  "dirty": false,
+  "duration_s": 36.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_034330Z_gateway_8be47e1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 9,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 6
+   }
+  },
+  "requested_by": "Evaluate A2A protocol support thread (A2A-1)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "A2A 1.0 server tests (TestA2A*) with -race",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

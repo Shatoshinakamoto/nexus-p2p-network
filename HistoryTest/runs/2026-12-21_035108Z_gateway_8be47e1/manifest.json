@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "dc0401cfab23fc1f8da431284221d86d2602d1fefd4e61e99c0f45039ce91710",
+   "size": 1780
+  },
+  "command.txt": {
+   "sha256": "4854885347e5b74be34c21455fe90ae46fc5a2a94bb8ea24f08294b6879ff836",
+   "size": 84
+  },
+  "environment.md": {
+   "sha256": "4dd9170a27ed8be1ce748b26f2f9ac848ad283d31c937d8cc4f41c2b215d9068",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "1e51c67146d31f78e33bd90557dea5036b83c0a79866eb91edd0b4bb52148ac1",
+   "size": 10343
+  },
+  "results/summary.txt": {
+   "sha256": "b2be87a37eb1b3f402873bf8c0f47d350edcc629a23db5f78a0dd18cd2ed52ec",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "27c4f1014fe9b8b239f772bcc05b778fa594e77fde77fb4b5df0b4c04414d2d8",
+  "run_id": "2026-12-21_034417Z_gateway_8be47e1"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8be47e1cae10e5009613b7103b831ea7e0832011",
+  "count_unit": "tests",
+  "date_utc": "2026-12-21T03:51:08Z",
+  "dirty": true,
+  "duration_s": 8.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_035108Z_gateway_8be47e1",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 47,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Evaluate A2A protocol support thread (A2A-1)",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Scripts/docs CI job checks + gateway conformance (A2A-1)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
