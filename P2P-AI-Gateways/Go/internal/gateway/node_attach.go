@@ -1884,6 +1884,12 @@ func chatChunk(model, text string, calls []any, thinking string, done bool, fina
 			if pec, ok := nodePromptTokens(final["prompt_eval_count"]); ok {
 				o["prompt_eval_count"] = pec
 			}
+			// NR-9: carry the node's real prefix-cache hit count through so the gateway reports a true
+			// cached_tokens for attached nodes too (range-checked [1,1e9]; a genuine 0 stays absent and reads
+			// as 0 downstream — honest, CWE-20).
+			if pch, ok := nodePromptTokens(final["prompt_cache_hit_tokens"]); ok {
+				o["prompt_cache_hit_tokens"] = pch
+			}
 			o["eval_count"] = int(clampNum(final["tokens"], 1e9))
 			for _, f := range nodeTimingFields {
 				if ns, ok := nodeTiming(final[f]); ok {

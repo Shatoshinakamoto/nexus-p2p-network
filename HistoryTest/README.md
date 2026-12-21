@@ -172,6 +172,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-21 11:05:08 | gateway | `549c9bd` | pass | [NSR-36 Solana quote extras (feePayer, tokenProgram, decimals, memo)](runs/2026-12-21_110508Z_gateway_549c9bd/RUN.md) |
 | 2026-12-21 10:13:51 | docs | `4486acd` | pass | [Docs job replay for A2A-4b](runs/2026-12-21_101351Z_docs_4486acd/RUN.md) |
 | 2026-12-21 10:09:05 | gateway | `af028fa` | pass | [Gateway Go job replay for A2A-4b push notifications](runs/2026-12-21_100905Z_gateway_af028fa/RUN.md) |
+| 2026-12-21 09:52:45 | gateway | `0cf5e6b` | pass | [NR-9 real cached_tokens on Responses dialect](runs/2026-12-21_095245Z_gateway_0cf5e6b/RUN.md) |
 | 2026-12-21 08:46:08 | gateway | `f1ccb8e` | pass | [Mainline DHT (BEP-5) codec + routing table](runs/2026-12-21_084608Z_gateway_f1ccb8e/RUN.md) |
 | 2026-12-21 07:39:36 | gateway | `7989aff` | pass | [Measured diagnostics benchmark (P09 truth fix)](runs/2026-12-21_073936Z_gateway_7989aff/RUN.md) |
 | 2026-12-21 04:35:09 | docs | `ffdadd6` | pass | [A2A-4a directory: scripts/docs job replay + gateway conformance](runs/2026-12-21_043509Z_docs_ffdadd6/RUN.md) |

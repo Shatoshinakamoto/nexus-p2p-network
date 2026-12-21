@@ -1,3 +1,19 @@
+## 2026-12-21 — Real cached_tokens replaces a fabricated zero on the Responses dialect (NR-9)
+- **Type:** hardening (truthful telemetry; bounds an untrusted node-reported count)
+- **CVE / CWE / advisory:** none; CWE-20 (node's `prompt_cache_hit_tokens` is untrusted — range-checked [1,1e9] on
+  intake and clamped to the prompt-token count before it reaches a client usage field), CWE-200 (only an integer
+  count crosses to the client; no cached content). CISA Secure-by-Design (truthful telemetry); NIST SI-10.
+- **Severity:** not scored; read-only usage telemetry, no new trust boundary.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go` (`responsesObject`, `cachedPromptTokens`),
+  `node_attach.go` (`chatChunk` reassembly).
+- **What changed:** `usage.input_tokens_details.cached_tokens` is now the node's real prefix-cache hit count rather
+  than a hard-coded `0`; absent/malformed/out-of-range/negative counts and a backend that sends no field all yield
+  a clamped `0`.
+- **Why it is secure now:** the untrusted count is validated and clamped (can never exceed the prompt tokens or go
+  negative), only an integer is exposed, and `0` honestly means "none/not measured" — no fabricated figure.
+- **Verification:** `TestCachedPromptTokensClamp` (negative/over-cap/non-number → clamped), end-to-end
+  `TestResponsesCachedTokensEndToEnd`, full `go test -race ./internal/gateway/` green; 1.27.5 gofmt + vet clean.
+  HistoryTest run below.
 ## 2026-12-21 — Co-signed federated paid jobs (NSR-33f)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; controls for CWE-345, CWE-347, CWE-294, CWE-20
