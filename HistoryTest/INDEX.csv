@@ -2175,3 +2175,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-21_043013Z_gateway_ffdadd6,2026-12-21T04:30:13Z,gateway,ffdadd6,,cloud container,pass,21,0,6,"A2A-4a directory: Go job replay (gofmt, vet, go test -race ./..., build, govulncheck)"
 2026-12-21_043509Z_docs_ffdadd6,2026-12-21T04:35:09Z,docs,ffdadd6,,cloud container,pass,47,0,1,A2A-4a directory: scripts/docs job replay + gateway conformance
 2026-12-21_073936Z_gateway_7989aff,2026-12-21T07:39:36Z,gateway,7989aff,,cloud container,pass,6,0,0,Measured diagnostics benchmark (P09 truth fix)
+2026-12-21_084608Z_gateway_f1ccb8e,2026-12-21T08:46:08Z,gateway,f1ccb8e,,cloud container,pass,14,0,0,Mainline DHT (BEP-5) codec + routing table

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b752eeca8258510b9799a01d72e7a588ee14c0e9372826a494e54e74b7690386",
+   "size": 1590
+  },
+  "command.txt": {
+   "sha256": "f4ed87847b3ac7ebd79f25f68c974ba4cc263bf32ae0c00576aeaa72a9cd0b2a",
+   "size": 152
+  },
+  "environment.md": {
+   "sha256": "627cf58d6fddd969b88209af737433b7ba54e33b445517a87025d1153125a3e9",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "efbb4cc7f49463b62f5d6476ebaa954a7c5eddae3eac760e46dec722e7fc8e1f",
+   "size": 69
+  },
+  "results/summary.txt": {
+   "sha256": "293afc52d6cc8ea658b3fb687740c73378832f691cc8ba066824eaaab085b898",
+   "size": 224
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7377840fe76584455a93b155a8acd97ed47325550e089e7b44b84ea3cb93eaf9",
+  "run_id": "2026-12-21_073936Z_gateway_7989aff"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f1ccb8e47",
+  "count_unit": "",
+  "date_utc": "2026-12-21T08:46:08Z",
+  "dirty": false,
+  "duration_s": 0.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_084608Z_gateway_f1ccb8e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 14,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Mainline DHT (BEP-5) codec + routing table",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
