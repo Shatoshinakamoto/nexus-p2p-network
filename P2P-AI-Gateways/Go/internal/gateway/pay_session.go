@@ -56,6 +56,8 @@ const (
 	paySessionsPath     = "/v1/p2p/pay/sessions"
 	payHeaderSession    = "X-P2P-Pay-Session"
 	payHeaderSessionBal = "X-P2P-Pay-Session-Balance"
+	payHeaderBudget     = "X-P2P-Budget"     // NSR-30 client spending cap
+	budgetFree          = ^uint64(0)         // payBudgetMax for "X-P2P-Budget: free": no paid draw is allowed
 	payDepositMin       = uint64(10_000)     // 0.01 USD
 	payDepositMax       = uint64(10_000_000) // 10 USD
 	paySessionTTL       = 24 * time.Hour
@@ -521,6 +523,52 @@ func (g *Gateway) sessionRefund(cl PaySessionRec, now time.Time) {
 		ref.Amount, ref.Network, ref.Transaction)
 }
 
+// payBudgetMax reads the X-P2P-Budget header (NSR-30): "max=<micro_usd>", optionally with "day=<micro_usd>" and
+// "chains=<id,...>" items separated by ";" (day and chains are the client's own rules and are only shape-checked
+// here). "free" alone means the client takes no paid draws at all (budgetFree). No header = no cap (0). Returns
+// false on a malformed header.
+//
+// Security: one header, at most 256 bytes, known keys only, each once, whole positive numbers (CWE-20).
+func payBudgetMax(vals []string) (uint64, bool) {
+	if len(vals) == 0 {
+		return 0, true
+	}
+	if len(vals) != 1 || len(vals[0]) > 256 {
+		return 0, false
+	}
+	if strings.TrimSpace(vals[0]) == "free" {
+		return budgetFree, true
+	}
+	var max uint64
+	seen := map[string]bool{}
+	for _, item := range strings.Split(vals[0], ";") {
+		k, v, okKV := strings.Cut(strings.TrimSpace(item), "=")
+		if !okKV || seen[k] || v == "" {
+			return 0, false
+		}
+		seen[k] = true
+		switch k {
+		case "max", "day":
+			n, err := strconv.ParseUint(v, 10, 64)
+			if err != nil || n == 0 {
+				return 0, false
+			}
+			if k == "max" {
+				max = n
+			}
+		case "chains":
+			for _, c := range strings.Split(v, ",") {
+				if _, known := payChainNetworks[c]; !known {
+					return 0, false
+				}
+			}
+		default:
+			return 0, false
+		}
+	}
+	return max, true
+}
+
 // paySessionSweep closes expired sessions with no running jobs (maintenance tick).
 func (g *Gateway) paySessionSweep(now time.Time) {
 	if g.pay == nil || g.payQuotes == nil {
@@ -561,6 +609,14 @@ func (g *Gateway) paySessionGate(w http.ResponseWriter, r *http.Request, k *APIK
 	}
 	if price+fee == 0 {
 		return false, nil, nil // this job costs nothing: run it free
+	}
+	// NSR-30: the client's per-request cap ("X-P2P-Budget: max=<micro_usd>"); a draw never exceeds it.
+	maxMicro, okBudget := payBudgetMax(r.Header.Values(payHeaderBudget))
+	if !okBudget {
+		return true, newErr(400, payHeaderBudget+` must be "max=<micro_usd>" (optionally with ";day=<micro_usd>;chains=<id,...>")`, "invalid_request"), nil
+	}
+	if maxMicro == budgetFree || (maxMicro > 0 && price+fee > maxMicro) {
+		return true, newErr(402, "this job costs more than the "+payHeaderBudget+" limit; nothing was drawn", "budget_exceeded"), nil
 	}
 	now := time.Now()
 	var receiptID string

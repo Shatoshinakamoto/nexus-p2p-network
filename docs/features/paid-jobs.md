@@ -75,7 +75,10 @@ sequenceDiagram
   (`ps_` + 32 hex), the `session_open` record and the settled receipt. Chat requests with `X-P2P-Pay: session`
   and `X-P2P-Pay-Session: <id>` are priced like a paid job (rate card + gateway fee) and drawn from the balance
   with no chain call; the answer carries `X-P2P-Pay-Session-Balance`. A job that fails before answering gets its
-  draw back. Served records and the payout split work exactly as for paid jobs. `POST
+  draw back. A client can send its per-request cap as `X-P2P-Budget: max=<micro_usd>` (NSR-30, optionally with
+  `;day=<micro_usd>;chains=<id,...>`, which are the client's own rules and only shape-checked), or `free` for no paid
+  draws at all: a job priced above `max` (or any priced job under `free`) answers 402 `budget_exceeded` and nothing
+  is drawn. A malformed header answers 400. Served records and the payout split work exactly as for paid jobs. `POST
   /v1/p2p/pay/sessions/<id>/close` (owner or admin), or the maintenance sweep once the session is 24 h old, writes
   `session_close` with the unused balance and a signed `refund_due` receipt in the deposit's own asset and network
   (amount scaled to the unused part, rounded down). `GET /v1/p2p/pay/sessions` lists sessions with deposit,
@@ -134,7 +137,7 @@ Writing code this way does not by itself make the gateway compliant with any sta
      -d '{"deposit_micro_usd":500000}' https://gateway.example/v1/p2p/pay/sessions
    # use: no chain call per job; X-P2P-Pay-Session-Balance in the answer
    curl -s -H "Authorization: Bearer $KEY" -H 'X-P2P-Pay: session' -H "X-P2P-Pay-Session: $SID" \
-     -H 'Content-Type: application/json' \
+     -H 'X-P2P-Budget: max=20000' -H 'Content-Type: application/json' \
      -d '{"model":"qwen2.5:7b","max_tokens":200,"messages":[{"role":"user","content":"hi"}]}' \
      https://gateway.example/v1/chat/completions
    # close: the unused balance becomes a refund_due receipt for the operator
@@ -188,6 +191,8 @@ Go standard library only. No new modules.
 | Served record `co_signed: false` | Node doesn't list `job_attest_v1` (update it), isn't attached to this replica, or its signature failed (log `pay node attestation did not verify`) |
 | Start error "unknown ledger record kind" | A line with an unknown `kind`; the ledger was edited or written by a newer gateway |
 | 409 `payout_exceeds_outstanding` / `payout_duplicate` | The amount is more than is still owed, or that transaction is already recorded for that key |
+| 402 `budget_exceeded` | The job costs more than the `X-P2P-Budget` max the client sent; raise the client's per-request cap or ask for fewer tokens |
+| 400 `invalid_request` naming `X-P2P-Budget` | Send one header like `max=20000` or `max=20000;day=500000;chains=base,solana` (known keys, each once, whole numbers above 0) |
 | 402 `session_exhausted` | The job costs more than the session balance; close it and open a new one |
 | 404 `session_unknown` | Wrong id, another key's session, or a session opened on another replica |
 | 409 `session_busy` on close | Jobs are still running on it; close again when they finish |

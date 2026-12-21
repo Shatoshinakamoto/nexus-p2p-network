@@ -1,3 +1,9 @@
+## 2026-12-21 — Client budget header for prepaid sessions (NSR-30)
+### Added
+- Gateway `pay_session.go`: session jobs honour `X-P2P-Budget: max=<micro_usd>[;day=..;chains=..]`, the client's
+  per-request cap (9Router sends it from its Network Wallet). A job priced above `max` answers 402
+  `budget_exceeded` before anything is drawn; a malformed header answers 400.
+
 ## 2026-12-21 — Payouts marked paid, prepaid pay sessions, co-signing across replicas (NSR-33c/d/e)
 ### Added
 - Gateway `pay_paid.go`: `POST /v1/p2p/pay/payouts/paid` (admin) records a payout made to a contributor as a signed

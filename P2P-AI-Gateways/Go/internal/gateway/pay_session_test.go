@@ -119,6 +119,23 @@ func TestPaySessionFlow(t *testing.T) {
 	if r := e.call("POST", paySessionsPath+"/"+sid+"/close", other, nil); r.status != 404 {
 		t.Fatalf("other key closed the session: %d", r.status)
 	}
+	// NSR-30 budget header: a cap below the job's cost refuses it and draws nothing; a bad header is a 400.
+	for _, capHdr := range []string{"max=1", "free"} { // "free" = no paid draw at all
+		if r := e.call("POST", "/v1/chat/completions", k, body, append(sh, "X-P2P-Budget", capHdr)...); r.status != 402 || !strings.Contains(r.text, "budget_exceeded") {
+			t.Fatalf("budget cap %q: %d %s", capHdr, r.status, r.text)
+		}
+	}
+	for _, bad := range []string{"max=-1", "max=1;max=2", "foo=1", "chains=dogecoin", "max=0", "free;max=5", "max=" + strings.Repeat("9", 300)} {
+		if r := e.call("POST", "/v1/chat/completions", k, body, append(sh, "X-P2P-Budget", bad)...); r.status != 400 {
+			t.Fatalf("budget %q: %d", bad, r.status)
+		}
+	}
+	if r := e.call("POST", "/v1/chat/completions", k, body, append(sh, "X-P2P-Budget", "max=1000000;day=5000000;chains=base,solana")...); r.status != 200 {
+		t.Fatalf("budget within cap: %d %s", r.status, r.text)
+	}
+	if v := sessionOf(t, e, k, sid); v["spent_micro_usd"] != float64(4*cost) {
+		t.Fatalf("budget refusal drew from the session: %v", v)
+	}
 	// Bad headers.
 	if r := e.call("POST", "/v1/chat/completions", k, body, "X-P2P-Pay", "session"); r.status != 400 {
 		t.Fatalf("missing session header: %d", r.status)
@@ -136,12 +153,12 @@ func TestPaySessionFlow(t *testing.T) {
 	n.mu.Lock()
 	n.fail = false
 	n.mu.Unlock()
-	if v := sessionOf(t, e, k, sid); v["spent_micro_usd"] != float64(3*cost) || v["running_jobs"] != float64(0) {
+	if v := sessionOf(t, e, k, sid); v["spent_micro_usd"] != float64(4*cost) || v["running_jobs"] != float64(0) {
 		t.Fatalf("draw not returned: %v", v)
 	}
 	// Close: the unused balance and a refund_due receipt scaled to it, in the deposit's asset.
 	cr := e.call("POST", paySessionsPath+"/"+sid+"/close", k, nil)
-	if cr.status != 200 || cr.json["state"] != "closed" || cr.json["refund_due_micro_usd"] != float64(deposit-3*cost) {
+	if cr.status != 200 || cr.json["state"] != "closed" || cr.json["refund_due_micro_usd"] != float64(deposit-4*cost) {
 		t.Fatalf("close: %d %s", cr.status, cr.text)
 	}
 	if r := e.call("POST", paySessionsPath+"/"+sid+"/close", k, nil); r.status != 409 {
@@ -151,8 +168,8 @@ func TestPaySessionFlow(t *testing.T) {
 		t.Fatalf("job on a closed session: %d", r.status)
 	}
 	list := e.gw.pay.ledger.list("", true, 20) // only key k paid in this test
-	if len(list) < 2 || list[0].Status != "refund_due" || list[0].PriceMicro != deposit-3*cost ||
-		list[0].Amount != strconv.FormatUint(deposit-3*cost, 10) || !verifyPayReceipt(list[0], e.gw.payQuotes.pub) {
+	if len(list) < 2 || list[0].Status != "refund_due" || list[0].PriceMicro != deposit-4*cost ||
+		list[0].Amount != strconv.FormatUint(deposit-4*cost, 10) || !verifyPayReceipt(list[0], e.gw.payQuotes.pub) {
 		t.Fatalf("refund receipt: %+v", list[0])
 	}
 	// Reload keeps the session state; the ledger verifies end to end.
@@ -162,7 +179,7 @@ func TestPaySessionFlow(t *testing.T) {
 		t.Fatalf("reload: %v", err)
 	}
 	defer l2.f.Close()
-	if v := l2.sessionView(sid, time.Now().Unix()); v.State != "closed" || v.SpentUSD != 3*cost || v.RefundDue != deposit-3*cost {
+	if v := l2.sessionView(sid, time.Now().Unix()); v.State != "closed" || v.SpentUSD != 4*cost || v.RefundDue != deposit-4*cost {
 		t.Fatalf("after reload: %+v", v)
 	}
 }

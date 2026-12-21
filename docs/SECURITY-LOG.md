@@ -1,3 +1,18 @@
+## 2026-12-21 — Client budget cap on session draws (NSR-30)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; controls for CWE-770, CWE-20
+- **Severity:** n/a (new, only active with paid jobs on)
+- **Affected:** gateway `pay_session.go` (`payBudgetMax`, `paySessionGate`)
+- **What changed:** a session job can carry the client's per-request cap in `X-P2P-Budget`; the gateway prices the
+  job first and refuses it (402 `budget_exceeded`) before drawing when the price is above the cap (`free`: any price). The header is
+  parsed strictly: one header, at most 256 bytes, keys `max`/`day`/`chains` only, each once, whole numbers above 0,
+  chain ids from the gateway's own list; anything else answers 400.
+- **Why it is secure now:** a client's spending limit is enforced on the server side too, so a mis-priced job or a
+  compromised relay can not draw more per job than the person allowed (NIST AC-6, CWE-770); strict parsing keeps
+  odd header values from being read as "no limit" (CWE-20).
+- **Verification:** `go test -race ./internal/gateway/` (TestPaySessionFlow covers over-budget, within-budget and
+  malformed headers); HistoryTest run listed in `docs/features/paid-jobs.md`.
+
 ## 2026-12-21 — Payouts marked paid, prepaid pay sessions, co-signing across replicas (NSR-33c/d/e)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; controls for CWE-841, CWE-362, CWE-294, CWE-639, CWE-20, CWE-190, CWE-345, CWE-347, CWE-400

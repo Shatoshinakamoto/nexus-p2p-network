@@ -159,6 +159,9 @@ agreement" and "human-set spending caps" of the PAY plan).
 
 - NSR-30 **Budget header**: 9Router (per connection) sends `X-P2P-Budget: free` or
   `max=<micro_usd>;day=<micro_usd>;chains=<id,...>`. Free capacity never asks for payment.
+  **Built 2026-12-21** for prepaid sessions (gateway `pay_session.go` `payBudgetMax`: `max` enforced before a draw,
+  `free` refuses every priced draw, `day`/`chains` shape-checked; 9Router PR #5 sends `max=<per-request cap>` on
+  every session job). Per-job x402 payments keep their cap on the client, which checks the signed quote.
 - NSR-31 **Quote (x402)**: a paid-only request gets HTTP 402 with a gateway-**signed** quote: price in
   micro-USD, accepted chains + asset per chain, pay-to address per chain, expiry, quote id, job binding.
   **Built 2026-12-19** (opt-in, `pay_quotes.go`, [pay-quotes.md](pay-quotes.md)): quote route + key route,
