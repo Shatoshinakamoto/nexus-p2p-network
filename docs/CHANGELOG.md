@@ -1,3 +1,25 @@
+## 2026-12-21 - NR-14/NR-15 PC PASS recorded; fit-card key-id doc fix
+
+### Verified (PC, owner's Windows machine)
+- NR-14 (engine-routing shadow + replay): PASS. Gateway + 2 Go nodes on loopback, CPU Ollama, 60 mixed requests ×2;
+  shadow would reroute the first node in 11/12 of 60; trace carries no prompt/model/node names; `engine-replay` cuts
+  the modelled p95 5240 → 2577 ms; verdict keep thresholds. Caveat: 58/60 light, so the heavy threshold is not yet
+  exercised. Status in `docs/restructure/NEXUS-NODES-RESTRUCTURE.md` set to done.
+- NR-15 (route on measured fit cards): PASS. Nodes start on their signed card (`source: signed`) and both move to
+  `measured` after samples.
+
+### Fixed
+- `docs/features/fit-card-routing.md`: corrected the `GATEWAY_FIT_CARD_KEYS` setup note. `nexus-fit --verify-card`
+  prints only the signer's **key id** (a 16-hex SHA-256 fingerprint of the public key), not the 64-hex public key;
+  the public key is the `public_key` field in the card's signature object. (Coordinator PC finding.)
+
+### Notes
+- Recorded two PC observations in the NR restructure doc: (1) the gateway already measures decode rate from a node's
+  `eval_duration` (`genStats`), so the NEXUS-lane under-rating was a runtime bug fixed engine-side (runtime now emits
+  `eval_duration`) with no gateway change; (2) a `no_capacity` (503) on a second concurrent request to a busy
+  `nexus/` model is the expected per-node `max_concurrent_jobs` fail-closed capacity signal (CWE-770 / NIST SC-5),
+  not a bug.
+
 ## 2026-12-21 - Mainline DHT (BEP-5) UDP transport, bootstrap and iterative lookup (P01/P06 follow-up)
 ### Added
 - New files in `P2P-AI-Gateways/Go/internal/dht` that turn the #754 foundation into a working node — the socket

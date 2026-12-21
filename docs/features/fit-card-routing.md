@@ -86,8 +86,12 @@ still decides.
    roofline on 2026-12-05.
 3. Optional, signed cards: on the node's machine run `nexus-runtime bench ... --json` a few times and
    `nexus-fit --card measured --model MODEL.gguf --bench b1.json ... --sign --out card.json`; set the node config
-   `"fit_signed_cards": {"qwen2.5:0.5b": "card.json"}`, and on the gateway `GATEWAY_FIT_CARD_KEYS=<64-hex public key>`
-   (the signer's key, printed by `nexus-fit --verify-card card.json`). A bad card file stops the node at start.
+   `"fit_signed_cards": {"qwen2.5:0.5b": "card.json"}`, and on the gateway `GATEWAY_FIT_CARD_KEYS=<64-hex public key>`.
+   The 64-hex public key is the `public_key` field inside the card's signature object (`card.json` → the `sig`
+   block), which is the node's `.nxu` signing-key public key. Note: `nexus-fit --verify-card card.json` reports only
+   the signer's **key id** — a 16-hex SHA-256 fingerprint of that public key (`signed by key <id>`), for confirming
+   *which* key signed the card, not the full key to paste into `GATEWAY_FIT_CARD_KEYS`. A bad card file stops the
+   node at start.
 4. Watch `GET /v1/admin/fit`. Before switching it on, check the effect with `engine-replay` (the `fit` line).
 
 ## 5. Dependencies
