@@ -1,3 +1,13 @@
+## 2026-12-21 — A2A push notifications with an SSRF guard (A2A-4b)
+- **Type:** hardening (new opt-in outbound feature designed fail-closed; no vulnerability remediated)
+- **CVE / CWE / advisory:** none remediated. Controls: CWE-918, CWE-350, CWE-601, CWE-319, CWE-295, CWE-113, CWE-522, CWE-532, CWE-639, CWE-400, CWE-770, CWE-183; NIST SC-7, SC-8, AC-3, IA-5, AU-3; OWASP API7
+- **Severity:** not scored; KEV n/a. Material property: the gateway can now call a client-chosen address, only when the operator switches it on and lists the hosts.
+- **Affected:** new `P2P-AI-Gateways/Go/internal/gateway/a2a_push.go`, `a2a_push_test.go`; `a2a.go`, `a2a_rest.go`, `config.go`, `admin_ui.go`, `server.go`
+- **What changed:** A2A 1.0 push notification configs and deliveries behind `GATEWAY_A2A_PUSH` + `GATEWAY_A2A_PUSH_HOSTS`.
+- **Why it is secure now:** operator host allow-list with no wildcard (CWE-183); https on 443 with normal TLS checks (CWE-319, CWE-295); the dialer's Control hook checks the address actually connected to, so DNS rebinding to internal ranges fails (CWE-918, CWE-350); no proxy and no redirects (CWE-601); token and credential header-safe (CWE-113), in memory only, never echoed or logged (CWE-522, CWE-532); only the task's own key manages its configs (CWE-639); bounded tables, concurrency, attempts and answer reads (CWE-400, CWE-770).
+- **Accepted / open risk:** a listed host that the operator does not control can receive task status (including the approval request's arguments) for tasks whose owner points a webhook there; keep the list narrow. Deliveries need direct outbound https.
+- **Verification:** Go job replay pass ([run](../HistoryTest/runs/2026-12-21_100905Z_gateway_af028fa/RUN.md)).
+
 ## 2026-12-21 — Mainline DHT (BEP-5) codec hardened against hostile datagrams (P01/P06)
 - **Type:** hardening (new parser on an untrusted network surface, designed fail-closed; no vulnerability being remediated)
 - **CVE / CWE / advisory:** none (standard library only). CWE-400/CWE-770 (size, depth and element caps on bencode; bounded routing table and contact counts), CWE-674 (bounded recursion depth), CWE-190/CWE-129 (lengths and integers range/overflow-checked before slicing or allocating), CWE-20 (strict canonical bencode and strict KRPC shape), CWE-330 (crypto/rand node ids), CWE-345/CWE-918 (a discovered contact is a hint — no DNS/socket/trust), CWE-362 (RWMutex routing table), CWE-209 (generic errors). NIST SC-5; CISA Secure-by-Design.

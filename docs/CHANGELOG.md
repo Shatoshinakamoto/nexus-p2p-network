@@ -1,3 +1,19 @@
+## 2026-12-21 - A2A push notifications behind an SSRF guard (A2A-4b)
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/a2a_push.go`: with `GATEWAY_A2A_PUSH=true` (off by default, needs
+  `GATEWAY_A2A` and `GATEWAY_A2A_PUSH_HOSTS`) A2A clients can register webhooks for their own tasks
+  (`Create/Get/List/DeleteTaskPushNotificationConfig`, `POST|GET /a2a/rest/tasks/{id}/pushNotificationConfigs[/{configId}]`,
+  or `configuration.taskPushNotificationConfig` on a new `SendMessage`). Every state change is POSTed as the same
+  `StreamResponse` objects `SubscribeToTask` streams, with `X-A2A-Notification-Token` and an optional Bearer credential.
+  The Agent Card reports `pushNotifications: true` only when on.
+- Guard: listed hosts only, https on port 443, connect-time check of the resolved address (no private, loopback,
+  link-local, CGNAT, documentation, NAT64 or 6to4/Teredo addresses), no environment proxy, no redirects; at most
+  4 configs per task, 256 in all, 8 deliveries at a time; secrets never returned or logged.
+- Tests: `a2a_push_test.go` (config checks, address guard incl. the real dialer refusing loopback, hostile URLs and
+  headers, owner-only access, both bindings, end-to-end delivery to a local TLS webhook).
+- Docs: [features/a2a-server.md](features/a2a-server.md#push-notifications-a2a-4b), API and configuration rows.
+  Evidence: [Go job replay](../HistoryTest/runs/2026-12-21_100905Z_gateway_af028fa/RUN.md) (gofmt, vet, `go test -race ./...`, govulncheck: pass).
+
 ## 2026-12-21 - Mainline DHT (BEP-5) codec and routing table (P01/P06 tier-1 foundation)
 ### Added
 - New Go package `P2P-AI-Gateways/Go/internal/dht`: a dependency-free, transport-independent foundation for real
