@@ -32,6 +32,45 @@
   [parity-gate run](../HistoryTest/runs/2026-12-20_224839Z_toolkits_d7acb37/RUN.md) (both at the
   recheck head). See
   [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--nr-7nr-8-parity-gate-and-gpu-vram-reporting).
+## 2026-12-20 - Split-brain reconcile for decentralized ↔ centralized discovery
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/split_brain_reconcile.go`: `Reconcile(mesh, central)` deterministically
+  merges the two discovery views back into one after a partition heals (roadmap *P06 / E12 Split-Brain-Recovery /
+  Split-Brain-Reconcile*, both were MISSING). Disjoint ids are unioned; a both-sides id heals to the higher
+  advertisement sequence; an agreed same-version record is kept once; a **same-version content divergence** or a
+  **public-key change for the same id** is reported as a conflict and kept OUT of the merged view (fail-closed,
+  never silently guessed). Pure function (no I/O), stably sorted by id so two gateways reach the same merged view;
+  every field bounded/validated, views capped at 100k. CWE-345/20/400/770/190/200/1333; NIST AC-3; CISA
+  Secure-by-Design. No new dependency (stdlib `sort`/`strings`).
+- `docs/features/split-brain-reconcile.md`: feature page (rules table, flow diagram, threat model, usage, limits,
+  test evidence).
+### Notes
+- Resolution layer only: collecting the two views over a transport and acting on the merged result / surfacing
+  conflicts to an operator is a tracked follow-up. Records are assumed already signature-verified by the
+  discovery-advert layer; reconcile adds the cross-view consistency check. Evidence:
+  [HistoryTest run](../HistoryTest/runs/2026-12-20_221627Z_gateway_39d85fe/RUN.md) (11 tests pass under go1.27.5, `-race`). See
+  [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--split-brain-reconcile-for-discovery).
+## 2026-12-20 - Mutual opt-in handshake for decentralized ↔ centralized discovery
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/mutual_optin_handshake.go`: a real cryptographic mutual opt-in handshake
+  for the discovery boundary. Each side publishes a **signed** `OptInOffer` (Ed25519 over domain-separated
+  canonical bytes, 16-byte nonce, issued/expires window); `VerifySignedOptInOffer` checks shape, an optional
+  peer-key pin (constant-time), freshness and the signature fail-closed; `NegotiateMutualOptIn` returns the
+  effective `MutualDiscoveryPolicy` as the **intersection** of the local and peer offers, so a cross-boundary tier
+  is enabled only when *both* signed offers permit it. `OptInReplayGuard` bounds replays; `GenerateOptInNonce`
+  makes CSPRNG nonces. This replaces the local AND-of-four-booleans that let one side declare a "mutual"
+  relationship by itself (audit: *P06 / E12 Mutual-OptIn-Handshake* was a STUB). The negotiated policy feeds the
+  existing `ResolveFailsafeDiscoveryChain` / `EscalateDiscovery` unchanged. CWE-347/290/345/294/324/613/20/1333/
+  400/770/330/200; FIPS 186-5; NIST SC-13/IA-7/SC-12/AC-3. No new dependency (stdlib `crypto/ed25519`,
+  `crypto/rand`, `crypto/subtle`, `encoding/hex`).
+- `docs/features/mutual-optin-handshake.md`: feature page (flow diagram, threat-model table, usage, limitations,
+  test evidence).
+### Notes
+- Mechanism only: exchanging offers over a concrete transport and wiring the live mesh-discovery API
+  (`fullstack_uacl_and_mesh_api.go`) to negotiate instead of building a local policy is a tracked follow-up, kept
+  out of this change so the shared API file is untouched. Evidence:
+  [HistoryTest run](../HistoryTest/runs/2026-12-20_220057Z_gateway_37f7db5/RUN.md) (12 handshake tests pass under go1.27.5, `-race`). See
+  [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--mutual-opt-in-handshake-for-discovery).
 
 ## 2026-12-20 - Real probe + escalation for the 5-tier failsafe discovery chain
 ### Added

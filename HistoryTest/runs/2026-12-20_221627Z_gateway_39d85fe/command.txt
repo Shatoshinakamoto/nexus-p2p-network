@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Gateways/Go`, as an argument list (no shell)
+env GOFLAGS=-mod=mod GOTOOLCHAIN=go1.27.5 go test -race ./internal/gateway/ -run TestReconcile|TestSideOf -count=1 -v

@@ -156,6 +156,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-20 22:48:39 | toolkits | `d7acb37` | pass | [Parity gate think-block strip + registry VRAM recheck](runs/2026-12-20_224839Z_toolkits_d7acb37/RUN.md) |
 | 2026-12-20 22:38:18 | toolkits | `d645274` | pass | [NR-8 parity gate --think flag: Python gate tests](runs/2026-12-20_223818Z_toolkits_d645274/RUN.md) |
 | 2026-12-20 22:36:47 | node-go | `d645274` | pass | [NR-8 native VRAM sizing + Windows registry VRAM: Go node tests](runs/2026-12-20_223647Z_node-go_d645274/RUN.md) |
+| 2026-12-20 22:16:27 | gateway | `39d85fe` | pass | [Split-brain reconcile (P06/E12) unit tests](runs/2026-12-20_221627Z_gateway_39d85fe/RUN.md) |
+| 2026-12-20 22:00:57 | gateway | `37f7db5` | pass | [Mutual opt-in handshake (P06/E12) unit tests](runs/2026-12-20_220057Z_gateway_37f7db5/RUN.md) |
 | 2026-12-20 21:01:42 | gateway | `9f1de64` | pass | [failsafe discovery escalation engine: probe + policy-gated escalation, fail-closed (audit: 5-tier failsafe STUB)](runs/2026-12-20_210142Z_gateway_9f1de64/RUN.md) |
 | 2026-12-20 11:16:53 | gateway | `fe6973e` | pass | [Owner-only gateway files on Windows (ENW-PC-1 CWE-732 fix)](runs/2026-12-20_111653Z_gateway_fe6973e/RUN.md) |
 | 2026-12-20 11:07:19 | gateway | `adb7893` | pass | [Pay quotes EIP-712 domain + receipt vector (NSR-32 support)](runs/2026-12-20_110719Z_gateway_adb7893/RUN.md) |

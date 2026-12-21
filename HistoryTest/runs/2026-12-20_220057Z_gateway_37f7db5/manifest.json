@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4086e9ac42f25b6033506008c87e56707833cd581f2d161c99190db70f047c64",
+   "size": 1770
+  },
+  "command.txt": {
+   "sha256": "79e241e86f9c127eb817a10d240e52645126b9a55b678889fd503c7a9edfc6f9",
+   "size": 554
+  },
+  "environment.md": {
+   "sha256": "71f9ca0a579220eb2c402bd503c1f2fd71896a2cbe16d1bebe1f736c42769b4a",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "b1052dd8e3487f2a10ab3a40440c17d19ea9e484662e3532bf5456a86f4663d7",
+   "size": 1174
+  },
+  "results/summary.txt": {
+   "sha256": "ead0b823bfc83e33fd20402864f3e53ec53a77b6fb585fa10f81b38db4fccbda",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1b7aa93a0c4df3f657907d993fdd15921650cdd3aa78cedf0597c2f2a37fe225",
+  "run_id": "2026-12-20_210142Z_gateway_9f1de64"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-mutual-optin-handshake-1797803600",
+  "collected_utc": "",
+  "commit": "37f7db5ea09bc95fd0e884840a5c5f8512db6470",
+  "count_unit": "tests",
+  "date_utc": "2026-12-20T22:00:57Z",
+  "dirty": false,
+  "duration_s": 4.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_220057Z_gateway_37f7db5",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 12,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "audit-and-finish-all-roadmaps thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Mutual opt-in handshake (P06/E12) unit tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
