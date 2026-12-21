@@ -670,6 +670,11 @@ type Config struct {
 	// A2ADirectory (GATEWAY_A2A_DIRECTORY, default false; a2a_directory.go) with A2A: a hub keeps a signed directory
 	// of its trusted members' A2A cards at /a2a/directory, and a member publishes its own card to its hub.
 	A2ADirectory bool
+	// A2APush (GATEWAY_A2A_PUSH, default false; a2a_push.go) with A2A: clients may register A2A push notification
+	// webhooks, but only at hosts on A2APushHosts (GATEWAY_A2A_PUSH_HOSTS, comma-separated names or ".domain";
+	// required when A2APush is on). Deliveries go direct (no proxy) and only to public addresses on port 443.
+	A2APush      bool
+	A2APushHosts []string
 	// ComposeTests (GATEWAY_COMPOSE_TESTS, default false; compose_test_tools.go,
 	// docs/features/compose-broker.md) offers the tool compose_up_test: a workspace compose file,
 	// sanitized here, is signed and sent to an attached node whose compose broker starts the stack
@@ -1537,6 +1542,8 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.A2ADefaultProject = strings.TrimSpace(g("A2A_DEFAULT_PROJECT", ""))
 	c.A2ABlockS = int(num("A2A_BLOCK_S", float64(c.A2ABlockS)))
 	c.A2ADirectory = yes(g("A2A_DIRECTORY", "false"))
+	c.A2APush = yes(g("A2A_PUSH", "false"))
+	c.A2APushHosts = splitList(g("A2A_PUSH_HOSTS", ""))
 	// SECURITY: only an explicit "off" switches the intimate rule off; the child-safety rule has no switch.
 	c.MediaIntimateRule = strings.TrimSpace(strings.ToLower(g("MEDIA_INTIMATE_RULE", "on"))) != "off"
 	// SECURITY: only an explicit yes turns compose tests on; anything else leaves them off (fail closed).
@@ -2084,6 +2091,9 @@ func (c *Config) validateRules() error {
 		return err
 	}
 	if err := validA2ADirectoryConfig(c); err != nil {
+		return err
+	}
+	if err := validA2APushConfig(c); err != nil {
 		return err
 	}
 	if c.MCPExec && (!c.MCPEndpoint || c.Exec == "" || c.Exec == "off") {

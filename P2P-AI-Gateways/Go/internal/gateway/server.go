@@ -182,6 +182,8 @@ type Gateway struct {
 	payQuotes *payQuoter
 	// a2a serves the opt-in Agent2Agent 1.0 facade (GATEWAY_A2A, a2a.go); nil when it is off.
 	a2a *a2aServer
+	// a2aPush keeps A2A push notification webhooks (GATEWAY_A2A_PUSH, a2a_push.go); nil when push is off.
+	a2aPush *a2aPusher
 	// pay is the facilitator + receipt ledger for paid chat jobs (GATEWAY_PAY_FACILITATOR_URL, pay_settle.go,
 	// NSR-33); nil when paid jobs are off.
 	pay *payment
@@ -575,6 +577,9 @@ func New(cfg Config) *Gateway {
 			}
 		} else {
 			g.a2a = a
+			if cfg.A2APush {
+				g.a2aPush = newA2APusher(cfg.A2APushHosts)
+			}
 			log.Printf("a2a on (card_key_id=%s card_public_key_hex=%x)", a.kid, []byte(a.pub))
 		}
 	}
