@@ -1,3 +1,16 @@
+## 2026-12-21 - Durable first-in-first-out benchmark queue (NBS-15)
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_queue.go`: with `GATEWAY_BENCH=on` (off by default) the gateway keeps a
+  benchmark job queue (`/v1/bench/jobs`, `/v1/bench/claim`, `/v1/bench/leases/{heartbeat,release,submit}`,
+  `/v1/bench/queue`). Strict order by receipt time (or the model's catalog posting time for automatic jobs), signed
+  submission receipts, idempotent job ids, resource-fit claims (disk, RAM, VRAM, modality), a submitter never gets its
+  own job, released or expired shards keep their original place, per-key caps that never reorder, position and ETA.
+- `GATEWAY_BENCH_QUEUE_FILE` / `GATEWAY_BENCH_KEY_FILE`: append-only log, fsynced per change, hash-chained and signed
+  per line, replayed at start; a damaged file fails closed (503). Also `GATEWAY_BENCH_MAX_JOBS_PER_KEY`,
+  `GATEWAY_BENCH_LEASE_SEC`.
+- Docs: [features/benchmark-queue.md](features/benchmark-queue.md), configuration rows in
+  [configuration/nexus-fabric.md](configuration/nexus-fabric.md); tests `bench_queue_test.go`.
+
 ## 2026-12-21 - A2A push notifications behind an SSRF guard (A2A-4b)
 ### Added
 - `P2P-AI-Gateways/Go/internal/gateway/a2a_push.go`: with `GATEWAY_A2A_PUSH=true` (off by default, needs
