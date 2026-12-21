@@ -2,6 +2,7 @@
 ### Added
 - [roadmap/OMASHEET-CONCEPTS.md](roadmap/OMASHEET-CONCEPTS.md): this repo's rows of the omasheet concepts plan (ideas from omasheet, MIT, no code copied); full
   plan in nexus-engine `docs/roadmap/OMASHEET-CONCEPTS-PLAN.md`, shared `.nxs` format OMS-X1.
+
 ## 2026-12-21 - Plan: Sheprd concepts, personal fleet rows (SHP-N)
 ### Added
 - [roadmap/SHEPRD-CONCEPTS-PLAN.md](roadmap/SHEPRD-CONCEPTS-PLAN.md): brainstorm of the Sheprd agent workspace
