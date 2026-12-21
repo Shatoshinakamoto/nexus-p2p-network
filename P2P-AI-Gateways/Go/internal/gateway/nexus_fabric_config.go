@@ -56,6 +56,9 @@ type FabricConfig struct {
 	// BenchKeyFile (GATEWAY_BENCH_KEY_FILE, optional absolute path): Ed25519 seed (64 hex, mode 0600) that signs
 	// submission receipts and queue log lines; created when missing. Required with BenchQueueFile.
 	BenchKeyFile string
+	// BenchResultsDir (GATEWAY_BENCH_RESULTS_DIR, optional absolute path): NBS-17, where submitted result records
+	// (at most 1 MiB each) are kept by SHA-256 for the job's owner. Empty = digests only.
+	BenchResultsDir string
 	// BenchMaxJobsPerKey (1..10000, default 50; GATEWAY_BENCH_MAX_JOBS_PER_KEY): unfinished jobs one key may have.
 	BenchMaxJobsPerKey int
 	// BenchLeaseSec (60..86400, default 600; GATEWAY_BENCH_LEASE_SEC): how long a provider holds a shard between
@@ -202,6 +205,7 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.Bench = strings.ToLower(strings.TrimSpace(g("BENCH", "off")))
 	f.BenchQueueFile = strings.TrimSpace(g("BENCH_QUEUE_FILE", ""))
 	f.BenchKeyFile = strings.TrimSpace(g("BENCH_KEY_FILE", ""))
+	f.BenchResultsDir = strings.TrimSpace(g("BENCH_RESULTS_DIR", ""))
 	f.BenchMaxJobsPerKey = intv("BENCH_MAX_JOBS_PER_KEY", f.BenchMaxJobsPerKey)
 	f.BenchLeaseSec = intv("BENCH_LEASE_SEC", f.BenchLeaseSec)
 	f.Boards = strings.ToLower(strings.TrimSpace(g("FABRIC_BOARDS", "off")))
@@ -273,8 +277,9 @@ func (f FabricConfig) validate() error {
 	default:
 		return errors.New("GATEWAY_BENCH must be off or on")
 	}
-	if (f.BenchQueueFile != "" && !filepath.IsAbs(f.BenchQueueFile)) || (f.BenchKeyFile != "" && !filepath.IsAbs(f.BenchKeyFile)) {
-		return errors.New("GATEWAY_BENCH_QUEUE_FILE and GATEWAY_BENCH_KEY_FILE must be absolute paths")
+	if (f.BenchQueueFile != "" && !filepath.IsAbs(f.BenchQueueFile)) || (f.BenchKeyFile != "" && !filepath.IsAbs(f.BenchKeyFile)) ||
+		(f.BenchResultsDir != "" && !filepath.IsAbs(f.BenchResultsDir)) {
+		return errors.New("GATEWAY_BENCH_QUEUE_FILE, GATEWAY_BENCH_KEY_FILE and GATEWAY_BENCH_RESULTS_DIR must be absolute paths")
 	}
 	if f.BenchQueueFile != "" && f.BenchKeyFile == "" {
 		// SECURITY: a durable log needs a durable signing key, or the next start could not verify it (NIST AU-10).

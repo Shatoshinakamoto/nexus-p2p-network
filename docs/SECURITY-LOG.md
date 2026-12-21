@@ -1,3 +1,19 @@
+## 2026-12-21 — Benchmark provider keeps nothing and runs only what fits (NBS-17)
+- **Type:** hardening (new opt-in program designed fail-closed; no vulnerability remediated)
+- **CVE / CWE / advisory:** none remediated. Controls: CWE-250, CWE-319, CWE-522, CWE-526, CWE-532, CWE-78, CWE-59, CWE-22, CWE-377, CWE-459, CWE-20, CWE-345, CWE-400, CWE-732; NIST AC-6, SC-8, SC-28, SI-10, MP-6
+- **Severity:** not scored; KEV n/a.
+- **Affected:** new `P2P-AI-Nodes/Go/cmd/p2pbench`, `internal/benchprov`; `internal/node/mem.go`; gateway `bench_queue.go`, `nexus_fabric_config.go`
+- **What changed:** the provider refuses root, reads its key from an owner-only file, talks https (http only to
+  loopback), validates every lease field by pattern before it reaches a path, argument or variable, starts the runner
+  without a shell and with a minimal environment (no API key), caps its log, accepts only a regular `result.json`
+  (no links), and removes the random-named 0700 workspace on every exit path plus a start-up sweep that touches only its
+  own name pattern and never follows links. Gateway result uploads are checked against the stated SHA-256 and size,
+  capped at 1 MiB, stored under the digest (no request text in paths) and readable only by the job's owner or an admin.
+- **Why it is secure now:** least privilege (AC-6), media sanitisation of job data after use (MP-6, owner rule),
+  input validation (SI-10), integrity of uploaded results (CWE-345), transport confidentiality of the key (SC-8).
+- **Verification:** `go test -race ./internal/benchprov` (5 tests) and `go test -race ./internal/gateway -run TestBench`
+  (8 tests); end-to-end run in HistoryTest (linked from the command page).
+
 ## 2026-12-21 — Benchmark queue with signed receipts and a tamper-evident log (NBS-15)
 - **Type:** hardening (new opt-in feature designed fail-closed; no vulnerability remediated)
 - **CVE / CWE / advisory:** none remediated. Controls: CWE-345, CWE-330, CWE-208, CWE-312, CWE-639, CWE-204, CWE-636, CWE-59, CWE-732, CWE-20, CWE-502, CWE-400, CWE-770, CWE-117, CWE-532; NIST AU-9, AU-10, AC-3, CM-7, SC-13

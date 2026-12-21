@@ -64,10 +64,18 @@ sequenceDiagram
 | `POST /v1/bench/claim` | any key except the job's submitter | Body `caps` {`disk_mb`, `ram_mb`, `vram_mb`, `modalities`[]}. 200 lease or 204 nothing fits |
 | `POST /v1/bench/leases/heartbeat` | lease holder | Extends the lease |
 | `POST /v1/bench/leases/release` | lease holder | Gives the shard back at its original place |
-| `POST /v1/bench/leases/submit` | lease holder | `result_sha256` (64 hex) + `result_bytes` (1 B..1 TiB) |
+| `POST /v1/bench/leases/submit` | lease holder | `result_sha256` (64 hex) + `result_bytes` (1 B..1 TiB); optional `result_b64` (the record itself, ≤ 1 MiB, needs `GATEWAY_BENCH_RESULTS_DIR`; bytes must match the digest) |
+| `GET /v1/bench/jobs/{id}/shards/{n}/result` | owner or full admin | The stored result record of a submitted shard |
 | `GET /v1/bench/queue` | any key | Counts by state, queued shards, mean shard time (no key ids) |
 
 Modalities: `text`, `vision`, `image`, `video`, `audio`, `retrieval`, `omni`.
+
+### Provider client
+
+[`p2pbench`](../commands/p2pbench.md) (NBS-17) is the provider side: it measures free disk above a floor and available
+RAM before each claim, re-checks the shard's needs locally, runs the operator's runner in a `nexus-bench-<hex>` workspace
+(0700) with a minimal environment, keeps the lease alive, submits, and deletes the workspace on every path (and sweeps
+left-over workspaces at start).
 
 ## 3. How it is secure
 

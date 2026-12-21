@@ -45,6 +45,7 @@ import (
 	"bytes"
 	"crypto/ed25519"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -52,6 +53,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -71,6 +73,7 @@ const (
 	benchDoneKept      = 10_000 // finished jobs kept in memory for views (all stay in the file)
 	benchETASamples    = 50
 	benchMaxMB         = 64 << 20 // 64 TiB in MiB: bound for disk/RAM/VRAM needs and caps
+	benchMaxResult     = 1 << 20  // a signed result record (or small bundle) kept by the gateway: at most 1 MiB
 )
 
 var (
@@ -155,6 +158,8 @@ type benchBook struct {
 	durations []float64 // seconds of the last benchETASamples submitted shards
 	seen      map[string]time.Time
 
+	resultsDir string // GATEWAY_BENCH_RESULTS_DIR: content-addressed result records (<sha256>.json), or empty
+
 	file     *os.File
 	fileSize int64
 	n        int64
@@ -182,7 +187,7 @@ func newBenchBook(cfg Config) *benchBook {
 	f := cfg.Fabric
 	b := &benchBook{jobs: map[string]*benchJob{}, seen: map[string]time.Time{}, gatewayID: cfg.GatewayID,
 		leaseFor: time.Duration(f.BenchLeaseSec) * time.Second, perKey: f.BenchMaxJobsPerKey, now: time.Now,
-		prev: strings.Repeat("0", 64)}
+		prev: strings.Repeat("0", 64), resultsDir: f.BenchResultsDir}
 	if b.leaseFor <= 0 {
 		b.leaseFor = 10 * time.Minute
 	}
@@ -207,6 +212,17 @@ func newBenchBook(cfg Config) *benchBook {
 		b.priv = priv
 	}
 	b.pub = b.priv.Public().(ed25519.PublicKey)
+	if b.resultsDir != "" {
+		// SECURITY: owner-only folder for uploaded records (CWE-732); a link is refused (CWE-59).
+		if st, err := os.Lstat(b.resultsDir); err == nil && !st.IsDir() {
+			b.loadErr = errors.New("GATEWAY_BENCH_RESULTS_DIR is not a folder")
+			return b
+		}
+		if err := os.MkdirAll(b.resultsDir, 0o700); err != nil {
+			b.loadErr = errors.New("cannot create GATEWAY_BENCH_RESULTS_DIR")
+			return b
+		}
+	}
 	if f.BenchQueueFile != "" {
 		if err := b.openFile(f.BenchQueueFile); err != nil {
 			b.loadErr = err
@@ -629,11 +645,14 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 		}
 		return ok(w, Map{"object": "list", "data": out})
 	case strings.HasPrefix(p, "/v1/bench/jobs/"):
-		id := strings.TrimPrefix(p, "/v1/bench/jobs/")
+		id, rest, _ := strings.Cut(strings.TrimPrefix(p, "/v1/bench/jobs/"), "/")
 		j := b.jobs[id]
 		// SECURITY: someone else's job looks exactly like a missing one (CWE-639, CWE-204).
 		if !benchJobIDRe.MatchString(id) || j == nil || (j.KeyID != k.ID && k.Role != "admin") {
 			return newErr(404, "not found", "not_found")
+		}
+		if rest != "" {
+			return b.serveResult(w, r, j, rest)
 		}
 		switch r.Method {
 		case http.MethodGet:
@@ -835,14 +854,15 @@ func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBoo
 	if op != "heartbeat" && op != "release" && op != "submit" {
 		return newErr(404, "not found", "not_found")
 	}
-	body, e := g.readBody(w, r)
+	// A submit may carry the result record itself (at most 1 MiB, base64): allow for the encoding overhead.
+	body, e := g.readBodyLimit(w, r, 2<<20)
 	if e != nil {
 		return e
 	}
 	for key := range body {
 		switch key {
 		case "job", "shard", "lease_token":
-		case "result_sha256", "result_bytes":
+		case "result_sha256", "result_bytes", "result_b64":
 			if op != "submit" {
 				return newErr(400, "unknown field", "invalid_request")
 			}
@@ -889,9 +909,63 @@ func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBoo
 	if !benchTokenRe.MatchString(digest) || !okB {
 		return newErr(400, "result_sha256 (64 lowercase hex) and result_bytes (1..1 TiB) are required", "invalid_request")
 	}
+	if v, has := body["result_b64"]; has {
+		if e := b.storeResult(v, digest, size); e != nil {
+			return e
+		}
+	}
 	if err := b.append(&benchLogEntry{Op: "result", Job: j.ID, Shard: int(idx), Result: digest, Bytes: size}); err != nil {
 		return newErr(503, "the benchmark queue could not record the result; try again", "unavailable")
 	}
 	log.Printf("bench: job %s shard %d submitted by key %s", j.ID, idx, k.ID)
 	return ok(w, Map{"object": "bench.lease", "job": j.ID, "shard": idx, "submitted": true, "job_state": j.state()})
+}
+
+// storeResult keeps an uploaded result record under its SHA-256 (content-addressed, so a name can never be chosen by
+// the uploader: no path traversal, CWE-22). The bytes must match the stated digest and size (CWE-345) and stay under
+// benchMaxResult (CWE-400). The gateway never parses or trusts the content: scores are recomputed from signed records
+// by anyone (nexus-bench verify / score).
+func (b *benchBook) storeResult(v any, digest string, size int64) *apiErr {
+	if b.resultsDir == "" {
+		return newErr(400, "this gateway keeps no result records (GATEWAY_BENCH_RESULTS_DIR is not set); send the digest only", "invalid_request")
+	}
+	s, isStr := v.(string)
+	if !isStr || len(s) > base64.StdEncoding.EncodedLen(benchMaxResult) {
+		return newErr(413, "result_b64 is larger than 1 MiB", "too_large")
+	}
+	raw, err := base64.StdEncoding.DecodeString(s)
+	if err != nil || int64(len(raw)) != size || sha256Hex(raw) != digest {
+		return newErr(400, "result_b64 does not match result_sha256 and result_bytes", "invalid_request")
+	}
+	if err := writeFileAtomic(filepath.Join(b.resultsDir, digest+".json"), raw); err != nil {
+		log.Printf("bench: could not store a result record (%v)", err)
+		return newErr(503, "the result record could not be stored; try again", "unavailable")
+	}
+	return nil
+}
+
+// serveResult answers GET /v1/bench/jobs/{id}/shards/{n}/result for the job's owner or an admin (checked by the
+// caller): the stored bytes of that shard's result record.
+func (b *benchBook) serveResult(w http.ResponseWriter, r *http.Request, j *benchJob, rest string) *apiErr {
+	idx, tail, _ := strings.Cut(strings.TrimPrefix(rest, "shards/"), "/")
+	n := -1
+	if len(idx) >= 1 && len(idx) <= 3 && strings.HasPrefix(rest, "shards/") && tail == "result" {
+		if v, err := fmt.Sscanf(idx, "%d", &n); err != nil || v != 1 || fmt.Sprint(n) != idx {
+			n = -1
+		}
+	}
+	if r.Method != http.MethodGet || n < 0 || n >= len(j.Shards) {
+		return newErr(404, "not found", "not_found")
+	}
+	s := j.Shards[n]
+	if s.State != "submitted" || b.resultsDir == "" {
+		return newErr(404, "no result record for this shard", "not_found")
+	}
+	// SECURITY: the name is the digest from the signed log (64 hex), never request text (CWE-22).
+	raw, err := os.ReadFile(filepath.Join(b.resultsDir, s.Result+".json"))
+	if err != nil || sha256Hex(raw) != s.Result {
+		return newErr(404, "no result record for this shard", "not_found")
+	}
+	send(w, http.StatusOK, raw, map[string]string{"Content-Disposition": "attachment"})
+	return nil
 }

@@ -330,6 +330,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/ci-security-scanning.md](features/ci-security-scanning.md) | CI gitleaks, trivy image and config scans, SHA-pinned Actions and scanners |
 | [features/fuzz-testing.md](features/fuzz-testing.md) | Fuzz tests: the Go gateway's JSON inputs (chat requests, plan requests, node-port messages, node results, Redis records) and a map to the C++ runtime's fuzz targets |
 | [commands/p2p-stage-head.md](commands/p2p-stage-head.md) | `p2p_stage_head`: run the head stage of a sharded model with a gateway-signed plan against a stage worker over mTLS |
+| [commands/p2pbench.md](commands/p2pbench.md) | `p2pbench`: opt-in benchmark provider (NBS-17): measures free disk/RAM, claims the oldest fitting shard, runs the operator's runner in a workspace deleted afterwards, submits the result |
 | [commands/p2pshard.md](commands/p2pshard.md) | `p2pshard`: head node of a split model; registers with the gateway, verifies signed requests and runs `p2p_stage_head` per request |
 | [commands/split-session-e2e.md](commands/split-session-e2e.md) | `scripts/split_session_e2e.py`: whole split-session path on one host (gateway, p2pshard, head, tail) with a real model |
 | [commands/p2psplit.md](commands/p2psplit.md) | `p2psplit`: the split helper behind the desktop app's "Split a big model across my GPUs"; prepares keys and the gateway pipeline, runs both stages on this computer's GPUs |

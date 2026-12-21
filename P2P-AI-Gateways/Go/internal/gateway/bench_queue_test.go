@@ -8,6 +8,8 @@ package gateway
 
 import (
 	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"fmt"
 	"os"
@@ -354,5 +356,50 @@ func TestBenchCatalogPostingTimeSetsOrder(t *testing.T) {
 	}
 	if l := benchClaim(t, e, prov); l["job"] != early.ID {
 		t.Fatalf("earlier posting time did not go first: %v (late job %v)", l["job"], late["id"])
+	}
+}
+
+func TestBenchResultRecordsAreContentAddressedAndOwnerOnly(t *testing.T) {
+	dir := t.TempDir()
+	e := setup(t, func(c *Config) { benchOnCfg(c); c.Fabric.BenchResultsDir = filepath.Join(dir, "results") })
+	sub, prov, other := e.userKey(-1), e.userKey(-1), e.userKey(-1)
+	j := benchSubmit(t, e, sub, "gsm8k", 1)
+	l := benchClaim(t, e, prov)
+	rec := []byte(`{"format":"nexus-bench-result-v1","value_micro":510000}`)
+	sum := sha256.Sum256(rec)
+	digest := hex.EncodeToString(sum[:])
+	// Bytes that do not match the stated digest are refused.
+	bad := leaseBody(l, Map{"result_sha256": digest, "result_bytes": len(rec), "result_b64": base64.StdEncoding.EncodeToString([]byte("forged"))})
+	if r := e.call("POST", "/v1/bench/leases/submit", prov, bad); r.status != 400 {
+		t.Fatalf("mismatched record accepted: %d %s", r.status, r.text)
+	}
+	good := leaseBody(l, Map{"result_sha256": digest, "result_bytes": len(rec), "result_b64": base64.StdEncoding.EncodeToString(rec)})
+	if r := e.call("POST", "/v1/bench/leases/submit", prov, good); r.status != 200 {
+		t.Fatalf("submit: %d %s", r.status, r.text)
+	}
+	path := "/v1/bench/jobs/" + j["id"].(string) + "/shards/0/result"
+	if r := e.call("GET", path, sub, nil); r.status != 200 || r.text != string(rec) {
+		t.Fatalf("owner read: %d %s", r.status, r.text)
+	}
+	if r := e.call("GET", path, other, nil); r.status != 404 {
+		t.Fatalf("other key read the result: %d", r.status)
+	}
+	for _, p := range []string{"/shards/1/result", "/shards/00/result", "/shards/-1/result", "/shards/0/../../x", "/x"} {
+		if r := e.call("GET", "/v1/bench/jobs/"+j["id"].(string)+p, sub, nil); r.status != 404 {
+			t.Fatalf("%s: %d", p, r.status)
+		}
+	}
+	fi, err := os.Stat(filepath.Join(dir, "results", digest+".json"))
+	if err != nil || (!isWindows() && fi.Mode().Perm() != 0o600) {
+		t.Fatalf("stored record: %v %v", fi, err)
+	}
+	// Without a results folder an upload is refused (digest-only gateways stay digest-only).
+	e2 := setup(t, benchOnCfg)
+	s2, p2 := e2.userKey(-1), e2.userKey(-1)
+	benchSubmit(t, e2, s2, "gsm8k", 1)
+	l2 := benchClaim(t, e2, p2)
+	if r := e2.call("POST", "/v1/bench/leases/submit", p2, leaseBody(l2, Map{"result_sha256": digest,
+		"result_bytes": len(rec), "result_b64": base64.StdEncoding.EncodeToString(rec)})); r.status != 400 {
+		t.Fatalf("upload without a folder: %d", r.status)
 	}
 }
