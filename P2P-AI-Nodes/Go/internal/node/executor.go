@@ -220,6 +220,9 @@ type Executor struct {
 	queued   map[string]string
 	closing  bool // set by Shutdown: every new job is refused
 	Counters map[string]int
+	// Attest is the node identity that signs paid jobs' completed events (job_attest.go, NSR-33b); nil = no signing.
+	// Set once by the node before any session runs.
+	Attest *Identity
 }
 
 // NewExecutor builds the executor for the node's upstreams: the given names, or (none given) main plus every entry of
@@ -609,6 +612,8 @@ func (e *Executor) Run(id, model string, body map[string]any) {
 			ev["result_gzip_b64"] = CompressB64(raw)
 		}
 	}
+	// NSR-33b: a paid job's command carries attest_nonce; the node co-signs what it produced (job_attest.go).
+	addJobAttestation(ev, e.Attest, body)
 	e.send(id, ev)
 	e.count("jobs_ok")
 }

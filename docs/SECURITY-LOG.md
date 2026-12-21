@@ -1,3 +1,19 @@
+## 2026-12-21 — Node co-signed served records for paid jobs (NSR-33b)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; controls for CWE-347, CWE-345, CWE-294, CWE-639, CWE-20, CWE-190, CWE-200
+- **Severity:** n/a (new, only active with paid jobs on)
+- **Affected:** gateway `pay_served.go`, `pay_settle.go`, `node_attach.go`, `server.go`; node `job_attest.go`, `executor.go`
+- **What changed:** paid jobs get a gateway nonce inside the signed node command; the node signs what it produced
+  with its identity key under its own domain prefix; the gateway verifies against the hello-proven key, deletes any
+  node-sent "verified" field first, and writes one served record per nonce, signed under a separate prefix. Payouts
+  go to a contributor only for co-signed records; totals are per key (CWE-639). The nonce is stripped for HTTP,
+  federation and relayed nodes; internal fields never reach answers (tested).
+- **Why it is secure now:** a payout needs both the node's and the gateway's signature (CWE-347); a node cannot
+  claim another job's or another node's work (nonce + session key, CWE-294/CWE-345); the ledger refuses edited or
+  unknown lines at start (NIST AU-9).
+- **Verification:** gateway `go test -race ./...` 22 packages pass ([HistoryTest/runs/2026-12-21_115120Z_gateway_7197867](../HistoryTest/runs/2026-12-21_115120Z_gateway_7197867/RUN.md)); node suite
+  ([HistoryTest/runs/2026-12-21_114758Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114758Z_node-go_7197867/RUN.md): one feature-list assertion updated, re-run [HistoryTest/runs/2026-12-21_114943Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114943Z_node-go_7197867/RUN.md) pass).
+
 ## 2026-12-21 — Exchange price feeds for paid quotes (NSR-37)
 - **Type:** hardening (new outbound reads, designed fail closed)
 - **CVE / CWE / advisory:** none; controls for CWE-918, CWE-601, CWE-345, CWE-400, CWE-20, CWE-681, CWE-190, CWE-117, CWE-636

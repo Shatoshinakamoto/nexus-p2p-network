@@ -179,7 +179,9 @@ agreement" and "human-set spending caps" of the PAY plan).
   payouts split to contributors (`distribute_payment`), credits unchanged (hybrid mode). Persist receipts.
   **Built 2026-12-20** (opt-in, `pay_settle.go`, [paid-jobs.md](paid-jobs.md)): `X-P2P-Pay: paid` on chat, 402 quote,
   x402 facilitator verify + settle (upfront), gateway-signed receipts in an fsync'd ledger, `refund_due` when the job
-  fails, own-key receipt list. Still open: node co-signed dual receipts, contributor payout split, session batch settlement.
+  fails, own-key receipt list. **2026-12-21 NSR-33b built**: node co-signed served records (`job_attest_v1`,
+  `pay_served.go`) and contributor payout split with `GET /v1/p2p/pay/payouts`. Still open: session batch settlement,
+  marking payouts as paid, co-signing across replicas/federation.
 - NSR-34 **Fair limits**: paid requests have their own rate/concurrency budget so paying never starves free use.
 - NSR-35 **Desktop core** (`crypto_ledger.rs`): verify the same canonical receipt signatures — **done 2026-12-19** (with `ring`; also fixed zkSync Era / KuCoin wire names that disagreed with the gateway).
 - NSR-36 **All 13 chains**, built as three chain families so every chain is real, not a name in a list:

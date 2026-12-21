@@ -185,6 +185,7 @@ func NewNode(cfg Config) (*Node, error) {
 	// One executor (and scheduler) for the main session and every extra upstream: max_concurrent_jobs is the cap for
 	// all of them together (ADR-039 M1, CWE-770).
 	n.Exec = NewExecutor(cfg, ol, n.postEvent)
+	n.Exec.Attest = n.Ident // NSR-33b: co-sign paid jobs with the identity key proven at hello (job_attest.go)
 	if cfg.AllowPull && QuotaBytes(cfg.MaxModelDiskGB) == 0 {
 		// NODE-SPEC section 4.1: without a quota every pull is refused; say so once instead of failing silently.
 		fmt.Fprintln(os.Stderr, "warning: allow_pull is on but max_model_disk_gb is 0: every model pull is refused until a quota is set")

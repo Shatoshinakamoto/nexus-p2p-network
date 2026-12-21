@@ -149,6 +149,9 @@ func (o *Ollama) addLicencePool(cmd, body map[string]any) error {
 // handshake change re-sends capabilities (nexusCapsFingerprint), so the list follows the proxy within one recheck.
 func (n *Node) featuresWire() []string {
 	f := []string{embedFeature, modelInfoFeature}
+	if n.Ident != nil {
+		f = append(f, jobAttestFeature) // NSR-33b: this node signs paid jobs on request (job_attest.go)
+	}
 	if n.servesModels() && n.Ol.LicencePoolReady() {
 		f = append(f, licencePoolFeature)
 	}

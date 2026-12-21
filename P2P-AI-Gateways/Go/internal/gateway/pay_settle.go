@@ -252,6 +252,8 @@ type payLedger struct {
 	path string
 	f    *os.File
 	ring []PayReceipt
+	// payouts is what is owed per payout key, summed over every served record in the file (pay_served.go).
+	payouts map[string]*payoutTotal
 }
 
 // openPayLedger opens (or creates, 0600) the ledger and loads it. Every existing line must parse and verify with
@@ -273,12 +275,33 @@ func openPayLedger(path string, pub ed25519.PublicKey) (*payLedger, error) {
 		if len(bytes.TrimSpace(sc.Bytes())) == 0 {
 			continue
 		}
-		var r PayReceipt
-		if err := json.Unmarshal(sc.Bytes(), &r); err != nil || !verifyPayReceipt(r, pub) {
-			f.Close()
-			return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d does not parse or verify with this gateway's pay key", line)
+		// NSR-33b: "served" records (pay_served.go) carry kind; settled/refund receipts have none.
+		var kind struct {
+			Kind string `json:"kind"`
 		}
-		l.keep(r)
+		if err := json.Unmarshal(sc.Bytes(), &kind); err != nil {
+			f.Close()
+			return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d does not parse", line)
+		}
+		switch kind.Kind {
+		case "":
+			var r PayReceipt
+			if err := json.Unmarshal(sc.Bytes(), &r); err != nil || !verifyPayReceipt(r, pub) {
+				f.Close()
+				return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d does not parse or verify with this gateway's pay key", line)
+			}
+			l.keep(r)
+		case payServedKind:
+			var s PayServed
+			if err := json.Unmarshal(sc.Bytes(), &s); err != nil || !verifyPayServed(s, pub) {
+				f.Close()
+				return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d (served) does not parse or verify", line)
+			}
+			l.addPayout(s)
+		default:
+			f.Close()
+			return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d: %w", line, errLedgerKind)
+		}
 	}
 	if err := sc.Err(); err != nil {
 		f.Close()
@@ -312,6 +335,24 @@ func (l *payLedger) append(r PayReceipt) error {
 	return nil
 }
 
+// appendServed writes one served record (pay_served.go), syncs it, and counts it into the payout totals.
+func (l *payLedger) appendServed(s PayServed) error {
+	line, err := json.Marshal(s)
+	if err != nil {
+		return err
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if _, err := l.f.Write(append(line, '\n')); err != nil {
+		return err
+	}
+	if err := l.f.Sync(); err != nil {
+		return err
+	}
+	l.addPayout(s)
+	return nil
+}
+
 // list returns up to limit newest receipts, only keyID's unless all is set.
 func (l *payLedger) list(keyID string, all bool, limit int) []PayReceipt {
 	l.mu.Lock()
@@ -329,6 +370,9 @@ func (l *payLedger) list(keyID string, all bool, limit int) []PayReceipt {
 type payment struct {
 	fac    *payFacilitator
 	ledger *payLedger
+	// pending maps a paid job's attestation nonce to its settled receipt until the job ends (pay_served.go).
+	mu      sync.Mutex
+	pending map[string]*payPending
 }
 
 // validPaySettleConfig checks the settlement settings (config.go chain).
@@ -528,7 +572,12 @@ func (g *Gateway) payGate(w http.ResponseWriter, r *http.Request, k *APIKey, c *
 		c.Options = Map{}
 	}
 	c.Options["num_predict"] = float64(job.MaxCompletionTokens)
+	// NSR-33b: a nonce for the serving node's co-signature; the served record is written when the answer arrives.
+	c.payAttest = g.pay.newPayNonce(rec)
 	after := func(jobErr *apiErr) {
+		if c.payAttest != "" {
+			defer g.pay.dropPayNonce(c.payAttest)
+		}
 		if jobErr == nil {
 			return
 		}
