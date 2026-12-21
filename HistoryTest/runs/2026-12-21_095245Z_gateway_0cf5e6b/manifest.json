@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1011d3cb55fc4ac465a5c76737effdb1c779644440a14e3b0abd3fef89fcb818",
+   "size": 1653
+  },
+  "command.txt": {
+   "sha256": "a83e998b048f1881fd87b868527ebe26b5aaa4f1986a5903c11ac00436786534",
+   "size": 202
+  },
+  "environment.md": {
+   "sha256": "fd15b2a58c815a0266f0304541d49c02c140944de497fd4dfa8cea85505f8fb2",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "2f61275609aaf3d89e128adb25dbca36d04464204a62660c4d7af0ea7a68e0b3",
+   "size": 71
+  },
+  "results/summary.txt": {
+   "sha256": "6f76a402d9cd1b5ad5c3eb7eaf5e06214e09e764259ce6bdb8b67f84f3cf8ae0",
+   "size": 219
+  }
+ },
+ "previous": {
+  "manifest_sha256": "eebdee6e88e74679df99259f2aa72b1e3c63b9b933c2cd858ad7f9c1b0c819ed",
+  "run_id": "2026-12-21_084608Z_gateway_f1ccb8e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-cached-tokens",
+  "collected_utc": "",
+  "commit": "0cf5e6be8",
+  "count_unit": "packages",
+  "date_utc": "2026-12-21T09:52:45Z",
+  "dirty": false,
+  "duration_s": 1.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_095245Z_gateway_0cf5e6b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NR-9 real cached_tokens on Responses dialect",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -2176,3 +2176,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-21_043509Z_docs_ffdadd6,2026-12-21T04:35:09Z,docs,ffdadd6,,cloud container,pass,47,0,1,A2A-4a directory: scripts/docs job replay + gateway conformance
 2026-12-21_073936Z_gateway_7989aff,2026-12-21T07:39:36Z,gateway,7989aff,,cloud container,pass,6,0,0,Measured diagnostics benchmark (P09 truth fix)
 2026-12-21_084608Z_gateway_f1ccb8e,2026-12-21T08:46:08Z,gateway,f1ccb8e,,cloud container,pass,14,0,0,Mainline DHT (BEP-5) codec + routing table
+2026-12-21_095245Z_gateway_0cf5e6b,2026-12-21T09:52:45Z,gateway,0cf5e6b,claude/net-cached-tokens,cloud container,pass,1,0,0,NR-9 real cached_tokens on Responses dialect
