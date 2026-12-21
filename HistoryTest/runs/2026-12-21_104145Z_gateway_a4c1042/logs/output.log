@@ -1,0 +1,60 @@
+=== RUN   TestBencodeRoundTrip
+--- PASS: TestBencodeRoundTrip (0.00s)
+=== RUN   TestBencodeCanonicalEncodingSortsKeys
+--- PASS: TestBencodeCanonicalEncodingSortsKeys (0.00s)
+=== RUN   TestBencodeRejectsHostileInput
+--- PASS: TestBencodeRejectsHostileInput (0.00s)
+=== RUN   TestBencodeDepthAndSizeBounds
+--- PASS: TestBencodeDepthAndSizeBounds (0.00s)
+=== RUN   TestNodeIDXorAndCloser
+--- PASS: TestNodeIDXorAndCloser (0.00s)
+=== RUN   TestCompactNodesRoundTripAndBounds
+--- PASS: TestCompactNodesRoundTripAndBounds (0.00s)
+=== RUN   TestParseCompactPeersValidatesLength
+--- PASS: TestParseCompactPeersValidatesLength (0.00s)
+=== RUN   TestRoutingTableAddClosestAndSelfExclusion
+--- PASS: TestRoutingTableAddClosestAndSelfExclusion (0.00s)
+=== RUN   TestRoutingTableBucketIsBounded
+--- PASS: TestRoutingTableBucketIsBounded (0.00s)
+=== RUN   TestRoutingTableRefreshKnownContact
+--- PASS: TestRoutingTableRefreshKnownContact (0.00s)
+=== RUN   TestKRPCPingRoundTrip
+--- PASS: TestKRPCPingRoundTrip (0.00s)
+=== RUN   TestKRPCFindNodeAndResponse
+--- PASS: TestKRPCFindNodeAndResponse (0.00s)
+=== RUN   TestKRPCRejectsMalformed
+--- PASS: TestKRPCRejectsMalformed (0.00s)
+=== RUN   TestKRPCAnnouncePeerValidation
+--- PASS: TestKRPCAnnouncePeerValidation (0.00s)
+=== RUN   TestNewServerRequiresBindAddr
+--- PASS: TestNewServerRequiresBindAddr (0.00s)
+=== RUN   TestPingRoundTrip
+--- PASS: TestPingRoundTrip (0.04s)
+=== RUN   TestFindNodeReturnsClosest
+--- PASS: TestFindNodeReturnsClosest (0.04s)
+=== RUN   TestResponseFromWrongSourceIsDropped
+--- PASS: TestResponseFromWrongSourceIsDropped (1.52s)
+=== RUN   TestGetPeersTokenAndAnnounce
+--- PASS: TestGetPeersTokenAndAnnounce (0.04s)
+=== RUN   TestAnnounceWithBadTokenRejected
+--- PASS: TestAnnounceWithBadTokenRejected (0.04s)
+=== RUN   TestBootstrapSeedsTable
+--- PASS: TestBootstrapSeedsTable (0.04s)
+=== RUN   TestBootstrapNoNodesErrors
+--- PASS: TestBootstrapNoNodesErrors (0.02s)
+=== RUN   TestIterativeFindNodeConverges
+--- PASS: TestIterativeFindNodeConverges (0.25s)
+=== RUN   TestClosedServerQueryFails
+--- PASS: TestClosedServerQueryFails (0.04s)
+=== RUN   TestTokenBindsToIP
+--- PASS: TestTokenBindsToIP (0.00s)
+=== RUN   TestTokenRejectsForgeryAndBadLength
+--- PASS: TestTokenRejectsForgeryAndBadLength (0.00s)
+=== RUN   TestTokenRotationKeepsPreviousValid
+--- PASS: TestTokenRotationKeepsPreviousValid (0.00s)
+=== RUN   TestPeerStoreBoundsAndExpiry
+--- PASS: TestPeerStoreBoundsAndExpiry (0.00s)
+=== RUN   TestPeerStoreRefusesNewHashWhenFull
+--- PASS: TestPeerStoreRefusesNewHashWhenFull (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	3.063s

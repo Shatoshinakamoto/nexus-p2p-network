@@ -12,6 +12,11 @@ layer. It deliberately stops short of opening a UDP socket — the socket/transp
 wiring is a follow-up pending the owner's decision on whether to reuse the
 existing `nexus-swarm` transport (STUN/QUIC/LAN) or add a P2P dependency.
 
+> **Follow-up done (2026-12-21):** that decision was to reuse the hardened layer
+> with no new dependency; the UDP transport, bootstrap and iterative lookup now
+> live alongside this foundation — see
+> [features/dht-transport.md](dht-transport.md).
+
 It introduces **no new third-party dependency** (standard library only), matching
 how `mdns`/`tofu` discovery primitives were built in `nexus-swarm`.
 
