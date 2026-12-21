@@ -11,6 +11,12 @@
 - Docs: [features/dht-bep5-codec.md](features/dht-bep5-codec.md). Evidence:
   `HistoryTest/runs/2026-12-21_084608Z_gateway_f1ccb8e/` (14 unit tests; `go build`/`go vet`/gofmt clean).
 
+## 2026-12-21 - Plan: network benchmark scoring (NBS)
+### Added
+- [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md): this repository's rows of the network
+  benchmark scoring plan (queue, scheduler, provider client, verification, federation; full plan: nexus-engine
+  `docs/roadmap/NETWORK-BENCHMARK-SCORING-PLAN.md`). Docs only.
+
 ## 2026-12-21 - Real measured diagnostics benchmark (P09 truth fix)
 ### Fixed
 - **The public diagnostics benchmark was fabricated.** `GET /v1/p2p/diagnostics/public` computed

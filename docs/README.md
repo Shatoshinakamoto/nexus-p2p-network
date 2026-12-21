@@ -190,6 +190,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/receipt-log-verifier.md](features/receipt-log-verifier.md) | Go library `receiptlog`: verifies the Private master's receipt transparency log (signed tree heads, RFC 9162 proofs; EMB-46) |
 | [roadmap/EMBODIED-NETWORK-PLAN.md](roadmap/EMBODIED-NETWORK-PLAN.md) | Plan: embodied-capable decentralised network (EMB-40..47, ENW-1..16), safety rules, PC checks |
 | [roadmap/COMMUNITY-SHARING-HUB.md](roadmap/COMMUNITY-SHARING-HUB.md) | Plan (2026-12-21, CSH ids): this repo's rows for the decentralized community sharing hub; full plan in nexus-engine |
+| [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md) | Plan (2026-12-21, NBS ids): this repo's rows for network benchmark scoring (durable FIFO queue, opt-in providers with ephemeral workspaces, verification); full plan in nexus-engine |
 | [features/upload-sessions.md](features/upload-sessions.md) | Go gateway: resumable uploads, quotas, file-type allow-list, clamd quarantine, Range downloads; every setting |
 | [build-matrix.md](build-matrix.md) | Build/run/test per language, env vars, scans |
 | [tutorials-quickstart.md](tutorials-quickstart.md) | Moved into [../tutorial.md](../tutorial.md) on 2026-11-12; a table maps each old section to its new place |
