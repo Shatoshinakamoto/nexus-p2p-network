@@ -2194,3 +2194,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-21_122543Z_gateway_f5eba60,2026-12-21T12:25:43Z,gateway,f5eba60,,cloud container,pass,22,0,6,"NSR-33c/d/e: payouts paid, prepaid sessions, co-signing across replicas"
 2026-12-21_123211Z_gateway_6a5d4e0,2026-12-21T12:32:11Z,gateway,6a5d4e0,,cloud container,pass,22,0,6,NSR-33c/d/e on merged main (with NBS-16)
 2026-12-21_125032Z_gateway_d2f63db,2026-12-21T12:50:32Z,gateway,d2f63db,,cloud container,pass,22,0,6,Gateway race suite with X-P2P-Budget session cap (NSR-30)
+2026-12-21_130828Z_gateway_62a1258,2026-12-21T13:08:28Z,gateway,62a1258,,cloud container,pass,22,0,6,Gateway race suite with federation co-signed paid jobs (NSR-33f)
+2026-12-21_131347Z_node-python_62a1258,2026-12-21T13:13:47Z,node-python,62a1258,,cloud container,pass,,,,Python node suite with job attestation (NSR-33b port)

@@ -12,8 +12,9 @@
   share, claim another member's job or replay a signature (one nonce per paid job, CWE-294). The default keeps the
   old behaviour, so no hub owes other operators until its admin turns it on.
 - **Verification:** `go test -race ./internal/gateway/` (pay_federation_test.go: signature round trip and 9 refusal
-  cases, config switch, raw member co-signed and 5 not-co-signed cases, real member gateway end to end); HistoryTest
-  run listed in `docs/features/paid-jobs.md`.
+  cases, config switch, raw member co-signed and 5 not-co-signed cases, real member gateway end to end), 22 packages
+  pass: `HistoryTest/runs/2026-12-21_130828Z_gateway_62a1258`. Python node signing (same change): 1085 pass, 8 skipped:
+  `HistoryTest/runs/2026-12-21_131347Z_node-python_62a1258`.
 
 ## 2026-12-21 — Client budget cap on session draws (NSR-30)
 - **Type:** hardening

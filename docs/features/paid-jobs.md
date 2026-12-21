@@ -181,6 +181,7 @@ Go standard library only. No new modules.
   is not checked on chain by the gateway.
 - **Co-signing reaches attached nodes** on any replica of the deployment, and federation members when the hub runs
   `GATEWAY_PAY_FEDERATION_PAYOUT=member` (below). HTTP nodes are recorded as not co-signed (operator payout).
+  Go and Python nodes sign (`job_attest_v1`); the other deprecated node languages do not.
 - **Federation payouts are owed to the member operator, not its nodes**: the member gateway's own ledger does not
   record the job; the member operator pays its contributors from what the hub pays it. Payout key `fed-<member id>`
   is readable by hub admins only.
@@ -222,3 +223,5 @@ NSR-33b (`pay_served_test.go`, node `job_attest_test.go`): shared attestation ve
 NSR-33c/d/e (`pay_paid_test.go`: payout rules, reload and tamper refusal, end to end admin-only recording with own-key listing; `pay_session_test.go`: deposit quote binding both ways, one settle for three jobs, balance header, pinned completion limit, other key's session unknown, draw returned on a failed job, exhaustion, close and scaled refund receipt, reload, expiry sweep, per-key limit, ledger tamper refusal; `pay_replica_test.go`: co-signed served record on the paying replica through the relay and through failover node sessions, a wrong signer not credited, advert key binding). Run: [HistoryTest/runs/2026-12-21_122543Z_gateway_f5eba60](../../HistoryTest/runs/2026-12-21_122543Z_gateway_f5eba60/RUN.md) (full gateway module with `-race`, pass).
 
 NSR-30 (`pay_session_test.go` TestPaySessionFlow): `X-P2P-Budget` cap below the job price and `free` answer 402 `budget_exceeded` with nothing drawn, malformed headers (negative, repeated key, unknown key or chain, zero, `free` mixed with keys, over 256 bytes) answer 400, a header within the cap runs. Run: [HistoryTest/runs/2026-12-21_125032Z_gateway_d2f63db](../../HistoryTest/runs/2026-12-21_125032Z_gateway_d2f63db/RUN.md) (full gateway module with `-race`, 22 packages pass).
+
+NSR-33f + Python node signing (`pay_federation_test.go`: member signature round trip and 9 refusal cases, the payout switch, a raw member co-signed and five not-co-signed cases, a real member gateway end to end; `P2P-AI-Nodes/Python/tests/test_job_attest.py`: the Go vector byte for byte, paid-only signing, malformed values refused). Runs: gateway [HistoryTest/runs/2026-12-21_130828Z_gateway_62a1258](../../HistoryTest/runs/2026-12-21_130828Z_gateway_62a1258/RUN.md) (full module with `-race`, 22 packages pass); Python node [HistoryTest/runs/2026-12-21_131347Z_node-python_62a1258](../../HistoryTest/runs/2026-12-21_131347Z_node-python_62a1258/RUN.md) (1085 pass, 8 skipped).

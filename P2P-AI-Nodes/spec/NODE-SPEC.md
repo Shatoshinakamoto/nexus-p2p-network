@@ -500,7 +500,7 @@ day) and `images_deduped` (`x-nexus-vision-images-deduped`, whole number up to 1
 no valid field means no receipt. Like `nexus_tokens`, the node removes the field from every backend chunk first, and
 the gateway checks it again. It never holds node identity.
 
-**Job attestation** (optional, `completed` only; Go node, added 2026-12-21, NSR-33b). A node that can sign lists
+**Job attestation** (optional, `completed` only; Go node, added 2026-12-21, NSR-33b; Python node the same day, `p2pnode/job_attest.py`). A node that can sign lists
 `job_attest_v1` in capabilities `features`. For a paid job the gateway puts `attest_nonce` (32 lower-case hex, random
 per job) in the signed `run_inference` command, and only for nodes that list the feature. The node then adds
 `node_attest` to its `completed` event: the lower-case hex Ed25519 signature, made with its identity key (the key of

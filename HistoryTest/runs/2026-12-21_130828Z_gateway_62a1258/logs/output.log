@@ -1,0 +1,28 @@
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	1.247s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	1.117s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	1.041s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	3.519s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	1.017s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	1.017s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	1.311s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	2.164s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	1.012s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	1.016s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	1.109s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	247.498s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	1.029s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	1.038s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	1.036s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	1.074s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	1.029s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	1.037s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	1.039s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	14.542s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	11.453s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	1.906s
