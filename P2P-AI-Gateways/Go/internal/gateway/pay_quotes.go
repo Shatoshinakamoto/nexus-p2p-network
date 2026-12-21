@@ -130,6 +130,17 @@ type PayAccept struct {
 	// chains: x402 "exact" EVM payments are EIP-3009 authorizations signed over that domain (extra.name/version).
 	EIP712Name    string `json:"eip712_name,omitempty"`
 	EIP712Version string `json:"eip712_version,omitempty"`
+	// FeePayer and TokenProgram are required for Solana (NSR-36): x402 "exact" SVM payments are transactions the
+	// payer signs and the facilitator's sponsor key (extra.feePayer) co-signs as fee payer; TransferChecked must
+	// name the mint's token program (spl-token or token-2022). Must be empty on other chains.
+	FeePayer     string `json:"fee_payer,omitempty"`
+	TokenProgram string `json:"token_program,omitempty"`
+}
+
+// paySolanaTokenPrograms maps the allowed token_program words to their program ids (CWE-20: fixed list).
+var paySolanaTokenPrograms = map[string]string{
+	"spl-token":  "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+	"token-2022": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
 }
 
 // payEIP712Re allow-lists EIP-712 domain strings (printable ASCII, no "|" or quotes; CWE-20).
@@ -194,6 +205,13 @@ func (pf *payQuotesFile) validate() error {
 		}
 		if fam == "evm" && (!payEIP712Re.MatchString(a.EIP712Name) || !payEIP712Re.MatchString(a.EIP712Version) || len(a.EIP712Version) > 16) {
 			return fmt.Errorf("accepts[%d]: EVM chains need eip712_name and eip712_version of the token (e.g. \"USD Coin\" and \"2\")", i)
+		}
+		if fam == "solana" {
+			if !paySolanaAddrRe.MatchString(a.FeePayer) || paySolanaTokenPrograms[a.TokenProgram] == "" {
+				return fmt.Errorf("accepts[%d]: Solana needs fee_payer (the facilitator's sponsor key) and token_program (spl-token or token-2022)", i)
+			}
+		} else if a.FeePayer != "" || a.TokenProgram != "" {
+			return fmt.Errorf("accepts[%d]: fee_payer and token_program are for Solana only", i)
 		}
 		var assetOK, payOK bool
 		switch fam {
@@ -415,6 +433,13 @@ func (pq *payQuoter) quote(keyID string, req payQuoteRequest) (*PayQuote, error)
 		if a.EIP712Name != "" {
 			extra["name"], extra["version"] = a.EIP712Name, a.EIP712Version
 		}
+		// x402 "exact" SVM: the sponsor that pays the network fee, plus what the payer needs to build
+		// TransferChecked without an extra lookup (token program id and mint decimals). The memo is set below.
+		if a.FeePayer != "" {
+			extra["feePayer"] = a.FeePayer
+			extra["tokenProgram"] = paySolanaTokenPrograms[a.TokenProgram]
+			extra["decimals"] = strconv.Itoa(a.Decimals)
+		}
 		q.Accepts = append(q.Accepts, PayQuoteAccept{
 			Scheme: "exact", Network: payChainNetworks[a.Chain], Amount: amt, Asset: a.Asset, PayTo: a.PayTo,
 			MaxTimeoutSeconds: int(pq.ttl / time.Second),
@@ -427,6 +452,13 @@ func (pq *payQuoter) quote(keyID string, req payQuoteRequest) (*PayQuote, error)
 		return nil, errors.New("random source failed")
 	}
 	q.QuoteID = "q_" + hex.EncodeToString(idb[:])
+	// NSR-36: Solana payments carry the quote id as their memo (x402 SVM extra.memo), so the transfer on chain names
+	// the quote it pays, and two payments for one quote cannot look alike.
+	for i := range q.Accepts {
+		if q.Accepts[i].Extra["feePayer"] != "" {
+			q.Accepts[i].Extra["memo"] = q.QuoteID
+		}
+	}
 	q.Signature = hex.EncodeToString(ed25519.Sign(pq.priv, payQuoteCanonical(q)))
 	// SECURITY: self-check before answering (fail closed, CWE-347).
 	if msg := verifyPayQuote(q, pq.pub, now); msg != "" {

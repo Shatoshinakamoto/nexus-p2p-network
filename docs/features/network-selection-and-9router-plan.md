@@ -173,7 +173,7 @@ agreement" and "human-set spending caps" of the PAY plan).
   **Built 2026-12-20** in 9router-nexus PR #2: Network Wallet page + `open-sse/services/nexusPay.js` +
   `src/lib/networkWallet.js` (EVM chains, EIP-3009; key sealed AES-256-GCM in its own 0600 files; quote and
   receipt must be signed by the pinned gateway key). Gateway side: EVM price-list entries carry the token's
-  EIP-712 domain; shared receipt vector `testdata/pay-receipt-vector.json`. Solana/Sui wait for NSR-36.
+  EIP-712 domain; shared receipt vector `testdata/pay-receipt-vector.json`. Solana added 2026-12-21 (NSR-36); Sui waits for an x402 scheme.
 - NSR-33 **Gateway settlement**: wire `dual_ledger.go` into chat answers: one co-signed receipt per paid job
   (both parties keep a copy, as the PAY plan says), session-end batch settlement when the passport allows it,
   payouts split to contributors (`distribute_payment`), credits unchanged (hybrid mode). Persist receipts.
@@ -191,6 +191,12 @@ agreement" and "human-set spending caps" of the PAY plan).
   - **Sui**: Coin transfer.
   - Each adapter: RPC URL per chain from config (no hard-coded third-party RPC keys), receipt-index cache so
     payment checks stay off the inference path, testnet mode for CI.
+  **Status 2026-12-21:** EVM family built with NSR-32 (EIP-3009 only). **Solana built**: gateway quotes carry
+  `feePayer`, `tokenProgram`, `decimals` and the quote id as `memo` (this repo, `pay_quotes.go`); the 9Router
+  wallet signs the x402 exact SVM transaction with an HKDF-derived Ed25519 key (9router-nexus PR #4, aa4302f;
+  byte-identical to `@solana/web3.js`). **Sui not buildable yet**: x402 has no Sui exact scheme, so Sui stays
+  quoted but unpaid until one is published. Plain ERC-20 `transfer` fallback and per-chain confirmations are
+  facilitator work (the x402 facilitator settles), not 9Router work.
 - NSR-37 **Exchanges** (12 in the PAY registry): price quoting only at first (public ticker APIs); no custody,
   no trading from 9Router.
 - **Prices and fees (recorded defaults, owner can change)**: each provider node sets its own rate card (the PAY

@@ -10,6 +10,11 @@
   `GATEWAY_BENCH_LEASE_SEC`.
 - Docs: [features/benchmark-queue.md](features/benchmark-queue.md), configuration rows in
   [configuration/nexus-fabric.md](configuration/nexus-fabric.md); tests `bench_queue_test.go`.
+## 2026-12-21 — Solana pay quotes carry what an x402 SVM payment needs (NSR-36)
+### Added
+- Price list Solana entries need `fee_payer` (facilitator sponsor) and `token_program` (`spl-token` | `token-2022`);
+  the quote's Solana option carries `extra.feePayer`, `extra.tokenProgram`, `extra.decimals` and `extra.memo`
+  (= quote id). Both keys are refused on non-Solana entries. Docs: [pay-quotes.md](features/pay-quotes.md).
 
 ## 2026-12-21 - A2A push notifications behind an SSRF guard (A2A-4b)
 ### Added

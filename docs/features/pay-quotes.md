@@ -86,6 +86,16 @@ Writing code this way does not by itself make the gateway compliant with any sta
    `version()` on the token if unsure). Payers sign EIP-3009 transfers over that domain; quotes carry it in
    `extra.name` / `extra.version`. It is not part of the signed quote string, but a changed value only makes the
    payer's signature invalid for the token named in the signed `asset`, it can not redirect money.
+   Solana entries (NSR-36, 2026-12-21) also need `fee_payer`, the facilitator's sponsor public key that pays the
+   network fee, and `token_program` (`spl-token` or `token-2022`, the mint's owner program), e.g.
+   `{"chain": "solana", "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "asset_symbol": "USDC",
+   "decimals": 6, "pay_to": "<your-solana-address>", "usd_pegged": true, "fee_payer": "<facilitator-sponsor>",
+   "token_program": "spl-token"}`. The quote's Solana option then carries `extra.feePayer`, `extra.tokenProgram`
+   (program id), `extra.decimals` and `extra.memo` = the quote id, which the payer puts in the transaction's Memo
+   instruction (x402 `exact` SVM). These two keys are refused on other chains. Like the EIP-712 domain, they are not
+   in the signed quote string: a changed fee payer or program only makes the transaction fail; the signed `pay_to`,
+   `asset` and amount decide where money goes. Sui has no x402 `exact` scheme yet, so Sui options are quoted but
+   payers cannot settle them until one is published.
 2. Set `GATEWAY_PAY_QUOTES=on`, `GATEWAY_PAY_QUOTE_KEY_FILE=/var/lib/gateway/quote.key` (created 0600) and
    `GATEWAY_PAY_QUOTES_FILE=/etc/gateway/prices.json`; optionally `GATEWAY_PAY_QUOTE_TTL` (30-600, default 120).
    See [gateway-compose.md](../configuration/gateway-compose.md).

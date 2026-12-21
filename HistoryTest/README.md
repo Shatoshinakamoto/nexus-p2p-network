@@ -153,6 +153,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-21 11:20:27 | gateway | `a3b52ec` | pass | [NBS-15 benchmark queue tests (race) + Go job replay](runs/2026-12-21_112027Z_gateway_a3b52ec/RUN.md) |
+| 2026-12-21 11:05:08 | gateway | `549c9bd` | pass | [NSR-36 Solana quote extras (feePayer, tokenProgram, decimals, memo)](runs/2026-12-21_110508Z_gateway_549c9bd/RUN.md) |
 | 2026-12-21 10:13:51 | docs | `4486acd` | pass | [Docs job replay for A2A-4b](runs/2026-12-21_101351Z_docs_4486acd/RUN.md) |
 | 2026-12-21 10:09:05 | gateway | `af028fa` | pass | [Gateway Go job replay for A2A-4b push notifications](runs/2026-12-21_100905Z_gateway_af028fa/RUN.md) |
 | 2026-12-21 08:46:08 | gateway | `f1ccb8e` | pass | [Mainline DHT (BEP-5) codec + routing table](runs/2026-12-21_084608Z_gateway_f1ccb8e/RUN.md) |
