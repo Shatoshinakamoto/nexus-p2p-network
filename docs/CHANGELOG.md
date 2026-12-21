@@ -1,3 +1,16 @@
+## 2026-12-21 - Mainline DHT (BEP-5) UDP transport, bootstrap and iterative lookup (P01/P06 follow-up)
+### Added
+- New files in `P2P-AI-Gateways/Go/internal/dht` that turn the #754 foundation into a working node — the socket
+  transport the codec change left as a follow-up, built by **reusing the existing hardened layer with no new P2P
+  dependency** (coordinator decision 2026-12-21; libp2p/iroh rejected). `server.go` — a UDP socket with a
+  transaction-matched request/response layer (`Ping`/`FindNode`/`GetPeers`), `Bootstrap` (seed the routing table
+  from configured bootstrap nodes), and a bounded responder that answers `ping`/`find_node`/`get_peers`/
+  `announce_peer`. `lookup.go` — α-parallel iterative Kademlia `FindNodeIterative`/`GetPeersIterative`, bounded in
+  rounds, total queries and candidate-set size. `token.go` — the `announce_peer` token as a rotating
+  HMAC-SHA256 bound to the requester IP (constant-time verify). `peerstore.go` — a bounded, TTL-expiring
+  info-hash → announced-peer store. Standard library only; no new dependency.
+- Docs: [features/dht-transport.md](features/dht-transport.md). Evidence:
+  `HistoryTest/runs/2026-12-21_104145Z_gateway_a4c1042/` (29 unit + loopback end-to-end tests; `go test -race`/`go vet`/gofmt(go1.27.5) clean).
 ## 2026-12-21 - Real cached_tokens on the OpenAI Responses dialect (NR-9)
 ### Changed
 - The OpenAI Responses non-stream body and streamed final event now report the serving node's real prefix-cache

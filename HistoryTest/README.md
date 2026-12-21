@@ -170,6 +170,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-21 11:26:56 | gateway | `14c1e23` | pass | [NSR-37 exchange price feeds: gateway go test -race (all packages)](runs/2026-12-21_112656Z_gateway_14c1e23/RUN.md) |
 | 2026-12-21 11:20:27 | gateway | `a3b52ec` | pass | [NBS-15 benchmark queue tests (race) + Go job replay](runs/2026-12-21_112027Z_gateway_a3b52ec/RUN.md) |
 | 2026-12-21 11:05:08 | gateway | `549c9bd` | pass | [NSR-36 Solana quote extras (feePayer, tokenProgram, decimals, memo)](runs/2026-12-21_110508Z_gateway_549c9bd/RUN.md) |
+| 2026-12-21 10:41:45 | gateway | `a4c1042` | pass | [DHT (BEP-5) UDP transport, bootstrap, iterative lookup + token/peerstore](runs/2026-12-21_104145Z_gateway_a4c1042/RUN.md) |
 | 2026-12-21 10:13:51 | docs | `4486acd` | pass | [Docs job replay for A2A-4b](runs/2026-12-21_101351Z_docs_4486acd/RUN.md) |
 | 2026-12-21 10:09:05 | gateway | `af028fa` | pass | [Gateway Go job replay for A2A-4b push notifications](runs/2026-12-21_100905Z_gateway_af028fa/RUN.md) |
 | 2026-12-21 09:52:45 | gateway | `0cf5e6b` | pass | [NR-9 real cached_tokens on Responses dialect](runs/2026-12-21_095245Z_gateway_0cf5e6b/RUN.md) |

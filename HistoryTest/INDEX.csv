@@ -2179,6 +2179,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-21_095245Z_gateway_0cf5e6b,2026-12-21T09:52:45Z,gateway,0cf5e6b,claude/net-cached-tokens,cloud container,pass,1,0,0,NR-9 real cached_tokens on Responses dialect
 2026-12-21_100905Z_gateway_af028fa,2026-12-21T10:09:05Z,gateway,af028fa,,cloud container,pass,22,0,6,Gateway Go job replay for A2A-4b push notifications
 2026-12-21_101351Z_docs_4486acd,2026-12-21T10:13:51Z,docs,4486acd,,cloud container,pass,47,0,1,Docs job replay for A2A-4b
+2026-12-21_104145Z_gateway_a4c1042,2026-12-21T10:41:45Z,gateway,a4c1042,claude/net-dht-transport (DHT transport follow-up),cloud container,pass,29,0,0,"DHT (BEP-5) UDP transport, bootstrap, iterative lookup + token/peerstore"
 2026-12-21_110508Z_gateway_549c9bd,2026-12-21T11:05:08Z,gateway,549c9bd,,cloud container,pass,22,0,6,"NSR-36 Solana quote extras (feePayer, tokenProgram, decimals, memo)"
 2026-12-21_112027Z_gateway_a3b52ec,2026-12-21T11:20:27Z,gateway,a3b52ec,,cloud container,pass,7,0,0,NBS-15 benchmark queue tests (race) + Go job replay
 2026-12-21_112656Z_gateway_14c1e23,2026-12-21T11:26:56Z,gateway,14c1e23,,cloud container,pass,22,0,6,NSR-37 exchange price feeds: gateway go test -race (all packages)

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2ae90bedfb1f6b9ec07ea6e5a3662d2b1a33cbf66bf24a162fa04f1a40d69c8b",
+   "size": 1664
+  },
+  "command.txt": {
+   "sha256": "c89154911a6b36a5669b207dd181fa769636804b30ddee90107454baba2a6bb7",
+   "size": 134
+  },
+  "environment.md": {
+   "sha256": "717231973275dfd9564bd05423a4eb97ac69c11c10f013b3cb2ec4262b9ed2db",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "9265c931b89ea062c3555112c6765c6d197dae8ce65746f8dd24ca49ccf4a4e0",
+   "size": 2626
+  },
+  "results/summary.txt": {
+   "sha256": "dbbdea7ee4963d1fe4c5655014d9dbbe1efb963ddb4d65e0fc15522b408c1e9f",
+   "size": 217
+  }
+ },
+ "previous": {
+  "manifest_sha256": "eebdee6e88e74679df99259f2aa72b1e3c63b9b933c2cd858ad7f9c1b0c819ed",
+  "run_id": "2026-12-21_084608Z_gateway_f1ccb8e"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "claude/net-dht-transport (DHT transport follow-up)",
+  "collected_utc": "",
+  "commit": "a4c1042ff",
+  "count_unit": "tests",
+  "date_utc": "2026-12-21T10:41:45Z",
+  "dirty": false,
+  "duration_s": 4.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_104145Z_gateway_a4c1042",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 29,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "DHT (BEP-5) UDP transport, bootstrap, iterative lookup + token/peerstore",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
