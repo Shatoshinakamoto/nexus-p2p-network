@@ -91,6 +91,13 @@ from the answer (NSR-6). Hidden details (node names) are never shown.
 - NSR-18: the Mode/Tier bars either drive routing (runtime `quality_tier` read in the proxy) or are
   relabelled as preferences; no control that does nothing.
 
+Built 2026-12-21 (nexus-engine main bd8d5bc9): NSR-15 banner + one-click switch, new chats start on the Settings
+default when served; NSR-16 Loaded / Loading / Not loaded chip from the proxy's `/api/ps` (focus, after each answer,
+30 s); NSR-17 proxy headers `x-nexus-upstream` (ollama | runtime | mock) and `x-nexus-served-model`, stored per turn
+and shown in the turn header and inspector; NSR-18 relabelled as "Mode preference" / "Tier preference" (the proxy
+stores them, routing does not read them yet). `remote:<connection>` upstream labels wait for remote connections in
+the proxy.
+
 ## 3. 9Router support
 
 ### 3.1 The fork (9router-nexus) — separate product
@@ -98,10 +105,10 @@ from the answer (NSR-6). Hidden details (node names) are never shown.
 | Id | Item | Status |
 |---|---|---|
 | NSR-1 | `nexus-p2p` provider: gateway URL + key per connection, `#selector` → X-P2P-* headers, allow-listed client X-P2P-* passthrough, live catalogue with tiers in names, add-connection fields, local 400 on bad selector, https unless loopback | **done 2026-12-19** (9router-nexus `open-sse/services/nexusP2p.js`, `executors/nexus-p2p.js`) |
-| NSR-2 | Edit routing defaults on an existing connection (today only on add) | open |
-| NSR-3 | "Served by" for network answers: keep `served_model_engine`, `X-P2P-Job-Id`, `X-P2P-Combo-Model` through translation; show in 9Router's request log | open |
+| NSR-2 | Edit routing defaults on an existing connection (today only on add) | built 2026-12-21 (9router-nexus PR #3, d93103d: Edit connection modal) |
+| NSR-3 | "Served by" for network answers: keep `served_model_engine`, `X-P2P-Job-Id`, `X-P2P-Combo-Model` through translation; show in 9Router's request log | built 2026-12-21 (PR #3: "NEXUS network" box in request details: job, served model, engine, combo, cost, chain, receipt) |
 | NSR-4 | Combos from the gateway listed as models (needs NSR-10 gateway route) | open |
-| NSR-5 | Network tiers as 9Router "virtual models" (e.g. `nexus-p2p/auto#route=climb-up`) offered in the model picker so clients that only pick from a list can still choose a tier | open |
+| NSR-5 | Network tiers as 9Router "virtual models" (e.g. `nexus-p2p/auto#route=climb-up`) offered in the model picker so clients that only pick from a list can still choose a tier | built 2026-12-21 (PR #3: `combo:auto#route=climb-up/climb-down`, `#distributed`, `<model>#tier=<T>`, capped at 300 rows) |
 | NSR-6 | 9Router combos can mix network + other providers (fallback to network when a paid cloud key is out of quota) — works today with NSR-1 model ids; add a doc example + test | open |
 | NSR-7 | Dev orchestration through 9Router: an "Agent run" mode that forwards to `/v1/agents/runs` with the same selector; streamed run events into the 9Router log | open |
 | NSR-8 | Gateway sign-in with the universal identity (OAuth AS already in the gateway: `/authorize`, `/token`) instead of pasting a key | open |
