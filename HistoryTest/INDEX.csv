@@ -2176,4 +2176,25 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-21_043509Z_docs_ffdadd6,2026-12-21T04:35:09Z,docs,ffdadd6,,cloud container,pass,47,0,1,A2A-4a directory: scripts/docs job replay + gateway conformance
 2026-12-21_073936Z_gateway_7989aff,2026-12-21T07:39:36Z,gateway,7989aff,,cloud container,pass,6,0,0,Measured diagnostics benchmark (P09 truth fix)
 2026-12-21_084608Z_gateway_f1ccb8e,2026-12-21T08:46:08Z,gateway,f1ccb8e,,cloud container,pass,14,0,0,Mainline DHT (BEP-5) codec + routing table
+2026-12-21_095245Z_gateway_0cf5e6b,2026-12-21T09:52:45Z,gateway,0cf5e6b,claude/net-cached-tokens,cloud container,pass,1,0,0,NR-9 real cached_tokens on Responses dialect
+2026-12-21_100905Z_gateway_af028fa,2026-12-21T10:09:05Z,gateway,af028fa,,cloud container,pass,22,0,6,Gateway Go job replay for A2A-4b push notifications
+2026-12-21_101351Z_docs_4486acd,2026-12-21T10:13:51Z,docs,4486acd,,cloud container,pass,47,0,1,Docs job replay for A2A-4b
 2026-12-21_104145Z_gateway_a4c1042,2026-12-21T10:41:45Z,gateway,a4c1042,claude/net-dht-transport (DHT transport follow-up),cloud container,pass,29,0,0,"DHT (BEP-5) UDP transport, bootstrap, iterative lookup + token/peerstore"
+2026-12-21_110508Z_gateway_549c9bd,2026-12-21T11:05:08Z,gateway,549c9bd,,cloud container,pass,22,0,6,"NSR-36 Solana quote extras (feePayer, tokenProgram, decimals, memo)"
+2026-12-21_112027Z_gateway_a3b52ec,2026-12-21T11:20:27Z,gateway,a3b52ec,,cloud container,pass,7,0,0,NBS-15 benchmark queue tests (race) + Go job replay
+2026-12-21_112656Z_gateway_14c1e23,2026-12-21T11:26:56Z,gateway,14c1e23,,cloud container,pass,22,0,6,NSR-37 exchange price feeds: gateway go test -race (all packages)
+2026-12-21_113202Z_gateway_14c1e23,2026-12-21T11:32:02Z,gateway,14c1e23,,cloud container,pass,1,0,0,NSR-37 live read of the 12 exchange tickers (ETH)
+2026-12-21_113338Z_gateway_eb64f03,2026-12-21T11:33:38Z,gateway,eb64f03,,cloud container,pass,22,0,6,NSR-37 after merging main: gateway go test -race (all packages)
+2026-12-21_113729Z_bench_e074ef1,2026-12-21T11:37:29Z,bench,e074ef1,,cloud container,pass,,,,NBS-15/17 provider end to end: real gateway queue + p2pbench + NEXUS adapters
+2026-12-21_114758Z_node-go_7197867,2026-12-21T11:47:58Z,node-go,7197867,,cloud container,fail,0,1,0,NSR-33b node job attestation: P2P-AI-Nodes Go go test -race (all packages)
+2026-12-21_114943Z_node-go_7197867,2026-12-21T11:49:43Z,node-go,7197867,,cloud container,pass,1,0,0,NSR-33b node package re-run after updating the features assertion
+2026-12-21_115120Z_gateway_7197867,2026-12-21T11:51:20Z,gateway,7197867,,cloud container,pass,22,0,6,NSR-33b node co-signed served records + payout split: gateway go test -race (all packages)
+2026-12-21_115607Z_gateway_6abb33e,2026-12-21T11:56:07Z,gateway,6abb33e,,cloud container,fail,0,1,0,NBS-16 scheduler: gateway + provider Go tests with -race
+2026-12-21_115829Z_gateway_370e09e,2026-12-21T11:58:29Z,gateway,370e09e,,cloud container,pass,22,0,6,NSR-33b after merging main: gateway go test -race
+2026-12-21_120243Z_bench_6abb33e,2026-12-21T12:02:43Z,bench,6abb33e,,cloud container,pass,,,,"NBS-16 end to end: signed adverts required, random assignment, automatic Quick jobs, real model"
+2026-12-21_120345Z_node-go_370e09e,2026-12-21T12:03:45Z,node-go,370e09e,,cloud container,pass,31,0,10,NSR-33b after merging main: node go test -race
+2026-12-21_122543Z_gateway_f5eba60,2026-12-21T12:25:43Z,gateway,f5eba60,,cloud container,pass,22,0,6,"NSR-33c/d/e: payouts paid, prepaid sessions, co-signing across replicas"
+2026-12-21_123211Z_gateway_6a5d4e0,2026-12-21T12:32:11Z,gateway,6a5d4e0,,cloud container,pass,22,0,6,NSR-33c/d/e on merged main (with NBS-16)
+2026-12-21_125032Z_gateway_d2f63db,2026-12-21T12:50:32Z,gateway,d2f63db,,cloud container,pass,22,0,6,Gateway race suite with X-P2P-Budget session cap (NSR-30)
+2026-12-21_130828Z_gateway_62a1258,2026-12-21T13:08:28Z,gateway,62a1258,,cloud container,pass,22,0,6,Gateway race suite with federation co-signed paid jobs (NSR-33f)
+2026-12-21_131347Z_node-python_62a1258,2026-12-21T13:13:47Z,node-python,62a1258,,cloud container,pass,,,,Python node suite with job attestation (NSR-33b port)

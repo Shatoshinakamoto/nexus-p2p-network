@@ -1,0 +1,204 @@
+== bash -n scripts/build-all.sh scripts/check_embed_wiring.sh scripts/ci-install-scanners.sh scripts/container-engine.sh scripts/dev-stack.sh scripts/directory-image-smoke.sh scripts/e2e-matrix.sh scripts/embodied_hands_smoke.sh scripts/lint-all.sh scripts/load-soak.sh scripts/p2p.sh scripts/peer-node-tls-test.sh scripts/redis_modes_e2e.sh scripts/sandbox-session-e2e.sh scripts/setup-ps1-pc-check.sh scripts/setup-toolchains.sh scripts/site-image-smoke.sh scripts/test-all.sh scripts/volunteer_compare.sh scripts/volunteer_stack_e2e.sh
+== python3 -I scripts/test_check_api_docs.py
+test_missing_pages_exit_2 (__main__.CliTest.test_missing_pages_exit_2) ... ok
+test_real_repository_is_fully_documented (__main__.CliTest.test_real_repository_is_fully_documented) ... ok
+test_unknown_service_exits_2 (__main__.CliTest.test_unknown_service_exits_2) ... ok
+test_coverage_pass_and_fail (__main__.FakeRepoTest.test_coverage_pass_and_fail) ... ok
+test_missing_doc_page_is_an_error (__main__.FakeRepoTest.test_missing_doc_page_is_an_error) ... ok
+test_nextjs_routes_need_each_method (__main__.FakeRepoTest.test_nextjs_routes_need_each_method) ... ok
+test_not_served_forms_are_dropped (__main__.FakeRepoTest.test_not_served_forms_are_dropped) ... ok
+test_oversized_file_is_refused (__main__.FakeRepoTest.test_oversized_file_is_refused) ... ok
+test_scan_finds_literals_regexes_and_sub_routes (__main__.FakeRepoTest.test_scan_finds_literals_regexes_and_sub_routes) ... ok
+test_symlink_outside_root_is_refused (__main__.FakeRepoTest.test_symlink_outside_root_is_refused) ... ok
+test_expand_regex_alternation_and_optional (__main__.PureFunctionsTest.test_expand_regex_alternation_and_optional) ... ok
+test_expand_regex_is_capped (__main__.PureFunctionsTest.test_expand_regex_is_capped) ... ok
+test_normalise (__main__.PureFunctionsTest.test_normalise) ... ok
+test_strip_rust_tests (__main__.PureFunctionsTest.test_strip_rust_tests) ... ok
+test_template_matches (__main__.PureFunctionsTest.test_template_matches) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.424s
+
+OK
+== python3 -I scripts/check_api_docs.py
+gateway-go: 265 routes, 0 missing  (docs/api/gateway.md, docs/api/node-port.md)
+web: 64 routes, 0 missing  (docs/api/web.md)
+decentralized: 117 routes, 0 missing  (docs/api/decentralized.md, docs/api/node-port.md, docs/api/gateway.md)
+node-local: 53 routes, 0 missing  (docs/api/node-local.md, docs/api/node-port.md)
+deploy-services: 8 routes, 0 missing  (docs/api/node-local.md)
+total: 507 routes, 0 missing
+== python3 -I scripts/test_build_docs_bundle.py
+test_build_is_deterministic_and_rebased (__main__.FakeRepoTest.test_build_is_deterministic_and_rebased) ... ok
+test_cli_write_check_and_out_path (__main__.FakeRepoTest.test_cli_write_check_and_out_path) ... ok
+test_order_once_and_skips (__main__.FakeRepoTest.test_order_once_and_skips) ... ok
+test_oversized_page_is_an_error (__main__.FakeRepoTest.test_oversized_page_is_an_error) ... ok
+test_symlink_outside_root_is_skipped (__main__.FakeRepoTest.test_symlink_outside_root_is_skipped) ... ok
+test_with_history (__main__.FakeRepoTest.test_with_history) ... ok
+test_glob (__main__.PureTest.test_glob) ... ok
+test_rebase_link (__main__.PureTest.test_rebase_link) ... ok
+test_transform_headings_and_fences (__main__.PureTest.test_transform_headings_and_fences) ... ok
+test_transform_links (__main__.PureTest.test_transform_links) ... ok
+test_unclosed_fence_is_closed (__main__.PureTest.test_unclosed_fence_is_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.351s
+
+OK
+== python3 -I scripts/test_licence_mirror_sync_check.py
+OK  test_fingerprint_drift_detected
+OK  test_real_repo_passes
+OK  test_corrupted_spdx_detected
+OK  test_missing_flag_detected
+OK  test_missing_id_detected
+OK  test_extra_id_detected
+6/6 passed
+== python3 -I scripts/licence_mirror_sync_check.py
+licence_mirror_sync_check: OK -- 26 ids match across 3 mirror(s)
+== python3 -I -m unittest discover -s scripts -p test_nexus_profile_contract.py
+........s...
+----------------------------------------------------------------------
+Ran 12 tests in 0.042s
+
+OK (skipped=1)
+== python3 -I scripts/nexus_profile_contract.py check
+contract matches P2P-AI (no --nexus-src given)
+== python3 -m unittest P2P-AI-Gateways/conformance/test_run.py
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.006s
+
+OK
+== python3 P2P-AI-Gateways/conformance/run.py
+PASS go     static     setup.health
+PASS go     static     setup.models-ready
+PASS go     static     setup.user-key
+PASS go     static     setup.other-key
+PASS go     static     setup.capped-key
+PASS go     static     health.shape
+PASS go     static     auth.missing-key
+PASS go     static     auth.wrong-key
+PASS go     static     auth.x-api-key-header
+PASS go     static     auth.ollama-error-shape
+PASS go     static     auth.user-not-admin-keys
+PASS go     static     auth.user-not-admin-status
+PASS go     static     auth.user-key-cannot-enroll
+PASS go     static     metrics.no-token
+PASS go     static     metrics.admin-key-refused
+PASS go     static     metrics.token
+PASS go     static     models.openai
+PASS go     static     models.ollama
+PASS go     static     models.etag
+PASS go     static     models.not-modified
+PASS go     static     models.tags-etag
+PASS go     static     models.tags-not-modified
+PASS go     static     models.by-id
+PASS go     static     models.by-id-unknown
+PASS go     static     models.ps
+PASS go     static     models.show
+PASS go     static     chat.openai
+PASS go     static     jobs.owner
+PASS go     static     jobs.other-key
+PASS go     static     jobs.admin
+PASS go     static     jobs.unknown
+PASS go     static     chat.openai-stream
+PASS go     static     chat.ollama
+PASS go     static     chat.ollama-stream
+PASS go     static     generate.ollama
+PASS go     static     generate.ollama-stream
+PASS go     static     completions.text
+PASS go     static     completions.stream
+PASS go     static     completions.n-refused
+PASS go     static     completions.echo-refused
+PASS go     static     embeddings.openai
+PASS go     static     embeddings.ollama-embed
+PASS go     static     embeddings.ollama-legacy
+PASS go     static     embeddings.too-many-inputs
+PASS go     static     tools.openai-declared-only
+PASS go     static     tools.ollama-declared-only
+PASS go     static     tools.invalid-definition
+PASS go     static     validation.missing-model
+PASS go     static     validation.missing-messages
+PASS go     static     validation.unknown-model
+PASS go     static     validation.body-too-large
+PASS go     static     validation.bad-temperature
+PASS go     static     limits.max-tokens-capped
+PASS go     static     limits.num-predict-unlimited-capped
+PASS go     static     quota.first-request
+PASS go     static     quota.exceeded
+PASS go     static     usage.own
+PASS go     static     keys.list-without-secrets
+PASS go     static     trust.key-level-wrong-case
+PASS go     static     trust.key-level-unknown
+PASS go     static     trust.header-unknown
+PASS go     static     trust.header-repeated
+PASS go     static     trust.static-node-private
+PASS go     static     trust.status-levels
+PASS go     static     errors.unknown-v1-route
+PASS go     static     keys.delete
+PASS go     static     keys.deleted-key-refused
+PASS go     registered setup.health
+PASS go     registered setup.trusted-key
+PASS go     registered setup.public-key
+PASS go     registered register.bad-token
+PASS go     registered register.metadata-endpoint-refused
+PASS go     registered register.ok
+PASS go     registered register.node-cannot-choose-level
+PASS go     registered register.status-shows-levels
+PASS go     registered heartbeat.ok
+PASS go     registered heartbeat.bad-token
+PASS go     registered health.nodes-online
+PASS go     registered trust.no-eligible-openai
+PASS go     registered trust.no-eligible-ollama
+PASS go     registered trust.public-key-served
+PASS go     registered trust.job-shows-level
+PASS go     registered trust.header-raises
+PASS go     registered trust.header-cannot-lower
+PASS go     registered trust.models-hidden-below-level
+PASS go     registered trust.tags-hidden-below-level
+PASS go     registered trust.models-public-key
+PASS go     registered trust.model-by-id-hidden
+PASS go     registered trust.ps-hidden
+PASS go     registered trust.show-hidden
+PASS go     registered trust.embeddings-no-eligible
+PASS go     registered trust.embed-no-eligible-ollama
+PASS go     registered trust.completions-no-eligible
+PASS go     registered trust.embeddings-public-key
+PASS go     registered trust.set-needs-admin
+PASS go     registered trust.set-wrong-case
+PASS go     registered trust.set-unknown-node
+PASS go     registered trust.set-ok
+PASS go     registered trust.raised-node-serves
+PASS go     registered trust.private-still-refused
+PASS go     registered trust.reregister-resets-level
+PASS go     registered trust.reregistered-node-public
+PASS go     registered deregister.other-node-token
+PASS go     registered deregister.ok
+PASS go     registered deregister.health
+PASS go     failover   setup.health
+PASS go     failover   setup.broken-edge-node
+PASS go     failover   setup.good-mid-node
+PASS go     failover   routing.climb-fails-over
+PASS go     failover   routing.served-by-mid
+PASS go     failover   compression.gzip-to-capable-node
+PASS go     failover   routing.all-nodes-fail
+PASS go     failover   routing.upstream-error
+PASS go     lockout    setup.health
+PASS go     lockout    lockout.failure-1
+PASS go     lockout    lockout.failure-2
+PASS go     lockout    lockout.failure-3
+PASS go     lockout    lockout.locked-even-with-valid-key
+PASS go     tiered     setup.health
+PASS go     tiered     setup.draft-edge-node
+PASS go     tiered     setup.final-mid-node
+PASS go     tiered     routing.tiered-draft-request
+PASS go     tiered     routing.tiered-final-gets-marked-notes
+PASS go     tiered     routing.tiered-stream
+PASS go     tiered-broken setup.health
+PASS go     tiered-broken setup.broken-draft-edge-node
+PASS go     tiered-broken setup.good-mid-node
+PASS go     tiered-broken routing.tiered-draft-failure-is-skipped
+PASS go     tiered-broken routing.tiered-no-notes-without-drafts
+
+Summary
+  go     129 passed, 0 failed, 0 skipped
+rc=0

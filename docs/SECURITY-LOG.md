@@ -7,6 +7,166 @@
 - **Why it is secure now:** `BindAddr` is required so no broad bind happens by accident (CM-7, least exposure); a response must match a live txn **and** the queried source address (CWE-290/345); every outbound query is bounded by a per-query timeout and the in-flight table is capped (CWE-400/770); iterative lookups are bounded in rounds, total queries and candidate-set size and terminate on no-progress (CWE-400/770, no livelock); `announce_peer` requires a valid HMAC token bound to the peer IP, compared in constant time (CWE-345/208, FIPS 198-1/180-4), and stored peers are capped and expiring (CWE-400/770).
 - **Accepted / open risk:** a public `get_peers`/`find_node` reply is larger than its query, so a public-bound node is a minor reflector/amplifier — `TODO(security)` per-source-IP response rate limiting before a production public bind; until then keep the bind opt-in (loopback/trusted LAN). This layer is discovery transport only and is **not** the trust anchor for dialing — the signed-advert path stays authoritative.
 - **Verification:** `HistoryTest/runs/2026-12-21_104145Z_gateway_a4c1042/` — 29 unit + loopback end-to-end tests incl. ping round-trip, find_node bound (≤K), get_peers token issuance + valid/invalid announce, bootstrap seeding, iterative convergence (≤K, no hang), wrong-source/timeout handling, token IP-binding + rotation, and peer-store caps/expiry/anti-flush; `go test -race ./internal/dht/` ok; `go build ./...`/`go vet`/gofmt(go1.27.5) clean.
+## 2026-12-21 — Real cached_tokens replaces a fabricated zero on the Responses dialect (NR-9)
+- **Type:** hardening (truthful telemetry; bounds an untrusted node-reported count)
+- **CVE / CWE / advisory:** none; CWE-20 (node's `prompt_cache_hit_tokens` is untrusted — range-checked [1,1e9] on
+  intake and clamped to the prompt-token count before it reaches a client usage field), CWE-200 (only an integer
+  count crosses to the client; no cached content). CISA Secure-by-Design (truthful telemetry); NIST SI-10.
+- **Severity:** not scored; read-only usage telemetry, no new trust boundary.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/api_dialects_out.go` (`responsesObject`, `cachedPromptTokens`),
+  `node_attach.go` (`chatChunk` reassembly).
+- **What changed:** `usage.input_tokens_details.cached_tokens` is now the node's real prefix-cache hit count rather
+  than a hard-coded `0`; absent/malformed/out-of-range/negative counts and a backend that sends no field all yield
+  a clamped `0`.
+- **Why it is secure now:** the untrusted count is validated and clamped (can never exceed the prompt tokens or go
+  negative), only an integer is exposed, and `0` honestly means "none/not measured" — no fabricated figure.
+- **Verification:** `TestCachedPromptTokensClamp` (negative/over-cap/non-number → clamped), end-to-end
+  `TestResponsesCachedTokensEndToEnd`, full `go test -race ./internal/gateway/` green; 1.27.5 gofmt + vet clean.
+  HistoryTest run below.
+## 2026-12-21 — Co-signed federated paid jobs (NSR-33f)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; controls for CWE-345, CWE-347, CWE-294, CWE-20
+- **Severity:** n/a (new, off by default: `GATEWAY_PAY_FEDERATION_PAYOUT=operator`)
+- **Affected:** gateway `pay_federation.go` (new), `pay_served.go`, `federation_hub.go`, `federation_member.go`,
+  `server.go`, `config.go`, `admin_ui.go`
+- **What changed:** in member mode a paid job answered by a federation member is credited to that member's operator
+  only when the member signed the answer with the key it proved when it joined (its SHA-256 is the member id), over
+  the request id, the hub's nonce, the model, the completion tokens the hub charged and the hash of the text the hub
+  received. The nonce goes only to members that advertised the feature and is format-checked on the member.
+- **Why it is secure now:** the hub credits only what it can verify (NIST SC-12, CWE-347); a member can not raise its
+  share, claim another member's job or replay a signature (one nonce per paid job, CWE-294). The default keeps the
+  old behaviour, so no hub owes other operators until its admin turns it on.
+- **Verification:** `go test -race ./internal/gateway/` (pay_federation_test.go: signature round trip and 9 refusal
+  cases, config switch, raw member co-signed and 5 not-co-signed cases, real member gateway end to end), 22 packages
+  pass: `HistoryTest/runs/2026-12-21_130828Z_gateway_62a1258`. Python node signing (same change): 1085 pass, 8 skipped:
+  `HistoryTest/runs/2026-12-21_131347Z_node-python_62a1258`.
+
+## 2026-12-21 — Client budget cap on session draws (NSR-30)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; controls for CWE-770, CWE-20
+- **Severity:** n/a (new, only active with paid jobs on)
+- **Affected:** gateway `pay_session.go` (`payBudgetMax`, `paySessionGate`)
+- **What changed:** a session job can carry the client's per-request cap in `X-P2P-Budget`; the gateway prices the
+  job first and refuses it (402 `budget_exceeded`) before drawing when the price is above the cap (`free`: any price). The header is
+  parsed strictly: one header, at most 256 bytes, keys `max`/`day`/`chains` only, each once, whole numbers above 0,
+  chain ids from the gateway's own list; anything else answers 400.
+- **Why it is secure now:** a client's spending limit is enforced on the server side too, so a mis-priced job or a
+  compromised relay can not draw more per job than the person allowed (NIST AC-6, CWE-770); strict parsing keeps
+  odd header values from being read as "no limit" (CWE-20).
+- **Verification:** `go test -race ./internal/gateway/` (TestPaySessionFlow covers over-budget, within-budget and
+  malformed headers); full gateway module with `-race`, 22 packages pass:
+  `HistoryTest/runs/2026-12-21_125032Z_gateway_d2f63db`.
+
+## 2026-12-21 — Payouts marked paid, prepaid pay sessions, co-signing across replicas (NSR-33c/d/e)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; controls for CWE-841, CWE-362, CWE-294, CWE-639, CWE-20, CWE-190, CWE-345, CWE-347, CWE-400
+- **Severity:** n/a (new, only active with paid jobs on)
+- **Affected:** gateway `pay_paid.go`, `pay_session.go` (new), `pay_settle.go`, `pay_quotes.go`, `pay_served.go`,
+  `shared_relay.go`, `shared_node_failover.go`, `server.go`
+- **What changed:** recording a payout is admin-only and can never exceed what is outstanding or count one
+  transaction twice (checked under the ledger lock). Session draws are checked against the balance and written
+  under the same lock, bound to the paying key, returned at most once, closed once; the ledger loader rebuilds
+  every balance and refuses any line that does not fit. Relay adverts carry a node's co-signing key only when it
+  hashes to the peer id; the replica writing a served record re-verifies the node signature, the key-to-peer
+  binding and that the peer is the node the job went to.
+- **Why it is secure now:** no overpayment or double counting (CWE-841, CWE-294), no race on balances (CWE-362),
+  no cross-key access (CWE-639), signatures checked where money is recorded (CWE-347, CWE-345), tamper-evident
+  append-only ledger (NIST AU-9, AU-10). The payout transaction id is the admin's statement and is not checked
+  on chain (accepted; documented in paid-jobs.md).
+- **Verification:** gateway `go test -race -count=1 ./...` all packages pass, including `pay_paid_test.go`, `pay_session_test.go`, `pay_replica_test.go` ([HistoryTest/runs/2026-12-21_122543Z_gateway_f5eba60](../HistoryTest/runs/2026-12-21_122543Z_gateway_f5eba60/RUN.md)).
+## 2026-12-21 — Benchmark scheduler: random assignment and signed capability adverts (NBS-16)
+- **Type:** hardening (new opt-in controls; no vulnerability remediated)
+- **CVE / CWE / advisory:** none remediated. Controls: CWE-330, CWE-345, CWE-294, CWE-613, CWE-285, CWE-20, CWE-532; NIST SC-13, SI-10, AC-3, AU-10
+- **Severity:** not scored; KEV n/a.
+- **Affected:** gateway `bench_queue.go`, new `bench_sched.go`, `nexus_fabric_config.go`; `P2P-AI-Nodes/Go/internal/benchprov`, `cmd/p2pbench`
+- **What changed:** who runs a shard is drawn with crypto/rand among active capable providers (the submitter excluded),
+  so a publisher cannot steer its model to a friendly grader; providers can (or, with `GATEWAY_BENCH_ADVERTS=required`,
+  must) sign a short-lived capability advert bound to their API key; the lease records the advert's node key in the
+  signed queue log and an uploaded result record must carry that key and the job's model; back-dated automatic jobs
+  need a full admin key and a posting time within the last year.
+- **Why it is secure now:** unpredictable assignment (CWE-330), integrity binding of results to the advertised signer
+  (CWE-345, AU-10), replay and staleness limits on adverts (CWE-294, CWE-613), least privilege for back-dating (AC-3).
+- **Verification:** `go test -race ./...` in both modules
+  (`HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e`: gateway all ok; one unrelated `internal/reach` timing test
+  failed under load and passed 3/3 alone, see its note); real end to end with adverts required
+  `HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e` (pass). SAST replay (gosec v2.30.0 on the three Go modules,
+  Semgrep 1.184.0 `p/default` on the changed files): one new high finding from NBS-17 fixed (gosec G115 free-disk
+  arithmetic in `benchprov/disk_unix.go`, now bounded), five reviewed and baselined as **accepted risk**
+  (operator-chosen key file paths, operator's own runner with fixed argv; see `docs/files/sast-baseline.md`); gate PASS.
+
+## 2026-12-21 — Node co-signed served records for paid jobs (NSR-33b)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; controls for CWE-347, CWE-345, CWE-294, CWE-639, CWE-20, CWE-190, CWE-200
+- **Severity:** n/a (new, only active with paid jobs on)
+- **Affected:** gateway `pay_served.go`, `pay_settle.go`, `node_attach.go`, `server.go`; node `job_attest.go`, `executor.go`
+- **What changed:** paid jobs get a gateway nonce inside the signed node command; the node signs what it produced
+  with its identity key under its own domain prefix; the gateway verifies against the hello-proven key, deletes any
+  node-sent "verified" field first, and writes one served record per nonce, signed under a separate prefix. Payouts
+  go to a contributor only for co-signed records; totals are per key (CWE-639). The nonce is stripped for HTTP,
+  federation and relayed nodes; internal fields never reach answers (tested).
+- **Why it is secure now:** a payout needs both the node's and the gateway's signature (CWE-347); a node cannot
+  claim another job's or another node's work (nonce + session key, CWE-294/CWE-345); the ledger refuses edited or
+  unknown lines at start (NIST AU-9).
+- **Verification:** gateway `go test -race ./...` 22 packages pass ([HistoryTest/runs/2026-12-21_115120Z_gateway_7197867](../HistoryTest/runs/2026-12-21_115120Z_gateway_7197867/RUN.md)); node suite
+  ([HistoryTest/runs/2026-12-21_114758Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114758Z_node-go_7197867/RUN.md): one feature-list assertion updated, re-run [HistoryTest/runs/2026-12-21_114943Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114943Z_node-go_7197867/RUN.md) pass).
+## 2026-12-21 — Benchmark provider keeps nothing and runs only what fits (NBS-17)
+- **Type:** hardening (new opt-in program designed fail-closed; no vulnerability remediated)
+- **CVE / CWE / advisory:** none remediated. Controls: CWE-250, CWE-319, CWE-522, CWE-526, CWE-532, CWE-78, CWE-59, CWE-22, CWE-377, CWE-459, CWE-20, CWE-345, CWE-400, CWE-732; NIST AC-6, SC-8, SC-28, SI-10, MP-6
+- **Severity:** not scored; KEV n/a.
+- **Affected:** new `P2P-AI-Nodes/Go/cmd/p2pbench`, `internal/benchprov`; `internal/node/mem.go`; gateway `bench_queue.go`, `nexus_fabric_config.go`
+- **What changed:** the provider refuses root, reads its key from an owner-only file, talks https (http only to
+  loopback), validates every lease field by pattern before it reaches a path, argument or variable, starts the runner
+  without a shell and with a minimal environment (no API key), caps its log, accepts only a regular `result.json`
+  (no links), and removes the random-named 0700 workspace on every exit path plus a start-up sweep that touches only its
+  own name pattern and never follows links. Gateway result uploads are checked against the stated SHA-256 and size,
+  capped at 1 MiB, stored under the digest (no request text in paths) and readable only by the job's owner or an admin.
+- **Why it is secure now:** least privilege (AC-6), media sanitisation of job data after use (MP-6, owner rule),
+  input validation (SI-10), integrity of uploaded results (CWE-345), transport confidentiality of the key (SC-8).
+- **Verification:** `go test -race ./internal/benchprov` (5 tests) and `go test -race ./internal/gateway -run TestBench`
+  (8 tests); end to end `HistoryTest/runs/2026-12-21_113729Z_bench_e074ef1` (pass).
+
+## 2026-12-21 — Exchange price feeds for paid quotes (NSR-37)
+- **Type:** hardening (new outbound reads, designed fail closed)
+- **CVE / CWE / advisory:** none; controls for CWE-918, CWE-601, CWE-345, CWE-400, CWE-20, CWE-681, CWE-190, CWE-117, CWE-636
+- **Severity:** n/a (new feature, off unless a price list names a `price_feed`)
+- **Affected:** `internal/gateway/pay_prices.go` (new), `pay_quotes.go`, `pay_settle.go`, `server.go`
+- **What changed:** quotes can be priced in non-pegged tokens from public exchange tickers. Hosts and paths are
+  constants (operators choose only symbols matching `^[A-Z0-9]{2,10}$` and USD/USDT/USDC), redirects refused,
+  TLS verification on, 5 s timeout, 64 KiB answers, numbers parsed with `math/big` and range-checked; median of
+  >= `min_sources` fresh answers, option dropped when they disagree by more than `max_spread_bps` or are older than
+  `max_age_s`; amount rounded up and bounded to u64 (Solana/Sui) or uint256 (EVM); answer bodies never logged.
+- **Why it is secure now:** no configuration can reach a non-listed host (CWE-918), one bad exchange cannot set the
+  price (CWE-345), and every failure removes the priced option instead of quoting a guess (CWE-636).
+- **Accepted risk:** USDT/USDC-quoted tickers are counted as USD; mitigated by the spread check when USD-quoted
+  sources are listed (documented in pay-quotes.md).
+- **Verification:** `go test -race -count=1 ./...` 22 packages pass ([HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23/RUN.md)); live read of the
+  12 tickers ([HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23/RUN.md)).
+## 2026-12-21 — Benchmark queue with signed receipts and a tamper-evident log (NBS-15)
+- **Type:** hardening (new opt-in feature designed fail-closed; no vulnerability remediated)
+- **CVE / CWE / advisory:** none remediated. Controls: CWE-345, CWE-330, CWE-208, CWE-312, CWE-639, CWE-204, CWE-636, CWE-59, CWE-732, CWE-20, CWE-502, CWE-400, CWE-770, CWE-117, CWE-532; NIST AU-9, AU-10, AC-3, CM-7, SC-13
+- **Severity:** not scored; KEV n/a.
+- **Affected:** new `P2P-AI-Gateways/Go/internal/gateway/bench_queue.go`, `bench_queue_test.go`; `nexus_fabric_config.go`, `server.go`
+- **What changed:** new `/v1/bench/...` routes, off unless `GATEWAY_BENCH=on`. Queue order comes only from the
+  gateway's Ed25519-signed receipt (or the scheduler's catalog posting time); the log file is owner-only, refuses links,
+  is fsynced per change and every line carries the previous line's SHA-256 and a signature with a dedicated queue key;
+  any line that fails stops all routes with 503 and the file is never written over. Lease tokens are 32 CSPRNG bytes
+  bound to the holder key, compared in constant time and stored only as SHA-256. Jobs are owner-only; a key never
+  gets a shard of its own job; claims must cover the shard's disk, RAM, VRAM and modality. Caps per key, per provider,
+  in total and on the file size refuse new work instead of dropping queued work.
+- **Why it is secure now:** integrity and non-repudiation of queue order (NIST AU-10), durable audit trail (AU-9),
+  least privilege on objects (AC-3, OWASP API1), fail-closed load (CWE-636), resource limits (CWE-770).
+- **Verification:** `go test ./internal/gateway -run TestBench -race` (7 tests pass) and the full Go job;
+  `HistoryTest/runs/2026-12-21_112027Z_gateway_a3b52ec`.
+
+## 2026-12-21 — A2A push notifications with an SSRF guard (A2A-4b)
+- **Type:** hardening (new opt-in outbound feature designed fail-closed; no vulnerability remediated)
+- **CVE / CWE / advisory:** none remediated. Controls: CWE-918, CWE-350, CWE-601, CWE-319, CWE-295, CWE-113, CWE-522, CWE-532, CWE-639, CWE-400, CWE-770, CWE-183; NIST SC-7, SC-8, AC-3, IA-5, AU-3; OWASP API7
+- **Severity:** not scored; KEV n/a. Material property: the gateway can now call a client-chosen address, only when the operator switches it on and lists the hosts.
+- **Affected:** new `P2P-AI-Gateways/Go/internal/gateway/a2a_push.go`, `a2a_push_test.go`; `a2a.go`, `a2a_rest.go`, `config.go`, `admin_ui.go`, `server.go`
+- **What changed:** A2A 1.0 push notification configs and deliveries behind `GATEWAY_A2A_PUSH` + `GATEWAY_A2A_PUSH_HOSTS`.
+- **Why it is secure now:** operator host allow-list with no wildcard (CWE-183); https on 443 with normal TLS checks (CWE-319, CWE-295); the dialer's Control hook checks the address actually connected to, so DNS rebinding to internal ranges fails (CWE-918, CWE-350); no proxy and no redirects (CWE-601); token and credential header-safe (CWE-113), in memory only, never echoed or logged (CWE-522, CWE-532); only the task's own key manages its configs (CWE-639); bounded tables, concurrency, attempts and answer reads (CWE-400, CWE-770).
+- **Accepted / open risk:** a listed host that the operator does not control can receive task status (including the approval request's arguments) for tasks whose owner points a webhook there; keep the list narrow. Deliveries need direct outbound https.
+- **Verification:** Go job replay pass ([run](../HistoryTest/runs/2026-12-21_100905Z_gateway_af028fa/RUN.md)).
 
 ## 2026-12-21 — Mainline DHT (BEP-5) codec hardened against hostile datagrams (P01/P06)
 - **Type:** hardening (new parser on an untrusted network surface, designed fail-closed; no vulnerability being remediated)

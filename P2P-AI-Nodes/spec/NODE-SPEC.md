@@ -500,6 +500,17 @@ day) and `images_deduped` (`x-nexus-vision-images-deduped`, whole number up to 1
 no valid field means no receipt. Like `nexus_tokens`, the node removes the field from every backend chunk first, and
 the gateway checks it again. It never holds node identity.
 
+**Job attestation** (optional, `completed` only; Go node, added 2026-12-21, NSR-33b; Python node the same day, `p2pnode/job_attest.py`). A node that can sign lists
+`job_attest_v1` in capabilities `features`. For a paid job the gateway puts `attest_nonce` (32 lower-case hex, random
+per job) in the signed `run_inference` command, and only for nodes that list the feature. The node then adds
+`node_attest` to its `completed` event: the lower-case hex Ed25519 signature, made with its identity key (the key of
+`hello`), over `"NEXUS-JOB-ATTEST-v1\0"` followed by `job_id`, `attest_nonce`, `model_digest` (all from the
+command), `tokens` (decimal) and `result_sha256` joined with `"\n"`. A node signs only well-formed values and never
+fails a job for this; no nonce means no signature (free jobs). The gateway verifies the signature with the key the
+session proved, never trusts any other field name for it, and writes a co-signed record that pays the node's
+contributor (gateway `pay_served.go`). Shared vector: `P2P-AI-Nodes/Go/internal/node/testdata/job-attest-vector.json`
+(same file in the gateway's testdata).
+
 ### 3.4 Node workspace extension (optional; Go node, and the Python node in part)
 Not part of the closed set above and not in `spec/vectors.json`: a node that does not implement it never advertises
 it and answers these types `unknown_op`, and the gateway sends them only to a node that advertises them. The Go node

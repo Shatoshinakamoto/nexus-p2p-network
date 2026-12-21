@@ -1,0 +1,11 @@
+id: 2026-12-21_101351Z_docs_4486acd
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 47
+failed: 0
+skipped: 1
+count_unit: tests
+exit_code: 0
+duration_s: 9.3
+commit: 4486acdc4479fc300795425134d86cdaca9875bf
+machine: cloud

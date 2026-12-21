@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "98e80d46561f549a78168430f2e57aa66401fabc721bcaa88519f95d858df39d",
+   "size": 1485
+  },
+  "command.txt": {
+   "sha256": "25d01e8fbe96dba019b568fb936c43c7f53f08ab57c437d6a1098f37f834f6e1",
+   "size": 109
+  },
+  "environment.md": {
+   "sha256": "386c278091d7ad169a622887c7d1ff78936dc9e1343f7bb3fe6f7f7a3a1102de",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "3b29e26d1861c44947da7116611457dfbd116726d6595c1ae8ecd846b9931b1e",
+   "size": 2050
+  },
+  "results/summary.txt": {
+   "sha256": "deda50a89c76de127ea10a9731017f282afac706a4d393cdfcf158d31e9b46d2",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "79464e77e471e44b78f96128235f058bd97e2bc710bc748120a1b0dbd1f1fc89",
+  "run_id": "2026-12-21_101351Z_docs_4486acd"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "549c9bdda6e91c43791deeea64d5054d884963d8",
+  "count_unit": "packages",
+  "date_utc": "2026-12-21T11:05:08Z",
+  "dirty": true,
+  "duration_s": 301.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_110508Z_gateway_549c9bd",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 22,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NSR-36 Solana quote extras (feePayer, tokenProgram, decimals, memo)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

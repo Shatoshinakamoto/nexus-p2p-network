@@ -1,0 +1,19 @@
+=== RUN   TestPayPriceLiveExchanges
+2026/12/21 11:32:04 pay price read failed exchange=binance pair=ETH-USDT reason=http_451
+2026/12/21 11:32:04 pay price read failed exchange=bybit pair=ETH-USDT reason=http_403
+    pay_prices_test.go:384: live coinbase   ETH-USD  = 1490.3300
+    pay_prices_test.go:386: live binance    ETH-USDT = no answer (see log line above)
+    pay_prices_test.go:384: live kraken     ETH-USD  = 1490.1700
+    pay_prices_test.go:384: live okx        ETH-USDT = 1491.6450
+    pay_prices_test.go:386: live bybit      ETH-USDT = no answer (see log line above)
+    pay_prices_test.go:384: live kucoin     ETH-USDT = 1491.3050
+    pay_prices_test.go:384: live gate_io    ETH-USDT = 1491.4250
+    pay_prices_test.go:384: live bitfinex   ETH-USD  = 1491.7000
+    pay_prices_test.go:384: live htx        ETH-USDT = 1490.1150
+    pay_prices_test.go:384: live bitget     ETH-USDT = 1491.7350
+    pay_prices_test.go:384: live mexc       ETH-USDT = 1491.7150
+    pay_prices_test.go:384: live crypto_com ETH-USD  = 1490.5650
+    pay_prices_test.go:397: live median of 4 fresh answers (first six exchanges): 1490.8175 USD
+--- PASS: TestPayPriceLiveExchanges (0.92s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.971s

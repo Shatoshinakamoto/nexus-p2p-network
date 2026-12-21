@@ -252,6 +252,15 @@ type payLedger struct {
 	path string
 	f    *os.File
 	ring []PayReceipt
+	// payouts is what is owed per payout key, summed over every served record in the file (pay_served.go).
+	payouts map[string]*payoutTotal
+	// paid holds the newest "payout_paid" records and paidTx the replay set over all of them (pay_paid.go).
+	paid   []PayPaid
+	paidTx map[string]bool
+	// sessions is every prepaid pay session rebuilt from its records, and sessionReceipts the settled deposit
+	// receipts they were opened with (pay_session.go).
+	sessions        map[string]*paySession
+	sessionReceipts map[string]PayReceipt
 }
 
 // openPayLedger opens (or creates, 0600) the ledger and loads it. Every existing line must parse and verify with
@@ -273,12 +282,47 @@ func openPayLedger(path string, pub ed25519.PublicKey) (*payLedger, error) {
 		if len(bytes.TrimSpace(sc.Bytes())) == 0 {
 			continue
 		}
-		var r PayReceipt
-		if err := json.Unmarshal(sc.Bytes(), &r); err != nil || !verifyPayReceipt(r, pub) {
-			f.Close()
-			return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d does not parse or verify with this gateway's pay key", line)
+		// NSR-33b: "served" records (pay_served.go) carry kind; settled/refund receipts have none.
+		var kind struct {
+			Kind string `json:"kind"`
 		}
-		l.keep(r)
+		if err := json.Unmarshal(sc.Bytes(), &kind); err != nil {
+			f.Close()
+			return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d does not parse", line)
+		}
+		switch kind.Kind {
+		case "":
+			var r PayReceipt
+			if err := json.Unmarshal(sc.Bytes(), &r); err != nil || !verifyPayReceipt(r, pub) {
+				f.Close()
+				return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d does not parse or verify with this gateway's pay key", line)
+			}
+			l.keep(r)
+		case payServedKind:
+			var s PayServed
+			if err := json.Unmarshal(sc.Bytes(), &s); err != nil || !verifyPayServed(s, pub) {
+				f.Close()
+				return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d (served) does not parse or verify", line)
+			}
+			l.addPayout(s)
+		case payPaidKind:
+			// NSR-33c: a payment must verify and fit what the lines above it owe (fail closed, NIST AU-9).
+			var p PayPaid
+			if err := json.Unmarshal(sc.Bytes(), &p); err != nil || !verifyPayPaid(p, pub) || l.addPaid(p) != nil {
+				f.Close()
+				return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d (payout_paid) does not parse, verify or fit the owed total", line)
+			}
+		case paySessOpen, paySessDraw, paySessReturn, paySessClose:
+			// NSR-33d: session records must verify and fit the session state built from the lines above.
+			var rec PaySessionRec
+			if err := json.Unmarshal(sc.Bytes(), &rec); err != nil || !verifyPaySessionRec(rec, pub) || l.sessionApply(rec) != nil {
+				f.Close()
+				return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d (%s) does not parse, verify or fit its session", line, kind.Kind)
+			}
+		default:
+			f.Close()
+			return nil, fmt.Errorf("GATEWAY_PAY_LEDGER_FILE line %d: %w", line, errLedgerKind)
+		}
 	}
 	if err := sc.Err(); err != nil {
 		f.Close()
@@ -288,6 +332,13 @@ func openPayLedger(path string, pub ed25519.PublicKey) (*payLedger, error) {
 }
 
 func (l *payLedger) keep(r PayReceipt) {
+	// NSR-33d: deposit receipts stay findable for the session's refund (pay_session.go), beyond the ring.
+	if r.Status == "settled" && r.Model == paySessionModel {
+		if l.sessionReceipts == nil {
+			l.sessionReceipts = map[string]PayReceipt{}
+		}
+		l.sessionReceipts[r.ReceiptID] = r
+	}
 	l.ring = append(l.ring, r)
 	if len(l.ring) > payReceiptsInMemory {
 		l.ring = l.ring[len(l.ring)-payReceiptsInMemory:]
@@ -312,6 +363,24 @@ func (l *payLedger) append(r PayReceipt) error {
 	return nil
 }
 
+// appendServed writes one served record (pay_served.go), syncs it, and counts it into the payout totals.
+func (l *payLedger) appendServed(s PayServed) error {
+	line, err := json.Marshal(s)
+	if err != nil {
+		return err
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if _, err := l.f.Write(append(line, '\n')); err != nil {
+		return err
+	}
+	if err := l.f.Sync(); err != nil {
+		return err
+	}
+	l.addPayout(s)
+	return nil
+}
+
 // list returns up to limit newest receipts, only keyID's unless all is set.
 func (l *payLedger) list(keyID string, all bool, limit int) []PayReceipt {
 	l.mu.Lock()
@@ -329,6 +398,9 @@ func (l *payLedger) list(keyID string, all bool, limit int) []PayReceipt {
 type payment struct {
 	fac    *payFacilitator
 	ledger *payLedger
+	// pending maps a paid job's attestation nonce to its settled receipt until the job ends (pay_served.go).
+	mu      sync.Mutex
+	pending map[string]*payPending
 }
 
 // validPaySettleConfig checks the settlement settings (config.go chain).
@@ -412,11 +484,14 @@ func (g *Gateway) payGate(w http.ResponseWriter, r *http.Request, k *APIKey, c *
 	if len(mode) == 0 {
 		return false, nil, nil // free path, unchanged
 	}
-	if len(mode) != 1 || strings.TrimSpace(mode[0]) != "paid" {
-		return true, newErr(400, `X-P2P-Pay must be "paid"`, "invalid_request"), nil
+	if len(mode) != 1 || (strings.TrimSpace(mode[0]) != "paid" && strings.TrimSpace(mode[0]) != "session") {
+		return true, newErr(400, `X-P2P-Pay must be "paid" or "session"`, "invalid_request"), nil
 	}
 	if g.payQuotes == nil || g.pay == nil {
 		return true, newErr(404, "paid capacity is not offered by this gateway", "pay_off"), nil
+	}
+	if strings.TrimSpace(mode[0]) == "session" {
+		return g.paySessionGate(w, r, k, c) // NSR-33d prepaid session (pay_session.go)
 	}
 	job := g.payJobFor(c)
 	sigs := r.Header.Values(payHeaderSignature)
@@ -425,6 +500,8 @@ func (g *Gateway) payGate(w http.ResponseWriter, r *http.Request, k *APIKey, c *
 		switch {
 		case errors.Is(err, errPayQuoteFull):
 			return true, newErr(503, "too many open quotes; try again shortly", "pay_quotes_busy"), nil
+		case errors.Is(err, errPayPriceUnavailable):
+			return true, newErr(503, "no exchange price is available right now; try again shortly", "pay_price_unavailable"), nil
 		case err != nil:
 			log.Printf("pay quote failed key=%s: %v", k.ID, err)
 			return true, newErr(500, "quote could not be made", "internal"), nil
@@ -434,32 +511,69 @@ func (g *Gateway) payGate(w http.ResponseWriter, r *http.Request, k *APIKey, c *
 		writePaymentRequired(w, q, r.URL.Path, payHeaderSignature+" header is required")
 		return true, nil, nil
 	}
+	rec, handled, pe := g.paySettle(r.Context(), w, k, sigs, payJobHash(k.ID, job.Model, job.MaxPromptTokens, job.MaxCompletionTokens),
+		func(reason string) *apiErr { return g.payRefuse(w, k, job, reason) })
+	if handled {
+		return true, pe, nil
+	}
+	// SECURITY: the job may not produce more than it was paid for (num_predict pinned to the quoted limit).
+	if c.Options == nil {
+		c.Options = Map{}
+	}
+	c.Options["num_predict"] = float64(job.MaxCompletionTokens)
+	// NSR-33b: a nonce for the serving node's co-signature; the served record is written when the answer arrives.
+	c.payAttest = g.pay.newPayNonce(rec)
+	after := func(jobErr *apiErr) {
+		if c.payAttest != "" {
+			defer g.pay.dropPayNonce(c.payAttest)
+		}
+		if jobErr == nil {
+			return
+		}
+		ref := rec
+		ref.Status, ref.At, ref.Signature = "refund_due", time.Now().Unix(), ""
+		ref.ReceiptID = "r_" + hex.EncodeToString(mustRand16())
+		ref.Signature = hex.EncodeToString(ed25519.Sign(g.payQuotes.priv, payReceiptCanonical(ref)))
+		if err := g.pay.ledger.append(ref); err != nil {
+			log.Printf("pay ledger write FAILED refund_due quote=%s tx=%s: %v", ref.QuoteID, ref.Transaction, err)
+		}
+		log.Printf("pay refund_due key=%s quote=%s tx=%s (job failed before answering)", k.ID, ref.QuoteID, ref.Transaction)
+	}
+	return false, nil, after
+}
+
+// paySettle checks one x402 PAYMENT-SIGNATURE whose echoed quote must be bound to jobHash and this key, has the
+// facilitator verify and settle it (upfront), signs and stores the "settled" receipt and sets the PAYMENT-RESPONSE
+// and X-P2P-Pay-Receipt headers. refuse answers a refusal (402 with a fresh quote for the same thing). Used by paid
+// chat jobs (payGate) and prepaid session deposits (pay_session.go).
+func (g *Gateway) paySettle(parent context.Context, w http.ResponseWriter, k *APIKey, sigs []string, jobHash string,
+	refuse func(reason string) *apiErr) (PayReceipt, bool, *apiErr) {
 	// SECURITY: exactly one, bounded, strict payment header (CWE-20, CWE-400).
 	if len(sigs) != 1 || len(sigs[0]) > payMaxSignatureB64 {
-		return true, newErr(400, "one PAYMENT-SIGNATURE header of at most 16 KiB", "invalid_request"), nil
+		return PayReceipt{}, true, newErr(400, "one PAYMENT-SIGNATURE header of at most 16 KiB", "invalid_request")
 	}
 	raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(sigs[0]))
 	if err != nil {
-		return true, newErr(400, "PAYMENT-SIGNATURE must be base64 JSON", "invalid_request"), nil
+		return PayReceipt{}, true, newErr(400, "PAYMENT-SIGNATURE must be base64 JSON", "invalid_request")
 	}
 	var pp paymentPayload
 	if err := json.Unmarshal(raw, &pp); err != nil || pp.X402Version != 2 || len(pp.Payload) == 0 {
-		return true, newErr(400, "PAYMENT-SIGNATURE is not an x402 v2 payment payload", "invalid_request"), nil
+		return PayReceipt{}, true, newErr(400, "PAYMENT-SIGNATURE is not an x402 v2 payment payload", "invalid_request")
 	}
 	var ext struct {
 		Info PayQuote `json:"info"`
 	}
 	if err := json.Unmarshal(pp.Extensions[payQuoteExtension], &ext); err != nil {
-		return true, g.payRefuse(w, k, job, "quote_missing"), nil
+		return PayReceipt{}, true, refuse("quote_missing")
 	}
 	q := ext.Info
 	now := time.Now()
 	// SECURITY: our own signature, unexpired, this key, this exact job, an option the quote offered (CWE-347/294/639).
 	if msg := verifyPayQuote(q, g.payQuotes.pub, now); msg != "" {
-		return true, g.payRefuse(w, k, job, "quote_invalid"), nil
+		return PayReceipt{}, true, refuse("quote_invalid")
 	}
-	if q.KeyID != k.ID || q.JobHash != payJobHash(k.ID, job.Model, job.MaxPromptTokens, job.MaxCompletionTokens) {
-		return true, g.payRefuse(w, k, job, "quote_other_job"), nil
+	if q.KeyID != k.ID || q.JobHash != jobHash {
+		return PayReceipt{}, true, refuse("quote_other_job")
 	}
 	var chosen *PayQuoteAccept
 	for i := range q.Accepts {
@@ -469,36 +583,36 @@ func (g *Gateway) payGate(w http.ResponseWriter, r *http.Request, k *APIKey, c *
 		}
 	}
 	if chosen == nil {
-		return true, g.payRefuse(w, k, job, "option_not_offered"), nil
+		return PayReceipt{}, true, refuse("option_not_offered")
 	}
 	// SECURITY: take the quote before calling the facilitator so two parallel requests can't both use it (CWE-294).
 	if !g.payQuotes.takeQuote(q.QuoteID, now) {
-		return true, g.payRefuse(w, k, job, "quote_used_or_expired"), nil
+		return PayReceipt{}, true, refuse("quote_used_or_expired")
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 2*payFacilitatorTO)
+	ctx, cancel := context.WithTimeout(parent, 2*payFacilitatorTO)
 	defer cancel()
 	va, _, err := g.pay.fac.call(ctx, "/verify", raw, *chosen)
 	if err != nil {
 		log.Printf("pay verify failed key=%s quote=%s: %v", k.ID, q.QuoteID, err)
-		return true, newErr(502, "payment check is unavailable; nothing was charged", "pay_facilitator"), nil
+		return PayReceipt{}, true, newErr(502, "payment check is unavailable; nothing was charged", "pay_facilitator")
 	}
 	if !va.IsValid {
 		log.Printf("pay verify refused key=%s quote=%s reason=%s", k.ID, q.QuoteID, safeReason(va.InvalidReason))
-		return true, g.payRefuse(w, k, job, safeReason(va.InvalidReason)), nil
+		return PayReceipt{}, true, refuse(safeReason(va.InvalidReason))
 	}
 	sa, settleRaw, err := g.pay.fac.call(ctx, "/settle", raw, *chosen)
 	if err != nil {
 		// SECURITY-WARNING: the settle may or may not have reached the chain; the operator reconciles from the log.
 		log.Printf("pay settle unknown key=%s quote=%s: %v", k.ID, q.QuoteID, err)
-		return true, newErr(502, "payment settlement state unknown; quote "+q.QuoteID+" is logged for the operator", "pay_settle_unknown"), nil
+		return PayReceipt{}, true, newErr(502, "payment settlement state unknown; quote "+q.QuoteID+" is logged for the operator", "pay_settle_unknown")
 	}
 	if !sa.Success || !payTxRe.MatchString(strings.TrimPrefix(sa.Transaction, "0x")) {
 		reason := safeReason(sa.ErrorReason)
 		log.Printf("pay settle refused key=%s quote=%s reason=%s", k.ID, q.QuoteID, reason)
 		if reason == "settlement_pending" {
-			return true, newErr(502, "payment pending on chain; quote "+q.QuoteID+" is logged for the operator", "pay_settle_pending"), nil
+			return PayReceipt{}, true, newErr(502, "payment pending on chain; quote "+q.QuoteID+" is logged for the operator", "pay_settle_pending")
 		}
-		return true, g.payRefuse(w, k, job, reason), nil
+		return PayReceipt{}, true, refuse(reason)
 	}
 	payer := sa.Payer
 	if !payPayerRe.MatchString(payer) {
@@ -521,26 +635,7 @@ func (g *Gateway) payGate(w http.ResponseWriter, r *http.Request, k *APIKey, c *
 	recJSON, _ := json.Marshal(rec)
 	w.Header().Set(payHeaderResponse, base64.StdEncoding.EncodeToString(settleRaw))
 	w.Header().Set(payHeaderReceipt, base64.StdEncoding.EncodeToString(recJSON))
-	// SECURITY: the job may not produce more than it was paid for (num_predict pinned to the quoted limit).
-	if c.Options == nil {
-		c.Options = Map{}
-	}
-	c.Options["num_predict"] = float64(job.MaxCompletionTokens)
-	after := func(jobErr *apiErr) {
-		if jobErr == nil {
-			return
-		}
-		ref := rec
-		ref.Status, ref.At, ref.Signature = "refund_due", time.Now().Unix(), ""
-		copy(rid[:], mustRand16())
-		ref.ReceiptID = "r_" + hex.EncodeToString(rid[:])
-		ref.Signature = hex.EncodeToString(ed25519.Sign(g.payQuotes.priv, payReceiptCanonical(ref)))
-		if err := g.pay.ledger.append(ref); err != nil {
-			log.Printf("pay ledger write FAILED refund_due quote=%s tx=%s: %v", ref.QuoteID, ref.Transaction, err)
-		}
-		log.Printf("pay refund_due key=%s quote=%s tx=%s (job failed before answering)", k.ID, ref.QuoteID, ref.Transaction)
-	}
-	return false, nil, after
+	return rec, false, nil
 }
 
 // mustRand16 returns 16 random bytes from crypto/rand; a failing random source stops the process (it would

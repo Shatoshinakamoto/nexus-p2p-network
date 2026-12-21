@@ -22,12 +22,13 @@ import (
 )
 
 const (
-	testEVMToken = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" // USDC on Base (public contract address)
-	testEVMPayTo = "0x1111111111111111111111111111111111111111"
-	testSolMint  = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" // USDC mint on Solana (public)
-	testSolPayTo = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin"
-	testSuiCoin  = "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC"
-	testSuiPayTo = "0x2222222222222222222222222222222222222222222222222222222222222222"
+	testEVMToken    = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" // USDC on Base (public contract address)
+	testEVMPayTo    = "0x1111111111111111111111111111111111111111"
+	testSolMint     = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" // USDC mint on Solana (public)
+	testSolPayTo    = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin"
+	testSuiCoin     = "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC"
+	testSolFeePayer = "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9"
+	testSuiPayTo    = "0x2222222222222222222222222222222222222222222222222222222222222222"
 )
 
 // testPriceList is a valid price list: per-token pricing, fee 0, one option per chain family.
@@ -36,7 +37,7 @@ func testPriceList() payQuotesFile {
 		RateCard: ProviderRateCard{Strategy: "per_token_linear", InputPer1MMicroUSD: 200_000, OutputPer1MMicroUSD: 800_000},
 		Accepts: []PayAccept{
 			{Chain: "base", Asset: testEVMToken, AssetSymbol: "USDC", Decimals: 6, PayTo: testEVMPayTo, USDPegged: true, EIP712Name: "USD Coin", EIP712Version: "2"},
-			{Chain: "solana", Asset: testSolMint, AssetSymbol: "USDC", Decimals: 6, PayTo: testSolPayTo, USDPegged: true},
+			{Chain: "solana", Asset: testSolMint, AssetSymbol: "USDC", Decimals: 6, PayTo: testSolPayTo, USDPegged: true, FeePayer: testSolFeePayer, TokenProgram: "spl-token"},
 			{Chain: "sui", Asset: testSuiCoin, AssetSymbol: "USDC", Decimals: 6, PayTo: testSuiPayTo, USDPegged: true},
 		},
 	}
@@ -81,6 +82,9 @@ func TestPayQuotesFileValidation(t *testing.T) {
 		"pipe in evm address": func(p *payQuotesFile) { p.Accepts[0].Asset = testEVMToken[:41] + "|" },
 		"evm without eip712":  func(p *payQuotesFile) { p.Accepts[0].EIP712Name = "" },
 		"eip712 injection":    func(p *payQuotesFile) { p.Accepts[0].EIP712Version = "2\"|x" },
+		"solana no fee payer": func(p *payQuotesFile) { p.Accepts[1].FeePayer = "" },
+		"solana bad program":  func(p *payQuotesFile) { p.Accepts[1].TokenProgram = "token-2023" },
+		"fee payer on evm":    func(p *payQuotesFile) { p.Accepts[0].FeePayer = testSolFeePayer },
 	}
 	for name, mutate := range bad {
 		p := testPriceList()
@@ -386,5 +390,32 @@ func TestPayQuoteSharedVector(t *testing.T) {
 	}
 	if !bytes.Equal(got, want) {
 		t.Fatal("pay-quote-vector.json differs from the current canonical form; update clients and re-run with UPDATE_VECTOR=1")
+	}
+}
+
+// TestPayQuoteSolanaExtra checks NSR-36: a Solana option tells the payer the sponsor (feePayer), the token program
+// id, the mint decimals and a memo equal to the quote id, as x402 "exact" SVM needs.
+func TestPayQuoteSolanaExtra(t *testing.T) {
+	pq := newTestQuoter(t, testPriceList())
+	q, err := pq.quote("key-1", payQuoteRequest{Model: "qwen2.5:7b", MaxPromptTokens: 1000, MaxCompletionTokens: 500})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sol *PayQuoteAccept
+	for i := range q.Accepts {
+		if q.Accepts[i].Network == payChainNetworks["solana"] {
+			sol = &q.Accepts[i]
+		} else if q.Accepts[i].Extra["feePayer"] != "" || q.Accepts[i].Extra["memo"] != "" {
+			t.Fatalf("non-Solana option carries Solana extras: %v", q.Accepts[i].Extra)
+		}
+	}
+	if sol == nil {
+		t.Fatal("no Solana option")
+	}
+	want := map[string]string{"feePayer": testSolFeePayer, "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "decimals": "6", "memo": q.QuoteID}
+	for k, v := range want {
+		if sol.Extra[k] != v {
+			t.Fatalf("extra[%s] = %q, want %q", k, sol.Extra[k], v)
+		}
 	}
 }

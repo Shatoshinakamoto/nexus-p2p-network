@@ -8,7 +8,8 @@
 //	POST /tasks/{id}:cancel            CancelTask
 //	GET  /tasks/{id}:subscribe         SubscribeToTask       -> text/event-stream of StreamResponse
 //	GET  /extendedAgentCard            ExtendedAgentCardNotConfigured
-//	*    /tasks/{id}/pushNotificationConfigs[/...]  PushNotificationNotSupported
+//	POST|GET     /tasks/{id}/pushNotificationConfigs        create / list (GATEWAY_A2A_PUSH; else PushNotificationNotSupported)
+//	GET|DELETE   /tasks/{id}/pushNotificationConfigs/{cid}  get / delete (a2a_push.go)
 //
 // Inputs / trust boundaries: the path, query and body are untrusted client input; the same controls as the
 // JSON-RPC binding apply (a2a.go header). Errors are AIP-193 objects with a google.rpc.ErrorInfo detail whose
@@ -96,7 +97,10 @@ func (g *Gateway) a2aREST(w http.ResponseWriter, r *http.Request, ip string) *ap
 	case p == "/extendedAgentCard":
 		return restErr(w, newA2AErr(a2aErrExtendedCard, "this agent has no extended card"))
 	case strings.Contains(p, "/pushNotificationConfigs"):
-		return restErr(w, newA2AErr(a2aErrPushNotSupported, "push notifications are not supported"))
+		if g.a2aPush == nil {
+			return restErr(w, newA2AErr(a2aErrPushNotSupported, "push notifications are not supported"))
+		}
+		return g.a2aPushREST(w, r, k, p)
 	}
 	sm := a2aRESTTaskRe.FindStringSubmatch(p)
 	if sm == nil {
@@ -172,4 +176,46 @@ func restErr(w http.ResponseWriter, ae *a2aErr) *apiErr {
 	}
 	send(w, status, Map{"error": e}, map[string]string{"Content-Type": "application/a2a+json"})
 	return nil
+}
+
+// a2aPushConfigsRe is /tasks/{id}/pushNotificationConfigs with an optional /{configId}.
+var a2aPushConfigsRe = regexp.MustCompile(`^/tasks/([^/:]{1,64})/pushNotificationConfigs(?:/(push_[0-9a-f]{24}))?$`)
+
+// a2aPushREST serves the push config routes of the HTTP+JSON binding (push on).
+func (g *Gateway) a2aPushREST(w http.ResponseWriter, r *http.Request, k *APIKey, p string) *apiErr {
+	sm := a2aPushConfigsRe.FindStringSubmatch(p)
+	if sm == nil {
+		return restErr(w, newA2AErr(a2aErrTaskNotFound, "push notification config not found"))
+	}
+	task, cid := sm[1], sm[2]
+	switch {
+	case cid == "" && r.Method == http.MethodPost:
+		body, ae := readA2ABody(w, r, 64<<10) // SECURITY: a config is small; bounded read (CWE-770)
+		if ae != nil {
+			return restErr(w, ae)
+		}
+		res, ae := g.a2aPushCreate(k, task, body)
+		if ae != nil {
+			return restErr(w, ae)
+		}
+		return restOK(w, res)
+	case cid == "" && r.Method == http.MethodGet:
+		res, ae := g.a2aPushList(k, task)
+		if ae != nil {
+			return restErr(w, ae)
+		}
+		return restOK(w, res)
+	case cid != "" && r.Method == http.MethodGet:
+		res, ae := g.a2aPushGet(k, task, cid)
+		if ae != nil {
+			return restErr(w, ae)
+		}
+		return restOK(w, res)
+	case cid != "" && r.Method == http.MethodDelete:
+		if ae := g.a2aPushDelete(k, task, cid); ae != nil {
+			return restErr(w, ae)
+		}
+		return restOK(w, Map{})
+	}
+	return newErr(405, "method not allowed", "method_not_allowed")
 }

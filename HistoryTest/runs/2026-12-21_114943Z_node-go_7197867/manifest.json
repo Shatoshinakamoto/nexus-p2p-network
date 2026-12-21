@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "597ca04f16dddd9027ec89632a684461231d718eb81da45d827343ba286895af",
+   "size": 1571
+  },
+  "command.txt": {
+   "sha256": "e5c7931eeed0a396bdf01cc304e15eead45f6a6abbeb2285d933c5df4ba4e3c9",
+   "size": 116
+  },
+  "environment.md": {
+   "sha256": "8ae41f755c2d54ca0a7000b5e0a9903050757c3a31faecacd8e534d580bc47ac",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "7863950576585dc50d6f985a0e1c4c16e27c70b47b3aace7e93f61bb8ec7d932",
+   "size": 71
+  },
+  "results/summary.txt": {
+   "sha256": "215b63d29f4aab3e2e4f8259bfa83d34b9ea302091ccc60f498dc5d827be5265",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e8e61cad8d9de928c82008d279ce23efa12b11c9bd9250b8be338fea58cd67eb",
+  "run_id": "2026-12-21_114758Z_node-go_7197867"
+ },
+ "run": {
+  "area": "node-go",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "71978676f8ff3174f2d014bdb195a9521c2499e9",
+  "count_unit": "packages",
+  "date_utc": "2026-12-21T11:49:43Z",
+  "dirty": true,
+  "duration_s": 78.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_114943Z_node-go_7197867",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NSR-33b node package re-run after updating the features assertion",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

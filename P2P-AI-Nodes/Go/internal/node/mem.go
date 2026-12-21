@@ -138,3 +138,10 @@ func memFreeBytes(available, ramCap int64, live []GPU) int64 {
 	}
 	return available + vram
 }
+
+// AvailableRAM is this host's available RAM in bytes, or -1 when unknown (macOS needs the detected total, so it
+// reports -1 here). Used by the benchmark provider's fit check (internal/benchprov, NBS-17).
+func AvailableRAM() int64 {
+	_, a := ramStatus(0)
+	return a
+}

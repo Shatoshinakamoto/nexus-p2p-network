@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "50506a10009bbc4d61f0410b7c28b387ec393c7b1f0a3b44ea0e5b2fc1ff8ec9",
+   "size": 1805
+  },
+  "command.txt": {
+   "sha256": "60a866bab2caea3c25557ed2084107deaa3cdc86962ef2e55fb63eb8a16c1d3a",
+   "size": 137
+  },
+  "environment.md": {
+   "sha256": "c659a4ad0f70ab835660a2f48f9c2ba378fdc8f5ff21bc6e6052d9097792c0c1",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "229520cb6efabeeb3038859229d5a02dcf67f44f184fe91bdf68b651f8ef5dba",
+   "size": 1250
+  },
+  "results/summary.txt": {
+   "sha256": "4a4416edbbdf32e834447d2ca858344ad696023b2fa033c8d1731588c1b54451",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "26bebedfafb581cd114919394e8064a57995675b10077c167772c451d9d5bc96",
+  "run_id": "2026-12-21_112656Z_gateway_14c1e23"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "14c1e23edd068ff50a68fbb1ef563639ea1dad7c",
+  "count_unit": "tests",
+  "date_utc": "2026-12-21T11:32:02Z",
+  "dirty": true,
+  "duration_s": 2.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_113202Z_gateway_14c1e23",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NSR-37 live read of the 12 exchange tickers (ETH)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

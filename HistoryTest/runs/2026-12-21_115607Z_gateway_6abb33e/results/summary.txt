@@ -1,0 +1,11 @@
+id: 2026-12-21_115607Z_gateway_6abb33e
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 1
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 340.4
+commit: 6abb33e5ebf140e342f15c86f9ed7599758b3946
+machine: cloud

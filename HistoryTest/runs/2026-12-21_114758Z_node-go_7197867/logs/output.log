@@ -1,0 +1,284 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.116s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.030s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.035s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	1.060s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	11.198s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.059s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.065s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	1.034s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	1.059s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.315s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.060s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	1.027s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	1.154s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	1.826s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	1.016s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	6.212s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab/testhelpers	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	2.488s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	1.082s
+2026/12/21 11:48:23 job job1 ended: error permission_denied
+2026/12/21 11:48:23 job job1 accepted (gateway request -)
+2026/12/21 11:48:23 job job1 ended: completed
+2026/12/21 11:48:23 job job1 ended: error invalid_argument
+2026/12/21 11:48:23 job job1 ended: error permission_denied
+auto-loaded llama3.2:3b
+auto-loaded llama3.2:3b
+auto-loaded llama3.2:3b
+auto-loaded embeddinggemma:latest
+auto-loaded llama3.2:3b
+2026/12/21 11:48:35 http: TLS handshake error from 127.0.0.1:40138: remote error: tls: bad certificate
+2026/12/21 11:48:36 http: TLS handshake error from 127.0.0.1:40152: remote error: tls: bad certificate
+2026/12/21 11:48:36 http: TLS handshake error from 127.0.0.1:47548: remote error: tls: bad certificate
+node: model class small (llama3.2:1b, 1.236B parameters), measured from the backend
+--- FAIL: TestEmbedVectors (0.01s)
+    embed_test.go:45: features [embed_v1 model_info_v1 job_attest_v1]
+2026/12/21 11:48:41 job j1 accepted (gateway request -)
+2026/12/21 11:48:41 job j1 ended: completed
+2026/12/21 11:48:41 job j1 accepted (gateway request -)
+2026/12/21 11:48:41 job j1 ended: completed
+2026/12/21 11:48:44 job jtime accepted (gateway request -)
+2026/12/21 11:48:44 job jtime ended: completed
+2026/12/21 11:48:44 job jbad accepted (gateway request -)
+2026/12/21 11:48:44 job jbad ended: completed
+2026/12/21 11:48:44 job jcap accepted (gateway request -)
+2026/12/21 11:48:44 job jcap ended: completed
+2026/12/21 11:48:44 file history: .hist-prj-11111111111111111111111111111111.jsonl is not a regular file; not written
+2026/12/21 11:48:44 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only false, network isolated true)
+2026/12/21 11:48:44 workspace tool: make_directory in prj-0123456789abcdef0123456789abcdef: ok in 4 ms
+2026/12/21 11:48:44 workspace tool: write_file in prj-0123456789abcdef0123456789abcdef: ok in 7 ms
+2026/12/21 11:48:44 workspace tool: write_file in prj-0123456789abcdef0123456789abcdef: ok in 6 ms
+2026/12/21 11:48:44 workspace tool: move_path in prj-0123456789abcdef0123456789abcdef: ok in 2 ms
+2026/12/21 11:48:45 workspace tool: delete_path in prj-0123456789abcdef0123456789abcdef: ok in 6 ms
+2026/12/21 11:48:45 workspace tool: write_file in ws1: ok in 3 ms
+2026/12/21 11:48:45 workspace sync: workspace prj-0123456789abcdef0123456789abcdef dropped
+2026/12/21 11:48:45 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only false, network isolated true)
+2026/12/21 11:48:45 foreman: grant fg_0123456789abcdef01234568 guard seq=0 verdict=side_effect_budget chain=3271ae4af92ba4a99bd6f9260422219af72809ccb528051dafe78755aebad835
+2026/12/21 11:48:45 foreman: grant fg_0123456789abcdef01234568 ended: done after 2 steps
+2026/12/21 11:48:45 foreman: grant g guard seq=0 verdict=allow chain=8b769142e229890432ec3c6352827219d14bfa68b4b680e4072794425366caf9
+2026/12/21 11:48:45 foreman: grant g guard seq=1 verdict=needs_approval chain=2e34f405fddc593c9423faa1f74e6ae533cac215fb2106d7299e67d88f87b7a7
+2026/12/21 11:48:45 foreman: grant g guard seq=2 verdict=bad_tool_id chain=85a885efa86aade012851e9c6c598076748f31bfcebfbd88316d354a3c4212cc
+2026/12/21 11:48:45 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only false, network isolated true)
+2026/12/21 11:48:45 workspace tool: write_file in ws1: ok in 5 ms
+2026/12/21 11:48:45 foreman: grant fg_0123456789abcdef01234567 ended: done after 4 steps
+2026/12/21 11:48:45 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only false, network isolated true)
+2026/12/21 11:48:45 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only false, network isolated true)
+2026/12/21 11:48:45 foreman: grant fg_aaaaaaaaaaaaaaaaaaaaaaaa ended: stopped after 0 steps
+2026/12/21 11:48:45 workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only false, network isolated true)
+2026/12/21 11:48:45 foreman: grant fg_0123456789abcdef01234568 ended: done after 3 steps
+2026/12/21 11:48:45 tls: refused gateway certificate host=127.0.0.1:34605 reason=unknown_ca_no_ca_file served_leaf_sha256=468174fd18ae990a0a1e10568e30f9819a8acd23224c319f4ec3eb4f6f2980d9 hint="no tls.ca_file is set, so only the system roots are trusted; set tls.ca_file to the CA that signed the gateway certificate"
+2026/12/21 11:48:45 http: TLS handshake error from 127.0.0.1:47730: remote error: tls: bad certificate
+2026/12/21 11:48:45 http: TLS handshake error from 127.0.0.1:47566: remote error: tls: bad certificate
+2026/12/21 11:48:45 http: TLS handshake error from 127.0.0.1:58368: remote error: tls: bad certificate
+2026/12/21 11:48:45 http: TLS handshake error from 127.0.0.1:58382: read tcp 127.0.0.1:40475->127.0.0.1:58382: use of closed network connection
+2026/12/21 11:48:46 job j1 accepted (gateway request -)
+2026/12/21 11:48:46 job j1 ended: completed
+2026/12/21 11:48:46 job jt accepted (gateway request -)
+2026/12/21 11:48:46 job jt ended: completed
+2026/12/21 11:48:46 job jc accepted (gateway request -)
+2026/12/21 11:48:46 job jc ended: completed
+2026/12/21 11:48:46 job jn ended: error permission_denied
+2026/12/21 11:48:47 job jctx ended: error invalid_argument
+2026/12/21 11:48:47 job jbomb accepted (gateway request -)
+2026/12/21 11:48:48 job jbomb ended: error invalid_argument
+2026/12/21 11:48:48 job jram ended: error resource_exhausted
+2026/12/21 11:48:48 job jcap accepted (gateway request -)
+2026/12/21 11:48:48 job jcap ended: completed
+2026/12/21 11:48:48 job jdef accepted (gateway request -)
+2026/12/21 11:48:48 job jdef ended: completed
+2026/12/21 11:48:48 job jbad accepted (gateway request -)
+2026/12/21 11:48:48 job jbad ended: error invalid_argument
+warning: identity key file /tmp/TestKeyFileTightenedWhenGroupReadable1104127484/001/node.key was accessible by group or others; permissions set to 0600. If other users could read it, rotate the key (this changes the node's peer id).
+node: model class small (llama3.2:1b, 1.236B parameters), measured from the backend
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy not reachable or refused (http 500)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.2.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy failed (http 500); using Ollama until it answers the handshake again
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy failed (http 502); using Ollama until it answers the handshake again
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy not reachable or refused (http 404)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS Engine proxy in use (engine 0.1.0)
+model engine: NEXUS native runtime in use (engine 0.2.0)
+job js1 accepted (gateway request -)
+job js1 ended: completed
+job js2 ended: error permission_denied
+warning: allow_pull is on but max_model_disk_gb is 0: every model pull is refused until a quota is set
+model pull failed
+model pull failed
+tls: refused gateway certificate host=dbc298251c51321b7266e78d1c151c2b62aff8cb.reach.p2p-ai.invalid:8090 reason=unknown_ca served_leaf_sha256=e0becce1901481fda67778dd82b869109aa5739f62e61c9579206293e6db0036 hint="the gateway certificate was not signed by the CA in tls.ca_file; check that the file holds the gateway's CA"
+tls: refused gateway certificate host=dbc298251c51321b7266e78d1c151c2b62aff8cb.reach.p2p-ai.invalid:8090 reason=unknown_ca_no_ca_file served_leaf_sha256=3d2e038efe748afd23ef6c2de3f38e0dd7cc6d4469bcdf29ab5709b86bbfee5c hint="no tls.ca_file is set, so only the system roots are trusted; set tls.ca_file to the CA that signed the gateway certificate"
+http: TLS handshake error from 127.0.0.1:39140: remote error: tls: bad certificate
+self-training: eval of "llama3.2:1b" started (16 tasks)
+self-training: eval of "llama3.2:1b" ended after 50ms: completed
+self-training: eval of "llama3.2:1b" started (2 tasks)
+self-training: eval of "llama3.2:1b" ended after 6ms: completed
+self-training: eval of "llama3.2:1b" started (1 tasks)
+self-training: eval of "llama3.2:1b" ended after 14ms: completed
+self-training: eval of "llama3.2:1b" started (1 tasks)
+job jr accepted (gateway request -)
+self-training: eval of "llama3.2:1b" ended after 102ms: aborted / preempted
+job jr ended: completed
+self-training: eval of "llama3.2:1b" started (1 tasks)
+self-training: eval of "llama3.2:1b" ended after 505ms: aborted / idle_lost
+self-training: eval of "llama3.2:1b" started (2 tasks)
+self-training: eval of "llama3.2:1b" ended after 309ms: aborted / model_unloaded
+self-training: eval of "llama3.2:1b" started (1 tasks)
+self-training: eval of "llama3.2:1b" ended after 203ms: unavailable / backend unavailable
+self-training: eval of "llama3.2:1b" started (1 tasks)
+self-training: eval of "llama3.2:1b" ended after 103ms: aborted / shutdown
+auto-loaded llama3.2:1b
+model engine: NEXUS native runtime in use (engine 0.2.0)
+job jns1 ended: error resource_exhausted
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only false, network isolated true)
+workspace tool: find_files in ws1: ok in 5 ms
+workspace tool: find_files in ws1: ok in 3 ms
+workspace tool: find_files in ws1: tool error in 1 ms
+workspace tool: file_info in ws1: ok in 11 ms
+workspace tool: file_info in ws1: ok in 3 ms
+workspace tool: extract_text in ws1: ok in 5 ms
+workspace tool: extract_text in ws1: ok in 2 ms
+workspace tool: extract_text in ws1: ok in 4 ms
+workspace tool: extract_text in ws1: tool error in 1 ms
+workspace tool: extract_text in ws1: tool error in 1 ms
+workspace tool: file_info in ws1: ok in 1 ms
+workspace tool: extract_text in ws1: tool error in 2 ms
+workspace tool: search_text in ws1: ok in 5 ms
+workspace tool: search_text in ws1: ok in 5 ms
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only true, network isolated true)
+workspace tool: find_files in ws1: ok in 3 ms
+workspace tool: file_info in ws1: ok in 4 ms
+workspace tool: extract_text in ws1: ok in 4 ms
+workspace tools: fake 9.9.9 ready (Node.js v22.23.5, 14 tools, read-only false, network isolated true)
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: toolkit: linewithcontrol
+workspace tools: 3 calls in a row timed out; restarting the toolkit
+workspace tools: the toolkit stopped; restarting in 20ms
+workspace tools: toolkit restarted
+workspace tools: the toolkit sent a message over 69632 bytes; restarting it
+workspace tools: the toolkit stopped; restarting in 40ms
+workspace tools: toolkit restarted
+workspace tools: the toolkit stopped; restarting in 80ms
+workspace tools: toolkit restarted
+workspace tools: the toolkit stopped; restarting in 160ms
+workspace tools: toolkit restarted
+workspace tools: the toolkit stopped; restarting in 320ms
+workspace tools: toolkit restarted
+workspace tools: the toolkit stopped; restarting in 640ms
+workspace tools: the toolkit failed 5 times in 10m0s; workspace tools stay off until the node restarts
+workspace tools: fake 9.9.9 ready (Node.js v22.23.5, 14 tools, read-only false, network isolated true)
+workspace tools: the toolkit did not answer a ping; restarting it
+workspace tools: the toolkit did not answer a ping; restarting it
+workspace tools: the toolkit stopped; restarting in 2s
+workspace tools: toolkit restarted
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only false, network isolated true)
+workspace tool: write_file in ws1: ok in 7 ms
+workspace tool: read_file in ws1: ok in 2 ms
+workspace tool: search_text in ws1: ok in 2 ms
+workspace tool: read_file in ws1: tool error in 1 ms
+workspace tool: list_files in ws1: ok in 2 ms
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only true, network isolated true)
+workspace tool: list_files in ws1: ok in 2 ms
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only false, network isolated true)
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only false, network isolated true)
+workspace sync: workspace prj-cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace tool: write_file in prj-cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd: ok in 8 ms
+workspace sync: workspace prj-cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd version 1: sent 1 changed file(s), 0 deleted
+job j1 accepted (gateway request -)
+job j1 ended: completed
+job j1 accepted (gateway request -)
+job j1 ended: completed
+job j2 accepted (gateway request -)
+job j2 ended: completed
+workspace sync: workspace prj-abababababababababababababababab version 3 ready (3 file(s), 3 fetched, 0 reused)
+workspace sync: workspace prj-abababababababababababababababab version 3: sent 0 changed file(s), 0 deleted
+workspace sync: workspace prj-abababababababababababababababab version 3: sent 4 changed file(s), 1 deleted
+workspace sync: workspace prj-abababababababababababababababab version 3: sent 4 changed file(s), 1 deleted
+workspace sync: workspace prj-abababababababababababababababab version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace sync: workspace prj-abababababababababababababababab version 1: sent 0 changed file(s), 0 deleted
+workspace sync: workspace prj-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace sync: workspace prj-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace sync: workspace prj-cccccccccccccccccccccccccccccccc version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace sync: prune removed 2 copy(ies), kept 1, skipped 1 busy
+workspace sync: prune removed 2 copy(ies), kept 0, skipped 0 busy
+workspace sync: workspace prj-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa version 2 ready (1 file(s), 1 fetched, 0 reused)
+workspace sync: prune removed 1 copy(ies), kept 0, skipped 0 busy
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only false, network isolated true)
+workspace sync: workspace prj-abababababababababababababababab version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace tool: workspace_snapshot in prj-abababababababababababababababab: ok in 9 ms
+workspace tool: write_file in prj-abababababababababababababababab: ok in 3 ms
+workspace tool: write_file in prj-abababababababababababababababab: ok in 3 ms
+workspace tool: workspace_diff in prj-abababababababababababababababab: ok in 8 ms
+workspace tool: workspace_restore in prj-abababababababababababababababab: ok in 7 ms
+workspace sync: workspace prj-abababababababababababababababab version 1: sent 0 changed file(s), 0 deleted
+workspace sync: workspace prj-abababababababababababababababab version 2 ready (1 file(s), 1 fetched, 0 reused)
+workspace tool: workspace_snapshots in prj-abababababababababababababababab: ok in 1 ms
+workspace tool: workspace_snapshot in prj-abababababababababababababababab: ok in 5 ms
+workspace sync: workspace prj-abababababababababababababababab dropped
+workspace sync: prune removed 1 copy(ies), kept 0, skipped 0 busy
+workspace tools: fs-workspace 1.4.0 ready (Node.js v22.23.5, 16 tools, read-only true, network isolated true)
+workspace sync: workspace prj-12121212121212121212121212121212 version 1 ready (1 file(s), 1 fetched, 0 reused)
+workspace tool: workspace_snapshots in prj-12121212121212121212121212121212: ok in 2 ms
+workspace tool: workspace_diff in prj-12121212121212121212121212121212: tool error in 2 ms
+workspace sync: workspace prj-abababababababababababababababab version 1 ready (2 file(s), 2 fetched, 0 reused)
+workspace sync: workspace prj-abababababababababababababababab version 1 ready (2 file(s), 1 fetched, 1 reused)
+workspace sync: workspace prj-abababababababababababababababab version 2 ready (2 file(s), 1 fetched, 1 reused)
+workspace sync: workspace prj-abababababababababababababababab version 4 ready (3 file(s), 1 fetched, 2 reused)
+workspace sync: workspace prj-abababababababababababababababab dropped
+workspace sync: workspace prj-cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd version 1 ready (1 file(s), 1 fetched, 0 reused)
+FAIL
+FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	68.510s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	1.076s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	23.783s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	20.055s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	17.509s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	1.211s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	1.035s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	7.041s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	1.014s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	1.917s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	1.024s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	6.497s
+FAIL

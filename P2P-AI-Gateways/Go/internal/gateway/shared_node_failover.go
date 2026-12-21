@@ -715,8 +715,16 @@ func (ns *nodeSessions) dispatchRemote(ctx context.Context, n *Node, body Map, o
 	offline := time.Duration(a.g.Cfg.HeartbeatTimeoutSec * float64(time.Second))
 	jobID, cid := randHex(8), randHex(8)
 	run, msgs := buildRun(ctx, body, origin, digest, jobID)
-	env := a.sign(Map{"command_id": cid, "type": "run_inference", "run_inference": run})
 	rj := &remoteJob{job: &attachJob{events: make(chan Map, maxJobEvents)}, res: make(chan Map, 1)}
+	// NSR-33e: a paid job asks a co-signing node for its signature, as dispatchOrigin does; the key comes from the
+	// MAC-checked advert and is bound to the peer id (shared_relay.go validAdvert).
+	if nonce, _ := body[payAttestBodyKey].(string); payAttestNonceRe.MatchString(nonce) {
+		if pub := ns.rl.remoteAttestKey(peer); pub != nil {
+			run["attest_nonce"] = nonce
+			rj.job.attest = &jobAttest{nonce: nonce, jobID: jobID, digest: digest, peerID: peer, pub: pub}
+		}
+	}
+	env := a.sign(Map{"command_id": cid, "type": "run_inference", "run_inference": run})
 	ns.mu.Lock()
 	if len(ns.jobs) >= remoteJobsMax {
 		ns.mu.Unlock()

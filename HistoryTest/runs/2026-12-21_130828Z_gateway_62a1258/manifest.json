@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2a4adaae6f4d119df7c61cb62d7de1c24bd75d705329a9e2fc28a27f34a9d293",
+   "size": 1685
+  },
+  "command.txt": {
+   "sha256": "25d01e8fbe96dba019b568fb936c43c7f53f08ab57c437d6a1098f37f834f6e1",
+   "size": 109
+  },
+  "environment.md": {
+   "sha256": "b7986166ca91ed8ed0f64d91d9fbb5e5ab78eec38ac5a0d9364c219c0ac358e1",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "fde06e7e260ecb9ae4e43d22d92bda87a30bf959bf993d1ab5d80bb4ff966eb3",
+   "size": 2051
+  },
+  "results/summary.txt": {
+   "sha256": "64d76d785828f9ac85263dd3134e8d2346e57f73d3d18eaacab51fafdcd361c3",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "bd1b59a96bb74000231c4144a50693eb27aa798cd60bfba9fe879e04c4cab31d",
+  "run_id": "2026-12-21_125032Z_gateway_d2f63db"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "62a12582ae600824fee1e825866025548f3233d2",
+  "count_unit": "packages",
+  "date_utc": "2026-12-21T13:08:28Z",
+  "dirty": false,
+  "duration_s": 313.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_130828Z_gateway_62a1258",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 22,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateway race suite with federation co-signed paid jobs (NSR-33f)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

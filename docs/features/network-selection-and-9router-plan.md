@@ -91,6 +91,13 @@ from the answer (NSR-6). Hidden details (node names) are never shown.
 - NSR-18: the Mode/Tier bars either drive routing (runtime `quality_tier` read in the proxy) or are
   relabelled as preferences; no control that does nothing.
 
+Built 2026-12-21 (nexus-engine main bd8d5bc9): NSR-15 banner + one-click switch, new chats start on the Settings
+default when served; NSR-16 Loaded / Loading / Not loaded chip from the proxy's `/api/ps` (focus, after each answer,
+30 s); NSR-17 proxy headers `x-nexus-upstream` (ollama | runtime | mock) and `x-nexus-served-model`, stored per turn
+and shown in the turn header and inspector; NSR-18 relabelled as "Mode preference" / "Tier preference" (the proxy
+stores them, routing does not read them yet). `remote:<connection>` upstream labels wait for remote connections in
+the proxy.
+
 ## 3. 9Router support
 
 ### 3.1 The fork (9router-nexus) — separate product
@@ -98,21 +105,21 @@ from the answer (NSR-6). Hidden details (node names) are never shown.
 | Id | Item | Status |
 |---|---|---|
 | NSR-1 | `nexus-p2p` provider: gateway URL + key per connection, `#selector` → X-P2P-* headers, allow-listed client X-P2P-* passthrough, live catalogue with tiers in names, add-connection fields, local 400 on bad selector, https unless loopback | **done 2026-12-19** (9router-nexus `open-sse/services/nexusP2p.js`, `executors/nexus-p2p.js`) |
-| NSR-2 | Edit routing defaults on an existing connection (today only on add) | open |
-| NSR-3 | "Served by" for network answers: keep `served_model_engine`, `X-P2P-Job-Id`, `X-P2P-Combo-Model` through translation; show in 9Router's request log | open |
+| NSR-2 | Edit routing defaults on an existing connection (today only on add) | built 2026-12-21 (9router-nexus PR #3, d93103d: Edit connection modal) |
+| NSR-3 | "Served by" for network answers: keep `served_model_engine`, `X-P2P-Job-Id`, `X-P2P-Combo-Model` through translation; show in 9Router's request log | built 2026-12-21 (PR #3: "NEXUS network" box in request details: job, served model, engine, combo, cost, chain, receipt) |
 | NSR-4 | Combos from the gateway listed as models (needs NSR-10 gateway route) | open |
-| NSR-5 | Network tiers as 9Router "virtual models" (e.g. `nexus-p2p/auto#route=climb-up`) offered in the model picker so clients that only pick from a list can still choose a tier | open |
+| NSR-5 | Network tiers as 9Router "virtual models" (e.g. `nexus-p2p/auto#route=climb-up`) offered in the model picker so clients that only pick from a list can still choose a tier | built 2026-12-21 (PR #3: `combo:auto#route=climb-up/climb-down`, `#distributed`, `<model>#tier=<T>`, capped at 300 rows) |
 | NSR-6 | 9Router combos can mix network + other providers (fallback to network when a paid cloud key is out of quota) — works today with NSR-1 model ids; add a doc example + test | open |
 | NSR-7 | Dev orchestration through 9Router: an "Agent run" mode that forwards to `/v1/agents/runs` with the same selector; streamed run events into the 9Router log | open |
 | NSR-8 | Gateway sign-in with the universal identity (OAuth AS already in the gateway: `/authorize`, `/token`) instead of pasting a key | open |
 
 ### 3.2 NEXUS Engine 9router tab — separate product
 
-| Id | Item |
-|---|---|
-| NSR-40 | `nexus-p2p` provider entry in `registry/router9-providers.json` (Rust `nexus-router9`), same selector grammar, own code (no import from the fork) |
-| NSR-41 | Router9 tab: network section with gateway URL, defaults, live catalogue; uses the tab's existing styles |
-| NSR-42 | Warm-pool planner skips network models (nothing to load locally) and the benchmark can include them |
+| Id | Item | Status |
+|---|---|---|
+| NSR-40 | `nexus-p2p` provider entry in `registry/router9-providers.json` (Rust `nexus-router9`), same selector grammar, own code (no import from the fork) | built 2026-12-21 (nexus-engine 2057aa0e: `network: true` providers, `src/p2p.rs` selector -> X-P2P-* headers, catalogue entry `nexus-p2p`) |
+| NSR-41 | Router9 tab: network section with gateway URL, defaults, live catalogue; uses the tab's existing styles | built 2026-12-21 (P2P network badge, `network_defaults` field, selector help; models listed via the existing List models) |
+| NSR-42 | Warm-pool planner skips network models (nothing to load locally) and the benchmark can include them | built 2026-12-21 (pool refuses network models; benchmark `network_models`, up to 6) |
 
 ### 3.3 Gateway work the clients need
 
@@ -152,6 +159,9 @@ agreement" and "human-set spending caps" of the PAY plan).
 
 - NSR-30 **Budget header**: 9Router (per connection) sends `X-P2P-Budget: free` or
   `max=<micro_usd>;day=<micro_usd>;chains=<id,...>`. Free capacity never asks for payment.
+  **Built 2026-12-21** for prepaid sessions (gateway `pay_session.go` `payBudgetMax`: `max` enforced before a draw,
+  `free` refuses every priced draw, `day`/`chains` shape-checked; 9Router PR #5 sends `max=<per-request cap>` on
+  every session job). Per-job x402 payments keep their cap on the client, which checks the signed quote.
 - NSR-31 **Quote (x402)**: a paid-only request gets HTTP 402 with a gateway-**signed** quote: price in
   micro-USD, accepted chains + asset per chain, pay-to address per chain, expiry, quote id, job binding.
   **Built 2026-12-19** (opt-in, `pay_quotes.go`, [pay-quotes.md](pay-quotes.md)): quote route + key route,
@@ -166,13 +176,33 @@ agreement" and "human-set spending caps" of the PAY plan).
   **Built 2026-12-20** in 9router-nexus PR #2: Network Wallet page + `open-sse/services/nexusPay.js` +
   `src/lib/networkWallet.js` (EVM chains, EIP-3009; key sealed AES-256-GCM in its own 0600 files; quote and
   receipt must be signed by the pinned gateway key). Gateway side: EVM price-list entries carry the token's
-  EIP-712 domain; shared receipt vector `testdata/pay-receipt-vector.json`. Solana/Sui wait for NSR-36.
+  EIP-712 domain; shared receipt vector `testdata/pay-receipt-vector.json`. Solana added 2026-12-21 (NSR-36); Sui waits for an x402 scheme.
 - NSR-33 **Gateway settlement**: wire `dual_ledger.go` into chat answers: one co-signed receipt per paid job
   (both parties keep a copy, as the PAY plan says), session-end batch settlement when the passport allows it,
   payouts split to contributors (`distribute_payment`), credits unchanged (hybrid mode). Persist receipts.
   **Built 2026-12-20** (opt-in, `pay_settle.go`, [paid-jobs.md](paid-jobs.md)): `X-P2P-Pay: paid` on chat, 402 quote,
   x402 facilitator verify + settle (upfront), gateway-signed receipts in an fsync'd ledger, `refund_due` when the job
-  fails, own-key receipt list. Still open: node co-signed dual receipts, contributor payout split, session batch settlement.
+  fails, own-key receipt list. **2026-12-21 NSR-33b built**: node co-signed served records (`job_attest_v1`,
+  `pay_served.go`) and contributor payout split with `GET /v1/p2p/pay/payouts`. **Same day NSR-33c/d/e built**:
+  payouts marked paid (`pay_paid.go`), prepaid sessions = one settle for many jobs with a refund_due at close
+  (`pay_session.go`), co-signing for nodes on other replicas (relay and failover node sessions). 9Router wallet
+  sessions merged the same day (9router-nexus PR #5).
+- NSR-33f **Cross-operator settlement for federated paid jobs** (decided by the thread 2026-12-21 on the owner's
+  standing "pick the recommended option and keep moving" rule; the owner can change it with one setting). Options:
+  1. **Hub keeps it all** (`GATEWAY_PAY_FEDERATION_PAYOUT=operator`, **default**, the behaviour before): a member's
+     answer is not co-signed; price and fee stay with the hub operator, who settles with member operators outside
+     the gateway. Nothing is owed to another operator by the ledger.
+  2. **Owed to the member operator** (`member`, **recommended when hubs and members agree to it**, built): the member
+     signs the paid answer with its federation identity key (the key it proved when it joined), the hub checks it and
+     records the price as owed to payout key `fed-<member id>`; the hub keeps its fee; the member operator pays its
+     own contributors. The hub can verify everything it credits.
+  3. Owed to the member's contributor directly (node signature passed through): **not built**. The hub can not tell
+     whether a node key on another operator's gateway is a real node, and contributor accounts are per gateway.
+  4. Split by a percentage between hub and member: **not built**; the hub's fee already is the hub's share, set per
+     hub in its price list.
+  Default stays option 1 because a hub should not start owing money to other operators until both sides agreed; the
+  safest switch is per hub and needs paid jobs on. Built in `pay_federation.go`
+  ([paid-jobs.md](paid-jobs.md), [federation-member.md](federation-member.md)).
 - NSR-34 **Fair limits**: paid requests have their own rate/concurrency budget so paying never starves free use.
 - NSR-35 **Desktop core** (`crypto_ledger.rs`): verify the same canonical receipt signatures — **done 2026-12-19** (with `ring`; also fixed zkSync Era / KuCoin wire names that disagreed with the gateway).
 - NSR-36 **All 13 chains**, built as three chain families so every chain is real, not a name in a list:
@@ -184,8 +214,18 @@ agreement" and "human-set spending caps" of the PAY plan).
   - **Sui**: Coin transfer.
   - Each adapter: RPC URL per chain from config (no hard-coded third-party RPC keys), receipt-index cache so
     payment checks stay off the inference path, testnet mode for CI.
+  **Status 2026-12-21:** EVM family built with NSR-32 (EIP-3009 only). **Solana built**: gateway quotes carry
+  `feePayer`, `tokenProgram`, `decimals` and the quote id as `memo` (this repo, `pay_quotes.go`); the 9Router
+  wallet signs the x402 exact SVM transaction with an HKDF-derived Ed25519 key (9router-nexus PR #4, aa4302f;
+  byte-identical to `@solana/web3.js`). **Sui not buildable yet**: x402 has no Sui exact scheme, so Sui stays
+  quoted but unpaid until one is published. Plain ERC-20 `transfer` fallback and per-chain confirmations are
+  facilitator work (the x402 facilitator settles), not 9Router work.
 - NSR-37 **Exchanges** (12 in the PAY registry): price quoting only at first (public ticker APIs); no custody,
   no trading from 9Router.
+  **Built 2026-12-21** (gateway `pay_prices.go`): non-pegged price list assets take a `price_feed` over the 12
+  exchanges' public tickers (hosts fixed in code), median of fresh answers with a spread check, amount rounded up,
+  rate shown in `extra.usdPrice`. 10 of 12 answered live from the cloud; Binance and Bybit refuse that location.
+  No 9Router change needed: the wallet caps on the signed USD price and pays the signed amount.
 - **Prices and fees (recorded defaults, owner can change)**: each provider node sets its own rate card (the PAY
   plan's per-1M-token / per-tool-call / per-GPU-second cards); consumers filter by max rate (existing
   `ConsumerRateFilter`); gateway fee **0 by default**, an operator setting.

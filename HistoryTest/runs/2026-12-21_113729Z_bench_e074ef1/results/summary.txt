@@ -1,0 +1,11 @@
+id: 2026-12-21_113729Z_bench_e074ef1
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 13.5
+commit: e074ef11
+machine: cloud

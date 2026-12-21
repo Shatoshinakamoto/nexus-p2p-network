@@ -8,7 +8,7 @@ import math
 import threading
 import time
 
-from . import compression
+from . import compression, job_attest
 
 # Backend timings a completed event may carry (NODE-SPEC 3.3): Ollama's model load, prompt evaluation and
 # generation times, in nanoseconds.
@@ -140,8 +140,10 @@ STOP_MESSAGES = {"cancelled": "job cancelled", "unavailable": "node shutting dow
 
 
 class Executor:
-    def __init__(self, cfg, ollama, emit):
+    def __init__(self, cfg, ollama, emit, identity=None):
+        """identity: the node's ``crypto.Identity``; with it the node co-signs paid jobs (job_attest.py, NSR-33b)."""
         self.cfg, self.ollama, self.emit = cfg, ollama, emit
+        self.identity = identity
         self.limiter = RateLimiter(cfg["rate_limit_per_min"])
         self.active = {}
         self.lock = threading.Lock()
@@ -267,6 +269,8 @@ class Executor:
             raw = result.encode()
             if self.cfg["compress_results"] and len(raw) >= self.cfg["compress_min_bytes"]:
                 ev["result_gzip_b64"] = compression.compress_b64(raw)
+            # NSR-33b: a paid job's command carries attest_nonce; the node co-signs what it produced (job_attest.py).
+            job_attest.add(ev, self.identity, body)
             self.emit(job_id, ev)
             self.counters["jobs_ok"] += 1
         finally:

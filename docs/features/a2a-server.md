@@ -42,7 +42,7 @@ sequenceDiagram
 
 **Card.** One card, built at start and signed once. It names two interfaces, `JSONRPC` at `<base>/a2a/v1` and
 `HTTP+JSON` at `<base>/a2a/rest`, both `protocolVersion 1.0`; capabilities `streaming: true`,
-`pushNotifications: false`, `extendedAgentCard: false`; one security scheme `gatewayKey` (HTTP Bearer, a gateway API
+`pushNotifications` (true only with `GATEWAY_A2A_PUSH`), `extendedAgentCard: false`; one security scheme `gatewayKey` (HTTP Bearer, a gateway API
 key or universal account token); input and output modes `text/plain` and `application/json`; one skill
 `agent-run`. `<base>` is `GATEWAY_A2A_PUBLIC_URL`. The signature follows the spec (section 8.4): JWS with a detached
 payload over the RFC 8785 (JCS) canonical card without `signatures`, protected header `{alg: EdDSA, typ: JOSE, kid,
@@ -74,7 +74,7 @@ terminal or input-required, at most `GATEWAY_A2A_BLOCK_S` seconds. `SendStreamin
 answer Server-Sent Events: the task first, then `statusUpdate` and `artifactUpdate` events; the artifact is sent
 before the final `COMPLETED` status; the stream ends at a terminal or input-required state.
 
-**Not offered:** push notifications (-32003), the extended card (-32007), `referenceTaskIds` (-32004), file parts
+**Not offered:** push notifications unless `GATEWAY_A2A_PUSH` is on (-32003 otherwise), the extended card (-32007), `referenceTaskIds` (-32004), file parts
 by `url` or `raw` (-32005), tenants, gRPC.
 
 ## 3. How it is secure
@@ -87,7 +87,8 @@ not) a gateway key. Assets: projects and their node copies, run answers, the car
 | Unauthenticated use | Every operation needs the same key or account token as `/v1/agents/runs`; 401 otherwise | CWE-306, NIST IA-2 |
 | Reading or steering another key's task | Tasks are looked up through the run store with the caller's key; another key's task answers `TaskNotFound` like an unknown id; only the owner may answer an approval | CWE-639, OWASP API1, NIST AC-3 |
 | A2A as a way round write approvals | Every write call still waits for the owner's decision, bound to the SHA-256 of its arguments; the A2A path calls the same `decide` function | NIST AC-3, AC-6 |
-| SSRF through the gateway | No push notifications; `url` and `raw` parts are refused, so the gateway never fetches a client URL | CWE-918, OWASP API7 |
+| SSRF through the gateway | `url` and `raw` parts are refused; push webhooks (opt-in) only at operator-listed hosts, https on 443, and every resolved address checked at connect time (no private, loopback, link-local, CGNAT, documentation, NAT64 or 6to4 addresses), no proxy, no redirects | CWE-918, CWE-350, OWASP API7 |
+| Leaking webhook secrets | Push token and bearer credential kept in memory only, sent only to that webhook, never returned by Get/List, never logged | CWE-522, CWE-532 |
 | Card spoofing or redirection | The card URL comes from configuration, never the Host header; the card is signed (EdDSA, RFC 8785 canonical form) with its own key; clients pin the key | CWE-644, CWE-345, NIST SC-8, SC-13 |
 | Key reuse | `GATEWAY_A2A_KEY_FILE` must differ from every other gateway key by path and value | NIST SP 800-57 |
 | Hidden instructions in the card | The agent name refuses control, zero-width and bidi characters | CWE-74 |
@@ -168,6 +169,32 @@ sequenceDiagram
 - The directory is signed like the card and valid for one hour; the hub vouches only that an approved member sent
   that card and key, not for the member's behaviour, so clients present entries as suggestions.
 
+### Push notifications (A2A-4b)
+
+With `GATEWAY_A2A_PUSH=true` (default off, needs `GATEWAY_A2A` and `GATEWAY_A2A_PUSH_HOSTS`) a client can register
+a webhook for its own task (`a2a_push.go`). The gateway then POSTs every state change to it as the same
+`StreamResponse` objects `SubscribeToTask` streams (`statusUpdate`, and `artifactUpdate` before the final
+`COMPLETED`), with `Content-Type: application/json`, `A2A-Version: 1.0`, `X-A2A-Notification-Token: <token>` when
+the config has a token, and `Authorization: Bearer <credentials>` when it has `authentication`.
+
+| Binding | Create | List | Get | Delete |
+|---|---|---|---|---|
+| JSON-RPC | `CreateTaskPushNotificationConfig {taskId, url, token?, authentication?}` | `ListTaskPushNotificationConfigs {taskId}` | `GetTaskPushNotificationConfig {taskId, id}` | `DeleteTaskPushNotificationConfig {taskId, id}` |
+| HTTP+JSON | `POST /a2a/rest/tasks/{id}/pushNotificationConfigs` | `GET` same path | `GET .../{configId}` | `DELETE .../{configId}` |
+
+A config can also come with a new task in `SendMessage`'s `configuration.taskPushNotificationConfig` (without
+`taskId`). Rules: `url` is https, port 443, no user info, at most 2048 bytes, a host name (no IP literal, no local
+name) on `GATEWAY_A2A_PUSH_HOSTS` (`example.com` exact, `.example.com` the domain and its subdomains);
+`token` at most 256 printable ASCII characters; `authentication.scheme` must be `Bearer` with 1-4096 printable
+ASCII `credentials`. Only the task's own key may add, read or delete its configs; admins cannot. At most 4 configs
+per task and 256 in all; configs answer without token and credentials.
+
+Delivery: one watcher per task, ending with the task or after 24 hours; 3 attempts per event (waits 1 s, 4 s),
+10 s each, 8 deliveries at a time; a webhook answering non-2xx or unreachable for 5 events in a row is dropped.
+The connection never uses an environment proxy, follows no redirect and refuses any non-public address the name
+resolves to (checked on the socket's actual address, so DNS rebinding fails). Configs live in memory; a restart
+forgets them.
+
 ## 5. Dependencies
 
 Go standard library only (`crypto/ed25519`, `crypto/sha256`, `encoding/json`, `net/http`). No A2A SDK: the official
@@ -178,7 +205,8 @@ Go standard library only (`crypto/ed25519`, `crypto/sha256`, `encoding/json`, `n
 
 - One skill (`agent-run`); no per-project or per-bundle skills on the card yet.
 - The agent directory (A2A-4a) is in memory on the hub and only covers trusted members of one hub.
-- No push notifications (planned for A2A-4 behind the gateway's SSRF guard), no extended card, no gRPC binding, no
+- Push deliveries need direct outbound https from the gateway (no proxy); configs are in memory and are lost on a
+  restart. Only `Bearer` authentication for webhooks. No extended card, no gRPC binding, no
   0.3 compatibility (a 0.3 client is refused rather than half served).
 - Text and data parts only; files go through the native upload routes.
 - `ListTasks` pages by offset (`pageToken` is a decimal offset); tasks are the in-memory run records, so they follow
@@ -201,6 +229,9 @@ Go standard library only (`crypto/ed25519`, `crypto/sha256`, `encoding/json`, `n
 | `TaskNotFound` for a task you started | It was started with a different key, or the run has expired. |
 | Start fails `GATEWAY_A2A_DIRECTORY needs GATEWAY_A2A` | Turn on the A2A facade (the directory is signed with its key). |
 | 404 on `/a2a/directory` | The gateway is not a federation hub, or `GATEWAY_A2A_DIRECTORY` is off. |
+| Start fails `GATEWAY_A2A_PUSH needs GATEWAY_A2A_PUSH_HOSTS` | List the webhook hosts clients may use. |
+| Push create answers -32602 `not on this gateway's list` | Add the host to `GATEWAY_A2A_PUSH_HOSTS`, or use a listed one. |
+| Webhook never called | Log line `a2a: push ... failed`: the host resolves to a non-public address, is unreachable on 443, has an untrusted certificate, or answers non-2xx/redirects. |
 | A member is missing from the directory | It is not approved at trust `trusted`, its own `GATEWAY_A2A_DIRECTORY` is off, or its card failed the checks (member log: `a2a directory publish refused`). |
 
 ## 8. Test evidence
