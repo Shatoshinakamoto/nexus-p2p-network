@@ -115,11 +115,11 @@ the proxy.
 
 ### 3.2 NEXUS Engine 9router tab — separate product
 
-| Id | Item |
-|---|---|
-| NSR-40 | `nexus-p2p` provider entry in `registry/router9-providers.json` (Rust `nexus-router9`), same selector grammar, own code (no import from the fork) |
-| NSR-41 | Router9 tab: network section with gateway URL, defaults, live catalogue; uses the tab's existing styles |
-| NSR-42 | Warm-pool planner skips network models (nothing to load locally) and the benchmark can include them |
+| Id | Item | Status |
+|---|---|---|
+| NSR-40 | `nexus-p2p` provider entry in `registry/router9-providers.json` (Rust `nexus-router9`), same selector grammar, own code (no import from the fork) | built 2026-12-21 (nexus-engine 2057aa0e: `network: true` providers, `src/p2p.rs` selector -> X-P2P-* headers, catalogue entry `nexus-p2p`) |
+| NSR-41 | Router9 tab: network section with gateway URL, defaults, live catalogue; uses the tab's existing styles | built 2026-12-21 (P2P network badge, `network_defaults` field, selector help; models listed via the existing List models) |
+| NSR-42 | Warm-pool planner skips network models (nothing to load locally) and the benchmark can include them | built 2026-12-21 (pool refuses network models; benchmark `network_models`, up to 6) |
 
 ### 3.3 Gateway work the clients need
 
