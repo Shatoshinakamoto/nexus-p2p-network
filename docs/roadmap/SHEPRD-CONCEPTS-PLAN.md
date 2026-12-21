@@ -1,0 +1,169 @@
+# Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)
+
+**Requested by:** Pheonix, 2026-12-21 ("go over and brainstorm on how we can improve nexus-engine and our
+nexus-p2p-ide or tandemforge ... utilizing Sheprd ... take concepts rather than directly using source code").
+**Status:** plan written 2026-12-21; first rows built in P2P-AI-IDE the same day (section 6).
+**Same file in four repositories:** `nexus-engine/docs/roadmap/SHEPRD-CONCEPTS-PLAN.md` (master copy),
+`nexus-p2p-ide/docs/roadmap/SHEPRD-CONCEPTS-PLAN.md`, `nexus-p2p-network/docs/roadmap/SHEPRD-CONCEPTS-PLAN.md` and
+`TandemForge/docs/sheprd-concepts-plan.md`. Edit the master, then copy.
+
+## 1. Source and licence
+
+* Upstream: <https://github.com/sheprd-labs/sheprd> (read at the default branch on 2026-12-21, about 60 Rust crates
+  and 90 design pages under `docs/`), and the launch post
+  <https://pen.so/2026/12/19/sheprd-a-native-workspace-for-coding-agents/>.
+* Licence: **Apache-2.0** (`LICENSE`, `NOTICE`, copyright 2026 Fabien Penso; parts adapted from Herdr, also
+  Apache-2.0). Apache-2.0 would allow copying with notice, but the owner asked for **concepts, not code**. Every SHP
+  row below is a clean-room design written from Sheprd's public *documentation* and behaviour. No Sheprd source file
+  is copied. Credit goes in each repo's `CREDITS.md` as "ideas only".
+* Sheprd depends on Zed's GPUI and on Herdr. We take neither (section 5.1 explains why).
+
+## 2. Sheprd in one page
+
+Sheprd is a native (Rust + GPUI) desktop workspace for running **many coding agents in parallel** (Claude Code,
+Codex, Gemini, OpenCode and others through ACP or a terminal). Its six pillars and the mechanisms behind them:
+
+| Pillar | Mechanisms worth studying (Sheprd doc) |
+|---|---|
+| Native and fast | GPUI renderer on Metal/Vulkan/DirectX; own terminal emulator with OSC 133 command marks and OSC 9;4 progress (`crate-map.md`) |
+| Daemon-owned, never lost | herdr-core / `sheprd-acp daemon` owns PTYs and chats; the GUI is a client. **Durable turns**: after a crash the interrupted prompt and the queue come back *held for review*, with a `dispatch_uncertain` flag (`acp-durable-turns.md`) |
+| Parallel by default | Git worktree per agent; **file locks**: path-scoped advisory leases, atomic multi-path claims, FIFO starvation barrier, exact wait-for-graph deadlock detection, turn-scoped locks released by a `Stop` hook (`cli.md` "File locks"); **virtual pods**: agents announce `plan PATH SYMBOL`, overlaps across worktrees and hosts are reported, `pod staged` checks the index before commit; **repository memory** shared across worktrees (`memory-plan.md`) |
+| Close the review loop | Line-anchored **review notes** batched into one prompt, "send only new or edited", withdraw while queued (`review.md`); **browser annotate**: pick element or region, selector + snippet + screenshot go to the agent; a page may queue a `send(summary, data)` result (300 chars / 8 KB caps) (`browser.md`); **turn checkpoints** as hidden Git refs incl. untracked files, newest 50 per branch, restore saves the current state first (`review.md`); **rewind** and **fork into a worktree** (`acp-rewind.md`, `acp-isolated-forks.md`); PR checks and external review services over an MCP review protocol |
+| One workspace, every machine | SSH, WSL, cloud boxes, VMs, phones in one fleet; LAN, Tailscale or E2E relays (hybrid Noise IKpsk2 + ML-KEM-768); **Teleport** a worktree with unpushed commits; **Smart Dispatch** finds capacity; **machine broker** with exclusive driver leases and a priority queue *Human > Agent > Automation*, human take-over, emergency disconnect, read-only watchers (`machine-broker-plan.md`) |
+| Programmable and inspectable | Sandboxed Luau **mods** (UI described as plain tables, drawn in the app theme, 64 files / 256 KiB each); deterministic **automations** with token and time caps, approval per script revision, last 50 run records, secret-filtered logs (`automations.md`); **event stream** with an `INSTANCE:SEQ` cursor and `wait` commands; nearly every feature on the `sheprd` CLI and MCP |
+
+Other ideas found while reading: **task budgets** (turns / tokens / seconds, pause, extend, child chats inherit the
+root's ledger) (`acp-budgets.md`); **quota failover** that only *proposes* switching provider after a real
+usage-limit error and never resubmits tool calls (`acp-quota-failover.md`); **Traces**, a redacted FTS5 index of agent
+session files answering "which session edited this file" (`traces.md`); **coordinator bots** with `SOUL.md`,
+`MEMORY.md`, work items, one-shot waits and nightly "dreaming" (`bots-v2-plan.md`); a **local merge queue** that
+assembles offered commits into a replaceable "future branch" and runs one check per group, with measured baselines
+(`queue-plan.md`, `queue-implementation.md`); **chat rail** panels such as `rail run -- cargo test` that parse test
+counts live (`cli.md`); **demo mode**, a scripted fake core with a journal of what requests *would* have done
+(`demo-mode-plan.md`); **secret vault injection** into a `0600` file that never enters the model context.
+
+## 3. What we already have (so we grow on it, not beside it)
+
+| Sheprd idea | Closest existing piece (verified 2026-12-21) | Gap |
+|---|---|---|
+| Daemon owns sessions | engine `claude-rust/core/src/supervisor.rs`, `coord.rs` store; IDE `long_run.rs` | Develop threads and `nexus` agent turns do not survive the desktop closing; no held-for-review recovery |
+| File locks | IDE `core/src/workspace_lock.rs` (one window's lease on a folder) | No per-path locks between *agents*; no deadlock detection |
+| Checkpoints | IDE `mission_snapshot.rs` (file contents of one mission), `edit_hunks.rs` (undo after accept) | No per-turn, whole-tree, cheap Git-ref checkpoints; no diff between two checkpoints |
+| Review notes | IDE per-hunk accept (`edit_hunks.rs`); engine Develop diff cards (DEV-19) | No line notes batched into one prompt |
+| Browser annotate | engine `nexus-browse` native browser agent (NTI-10) | No person-to-agent annotation path |
+| Test rail | IDE `core/src/testparse.rs`; engine Develop side panels | No live per-run rail fed by a wrapped command |
+| Budgets | engine `work_loop.rs` budgets; TandemForge `crates/core/src/missions.rs` | One ledger per root task across delegated children is missing |
+| Coordinator / bots | engine `coord.rs` (CWF), held tool calls (NTI-86), experience memory (LRN) | No nightly consolidation pass; no one-shot waits |
+| Fleet, teleport | `nexus-swarm` (QUIC, STUN, relay), post-quantum TLS (NTI-92), P2P-AI dev-orchestrator slots (IDE `dev_orch.rs`) | No "move this worktree to that machine" job; no person-first machine lease queue |
+| Automations | engine `schedule.rs`, Develop checks bound to SHA-256 of argv + workdir | No scripted multi-step automations with explicit caps and per-revision approval |
+| Traces | engine `usage.rs`, credits ledger | No searchable index of agent sessions and the files they edited |
+| Merge queue | owner rule "prove CI locally before push" (ci-local-replay) | Each thread replays CI alone; no shared future branch |
+
+## 4. Rows
+
+Status key: `[ ]` open, `[~]` partial, `[x]` done with archived test evidence. Repo: **E** nexus-engine (Desktop,
+Develop, `nexus` CLI), **I** nexus-p2p-ide, **T** TandemForge, **N** nexus-p2p-network (its own rows: section 4.7). Rank: A = build first
+(large win, small risk), B = next, C = later or needs an owner decision.
+
+### 4.1 Parallel agents without collisions
+| Id | Rank | Repo | Row | Status |
+|---|---|---|---|---|
+| SHP-1 | A | I, then E, T | **Agent path locks.** Path-scoped advisory leases (a path conflicts with itself and its component-prefix ancestors only: `src/foo` vs `src/foobar` do not conflict), atomic multi-path claim, idle expiry (15 min default), FIFO waiters so a big claim is not starved, **exact wait-for-graph cycle check** that refuses a deadlocking wait at once, turn-scoped locks released at turn end, force-unlock only by the person. Agent tools check the lock before each write | [~] I built 2026-12-21 |
+| SHP-2 | A | I, E | **Turn checkpoints as hidden Git refs** (`refs/nexus/checkpoints/<branch>/<n>`): a temporary index captures tracked + untracked non-ignored files without touching the person's index; newest 50 per branch; diff between two; restore saves the current state first and refuses during merge/rebase | [~] I built 2026-12-21 |
+| SHP-3 | B | I, E | **Agent worktrees.** "New worktree for this agent / mission" (git worktree add under the app's data folder, never inside the repo), one branch per agent, cleanup on finish; Develop threads and IDE missions can each own one | [ ] |
+| SHP-4 | B | I, E | **Overlap reports ("pods").** Each agent announces `plan PATH [SYMBOL]`; the store reports other agents (other worktrees, and via swarm other machines) touching the same path or symbol; `staged` check before commit. Hint only, never permission | [ ] |
+| SHP-5 | B | E, I | **Repository memory shared across worktrees.** Markdown is the source of truth, SQLite FTS index rebuildable; scoped reads (an unscoped query is refused); `MEMORY.md` injected with its own character budget and per-turn recall with a *separate* budget (Sheprd's notes on Moltis's bug: recall pushed out by a long MEMORY.md). Reuse catdb / NXDB as the index | [ ] |
+
+### 4.2 Review loop
+| Id | Rank | Repo | Row | Status |
+|---|---|---|---|---|
+| SHP-6 | A | I, E, T | **Line-anchored review notes → one prompt.** Notes on diff lines or files, numbered; "Send to agent" builds one prompt (`path:line`, the quoted line, the note); send only new/edited notes; withdraw while the agent is busy; never typed into an agent that is asking the person a question | [ ] |
+| SHP-7 | B | E | **Annotate a page for the agent** in the native browser (NTI-10): pick element / region, selector path + text + short HTML snippet + crop; a local page may queue a result for its agent (one-line summary ≤300 chars, data ≤8 KB), sent only when the person presses Send | [ ] |
+| SHP-8 | B | I, E | **Test rail.** `nexus rail run -- <cmd>` (and the IDE Run panel) streams per-test pass/fail into a side panel using the existing `testparse.rs` parsers; exit status is the command's | [ ] |
+| SHP-9 | B | E, I | **Rewind and fork.** Rewind a stopped chat to before a prompt (conversation and, optionally, files via SHP-2 checkpoints, with typed confirmation); fork from a response into a new worktree (SHP-3) with a reviewed excerpt, never replaying tool calls | [ ] |
+| SHP-10 | C | E | **Review service over MCP.** Expose the Quality hub (QAH) as a review service an agent or another app can call, and accept external review findings into the Develop rail | [ ] |
+
+### 4.3 Sessions that survive
+| Id | Rank | Repo | Row | Status |
+|---|---|---|---|---|
+| SHP-11 | B | E | **Durable turns.** Journal each agent turn and queue (prompt, attachment paths, origin) before dispatch; after a crash everything recovered is **held for review**, with `dispatch_uncertain` set when a send may already have happened. Fits held tool calls (NTI-86) | [ ] |
+| SHP-12 | C | E | **Session daemon.** Move Develop work loops and `nexus` agent sessions into a per-user daemon (`supervisor.rs` grows a session role) so closing the desktop does not stop agents; the desktop and IDE become clients | [ ] |
+| SHP-13 | B | E, I | **Event stream with cursors.** `INSTANCE:SEQ` cursors and `wait` commands over the coord / Develop stores so scripts and agents never poll (matches the owner's no-poll rule) | [ ] |
+
+### 4.4 Budgets, usage and failover
+| Id | Rank | Repo | Row | Status |
+|---|---|---|---|---|
+| SHP-14 | A | E, T, I | **Task budgets with one root ledger.** turns / tokens / seconds; reserve a turn before dispatch, return it if delivery is refused; pause, resume, extend; delegated child agents inherit the root's ledger | [ ] |
+| SHP-15 | B | E | **Proposed provider failover.** When a provider returns a real usage-limit error (typed, not text-matched), offer "switch and share context with X" or "stay"; queued prompts stay held; tool calls never resubmitted. router9 keeps its automatic gateway fallback; this is for agent chats | [ ] |
+| SHP-16 | B | E | **Traces.** Redacted FTS index of agent sessions (NEXUS's own, and opt-in Claude Code / Codex session files) with "which session edited this file", per-day activity and receipts export | [ ] |
+
+### 4.5 Fleet and machines
+| Id | Rank | Repo | Row | Status |
+|---|---|---|---|---|
+| SHP-17 | A | E, N | **Person-first machine lease queue.** Exclusive driver lease on a machine (the owner's PC, a browser broker session, a VM) with priority Human > Agent > Automation, immediate human take-over, emergency disconnect, read-only watchers. This is the PC run queue the coordinator does by hand today | [ ] |
+| SHP-18 | B | E, I, N | **Teleport a worktree** (unpushed commits + uncommitted changes, secret-scanned) to another machine over `nexus-swarm`; **smart dispatch** picks the machine from free capacity (dev-orchestrator slots) | [ ] |
+| SHP-19 | C | E | **Needs-you overview across machines**: agents waiting first, then running, then done; answer from the row; snooze a busy chat until it asks a question; generic notifications by default (no text on lock screens) | [ ] |
+
+### 4.6 Programmable and inspectable
+| Id | Rank | Repo | Row | Status |
+|---|---|---|---|---|
+| SHP-20 | B | E, T | **Capped automations.** Declarative steps (pull, run check, start agent with prompt) with required token and time caps, approval bound to the SHA-256 of the script revision (same idea as Develop checks), last 50 run records, secret-filtered logs. Start declarative (TOML/JSON, no interpreter); an embedded sandboxed language only if declarative proves too small (owner decision) | [ ] |
+| SHP-21 | C | E | **Declarative UI mods.** A folder of JSON describing status items, side panels and palette commands, drawn in the app theme; no code runs; size caps. Same panel JSON as SHP-8 rails | [ ] |
+| SHP-22 | B | E | **One command catalog.** One table generates the CLI subcommands, MCP tools and palette entries, so every Develop / coord action is reachable from all three | [ ] |
+| SHP-23 | C | E, I, T | **Demo mode** with a scripted fake backend and a journal of what would have happened; used by the click-through screenshot harnesses and the public site | [ ] |
+| SHP-24 | B | E | **Local merge queue for many threads.** Threads *offer* commits; a private checkout assembles a replaceable future branch and runs the local CI replay once per group; failures go back to the thread that caused them. Directly serves the owner's "prove CI locally before push" rule | [ ] |
+| SHP-25 | B | E | **Nightly consolidation ("dreaming")** for coordinator memory: summarise the day's notes and lessons (LRN) into proposals the person approves | [ ] |
+
+### 4.7 nexus-p2p-network: "one workspace, every machine" (added 2026-12-21 at the owner's request)
+
+Sheprd's fleet pillar, read from `fleet-v2-plan.md`, `relay-plan.md`, `public-relays-plan.md`,
+`relay-security-roadmap.md`, `machine-broker-plan.md`, `remote-machines-plan.md`, `hosts-without-ssh-plan.md`,
+`remote-control-plan.md`, `apns-relay-plan.md`, `session-sharing-plan.md` and `self-hosted-runners.md`. The network
+already has most of the transport (verified 2026-12-21 in `docs/features/`): NAT traversal, reach rendezvous and
+port mapping, turn relay, P2P-AI STUNs, LAN discovery, node pairing, shared leases (`shared_leases.go`), coordinator
+queues, gateway replicas with the signed Redis relay, node workspace sync, sandbox sessions, remote hands, federation.
+What Sheprd adds is a **personal fleet** layer on top: "my machines" as one workspace, with the person first.
+
+| Id | Rank | Row | Builds on | Status |
+|---|---|---|---|---|
+| SHP-N1 | A | **My fleet: a signed membership log.** Each of a person's machines and phones signs add / remove / label operations with its node key; every machine keeps the log; removals win and travel first (a stolen laptop is cut off even while other parts are down); whoever carries the log (gateway, relay, LAN) can delay it but never forge or reorder it. Device labels (`work`, `personal`) filter every fleet view | node keys, contributor accounts with MFA, node approval | [ ] |
+| SHP-N2 | A | **Dial allow-list on the relay.** A node registers with the relay under the SHA-256 of its key and gives the relay the public keys of the devices allowed to dial it; any other dialer hears "offline", exactly as if the node were not there. Revoking a device ends its sessions at once. No accounts on the relay, memory-only state, per-address / per-route / bandwidth / idle-time caps, metrics with no address or payload | turn relay, reach rendezvous | [ ] |
+| SHP-N3 | B | **End-to-end tunnel inside relayed streams with a post-quantum hybrid handshake** (X25519 + ML-KEM-768, FIPS 203) so the relay only ever sees ciphertext; TLS to the relay protects metadata only. Use a vetted library (rustls/aws-lc-rs hybrid groups already chosen in NTI-92), never our own Noise implementation | NTI-92 nexus-tls, post-quantum .nxu v2 | [ ] |
+| SHP-N4 | B | **Signed relay directory with pinned certificates.** One signed `relays.json`; a node listens on every relay it knows, a dialer dials the *target's* relays (relays never forward to each other); a relay whose certificate does not match its pin is refused; people can replace the public list with their own relays | decentralized directory, signed gateway adverts | [ ] |
+| SHP-N5 | A | **Person-first machine leases.** Extend shared leases with priority classes Human > Agent > Automation, immediate human take-over, emergency disconnect, read-only watchers and a visible wait queue. Applies to remote hands, sandbox sessions, borrowed GPUs and the owner's PC test queue (SHP-17) | `shared_leases.go`, embodied remote-hands scopes, coordinator queues | [ ] |
+| SHP-N6 | B | **Smart dispatch across my fleet.** "Where should this run?" ranks my machines by free slots, hardware claims, fit card and network path, then starts the job or agent there | dev-orchestrator slots, node hardware claims, fit-card routing | [ ] |
+| SHP-N7 | B | **Teleport a workspace between my machines.** Move a checkout with unpushed commits and uncommitted changes, secret-scanned, refusing symlinks and submodules, re-checking the source right before retiring it | node workspace sync, sync fabric | [ ] |
+| SHP-N8 | B | **Borrow a sandbox or VM on another of my machines** with the same claim commands as a local one, when the local slots are full | sandbox sessions, native sandbox, container engines | [ ] |
+| SHP-N9 | B | **Phone and browser remote control.** Pair with a code both sides confirm (dual approval); follow agents, answer their questions and approvals from the phone; push notifications sealed end to end through a push relay that sees nothing, "generic" (no text on the lock screen) by default; pushing code or opening PRs needs the host's opt-in | P2P-AI-Web, mutual opt-in handshake, held tool calls | [ ] |
+| SHP-N10 | C | **Typed host API when SSH is off.** A host whose SSH is disabled by policy is still reachable for chats, terminals and files through the node's authenticated API over the relay; SSH stays first when it answers. Treat this as equal to SSH access in the threat model | node command envelopes, node workspace tools | [ ] |
+| SHP-N11 | B | **Fleet-wide traces and usage.** Agent session index and token / credit usage replicated across my machines, bound to the host id proven in the authenticated handshake (never by host name), filterable by device label | contributor credits, receipt log verifier | [ ] |
+| SHP-N12 | C | **Shared workspace layout per node.** One small document per node (bounded size and counts) listing its workspaces and agent tabs, so every client of that node shows the same ones | node manager, projects and workspaces | [ ] |
+| SHP-N13 | C | **Read-only session sharing.** A live link or a fixed snapshot of an agent conversation for a guest, end-to-end encrypted, admission per guest, revocable | settings-shares relay, turn relay | [ ] |
+| SHP-N14 | B | **My fleet as local CI runners.** Idle machines of my fleet take queued local-CI replay jobs (the owner's "prove CI locally before push" rule) and the SHP-24 merge-queue groups, with per-job caps and results signed by the runner | local CI, gateway scheduler, foreman run grants | [ ] |
+| SHP-N15 | C | **Forward a listening port** of a remote agent's dev server to my machine over the tunnel, loopback only, opt-in per port, shown in the UI with who opened it | reach portmap, egress proxy | [ ] |
+
+Network-side decisions: SHP-N1/N2/N5 first (they turn existing transport into a safe personal fleet); keep every
+relay blind and stateless; never add a relay path that bypasses the existing node approval and grants; Offline Mode
+(on by default) keeps all of section 4.7 off until the person turns the network on.
+
+## 5. Decisions taken (owner standing rule: go with the recommended option)
+
+1. **Keep Tauri + webview, do not port to GPUI** (recommended). Our UI is shared React (`claude-ui`) across
+   Desktop and IDE; a GPUI rewrite would fork it. Revisit only for a terminal-heavy view if a measured frame-time or
+   memory problem appears (owner's Speed/Accuracy/Usage triangle).
+2. **No Luau interpreter now.** SHP-20/21 start declarative; an interpreter is a new dependency and attack surface
+   (CWE-94). Revisit with measurements.
+3. **Concepts only, clean room.** No Sheprd file is copied; Apache-2.0 credited as ideas in `CREDITS.md`.
+4. **Locks and pods are hints for cooperating agents, not a security boundary.** Writes still go through the
+   existing workspace confinement and approvals.
+
+## 6. Build log
+
+* 2026-12-21: SHP-1 core (`core/src/agent_locks.rs`) and SHP-2 core (`core/src/checkpoints.rs`) built in
+  nexus-p2p-ide with tests; see that repo's `docs/features/agent-path-locks.md`,
+  `docs/features/turn-checkpoints.md` and `HistoryTest/`. UI wiring and the engine/TandemForge ports stay open.
+
+## 7. PC checks
+
+* SHP-PC-1: IDE checkpoints on a Windows checkout (paths with spaces, CRLF files, long paths).
+* SHP-PC-2: lock files shared by two IDE windows on Windows (file replace semantics).

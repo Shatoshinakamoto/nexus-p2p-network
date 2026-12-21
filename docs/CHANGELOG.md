@@ -1,3 +1,10 @@
+## 2026-12-21 - Plan: Sheprd concepts, personal fleet rows (SHP-N)
+### Added
+- [roadmap/SHEPRD-CONCEPTS-PLAN.md](roadmap/SHEPRD-CONCEPTS-PLAN.md): brainstorm of the Sheprd agent workspace
+  (Apache-2.0; concepts only, no code copied). Section 4.7 lists this repository's rows SHP-N1..N15 ("one workspace,
+  every machine"), each mapped to what the gateway already has (NAT traversal, reach rendezvous, turn relay, shared
+  leases, coordinator queues, node workspace sync, sandbox sessions, remote hands). Docs only.
+
 ## 2026-12-21 - Mainline DHT (BEP-5) codec and routing table (P01/P06 tier-1 foundation)
 ### Added
 - New Go package `P2P-AI-Gateways/Go/internal/dht`: a dependency-free, transport-independent foundation for real
