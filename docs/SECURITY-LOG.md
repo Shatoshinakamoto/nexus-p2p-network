@@ -14,6 +14,22 @@
 - **Verification:** `go test -race ./internal/benchprov` (5 tests) and `go test -race ./internal/gateway -run TestBench`
   (8 tests); end to end `HistoryTest/runs/2026-12-21_113729Z_bench_e074ef1` (pass).
 
+## 2026-12-21 — Exchange price feeds for paid quotes (NSR-37)
+- **Type:** hardening (new outbound reads, designed fail closed)
+- **CVE / CWE / advisory:** none; controls for CWE-918, CWE-601, CWE-345, CWE-400, CWE-20, CWE-681, CWE-190, CWE-117, CWE-636
+- **Severity:** n/a (new feature, off unless a price list names a `price_feed`)
+- **Affected:** `internal/gateway/pay_prices.go` (new), `pay_quotes.go`, `pay_settle.go`, `server.go`
+- **What changed:** quotes can be priced in non-pegged tokens from public exchange tickers. Hosts and paths are
+  constants (operators choose only symbols matching `^[A-Z0-9]{2,10}$` and USD/USDT/USDC), redirects refused,
+  TLS verification on, 5 s timeout, 64 KiB answers, numbers parsed with `math/big` and range-checked; median of
+  >= `min_sources` fresh answers, option dropped when they disagree by more than `max_spread_bps` or are older than
+  `max_age_s`; amount rounded up and bounded to u64 (Solana/Sui) or uint256 (EVM); answer bodies never logged.
+- **Why it is secure now:** no configuration can reach a non-listed host (CWE-918), one bad exchange cannot set the
+  price (CWE-345), and every failure removes the priced option instead of quoting a guess (CWE-636).
+- **Accepted risk:** USDT/USDC-quoted tickers are counted as USD; mitigated by the spread check when USD-quoted
+  sources are listed (documented in pay-quotes.md).
+- **Verification:** `go test -race -count=1 ./...` 22 packages pass ([HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23/RUN.md)); live read of the
+  12 tickers ([HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23/RUN.md)).
 ## 2026-12-21 — Benchmark queue with signed receipts and a tamper-evident log (NBS-15)
 - **Type:** hardening (new opt-in feature designed fail-closed; no vulnerability remediated)
 - **CVE / CWE / advisory:** none remediated. Controls: CWE-345, CWE-330, CWE-208, CWE-312, CWE-639, CWE-204, CWE-636, CWE-59, CWE-732, CWE-20, CWE-502, CWE-400, CWE-770, CWE-117, CWE-532; NIST AU-9, AU-10, AC-3, CM-7, SC-13

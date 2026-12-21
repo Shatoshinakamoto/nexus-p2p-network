@@ -8,6 +8,20 @@
 - Gateway: `GATEWAY_BENCH_RESULTS_DIR` keeps uploaded result records (≤ 1 MiB, content-addressed) and
   `GET /v1/bench/jobs/{id}/shards/{n}/result` serves them to the job's owner.
 - `internal/node.AvailableRAM`.
+## 2026-12-21 — Exchange prices for paid quotes in non-pegged tokens (NSR-37)
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/pay_prices.go`: price list entries with `"usd_pegged": false` take a
+  `price_feed` (1-6 tickers from the 12 PAY-registry exchanges, `min_sources`, `max_spread_bps`, `max_age_s`;
+  top-level `price_refresh_s`). A background refresher reads the public tickers; quotes use the median of fresh
+  answers, round the amount up and show the rate in `extra.usdPrice` / `extra.priceSources`. Stale or split feeds
+  drop the option; with no option left the quote routes answer 503 `pay_price_unavailable`.
+- Exchange host allow-list documented in [files/pay-price-exchanges.md](files/pay-price-exchanges.md); recorded
+  ticker answers in `internal/gateway/testdata/pay-prices/`.
+### Changed
+- Price lists no longer refuse every non-pegged asset: they refuse one only when it has no `price_feed`.
+  Docs: [pay-quotes.md](features/pay-quotes.md), [gateway-compose.md](configuration/gateway-compose.md).
+- Test evidence: [HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_112656Z_gateway_14c1e23/RUN.md) (22 packages pass, `-race`), live read [HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23](../HistoryTest/runs/2026-12-21_113202Z_gateway_14c1e23/RUN.md)
+  (10 of 12 exchanges answer; Binance 451 / Bybit 403 refuse the cloud host's location).
 
 ## 2026-12-21 - Durable first-in-first-out benchmark queue (NBS-15)
 ### Added

@@ -199,6 +199,10 @@ agreement" and "human-set spending caps" of the PAY plan).
   facilitator work (the x402 facilitator settles), not 9Router work.
 - NSR-37 **Exchanges** (12 in the PAY registry): price quoting only at first (public ticker APIs); no custody,
   no trading from 9Router.
+  **Built 2026-12-21** (gateway `pay_prices.go`): non-pegged price list assets take a `price_feed` over the 12
+  exchanges' public tickers (hosts fixed in code), median of fresh answers with a spread check, amount rounded up,
+  rate shown in `extra.usdPrice`. 10 of 12 answered live from the cloud; Binance and Bybit refuse that location.
+  No 9Router change needed: the wallet caps on the signed USD price and pays the signed amount.
 - **Prices and fees (recorded defaults, owner can change)**: each provider node sets its own rate card (the PAY
   plan's per-1M-token / per-tool-call / per-GPU-second cards); consumers filter by max rate (existing
   `ConsumerRateFilter`); gateway fee **0 by default**, an operator setting.

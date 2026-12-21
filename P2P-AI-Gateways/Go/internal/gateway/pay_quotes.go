@@ -31,8 +31,9 @@ package gateway
 //   - CWE-20 / ASVS V5.1: strict JSON (unknown fields refused), model name allow-list, token limits 1-2,000,000,
 //     per-family address formats for asset and pay-to; only the 13 supported chains (dual_ledger.go).
 //   - CWE-190: price and atomic-amount maths are checked for overflow; an overflowing price is refused.
-//   - Honest pricing: only assets the operator marks USD-pegged (stablecoins) are priced here, 1 micro-USD =
-//     10^(decimals-6) atomic units. Volatile assets need live exchange prices (NSR-37) and are refused at start.
+//   - Honest pricing: assets the operator marks USD-pegged (stablecoins) convert at 1 micro-USD = 10^(decimals-6)
+//     atomic units. Any other asset needs a price_feed (NSR-37, pay_prices.go): the median of fresh public exchange
+//     tickers, rounded up; an option whose feed is stale or split is left out of the quote (fail closed).
 //   - CWE-770 / CWE-400: at most 10,000 open quotes; expired ones are pruned; past the cap the route answers 503.
 //   - NIST AU-2 / AU-12: each quote is logged with key id, quote id, price and expiry (never key material).
 //
@@ -125,7 +126,10 @@ type PayAccept struct {
 	AssetSymbol string `json:"asset_symbol"` // shown to people, e.g. USDC
 	Decimals    int    `json:"decimals"`     // token decimals, 6-18
 	PayTo       string `json:"pay_to"`       // operator's receiving address on that chain
-	USDPegged   bool   `json:"usd_pegged"`   // must be true: only stablecoins are priced here (see header)
+	USDPegged   bool   `json:"usd_pegged"`   // true: priced 1:1 in USD (stablecoins); false: needs PriceFeed
+	// PriceFeed prices a non-pegged asset from public exchange tickers (NSR-37, pay_prices.go). Required when
+	// usd_pegged is false, refused when it is true.
+	PriceFeed *PayPriceFeed `json:"price_feed,omitempty"`
 	// EIP712Name / EIP712Version are the token's EIP-712 domain (e.g. USDC: "USD Coin" / "2"), required for EVM
 	// chains: x402 "exact" EVM payments are EIP-3009 authorizations signed over that domain (extra.name/version).
 	EIP712Name    string `json:"eip712_name,omitempty"`
@@ -152,6 +156,8 @@ type payQuotesFile struct {
 	RateCard           ProviderRateCard `json:"rate_card"`
 	GatewayFeeMicroUSD uint64           `json:"gateway_fee_micro_usd"`
 	Accepts            []PayAccept      `json:"accepts"`
+	// PriceRefreshS is how often exchange tickers are read (10-300 s, default 30); only used with price feeds.
+	PriceRefreshS int `json:"price_refresh_s,omitempty"`
 }
 
 // loadPayQuotesFile reads and validates the price list. Any problem stops the start (fail closed, NIST CM-6).
@@ -185,6 +191,12 @@ func (pf *payQuotesFile) validate() error {
 		// per_tool_call / per_sandbox_second cannot be priced before the job runs; quotes cover tokens + flat.
 		return errors.New(`rate_card.strategy must be free, per_token_linear, per_token_block, flat_per_run or hybrid_token_and_tool`)
 	}
+	if pf.PriceRefreshS == 0 {
+		pf.PriceRefreshS = payPriceDefaultRefresh
+	}
+	if pf.PriceRefreshS < payPriceMinRefresh || pf.PriceRefreshS > payPriceMaxRefresh {
+		return fmt.Errorf("price_refresh_s must be %d-%d", payPriceMinRefresh, payPriceMaxRefresh)
+	}
 	if len(pf.Accepts) == 0 || len(pf.Accepts) > payQuoteMaxAccepts {
 		return fmt.Errorf("accepts must hold 1-%d payment options", payQuoteMaxAccepts)
 	}
@@ -194,8 +206,15 @@ func (pf *payQuotesFile) validate() error {
 		if fam == "" {
 			return fmt.Errorf("accepts[%d].chain %q is not a supported chain", i, a.Chain)
 		}
-		if !a.USDPegged {
-			return fmt.Errorf("accepts[%d]: only USD-pegged assets can be quoted until exchange pricing (NSR-37) exists", i)
+		switch {
+		case a.USDPegged && a.PriceFeed != nil:
+			return fmt.Errorf("accepts[%d]: a USD-pegged asset must not have a price_feed", i)
+		case !a.USDPegged && a.PriceFeed == nil:
+			return fmt.Errorf("accepts[%d]: an asset that is not USD-pegged needs a price_feed (exchange tickers)", i)
+		case a.PriceFeed != nil:
+			if err := pf.Accepts[i].PriceFeed.validate(); err != nil {
+				return fmt.Errorf("accepts[%d]: %w", i, err)
+			}
 		}
 		if a.Decimals < 6 || a.Decimals > 18 {
 			return fmt.Errorf("accepts[%d].decimals must be 6-18", i)
@@ -334,6 +353,7 @@ type payQuoter struct {
 	gatewayID string
 	ttl       time.Duration
 	prices    *payQuotesFile
+	book      *payPriceBook // exchange prices for non-pegged assets; nil when none is listed (NSR-37)
 	now       func() time.Time
 
 	mu   sync.Mutex
@@ -357,9 +377,16 @@ func newPayQuoter(cfg Config, otherPubs ...ed25519.PublicKey) (*payQuoter, error
 			return nil, errors.New("GATEWAY_PAY_QUOTE_KEY_FILE must hold its own key, not the plan or node key")
 		}
 	}
+	var feeds []*PayPriceFeed
+	for _, a := range prices.Accepts {
+		if a.PriceFeed != nil {
+			feeds = append(feeds, a.PriceFeed)
+		}
+	}
 	return &payQuoter{
 		priv: priv, pub: pub, gatewayID: cfg.GatewayID, prices: prices, now: time.Now,
-		ttl: time.Duration(cfg.PayQuoteTTL) * time.Second, open: map[string]int64{},
+		book: newPayPriceBook(feeds, prices.PriceRefreshS),
+		ttl:  time.Duration(cfg.PayQuoteTTL) * time.Second, open: map[string]int64{},
 	}, nil
 }
 
@@ -424,12 +451,42 @@ func (pq *payQuoter) quote(keyID string, req payQuoteRequest) (*PayQuote, error)
 		GatewayPublicKey: hex.EncodeToString(pq.pub),
 	}
 	for _, a := range pq.prices.Accepts {
-		amt, okAmt := payAtomic(total, a.Decimals)
-		if !okAmt {
-			return nil, errors.New("amount overflow")
+		var amt, usdPrice string
+		var sources int
+		if a.PriceFeed == nil {
+			var okAmt bool
+			if amt, okAmt = payAtomic(total, a.Decimals); !okAmt {
+				return nil, errors.New("amount overflow")
+			}
+		} else {
+			// NSR-37: median of fresh exchange prices; a stale or split feed drops this option only (fail closed).
+			if pq.book == nil {
+				continue
+			}
+			p, n, err := pq.book.usdPrice(a.PriceFeed)
+			if err != nil {
+				log.Printf("pay quote option skipped chain=%s asset=%s reason=%v", a.Chain, a.AssetSymbol, err)
+				continue
+			}
+			// Solana and Sui amounts are u64; EVM amounts are uint256 (CWE-190).
+			maxBits := 256
+			if payChainFamily(a.Chain) != "evm" {
+				maxBits = 64
+			}
+			var okAmt bool
+			if amt, okAmt = payAtomicFromUSD(total, a.Decimals, p, maxBits); !okAmt {
+				log.Printf("pay quote option skipped chain=%s asset=%s reason=amount out of range", a.Chain, a.AssetSymbol)
+				continue
+			}
+			usdPrice, sources = strings.TrimRight(strings.TrimRight(p.FloatString(12), "0"), "."), n
 		}
 		// x402 convention: extra.name/version = the token's EIP-712 domain on EVM chains.
 		extra := map[string]string{"symbol": a.AssetSymbol, "chain": a.Chain, "name": a.AssetSymbol}
+		// NSR-37: the exchange rate used, for people and wallets to show (not signed: the signed amount and USD
+		// price already fix what is paid).
+		if usdPrice != "" {
+			extra["usdPrice"], extra["priceSources"] = usdPrice, strconv.Itoa(sources)
+		}
 		if a.EIP712Name != "" {
 			extra["name"], extra["version"] = a.EIP712Name, a.EIP712Version
 		}
@@ -445,6 +502,9 @@ func (pq *payQuoter) quote(keyID string, req payQuoteRequest) (*PayQuote, error)
 			MaxTimeoutSeconds: int(pq.ttl / time.Second),
 			Extra:             extra,
 		})
+	}
+	if len(q.Accepts) == 0 {
+		return nil, errPayPriceUnavailable
 	}
 	var idb [16]byte
 	// SECURITY: CSPRNG quote id (CWE-338); unguessable, so a quote cannot be taken by someone else.
@@ -584,6 +644,8 @@ func (g *Gateway) payQuotesRoute(w http.ResponseWriter, r *http.Request, ip stri
 		switch {
 		case errors.Is(err, errPayQuoteFull):
 			return true, newErr(503, "too many open quotes; try again shortly", "pay_quotes_busy")
+		case errors.Is(err, errPayPriceUnavailable):
+			return true, newErr(503, "no exchange price is available right now; try again shortly", "pay_price_unavailable")
 		case err != nil:
 			// SECURITY: no internals in the answer (CWE-209); the reason goes to the log only.
 			log.Printf("pay quote failed key=%s: %v", k.ID, err)

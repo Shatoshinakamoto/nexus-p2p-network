@@ -74,6 +74,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/branding.md](features/branding.md) | One logo for every app: the brain logo with a badge per app (desktop, IDE, website, node, tray with status light) and how the icons are built |
 | [commands/make-icons.md](commands/make-icons.md) | `branding/make_icons.py` (builds every app icon from the logo; `--check` finds stale icons) and `branding/verify_icons.py` |
 | [files/branding-assets.md](files/branding-assets.md) | The logo and every icon file built from it: format, where it is used, why it is there |
+| [files/pay-price-exchanges.md](files/pay-price-exchanges.md) | The fixed exchange ticker hosts that price paid-network quotes in non-pegged tokens (NSR-37): every entry, why, how to change it (added 2026-12-21) |
 | [files/dco-exemptions.md](files/dco-exemptions.md) | `scripts/dco-exemptions.txt`: owner-era commits the DCO gate does not flag; format, entries, how to change it (added 2026-12-19) |
 | [files/account-service-data.md](files/account-service-data.md) | `ACCOUNTS_DATA_DIR`: the account service's state file and keys, format, permissions, backup and restore |
 | [features/bundled-setup.md](features/bundled-setup.md) | The desktop app carries its setup files and writes them to `%APPDATA%\P2P-AI` or `~/.p2p-ai` (or a chosen folder); all-in-one defaults, Windows VM when possible with "turn on virtualization" help, pull else build (added 2026-11-23) |
