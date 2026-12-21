@@ -2178,3 +2178,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-21_084608Z_gateway_f1ccb8e,2026-12-21T08:46:08Z,gateway,f1ccb8e,,cloud container,pass,14,0,0,Mainline DHT (BEP-5) codec + routing table
 2026-12-21_100905Z_gateway_af028fa,2026-12-21T10:09:05Z,gateway,af028fa,,cloud container,pass,22,0,6,Gateway Go job replay for A2A-4b push notifications
 2026-12-21_101351Z_docs_4486acd,2026-12-21T10:13:51Z,docs,4486acd,,cloud container,pass,47,0,1,Docs job replay for A2A-4b
+2026-12-21_110508Z_gateway_549c9bd,2026-12-21T11:05:08Z,gateway,549c9bd,,cloud container,pass,22,0,6,"NSR-36 Solana quote extras (feePayer, tokenProgram, decimals, memo)"
