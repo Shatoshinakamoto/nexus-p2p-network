@@ -1,3 +1,21 @@
+## 2026-12-21 - Real measured diagnostics benchmark (P09 truth fix)
+### Fixed
+- **The public diagnostics benchmark was fabricated.** `GET /v1/p2p/diagnostics/public` computed
+  `predicted_colibri_moe_tok_per_sec` from a hard-coded fantasy peer (20 GB VRAM at **800 GB/s**, 64 GB RAM at
+  38.1 GB/s) at `fullstack_uacl_and_mesh_api.go` and published it as if measured — the same invented number on every
+  machine. It now publishes a figure derived from **this node's measured memory bandwidth and size**, with explicit
+  provenance so a peer can tell a measurement from an unknown.
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/diag_benchmark.go`: measures effective memory bandwidth with a bounded,
+  run-at-most-once in-process streaming micro-benchmark and reads RAM size from `/proc/meminfo` (Linux). VRAM and
+  NVMe are reported **absent/unmeasured** — nothing is fabricated. `predictFromMeasured` serves the hot tier from
+  RAM on a GPU-less node instead of applying a fake VRAM floor. The feed gains `measured_ram_gb`,
+  `measured_ram_bw_gbs`, `ram_size_measured`, `ram_bandwidth_measured`, `vram_present`, `nvme_measured`,
+  `measurement_basis` and `measured_at_unix`. Standard library only, no new dependency.
+- Docs: [features/diagnostics-measured-benchmark.md](features/diagnostics-measured-benchmark.md). Evidence:
+  `HistoryTest/runs/2026-12-21_073936Z_gateway_7989aff/` (6 unit tests; full `go test -race ./internal/gateway/`
+  237 s ok; gofmt/vet/build clean).
+
 ## 2026-12-21 - Plan: community sharing hub (CSH)
 ### Added
 - [roadmap/COMMUNITY-SHARING-HUB.md](roadmap/COMMUNITY-SHARING-HUB.md): this repository's rows of the decentralized

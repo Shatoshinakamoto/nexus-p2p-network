@@ -456,17 +456,27 @@ func (g *Gateway) uaclAndMeshRoute(w http.ResponseWriter, r *http.Request, ip st
 		if hasBench {
 			activeScopes = append(activeScopes, string(UaclDiagnosticsBenchmarksPublic))
 			collectFG(UaclDiagnosticsBenchmarksPublic)
-			samplePeer := PeerBandwidthSpec{
-				PeerID:    pol.SubjectID,
-				VramGB:    20,
-				VramBwGBs: 800,
-				RamGB:     64,
-				RamBwGBs:  38.1,
-				NvmeBwGBs: 7.0,
-			}
+			// SECURITY: publish THIS node's real, measured bandwidth spec, never a
+			// hard-coded fantasy peer (the former 800 GB/s "sample" was fabricated
+			// and published as if measured). The spec is measured at most once per
+			// process and cached, so a flood of diagnostics GETs cannot trigger
+			// repeated benchmarking (CWE-400). Every figure carries a measured/absent
+			// flag so a peer can tell a measurement from an unknown (CWE-1390).
+			ms := localMeasuredPeerSpec(pol.SubjectID)
 			rawBench := map[string]any{
-				"predicted_colibri_moe_tok_per_sec": PredictPeerMoETokPerSec(samplePeer, 12.0, 0.75, 0.05),
+				// Predicted decode speed from the MEASURED spec (RAM-served hot tier
+				// on this GPU-less gateway); honest, not a fixed advertised number.
+				"predicted_colibri_moe_tok_per_sec": predictFromMeasured(ms, 12.0, 0.75, 0.05),
 				"avg_stage_sec":                     g.avgStageS,
+				// Provenance so the feed is self-describing and auditable.
+				"measured_ram_gb":        ms.Spec.RamGB,
+				"measured_ram_bw_gbs":    ms.Spec.RamBwGBs,
+				"ram_size_measured":      ms.RAMSizeMeasured,
+				"ram_bandwidth_measured": ms.RAMBwMeasured,
+				"vram_present":           ms.VRAMPresent,
+				"nvme_measured":          ms.NVMeMeasured,
+				"measurement_basis":      ms.Basis,
+				"measured_at_unix":       ms.MeasuredAtUnix,
 			}
 			benchFiltered := Map{}
 			for k, v := range rawBench {
