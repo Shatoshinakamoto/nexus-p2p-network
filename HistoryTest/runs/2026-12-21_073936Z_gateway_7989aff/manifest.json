@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c9077d4b66b3199004f054655f8a381fb8764e9aaaf29359870240184f877684",
+   "size": 1744
+  },
+  "command.txt": {
+   "sha256": "d25fc32a5c2b191263ca42dabb175d5c31d6bae6cd3c6f8fe6606bf93f1ce772",
+   "size": 282
+  },
+  "environment.md": {
+   "sha256": "60bba1bbe9da9a14df6a603f702ed459aebeb69f9d78ad895ef2fbaccd4740dd",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "2d809de6ff0c627448a92c27c031da18a82d2fb1e5bb52dbe6208d7379519e20",
+   "size": 73
+  },
+  "results/summary.txt": {
+   "sha256": "bccca0da2cdbaf1537e9330478d0d4fdaa912d70b82d84092d0171a398c94a70",
+   "size": 223
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c4136a521843156b658b70edc74af5d2f976af8eaaa0490845258f72feb9a142",
+  "run_id": "2026-12-21_043509Z_docs_ffdadd6"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "7989aff9e",
+  "count_unit": "",
+  "date_utc": "2026-12-21T07:39:36Z",
+  "dirty": false,
+  "duration_s": 0.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_073936Z_gateway_7989aff",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 6,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Measured diagnostics benchmark (P09 truth fix)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
