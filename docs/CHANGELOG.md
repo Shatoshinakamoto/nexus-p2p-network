@@ -8,6 +8,16 @@
   `GET /v1/p2p/pay/payouts`. Docs: [paid-jobs.md](features/paid-jobs.md), [api/gateway.md](api/gateway.md).
 - Test evidence: gateway [HistoryTest/runs/2026-12-21_115120Z_gateway_7197867](../HistoryTest/runs/2026-12-21_115120Z_gateway_7197867/RUN.md), node [HistoryTest/runs/2026-12-21_114758Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114758Z_node-go_7197867/RUN.md) + [HistoryTest/runs/2026-12-21_114943Z_node-go_7197867](../HistoryTest/runs/2026-12-21_114943Z_node-go_7197867/RUN.md).
 
+## 2026-12-21 - Benchmark provider client p2pbench (NBS-17)
+### Added
+- `P2P-AI-Nodes/Go/cmd/p2pbench` + `internal/benchprov`: opt-in provider that measures free disk (above a floor) and
+  available RAM, claims the oldest fitting shard, re-checks its needs locally, runs the operator's runner in a
+  workspace deleted after every job (and swept at start after a crash), keeps the lease alive (a lost lease stops the
+  runner), and submits the result digest; `--upload` sends the result record, `--keep-dir` is the only way to keep
+  anything. Command page [commands/p2pbench.md](commands/p2pbench.md).
+- Gateway: `GATEWAY_BENCH_RESULTS_DIR` keeps uploaded result records (≤ 1 MiB, content-addressed) and
+  `GET /v1/bench/jobs/{id}/shards/{n}/result` serves them to the job's owner.
+- `internal/node.AvailableRAM`.
 ## 2026-12-21 — Exchange prices for paid quotes in non-pegged tokens (NSR-37)
 ### Added
 - `P2P-AI-Gateways/Go/internal/gateway/pay_prices.go`: price list entries with `"usd_pegged": false` take a

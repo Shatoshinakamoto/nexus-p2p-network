@@ -109,6 +109,7 @@ repository use the node port instead ([node-port.md](node-port.md)).
 | `GET` | `/v1/coord/hub/resources` | user | Member gateway: the hub's shared resources; `POST .../resources/{id}/join`, `/v1/coord/hub/tickets/{id}[/wait\|/renew]` as above (wait 0..25 s) | `COORD_QUEUES_FEDERATION` on hub and member (CWF-17) |
 | `POST` | `/v1/bench/jobs` | user | NBS-15: queue a benchmark job `{model_cid, suite, tier?, shards?, needs, request_id?}` -> job + signed receipt (201 new, 200 same request again); `GET /v1/bench/jobs` lists your jobs; prefix `/v1/bench` | `GATEWAY_BENCH=on` ([benchmark queue](../features/benchmark-queue.md)) |
 | `GET` | `/v1/bench/jobs/{id}` | owner or admin | State, position, ETA, receipt; `DELETE` cancels | `GATEWAY_BENCH=on` |
+| `GET` | `/v1/bench/jobs/{id}/shards/{n}/result` | owner or admin | NBS-17: the shard's uploaded result record (bytes match the logged SHA-256) | `GATEWAY_BENCH_RESULTS_DIR` set |
 | `POST` | `/v1/bench/claim` | user (not the submitter) | `{caps:{disk_mb, ram_mb, vram_mb, modalities}}` -> oldest fitting shard + lease token, or 204 | `GATEWAY_BENCH=on` |
 | `POST` | `/v1/bench/leases/{heartbeat\|release\|submit}` | lease holder | `{job, shard, lease_token}`; submit adds `result_sha256`, `result_bytes` (prefix `/v1/bench/leases`) | `GATEWAY_BENCH=on` |
 | `GET` | `/v1/bench/queue` | user | Counts by state, queued shards, mean shard time (no key ids) | `GATEWAY_BENCH=on` |

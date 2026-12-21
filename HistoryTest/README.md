@@ -155,6 +155,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-21 11:51:20 | gateway | `7197867` | pass | [NSR-33b node co-signed served records + payout split: gateway go test -race (all packages)](runs/2026-12-21_115120Z_gateway_7197867/RUN.md) |
 | 2026-12-21 11:49:43 | node-go | `7197867` | pass | [NSR-33b node package re-run after updating the features assertion](runs/2026-12-21_114943Z_node-go_7197867/RUN.md) |
 | 2026-12-21 11:47:58 | node-go | `7197867` | fail | [NSR-33b node job attestation: P2P-AI-Nodes Go go test -race (all packages)](runs/2026-12-21_114758Z_node-go_7197867/RUN.md) |
+| 2026-12-21 11:37:29 | bench | `e074ef1` | pass | [NBS-15/17 provider end to end: real gateway queue + p2pbench + NEXUS adapters](runs/2026-12-21_113729Z_bench_e074ef1/RUN.md) |
 | 2026-12-21 11:33:38 | gateway | `eb64f03` | pass | [NSR-37 after merging main: gateway go test -race (all packages)](runs/2026-12-21_113338Z_gateway_eb64f03/RUN.md) |
 | 2026-12-21 11:32:02 | gateway | `14c1e23` | pass | [NSR-37 live read of the 12 exchange tickers (ETH)](runs/2026-12-21_113202Z_gateway_14c1e23/RUN.md) |
 | 2026-12-21 11:26:56 | gateway | `14c1e23` | pass | [NSR-37 exchange price feeds: gateway go test -race (all packages)](runs/2026-12-21_112656Z_gateway_14c1e23/RUN.md) |
