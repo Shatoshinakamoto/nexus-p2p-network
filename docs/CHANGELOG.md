@@ -1,9 +1,16 @@
+<<<<<<< Updated upstream
 ## 2026-12-21 - Plan: Sheprd concepts, personal fleet rows (SHP-N)
 ### Added
 - [roadmap/SHEPRD-CONCEPTS-PLAN.md](roadmap/SHEPRD-CONCEPTS-PLAN.md): brainstorm of the Sheprd agent workspace
   (Apache-2.0; concepts only, no code copied). Section 4.7 lists this repository's rows SHP-N1..N15 ("one workspace,
   every machine"), each mapped to what the gateway already has (NAT traversal, reach rendezvous, turn relay, shared
   leases, coordinator queues, node workspace sync, sandbox sessions, remote hands). Docs only.
+=======
+## 2026-12-21 - Plan: omasheet concepts (OMS)
+### Added
+- [roadmap/OMASHEET-CONCEPTS.md](roadmap/OMASHEET-CONCEPTS.md): this repo's rows of the omasheet concepts plan (ideas from omasheet, MIT, no code copied); full
+  plan in nexus-engine `docs/roadmap/OMASHEET-CONCEPTS-PLAN.md`, shared `.nxs` format OMS-X1.
+>>>>>>> Stashed changes
 
 ## 2026-12-21 - Mainline DHT (BEP-5) codec and routing table (P01/P06 tier-1 foundation)
 ### Added
