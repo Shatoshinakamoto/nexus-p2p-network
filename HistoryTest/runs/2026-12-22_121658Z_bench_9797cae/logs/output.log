@@ -1,0 +1,4 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	6.711s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	5.655s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.114s
+WINDOWS-VET-OK

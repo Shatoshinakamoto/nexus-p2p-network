@@ -35,4 +35,6 @@ NBS_MODEL=qwen2.5-0.5b-instruct-q4_k_m NBS_ENDPOINT=http://127.0.0.1:11520 \
   bash scripts/real/nbs_swarm_work_e2e.sh
 ```
 
-Test evidence: [2026-12-22_112642Z_bench_34acd94](../../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md).
+Test evidence: [2026-12-22_112642Z_bench_34acd94](../../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md);
+after the restore on main (`9797caee6`):
+[2026-12-22_121724Z_bench_9797cae](../../HistoryTest/runs/2026-12-22_121724Z_bench_9797cae/RUN.md) (pass).

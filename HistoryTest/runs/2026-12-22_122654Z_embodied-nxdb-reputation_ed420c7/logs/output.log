@@ -1,0 +1,4 @@
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	181.151s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	1.069s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.217s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	2.079s

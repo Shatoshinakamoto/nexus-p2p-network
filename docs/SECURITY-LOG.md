@@ -8,6 +8,44 @@
 - **Correction:** the entry of the same day ("fewer deployments") listed as an accepted risk that it was not documented whether a skipped deployment counts toward the limit. It is documented by Vercel and it counts. That is why the first rule was not enough.
 - **Accepted risk:** the workflow token can write repository contents for the length of one short job. The Vercel project's Production Branch is a dashboard setting outside the repository; until it is `site-live`, new deployments are previews.
 - **Verification:** `node --test site/tools/site-live.test.mjs` (8 pass, 0 fail), `node site/tools/check.mjs` (no problems), `node site/tools/check-ecosystem.mjs --site p2p` (0 problems). The workflow itself first runs when this change reaches `main`. Run folder: `HistoryTest/runs/2026-12-22_121940Z_site_c0c3180`.
+## 2026-12-22 — Remote hands: a receipt is taken at the report, not at the proof (ENW-27)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-294, CWE-345, CWE-770
+- **Severity:** not scored. No CVE; a weakness in our own rule, listed until now as a known limit in
+  `docs/features/embodied-trust.md`. Go standard library only, so no dependency lookup was needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_hands.go` (`handsReport`), `embodied_trust.go`
+  (`handsLogged`, `forgetReceipts`), `P2P-AI-Nodes/Go/embodiedhands/embodiedhands.go` (`reportR`). Only gateways with
+  `GATEWAY_EMBODIED_HANDS=on`.
+- **What changed:** the first done report that names a receipt digest keeps it; a later done report with the same
+  digest is refused with 409 `receipt_reused`. Before, a digest was only taken when it was proven in the receipt log,
+  so a node that read a digest from the public log could report and prove it first and block the node that did the
+  work. The provider helper closes a refused task as `stopped` / `receipt_reused` without the digest. A proof for a
+  task whose outcome has left the bounded book no longer re-enters the receipt table (a slow, unbounded growth).
+- **Why it is secure now:** a provider reports to the gateway before its receipt is public, so the digest is already
+  taken when anyone else can read it (replay of another node's receipt, CWE-294). The rule and its moment are the
+  same as in NXDB's reputation book, and one shared vector checks both (CWE-345: two readers that disagree could be
+  played against each other). The receipt table stays bounded with the book (CWE-770).
+- **Not covered:** a provider that publishes its receipt before it reports can still be blocked. A receipt is free
+  again when its outcome leaves the newest 512 outcomes of its node. A provider with a running task can learn
+  whether a digest is taken.
+- **Verification:** `go test -count=1 ./internal/gateway` (whole gateway package, with `TestNXDBReputationVector`,
+  `TestTrustReceiptCountsOnce`, `TestTrustLateProofAfterEviction`, `TestHandsE2EReceiptCountsOnce`) and
+  `go test -race -count=1 ./embodiedhands ./embodiedpack ./cmd/p2phands`; with the report rule switched off the
+  first, second and fourth of those tests fail. gosec 2.30.0 on both Go modules through `scripts/sast_gate.py`: no
+  new high-severity finding. Run: [2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7](../HistoryTest/runs/2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7/RUN.md) (pass, 4 packages, gateway 181 s).
+
+## 2026-12-22 — Secret scan: public test keys of the NXDB reputation vector (ENW-27)
+- **Type:** accepted risk
+- **CVE / CWE / advisory:** none
+- **Severity:** none. Scanner false positive.
+- **Affected:** `.gitleaksignore`, `P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json`
+- **What changed:** nineteen lines added to `.gitleaksignore`, one per flagged line of the vector. Each is a
+  `node_key` or `log_key` value: a public Ed25519 key of a throwaway test identity. The file holds public keys,
+  digests and signatures only.
+- **Why it is secure now:** each entry names one file, one rule and one line, so anything else added to the file or
+  the folder is still reported. Table row in `docs/files/gitleaks-config.md`.
+- **Verification:** `gitleaks detect --no-git --source P2P-AI-Nodes/Go/embodiedpack/testdata` reported 19 findings
+  before and none after (2026-12-22, gitleaks 8.30.1).
 
 ## 2026-12-22 — Public site: one validated list of sister sites, a public allow-list for repository links, fewer deployments
 - **Type:** hardening

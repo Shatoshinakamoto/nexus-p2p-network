@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c53d38af25f647853d927a652a4449b4b113f88f6cc35817c304b9af71fc6832",
+   "size": 1929
+  },
+  "command.txt": {
+   "sha256": "a9d27d17d10e7314df761d485e09529e7397e06f552f4af8654e71aa6f395ec5",
+   "size": 296
+  },
+  "environment.md": {
+   "sha256": "cf544b71f3bf26dc24db99e7491012bc8005c767cb8f44784be7b86492f34c9c",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "82ff6f27f1195d0c9584a280f708ac1252fd70ebe5db963a68b2db935a4a18da",
+   "size": 224
+  },
+  "results/summary.txt": {
+   "sha256": "d495794cb463192513092138a7087f8968ddc019bbabe2dff5822cc51c5497e5",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "bc7f585ed3fd1504bc39b0d5de118397e810283752578c300b5b63e1599db31a",
+  "run_id": "2026-12-22_120623Z_security-scan_42c5c3b"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9797caee66b8eefe7785bf558cd685be960c3dbf",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T12:16:58Z",
+  "dirty": false,
+  "duration_s": 12.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_121658Z_bench_9797cae",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NBS-36 swarm-work after its restore on main (9797caee6): race tests of the three packages and Windows vet",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

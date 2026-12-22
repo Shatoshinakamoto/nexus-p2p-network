@@ -16,6 +16,37 @@
 - [configuration/site-vercel.md](configuration/site-vercel.md) said it was not documented whether a skipped
   deployment counts. Vercel documents it: it counts. On 2026-12-22 the allowance ran out and new deployments were
   refused; of 134 first-parent commits on the four `main` branches in 24 hours, 3 changed a site.
+## 2026-12-22 - Remote hands: reputation gives the same answers as NXDB (ENW-27)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/embodied_nxdb_reputation_test.go` (`TestNXDBReputationVector`): the gateway's
+  reputation is replayed against the 21 steps of the vector shared with NXDB
+  (`P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json`, written by nexus-database). After every
+  accepted step the eight reputation numbers must equal NXDB's, and every refused step must be refused with the same
+  HTTP status. Four known differences are listed in [embodied-trust.md](features/embodied-trust.md).
+
+### Changed
+- One receipt counts for one task from the moment of the report. `POST /v1/embodied/hands/{hp}/tasks/{ht}` answers
+  409 `receipt_reused` when a done report names a receipt digest that already counts for another task; the task stays
+  running. Before, the digest was only taken when it was proven in the log. This is the rule and the moment NXDB uses.
+- `embodiedhands` (provider helper): after that refusal the task is closed as `stopped` with the word
+  `receipt_reused` and without the digest, so the requester is not left waiting for the lease to run out.
+
+### Fixed
+- A proof attached after a task's outcome had left the 512-outcome book put its receipt back into the gateway's
+  receipt table, where nothing removed it again. Such a proof is still accepted for the task but no longer counted.
+
+Run: [2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7](../HistoryTest/runs/2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7/RUN.md), pass (whole gateway package and three node packages).
+
+## 2026-12-22 — NBS-36 `p2pbench swarm-work` checked again after its restore on main
+
+### Changed
+- Test evidence only, no code change. The restored tree (`9797caee6`) is identical to the version before the squash
+  for every NBS-36 file. Race tests of `sharepkg`, `internal/benchprov` and `cmd/p2pbench` and `go vet` for Windows
+  pass ([run](../HistoryTest/runs/2026-12-22_121658Z_bench_9797cae/RUN.md)), and the real end-to-end check with a
+  real runtime and the real Qwen2.5-0.5B model passes with `p2pbench` built from that commit
+  ([run](../HistoryTest/runs/2026-12-22_121724Z_bench_9797cae/RUN.md)). Linked from
+  [benchmark-swarm-work](features/benchmark-swarm-work.md) and [nbs-swarm-work-e2e](commands/nbs-swarm-work-e2e.md).
 
 ## 2026-12-22 — Public site: the NEXUS sites reference each other from one checked list
 

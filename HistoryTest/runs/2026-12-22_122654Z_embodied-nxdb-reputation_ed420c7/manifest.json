@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c53c4829143f17a376935d31a6eebd8eb8a30e2bed4fb087c5cbfd01c2fc31ef",
+   "size": 2201
+  },
+  "command.txt": {
+   "sha256": "304285190b579ec7040bbb2a96a690511ddfc155aea46ce6db2d35f422c4292a",
+   "size": 290
+  },
+  "environment.md": {
+   "sha256": "6d17697ae10cf152af304cfde22d79ab309c1fc57b7bb3588b9ba986b92729ab",
+   "size": 214
+  },
+  "logs/output.log": {
+   "sha256": "5f08fb902f86d9893d58860b147e1c507c8260ba3065cd501b2fe69e7212d91d",
+   "size": 281
+  },
+  "results/summary.txt": {
+   "sha256": "521d7332ee2324a27cbfe9d7aea6924f80d9cc3b5071a82207d46542383bcb07",
+   "size": 269
+  }
+ },
+ "previous": {
+  "manifest_sha256": "aa656805458a7fbe2b1809d176c29ee6fcfc80067a546522f3e602c069be6642",
+  "run_id": "2026-12-22_115015Z_node_3ca13bd"
+ },
+ "run": {
+  "area": "embodied-nxdb-reputation",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ed420c73f874806df07b2705a0af686e724ab78d",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T12:26:54Z",
+  "dirty": false,
+  "duration_s": 205.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "embodied network thread (ENW-27)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-27: gateway reputation replayed against NXDB's shared vector; receipt taken at the report",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

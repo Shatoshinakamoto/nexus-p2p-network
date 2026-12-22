@@ -90,6 +90,10 @@ const yieldPoll = 250 * time.Millisecond
 // ErrGateway is returned by the gate when the task status cannot be read: no status, no step (fail closed).
 var ErrGateway = errors.New("gateway_unreachable")
 
+// ErrReceiptReused is the word a task is closed with when the gateway refuses its done report because the receipt
+// digest already counts for another task (one receipt, one task; see reportR).
+var ErrReceiptReused = errors.New("receipt_reused")
+
 // Advert is what the body offers. Every value must come from the embodiedscope menus or the gateway's grammars.
 type Advert struct {
 	NodeKey      string   `json:"node_key"`
@@ -343,7 +347,18 @@ func (p *Provider) reportR(ctx context.Context, tid, status, word, digest string
 	if hex64Re.MatchString(digest) {
 		body["receipt_digest"] = digest
 	}
-	_, _ = p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+p.id+"/tasks/"+tid, body, nil)
+	code, _ := p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+p.id+"/tasks/"+tid, body, nil)
+	// ENW-27: a gateway refuses a done report whose receipt digest already counts for another task (409
+	// receipt_reused). A receipt is the record of one run, so an executor that hands back the same digest twice
+	// cannot claim the second task with it.
+	// SECURITY: the task is then closed as stopped with a fixed word and WITHOUT the digest (CWE-294: the reused
+	// receipt is never attached to a second task), so the requester is not left waiting until the lease lapses. A
+	// stop does not count for or against the body's reputation. The only other 409 on this route is not_running
+	// (the task was cancelled or expired meanwhile); this second report is then refused too and changes nothing.
+	if code == http.StatusConflict && status == "done" && body["receipt_digest"] != nil {
+		_, _ = p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+p.id+"/tasks/"+tid,
+			map[string]any{"status": "stopped", "error": ErrReceiptReused.Error(), "steps": steps}, nil)
+	}
 }
 
 // word maps an error to a fixed report word: embodiedscope errors are already fixed words; anything else is

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Nodes/Go && GOTOOLCHAIN=auto go test -race -count=1 ./sharepkg/ ./internal/benchprov/ ./cmd/p2pbench/ && GOOS=windows GOTOOLCHAIN=auto go vet ./sharepkg/ ./internal/benchprov/ ./cmd/p2pbench/ && echo WINDOWS-VET-OK

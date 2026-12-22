@@ -62,6 +62,9 @@ each step it is about to take it writes `{"step": {"intent": ..., "app": ..., "r
 `--yield-wait-s` is set: `{"ok": false, "error": "resync", "resync": true}` means the task was paused while the
 person used the machine and the step was not admitted. The program re-reads the screen and sends its next step
 line (the same step or another), or exits; exiting is reported as `stopped` / `owner_present`.
+The `receipt_digest` must be the digest of the receipt written for this run. A gateway lets one receipt count for one
+task only: when the program hands back a digest that already counts for another task, the done report is refused and
+the task is closed as `stopped` / `receipt_reused` (ENW-27, [embodied-trust.md](../features/embodied-trust.md)).
 
 ## request (requester)
 

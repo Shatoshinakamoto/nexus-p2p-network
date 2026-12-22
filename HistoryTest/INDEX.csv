@@ -2284,4 +2284,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_115858Z_node-go_42c5c3b,2026-12-22T11:58:58Z,node-go,42c5c3b,,cloud container,fail,0,1,0,"Whole node module after restoring NBS-36: gofmt, vet, race tests, build (CI job replay)"
 2026-12-22_120141Z_node-go_42c5c3b,2026-12-22T12:01:41Z,node-go,42c5c3b,,cloud container,pass,1,0,0,Re-run of internal/lab without a gitleaks program on PATH (as in CI)
 2026-12-22_120623Z_security-scan_42c5c3b,2026-12-22T12:06:23Z,security-scan,42c5c3b,,cloud container,pass,,,,Secret scan over full history after restoring NBS-36
+2026-12-22_121658Z_bench_9797cae,2026-12-22T12:16:58Z,bench,9797cae,,cloud container,pass,3,0,0,NBS-36 swarm-work after its restore on main (9797caee6): race tests of the three packages and Windows vet
+2026-12-22_121724Z_bench_9797cae,2026-12-22T12:17:24Z,bench,9797cae,,cloud container,pass,,,,NBS-36 swarm-work real end-to-end check after its restore on main (9797caee6)
 2026-12-22_121940Z_site_c0c3180,2026-12-22T12:19:40Z,site,c0c3180,claude/project-thread-y2fgpw,cloud container,pass,11,0,0,site-live workflow script tests and site checks
+2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7,2026-12-22T12:26:54Z,embodied-nxdb-reputation,ed420c7,,cloud container,pass,4,0,0,ENW-27: gateway reputation replayed against NXDB's shared vector; receipt taken at the report
