@@ -1,0 +1,11 @@
+id: 2026-12-22_114628Z_site_96195fb
+verdict: fail
+verdict_reason: The command ended with exit code 2.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 2
+duration_s: 17.9
+commit: 96195fb2ff9c0a899277100b24417b33bb813ba3
+machine: cloud
