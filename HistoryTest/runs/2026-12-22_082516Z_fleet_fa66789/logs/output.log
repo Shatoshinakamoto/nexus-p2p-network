@@ -1,0 +1,33 @@
+This node's identity key is about to sign this fleet operation:
+  operation    START a new fleet with this node as its first device
+  device       61216f54dc16ec5e97da98857c84947e436d599c85c4ffabfe88b0e2d2305f2b
+               device id 0423136e3d3751302aa3fc1e9668d66542d39564 (this node)
+  label        mobile
+  signed by    61216f54dc16ec5e97da98857c84947e436d599c85c4ffabfe88b0e2d2305f2b
+               device id 0423136e3d3751302aa3fc1e9668d66542d39564 (this node)
+  fleet        new; its fleet id is printed after signing
+  time         2026-12-22T08:25:16Z
+  signed text  P2P-AI-FLEET-OP-v1|1|0|0000000000000000000000000000000000000000000000000000000000000000|add|61216f54dc16ec5e97da98857c84947e436d599c85c4ffabfe88b0e2d2305f2b|mobile|1797927916|61216f54dc16ec5e97da98857c84947e436d599c85c4ffabfe88b0e2d2305f2b
+Type "yes" to sign: genesis {'ok': True, 'result': 'accepted', 'accepted': 1, 'message': None} members 1
+This node's identity key is about to sign this fleet operation:
+  operation    ADD a device to the fleet
+  device       1a3df6d61561f9c0529686777bb2e61a04e359e03caafb157a6183563345e13f
+               device id f7eb8a738962df4182f5b52c3cfdfa6025285efc
+  label        work
+  signed by    61216f54dc16ec5e97da98857c84947e436d599c85c4ffabfe88b0e2d2305f2b
+               device id 0423136e3d3751302aa3fc1e9668d66542d39564 (this node)
+  fleet        27b950f15c22a1ca2af2b64a69e9177d04c4a7088e309bbea87d6783af31c1ee
+  position     seq 1, after 27b950f15c22a1ca2af2b64a69e9177d04c4a7088e309bbea87d6783af31c1ee
+  fleet now    1 member(s), 0 removed
+               0423136e3d3751302aa3fc1e9668d66542d39564 mobile
+  time         2026-12-22T08:25:16Z
+  signed text  P2P-AI-FLEET-OP-v1|1|1|27b950f15c22a1ca2af2b64a69e9177d04c4a7088e309bbea87d6783af31c1ee|add|1a3df6d61561f9c0529686777bb2e61a04e359e03caafb157a6183563345e13f|work|1797927916|61216f54dc16ec5e97da98857c84947e436d599c85c4ffabfe88b0e2d2305f2b
+Type "yes" to sign: add {'ok': True, 'result': 'accepted', 'accepted': 1, 'message': None} members 2
+laptop-sync {'ok': True, 'result': None, 'accepted': 0, 'message': None} members 2
+remove-after-gateway-restart {'ok': True, 'result': 'accepted', 'accepted': 3, 'message': None} members 1
+signer_removed
+fleet: this log belongs to another fleet than the pinned fleet id
+2026/12/22 08:25:16 fleet: key admin-root fleet 27b950f15c22 device f7eb8a738962df4182f5b52c3cfdfa6025285efc removed
+2026/12/22 08:25:16 INFO request request_id=req-65597f311290d704 method=POST route=other path=/v1/fleet/log status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 08:25:16 INFO request request_id=req-444974da25c18fc0 method=GET route=other path=/v1/fleet/log status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+LIVE-OK

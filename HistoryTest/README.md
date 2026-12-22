@@ -153,6 +153,11 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 08:44:18 | node | `1a7a5fb` | pass | [Go reader for distillation ledger records (DST-10a)](runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md) |
+| 2026-12-22 08:30:49 | bench | `421d221` | pass | [Hugging Face benchmark API, model with a known score](runs/2026-12-22_083049Z_bench_421d221/RUN.md) |
+| 2026-12-22 08:26:59 | fleet | `effb09a` | pass | [SHP-N1/N2 CI replay after rebase](runs/2026-12-22_082659Z_fleet_effb09a/RUN.md) |
+| 2026-12-22 08:26:24 | bench | `421d221` | pass | [Hugging Face benchmark API with a real provider](runs/2026-12-22_082624Z_bench_421d221/RUN.md) |
+| 2026-12-22 08:25:16 | fleet | `fa66789` | pass | [SHP-N1 live: real gateway and p2pnode --fleet-op over TLS](runs/2026-12-22_082516Z_fleet_fa66789/RUN.md) |
+| 2026-12-22 08:18:49 | fleet | `fa66789` | pass | [SHP-N1 node signer, SHP-N2 gateway dial allow-list: CI replay of both Go modules](runs/2026-12-22_081849Z_fleet_fa66789/RUN.md) |
 | 2026-12-22 08:18:43 | bench | `f769321` | pass | [NBS-41 provider: refuse or release; record reader details](runs/2026-12-22_081843Z_bench_f769321/RUN.md) |
 | 2026-12-22 08:17:51 | gateway | `f769321` | pass | [NBS-39/41 gateway: scores, stored model details, refusals](runs/2026-12-22_081751Z_gateway_f769321/RUN.md) |
 | 2026-12-22 07:54:51 | bench | `948f2ae` | pass | [Hugging Face fetch for benchmark providers (NBS-41), live download](runs/2026-12-22_075451Z_bench_948f2ae/RUN.md) |

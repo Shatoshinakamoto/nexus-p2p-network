@@ -12,6 +12,10 @@ package gateway
 // Outputs: spliced TLS streams between dialers and registered gateways (ciphertext only); log lines with gateway ids
 // and outcomes, never addresses (CWE-532).
 //
+// SHP-N2 (2026-12-22): GATEWAY_REACH_RELAY_DIAL_ALLOWLIST=on runs the same relay in dial allow-list mode
+// (docs/features/relay-dial-allow-list.md): registered nodes are reachable only by the device keys they list, and an
+// unlisted dialer cannot tell a node from an absent one (CWE-203, NIST AC-3).
+//
 // Security controls: off by default (NIST CM-7); only gateways that register with a signed message can be reached, so
 // the relay is not an open proxy (CWE-441); optional allow-list of gateway ids; per-gateway, per-source and total
 // limits (CWE-400, CWE-770, NIST SC-5); the relay never sees plaintext (TLS end to end inside, CWE-319); the
@@ -43,6 +47,7 @@ type relayOfferSettings struct {
 	publicPort             int
 	stun                   bool
 	allow                  map[string]bool
+	dialAllow              bool // SHP-N2 dial allow-list mode
 }
 
 // validRelayOfferConfig checks GATEWAY_REACH_RELAY_* (nil when off).
@@ -101,6 +106,20 @@ func validRelayOfferConfig(c *Config) (*relayOfferSettings, error) {
 	if c.ReachRelayDialsPerMin < 1 || c.ReachRelayDialsPerMin > 6000 {
 		return nil, errors.New("GATEWAY_REACH_RELAY_DIALS_PER_MIN must be 1-6000")
 	}
+	// SECURITY: fail closed on any other value; a typo must not leave the relay open (CWE-636, NIST CM-6).
+	switch c.ReachRelayDialAllowList {
+	case "", "off":
+	case "on":
+		s.dialAllow = true
+	default:
+		return nil, errors.New("GATEWAY_REACH_RELAY_DIAL_ALLOWLIST must be off or on")
+	}
+	if c.ReachRelayMaxPerSource < 1 || c.ReachRelayMaxPerSource > 1000 {
+		return nil, errors.New("GATEWAY_REACH_RELAY_MAX_PER_SOURCE must be 1-1000")
+	}
+	if c.ReachRelayRouteBytesPerSec < 64<<10 || c.ReachRelayRouteBytesPerSec > 1<<30 {
+		return nil, errors.New("GATEWAY_REACH_RELAY_ROUTE_BYTES_PER_SEC must be 65536-1073741824")
+	}
 	if c.ReachRelayAllowIDsFile != "" {
 		if s.allow, err = loadRelayAllowIDs(c.ReachRelayAllowIDsFile); err != nil {
 			return nil, err
@@ -145,7 +164,8 @@ func (g *Gateway) startRelayOffer() (string, error) {
 		return "", err
 	}
 	r, err := reachagent.NewRelay(reachagent.RelayConfig{Name: s.name, TLS: &tls.Config{Certificates: []tls.Certificate{cert}},
-		MaxGateways: g.Cfg.ReachRelayMaxGateways, DialsPerMin: g.Cfg.ReachRelayDialsPerMin, AllowIDs: s.allow, Logf: g.relayLogf()})
+		MaxGateways: g.Cfg.ReachRelayMaxGateways, DialsPerMin: g.Cfg.ReachRelayDialsPerMin, AllowIDs: s.allow, Logf: g.relayLogf(),
+		DialAllowList: s.dialAllow, MaxPerSource: g.Cfg.ReachRelayMaxPerSource, RouteBytesPerSec: int64(g.Cfg.ReachRelayRouteBytesPerSec)})
 	if err != nil {
 		return "", err
 	}
@@ -170,6 +190,9 @@ func (g *Gateway) startRelayOffer() (string, error) {
 	url := reachagent.PinnedRelayURL(s.name, s.publicPort, pin)
 	// Public values only: the URL other gateways list as their relay (CWE-532).
 	log.Printf("reach relay offer: serving on %s; relay url=%s", ln.Addr(), url)
+	if s.dialAllow {
+		log.Printf("reach relay offer: dial allow-list on; nodes are reachable only by the device keys they list")
+	}
 	g.relayOfferURL = url
 	return url, nil
 }

@@ -10,6 +10,15 @@
 - **Not covered:** the function does not prove that a teacher is better. `nexus-distil audit` does, from the cited records.
 - **Verification:** `go test ./sharepkg/` in `P2P-AI-Nodes/Go`. Run: [2026-12-22_084418Z_node_1a7a5fb](../HistoryTest/runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md)
 
+## 2026-12-22 — Node signs fleet ops only on a log it verified; dial allow-list in the gateway (SHP-N1, SHP-N2)
+- **Type:** hardening (new opt-in command and settings, off by default)
+- **CVE / CWE / advisory:** none; CWE-345 / CWE-347 / CWE-294 (every op of a fetched or stored log re-verified, carrier's head and state ignored, pinned fleet id or own copy, ops only ever added so no rollback), NIST AU-10 (the person sees the exact signed text; no `yes`, no signature), CWE-214 / CWE-532 / CWE-732 / CWE-319 (API key from environment or owner-only file, never argv or output, only over verified TLS or loopback), CWE-117 / CWE-150 (the gateway's text is not repeated, only allow-listed codes), CWE-203 and NIST AC-3 (gateway relay and agent in dial allow-list mode), CWE-636 (a bad switch, a bad list, or any path around the relay stops the start; a bad reload changes nothing), CWE-613 (removed devices lose live sessions), CWE-770 (log size, op, batch, session and bandwidth caps).
+- **Severity:** not scored. Go standard library only; no new modules.
+- **Affected:** `P2P-AI-Nodes/Go/internal/fleet/` (new), `internal/node/fleet_sign.go` (new), `cmd/p2pnode/fleet.go` (new), `cmd/p2preach/fleetallow.go` (new), `cmd/p2preach/relaycmds.go`, `reachagent/reachagent.go`; `P2P-AI-Gateways/Go/internal/fleet/fleet.go`, `internal/gateway/reach_relay_offer.go`, `reach_serve.go`, `config.go`, `admin_ui.go`.
+- **What changed:** see the changelog entry of the same date.
+- **Why it is secure now:** a carrier cannot make a node sign on a forged, swapped or shortened log that the node has a copy or pin of, and the two copies of the rules cannot drift unnoticed. A gateway with a device list never registers where the list is not enforced. Accepted risks: without a copy or `--fleet-id` the first fetch is trust on first use (shown as NOT PINNED); a restarted `p2preach` trusts its file as it is, so an attacker who can write that file can hide a recent removal; `--fleet-yes` skips the person.
+- **Verification:** CI replay with Go 1.27.5 (gofmt, vet, build, `go test -race ./...` of both modules: 59 packages ok, 0 failed), API-docs and DCO checks: run 2026-12-22_081849Z_fleet_fa66789; live gateway and node binaries over TLS: run 2026-12-22_082516Z_fleet_fa66789; govulncheck v1.9.0 on both modules: no vulnerabilities found (2026-12-22).
+
 ## 2026-12-22 — Hub package mirrors store only verified, complete, hostable content (CSH-14)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-345, CWE-285, CWE-400, CWE-409, CWE-770, CWE-732, CWE-117
@@ -37,6 +46,18 @@
 - **Verification:** 
   [2026-12-22_081751Z_gateway_f769321](../HistoryTest/runs/2026-12-22_081751Z_gateway_f769321/RUN.md),
   [2026-12-22_081843Z_bench_f769321](../HistoryTest/runs/2026-12-22_081843Z_bench_f769321/RUN.md)
+
+## 2026-12-22 — Serving downloaded models for benchmarks
+
+- **Type:** hardening (new feature)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-22, CWE-290, CWE-459
+- **Severity:** not applicable (no vulnerability)
+- **Affected:** `scripts/bench/p2pbench-nexus-hf-runner.sh`, `scripts/bench/p2pbench-nexus-runner.sh`
+- **What changed:** a runner serves exactly the verified folder on 127.0.0.1, takes the model name from a fixed pair, checks
+  that its own server process is alive, uses no GPU, and stops that process by id. Both runners pass the shard number.
+- **Why it is secure now:** the signed record is for the model behind the lease's CID (CWE-345); nothing outside the
+  workspace is written (CWE-459). Remaining risk: the runtime parses a stranger's weights, so use a separate account.
+- **Verification:** `scripts/real/nbs_hf_runner_e2e.sh`, passed twice, HistoryTest runs `2026-12-22_082624Z_bench_421d221` and `2026-12-22_083049Z_bench_421d221`.
 
 ## 2026-12-22 — Benchmark providers download only pinned, verified Hugging Face files (NBS-41)
 - **Type:** hardening (new outbound download in `p2pbench`; happens only for leases with an `hf` object, off with `--hf=false`)

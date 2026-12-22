@@ -14,7 +14,8 @@ package main
 //	    Node side: a loopback listener whose every connection is carried to the gateway through a relay.
 //	SHP-N2 dial allow-list (docs/features/relay-dial-allow-list.md): `relay --dial-allow-list on` (or
 //	P2P_REACH_RELAY_DIAL_ALLOWLIST=on), `serve --dial-allow FILE` (device public keys; re-read on SIGHUP, removals
-//	end those devices' sessions at once) and `dial --dialer-key-file FILE --to-key KEY`.
+//	end those devices' sessions at once; or --dial-allow-fleet LOG --dial-allow-fleet-id ID, the members of a verified
+//	SHP-N1 fleet log, fleetallow.go) and `dial --dialer-key-file FILE --to-key KEY`.
 //	serve and dial also take --rendezvous URL[,...] (phase 3b: HTTPS signaling as a fallback, or the only signaling
 //	when no --relay is given) and --stun HOST:PORT[,...] (extra STUN servers; needed without a relay).
 //	serve also takes --portmap off|auto|ROUTER (phase 4: map the punch socket's UDP port on the home router with PCP
@@ -301,17 +302,35 @@ func serveCmd(args []string, stderr io.Writer) int {
 	// SHP-N2: the device keys allowed to dial this agent through an allow-list relay; re-read on SIGHUP.
 	dialAllowFile := fs.String("dial-allow", "", "file of device public keys (base64 Ed25519, one per line, at most 64) allowed "+
 		"to dial; needs a relay started with --dial-allow-list on; turns the punch path off; re-read on SIGHUP")
+	// SHP-N1 (fleetallow.go): the same list, taken from the owner's signed fleet log.
+	dialAllowFleet := fs.String("dial-allow-fleet", "", "fleet log file (from p2pnode --fleet-op sync): its live members may dial, instead of "+
+		"--dial-allow; verified op by op, re-read on SIGHUP; needs --dial-allow-fleet-id")
+	dialAllowFleetID := fs.String("dial-allow-fleet-id", "", "the fleet id (64 hex) the --dial-allow-fleet log must have")
 	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
 		return 2
 	}
+	// SECURITY: one source for the list, and a fleet log only with its pinned id (fail closed, CWE-636, CWE-345).
+	if (*dialAllowFleet == "") != (*dialAllowFleetID == "") || (*dialAllowFleet != "" && *dialAllowFile != "") {
+		fmt.Fprintln(stderr, "p2preach: give --dial-allow, or --dial-allow-fleet together with --dial-allow-fleet-id")
+		return 2
+	}
 	var dialAllow *reach.DialAllowList
-	if *dialAllowFile != "" {
-		// SECURITY: only an allow-list relay checks dialers' keys, so every path around it is off (NIST AC-3).
-		if *rvList != "" || *turnURLs != "" || *turnPeers || *portMap != "off" || *punchTCP || *relayURL == "" {
-			fmt.Fprintln(stderr, "p2preach: --dial-allow needs --relay and cannot be used with --rendezvous, --turn, --turn-peers, --portmap or --punch-tcp")
+	loadAllow := func() ([]ed25519.PublicKey, error) { return reach.LoadDialAllowFile(*dialAllowFile) }
+	if *dialAllowFleet != "" {
+		src, err := newFleetAllow(*dialAllowFleet, *dialAllowFleetID)
+		if err != nil {
+			fmt.Fprintln(stderr, "p2preach: --dial-allow-fleet-id:", err)
 			return 2
 		}
-		keys, err := reach.LoadDialAllowFile(*dialAllowFile)
+		loadAllow = src.load
+	}
+	if *dialAllowFile != "" || *dialAllowFleet != "" {
+		// SECURITY: only an allow-list relay checks dialers' keys, so every path around it is off (NIST AC-3).
+		if *rvList != "" || *turnURLs != "" || *turnPeers || *portMap != "off" || *punchTCP || *relayURL == "" {
+			fmt.Fprintln(stderr, "p2preach: --dial-allow and --dial-allow-fleet need --relay and cannot be used with --rendezvous, --turn, --turn-peers, --portmap or --punch-tcp")
+			return 2
+		}
+		keys, err := loadAllow()
 		if err == nil {
 			dialAllow, err = reach.NewDialAllowList(keys)
 		}
@@ -419,7 +438,7 @@ func serveCmd(args []string, stderr io.Writer) int {
 	log.SetOutput(stderr)
 	id := reach.GatewayIDOf(key.Public().(ed25519.PublicKey))
 	if dialAllow != nil {
-		go reloadDialAllowOnHUP(ctx, *dialAllowFile, dialAllow)
+		go reloadDialAllowOnHUP(ctx, loadAllow, dialAllow)
 		// Public values only: the route dialers' relays know this agent by, and the list size (CWE-532).
 		log.Printf("p2preach %s: dial allow-list on: route %s, %d device keys", version,
 			reach.RouteIDOf(key.Public().(ed25519.PublicKey)), dialAllow.Len())
@@ -648,12 +667,12 @@ func keygenCmd(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// reloadDialAllowOnHUP re-reads the --dial-allow file on every SIGHUP and sends the new list to the relay, which
+// reloadDialAllowOnHUP reads the list again (load: the --dial-allow file or the fleet log) on every SIGHUP and sends the new list to the relay, which
 // closes removed devices' sessions at once (SHP-N2).
 //
 // Security: a file that does not parse leaves the current list in place and is logged without its content
 // (fail safe: a typo never opens the gateway to everyone, CWE-20, CWE-532).
-func reloadDialAllowOnHUP(ctx context.Context, path string, list *reach.DialAllowList) {
+func reloadDialAllowOnHUP(ctx context.Context, load func() ([]ed25519.PublicKey, error), list *reach.DialAllowList) {
 	hup := make(chan os.Signal, 1)
 	signal.Notify(hup, syscall.SIGHUP)
 	defer signal.Stop(hup)
@@ -662,7 +681,7 @@ func reloadDialAllowOnHUP(ctx context.Context, path string, list *reach.DialAllo
 		case <-ctx.Done():
 			return
 		case <-hup:
-			keys, err := reach.LoadDialAllowFile(path)
+			keys, err := load()
 			if err == nil {
 				err = list.Set(keys)
 			}

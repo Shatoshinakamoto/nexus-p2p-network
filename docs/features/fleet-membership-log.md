@@ -1,11 +1,12 @@
 # My fleet: a signed membership log (SHP-N1)
 
-* **Status:** built 2026-12-22, **off by default** (`GATEWAY_FLEET_LOG=off`). Library and gateway carrier are done;
-  the node and desktop signers are not built yet (section 6). Row SHP-N1 of
+* **Status:** built 2026-12-22, **off by default** (`GATEWAY_FLEET_LOG=off`). Library, gateway carrier and
+  the node signer (`p2pnode --fleet-op`) are done; the desktop and phone signers and gossip are not (section 6). Row SHP-N1 of
   [roadmap/SHEPRD-CONCEPTS-PLAN.md](../roadmap/SHEPRD-CONCEPTS-PLAN.md) section 4.7.
 * **Concept credit:** Sheprd (Apache-2.0), ideas only, no code copied (see `CREDITS.md`).
 * **Code:** `P2P-AI-Gateways/Go/internal/fleet/fleet.go` (rules, verification, merge; standard library only),
-  `P2P-AI-Gateways/Go/internal/gateway/fleet_log.go` (routes), tests next to both.
+  copied byte for byte to `P2P-AI-Nodes/Go/internal/fleet/` (plus `file.go`); `P2P-AI-Nodes/Go/internal/node/fleet_sign.go`
+  and `cmd/p2pnode/fleet.go` (signer, [command page](../commands/p2pnode-fleet.md)); `P2P-AI-Gateways/Go/internal/gateway/fleet_log.go` (routes), tests next to both.
 * **Builds on:** node identity keys (Ed25519; device id = first 40 hex of SHA-256 of the key, the node peer id rule),
   [contributor accounts with MFA](contributor-accounts.md), [node approval](node-approval.md).
 
@@ -76,6 +77,20 @@ account); there is no account id in any route. Reasons a POST may give per op: `
 `removed_device`, `not_a_member`, `last_member`, `too_many_branches`, `full`, `signer_removed`, `genesis_not_bound`,
 `unavailable`, `batch_too_large`.
 
+### 2.2 Node signer
+
+`p2pnode --fleet-op` ([commands/p2pnode-fleet.md](../commands/p2pnode-fleet.md)) signs with the node identity key:
+
+1. Load this device's own copy (`--fleet-log`) and fetch the gateway's; verify every op of both, from the genesis up,
+   with the same rules file the gateway runs; merge. The carrier's own `head` and `state` are ignored.
+2. Build the op on the merged head and check every rule before anything is signed.
+3. Show the op, the member list and the exact signed text; sign only after `yes`.
+4. Save the copy, then post the new op and any op the gateway lacks (so a restarted gateway gets its log back).
+
+The gateway and the node are separate Go modules, so the rules file exists twice. The node module's
+`TestNodeCopyIsIdentical` fails when the two differ, and both modules check
+`P2P-AI-Gateways/Go/internal/fleet/testdata/fleet-log-vector.json` (signed bytes, signatures, hashes, states, refusals).
+
 ## 3. How it is secure
 
 Threat model (STRIDE): a carrier or network attacker who edits, drops, reorders or replays ops (tampering, spoofing);
@@ -94,6 +109,9 @@ disclosure, CWE-639); a client flooding the gateway (denial).
 | `bound` mode: the genesis device must be a node bound to the caller's contributor account (MFA sign-in + proven Ed25519 possession); without contributor accounts, 503 | `fleetPost` | NIST IA-2(1), SP 800-63B AAL2 |
 | Off by default; unknown `GATEWAY_FLEET_LOG` value stops start-up | `nexus_fabric_config.go` | CWE-1188 |
 | Logs hold key ids, fleet id prefixes, counts and removed device ids only | `fleetPost` | NIST AU-2, CWE-532, CWE-117 |
+| Signer: the log is verified locally, a pinned fleet id or the device's own copy refuses a swapped or shortened log, a removed device signs nothing | `fleet_sign.go`, `file.go` | CWE-345, CWE-347, CWE-294, NIST AC-2(3) |
+| Signer: what you see is what you sign; no confirmation, no signature | `DescribeFleetOp`, `cmd/p2pnode/fleet.go` | NIST AU-10, CWE-636 |
+| Signer: API key only from the environment or an owner-only file, only over verified TLS (or loopback), never printed | `ReadFleetAPIKey`, `NewFleetCarrier` | CWE-214, CWE-319, CWE-532, CWE-732 |
 | Writes are rate limited per key | `g.enforce` | CWE-770 |
 
 Writing this code does not make the gateway formally compliant with any of these standards; that needs an assessment.
@@ -106,13 +124,12 @@ export GATEWAY_FLEET_LOG=bound                 # or "on" (no contributor binding
 export GATEWAY_CONTRIBUTOR_ACCOUNTS=on         # needed for "bound"
 ```
 
-1. On the first device, build the genesis op (seq 0, prev 64 zeros, `op: add`, `device` = its own public key), sign it
-   with the device key, and `POST /v1/fleet/log {"ops":[genesis]}`. With `bound`, bind that node to your contributor
+1. On the first device: `p2pnode --config node.json --fleet-op genesis --fleet-log fleet.json --fleet-gateway https://gw`
+   (API key in `P2P_FLEET_API_KEY` or `--fleet-api-key-file`). With `bound`, bind that node to your contributor
    account first ([contributor accounts](contributor-accounts.md)).
-2. To add a phone: the phone shows its public key; a member signs `add` on the current head (`GET /v1/fleet/log` ->
-   `head`, `head_seq`) and posts it.
-3. A lost laptop: any other member signs `remove` on the head it has and posts it to **every** carrier it can reach;
-   it needs nothing else.
+2. To add a device: it shows its public key (`--fleet-op key`); a member runs `--fleet-op add --fleet-device KEY`.
+3. A lost laptop: any other member runs `--fleet-op remove --fleet-device KEY` and sends the op to **every** carrier it
+   can reach. Read the member list it shows: devices the laptop added earlier stay until you remove them too.
 4. Views: `GET /v1/fleet/devices?label=work`.
 
 ```bash
@@ -128,15 +145,16 @@ are the whole library.
 
 | Name | Version | Purpose | CVE status |
 |---|---|---|---|
-| Go standard library (`crypto/ed25519`, `crypto/sha256`, `encoding/hex`, `encoding/json`) | Go 1.27.5 (CI toolchain) | signatures, hashes, wire format | no new modules added; the toolchain is the one CI pins (see `go.mod` note). No new third-party dependency, so no new CVE lookup was needed (2026-12-22). |
+| Go standard library (`crypto/ed25519`, `crypto/sha256`, `encoding/hex`, `encoding/json`) | Go 1.27.5 (CI toolchain) | signatures, hashes, wire format | no new modules added; `govulncheck` v1.9.0 found nothing in either module (2026-12-22); the toolchain is the one CI pins (see `go.mod` note). No new third-party dependency, so no new CVE lookup was needed (2026-12-22). |
 
 ## 6. Limitations and known risks
 
-* **Signers on nodes and the desktop are not built yet.** Today an op is made with the Go library (`fleet.Sign`).
-  Still to do: a `p2pnode --fleet-op` command that signs with the node identity key (like `--contributor-proof`), a
-  phone/desktop key and UI, and devices that keep and gossip the log over LAN and relay (rule 4: push removes first).
-  The node module cannot import the gateway's `internal/fleet`; it needs a copy of the message format (it is short
-  and fixed by `Domain` and section 2).
+* **Desktop and phone signers are not built yet**, and devices do not gossip the log over LAN or relay on their own: run
+  `p2pnode --fleet-op sync` (by hand or from a timer) to keep a copy current.
+* **The node port does not carry the fleet routes.** `gateway_url` in node.json usually names that port, so
+  `--fleet-gateway` must name the gateway's API address.
+* **A removal keeps what the removed device did before it, as far as the remover had seen it** (rule 3). A thief who
+  added a device and synced it before you removed the laptop keeps that device: check the member list.
 * **Any member key can remove any member.** A thief with a member key can remove the owner's other devices. If
   removals on two branches remove each other's signers, the fleet ends `locked` (no members): fail closed. The owner
   then deletes the copy (`DELETE /v1/fleet/log`) and starts a new fleet from a device they trust.
@@ -161,6 +179,7 @@ are the whole library.
 | `rejected: not_member` / `signer_removed` | the signing device is not (or no longer) a member at that point |
 | `rejected: removed_device` | a removed key cannot rejoin; create a new key for that device |
 | `rejected: other_fleet` | this key already carries another fleet; `DELETE /v1/fleet/log` first if intended |
+| `p2pnode --fleet-op` errors | [commands/p2pnode-fleet.md](../commands/p2pnode-fleet.md#troubleshooting) |
 | `state.locked: true` | every member was removed (mutual removals); start a new fleet |
 
 ## 8. Test evidence
@@ -175,3 +194,9 @@ are the whole library.
   removal locks, order-free batches with removes first, commutative merge, op and branch bounds) and
   `internal/gateway/fleet_log_test.go` (off by default, own log only, label filter allow-list, strict body,
   `bound` genesis, config validation).
+* Node signer (`internal/fleet`, `internal/node/fleet_sign.go`, `cmd/p2pnode/fleet_test.go`), both modules' full suites, 59 packages
+  ok, 0 failed: [2026-12-22_081849Z_fleet_fa66789](../../HistoryTest/runs/2026-12-22_081849Z_fleet_fa66789/RUN.md).
+* Live check of the built gateway and `p2pnode` over TLS (genesis, add, sync, remove after a gateway restart, two refusals):
+  [2026-12-22_082516Z_fleet_fa66789](../../HistoryTest/runs/2026-12-22_082516Z_fleet_fa66789/RUN.md).
+* Same replay after rebasing onto `origin/main` (CSH-14, NBS-39/41):
+  [2026-12-22_082659Z_fleet_effb09a](../../HistoryTest/runs/2026-12-22_082659Z_fleet_effb09a/RUN.md).

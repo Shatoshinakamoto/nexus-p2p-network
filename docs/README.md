@@ -183,6 +183,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/tool-shares.md](features/tool-shares.md) | Go gateway: N6 tool shares, a member lends picked local tools to a project's agent runs (`peer` tools, `GATEWAY_TOOL_SHARES`) |
 | [features/community-hub.md](features/community-hub.md) | Go gateway: community sharing hub (CSH-14): signed nexus-share listings, search, node sync, provider leases, benchmark hook (`GATEWAY_HUB`), federation between trusted members (CSH-15), Go node seeding (CSH-16), verified publisher badge (CSH-17) |
 | [features/embodied-commons.md](features/embodied-commons.md) | Go gateway: embodied skill and atlas commons (EMB-40..42): signed NEXUS packs, replay votes, app-update warnings (`GATEWAY_EMBODIED_COMMONS`) |
+| [commands/p2pnode-fleet.md](commands/p2pnode-fleet.md) | `p2pnode --fleet-op` (SHP-N1, 2026-12-22): sign your fleet's membership log with the node identity key (genesis, add, remove, label), verify and sync it with a gateway, offline use |
 | [commands/p2pshare.md](commands/p2pshare.md) | `p2pshare`: Go node seeding of community sharing packages, block exchange answers and provider leases within operator caps (CSH-16) |
 | [commands/p2phands.md](commands/p2phands.md) | `p2phands`: remote-hands keys, provider (dry or exec executor) and requester from a terminal (EMB-43, ENW-6) |
 | [features/embodied-hands.md](features/embodied-hands.md) | Go gateway + provider helper: remote hands relay, body directory, lease heartbeats and dead-man stop (EMB-43, ENW-2, ENW-6; `GATEWAY_EMBODIED_HANDS`) |
@@ -336,6 +337,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/fuzz-testing.md](features/fuzz-testing.md) | Fuzz tests: the Go gateway's JSON inputs (chat requests, plan requests, node-port messages, node results, Redis records) and a map to the C++ runtime's fuzz targets |
 | [commands/p2p-stage-head.md](commands/p2p-stage-head.md) | `p2p_stage_head`: run the head stage of a sharded model with a gateway-signed plan against a stage worker over mTLS |
 | [commands/p2pbench.md](commands/p2pbench.md) | `p2pbench`: opt-in benchmark provider (NBS-17): measures free disk/RAM, claims the oldest fitting shard, runs the operator's runner in a workspace deleted afterwards, submits the result |
+| [commands/p2pbench-nexus-hf-runner.md](commands/p2pbench-nexus-hf-runner.md) | Runner for `p2pbench` that serves a downloaded Hugging Face model with the native runtime and signs its benchmark result (NBS-41), and its real end-to-end check |
 | [commands/p2pshard.md](commands/p2pshard.md) | `p2pshard`: head node of a split model; registers with the gateway, verifies signed requests and runs `p2p_stage_head` per request |
 | [commands/split-session-e2e.md](commands/split-session-e2e.md) | `scripts/split_session_e2e.py`: whole split-session path on one host (gateway, p2pshard, head, tail) with a real model |
 | [commands/p2psplit.md](commands/p2psplit.md) | `p2psplit`: the split helper behind the desktop app's "Split a big model across my GPUs"; prepares keys and the gateway pipeline, runs both stages on this computer's GPUs |

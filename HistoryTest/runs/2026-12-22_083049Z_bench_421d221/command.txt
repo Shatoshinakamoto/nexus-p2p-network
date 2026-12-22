@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+runuser -u nbsprov -- env NBS_HF_REPO=Qwen/Qwen2.5-0.5B-Instruct NBS_LIMIT=12 NBS_ENGINE=/home/user/nexus-engine NBS_PACK=/tmp/nbs4/pack/gsm8k GATEWAY_BIN=/tmp/hfe2e/gw P2PBENCH_BIN=/tmp/hfe2e/p2pbench bash scripts/real/nbs_hf_runner_e2e.sh

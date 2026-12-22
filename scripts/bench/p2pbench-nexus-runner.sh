@@ -16,7 +16,7 @@ set -euo pipefail
 [[ "${NEXUS_BENCH_SUITE:-}" =~ ^[a-z0-9][a-z0-9-]{0,63}$ ]] || { echo "bad suite" >&2; exit 2; }
 # SECURITY: a Hugging Face job (NBS-41) must be answered by the model p2pbench verified into NEXUS_BENCH_MODEL_DIR. This
 # example benchmarks whatever NBS_ENDPOINT already serves, so it would sign a result for the wrong model (CWE-345):
-# refuse. Start p2pbench with --hf=false, or use a runner that serves that folder.
+# refuse. Use p2pbench-nexus-hf-runner.sh for those jobs, or start p2pbench with --hf=false.
 if [[ -n "${NEXUS_BENCH_MODEL_DIR:-}" ]]; then echo "this runner cannot serve a downloaded model" >&2; exit 3; fi
 : "${NBS_ENGINE:?}" "${NBS_PACK_ROOT:?}" "${NBS_ENDPOINT:?}" "${NBS_MODEL:?}" "${NBS_KEY_DIR:?}"
 limit="${NBS_LIMIT:-10}"
@@ -24,6 +24,7 @@ limit="${NBS_LIMIT:-10}"
 python3 -I "$NBS_ENGINE/scripts/bench/nbs_adapters.py" run --adapter "$NEXUS_BENCH_SUITE" \
   --pack "$NBS_PACK_ROOT/$NEXUS_BENCH_SUITE" --endpoint "$NBS_ENDPOINT" --model "$NBS_MODEL" \
   --model-cid "$NEXUS_BENCH_MODEL_CID" --out-dir "$NEXUS_BENCH_WORKSPACE/run" --limit "$limit" --seed 1 \
+  --shard "${NEXUS_BENCH_SHARD:-0}" --shards "${NEXUS_BENCH_SHARDS:-1}" \
   --hardware cpu-provider --nexus-bench "$NBS_ENGINE/target/debug/nexus-bench" >/dev/null
 "$NBS_ENGINE/target/debug/nexus-bench" sign-result "$NEXUS_BENCH_WORKSPACE/run/result.unsigned.json" \
   --key-dir "$NBS_KEY_DIR" --out "$NEXUS_BENCH_WORKSPACE/result.json" --pq >/dev/null
