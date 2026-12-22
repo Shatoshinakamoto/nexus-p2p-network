@@ -85,7 +85,7 @@ func (f FabricConfig) embodiedHandsOn() bool { return f.EmbodiedHands == "on" }
 
 func isEmbodiedHandsRoute(p string) bool {
 	return p == "/v1/embodied/hands" || p == "/v1/embodied/bodies" || strings.HasPrefix(p, "/v1/embodied/hands/") ||
-		strings.HasPrefix(p, "/v1/embodied/reputation/") || p == "/v1/embodied/body/signals"
+		strings.HasPrefix(p, "/v1/embodied/reputation/") || p == "/v1/embodied/body/signals" || p == "/v1/embodied/body/pull"
 }
 
 type handsAdvert struct {

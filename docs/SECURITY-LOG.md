@@ -1,3 +1,53 @@
+## 2026-12-22 — Body signals: strangers could block a machine, late signals were lost (ENW-9, found with ENW-26)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-459 (incomplete cleanup), CWE-770, CWE-400, CWE-203
+- **Severity:** not scored. No CVE; faults of our own code since 2026-12-12, found while building ENW-26. They could stop
+  signals from arriving. They could not forge, change or reveal one. Go standard library only, no dependency lookup needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_body.go`, `P2P-AI-Nodes/Go/embodiedhands/body.go`,
+  `P2P-AI-Nodes/Go/embodiedbody`. Only gateways with `GATEWAY_EMBODIED_HANDS=on`.
+- **What was wrong:** (1) the ten-minute life of a queued signal was applied only when its receiver fetched it. Queues for
+  nodes that never fetch stayed until a restart. Anyone with an API key can sign a cert that names somebody else's node,
+  so 16 made-up owners took all places of that node for good, and 4,096 such queues ended the relay for everyone.
+  (2) The receiver refused signals older than 60 s, so a machine that looked less often lost them without a word.
+  (3) `queued_for` told a sender whether a node had room.
+- **What changed:** everything in the relay runs out after ten minutes, whether or not anybody fetches it. A node that
+  pulls names the bodies it wants; for the next ten minutes only those get a place in its queues. One API key reaches at
+  most 512 receivers in ten minutes and holds at most 512 of these reservations. An answer has at most 128 signals.
+  The receiver takes a signal for as long as a gateway may keep it (12 minutes with clocks that differ) and remembers it
+  for 14, so a repeat is still refused. `queued_for` counts the nodes the cert names.
+- **Why it is secure now:** cleanup no longer depends on the victim (CWE-459); expiry alone would not have been enough,
+  because a stranger can repeat, so the places belong to the bodies the listening node asked for with a proof of its key
+  (NIST AC-3, SC-5); every table is bounded per key and in all (CWE-770).
+- **Accepted risk:** a node that has not pulled for ten minutes has 16 places that strangers can take, because only the
+  node can say which body is its own. 16 API keys together can fill the 8,192 queues for ten minutes at a time.
+- **Verification:** `TestBodySignalOutlivesAMinute` and `TestBodyQueuesOfStrangersGoAway` fail on the code before the fix
+  and pass now; `TestSignalAges`, `TestBodyStrangersCannotBlockAListeningNode`, `TestBodyKeyLimits`,
+  `TestBodyRelayBounds`. Run: `HistoryTest/runs/2026-12-22_152241Z_embodied-signals_64f0ae1`.
+
+## 2026-12-22 — Signals between the machines on one device list (ENW-26)
+- **Type:** hardening (security review of a new opt-in feature)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-346, CWE-347, CWE-294, CWE-636, CWE-367, CWE-117, CWE-150, CWE-400
+- **Severity:** not scored, no vulnerability. Go standard library only, so no dependency lookup was needed.
+- **Affected:** `P2P-AI-Nodes/Go/embodiedhands/signals.go`, `cmd/p2phands/signals.go` (new), `embodiedbody`
+  (`MemberCerts`, `NodePullProof`), gateway route `POST /v1/embodied/body/pull`.
+- **What changed:** a machine signs a 15-minute cert itself that names the other machines of the person's signed device
+  list, and any machine can fetch its signals without being a hands provider.
+- **Why it is secure now:** the cert gives no right. The receiver takes a signal only from a machine on its own verified
+  copy of the list (CWE-345, NIST AC-3), and only when the sender signed the cert itself, so a member cannot bring in a
+  removed machine. The list is read again for every use and once more after the gateway's answer (CWE-367). No list, a
+  damaged one, another fleet's, or one without this machine: nothing is sent or taken (CWE-636). The pull proof contains a
+  hash of the API key of the call, so a gateway cannot use it at another gateway (CWE-346). `listen` prints words, hex,
+  labels and times from fixed lists only and starts no program (CWE-117, CWE-150). A gateway that always says "more" is
+  asked eight times (CWE-400).
+- **Accepted risk:** a removed machine is heard by a machine whose own copy lacks the removal
+  (`p2pnode --fleet-op keep` brings it). The memory against repeats ends with the program, so after a restart a dishonest
+  gateway can repeat a signal for about 12 minutes; `listen` prints an id for rules that must not run twice. The gateway
+  sees who signals whom, and the event words.
+- **Verification:** `TestFleetSignalsE2E` (real device lists), `TestPullTakesOnlyTheListsOwnSignals`,
+  `TestPullUsesTheListOfTheMoment`, `TestSignalsNeedAGoodList`, `TestNodePullProof` and others; 33 deliberate faults in the
+  new code, each noticed by a test; the real programs with `scripts/embodied_signals_smoke.sh`. Runs:
+  `HistoryTest/runs/2026-12-22_152241Z_embodied-signals_64f0ae1` and `HistoryTest/runs/2026-12-22_152502Z_embodied-signals-smoke_64f0ae1`.
+
 ## 2026-12-22 — Vite 8.3.5 in the web app's test tools (CISA KEV), and a check for development tools
 - **Type:** CVE remediation and hardening
 - **CVE / CWE / advisory:** CVE-2026-140097 / GHSA-p4f5-76q4-ffq7, CWE-116 (Vite). Raised in the same lock file: CVE-2026-137199, CVE-2026-137198, CVE-2026-137197 (cross-spawn, Windows only), CVE-2026-137201 (semver), CVE-2026-118764 and CVE-2026-140006 (minimatch). For the new check: CWE-1395, NIST RA-5, SI-2, SSDF RV.1.1. For the development server's address: CWE-668, NIST CM-7
@@ -106,6 +156,7 @@
 - **Why it is secure now:** GitHub skips a job when a job in its `needs` did not succeed, so a red, cancelled or skipped scan stops the push to the registry (fail closed). Permissions, triggers, secrets and actions are unchanged (checked by loading both versions of the workflow: only `needs` of `build-images` differs, apart from comments and the name of one step).
 - **Residual risk:** `security-scans` (dependency audits) and `test-all` are still not waited for; the images themselves are scanned by trivy just before the push. An ignore entry that hides a real secret would let it through, so each one names one exact finding and its reason.
 - **Verification:** `python3 -I scripts/test_ci_concurrency.py`: 16 passed ([`2026-12-22_141150Z_ci_1d87e6a`](../HistoryTest/runs/2026-12-22_141150Z_ci_1d87e6a/RUN.md)); against the workflow file before the change the publish rule reports "build-images does not wait for sast, secret-scan". gitleaks over the whole history: no leaks; SAST gate: 166 high-severity findings, all in the reviewed baseline, 0 new ([`2026-12-22_141151Z_security_1d87e6a`](../HistoryTest/runs/2026-12-22_141151Z_security_1d87e6a/RUN.md)). The first publish under the new rule on GitHub is still to come; its result belongs in this entry.
+- **Note, 2026-12-22 15:27 UTC: the code-scan part of this entry is being checked again.** The SAST gate has not run all of its checks on the largest gateway package, `P2P-AI-Gateways/Go/internal/gateway`. gosec could not load that package with its types, so it left out the checks that need them. It reports this as a load error, and the gate does not count load errors, so the job stayed green. The thread "Build embodied AI network in P2P-AI" found this; the gosec report behind run `2026-12-22_141151Z_security_1d87e6a` shows the same load errors. A scan that does run these checks reports findings that are not in the reviewed baseline; that thread is reviewing them and repairing the gate, and the result gets its own entry. Until then, "green" in the SAST column above and "0 new" under Verification do not cover those checks. The secret-scan part is not affected.
 
 ## 2026-12-22 — CI results for `main` were lost to cancelled runs; runs on `main` now finish
 - **Type:** patch (one CI setting, one missing time limit) and hardening (a test that keeps both)

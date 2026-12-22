@@ -2326,15 +2326,22 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>POST</code></td>
 <td><code>/v1/embodied/body/signals</code></td>
 <td>key</td>
-<td>Send a body signal <code>{cert: {text, sig}, signal: {text, sig}}</code>: the owner-signed body cert and the sender node's signed signal are both verified (freshness, nonce, sender in the cert) before it is queued for the other nodes of that body</td>
+<td>Send a body signal <code>{cert: {text, sig}, signal: {text, sig}}</code>. The body cert (signed by the body's owner, or by the sending machine itself with a device list, ENW-26) and the sender node's signed signal are both verified (freshness 60 s, nonce once, sender in the cert) before it is queued, for 10 minutes, for the other nodes of the cert. Answer <code>{queued_for}</code>: how many other nodes the cert names, not how many had room. 400 <code>bad_cert</code>, <code>bad_signal</code>; 409 <code>duplicate</code>; 429 above 60 a minute, or above 512 different receivers (counted per body) in 10 minutes, per key</td>
+<td><a href="../features/embodied-body.html">embodied-body.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/body/pull</code></td>
+<td>key + node key</td>
+<td>Take the waiting signals of a machine that is no hands provider (ENW-26): <code>{node, owners, ts, sig}</code>, where <code>owners</code> are the 1 to 255 bodies it listens to and <code>sig</code> is made with the node key over the node, the owners, the time and a hash of the API key of this call. Answer <code>{object: &quot;list&quot;, data: [{cert, signal}], more}</code>, at most 128 signals, each handed out once; the machine verifies each one again. For the next 10 minutes only these bodies get a place in the machine's queues. 401 <code>bad_proof</code></td>
 <td><a href="../features/embodied-body.html">embodied-body.md</a></td>
 </tr>
 <tr>
 <td><code>POST</code></td>
 <td><code>/v1/embodied/hands/{hp}/signals</code></td>
-<td>the provider's key</td>
-<td>Pull queued signals for this body node <code>{ts, sig, owner}</code> (<code>sig</code> by the node key over the pull proof); the node verifies each signal again</td>
-<td></td>
+<td>the provider's key + node key</td>
+<td>The same for a registered provider and one body: <code>{ts, sig, owner}</code> (<code>sig</code> by the node key over the pull proof); the same answer with <code>more</code></td>
+<td><a href="../features/embodied-body.html">embodied-body.md</a></td>
 </tr>
 </tbody>
 </table></div>

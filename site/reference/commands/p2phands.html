@@ -48,9 +48,10 @@
 <article class="content prose">
 <h1 id="p2phands">p2phands</h1>
 <p>Remote hands from a terminal: create keys, run a provider (a body that offers a capability), or act as a requester
-(sign a scope, submit it, send heartbeats). Rows EMB-43 and ENW-6 of
-<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/EMBODIED-NETWORK-PLAN.md" rel="noopener noreferrer" class="src-link">EMBODIED-NETWORK-PLAN.md</a>; feature page
-<a href="../features/embodied-hands.html">embodied-hands.md</a>. Source: <code>P2P-AI-Nodes/Go/cmd/p2phands/main.go</code>.</p>
+(sign a scope, submit it, send heartbeats). Also signals between your own machines (<code>signal</code>, <code>listen</code>), which need no
+provider. Rows EMB-43, ENW-6 and ENW-26 of <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/EMBODIED-NETWORK-PLAN.md" rel="noopener noreferrer" class="src-link">EMBODIED-NETWORK-PLAN.md</a>; feature pages
+<a href="../features/embodied-hands.html">embodied-hands.md</a> and <a href="../features/embodied-body.html">embodied-body.md</a> (signals).
+Source: <code>P2P-AI-Nodes/Go/cmd/p2phands/main.go</code>, <code>signals.go</code>.</p>
 <h2 id="synopsis">Synopsis</h2>
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2phands keygen  --out FILE
 p2phands node-id --node-key FILE
@@ -61,7 +62,11 @@ p2phands serve   --node-key FILE --apps LIST [--capability C] [--sandboxes LIST]
 p2phands request --requester-key FILE --provider hp_... --node HEX --apps LIST [--capability C] [--intents LIST]
                  [--max-reversibility undoable|compensable] [--sandbox S] [--max-steps N] [--lease S] [--valid MIN]
                  [--pack pk_... --skill NAME] [--beat S] [--stop-beats-after S] [--allow-http]
-                 [--min-score BENCHMARK:LIMIT]</code></pre></div>
+                 [--min-score BENCHMARK:LIMIT]
+p2phands signal  --node-key FILE --fleet-log FILE --fleet-id ID [--fleet-label L] --event WORD [--ref HEX64]
+                 [--allow-http]
+p2phands listen  --node-key FILE --fleet-log FILE --fleet-id ID [--fleet-label L] [--every S] [--once]
+                 [--allow-http]</code></pre></div>
 <p>Privileges: an ordinary user. Never run it as root or Administrator: the executor program runs with the same rights.</p>
 <h2 id="environment">Environment</h2>
 <div class="table-wrap"><table>
@@ -350,10 +355,146 @@ listed until the gateway drops it after 90 s, and until then counts against the 
 </table></div>
 <p><code>p2phands node-id --node-key FILE</code> prints the 40-hex id a benchmark host bundle names for this hands node (the
 first 20 bytes of SHA-256 of the node's public key). Only public values are printed.</p>
+<h2 id="signal-and-listen">signal and listen</h2>
+<p>An event on one of your machines reaches the others: &quot;when the build finishes on the PC, tell me on the laptop&quot;. Which
+machines are yours is said by your signed device list, the file that <a href="p2pnode-fleet.html"><code>p2pnode --fleet-op</code></a> keeps on
+each machine. Nothing else has to be set up: no provider, no cert, no second enrolment. The gateway needs
+<code>GATEWAY_EMBODIED_HANDS=on</code>. How it works and its limits: <a href="../features/embodied-body.html">embodied-body.md</a>.</p>
+<p>Flags of both:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--node-key</code></td>
+<td>path</td>
+<td>required</td>
+<td>this machine's identity key file, the key the device list names: the <code>identity_key_file</code> of <code>node.json</code>. Same format as <code>keygen</code> writes. It signs and never leaves the machine</td>
+</tr>
+<tr>
+<td><code>--fleet-log</code></td>
+<td>path</td>
+<td>required</td>
+<td>this machine's own copy of the device list (<code>p2pnode --fleet-op keep --fleet-log</code>). Only read here, never written. Every op in it is verified each time it is read</td>
+</tr>
+<tr>
+<td><code>--fleet-id</code></td>
+<td>64 hex</td>
+<td>required</td>
+<td>the id of your fleet (<code>p2pnode --fleet-op devices</code> prints it). Security: with it a deleted or swapped file can never become another person's list</td>
+</tr>
+<tr>
+<td><code>--fleet-label</code></td>
+<td>word</td>
+<td>empty</td>
+<td>only machines with this label: <code>work</code>, <code>personal</code>, <code>home</code>, <code>lab</code>, <code>server</code>, <code>mobile</code>, <code>shared</code></td>
+</tr>
+<tr>
+<td><code>--allow-http</code></td>
+<td>bool</td>
+<td>false</td>
+<td><strong>INSECURE, DEV ONLY</strong>: allow a plain-http gateway (loopback tests)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>signal</code> only:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--event</code></td>
+<td>word</td>
+<td>required</td>
+<td>lowercase letters, digits, <code>_</code>, <code>.</code>, <code>-</code>, starting with a letter, at most 48 characters. The gateway can read it, so put nothing private in it</td>
+</tr>
+<tr>
+<td><code>--ref</code></td>
+<td>64 hex</td>
+<td>empty</td>
+<td>what the event is about, for example the SHA-256 of a file</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>listen</code> only:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--every</code></td>
+<td>whole number</td>
+<td>15</td>
+<td>seconds between two looks at the gateway, 5 to 300</td>
+</tr>
+<tr>
+<td><code>--once</code></td>
+<td>bool</td>
+<td>false</td>
+<td>look once, print what waits and exit. For a timer. Security: a program that ended has forgotten which signals it took; see <code>id</code> below</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>signal</code> prints <code>build.finished sent to 2 machine(s); the gateway keeps it for 10 minutes</code>. There is no notice of
+delivery. <code>listen</code> prints one line of JSON for each signal, oldest first:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">{"event":"build.finished","ref":"9f86...0a08","from":"534170d4c3b48e9fdc78dbe82750c7dec72c9bbf","label":"home","sent":"2026-12-22T15:04:05Z","age_s":4,"id":"5f0c...91d2"}</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event</code>, <code>ref</code></td>
+<td>as sent; <code>ref</code> is left out when there is none</td>
+</tr>
+<tr>
+<td><code>from</code>, <code>label</code></td>
+<td>the device id and label of the sender, from this machine's own list; <code>label</code> is left out when it has none</td>
+</tr>
+<tr>
+<td><code>sent</code>, <code>age_s</code></td>
+<td>when it was sent by the sender's clock, and how many seconds ago that is by this machine's clock. Up to 12 minutes</td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>one per signal. For a rule that must not run twice, remember it across restarts</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fields hold only words, hex, labels and times from fixed lists, never text of the gateway or of another machine, so
+a line cannot carry control characters or commands. <code>listen</code> starts no program: what happens on an event is your script.
+Compare <code>event</code> with the words you expect and do not build a command from it.</p>
+<p>If a look fails, <code>listen</code> says so once on stderr, tries again and says when it works again. It ends by itself only when
+this machine is not on the list (exit 1), because a removed machine never comes back under the same key.</p>
+<p>Both need the device list to be current. A machine that was removed is refused by the others once their own copies hold
+the removal, so leave <code>p2pnode --fleet-op keep</code> running beside <code>listen</code>.</p>
 <h2 id="exit-codes-and-output">Exit codes and output</h2>
-<p>0 done (for <code>serve</code> also: stopped with Ctrl-C or a stop signal, or the offer of <code>--offer-s</code> has ended); 1 runtime failure or the
-task ended other than <code>done</code>; 2 bad usage or configuration. Output is plain lines (provider id, task id, status
-lines, &quot;registered again as hp_...&quot; after a reconnect); keys and seeds are never printed.</p>
+<p>0 done (for <code>serve</code> also: stopped with Ctrl-C or a stop signal, or the offer of <code>--offer-s</code> has ended; for <code>listen</code>:
+stopped with Ctrl-C or a stop signal); 1 runtime failure or the task ended other than <code>done</code>; for <code>signal</code> and <code>listen</code>
+also a device list that was refused, or without this machine or any other; 2 bad usage or configuration. Output is plain
+lines (provider id, task id, status lines, &quot;registered again as hp_...&quot; after a reconnect) and the JSON lines of
+<code>listen</code>; keys and seeds are never printed.</p>
 <h2 id="examples">Examples</h2>
 <div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2phands keygen --out ~/.p2p/node.seed            <span class="hljs-comment"># prints the node public key</span>
 P2P_HANDS_GATEWAY=https://gw.example.org P2P_HANDS_KEY_FILE=~/.p2p/gw.key \
@@ -364,9 +505,26 @@ P2P_HANDS_GATEWAY=https://gw.example.org P2P_HANDS_KEY_FILE=~/.p2p/req.key \
 P2P_HANDS_GATEWAY=https://gw.example.org P2P_HANDS_KEY_FILE=~/.p2p/gw.key \
   p2phands serve --node-key ~/.p2p/node.seed --apps notepad --os windows:11 --executor <span class="hljs-built_in">exec</span> --<span class="hljs-built_in">exec</span> C:\\nexus\\uia-exec.exe \
     --offer-s 28800 --yield-idle-s 30 --yield-wait-s 300</code></pre></div>
+<p>Signals between your own machines. Each machine uses its own key file and its own copy of the list:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> P2P_HANDS_GATEWAY=https://gw.example.org P2P_HANDS_KEY_FILE=~/.p2p/gw.key
+<span class="hljs-function"><span class="hljs-title">mine</span></span>() { c=<span class="hljs-string">&quot;<span class="hljs-variable">$1</span>&quot;</span>; <span class="hljs-built_in">shift</span>; p2phands <span class="hljs-string">&quot;<span class="hljs-variable">$c</span>&quot;</span> --node-key ~/.p2p/identity.key --fleet-log ~/.p2p/fleet.json --fleet-id <span class="hljs-string">&quot;<span class="hljs-variable">$FLEET</span>&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$@</span>&quot;</span>; }
+FLEET=&lt;fleet <span class="hljs-built_in">id</span>&gt;
+mine listen                                       <span class="hljs-comment"># on the laptop</span>
+make all &amp;&amp; mine signal --event build.finished    <span class="hljs-comment"># on the PC</span>
+<span class="hljs-comment"># Only your servers hear it, with the digest of the file it is about:</span>
+mine signal --fleet-label server --event backup.ready --ref <span class="hljs-string">&quot;<span class="hljs-subst">$(sha256sum backup.tar | cut -c1-64)</span>&quot;</span>
+<span class="hljs-comment"># Act on an event. The script decides, not the sender; events older than a minute are ignored (jq reads the lines):</span>
+mine listen | <span class="hljs-keyword">while</span> <span class="hljs-built_in">read</span> -r line; <span class="hljs-keyword">do</span>
+  <span class="hljs-keyword">if</span> [ <span class="hljs-string">&quot;<span class="hljs-subst">$(printf &#x27;%s&#x27; <span class="hljs-string">&quot;<span class="hljs-variable">$line</span>&quot;</span> | jq -r &#x27;select(.age_s &lt; 60)</span> | .event&#x27;)&quot;</span> = build.finished ]; <span class="hljs-keyword">then</span> notify-send <span class="hljs-string">&quot;The build has finished&quot;</span>; <span class="hljs-keyword">fi</span>
+<span class="hljs-keyword">done</span></code></pre></div>
+<p>The same rule in PowerShell:</p>
+<div class="code" data-lang="powershell" data-title="powershell"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2phands listen <span class="hljs-literal">--node-key</span> identity.key <span class="hljs-literal">--fleet-log</span> fleet.json <span class="hljs-literal">--fleet-id</span> <span class="hljs-variable">$Fleet</span> | <span class="hljs-built_in">ForEach-Object</span> {
+  <span class="hljs-variable">$s</span> = <span class="hljs-variable">$_</span> | <span class="hljs-built_in">ConvertFrom-Json</span>
+  <span class="hljs-keyword">if</span> (<span class="hljs-variable">$s</span>.event <span class="hljs-operator">-ceq</span> <span class="hljs-string">&#x27;build.finished&#x27;</span> <span class="hljs-operator">-and</span> <span class="hljs-variable">$s</span>.age_s <span class="hljs-operator">-lt</span> <span class="hljs-number">60</span>) { <span class="hljs-built_in">Write-Host</span> <span class="hljs-string">&#x27;The build has finished&#x27;</span> }
+}</code></pre></div>
 <h2 id="smoke-tests">Smoke tests</h2>
-<p>Both scripts build the gateway and <code>p2phands</code>, start a gateway on <code>127.0.0.1</code> and run the real programs against
-it. They need <code>go</code>, <code>curl</code> and <code>python3</code>, no privileges, and run on Linux or macOS developer machines and in CI.
+<p>The scripts build the gateway and <code>p2phands</code> (the third also <code>p2pnode</code>), start a gateway on <code>127.0.0.1</code> and run the real
+programs against it. They need <code>go</code>, <code>curl</code> and <code>python3</code>, no privileges, and run on Linux or macOS developer machines and in CI.
 All keys are random per run, live in a <code>mktemp</code> folder (umask 077) that is removed on exit, and are never printed.
 The gateway is reached over plain HTTP on the loopback address only (<strong>INSECURE, DEV ONLY</strong>).</p>
 <div class="table-wrap"><table>
@@ -391,6 +549,12 @@ The gateway is reached over plain HTTP on the loopback address only (<strong>INS
 <td>about 4 min</td>
 <td><code>EMBODIED_SMOKE_PORT</code> (default 18932)</td>
 </tr>
+<tr>
+<td><code>bash scripts/embodied_signals_smoke.sh</code></td>
+<td>ENW-26: three machines on one device list. <code>listen</code> and <code>signal</code> between them; each signal once; a stranger with a list of its own that names one of them is not heard; another fleet's id is refused; a removed machine is neither heard nor hears; Ctrl-C ends <code>listen</code> with exit code 0</td>
+<td>about 15 s</td>
+<td><code>EMBODIED_SIGNALS_PORT</code> (default 18933)</td>
+</tr>
 </tbody>
 </table></div>
 <p>Exit code 0 when every case behaved as expected, 1 when one did not (the transcript says which).</p>
@@ -399,7 +563,7 @@ The gateway is reached over plain HTTP on the loopback address only (<strong>INS
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/commands/p2phands.md"><code>docs/commands/p2phands.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/commands/p2pegress.html"><span>Previous</span>p2pegress and p2pegress-probe</a><a class="pager-next" href="../../reference/commands/p2plab.html"><span>Next</span>p2plab — native offline-security-lab engine</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#synopsis">Synopsis</a></li><li class="toc-l2"><a href="#environment">Environment</a></li><li class="toc-l2"><a href="#keygen">keygen</a></li><li class="toc-l2"><a href="#serve-provider">serve (provider)</a></li><li class="toc-l3"><a href="#long-tasks-pauses-and-reconnects">Long tasks, pauses and reconnects</a></li><li class="toc-l2"><a href="#request-requester">request (requester)</a></li><li class="toc-l2"><a href="#exit-codes-and-output">Exit codes and output</a></li><li class="toc-l2"><a href="#examples">Examples</a></li><li class="toc-l2"><a href="#smoke-tests">Smoke tests</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#synopsis">Synopsis</a></li><li class="toc-l2"><a href="#environment">Environment</a></li><li class="toc-l2"><a href="#keygen">keygen</a></li><li class="toc-l2"><a href="#serve-provider">serve (provider)</a></li><li class="toc-l3"><a href="#long-tasks-pauses-and-reconnects">Long tasks, pauses and reconnects</a></li><li class="toc-l2"><a href="#request-requester">request (requester)</a></li><li class="toc-l2"><a href="#signal-and-listen">signal and listen</a></li><li class="toc-l2"><a href="#exit-codes-and-output">Exit codes and output</a></li><li class="toc-l2"><a href="#examples">Examples</a></li><li class="toc-l2"><a href="#smoke-tests">Smoke tests</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
