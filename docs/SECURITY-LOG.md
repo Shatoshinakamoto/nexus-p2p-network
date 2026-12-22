@@ -27,7 +27,9 @@
   a workspace may hold bad code that a person runs later. A relay learns who talks to whom, when and how much.
 - **Verification:** see the entry's run in [the feature page](features/teleport-workspace.md#8-test-evidence): hostile manifests,
   bundles and trees, replays, two processes on one log, cut and changed lines, fuzzing, and the real programs through a relay
-  whose operator writes down every byte. Not run on Windows or macOS.
+  whose operator writes down every byte. The tests also found a race before the first release: the cleaning up after killed runs
+  could remove the private folder of a run in the moment it started (CWE-362; that run failed, nothing was lost). Fixed, with a
+  test that failed before. Not run on Windows or macOS.
 
 ## 2026-12-22 — `--fleet-yes no` signed a fleet operation (SHP-N1, found with SHP-N7)
 - **Type:** patch

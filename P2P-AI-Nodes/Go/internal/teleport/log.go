@@ -95,7 +95,31 @@ func (r *Record) whole() bool {
 }
 
 // Records returns every entry, oldest first. A missing file is an empty log.
-func (l *Log) Records() ([]Record, error) {
+//
+// It waits for its turn like a program that writes: on Windows a file cannot be replaced while somebody reads it.
+func (l *Log) Records() (rs []Record, err error) {
+	if _, err := os.Lstat(l.path); errors.Is(err, os.ErrNotExist) {
+		return nil, nil // nothing was entered yet, and a look makes no file, also no lock file
+	}
+	err = l.locked(func() error {
+		rs, err = l.read()
+		return err
+	})
+	return rs, err
+}
+
+// locked runs f while no other program uses the log.
+func (l *Log) locked(f func() error) error {
+	unlock, err := fleet.LockFile(l.path+".lock", logWait)
+	if err != nil {
+		return refuse(RefusedFailed, "the teleport log is in use by another program, or its folder cannot be written")
+	}
+	defer unlock()
+	return f()
+}
+
+// read reads the file. Only under the lock.
+func (l *Log) read() ([]Record, error) {
 	f, err := fleet.OpenOwnerOnly(l.path)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -121,19 +145,16 @@ func (l *Log) Records() ([]Record, error) {
 
 // update runs change on the entries under the lock and saves the result.
 func (l *Log) update(change func(rs []Record) ([]Record, error)) error {
-	unlock, err := fleet.LockFile(l.path+".lock", logWait)
-	if err != nil {
-		return refuse(RefusedFailed, "the teleport log is in use by another program, or its folder cannot be written")
-	}
-	defer unlock()
-	rs, err := l.Records()
-	if err != nil {
-		return err
-	}
-	if rs, err = change(rs); err != nil {
-		return err
-	}
-	return l.save(rs)
+	return l.locked(func() error {
+		rs, err := l.read()
+		if err != nil {
+			return err
+		}
+		if rs, err = change(rs); err != nil {
+			return err
+		}
+		return l.save(rs)
+	})
 }
 
 func (l *Log) save(rs []Record) (err error) {
@@ -161,7 +182,7 @@ func (l *Log) save(rs []Record) (err error) {
 	if err = f.Close(); err != nil {
 		return err
 	}
-	return os.Rename(f.Name(), l.path)
+	return replace(f.Name(), l.path)
 }
 
 // add enters a new record. An arriving pack whose id is there already is refused.

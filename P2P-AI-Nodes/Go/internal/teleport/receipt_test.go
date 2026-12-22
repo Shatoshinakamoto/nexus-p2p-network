@@ -1,7 +1,7 @@
 package teleport
 
 // receipt_test.go -- the receipt and what the sending machine does with it: the note, the second look at the checkout,
-// receipts that are forged or used twice. And the log: damaged, full, and written by two processes at once.
+// receipts that are forged or used twice. And the log: damaged, full, read and written by several programs at once.
 
 import (
 	"context"
@@ -12,8 +12,11 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet"
 )
 
 // move packs repo, unpacks it on b, and returns the receipt.
@@ -159,6 +162,30 @@ func TestSettle(t *testing.T) {
 	}
 }
 
+// Several runs settle the same receipt at once ("send" and a person's "confirm"): each gets an answer, and the log names a
+// note that is there.
+func TestSettleAtOnce(t *testing.T) {
+	ms := newFleet(t, 2)
+	a, b := ms[0], ms[1]
+	r := move(t, a, b, options(a, b, small(t, a.dir)))
+	var wg sync.WaitGroup
+	for range 4 {
+		wg.Go(func() {
+			if s, err := Settle(context.Background(), a.log, r, a.pub, "", time.Now()); err != nil || s.State != StateMoved {
+				t.Errorf("%+v %v", s, err)
+			}
+		})
+	}
+	wg.Wait()
+	rec, err := a.log.Find(r.PackID, WayOut)
+	if err != nil || rec.State != StateMoved {
+		t.Fatalf("%+v %v", rec, err)
+	}
+	if _, err := os.Stat(rec.Note); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // entry fills in the ids of a log entry that a test does not care about.
 func entry(r Record) Record {
 	r.Peer, r.Head, r.Digest = strings.Repeat("a", 64), strings.Repeat("b", 40), strings.Repeat("c", 64)
@@ -253,6 +280,43 @@ func TestLogRules(t *testing.T) {
 	}
 	if _, err := NewLog(""); err == nil {
 		t.Error("a log without a name")
+	}
+}
+
+// TestLogTurns: a reader waits while another program has the log, and a look at a log that is not there makes no file.
+func TestLogTurns(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "log.json")
+	l, err := NewLog(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rs, err := l.Records(); err != nil || len(rs) != 0 || len(listing(t, filepath.Dir(path))) != 0 {
+		t.Fatalf("%v %v, files: %q", rs, err, listing(t, filepath.Dir(path)))
+	}
+	now := time.Now()
+	if err := l.add(entry(Record{PackID: strings.Repeat("1", 32), Way: WayIn, State: StateUnpacked}), now); err != nil {
+		t.Fatal(err)
+	}
+	unlock, err := fleet.LockFile(path+".lock", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := make(chan int)
+	go func() {
+		rs, err := l.Records()
+		if err != nil {
+			t.Error(err)
+		}
+		read <- len(rs)
+	}()
+	select {
+	case <-read:
+		t.Fatal("the log was read while another program had it")
+	case <-time.After(300 * time.Millisecond):
+	}
+	unlock()
+	if n := <-read; n != 1 {
+		t.Fatalf("%d entries", n)
 	}
 }
 

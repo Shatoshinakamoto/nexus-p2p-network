@@ -7,11 +7,13 @@ package teleport
 import (
 	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
-	"time"
 )
 
 // big makes a bare "origin", a checkout with pushed and unpushed commits and every kind of uncommitted change, and a clone
@@ -357,31 +359,93 @@ func TestStoppedRunLeavesNothing(t *testing.T) {
 	if arr := mustUnpack(t, r, raw); arr.Folder == "" { // and the pack is not used up
 		t.Fatal(arr)
 	}
+}
 
-	// A killed run cannot clean up: the next one does it, but it leaves a folder alone that a living run holds.
-	dead, done, err := privateFolder(b.into)
+// A killed run cannot clean up: the next one does it. It leaves alone what a living run holds, what has not been marked yet
+// and what belongs to somebody else.
+func TestKilledRunIsCleanedUp(t *testing.T) {
+	if parent := os.Getenv("TELEPORT_TEST_KILLED"); parent != "" { // this is the run that ends without a word
+		dir, _, err := privateFolder(parent)
+		if err != nil {
+			t.Fatal(err)
+		}
+		put(t, dir, "repo/secret plan.txt", "x")
+		os.Exit(3)
+	}
+	parent := t.TempDir()
+	cmd := exec.Command(os.Args[0], "-test.run=^TestKilledRunIsCleanedUp$")
+	cmd.Env = append(os.Environ(), "TELEPORT_TEST_KILLED="+parent)
+	_ = cmd.Run()
+	left := listing(t, parent)
+	if len(left) != 1 || cmd.ProcessState.ExitCode() != 3 {
+		t.Fatalf("the killed run (exit %d) left %q", cmd.ProcessState.ExitCode(), left)
+	}
+	alive, stop, err := privateFolder(parent)
 	if err != nil {
 		t.Fatal(err)
 	}
-	put(t, dead, "repo/secret plan.txt", "x")
-	done() // removes it; make it again without its lock held, as a killed run leaves it
-	put(t, dead, "repo/secret plan.txt", "x")
-	put(t, dead, "lock", "")
-	alive, stop, err := privateFolder(b.into)
-	if err != nil {
-		t.Fatal(err)
+	if got := listing(t, parent); !slices.Equal(got, []string{filepath.Base(alive)}) {
+		t.Fatalf("after the next run: %q", got)
 	}
-	defer stop()
-	if _, err := os.Stat(dead); err == nil {
-		t.Fatal("the folder of a dead run is still there")
+
+	keep := []string{filepath.Base(alive), "teleport-1", ".teleport-x"}
+	put(t, parent, "teleport-1/ready", "") // other names
+	put(t, parent, ".teleport-x/ready", "")
+	put(t, parent, ".teleport-2/lock", "") // a run that is just making its folder
+	keep = append(keep, ".teleport-2")
+	put(t, parent, ".teleport-3/repo/file", "x") // no mark at all
+	keep = append(keep, ".teleport-3")
+	put(t, parent, ".teleport-4", "") // not a folder
+	keep = append(keep, ".teleport-4")
+	if err := os.Symlink(filepath.Join(parent, "teleport-1"), filepath.Join(parent, ".teleport-5")); err == nil {
+		keep = append(keep, ".teleport-5")
 	}
-	_, stop2, err := privateFolder(b.into)
+	put(t, parent, ".teleport-6/ready", "")
+	if os.Chown(filepath.Join(parent, ".teleport-6"), 54321, 54321) == nil { // needs root: another account's folder
+		keep = append(keep, ".teleport-6")
+	}
+	put(t, parent, ".teleport-7/ready", "") // abandoned: this one goes
+	_, stop2, err := privateFolder(parent)
 	if err != nil {
 		t.Fatal(err)
 	}
 	stop2()
-	if _, err := os.Stat(alive); err != nil {
-		t.Fatal("the folder of a living run was removed")
+	got := listing(t, parent)
+	slices.Sort(keep)
+	if slices.Sort(got); !slices.Equal(got, keep) {
+		t.Fatalf("there: %q\nwant:  %q", got, keep)
 	}
-	time.Sleep(0)
+	stop()
+	if _, err := os.Stat(alive); err == nil {
+		t.Fatal("a run that ended left its folder")
+	}
+}
+
+// Runs that start and end at the same moment take nothing from each other: the cleaning up once removed a folder in the
+// moment between its making and its lock.
+func TestRunsLeaveEachOtherAlone(t *testing.T) {
+	parent := t.TempDir()
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			for range 300 {
+				dir, done, err := privateFolder(parent)
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				name := filepath.Join(dir, "mine")
+				if err := os.WriteFile(name, []byte("x"), 0o600); err != nil {
+					t.Errorf("the folder of a living run is gone: %v", err)
+				} else if _, err := os.Stat(name); err != nil {
+					t.Errorf("a file of a living run is gone: %v", err)
+				}
+				done()
+			}
+		})
+	}
+	wg.Wait()
+	if left := listing(t, parent); len(left) != 0 {
+		t.Fatalf("left behind: %q", left)
+	}
 }

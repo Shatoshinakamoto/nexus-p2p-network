@@ -20,6 +20,12 @@ import (
 // haveExec says that files on this system carry a mark for "may be run as a program".
 const haveExec = true
 
+// mine reports whether a file belongs to this account.
+func mine(st os.FileInfo) bool {
+	sys, ok := st.Sys().(*syscall.Stat_t)
+	return ok && int(sys.Uid) == os.Geteuid()
+}
+
 // systemEnv is what a program needs from the system to run at all.
 func systemEnv(gitDir string) []string { return []string{"PATH=" + gitDir + ":/usr/bin:/bin"} }
 
@@ -35,6 +41,9 @@ func endGroup(cmd *exec.Cmd) {
 		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
 	}
 }
+
+// replace renames the file src over dst; a reader sees the old file or the new one.
+func replace(src, dst string) error { return os.Rename(src, dst) }
 
 // publish gives the finished folder src its final name dst. Something that is there already is left alone.
 //

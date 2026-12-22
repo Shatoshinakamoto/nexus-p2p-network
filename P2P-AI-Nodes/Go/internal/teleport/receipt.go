@@ -163,7 +163,11 @@ func Settle(ctx context.Context, log *Log, r *Receipt, self, label string, now t
 	default:
 		s.Note = writeNote(rec, r, label)
 	}
-	return s, log.edit(r.PackID, WayOut, func(o *Record) { o.State, o.Note, o.Receipt = s.State, s.Note, r })
+	return s, log.edit(r.PackID, WayOut, func(o *Record) {
+		if o.State == StatePacked { // SECURITY: another run may have settled it since Find; the first one counts (CWE-367)
+			o.State, o.Note, o.Receipt = s.State, s.Note, r
+		}
+	})
 }
 
 // writeNote puts a note next to the checkout and returns its name, or "" when no new file can be made there.

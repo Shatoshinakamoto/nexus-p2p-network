@@ -22,6 +22,9 @@ import (
 // haveExec: Windows keeps no mark for "may be run as a program" on a file.
 const haveExec = false
 
+// mine: on Windows every account has its own folder for temporary files, and the target folder is the person's own.
+func mine(os.FileInfo) bool { return true }
+
 func systemEnv(gitDir string) []string {
 	env := []string{"PATH=" + gitDir}
 	if sys, err := windows.GetSystemDirectory(); err == nil {
@@ -49,6 +52,18 @@ func ownGroup(cmd *exec.Cmd) {
 
 // endGroup has nothing to do: a finished program's children cannot be found by its number any more on Windows.
 func endGroup(*exec.Cmd) {}
+
+// replace renames the file src over dst. A virus scanner or a backup that has dst open blocks that for a moment, so it is
+// tried again for a few seconds.
+func replace(src, dst string) error {
+	for try := 0; ; try++ {
+		err := os.Rename(src, dst)
+		if err == nil || try == 20 {
+			return err
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+}
 
 // publish gives the finished folder src its final name dst. Something that is there already is left alone.
 //
