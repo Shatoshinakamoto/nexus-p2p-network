@@ -1,3 +1,13 @@
+## 2026-12-22 — Benchmark swarm checks stop the runtime they start (NBS-35, NBS-36)
+- **Type:** patch (two test scripts; no product code)
+- **CVE / CWE / advisory:** none; CWE-404 (improper resource shutdown)
+- **Severity:** low, not scored. Loopback only: the left-over runtime listened on 127.0.0.1 with a random management token that was deleted with its scratch folder, had no STUN or rendezvous server and LAN listening off
+- **Affected:** `scripts/real/nbs_swarm_relay_e2e.sh`, `scripts/real/nbs_swarm_work_e2e.sh`
+- **What changed:** the runtime is started as a plain background command with its settings in front, not through the helper function `run_rt`. A function sent to the background runs in a subshell, so `$!` was the subshell and `kill` never reached the runtime
+- **Why it is secure now:** a check leaves no server behind, so nothing with sharing switched on keeps running on a developer's or the owner's computer after a test (CWE-404; NIST CM-7 least functionality). The scripts still give the runtime its own `HOME` and settings file
+- **Residual risk:** runtimes left by earlier runs of these two scripts must be stopped by hand once (`pgrep -af "nexus-runtime serve"` shows them with a `--models-dir` under the temporary folder); a script killed with SIGKILL can't clean up
+- **Verification:** see the two runs named in the command pages of the scripts: both checks pass and the list of `nexus-runtime serve` processes is the same before and after
+
 ## 2026-12-22 — Visual Lab: numbers come from a checked model, reader input is cleaned, bad models fail closed
 - **Type:** hardening
 - **CVE / CWE / advisory:** none (no CVE). CWE-20, CWE-22, CWE-79, CWE-116, CWE-209, CWE-400, CWE-754, CWE-829

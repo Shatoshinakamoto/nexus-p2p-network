@@ -1,3 +1,13 @@
+## 2026-12-22 — Benchmark swarm checks no longer leave a runtime running
+
+### Fixed
+- `scripts/real/nbs_swarm_relay_e2e.sh` and `scripts/real/nbs_swarm_work_e2e.sh` started the real `nexus-runtime`
+  through a shell function sent to the background. The remembered process id was the subshell's, so the cleanup
+  stopped the subshell and the runtime kept running after the check, with benchmark sharing on, on a random
+  loopback port and with its scratch folder already removed. Both scripts now start the runtime directly, so the
+  cleanup stops the runtime itself. Found on 2026-12-22 as ten left-over processes in the cloud container; the
+  checks themselves were not affected (NBS-35, NBS-36).
+
 ## 2026-12-22 — Visual Lab: labs run a model taken from the code
 
 ### Added
