@@ -1,0 +1,72 @@
+# Distillation ledger reader (DST-10a)
+
+Plan: [roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md](../roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md).
+Code: `P2P-AI-Nodes/Go/sharepkg/distilrecord.go`. The records are written by nexus-engine's `nexus-distil`.
+
+## 1. Overview
+
+nexus-engine records who should teach whom, what the training did, and who measured it again. This Go library function lets a
+node or gateway check such a record before it passes it on, without the Rust code. Nothing calls it yet; the relay is row
+DST-10b.
+
+## 2. How it works
+
+`VerifyDistilRecord(bytes, policy)` returns a short summary or a fixed refusal code. It reads:
+
+| Format | Says |
+|---|---|
+| `nexus-distil-plan-v1` | this model should teach that one, on this skill, because of these benchmark records |
+| `nexus-distil-result-v1` | what the training for a plan did, kept or dropped |
+| `nexus-distil-check-v1` | another peer measured the result again |
+| `nexus-lora-job-v1` | a LoRA training job: base, data class, where it may run, needs, price cap |
+
+Each record holds its number in the signer's chain (`Seq`) and the CID of the record before it (`Prev`). A relay that keeps
+the summaries can see a gap or a rewritten past: two records with one signer and one `Seq`.
+
+## 3. How it is secure
+
+| Threat | Control |
+|---|---|
+| Forged or edited record | Ed25519, or Ed25519 and ML-DSA-65 together, over one canonical text (CWE-347, NIST SI-7) |
+| Signature moved to another record kind | The format id is the signature domain |
+| Post-quantum half stripped | A partial set is refused; `NEXUS_REQUIRE_PQ` refuses Ed25519-only records (CWE-757) |
+| Private training data sent out | A job marked local, or whose data class forbids its placement, is refused even when its signature is valid (CWE-200, NIST AC-4) |
+| Licence that allows local use only | A network plan with that scope is refused |
+| "Kept" claimed over bad numbers | The gate is computed again: held-out loss at least 1 % lower and answers not worse (CWE-345) |
+| Oversized or odd input | 64 KiB cap before parsing, whole numbers only, exact field names (CWE-20, CWE-400) |
+
+## 4. How to use it
+
+```go
+rec, err := sharepkg.VerifyDistilRecord(body, sharepkg.PolicyFromEnv())
+if err != nil {
+	return err // a fixed code such as "bad_signature" or "data_may_not_leave"
+}
+// rec.Kind, rec.CID, rec.Signer, rec.Seq, rec.Prev, ...
+```
+
+## 5. Dependencies
+
+Go standard library only, so there was no CVE lookup.
+
+## 6. Limitations & known risks
+
+- It proves who wrote a record. It does **not** prove that the teacher is better. Run `nexus-distil audit` with the cited
+  benchmark records before acting on a plan.
+- Some range checks (training settings, memory needs, evidence rows) are left to the Rust reader.
+- It checks one record at a time. Forks between records are for the caller to find.
+
+## 7. Troubleshooting
+
+| Code | Meaning |
+|---|---|
+| `not_canonical` | the bytes were reformatted; pass the original file |
+| `pq_required` | the policy wants a post-quantum signature and the record has none |
+| `data_may_not_leave` | the job is local, or its data class forbids where it wants to run |
+| `gate_not_passed` | the result says "kept" but its own numbers fail the gate |
+| `licence_local_only` | the licence does not allow a plan for other peers |
+
+## 8. Test evidence
+
+[2026-12-22_084418Z_node_1a7a5fb](../../HistoryTest/runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md), [2026-12-22_085245Z_node_a222748](../../HistoryTest/runs/2026-12-22_085245Z_node_a222748/RUN.md),
+and on the merged code before landing: [2026-12-22_094202Z_node_a103687](../../HistoryTest/runs/2026-12-22_094202Z_node_a103687/RUN.md), [2026-12-22_094354Z_node_a9d6d06](../../HistoryTest/runs/2026-12-22_094354Z_node_a9d6d06/RUN.md)

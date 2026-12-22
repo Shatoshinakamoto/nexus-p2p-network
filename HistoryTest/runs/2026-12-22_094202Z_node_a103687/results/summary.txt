@@ -1,0 +1,11 @@
+id: 2026-12-22_094202Z_node_a103687
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 36
+failed: 0
+skipped: 9
+count_unit: packages
+exit_code: 0
+duration_s: 84.5
+commit: a103687ee5254e9d9d8e535db70df38eb94883ac
+machine: cloud

@@ -7,6 +7,18 @@
 - **Why it is secure now:** a person using their own machine can no longer have remote steps land under their hands; the owner's access wins (NIST AC-3), and failure of the check stops remote hands instead of letting them run.
 - **Verification:** `TestHandsE2EPeopleFirst` (gateway + real provider helper), `TestPresenceFrom`, `GOOS=windows go vet`; HistoryTest run linked in CHANGELOG. Windows idle reading itself: PC check ENW-PC-4 (pending).
 
+## 2026-12-22 — Distillation and LoRA job records are checked before anything relays them (DST-10a)
+- **Type:** hardening (new library function, not called by a shipped program yet)
+- **CVE / CWE / advisory:** none; CWE-347, CWE-757, CWE-200, CWE-345, CWE-20, CWE-400
+- **Severity:** n/a. Go standard library only, so no CVE lookup was needed.
+- **Affected:** `P2P-AI-Nodes/Go/sharepkg/distilrecord.go`
+- **What changed:** signature, canonical text, exact fields, chain position, licence scope, training gate and data class are
+  checked in Go with vectors signed by the Rust writer.
+- **Why it is secure now:** a correctly signed job that keeps its data at home is still refused, so a relay cannot leak it by
+  mistake (NIST AC-4); a record cannot claim a kept adapter over numbers that fail the gate (NIST SI-7).
+- **Not covered:** the function does not prove that a teacher is better. `nexus-distil audit` does, from the cited records.
+- **Verification:** `go test ./sharepkg/` in `P2P-AI-Nodes/Go`. Run: [2026-12-22_084418Z_node_1a7a5fb](../HistoryTest/runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md), [2026-12-22_085245Z_node_a222748](../HistoryTest/runs/2026-12-22_085245Z_node_a222748/RUN.md)
+
 ## 2026-12-22 — Peer scores are signed, bound to one node, and never skipped (NBS-45/46)
 - **Type:** hardening (opt-in feature, off unless `GATEWAY_BENCH_HOSTS=on`), and a fix for leftover runner processes
 - **CVE / CWE / advisory:** none; CWE-347, CWE-345, CWE-294, CWE-613, CWE-636, CWE-770, CWE-367, CWE-918, CWE-526, CWE-404
