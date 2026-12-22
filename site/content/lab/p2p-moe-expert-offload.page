@@ -4,8 +4,6 @@ description: Fetches only top-k sparse expert activations from remote peers.
 group: Inference & Pipelines
 order: 105
 scene: p2p-moe-expert-offload
-status: verified
-status_note: Deterministic 3D simulation of Distributed MoE Expert Routing Mesh.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

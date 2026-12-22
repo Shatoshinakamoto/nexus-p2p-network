@@ -4,8 +4,6 @@ description: Fast edge peer drafts k tokens while large hub verifies exact logit
 group: Inference & Pipelines
 order: 104
 scene: p2p-speculative-peer-draft
-status: verified
-status_note: Deterministic 3D simulation of Cross-Node Speculative Draft Verification.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

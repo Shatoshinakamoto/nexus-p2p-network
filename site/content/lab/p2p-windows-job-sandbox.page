@@ -4,8 +4,6 @@ description: Enforces active-process memory caps and kill-on-close on Windows wo
 group: Isolation & Scheduling
 order: 125
 scene: p2p-windows-job-sandbox
-status: verified
-status_note: Deterministic 3D simulation of Windows Job Object & Restricted Token.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

@@ -4,8 +4,6 @@ description: Prefetches layer N+1 weights over QUIC while layer N computes.
 group: Inference & Pipelines
 order: 112
 scene: p2p-cold-slice-prefetch
-status: verified
-status_note: Deterministic 3D simulation of Lookahead Slice Prefetch Pipeline.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

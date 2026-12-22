@@ -4,8 +4,6 @@ description: Maps internal panics/SQL/IO errors to fixed public codes without le
 group: NEXUS Engine & Security
 order: 136
 scene: p2p-cwe209-error-sanitizer
-status: verified
-status_note: Deterministic 3D simulation of Fixed-Code Error Sanitizer (CWE-209).
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

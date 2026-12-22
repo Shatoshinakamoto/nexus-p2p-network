@@ -1,25 +1,11 @@
 ---
-title: Per-Peer Token Bucket & DoS Guard
-description: Bounds per-identity request rates and rejects flood bursts (CWE-400).
+title: Rate limit for one caller
+description: The gateway keeps a token bucket for every caller address and every API key. The bucket starts full and refills at a fixed rate. Each request takes one token. A request that finds less than one token is refused and told how long to wait.
 group: Networking & Consensus
 order: 119
 scene: p2p-rate-limit-token-bucket
-status: verified
-status_note: Deterministic 3D simulation of Per-Peer Token Bucket & DoS Guard.
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Per-Peer Token Bucket & DoS Guard
+# Rate limit for one caller
 
-```lab p2p-rate-limit-token-bucket
+```gen lab-spec p2p-rate-limit-token-bucket
 ```
-
-:::plain In plain English
-Bounds per-identity request rates and rejects flood bursts (CWE-400).
-:::
-
-:::math Core equations & invariants
-```text
-tokens = min(cap, tokens + dt * rate)
-```
-:::

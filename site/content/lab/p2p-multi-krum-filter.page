@@ -4,8 +4,6 @@ description: Rejects outlier peer updates whose pairwise distance exceeds quorum
 group: Networking & Consensus
 order: 122
 scene: p2p-multi-krum-filter
-status: verified
-status_note: Deterministic 3D simulation of Multi-Krum Gradient Poisoning Filter.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

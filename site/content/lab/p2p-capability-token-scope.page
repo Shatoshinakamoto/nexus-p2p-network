@@ -4,8 +4,6 @@ description: Mints time-bounded, least-privilege tokens for sub-agents and remot
 group: Federation & Universal Accounts
 order: 147
 scene: p2p-capability-token-scope
-status: verified
-status_note: Deterministic 3D simulation of Scoped Capability Token Delegation.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

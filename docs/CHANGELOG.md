@@ -1,3 +1,37 @@
+## 2026-12-22 — Visual Lab: labs run a model taken from the code
+
+### Added
+- A lab format with one file per lab (`site/assets/lab/specs/<id>.js`): title, summary, honest status, cited
+  source files, formula, sliders, cases, a `model` function and hand-worked examples. Docs:
+  [features/site-visual-lab.md](features/site-visual-lab.md), [files/site-lab-specs.md](files/site-lab-specs.md).
+- `site/assets/lab/studio-model.js` (shared rules), `scenes/_structure_studio.js` (steps view) and
+  `scenes-gemini/_chart_studio.js` (chart view). Both views of a lab show the same numbers. These files are the
+  same as on the NEXUS Database site.
+- `site/tools/labs.mjs` and the command `site/tools/check-labs.mjs` (`--strict`, `--write`, `--json`, `--only`).
+  Docs: [commands/site-check-labs.md](commands/site-check-labs.md). `site/tools/check.mjs` runs the same checks.
+- `site/tools/lab-pages.mjs`: the site build writes `site/content/lab/<id>.page` for every lab that has a spec,
+  and a new `gen lab-spec <id>` block renders the page body from the spec.
+- Tests: `site/tools/labs.test.mjs` (13), `site/tools/lab-pages.test.mjs` (8), `site/tools/fixtures/example-lab.js`.
+- First lab on the new format: `p2p-rate-limit-token-bucket`, following `TokenBucket.Allow` in
+  `P2P-AI-Gateways/Go/internal/api/ratelimit.go` and the default limits in `DefaultConfig`.
+
+### Changed
+- A lab page with a spec shows whether the feature is on by default, its formula and links to the source files
+  it follows.
+- The view switcher says "Claude view: the steps" and "Gemini view: the numbers" on every lab.
+- `site/assets/site.css`: long file paths and formulas in the lab side panel wrap on a phone.
+- `site/content/lab/index.page`: the note at the end says which labs follow the code and which are older
+  illustrations, and that no lab shows a measurement.
+
+### Removed
+- The `verified` badge and the line "Deterministic 3D simulation of ..." on 54 lab pages. `verified` means
+  "checked in the plan with recorded test evidence", and those pages had no such evidence: their numbers came
+  from a generic engine, not from the code.
+
+### Known limits
+- 57 labs still use the two old generic engines. They are converted or removed next. `check-labs.mjs` prints
+  the count.
+
 ## 2026-12-22 — Every Go node keeps its fleet's signed log (SHP-N1: keeper, sync, machine-to-machine)
 
 ### Added

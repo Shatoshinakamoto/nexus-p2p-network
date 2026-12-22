@@ -4,8 +4,6 @@ description: Syncs only divergent subtrees between peers using compact Merkle ro
 group: Networking & Consensus
 order: 118
 scene: p2p-gossip-anti-entropy
-status: verified
-status_note: Deterministic 3D simulation of Anti-Entropy Merkle Digest Gossip.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

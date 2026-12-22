@@ -4,8 +4,6 @@ description: Discovers external IP:port only after explicit operator consent.
 group: Networking & Consensus
 order: 114
 scene: p2p-stun-nat-mapping
-status: verified
-status_note: Deterministic 3D simulation of Self-Hosted STUN Endpoint Discovery.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

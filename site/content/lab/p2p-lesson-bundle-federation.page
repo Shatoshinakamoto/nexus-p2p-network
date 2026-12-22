@@ -4,8 +4,6 @@ description: Accepts signed lesson bundles only from explicitly trusted publishe
 group: Federation & Universal Accounts
 order: 148
 scene: p2p-lesson-bundle-federation
-status: verified
-status_note: Deterministic 3D simulation of Federated share.lessons Trust Graph.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

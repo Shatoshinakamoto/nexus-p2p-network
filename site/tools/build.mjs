@@ -49,6 +49,9 @@ import { apiServicePage } from './lib/apipages.mjs';
 import { renderDiagrams, failedDiagrams } from './lib/mermaid.mjs';
 import { loadBenchmarks, benchmarkGenerators } from './lib/benchmarks.mjs';
 import { loadTestHistory, testHistoryGenerators } from './lib/test-history.mjs';
+import { loadSpecs, writeWrappers } from './labs.mjs';
+import { syncLabPages, labSpecHtml } from './lab-pages.mjs';
+import { validateSpec } from '../assets/lab/studio-model.js';
 
 const TOOLS = dirname(fileURLToPath(import.meta.url));
 const SITE = resolve(TOOLS, '..');
@@ -160,6 +163,16 @@ const sectionConfig = new Map();
 for (const f of walk(CONTENT, '_section.json')) {
   sectionConfig.set(f.split('/')[0], JSON.parse(readFileSync(join(CONTENT, f), 'utf8')));
 }
+
+// Visual Labs that have a spec (assets/lab/specs/<id>.js): their two scene files and their page file are
+// generated from the spec before the pages are read, so a lab page can only say what its model says.
+// SECURITY: a spec that fails its shape check gets no page here; check-labs.mjs reports it (fail closed).
+const LAB_SPEC_ENTRIES = await loadSpecs(SITE);
+const labSpecOk = (spec) => validateSpec(spec).length === 0;
+/** @type {Map<string, object>} valid lab specs by lab id */
+const LAB_SPECS = new Map(LAB_SPEC_ENTRIES.filter((e) => !e.error && e.spec && e.spec.id === e.id && labSpecOk(e.spec)).map((e) => [e.id, e.spec]));
+writeWrappers(SITE);
+syncLabPages({ siteDir: SITE, entries: LAB_SPEC_ENTRIES, write: true, valid: labSpecOk });
 
 /** @type {Array<object>} every page of the site: hand-written, API reference, and rendered repository docs */
 const pages = [];
@@ -372,6 +385,16 @@ const gen = (name, info, body, env) => {
   if (name === 'ecosystem') return ecoHome(ECO, ECO_ID, rootOf(env.pageUrl));
   if (name === 'ecosystem-credits') return ecoCredits(ECO, ECO_ID, rootOf(env.pageUrl));
   if (name === 'ecosystem-labs') return ecoLabs(ECO, ECO_ID);
+  if (name === 'lab-spec') {
+    // ```gen lab-spec <lab id>   -> the whole body of a lab page, taken from the lab's spec.
+    // SECURITY: the id is looked up in the map of loaded specs, never used as a path (CWE-22); the HTML
+    // is built with every spec value escaped (CWE-79, see lab-pages.mjs).
+    const spec = LAB_SPECS.get(info._[2] || '');
+    if (!spec) throw new Error(`gen lab-spec: there is no valid lab spec named "${String(info._[2] || '').slice(0, 80)}"`);
+    env.needsLab = true;
+    env.labScenes.push(spec.id);
+    return labSpecHtml(spec, REPO_URL);
+  }
   if (name === 'lab-list') {
     const list = labPages.filter((p) => !info.group || p.group === info.group).sort((a, b) => a.sort - b.sort || a.title.localeCompare(b.title));
     return `<div class="cards lab-cards">${list.map((p) => `<a class="card card-lab" href="${escAttr(relUrl(env.pageUrl, p.url))}" data-scene-thumb="${escAttr(p.meta.scene || '')}">` +

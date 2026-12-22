@@ -4,8 +4,6 @@ description: Detects worker timeout and shifts remaining layers to backup peer o
 group: Inference & Pipelines
 order: 108
 scene: p2p-checkpoint-failover
-status: verified
-status_note: Deterministic 3D simulation of Stage Failover & Checkpoint Re-Route.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

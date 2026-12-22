@@ -1,0 +1,11 @@
+id: 2026-12-22_130850Z_site_13be9d2
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 11
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 22.8
+commit: 13be9d2afa84fc7a605729eaa7e54539917a79cb
+machine: cloud

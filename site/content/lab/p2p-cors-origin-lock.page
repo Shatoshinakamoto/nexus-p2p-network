@@ -4,8 +4,6 @@ description: Allows browser calls only from http://127.0.0.1:<port> or http://lo
 group: NEXUS Engine & Security
 order: 140
 scene: p2p-cors-origin-lock
-status: verified
-status_note: Deterministic 3D simulation of Strict Loopback CORS Origin Allow-List.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

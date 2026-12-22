@@ -4,8 +4,6 @@ description: Refuses container startup without mounted CSPRNG secret token (fail
 group: Isolation & Scheduling
 order: 132
 scene: p2p-container-token-gate
-status: verified
-status_note: Deterministic 3D simulation of Mandatory Container Bearer Token Gate.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

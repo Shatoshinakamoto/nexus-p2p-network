@@ -4,8 +4,6 @@ description: Falls back to encrypted relay when symmetric NAT blocks direct UDP 
 group: Networking & Consensus
 order: 115
 scene: p2p-relay-fallback-tunnel
-status: verified
-status_note: Deterministic 3D simulation of Loopback-Safe TURN/Relay Fallback.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

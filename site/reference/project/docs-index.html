@@ -32,10 +32,10 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (248)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (138)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (249)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (139)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (59)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -72,6 +72,18 @@
 <tr>
 <td><a href="../configuration/site-live-workflow.html">configuration/site-live-workflow.md</a></td>
 <td><code>.github/workflows/site-live.yml</code>: moves the branch Vercel deploys, only when <code>site/</code> changed on <code>main</code></td>
+</tr>
+<tr>
+<td><a href="../features/site-visual-lab.html">features/site-visual-lab.md</a></td>
+<td>Visual Lab on the public site: labs that run a model taken from the code, with source links, an honest status and a checker</td>
+</tr>
+<tr>
+<td><a href="../files/site-lab-specs.html">files/site-lab-specs.md</a></td>
+<td><code>site/assets/lab/specs/&lt;id&gt;.js</code>: the lab spec format, every field and limit, and every lab that has a spec</td>
+</tr>
+<tr>
+<td><a href="../commands/site-check-labs.html">commands/site-check-labs.md</a></td>
+<td><code>site/tools/check-labs.mjs</code>: checks every lab's model, worked examples and cited source files</td>
 </tr>
 <tr>
 <td><a href="user-guide.html">user-guide.md</a></td>
@@ -765,7 +777,7 @@
 </tr>
 <tr>
 <td><a href="../commands/p2pnode-fleet.html">commands/p2pnode-fleet.md</a></td>
-<td><code>p2pnode --fleet-op</code> (SHP-N1, 2026-12-22): sign your fleet's membership log with the node identity key (genesis, add, remove, label), verify and sync it with a gateway, offline use</td>
+<td><code>p2pnode --fleet-op</code> (SHP-N1, 2026-12-22): sign your fleet's membership log with the node identity key (genesis, add, remove, label), keep this machine's own verified copy (<code>devices</code>, <code>sync</code>, <code>keep</code>), exchange it with another machine with no gateway (<code>serve</code>), offline use</td>
 </tr>
 <tr>
 <td><a href="../commands/p2pshare.html">commands/p2pshare.md</a></td>
@@ -1297,7 +1309,7 @@
 | <a href="../features/dht-transport.html">features/dht-transport.md</a> | Mainline DHT (BEP-5) UDP transport, bootstrap and iterative lookup (P01/P06 follow-up): the socket + transaction-matched request/response layer, α-parallel iterative <code>find_node</code>/<code>get_peers</code>, bootstrap, and a bounded token-protected responder on the #754 codec/routing foundation; fail-closed bind, source-verified responses, bounded lookups/peer store, HMAC IP-bound announce token; no new dependency |
 | <a href="../features/node-output-checks.html">features/node-output-checks.md</a> | Rank 9b: known-answer canaries and duplicate checks of public nodes' output, strikes into reputation. |
 | <a href="../features/contributor-accounts.html">features/contributor-accounts.md</a> | PRC-B-31..33: contributor accounts with MFA bound to node keys (<code>GATEWAY_CONTRIBUTOR_ACCOUNTS</code>, off by default), combined score, credits ledger shared by replicas in Redis. |
-| <a href="../features/fleet-membership-log.html">features/fleet-membership-log.md</a> | SHP-N1: my fleet as a signed membership log (Ed25519 add/remove/label ops, hash chain, removals win), gateway carrier <code>/v1/fleet/log</code> and label-filtered <code>/v1/fleet/devices</code> (<code>GATEWAY_FLEET_LOG</code>, off by default). |
+| <a href="../features/fleet-membership-log.html">features/fleet-membership-log.md</a> | SHP-N1: my fleet as a signed membership log (Ed25519 add/remove/label ops, hash chain, removals win), gateway carrier <code>/v1/fleet/log</code> and label-filtered <code>/v1/fleet/devices</code> (<code>GATEWAY_FLEET_LOG</code>, off by default); node keeper (every Go node keeps a verified copy: no rollback, removals first, fixed refusal words), sync, and machine-to-machine exchange. |
 | <a href="../features/fleet-dispatch.html">features/fleet-dispatch.md</a> | SHP-N6 (2026-12-22, read-only slice): <code>POST /v1/fleet/dispatch</code> ranks my fleet's machines for a job from free slots, hardware claims, fit card and session path; only a live member's signed ask is answered, other fleets' machines never appear; starts nothing. |
 | <a href="../features/contributor-credits.html">features/contributor-credits.md</a> | Rank 9c: contributor credits with no money (ledger, holding period, voided by strikes, spent past the cap) and the contributor terms version in approvals. |
 | <a href="../features/node-reputation.html">features/node-reputation.md</a> | Rank 9a: reputation of public nodes, slow start and quarantine of a bad record (<code>GATEWAY_REPUTATION</code>, off by default). |

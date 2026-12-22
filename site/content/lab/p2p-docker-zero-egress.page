@@ -4,8 +4,6 @@ description: Runs untrusted tool/build code with --network=none, read-only rootf
 group: Isolation & Scheduling
 order: 124
 scene: p2p-docker-zero-egress
-status: verified
-status_note: Deterministic 3D simulation of Zero-Egress Segmented Docker Sandbox.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
