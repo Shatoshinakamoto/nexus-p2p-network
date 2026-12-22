@@ -1,0 +1,28 @@
+
+added 404 packages in 14s
+### lint
+  65:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 2 problems (0 errors, 2 warnings)
+
+### typecheck
+(no output means no type error)
+### unit tests
+(node:16948) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  18 passed (18)
+      Tests  187 passed (187)
+   Start at  14:38:56
+   Duration  26.74s (tests 95%, transform 3%, import 2%)
+
+### production build
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+### installed versions
+    └── rolldown@1.2.19
+  │ └── vite@8.3.8 deduped
+  └─┬ vite@8.3.8
+│ └── cross-spawn@7.1.2
+exit 0

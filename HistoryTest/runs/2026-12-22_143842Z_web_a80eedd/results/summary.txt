@@ -1,0 +1,11 @@
+id: 2026-12-22_143842Z_web_a80eedd
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 187
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 50.1
+commit: a80eedd107b5a5d0560981c377f0895fa3f32fca
+machine: cloud
