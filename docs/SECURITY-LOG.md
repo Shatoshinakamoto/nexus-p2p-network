@@ -22,7 +22,7 @@
   node can say which body is its own. 16 API keys together can fill the 8,192 queues for ten minutes at a time.
 - **Verification:** `TestBodySignalOutlivesAMinute` and `TestBodyQueuesOfStrangersGoAway` fail on the code before the fix
   and pass now; `TestSignalAges`, `TestBodyStrangersCannotBlockAListeningNode`, `TestBodyKeyLimits`,
-  `TestBodyRelayBounds`.
+  `TestBodyRelayBounds`. Run: `HistoryTest/runs/2026-12-22_152241Z_embodied-signals_64f0ae1`.
 
 ## 2026-12-22 — Signals between the machines on one device list (ENW-26)
 - **Type:** hardening (security review of a new opt-in feature)
@@ -45,7 +45,8 @@
   sees who signals whom, and the event words.
 - **Verification:** `TestFleetSignalsE2E` (real device lists), `TestPullTakesOnlyTheListsOwnSignals`,
   `TestPullUsesTheListOfTheMoment`, `TestSignalsNeedAGoodList`, `TestNodePullProof` and others; 33 deliberate faults in the
-  new code, each noticed by a test; the real programs with `scripts/embodied_signals_smoke.sh`.
+  new code, each noticed by a test; the real programs with `scripts/embodied_signals_smoke.sh`. Runs:
+  `HistoryTest/runs/2026-12-22_152241Z_embodied-signals_64f0ae1` and `HistoryTest/runs/2026-12-22_152502Z_embodied-signals-smoke_64f0ae1`.
 
 ## 2026-12-22 — Vite 8.3.5 in the web app's test tools (CISA KEV), and a check for development tools
 - **Type:** CVE remediation and hardening

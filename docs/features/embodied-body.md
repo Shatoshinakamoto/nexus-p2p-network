@@ -189,6 +189,10 @@ Go standard library only. No new modules, so there are no new CVEs to check (202
 
 ## 8. Test evidence
 
+- [HistoryTest/runs/2026-12-22_152241Z_embodied-signals_64f0ae1](../../HistoryTest/runs/2026-12-22_152241Z_embodied-signals_64f0ae1/RUN.md): ENW-26 and the two relay fixes. Whole gateway package
+  (1,734 tests, none failed), the body, fleet, hands and embodied tests and the node packages with the race detector (pass).
+- [HistoryTest/runs/2026-12-22_152502Z_embodied-signals-smoke_64f0ae1](../../HistoryTest/runs/2026-12-22_152502Z_embodied-signals-smoke_64f0ae1/RUN.md):
+  three machines, a stranger and a removed laptop with the real gateway, `p2pnode` and `p2phands` (pass).
 - [HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1](../../HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1/RUN.md):
   ENW-9 as first built (pass). Its tests did not cover a receiver that fetches late or strangers that repeat; both failed
   until 2026-12-22 (see [SECURITY-LOG.md](../SECURITY-LOG.md)).

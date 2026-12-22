@@ -162,6 +162,7 @@ decided.
 
 ## 7. Evidence
 
+- [HistoryTest/runs/2026-12-22_152241Z_embodied-signals_64f0ae1](../../HistoryTest/runs/2026-12-22_152241Z_embodied-signals_64f0ae1/RUN.md): ENW-26 and two fixes of the ENW-9 relay: whole gateway package (1,734 tests, none failed), the changed areas and the node packages with the race detector. [HistoryTest/runs/2026-12-22_152502Z_embodied-signals-smoke_64f0ae1](../../HistoryTest/runs/2026-12-22_152502Z_embodied-signals-smoke_64f0ae1/RUN.md): the same way with the real programs, three machines and a stranger.
 - [HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874](../../HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874/RUN.md): ENW-29, ENW-30, ENW-36: whole gateway package (1,726 tests, none failed), the changed areas and the node packages with the race detector. It follows the failed run [2026-12-22_141902Z_embodied-gap-board_822e195](../../HistoryTest/runs/2026-12-22_141902Z_embodied-gap-board_822e195/RUN.md), see that run's note.
 - [HistoryTest/runs/2026-12-22_143422Z_enw29-gap-board-sim_90c3874](../../HistoryTest/runs/2026-12-22_143422Z_enw29-gap-board-sim_90c3874/RUN.md): ENW-29 simulation, three settings.
 - [HistoryTest/runs/2026-12-12_194540Z_enw10-small-model_93958c4](../../HistoryTest/runs/2026-12-12_194540Z_enw10-small-model_93958c4/RUN.md) and [2026-12-12_201247Z_enw10-small-model_5970811](../../HistoryTest/runs/2026-12-12_201247Z_enw10-small-model_5970811/RUN.md): ENW-10 measurement (Qwen2.5 1.5B/3B on the NEXUS runtime).

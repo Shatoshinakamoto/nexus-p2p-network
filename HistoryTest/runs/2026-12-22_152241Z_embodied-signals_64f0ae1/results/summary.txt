@@ -1,0 +1,11 @@
+id: 2026-12-22_152241Z_embodied-signals_64f0ae1
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 5
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 141.1
+commit: 64f0ae1db2ac1b09615733ccb7df5003f90c3f33
+machine: cloud
