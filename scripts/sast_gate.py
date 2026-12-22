@@ -22,6 +22,9 @@ of the code, read none at all, or names a file that is not in this repository. U
 found": gosec loaded the gateway's largest package only in part, said so in its report, and skipped the rules that need
 type information. A report without the parts that say this is refused too, so an update that renames them is noticed.
 
+gosec reads the files of one target system per run, so CI runs it for Linux, Windows and macOS and names all reports
+here. Most files are part of every run; a finding at the same place counts once.
+
 Fingerprint: tool, rule id, file (relative to the repository, forward slashes) and the SHA-256 of the flagged source
 line with surrounding whitespace removed. Line numbers are left out, so an edit elsewhere in the file does not change
 the fingerprint, while an edit of the flagged line itself makes it a new finding that needs a fresh review.
@@ -263,6 +266,16 @@ def collect(a, root: Path, notes: list[str]) -> list[dict]:
     return found
 
 
+def distinct(found: list[dict]) -> list[dict]:
+    """``found`` without repeats, in the same order.
+
+    Why: the reports of one module for several systems share most files. The same rule on the same line of a file is one
+    place to look at, however many reports (or findings of one report) name it. The line's text is part of the
+    comparison, as it is in the fingerprint.
+    """
+    return list({(key(f), f["line"]): f for f in reversed(found)}.values())[::-1]
+
+
 def load_baseline(path: str) -> list[dict]:
     if not os.path.exists(path):
         return []
@@ -294,7 +307,7 @@ def main() -> int:
     root = Path(a.root).resolve()
     notes: list[str] = []
     try:
-        found = collect(a, root, notes)
+        found = distinct(collect(a, root, notes))
         base = load_baseline(a.baseline)
     except GateError as e:
         print("error: " + str(e), file=sys.stderr)

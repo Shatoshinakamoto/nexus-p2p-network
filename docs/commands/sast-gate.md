@@ -20,12 +20,17 @@ python3 scripts/sast_gate.py baseline [same report options] --reason TEXT --by T
 | Scanner | Version (CI) | What it covers | Counted as high severity |
 |---|---|---|---|
 | Bandit | 1.9.4 | Python: nodes, gateways, NodeBridge, conformance runner, `scripts/`, `deploy/` (tests excluded) | `issue_severity` HIGH with confidence MEDIUM or HIGH |
-| gosec | v2.31.0 | The three Go modules (`P2P-AI-Gateways/Go`, `P2P-AI-Nodes/Go`, `P2P-AI-Clients/Go`), as built for Linux | `severity` HIGH with confidence MEDIUM or HIGH |
+| gosec | v2.31.0 | The three Go modules (`P2P-AI-Gateways/Go`, `P2P-AI-Nodes/Go`, `P2P-AI-Clients/Go`), each as built for Linux, for Windows and for macOS: nine reports | `severity` HIGH with confidence MEDIUM or HIGH |
 | Semgrep | 1.184.0, rules `p/default` | All languages (tests, `HistoryTest`, `node_modules` excluded) | `severity` ERROR, and every place it could not check (`not-checked:...`, below) |
 
 Each high finding gets a fingerprint: tool, rule, file and the SHA-256 of the flagged source line with spaces trimmed.
 Line numbers are left out, so code moving in the file keeps the fingerprint; editing the flagged line makes it new and
 it needs a fresh review. `check` prints every new finding and every baseline entry no longer found (fixed or moved).
+
+gosec reads the files of one target system per run. Until 2026-12-22 CI ran it for Linux only, so nobody saw what it finds in
+files that are built only for Windows; now `GOSEC_MODULES` and `GOSEC_SYSTEMS` in the job name every module and system. The
+job writes one report for each pair, and the gate gets all of them by name, so a pair without a report stops it. Most files
+are in all three reports; the same rule at the same line counts once.
 
 ### A scan must be complete
 
@@ -86,17 +91,19 @@ all of the code, or a baseline entry without `reason`, `reviewed_by` or `date`. 
 ## Examples
 
 ```
-# Basic: what CI does, after the scanners wrote their reports to sast-reports/.
-python3 scripts/sast_gate.py check --bandit sast-reports/bandit.json \
-    --gosec sast-reports/gosec-P2P-AI-Gateways.json --gosec sast-reports/gosec-P2P-AI-Nodes.json \
-    --gosec sast-reports/gosec-P2P-AI-Clients.json --semgrep sast-reports/semgrep.json
+# Basic: what CI does, after the scanners wrote their reports to sast-reports/ (one gosec report per module and system).
+reports=()
+for m in P2P-AI-Gateways P2P-AI-Nodes P2P-AI-Clients; do
+  for system in linux windows darwin; do reports+=(--gosec "sast-reports/gosec-$m-$system.json"); done
+done
+python3 scripts/sast_gate.py check --bandit sast-reports/bandit.json "${reports[@]}" --semgrep sast-reports/semgrep.json
 
 # Common: run the scanners locally (Windows PC: Semgrep through Docker), then the gate.
 bandit -r P2P-AI-Nodes/Python scripts deploy -x '*/tests/*,*/test_*.py' -f json -o b.json -q
-(cd P2P-AI-Gateways/Go && gosec -fmt json -out ../../g1.json -exclude-generated ./...)            # no -quiet
-(cd P2P-AI-Gateways/Go && GOOS=linux gosec -fmt json -out ../../g1-linux.json -exclude-generated ./...)   # Linux-only files too
+(cd P2P-AI-Gateways/Go && GOOS=linux gosec -fmt json -out ../../g1.json -exclude-generated ./...)        # no -quiet
+(cd P2P-AI-Gateways/Go && GOOS=windows gosec -fmt json -out ../../g1-windows.json -exclude-generated ./...)   # and so on
 docker run --rm -v "$PWD:/src:ro" -w /src semgrep/semgrep:1.184.0 semgrep scan --config p/default --metrics off --json -o s.json
-python3 scripts/sast_gate.py check --bandit b.json --gosec g1.json --gosec g1-linux.json --semgrep s.json
+python3 scripts/sast_gate.py check --bandit b.json --gosec g1.json --gosec g1-windows.json --semgrep s.json
 
 # Advanced: a new finding was reviewed and accepted; print its entry, then paste it into .sast-baseline.json.
 python3 scripts/sast_gate.py baseline --gosec g1.json --reason "fixed argv, no shell" --by "Harden X thread" --date 2026-11-12
@@ -113,8 +120,9 @@ python3 scripts/sast_gate.py baseline --gosec g1.json --reason "fixed argv, no s
 
 * Rust, C++ and TypeScript are covered only by Semgrep's generic rules. Follow-ups: `cargo clippy -D warnings` with
   security lints, CodeQL for C++ and TypeScript.
-* gosec analyses one target OS per run, and CI runs it for Linux. **Files that are built only for Windows or macOS are not
-  scanned by gosec in CI**; Semgrep reads them. `TODO(security)`: a second run with `GOOS=windows`.
+* gosec reads what is built for Linux, Windows and macOS on the CI machine's processor type (amd64). A file for another system or
+  processor only would be left out without a word; the Go code has none (checked 2026-12-22). Test files are not read
+  (gosec leaves them out unless `-tests` is given).
 * The gate trusts what a scanner says about its own gaps. A scanner that skips code without a word in its report is not
   noticed; compare the number of files it read (`Stats.files`, `paths.scanned`) when a scanner version changes.
 * A `//line` comment decides which file name and line gosec reports. The project's Go code has none (checked 2026-12-22).
@@ -133,4 +141,4 @@ python3 scripts/sast_gate.py baseline --gosec g1.json --reason "fixed argv, no s
 | `a finding names a file that is not in this repository` | The report belongs to another folder or commit, or `--root` is wrong. Scan again. |
 | `...gosec-....json: FileNotFoundError` | gosec wrote no report. Check that it runs without `-quiet`. |
 | `NEW semgrep not-checked:...` | Semgrep could not check that file or run that rule on it. Read the place by hand, then add an entry. |
-| Many `NEW` lines for `*_linux.go` | The baseline was made from a Windows-only gosec run; add a `GOOS=linux` run. |
+| Many `FIXED or moved` lines for `*_linux.go`, `*_windows.go` or `*_darwin.go` | The report for that system is not among the `--gosec` options. Do not remove the entries; add the run. |

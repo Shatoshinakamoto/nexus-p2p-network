@@ -1,3 +1,19 @@
+## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
+- **Type:** hardening of the CI gate; review of 20 findings
+- **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2
+- **Severity:** not scored; the gap was in our own checks.
+- **Affected:** `.github/workflows/ci-cd.yml` (job `sast`), `scripts/sast_gate.py`, `.sast-baseline.json`
+- **What was wrong:** gosec loads the files of one target system per run, and CI ran it for Linux only. 21 Go files that
+  are built only for Windows and 3 only for macOS were read by Semgrep alone.
+- **What changed:** one run per module and system (Linux, Windows, macOS), each with its own report. The gate gets every report
+  by name, so a run that wrote none stops it, and so does an empty list of modules or systems. The same rule at the same
+  line counts once.
+- **Review:** Windows: 20 high findings, all false alarms; the baseline has 18 entries with the reason for each. macOS:
+  none. Reading the code around them led to the faults of the next entry, which no scanner had reported.
+- **Dependencies:** none added; gosec v2.31.0 as before.
+- **Residual risk:** gosec reads for the processor type of the CI machine only; the code has no file for another one or for
+  another system (checked 2026-12-22). Test files are not read.
+
 ## 2026-12-22 — Windows job runner with a helper program: a job's variables stay with its command (please update)
 - **Type:** patch
 - **CVE / CWE / advisory:** none assigned. (1) CWE-15, CWE-454. (2) CWE-15, CWE-400, CWE-770. (3) CWE-209, CWE-532
@@ -89,8 +105,9 @@
   first fault of the entry above. Reading a finding of lower severity led to the second one.
 - **Dependencies:** gosec v2.31.0 (released 2026-12-21), built with Go 1.27.5: the difference to v2.30.0 was read, and OSV
   has no entry for it or the 49 modules in the program (checked 2026-12-22). Its hash is checked against sum.golang.org.
-- **Residual risk:** gosec scans what is built for Linux; files only for Windows or macOS are read by Semgrep alone. A
-  scanner that skips code without saying so in its report is still not noticed.
+- **Residual risk:** gosec scans what is built for Linux; files only for Windows or macOS are read by Semgrep alone
+  (closed later the same day, see the entry about Windows and macOS above). A scanner that skips code without saying so in
+  its report is still not noticed.
 - **Verification:** `python3 -I scripts/test_sast_gate.py` (14 tests); the report of v2.30.0 now stops the gate; the new
   reports of all three scanners pass: 212 high-severity findings, all with a review.
   Run: [`2026-12-22_170847Z_sast_6726078`](../HistoryTest/runs/2026-12-22_170847Z_sast_6726078/RUN.md). The

@@ -1,3 +1,13 @@
+## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
+
+### Security
+- CI job `sast`: gosec runs three times per Go module, for Linux, Windows and macOS. 24 files that are built only for Windows
+  or macOS had been read by Semgrep alone. None of the 20 findings was a fault, but reading the code around them led to the
+  entry below ([commands/sast-gate.md](commands/sast-gate.md)).
+
+### Changed
+- `scripts/sast_gate.py`: the same rule at the same line counts once, however many reports name it.
+
 ## 2026-12-22 - Windows job runner with a helper program: a job's variables stay with its command (please update)
 
 ### Security
