@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark host bundle and registry copy (NBS-45) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Benchmark host bundle and registry copy (NBS-45)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference" data-notoc>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (248)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (138)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<details class="side-group" open><summary>Files &amp; Schemas <span class="count">59</span></summary><ul><li><a href="../../reference/files/index.html">Files &amp; Schemas: overview</a></li><li><a href="../../reference/files/gitleaks-config.html">.gitleaks.toml (secret-scanner allowlist)</a></li><li><a href="../../reference/files/project-checks.html">.p2p/checks.json — a project's check commands</a></li><li><a href="../../reference/files/sast-baseline.html">.sast-baseline.json - reviewed SAST findings</a></li><li><a href="../../reference/files/account-service-data.html">Account service data folder (ACCOUNTSDATADIR)</a></li><li><a href="../../reference/files/autopilot-approve-guard.html">Auto-approve guard list (missionsapproveguard.go)</a></li><li><a href="../../reference/files/autopilot-evals.html">Autopilot eval suite (deploy/autopilotevals.py)</a></li><li><a href="../../reference/files/bench-host-bundle.html" aria-current="page">Benchmark host bundle and registry copy (NBS-45)</a></li><li><a href="../../reference/files/branding-assets.html">Branding assets</a></li><li><a href="../../reference/files/connectors.html">Connector allow-list (GATEWAYCONNECTORSFILE)</a></li><li><a href="../../reference/files/context-pool-files.html">Context pool files (GATEWAYWORKSPACEDIR/context-pool/)</a></li><li><a href="../../reference/files/ollama-installer-lock.html">core/src/ollama.rs LOCK</a></li><li><a href="../../reference/files/dependency-licences.html">Dependency licences (generated)</a></li><li><a href="../../reference/files/desktop-commander-pin.html">deploy/desktop-commander/</a></li><li><a href="../../reference/files/nexus-parity-pass-list.html">deploy/nexus/parity-pass-list.json</a></li><li><a href="../../reference/files/nexus-profile-contract.html">deploy/nexus/profile-contract.json</a></li><li><a href="../../reference/files/ollama-models.html">deploy/ollama-models.json</a></li><li><a href="../../reference/files/deploy-requirements.html">deploy/requirements/ (hash-pinned Python locks for the images)</a></li><li><a href="../../reference/files/toolcall-tasks.html">deploy/toolcall-tasks.json</a></li><li><a href="../../reference/files/universal-tools-pin.html">deploy/universal-tools/</a></li><li><a href="../../reference/files/images-lock.html">deploy/volunteer/images.lock</a></li><li><a href="../../reference/files/volunteer-options.html">deploy/volunteer/options.json</a></li><li><a href="../../reference/files/windows-toolkits-lock.html">deploy/volunteer/windows/toolkits.lock</a></li><li><a href="../../reference/files/directory-image.html">Discovery directory image (deploy/Dockerfile.directory)</a></li><li><a href="../../reference/files/pay-price-exchanges.html">Exchange ticker hosts for paid-network prices (NSR-37)</a></li><li><a href="../../reference/files/experience-store.html">Experience store files (GATEWAYWORKSPACEDIR/experience/)</a></li><li><a href="../../reference/files/federation-hub-members.html">Federation hub members file (GATEWAYFEDERATIONHUBMEMBERSFILE)</a></li><li><a href="../../reference/files/site-image.html">Federation Hub site image (deploy/Dockerfile.site)</a></li><li><a href="../../reference/files/gpu-overrides.html">GPU and real-Ollama override files</a></li><li><a href="../../reference/files/node-hardware-claims.html">hardware config block and the node hardware wire fields</a></li><li><a href="../../reference/files/hf-provider-lists.html">Hugging Face lists of the benchmark provider</a></li><li><a href="../../reference/files/image-vulnerability-review.html">Image vulnerability review (unfixed and fixable HIGH/CRITICAL f…</a></li><li><a href="../../reference/files/lab-semgrep-rules.html">Lab semgrep rule pack (deploy/lab/semgrep-rules/)</a></li><li><a href="../../reference/files/pentest-tools-catalog.html">Lab tool catalogue (pentest-tools.catalog.json)</a></li><li><a href="../../reference/files/lab-toolbox-requirements.html">Lab toolbox pins (deploy/requirements/sandbox-lab-toolbox., dep…</a></li><li><a href="../../reference/files/licence-policy.html">Licence policy for third-party dependencies</a></li><li><a href="../../reference/files/licence-review.html">Licence review of shipped dependencies</a></li><li><a href="../../reference/files/mcp-toolkits.html">MCP toolkit registry (deploy/toolkits/.json)</a></li><li><a href="../../reference/files/model-catalog.html">Model catalog file (GATEWAYMODELCATALOGFILE)</a></li><li><a href="../../reference/files/nexus-bench-api-v1.html">nexus-bench-api-v1</a></li><li><a href="../../reference/files/os-package-pinning.html">OS package pinning (deploy/apt-install-pinned.sh, ARG APTSNAPSHOT)</a></li><li><a href="../../reference/files/setup-bundle-list.html">P2P-AI-Desktop/core/setup-bundle.list</a></li><li><a href="../../reference/files/gateway-conformance-cases.html">P2P-AI-Gateways/conformance/cases.json</a></li><li><a href="../../reference/files/requirements-gui.html">P2P-AI-Nodes/Python/requirements-gui.txt</a></li><li><a href="../../reference/files/web-dockerignore.html">P2P-AI-Web/TypeScript/.dockerignore (web image build context)</a></li><li><a href="../../reference/files/lab-rea-lockfile.html">REA lock for the lab toolbox image (deploy/lab/rea/)</a></li><li><a href="../../reference/files/relays-json.html">relays.json: the signed relay list (SHP-N4)</a></li><li><a href="../../reference/files/dco-exemptions.html">scripts/dco-exemptions.txt — DCO sign-off exemptions</a></li><li><a href="../../reference/files/offline-lab-target.html">scripts/testdata/offline-lab-target/app.py</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/stage-worker-files.html">Stage worker files: identity seed, trust file, plan ledger</a></li><li><a href="../../reference/files/egress-docs-allowlist.html">The built-in allow-list of the egress proxy's docs mode</a></li><li><a href="../../reference/files/compose-allowlist.html">The compose allow-list (composepolicy.go)</a></li><li><a href="../../reference/files/flow-file.html">The flow file: P2P-AI.md and its other forms</a></li><li><a href="../../reference/files/port-forward-lists.html">The two allow-lists of port forwarding (SHP-N15)</a></li><li><a href="../../reference/files/toolchain-manifest.html">Toolchain manifest (toolchain-manifest.json) and its bundle</a></li><li><a href="../../reference/files/toolchain-packs-manifest.html">Toolchain packs manifest</a></li><li><a href="../../reference/files/windows-installer-files.html">Windows installer build files</a></li><li><a href="../../reference/files/windows-vm-oem.html">Windows VM image files (deploy/volunteer/windows/)</a></li></ul></details>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/files/index.html">Files &amp; Schemas</a><span class="sep">/</span><span>Benchmark host bundle and registry copy (NBS-45)</span></p>
+<article class="content prose">
+<h1 id="benchmark-host-bundle-and-registry-copy-nbs-45">Benchmark host bundle and registry copy (NBS-45)</h1>
+<h2 id="bundle-file">Bundle file</h2>
+<p>One file says: &quot;this node serves this model tag, and these are its owner's own benchmark results&quot;. Written by
+<code>p2pbench host-card</code>, read by the node (<code>bench_host_cards</code>), checked again by the gateway. Code:
+<code>P2P-AI-Nodes/Go/sharepkg/hostbundle.go</code>. Feature: <a href="../features/minimum-score-routing.html">minimum-score routing</a>.</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;format&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;nexus-bench-host-bundle-v1&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;model&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;qwen2.5:0.5b&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;card&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;text of a nexus-bench-host-v1 card&gt;&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;results&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;&lt;text of a nexus-bench-result-v1 record&gt;&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;proof&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;128 hex&gt;&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>format</code></td>
+<td>Exactly <code>nexus-bench-host-bundle-v1</code> (file only; not sent to the gateway)</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td>The tag as the node serves it</td>
+</tr>
+<tr>
+<td><code>card</code></td>
+<td>Signed by the benchmark key: node_key, model CID, hardware class, result CIDs, issue and expiry time (at most 30 days)</td>
+</tr>
+<tr>
+<td><code>results</code></td>
+<td>At most 8 records, the newest per benchmark, all signed by the same key</td>
+</tr>
+<tr>
+<td><code>proof</code></td>
+<td>Ed25519 by the card's key over <code>NEXUS-BENCH-HOST-PROOF-v1</code>, node id, tag and card CID, joined by line feeds</td>
+</tr>
+</tbody>
+</table></div>
+<p>Unknown keys are refused. Card and results together may hold 1 MiB. The node sends the same object without <code>format</code>
+in the capability <code>bench_hosts</code> (a list of at most 8).</p>
+<p><strong>Changing it.</strong> Never edit a bundle by hand: a changed byte breaks a signature. Make a new one. Whoever holds the
+benchmark key decides what is in it. <strong>Risk:</strong> the file is public information (scores, hashes, hardware class, public
+key); don't put a machine or person name in the hardware class.</p>
+<h2 id="benchmark-registry-copy">Benchmark registry copy</h2>
+<p><code>P2P-AI-Nodes/Go/sharepkg/data/bench-benchmarks-v1.json</code> is a byte-for-byte copy of nexus-engine
+<code>crates/nexus-bench/data/benchmarks-v1.json</code> (added 2026-12-22 for NBS-45). The Go code reads the benchmark ids and
+which ones are error metrics. A test pins its SHA-256, and <code>.gitattributes</code> keeps line endings unchanged. Every entry's
+origin and reason is documented in nexus-engine. To update: copy the new file, update the pinned digest in
+<code>benchhost_test.go</code>, and copy the new test vectors. <strong>Risk:</strong> an old copy refuses new benchmarks (400), it never accepts
+a wrong one.</p>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/files/bench-host-bundle.md"><code>docs/files/bench-host-bundle.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/files/autopilot-evals.html"><span>Previous</span>Autopilot eval suite (deploy/autopilotevals.py)</a><a class="pager-next" href="../../reference/files/branding-assets.html"><span>Next</span>Branding assets</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

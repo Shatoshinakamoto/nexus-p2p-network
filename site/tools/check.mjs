@@ -35,6 +35,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkEcosystem } from './ecosystem.mjs';
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
@@ -186,6 +187,16 @@ else {
     if (src !== "'self'" && !/^http:\/\/(127\.0\.0\.1|localhost):\*$/.test(src)) add('headers', 'vercel.json', `connect-src allows a non-loopback target: ${src}`);
   }
   if (!dir('frame-ancestors').includes("'none'")) add('headers', 'vercel.json', "frame-ancestors must be 'none' for pages");
+}
+
+/* ---------------------------------------------------------------- 6. links to the other NEXUS sites */
+
+if (!args.has('--links-only')) {
+  // Links to the other NEXUS sites follow tools/ecosystem.json: this site keeps the pages it promises, links only
+  // to pages the other sites promise, and never links to a private repository.
+  // SECURITY: the manifest is validated inside checkEcosystem; a bad manifest stops the check (fail closed).
+  const eco = checkEcosystem(SITE, 'p2p');
+  for (const p of eco.problems) add(p.kind, p.file, p.msg);
 }
 
 /* ---------------------------------------------------------------- report */

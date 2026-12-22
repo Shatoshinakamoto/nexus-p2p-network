@@ -27,6 +27,7 @@
  */
 
 import { esc, escAttr } from './md.mjs';
+import { ecoBar, ecoFooter } from '../ecosystem.mjs';
 
 /** Relative prefix from a page URL (e.g. "learn/architecture.html") back to the site root. */
 export function rootOf(url) {
@@ -79,6 +80,10 @@ function toc(entries) {
  */
 export function renderPage(page, site, groups) {
   const root = rootOf(page.url);
+  // The project bar and the ecosystem footer column come from the shared manifest (tools/ecosystem.json), so all
+  // four NEXUS sites list each other the same way. SECURITY: the manifest is validated in ecosystem.mjs (CWE-601).
+  const ecoTop = ecoBar(site.eco, site.ecoId, root);
+  const ecoFoot = ecoFooter(site.eco, site.ecoId);
   const nav = site.nav.map((n) => {
     const here = page.section === n.match;
     return `<a href="${escAttr(root + n.url)}"${here ? ' aria-current="true"' : ''}>${esc(n.title)}</a>`;
@@ -131,6 +136,7 @@ export function renderPage(page, site, groups) {
     </div>
   </div>
 </header>
+${ecoTop}
 <div class="shell">
 ${side}
 <main id="main" class="main">
@@ -152,7 +158,7 @@ ${tocHtml}
     <div class="foot-col"><p class="foot-h">Learn</p><a href="${root}learn/index.html">Architecture guides</a><a href="${root}tutorials/index.html">Tutorials</a><a href="${root}examples/index.html">Examples</a><a href="${root}lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="${root}api/index.html">HTTP API overview</a><a href="${root}api/gateway.html">Gateway API</a><a href="${root}api/accounts.html">Accounts API</a><a href="${root}api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="${root}benchmarks/index.html">Benchmarks</a><a href="${root}test-history/index.html">TestHistory archive</a><a href="${root}reference/index.html">Reference docs</a><a href="${root}roadmap/index.html">Roadmap</a><a href="${root}gallery/index.html">Screenshots</a><a href="${root}learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    ${ecoFoot}
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

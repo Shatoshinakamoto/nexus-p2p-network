@@ -29,6 +29,7 @@
     </div>
   </div>
 </header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 
 <main id="main" class="main">
@@ -36,7 +37,7 @@
 <p class="crumbs"><a href="../roadmap/index.html">Roadmap</a><span class="sep">/</span><span>Status</span><span class="sep">/</span><span>Milestones &amp; M-Variant Roadmaps</span></p>
 <article class="content prose">
 <h1 id="milestones--m-variant-roadmaps">Milestones &amp; <code>M</code>-Variant Roadmaps</h1>
-<p>P2P-AI spans multiple subsystems that each number their own milestones (<code>M0</code>–<code>M12</code> in ADR-039, <code>M1</code>–<code>M7</code> in ADR-032, <code>M0</code>–<code>M8</code> in <code>P2P-AI-Distributed/CPP</code>, and <code>E0a</code>–<code>E11</code> in ADR-038). This page parses every canonical plan directly from the repository at build time (<code>8b1a097f8</code>, 2026-12-17) so readers never confuse one <code>M#</code> track with another and can inspect exact built-versus-planned status under P2P-AI's <strong>truth rule</strong>.</p>
+<p>P2P-AI spans multiple subsystems that each number their own milestones (<code>M0</code>–<code>M12</code> in ADR-039, <code>M1</code>–<code>M7</code> in ADR-032, <code>M0</code>–<code>M8</code> in <code>P2P-AI-Distributed/CPP</code>, and <code>E0a</code>–<code>E11</code> in ADR-038). This page parses every canonical plan directly from the repository at build time (<code>96195fb2f</code>, 2026-12-22) so readers never confuse one <code>M#</code> track with another and can inspect exact built-versus-planned status under P2P-AI's <strong>truth rule</strong>.</p>
 <aside class="callout plain"><p class="callout-title">Why several plans use `M#` labels</p><div class="callout-body">
 <p>In P2P-AI, each standalone design track uses short IDs scoped to its own ADR:</p>
 <ul>
@@ -72,7 +73,7 @@
 <ul>
 <li><a href="index.html">Roadmap &amp; Production Readiness (P0–P4 &amp; G0–G9)</a></li>
 <li><a href="../benchmarks/sharded-vulkan-and-soak.html">Sharded Vulkan, Failover &amp; Soak Benchmarks</a></li>
-<li><a href="../test-history/index.html">TestHistory Archive (<code>2145</code> archived runs)</a></li>
+<li><a href="../test-history/index.html">TestHistory Archive (<code>2274</code> archived runs)</a></li>
 </ul>
 <aside class="callout honest"><p class="callout-title">Truth rule on every milestone badge</p><div class="callout-body">
 <p>A milestone is marked <strong>done / verified</strong> only when code is merged, automated tests ran on a named cloud or PC environment, and evidence is archived in <code>HistoryTest/runs/</code>. Experimental gates (such as ADR-038 <code>E3</code>, where the parity gate is built and tested on mock engines but no <code>.nexus</code> model has entered the pass list yet) and single-PC Vulkan sharding runs (where two-machine LAN/WAN S4 remains open) are explicitly labelled rather than overstated.</p>
@@ -93,7 +94,7 @@
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../learn/index.html">Architecture guides</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../api/index.html">HTTP API overview</a><a href="../api/gateway.html">Gateway API</a><a href="../api/accounts.html">Accounts API</a><a href="../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../benchmarks/index.html">Benchmarks</a><a href="../test-history/index.html">TestHistory archive</a><a href="../reference/index.html">Reference docs</a><a href="../roadmap/index.html">Roadmap</a><a href="../gallery/index.html">Screenshots</a><a href="../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">
