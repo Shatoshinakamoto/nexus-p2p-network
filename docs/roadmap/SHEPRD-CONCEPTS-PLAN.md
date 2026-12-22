@@ -217,14 +217,6 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   through `Checkpoints::restore` after the typed words, else it cuts the conversation only and says why files are not
   offered. A fork makes an agent worktree and a chat with a reviewed text excerpt. Open: the engine half, forking from the
   files as they were at an answer, reloading editor tabs after a restore. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_100426Z_ide-app_c3bb91d/`.
-* 2026-12-22: SHP-N1 node keeper built in nexus-p2p-network: every Go node keeps its own verified copy of the fleet log
-  (`internal/fleet/keeper.go`: add-only file under an OS lock, removals first, fixed refusal words, one fleet per file),
-  syncs it with a carrier (`node.FleetSync`, gateway `GET /v1/fleet/log?removes=1`), reads it (`--fleet-op devices`),
-  keeps it unattended (`--fleet-op keep`) and exchanges it with another machine with no gateway (`--fleet-op serve`
-  behind a reach port forward). Row stays `[~]`: desktop and phone signers, Python node, automatic LAN gossip, the
-  keeper inside the node's main loop, Windows (SHP-PC-N1). Runs `2026-12-22_120832Z_fleet_995160a` (full replay; fail on a port clash in an untouched reach
-  test) and `2026-12-22_122608Z_fleet_995160a` (node module again, 37 of 37 packages); after the rebase
-  `2026-12-22_123639Z_fleet_60d51cc` (fail on an untouched lab test) and `2026-12-22_125058Z_fleet_60d51cc` (37 of 37).
 * 2026-12-22: SHP-N15 port forwarding built in nexus-p2p-network (Go agent): `p2preach serve --port-forward-ports` exposes
   listed loopback ports to listed device keys, `p2preach forward` opens a loopback listener on the device, and
   `p2preach forwards list|close` shows each forward with the key id that opened it and closes it. It is one more entry in
@@ -239,6 +231,20 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   gateway does not know (network path quality, free GPU memory now). Open items are in the row. No new PC check: the
   route has no Windows-specific code. Run `2026-12-22_110013Z_gateway_8f152d6` (60 of 60 Go packages, SAST
   gate 0 new).
+* 2026-12-22: third PC pass (nexus-p2p-ide 8e9cdf3, nexus-p2p-network 7a1f6fa22). SHP-PC-1 to SHP-PC-5 and the by-hand
+  part of SHP-PC-N15 passed. Five finds, all fixed the same day: the whole window could be scrolled in Agent workspace
+  (a new check that walks all 13 views found the same in Extensions and, in a low window, Routing pages), the scroll
+  bar track was white, unsent message text rode into a fork's chat, and two tests failed on Windows only (a `\\?\`
+  path handed to `git worktree add`; port numbers inside a block Windows reserves). New PC check SHP-PC-6. Runs
+  `2026-12-22_133044Z_ide-app_8f42aef` (IDE: core 572 passed, 0 failed, 6 ignored; ui-smoke 272 passed, 0 failed).
+* 2026-12-22: SHP-N1 node keeper built in nexus-p2p-network: every Go node keeps its own verified copy of the fleet log
+  (`internal/fleet/keeper.go`: add-only file under an OS lock, removals first, fixed refusal words, one fleet per file),
+  syncs it with a carrier (`node.FleetSync`, gateway `GET /v1/fleet/log?removes=1`), reads it (`--fleet-op devices`),
+  keeps it unattended (`--fleet-op keep`) and exchanges it with another machine with no gateway (`--fleet-op serve`
+  behind a reach port forward). Row stays `[~]`: desktop and phone signers, Python node, automatic LAN gossip, the
+  keeper inside the node's main loop, Windows (SHP-PC-N1). Runs `2026-12-22_120832Z_fleet_995160a` (full replay; fail on a port clash in an untouched reach
+  test) and `2026-12-22_122608Z_fleet_995160a` (node module again, 37 of 37 packages); after the rebase
+  `2026-12-22_123639Z_fleet_60d51cc` (fail on an untouched lab test) and `2026-12-22_125058Z_fleet_60d51cc` (37 of 37).
 
 ## 7. PC checks
 
@@ -246,31 +252,53 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   2026-12-22 (nexus-p2p-ide 43af463): partial, a restore turned LF into CRLF under `core.autocrlf=true` and a
   366-character path was left out. Fixed the same day (settings pinned per call). PC recheck at 0ee6c16: both
   fixed; it found that `git add -u -- .` fails on an empty commit with git 2.56 (fixed, pathspec dropped) and that a
-  `\\?\` data folder breaks the private index (fixed, prefix dropped); second recheck pending.
+  `\\?\` data folder breaks the private index (fixed, prefix dropped). Second recheck at 8e9cdf3: pass.
 * SHP-PC-2: lock files shared by two IDE windows on Windows (file replace semantics). First PC run 2026-12-22:
   fail, two processes wrote the same temporary file and damaged the table. Fixed the same day (unique temporary
   names, OS file lock around load-change-save, damaged table set aside). PC recheck at 0ee6c16: fixed (two and
-  four processes, no lost claim); one lock wait timed out once under a heavy build, the wait is now 15 s.
+  four processes, no lost claim); one lock wait timed out once under a heavy build, the wait is now 15 s. Second
+  recheck at 8e9cdf3: pass.
 * SHP-PC-3: make, open and finish an agent worktree on Windows (long paths, a file open in another program, CRLF).
   First PC run 2026-12-22 (0ee6c16): fail. Long paths were refused, and finishing while a file was open left a
   half-deleted folder the app would not touch. Fixed the same day (`core.longpaths=true` pinned, the folder is moved
-  aside and back before git removes anything, a half-removed folder can be finished); PC recheck pending.
+  aside and back before git removes anything, a half-removed folder can be finished). PC recheck at 8e9cdf3: pass
+  with `core.autocrlf` off and on and with a 332-character path.
 * SHP-PC-4: repository memory on Windows (nexus-p2p-ide, SHP-5). Open a repository and one agent worktree of it in two
   IDE windows; both must show the same notes. Save the same note from both windows at once (one must be refused with
   "the note changed in another window", the file must never be damaged); try the names `CON.md`, `a:b.md` and
-  `Build.md` (all refused); place a shortcut or symbolic link named `x.md` in the `notes` folder (not listed). Not yet run.
+  `Build.md` (all refused); place a shortcut or symbolic link named `x.md` in the `notes` folder (not listed). PC run
+  2026-12-22 at 8e9cdf3: pass (the second save was refused and the file held the first edit, the three names were
+  refused, the link and the shortcut were not listed). Not covered: two saves in the same instant (they were about a
+  second apart) and a hard link (it could not be made across drives). The core test
+  `every_worktree_of_a_repository_shares_one_note_store` failed there because the test handed git a `\\?\` path;
+  the test is fixed, recheck of the test pending.
 * SHP-PC-5: rewind and fork on Windows (nexus-p2p-ide): rewind a chat with files in a checkout with CRLF files and a
   path with spaces, with a second IDE window open on the same folder (the chat's `.json.lock` file); fork from an answer
-  and open the fork (worktree under the app's data folder, long path). Not run yet.
+  and open the fork (worktree under the app's data folder, long path). PC run 2026-12-22 at 8e9cdf3: pass (both files
+  came back byte for byte with CRLF and LF kept, "Put them back" restored the messages, the fork was made on its own
+  branch and nothing was sent). The files were changed by a script between the turns, not by the model. Find: text
+  typed but not sent rode into the fork's chat. Fixed the same day: the box is emptied on a folder change and the
+  text is kept aside until asked for (see SHP-PC-6).
+* SHP-PC-6: the IDE window on Windows (WebView2), found at 8e9cdf3 while checking the Outside agents panel (which
+  passed: no sideways overflow down to 606 pixels wide). Finds: in Agent workspace the whole window had a second
+  scroll bar, and scrolling it left empty space below the status bar; the side panel's scroll bar track was bright
+  white. Fixed the same day (a scrolling panel now holds what is positioned inside it, the window itself cannot
+  scroll, the page declares the dark colour scheme). Recheck pending: no window scroll bar in any of the 13 views at
+  a low and a normal window height, dark scroll bar tracks, and, after "Fork" with text typed in the message box,
+  an empty box in the fork with the bar "Text you had not sent ... is kept".
 * SHP-PC-N1: the fleet log keeper on Windows (nexus-p2p-network, `p2pnode --fleet-op`). Not run yet. Check:
   `go test ./internal/fleet ./internal/node ./cmd/p2pnode -run "Keeper|Fleet"` (the POSIX mode and link test skips
   itself there); then by hand two `p2pnode --fleet-op sync` at the same moment on one `--fleet-log` (no op lost, no
   `.fleet-log-*` file left, `FILE.lock` stays), `keep` stopped with Ctrl+C, and `serve` on `127.0.0.1`. Unknown there:
   `LockFileEx` behaviour on a network drive, replacing the log file while `p2preach` reads it, and who can read the
   file (no POSIX modes: it takes the folder's ACL).
-* SHP-PC-N15: port forwarding on Windows (nexus-p2p-network, `p2preach`). Not run yet. Check: `go test ./internal/reach
-  ./cmd/p2preach` (the admin-socket tests skip themselves there); then by hand `serve --port-forward-ports` with
-  `--port-forward-admin` in the user profile, `forward`, a fetch through it, `forwards list` and `forwards close`;
-  that `--listen 0.0.0.0:PORT` is refused; and that Windows Firewall does not ask to open the loopback listeners.
-  Unknown there: Unix-socket support and who can open the socket file (no POSIX modes), and SIGHUP for the key list
-  (Windows has none, so a key removal needs a restart).
+* SHP-PC-N15: port forwarding on Windows (nexus-p2p-network, `p2preach`). PC run 2026-12-22 (nexus-p2p-network
+  7a1f6fa22): the by-hand part passed on loopback. `go test ./internal/reach` had one failure in an older test of the
+  package, `TestPunchTCPMappedCandidate`: Windows keeps TCP ports 49697 to 49996 reserved there and all 8 tries of the
+  test fell into that block. After a refused number the test helper now asks for one that is free on TCP and on UDP
+  below the dynamic range, and a new test runs that branch on every system (recheck of the test pending). Check: `go
+  test ./internal/reach ./cmd/p2preach` (the admin-socket tests skip themselves there); then by hand `serve
+  --port-forward-ports` with `--port-forward-admin` in the user profile, `forward`, a fetch through it, `forwards
+  list` and `forwards close`; that `--listen 0.0.0.0:PORT` is refused; and that Windows Firewall does not ask to open
+  the loopback listeners. Unknown there: Unix-socket support and who can open the socket file (no POSIX modes), and
+  SIGHUP for the key list (Windows has none, so a key removal needs a restart).
