@@ -335,10 +335,13 @@ func (d *diskWriter) Write(p []byte) (int, error) {
 // broken turns a git error about objects of the pack into the refusal bad_bundle; anything else stays what it is.
 func broken(err error) error {
 	var g *gitError
-	if errors.As(err, &g) {
-		return refuse(RefusedBundle, "the history in the pack is damaged or not complete: %s", g.Detail)
+	switch {
+	case !errors.As(err, &g):
+		return err
+	case g.memory:
+		return refuse(RefusedTooLarge, "the history in the pack holds more objects, or a larger one, than this machine takes in")
 	}
-	return err
+	return refuse(RefusedBundle, "the history in the pack is damaged or not complete: %s", g.Detail)
 }
 
 // history makes the new repository and brings in the commits: first what the pack builds on, from the person's own clone,
@@ -393,7 +396,10 @@ func (in *Incoming) history(ctx context.Context, g *git, bundle string) error {
 		if err != nil {
 			return refuse(RefusedFailed, "cannot read the bundle")
 		}
-		if err := g.run(ctx, f, io.Discard, "index-pack", "--stdin", "--fix-thin", "--strict", "--max-input-size="+strconv.FormatInt(m.Bundle.Size, 10)); err != nil {
+		// SECURITY: the memory of this one command is bounded: at most maxGitAlloc at once, in at most four threads (CWE-409).
+		tight := *g
+		tight.bounded = true
+		if err := tight.run(ctx, f, io.Discard, "index-pack", "--stdin", "--fix-thin", "--strict", "--threads=4", "--max-input-size="+strconv.FormatInt(m.Bundle.Size, 10)); err != nil {
 			return broken(err)
 		}
 	}

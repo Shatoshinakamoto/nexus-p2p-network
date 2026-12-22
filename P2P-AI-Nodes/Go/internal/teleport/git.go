@@ -39,6 +39,9 @@ import (
 const (
 	maxGitOutput = 64 << 20 // largest answer of git that is kept in memory (lists of names)
 	maxGitStderr = 4 << 10
+	// maxGitAlloc is the most memory git may ask for at once while it reads the objects of an arriving pack. That is room for
+	// a list of about four million objects, or for a file of twice the size a workspace may have.
+	maxGitAlloc = 256 << 20
 )
 
 // git runs git commands in one folder.
@@ -47,6 +50,7 @@ type git struct {
 	dir     string // working folder of the commands
 	private string // this run's own folder: an empty home, no hooks, no settings
 	exclude string // the person's own list of ignored files, or ""
+	bounded bool   // hold git to maxGitAlloc
 }
 
 // findGit returns the git program: the first absolute PATH folder that holds one and is not inside avoid.
@@ -149,6 +153,12 @@ func (g *git) env() []string {
 		"GIT_COMMITTER_NAME=p2pnode teleport", "GIT_COMMITTER_EMAIL=teleport@p2pnode.invalid",
 		// SECURITY: the folder itself must be the checkout; a repository further up is never taken instead.
 		"GIT_CEILING_DIRECTORIES=" + filepath.Dir(g.dir)}
+	if g.bounded {
+		// SECURITY: CWE-409 / CWE-789; a commit or a folder's list that is tiny in the pack can unfold to any size, and git
+		// keeps such an object in memory as a whole. With this it stops before it asks for more. git's manual does not name
+		// the variable: TestMemoryBombs fails when a version of git ignores it.
+		env = append(env, "GIT_ALLOC_LIMIT="+strconv.Itoa(maxGitAlloc))
+	}
 	return append(env, systemEnv(filepath.Dir(g.exe))...)
 }
 
@@ -175,22 +185,28 @@ func (g *git) args(args []string) []string {
 	return append(out, args...)
 }
 
-// capWriter keeps the first max bytes and remembers that there were more.
+// capWriter keeps the first max bytes and remembers that there were more. With stop set, it then takes nothing more, which
+// ends the program that writes.
+//
+// Security: CWE-770; the buffer is a field and not embedded. An embedded one would bring its method ReadFrom along, which
+// io.Copy prefers to Write, and nothing would count the bytes.
 type capWriter struct {
-	bytes.Buffer
+	buf  bytes.Buffer
 	max  int
+	stop bool
 	over bool
 }
 
 func (w *capWriter) Write(p []byte) (int, error) {
-	if room := w.max - w.Len(); len(p) > room {
+	if room := w.max - w.buf.Len(); len(p) > room {
 		w.over = true
-		if room > 0 {
-			w.Buffer.Write(p[:room])
+		if w.stop {
+			return 0, errors.New("too much output")
 		}
+		w.buf.Write(p[:room])
 		return len(p), nil
 	}
-	return w.Buffer.Write(p)
+	return w.buf.Write(p)
 }
 
 // cleanLine is the first line of text that says something, without control characters and at most 200 bytes long.
@@ -232,7 +248,8 @@ func (g *git) run(ctx context.Context, stdin io.Reader, stdout io.Writer, args .
 		return refuse(RefusedFailed, "stopped, or it took too long")
 	}
 	if err != nil {
-		return &gitError{Refusal: Refusal{Word: RefusedFailed, Detail: fmt.Sprintf("git %s: %s", args[0], cleanLine(errText.String()))}, code: cmd.ProcessState.ExitCode()}
+		return &gitError{Refusal: Refusal{Word: RefusedFailed, Detail: fmt.Sprintf("git %s: %s", args[0], cleanLine(errText.buf.String()))},
+			code: cmd.ProcessState.ExitCode(), memory: g.bounded && strings.Contains(errText.buf.String(), "attempting to allocate")}
 	}
 	return nil
 }
@@ -240,7 +257,8 @@ func (g *git) run(ctx context.Context, stdin io.Reader, stdout io.Writer, args .
 // gitError is a git command that ended with an error.
 type gitError struct {
 	Refusal
-	code int
+	code   int
+	memory bool // it wanted more memory than maxGitAlloc
 }
 
 func (e *gitError) Unwrap() error { return &e.Refusal }
@@ -259,15 +277,18 @@ func (g *git) out(ctx context.Context, args ...string) ([]byte, error) {
 	return g.outIn(ctx, nil, args...)
 }
 
+// Security: CWE-400 / CWE-770; a command that prints more is ended there. A few nested folders can stand for more files than
+// git could list in a day.
 func (g *git) outIn(ctx context.Context, stdin io.Reader, args ...string) ([]byte, error) {
-	w := &capWriter{max: maxGitOutput}
-	if err := g.run(ctx, stdin, w, args...); err != nil {
-		return nil, err
-	}
-	if w.over {
+	w := &capWriter{max: maxGitOutput, stop: true}
+	err := g.run(ctx, stdin, w, args...)
+	if w.over && ctx.Err() == nil {
 		return nil, refuse(RefusedTooLarge, "the repository has more entries than can be handled")
 	}
-	return w.Bytes(), nil
+	if err != nil {
+		return nil, err
+	}
+	return w.buf.Bytes(), nil
 }
 
 // line returns the one line a command prints.
@@ -362,5 +383,5 @@ func (g *git) personalSetting(ctx context.Context, key, kind string) string {
 	if cmd.Run() != nil || w.over {
 		return "" // not set
 	}
-	return strings.TrimRight(w.String(), "\r\n")
+	return strings.TrimRight(w.buf.String(), "\r\n")
 }

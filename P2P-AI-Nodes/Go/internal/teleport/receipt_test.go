@@ -159,12 +159,27 @@ func TestSettle(t *testing.T) {
 	}
 }
 
+// entry fills in the ids of a log entry that a test does not care about.
+func entry(r Record) Record {
+	r.Peer, r.Head, r.Digest = strings.Repeat("a", 64), strings.Repeat("b", 40), strings.Repeat("c", 64)
+	return r
+}
+
+// asLog is a log file with these entries.
+func asLog(rs ...Record) string {
+	b, err := json.Marshal(logFile{Schema: logSchema, Records: rs})
+	if err != nil {
+		panic(err)
+	}
+	return string(b)
+}
+
 func TestLogRules(t *testing.T) {
 	isolate(t)
 	m := newMachine(t)
 	now := time.Now()
 	rec := func(i int, expires time.Time) Record {
-		return Record{PackID: fmt.Sprintf("%032x", i), Way: WayIn, State: StateUnpacked, Expires: expires.UTC().Format(time.RFC3339)}
+		return entry(Record{PackID: fmt.Sprintf("%032x", i), Way: WayIn, State: StateUnpacked, Expires: expires.UTC().Format(time.RFC3339)})
 	}
 	if err := m.log.add(rec(1, now.Add(time.Hour)), now); err != nil {
 		t.Fatal(err)
@@ -205,7 +220,9 @@ func TestLogRules(t *testing.T) {
 
 	// Damaged, too large, of another kind, a link, open to others: refused, never started again from nothing.
 	for name, text := range map[string]string{"empty": "", "cut": `{"schema":"nexus-teleport-log/1","rec`, "other schema": `{"schema":"x","records":[]}`, "more fields": `{"schema":"nexus-teleport-log/1","records":[],"x":1}`,
-		"large": `{"schema":"nexus-teleport-log/1","records":[]}` + strings.Repeat(" ", maxLogBytes)} {
+		"large":        `{"schema":"nexus-teleport-log/1","records":[]}` + strings.Repeat(" ", maxLogBytes),
+		"a short id":   strings.Replace(asLog(rec(1, now)), strings.Repeat("a", 64), "aa", 1),
+		"no direction": strings.Replace(asLog(rec(1, now)), `"way":"in"`, `"way":""`, 1)} {
 		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -251,7 +268,7 @@ func TestLogTwoProcesses(t *testing.T) {
 		for i := range each {
 			now := time.Now()
 			// Its own id, and one that every process tries.
-			own := Record{PackID: fmt.Sprintf("%016x%016x", os.Getpid(), i), Way: WayIn, State: StateUnpacking, Expires: now.Add(time.Hour).UTC().Format(time.RFC3339)}
+			own := entry(Record{PackID: fmt.Sprintf("%016x%016x", os.Getpid(), i), Way: WayIn, State: StateUnpacking, Expires: now.Add(time.Hour).UTC().Format(time.RFC3339)})
 			if err := l.add(own, now); err != nil {
 				t.Fatal(err)
 			}

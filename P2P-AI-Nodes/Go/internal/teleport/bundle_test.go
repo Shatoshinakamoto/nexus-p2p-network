@@ -7,6 +7,8 @@ package teleport
 import (
 	"bytes"
 	"context"
+	"crypto/sha1" // #nosec G505 -- git's own format, see TestMemoryBombs
+	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 	"os"
@@ -14,6 +16,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 // treeEntry is one entry of a tree object, as it is stored.
@@ -204,6 +207,80 @@ func TestHostileTree(t *testing.T) {
 			}
 			clean(t)
 		})
+	}
+}
+
+// A few bytes that ask git for any amount of memory: with the size of one object, or with the number of them. The word has
+// to be too_large: another one means that git took the memory first and noticed later that the rest is missing.
+func TestMemoryBombs(t *testing.T) {
+	ms := newFleet(t, 2)
+	a, b := ms[0], ms[1]
+	repo := small(t, a.dir)
+	head := strings.Repeat("1", 40)
+	entry := func(kind byte, size uint64) []byte { // the start of an object in a pack: kind and size, then compressed bytes
+		out := []byte{kind<<4 | byte(size&15)}
+		for size >>= 4; size > 0; size >>= 7 {
+			out[len(out)-1] |= 0x80
+			out = append(out, byte(size&0x7f))
+		}
+		return append(out, 0x78, 0x9c, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01)
+	}
+	objects := func(count uint32, first []byte) []byte {
+		raw := append(binary.BigEndian.AppendUint32([]byte("PACK\x00\x00\x00\x02"), count), first...)
+		sum := sha1.Sum(raw) // #nosec G401 -- the checksum at the end of git's pack format
+		return append(raw, sum[:]...)
+	}
+	clean := untouched(t, b)
+	for name, raw := range map[string][]byte{
+		"a commit of 300 MiB":     objects(1, entry(1, 300<<20)),
+		"a folder of 1 TiB":       objects(1, entry(2, 1<<40)),
+		"a tag of 8 EiB":          objects(1, entry(4, 1<<63)),
+		"a hundred million files": objects(100_000_000, entry(3, 0)),
+	} {
+		t.Run(name, func(t *testing.T) {
+			d := newDraft(t, a, b, repo)
+			d.m.PackID = newID(t)
+			d.history(head, []string{}, 1, append([]byte("# v2 git bundle\n"+head+" HEAD\n\n"), raw...))
+			_, err := unpack(b.receiver(), d.bytes(t, a.key))
+			refusedAs(t, err, RefusedTooLarge)
+			clean(t)
+		})
+	}
+}
+
+// Ten folders in each of ten folders, ten times over: eleven small objects that stand for ten thousand million files. Both
+// sides have to stop counting.
+func TestTreeBomb(t *testing.T) {
+	ms := newFleet(t, 2)
+	a, b := ms[0], ms[1]
+	repo := small(t, a.dir)
+	id := tgitIn(t, repo, "x\n", "hash-object", "-w", "--stdin")
+	objects, mode := []string{id}, "100644"
+	for range 10 {
+		var entries []string
+		for _, n := range strings.Split("abcdefghij", "") {
+			entries = append(entries, treeEntry(mode, n, id))
+		}
+		id, mode = rawTree(t, repo, entries...), "40000"
+		objects = append(objects, id)
+	}
+	head := rawCommit(t, repo, id)
+	start := time.Now()
+	g, err := newGit(context.Background(), repo, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = readTree(context.Background(), g, head)
+	refusedAs(t, err, RefusedTooLarge)
+
+	d := newDraft(t, a, b, repo)
+	d.history(head, []string{}, 1, bundleOf(t, repo, "# v2 git bundle\n"+head+" HEAD\n", append(objects, head)...))
+	clean := untouched(t, b)
+	_, err = unpack(b.receiver(), d.bytes(t, a.key))
+	refusedAs(t, err, RefusedTooLarge)
+	clean(t)
+	if took := time.Since(start); took > time.Minute {
+		t.Errorf("it took %s to say no", took)
 	}
 }
 

@@ -17,7 +17,8 @@
   - Arriving: only from a member of this machine's own verified fleet log, asked again right before the folder appears
     (CWE-863, CWE-367); signature before parsing (CWE-347); each pack once (CWE-294).
   - Files: one rule for names on both ends, no links, no submodules, sizes known before anything is written, all writes confined to
-    one new private folder, and the finished checkout compared with the signed list (CWE-22, CWE-59, CWE-409, SI-7).
+    one new private folder, and the finished checkout compared with the signed list (CWE-22, CWE-59, CWE-409, SI-7). git's memory
+    is bounded while it reads a pack: without that, 1.5 MB on the wire made it take 1.5 GiB (CWE-789).
   - git: no hooks, no filters, no settings of a repository or a person that name a program, no refs taken from a bundle
     (CWE-829, CWE-78).
   - On the wire: TLS 1.3 with both device keys and always the post-quantum key exchange, inside the port forward (SC-8).

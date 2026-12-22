@@ -5,6 +5,7 @@ package teleport
 
 import (
 	"context"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -428,6 +429,36 @@ func TestNames(t *testing.T) {
 	}
 	if short("") != "unknown" || short("abc") != "abc" || device(strings.Repeat("a", 64), "work") != "aaaaaaaaaaaa (work)" {
 		t.Error("short")
+	}
+}
+
+// What git prints is cut at a limit, whichever way the bytes come in: io.Copy looks for shortcuts around Write.
+func TestCapWriter(t *testing.T) {
+	const text = "0123456789"
+	for _, tc := range []struct {
+		max  int
+		stop bool
+		kept string
+		over bool
+	}{{20, false, text, false}, {10, false, text, false}, {4, false, "0123", true}, {0, false, "", true}, {10, true, text, false}, {4, true, "", true}} {
+		w := &capWriter{max: tc.max, stop: tc.stop}
+		_, err := io.Copy(w, strings.NewReader(text)) // a source with WriteTo
+		if got := w.buf.String(); got != tc.kept || w.over != tc.over || (err != nil) != (tc.over && tc.stop) {
+			t.Errorf("%+v: kept %q, over %t, %v", tc, got, w.over, err)
+		}
+		w = &capWriter{max: tc.max, stop: tc.stop}
+		_, err = io.Copy(w, io.MultiReader(strings.NewReader(text[:4]), strings.NewReader(text[4:]))) // one without
+		kept := tc.kept
+		if tc.over && tc.stop {
+			kept = "0123"
+		}
+		if got := w.buf.String(); got != kept || w.over != tc.over || (err != nil) != (tc.over && tc.stop) {
+			t.Errorf("%+v in two parts: kept %q, over %t, %v", tc, got, w.over, err)
+		}
+	}
+	var w any = &capWriter{}
+	if _, ok := w.(io.ReaderFrom); ok {
+		t.Error("io.Copy can go around the limit")
 	}
 }
 

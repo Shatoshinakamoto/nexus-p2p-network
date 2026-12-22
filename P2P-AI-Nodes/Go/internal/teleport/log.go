@@ -89,6 +89,11 @@ type logFile struct {
 	Records []Record `json:"records"`
 }
 
+// whole reports whether every id of an entry has its full length: people see their beginnings, and compare them.
+func (r *Record) whole() bool {
+	return isHex(r.PackID, 32) && isHex(r.Peer, 64) && isHex(r.Head, 40) && isHex(r.Digest, 64) && (r.Way == WayOut || r.Way == WayIn)
+}
+
 // Records returns every entry, oldest first. A missing file is an empty log.
 func (l *Log) Records() ([]Record, error) {
 	f, err := fleet.OpenOwnerOnly(l.path)
@@ -106,7 +111,8 @@ func (l *Log) Records() ([]Record, error) {
 	var file logFile
 	dec := json.NewDecoder(bytes.NewReader(b))
 	dec.DisallowUnknownFields()
-	if dec.Decode(&file) != nil || file.Schema != logSchema || len(file.Records) > maxRecords {
+	if dec.Decode(&file) != nil || file.Schema != logSchema || len(file.Records) > maxRecords ||
+		slices.ContainsFunc(file.Records, func(r Record) bool { return !r.whole() }) {
 		// SECURITY: fail closed. Starting again with an empty log would forget which packs were used (CWE-636, CWE-294).
 		return nil, refuse(RefusedFailed, "the teleport log is damaged: move the file away to start a new one, and make new packs instead of using old ones")
 	}

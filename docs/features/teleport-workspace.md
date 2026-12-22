@@ -134,7 +134,7 @@ you remove it.
 | File names that lead out of the folder ("zip slip"), device names, two names that differ only by case | One rule for every path on both sides, refused before anything is written, and all writes go through `os.Root` | CWE-22, CWE-178, CWE-66, CWE-59 |
 | A repository that runs something when it is checked out | No hooks, no filters, no templates, no settings from the pack; the bundle never reaches a command that takes refs from it; `.git` is refused in every spelling that Windows or macOS takes for it; links and submodules are refused | CWE-829, CWE-78, CWE-641 |
 | A bundle with extra refs, other commits or bytes behind the end | Header read here and compared with the manifest; object check by git from the file itself; the commits are counted | CWE-20, CWE-354 |
-| Huge sizes, archive bombs | Every length has a limit before anything is read or stored; the size of the written-out tree is computed before git writes a file; one workspace at a time; time limits | CWE-400, CWE-409, CWE-770, CWE-789 |
+| Huge sizes, archive bombs | Every length has a limit before anything is read or stored; the size of the written-out tree is computed before git writes a file; git may ask for at most 256 MiB at once while it reads the objects of a pack, and a listing that gets too long is ended; one workspace at a time; time limits | CWE-400, CWE-409, CWE-770, CWE-789 |
 | Keys leave the machine by accident | The secret scan on files, commits and messages; no "send anyway" for a found key; an `origin` address with a login is not carried | CWE-312, CWE-522, CWE-200 |
 | The wrong workspace is marked as moved | Signed receipt that must fit the entry in the log, and a second look at the checkout after it arrived | CWE-345, CWE-367 |
 | Work is lost | Nothing is deleted, on either machine; never over an existing folder; a stopped run leaves nothing behind | CWE-459, CWE-73 |
@@ -258,7 +258,8 @@ everything else on your machine uses it too. The tests ran with git 2.43.0.
   machine helps, because then only the new commits travel.
 
 **Limits:** 10,000 uncommitted files; 200,000 files and 8 GiB in the committed tree; 100 MiB per file; 512 MiB per pack, up to
-4 GiB with `--teleport-max-mb`. A relay in allow-list mode carries 8 MiB per second and machine by default. The secret scan
+4 GiB with `--teleport-max-mb`; about four million objects of history in one pack (with a clone on the other machine only the new
+ones count). A relay in allow-list mode carries 8 MiB per second and machine by default. The secret scan
 reads about 7 MB of source text per second (`BenchmarkScan` on the cloud machine that ran the tests).
 
 **Risks**
@@ -268,8 +269,8 @@ reads about 7 MB of source text per second (`BenchmarkScan` on the cloud machine
   your own scripts only.
 * **A workspace can hold bad code.** Teleport runs nothing from it, but you will. If the sending machine was broken into, so is
   what it sends. Remove a lost machine from the fleet first.
-* **`accept` makes folders without asking you each time.** Whoever holds a machine of your fleet can fill the target folder
-  until you remove that machine. Run it when you need it (`--teleport-once`), not all the time.
+* **`accept` makes folders without asking you each time.** Whoever holds a machine of your fleet can fill the target folder, or
+  keep the inbox busy, until you remove that machine. Run it when you need it (`--teleport-once`), not all the time.
 * **A cut line starts from the beginning.** There is no resume. If the answer got lost after the last byte, the workspace may have
   arrived: the command says so and how to find out.
 * **A killed program** (power loss, `kill -9`) leaves its private folder `.teleport-<number>` behind; the next run removes it.
@@ -318,6 +319,7 @@ The refusal words, on both sides and in the JSON:
 | `TestRoundTrip` and its neighbours | Changed, new, deleted, added and executable files, odd names, line ends, a file that became a folder, a linked worktree: the copy is the same |
 | `TestHostileManifest`, `TestChangedAndCutPacks` | 140 forged or altered manifests: a wrong receiver, another fleet, dates, sizes up to 4 EiB, names, options in place of ids. A pack changed or cut at more than 50 places |
 | `TestHostileBundle`, `TestHostileTree`, `TestCompressedGiants`, `TestOldHistory` | Extra refs, other commits, missing objects, bytes behind the end; names such as `../x`, `.git/hooks/...`, `C:\x`, `nul`, links, submodules, two names that differ by case; small objects that become huge; objects that `git fsck --strict` objects to |
+| `TestMemoryBombs`, `TestTreeBomb`, `TestCapWriter` | A few bytes that ask git for a terabyte of memory, and eleven small folders that stand for ten thousand million files: refused at once as `too_large` |
 | `TestNothingIsRun`, `TestGitVersion` | Hooks, filters, templates, an own `git` in the workspace: none of them starts. A git that is too old or missing is named |
 | `TestReplay`, `TestLogTwoProcesses` | A pack works once, also with several programs at the same moment |
 | `TestSecretContent`, `TestSecretNames`, `TestSecretsStopThePack` | What the scan finds, what it lets through, and that a found key has no way out |
