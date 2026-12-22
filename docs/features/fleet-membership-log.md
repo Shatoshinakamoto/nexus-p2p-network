@@ -12,6 +12,8 @@
   (sync round), `fleet_peer.go` (loopback carrier) and `cmd/p2pnode/fleet.go` ([command page](../commands/p2pnode-fleet.md)); `P2P-AI-Gateways/Go/internal/gateway/fleet_log.go` (routes), tests next to both.
 * **Builds on:** node identity keys (Ed25519; device id = first 40 hex of SHA-256 of the key, the node peer id rule),
   [contributor accounts with MFA](contributor-accounts.md), [node approval](node-approval.md).
+* **Used by:** [relay dial allow-list](relay-dial-allow-list.md), [teleport a workspace](teleport-workspace.md) (SHP-N7: a
+  machine takes a checkout from members of this log only).
 
 ## 1. Overview
 

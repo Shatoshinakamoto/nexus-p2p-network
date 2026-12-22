@@ -1,3 +1,20 @@
+## 2026-12-22 - Teleport a workspace to another of my machines (SHP-N7)
+
+### Added
+- `p2pnode --teleport-op send` and `accept`: the git checkout you work in, with its unpushed commits and uncommitted changes,
+  moves to another machine of your fleet, through a relay that sees only ciphertext. `pack`, `unpack` and `confirm` do the
+  same with a signed file that you carry yourself. `status` lists what was sent and received.
+- You see the receiver, the size and the files, and nothing leaves before you type "yes". A scan stops every pack with a key
+  or a password in it. The other machine makes one new folder, or nothing. The old copy is marked as moved if nothing
+  changed in it since, and it is never deleted. The inbox is off until you start it with `--teleport-accept on`.
+- Pages: [features/teleport-workspace.md](features/teleport-workspace.md),
+  [commands/p2pnode-teleport.md](commands/p2pnode-teleport.md).
+
+### Fixed
+- `p2pnode --fleet-op ... --fleet-yes no` signed without asking: the switch takes no value, so the `no` was skipped and
+  everything behind it was ignored. A word that belongs to no argument now ends the command before anything is signed or sent
+  (exit code 2).
+
 ## 2026-12-22 - Decentralized gateway: one broken request no longer stops it (please update)
 
 ### Security

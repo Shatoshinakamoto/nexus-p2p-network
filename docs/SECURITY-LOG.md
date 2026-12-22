@@ -1,3 +1,46 @@
+## 2026-12-22 — Teleport a workspace between my machines (SHP-N7)
+- **Type:** hardening (security review of a new opt-in feature)
+- **CVE / CWE / advisory:** none of our own; CWE-22, CWE-59, CWE-178, CWE-829, CWE-345, CWE-347, CWE-294, CWE-367, CWE-863,
+  CWE-409, CWE-770, CWE-312, CWE-532; NIST AC-3, IA-3, SC-8, SI-7, AU-3
+- **Severity:** not scored, no vulnerability. No new Go module. The feature runs the git program that is installed, so git was
+  looked up on 2026-12-22 (OSV, CISA KEV): CVE-2024-32002 (CVSS 3.1 AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H) and CVE-2025-48384
+  (AV:N/AC:H/PR:L/UI:R/S:C/C:H/I:H/A:H, listed in KEV since 2025-08-25) run code when a repository with a crafted submodule is
+  checked out. Teleport refuses submodules and links before git writes a file, and never clones.
+- **Affected:** new `P2P-AI-Nodes/Go/internal/teleport`, `cmd/p2pnode/teleport.go`, `internal/reach/devicetls.go` (TLS between two
+  devices that prove their own keys; the port forward now takes its settings from there, unchanged),
+  `internal/fleet/filestore.go`.
+- **What changed:** a git checkout can be handed from one machine of a fleet to another. That is a new way for files to leave a
+  machine and a new way for foreign files to get onto one, so both ends are closed by default.
+- **Why it is secure now:**
+  - Leaving: a person sees the list and says yes; a pack is made for one device key; keys and passwords that the scan knows stop
+    it, with no way around (CWE-312, CWE-522).
+  - Arriving: only from a member of this machine's own verified fleet log, asked again right before the folder appears
+    (CWE-863, CWE-367); signature before parsing (CWE-347); each pack once (CWE-294).
+  - Files: one rule for names on both ends, no links, no submodules, sizes known before anything is written, all writes confined to
+    one new private folder, and the finished checkout compared with the signed list (CWE-22, CWE-59, CWE-409, SI-7).
+  - git: no hooks, no filters, no settings of a repository or a person that name a program, no refs taken from a bundle
+    (CWE-829, CWE-78).
+  - On the wire: TLS 1.3 with both device keys and always the post-quantum key exchange, inside the port forward (SC-8).
+- **Accepted risk:** a pack in a file is signed but not encrypted, and the program says so before it writes one. The scan knows
+  known shapes only. A stolen machine is a member until it is removed, so it can fill the target folder of a running inbox, and
+  a workspace may hold bad code that a person runs later. A relay learns who talks to whom, when and how much.
+- **Verification:** see the entry's run in [the feature page](features/teleport-workspace.md#8-test-evidence): hostile manifests,
+  bundles and trees, replays, two processes on one log, cut and changed lines, fuzzing, and the real programs through a relay
+  whose operator writes down every byte. Not run on Windows or macOS.
+
+## 2026-12-22 — `--fleet-yes no` signed a fleet operation (SHP-N1, found with SHP-N7)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-20 (improper input validation), CWE-636 (not failing securely)
+- **Severity:** not scored. No CVE; a fault of our own command since it was built earlier the same day. Only the person at the
+  machine could trigger it, by writing a value behind a switch that takes none.
+- **Affected:** `p2pnode --fleet-op genesis|add|remove|label` (`P2P-AI-Nodes/Go/cmd/p2pnode`).
+- **What was wrong:** Go's `flag` package stops at the first word that belongs to no argument and ignores the rest of the line. So
+  `--fleet-yes no` counted as yes, the operation was signed without a question, and arguments behind the `no` had no effect.
+- **What changed:** both `--fleet-op` and the new `--teleport-op` refuse a line with such a word (exit code 2) before a key is read.
+- **Why it is secure now:** the command does what the whole line says, or nothing (fail closed, CWE-636).
+- **Verification:** `TestStrayWords` with both commands' arguments; the real program with `--fleet-yes no` ends with 2 and signs
+  nothing.
+
 ## 2026-12-22 — Decentralized gateway: one broken request no longer stops it (please update)
 - **Type:** patch
 - **CVE / CWE / advisory:** none assigned. CWE-248, CWE-400; CWE-436 for the second slash

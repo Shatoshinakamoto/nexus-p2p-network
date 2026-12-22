@@ -103,8 +103,8 @@ func run() int {
 	contribPeer := fs.String("contributor-peer", "", "with --contributor unbind: the peer id to unbind (default this node)")
 	var fleetArgs fleetFlags
 	fleetArgs.register(fs)
-	var teleportArgs teleportFlags
-	teleportArgs.register(fs)
+	var teleArgs teleportFlags
+	teleArgs.register(fs)
 	logJSON := fs.Bool("log-json", false, "write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -120,7 +120,7 @@ func run() int {
 	if *contribProof != "" {
 		return contributorProof(*contribProof, *contribGW, *contribCh)
 	}
-	teleportGiven := teleportArgs.given(fs)
+	teleportGiven := teleArgs.given(fs)
 	if teleportGiven || fleetArgs != (fleetFlags{}) {
 		if err := noStrayWords(fs); err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -129,7 +129,7 @@ func run() int {
 	}
 	if teleportGiven {
 		// Checked as a whole there: an unknown action, a missing one, and any --fleet-op beside it are errors.
-		return teleportRun(teleportArgs, fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
+		return teleportRun(teleArgs, fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if fleetArgs.op != "" {
 		return fleetRun(fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
