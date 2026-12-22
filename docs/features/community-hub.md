@@ -129,6 +129,9 @@ dependency, so `go.sum` is unchanged; govulncheck is run in CI on both modules (
   `P2P-AI-Nodes/Go/sharepkg` (Rust-signed manifest and lease vectors, Ed25519 and hybrid; tamper, downgrade,
   canonical, field and period refusals) and the 5 `community_hub_test.go` tests under `-race`, plus API docs
   coverage. The full `go test -race ./...` of P2P-AI-Gateways/Go passed before the commit.
+- [2026-12-22_050545Z_hub_98c8bb4](../../HistoryTest/runs/2026-12-22_050545Z_hub_98c8bb4/RUN.md) (pass): CSH-15 federation tests
+  (`hub_federation_test.go`, 5) with the CSH-14 hub and ENW-1 federation tests under `-race`; the full gateway
+  suite passed before the commit.
 
 ## 9. Federation between trusted members (CSH-15)
 

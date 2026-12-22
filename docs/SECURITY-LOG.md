@@ -11,7 +11,7 @@
 - **Why it is secure now:** least privilege and deny by default (NIST AC-3, CM-7); integrity of relayed records
   (NIST SI-7); bounded resources (CWE-400, CWE-770).
 - **Verification:** `go test -race ./internal/gateway/ -run TestHubFed` (5 tests) and the full `go test -race ./...`
-  of P2P-AI-Gateways/Go; HistoryTest run recorded with this change.
+  of P2P-AI-Gateways/Go; run `HistoryTest/runs/2026-12-22_050545Z_hub_98c8bb4`.
 
 ## 2026-12-22 — Community hub routes and nexus-share reader (CSH-14)
 - **Type:** hardening

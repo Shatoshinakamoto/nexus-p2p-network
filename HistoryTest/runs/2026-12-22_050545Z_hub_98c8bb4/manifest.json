@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "720af2070529e4af2aa66e15e2d166e7694dd8d6fbc5c471eb18d9a1cdd34b85",
+   "size": 1653
+  },
+  "command.txt": {
+   "sha256": "de1f1a34ffba3c7fc1ef8c713487c680e2f4ebdb4783f0fc1053cbdf5479b827",
+   "size": 94
+  },
+  "environment.md": {
+   "sha256": "89f34ebb451179d56dc97a4502fd13cc8f76a7cf18ee73c1ef52e99d40554e5a",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "a10d898f16f65cbcb166cdf56463bf9c46b46a5df03a6f8921fc4fb725814b76",
+   "size": 43528
+  },
+  "projects/input/csh15_check.sh": {
+   "sha256": "b62d76db43bf90b1b1c934f4a572cd23b0fdf83ba5fa780d7a3c5da2a4575bb5",
+   "size": 409
+  },
+  "results/summary.txt": {
+   "sha256": "3fc65442412675526b0f972d7e788b0ae2291a3423373bf6aed67f1e10df5074",
+   "size": 244
+  }
+ },
+ "previous": {
+  "manifest_sha256": "11f86f9fe6164b6f5542d1f8de07425024f74b597fe7a98cde397ef7b9d4a4e7",
+  "run_id": "2026-12-22_045023Z_hub_3c2383d"
+ },
+ "run": {
+  "area": "hub",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "98c8bb464db4785322b4b11c78c6f194e32eba83",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T05:05:45Z",
+  "dirty": false,
+  "duration_s": 7.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_050545Z_hub_98c8bb4",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 16,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CSH-15 community hub federation between trusted members",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
