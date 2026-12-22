@@ -46,6 +46,9 @@ type Config struct {
 	// request may generate (options.go capOutput; CWE-770).
 	MaxOutputTokens   int
 	AllowPrivateNodes bool
+	// NodePrivateHosts (GATEWAY_NODE_PRIVATE_HOSTS, comma-separated host:port, default empty) are the nodes that may sit
+	// on a private address while GATEWAY_ALLOW_PRIVATE_NODES is off (node_dial.go). Never a cloud metadata address.
+	NodePrivateHosts []string
 	// TierPromptCheck (GATEWAY_TIER_PROMPT_CHECK, on|off, default on): each lower-tier note is checked against the
 	// original prompt; a drifted note is dropped and the climb stops (prompt_check.go, PRC-G-08).
 	TierPromptCheck   bool
@@ -1213,6 +1216,7 @@ func parseEnv(get func(string) string) (Config, error) {
 	case "0", "false", "no", "off":
 		c.AllowPrivateNodes = false
 	}
+	c.NodePrivateHosts = splitList(g("NODE_PRIVATE_HOSTS", ""))
 	switch strings.ToLower(g("TIER_PROMPT_CHECK", "on")) {
 	case "0", "false", "no", "off":
 		c.TierPromptCheck = false
@@ -1880,6 +1884,8 @@ func (c *Config) validateRules() error {
 		return errors.New("GATEWAY_MAX_OUTPUT_TOKENS must be 1..1000000")
 	case (c.TLSCert == "") != (c.TLSKey == ""):
 		return errors.New("TLS_CERT and TLS_KEY must be set together")
+	case validNodePrivateHosts(c.NodePrivateHosts) != nil:
+		return validNodePrivateHosts(c.NodePrivateHosts)
 	case c.MaxAttachmentBytes < 1024:
 		return errors.New("GATEWAY_MAX_ATTACHMENT_BYTES too small")
 	case c.WorkspaceDir == "":

@@ -316,7 +316,7 @@ func redisNow(t time.Time) float64 { return float64(t.UnixNano()) / 1e9 }
 
 // FetchNode loads one node and the Redis clock. It returns nil (no error) when the node
 // does not exist, and an error when the stored record fails validation.
-func (s *SharedState) FetchNode(id string, allowPrivate bool) (*sharedNode, float64, error) {
+func (s *SharedState) FetchNode(id string, rule nodeAddrRule) (*sharedNode, float64, error) {
 	if !storedNodeIDRe.MatchString(id) {
 		return nil, 0, errors.New("invalid node id in Redis")
 	}
@@ -336,7 +336,7 @@ func (s *SharedState) FetchNode(id string, allowPrivate bool) (*sharedNode, floa
 	if errors.Is(rec.Err(), redis.Nil) {
 		return nil, now, nil
 	}
-	sn, err := decodeSharedNode(id, rec.Val(), models.Val(), seen.Val(), trust.Val(), allowPrivate)
+	sn, err := decodeSharedNode(id, rec.Val(), models.Val(), seen.Val(), trust.Val(), rule)
 	if err != nil {
 		return nil, now, err
 	}
@@ -345,7 +345,7 @@ func (s *SharedState) FetchNode(id string, allowPrivate bool) (*sharedNode, floa
 
 // SnapshotNodes loads every shared node in one MULTI/EXEC (a consistent view) plus the
 // Redis clock. Records that fail validation are skipped and logged by the caller.
-func (s *SharedState) SnapshotNodes(allowPrivate bool) (nodes []*sharedNode, now float64, skipped int, err error) {
+func (s *SharedState) SnapshotNodes(rule nodeAddrRule) (nodes []*sharedNode, now float64, skipped int, err error) {
 	k := s.nodeKeys()
 	ctx, cancel := s.ctx()
 	defer cancel()
@@ -372,7 +372,7 @@ func (s *SharedState) SnapshotNodes(allowPrivate bool) (nodes []*sharedNode, now
 	}
 	mods, levels := models.Val(), trusts.Val()
 	for id, raw := range all {
-		sn, derr := decodeSharedNode(id, raw, mods[id], seenBy[id], levels[id], allowPrivate)
+		sn, derr := decodeSharedNode(id, raw, mods[id], seenBy[id], levels[id], rule)
 		if derr != nil {
 			skipped++
 			continue
@@ -385,7 +385,7 @@ func (s *SharedState) SnapshotNodes(allowPrivate bool) (nodes []*sharedNode, now
 // decodeSharedNode parses and re-validates one node read from Redis. The checks mirror
 // the registration handler, so Redis content can never widen what the HTTP API accepts.
 // override is the admin level from P:nodetrust ("" when none).
-func decodeSharedNode(id, raw, modelsRaw string, seen float64, override string, allowPrivate bool) (*sharedNode, error) {
+func decodeSharedNode(id, raw, modelsRaw string, seen float64, override string, rule nodeAddrRule) (*sharedNode, error) {
 	var rec nodeRecord
 	if err := json.Unmarshal([]byte(raw), &rec); err != nil {
 		return nil, errors.New("corrupt node record in Redis")
@@ -415,10 +415,13 @@ func decodeSharedNode(id, raw, modelsRaw string, seen float64, override string, 
 	if override != "" {
 		level = override
 	}
-	// SECURITY: the SSRF guard runs again on every endpoint read from Redis (CWE-918).
-	if msg := CheckEndpoint(rec.Endpoint, allowPrivate); msg != "" {
+	// SECURITY: the endpoint rule runs again on every record read from Redis, so a node that was stored before the rule
+	// got stricter, or by another program, is judged like a new registration (CWE-918).
+	ep, msg := rule.check(rec.Endpoint)
+	if msg != "" {
 		return nil, errors.New("node endpoint in Redis rejected: " + msg)
 	}
+	rec.Endpoint = ep
 	models := []string{}
 	if modelsRaw != "" {
 		var l []string

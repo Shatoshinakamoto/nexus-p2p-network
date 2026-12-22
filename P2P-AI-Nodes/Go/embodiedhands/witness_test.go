@@ -8,6 +8,7 @@ import (
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -15,45 +16,51 @@ import (
 	"testing"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
-
-func TestPublicIP(t *testing.T) {
-	for _, s := range []string{"127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0",
-		"::1", "fe80::1", "fc00::1", "224.0.0.1", "198.18.0.1", "240.0.0.1"} {
-		if publicIP(net.ParseIP(s)) {
-			t.Fatalf("%s must not be public", s)
-		}
-	}
-	for _, s := range []string{"93.184.215.14", "1.1.1.1", "2606:4700:4700::1111"} {
-		if !publicIP(net.ParseIP(s)) {
-			t.Fatalf("%s must be public", s)
-		}
-	}
-}
 
 func TestHTTPSCheckerGuardAndKinds(t *testing.T) {
 	page := []byte("<html>Order 1234 saved</html>")
-	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(page) }))
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/moved" {
+			http.Redirect(w, r, "https://inside.example.org/orders", http.StatusFound)
+			return
+		}
+		_, _ = w.Write(page)
+	}))
 	defer srv.Close()
 	addr := srv.Listener.Addr().String()
+	inside := httptest.NewTLSServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { t.Error("the redirect reached the inside server") }))
+	defer inside.Close()
 	// The criterion grammar needs a public-looking https name on port 443; the transport maps it to the test server.
 	tr := srv.Client().Transport.(*http.Transport).Clone()
 	crit := embodiedwitness.Criterion{Kind: embodiedwitness.KindPageContains, URL: "https://shop.example.org/orders", Value: "Order 1234 saved"}
 	mapped := func(c *HTTPSChecker) {
 		inner := c.client.Transport.(*http.Transport).DialContext
-		c.client.Transport.(*http.Transport).DialContext = func(ctx context.Context, n, _ string) (net.Conn, error) { return inner(ctx, n, addr) }
+		c.client.Transport.(*http.Transport).DialContext = func(ctx context.Context, n, name string) (net.Conn, error) {
+			if strings.HasPrefix(name, "inside.") {
+				return inner(ctx, n, inside.Listener.Addr().String())
+			}
+			return inner(ctx, n, addr)
+		}
 		c.client.Transport.(*http.Transport).TLSClientConfig.ServerName = "example.com" // httptest certificate name
 	}
 	// SECURITY: without the test allowance the guard refuses the loopback address actually dialled (CWE-918).
 	g := newHTTPSChecker(nil, tr.Clone())
 	mapped(g)
-	if _, err := g.Check(context.Background(), crit); err == nil || !strings.Contains(err.Error(), "address not public") {
+	if _, err := g.Check(context.Background(), crit); !errors.Is(err, netguard.ErrAddress) {
 		t.Fatalf("loopback must be refused at connect time, got %v", err)
 	}
 	c := newHTTPSChecker(map[string]bool{addr: true}, tr.Clone())
 	mapped(c)
 	if ok, err := c.Check(context.Background(), crit); err != nil || !ok {
 		t.Fatalf("page_contains: %v %v", ok, err)
+	}
+	// SECURITY: the guard runs again for the address a redirect leads to.
+	moved := crit
+	moved.URL = "https://shop.example.org/moved"
+	if _, err := c.Check(context.Background(), moved); !errors.Is(err, netguard.ErrAddress) {
+		t.Fatalf("redirect to an inside address: %v", err)
 	}
 	crit.Value = "Order 9999 saved"
 	if ok, err := c.Check(context.Background(), crit); err != nil || ok {

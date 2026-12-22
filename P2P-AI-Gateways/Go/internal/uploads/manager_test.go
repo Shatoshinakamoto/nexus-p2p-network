@@ -360,6 +360,61 @@ func TestUploadAbortExpiryAndRestart(t *testing.T) {
 	}
 }
 
+// Files that a stopped gateway left half-written go away; everything else in the folder stays.
+func TestSweepTemp(t *testing.T) {
+	m, dir := newTestManager(t, testLimits())
+	content := textContent(1000)
+	s, _ := m.Create(CreateRequest{OwnerID: "a", Filename: "a.txt", Size: 1000, SHA256: digest(content)})
+	upload(t, m, s, content)
+	write := func(name string, age time.Duration) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte("x"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(p, time.Now().Add(-age), time.Now().Add(-age)); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	var gone, kept []string
+	for _, name := range []string{"file-1.tmp", "artifact-23.tmp", "export-4294967295.tmp", "node-delta-456"} {
+		gone = append(gone, write(name, 2*time.Hour))
+		// Still being written, perhaps by another replica that shares the folder.
+		kept = append(kept, write(strings.Replace(name, "-", "-9", 1), time.Minute))
+	}
+	for _, name := range []string{"file-.tmp", "file-1.tmp.bak", "file-x1.tmp", "file-1", "node-delta-1.tmp", "other-1.tmp", "keep.txt"} {
+		kept = append(kept, write(name, 2*time.Hour))
+	}
+	sub := filepath.Join(dir, "file-77.tmp")
+	if err := os.Mkdir(sub, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	old := time.Now().Add(-2 * time.Hour)
+	_ = os.Chtimes(sub, old, old)
+	kept = append(kept, sub, filepath.Join(dir, "sessions.json"), filepath.Join(dir, s.ID))
+	if n := m.SweepTemp(); n != len(gone) {
+		t.Errorf("removed %d, want %d", n, len(gone))
+	}
+	for _, p := range gone {
+		if _, err := os.Lstat(p); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("%s is still there", filepath.Base(p))
+		}
+	}
+	for _, p := range kept {
+		if _, err := os.Lstat(p); err != nil {
+			t.Errorf("%s is gone", filepath.Base(p))
+		}
+	}
+	// The same at start.
+	left := write("file-5.tmp", 2*time.Hour)
+	if _, err := NewManager(dir, testLimits(), m.policy, nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Lstat(left); !errors.Is(err, os.ErrNotExist) {
+		t.Error("a half-written file survived the restart")
+	}
+}
+
 func TestUploadConcurrentParts(t *testing.T) {
 	m, _ := newTestManager(t, testLimits())
 	content := textContent(16 * (64 << 10))

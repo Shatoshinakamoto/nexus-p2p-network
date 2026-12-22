@@ -23,6 +23,7 @@ The shared conformance suite has three parts:
 | Golden NODE-SPEC frames (peer ids, auth, envelopes, policy, catalog, compression, platform records) | `P2P-AI-Nodes/spec/vectors.json` | all five nodes (their own test suites read the file) |
 | Signed execution plans | the shared Go/C++ plan vector ([gateway-plan-signing.md](gateway-plan-signing.md)) | the Go gateway and the C++ stage worker |
 | Gateway API fixtures | `P2P-AI-Gateways/conformance/cases.json` (this page) | all four gateways |
+| Addresses a node may register | `P2P-AI-Gateways/conformance/node-endpoints.json` ([files/gateway-conformance-cases.md](../files/gateway-conformance-cases.md#node-endpointsjson)) | Go and TypeScript gateway, in their unit tests |
 
 ## 2. How it works
 

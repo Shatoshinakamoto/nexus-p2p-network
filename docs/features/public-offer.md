@@ -19,6 +19,12 @@ without a token. Its nodes then serve strangers' requests, but only nodes whose 
 Two opt-ins (the operator joins; each node opts in), fail closed (CWE-636), nothing widened by a node's claim (CWE-807: the claim can only reduce exposure),
 origin in the signed command (CWE-345), federation quotas and caps apply, only plain chat crosses (see federation docs).
 
+The hub address comes from an advert that somebody else published. Since 2026-12-22 the link to it reaches public addresses
+only, judged on every connection after the name lookup (CWE-918, CWE-367), like the probe before joining. The environment's
+proxy variables are not used in this mode, because the check would then see the proxy instead of the hub; a proxy that you
+set yourself with `GATEWAY_FEDERATION_PROXY` is used and then decides what is reachable. The address classes are in
+[files/address-rule.md](../files/address-rule.md).
+
 ## 4. How to use it
 ```
 GATEWAY_FEDERATION=on
@@ -39,4 +45,5 @@ None new.
 - A hub is a stranger: it sees prompts in plain text, and a malicious hub can send abusive prompts. Quotas and the federation caps bound the load.
 
 ## 7. Troubleshooting
-`enrollment_refused`: the hub is not open. `no_eligible_node`: no node reports `serve_public_network: true` at the allowed trust level.
+`hub_unreachable`: the hub's name leads to a private address, the hub is down, or this host reaches the internet only
+through a proxy (set `GATEWAY_FEDERATION_PROXY`). `enrollment_refused`: the hub is not open. `no_eligible_node`: no node reports `serve_public_network: true` at the allowed trust level.

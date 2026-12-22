@@ -79,7 +79,7 @@ fills with random values. Rotate them if the file is ever shared.
 | `cap_drop` | `[ALL]` | No Linux capabilities (CIS Docker 5.3) |
 | `security_opt` | `no-new-privileges:true` | setuid files cannot raise privileges (CIS Docker 5.25) |
 | `read_only` | `true` | Immutable root filesystem (CIS Docker 5.12) |
-| `tmpfs` | `/tmp` | Scratch space that never reaches disk |
+| `tmpfs` | `/tmp`; the gateway's has 64 MiB, `noexec`, `nosuid`, `nodev` | Scratch space that never reaches disk. The gateway's limit (2026-12-22) keeps leftovers from using up its memory (CWE-400) |
 | `restart` | `"no"` | A test stack: a crash stays visible |
 | `networks` | `[p2p]` | One private bridge network; only the gateway API port is published, on loopback |
 
@@ -99,7 +99,7 @@ Each service also has its own resource limits (CIS Docker 5.10, 5.11, 5.28; NIST
 Go gateway image (`deploy/Dockerfile.gateway`). Listens on 8080 (API, published as `127.0.0.1:8080`) and 8090 (node
 attachment, not published). Keeps its node-signing key on `gateway_data` and writes only the public key to
 `gateway_pub`. `GATEWAY_P2P_ONLY=true` (it never talks to Ollama itself) and `GATEWAY_ALLOW_PRIVATE_NODES=false`
-(SSRF guard). **INSECURE, DEV ONLY:** `GATEWAY_ALLOW_INSECURE_HTTP=true`, plaintext on the private network; use TLS for
+([node endpoint guard](../features/node-endpoint-guard.md), CWE-918). **INSECURE, DEV ONLY:** `GATEWAY_ALLOW_INSECURE_HTTP=true`, plaintext on the private network; use TLS for
 anything reachable from other hosts. Healthy once `/health` answers.
 
 ### `node`

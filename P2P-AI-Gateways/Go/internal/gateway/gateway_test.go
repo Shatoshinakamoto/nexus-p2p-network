@@ -413,18 +413,10 @@ func TestCompressAndValidate(t *testing.T) {
 	eq(t, len(kept), 1, "undeclared dropped")
 }
 
-func TestVRAMAndSSRF(t *testing.T) {
+func TestModelVRAM(t *testing.T) {
 	eq(t, ModelVRAMGB("x:70b", nil), 43.0, "70b")
 	eq(t, ModelVRAMGB("x:cloud", nil), 0.0, "cloud")
 	eq(t, ModelVRAMGB("x:8b", map[string]float64{"x:8b": 2}), 2.0, "override")
-	for _, u := range []string{"http://169.254.169.254/", "ftp://a/", "http://u:p@a/"} {
-		if CheckEndpoint(u, true) == "" {
-			t.Fatal("allowed " + u)
-		}
-	}
-	if CheckEndpoint("http://127.0.0.1/", false) == "" || CheckEndpoint("http://127.0.0.1:1/", true) != "" {
-		t.Fatal("private handling")
-	}
 }
 
 func TestSignature(t *testing.T) {

@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { Config, validateConfig } from "./config.js";
 import {
-  AuthFailTracker, ApiKey, Json, KeyStore, Node, RateLimiter, Registry, Trust, checkEndpoint, compressMessages, estimateTokens,
+  AuthFailTracker, ApiKey, Json, KeyStore, Node, RateLimiter, Registry, Trust, compressMessages, estimateTokens,
   filterToolCalls, gzipBody, mayUse, modelVramGb, parseTrust, safeEqual, signRequest, stricterTrust, validateMessages,
   validateTools,
 } from "./core.js";
@@ -22,6 +22,7 @@ import { completionBody, finishReason, isRejectedLocal, modelNotFound, routeApi 
 import { OPTION_KEYS, capOutput, checkOptions } from "./options.js";
 import { loadModelCatalog, modelKey, normDigest } from "./model_catalog.js";
 import { clientRequestId, logPath, newRequestId, writeAccess } from "./logging.js";
+import { NodeRule } from "./node_dial.js";
 
 export const VERSION = "1.0.0";
 /** Highest generation speed recorded in the latency metrics (tokens/s); a node reporting more is ignored (CWE-20). */
@@ -176,6 +177,8 @@ export class Gateway {
   usageHist = new UsageHistory();
   private adminNets: ReturnType<typeof parseAdminAllow> = null;
   keys: KeyStore; registry: Registry; ipLimit: RateLimiter; keyLimit: RateLimiter; fails: AuthFailTracker;
+  /** Which addresses a node that registered itself may have, and the client for calls to it (node_dial.ts, CWE-918). */
+  readonly nodeRule: NodeRule;
   signingKey: Buffer; jobs = new Map<string, Job>(); keyInflight = new Map<string, number>(); globalInflight = 0;
   avgStageS = 2; started = Date.now(); server?: http.Server; timer?: NodeJS.Timeout; metrics = new Metrics();
   /** Local Ollama model name -> digest that failed a /api/pull digest check (api_routes.ts). refreshLocal keeps that
@@ -196,6 +199,7 @@ export class Gateway {
     loadHistory(cfg.adminHistoryFile, this.audit, this.usageHist, cfg.adminHistoryDays);
     this.registry = new Registry(cfg.clusters, cfg.heartbeatTimeoutSec);
     this.registry.modelCatalog = catalog;
+    this.nodeRule = new NodeRule(cfg.allowPrivateNodes, cfg.nodePrivateHosts);
     this.ipLimit = new RateLimiter(cfg.ipRateRps, cfg.ipRateBurst);
     this.keyLimit = new RateLimiter(cfg.keyRateRps, cfg.keyRateBurst);
     this.fails = new AuthFailTracker(cfg.authFailLimit);
@@ -250,6 +254,7 @@ export class Gateway {
     this.keys.save();
     saveHistory(this.cfg.adminHistoryFile, this.audit, this.usageHist, this.cfg.adminHistoryDays);
     this.server?.closeAllConnections?.();
+    this.nodeRule.close();
     await new Promise<void>((r) => (this.server ? this.server.close(() => r()) : r()));
   }
 
@@ -530,10 +535,11 @@ export class Gateway {
     if (![vram, ram, cores].every(Number.isFinite) || vram < 0 || vram > 4096 || ram < 0 || ram > 65536 || cores < 0 || cores > 4096) throw new ApiError(400, "hardware values out of range", "invalid_request");
     const models = b.models ?? [];
     if (!Array.isArray(models) || models.length > 256 || !models.every((m: any) => typeof m === "string" && m.length < 200)) throw new ApiError(400, "invalid models", "invalid_request");
-    const err = typeof b.endpoint === "string" ? checkEndpoint(b.endpoint, this.cfg.allowPrivateNodes) : "endpoint required";
-    if (err) throw new ApiError(400, err, "invalid_request");
+    // SECURITY: scheme, host and port only, and no address a node may not have; the connection is judged again (CWE-918).
+    const { endpoint, problem } = this.nodeRule.check(b.endpoint);
+    if (endpoint === undefined) throw new ApiError(400, problem, "invalid_request");
     // SECURITY: the level comes from GATEWAY_NODE_TRUST; any trust value in the body is ignored (CWE-807, CWE-639).
-    const [n, token] = this.registry.register(name, kind, vram, ram, cores, b.endpoint.replace(/\/+$/, ""), models, !!b.accepts_gzip, false, this.cfg.nodeTrust);
+    const [n, token] = this.registry.register(name, kind, vram, ram, cores, endpoint, models, !!b.accepts_gzip, false, this.cfg.nodeTrust);
     this.send(c.res, 201, { node_id: n.id, node_token: token, cluster: n.cluster, heartbeat_interval_sec: Math.max(1, Math.floor(this.cfg.heartbeatTimeoutSec / 3)) });
   }
 
@@ -570,8 +576,13 @@ export class Gateway {
     if (gz) h["Content-Encoding"] = "gzip";
     // SECURITY: client Authorization is never forwarded to nodes (CWE-200)
     const sig = AbortSignal.any([AbortSignal.timeout(this.cfg.nodeTimeoutSec * 1000), ...(signal ? [signal] : [])]);
-    return fetch(n.endpoint + "/api/chat", { method: "POST", body: new Uint8Array(data), headers: h, signal: sig });
+    // SECURITY: only the operator's own backend is called without the address rule; isStatic never comes from a request.
+    if (n.isStatic) return fetch(n.endpoint + "/api/chat", { method: "POST", body: new Uint8Array(data), headers: h, signal: sig });
+    return this.nodeRule.call(n.endpoint, "/api/chat", data, h, sig);
   }
+
+  /** A node's answer that carries no result: an error, or a redirect, which is never followed (CWE-601). */
+  private static nodeError(r: Response): boolean { return r.status >= 500 || (r.status >= 300 && r.status < 400); }
 
   /**
    * Record the timings a node reported in its final answer (model load, prompt evaluation, generation speed).
@@ -607,7 +618,7 @@ export class Gateway {
       n.inflight++;
       try {
         const r = await this.postNode(n, body, job, signal);
-        if (r.status >= 500) { n.failures++; last = `node error ${r.status}`; await r.arrayBuffer(); continue; }
+        if (Gateway.nodeError(r)) { n.failures++; last = `node error ${r.status}`; await r.arrayBuffer(); continue; }
         if (r.status >= 400) { await r.arrayBuffer(); throw new ApiError(502, `upstream rejected request (${r.status})`, "upstream_error"); }
         job.tier = n.cluster;
         const out = (await r.json()) as Json;
@@ -615,6 +626,7 @@ export class Gateway {
         return out;
       } catch (e) {
         if (e instanceof ApiError) throw e;
+        this.nodeRule.note(n.name, e);
         n.failures++; last = "node unreachable";
       } finally { n.inflight--; }
     }
@@ -636,7 +648,7 @@ export class Gateway {
       const sent = performance.now(); // latency: this attempt's time to its first chunk
       try {
         const r = await this.postNode(n, body, job, signal);
-        if (r.status >= 500) { n.failures++; last = `node error ${r.status}`; await r.arrayBuffer(); continue; }
+        if (Gateway.nodeError(r)) { n.failures++; last = `node error ${r.status}`; await r.arrayBuffer(); continue; }
         if (r.status >= 400) { await r.arrayBuffer(); throw new ApiError(502, `upstream rejected request (${r.status})`, "upstream_error"); }
         job.tier = n.cluster;
         const dec = new TextDecoder(); let buf = "";
@@ -653,6 +665,7 @@ export class Gateway {
       } catch (e) {
         if (e instanceof ApiError) throw e;
         if (signal?.aborted) throw new ApiError(499, "client closed request", "client_closed");
+        this.nodeRule.note(n.name, e);
         n.failures++;
         if (started) throw new ApiError(502, "upstream stream interrupted", "upstream_error");
         last = "node unreachable";

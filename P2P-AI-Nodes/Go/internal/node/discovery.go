@@ -19,7 +19,7 @@ package node
 //   - denylist, region list and terms requirement are applied by the operator's config; gateways whose
 //     enrollment is "closed" are not listed because the node has no token for them.
 // Format source of truth: decentralized/protocol (TypeScript), checked by the shared vectors test.
-// Dependencies: Go standard library only.
+// Dependencies: Go standard library and this module's netguard package (the address rule).
 
 import (
 	"bytes"
@@ -37,17 +37,18 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 	"unicode/utf8"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
 // OriginPublicNetwork is the command origin of a request that came from the public network.
@@ -111,6 +112,8 @@ type DiscoveryEntry struct {
 	OperatorVerified bool             `json:"operator_verified,omitempty"`
 	// MasterSigned (ADR-039 follow-up): OperatorVerified came from a master-signed list (master_root_keys set).
 	MasterSigned bool `json:"master_signed,omitempty"`
+	// lan: the gateway answered on this LAN; Attach is the literal address the answer came from (discovery_lan.go).
+	lan bool
 }
 
 // validateDiscoveryConfig checks the discovery keys. SECURITY: "auto" is refused until it exists, so a
@@ -309,7 +312,8 @@ func decodeValue(dec *json.Decoder, depth int) (any, error) {
 
 // ------------------------------------------------------------------ endpoint rules (matches protocol/src/endpoint.ts)
 
-// privateIP reports an address a discovery connection must never reach (CWE-918).
+// privateIP reports an IP address that an advert must not name. It is the form rule, kept equal to the TypeScript one so
+// that both accept the same adverts; what a connection may reach is netguard's rule (discoveryClient, CWE-918).
 func privateIP(ip net.IP) bool {
 	if ip4 := ip.To4(); ip4 != nil {
 		if ip4[0] == 100 && ip4[1]&0xc0 == 64 || ip4[0] == 192 && ip4[1] == 0 && ip4[2] == 0 || ip4[0] == 198 && ip4[1]&0xfe == 18 || ip4[0] >= 240 {
@@ -756,19 +760,12 @@ func verifyProbeReply(body []byte, nonce string, a *advert, now int64) bool {
 // ------------------------------------------------------------------ network
 
 // discoveryClient builds the HTTP client. SECURITY: Dialer.Control sees the final resolved address, so a name
-// that resolves to a private or metadata address is refused at connect time (DNS rebinding, CWE-918); redirects
-// are never followed; TLS verification is the default (CWE-295).
+// that resolves to a private or metadata address is refused at connect time (netguard; DNS rebinding, CWE-918);
+// redirects are never followed; TLS verification is the default (CWE-295).
 func discoveryClient(allowPrivate bool, tlsCfg *tls.Config) *http.Client {
-	d := &net.Dialer{Timeout: 5 * time.Second, Control: func(network, address string, _ syscall.RawConn) error {
-		host, _, err := net.SplitHostPort(address)
-		if err != nil {
-			return errors.New("bad address")
-		}
-		if ip := net.ParseIP(host); ip == nil || (!allowPrivate && privateIP(ip)) {
-			return errors.New("address not allowed")
-		}
-		return nil
-	}}
+	d := &net.Dialer{Timeout: 5 * time.Second, Control: netguard.Control(func(ap netip.AddrPort) bool {
+		return netguard.Allowed(ap.Addr(), allowPrivate)
+	})}
 	tr := &http.Transport{DialContext: d.DialContext, TLSHandshakeTimeout: 5 * time.Second, DisableKeepAlives: true, MaxResponseHeaderBytes: 16 << 10}
 	if tlsCfg != nil {
 		tr.TLSClientConfig = tlsCfg // tests only: trust the test server's certificate
@@ -928,7 +925,8 @@ func Discover(ctx context.Context, cfg Config, now func() time.Time, client *htt
 			}
 			out = append(out, DiscoveryEntry{GatewayID: id, API: a.API, Attach: a.Attach, Enrollment: a.Enrollment, Region: a.Region,
 				TermsURL: a.TermsURL, Models: a.Models, MedianMS: ms, PublicKey: a.PublicKey,
-				NodeGatewayID: a.NodeGatewayID, NodePublicKey: a.NodePublicKey, OffersSandbox: a.OffersSandbox, TLSPin: a.TLSPin, Relays: relaysFor(a), Rendezvous: rendezvousFor(a), STUN: stunFor(a)})
+				NodeGatewayID: a.NodeGatewayID, NodePublicKey: a.NodePublicKey, OffersSandbox: a.OffersSandbox, TLSPin: a.TLSPin, Relays: relaysFor(a), Rendezvous: rendezvousFor(a), STUN: stunFor(a),
+				lan: a.lan.IP != nil})
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -1320,7 +1318,9 @@ func ReselectAutoWith(ctx context.Context, cfg Config, currentID string, now fun
 	// gateway's relays (CWE-441). Relay TLS uses the system roots.
 	// Phase 7: the node's own reach.turn (borrow, own TURN) is a node setting, not the previous gateway's, so it stays.
 	turn := cfg.Reach.TURN
-	cfg.Reach = ReachConfig{}
+	// SECURITY: a gateway from a directory is reached at public addresses only (CWE-918); a LAN gateway's URL is the
+	// literal address that answered.
+	cfg.Reach = ReachConfig{publicGateway: !allowPrivate && !pick.lan}
 	if isReachHost(cfg.GatewayURL) {
 		cfg.Reach = ReachConfig{Relays: append([]string{}, pick.Relays...), Rendezvous: append([]string{}, pick.Rendezvous...),
 			STUN: append([]string{}, pick.STUN...), AllowPrivateRelay: allowPrivate, TURN: turn}

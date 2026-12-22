@@ -45,7 +45,7 @@ These endpoints let Hermes and similar clients list and select models dynamicall
 ### Files
 | Method | Endpoint | Function |
 |---|---|---|
-| `POST` | `/v1/files` | Upload an attachment. |
+| `POST` | `/v1/files` | Upload an attachment ([limits and storage](upload-sessions.md#9-files-in-one-request)). |
 | `GET` | `/v1/files` | List caller-owned attachments. |
 | `GET` | `/v1/files/{id}` | Attachment metadata. |
 | `GET` | `/v1/files/{id}/content` | Secure binary download. |

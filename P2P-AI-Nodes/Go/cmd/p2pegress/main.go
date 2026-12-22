@@ -201,7 +201,7 @@ func buildReachDialer(what, relaysText, rvText string, sh reachShared, allowPriv
 	if len(entries) > 4 {
 		return nil, fmt.Errorf("%s: at most 4 relays", what)
 	}
-	d := &reach.Dialer{Punch: sh.punch, Logf: log.Printf, STUN: sh.stun, RootCAs: sh.pool}
+	d := &reach.Dialer{Punch: sh.punch, Logf: log.Printf, STUN: sh.stun, RootCAs: sh.pool, PublicOnly: !allowPrivate}
 	for _, e := range entries {
 		ep, err := reach.ParseRelayURL(e, allowPrivate)
 		if err != nil {

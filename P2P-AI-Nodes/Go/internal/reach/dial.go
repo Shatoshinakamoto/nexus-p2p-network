@@ -11,8 +11,9 @@ package reach
 //
 // Security controls:
 //   - CWE-295, NIST SC-8: TLS 1.2 minimum to the relay with full verification (relayTLS).
-//   - CWE-918: relay URLs must be https with a host name or a public address; userinfo, paths beyond "/", queries
-//     and fragments are refused, so an advertisement cannot point the agent at an internal service.
+//   - CWE-918, CWE-367: relay URLs must be https with a host name or a public address; userinfo, paths beyond "/",
+//     queries and fragments are refused, and with PublicOnly the address each name resolves to is judged on every
+//     connection, so an advertisement cannot point the agent at an internal service.
 //   - CWE-400: a deadline covers the TLS handshake and the relay's answer.
 //
 // Dependencies: Go standard library only.
@@ -105,6 +106,10 @@ type Dialer struct {
 	Rendezvous []RendezvousEndpoint
 	// STUN lists extra STUN servers (host:port, UDP); the relays are always STUN servers too.
 	STUN []string
+	// PublicOnly refuses relays, rendezvous services and STUN servers at an address that is not public, judged after the
+	// name lookup of every connection. Set it unless the operator allowed private ones: these lists usually come from an
+	// advert that somebody else signed (CWE-918).
+	PublicOnly bool
 	// TURN (phase 7, turn.go) is this node operator's own TURN setup: the dialer allocates there and offers the
 	// relayed address (turn_cands) with every punch. nil = off.
 	TURN *TURNConfig
@@ -198,7 +203,7 @@ func (d *Dialer) tryRelays(ctx context.Context, dial func(RelayEndpoint) (net.Co
 	}
 	last := errors.New("reach: no relay configured")
 	for _, r := range relays {
-		c, err := dial(r)
+		c, err := dial(d.guarded(r))
 		if err == nil {
 			d.lastRelay.Store(&r)
 			return c, nil
@@ -209,6 +214,12 @@ func (d *Dialer) tryRelays(ctx context.Context, dial func(RelayEndpoint) (net.Co
 		}
 	}
 	return nil, last
+}
+
+// guarded returns r with this dialer's address rule added to its own.
+func (d *Dialer) guarded(r RelayEndpoint) RelayEndpoint {
+	r.PublicOnly = r.PublicOnly || d.PublicOnly
+	return r
 }
 
 func dialVia(ctx context.Context, r RelayEndpoint, roots *x509.CertPool, timeout time.Duration, id string, port int) (net.Conn, error) {

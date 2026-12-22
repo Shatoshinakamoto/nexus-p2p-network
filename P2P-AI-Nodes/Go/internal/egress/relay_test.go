@@ -148,6 +148,8 @@ func TestRelayAddrOK(t *testing.T) {
 		{"::1", false, false},
 		{"169.254.169.254", false, false}, // cloud metadata
 		{"100.100.100.200", false, false}, // Alibaba metadata inside 100.64.0.0/10
+		{"fd00:ec2::254", false, false},   // AWS metadata inside unique local space
+		{"fd20:ce::254", false, false},    // Google Cloud metadata inside unique local space
 		{"168.63.129.16", false, false},   // Azure wire server
 		{"fe80::1", false, false},
 		{"0.0.0.0", false, false},

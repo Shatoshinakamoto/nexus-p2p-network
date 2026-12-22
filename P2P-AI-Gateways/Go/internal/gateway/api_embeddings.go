@@ -284,8 +284,9 @@ func (g *Gateway) embedOnce(ctx context.Context, n *Node, raw []byte, want int) 
 		req.Header.Set("X-Request-Id", id) // gateway-generated, so safe to forward (CWE-113)
 	}
 	injectTraceparent(ctx, req.Header) // the gateway's own trace context (tracing.go, CWE-113)
-	resp, err := g.client.Do(req)
+	resp, err := g.clientFor(n).Do(req)
 	if err != nil {
+		g.noteNodeCall(n, err)
 		return nil, 0, 0, fmt.Errorf("node unreachable")
 	}
 	defer resp.Body.Close()

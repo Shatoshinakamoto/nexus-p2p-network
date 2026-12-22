@@ -63,6 +63,9 @@ type ReachConfig struct {
 	// must match the id in gateway_url. Relays only: punch is off, rendezvous, stun and turn are refused.
 	DialerKeyFile    string `json:"dialer_key_file"`
 	GatewayPublicKey string `json:"gateway_public_key"`
+	// publicGateway is set by discovery auto mode, never by a file: the gateway's address comes from an advert that
+	// somebody else signed, so a direct connection goes to public addresses only (NewGatewayClientReach, CWE-918).
+	publicGateway bool
 }
 
 // ReachTURNConfig is node.json reach.turn. Every key is optional; nothing set = off.
@@ -199,7 +202,8 @@ func reachDialer(r ReachConfig, logf func(string, ...any)) (*reach.Dialer, error
 	if logf == nil {
 		logf = log.Printf
 	}
-	d := &reach.Dialer{Punch: r.punchOn(), Logf: logf}
+	// SECURITY: the names in the lists may resolve to anything, so the switch decides on every connection too (CWE-918).
+	d := &reach.Dialer{Punch: r.punchOn(), Logf: logf, PublicOnly: !r.AllowPrivateRelay}
 	seen := map[string]bool{}
 	for _, raw := range r.Relays {
 		ep, err := reach.ParseRelayURL(raw, r.AllowPrivateRelay)

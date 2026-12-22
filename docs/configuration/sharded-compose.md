@@ -42,7 +42,7 @@ Settings common to every service (anchor `x-hardening`):
 | `cap_drop` | `[ALL]` | No Linux capabilities (CIS Docker 5.3, NIST AC-6). The worker listens on port 7400, so it needs none. |
 | `security_opt` | `no-new-privileges:true` | No privilege gain through setuid files (CIS Docker 5.25). |
 | `read_only` | `true` | Immutable root filesystem. Only the volumes and the `/tmp` tmpfs are writable (CIS Docker 5.12). |
-| `tmpfs` | `/tmp` | Scratch space in memory. The setup step keeps the CA key here and deletes it. |
+| `tmpfs` | `/tmp`; the gateway's has 64 MiB, `noexec`, `nosuid`, `nodev` (2026-12-22) | Scratch space in memory. The setup step keeps the CA key here and deletes it. |
 | `restart` | `"no"` | One-shot test run; nothing restarts behind the runner's back. |
 
 Resource caps (anchors `x-limits-small` and `x-limits-model`):

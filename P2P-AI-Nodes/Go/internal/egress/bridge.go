@@ -53,7 +53,7 @@ const (
 )
 
 // BridgeAddrOK reports whether the bridge may connect to a: a private address from the relay's private ranges
-// that is not in relayNever. Public addresses are refused too, unlike the relay's rule: the bridge's target is
+// that is not a metadata address. Public addresses are refused too, unlike the relay's rule: the bridge's target is
 // always on an internal Docker network.
 //
 // Security: loopback, link-local (most cloud metadata services), multicast, unspecified and public addresses stay

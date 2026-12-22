@@ -70,6 +70,8 @@ import (
 	"time"
 
 	"github.com/quic-go/quic-go"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
 const (
@@ -98,22 +100,14 @@ func quicConfig() *quic.Config {
 
 // candAllowed reports whether a candidate address may be offered, accepted or probed.
 //
-// Security: never unspecified, multicast or link-local (cloud metadata at 169.254.169.254), never loopback outside
-// tests (CWE-918, CWE-406).
+// Security: never an address of netguard's Never class (cloud metadata, link-local, unspecified, multicast, reserved),
+// never loopback outside tests (CWE-918, CWE-406).
 func candAllowed(a netip.Addr, allowLoopback bool) bool {
-	a = a.Unmap()
-	if !a.IsValid() || a.IsUnspecified() || a.IsMulticast() || a.IsLinkLocalUnicast() || a.IsLinkLocalMulticast() ||
-		a.IsInterfaceLocalMulticast() {
-		return false
-	}
-	return allowLoopback || !a.IsLoopback()
+	return netguard.Classify(a) != netguard.Never && (allowLoopback || !a.Unmap().IsLoopback())
 }
 
 // isHostCand reports a private (LAN) address: used only between peers behind the same NAT.
-func isHostCand(a netip.Addr) bool {
-	a = a.Unmap()
-	return a.IsPrivate() || isCGNAT(a) || a.IsLoopback()
-}
+func isHostCand(a netip.Addr) bool { return netguard.Classify(a) == netguard.Private }
 
 // parseCands checks a candidate list: 1 to maxCands canonical "ip:port" texts, no duplicates, all allowed.
 func parseCands(list []string, allowLoopback bool) ([]netip.AddrPort, error) {
@@ -312,9 +306,17 @@ func (p *udpPeer) readLoop(ctx context.Context) {
 	}
 }
 
+// stunList is the STUN servers to ask, and whether they must be at public addresses (Dialer.PublicOnly).
+type stunList struct {
+	servers    []string
+	publicOnly bool
+}
+
 // mapped asks the STUN servers (UDP) for this socket's public address and returns the first answer.
-func (p *udpPeer) mapped(ctx context.Context, servers []string) (netip.AddrPort, error) {
-	ch := make(chan netip.AddrPort, len(servers))
+//
+// Security: a server name that resolves to an address that AddrAllowed refuses gets no datagram (CWE-918).
+func (p *udpPeer) mapped(ctx context.Context, list stunList) (netip.AddrPort, error) {
+	ch := make(chan netip.AddrPort, len(list.servers))
 	var ids []TransactionID
 	defer func() {
 		p.mu.Lock()
@@ -323,9 +325,9 @@ func (p *udpPeer) mapped(ctx context.Context, servers []string) (netip.AddrPort,
 		}
 		p.mu.Unlock()
 	}()
-	for _, s := range servers {
+	for _, s := range list.servers {
 		ua, err := net.ResolveUDPAddr("udp", s)
-		if err != nil {
+		if err != nil || !AddrAllowed(ua.AddrPort().Addr(), !list.publicOnly) {
 			continue
 		}
 		id, err := NewTransactionID()
@@ -356,14 +358,14 @@ func (p *udpPeer) mapped(ctx context.Context, servers []string) (netip.AddrPort,
 // candidates returns this socket's candidates: the router-mapped and STUN-mapped addresses, then the host's own
 // global IPv6 and private IPv4 addresses with the socket's port (interfaceCands). allowLoopback adds 127.0.0.1
 // (tests).
-func (p *udpPeer) candidates(ctx context.Context, stunServers []string, allowLoopback bool) []netip.AddrPort {
+func (p *udpPeer) candidates(ctx context.Context, stun stunList, allowLoopback bool) []netip.AddrPort {
 	var out []netip.AddrPort
 	// The router-mapped address first: it is endpoint-independent, so it also works for a dialer behind a symmetric
 	// NAT (phase 4, portmap.go). It already passed the candidate rules in checkExt.
 	if ap, ok := p.pm.external(); ok {
 		out = append(out, ap)
 	}
-	if ap, err := p.mapped(ctx, stunServers); err == nil && candAllowed(ap.Addr(), allowLoopback) && !slices.Contains(out, ap) {
+	if ap, err := p.mapped(ctx, stun); err == nil && candAllowed(ap.Addr(), allowLoopback) && !slices.Contains(out, ap) {
 		out = append(out, ap)
 	}
 	la := p.conn.LocalAddr().(*net.UDPAddr)
@@ -459,9 +461,6 @@ func (p *udpPeer) probe(ctx context.Context, targets []netip.AddrPort) {
 		}
 	}
 }
-
-// stunServersOf turns relay host:port addresses into STUN server addresses (the same host and port, over UDP).
-func stunServersOf(addrs ...string) []string { return slices.Clone(addrs) }
 
 // candText returns the canonical texts of candidates.
 func candText(c []netip.AddrPort) []string {
@@ -739,7 +738,7 @@ func (s *punchServer) answer(ctx context.Context, m controlMsg, stunServers []st
 		return controlMsg{}, false
 	}
 	actx, cancel := context.WithTimeout(ctx, stunWait+time.Second)
-	mine := s.peer.candidates(actx, stunServers, s.cfg.AllowLoopback)
+	mine := s.peer.candidates(actx, stunList{servers: stunServers, publicOnly: s.cfg.relayPublicOnly}, s.cfg.AllowLoopback)
 	cancel()
 	// Phase 4b: the router-mapped TCP address joins the signed candidates when the router gave it a port number of
 	// its own (the dialer tries TCP to every candidate, so an equal ip:port is already covered). It passed checkExt.
@@ -983,11 +982,11 @@ func (d *Dialer) punch(ctx context.Context, id string) (*quicPath, error) {
 	if err != nil {
 		return nil, err
 	}
-	var addrs []string
+	var addrs []string // a relay answers STUN on its own host and port, over UDP
 	for _, r := range d.Relays {
 		addrs = append(addrs, r.Addr)
 	}
-	mine := p.candidates(ctx, append(stunServersOf(addrs...), d.STUN...), d.AllowLoopback)
+	mine := p.candidates(ctx, stunList{servers: append(addrs, d.STUN...), publicOnly: d.PublicOnly}, d.AllowLoopback)
 	if len(mine) == 0 {
 		return nil, errors.New("reach: no UDP candidates (UDP blocked?)")
 	}
@@ -1154,7 +1153,7 @@ func (d *Dialer) signal(ctx context.Context, r RelayEndpoint, id string, offer c
 	if timeout <= 0 {
 		timeout = 15 * time.Second
 	}
-	c, err := dialRelay(ctx, r.Addr, r.Name, r.Pin, d.RootCAs, timeout)
+	c, err := dialEndpoint(ctx, d.guarded(r), d.RootCAs, timeout)
 	if err != nil {
 		return controlMsg{}, err
 	}

@@ -97,6 +97,12 @@ func TestGatewayModeReachRelays(t *testing.T) {
 			t.Errorf("accepted %q", bad)
 		}
 	}
+	// SECURITY: the private-address switch also decides where a relay's name may lead (CWE-918).
+	for _, private := range []bool{false, true} {
+		if d, err := buildReachDialer("x", "https://relay.example.org/", "", reachShared{}, private); err != nil || d.PublicOnly == private {
+			t.Errorf("private %v: %v", private, err)
+		}
+	}
 	t.Setenv("P2P_EGRESS_REACH_RELAYS", "https://relay.example.org/")
 	t.Setenv("P2P_EGRESS_REACH_CA", t.TempDir()+"/missing.pem")
 	if _, _, err := loadRelayConfig(); err == nil {

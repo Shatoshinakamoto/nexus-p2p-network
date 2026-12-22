@@ -477,7 +477,8 @@ def main() -> int:
                 "# TEST ONLY (scripts/remote_gateway_e2e.py --via-reach): removed when the test ends.\n"
                 "services:\n  gateway-relay:\n"
                 f"    extra_hosts: [\"{RELAY_HOST}:{lan_ip}\"]\n"
-                "    environment: { P2P_EGRESS_REACH_CA: /t/relay-ca.pem }\n"
+                # The test relay has a LAN address, which the relay sidecar refuses for a relay unless told otherwise.
+                "    environment: { P2P_EGRESS_REACH_CA: /t/relay-ca.pem, P2P_EGRESS_GATEWAY_ALLOW_PRIVATE: \"1\" }\n"
                 f"    volumes: [\"./{REACH_CA}:/t/relay-ca.pem:ro\"]\n")
             compose_env.update({"COMPOSE_FILE": settings.get("COMPOSE_FILE", "compose.yml") + ":" + REACH_OVERLAY,
                                 "COMPOSE_PATH_SEPARATOR": ":"})

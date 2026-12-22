@@ -102,6 +102,9 @@ Security of this path:
 - The helper's CA is name-constrained to `host.docker.internal`, `host.containers.internal`, loopback and the stages' trust domain, and its key is never stored. The gateway trusts it only through `SSL_CERT_DIR` in the overlay (CWE-295).
 - Every key, seed and secret copy is owner-only. On Windows that means a protected DACL for this account, SYSTEM and Administrators (CWE-732).
 - p2pshard listens on loopback (Docker Desktop) or the docker0 address (Linux), never on all addresses (NIST SC-7).
+- The head node's name leads to this computer, a private address, which the gateway refuses for registered nodes by
+  default. The overlay opens exactly this one `host:port` with `GATEWAY_NODE_PRIVATE_HOSTS`
+  ([node-endpoint-guard.md](node-endpoint-guard.md), NIST AC-6).
 - The gateway's plan key is fetched over HTTPS with the setup's CA pinned, and its gateway id must match `.env` (CWE-345).
 
 ## 5. Dependencies

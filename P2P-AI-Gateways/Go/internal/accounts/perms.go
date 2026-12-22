@@ -68,6 +68,14 @@ func RestrictDir(dir string) error { return restrictDir(dir) }
 // tests in other packages to prove their files are owner-only.
 func CheckPrivateFile(f *os.File) error { return checkPrivateFile(f) }
 
+// OwnFile reports whether path is a regular file, not a link, that belongs to the user this program runs as (on
+// Windows also to the Administrators group, which owns what an elevated program creates). Anything unclear is false.
+// It is for callers that delete leftovers in a folder shared with others (CWE-59, NIST AC-6).
+func OwnFile(path string) bool {
+	st, err := os.Lstat(path)
+	return err == nil && st.Mode().IsRegular() && ownFile(path, st)
+}
+
 // checkPrivateFile refuses an open file that others can read or write.
 func checkPrivateFile(f *os.File) error {
 	st, err := f.Stat()

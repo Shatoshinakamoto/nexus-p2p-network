@@ -161,7 +161,9 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     read_only: true
-    tmpfs: ["/tmp"]
+    # SECURITY: /tmp has a size limit and starts no program (CIS Docker 5.10; CWE-400): what is left there counts
+    # against this container's memory. Uploads go to the gateway's data volume, not here.
+    tmpfs: ["/tmp:size=64m,noexec,nosuid,nodev"]
     # The Docker default seccomp profile applies: nothing sets seccomp=unconfined (CIS Docker 5.21).
     # Resource limits (CIS Docker 5.10, 5.11, 5.28; NIST SC-5): same values as the gateway in
     # docker-compose.yml. One flood of requests cannot take the host's memory or processes.

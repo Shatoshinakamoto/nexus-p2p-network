@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node
 import { AuditLog, UsageHistory, adminSourceAllowed, loadHistory, parseAdminAllow, saveHistory } from "../src/admin_observe.js";
 import { tmpdir } from "node:os";
 import { configFromEnv, defaultConfig, parseAccessLog, parseClusters, validateConfig, ConfigError, Config } from "../src/config.js";
-import { AuthFailTracker, KeyStore, RateLimiter, TokenBucket, checkEndpoint, compressMessages, filterToolCalls, meetsTrust, modelVramGb, parseTrust, signRequest, stricterTrust, validateTools } from "../src/core.js";
+import { AuthFailTracker, KeyStore, RateLimiter, TokenBucket, compressMessages, filterToolCalls, meetsTrust, modelVramGb, parseTrust, signRequest, stricterTrust, validateTools } from "../src/core.js";
 import { Gateway } from "../src/server.js";
 import { ID_RE, clientRequestId, formatAccess, levelFor, logPath, writeAccess } from "../src/logging.js";
 import { LAT_DISPATCH, LAT_NODE_LOAD, LAT_TOKEN_RATE, MAX_ERROR_CODES, MAX_LATENCY_SERIES, Metrics, classifyRoute, formatFloat, statusClass } from "../src/metrics.js";
@@ -163,11 +163,8 @@ test("tool validation and filtering", () => {
   const kept = filterToolCalls([{ function: { name: "ok" } }, { function: { name: "evil" } }], [{ type: "function", function: { name: "ok" } }]);
   assert.equal(kept.length, 1);
 });
-test("model vram and ssrf", () => {
+test("model vram", () => {
   assert.equal(modelVramGb("x:70b", {}), 43); assert.equal(modelVramGb("x:cloud", {}), 0); assert.equal(modelVramGb("x:8b", { "x:8b": 2 }), 2);
-  assert.ok(checkEndpoint("http://169.254.169.254/", true)); assert.ok(checkEndpoint("ftp://a/", true));
-  assert.ok(checkEndpoint("http://u:p@a/", true)); assert.ok(checkEndpoint("http://127.0.0.1/", false));
-  assert.equal(checkEndpoint("http://127.0.0.1:1/", true), null);
 });
 test("signature format", () => {
   const h = signRequest(Buffer.from("k"), "body", 1, "n");

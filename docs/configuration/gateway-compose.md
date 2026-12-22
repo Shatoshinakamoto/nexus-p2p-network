@@ -45,9 +45,9 @@ flowchart LR
 | Node over-states its hardware to attract prompts | Approval on by default; the gateway believes at most what the operator approved | CWE-345, NIST AC-3 |
 | Fake jobs sent to nodes | Ed25519-signed jobs, key in `gateway_data` (0600), public key only in `gateway_pub` | NIST SP 800-57 |
 | Admin API exposed to the internet | API published on `127.0.0.1` by default; put a reverse proxy, VPN or firewall in front before opening it | CIS Docker 5.13, NIST SC-7 |
-| Container breakout impact | UID 10001, all capabilities dropped, no privilege escalation, read-only root, tmpfs `/tmp` | CIS Docker 5.3, 5.12, 5.25 |
+| Container breakout impact | UID 10001, all capabilities dropped, no privilege escalation, read-only root, tmpfs `/tmp`, 64 MiB, `noexec`, `nosuid`, `nodev` (size limit since 2026-12-22, CWE-400) | CIS Docker 5.3, 5.12, 5.25 |
 | Request floods exhausting the host | `mem_limit`/`memswap_limit` 512m, `cpus` 2, `pids_limit` 256 (same as the gateway in the root `docker-compose.yml`); the Docker default seccomp profile stays on. CI checks this file with `scripts/compose-hardening-check.py --allow-public-ports` (the node port is public on purpose) | CIS Docker 5.10, 5.11, 5.21, 5.28; NIST SC-5 |
-| HTTP-registered node pointing at internal hosts | `GATEWAY_ALLOW_PRIVATE_NODES=false` | CWE-918 |
+| HTTP-registered node pointing at internal hosts | `GATEWAY_ALLOW_PRIVATE_NODES=false`; the address is checked on every connection ([features/node-endpoint-guard.md](../features/node-endpoint-guard.md)). `GATEWAY_NODE_PRIVATE_HOSTS` opens single `host:port` pairs | CWE-918 |
 | A stranger's node reads prompts meant for known suppliers | Trust levels: a node's level comes only from the gateway (`GATEWAY_NODE_TRUST`, the approval's `trust`, or the admin call); a request goes only to nodes at or above its key's `min_trust` and never falls back ([features/gateway-trust-levels.md](../features/gateway-trust-levels.md)) | CWE-807, NIST AC-4, SC-24 |
 
 **SECURITY-WARNING:** the gateway reads `GATEWAY_ADMIN_KEY`, `GATEWAY_ENROLL_TOKEN` and `GATEWAY_SIGNING_KEY` from environment variables only, so `docker inspect` shows them to anyone who may use Docker on the host (CWE-526). Restrict Docker access on the gateway host (the `docker` group is root-equivalent). The gateway can read them from files instead, see "Secrets as files" below.

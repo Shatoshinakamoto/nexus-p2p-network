@@ -20,7 +20,7 @@ package gateway
 //   - a discovered hub gets no trust beyond what the hub itself gives: members join it at public trust
 //     and work for it runs only on nodes that opted in (serve_public_network), see public-offer.md;
 //   - the gateway never picks itself, a denylisted id, or an advert without a hub.
-// Dependencies: Go standard library only.
+// Dependencies: Go standard library, and netguard of this repository's Go node module (the shared address rule).
 
 import (
 	"bytes"
@@ -38,14 +38,16 @@ import (
 	"math/big"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
 const (
@@ -479,35 +481,22 @@ func verifyOfferProbe(body []byte, nonce string, a *offerAdvert, now int64) bool
 
 // ------------------------------------------------------------------ network
 
-// offerPrivateIP reports an address a discovery connection must never reach (CWE-918).
-func offerPrivateIP(ip net.IP) bool {
-	if v4 := ip.To4(); v4 != nil {
-		if v4[0] == 100 && v4[1]&0xc0 == 64 || v4[0] == 192 && v4[1] == 0 && v4[2] == 0 || v4[0] == 198 && v4[1]&0xfe == 18 || v4[0] >= 240 {
-			return true
-		}
-	}
-	return ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified()
-}
-
-// offerClient builds the discovery HTTP client. SECURITY: Dialer.Control sees the final resolved address so
-// a name that resolves to a private address is refused at connect time (CWE-918); redirects are never
-// followed; TLS verification is the default (CWE-295). tlsCfg and allowPrivate are for tests only.
+// offerClient builds the HTTP client for addresses that strangers name: discovery directories, hub adverts and probes,
+// and for the operator's connectors. SECURITY: Dialer.Control sees the final resolved address, so a name that resolves
+// to a private or metadata address is refused at connect time (netguard, CWE-918); redirects are never followed; TLS
+// verification is the default (CWE-295). tlsCfg and allowPrivate are for tests only.
 func offerClient(allowPrivate bool, tlsCfg *tls.Config) *http.Client {
-	d := &net.Dialer{Timeout: 5 * time.Second, Control: func(_, address string, _ syscall.RawConn) error {
-		host, _, err := net.SplitHostPort(address)
-		if err != nil {
-			return errors.New("bad address")
-		}
-		if ip := net.ParseIP(host); ip == nil || (!allowPrivate && offerPrivateIP(ip)) {
-			return errors.New("address not allowed")
-		}
-		return nil
-	}}
-	tr := &http.Transport{DialContext: d.DialContext, TLSHandshakeTimeout: 5 * time.Second, DisableKeepAlives: true, MaxResponseHeaderBytes: 16 << 10}
+	tr := &http.Transport{DialContext: publicDialer(5*time.Second, allowPrivate).DialContext, TLSHandshakeTimeout: 5 * time.Second,
+		DisableKeepAlives: true, MaxResponseHeaderBytes: 16 << 10}
 	if tlsCfg != nil {
 		tr.TLSClientConfig = tlsCfg
 	}
 	return &http.Client{Transport: tr, Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+}
+
+// publicDialer connects only to public addresses, or also to private ones with allowPrivate (tests only).
+func publicDialer(wait time.Duration, allowPrivate bool) *net.Dialer {
+	return &net.Dialer{Timeout: wait, Control: netguard.Control(func(ap netip.AddrPort) bool { return netguard.Allowed(ap.Addr(), allowPrivate) })}
 }
 
 func offerGet(ctx context.Context, c *http.Client, u string, max int64) ([]byte, error) {

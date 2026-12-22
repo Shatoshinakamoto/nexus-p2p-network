@@ -12,6 +12,8 @@
 #   - GATEWAY_SHARDED_PIPELINES_FILE: split-gateway/pipelines.json, written by `p2psplit init` (no secrets).
 #   - SSL_CERT_DIR: adds split-gateway/ca (the helper's CA certificate) to the trust store the gateway uses to call
 #     nodes, so it can verify https://host.docker.internal:11500. Go reads the image's normal CA bundle as well.
+#   - GATEWAY_NODE_PRIVATE_HOSTS: the one private address the gateway may call as an HTTP node, the head node.
+#     P2P_SPLIT_PORT: only if `p2psplit init --listen` was run by hand with another port than 11500.
 #   - extra_hosts host.docker.internal:host-gateway, so the name exists on a native Linux engine too.
 #
 # Security:
@@ -23,7 +25,10 @@
 #   - The head node is called over HTTPS with every request HMAC-signed and carrying a fresh plan; only the node
 #     named head_node in the pipelines file gets the model's requests (NIST AC-3, IA-3).
 #   - No port is published and no network is added: the gateway already has gateway_public, the one bridge that
-#     reaches the host (NIST SC-7). GATEWAY_ALLOW_PRIVATE_NODES stays false: the endpoint is a host name.
+#     reaches the host (NIST SC-7).
+#   - GATEWAY_ALLOW_PRIVATE_NODES stays false. The head node's name leads to this computer, a private address, so
+#     GATEWAY_NODE_PRIVATE_HOSTS lists exactly this name and port; every other HTTP node on a private address is
+#     still refused (CWE-918, NIST SC-7(5), docs/features/node-endpoint-guard.md).
 # Every setting: docs/configuration/volunteer-compose.md ("Split model overlay").
 services:
   gateway:
@@ -31,6 +36,8 @@ services:
       GATEWAY_PLAN_KEY_FILE: /data/gateway-plan.key
       GATEWAY_SHARDED_PIPELINES_FILE: /split/pipelines.json
       SSL_CERT_DIR: /split/ca
+      # SECURITY: one name and one port, never a range (CWE-918).
+      GATEWAY_NODE_PRIVATE_HOSTS: "host.docker.internal:${P2P_SPLIT_PORT:-11500}"
     volumes:
       # SECURITY: public files only, read-only (pipelines.json and the helper's CA certificate).
       - ./split-gateway:/split:ro

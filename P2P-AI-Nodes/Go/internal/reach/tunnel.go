@@ -41,7 +41,6 @@ import (
 	"net/netip"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 )
 
@@ -208,33 +207,20 @@ func relayTLS(name, pin string, roots *x509.CertPool) *tls.Config {
 		}}
 }
 
-// dialRelay opens a verified TLS connection to the relay (pinned when pin is set).
-func dialRelay(ctx context.Context, addr, name, pin string, roots *x509.CertPool, timeout time.Duration) (*tls.Conn, error) {
-	return dialEndpoint(ctx, RelayEndpoint{Addr: addr, Name: name, Pin: pin}, roots, timeout)
-}
-
 // listedConnectTimeout is the most time spent connecting to one relay of a list, so one that swallows packets holds up
 // a dialer only briefly before the next relay is tried.
 const listedConnectTimeout = 5 * time.Second
 
-// dialEndpoint is dialRelay for an endpoint, with the extra rules of relay lists.
+// dialEndpoint opens a verified TLS connection to a relay (pinned when the endpoint has a pin), with the extra rules of
+// relay lists.
 //
-// Security: with PublicOnly every resolved address is checked right before connect(2), so a listed host name that
-// resolves (or rebinds) to a private or metadata address is not contacted (CWE-918, CWE-367).
+// Security: every resolved address is checked right before connect(2) (serverControl), so a host name that resolves (or
+// rebinds) to a metadata address, or with PublicOnly to any private one, is not contacted (CWE-918, CWE-367).
 func dialEndpoint(ctx context.Context, ep RelayEndpoint, roots *x509.CertPool, timeout time.Duration) (*tls.Conn, error) {
 	if strings.HasPrefix(ep.Pin, spkiPinPrefix) {
 		timeout = min(timeout, listedConnectTimeout)
 	}
-	nd := &net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second}
-	if ep.PublicOnly {
-		nd.Control = func(_, address string, _ syscall.RawConn) error {
-			ap, err := netip.ParseAddrPort(address)
-			if err != nil || !AddrAllowed(ap.Addr(), false) {
-				return errors.New("reach: relay address not allowed")
-			}
-			return nil
-		}
-	}
+	nd := &net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second, Control: serverControl(ep.PublicOnly)}
 	d := tls.Dialer{NetDialer: nd, Config: relayTLS(ep.Name, ep.Pin, roots)}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()

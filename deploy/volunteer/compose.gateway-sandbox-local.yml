@@ -28,6 +28,11 @@ services:
       # The local CA's certificate only (public), read-only; the CA key is never mounted.
       - ./gateway/ca.pem:/sandbox-ca/ca.pem:ro
       - gateway_sandbox_sock:/run/p2p-sandbox:ro,z
+    # The built-in node puts a job's input files (up to 64 MiB) into /tmp for as long as the job runs, so this gateway
+    # gets more room there than compose.yml gives it. SECURITY: still a size limit and no programs (CWE-400). "!override"
+    # replaces the value instead of adding a second mount at the same place (Docker Compose 2.24 or newer).
+    tmpfs: !override
+      - /tmp:size=256m,noexec,nosuid,nodev
     # Room for the built-in node's project copies and sync next to the gateway's own work.
     mem_limit: 1g
     memswap_limit: 1g

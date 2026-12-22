@@ -542,7 +542,7 @@ func parseDialSetup(name string, args []string, stderr io.Writer, defaultListen 
 	if listed {
 		*punch = false
 	}
-	d := &reach.Dialer{Punch: *punch, Logf: log.Printf, TURNBorrow: *turnBorrow}
+	d := &reach.Dialer{Punch: *punch, Logf: log.Printf, TURNBorrow: *turnBorrow, PublicOnly: !*allowPrivate}
 	var err error
 	var target ed25519.PublicKey
 	if (*dialerKeyFile == "") != (*toKey == "") {
