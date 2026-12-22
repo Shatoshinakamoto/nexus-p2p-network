@@ -8,6 +8,19 @@
   byte. New vector `testdata/distil-result-paired.json`, signed by the Rust writer. Docs:
   [reader](features/distil-ledger-reader.md).
 
+## 2026-12-22 - Providers take benchmark jobs from the peer network, with no gateway (NBS-36)
+### Added
+- `p2pbench swarm-work` (`P2P-AI-Nodes/Go/cmd/p2pbench/swarm.go`, `internal/benchprov/swarmwork.go`): reads the signed
+  jobs a `nexus-runtime` on this machine holds, witnesses new ones, claims those for the provider's model file, runs a
+  job only when the shared rule names this provider the winner among the admitted keys, and publishes the signed
+  result. No gateway is involved. Page: [benchmark swarm work](features/benchmark-swarm-work.md).
+- `sharepkg`: claim records in Go (`VerifyBenchClaim`, `BenchClaimRank`, `BenchClaimWinner`, `BenchUnix`;
+  `SignRecord` signs `nexus-bench-claim-v1`), with `testdata/bench-claim-vectors.json` written by the real
+  `nexus-bench` (9 claims, 5 ranks, 14 winner cases).
+- `scripts/real/nbs_swarm_work_e2e.sh` ([page](commands/nbs-swarm-work-e2e.md)): real runtime, real model, records
+  checked by the real `nexus-bench`.
+- Runs: [unit](../HistoryTest/runs/2026-12-22_112518Z_bench_34acd94/RUN.md),
+  [real runtime and model](../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md).
 ## 2026-12-22 — Port forward client uses the shared pinned-TLS configuration (SHP-N15 follow-up)
 
 ### Fixed

@@ -130,7 +130,8 @@ edit it by hand; write it again with those commands when the record format chang
 
 ## 6. Limitations and known risks
 
-- Claim records are not relayed, and jobs queued at this gateway by its own users are not handed to the peers.
+- Claim records are not relayed by the gateway, and jobs queued at this gateway by its own users are not handed to
+  the peers. Providers that work without a gateway use claims: [benchmark swarm work](benchmark-swarm-work.md).
 - An accepted job runs with the pack this gateway's providers have for that benchmark; the job's `pack_cid` is not
   fetched. Jobs for models this gateway's hub does not list are witnessed but not run.
 - A witness says when this gateway saw a job, nothing about the job being good.

@@ -159,6 +159,8 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | 2026-12-22 11:37:47 | security-scan | `3efa68c` | fail | [Secret scan over full history with all 16 key-id fingerprints, branch as one commit](runs/2026-12-22_113747Z_security-scan_3efa68c/RUN.md) |
 | 2026-12-22 11:28:29 | security-scan | `34acd94` | pass | [Secret scan over full history after reviewing 12 key-id findings in archived reach runs](runs/2026-12-22_112829Z_security-scan_34acd94/RUN.md) |
 | 2026-12-22 11:28:12 | history-test | `34acd94` | pass | [Recorder: key-like redaction and gitleaks gate before a run is recorded](runs/2026-12-22_112812Z_history-test_34acd94/RUN.md) |
+| 2026-12-22 11:26:42 | bench | `34acd94` | pass | [p2pbench swarm-work against a real nexus-runtime and a real model (NBS-36)](runs/2026-12-22_112642Z_bench_34acd94/RUN.md) |
+| 2026-12-22 11:25:18 | bench | `34acd94` | pass | [p2pbench swarm-work: claim rules shared with the engine, work loop, command (NBS-36)](runs/2026-12-22_112518Z_bench_34acd94/RUN.md) |
 | 2026-12-22 11:22:48 | node | `eb40b4d` | pass | [sharepkg: distillation record reader with row-by-row answer counts (DST-14)](runs/2026-12-22_112248Z_node_eb40b4d/RUN.md) |
 | 2026-12-22 11:15:53 | embodied-yield-resume | `9e09de8` | pass | [Remote hands yield and resume (ENW-31)](runs/2026-12-22_111553Z_embodied-yield-resume_9e09de8/RUN.md) |
 | 2026-12-22 11:09:20 | embodied-hands-benchmark | `46a42c1` | pass | [ENW-23 hands benchmark measurement (217 items, Qwen2.5 1.5B and 3B)](runs/2026-12-22_110920Z_embodied-hands-benchmark_46a42c1/RUN.md) |

@@ -2268,6 +2268,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_110920Z_embodied-hands-benchmark_46a42c1,2026-12-22T11:09:20Z,embodied-hands-benchmark,46a42c1,,cloud container,pass,,,,"ENW-23 hands benchmark measurement (217 items, Qwen2.5 1.5B and 3B)"
 2026-12-22_111553Z_embodied-yield-resume_9e09de8,2026-12-22T11:15:53Z,embodied-yield-resume,9e09de8,,cloud container,pass,27,0,0,Remote hands yield and resume (ENW-31)
 2026-12-22_112248Z_node_eb40b4d,2026-12-22T11:22:48Z,node,eb40b4d,,cloud container,pass,1,0,0,sharepkg: distillation record reader with row-by-row answer counts (DST-14)
+2026-12-22_112518Z_bench_34acd94,2026-12-22T11:25:18Z,bench,34acd94,,cloud container,pass,40,0,8,"p2pbench swarm-work: claim rules shared with the engine, work loop, command (NBS-36)"
+2026-12-22_112642Z_bench_34acd94,2026-12-22T11:26:42Z,bench,34acd94,,cloud container,pass,,,,p2pbench swarm-work against a real nexus-runtime and a real model (NBS-36)
 2026-12-22_112812Z_history-test_34acd94,2026-12-22T11:28:12Z,history-test,34acd94,,cloud container,pass,24,0,0,Recorder: key-like redaction and gitleaks gate before a run is recorded
 2026-12-22_112829Z_security-scan_34acd94,2026-12-22T11:28:29Z,security-scan,34acd94,,cloud container,pass,,,,Secret scan over full history after reviewing 12 key-id findings in archived reach runs
 2026-12-22_113747Z_security-scan_3efa68c,2026-12-22T11:37:47Z,security-scan,3efa68c,,cloud container,fail,,,,"Secret scan over full history with all 16 key-id fingerprints, branch as one commit"

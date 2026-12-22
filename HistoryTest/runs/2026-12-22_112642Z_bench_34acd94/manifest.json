@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8d415f57a93c9f2f1c307c4645fbf85cda988d6ef036211d08642c21988ff84b",
+   "size": 1966
+  },
+  "command.txt": {
+   "sha256": "8c677018ffe9f20830dbe4c5e305bdb92d9909af4264f22a988f3bbefc886474",
+   "size": 435
+  },
+  "environment.md": {
+   "sha256": "65692a927ec90ecf62513ad6293c379bf080be9003f198a72567c0162d30071b",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "0c29f47ea5842703d3e14ae0fa087068f2c39da4fcc681a3698463dc6134c6de",
+   "size": 554
+  },
+  "results/summary.txt": {
+   "sha256": "cbe71172c79f2750654ff9eca716c0022fa80a7d8d19f00efa39248d3aabe4ad",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2dead122d75a563c3bf28c69078992914f93ca3307af5712b27355cc20489db3",
+  "run_id": "2026-12-22_112518Z_bench_34acd94"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "34acd9435fc16438c51d976b23c0f4262d69d8ee",
+  "count_unit": "",
+  "date_utc": "2026-12-22T11:26:42Z",
+  "dirty": true,
+  "duration_s": 51.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_112642Z_bench_34acd94",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "p2pbench swarm-work against a real nexus-runtime and a real model (NBS-36)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
