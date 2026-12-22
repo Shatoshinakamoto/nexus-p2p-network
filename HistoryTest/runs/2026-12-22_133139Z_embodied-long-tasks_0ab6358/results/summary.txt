@@ -1,0 +1,11 @@
+id: 2026-12-22_133139Z_embodied-long-tasks_0ab6358
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 7
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 213.1
+commit: 0ab635818e27ae20b1806d6bfaf912cb5c5be387
+machine: cloud

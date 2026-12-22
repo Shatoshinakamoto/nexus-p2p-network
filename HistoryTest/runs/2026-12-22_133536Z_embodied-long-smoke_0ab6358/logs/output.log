@@ -1,0 +1,17 @@
+== 5. (in the background) a provider offered for 60 s ends by itself
+== 1. a 100 s task, steps 20 s apart, lease 10 s: expect done with 5 steps
+2026-12-22T13:37:29Z status=running steps=0 error=<nil>
+2026-12-22T13:37:31Z status=done steps=5 error=<nil>
+   done after 100 s, the provider kept its registration
+== 2. a 25 s pause for the person with a 10 s lease, then resume: expect done with 3 steps
+2026-12-22T13:38:01Z status=done steps=3 error=<nil>
+task ht_f47ba5893043f989: paused for the person, resuming at step 2 (a real executor re-reads the screen here)
+== 3. the requester goes silent during a pause: expect stopped lease_lapsed long before the 120 s budget
+p2phands: task ended with stopped
+   stopped after 18 s while the person was still there
+== 4. the gateway restarts: expect the provider to register again and to run a task under its new id
+   the gateway had dropped this provider; registered again as hp_5396ea3009a9e662 for the rest of the offer
+2026-12-22T13:38:30Z status=done steps=3 error=<nil>
+== 5. the 60 s offer: expect the provider to have ended by itself with exit code 0
+the offer has ended after 60 s; run serve again to offer the body again
+== long smoke passed

@@ -45,7 +45,8 @@
   `bash scripts/embodied_hands_long_smoke.sh` runs the real gateway and `p2phands`: a 100 s task with a 10 s lease
   ends `done`, a 25 s pause resumes, a silent requester ends a paused task after 18 s, the provider registers
   again after a gateway restart, a 60 s offer ends by itself, and every stopped provider is gone from the directory.
-  Run: [RUN-FOLDER-PC5](../HistoryTest/runs/RUN-FOLDER-PC5/RUN.md). The PC recheck (ENW-PC-5) is still to come.
+  Runs: [2026-12-22_133139Z_embodied-long-tasks_0ab6358](../HistoryTest/runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md) and
+  [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md), both pass. The PC recheck (ENW-PC-5) is still to come.
 
 ## 2026-12-22 — Remote hands: a receipt is taken at the report, not at the proof (ENW-27)
 - **Type:** hardening

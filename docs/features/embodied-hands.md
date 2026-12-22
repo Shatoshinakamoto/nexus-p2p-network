@@ -303,4 +303,6 @@ or benchmark queue. The score says what the model can do; it does not prove the 
   `TestHandsE2EPauseEnds`, `TestHandsE2EComesBack`, `TestTrustE2ELongRehearsal`,
   `TestHandsWorkingProviderStaysLive` (gateway package); `watch_test.go`, `serve_test.go` (`embodiedhands`);
   `TestSessionAlive` (`embodiedscope`); `TestServeOfferRange`, `TestDryExecWaits` (`cmd/p2phands`); and with the
-  real programs `scripts/embodied_hands_long_smoke.sh`. Evidence: RUN-FOLDER-PC5.
+  real programs `scripts/embodied_hands_long_smoke.sh`. Evidence:
+  [2026-12-22_133139Z_embodied-long-tasks_0ab6358](../../HistoryTest/runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md) (tests) and
+  [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md) (real programs).

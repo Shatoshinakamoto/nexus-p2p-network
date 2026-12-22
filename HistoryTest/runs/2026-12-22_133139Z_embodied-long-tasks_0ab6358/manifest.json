@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e2f10119e06940aa4c60792d6ab826bb9123f7b489bb714f20130d822b4f3c32",
+   "size": 2738
+  },
+  "command.txt": {
+   "sha256": "2a6e3dd98cab00511731ac1476b737ec981ccaee37e6eac3d80b651b82fbb67d",
+   "size": 339
+  },
+  "environment.md": {
+   "sha256": "835b1f57b98946cf759718281d4b8fa972c9be41f89cc701277b589f06515eef",
+   "size": 209
+  },
+  "logs/output.log": {
+   "sha256": "e3b120a2f916c9a973882bc8248ccaae1231f4e4eb02df0bf0c7614d887f95e1",
+   "size": 492
+  },
+  "results/summary.txt": {
+   "sha256": "dc18babdc35db1208c97508d404db4c1c197e339fd971325111e756798044462",
+   "size": 264
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8d90a9891e44a6274aa4ae240f4770b2b5cee3df4850d0dbd2ced1d7f4a0a6b4",
+  "run_id": "2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7"
+ },
+ "run": {
+  "area": "embodied-long-tasks",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0ab635818e27ae20b1806d6bfaf912cb5c5be387",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T13:31:39Z",
+  "dirty": false,
+  "duration_s": 213.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_133139Z_embodied-long-tasks_0ab6358",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 7,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "embodied network thread (ENW-PC-5 fix)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-PC-5 fix: remote-hands tasks longer than 90 s and pauses longer than the lease; reconnect inside the offer",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

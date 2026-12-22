@@ -49,7 +49,8 @@ Found by the PC check ENW-PC-5 on Windows 11: a task that did all 5 steps in 171
 - `p2phands serve` and `Provider.Serve` polled a dropped provider id for ever (after a sleep, a network outage, a
   gateway restart or the end of the 2 hour registration) and never got a task again, without saying so.
 
-Run: [RUN-FOLDER-PC5](../HistoryTest/runs/RUN-FOLDER-PC5/RUN.md). Feature page:
+Runs: [2026-12-22_133139Z_embodied-long-tasks_0ab6358](../HistoryTest/runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md) (whole gateway package and the node packages with the race
+detector, pass) and [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md) (the real programs, pass). Feature page:
 [embodied-hands.md](features/embodied-hands.md), "Long tasks and long pauses" and "Coming back after a drop".
 
 ## 2026-12-22 - Remote hands: reputation gives the same answers as NXDB (ENW-27)

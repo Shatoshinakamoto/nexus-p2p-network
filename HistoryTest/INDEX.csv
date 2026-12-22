@@ -2287,3 +2287,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_121658Z_bench_9797cae,2026-12-22T12:16:58Z,bench,9797cae,,cloud container,pass,3,0,0,NBS-36 swarm-work after its restore on main (9797caee6): race tests of the three packages and Windows vet
 2026-12-22_121724Z_bench_9797cae,2026-12-22T12:17:24Z,bench,9797cae,,cloud container,pass,,,,NBS-36 swarm-work real end-to-end check after its restore on main (9797caee6)
 2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7,2026-12-22T12:26:54Z,embodied-nxdb-reputation,ed420c7,,cloud container,pass,4,0,0,ENW-27: gateway reputation replayed against NXDB's shared vector; receipt taken at the report
+2026-12-22_133139Z_embodied-long-tasks_0ab6358,2026-12-22T13:31:39Z,embodied-long-tasks,0ab6358,,cloud container,pass,7,0,0,ENW-PC-5 fix: remote-hands tasks longer than 90 s and pauses longer than the lease; reconnect inside the offer
+2026-12-22_133536Z_embodied-long-smoke_0ab6358,2026-12-22T13:35:36Z,embodied-long-smoke,0ab6358,,cloud container,pass,,,,"ENW-PC-5 fix with the real programs: 100 s task, 25 s pause, silent requester, gateway restart, 60 s offer"
