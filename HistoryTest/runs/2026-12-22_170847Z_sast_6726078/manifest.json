@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "cc0967db005072d7ec553b3a35f079e44fe2e11870f2ab4098de3fcbfe9db70f",
+   "size": 1890
+  },
+  "command.txt": {
+   "sha256": "94e5005e1455625e86ae96081fa3e9ef0c597f5ad6e1d602fb5d1f9fb6eec323",
+   "size": 844
+  },
+  "environment.md": {
+   "sha256": "701d585c648ca677f455c66c8ef5e35caa581744c4dab86d52ae849780507fde",
+   "size": 258
+  },
+  "logs/output.log": {
+   "sha256": "7bb73e072e5d38236213bd4be3f68f1f2647c820dc3cd8b821b7351269b129d5",
+   "size": 1008
+  },
+  "results/gate_all.json": {
+   "sha256": "895ee18d18cd23803113169f2601f9d07028246940cb91169239e7445a5f928a",
+   "size": 42594
+  },
+  "results/summary.txt": {
+   "sha256": "b0b61c41e447407110b5f49b06d317ec7e382bdf89a6ff40388fdd2d86ddd324",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "52646871ab3ea50e81ee8a4b0fde3b20174e603d43180bfa7cd2781d2f98d4b1",
+  "run_id": "2026-12-22_170548Z_node-address-guard_6726078"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "6726078cc4536035028c840fc646bfdfa863a0ad",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T17:08:47Z",
+  "dirty": false,
+  "duration_s": 12.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_170847Z_sast_6726078",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 30,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate with gosec v2.31.0: complete scans of all three Go modules, no finding without a review",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -88,7 +88,7 @@ The rendezvous is not a trust anchor. It can drop or delay messages, which a sec
 | Eavesdropping on tokens | HTTPS only: TLS 1.2 or later; the gateway and directory refuse to switch it on without TLS (the directory also allows a TLS proxy in front) | CWE-319, NIST SC-8 |
 | Information in logs | Log lines carry gateway ids and outcomes, never addresses or tokens; `p2preach rendezvous` discards TLS handshake error lines, which hold client addresses | CWE-532 |
 
-The agents' HTTPS client to a rendezvous always verifies the certificate (system roots or `--ca`), follows no redirects, uses no proxy, and reads answers of at most 8 KiB. A rendezvous given as a private or loopback IP address is refused unless `--allow-private-relay` is set (LAN and tests).
+The agents' HTTPS client to a rendezvous always verifies the certificate (system roots or `--ca`), follows no redirects, uses no proxy, and reads answers of at most 8 KiB. A rendezvous given as a private or loopback IP address is refused unless `--allow-private-relay` is set (LAN and tests). The dialing side also judges the address that a name resolves to, on every connection; cloud metadata and link-local addresses are never reached ([files/address-rule.md](../files/address-rule.md)).
 
 ## 4. How to use it
 

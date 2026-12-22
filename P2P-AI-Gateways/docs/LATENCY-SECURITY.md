@@ -14,7 +14,7 @@
 | Constant-time enroll-token compare | CWE-208 |
 | Per-IP and per-key token buckets, concurrency caps, auth-failure lockout | CWE-770, CWE-307, API4 |
 | Body size cap, tool/message validation | CWE-400, CWE-20 |
-| SSRF guard on node endpoints (`ALLOW_PRIVATE_NODES`) | CWE-918 |
+| SSRF guard on node endpoints, on every connection (`ALLOW_PRIVATE_NODES`, `NODE_PRIVATE_HOSTS`) | CWE-918, CWE-367 |
 | HMAC-signed gateway-to-node requests with timestamp and nonce | CWE-345 |
 | Client credentials never forwarded to nodes | CWE-201 |
 | Lower-tier output treated as untrusted notes (prompt-injection containment) | OWASP LLM01 |

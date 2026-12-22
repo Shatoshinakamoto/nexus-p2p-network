@@ -65,7 +65,7 @@ gateway in the same building directly; `discovery_directories` may then be empty
 |---|---|
 | Records verified (signature, id from key, seq, expiry, unknown fields, duplicate keys, floats) before use; same bytes as the TypeScript library (shared vectors test) | CWE-345, CWE-290, CWE-694, CWE-294 |
 | Latency measured by the node; probe must echo a fresh nonce and verify under the advertised key | CWE-294, CWE-807 |
-| Dialer refuses private, loopback, link-local and metadata addresses after resolution (DNS rebinding), no redirects, size and time caps, TLS verification on | CWE-918, CWE-295, CWE-400 |
+| Dialer refuses private, loopback, link-local and metadata addresses after resolution (DNS rebinding), no redirects, size and time caps, TLS verification on. Since 2026-12-22 this holds for the connection to the picked gateway and its relays as well, not only for directories and probes; a gateway found on the LAN is reached at the address that answered | CWE-918, CWE-295, CWE-400 |
 | Directories and endpoints must be public https; denylist, region and terms filters; closed gateways dropped | NIST SC-7, CM-7 |
 | `discovery_want_sandbox` trusts only the signed `offers.sandbox`; a filter that cannot apply (discovery off) is refused | CWE-345, CWE-1188 |
 | Never connects and never receives a token in this slice | CWE-798 |

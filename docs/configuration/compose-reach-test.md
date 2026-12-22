@@ -11,7 +11,7 @@ Reload: `down -v`, then `up -d`. It proves the relay path of ADR-026 phase 1 in 
 | `relay` | `p2p-ai/reach:dev` | `p2preach relay` for `relay.test` | non-root 10008, no capabilities, read-only root, no new privileges, 64 MB |
 | `key-init` | `p2p-ai/node:go` | one-shot: copies `gw.key` into a volume as 0600 owned by 10008 (bind mounts from Windows show 0777, which the agent refuses) | runs as root once, no network (`network_mode: none`); TEST ONLY |
 | `gw-agent` | `p2p-ai/reach:dev` | `p2preach serve`; forwards port 8090 to the stand-in gateway (the relay's own TLS port, whose certificate also lists the relay name) | as `relay` |
-| `egress` | `p2p-ai/egress:dev` | p2pegress mode gateway with `P2P_EGRESS_REACH_RELAYS`; published on `127.0.0.1:13128` only | as `relay`, UID 10006 |
+| `egress` | `p2p-ai/egress:dev` | p2pegress mode gateway with `P2P_EGRESS_REACH_RELAYS`, and `P2P_EGRESS_GATEWAY_ALLOW_PRIVATE=1` because the relay has a private address on the Compose network; published on `127.0.0.1:13128` only | as `relay`, UID 10006 |
 
 ## Keys
 

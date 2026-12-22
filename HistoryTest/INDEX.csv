@@ -2318,3 +2318,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_153801Z_reach_4b682df,2026-12-22T15:38:01Z,reach,4b682df,,cloud container,pass,3,0,0,"Post-quantum key exchange between two machines (SHP-N3): CI replay (Go, Python, scripts, DCO, SAST) and the row's own ch"
 2026-12-22_154434Z_site_9b05e8a,2026-12-22T15:44:34Z,site,9b05e8a,,cloud container,pass,44,0,0,Documentation site: every diagram draws and keeps its signs
 2026-12-22_160619Z_bench_aae0403,2026-12-22T16:06:19Z,bench,aae0403,,cloud container,pass,113,0,1,p2pbench waits when Hugging Face answers too many requests: Go tests of the provider with the race detector
+2026-12-22_170548Z_node-address-guard_6726078,2026-12-22T17:05:48Z,node-address-guard,6726078,,cloud container,pass,60,0,14,Gateways and nodes judge the address of every connection; uploads leave no copies
+2026-12-22_170847Z_sast_6726078,2026-12-22T17:08:47Z,sast,6726078,,cloud container,pass,30,0,0,"SAST gate with gosec v2.31.0: complete scans of all three Go modules, no finding without a review"
+2026-12-22_170912Z_gateway-conformance_6726078,2026-12-22T17:09:12Z,gateway-conformance,6726078,,cloud container,partial,0,2,0,Shared API test cases on both gateways after the node address change

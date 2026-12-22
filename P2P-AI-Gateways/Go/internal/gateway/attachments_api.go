@@ -6,9 +6,7 @@
 package gateway
 
 import (
-	"bytes"
 	"errors"
-	"io"
 	"log"
 	"net/http"
 	"os"
@@ -87,62 +85,58 @@ func (g *Gateway) uploadFile(w http.ResponseWriter, r *http.Request, ip string) 
 	if enforce != nil {
 		return enforce
 	}
+	if g.uploads == nil {
+		return newErr(503, "attachment store unavailable", "service_unavailable")
+	}
+	release, e := g.uploads.files.take(r.Context(), k)
+	if e != nil {
+		return e
+	}
+	defer release()
+	// The server's read timeout runs since the request began; waiting for a turn must not use it up.
+	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(fileUploadTime))
 	// SECURITY: bound the total request body, not only the decoded file. Extra form
 	// fields and multipart framing cannot enlarge the read beyond this budget.
 	r.Body = http.MaxBytesReader(w, r.Body, g.Cfg.MaxAttachmentBytes+1024*1024)
-	// SECURITY: ParseMultipartForm limits in-memory buffering; larger uploads spill
-	// to temporary files owned by Go's multipart package and are not retained.
-	if err := r.ParseMultipartForm(1 << 20); err != nil {
-		return newErr(400, "invalid multipart upload", "invalid_request")
+	form, e := readFileForm(r, g.uploads.dir, g.Cfg.MaxAttachmentBytes)
+	if e != nil {
+		return e
 	}
-	file, fh, err := r.FormFile("file")
-	if err != nil {
-		return newErr(400, "missing multipart file field", "invalid_request")
-	}
-	defer file.Close()
-	data, err := io.ReadAll(io.LimitReader(file, g.Cfg.MaxAttachmentBytes+1))
-	if err != nil {
-		return newErr(400, "unreadable file", "invalid_request")
-	}
-	if int64(len(data)) != fh.Size || int64(len(data)) > g.Cfg.MaxAttachmentBytes {
-		return newErr(413, "attachment too large", "too_large")
-	}
-	purpose := strings.TrimSpace(r.FormValue("purpose"))
+	// SECURITY: whatever happens below, no copy of the upload stays behind (CWE-459). Nothing is left to remove
+	// after AddFile moved the file into the store.
+	defer os.Remove(form.path)
+	purpose := strings.TrimSpace(form.purpose)
 	if purpose == "" {
 		purpose = "chat_input"
 	}
-	sessionID := strings.TrimSpace(r.FormValue("session_id"))
+	sessionID := strings.TrimSpace(form.sessionID)
 	// SECURITY: only allowlist a small character set for identifiers to prevent field
 	// injection and later path-as-contract mismatches (OWASP API validation).
 	if sessionID != "" && !sessionIDPattern.MatchString(sessionID) {
 		return newErr(400, "invalid session_id", "invalid_request")
 	}
-	name, err := safeAttachmentFilename(fh.Filename)
+	name, err := safeAttachmentFilename(form.filename)
 	if err != nil {
 		return newErr(400, "invalid filename", "invalid_request")
 	}
-	var mediaType string
-	if g.uploads != nil {
-		// SECURITY: same extension + content-sniffing allow-list as upload sessions (CWE-434).
-		if mediaType, err = g.uploads.policy.CheckFile(name, data, bytes.NewReader(data), int64(len(data))); err != nil {
-			// SECURITY: fixed reason and extension only, quoted (CWE-117, CWE-532).
-			log.Printf("files: upload by key %s refused: %q", k.ID, err.Error())
-			return newErr(415, "file type not allowed", "unsupported_media_type")
-		}
-		// SECURITY: simple uploads count against the same per-key storage quota (CWE-770).
-		if g.ownerUsedBytes(k.ID)+int64(len(data)) > g.Cfg.UploadOwnerQuotaBytes {
-			e := newErr(429, "upload quota exceeded", "quota_exceeded")
-			e.retry = 60
-			return e
-		}
-	} else {
-		mediaType = http.DetectContentType(data)
+	// SECURITY: same extension + content-sniffing allow-list as upload sessions (CWE-434).
+	mediaType, err := g.uploads.policy.CheckPath(name, form.head, form.path)
+	if err != nil {
+		// SECURITY: fixed reason and extension only, quoted (CWE-117, CWE-532).
+		log.Printf("files: upload by key %s refused: %q", k.ID, err.Error())
+		return newErr(415, "file type not allowed", "unsupported_media_type")
+	}
+	// SECURITY: simple uploads count against the same per-key storage quota (CWE-770).
+	if g.ownerUsedBytes(k.ID)+form.size > g.Cfg.UploadOwnerQuotaBytes {
+		e := newErr(429, "upload quota exceeded", "quota_exceeded")
+		e.retry = 60
+		return e
 	}
 	state, scan := g.newFileMeta()
-	rec, err := g.AttachmentStore.AddWith(AttachmentMeta{Owner: k.ID, Filename: name, Purpose: purpose,
+	rec, err := g.AttachmentStore.AddFile(AttachmentMeta{Owner: k.ID, Filename: name, Purpose: purpose,
 		SessionID: sessionID, ContentType: mediaType, State: state, ScanStatus: scan, Source: "upload",
 		// SECURITY: uploads expire under the configured retention (data minimization).
-		ExpiresAtUnix: retentionExpiry(g.Cfg.FileRetentionSec)}, data)
+		ExpiresAtUnix: retentionExpiry(g.Cfg.FileRetentionSec)}, form.path, form.size, form.sha256)
 	if err != nil {
 		return newErr(400, "unable to store attachment", "invalid_request")
 	}

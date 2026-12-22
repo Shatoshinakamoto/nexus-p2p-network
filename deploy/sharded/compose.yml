@@ -57,6 +57,9 @@ services:
   # The Go gateway, only for plan signing here (no nodes attach to it).
   gateway:
     <<: [*hardening, *limits-small]
+    # SECURITY: replaces the shared /tmp with one that has a size limit and starts no program (CIS Docker 5.10;
+    # CWE-400): what is left there counts against this container's memory. Uploads go to the data volume.
+    tmpfs: ["/tmp:size=64m,noexec,nosuid,nodev"]
     image: p2p-ai/gateway:dev
     build: { context: ../.., dockerfile: deploy/Dockerfile.gateway }
     environment:

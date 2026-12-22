@@ -51,7 +51,7 @@ sequenceDiagram
 | `PUT` | `/v1/uploads/{id}/parts/{n}` | raw bytes, exactly the expected size; header `X-Content-SHA256` | 200 session | Upload part `n` (1-based) |
 | `POST` | `/v1/uploads/{id}/complete` | none | 200 session with `file` | Verify and store; idempotent |
 | `DELETE` | `/v1/uploads/{id}` | none | 200 | Abort and delete staged data |
-| `POST` | `/v1/files` | multipart field `file` | 201 file | Small files in one request (unchanged route, now type-checked and quota-counted) |
+| `POST` | `/v1/files` | multipart field `file` | 201 file | Small files in one request, type-checked and counted against the quota ([section 9](#9-files-in-one-request)) |
 | `GET`, `HEAD` | `/v1/files/{id}/content` | optional `Range`, `If-None-Match`, `If-Range`, `If-Modified-Since` | 200, 206, 304, 416 | Download |
 
 Part `n` must be exactly `part_size` bytes, except the last, which is `bytes - (part_count - 1) * part_size`.
@@ -74,10 +74,12 @@ File objects gain `state` (`available`, `quarantined`, `rejected`) and `scan_sta
 | 409 | `conflict` | A part already stored with a different digest, or completing a failed session |
 | 409 | `busy` | A part write or completion is in progress (`Retry-After: 1`) |
 | 409 | `attachment_not_ready` | Download or chat use of a quarantined or rejected file |
-| 413 | `too_large` | File over the limit, or a part body over its expected size |
+| 413 | `too_large` | File over the limit, or a body over its expected size |
 | 415 | `unsupported_media_type` | Extension not allowed, or content does not match it |
 | 422 | `checksum_mismatch` | Part digest wrong (retry the part), or whole-file digest wrong (session becomes `failed`) |
 | 429 | `quota_exceeded` / `rate_limit_exceeded` | Byte quota, open-session cap, or key rate limit |
+| 429 | `concurrency_limit` | `POST /v1/files` only: this key already sends 8 files at once (`Retry-After: 2`) |
+| 503 | `overloaded` | `POST /v1/files` only: the gateway receives as many files as it may at once, or cannot write to its staging folder |
 
 ### Storage layout
 
@@ -89,10 +91,14 @@ $GATEWAY_ATTACHMENT_DIR/
     sessions.json            upload session index (0600)
     <session id>/<n>.part    received parts (0600)
     <session id>.assemble    only during completion
+    file-*.tmp               a file of POST /v1/files while it arrives (0600)
+    artifact-*.tmp, export-*.tmp, node-delta-*   files the gateway itself is building (0600)
 ```
 
 Expired sessions are swept every minute. At start the gateway removes staging directories and assembly files
-that no open session owns, and a session interrupted during completion goes back to `open`.
+that no open session owns, and a session interrupted during completion goes back to `open`. Files with one of the
+temporary names above that are older than an hour were left by a gateway that stopped in the middle; they are removed
+at start and every 30 minutes.
 
 ## 3. How it is secure
 
@@ -153,7 +159,7 @@ These are engineering controls, not a compliance claim; formal compliance needs 
 | `GATEWAY_UPLOAD_MAX_OPEN_SESSIONS` | integer | `8` | >= 1 | no | Open sessions per key. |
 | `GATEWAY_UPLOAD_ALLOWED_EXTENSIONS` | comma list | all built-in | subset of `.c .cpp .csv .docx .gif .go .h .hpp .ini .java .jpeg .jpg .js .json .jsonl .log .md .mod .odp .ods .odt .pdf .png .pptx .py .rs .toml .ts .tsv .txt .webp .xlsx .yaml .yml .zip` | no | Narrows the allow-list; an unknown extension stops start-up. |
 | `GATEWAY_SCAN_CLAMD_ADDR` | `unix:/abs/path` or `tcp:host:port` | empty (no scanning) | those two forms | no, recommended in production | Turns on quarantine. Use a unix socket or a private network; clamd's `StreamMaxLength` must be at least the max file size or large files stay quarantined with `scan_status: error`. |
-| `GATEWAY_MAX_ATTACHMENT_BYTES` | integer | `8388608` | >= 1024 | no | Unchanged: limit of the one-request `POST /v1/files` route. |
+| `GATEWAY_MAX_ATTACHMENT_BYTES` | integer | `8388608` | >= 1024 | no | Largest file of the one-request `POST /v1/files` route ([section 9](#9-files-in-one-request)). Many large files at once need staging space: at most 32 arrive at the same time, fewer when 32 of them would not fit into `GATEWAY_UPLOAD_STAGING_QUOTA_BYTES`. |
 
 None of these values are secrets. All are validated at start; an invalid value stops the gateway.
 
@@ -342,3 +348,50 @@ delete on the other, owner checks, concurrent uploads on both lose nothing, Redi
 containers, Docker volume, Redis 7.4 over TLS + ACL): 17/17,
 [record](../../HistoryTest/runs/2026-12-12_204307Z_gateway_ecb0cbf/RUN.md). A run on a real shared NFS/SMB volume with
 two hosts is PC-RS-1a on the PC list.
+
+## 9. Files in one request
+
+**Overview.** `POST /v1/files` takes one file of at most `GATEWAY_MAX_ATTACHMENT_BYTES` as an ordinary web form
+(`multipart/form-data`). Code: `file_upload.go`. Since 2026-12-22 the gateway reads the form itself instead of using
+the standard library's form reader.
+
+**How it works.** The form is read part by part. The first part named `file` that has a file name goes straight into a
+new file in the staging folder (random name, mode 0600) and is hashed on the way. Then the same checks run as for an
+upload session (name, type against content, whole-file check of documents, quota), and the file is **moved** into the
+attachment store. Whatever happens before that (a wrong type, a full quota, a client that disconnects), the file is
+removed before the answer goes out. Nothing is written to the system's temporary folder.
+
+| Limit | Value | Answer when it is passed |
+|---|---|---|
+| File | `GATEWAY_MAX_ATTACHMENT_BYTES` | 413 `too_large` |
+| Whole body | the file limit plus 1 MiB | 413 `too_large` |
+| Parts in one form | 32 | 400 `invalid_request` |
+| Text fields `purpose`, `session_id` | 1 KiB each on the wire; their own rules are stricter | 400 `invalid_request` |
+| Time to send the body | 30 s, counted from the moment the upload gets its turn | 400 or a closed connection |
+| Uploads at the same time | 8 per key (admin keys: no limit of their own), 32 for the gateway, fewer when 32 files of the largest size would not fit into the staging quota | the upload waits up to 10 s for its turn, then 429 `concurrency_limit` or 503 `overloaded` with `Retry-After: 2` |
+
+**How it is secure.**
+
+| Threat | Control | Reference |
+|---|---|---|
+| Copies of uploads fill the disk or the container's memory | the file is moved or removed on every path; a bounded number of unfinished uploads; crash leftovers swept | CWE-459, CWE-400, CWE-770, NIST SC-5, SI-12 |
+| Copies made by an earlier version | removed once at start and once an hour later: only regular files, no links, with the exact name form, owned by the gateway's user and older than an hour; the log says how many | CWE-459, CWE-59 |
+| A form with thousands of parts or huge fields | the limits above, checked while reading | CWE-770 |
+| An upload that was cut off | a file is stored only when the boundary line that ends it has arrived whole | CWE-354 |
+| The container's `/tmp` | limited to 64 MiB, `noexec`, `nosuid`, `nodev` in every shipped setup ([docker-compose.md](../configuration/docker-compose.md)) | CIS Docker 5.10, CWE-400 |
+
+**How to use it.**
+
+```bash
+curl -sS --fail-with-body -H "Authorization: Bearer $(cat "$KEY_FILE")" \
+  --form-string purpose=chat_input -F "file=@report.pdf" "$GW/v1/files" | jq '{id, state}'
+```
+
+Use upload sessions (section 4) for larger files and slow connections.
+
+**Limitations.** The clean-up of old copies needs the same user account as the older gateway; copies that belong to
+another account stay and are the operator's to remove. A container's `/tmp` is empty after a restart anyway.
+
+**Test evidence.** `file_upload_test.go` (every refusal leaves no file, disconnects, slots, start-up clean-up) and
+`internal/uploads/manager_test.go` (`TestSweepTemp`); recorded runs are linked from the entry of 2026-12-22 in
+[SECURITY-LOG.md](../SECURITY-LOG.md).

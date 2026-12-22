@@ -275,7 +275,7 @@ code, so there is nothing new to check for CVEs; the Go toolchain is covered by 
 | `last_error` or symptom | Cause and fix |
 |---|---|
 | Start-up error `federation (GATEWAY_FEDERATION_*): ...` | A token or key file is missing, not a regular file, readable by group or others (`chmod 600`), the token is shorter than 16 characters or has spaces, the CA or client certificate does not load, or the key equals the node or plan key |
-| `hub_unreachable` | DNS, firewall or proxy (`HTTPS_PROXY` is honoured), or TLS failed: wrong CA file, pin mismatch, expired certificate |
+| `hub_unreachable` | DNS, firewall or proxy (`HTTPS_PROXY` is honoured, but not in [offer mode](public-offer.md), which also reaches public addresses only), or TLS failed: wrong CA file, pin mismatch, expired certificate |
 | `enrollment_refused` | The hub refused the token: ask the hub operator for a new one |
 | `auth_refused` | The hub refused the signature, or the member is not approved yet |
 | `bad_hub_answer` | The hub answered with a redirect, an error status or a malformed body |

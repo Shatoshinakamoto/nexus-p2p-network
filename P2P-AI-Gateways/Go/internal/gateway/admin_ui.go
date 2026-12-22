@@ -361,6 +361,7 @@ var configSchema = []configSetting{
 	{"REBALANCE_INTERVAL_SEC", "nodes", "number", "15", fp(1), fp(86400), nil, "Seconds between automatic rebalances."},
 	{"NODE_TIMEOUT_SEC", "nodes", "number", "300", fp(1), fp(86400), nil, "Time to wait for a node's response headers."},
 	{"ALLOW_PRIVATE_NODES", "nodes", "bool", "true", nil, nil, nil, "Allow HTTP nodes on private addresses (false for public)."},
+	{"NODE_PRIVATE_HOSTS", "nodes", "list", "", nil, nil, nil, "Comma-separated host:port of HTTP nodes that may sit on a private address while ALLOW_PRIVATE_NODES is false. Cloud metadata addresses stay closed."},
 	{"TIER_PROMPT_CHECK", "routing", "bool", "true", nil, nil, nil, "Tiered mode: drop a lower-tier note that drifts from the original prompt and stop the climb."},
 	{"NODE_LISTEN", "nodes", "string", "", nil, nil, nil, "Node attachment listener host:port, e.g. 0.0.0.0:8090."},
 	{"NODE_KEY_FILE", "nodes", "string", "", nil, nil, nil, "Private Ed25519 seed file for node commands (0600)."},

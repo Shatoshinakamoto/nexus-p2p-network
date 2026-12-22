@@ -39,6 +39,7 @@ import {
   ApiKey, Json, KeyStore, MODEL_NAME_RE, Node, Registry, Trust, canServe, estimateTokens, gzipBody, mayUse, meetsTrust,
   modelBase, modelVramGb, signRequest, validateMessages,
 } from "./core.js";
+import type { NodeRule } from "./node_dial.js";
 import { checkOptions } from "./options.js";
 import { ApiError, Canon, Ctx } from "./server.js";
 
@@ -56,7 +57,7 @@ const SHOW_FIELDS = ["parameters", "template", "details", "model_info", "capabil
 
 /** What the routes need from the Gateway (server.ts). */
 export interface Host {
-  cfg: Config; registry: Registry; keys: KeyStore; started: number; signingKey: Buffer;
+  cfg: Config; registry: Registry; keys: KeyStore; started: number; signingKey: Buffer; readonly nodeRule: NodeRule;
   globalInflight: number; keyInflight: Map<string, number>;
   /** Local Ollama model name -> digest that failed a pull's digest check; never routed (CWE-494). */
   rejectedLocal: Map<string, string>;
@@ -339,8 +340,10 @@ async function callEmbed(g: Host, nodes: Node[], body: Json, want: number): Prom
     if (gz) h["Content-Encoding"] = "gzip";
     n.inflight++;
     try {
-      const r = await fetch(n.endpoint + "/api/embed", { method: "POST", body: new Uint8Array(data), headers: h, redirect: "manual",
-        signal: AbortSignal.timeout(g.cfg.nodeTimeoutSec * 1000) });
+      const signal = AbortSignal.timeout(g.cfg.nodeTimeoutSec * 1000);
+      // SECURITY: only the operator's own backend is called without the address rule (node_dial.ts, CWE-918).
+      const r = n.isStatic ? await fetch(n.endpoint + "/api/embed", { method: "POST", body: new Uint8Array(data), headers: h, redirect: "manual", signal })
+        : await g.nodeRule.call(n.endpoint, "/api/embed", data, h, signal);
       if (r.status === 404 || r.status === 405 || r.status === 501) { await r.arrayBuffer().catch(() => undefined); last = "node does not offer embeddings"; continue; }
       if (r.status >= 500) { await r.arrayBuffer().catch(() => undefined); n.failures++; last = `node error ${r.status}`; continue; }
       if (r.status !== 200) { await r.arrayBuffer().catch(() => undefined); throw new ApiError(502, `upstream rejected request (${r.status})`, "upstream_error"); }
@@ -351,6 +354,7 @@ async function callEmbed(g: Host, nodes: Node[], body: Json, want: number): Prom
       return [vecs, isNum(pec) && pec > 0 && pec < 1e9 ? Math.floor(pec) : 0];
     } catch (e) {
       if (e instanceof ApiError) throw e;
+      g.nodeRule.note(n.name, e);
       n.failures++; last = "node unreachable";
     } finally { n.inflight--; }
   }

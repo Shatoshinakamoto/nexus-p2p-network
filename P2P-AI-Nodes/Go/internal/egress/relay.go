@@ -32,7 +32,8 @@ package egress
 //     ReachDial's own switch a classical one is refused (SHP-N3, docs/features/reach-post-quantum.md, CWE-757).
 //   - Logs name only the configured target or "-" (CWE-117, CWE-532).
 //
-// Dependencies: Go standard library only (net/http, net/netip), and this module's internal/reach for relay names.
+// Dependencies: Go standard library (net/http, net/netip), and this module's internal/reach (relay names) and netguard
+// (the shared address rule).
 
 import (
 	"context"
@@ -50,6 +51,7 @@ import (
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
 // ModeGateway is the p2pegress mode that runs the gateway relay instead of the web proxy.
@@ -151,31 +153,27 @@ func ParseRelayTargets(text string) ([]RelayTarget, error) {
 }
 
 // SECURITY: the private ranges a volunteer may open with AllowPrivate (a gateway on the LAN, on a VPN such as
-// a carrier-grade NAT range, or on this host's Docker bridge), and the addresses inside them that stay closed.
+// a carrier-grade NAT range, or on this host's Docker bridge). The metadata addresses inside them stay closed
+// (netguard.Never).
 var relayPrivate = prefixes("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "fc00::/7")
-var relayNever = prefixes(
-	"100.100.100.200/32", // Alibaba Cloud metadata, inside 100.64.0.0/10
-	"168.63.129.16/32",   // Azure wire server
-)
 
 // RelayAddrOK reports whether the relay may connect to a: a public address, or, with allowPrivate, a private
-// one from relayPrivate that is not in relayNever.
+// one from relayPrivate that is not a cloud metadata address.
 //
-// Security: loopback, link-local (169.254.0.0/16 and fe80::/10, which hold most cloud metadata services),
-// multicast, unspecified and every other special range stay closed whatever the setting (CWE-918, NIST SC-7).
+// Security: loopback, link-local (169.254.0.0/16 and fe80::/10, which hold most cloud metadata services), the
+// metadata addresses in private and unique local space, multicast, unspecified and every other special range stay
+// closed whatever the setting (CWE-918, NIST SC-7).
 func RelayAddrOK(a netip.Addr, allowPrivate bool) bool {
-	if IsPublic(a) {
+	switch netguard.Classify(a) {
+	case netguard.Public:
 		return true
+	case netguard.Never:
+		return false
 	}
-	if !allowPrivate || !a.IsValid() || a.Zone() != "" {
+	if !allowPrivate {
 		return false
 	}
 	a = a.Unmap()
-	for _, p := range relayNever {
-		if p.Contains(a) {
-			return false
-		}
-	}
 	for _, p := range relayPrivate {
 		if p.Contains(a) {
 			return true

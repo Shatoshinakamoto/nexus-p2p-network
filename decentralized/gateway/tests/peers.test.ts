@@ -12,7 +12,7 @@ import path from "node:path";
 import { defaultConfig } from "p2p-gateway/config";
 import { DecentralizedGateway } from "../src/dgateway.js";
 import { defaultDConfig, dConfigFromEnv, DConfigError } from "../src/config.js";
-import { blockedAddress, loadHistory, PeerView, safeGet } from "../src/peers.js";
+import { loadHistory, PeerView, safeGet } from "../src/peers.js";
 
 const ADMIN = "admin-key-0123456789abcdef";
 const freePort = (): Promise<number> => new Promise((ok) => { const s = net.createServer(); s.listen(0, "127.0.0.1", () => { const p = (s.address() as net.AddressInfo).port; s.close(() => ok(p)); }); });
@@ -87,13 +87,14 @@ test("forged adverts, a bad probe and the gateway itself are not listed as healt
 });
 
 test("blocked addresses and oversized or redirecting answers are refused", async () => {
-  for (const ip of ["127.0.0.1", "10.1.2.3", "169.254.169.254", "192.168.0.1", "172.16.5.5", "100.64.0.1", "0.0.0.0", "::1", "fe80::1", "fc00::1", "::ffff:127.0.0.1", "224.0.0.1", "not-an-ip"]) assert.ok(blockedAddress(ip), ip);
-  for (const ip of ["8.8.8.8", "93.184.216.34", "2606:4700:4700::1111"]) assert.ok(!blockedAddress(ip), ip);
-  await assert.rejects(safeGet("http://127.0.0.1:9/x", 100), /request failed/); // blocked at connect, not only by form
-  const srv = http.createServer((q, r) => { if (q.url === "/redir") { r.writeHead(302, { Location: "http://127.0.0.1:1/" }); r.end(); } else { r.writeHead(200); r.end("x".repeat(500)); } });
+  let hits = 0;
+  const srv = http.createServer((q, r) => { hits++; if (q.url === "/redir") { r.writeHead(302, { Location: "http://127.0.0.1:1/" }); r.end(); } else { r.writeHead(200); r.end("x".repeat(500)); } });
   await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", () => ok()));
   const base = `http://127.0.0.1:${(srv.address() as net.AddressInfo).port}`;
   try {
+    // SECURITY: an address and a name that lead inside are refused before a request is sent (the ranges: protocol tests).
+    for (const u of [base, base.replace("127.0.0.1", "localhost"), base.replace("127.0.0.1", "[::ffff:127.0.0.1]")]) await assert.rejects(safeGet(u + "/ok", 1000), /request failed/, u);
+    assert.equal(hits, 0);
     await assert.rejects(safeGet(base + "/redir", 100, true), /status 302/);
     await assert.rejects(safeGet(base + "/big", 100, true), /too large|request failed/);
     assert.equal((await safeGet(base + "/ok", 1000, true)).length, 500);

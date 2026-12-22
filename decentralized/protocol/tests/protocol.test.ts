@@ -183,7 +183,8 @@ test("signAdvert refuses a relay name for another gateway and accepts plain adve
 
 test("connect-time check: private, mapped and odd resolved addresses are blocked; public ones pass (DNS rebinding, CWE-918, CWE-367)", async () => {
   for (const ip of ["127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "224.0.0.1",
-    "::1", "::", "fc00::1", "fd12::1", "fe80::1", "ff02::1", "::ffff:127.0.0.1", "::ffff:10.0.0.1", "64:ff9b::a00:1", "2002:a00:1::1", "not-an-ip", ""])
+    "::1", "::", "fc00::1", "fd12::1", "fe80::1", "ff02::1", "::ffff:127.0.0.1", "::ffff:10.0.0.1", "64:ff9b::a00:1", "2002:a00:1::1",
+    "168.63.129.16", "192.0.2.1", "fec0::1", "fd00:ec2::254", "::ffff:7f00:1", "100::1", "4000::1", "2606:4700:4700::1111%eth0", "not-an-ip", ""])
     assert.equal(addressBlocked(ip), true, ip);
   for (const ip of ["93.184.215.14", "1.1.1.1", "2606:4700:4700::1111", "::ffff:8.8.8.8"]) assert.equal(addressBlocked(ip), false, ip);
   // The lookup function: "localhost" resolves to loopback, so the connect is refused before any socket opens.
@@ -193,6 +194,9 @@ test("connect-time check: private, mapped and odd resolved addresses are blocked
     const r = await look(false, all); assert.equal(r.err?.code, "EADDRNOTALLOWED", `all=${all}`);
     const dev = await look(true, all); assert.equal(dev.err, null, `allowPrivate all=${all}`); // INSECURE — DEV ONLY flag
   }
+  // The flag opens private addresses, never the ones of a cloud metadata service (CWE-918).
+  for (const ip of ["169.254.169.254", "100.100.100.200", "fd00:ec2::254"])
+    assert.equal(await new Promise((ok) => connectLookup(true)(ip, { all: true }, (err) => ok(err?.code))), "EADDRNOTALLOWED", ip);
   // A real request through the lookup is refused, and never reaches the local listener.
   const http = await import("node:http"); let hits = 0;
   const srv = http.createServer((_q, s) => { hits++; s.end("x"); }); await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));

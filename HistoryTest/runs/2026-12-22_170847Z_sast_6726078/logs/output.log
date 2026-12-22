@@ -1,0 +1,16 @@
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 2.758s
+
+OK
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.004s
+
+OK
+high-severity findings: 212  in baseline: 212  new: 0  baseline entries no longer found: 0
+note: Semgrep could not parse a part of 3 file(s) and read the rest: P2P-AI-Clients/TypeScript/src/index.ts, deploy/volunteer/setup.sh, scripts/volunteer_stack_e2e.sh
+SAST gate: PASS
+== the report of gosec v2.30.0 for the gateway module must be refused
+error: /tmp/sast/gosec-P2P-AI-Gateways.json: gosec could not read all of the code, so its result is incomplete: a place without a file of this repository, P2P-AI-Gateways/Go/internal/gateway/reach_relay_offer.go:39, P2P-AI-Gateways/Go/internal/gateway/sched_forward.go:11, P2P-AI-Gateways/Go/internal/gateway/shared_files.go:36, P2P-AI-Gateways/Go/internal/gateway/shared_files.go:125 and 2 more. The report has the details
+exit code 2

@@ -1,0 +1,11 @@
+id: 2026-12-22_170847Z_sast_6726078
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 30
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 12.2
+commit: 6726078cc4536035028c840fc646bfdfa863a0ad
+machine: cloud

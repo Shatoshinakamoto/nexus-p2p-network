@@ -137,6 +137,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [commands/directory-image-smoke.md](commands/directory-image-smoke.md) | `scripts/directory-image-smoke.sh`: hardened smoke test of the directory image |
 | [files/site-image.md](files/site-image.md) | `deploy/Dockerfile.site`: the Federation Hub site image, its defaults, the settings a Compose service sets, and an example service |
 | [files/sast-baseline.md](files/sast-baseline.md) | `.sast-baseline.json`: every reviewed and accepted high-severity SAST finding, with its reason |
+| [files/address-rule.md](files/address-rule.md) | The one list of address classes (never, private, special, public) that the gateways and nodes share, who uses it, and its test data |
 | [commands/setup-ps1-pc-check.md](commands/setup-ps1-pc-check.md) | `scripts/setup-ps1-pc-check.sh`: the Windows `setup.ps1` check against a TLS gateway on the same PC (PowerShell 5.1 and 7, single node and three OSes) |
 | [commands/busy-heartbeat-e2e.md](commands/busy-heartbeat-e2e.md) | `scripts/busy_heartbeat_e2e.py`: native end-to-end check that two nodes stay routed and every request succeeds while they run slow model jobs (real Go gateway, real Ollama or the busy-model mock) |
 | [commands/pull-heartbeat-e2e.md](commands/pull-heartbeat-e2e.md) | `scripts/pull_heartbeat_e2e.py`: native end-to-end check that a node stays online at the gateway while it downloads a model (real Go gateway, any of the five nodes, slow mock pull) |
@@ -256,6 +257,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/gateway-shared-state.md](features/gateway-shared-state.md) | Go gateway: Redis-shared rate limits, usage caps and API keys across replicas |
 | [features/gateway-conformance.md](features/gateway-conformance.md) | Conformance suite: the same requests against the Go, Python, TypeScript and Rust gateways with a mock node; what it covers and how it is secure |
 | [features/gateway-trust-levels.md](features/gateway-trust-levels.md) | All four gateways: `private`/`trusted`/`public` node levels, key `min_trust`, `X-P2P-Trust`, no fallback to lower levels; in Go also approval levels, Redis and workspace copies |
+| [features/node-endpoint-guard.md](features/node-endpoint-guard.md) | Go and TypeScript gateway: where the gateway may call when a node registered an address. The rule at connect time, `GATEWAY_NODE_PRIVATE_HOSTS`, refusals and limits |
 | [features/gateway-plan-signing.md](features/gateway-plan-signing.md) | Go gateway: signed execution plans for the distributed runtime, the plan key, and the shared Go/C++ test vector |
 | [features/gateway-head-driver.md](features/gateway-head-driver.md) | Go gateway starts and supervises the C++ head driver and routes models with approved signed plans to it (opt-in) |
 | [features/split-sessions.md](features/split-sessions.md) | Split (sharded) model sessions started by the gateway: pipelines file, signed per-request plans, the p2pshard head node, native Windows stages, and the desktop app's split helper |

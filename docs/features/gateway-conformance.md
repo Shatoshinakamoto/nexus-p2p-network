@@ -23,6 +23,7 @@ The shared conformance suite has three parts:
 | Golden NODE-SPEC frames (peer ids, auth, envelopes, policy, catalog, compression, platform records) | `P2P-AI-Nodes/spec/vectors.json` | all five nodes (their own test suites read the file) |
 | Signed execution plans | the shared Go/C++ plan vector ([gateway-plan-signing.md](gateway-plan-signing.md)) | the Go gateway and the C++ stage worker |
 | Gateway API fixtures | `P2P-AI-Gateways/conformance/cases.json` (this page) | all four gateways |
+| Addresses a node may register | `P2P-AI-Gateways/conformance/node-endpoints.json` ([files/gateway-conformance-cases.md](../files/gateway-conformance-cases.md#node-endpointsjson)) | Go and TypeScript gateway, in their unit tests |
 
 ## 2. How it works
 
@@ -130,6 +131,9 @@ the suite on all four gateways, and fix the gateways that fail. A case may be li
   registry digest to check against).
 - Not yet covered: the distributed cluster, rebalancing, per-key request rates, native TLS, and the compression of
   the draft context (the fixtures are too short to be trimmed). `tiered` routing is covered since 2026-11-09. Rate limits are set high so the suite measures behaviour, not its own speed.
+- **Open difference (2026-12-22):** the TypeScript gateway fails `quota.exceeded` and `usage.own`. It refuses a request only when a
+  key's monthly cap is used up; the Go gateway estimates the request first and refuses it when it does not fit. Go passes 129
+  of 129, TypeScript 127 of 129 ([run](../../HistoryTest/runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md)).
 - The mock node is not a real model; the real-model runs stay `scripts/e2e-matrix.*` and the Docker runs.
 - Cases check the contract, not exact wording: error messages are checked for type, not text. One exception: the
   untrusted-notes line that `tiered` mode puts before draft text is checked word for word, because that line is the

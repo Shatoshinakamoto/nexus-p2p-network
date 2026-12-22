@@ -21,7 +21,7 @@ import net, { type LookupFunction } from "node:net";
 import { randomBytes } from "node:crypto";
 import http from "node:http";
 import https from "node:https";
-import { GatewayKey, signAdvert, answerProbe, connectLookup, addressBlocked, type Advert, type ProbeReply } from "p2p-decentralized-protocol";
+import { GatewayKey, signAdvert, answerProbe, connectLookup, addressAllowed, addressBlocked, type Advert, type ProbeReply } from "p2p-decentralized-protocol";
 import { AllowList } from "./allow.js";
 import type { Registry } from "p2p-gateway/core";
 import type { DecentralizedConfig } from "./config.js";
@@ -54,6 +54,8 @@ export function directoryLookup(allowPrivate: boolean, privateAllow: AllowList |
     const list = Array.isArray(address) ? address : [{ address, family: family ?? 0 }];
     const ok = (a: string) => {
       if (!addressBlocked(a)) return true;
+      // SECURITY: a cloud metadata, link-local or reserved address is never reachable, whatever the list says (CWE-918).
+      if (!addressAllowed(a, true)) return false;
       const m = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(a); const v = m ? m[1] : a;
       // SECURITY: loopback is never reachable this way, whatever the list says (CWE-918).
       if ((net.isIPv4(v) && v.startsWith("127.")) || v === "::1") return false;

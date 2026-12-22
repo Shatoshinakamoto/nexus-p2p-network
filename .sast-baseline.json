@@ -14,16 +14,6 @@
     {
       "tool": "gosec",
       "rule": "G115",
-      "file": "P2P-AI-Gateways/Go/internal/accounts/totp.go",
-      "line_sha256": "94d8bce5fce3e9f8",
-      "line_at_review": 43,
-      "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
-      "reviewed_by": "CI SAST audit 2026-12-18",
-      "date": "2026-12-18"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
       "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
       "line_sha256": "422d93e0652ab112",
       "line_at_review": 102,
@@ -175,16 +165,6 @@
       "tool": "gosec",
       "rule": "G115",
       "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
-      "line_sha256": "4932304adf1a8142",
-      "line_at_review": 64,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
       "line_sha256": "69c1eeed24364f49",
       "line_at_review": 167,
       "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
@@ -197,16 +177,6 @@
       "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
       "line_sha256": "a182476980acaab8",
       "line_at_review": 61,
-      "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G115",
-      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
-      "line_sha256": "c30a61f8b7ff7d35",
-      "line_at_review": 63,
       "reason": "Integer conversion is bounded: the value is a length or count already capped far below the target type (ids up to 64 bytes, nonces 8-64 bytes, plan stages and signatures capped on input), a Unix time already checked to be positive and ordered, or a clamped float (int8 quantisation, uint16 term frequency min'd with MaxUint16). Reviewed line by line; no overflow is reachable from input.",
       "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
       "date": "2026-11-12"
@@ -338,16 +308,6 @@
       "line_sha256": "8b397e414081340f",
       "line_at_review": 195,
       "reason": "Bounded integer conversion: values are validated/capped to safe protocol, port, length, or timestamp ranges before casting.",
-      "reviewed_by": "CI SAST audit 2026-12-18",
-      "date": "2026-12-18"
-    },
-    {
-      "tool": "gosec",
-      "rule": "G118",
-      "file": "P2P-AI-Nodes/Go/internal/labartex/serve.go",
-      "line_sha256": "9c5ddf0df5761d2b",
-      "line_at_review": 39,
-      "reason": "Context cancel is deferred immediately inside the shutdown goroutine (false positive).",
       "reviewed_by": "CI SAST audit 2026-12-18",
       "date": "2026-12-18"
     },
@@ -757,9 +717,9 @@
       "file": "P2P-AI-Nodes/Go/internal/egress/proxy.go",
       "line_sha256": "50fe2245dbcc378f",
       "line_at_review": 478,
-      "reason": "Outbound request by design: the gateway calls a registered node (URL validated at registration, private addresses refused unless GATEWAY_ALLOW_PRIVATE_NODES, CWE-918), and the egress proxy fetches only after resolving the name itself and refusing private, loopback, link-local and metadata addresses.",
-      "reviewed_by": "Close enterprise-release gaps thread (SAST review 2026-11-12)",
-      "date": "2026-11-12"
+      "reason": "Outbound request by design: fetching a page for a sandbox is the egress proxy's job. The proxy resolves the name itself, refuses every address that is not public (netguard, the project's address rule), connects to the address it judged, and judges it once more in the dialer (CWE-918, CWE-367).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread (reason corrected; first review: Close enterprise-release gaps thread, 2026-11-12)",
+      "date": "2026-12-22"
     },
     {
       "tool": "gosec",
@@ -1539,6 +1499,476 @@
       "line_sha256": "2a327a75e3334a25",
       "reason": "Ends the benchmark runner and its child processes on Windows. The program is taskkill.exe by its full path in the Windows system folder (GetSystemDirectory), never looked up on PATH; the arguments are fixed flags plus the numeric id of the process this code started (strconv.Itoa). No shell, and no network, lease or operator text reaches the command line (CWE-78, CWE-426).",
       "reviewed_by": "Audit and finish all roadmaps thread (reviewing code of another thread that was already on main)",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/a2a.go",
+      "line_sha256": "dabd322477d4bb4b",
+      "line_at_review": 431,
+      "reason": "A code point above U+FFFF minus 0x10000 is at most 0xFFFFF, so the high half is 0xD800 to 0xDBFF and the low half 0xDC00 to 0xDFFF (UTF-16 surrogates). Both fit 16 bits.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/a2a.go",
+      "line_sha256": "89353893014ae47b",
+      "line_at_review": 433,
+      "reason": "The other branch handles every code point from 0x10000 up, so this one is at most 0xFFFF; range over a string never yields a negative rune.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/agent_guardrail.go",
+      "line_sha256": "ccd09826956cedcc",
+      "line_at_review": 207,
+      "reason": "Seq is the position of an entry in this run's own guard log, counted by the gateway from 0; a run has a bounded number of steps, far below the range of int.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/artifacts_api.go",
+      "line_sha256": "5e9ca10764f0b2bd",
+      "line_at_review": 427,
+      "reason": "paths holds results of AttachmentStore.ContentPath(owner, id) for the job's own artifacts: the id must be a key of the store (32 hex digits) and belong to the caller. No request text reaches the path (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+      "line_sha256": "65c2f34f17699f89",
+      "line_at_review": 359,
+      "reason": "src is a file the gateway made itself in its upload folder (random name from os.CreateTemp: a finished upload, an artifact, an export or a workspace change set). No request text is part of the path (CWE-22). dst is the store's folder plus the new random id.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+      "line_sha256": "e71744eee13c91f2",
+      "line_at_review": 362,
+      "reason": "Two places with this line, both read. AddFile: src is a file the gateway made itself in its upload folder (random name from os.CreateTemp: a finished upload, an artifact, an export or a workspace change set). No request text is part of the path (CWE-22). LinkFrom: Path from AttachmentStore.ContentPath(owner, id): the id must be a key of the store (32 hex digits made by the store itself, checked by attachmentIDPattern when the index is loaded) and the record must belong to the caller; the path is the store's folder plus that id. No request text reaches it (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+      "line_sha256": "435b4c531d0e3311",
+      "line_at_review": 378,
+      "reason": "src is a file the gateway made itself in its upload folder (random name from os.CreateTemp: a finished upload, an artifact, an export or a workspace change set). No request text is part of the path (CWE-22). Removes the copy after it was stored.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+      "line_sha256": "a1f8d704b8951252",
+      "line_at_review": 758,
+      "reason": "Delete: the id must be a key of the store (32 hex digits made by the store itself) and the record must belong to the caller, both checked a few lines above under the same lock (CWE-22, CWE-639).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments_api.go",
+      "line_sha256": "378b1b60131a95bc",
+      "line_at_review": 206,
+      "reason": "Path from AttachmentStore.ContentPath(owner, id): the id must be a key of the store (32 hex digits made by the store itself, checked by attachmentIDPattern when the index is loaded) and the record must belong to the caller; the path is the store's folder plus that id. No request text reaches it (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/commit_patch.go",
+      "line_sha256": "28a388fed7df2610",
+      "line_at_review": 61,
+      "reason": "Path from AttachmentStore.ContentPath(owner, id): the id must be a key of the store (32 hex digits made by the store itself, checked by attachmentIDPattern when the index is loaded) and the record must belong to the caller; the path is the store's folder plus that id. No request text reaches it (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/community_hub.go",
+      "line_sha256": "573cc381e42eea60",
+      "line_at_review": 391,
+      "reason": "cid must be the key of a listing that the hub holds: it is computed from the manifest when it is accepted and checked with sharepkg.ValidCID when the index is loaded. Only the uploader or an admin gets here (CWE-22, CWE-285).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go",
+      "line_sha256": "a40d158cbeb065c0",
+      "line_at_review": 138,
+      "reason": "The address comes from the operator's connector file, never from a request: https without user info, checked again right before this line, and the client refuses private and metadata addresses when it connects and follows no redirect (CWE-918).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go",
+      "line_sha256": "82178620123a1f5b",
+      "line_at_review": 152,
+      "reason": "Sends the request built a few lines above to the operator's own connector address; the client refuses private and metadata addresses when it connects and follows no redirect (CWE-918).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go",
+      "line_sha256": "40ac424c8d2d34b0",
+      "line_at_review": 327,
+      "reason": "Ends a session at the operator's own connector address (connector file, never a request); checkServiceURL runs in the next line, before anything is sent (CWE-918).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go",
+      "line_sha256": "ed980244498e5212",
+      "line_at_review": 336,
+      "reason": "Sends the request built a few lines above to the operator's own connector address; the client refuses private and metadata addresses when it connects and follows no redirect (CWE-918).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/context_pool.go",
+      "line_sha256": "378b1b60131a95bc",
+      "line_at_review": 505,
+      "reason": "Path from AttachmentStore.ContentPath(owner, id): the id must be a key of the store (32 hex digits made by the store itself, checked by attachmentIDPattern when the index is loaded) and the record must belong to the caller; the path is the store's folder plus that id. No request text reaches it (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/core.go",
+      "line_sha256": "8bda2aa5b85dd754",
+      "line_at_review": 700,
+      "reason": "writeFileAtomic: path is made by its callers from the operator's settings and from ids that are random, a SHA-256 value or checked by a pattern (runs, projects, shares, packs, manifests); tmp is the random name accounts.CreatePrivateTemp gave a new file in the same folder (CWE-22, CWE-377).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/core.go",
+      "line_sha256": "668c189ba4c28c13",
+      "line_at_review": 703,
+      "reason": "writeFileAtomic: path is made by its callers from the operator's settings and from ids that are random, a SHA-256 value or checked by a pattern (runs, projects, shares, packs, manifests); tmp is the random name accounts.CreatePrivateTemp gave a new file in the same folder (CWE-22, CWE-377).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go",
+      "line_sha256": "bceb3a9b5dc49933",
+      "line_at_review": 794,
+      "reason": "id must be a key of the commons (pk_ and 32 hex digits of the content hash), looked up a few lines above under the same lock, and the pack must belong to the caller or the caller is an admin (CWE-22, CWE-639).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
+      "line_sha256": "9ce19fbb797ac992",
+      "line_at_review": 356,
+      "reason": "Intended: the check to its left makes sure that expires is greater than issued, and for two's complement numbers the unsigned difference is then exact even where the signed one would overflow. That is why it is written this way (CWE-190). Two findings on one line.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G123",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
+      "line_sha256": "67efe542b0460488",
+      "line_at_review": 607,
+      "reason": "The pin is an addition to normal chain and host name verification. The client has no TLS session cache, so no handshake is resumed and the pin is checked on every connection (CWE-295).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
+      "line_sha256": "f1d7772274b5b4a0",
+      "line_at_review": 1399,
+      "reason": "The remainder is at most backoff/2, and backoff is a positive duration of at most fedMaxBackoff, so it fits. Used for the random part of a waiting time only.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/flow_api.go",
+      "line_sha256": "331c59fc46aceee2",
+      "line_at_review": 359,
+      "reason": "Path from AttachmentStore.ContentPath(owner, id): the id must be a key of the store (32 hex digits made by the store itself, checked by attachmentIDPattern when the index is loaded) and the record must belong to the caller; the path is the store's folder plus that id. No request text reaches it (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go",
+      "line_sha256": "4a83c3dab2eb5159",
+      "line_at_review": 170,
+      "reason": "The path is the operator's GATEWAY_UACL_POLICY_FILE, read once, never from a request; '..' is refused (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go",
+      "line_sha256": "84f8ae84aaaf8d5e",
+      "line_at_review": 177,
+      "reason": "The path is the operator's GATEWAY_UACL_POLICY_FILE, read once, never from a request; '..' and files above 1 MiB are refused just above (CWE-22, CWE-400).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/media_mark.go",
+      "line_sha256": "c2b439e12139a9c3",
+      "line_at_review": 218,
+      "reason": "c is a part of a media file that is at most 16 MiB (mediaMaxAudioBytes, checked first in checkMediaOutput) and at least 12 bytes long, so the length minus 8 fits 32 bits.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
+      "line_sha256": "3b2194f2fe96d99d",
+      "line_at_review": 123,
+      "reason": "gid is this gateway's own id from GATEWAY_ID, or the pinned hub's id (checked by fedIDRe); it is no request text, and an id of 64 KiB is not a usable setting.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
+      "line_sha256": "2fead2d34b88233d",
+      "line_at_review": 127,
+      "reason": "The nonce is 16 random bytes made here, or 16 to 64 bytes checked before the call (federation_member.go).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line_sha256": "378b1b60131a95bc",
+      "line_at_review": 1010,
+      "reason": "Path from AttachmentStore.ContentPath(owner, id): the id must be a key of the store (32 hex digits made by the store itself, checked by attachmentIDPattern when the index is loaded) and the record must belong to the caller; the path is the store's folder plus that id. No request text reaches it (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/nxm_plans.go",
+      "line_sha256": "5a153a8b6db7c54c",
+      "line_at_review": 156,
+      "reason": "The loop ends when stages has maxStages entries, and maxStages is at most planMaxStages.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+      "line_sha256": "67eaf2593b14bfc4",
+      "line_at_review": 121,
+      "reason": "Part of the signed encoding of an execution plan that this gateway built or validated: every string (name, digest, gateway and peer id) has a length limit far below 4 GiB.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+      "line_sha256": "fc8512a5ab6972de",
+      "line_at_review": 139,
+      "reason": "Part of the signed encoding of an execution plan that this gateway built or validated: the time comes from the gateway's clock and is positive.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+      "line_sha256": "3065b13f14aaf6b1",
+      "line_at_review": 140,
+      "reason": "Part of the signed encoding of an execution plan that this gateway built or validated: the time is the gateway's clock plus a limited life and is positive.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+      "line_sha256": "aa327acdde3647a6",
+      "line_at_review": 142,
+      "reason": "Part of the signed encoding of an execution plan that this gateway built or validated: at most planMaxStages stages.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+      "line_sha256": "2d83bad121944930",
+      "line_at_review": 159,
+      "reason": "Part of the signed encoding of an execution plan that this gateway built or validated: an Ed25519 signature of 64 bytes.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/projects.go",
+      "line_sha256": "1b5e4e2701a2640b",
+      "line_at_review": 397,
+      "reason": "id must be the key of a project the caller owns (random hex made by the store, checked by projectIDRe when loaded); looked up a few lines above under the same lock (CWE-22, CWE-639).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/projects.go",
+      "line_sha256": "b56efb6d4c12b724",
+      "line_at_review": 400,
+      "reason": "Same id as in the line above it: the key of a project the caller owns. The folder is the project's own snapshot folder inside the store (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/projects.go",
+      "line_sha256": "86187e55fa62f72e",
+      "line_at_review": 528,
+      "reason": "projectID is the key of a project the caller may change (random hex, checked by projectIDRe when loaded); the snapshot id is made by the store (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/routing_decider.go",
+      "line_sha256": "4a98b35b8608cad0",
+      "line_at_review": 288,
+      "reason": "idx is below the number of options, which is at most deciderMaxOptions = 26, so the result is a letter from A to Z.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/runs.go",
+      "line_sha256": "bea198e7392b9ffc",
+      "line_at_review": 1230,
+      "reason": "The size was checked to be from 0 to runMaxUnzipBytes when the entry was made a few lines above.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/server.go",
+      "line_sha256": "bf2576f0d37638a8",
+      "line_at_review": 3303,
+      "reason": "The node's endpoint. Until 2026-12-22 this was a real fault: the address was judged as text only. Now it is a scheme, a host and a port, normalised when the node registers and when a stored record is read, and the client judges the address it really connects to on every connection (node_dial.go; CWE-918, CWE-367).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/server.go",
+      "line_sha256": "b3413116987c5cd2",
+      "line_at_review": 3323,
+      "reason": "Calls the node through clientFor, whose dialer judges the address of every connection after the name lookup, uses no environment proxy and follows no redirect; cloud metadata addresses are refused whatever the settings say (node_dial.go; CWE-918, CWE-367, CWE-601).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/settings_shares.go",
+      "line_sha256": "11ae9377fa44f1e7",
+      "line_at_review": 202,
+      "reason": "Two places with this line, both read: the id of a new share is made by the store (32 hex digits); the id of a removed one was matched against shareIDRe in the route or when the folder was read (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/settings_shares.go",
+      "line_sha256": "f902db6b80ec5710",
+      "line_at_review": 213,
+      "reason": "The id was matched against shareIDRe (32 hex digits) in the route or when the folder was read, and must be a share the store holds (CWE-22).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "not-checked:Other syntax error",
+      "file": "deploy/Dockerfile.node.go",
+      "line_sha256": "e3b0c44298fc1c14",
+      "line_at_review": 0,
+      "reason": "Not Go: a container build file whose name ends in .go, so Semgrep tries to read it as Go and stops. `trivy config` (job security-scans) and scripts/check-dockerfile-pins.py read this file.",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "not-checked:Internal matching error:yaml.github-actions.security.curl-eval.curl-eval",
+      "file": ".github/workflows/ci-cd.yml",
+      "line_sha256": "e3b0c44298fc1c14",
+      "line_at_review": 0,
+      "reason": "Fault inside Semgrep 1.184.0: this rule fails on the workflow file. Read by hand on 2026-12-22: no step runs curl or eval, the word curl stands only in comments. Read the workflow again when a step with curl or eval is added, or when Semgrep is raised (CWE-494, CWE-95).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
+      "date": "2026-12-22"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "not-checked:Internal matching error:yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell",
+      "file": ".github/workflows/ci-cd.yml",
+      "line_sha256": "e3b0c44298fc1c14",
+      "line_at_review": 0,
+      "reason": "Fault inside Semgrep 1.184.0: this rule fails on the workflow file. Read by hand on 2026-12-22: no step runs curl or eval, the word curl stands only in comments. Read the workflow again when a step with curl or eval is added, or when Semgrep is raised (CWE-494, CWE-95).",
+      "reviewed_by": "Build embodied AI network in P2P-AI thread",
       "date": "2026-12-22"
     }
   ]

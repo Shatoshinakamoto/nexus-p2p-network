@@ -14,7 +14,7 @@ A test-only Compose overlay on `deploy/compose.yml` for the federation test, [co
 
 | Service and key | Value | Required | What it does and its security effect |
 |---|---|---|---|
-| `x-fed-hardening` | `cap_drop: [ALL]`, `no-new-privileges`, `read_only`, tmpfs `/tmp`, `restart: "no"`, network `p2p` | yes | The same controls as `compose.yml`'s anchor, repeated because YAML anchors do not cross files (CIS Docker 5.x). Every service added here uses it or `extends` a hardened service. |
+| `x-fed-hardening` | `cap_drop: [ALL]`, `no-new-privileges`, `read_only`, tmpfs `/tmp`, `restart: "no"`, network `p2p` | yes | The same controls as `compose.yml`'s anchor, repeated because YAML anchors do not cross files (CIS Docker 5.x). Every service added here uses it or `extends` a hardened service. The `hub` replaces `/tmp` with one of 64 MiB, `noexec`, `nosuid`, `nodev` (2026-12-22, CWE-400), like the gateways. |
 | `fed-init.image`, `command` | `p2p-ai/node:dev`, `python fed_init.py` | yes | The run's PKI (`deploy/fed_init.py`): a P-256 CA kept in memory only and the hub's certificate for the name `hub`. The test-tools image has the pinned `cryptography` package. |
 | `fed-init.environment.FED_INIT_OUT`, `FED_INIT_CA` | `/data`, `/pub` | yes | Where the hub's key (0600) and certificate go, and where the CA certificate goes. Both directories belong to UID 10001 in the image, so the new volumes do too. |
 | `fed-init.volumes` | `hub_tls:/data`, `fed_ca:/pub` | yes | The hub's TLS material and the shared CA. `fed-init` is the only writer of either. |

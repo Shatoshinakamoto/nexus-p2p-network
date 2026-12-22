@@ -141,12 +141,17 @@ func TestParseServers(t *testing.T) {
 
 func TestAddrAllowed(t *testing.T) {
 	for s, want := range map[string]bool{"8.8.8.8": true, "2606:4700::1": true, "10.0.0.1": false, "192.168.1.1": false,
-		"127.0.0.1": false, "100.64.0.1": false, "169.254.169.254": false, "fe80::1": false, "224.0.0.1": false, "0.0.0.0": false} {
+		"127.0.0.1": false, "100.64.0.1": false, "169.254.169.254": false, "fe80::1": false, "224.0.0.1": false, "0.0.0.0": false,
+		// The labs' internet (benchmark and documentation ranges).
+		"198.18.0.10": true, "2001:db8:f::10": true,
+		// SECURITY: IPv4 inside IPv6 is judged as the IPv4 address that is reached (CWE-918).
+		"64:ff9b::a00:1": false, "2002:a00:1::1": false, "::ffff:10.0.0.1": false, "64:ff9b::808:808": true} {
 		if got := AddrAllowed(netip.MustParseAddr(s), false); got != want {
 			t.Errorf("%s: %v", s, got)
 		}
 	}
-	if !AddrAllowed(netip.MustParseAddr("127.0.0.1"), true) || AddrAllowed(netip.MustParseAddr("169.254.1.1"), true) {
+	if !AddrAllowed(netip.MustParseAddr("127.0.0.1"), true) || AddrAllowed(netip.MustParseAddr("169.254.1.1"), true) ||
+		AddrAllowed(netip.MustParseAddr("fd00:ec2::254"), true) || AddrAllowed(netip.MustParseAddr("100.100.100.200"), true) {
 		t.Error("allowPrivate rule wrong")
 	}
 }

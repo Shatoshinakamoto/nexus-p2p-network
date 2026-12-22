@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+python3 P2P-AI-Gateways/conformance/run.py --gateway go,dts

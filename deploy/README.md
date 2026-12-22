@@ -141,7 +141,7 @@ Node variables (`P2P_NODE_*`) are read by `deploy/node-native-entrypoint.sh`, do
 - Secrets only via environment; images contain none. Containers run non-root (UID 10001), `cap_drop: ALL`, `no-new-privileges`, read-only rootfs. The gateway needs no added capability.
 - The gateway's node-signing key is created owner-only on the gateway-only `gateway_data` volume; the node mounts only the public key (`gateway_pub`, read-only at `/keys`). The node keeps its own identity key on its own `node_data` volume.
 - The node verifies every job's Ed25519 signature, gateway id, expiry and one-time nonce before running it (NODE-SPEC section 6).
-- `GATEWAY_ALLOW_PRIVATE_NODES=false`: no HTTP-registered node may point the gateway at a private address (SSRF, CWE-918). Attached nodes are never called back.
+- `GATEWAY_ALLOW_PRIVATE_NODES=false`: no HTTP-registered node may point the gateway at a private address, checked on every connection (SSRF, CWE-918; [node endpoint guard](../docs/features/node-endpoint-guard.md)). Attached nodes are never called back.
 - **INSECURE - DEV ONLY:** plaintext HTTP between containers (`GATEWAY_ALLOW_INSECURE_HTTP=true`), required by the gateway for a non-loopback bind, and the enrollment token passed to the node as an environment value (the entrypoint moves it to an owner-only tmpfs file and removes it from the node's environment, but `docker inspect` still shows it). Use TLS (`P2P-AI-Gateways/docs/TLS.md`) and a token file for anything beyond local development.
 
 ### Verification

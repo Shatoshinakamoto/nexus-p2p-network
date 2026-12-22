@@ -149,7 +149,7 @@ p2preach dial --relays-file relays.json --relays-key <public key> --to <node id>
 | `relay list has expired` | Sign it again and copy it over; the running agent picks it up within 30 s |
 | `relay list is issued in the future` | This computer's clock is wrong |
 | `relay certificate does not match its pin` | The relay has a new key (`relays pin` on the relay, sign a new list), or it is not the relay |
-| `address is not public` / `relay address not allowed` | A LAN relay: add `--allow-private-relay` to sign, serve and dial |
+| `address is not public` / `relay address not allowed` / `destination address not allowed` | A LAN relay: add `--allow-private-relay` to sign, serve and dial |
 | `the seen file ...` | Not writable, damaged, a link, or writable by others. Fix it, or name another place with `--relays-seen` |
 | `reach: bad challenge from relay` | `name` in the list is not the relay's `--name` |
 | `dial_allow_unsupported ... relay=X` | Relay X does not run with `--dial-allow-list on`; the others keep working |

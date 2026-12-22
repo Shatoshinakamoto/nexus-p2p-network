@@ -1,0 +1,11 @@
+id: 2026-12-22_170912Z_gateway-conformance_6726078
+verdict: partial
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 2
+skipped: 0
+count_unit: packages
+exit_code: 1
+duration_s: 18.7
+commit: 6726078cc4536035028c840fc646bfdfa863a0ad
+machine: cloud

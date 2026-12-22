@@ -64,6 +64,9 @@ type ReachConfig struct {
 	// must match the id in gateway_url. Relays only: punch is off, rendezvous, stun and turn are refused.
 	DialerKeyFile    string `json:"dialer_key_file"`
 	GatewayPublicKey string `json:"gateway_public_key"`
+	// publicGateway is set by discovery auto mode, never by a file: the gateway's address comes from an advert that
+	// somebody else signed, so a direct connection goes to public addresses only (NewGatewayClientReach, CWE-918).
+	publicGateway bool
 	// RequirePostQuantum (SHP-N3, 2026-12-22, docs/features/reach-post-quantum.md): refuse the gateway connection when
 	// its key exchange is not the post-quantum hybrid. It is about the connection, not about its path, so it is the one
 	// key of this block that also counts for a gateway reached directly or through gateway_proxy; discovery auto mode
@@ -210,7 +213,8 @@ func reachDialer(r ReachConfig, logf func(string, ...any)) (*reach.Dialer, error
 	if logf == nil {
 		logf = log.Printf
 	}
-	d := &reach.Dialer{Punch: r.punchOn(), Logf: logf, RequirePostQuantum: r.RequirePostQuantum}
+	// SECURITY: the names in the lists may resolve to anything, so the switch decides on every connection too (CWE-918).
+	d := &reach.Dialer{Punch: r.punchOn(), Logf: logf, RequirePostQuantum: r.RequirePostQuantum, PublicOnly: !r.AllowPrivateRelay}
 	seen := map[string]bool{}
 	for _, raw := range r.Relays {
 		ep, err := reach.ParseRelayURL(raw, r.AllowPrivateRelay)

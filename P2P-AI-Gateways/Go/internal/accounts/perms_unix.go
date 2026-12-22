@@ -6,6 +6,7 @@ package accounts
 import (
 	"errors"
 	"os"
+	"syscall"
 )
 
 var errLooseMode = errors.New("group or other permission bits are set")
@@ -40,6 +41,12 @@ func fileIsPrivate(_ *os.File, st os.FileInfo) error {
 		return errLooseMode
 	}
 	return nil
+}
+
+// ownFile compares the file's owner with the effective user.
+func ownFile(_ string, st os.FileInfo) bool {
+	sys, ok := st.Sys().(*syscall.Stat_t)
+	return ok && int64(sys.Uid) == int64(os.Geteuid())
 }
 
 // dirIsPrivate: SECURITY: any group or other bit refuses the directory (CWE-732).

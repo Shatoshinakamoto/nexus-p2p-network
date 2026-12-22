@@ -18,8 +18,6 @@ import (
 	"io"
 	"log"
 	"math"
-	"net"
-	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -920,32 +918,6 @@ func ModelVRAMGB(model string, over map[string]float64) float64 {
 	return 4
 }
 
-// CheckEndpoint is the SSRF guard for node endpoints (CWE-918).
-func CheckEndpoint(raw string, allowPrivate bool) string {
-	u, err := url.Parse(raw)
-	if err != nil || u.Host == "" {
-		return "invalid endpoint"
-	}
-	host := u.Hostname()
-	if (u.Scheme != "http" && u.Scheme != "https") || host == "" || u.User != nil {
-		return "endpoint must be http(s) without credentials"
-	}
-	ip := net.ParseIP(host)
-	if ip == nil {
-		if host == "metadata.google.internal" {
-			return "endpoint not allowed"
-		}
-		return ""
-	}
-	if ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() || ip.IsMulticast() {
-		return "endpoint address not allowed"
-	}
-	if !allowPrivate && (ip.IsPrivate() || ip.IsLoopback()) {
-		return "private endpoints disabled"
-	}
-	return ""
-}
-
 // SignRequest returns the X-P2P-* headers; the MAC covers sha256 of the uncompressed body.
 func SignRequest(key, body []byte, ts int64, nonce string) map[string]string {
 	if ts == 0 {
@@ -1117,9 +1089,8 @@ type Registry struct {
 	// attachedVRAM (GATEWAY_RELAY_SHARED_VRAM, PRC-B-16) makes attached nodes, local and relayed, take the shared GPU
 	// memory reservations too, keyed by peer id so every replica counts the same device. Guarded by mu.
 	attachedVRAM bool
-	// allowPrivate is the SSRF policy (GATEWAY_ALLOW_PRIVATE_NODES) re-applied to every
-	// endpoint read back from Redis.
-	allowPrivate bool
+	// addrRule is the rule for node endpoints (node_dial.go), applied again to every endpoint read back from Redis.
+	addrRule nodeAddrRule
 	// maxShared caps the shared registry (maxSharedNodes; lowered only by tests).
 	maxShared int
 	// gen counts local membership changes. Sync drops a snapshot taken before a change
@@ -1178,9 +1149,9 @@ func NewRegistry(cl []Cluster, timeout float64, clock Clock) *Registry {
 
 // AttachShared switches the registry to Redis-backed, replica-shared mode and loads the
 // current shared nodes. Static nodes (the replica's own local Ollama) stay local only.
-func (r *Registry) AttachShared(s *SharedState, allowPrivate bool) error {
+func (r *Registry) AttachShared(s *SharedState, rule nodeAddrRule) error {
 	r.mu.Lock()
-	r.shared, r.allowPrivate = s, allowPrivate
+	r.shared, r.addrRule = s, rule
 	r.mu.Unlock()
 	return r.Sync()
 }
@@ -1195,7 +1166,7 @@ func (r *Registry) Sync() error {
 		return nil
 	}
 	// SECURITY: network I/O happens without the lock, so a slow Redis cannot block routing.
-	nodes, now, skipped, err := s.SnapshotNodes(r.allowPrivate)
+	nodes, now, skipped, err := s.SnapshotNodes(r.addrRule)
 	if err != nil {
 		return err
 	}
@@ -1363,7 +1334,7 @@ func (r *Registry) ByToken(token string) (*Node, error) {
 		return n, nil
 	}
 	// Registered through another replica since this replica's last sync: load just it.
-	sn, now, err := s.FetchNode(id, r.allowPrivate)
+	sn, now, err := s.FetchNode(id, r.addrRule)
 	if err != nil || sn == nil {
 		return nil, err
 	}

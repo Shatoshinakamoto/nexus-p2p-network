@@ -4,11 +4,14 @@
 //   CWE-522 (no userinfo in URLs), CWE-601 (no fragments). validateEndpoint checks hostnames by form only; a
 //   connecting party also checks the resolved address at connect time with connectLookup() below (DNS rebinding,
 //   CWE-367): the gateway's directory, peer and advert clients and the TypeScript node's discovery client do.
-// Dependencies: node:net (BlockList, isIP) and node:dns (system resolver) only.
+// Dependencies: node:net (types), node:dns (system resolver) and address_rule.ts (the shared address rule).
 
-import { BlockList, isIPv4, isIPv6, type LookupFunction } from "node:net";
+import type { LookupFunction } from "node:net";
 import { lookup as dnsLookup, type LookupAddress, type LookupOptions } from "node:dns";
+import { addressAllowed } from "./address_rule.js";
 
+// What an advert may write in an endpoint. Every implementation refuses the same texts, so this list stays as it is; what a
+// connection may reach is address_rule.ts (addressBlocked below).
 const PRIVATE_V4 = [
   [0, 0, 0, 0, 8], [10, 0, 0, 0, 8], [100, 64, 0, 0, 10], [127, 0, 0, 0, 8], [169, 254, 0, 0, 16],
   [172, 16, 0, 0, 12], [192, 0, 0, 0, 24], [192, 168, 0, 0, 16], [198, 18, 0, 0, 15], [224, 0, 0, 0, 4], [240, 0, 0, 0, 4],
@@ -74,24 +77,16 @@ export function validateEndpoint(url: unknown, allowPrivate = false): string | n
 // (CWE-918, CWE-367, NIST SC-7). Pass it with `agent: false` (or an agent of its own) so a pooled socket made
 // without the check is never reused.
 
-const BLOCKED = new BlockList();
-for (const [a, b, c, d, bits] of PRIVATE_V4) BLOCKED.addSubnet(`${a}.${b}.${c}.${d}`, bits, "ipv4");
-// IPv6: unspecified, loopback, unique-local, link-local, multicast, documentation, NAT64, 6to4 and Teredo prefixes,
-// which can all lead to a local or internal host (IPv4-mapped addresses are checked as IPv4 below).
-for (const [a, bits] of [["::", 128], ["::1", 128], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8], ["2001:db8::", 32],
-  ["64:ff9b::", 96], ["64:ff9b:1::", 48], ["2002::", 16], ["2001::", 32], ["100::", 64]] as const) BLOCKED.addSubnet(a, bits, "ipv6");
-
-/** @returns true for a resolved address an endpoint connection must never reach; anything that is not an IP is refused. */
-export function addressBlocked(ip: string): boolean {
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
-  const addr = mapped ? mapped[1] : ip;
-  const fam = isIPv4(addr) ? "ipv4" : isIPv6(addr) ? "ipv6" : null;
-  return fam === null || BLOCKED.check(addr, fam); // SECURITY: fail closed on odd forms (CWE-918)
-}
+/**
+ * @returns true for a resolved address an endpoint connection must never reach: everything that is not ordinary public
+ * unicast (address_rule.ts), and anything that is not an IP address. SECURITY: fail closed (CWE-918, CWE-636).
+ */
+export const addressBlocked = (ip: string): boolean => !addressAllowed(ip, false);
 
 /**
  * A lookup function that resolves with the system resolver and fails when any returned address is blocked.
- * @param allowPrivate INSECURE — DEV ONLY: skips the check for lab setups (the same flag validateEndpoint takes).
+ * @param allowPrivate INSECURE — DEV ONLY: lets private addresses pass for lab setups (the same flag validateEndpoint
+ *   takes). Cloud metadata, link-local, multicast and reserved addresses stay blocked.
  * @returns a function for the `lookup` option of http(s).request, net.connect or tls.connect.
  */
 export function connectLookup(allowPrivate = false): LookupFunction {
@@ -99,7 +94,7 @@ export function connectLookup(allowPrivate = false): LookupFunction {
     if (err) return (cb as any)(err);
     const list = Array.isArray(address) ? address : [{ address, family: family ?? 0 }];
     // SECURITY: one blocked address refuses the whole answer, so a mixed public+private reply cannot be raced (CWE-367).
-    if (!allowPrivate && (list.length === 0 || list.some((a) => addressBlocked(a.address)))) {
+    if (list.length === 0 || list.some((a) => !addressAllowed(a.address, allowPrivate))) {
       const e = new Error("address not allowed") as NodeJS.ErrnoException; e.code = "EADDRNOTALLOWED";
       return (cb as any)(e);
     }

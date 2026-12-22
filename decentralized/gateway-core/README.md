@@ -23,6 +23,9 @@ The same `GATEWAY_*` variables, endpoints, headers and admin GUI at `/admin` as 
 [`P2P-AI-Gateways/README.md`](../../P2P-AI-Gateways/README.md) and [`SPEC.md`](../../P2P-AI-Gateways/SPEC.md). TLS via both `GATEWAY_TLS_CERT` and
 `GATEWAY_TLS_KEY` (min TLS 1.2). Public non-loopback HTTP is rejected unless
 `GATEWAY_ALLOW_INSECURE_HTTP=true` is explicitly set for development; loopback HTTP remains available.
+Nodes that register an address (`POST /v1/nodes/register`) are called at public addresses only when
+`GATEWAY_ALLOW_PRIVATE_NODES=false`; `GATEWAY_NODE_PRIVATE_HOSTS` opens single private `host:port` pairs. The rule is judged on
+every connection: [docs/features/node-endpoint-guard.md](../../docs/features/node-endpoint-guard.md).
 Trust levels: nodes are `private` (the `GATEWAY_OLLAMA_URL` node), `trusted` or `public`, and a request only reaches
 nodes at or above its key's `min_trust` (or a stricter `X-P2P-Trust` header). Settings `GATEWAY_NODE_TRUST` and
 `GATEWAY_DEFAULT_MIN_TRUST`; see [docs/features/gateway-trust-levels.md](../../docs/features/gateway-trust-levels.md).

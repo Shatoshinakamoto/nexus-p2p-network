@@ -1,7 +1,8 @@
 # `.sast-baseline.json` - reviewed SAST findings
 
 ## What it is
-The list of high-severity static-analysis findings that were reviewed and accepted. `scripts/sast_gate.py`
+The list of high-severity static-analysis findings that were reviewed and accepted, and of the places a scanner could not
+check. `scripts/sast_gate.py`
 ([commands/sast-gate.md](../commands/sast-gate.md)) reads it in the CI job `sast`; a high finding not in it fails the
 job. It lives at the repository root. Nothing at run time reads it.
 
@@ -11,10 +12,10 @@ JSON: `{"about": "...", "entries": [ ... ]}`. Each entry:
 | Field | Meaning |
 |---|---|
 | `tool` | `bandit`, `gosec` or `semgrep` |
-| `rule` | the scanner's rule id (`G703`, `B602`, `go.lang.security.audit...`) |
+| `rule` | the scanner's rule id (`G703`, `B602`, `go.lang.security.audit...`), or `not-checked:<kind>[:<rule id>]` for a place that Semgrep could not check ([commands/sast-gate.md](../commands/sast-gate.md#a-scan-must-be-complete)) |
 | `file` | path from the repository root, forward slashes |
-| `line_sha256` | first 16 hex of the SHA-256 of the flagged line, spaces trimmed |
-| `line_at_review` | the line number at review time (information only; not matched) |
+| `line_sha256` | first 16 hex of the SHA-256 of the flagged line, spaces trimmed. A `not-checked` entry concerns the whole file and has the hash of an empty line, `e3b0c44298fc1c14`. Two findings of one rule on equal lines of one file share one entry; its reason names both places. |
+| `line_at_review` or `line` | the line number at review time (information only; not matched). `baseline` prints it as `line`. |
 | `reason` | why the finding is accepted: the control that makes it safe, or why it is a false positive |
 | `reviewed_by` | the task or thread that reviewed it (never a person's name) |
 | `date` | review date, YYYY-MM-DD |
@@ -27,7 +28,7 @@ Example:
 ```
 
 ## Entries
-58 entries, all added 2026-11-12 by the enterprise-release thread (requested by Pheonix: "SAST in the pipeline"). Each
+The first 58 entries were added 2026-11-12 by the enterprise-release thread (requested by Pheonix: "SAST in the pipeline"). Each
 group was reviewed against the code; the reason in every entry says what makes it safe.
 
 | Group | Count | Why accepted |
@@ -45,11 +46,15 @@ Later additions are listed by date (the file itself has every entry with its rea
 
 | Date | Added by | Entries | Why accepted |
 |---|---|---|---|
+| 2026-12-18 | CI SAST audit 2026-12-18 | gosec x56, Semgrep x50, Bandit x1 | Added with commit `00a1af84a`. The largest groups: Semgrep dangerous-exec-command (fixed program, argument list, no shell), gosec G703 (operator's path or an id the store checked) and G115 (value capped before the conversion). |
 | 2026-12-21 | Plan network benchmark scoring thread (NBS-16/17) | gosec G703 x4, `P2P-AI-Nodes/Go/cmd/p2pbench/main.go` (`readKey`, `readAdvertKey`) | The paths are the operator's own `--key-file` / `--advert-key` flags on the operator's host, not network input; the file must be regular, not a link, owner-only, and is read with a 1-4 KiB cap. |
 | 2026-12-21 | same | Semgrep dangerous-exec-command x1, `P2P-AI-Nodes/Go/internal/benchprov/provider.go` (`runRunner`) | Runs the operator's own runner (absolute path from the command line), fixed argv, no shell; gateway lease values reach it only as pattern-checked `NEXUS_BENCH_*` variables. The gosec G115 in `disk_unix.go` found in the same review was fixed (bounded arithmetic), not baselined. |
 | 2026-12-22 | Build NXDB shared robot body rows thread (reviewing code of other threads that was already on main) | gosec G703 x6, `cmd/p2pbench/main.go` (`vault-open`) and `cmd/p2pshare/main.go` | Paths are the operator's own flags or environment on the operator's host, or the verified manifest CID; regular-file, size, owner-only and `O_EXCL` checks stand in front of them. |
 | 2026-12-22 | same | gosec G115 x9, `sharestore/sharestore.go` and `internal/reach/relayallow.go` | Lengths checked against the remaining bytes before conversion, a count capped at 256, CIDs of fixed small size, and non-negative byte counters. |
 | 2026-12-22 | Audit and finish all roadmaps thread (reviewing code of another thread that was already on main; requested by the coordinator because the `sast` job was red) | Semgrep dangerous-exec-command x1, `P2P-AI-Nodes/Go/internal/benchprov/stop_windows.go` (`ownGroup`) | Runs `taskkill.exe` by its full path in the Windows system folder (never found through `PATH`) with fixed flags and the numeric id of the process this code started; no shell, no outside text (CWE-78, CWE-426). |
+| 2026-12-22 | Build embodied AI network in P2P-AI thread (requested by the coordinator) | 44 entries for 47 gosec findings in `P2P-AI-Gateways/Go/internal/gateway`, which older gosec versions had not reported because they read that package only in part | Each finding was read with the code that leads to it. **G703 (23):** the path is built from an id that must already be a key of the store (random, or checked by a pattern when it was loaded), from a file the gateway made itself, or from the operator's settings. **G115 (17):** the value is checked or capped before the conversion; the reason names the cap. **G704 (6):** four calls to the operator's own connector address, and two calls to registered nodes, which were a real fault; they are accepted now because the [node endpoint guard](../features/node-endpoint-guard.md) judges every connection. **G123 (1):** the client keeps no TLS sessions, so the pin is checked on every handshake. |
+| 2026-12-22 | same | Semgrep `not-checked` x3 | `deploy/Dockerfile.node.go`: a container build file whose name ends in `.go`, so Semgrep reads it as Go. `trivy config` and the Dockerfile pin check read it. `.github/workflows/ci-cd.yml`: two rules about `curl` and `eval` fail inside Semgrep 1.184.0. Read by hand on 2026-12-22: no step runs either. **Read the workflow again when a step with `curl` is added, or when Semgrep is raised.** |
+| 2026-12-22 | same | 4 entries removed, 1 reason corrected | No longer found with gosec v2.31.0: G115 in `accounts/totp.go` and twice in `internal/node/crypto.go`, G118 in `labartex/serve.go`. The reason for G704 in `internal/egress/proxy.go` also spoke of the gateway's calls to nodes, which it does not cover; it now names the proxy's own check. |
 
 ## Changing it
 * **Add** an entry only after reading the code: run `scripts/sast_gate.py baseline ... --reason ... --by ... --date ...`
@@ -60,5 +65,7 @@ Later additions are listed by date (the file itself has every entry with its rea
 
 ## Risks of misconfiguring it
 * A broad or careless entry hides a real vulnerability on that line for good. Keep reasons specific, never "false
-  positive" alone.
+  positive" alone. A reason must describe the code as it is: an address check at registration, for example, does not make
+  a later connection safe.
+* A `not-checked` entry covers its file for that rule until somebody removes it, whatever is added to the file.
 * Deleting the file makes every high finding fail CI (fail closed), which is safe but blocks merges until reviewed.

@@ -15,7 +15,7 @@
 //   - Ids, scopes and tool names follow closed patterns; sizes are capped (CWE-20, CWE-400).
 //   - Any error stops start-up (fail closed, CWE-636).
 //
-// Dependencies: Go standard library only.
+// Dependencies: Go standard library, and netguard of this repository's Go node module (the shared address rule).
 package gateway
 
 import (
@@ -25,10 +25,13 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/netip"
 	"net/url"
 	"os"
 	"regexp"
 	"strings"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
 const (
@@ -137,7 +140,7 @@ func checkServiceURL(s string, allowPrivate bool) error {
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.Fragment != "" {
 		return errors.New("must be an https address without user info or fragment")
 	}
-	if ip := net.ParseIP(u.Hostname()); ip != nil && !allowPrivate && offerPrivateIP(ip) {
+	if a, err := netip.ParseAddr(u.Hostname()); err == nil && !netguard.Allowed(a, allowPrivate) {
 		return errors.New("must not be a private, loopback or link-local address")
 	}
 	return nil

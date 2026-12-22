@@ -21,7 +21,7 @@ A skipped check is not a pass. A check that could not run is named as "not run" 
 | `test-all` | `bash scripts/test-all.sh` (Linux); `./scripts/test-all.ps1` on the PC (Windows) | |
 | `scripts` | `bash -n scripts/*.sh`; `python3 -I scripts/test_p2p_network_check.py`; `python3 -I scripts/test_p2p_runner.py`; `python3 -I scripts/test_mock_ollama.py`; `docker compose config --quiet` for the root file (with `--profile p2p-node`, and with the direct overlay), `deploy/compose.yml`, `deploy/peer-node/compose.yml` and `deploy/sharded/compose.yml` | `docker compose config` needs only the client, not a daemon. |
 | `secret-scan` | `gitleaks git --config .gitleaks.toml --redact --no-banner --exit-code 1 .` (pinned 8.30.1, [commands/ci-install-scanners.md](commands/ci-install-scanners.md)); for uncommitted work, `gitleaks dir` on a copy of the changed files | |
-| `sast` | Bandit 1.9.4, gosec v2.30.0 (also with `GOOS=linux`) and Semgrep 1.184.0 (`p/default`, through Docker on Windows), then `python3 scripts/sast_gate.py check ...` ([commands/sast-gate.md](commands/sast-gate.md)) | |
+| `sast` | Bandit 1.9.4, gosec v2.31.0 in each of the three Go modules, without `-quiet` (on Windows also with `GOOS=linux`) and Semgrep 1.184.0 (`p/default`, through Docker on Windows), then `python3 scripts/sast_gate.py check ...` ([commands/sast-gate.md](commands/sast-gate.md)) | |
 | `security-scans` | `govulncheck ./...`, `cargo audit`, `pip-audit -r requirements.txt`, `npm audit --omit=dev --audit-level=high`, `trivy config --severity HIGH,CRITICAL .` | They need the advisory databases. When the network policy blocks one, say so in the PR. Do not report it as clean. |
 | `component-stack`, `compose-smoke`, `build-images` (with trivy image scans) | The PC suites below | |
 
