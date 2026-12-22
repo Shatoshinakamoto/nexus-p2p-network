@@ -6,7 +6,7 @@
   (`GATEWAY_HUB_REVOCATIONS_POLL_SEC`, default 300), removes revoked items and publishers' listings, refuses new ones
   (403 `revoked`) and never learns them from federation members. Newer-only; last good list kept in
   `GATEWAY_HUB_DIR/revocations.json`. Cross-language vector `testdata/hub-authority-vector.json` from the master.
-- Docs: community-hub.md section 12, nexus-fabric.md rows.
+- Docs: community-hub.md section 12, nexus-fabric.md rows. Run: [2026-12-22_054241Z_hub_6be36ac](../HistoryTest/runs/2026-12-22_054241Z_hub_6be36ac/RUN.md).
 
 ## 2026-12-22 — Verified publisher badge on the community hub (CSH-17)
 

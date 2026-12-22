@@ -1,0 +1,11 @@
+id: 2026-12-22_054241Z_hub_6be36ac
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 42
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 25.6
+commit: 6be36ac5dad1268c34296ac982cbe67e975713c3
+machine: cloud

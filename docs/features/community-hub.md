@@ -290,5 +290,5 @@ does not bring a removed listing back; the publisher lists it again. Each replic
 | log `revocation list: signature does not verify` | wrong `GATEWAY_HUB_REVOCATIONS_KEY`; copy it from the master's start-up line |
 | start-up refuses `stored hub revocation list` | `revocations.json` was changed on disk; delete it, the next poll fetches a fresh list |
 
-Test evidence: run folder listed in `docs/CHANGELOG.md` (2026-12-22, CSH-18 reader).
+Test evidence: [2026-12-22_054241Z_hub_6be36ac](../../HistoryTest/runs/2026-12-22_054241Z_hub_6be36ac/RUN.md) (pass; full gateway suite passed before the commit).
 

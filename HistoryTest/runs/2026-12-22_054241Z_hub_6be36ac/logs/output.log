@@ -1,0 +1,444 @@
+=== RUN   TestHubAccountsSessionRevocation
+2026/12/22 05:42:44 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:44 federation hub on (hub_id=hub-1 hub_public_key_hex=c0acc0f01ea835bcc0d4ae04eef529d892894ea279933c20430046c19f5e38bf)
+2026/12/22 05:42:44 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:44 federation member on (hub https://127.0.0.1:45861, member_id=c4a958a7ee9399c1344846c2565c15c7af97947a)
+2026/12/22 05:42:44 INFO request request_id=req-c6eb5e86ee95db5f method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:44 federation hub: member c4a958a7ee9399c1344846c2565c15c7af97947a is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:44 INFO federation event=joined hub_id=hub-1 member_id=c4a958a7ee9399c1344846c2565c15c7af97947a
+2026/12/22 05:42:44 federation hub: member c4a958a7ee9399c1344846c2565c15c7af97947a routed as fed-c4a958a7ee93-trusted
+2026/12/22 05:42:44 gateway: account service http://127.0.0.1:33749 announced by the federation hub
+2026/12/22 05:42:45 INFO request request_id=req-ec94a1baddd43331 method=GET route=models path=/v1/models status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k93984f5489
+2026/12/22 05:42:45 INFO request request_id=req-073ac51e54100e26 method=GET route=models path=/v1/models status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k93984f5489
+2026/12/22 05:42:46 INFO federation event=account_sessions_revoked command_id=11bdd6ea4c510d30 count=1
+2026/12/22 05:42:46 WARN request request_id=req-9f50be7601629383 method=GET route=models path=/v1/models status=401 duration_ms=1 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/22 05:42:46 INFO request request_id=req-49dd39c7a5f648d9 method=GET route=models path=/v1/models status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k93984f5489
+--- PASS: TestHubAccountsSessionRevocation (2.58s)
+=== RUN   TestHubOffAndConfig
+2026/12/22 05:42:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:46 INFO request request_id=req-78eaaeed8a44af72 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:46 WARN request request_id=req-1137493d913a71a1 method=GET route=other path=/v1/hub/listings status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestHubOffAndConfig (0.01s)
+=== RUN   TestHubListSearchAndServeRustManifest
+2026/12/22 05:42:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:46 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:46 INFO request request_id=req-39c759c78ee72fc3 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:46 INFO request request_id=req-072b5dc8a79b1ac9 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:46 WARN request request_id=req-657f8266dc828dfd method=GET route=other path=/v1/hub/listings status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/22 05:42:46 community hub: list key=k4fc875b54e cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq kind=prompt bytes=1130
+2026/12/22 05:42:46 INFO request request_id=req-216c4bb496eb076f method=POST route=other path=/v1/hub/listings status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k4fc875b54e
+2026/12/22 05:42:46 INFO request request_id=req-971734bd08ccf4d3 method=POST route=other path=/v1/hub/listings status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k4fc875b54e
+2026/12/22 05:42:46 community hub: list key=kbf118656fb cid=bafkreiawrkstnw4sb36yyj2mmzjkm7pxu3sus65plxvknohqhzyoj7h57m kind=prompt bytes=11713
+2026/12/22 05:42:46 INFO request request_id=req-e9d90b5facfd0108 method=POST route=other path=/v1/hub/listings status=201 duration_ms=9 client_ip=127.0.0.1 key_id=kbf118656fb
+2026/12/22 05:42:46 INFO request request_id=req-b032ff160e0e2d5d method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbf118656fb
+2026/12/22 05:42:46 INFO request request_id=req-61e76b234510598c method=GET route=other path=/v1/hub/listings/bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbf118656fb
+2026/12/22 05:42:46 INFO request request_id=req-00e27789e7d5bec6 method=GET route=other path=/v1/hub/manifests status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbf118656fb
+2026/12/22 05:42:46 INFO request request_id=req-be37d3efc066f1c6 method=GET route=other path=/v1/hub/manifests status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbf118656fb
+2026/12/22 05:42:46 WARN request request_id=req-5bef15f5c229c23f method=GET route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kbf118656fb error_code=invalid_request
+2026/12/22 05:42:46 WARN request request_id=req-fbb7951ddf81f91c method=GET route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kbf118656fb error_code=invalid_request
+2026/12/22 05:42:46 WARN request request_id=req-ad57d0ac9a910a1b method=GET route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kbf118656fb error_code=invalid_request
+2026/12/22 05:42:46 WARN request request_id=req-ab98c7fba04f99d7 method=GET route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kbf118656fb error_code=invalid_request
+--- PASS: TestHubListSearchAndServeRustManifest (0.04s)
+=== RUN   TestHubRefusalsLeasesAndDelete
+2026/12/22 05:42:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:46 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:46 INFO request request_id=req-cd6ab0ed5d2a5f06 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:46 INFO request request_id=req-6ed31f5c6671f88e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:46 WARN request request_id=req-ad0848700f9628ee method=POST route=other path=/v1/hub/listings status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k6fc1c74045 error_code=bad_manifest
+2026/12/22 05:42:46 WARN request request_id=req-b6bb26e821ff1a4d method=POST route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k6fc1c74045 error_code=invalid_request
+2026/12/22 05:42:46 WARN request request_id=req-03733d6e0c037c52 method=POST route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k6fc1c74045 error_code=invalid_request
+2026/12/22 05:42:46 WARN request request_id=req-11bd81947da34b4d method=POST route=other path=/v1/hub/listings status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k6fc1c74045 error_code=bad_manifest
+2026/12/22 05:42:46 community hub: list key=k6fc1c74045 cid=bafkreifpbmeoklwnsltofnc6scoanwneaz4ejwyykliorbn54wu2dziiyy kind=prompt bytes=764
+2026/12/22 05:42:46 INFO request request_id=req-4044aa069c896bd1 method=POST route=other path=/v1/hub/listings status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k6fc1c74045
+2026/12/22 05:42:46 WARN request request_id=req-2f861732f701ff92 method=POST route=other path=/v1/hub/listings status=429 duration_ms=1 client_ip=127.0.0.1 key_id=k6fc1c74045 error_code=rate_limit_exceeded
+2026/12/22 05:42:46 WARN request request_id=req-f24710c763fad975 method=POST route=other path=/v1/hub/listings status=409 duration_ms=1 client_ip=127.0.0.1 key_id=k5c0686b841 error_code=conflict
+2026/12/22 05:42:46 community hub: lease key=k5c0686b841 cid=bafkreifpbmeoklwnsltofnc6scoanwneaz4ejwyykliorbn54wu2dziiyy
+2026/12/22 05:42:46 INFO request request_id=req-8443ae724d5157e8 method=POST route=other path=/v1/hub/leases status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k5c0686b841
+2026/12/22 05:42:46 WARN request request_id=req-91cd22eb6360946e method=POST route=other path=/v1/hub/leases status=409 duration_ms=1 client_ip=127.0.0.1 key_id=k5c0686b841 error_code=conflict
+2026/12/22 05:42:46 community hub: lease key=k5c0686b841 cid=bafkreifpbmeoklwnsltofnc6scoanwneaz4ejwyykliorbn54wu2dziiyy
+2026/12/22 05:42:46 INFO request request_id=req-09579870cecfe682 method=POST route=other path=/v1/hub/leases status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k5c0686b841
+2026/12/22 05:42:46 WARN request request_id=req-1a7226b01be889f4 method=POST route=other path=/v1/hub/leases status=404 duration_ms=1 client_ip=127.0.0.1 key_id=k5c0686b841 error_code=not_found
+2026/12/22 05:42:46 WARN request request_id=req-858f37cea2cb3590 method=POST route=other path=/v1/hub/leases status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k5c0686b841 error_code=bad_lease
+2026/12/22 05:42:46 WARN request request_id=req-d78fa589ff2ecd41 method=POST route=other path=/v1/hub/leases status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k5c0686b841 error_code=bad_lease
+2026/12/22 05:42:46 INFO request request_id=req-df9719a49043f24c method=GET route=other path=/v1/hub/listings/bafkreifpbmeoklwnsltofnc6scoanwneaz4ejwyykliorbn54wu2dziiyy/leases status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k5c0686b841
+2026/12/22 05:42:46 WARN request request_id=req-c5bd2297b9ffcbad method=DELETE route=other path=/v1/hub/listings/bafkreifpbmeoklwnsltofnc6scoanwneaz4ejwyykliorbn54wu2dziiyy status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k5c0686b841 error_code=forbidden
+2026/12/22 05:42:46 community hub: delete key=k6fc1c74045 cid=bafkreifpbmeoklwnsltofnc6scoanwneaz4ejwyykliorbn54wu2dziiyy
+2026/12/22 05:42:46 INFO request request_id=req-fcf49e903599ed33 method=DELETE route=other path=/v1/hub/listings/bafkreifpbmeoklwnsltofnc6scoanwneaz4ejwyykliorbn54wu2dziiyy status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6fc1c74045
+2026/12/22 05:42:46 WARN request request_id=req-52ce8ca3484d450e method=GET route=other path=/v1/hub/listings/bafkreifpbmeoklwnsltofnc6scoanwneaz4ejwyykliorbn54wu2dziiyy status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k6fc1c74045 error_code=not_found
+--- PASS: TestHubRefusalsLeasesAndDelete (0.06s)
+=== RUN   TestHubMatureHiddenAndDiskReload
+2026/12/22 05:42:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:46 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:46 INFO request request_id=req-8db0755b7dc22725 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:46 community hub: list key=k8a7937b5fe cid=bafkreidflnikrixrvjohvg27kgrjrdnhozadumsyr3v3kecal3delvgam4 kind=prompt bytes=769
+2026/12/22 05:42:46 INFO request request_id=req-71edd6753fc6cfdf method=POST route=other path=/v1/hub/listings status=201 duration_ms=4 client_ip=127.0.0.1 key_id=k8a7937b5fe
+2026/12/22 05:42:46 INFO request request_id=req-820480d5b71bce10 method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8a7937b5fe
+2026/12/22 05:42:46 INFO request request_id=req-5e2e129f0421aa31 method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8a7937b5fe
+--- PASS: TestHubMatureHiddenAndDiskReload (0.02s)
+=== RUN   TestHubModelQueuesBenchmark
+2026/12/22 05:42:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:46 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:46 INFO request request_id=req-a19f39c5a46d83cf method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:46 community hub: list key=kaa137371de cid=bafkreigpgkv5efx4twxevuhgehzomz7uizcztexj33gfltkwf6urv66of4 kind=model bytes=797
+2026/12/22 05:42:46 community hub: bench auto cid=bafkreigpgkv5efx4twxevuhgehzomz7uizcztexj33gfltkwf6urv66of4 modality=text queued=5
+2026/12/22 05:42:46 INFO request request_id=req-1f44df62ebf18d20 method=POST route=other path=/v1/hub/listings status=201 duration_ms=5 client_ip=127.0.0.1 key_id=kaa137371de
+--- PASS: TestHubModelQueuesBenchmark (0.01s)
+=== RUN   TestHubAccountsEndToEnd
+2026/12/22 05:42:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:46 federation hub on (hub_id=hub-1 hub_public_key_hex=1c5edffb99ef242b01d4b61d1ed6d3050a6707a07d9e11fe8842c835f0c443cc)
+2026/12/22 05:42:46 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:46 federation member on (hub https://127.0.0.1:41743, member_id=92afad3b51fe8746b5da632d61238099d758d362)
+2026/12/22 05:42:46 INFO request request_id=req-70bf48c8df43eb86 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:47 federation hub: member 92afad3b51fe8746b5da632d61238099d758d362 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:47 INFO federation event=joined hub_id=hub-1 member_id=92afad3b51fe8746b5da632d61238099d758d362
+2026/12/22 05:42:48 federation hub: member 92afad3b51fe8746b5da632d61238099d758d362 routed as fed-92afad3b51fe-trusted
+2026/12/22 05:42:48 gateway: account service http://127.0.0.1:33583 announced by the federation hub
+2026/12/22 05:42:48 INFO request request_id=req-f6d653a5b478de8e method=GET route=models path=/v1/models status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2a66025730
+2026/12/22 05:42:49 INFO request request_id=req-53bc614bf6d03342 method=GET route=models path=/v1/models status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2a66025730
+2026/12/22 05:42:49 INFO federation event=accounts_revoked command_id=55f891ad60557f20 count=1
+2026/12/22 05:42:49 WARN request request_id=req-43be56a994322f8d method=GET route=models path=/v1/models status=401 duration_ms=1 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/22 05:42:50 INFO request request_id=req-48f5a097309bc719 method=GET route=models path=/v1/models status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2a66025730
+--- PASS: TestHubAccountsEndToEnd (3.83s)
+=== RUN   TestHubAccountsAudienceBinding
+2026/12/22 05:42:50 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:50 federation hub on (hub_id=hub-1 hub_public_key_hex=0ffac6fe5df0201b0be68f0a8d8db029150e27e2c910dbc2fccb43425119b127)
+2026/12/22 05:42:50 federation hub: member 35b19ecf7c767eb2d3b5e0ff3d75c78ccdd7f813 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:50 federation hub: member 35b19ecf7c767eb2d3b5e0ff3d75c78ccdd7f813 routed as fed-35b19ecf7c76-trusted
+2026/12/22 05:42:50 federation hub: member 0eda05ca067ae14261965ac2ef5691d747917d4c is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:50 federation hub: member 0eda05ca067ae14261965ac2ef5691d747917d4c routed as fed-0eda05ca067a-trusted
+2026/12/22 05:42:50 federation hub: member 35b19ecf7c767eb2d3b5e0ff3d75c78ccdd7f813 routed as fed-35b19ecf7c76-public
+--- PASS: TestHubAccountsAudienceBinding (1.60s)
+=== RUN   TestHubAccountsSyncFailures
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 federation hub on (hub_id=hub-1 hub_public_key_hex=21050727083a75a47dbf4739edca01b656d276a43535cd85e0d1943d8fa3c18e)
+2026/12/22 05:42:52 federation hub: account service sync failed: account service answered 401
+2026/12/22 05:42:52 federation hub: account service sync failed: account service unreachable
+--- PASS: TestHubAccountsSyncFailures (0.01s)
+=== RUN   TestHubAccountsConfig
+--- PASS: TestHubAccountsConfig (0.00s)
+=== RUN   TestHubMonitorKeyReadsOnlyFourRoutes
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 federation hub on (hub_id=hub-1 hub_public_key_hex=9f79cb74b45054001e3cbefdffc3a00c2773c3c0cb3a432a3bdb372f47debd96)
+2026/12/22 05:42:52 federation hub: member a98da82fd82f3712d43a15df7383bcd3fae88ff9 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:52 federation hub: member a98da82fd82f3712d43a15df7383bcd3fae88ff9 routed as fed-a98da82fd82f-public
+--- PASS: TestHubMonitorKeyReadsOnlyFourRoutes (0.06s)
+=== RUN   TestHubClusters
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 federation hub on (hub_id=hub-1 hub_public_key_hex=638ff7dce9c5218481c59deba95ba474d6b26716b1f000c1ef324ec7b085d985)
+2026/12/22 05:42:52 federation hub: member 91e123ae86b2a9eef7056bd63b002b699bff1860 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:52 federation hub: member 91e123ae86b2a9eef7056bd63b002b699bff1860 routed as fed-91e123ae86b2-trusted
+--- PASS: TestHubClusters (0.25s)
+=== RUN   TestHubClustersFile
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 federation hub on (hub_id=hub-1 hub_public_key_hex=2c85eafb6a0a76407028563c983c343238a9305cd951be664106bacc2ca17d6f)
+2026/12/22 05:42:52 federation hub: member 01d81472d71fd0ad4799bb94647baf811ba7cdd3 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:52 federation hub: member 01d81472d71fd0ad4799bb94647baf811ba7cdd3 routed as fed-01d81472d71f-public
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 federation hub on (hub_id=hub-1 hub_public_key_hex=2c85eafb6a0a76407028563c983c343238a9305cd951be664106bacc2ca17d6f)
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestHubClustersFile (0.04s)
+=== RUN   TestHubOpenJoinCluster
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 federation hub on (hub_id=hub-1 hub_public_key_hex=ca1f7fb9096e9fcabb8fd7cb2cac2802064f3aa169e7f5aaa71ec22e95624fb6)
+2026/12/22 05:42:52 federation hub: member d71d3c8c4ccbd34015156ebc4d0e1fd1382dab04 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 federation hub on (hub_id=hub-1 hub_public_key_hex=457b423a0cd63e7ccc2c49dfd31761355130025b4270cd12ff4331ed817c991f)
+--- PASS: TestHubOpenJoinCluster (0.06s)
+=== RUN   TestHubOpenClusterConfig
+--- PASS: TestHubOpenClusterConfig (0.00s)
+=== RUN   TestHubMemberFacts
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 federation hub on (hub_id=hub-1 hub_public_key_hex=69ebd8a4b878ce6c16572f64a8807368dfc26ae0ac83c96a69957c98406ce5fe)
+2026/12/22 05:42:52 federation hub: member d620e8a1b37ec0e1026d4da5015c94a6f15a068b is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:52 federation hub: member d620e8a1b37ec0e1026d4da5015c94a6f15a068b routed as fed-d620e8a1b37e-public
+--- PASS: TestHubMemberFacts (0.03s)
+=== RUN   TestHubReliabilityWindow
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 federation hub on (hub_id=hub-1 hub_public_key_hex=08cecb4f7a0bb9dcc11ab4a97d40ffd817b0528b7293d80e12cc2e798dcfcdc2)
+2026/12/22 05:42:52 federation hub: member fc61c5a435a10445660dd9e179cf364f694c108a is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:52 federation hub: member fc61c5a435a10445660dd9e179cf364f694c108a routed as fed-fc61c5a435a1-public
+--- PASS: TestHubReliabilityWindow (0.05s)
+=== RUN   TestHubOperatorSettings
+--- PASS: TestHubOperatorSettings (0.00s)
+=== RUN   TestHubOperatorOpenJoins
+2026/12/22 05:42:52 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:52 federation hub on (hub_id=hub-1 hub_public_key_hex=61a7d307ed7b4c139782bb13533c8c87310abbad89273b9c189367de5184727f)
+2026/12/22 05:42:52 federation hub: open hello refused from 127.0.0.1 (operator_required)
+2026/12/22 05:42:52 federation hub: open hello refused from 127.0.0.1 (unauthenticated)
+2026/12/22 05:42:52 federation hub: open hello refused from 127.0.0.1 (unauthenticated)
+2026/12/22 05:42:52 federation hub: open hello refused from 127.0.0.1 (unauthenticated)
+2026/12/22 05:42:52 federation hub: open hello refused from 127.0.0.1 (unauthenticated)
+2026/12/22 05:42:52 federation hub: open hello refused from 127.0.0.1 (unauthenticated)
+2026/12/22 05:42:52 federation hub: open hello for member 14a74a8ca563526d5bb77abe301a9d000c58126c refused (operator_limit)
+2026/12/22 05:42:52 federation hub: open hello for member d1cb080c3d3ebe5720b20ed3e7f04cb8f085e0ea refused (permission_denied)
+2026/12/22 05:42:53 federation hub: member 9024cbe1813163590ba4bd122ef2e98495b93428 is awaiting approval (POST /v1/admin/federation/members/approve)
+--- PASS: TestHubOperatorOpenJoins (0.08s)
+=== RUN   TestHubOperatorSeenListRefusesWhenFull
+--- PASS: TestHubOperatorSeenListRefusesWhenFull (0.01s)
+=== RUN   TestHubOperatorMemberEndToEnd
+2026/12/22 05:42:53 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:53 federation hub on (hub_id=hub-1 hub_public_key_hex=0943e254da8e357e98de490e06c1e519c623daf1a5cb9d9cdfe712e95f1ddf53)
+2026/12/22 05:42:53 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:53 federation member on (hub https://127.0.0.1:39225, member_id=4eec1b68453c89780067c55358a006ac0cf0aa18)
+2026/12/22 05:42:53 INFO request request_id=req-5731eeb244669cae method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:53 INFO federation event=joined hub_id=hub-1 member_id=4eec1b68453c89780067c55358a006ac0cf0aa18
+--- PASS: TestHubOperatorMemberEndToEnd (0.05s)
+=== RUN   TestHubProjectsSet
+--- PASS: TestHubProjectsSet (0.38s)
+=== RUN   TestHubProjectHeader
+2026/12/22 05:42:53 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:53 federation hub on (hub_id=hub-1 hub_public_key_hex=61cc8e08604fc5628efcbf0a029b3b75864e4f506ab08fcec64158580354648f)
+2026/12/22 05:42:53 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:53 INFO request request_id=req-9f52b0d889139e1e method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:53 INFO request request_id=req-ff393389b69debe4 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:53 INFO request request_id=req-f7feccf60724f8ac method=POST route=inference path=/v1/chat/completions status=200 duration_ms=2 client_ip=127.0.0.1 key_id=ke65f67673a job_id=job-400f4bb8a8b034f6 model=m node=n1 tier=mid node_attempts=1
+--- PASS: TestHubProjectHeader (0.02s)
+=== RUN   TestHubPlacementRouting
+2026/12/22 05:42:53 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:53 federation hub on (hub_id=hub-1 hub_public_key_hex=de3890c10f436e7e8e764a0431f39edb5a9dd0ef767ad699928fbcc2d431dc57)
+2026/12/22 05:42:53 federation hub: member a176c57416296e3450f87477b00a9006fc926949 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:53 federation hub: member a176c57416296e3450f87477b00a9006fc926949 routed as fed-a176c5741629-trusted
+2026/12/22 05:42:53 federation hub: member f4f454c936ebfa6ed4e5f6d326dc1cef8c97ab3d is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:53 federation hub: member f4f454c936ebfa6ed4e5f6d326dc1cef8c97ab3d routed as fed-f4f454c936eb-trusted
+2026/12/22 05:42:53 federation hub: member 81f4aae86931b46ac8273764c79d51a88216ce09 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:53 federation hub: member 81f4aae86931b46ac8273764c79d51a88216ce09 routed as fed-81f4aae86931-trusted
+--- PASS: TestHubPlacementRouting (0.10s)
+=== RUN   TestHubPlacementViewBound
+2026/12/22 05:42:53 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:53 federation hub on (hub_id=hub-1 hub_public_key_hex=d441380c89cd8cbfca7871f0bed5baf2404751577f5828aa7374359587e02c14)
+    federation_hub_place_test.go:314: view over 100000 projects x 30 members took 4.950723771s
+--- PASS: TestHubPlacementViewBound (5.33s)
+=== RUN   TestHubPlacementTrust
+2026/12/22 05:42:58 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:58 federation hub on (hub_id=hub-1 hub_public_key_hex=6f9a1fe5eb225e9651a44f5752700fbdd0a7ce4df1e310f917eca931177ef525)
+--- PASS: TestHubPlacementTrust (0.01s)
+=== RUN   TestHubPlacementPin
+2026/12/22 05:42:58 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:58 federation hub on (hub_id=hub-1 hub_public_key_hex=46ba871468417fc7fcbb56fe13aac1edb4467a5fa45444c79adc19dcd0a2b7c4)
+2026/12/22 05:42:58 federation hub: member 426d1c76467d2066ec46aac7aa3790ec77045f1b is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:58 federation hub: member 426d1c76467d2066ec46aac7aa3790ec77045f1b routed as fed-426d1c76467d-trusted
+2026/12/22 05:42:58 federation hub: member 25775fff6f9f62ebf30b324805144650dc897aec is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:58 federation hub: member 25775fff6f9f62ebf30b324805144650dc897aec routed as fed-25775fff6f9f-trusted
+2026/12/22 05:42:58 federation hub: member 5e7f0bec1e4fd6b0e238c782daa917d8bd601161 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:58 federation hub: member 5e7f0bec1e4fd6b0e238c782daa917d8bd601161 routed as fed-5e7f0bec1e4f-trusted
+--- PASS: TestHubPlacementPin (0.07s)
+=== RUN   TestHubShardRank
+--- PASS: TestHubShardRank (0.00s)
+=== RUN   TestHubFedConfig
+2026/12/22 05:42:58 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:58 federation hub on (hub_id=hub-1 hub_public_key_hex=282aed7fede592ae96fdb1a69ff7dc645f9aed086baa9c22bd8852abd8dc4060)
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation hub on (hub_id=hub-1 hub_public_key_hex=ed8b4ec4dc55df3282540fd55eca0356665b50acd632d49c1a07559424cc8f0d)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+--- PASS: TestHubFedConfig (0.01s)
+=== RUN   TestHubFedEndToEnd
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation hub on (hub_id=hub-1 hub_public_key_hex=4a692ed22a65120f0d3ec128882f1d7008490fb7061d32260d50d778ec6f6999)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation member on (hub https://127.0.0.1:36295, member_id=1b31645a28d1246305e86325a15aa0a41d24a6a1)
+2026/12/22 05:42:59 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=share, hub=)
+2026/12/22 05:42:59 INFO request request_id=req-28424800ff30299e method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:59 federation hub: member 1b31645a28d1246305e86325a15aa0a41d24a6a1 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:59 INFO federation event=joined hub_id=hub-1 member_id=1b31645a28d1246305e86325a15aa0a41d24a6a1
+2026/12/22 05:42:59 federation hub: member 1b31645a28d1246305e86325a15aa0a41d24a6a1 routed as fed-1b31645a28d1-trusted
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation member on (hub https://127.0.0.1:36295, member_id=474fd6ba1afafd427e5f2ba79b7f8a91272c561c)
+2026/12/22 05:42:59 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=both, hub=)
+2026/12/22 05:42:59 INFO request request_id=req-a082b8cced84ef79 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:59 federation hub: member 474fd6ba1afafd427e5f2ba79b7f8a91272c561c is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:59 INFO federation event=joined hub_id=hub-1 member_id=474fd6ba1afafd427e5f2ba79b7f8a91272c561c
+2026/12/22 05:42:59 federation hub: member 474fd6ba1afafd427e5f2ba79b7f8a91272c561c routed as fed-474fd6ba1afa-trusted
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation member on (hub https://127.0.0.1:36295, member_id=a01a939295050a33ce7c1a776b6bfc3361d4dabb)
+2026/12/22 05:42:59 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=accept, hub=)
+2026/12/22 05:42:59 INFO request request_id=req-b757c6c8062dbf7e method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:59 federation hub: member a01a939295050a33ce7c1a776b6bfc3361d4dabb is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:59 INFO federation event=joined hub_id=hub-1 member_id=a01a939295050a33ce7c1a776b6bfc3361d4dabb
+2026/12/22 05:42:59 federation hub: member a01a939295050a33ce7c1a776b6bfc3361d4dabb routed as fed-a01a93929505-trusted
+2026/12/22 05:42:59 INFO request request_id=req-c22a530be72d242a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 community hub: list key=k70a7ec0e4e cid=bafkreiat2w4g3oybzqn6vdpiufzqy5s56lrwfndxkxe3jtsddued23pu54 kind=prompt bytes=776
+2026/12/22 05:42:59 INFO request request_id=req-ef7923503250736b method=POST route=other path=/v1/hub/listings status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k70a7ec0e4e
+2026/12/22 05:42:59 community hub: lease key=k70a7ec0e4e cid=bafkreiat2w4g3oybzqn6vdpiufzqy5s56lrwfndxkxe3jtsddued23pu54
+2026/12/22 05:42:59 INFO request request_id=req-fab1d0240293a75b method=POST route=other path=/v1/hub/leases status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k70a7ec0e4e
+2026/12/22 05:42:59 INFO federation event=hub_listings_shared accepted=1 leases=1 manifests=1
+2026/12/22 05:42:59 INFO federation event=hub_listings_received command_id=42b289f31a20f877 conflicts=0 from=m-1b31645a28d1 full=0 invalid=0 leases=1 stored=1
+2026/12/22 05:42:59 INFO federation event=hub_listings_received command_id=cefef5e128ff9d14 conflicts=0 from=m-1b31645a28d1 full=0 invalid=0 leases=1 stored=1
+2026/12/22 05:42:59 INFO request request_id=req-7c1ed38be6ab0e96 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 INFO request request_id=req-65169a9643cbbe22 method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k39de85be5d
+2026/12/22 05:42:59 INFO request request_id=req-35bc8f776d99815c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 INFO request request_id=req-954c62ad6e15e369 method=GET route=other path=/v1/hub/listings/bafkreiat2w4g3oybzqn6vdpiufzqy5s56lrwfndxkxe3jtsddued23pu54 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k4ef732b60a
+2026/12/22 05:42:59 INFO request request_id=req-e99f2358212672cb method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 INFO request request_id=req-7b38eea877a92c2b method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k88c17cb441
+2026/12/22 05:42:59 INFO request request_id=req-f1d47ea82c0da8ea method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 INFO request request_id=req-7548ea7e31ccf2af method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3c0d3a2308
+2026/12/22 05:42:59 INFO request request_id=req-a704404394f633db method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 INFO request request_id=req-45bf9adbc7463574 method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2fd814cb69
+2026/12/22 05:42:59 INFO request request_id=req-faf9032af8f0ed0c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 community hub: list key=k39491fd312 cid=bafkreiat2w4g3oybzqn6vdpiufzqy5s56lrwfndxkxe3jtsddued23pu54 kind=prompt bytes=776
+2026/12/22 05:42:59 INFO request request_id=req-6808181e9c442547 method=POST route=other path=/v1/hub/listings status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k39491fd312
+--- PASS: TestHubFedEndToEnd (0.15s)
+=== RUN   TestHubFedTrustedOnly
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation hub on (hub_id=hub-1 hub_public_key_hex=3197828c5321269437972bee5f63cd9bb3839b7bc741ca002a2e6762cf64a758)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation member on (hub https://127.0.0.1:37043, member_id=1798c897bf35f89ea8de184ffcfd1ddec096392a)
+2026/12/22 05:42:59 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=share, hub=)
+2026/12/22 05:42:59 INFO request request_id=req-cf6aa80d983e9fe4 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:59 federation hub: member 1798c897bf35f89ea8de184ffcfd1ddec096392a is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:59 INFO federation event=joined hub_id=hub-1 member_id=1798c897bf35f89ea8de184ffcfd1ddec096392a
+2026/12/22 05:42:59 federation hub: member 1798c897bf35f89ea8de184ffcfd1ddec096392a routed as fed-1798c897bf35-trusted
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation member on (hub https://127.0.0.1:37043, member_id=f08a33bf79991d4f7ab6ad98496a860157cba6b1)
+2026/12/22 05:42:59 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=accept, hub=)
+2026/12/22 05:42:59 INFO request request_id=req-1d3ad7400b569678 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:59 federation hub: member f08a33bf79991d4f7ab6ad98496a860157cba6b1 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:59 INFO federation event=joined hub_id=hub-1 member_id=f08a33bf79991d4f7ab6ad98496a860157cba6b1
+2026/12/22 05:42:59 federation hub: member f08a33bf79991d4f7ab6ad98496a860157cba6b1 routed as fed-f08a33bf7999-trusted
+2026/12/22 05:42:59 federation hub: member 1798c897bf35f89ea8de184ffcfd1ddec096392a routed as fed-1798c897bf35-public
+2026/12/22 05:42:59 federation hub: member f08a33bf79991d4f7ab6ad98496a860157cba6b1 routed as fed-f08a33bf7999-public
+2026/12/22 05:42:59 INFO federation event=hub_listings_unavailable code=not_trusted
+2026/12/22 05:42:59 federation hub: member 1798c897bf35f89ea8de184ffcfd1ddec096392a routed as fed-1798c897bf35-trusted
+2026/12/22 05:42:59 INFO federation event=hub_listings_unavailable code=not_trusted
+--- PASS: TestHubFedTrustedOnly (0.08s)
+=== RUN   TestHubFedHubRefusals
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation hub on (hub_id=hub-1 hub_public_key_hex=e11e312bfbeda1daafa07612fa1ac9f1f6e8f185116f1502a9d46c2ec4e7a5d2)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation member on (hub https://127.0.0.1:41431, member_id=7b5f495e126e73e73856f9f87a0ac53390bcffb7)
+2026/12/22 05:42:59 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=share, hub=)
+2026/12/22 05:42:59 INFO request request_id=req-1bd4a6d058e127c7 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:59 federation hub: member 7b5f495e126e73e73856f9f87a0ac53390bcffb7 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:59 INFO federation event=joined hub_id=hub-1 member_id=7b5f495e126e73e73856f9f87a0ac53390bcffb7
+2026/12/22 05:42:59 federation hub: member 7b5f495e126e73e73856f9f87a0ac53390bcffb7 routed as fed-7b5f495e126e-trusted
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation member on (hub https://127.0.0.1:41431, member_id=8fa17d41a199279a8397f5a8df620a368cf1a5f4)
+2026/12/22 05:42:59 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=accept, hub=)
+2026/12/22 05:42:59 INFO request request_id=req-043ab105ff1044a3 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:59 federation hub: member 8fa17d41a199279a8397f5a8df620a368cf1a5f4 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:59 INFO federation event=joined hub_id=hub-1 member_id=8fa17d41a199279a8397f5a8df620a368cf1a5f4
+2026/12/22 05:42:59 federation hub: member 8fa17d41a199279a8397f5a8df620a368cf1a5f4 routed as fed-8fa17d41a199-trusted
+--- PASS: TestHubFedHubRefusals (0.09s)
+=== RUN   TestHubFedReceiverRefusalsAndCaps
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation hub on (hub_id=hub-1 hub_public_key_hex=e430b21961968f9b2052dccd4e0d3153aae8ed747837fb0ce0a3f1e2cea3111b)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 federation member on (hub https://127.0.0.1:45743, member_id=ae71dd61be93c39500798a09183919fc12024d62)
+2026/12/22 05:42:59 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:59 community hub federation on (GATEWAY_HUB_FEDERATION=accept, hub=)
+2026/12/22 05:42:59 INFO request request_id=req-6087c0d5f401e521 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 05:42:59 federation hub: member ae71dd61be93c39500798a09183919fc12024d62 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:42:59 INFO federation event=joined hub_id=hub-1 member_id=ae71dd61be93c39500798a09183919fc12024d62
+2026/12/22 05:42:59 federation hub: member ae71dd61be93c39500798a09183919fc12024d62 routed as fed-ae71dd61be93-trusted
+2026/12/22 05:42:59 INFO federation event=command_refused command_id=c1 code=invalid_request
+2026/12/22 05:42:59 INFO federation event=command_refused command_id=c1 code=invalid_request
+2026/12/22 05:42:59 INFO federation event=command_refused command_id=c1 code=invalid_request
+2026/12/22 05:42:59 INFO federation event=command_refused command_id=c1 code=invalid_request
+2026/12/22 05:42:59 INFO federation event=command_refused command_id=c1 code=invalid_request
+2026/12/22 05:42:59 INFO request request_id=req-51288caa775d1c3f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 INFO request request_id=req-c9f10f594497bd62 method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kda9b13f7f0
+2026/12/22 05:42:59 INFO request request_id=req-4f692ea9fb6fb5c3 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 community hub: list key=kdf978912de cid=bafkreigsq27xwfd6hk32uilj5glkyqycqk5bczdvlytlqmuzltiokomgku kind=prompt bytes=761
+2026/12/22 05:42:59 INFO request request_id=req-6f0af5dcdcda478f method=POST route=other path=/v1/hub/listings status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kdf978912de
+2026/12/22 05:42:59 INFO federation event=hub_listings_received command_id=c2 conflicts=1 from=m-0123456789ab full=0 invalid=0 leases=0 stored=0
+2026/12/22 05:42:59 INFO request request_id=req-c6ee016f0e161b20 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 INFO request request_id=req-35299755434e02b9 method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1acc94b87b
+2026/12/22 05:42:59 INFO federation event=hub_listings_received command_id=c3 conflicts=0 from=m-0123456789ab full=0 invalid=0 leases=0 stored=1
+2026/12/22 05:42:59 INFO federation event=hub_listings_received command_id=c3 conflicts=0 from=m-0123456789ab full=0 invalid=0 leases=0 stored=1
+2026/12/22 05:42:59 INFO federation event=hub_listings_received command_id=c3 conflicts=0 from=m-0123456789ab full=0 invalid=0 leases=0 stored=1
+2026/12/22 05:42:59 INFO request request_id=req-d1462e1b6a31a9bd method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 INFO request request_id=req-0e87d14444e35e1f method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k68d7644871
+--- PASS: TestHubFedReceiverRefusalsAndCaps (0.08s)
+=== RUN   TestHubPublisherBadge
+2026/12/22 05:42:59 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:42:59 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:42:59 INFO request request_id=req-faefa7c52fd01cec method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:42:59 community hub: list key=k97cf50c0fc cid=bafkreih5fw47agmdt2easicika6r2bh3auhqf37jjeozvhxz5ibht5x7tm kind=prompt bytes=770
+2026/12/22 05:42:59 INFO request request_id=req-3f81fb90ce706557 method=POST route=other path=/v1/hub/listings status=201 duration_ms=3 client_ip=127.0.0.1 key_id=k97cf50c0fc
+2026/12/22 05:43:03 WARN request request_id=req-336d2aee0b267e49 method=GET route=other path=/v1/contributor/publishers status=403 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=forbidden
+2026/12/22 05:43:03 WARN request request_id=req-9f3680f90743f75c method=GET route=other path=/v1/contributor/publishers status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k97cf50c0fc error_code=forbidden
+2026/12/22 05:43:03 WARN request request_id=req-125de871f5801dea method=GET route=other path=/v1/contributor/publishers status=403 duration_ms=1 client_ip=127.0.0.1 error_code=insufficient_scope
+2026/12/22 05:43:03 INFO request request_id=req-2f86531139ebb2c9 method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2371a541f3
+2026/12/22 05:43:03 WARN request request_id=req-8975dee585275d93 method=POST route=other path=/v1/contributor/publishers status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k2371a541f3 error_code=invalid_request
+2026/12/22 05:43:03 WARN request request_id=req-fe6cfed21eb5ddd3 method=POST route=other path=/v1/contributor/publishers status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k2371a541f3 error_code=invalid_request
+2026/12/22 05:43:03 INFO request request_id=req-cdab6e55f66b5cd9 method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2371a541f3
+2026/12/22 05:43:03 WARN request request_id=req-7179232841231f5b method=POST route=other path=/v1/contributor/publishers status=400 duration_ms=2 client_ip=127.0.0.1 key_id=k2371a541f3 error_code=invalid_request
+2026/12/22 05:43:03 INFO request request_id=req-61cd99f4a10c864c method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2371a541f3
+2026/12/22 05:43:03 WARN request request_id=req-640978fe5e4f42f7 method=POST route=other path=/v1/contributor/publishers status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k2371a541f3 error_code=invalid_request
+2026/12/22 05:43:03 INFO request request_id=req-645fa068fe689ab5 method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2371a541f3
+2026/12/22 05:43:03 community hub: publisher 1f8fffe39c11fc9106f62500c1065594d5a1a4d4923a2da821f6ea1db05ffcd5 bound to account key k2371a541f3
+2026/12/22 05:43:03 INFO request request_id=req-a3b4a6830e9f9b35 method=POST route=other path=/v1/contributor/publishers status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k2371a541f3
+2026/12/22 05:43:03 INFO request request_id=req-811bcda3cd5cbe9d method=GET route=other path=/v1/hub/listings/bafkreih5fw47agmdt2easicika6r2bh3auhqf37jjeozvhxz5ibht5x7tm status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k97cf50c0fc
+2026/12/22 05:43:03 INFO request request_id=req-db6d8283adb7f30b method=GET route=other path=/v1/hub/listings status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k97cf50c0fc
+2026/12/22 05:43:03 INFO request request_id=req-d5b0d8d3670c33be method=GET route=other path=/v1/contributor/publishers status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2371a541f3
+2026/12/22 05:43:03 INFO request request_id=req-a3c900ae387aced7 method=GET route=other path=/v1/contributor/publishers status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kc2e3894913
+2026/12/22 05:43:03 INFO request request_id=req-b1457310ca2268f2 method=POST route=other path=/v1/contributor/challenge status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kc2e3894913
+2026/12/22 05:43:03 WARN request request_id=req-52b0e3101197cd05 method=POST route=other path=/v1/contributor/publishers status=409 duration_ms=2 client_ip=127.0.0.1 key_id=kc2e3894913 error_code=conflict
+2026/12/22 05:43:03 WARN request request_id=req-d82c7b57ae746135 method=DELETE route=other path=/v1/contributor/publishers/1f8fffe39c11fc9106f62500c1065594d5a1a4d4923a2da821f6ea1db05ffcd5 status=404 duration_ms=1 client_ip=127.0.0.1 key_id=kc2e3894913 error_code=not_found
+2026/12/22 05:43:03 INFO request request_id=req-4863628017e96d56 method=GET route=admin path=/v1/admin/contributors/publishers status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:43:03 community hub: publisher 1f8fffe39c11fc9106f62500c1065594d5a1a4d4923a2da821f6ea1db05ffcd5 unbound by account key k2371a541f3
+2026/12/22 05:43:03 INFO request request_id=req-26455567560e6106 method=DELETE route=other path=/v1/contributor/publishers/1f8fffe39c11fc9106f62500c1065594d5a1a4d4923a2da821f6ea1db05ffcd5 status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k2371a541f3
+2026/12/22 05:43:03 INFO request request_id=req-a809293333741f73 method=GET route=other path=/v1/hub/listings/bafkreih5fw47agmdt2easicika6r2bh3auhqf37jjeozvhxz5ibht5x7tm status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k97cf50c0fc
+2026/12/22 05:43:03 WARN request request_id=req-788ed08814f3fcea method=DELETE route=admin path=/v1/admin/contributors/publishers/1f8fffe39c11fc9106f62500c1065594d5a1a4d4923a2da821f6ea1db05ffcd5 status=404 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root error_code=not_found
+--- PASS: TestHubPublisherBadge (4.35s)
+=== RUN   TestHubPublisherBadgeOffWithoutAccounts
+2026/12/22 05:43:03 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:43:03 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:43:03 INFO request request_id=req-8358f3a5a88d411b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:43:03 community hub: list key=k7b5fafd45e cid=bafkreidm27ywj6s26524vwemsl6dlqc5vy3msblhboxhcudy7s7wtahjvy kind=prompt bytes=758
+2026/12/22 05:43:03 INFO request request_id=req-8d9564821f5f16b7 method=POST route=other path=/v1/hub/listings status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k7b5fafd45e
+--- PASS: TestHubPublisherBadgeOffWithoutAccounts (0.01s)
+=== RUN   TestHubRevocationsMasterVector
+--- PASS: TestHubRevocationsMasterVector (0.01s)
+=== RUN   TestHubRevocationsApply
+2026/12/22 05:43:03 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:43:03 community hub on (GATEWAY_HUB=on)
+2026/12/22 05:43:03 INFO request request_id=req-96cad719c703aa28 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 05:43:03 community hub: list key=k1242ea712a cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq kind=prompt bytes=1130
+2026/12/22 05:43:03 INFO request request_id=req-c0c751a0f9157e8a method=POST route=other path=/v1/hub/listings status=201 duration_ms=3 client_ip=127.0.0.1 key_id=k1242ea712a
+2026/12/22 05:43:05 community hub: list key=k1242ea712a cid=bafkreiguvunzne5dgznyu7ozlv24fs2emrtdi346ikjf64uddgtbevjg7i kind=skill bytes=781
+2026/12/22 05:43:05 INFO request request_id=req-40fc4ee2d537b422 method=POST route=other path=/v1/hub/listings status=201 duration_ms=4 client_ip=127.0.0.1 key_id=k1242ea712a
+2026/12/22 05:43:05 community hub: revocation list applied, 1 listing(s) removed
+2026/12/22 05:43:05 WARN request request_id=req-0cde3c304aae9c05 method=GET route=other path=/v1/hub/listings/bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k1242ea712a error_code=not_found
+2026/12/22 05:43:05 community hub: refused revoked listing key=k1242ea712a cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq
+2026/12/22 05:43:05 WARN request request_id=req-78773c969e241f10 method=POST route=other path=/v1/hub/listings status=403 duration_ms=1 client_ip=127.0.0.1 key_id=k1242ea712a error_code=revoked
+2026/12/22 05:43:05 INFO request request_id=req-d83c70f1f6f2f3ee method=GET route=other path=/v1/hub/listings/bafkreiguvunzne5dgznyu7ozlv24fs2emrtdi346ikjf64uddgtbevjg7i status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1242ea712a
+2026/12/22 05:43:05 community hub: revocation list applied, 1 listing(s) removed
+2026/12/22 05:43:05 WARN request request_id=req-dd90ade288df2d69 method=GET route=other path=/v1/hub/listings/bafkreiguvunzne5dgznyu7ozlv24fs2emrtdi346ikjf64uddgtbevjg7i status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k1242ea712a error_code=not_found
+--- PASS: TestHubRevocationsApply (2.14s)
+=== RUN   TestHubRevocationsConfig
+--- PASS: TestHubRevocationsConfig (0.00s)
+=== RUN   TestHubOpenOffByDefault
+2026/12/22 05:43:05 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:43:05 federation hub on (hub_id=hub-1 hub_public_key_hex=7ca4a2188c138c901fe796d8ec89f8aaaba9e1b9224a6d6c0dc438faaca8852e)
+2026/12/22 05:43:05 federation hub: hello refused (unknown or revoked enrollment token) from 127.0.0.1
+--- PASS: TestHubOpenOffByDefault (0.02s)
+=== RUN   TestHubOpenJoinAutoApprovedPublicOnly
+2026/12/22 05:43:05 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:43:05 federation hub on (hub_id=hub-1 hub_public_key_hex=d7687e1f89122e8643de56d56fd109d44ca82eed68122a9c51dc8bdb33a2b2d3)
+2026/12/22 05:43:05 federation hub: member 5062c5e0de58330393193feb2f1f7980c8d51e63 routed as fed-5062c5e0de58-public
+--- PASS: TestHubOpenJoinAutoApprovedPublicOnly (0.03s)
+=== RUN   TestHubOpenCapAndNoDowngrade
+2026/12/22 05:43:05 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 05:43:05 federation hub on (hub_id=hub-1 hub_public_key_hex=a8d456a557d2617c62de740a074ba9495e6cf2272325ebb1322b71cabe3402df)
+2026/12/22 05:43:06 federation hub: member 136c211658e986e55b88aa8ae8ab7688908a79b5 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 05:43:06 federation hub: hello refused: member 136c211658e986e55b88aa8ae8ab7688908a79b5 is revoked or joined with another token
+2026/12/22 05:43:06 federation hub: hello refused: member afd444d3656f723f619aab8e3d004500a6c969dd is revoked or joined with another token
+--- PASS: TestHubOpenCapAndNoDowngrade (0.05s)
+=== RUN   TestHubOpenConfig
+--- PASS: TestHubOpenConfig (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	23.033s

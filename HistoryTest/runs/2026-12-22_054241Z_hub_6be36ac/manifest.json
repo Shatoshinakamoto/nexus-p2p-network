@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8574762c7ca8b2425a95da4ddfee4f48d47ae241fc1eaf65d8018cfad5c91c02",
+   "size": 1534
+  },
+  "command.txt": {
+   "sha256": "db2d3dc592cac51c310006d81b0d344dd19261ac37cdfba5f873e835bcc12b3f",
+   "size": 178
+  },
+  "environment.md": {
+   "sha256": "d2df9af27c58c443e01754fef0b96c44c49aff1452cb9b3136da44ba8d058d65",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "9419175be3a19628200b60b10c0807a9144ef284b48a2e5c72bb7dd4917f8a34",
+   "size": 52711
+  },
+  "results/summary.txt": {
+   "sha256": "d0ac2e94479435cb4ad63a008b19e2a71bd0793dd29daad291169ae7d9325d42",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d8ffc2bb943a03899c40f88451fc92408bb1f80f65b817f50831d86fd7fbf128",
+  "run_id": "2026-12-22_052434Z_hub_d7a838b"
+ },
+ "run": {
+  "area": "hub",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "6be36ac5dad1268c34296ac982cbe67e975713c3",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T05:42:41Z",
+  "dirty": false,
+  "duration_s": 25.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_054241Z_hub_6be36ac",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 42,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CSH-18 reader: hub revocation list (gateway hub tests)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
