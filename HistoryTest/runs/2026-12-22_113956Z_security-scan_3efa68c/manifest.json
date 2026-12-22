@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6a51fa3d6b38f47643058bcdb42eebc70612c757b89ca0e154538c2667f91e33",
+   "size": 1653
+  },
+  "artifacts/secret-scan-replay.sh": {
+   "sha256": "0e5c06467d1d893e4ae28cbf81584fb0ae16415b8093983c16a3b1958309df04",
+   "size": 235
+  },
+  "command.txt": {
+   "sha256": "10c68f3b167d20e14fdfdd084a2cf2c4d7bcd40442d8edfe668e3088ebdd0480",
+   "size": 97
+  },
+  "environment.md": {
+   "sha256": "6aa377b92681eed61daab556937290653241623f88ecb03f9300c7c2bffceb25",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "a43018b6531cfcdcb3d3e282bc38d8487a6a16b3a085e965c577c8482a1d2b09",
+   "size": 204
+  },
+  "results/summary.txt": {
+   "sha256": "86c6f11fc32d2969950a31f253da20a55a7aa63edfa38ce1e4b1ce2e5811bfb9",
+   "size": 294
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9f1b97b021f69bbb3ddb2e959b0412581ba8ca559f3822833c941e2462d97453",
+  "run_id": "2026-12-22_113747Z_security-scan_3efa68c"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3efa68c425f88cb15ffbb3745df40c70ac563181",
+  "count_unit": "",
+  "date_utc": "2026-12-22T11:39:56Z",
+  "dirty": true,
+  "duration_s": 84.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_113956Z_security-scan_3efa68c",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "artifacts/secret-scan-replay.sh": {
+    "secret": 1
+   }
+  },
+  "requested_by": "roadmap-audit thread (coordinator relay)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Secret scan over full history, all branches, after the last two fingerprints",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

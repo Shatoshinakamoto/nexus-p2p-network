@@ -50,6 +50,7 @@ import difflib
 import hashlib
 import io
 import json
+import math
 import os
 import platform
 import re
@@ -128,6 +129,41 @@ RULES = [
 # Rules whose match in a STORED file makes `verify` fail (the privacy rules above only warn the packer).
 HARD_RULES = ("private-key", "token", "cookie", "secret", "password")
 
+# SECURITY: key-like values (CWE-532, CWE-200). The secret scan in CI (gitleaks rule generic-api-key) flags any
+# NAME=value whose name holds one of these words and whose value is long and random-looking, even when the value
+# is harmless (a hash of a public key, a throwaway test key). A run stored with such a line turns the secret-scan
+# job red for every later commit, because the archive is append-only. So the recorder blanks them when it packs.
+# This follows the gitleaks rule on purpose (same words, same operators, same 10..150 length, same 3.5 bits of
+# entropy); it is wider than the "secret" rule above, which goes by the name alone.
+# The bounded repeats keep matching linear (ReDoS, CWE-1333).
+KEYLIKE_RE = re.compile(
+    r"(?i)([A-Za-z0-9_.-]{0,50}(?:access|auth|api|credential|creds|key|passwd|password|secret|token)"
+    r"[ \tA-Za-z0-9_.-]{0,20}[\s'\"]{0,3}(?:=>|:{1,3}=|\|\||\?=|=|>|:|,)[`'\"\s=]{0,5})"
+    r"(?!\[REDACTED)([A-Za-z0-9_.=-]{10,150})(?=[`'\"\s;]|\\[nr]|$)", re.M)
+KEYLIKE_MIN_ENTROPY = 3.5  # bits per character, the gitleaks threshold for this rule
+
+
+def entropy(text):
+    """Shannon entropy of a string in bits per character (0.0 for an empty string)."""
+    if not text:
+        return 0.0
+    n = float(len(text))
+    return -sum((c / n) * math.log2(c / n) for c in (text.count(ch) for ch in set(text)))
+
+
+def _keylike(match):
+    """Replacement for KEYLIKE_RE: blank a random-looking value, keep everything else.
+
+    The mark carries the first 8 hex digits of the value's SHA-256, so a reader can still see that two log lines
+    name the same key. Eight digits of a hash do not help anyone recover a random value of 10+ characters.
+    Values without a digit (plain words such as `key=description`) and low-entropy values stay readable.
+    """
+    value = match.group(2)
+    if not any(ch.isdigit() for ch in value) or entropy(value) < KEYLIKE_MIN_ENTROPY:
+        return match.group(0)
+    # SECURITY: approved hash (NIST SC-13); the value itself is never stored (CWE-532).
+    return "%s[REDACTED:keylike-%s]" % (match.group(1), hashlib.sha256(value.encode("utf-8")).hexdigest()[:8])
+
 
 def die(msg, code=2):
     """Print an error and exit. Messages never contain file content (CWE-209)."""
@@ -147,6 +183,11 @@ def redact(text, extra=()):
         text, n = pat.subn(repl, text)
         if n:
             counts[name] = counts.get(name, 0) + n
+    # SECURITY: key-like values last, so the named rules above keep their own, clearer marks.
+    text, n = KEYLIKE_RE.subn(_keylike, text)
+    n = text.count("[REDACTED:keylike-") if n else 0
+    if n:
+        counts["keylike"] = n
     for word in extra:
         if len(word) >= 3:  # shorter words would shred the text
             text, n = re.subn(re.escape(word), "[REDACTED:hostname]", text, flags=re.I)
@@ -564,6 +605,17 @@ def new_run(args, started, record, fill):
         text["results"] = text.pop("results_text")
         files = sorted(set(list_files(tmp)) | {"RUN.md", "manifest.json"})
         write_text(os.path.join(tmp, "RUN.md"), run_md(run, text, files))
+        # SECURITY: last gate before the run exists. With gitleaks installed, a run that the CI secret scan would
+        # flag is refused here, while it can still be fixed (CWE-532, CWE-200, NIST AU-9). The packing folder is
+        # removed by the handler below, so nothing half-made is left behind.
+        leaks = gitleaks_new_run(tmp)
+        if leaks is None:
+            print("history_test: gitleaks is not installed, so only the built-in redaction checked this run; "
+                  "run `scripts/ci-install-scanners.sh` to get the same scan as CI", file=sys.stderr)
+        elif leaks:
+            die("gitleaks would flag this run, so it was NOT recorded. Places (values not shown):\n  "
+                + "\n  ".join(leaks[:40]) + "\nIf a value is a real secret: revoke it. Otherwise blank it "
+                "with --redact WORD or fix the test output, then record again.", 3)
         previous = None
         if before:  # chain: name the newest run present now, with the checksum of its manifest (NIST AU-10)
             previous = {"run_id": before[-1],
@@ -839,6 +891,45 @@ def gitleaks(hist):
         print("gitleaks could not run (exit code %d)" % p.returncode)
         return None
     return p.returncode == 0
+
+
+def gitleaks_new_run(folder):
+    """Scan one run folder that is still being packed, with the repository's own gitleaks settings.
+
+    Args: folder (str): the private packing folder.
+    Returns: None when gitleaks is not installed or could not run, else a list of "file:line rule" strings
+    (empty when clean). The strings never hold the matched value (CWE-532, CWE-209).
+    Security: this is the same scanner and the same rules as the CI job `secret-scan`, run BEFORE the run can be
+    committed. A finding in a committed run cannot be removed later (append-only archive, full-history scan).
+    """
+    exe = shutil.which("gitleaks")
+    if not exe:
+        return None
+    report = os.path.join(tempfile.mkdtemp(prefix="history-test-gitleaks-"), "report.json")  # private folder, CWE-377
+    try:
+        # SECURITY: fixed argument list, no shell (CWE-78); --redact keeps values out of the report (CWE-532).
+        cmd = [exe, "detect", "--no-git", "--no-banner", "--redact", "--source", folder,
+               "--report-format", "json", "--report-path", report]
+        config = os.path.join(ROOT, ".gitleaks.toml")
+        if os.path.isfile(config):
+            cmd += ["--config", config]
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+        if p.returncode not in (0, 1):
+            return None
+        if p.returncode == 0:
+            return []
+        try:
+            with open(report, encoding="utf-8") as f:
+                found = json.load(f)
+        except (OSError, ValueError):
+            return ["(gitleaks reported findings but its report could not be read)"]
+        out = []
+        for item in found if isinstance(found, list) else []:
+            rel = os.path.relpath(str(item.get("File", "")), folder).replace(os.sep, "/")
+            out.append("%s:%s %s" % (rel[:160], item.get("StartLine", "?"), str(item.get("RuleID", ""))[:60]))
+        return sorted(out) or ["(gitleaks reported findings without details)"]
+    finally:
+        shutil.rmtree(os.path.dirname(report), ignore_errors=True)
 
 
 def cmd_verify(args):
