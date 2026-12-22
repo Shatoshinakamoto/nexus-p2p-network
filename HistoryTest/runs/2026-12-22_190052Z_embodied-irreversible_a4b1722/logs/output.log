@@ -1,0 +1,153 @@
+===== rule (exit 0)
+gofmt ok
+vet ok
+shared list: same file as nexus-database 510b3c0, 61 targets
+=== RUN   TestRustVectorVerifies
+--- PASS: TestRustVectorVerifies (0.00s)
+=== RUN   TestTamperRefused
+--- PASS: TestTamperRefused (0.01s)
+=== RUN   TestGoMadePack
+--- PASS: TestGoMadePack (0.01s)
+=== RUN   TestSizeCaps
+--- PASS: TestSizeCaps (0.00s)
+=== RUN   TestSignRoundTrip
+--- PASS: TestSignRoundTrip (0.00s)
+=== RUN   TestNXDBIrreversibleVectors
+--- PASS: TestNXDBIrreversibleVectors (0.01s)
+=== RUN   TestHybridRoundTrip
+--- PASS: TestHybridRoundTrip (0.02s)
+=== RUN   TestHybridRequirePQRefusesV1
+--- PASS: TestHybridRequirePQRefusesV1 (0.00s)
+=== RUN   TestHybridTamperRefused
+--- PASS: TestHybridTamperRefused (0.03s)
+=== RUN   TestHybridPartialAndDowngradeRefused
+--- PASS: TestHybridPartialAndDowngradeRefused (0.01s)
+=== RUN   TestHybridEnvSwitch
+--- PASS: TestHybridEnvSwitch (0.01s)
+=== RUN   TestSignHybridInputGuards
+--- PASS: TestSignHybridInputGuards (0.01s)
+=== RUN   TestIrreversibleSkills
+--- PASS: TestIrreversibleSkills (0.00s)
+=== RUN   TestLastElement
+--- PASS: TestLastElement (0.00s)
+=== RUN   TestIrreversibleWordsAreSplitAsInRust
+--- PASS: TestIrreversibleWordsAreSplitAsInRust (0.00s)
+=== RUN   TestIrreversibleReadsThirtyTwoWords
+--- PASS: TestIrreversibleReadsThirtyTwoWords (0.00s)
+=== RUN   TestLongTargetTakesNoLongTime
+--- PASS: TestLongTargetTakesNoLongTime (3.71s)
+=== RUN   TestNXDBVectorsVerify
+--- PASS: TestNXDBVectorsVerify (0.01s)
+=== RUN   TestNXDBHybridRefusals
+--- PASS: TestNXDBHybridRefusals (0.04s)
+=== RUN   TestIntentVectorExportsVerify
+--- PASS: TestIntentVectorExportsVerify (0.00s)
+=== RUN   TestIntentVectorPack
+--- PASS: TestIntentVectorPack (0.00s)
+=== RUN   TestSkillTagTamper
+--- PASS: TestSkillTagTamper (0.03s)
+=== RUN   TestTaggedSkillsSegments
+--- PASS: TestTaggedSkillsSegments (0.01s)
+=== RUN   TestV2VectorVerifies
+--- PASS: TestV2VectorVerifies (0.00s)
+=== RUN   TestV2SegmentsOnV1Refused
+--- PASS: TestV2SegmentsOnV1Refused (0.01s)
+=== RUN   TestNoValues
+--- PASS: TestNoValues (0.00s)
+=== RUN   TestContentRules
+--- PASS: TestContentRules (0.02s)
+=== RUN   TestConsentRules
+--- PASS: TestConsentRules (0.02s)
+=== RUN   FuzzParse
+=== RUN   FuzzParse/seed#0
+=== RUN   FuzzParse/seed#1
+=== RUN   FuzzParse/seed#2
+=== RUN   FuzzParse/seed#3
+=== RUN   FuzzParse/seed#4
+=== RUN   FuzzParse/seed#5
+=== RUN   FuzzParse/seed#6
+=== RUN   FuzzParse/seed#7
+--- PASS: FuzzParse (0.00s)
+    --- PASS: FuzzParse/seed#0 (0.00s)
+    --- PASS: FuzzParse/seed#1 (0.00s)
+    --- PASS: FuzzParse/seed#2 (0.00s)
+    --- PASS: FuzzParse/seed#3 (0.00s)
+    --- PASS: FuzzParse/seed#4 (0.00s)
+    --- PASS: FuzzParse/seed#5 (0.00s)
+    --- PASS: FuzzParse/seed#6 (0.00s)
+    --- PASS: FuzzParse/seed#7 (0.00s)
+=== RUN   FuzzVerifySkillExport
+=== RUN   FuzzVerifySkillExport/seed#0
+=== RUN   FuzzVerifySkillExport/seed#1
+=== RUN   FuzzVerifySkillExport/seed#2
+--- PASS: FuzzVerifySkillExport (0.00s)
+    --- PASS: FuzzVerifySkillExport/seed#0 (0.00s)
+    --- PASS: FuzzVerifySkillExport/seed#1 (0.00s)
+    --- PASS: FuzzVerifySkillExport/seed#2 (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	4.985s
+===== same_answers (exit 0)
+400000 random targets (seed 20261222), 122865 of them irreversible: same answer for 400000, different for 0
+===== commons_race (exit 0)
+gofmt ok
+vet ok
+--- PASS: TestCommonsOffAndConfig (0.03s)
+--- PASS: TestCommonsPublishFetchVector (0.03s)
+--- PASS: TestCommonsRefusals (0.03s)
+--- PASS: TestCommonsVotesAndWarnings (0.05s)
+--- PASS: TestCommonsOneKeyOneVoice (0.29s)
+--- PASS: TestCommonsDeleteAndPersistence (0.03s)
+--- PASS: TestCommonsRepairsLooseFolder (0.00s)
+--- PASS: TestCommonsRefusesIrreversibleSkill (0.03s)
+--- PASS: TestCommonsStopsOfferingAStoredIrreversibleSkill (0.02s)
+--- PASS: TestCommonsV2VectorAndFP (0.02s)
+--- PASS: TestCommonsV2ContentRefusals (1.63s)
+--- PASS: TestCommonsConsensus (0.15s)
+--- PASS: TestEmbodiedFedConfig (0.00s)
+--- PASS: TestEmbodiedFedEndToEnd (0.17s)
+--- PASS: TestEmbodiedFedHubRefusals (0.09s)
+--- PASS: TestEmbodiedFedRelayOffAskedOnce (0.06s)
+--- PASS: TestEmbodiedFedReceiverRefusalsAndCaps (2.17s)
+--- PASS: TestEmbodiedGaps (0.24s)
+--- PASS: TestCommonsHubBridge (0.07s)
+--- PASS: TestCommonsHubBridgeHubOff (0.01s)
+--- PASS: TestCommonsServesNXDBPacks (0.04s)
+--- PASS: TestEmbodiedFedRelaysNXDBHybridHead (0.09s)
+--- PASS: TestEmbodiedTrustConfig (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	6.653s
+===== faults (exit 0)
+every separator ends an element        caught: TestLastElement; TestNXDBIrreversibleVectors
+no separator ends an element           caught: TestLastElement; TestNXDBIrreversibleVectors
+a role may be empty                    caught: TestLastElement
+a space may follow a role              caught: TestLastElement; TestNXDBIrreversibleVectors
+only a plain space counts as space     caught: TestLastElement
+no capital letters in a role           caught: TestLastElement
+no underscore in a role                caught: TestLastElement
+no hyphen in a role                    caught: TestLastElement
+each separator reads to the end        caught: time limit of the test run
+letters are not split as in Rust       caught: TestIrreversibleWordsAreSplitAsInRust
+one word less is read                  caught: TestIrreversibleReadsThirtyTwoWords
+one word more is read                  caught: TestNXDBIrreversibleVectors
+capital letters in a name              caught: TestIrreversibleSkills; TestNXDBIrreversibleVectors
+publish does not ask                   caught: TestCommonsRefusesIrreversibleSkill
+a refusal is not logged                caught: TestCommonsRefusesIrreversibleSkill
+the start does not ask                 caught: TestCommonsStopsOfferingAStoredIrreversibleSkill
+the start stops at such a pack         caught: TestCommonsStopsOfferingAStoredIrreversibleSkill
+its votes stop the start               caught: TestCommonsStopsOfferingAStoredIrreversibleSkill
+the start does not say so              caught: TestCommonsStopsOfferingAStoredIrreversibleSkill
+unreadable skills pass                 caught: TestCommonsRefusesIrreversibleSkill
+20 deliberate changes, not caught: 0
+===== gateway (exit 0)
+part 1: ok   439 tests, done after 49 s
+part 2: ok   438 tests, done after 49 s
+part 3: ok   438 tests, done after 49 s
+part 4: ok   438 tests, done after 49 s
+ok: ./internal/gateway: 1753 tests, passed 1735, failed 0, skipped 18, 4 parts
+===== summary
+rule: passed 30, failed 0, skipped 0
+commons_race: passed 23, failed 0, skipped 0
+20 deliberate changes, not caught: 0
+400000 random targets (seed 20261222), 122865 of them irreversible: same answer for 400000, different for 0
+ok: ./internal/gateway: 1753 tests, passed 1735, failed 0, skipped 18, 4 parts
+RESULT: pass

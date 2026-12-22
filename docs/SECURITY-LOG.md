@@ -18,6 +18,9 @@
   and remote hands refuse irreversible steps whatever a skill says.
 - **Found by:** the review of nexus-database on the same day. No sign that such a skill was ever published is known.
 - **Dependencies:** none added or updated.
+- **Verification:** the shared list, 400,000 random targets given to both rules, stored packs of an older gateway, 20 deliberate
+  changes in copies of the code, each noticed by a test, and the whole gateway package, 1,753 tests with 0 failures
+  ([run](../HistoryTest/runs/2026-12-22_190052Z_embodied-irreversible_a4b1722/RUN.md)).
 
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
