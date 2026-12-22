@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>site/tools/ecosystem.json: the list of public NEXUS sites · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="site/tools/ecosystem.json: the list of public NEXUS sites">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (248)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (138)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<details class="side-group" open><summary>Files &amp; Schemas <span class="count">59</span></summary><ul><li><a href="../../reference/files/index.html">Files &amp; Schemas: overview</a></li><li><a href="../../reference/files/gitleaks-config.html">.gitleaks.toml (secret-scanner allowlist)</a></li><li><a href="../../reference/files/project-checks.html">.p2p/checks.json — a project's check commands</a></li><li><a href="../../reference/files/sast-baseline.html">.sast-baseline.json - reviewed SAST findings</a></li><li><a href="../../reference/files/account-service-data.html">Account service data folder (ACCOUNTSDATADIR)</a></li><li><a href="../../reference/files/autopilot-approve-guard.html">Auto-approve guard list (missionsapproveguard.go)</a></li><li><a href="../../reference/files/autopilot-evals.html">Autopilot eval suite (deploy/autopilotevals.py)</a></li><li><a href="../../reference/files/bench-host-bundle.html">Benchmark host bundle and registry copy (NBS-45)</a></li><li><a href="../../reference/files/branding-assets.html">Branding assets</a></li><li><a href="../../reference/files/connectors.html">Connector allow-list (GATEWAYCONNECTORSFILE)</a></li><li><a href="../../reference/files/context-pool-files.html">Context pool files (GATEWAYWORKSPACEDIR/context-pool/)</a></li><li><a href="../../reference/files/ollama-installer-lock.html">core/src/ollama.rs LOCK</a></li><li><a href="../../reference/files/dependency-licences.html">Dependency licences (generated)</a></li><li><a href="../../reference/files/desktop-commander-pin.html">deploy/desktop-commander/</a></li><li><a href="../../reference/files/nexus-parity-pass-list.html">deploy/nexus/parity-pass-list.json</a></li><li><a href="../../reference/files/nexus-profile-contract.html">deploy/nexus/profile-contract.json</a></li><li><a href="../../reference/files/ollama-models.html">deploy/ollama-models.json</a></li><li><a href="../../reference/files/deploy-requirements.html">deploy/requirements/ (hash-pinned Python locks for the images)</a></li><li><a href="../../reference/files/toolcall-tasks.html">deploy/toolcall-tasks.json</a></li><li><a href="../../reference/files/universal-tools-pin.html">deploy/universal-tools/</a></li><li><a href="../../reference/files/images-lock.html">deploy/volunteer/images.lock</a></li><li><a href="../../reference/files/volunteer-options.html">deploy/volunteer/options.json</a></li><li><a href="../../reference/files/windows-toolkits-lock.html">deploy/volunteer/windows/toolkits.lock</a></li><li><a href="../../reference/files/directory-image.html">Discovery directory image (deploy/Dockerfile.directory)</a></li><li><a href="../../reference/files/pay-price-exchanges.html">Exchange ticker hosts for paid-network prices (NSR-37)</a></li><li><a href="../../reference/files/experience-store.html">Experience store files (GATEWAYWORKSPACEDIR/experience/)</a></li><li><a href="../../reference/files/federation-hub-members.html">Federation hub members file (GATEWAYFEDERATIONHUBMEMBERSFILE)</a></li><li><a href="../../reference/files/site-image.html">Federation Hub site image (deploy/Dockerfile.site)</a></li><li><a href="../../reference/files/gpu-overrides.html">GPU and real-Ollama override files</a></li><li><a href="../../reference/files/node-hardware-claims.html">hardware config block and the node hardware wire fields</a></li><li><a href="../../reference/files/hf-provider-lists.html">Hugging Face lists of the benchmark provider</a></li><li><a href="../../reference/files/image-vulnerability-review.html">Image vulnerability review (unfixed and fixable HIGH/CRITICAL f…</a></li><li><a href="../../reference/files/lab-semgrep-rules.html">Lab semgrep rule pack (deploy/lab/semgrep-rules/)</a></li><li><a href="../../reference/files/pentest-tools-catalog.html">Lab tool catalogue (pentest-tools.catalog.json)</a></li><li><a href="../../reference/files/lab-toolbox-requirements.html">Lab toolbox pins (deploy/requirements/sandbox-lab-toolbox., dep…</a></li><li><a href="../../reference/files/licence-policy.html">Licence policy for third-party dependencies</a></li><li><a href="../../reference/files/licence-review.html">Licence review of shipped dependencies</a></li><li><a href="../../reference/files/mcp-toolkits.html">MCP toolkit registry (deploy/toolkits/.json)</a></li><li><a href="../../reference/files/model-catalog.html">Model catalog file (GATEWAYMODELCATALOGFILE)</a></li><li><a href="../../reference/files/nexus-bench-api-v1.html">nexus-bench-api-v1</a></li><li><a href="../../reference/files/os-package-pinning.html">OS package pinning (deploy/apt-install-pinned.sh, ARG APTSNAPSHOT)</a></li><li><a href="../../reference/files/setup-bundle-list.html">P2P-AI-Desktop/core/setup-bundle.list</a></li><li><a href="../../reference/files/gateway-conformance-cases.html">P2P-AI-Gateways/conformance/cases.json</a></li><li><a href="../../reference/files/requirements-gui.html">P2P-AI-Nodes/Python/requirements-gui.txt</a></li><li><a href="../../reference/files/web-dockerignore.html">P2P-AI-Web/TypeScript/.dockerignore (web image build context)</a></li><li><a href="../../reference/files/lab-rea-lockfile.html">REA lock for the lab toolbox image (deploy/lab/rea/)</a></li><li><a href="../../reference/files/relays-json.html">relays.json: the signed relay list (SHP-N4)</a></li><li><a href="../../reference/files/dco-exemptions.html">scripts/dco-exemptions.txt — DCO sign-off exemptions</a></li><li><a href="../../reference/files/offline-lab-target.html">scripts/testdata/offline-lab-target/app.py</a></li><li><a href="../../reference/files/site-ecosystem.html" aria-current="page">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/stage-worker-files.html">Stage worker files: identity seed, trust file, plan ledger</a></li><li><a href="../../reference/files/egress-docs-allowlist.html">The built-in allow-list of the egress proxy's docs mode</a></li><li><a href="../../reference/files/compose-allowlist.html">The compose allow-list (composepolicy.go)</a></li><li><a href="../../reference/files/flow-file.html">The flow file: P2P-AI.md and its other forms</a></li><li><a href="../../reference/files/port-forward-lists.html">The two allow-lists of port forwarding (SHP-N15)</a></li><li><a href="../../reference/files/toolchain-manifest.html">Toolchain manifest (toolchain-manifest.json) and its bundle</a></li><li><a href="../../reference/files/toolchain-packs-manifest.html">Toolchain packs manifest</a></li><li><a href="../../reference/files/windows-installer-files.html">Windows installer build files</a></li><li><a href="../../reference/files/windows-vm-oem.html">Windows VM image files (deploy/volunteer/windows/)</a></li></ul></details>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/files/index.html">Files &amp; Schemas</a><span class="sep">/</span><span>site/tools/ecosystem.json: the list of public NEXUS sites</span></p>
+<article class="content prose">
+<h1 id="sitetoolsecosystemjson-the-list-of-public-nexus-sites"><code>site/tools/ecosystem.json</code>: the list of public NEXUS sites</h1>
+<p><em>Added 2026-12-22. Read by <code>site/tools/ecosystem.mjs</code>. Check command:
+<a href="../commands/site-check-ecosystem.html"><code>commands/site-check-ecosystem.md</code></a>.</em></p>
+<h2 id="what-it-is">What it is</h2>
+<p>One small JSON file that names every public NEXUS documentation site: its address, its source repository, its
+licence and the pages it promises to keep. Each site's builder reads it to write the project bar under the page
+header, the &quot;NEXUS projects&quot; row of the footer, the project cards and table on the home page, the repository table
+on the credits page and the &quot;Labs on the other NEXUS sites&quot; cards. The check reads it to refuse links to pages a
+sister site never promised.</p>
+<p>Before this file, each site kept its own hand-written list. They had drifted apart: one site linked to sections
+another site did not have, one footer listed a private repository, and one site said its own public repository was
+private.</p>
+<p>The same three files are kept, byte for byte, in the four repositories that publish a site (<code>nexus-engine</code>,
+<code>nexus-database</code>, <code>nexus-p2p-network</code>, <code>nexus-p2p-ide</code>): <code>ecosystem.json</code>, <code>ecosystem.mjs</code> and
+<code>check-ecosystem.mjs</code>, all in <code>site/tools/</code>. This repository is the site with id <code>p2p</code>.</p>
+<h2 id="format">Format</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Allowed values</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>format</code></td>
+<td>string</td>
+<td><code>nexus-ecosystem-v1</code></td>
+<td>yes</td>
+<td>Version of this format. Any other value is refused.</td>
+</tr>
+<tr>
+<td><code>updated</code></td>
+<td>string</td>
+<td>a date <code>YYYY-MM-DD</code></td>
+<td>yes</td>
+<td>When the list was last changed.</td>
+</tr>
+<tr>
+<td><code>sites</code></td>
+<td>array</td>
+<td>2 to 12 entries</td>
+<td>yes</td>
+<td>One entry per public site.</td>
+</tr>
+<tr>
+<td><code>sites[].id</code></td>
+<td>string</td>
+<td>lower-case word, 2 to 16 characters, unique</td>
+<td>yes</td>
+<td>Short name used by the builders and by <code>--site</code>.</td>
+</tr>
+<tr>
+<td><code>sites[].name</code></td>
+<td>string</td>
+<td>1 to 40 characters, no control characters</td>
+<td>yes</td>
+<td>Full project name shown on cards and tables.</td>
+</tr>
+<tr>
+<td><code>sites[].short</code></td>
+<td>string</td>
+<td>1 to 20 characters</td>
+<td>yes</td>
+<td>Name shown in the project bar.</td>
+</tr>
+<tr>
+<td><code>sites[].kicker</code></td>
+<td>string</td>
+<td>1 to 40 characters</td>
+<td>yes</td>
+<td>The small line above a card title.</td>
+</tr>
+<tr>
+<td><code>sites[].summary</code></td>
+<td>string</td>
+<td>1 to 260 characters</td>
+<td>yes</td>
+<td>One or two sentences on what the project is. Plain text.</td>
+</tr>
+<tr>
+<td><code>sites[].docs</code></td>
+<td>string</td>
+<td>plain <code>https://</code> address (no port, query, fragment or credentials) of a host on the allow-list in <code>ecosystem.mjs</code>, path <code>/</code></td>
+<td>yes</td>
+<td>The site's home address.</td>
+</tr>
+<tr>
+<td><code>sites[].repo</code></td>
+<td>string</td>
+<td><code>https://github.com/Shatoshinakamoto/&lt;name&gt;</code> with <code>&lt;name&gt;</code> on the public allow-list</td>
+<td>yes</td>
+<td>The public source repository.</td>
+</tr>
+<tr>
+<td><code>sites[].licence</code></td>
+<td>string</td>
+<td>1 to 40 characters</td>
+<td>yes</td>
+<td>Licence as an SPDX expression.</td>
+</tr>
+<tr>
+<td><code>sites[].paths</code></td>
+<td>object</td>
+<td>keys from <code>lab</code>, <code>guides</code>, <code>tutorials</code>, <code>examples</code>, <code>api</code>, <code>reference</code>, <code>benchmarks</code>, <code>tests</code>, <code>roadmap</code>, <code>gallery</code>, <code>credits</code>; values are relative lower-case paths of at most 120 characters that end in <code>/</code> or <code>.html</code>, without <code>..</code>, <code>//</code>, <code>?</code> or <code>#</code>; <code>lab</code> is required</td>
+<td>yes</td>
+<td>The pages this site promises to keep. A folder ends in <code>/</code> and must hold an <code>index.html</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Unknown keys are refused, the file may be at most 64 KB, and every value written into a page is escaped
+(CWE-20, CWE-79).</p>
+<p>Example entry:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;database&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;NEXUS Database&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;short&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Database&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;kicker&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Storage and knowledge&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;summary&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;The nxdb database in Rust: hash-checked partitions for knowledge and model data, per-drive write-wear budgets, safety guards, and the embodied-memory faculties.&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;docs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://nexus-database-docs.vercel.app/&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;repo&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://github.com/Shatoshinakamoto/nexus-database&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;licence&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;MIT OR Apache-2.0&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;paths&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;lab&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;lab/&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;guides&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;learn/&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;tutorials&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;tutorials/&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;examples&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;examples/&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;api&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;api/&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;reference&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;reference/&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;benchmarks&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;benchmarks/&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;tests&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;test-history/&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;roadmap&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;roadmap/&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;credits&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;learn/credits.html&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<h2 id="every-entry">Every entry</h2>
+<p>All four entries were added on 2026-12-22 at the owner's request in the project thread &quot;Update all project sites
+and visual labs&quot; (the request: go over how the sites fail to reference each other). Each is there because the
+repository is public and has a site on Vercel.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>id</code></th>
+<th>Site</th>
+<th>Repository</th>
+<th>Licence</th>
+<th>Promised pages</th>
+<th>Added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>engine</code></td>
+<td><a href="https://nexus-engine-docs-sigma.vercel.app/" rel="noopener noreferrer" class="ext">https://nexus-engine-docs-sigma.vercel.app/</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-engine" rel="noopener noreferrer" class="ext">https://github.com/Shatoshinakamoto/nexus-engine</a></td>
+<td>MIT OR Apache-2.0</td>
+<td><code>lab</code> = <code>lab/</code>, <code>guides</code> = <code>learn/</code>, <code>tutorials</code> = <code>tutorials/</code>, <code>examples</code> = <code>examples/</code>, <code>api</code> = <code>api/</code>, <code>reference</code> = <code>reference/</code>, <code>benchmarks</code> = <code>benchmarks/</code>, <code>tests</code> = <code>test-history/</code>, <code>roadmap</code> = <code>roadmap/</code>, <code>credits</code> = <code>learn/credits.html</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>database</code></td>
+<td><a href="https://nexus-database-docs.vercel.app/" rel="noopener noreferrer" class="ext">https://nexus-database-docs.vercel.app/</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-database" rel="noopener noreferrer" class="ext">https://github.com/Shatoshinakamoto/nexus-database</a></td>
+<td>MIT OR Apache-2.0</td>
+<td><code>lab</code> = <code>lab/</code>, <code>guides</code> = <code>learn/</code>, <code>tutorials</code> = <code>tutorials/</code>, <code>examples</code> = <code>examples/</code>, <code>api</code> = <code>api/</code>, <code>reference</code> = <code>reference/</code>, <code>benchmarks</code> = <code>benchmarks/</code>, <code>tests</code> = <code>test-history/</code>, <code>roadmap</code> = <code>roadmap/</code>, <code>credits</code> = <code>learn/credits.html</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p</code></td>
+<td><code>https://p2p-ai-docs.vercel.app/</code> (this site)</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network" rel="noopener noreferrer" class="ext">https://github.com/Shatoshinakamoto/nexus-p2p-network</a></td>
+<td>Apache-2.0</td>
+<td><code>lab</code> = <code>lab/</code>, <code>guides</code> = <code>learn/</code>, <code>tutorials</code> = <code>tutorials/</code>, <code>examples</code> = <code>examples/</code>, <code>api</code> = <code>api/</code>, <code>reference</code> = <code>reference/</code>, <code>benchmarks</code> = <code>benchmarks/</code>, <code>tests</code> = <code>test-history/</code>, <code>roadmap</code> = <code>roadmap/</code>, <code>credits</code> = <code>learn/credits.html</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>ide</code></td>
+<td><a href="https://nexus-p2p-ide-docs.vercel.app/" rel="noopener noreferrer" class="ext">https://nexus-p2p-ide-docs.vercel.app/</a></td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide" rel="noopener noreferrer" class="ext">https://github.com/Shatoshinakamoto/nexus-p2p-ide</a></td>
+<td>Apache-2.0</td>
+<td><code>lab</code> = <code>visuals/</code>, <code>guides</code> = <code>docs/</code>, <code>tutorials</code> = <code>tutorials/</code>, <code>examples</code> = <code>examples/</code>, <code>roadmap</code> = <code>roadmap/</code>, <code>credits</code> = <code>credits/</code></td>
+<td>2026-12-22</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-two-allow-lists-in-ecosystemmjs">The two allow-lists in <code>ecosystem.mjs</code></h2>
+<p><code>DOCS_HOSTS</code>: the only hosts a <code>docs</code> address may use.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Why it is there</th>
+<th>Requested by</th>
+<th>Added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nexus-engine-docs-sigma.vercel.app</code></td>
+<td>Vercel address of the NEXUS Engine site</td>
+<td>owner (thread above)</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>nexus-database-docs.vercel.app</code></td>
+<td>Vercel address of the NEXUS Database site</td>
+<td>owner (thread above)</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-ai-docs.vercel.app</code></td>
+<td>Vercel address of the NEXUS P2P Network site</td>
+<td>owner (thread above)</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>nexus-p2p-ide-docs.vercel.app</code></td>
+<td>Vercel address of the NEXUS P2P IDE site</td>
+<td>owner (thread above)</td>
+<td>2026-12-22</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>PUBLIC_REPOS</code>: the only repositories of the account <code>Shatoshinakamoto</code> that a public page may link to. Checked
+against the account's repository list on 2026-12-22: all seven were public.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Why it is there</th>
+<th>Requested by</th>
+<th>Added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nexus-engine</code></td>
+<td>Source of the NEXUS Engine site</td>
+<td>owner (thread above)</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>nexus-database</code></td>
+<td>Source of the NEXUS Database site</td>
+<td>owner (thread above)</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>nexus-p2p-network</code></td>
+<td>Source of the NEXUS P2P Network site</td>
+<td>owner (thread above)</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>nexus-p2p-ide</code></td>
+<td>Source of the NEXUS P2P IDE site</td>
+<td>owner (thread above)</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>artex</code></td>
+<td>Public fork credited and linked from the P2P Network site</td>
+<td>already linked before this change</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>9router-nexus</code></td>
+<td>Public fork that the engine's router pages credit</td>
+<td>already credited before this change</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>ledger-sqlite</code></td>
+<td>Public repository linked from an engine roadmap page</td>
+<td>already linked before this change</td>
+<td>2026-12-22</td>
+</tr>
+</tbody>
+</table></div>
+<p>A link to any other repository of that account fails the check. This is how private repositories stay off the
+public sites without being named in public code (CWE-200; allow-list instead of deny-list, CWE-183).</p>
+<h2 id="how-to-change-it">How to change it</h2>
+<ol>
+<li>Edit the copy in <code>nexus-engine/site/tools/</code>.</li>
+<li>Copy the three files unchanged to <code>site/tools/</code> of the other three repositories.</li>
+<li>In each repository: rebuild (<code>node site/tools/build.mjs</code>), then run <code>node site/tools/check.mjs</code> and
+<code>node site/tools/check-ecosystem.mjs --site &lt;id&gt;</code>.</li>
+<li>Update the tables on this page in all four repositories.</li>
+<li>Before a path is removed from <code>paths</code>, remove the links to it on the other sites first, or their check fails.</li>
+</ol>
+<p>The owner approves a new site, a new host and any addition to <code>PUBLIC_REPOS</code>. Before adding a repository, confirm
+on GitHub that it is public.</p>
+<h2 id="risks-of-getting-it-wrong">Risks of getting it wrong</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Effect</th>
+<th>What stops it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A wrong host in <code>docs</code></td>
+<td>Every page of every site would link to a stranger's site</td>
+<td>The host allow-list in <code>ecosystem.mjs</code>: the build fails (CWE-601)</td>
+</tr>
+<tr>
+<td>A private repository in <code>repo</code> or in a page link</td>
+<td>A dead link that also names internal work</td>
+<td>The public allow-list: build and check fail (CWE-200)</td>
+</tr>
+<tr>
+<td>A promised path that does not exist</td>
+<td>Dead links on the other sites</td>
+<td>Rule &quot;promises&quot; of the check fails in the repository that broke it</td>
+</tr>
+<tr>
+<td>The copies drift apart</td>
+<td>Sites disagree about each other again</td>
+<td>Compare the SHA-256 of the three files across the repositories before a release (see the command page)</td>
+</tr>
+<tr>
+<td>Markup in a text value</td>
+<td>Script or broken layout on every page</td>
+<td>Values are escaped on output; the Content-Security-Policy allows no inline script (CWE-79)</td>
+</tr>
+</tbody>
+</table></div>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/files/site-ecosystem.md"><code>docs/files/site-ecosystem.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/files/offline-lab-target.html"><span>Previous</span>scripts/testdata/offline-lab-target/app.py</a><a class="pager-next" href="../../reference/files/stage-worker-files.html"><span>Next</span>Stage worker files: identity seed, trust file, plan ledger</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-it-is">What it is</a></li><li class="toc-l2"><a href="#format">Format</a></li><li class="toc-l2"><a href="#every-entry">Every entry</a></li><li class="toc-l2"><a href="#the-two-allow-lists-in-ecosystemmjs">The two allow-lists in ecosystem.mjs</a></li><li class="toc-l2"><a href="#how-to-change-it">How to change it</a></li><li class="toc-l2"><a href="#risks-of-getting-it-wrong">Risks of getting it wrong</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

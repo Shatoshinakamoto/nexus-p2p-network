@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c node site/tools/check.mjs && node site/tools/check-ecosystem.mjs --site p2p

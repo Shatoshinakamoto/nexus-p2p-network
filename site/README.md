@@ -85,25 +85,29 @@ node site/tools/serve.mjs --port 8099
 
 ## Deploying to Vercel (`p2p-ai-docs`)
 
-Vercel serves the pre-built static files inside `site/` directly (no remote build step required; `site/.vercelignore` excludes `tools/` and `content/`).
+Vercel serves the pre-built static files inside `site/` directly (no remote build step; `site/.vercelignore` excludes `tools/` and `content/`).
+
+The Vercel project `p2p-ai-docs` is connected to this repository with the root folder `site`. A merge to `main` that changes something under `site/` is deployed to production. Other branches are not deployed, except branches named `site-preview/<topic>`, which get a preview address. A push that changes nothing under `site/` makes no deployment. The rules and every header are explained in [`docs/configuration/site-vercel.md`](../docs/configuration/site-vercel.md).
 
 ```bash
 # 1. Build and pass every check locally
 node site/tools/build.mjs
 node site/tools/check.mjs
 
-# 2. Link once to the p2p-ai-docs Vercel project
-vercel link --project p2p-ai-docs
+# 2. Merge to main (or push a site-preview/<topic> branch to look at a preview first)
 
-# 3. Deploy preview first, inspect headers & pages, then promote to production
-vercel deploy site
-vercel deploy site --prod
+# 3. After the deployment, confirm the NEXUS sites still fit together
+node site/tools/check-ecosystem.mjs --site p2p --live
 ```
 
 After deploying, verify:
 - Strict security headers (`Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`) on `/` and `/examples/apps/p2p-web-chat/`.
 - Interactive 3D scenes under `/lab/` load cleanly from same-origin `/vendor/`.
 - Search index and TestHistory explorer load from `/assets/`.
+
+## Links to the other NEXUS sites
+
+The project bar under the page header, the "NEXUS projects" row of the footer, the project cards on the home page and the repository table on the credits page are written from `site/tools/ecosystem.json`. The same file is kept in the four repositories that publish a site. Link to another NEXUS site only through a page that site promises there; `check.mjs` fails on any other cross-site link and on a link to a repository outside the public allow-list. See [`docs/files/site-ecosystem.md`](../docs/files/site-ecosystem.md) and [`docs/commands/site-check-ecosystem.md`](../docs/commands/site-check-ecosystem.md).
 
 ## Authoring rules for `.page` files and examples
 

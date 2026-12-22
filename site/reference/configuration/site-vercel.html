@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>site/vercel.json: how the public site is deployed and which headers it sends · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="site/vercel.json: how the public site is deployed and which headers it sends">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (248)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (138)</a>
+<details class="side-group" open><summary>Configuration <span class="count">36</span></summary><ul><li><a href="../../reference/configuration/index.html">Configuration: overview</a></li><li><a href="../../reference/configuration/compose-egress.html">deploy/compose.egress.yml</a></li><li><a href="../../reference/configuration/compose-federation-reach.html">deploy/compose.federation-reach.yml (federation through a relay…</a></li><li><a href="../../reference/configuration/compose-federation.html">deploy/compose.federation.yml (federation test overlay)</a></li><li><a href="../../reference/configuration/compose-hub-site.html">deploy/compose.hub-site.yml (hub mode test overlay)</a></li><li><a href="../../reference/configuration/compose-load.html">deploy/compose.load.yml (load test overlay)</a></li><li><a href="../../reference/configuration/compose-multi.html">deploy/compose.multi.yml (two-node test overlay)</a></li><li><a href="../../reference/configuration/compose-negative.html">deploy/compose.negative.yml (negative test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-ipv6.html">deploy/compose.punch-ipv6.yml (IPv6 direct path, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-portmap-tcp.html">deploy/compose.punch-portmap-tcp.yml (TCP direct path, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-portmap.html">deploy/compose.punch-portmap.yml (router port mapping, test ove…</a></li><li><a href="../../reference/configuration/compose-punch-python.html">deploy/compose.punch-python.yml (Python node dialer, test overlay)</a></li><li><a href="../../reference/configuration/compose-punch-rendezvous.html">deploy/compose.punch-rendezvous.yml (hole punching with no rela…</a></li><li><a href="../../reference/configuration/compose-punch-test.html">deploy/compose.punch-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-reach-test.html">deploy/compose.reach-test.yml (TEST ONLY)</a></li><li><a href="../../reference/configuration/compose-restart.html">deploy/compose.restart.yml (restart and key-rotation test overlay)</a></li><li><a href="../../reference/configuration/deploy-compose.html">deploy/compose.yml (integration test stack)</a></li><li><a href="../../reference/configuration/model-licenses.html">deploy/model-licenses.json</a></li><li><a href="../../reference/configuration/sharded-compose.html">deploy/sharded/compose.yml and deploy/Dockerfile.stage</a></li><li><a href="../../reference/configuration/stuns-compose.html">deploy/stuns/compose.yml and .env: one P2P-AI-Stuns server</a></li><li><a href="../../reference/configuration/volunteer-compose.html">deploy/volunteer/compose.yml, its overlays and .env</a></li><li><a href="../../reference/configuration/gateway-settings-env.html">deploy/volunteer/gateway-settings.env</a></li><li><a href="../../reference/configuration/desktop-app.html">Desktop app configuration</a></li><li><a href="../../reference/configuration/gateway-routing-setup.html">Gateway routing setup file (GATEWAYROUTINGSETUPFILE)</a></li><li><a href="../../reference/configuration/nexus-fabric.html">Gateway settings</a></li><li><a href="../../reference/configuration/gateway-job-failover.html">Gateway settings: running-job failover</a></li><li><a href="../../reference/configuration/gateway-sharded-pipelines.html">Gateway sharded pipelines file (GATEWAYSHARDEDPIPELINESFILE)</a></li><li><a href="../../reference/configuration/gateway-tracing.html">Gateway tracing settings (GATEWAYTRACING)</a></li><li><a href="../../reference/configuration/p2pshard.html">p2pshard configuration file</a></li><li><a href="../../reference/configuration/peer-node-compose.html">Peer node: deploy/peer-node/compose.yml</a></li><li><a href="../../reference/configuration/protocol-buf-yaml.html">protocol/control/buf.yaml</a></li><li><a href="../../reference/configuration/gateway-compose.html">Public gateway: deploy/gateway/compose.yml</a></li><li><a href="../../reference/configuration/docker-compose.html">Root docker-compose.yml</a></li><li><a href="../../reference/configuration/local-ci.html">scripts/local-ci.json</a></li><li><a href="../../reference/configuration/site-vercel.html" aria-current="page">site/vercel.json</a></li><li><a href="../../reference/configuration/web-env.html">Web app environment</a></li></ul></details>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/configuration/index.html">Configuration</a><span class="sep">/</span><span>site/vercel.json: how the public site is deployed and which headers it sends</span></p>
+<article class="content prose">
+<h1 id="siteverceljson-how-the-public-site-is-deployed-and-which-headers-it-sends"><code>site/vercel.json</code>: how the public site is deployed and which headers it sends</h1>
+<p><em>Added 2026-12-22. The file cannot hold comments (JSON), so every key is explained here.</em></p>
+<p><code>site/vercel.json</code> configures the Vercel project <code>p2p-ai-docs</code>, which serves the folder <code>site/</code> of this
+repository at <code>https://p2p-ai-docs.vercel.app/</code>. Vercel reads the file from the commit it deploys. The files in <code>site/</code> are built and
+committed in this repository, so Vercel runs no build step and installs nothing.</p>
+<h2 id="location-load-order-and-reload">Location, load order and reload</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where</td>
+<td><code>site/vercel.json</code>. The project setting <strong>Root Directory</strong> is <code>site</code>, so this is the project's <code>vercel.json</code>.</td>
+</tr>
+<tr>
+<td>Format</td>
+<td>JSON, checked against the schema named in <code>$schema</code>. No comments.</td>
+</tr>
+<tr>
+<td>Precedence</td>
+<td>A key in this file wins over the same setting in the Vercel dashboard. Settings that are not in the file (Root Directory, the connected repository, the production branch <code>main</code>) live in the dashboard.</td>
+</tr>
+<tr>
+<td>Reload</td>
+<td>Merge the change to <code>main</code>. The next deployment uses it. Nothing is reloaded in place.</td>
+</tr>
+<tr>
+<td>Local preview</td>
+<td>A local preview serves the files in <code>site/</code> and does not apply <code>redirects</code>. The header rules below are tested by <code>node site/tools/check.mjs</code>.</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>None. The file must never hold a token, a key or a private host name.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="keys">Keys</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default (Vercel)</th>
+<th>Value here</th>
+<th>Required</th>
+<th>What it does</th>
+<th>Security impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$schema</code></td>
+<td>string</td>
+<td>none</td>
+<td><code>https://openapi.vercel.sh/vercel.json</code></td>
+<td>no</td>
+<td>Lets editors check the file.</td>
+<td>None.</td>
+</tr>
+<tr>
+<td><code>cleanUrls</code></td>
+<td>boolean</td>
+<td><code>false</code></td>
+<td><code>false</code></td>
+<td>no</td>
+<td><code>false</code> keeps the <code>.html</code> in page addresses, which is what every link on the site uses.</td>
+<td>None.</td>
+</tr>
+<tr>
+<td><code>trailingSlash</code></td>
+<td>boolean</td>
+<td>not set</td>
+<td><code>true</code></td>
+<td>no</td>
+<td>Folder addresses end in <code>/</code>, so relative links inside a folder resolve the same way everywhere.</td>
+<td>None.</td>
+</tr>
+<tr>
+<td><code>git.deploymentEnabled</code></td>
+<td>object of branch pattern to boolean</td>
+<td>every branch <code>true</code></td>
+<td><code>{&quot;**&quot;: false, &quot;main&quot;: true, &quot;site-preview/**&quot;: true}</code></td>
+<td>no</td>
+<td>Which branches Vercel deploys. Patterns use minimatch; a branch is deployed when any matching pattern is <code>true</code>. Here: only <code>main</code> (production) and branches named <code>site-preview/...</code> (previews on request).</td>
+<td>Fewer public preview copies of unfinished pages (CWE-200), and work branches cannot use up the daily deployment allowance (CWE-400, NIST SC-5). Recommended: keep <code>&quot;**&quot;: false</code>.</td>
+</tr>
+<tr>
+<td><code>ignoreCommand</code></td>
+<td>string (shell command)</td>
+<td>none: every push is built</td>
+<td>see below</td>
+<td>no</td>
+<td>Runs before a deployment, inside <code>site/</code>. Exit code 0 skips the deployment, any other code lets it go ahead.</td>
+<td>The command only reads Git objects. It takes no input from a page or a visitor. Keep it free of network calls and of anything that writes.</td>
+</tr>
+<tr>
+<td><code>redirects</code></td>
+<td>array</td>
+<td>none</td>
+<td>see the table below</td>
+<td>no</td>
+<td>Old addresses that still have links on the web are sent to the page that replaced them.</td>
+<td>Every destination is a fixed path on this site, so none can be used to send a visitor elsewhere (CWE-601). Keep destinations relative.</td>
+</tr>
+<tr>
+<td><code>headers</code></td>
+<td>array</td>
+<td>none</td>
+<td>see the table below</td>
+<td>yes for this site</td>
+<td>Response headers per path pattern.</td>
+<td>These are the site's main browser-side controls. <code>check.mjs</code> fails when the policy is weakened.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ignorecommand"><code>ignoreCommand</code></h3>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">if</span> [ -n <span class="hljs-string">&quot;<span class="hljs-variable">$VERCEL_GIT_PREVIOUS_SHA</span>&quot;</span> ] &amp;&amp; git cat-file -e <span class="hljs-string">&quot;<span class="hljs-variable">$VERCEL_GIT_PREVIOUS_SHA</span>^{commit}&quot;</span> 2&gt;/dev/null; <span class="hljs-keyword">then</span> git diff --quiet <span class="hljs-string">&quot;<span class="hljs-variable">$VERCEL_GIT_PREVIOUS_SHA</span>&quot;</span> HEAD -- .; <span class="hljs-keyword">else</span> <span class="hljs-built_in">exit</span> 1; <span class="hljs-keyword">fi</span></code></pre></div>
+<p>In words: if Vercel knows the commit of the last successful deployment of this branch (<code>VERCEL_GIT_PREVIOUS_SHA</code>)
+and that commit is in the clone, compare <code>site/</code> between that commit and the new one. No difference means exit 0
+and the deployment is skipped. A difference, an unknown commit or a missing variable means exit 1 and the site is
+deployed. The command fails open on purpose: when it cannot tell, the site is deployed, so a real change is never
+held back. Vercel clones only the last 10 commits; a push that is further ahead than that is deployed.</p>
+<p>Why it exists: on 2026-12-22 the four NEXUS site projects made 76 deployments in 24 hours (counted from the Vercel
+deployment lists), most of them for commits that changed nothing under <code>site/</code> or for work branches. The Hobby plan
+allows 100 a day for the whole account, and when it is used up a real site fix cannot be published until the next
+day. Vercel documents the limit; whether a skipped deployment counts toward it is not documented, so
+<code>git.deploymentEnabled</code> (which stops the deployment from being created at all) is the main control.</p>
+<h3 id="redirects"><code>redirects</code></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>source</code> (path pattern)</th>
+<th><code>destination</code></th>
+<th><code>permanent</code></th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/wiki(\.html)?</code></td>
+<td><code>/reference/</code></td>
+<td><code>false</code></td>
+<td>An address of an earlier version of the site.</td>
+</tr>
+<tr>
+<td><code>/visuals(\.html)?</code></td>
+<td><code>/lab/</code></td>
+<td><code>false</code></td>
+<td>An address of an earlier version of the site.</td>
+</tr>
+<tr>
+<td><code>/status(\.html)?</code></td>
+<td><code>/roadmap/</code></td>
+<td><code>false</code></td>
+<td>An address of an earlier version of the site.</td>
+</tr>
+<tr>
+<td><code>/screenshots(\.html)?</code></td>
+<td><code>/gallery/</code></td>
+<td><code>false</code></td>
+<td>An address of an earlier version of the site.</td>
+</tr>
+<tr>
+<td><code>/architecture(\.html)?</code></td>
+<td><code>/learn/architecture.html</code></td>
+<td><code>false</code></td>
+<td>An address of an earlier version of the site.</td>
+</tr>
+<tr>
+<td><code>/whitepaper(\.html)?</code></td>
+<td><code>/learn/</code></td>
+<td><code>false</code></td>
+<td>An address of an earlier version of the site.</td>
+</tr>
+<tr>
+<td>`/(api</td>
+<td>tutorials</td>
+<td>examples).html`</td>
+<td><code>/$1/</code></td>
+</tr>
+<tr>
+<td><code>/example/(.*)</code></td>
+<td><code>/examples/</code></td>
+<td><code>false</code></td>
+<td>An address of an earlier version of the site.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>permanent: false</code> answers 307, so a redirect can be changed later without browsers remembering the old one.</p>
+<h3 id="headers"><code>headers</code></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Paths (<code>source</code>)</th>
+<th>Header</th>
+<th>Value</th>
+<th>What it does</th>
+<th>Secure value</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/(.*)</code></td>
+<td><code>X-Content-Type-Options</code></td>
+<td><code>nosniff</code></td>
+<td>Browsers must not guess a file type, so a text file cannot be run as script.</td>
+<td><code>nosniff</code></td>
+<td>CWE-430, ASVS V14.4</td>
+</tr>
+<tr>
+<td><code>/(.*)</code></td>
+<td><code>X-Frame-Options</code></td>
+<td><code>DENY</code></td>
+<td>The page cannot be shown inside a frame on another site (clickjacking).</td>
+<td><code>DENY</code> (<code>SAMEORIGIN</code> only where the site frames its own example apps)</td>
+<td>CWE-1021, ASVS V14.4</td>
+</tr>
+<tr>
+<td><code>/(.*)</code></td>
+<td><code>Referrer-Policy</code></td>
+<td><code>strict-origin-when-cross-origin</code></td>
+<td>Other sites learn only the origin a visitor came from, not the page.</td>
+<td><code>strict-origin-when-cross-origin</code> or stricter</td>
+<td>CWE-200, ASVS V14.4</td>
+</tr>
+<tr>
+<td><code>/(.*)</code></td>
+<td><code>Cross-Origin-Opener-Policy</code></td>
+<td><code>same-origin</code></td>
+<td>A window opened from another origin gets no handle on this page.</td>
+<td><code>same-origin</code></td>
+<td>CWE-1021</td>
+</tr>
+<tr>
+<td><code>/(.*)</code></td>
+<td><code>Permissions-Policy</code></td>
+<td><code>camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()</code></td>
+<td>Camera, microphone, location, payment, USB and interest cohorts are off for the page and its frames.</td>
+<td>every unused feature set to <code>()</code></td>
+<td>NIST CM-7 (least functionality)</td>
+</tr>
+<tr>
+<td><code>/(.*)</code></td>
+<td><code>Strict-Transport-Security</code></td>
+<td><code>max-age=63072000; includeSubDomains</code></td>
+<td>Browsers use HTTPS only for two years.</td>
+<td><code>max-age</code> of at least one year</td>
+<td>CWE-319, NIST SC-8, ASVS V14.4</td>
+</tr>
+<tr>
+<td><code>/(.*)</code></td>
+<td><code>Content-Security-Policy</code></td>
+<td><code>default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'</code></td>
+<td>Only files from this site may load as script or style; no inline script or style runs. <code>connect-src</code> adds loopback so a page served from localhost can reach the reader's own engine.</td>
+<td><code>script-src 'self'; style-src 'self'</code>, <code>object-src 'none'</code>, <code>frame-ancestors 'none'</code></td>
+<td>CWE-79, OWASP A03, ASVS V14.4</td>
+</tr>
+<tr>
+<td><code>/diagrams/(.*)</code></td>
+<td><code>Content-Security-Policy</code></td>
+<td><code>default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'</code></td>
+<td>Generated diagram files are plain SVG pictures with a style block inside. This rule lets that style apply and allows nothing else: no script, no network, no framing.</td>
+<td><code>script-src 'self'; style-src 'self'</code>, <code>object-src 'none'</code>, <code>frame-ancestors 'none'</code></td>
+<td>CWE-79, OWASP A03, ASVS V14.4</td>
+</tr>
+<tr>
+<td><code>/examples/apps/(.*)</code></td>
+<td><code>X-Frame-Options</code></td>
+<td><code>SAMEORIGIN</code></td>
+<td>The example apps are shown in a frame on this site's own tutorial pages, so same-origin framing is allowed there and nowhere else.</td>
+<td><code>DENY</code> (<code>SAMEORIGIN</code> only where the site frames its own example apps)</td>
+<td>CWE-1021, ASVS V14.4</td>
+</tr>
+<tr>
+<td><code>/examples/apps/(.*)</code></td>
+<td><code>Content-Security-Policy</code></td>
+<td><code>default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'</code></td>
+<td>The example apps may show pictures the reader's own engine returns (<code>blob:</code>), and may be framed by this site only.</td>
+<td><code>script-src 'self'; style-src 'self'</code>, <code>object-src 'none'</code>, <code>frame-ancestors 'none'</code></td>
+<td>CWE-79, OWASP A03, ASVS V14.4</td>
+</tr>
+<tr>
+<td>`/(assets</td>
+<td>vendor</td>
+<td>diagrams</td>
+<td>screenshots)/(.*)`</td>
+<td><code>Cache-Control</code></td>
+<td><code>public, max-age=3600, must-revalidate</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A later rule adds to or replaces the header of an earlier rule for the paths it matches.</p>
+<h2 id="annotated-example">Annotated example</h2>
+<p>The comments are for this page only; remove them in a real file.</p>
+<div class="code" data-lang="jsonc" data-title="jsonc"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;$schema&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://openapi.vercel.sh/vercel.json&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;cleanUrls&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span>            <span class="hljs-comment">// keep .html in addresses</span>
+  <span class="hljs-attr">&quot;trailingSlash&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>         <span class="hljs-comment">// folder addresses end in /</span>
+  <span class="hljs-attr">&quot;git&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;deploymentEnabled&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;**&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;main&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;site-preview/**&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span> <span class="hljs-comment">// deploy main and asked-for previews only</span>
+  <span class="hljs-attr">&quot;ignoreCommand&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;the command above&gt;&quot;</span><span class="hljs-punctuation">,</span>   <span class="hljs-comment">// skip a deployment when site/ did not change</span>
+  <span class="hljs-attr">&quot;redirects&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/old(\\.html)?&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;destination&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/new/&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;permanent&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">false</span></span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;headers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/(.*)&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;headers&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Content-Security-Policy&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;value&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27;; object-src &#x27;none&#x27;; frame-ancestors &#x27;none&#x27;&quot;</span> <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<h2 id="how-to-change-it-safely">How to change it safely</h2>
+<ol>
+<li>Edit <code>site/vercel.json</code> on a branch.</li>
+<li>Run <code>node site/tools/check.mjs</code>. It fails if the Content-Security-Policy allows inline or remote script or style.</li>
+<li>To see a preview before merging, push the branch under the name <code>site-preview/&lt;topic&gt;</code>.</li>
+<li>Merge to <code>main</code>, then open the site and run <code>node site/tools/check-ecosystem.mjs --site p2p --live</code>
+(<a href="../commands/site-check-ecosystem.html">command page</a>).</li>
+</ol>
+<p>The owner approves changes to this file. Loosening a header is a security change and needs an entry in
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/SECURITY-LOG.md" rel="noopener noreferrer" class="src-link"><code>SECURITY-LOG.md</code></a>.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A push to <code>main</code> made no deployment</td>
+<td>Nothing under <code>site/</code> changed since the last successful deployment. This is intended.</td>
+</tr>
+<tr>
+<td>A work branch has no preview</td>
+<td>Only <code>main</code> and <code>site-preview/...</code> branches are deployed. Rename the branch or merge.</td>
+</tr>
+<tr>
+<td>Vercel answers &quot;more than 100 deployments&quot; (code <code>api-deployments-free-per-day</code>)</td>
+<td>The account's daily allowance is used up. Wait for the 24-hour window to move on; do not retry in a loop.</td>
+</tr>
+<tr>
+<td>Every address answers &quot;not found&quot;</td>
+<td>Check that the project's Root Directory is <code>site</code>.</td>
+</tr>
+</tbody>
+</table></div>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/configuration/site-vercel.md"><code>docs/configuration/site-vercel.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/configuration/local-ci.html"><span>Previous</span>scripts/local-ci.json</a><a class="pager-next" href="../../reference/configuration/web-env.html"><span>Next</span>Web app environment</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#location-load-order-and-reload">Location, load order and reload</a></li><li class="toc-l2"><a href="#keys">Keys</a></li><li class="toc-l3"><a href="#ignorecommand">ignoreCommand</a></li><li class="toc-l3"><a href="#redirects">redirects</a></li><li class="toc-l3"><a href="#headers">headers</a></li><li class="toc-l2"><a href="#annotated-example">Annotated example</a></li><li class="toc-l2"><a href="#how-to-change-it-safely">How to change it safely</a></li><li class="toc-l2"><a href="#troubleshooting">Troubleshooting</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

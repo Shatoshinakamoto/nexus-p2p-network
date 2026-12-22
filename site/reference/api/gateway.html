@@ -29,12 +29,13 @@
     </div>
   </div>
 </header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (248)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (138)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
 <details class="side-group" open><summary>API Guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API Guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html" aria-current="page">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -168,7 +169,7 @@ setting off, the route answers 404 or 503.</p>
 <td><code>POST</code></td>
 <td><code>/v1/chat/completions</code></td>
 <td>key</td>
-<td>OpenAI chat: streaming (SSE), tools and tool calls, optional <code>requirements</code> (languages, OS, toolkits) and inline tool use through the <code>p2p</code> field; <code>top_p</code>/<code>top_k</code>/<code>seed</code>/<code>stop</code>, <code>think</code>/<code>reasoning_effort</code> (reasoning as <code>reasoning_content</code>) and <code>response_format</code> (<a href="../features/chat-answer-options.html">chat-answer-options.md</a>)</td>
+<td>OpenAI chat: streaming (SSE), tools and tool calls, optional <code>requirements</code> (languages, OS, toolkits, and <code>min_score</code>: <a href="../features/minimum-score-routing.html">minimum benchmark score</a>) and inline tool use through the <code>p2p</code> field; <code>top_p</code>/<code>top_k</code>/<code>seed</code>/<code>stop</code>, <code>think</code>/<code>reasoning_effort</code> (reasoning as <code>reasoning_content</code>) and <code>response_format</code> (<a href="../features/chat-answer-options.html">chat-answer-options.md</a>); paid capacity with <code>X-P2P-Pay: paid</code> + x402 <code>PAYMENT-SIGNATURE</code> (402 challenge, <code>PAYMENT-RESPONSE</code> + <code>X-P2P-Pay-Receipt</code> answer headers) or from a prepaid session with <code>X-P2P-Pay: session</code> + <code>X-P2P-Pay-Session</code> (<code>X-P2P-Pay-Session-Balance</code> answer header; optional <code>X-P2P-Budget: max=&lt;micro_usd&gt;</code> per-request cap, 402 <code>budget_exceeded</code> above it; <a href="../features/paid-jobs.html">paid-jobs.md</a>)</td>
 <td><a href="../features/gateway-scheduler.html">gateway-scheduler.md</a>, <a href="../features/peer-capabilities.html">peer-capabilities.md</a></td>
 </tr>
 <tr>
@@ -506,7 +507,7 @@ repository use the node port instead (<a href="node-port.html">node-port.md</a>)
 <td><code>POST</code></td>
 <td><code>/v1/coord/resources/{id}/join</code></td>
 <td>user</td>
-<td>Join the queue <code>{units?, note?}</code> -&gt; ticket (<code>GET /v1/coord/resources</code> lists counts)</td>
+<td>Join the queue <code>{units?, note?, class?}</code> (class human|agent|automation, SHP-N5) -&gt; ticket (<code>GET /v1/coord/resources</code> lists counts)</td>
 <td></td>
 </tr>
 <tr>
@@ -517,11 +518,200 @@ repository use the node port instead (<a href="node-port.html">node-port.md</a>)
 <td></td>
 </tr>
 <tr>
+<td><code>PATCH</code></td>
+<td><code>/v1/admin/coord/resources/{id}</code></td>
+<td>admin</td>
+<td>Change <code>{human_keys?, takeover?}</code> of a resource (SHP-N5 person-first leases)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/coord/resources/{id}/disconnect</code></td>
+<td>admin or listed human</td>
+<td>Emergency disconnect: end every holder, pause; <code>POST .../resume</code> grants again (SHP-N5)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/coord/resources/{id}/watch</code></td>
+<td>user</td>
+<td>Read-only long poll (<code>since</code> version, <code>timeout_s</code> 0..50): resource counts and classes, no ids (SHP-N5)</td>
+<td></td>
+</tr>
+<tr>
 <td><code>GET</code></td>
 <td><code>/v1/coord/hub/resources</code></td>
 <td>user</td>
 <td>Member gateway: the hub's shared resources; <code>POST .../resources/{id}/join</code>, <code>/v1/coord/hub/tickets/{id}[/wait|/renew]</code> as above (wait 0..25 s)</td>
 <td><code>COORD_QUEUES_FEDERATION</code> on hub and member (CWF-17)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/fleet/log</code></td>
+<td>user (own log only)</td>
+<td>SHP-N1: the caller's copy of its signed fleet membership log: <code>{fleet_id, head, ops[], state}</code>, ops parents first</td>
+<td><code>FLEET_LOG</code> on|bound (off by default); <a href="../features/fleet-membership-log.html">fleet-membership-log.md</a>; client: <a href="../commands/p2pnode-fleet.html"><code>p2pnode --fleet-op</code></a>. API port only, not the node port</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/fleet/log</code></td>
+<td>user (own log only)</td>
+<td>Offer <code>{ops:[...]}</code> (1..256 Ed25519-signed add/remove/label ops, any order) -&gt; per-op <code>accepted</code>|<code>duplicate</code>|<code>rejected</code> + reason, new state; <code>bound</code>: genesis device must be a node bound to the caller's contributor account</td>
+<td></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/fleet/log</code></td>
+<td>user (own log only)</td>
+<td>Drop this key's copy (devices keep the log; a new genesis may follow)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/fleet/devices</code></td>
+<td>user (own log only)</td>
+<td>Live members <code>?label=work|personal|home|lab|server|mobile|shared</code> (optional filter), removed device keys, <code>locked</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/fleet/dispatch</code></td>
+<td>user (own fleet only) + signed ask</td>
+<td>SHP-N6: read-only &quot;where should this run?&quot;. Body <code>{ask:{v,what:&quot;dispatch&quot;,fleet,signer,model?,label?,min_vram_gb?,issued_at,nonce,sig}}</code> signed by a live member device (Ed25519, 2-minute window, nonce once) -&gt; <code>{ranked[], unavailable[], not_known[], read_only:true}</code> over the caller's fleet machines only; <code>403</code> for anyone who is not a live member of this key's fleet, <code>409 ask_replayed</code></td>
+<td><a href="../features/fleet-dispatch.html">fleet-dispatch.md</a>; starts nothing</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/bench/jobs</code></td>
+<td>user</td>
+<td>NBS-15: queue a benchmark job <code>{model_cid, suite, tier?, shards?, items?, needs, request_id?}</code> (NBS-16: Standard/Full without <code>shards</code> are split by <code>items</code>) -&gt; job + signed receipt (201 new, 200 same request again); <code>GET /v1/bench/jobs</code> lists your jobs; prefix <code>/v1/bench</code></td>
+<td><code>GATEWAY_BENCH=on</code> (<a href="../features/benchmark-queue.html">benchmark queue</a>)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/bench/jobs/{id}</code></td>
+<td>owner or admin</td>
+<td>State, position, ETA, receipt; <code>DELETE</code> cancels</td>
+<td><code>GATEWAY_BENCH=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/bench/jobs/{id}/shards/{n}/result</code></td>
+<td>owner or admin</td>
+<td>NBS-17: the shard's uploaded result record (bytes match the logged SHA-256)</td>
+<td><code>GATEWAY_BENCH_RESULTS_DIR</code> set</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/bench/claim</code></td>
+<td>user (not the submitter)</td>
+<td><code>{caps:{disk_mb, ram_mb, vram_mb, modalities}}</code> -&gt; oldest fitting shard + lease token, or 204</td>
+<td><code>GATEWAY_BENCH=on</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/bench/leases/{heartbeat|release|submit}</code></td>
+<td>lease holder</td>
+<td><code>{job, shard, lease_token}</code>; release may add <code>refused: true</code> (do not offer this job to me again); submit adds <code>result_sha256</code>, <code>result_bytes</code> (prefix <code>/v1/bench/leases</code>)</td>
+<td><code>GATEWAY_BENCH=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/bench/log</code></td>
+<td>full admin</td>
+<td>NBS-19: the signed queue log for an off-site replica, <code>?from=N</code> (1-based line), <code>?limit=M</code> (1-1000, 8 MiB a page); <code>{public_key, domain, head, from, lines[]}</code>, lines byte-identical to the file; 409 <code>not_durable</code> without <code>GATEWAY_BENCH_QUEUE_FILE</code>; 410 <code>compacted</code> for lines before the current file</td>
+<td><code>GATEWAY_BENCH=on</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/bench/compact</code></td>
+<td>full admin</td>
+<td>NBS-15: compact the queue log into a signed checkpoint that continues the chain; old file kept as <code>&lt;file&gt;.to-&lt;n&gt;.archived</code>; <code>{first_line, head, bytes_before, bytes_after, archived, jobs}</code>; 409 <code>not_durable</code> / <code>compaction_failed</code></td>
+<td><code>GATEWAY_BENCH=on</code>, <code>GATEWAY_BENCH_QUEUE_FILE</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/bench/queue</code></td>
+<td>user</td>
+<td>Counts by state, queued shards, mean shard time (no key ids)</td>
+<td><code>GATEWAY_BENCH=on</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/bench/adverts</code></td>
+<td>user</td>
+<td>NBS-16: signed capability advert <code>{advert, signature}</code>; <code>GET</code> shows your advert and key id</td>
+<td><code>GATEWAY_BENCH=on</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/bench/auto</code></td>
+<td>full admin</td>
+<td>NBS-16: automatic Quick jobs for a catalog item, ordered by <code>posted_at</code></td>
+<td><code>GATEWAY_BENCH=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/bench/providers/me</code></td>
+<td>user</td>
+<td>NBS-18: your verified-shard credits, strikes and quarantine</td>
+<td><code>GATEWAY_BENCH=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/bench/providers</code></td>
+<td>full admin</td>
+<td>NBS-18: every provider key with credits or strikes</td>
+<td><code>GATEWAY_BENCH=on</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/bench/providers/{key}/reinstate</code></td>
+<td>full admin</td>
+<td>NBS-18: clear a key's strikes (lifts quarantine; signed log line)</td>
+<td><code>GATEWAY_BENCH=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/bench/federated</code></td>
+<td>user or admin key</td>
+<td>NBS-27: signed benchmark result records learned from trusted federation members, newest first (500 at most; <code>total</code> counts all). Filters <code>model</code> (CID) and <code>benchmark</code> (id). Each entry: <code>sha256</code>, <code>from</code>, <code>seen_at</code>, <code>model_cid</code>, <code>benchmark</code>, <code>value_micro</code>, <code>n_items</code>, <code>created_at</code>, <code>producer_key</code>, <code>hybrid</code>, <code>bytes</code></td>
+<td><code>GATEWAY_BENCH_FEDERATION=accept|both</code>, or <code>GATEWAY_BENCH_SWARM=import|both</code> (records with <code>from: &quot;swarm&quot;</code>); 404 otherwise</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/bench/swarm</code></td>
+<td>user or admin key</td>
+<td>NBS-35: state of the relay to the benchmark peer network: <code>mode</code>, <code>sent</code>, <code>learned</code>, <code>refused</code>, <code>jobs</code> (off, witness, accept), <code>witnessed</code>, <code>jobs_queued</code>, <code>jobs_skipped</code>, <code>jobs_refused</code>, <code>last_ok_at</code>, <code>last_error</code> (a fixed code) (<a href="../features/benchmark-swarm-relay.html">benchmark swarm relay</a>). Outbound only, not a gateway route: the relay calls <code>/v1/nexus/swarm/bench/records</code> and <code>/v1/nexus/swarm/bench/record</code> of the nexus-runtime on the same machine</td>
+<td><code>GATEWAY_BENCH_SWARM</code> other than off (404 otherwise)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/bench/federated/{sha256}</code></td>
+<td>user or admin key</td>
+<td>NBS-27: the exact signed record text (verify and score it with <code>nexus-bench</code>)</td>
+<td>as above; 64 lowercase hex only</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/bench/hf</code></td>
+<td>user or admin</td>
+<td>NBS-39 developer API: <code>{repo, revision?, suite, tier?}</code> for a public Hugging Face model; the gateway pins the revision to a commit on the fixed host huggingface.co, refuses gated, private, pickle-only and digest-less repos, and queues (or finds) a normal benchmark job keyed by the model CID of the pinned weight files -&gt; <code>nexus-bench-api-v1</code> answer (201 new, 200 same request again). Schema: <a href="../files/nexus-bench-api-v1.html">nexus-bench-api-v1</a></td>
+<td><code>GATEWAY_BENCH_HF=on</code> (and <code>GATEWAY_BENCH=on</code>; 404 otherwise)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/bench/hf/{job}</code></td>
+<td>owner or admin</td>
+<td>NBS-39: <code>nexus-bench-api-v1</code> answer for a job made by <code>POST /v1/bench/hf</code>: status, queue <code>{position, eta_s}</code>, <code>results[]</code> per finished shard with score, verdict and record link, and the combined <code>score</code>; other keys get 404</td>
+<td><code>GATEWAY_BENCH_HF=on</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/bench/calibrations</code></td>
+<td>full admin</td>
+<td>NBS-18: queue a calibration job <code>{model_cid, suite, needs, reference_b64}</code> compared against the reference record</td>
+<td><code>GATEWAY_BENCH_RESULTS_DIR</code> set</td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -1416,6 +1606,126 @@ A project the key cannot see answers 404. Guide: <a href="../features/projects-a
 </tr>
 </tbody>
 </table></div>
+<h2 id="a2a-protocol-10-go-gateway-only-gateway_a2a">A2A protocol 1.0 (Go gateway only, <code>GATEWAY_A2A</code>)</h2>
+<p>Agent2Agent 1.0 in front of agent runs: an A2A task is an agent run (same id). Every operation needs the <code>A2A-Version: 1.0</code> header (or <code>?A2A-Version=1.0</code>); a missing header means 0.3 and is refused with <code>VersionNotSupported</code> (-32009). Guide: <a href="../features/a2a-server.html">a2a-server.md</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Auth</th>
+<th>What it does</th>
+<th>Needs / more</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/.well-known/agent-card.json</code></td>
+<td>none</td>
+<td>The signed Agent Card (JWS EdDSA over the RFC 8785 form); <code>ETag</code>, <code>If-None-Match</code> answers 304</td>
+<td><code>A2A</code>; <a href="../features/a2a-server.html">a2a-server.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/a2a/jwks.json</code></td>
+<td>none</td>
+<td>The card's public key as a JWK Set (the signature's <code>jku</code>)</td>
+<td><code>A2A</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/a2a/directory</code></td>
+<td>key</td>
+<td>Hub only: the federation A2A agent directory <code>{version, issuer, issuedAt, expiresAt, agents:[{id, name, cardUrl, key, publishedAt}], signatures}</code>, signed like the card with this hub's card key, valid one hour; lists only members approved at trust <code>trusted</code> right now; 404 when off</td>
+<td><code>A2A</code>, <code>A2A_DIRECTORY</code>, federation hub; <a href="../features/a2a-server.html#federation-agent-directory-a2a-4a">a2a-server.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/a2a/v1</code></td>
+<td>key</td>
+<td>JSON-RPC 2.0: <code>SendMessage</code>, <code>SendStreamingMessage</code> (SSE), <code>GetTask</code>, <code>ListTasks</code>, <code>CancelTask</code>, <code>SubscribeToTask</code> (SSE); <code>GetExtendedAgentCard</code> answers -32007; <code>Create/Get/List/DeleteTaskPushNotificationConfig</code> with <code>A2A_PUSH</code> (else -32003)</td>
+<td><code>A2A</code>, <code>AGENT_RUNS</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/a2a/rest/message:send</code></td>
+<td>key</td>
+<td>HTTP+JSON <code>SendMessage</code>: a new task starts a run (<code>metadata.nexus.{projectId, model, bundle, tools}</code>); a message with <code>taskId</code> answers the pending write approval with a data part <code>{decision, approvalId, argumentsSha256}</code></td>
+<td><code>A2A</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/a2a/rest/message:stream</code></td>
+<td>key</td>
+<td><code>SendStreamingMessage</code> as SSE: the task, then <code>statusUpdate</code> / <code>artifactUpdate</code> events until a terminal or input-required state</td>
+<td><code>A2A</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/a2a/rest/tasks</code></td>
+<td>key</td>
+<td><code>ListTasks</code>: the key's own tasks, <code>?contextId=</code>, <code>?status=</code>, <code>?pageSize=</code> (1-100), <code>?pageToken=</code>, <code>?historyLength=</code>, <code>?statusTimestampAfter=</code>, <code>?includeArtifacts=</code></td>
+<td><code>A2A</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/a2a/rest/tasks/{id}</code></td>
+<td>the task's key or admin</td>
+<td><code>GetTask</code>; another key's task answers 404 <code>TASK_NOT_FOUND</code></td>
+<td><code>A2A</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/a2a/rest/tasks/{id}:cancel</code></td>
+<td>the task's key or admin</td>
+<td><code>CancelTask</code>; 409 <code>TASK_NOT_CANCELABLE</code> once terminal</td>
+<td><code>A2A</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/a2a/rest/tasks/{id}:subscribe</code></td>
+<td>the task's key or admin</td>
+<td><code>SubscribeToTask</code> as SSE; 400 <code>UNSUPPORTED_OPERATION</code> once terminal</td>
+<td><code>A2A</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/a2a/rest/tasks/{id}/pushNotificationConfigs</code></td>
+<td>the task's key</td>
+<td>Register a webhook <code>{url, token?, authentication?{scheme: Bearer, credentials}}</code>; answers the config without secrets; 400 <code>PUSH_NOTIFICATION_NOT_SUPPORTED</code> when push is off</td>
+<td><code>A2A</code>, <code>A2A_PUSH</code>; <a href="../features/a2a-server.html#push-notifications-a2a-4b">a2a-server.md</a></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/a2a/rest/tasks/{id}/pushNotificationConfigs</code></td>
+<td>the task's key</td>
+<td><code>{configs:[{id, taskId, url, authentication?{scheme}}], nextPageToken}</code></td>
+<td><code>A2A</code>, <code>A2A_PUSH</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/a2a/rest/tasks/{id}/pushNotificationConfigs/{configId}</code></td>
+<td>the task's key</td>
+<td>One config, without token or credentials</td>
+<td><code>A2A</code>, <code>A2A_PUSH</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/a2a/rest/tasks/{id}/pushNotificationConfigs/{configId}</code></td>
+<td>the task's key</td>
+<td>Remove a webhook; <code>{}</code></td>
+<td><code>A2A</code>, <code>A2A_PUSH</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/a2a/rest/extendedAgentCard</code></td>
+<td>key</td>
+<td>Not offered: 400 <code>EXTENDED_AGENT_CARD_NOT_CONFIGURED</code></td>
+<td><code>A2A</code></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="experimental-features-auto-improve-autopilot-experience-self-training">Experimental features (Auto Improve, Autopilot, experience, self-training)</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -1725,8 +2035,15 @@ never decides trust for a node. Limits, privacy rules and storage are in
 <td><code>GET</code></td>
 <td><code>/v1/embodied/consensus</code></td>
 <td>key</td>
-<td>Consensus skills or recipes, <code>?kind=skills|recipes&amp;app=&amp;name=</code>: grouped by app, app fingerprint and name over the newest pack of each distinct publisher; listed only with at least k publishers (<code>GATEWAY_EMBODIED_WARN_K</code>); per-step <code>agree</code> of <code>of</code>, <code>agreed</code>, <code>disputed</code>; never publisher keys or uploader ids (ENW-3, EMB-45)</td>
+<td>Consensus skills or recipes, <code>?kind=skills|recipes&amp;app=&amp;name=</code>: grouped by app, app fingerprint and name over the newest pack of each distinct publisher; listed only with at least k publishers (<code>GATEWAY_EMBODIED_WARN_K</code>); <code>agreed</code> when at least k publishers have the same whole list; per-step <code>agree</code> of <code>of</code>, <code>agreed</code>, <code>disputed</code>; never publisher keys or uploader ids (ENW-3, EMB-45)</td>
 <td><a href="../features/embodied-commons.html">embodied-commons.md</a> section 12</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/hub</code></td>
+<td>key</td>
+<td>ENW-21: community hub listings (<code>embodied-pack</code>, <code>nxdb-pack</code>) whose pack this commons holds, each with the commons summary (<code>pack</code>: score, votes, warnings); <code>?cid=&lt;manifest cid&gt;</code> for one listing. 404 unless <code>GATEWAY_HUB=on</code></td>
+<td><a href="../features/embodied-commons.html">embodied-commons.md</a> section 13</td>
 </tr>
 <tr>
 <td><code>POST</code></td>
@@ -1748,6 +2065,129 @@ never decides trust for a node. Limits, privacy rules and storage are in
 <td>key</td>
 <td>Pack heads learned from other federation members, <code>?app=&amp;publisher=</code> (64 hex); <code>from</code>, <code>from_trust</code> stamped by the hub and a <code>fetch</code> link when the origin gave an https source; the gateway never fetches it</td>
 <td><code>GATEWAY_EMBODIED_FEDERATION=accept|both</code>; <a href="../features/embodied-commons.html">embodied-commons.md</a> section 9</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="community-sharing-hub-csh-14-go-gateway-only">Community sharing hub (CSH-14, Go gateway only)</h2>
+<p>Off by default: every route answers 404 unless <code>GATEWAY_HUB=on</code>. Every route needs a key; writes count against the
+key's rate limit. Manifests and leases are verified (canonical text, Ed25519 or hybrid Ed25519 + ML-DSA-65) before
+they are stored and again at start-up; readers still verify everything themselves. Limits, privacy and storage are in
+<a href="../features/community-hub.html">community-hub.md</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Auth</th>
+<th>What it does</th>
+<th>Needs / more</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/hub/listings</code></td>
+<td>key</td>
+<td>List a signed <code>nexus-share-v1</code> manifest <code>{manifest: &quot;&lt;exact text&gt;&quot;}</code> (201; 200 when already listed; 409 <code>conflict</code> when the publisher listed another manifest for the name and version); one listing per key per 2 s; a <code>model</code> listing also queues the NBS-16 Quick benchmark when <code>GATEWAY_BENCH=on</code> (<code>bench</code> in the answer)</td>
+<td><code>GATEWAY_HUB=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/hub/listings</code></td>
+<td>key</td>
+<td>Listings newest first, <code>?q=&amp;kind=&amp;category=&amp;publisher=&amp;mature=true&amp;limit=&amp;offset=</code>; each with <code>availability</code> (<code>providers</code>, <code>covered_until</code>, <code>recruit</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/hub/listings/{cid}</code></td>
+<td>key</td>
+<td>One listing plus <code>manifest</code> (the signed text, byte for byte)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/hub/listings/{cid}</code></td>
+<td>the uploader or admin</td>
+<td>Remove a listing and its leases</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/hub/listings/{cid}/leases</code></td>
+<td>key</td>
+<td>Active signed lease texts and <code>availability</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/v1/hub/listings/{cid}/car</code></td>
+<td>admin</td>
+<td>Mirror the listed package: body is its CAR v1; every block hashed, root must equal the signed <code>root_cid</code>, DAG complete, size capped by the signed size; pointer-only, revoked and not-hostable model/dataset licences refused (CSH-14)</td>
+<td><code>GATEWAY_HUB_MIRROR=on</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/hub/listings/{cid}/car</code></td>
+<td>key</td>
+<td>The mirrored package as a CAR v1 (<code>application/vnd.ipld.car;version=1;order=dfs;dups=n</code>, root first); 404 when not mirrored</td>
+<td><code>GATEWAY_HUB_MIRROR=on</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/hub/listings/{cid}/car</code></td>
+<td>admin</td>
+<td>Stop mirroring; blocks no other mirror uses are removed</td>
+<td><code>GATEWAY_HUB_MIRROR=on</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/hub/votes</code></td>
+<td>key</td>
+<td>Post a signed <code>nexus-share-vote-v1</code> vote <code>{vote}</code> for a listed item; one per voter key and target, newer replaces older, publisher and revoked keys refused, 120 per API key per hour (CSH-25)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/hub/listings/{cid}/votes</code></td>
+<td>key</td>
+<td>Vote tally per target (Wilson lower bound) and the newest 500 signed vote texts</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/hub/leases</code></td>
+<td>key</td>
+<td>Post a signed <code>nexus-share-lease-v1</code> lease <code>{lease}</code> for a listed manifest with the same root; one per provider key, newer replaces older, 64 providers per listing</td>
+<td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/hub/manifests</code></td>
+<td>key</td>
+<td>Signed manifest texts in listing order for node sync, <code>?after=&lt;listed_at ms&gt;&amp;limit=&amp;mature=true</code>; answer has <code>next_after</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Outbound (the gateway is the client): with <code>GATEWAY_HUB_REVOCATIONS_URL</code> set the hub fetches the master's signed list</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Auth</th>
+<th>Description</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/hub/revocations</code></td>
+<td>none (on the master)</td>
+<td>CSH-18: fetched from <code>GATEWAY_HUB_REVOCATIONS_URL</code> every <code>GATEWAY_HUB_REVOCATIONS_POLL_SEC</code>; used only when it verifies with <code>GATEWAY_HUB_REVOCATIONS_KEY</code>; revoked items are removed and refused (403 <code>revoked</code>); not served by the gateway (<a href="../features/community-hub.html">community-hub.md</a> section 12)</td>
+<td><code>GATEWAY_HUB=on</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -1774,7 +2214,7 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>POST</code></td>
 <td><code>/v1/embodied/hands</code></td>
 <td>key (provider)</td>
-<td>Advertise a body <code>{node_key, os, capabilities, apps, sandboxes, devices, witness?, ttl_s?}</code> (allow-listed words; <code>ttl_s</code> 60 to 28,800, default 2 h; 4 open providers per key); answers <code>hp_...</code></td>
+<td>Advertise a body <code>{node_key, os, capabilities, apps, sandboxes, devices, witness?, ttl_s?, executor_score?}</code> (<code>executor_score</code> <code>{model, card, results, proof, node_sig}</code>: ENW-22, needs <code>GATEWAY_BENCH_HOSTS=on</code>, 400 <code>bad_executor_score</code> when it does not verify) (allow-listed words; <code>ttl_s</code> 60 to 28,800, default 2 h; 4 open providers per key); answers <code>hp_...</code></td>
 <td><code>GATEWAY_EMBODIED_HANDS=on</code>; <a href="../features/embodied-hands.html">embodied-hands.md</a></td>
 </tr>
 <tr>
@@ -1788,21 +2228,21 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>GET</code></td>
 <td><code>/v1/embodied/bodies</code></td>
 <td>key</td>
-<td>Directory of live providers, <code>?capability=&amp;app=&amp;os=</code>: menus, node public keys and reputation only</td>
+<td>Directory of live providers, <code>?capability=&amp;app=&amp;os=</code>: menus, node public keys, <code>person_present</code>, <code>executor</code> (model tag, model CID, benchmark ids) and reputation only</td>
 <td></td>
 </tr>
 <tr>
 <td><code>POST</code></td>
 <td><code>/v1/embodied/hands/{hp}/tasks</code></td>
 <td>key (requester)</td>
-<td>Submit <code>{scope: {scope, sig}, task?: {pack: pk_..., skill}}</code>; the gateway checks the scope's signature, node key, offered capability, app and sandbox, replay and caps; answers <code>ht_...</code> (queued)</td>
+<td>Submit <code>{scope: {scope, sig}, task?: {pack: pk_..., skill}, min_score?: {benchmark, min|max, ...}}</code> (<code>min_score</code> as in <code>requirements.min_score</code>; 409 <code>score_not_met</code>, 400 <code>min_score_off</code>); the gateway checks the scope's signature, node key, offered capability, app and sandbox, replay and caps; answers <code>ht_...</code> (queued)</td>
 <td></td>
 </tr>
 <tr>
 <td><code>GET</code></td>
 <td><code>/v1/embodied/hands/{hp}/tasks</code></td>
 <td>the provider's key</td>
-<td>Long poll for the next task with its exact signed scope, <code>?wait_s=0..30</code>; also the provider's liveness signal (dropped after 90 s without a poll)</td>
+<td>Long poll for the next task with its exact signed scope, <code>?wait_s=0..30</code>; also the provider's liveness signal (dropped after 90 s without a poll). Optional <code>&amp;present=0|1</code> (ENW-20): 1 = the provider's own person is using the machine, so new submits get 409 <code>person_present</code> until a poll says 0</td>
 <td></td>
 </tr>
 <tr>
@@ -1837,7 +2277,7 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>POST</code></td>
 <td><code>/v1/embodied/hands/tasks/{ht}/logged</code></td>
 <td>the requester or the provider's owner</td>
-<td><code>{sth, index, proof}</code>: proves the task's receipt digest is in a signed transparency log (pinned <code>GATEWAY_EMBODIED_RECEIPT_LOG_KEYS</code>, RFC 9162 inclusion)</td>
+<td><code>{sth, index, proof}</code>: proves the task's receipt digest is in a signed transparency log (pinned <code>GATEWAY_EMBODIED_RECEIPT_LOG_KEYS</code>, RFC 9162 inclusion); 409 <code>receipt_reused</code> when the receipt already counts for another task</td>
 <td><a href="../features/embodied-trust.html">embodied-trust.md</a></td>
 </tr>
 <tr>
@@ -1934,6 +2374,27 @@ attachment listener serves the same four contributor routes, so <code>p2pnode --
 <td><code>/v1/contributor/score</code></td>
 <td>account token with <code>contribute</code></td>
 <td>Same answer as <code>GET /v1/contributor/nodes</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/contributor/publishers</code></td>
+<td>account token with <code>contribute</code></td>
+<td>CSH-17: bind a nexus-share publisher key <code>{challenge, publisher_key_hex, signature_hex}</code>; the signature is Ed25519 over <code>NEXUS-SHARE-PUBLISHER-BIND-v1</code> 0x00 gateway_id 0x00 challenge 0x00 publisher_key_hex (<code>p2pshare publisher-proof</code>); 409 when bound to another account or at the per-account cap</td>
+<td><code>GATEWAY_CONTRIBUTOR_ACCOUNTS</code> + <code>GATEWAY_HUB</code>; <a href="../features/community-hub.html">community-hub.md</a> section 11</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/contributor/publishers</code></td>
+<td>account token with <code>contribute</code></td>
+<td>The account's own bound publisher keys</td>
+<td></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/contributor/publishers/{key}</code></td>
+<td>account token with <code>contribute</code></td>
+<td>Unbind one of the account's own publisher keys (64 hex); 404 otherwise</td>
 <td></td>
 </tr>
 <tr>
@@ -2042,6 +2503,20 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td>admin</td>
 <td>Unbind any node (40 hex), also a quarantined one; written to the log with the admin key id</td>
 <td><code>GATEWAY_CONTRIBUTOR_ACCOUNTS</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/admin/contributors/publishers</code></td>
+<td>admin</td>
+<td>Every bound publisher key with its account key id (CSH-17)</td>
+<td><code>GATEWAY_CONTRIBUTOR_ACCOUNTS</code> + <code>GATEWAY_HUB</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/v1/admin/contributors/publishers/{key}</code></td>
+<td>admin</td>
+<td>Remove any publisher binding; logged with the admin key id</td>
+<td></td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -2470,6 +2945,111 @@ also limit them to listed networks. Every change is written to the audit log.</p
 <td>Send them again</td>
 <td><code>SELF_TRAINING</code></td>
 </tr>
+<tr>
+<td><code>GET, POST</code></td>
+<td><code>/v1/admin/uacl/policy</code></td>
+<td>admin</td>
+<td>Read or update operator UACL Master Gateway granular + fine-grained opt-in consent policy</td>
+<td><code>fullstack_uacl_and_mesh_api.go</code></td>
+</tr>
+<tr>
+<td><code>GET, POST</code></td>
+<td><code>/v1/admin/mesh/discovery</code></td>
+<td>admin</td>
+<td>Read or update 5-tier failsafe + 8-transport polyglot zero-port-forward mesh discovery &amp; peer ranking</td>
+<td><code>fullstack_uacl_and_mesh_api.go</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/p2p/diagnostics/public</code></td>
+<td>public (opt-in)</td>
+<td>Zero-central-server decentralized opt-in diagnostics, benchmarks, and redacted debug feed (404 when not opted in)</td>
+<td><code>fullstack_uacl_and_mesh_api.go</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/p2p/ledger/dual</code></td>
+<td>user</td>
+<td>Read dual-ledger state: supported 12+ crypto chains, 12 public exchanges and the receipt count; the receipt list itself only for admin keys (2026-12-19)</td>
+<td><code>dual_ledger.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/payment/match</code></td>
+<td>user</td>
+<td>Match consumer &amp; provider payment preferences (free-without-wallet, internal credits, auto-pay session batch, chains, exchanges)</td>
+<td><code>dual_ledger.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/receipts</code></td>
+<td>user</td>
+<td>Record a co-signed P2P usage &amp; optional multi-chain/exchange crypto settlement receipt. Both Ed25519 signatures must verify over the canonical string (<code>NEXUS-DUAL-RECEIPT-v1\0</code> + receipt_id, mode, provider key, consumer key, prompt tokens, completion tokens, credits delta, crypto micro-USD, chain, exchange, tx hash, one per line); 400 on a bad receipt, 409 on a repeated receipt_id</td>
+<td><code>dual_ledger.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/pay/quotes</code></td>
+<td>user</td>
+<td>NSR-31, off unless <code>GATEWAY_PAY_QUOTES=on</code> (404 <code>pay_quotes_off</code>): price one paid job <code>{model, max_prompt_tokens, max_completion_tokens}</code> (1-2,000,000 each). Answers an x402 v2 <code>PaymentRequired</code> object (<code>accepts</code> per configured chain, CAIP-2 network, atomic amount of a USD-pegged asset, pay-to address) with the Ed25519-signed quote in extension <code>nexus-quote</code> (<code>NEXUS-PAY-QUOTE-v1</code>, key-bound, 30-600 s expiry, one-time use), or <code>{free:true}</code> when the price is 0; 503 <code>pay_quotes_busy</code> past 10,000 open quotes</td>
+<td><code>pay_quotes.go</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/p2p/pay/quote-key</code></td>
+<td>user</td>
+<td>NSR-31: the quote public key (hex), canonical prefix and TTL, so clients can pin the key that signs quotes</td>
+<td><code>pay_quotes.go</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/p2p/pay/payouts</code></td>
+<td>user</td>
+<td>NSR-33b, off unless <code>GATEWAY_PAY_FACILITATOR_URL</code> is set (404 <code>pay_off</code>): what is owed per payout key from co-signed served records (<code>{payout_key, micro_usd, jobs, co_signed_jobs}</code>); a contributor key sees only its own, admin keys see every key's (incl. <code>operator</code>)</td>
+<td><code>pay_served.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/pay/payouts/paid</code></td>
+<td>admin</td>
+<td>NSR-33c, off unless <code>GATEWAY_PAY_FACILITATOR_URL</code> is set (404 <code>pay_off</code>): records a payout the operator made, <code>{&quot;payout_key&quot;,&quot;micro_usd&quot;,&quot;network&quot;,&quot;transaction&quot;}</code> (CAIP-2 network of a supported chain). 201 with the signed <code>payout_paid</code> record; 404 <code>payout_unknown</code> (nothing owed), 409 <code>payout_exceeds_outstanding</code> / <code>payout_duplicate</code>, 400 bad body; non-admin keys 403</td>
+<td><code>pay_paid.go</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/p2p/pay/payouts/paid</code></td>
+<td>user</td>
+<td>NSR-33c: newest payment records (own payout key; admins all, up to 500)</td>
+<td><code>pay_paid.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/pay/sessions</code></td>
+<td>user</td>
+<td>NSR-33d prepaid session: <code>{&quot;deposit_micro_usd&quot;: N}</code> (10,000..10,000,000). Without <code>PAYMENT-SIGNATURE</code> 402 with an x402 quote for exactly N; with it, one facilitator verify + settle, then 201 <code>{session, record, receipt}</code>. 429 <code>session_limit</code> past 20 open sessions per key</td>
+<td><code>pay_session.go</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/p2p/pay/sessions</code></td>
+<td>user</td>
+<td>NSR-33d: own sessions (admins all) with deposit, spent, balance, refund due, state (<code>open</code>/<code>expired</code>/<code>closed</code>), running jobs</td>
+<td><code>pay_session.go</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/p2p/pay/sessions/{id}/close</code></td>
+<td>user</td>
+<td>NSR-33d: close own session (admins any) with no running jobs; writes <code>session_close</code> and a <code>refund_due</code> receipt for the unused balance. 404 <code>session_unknown</code>, 409 <code>session_closed</code> / <code>session_busy</code></td>
+<td><code>pay_session.go</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/p2p/pay/receipts</code></td>
+<td>user</td>
+<td>NSR-33, off unless <code>GATEWAY_PAY_FACILITATOR_URL</code> is set (404 <code>pay_off</code>): the newest 200 gateway-signed payment receipts (<code>NEXUS-PAY-RECEIPT-v1</code>, status <code>settled</code> or <code>refund_due</code>) of the asking key; admin keys see every key's</td>
+<td><code>pay_settle.go</code></td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="other-gateway-languages-removed">Other gateway languages (removed)</h2>
@@ -2507,7 +3087,7 @@ gateways and the conformance suite). Runs are archived under <code>HistoryTest/r
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/api/gateway.md"><code>docs/api/gateway.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/api/readme.html"><span>Previous</span>Developer API reference</a><a class="pager-next" href="../../reference/api/node-port.html"><span>Next</span>Node port and federation hub port</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#health-metrics-and-the-admin-page">Health, metrics and the admin page</a></li><li class="toc-l2"><a href="#models-and-inference-openai-and-ollama-compatible">Models and inference (OpenAI and Ollama compatible)</a></li><li class="toc-l2"><a href="#jobs-and-usage">Jobs and usage</a></li><li class="toc-l2"><a href="#node-registration-over-http-older-gateway-contract">Node registration over HTTP (older gateway contract)</a></li><li class="toc-l2"><a href="#files-uploads-artifacts-and-exports">Files, uploads, artifacts and exports</a></li><li class="toc-l2"><a href="#workspaces-session-workspaces">Workspaces (session workspaces)</a></li><li class="toc-l2"><a href="#projects">Projects</a></li><li class="toc-l2"><a href="#agent-runs-toolkits-and-sandbox-runs">Agent runs, toolkits and sandbox runs</a></li><li class="toc-l2"><a href="#experimental-features-auto-improve-autopilot-experience-self-training">Experimental features (Auto Improve, Autopilot, experience, self-training)</a></li><li class="toc-l2"><a href="#discovery">Discovery</a></li><li class="toc-l3"><a href="#master-grants-and-owner-opt-in-nr-13-go-gateway-only">Master grants and owner opt-in (NR-13, Go gateway only)</a></li><li class="toc-l2"><a href="#reach-rendezvous-hole-punch-signaling">Reach rendezvous (hole-punch signaling)</a></li><li class="toc-l2"><a href="#embodied-skill-and-atlas-commons-emb-4042-go-gateway-only">Embodied skill and atlas commons (EMB-40..42, Go gateway only)</a></li><li class="toc-l2"><a href="#remote-hands-bodies-and-trust-emb-43-enw-2-enw-5-enw-6-enw-9-go-gateway-only">Remote hands, bodies and trust (EMB-43, ENW-2, ENW-5, ENW-6, ENW-9, Go gateway only)</a></li><li class="toc-l2"><a href="#contributor-accounts-prc-b-31-go-gateway-only">Contributor accounts (PRC-B-31, Go gateway only)</a></li><li class="toc-l2"><a href="#administration">Administration</a></li><li class="toc-l2"><a href="#other-gateway-languages-removed">Other gateway languages (removed)</a></li><li class="toc-l2"><a href="#how-it-is-secure">How it is secure</a></li><li class="toc-l2"><a href="#test-evidence">Test evidence</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#health-metrics-and-the-admin-page">Health, metrics and the admin page</a></li><li class="toc-l2"><a href="#models-and-inference-openai-and-ollama-compatible">Models and inference (OpenAI and Ollama compatible)</a></li><li class="toc-l2"><a href="#jobs-and-usage">Jobs and usage</a></li><li class="toc-l2"><a href="#node-registration-over-http-older-gateway-contract">Node registration over HTTP (older gateway contract)</a></li><li class="toc-l2"><a href="#files-uploads-artifacts-and-exports">Files, uploads, artifacts and exports</a></li><li class="toc-l2"><a href="#workspaces-session-workspaces">Workspaces (session workspaces)</a></li><li class="toc-l2"><a href="#projects">Projects</a></li><li class="toc-l2"><a href="#agent-runs-toolkits-and-sandbox-runs">Agent runs, toolkits and sandbox runs</a></li><li class="toc-l2"><a href="#a2a-protocol-10-go-gateway-only-gateway_a2a">A2A protocol 1.0 (Go gateway only, GATEWAY_A2A)</a></li><li class="toc-l2"><a href="#experimental-features-auto-improve-autopilot-experience-self-training">Experimental features (Auto Improve, Autopilot, experience, self-training)</a></li><li class="toc-l2"><a href="#discovery">Discovery</a></li><li class="toc-l3"><a href="#master-grants-and-owner-opt-in-nr-13-go-gateway-only">Master grants and owner opt-in (NR-13, Go gateway only)</a></li><li class="toc-l2"><a href="#reach-rendezvous-hole-punch-signaling">Reach rendezvous (hole-punch signaling)</a></li><li class="toc-l2"><a href="#embodied-skill-and-atlas-commons-emb-4042-go-gateway-only">Embodied skill and atlas commons (EMB-40..42, Go gateway only)</a></li><li class="toc-l2"><a href="#community-sharing-hub-csh-14-go-gateway-only">Community sharing hub (CSH-14, Go gateway only)</a></li><li class="toc-l2"><a href="#remote-hands-bodies-and-trust-emb-43-enw-2-enw-5-enw-6-enw-9-go-gateway-only">Remote hands, bodies and trust (EMB-43, ENW-2, ENW-5, ENW-6, ENW-9, Go gateway only)</a></li><li class="toc-l2"><a href="#contributor-accounts-prc-b-31-go-gateway-only">Contributor accounts (PRC-B-31, Go gateway only)</a></li><li class="toc-l2"><a href="#administration">Administration</a></li><li class="toc-l2"><a href="#other-gateway-languages-removed">Other gateway languages (removed)</a></li><li class="toc-l2"><a href="#how-it-is-secure">How it is secure</a></li><li class="toc-l2"><a href="#test-evidence">Test evidence</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
@@ -2517,7 +3097,7 @@ gateways and the conformance suite). Runs are archived under <code>HistoryTest/r
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark queue: durable first-in-first-out jobs for opt-in providers (NBS-15, NBS-16, NBS-18, NBS-39) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Benchmark queue: durable first-in-first-out jobs for opt-in providers (NBS-15, NBS-16, NBS-18, NBS-39)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">249</span></summary><ul><li><a href="../../reference/features/index.html">Features: overview</a></li><li><a href="../../reference/features/failsafe-discovery-escalation.html">5-tier failsafe discovery: real probe + escalation engine</a></li><li><a href="../../reference/features/gateway-tool-executor-design.html">A separately sandboxed gateway tool executor: design</a></li><li><a href="../../reference/features/a2a-protocol-support.html">A2A protocol support</a></li><li><a href="../../reference/features/a2a-server.html">A2A server (Go gateway, GATEWAYA2A)</a></li><li><a href="../../reference/features/account-service.html">Account service</a></li><li><a href="../../reference/features/decentralized-accounts.html">Accounts on the decentralized gateway (DGWACCOUNTS)</a></li><li><a href="../../reference/features/agent-guardrail.html">Agent guardrail for agent runs and foreman loops (opt-in)</a></li><li><a href="../../reference/features/agent-runs.html">Agent runs (Go gateway)</a></li><li><a href="../../reference/features/volunteer-all-in-one.html">All-in-one volunteer stack (deploy/volunteer/)</a></li><li><a href="../../reference/features/approval-window-run-trees.html">Approval window, run trees and helper agents (ADR-060)</a></li><li><a href="../../reference/features/artifacts-and-exports.html">Artifacts and ZIP exports (Go gateway)</a></li><li><a href="../../reference/features/benchmark-queue.html" aria-current="page">Benchmark queue</a></li><li><a href="../../reference/features/bounded-security-state.html">Bounded security state</a></li><li><a href="../../reference/features/branding.html">Branding: one logo, one badge per app</a></li><li><a href="../../reference/features/native-sandbox.html">Built-in native sandbox (p2p-nativebox, no Docker, no VM)</a></li><li><a href="../../reference/features/bundled-setup.html">Bundled setup: the desktop app carries its own setup files</a></li><li><a href="../../reference/features/chat-answer-options.html">Chat answer options</a></li><li><a href="../../reference/features/chat-channels.html">Chat channels: Telegram, Slack and Discord (PRV-23m H3)</a></li><li><a href="../../reference/features/ci-security-scanning.html">CI security scanning and pinned build inputs</a></li><li><a href="../../reference/features/cluster-architecture.html">Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a></li><li><a href="../../reference/features/codex-linux-sandbox.html">Codex Linux sandbox backend (codex-linux, ADR-039 M11)</a></li><li><a href="../../reference/features/codex-windows-sandbox.html">Codex Windows sandbox backend (p2p-winbox-codex)</a></li><li><a href="../../reference/features/coding-agents.html">Coding agents page (B4 agents matrix)</a></li><li><a href="../../reference/features/community-hub.html">Community sharing hub on the gateway (CSH-14)</a></li><li><a href="../../reference/features/compression.html">Compression — Eco-Friendly Bandwidth Reduction</a></li><li><a href="../../reference/features/container-engines.html">Container engines: Docker or Podman</a></li><li><a href="../../reference/features/context-pool.html">Context pool</a></li><li><a href="../../reference/features/contributor-accounts.html">Contributor accounts with MFA bound to node keys, combined scor…</a></li><li><a href="../../reference/features/contributor-credits.html">Contributor credits (no money) and the contributor terms version</a></li><li><a href="../../reference/features/coordinator-queues.html">Coordinator queues</a></li><li><a href="../../reference/features/cpu-speedups.html">CPU speed-ups for Autopilot eval rounds (measurements and plan)</a></li><li><a href="../../reference/features/decentralized-network-design.html">decentralized discovery, public network access and the decentra…</a></li><li><a href="../../reference/features/decentralized-gateway.html">Decentralized main gateway (decentralized/gateway)</a></li><li><a href="../../reference/features/decentralized-protocol.html">Decentralized protocol library (decentralized/protocol)</a></li><li><a href="../../reference/features/files-workspaces-agents-mcp-design.html">Design record</a></li><li><a href="../../reference/features/desktop-account-sign-in.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app-core.html">Desktop app core: options list to setup command</a></li><li><a href="../../reference/features/desktop-config-gateway-sandbox.html">Desktop app setup</a></li><li><a href="../../reference/features/desktop-commander-upstream.html">Desktop Commander upstream, opt-in</a></li><li><a href="../../reference/features/desktop-installers.html">Desktop installers</a></li><li><a href="../../reference/features/desktop-local-boards.html">Desktop: editable "My boards" (PRC-G-28 / G-17)</a></li><li><a href="../../reference/features/desktop-boards-page.html">Desktop: task boards panel (NR-11)</a></li><li><a href="../../reference/features/dev-orchestrator.html">Dev-Orchestrator mode of the Go gateway</a></li><li><a href="../../reference/features/dev-images.html">Developer sandbox images (dev-core)</a></li><li><a href="../../reference/features/discovery-advertise.html">Discovery advertising in the Go gateway — phase 1c</a></li><li><a href="../../reference/features/decentralized-directory.html">Discovery directory (decentralized/directory) — phase 1b</a></li><li><a href="../../reference/features/distil-ledger-reader.html">Distillation ledger reader (DST-10a)</a></li><li><a href="../../reference/features/dual-engine-slot-split.html">Dual-engine memory ledger and slot split (NR-7)</a></li><li><a href="../../reference/features/embedding-retrieval.html">Embedding retrieval for Autopilot and large codebases</a></li><li><a href="../../reference/features/embodied-commons.html">Embodied skill and atlas commons (EMB-40, EMB-41, EMB-42)</a></li><li><a href="../../reference/features/backup-encryption.html">Encrypted backups (p2p-backupcrypt)</a></li><li><a href="../../reference/features/engine-routing-and-auto-clusters.html">Engine lanes, engine routing, routing modes and automatic clusters</a></li><li><a href="../../reference/features/engine-routing-shadow-and-replay.html">Engine routing shadow mode and offline replay (NR-14)</a></li><li><a href="../../reference/features/autopilot-and-auto-improve.html">Experimental</a></li><li><a href="../../reference/features/job-failover.html">Failover of a running job to another node (GATEWAYJOBFAILOVER)</a></li><li><a href="../../reference/features/federation-hub.html">Federation hub (Go gateway)</a></li><li><a href="../../reference/features/federation-member.html">Federation member (Go gateway)</a></li><li><a href="../../reference/features/federation-design.html">federation v1 (gateway of gateways)</a></li><li><a href="../../reference/features/file-attachments-and-agentic-workspaces.html">File Input / Output and Agentic Workspace System (Go Gateway + …</a></li><li><a href="../../reference/features/fit-card-routing.html">Fit-card routing (NR-15)</a></li><li><a href="../../reference/features/fleet-dispatch.html">Fleet dispatch</a></li><li><a href="../../reference/features/foreman-run-grants.html">Foreman run grants for tools nodes (NR-10)</a></li><li><a href="../../reference/features/reach-port-forward.html">Forward a port of a remote dev server to my machine (SHP-N15)</a></li><li><a href="../../reference/features/fuzz-testing.html">Fuzz testing</a></li><li><a href="../../reference/features/gateway-admin-gui.html">Gateway admin GUI (Go gateway)</a></li><li><a href="../../reference/features/gateway-conformance.html">Gateway API conformance suite</a></li><li><a href="../../reference/features/gateway-api-dialects.html">Gateway API dialects</a></li><li><a href="../../reference/features/benchmark-swarm-relay.html">Gateway as an optional relay to the benchmark peer network (NBS…</a></li><li><a href="../../reference/features/gateway-extensions.html">Gateway extensions (ADR-051 RS-1) and the registry restructure …</a></li><li><a href="../../reference/features/gateway-metrics.html">Gateway metrics (GET /metrics)</a></li><li><a href="../../reference/features/nxm-auto-plans.html">Gateway plans that dispatch .nxm slices (NR-21, opt-in)</a></li><li><a href="../../reference/features/gateway-presets.html">Gateway presets and language gateway images</a></li><li><a href="../../reference/features/gateway-routing-setup.html">Gateway routing setup</a></li><li><a href="../../reference/features/gateway-scheduler.html">Gateway scheduler</a></li><li><a href="../../reference/features/gateway-shared-state.html">Gateway shared state (Redis)</a></li><li><a href="../../reference/features/gateway-structured-logs.html">Gateway structured logs and request ids (all four gateways)</a></li><li><a href="../../reference/features/nexus-tool-loop.html">Gateway Tool Loops on NEXUS Nodes (ADR-038 Phase E2)</a></li><li><a href="../../reference/features/gateway-trust-levels.html">Gateway trust levels (private, trusted, public)</a></li><li><a href="../../reference/features/gateway-plan-signing.html">Gateway-signed execution plans (Go gateway)</a></li><li><a href="../../reference/features/gateway-head-driver.html">Gateway-supervised head driver (PRC-B-21, PRC-C-07; live-route …</a></li><li><a href="../../reference/features/git-commit-tool.html">gitcommit: save an agent's work as a checkpoint, a patch or a c…</a></li><li><a href="../../reference/features/client-sdk-go.html">Go client library and CLI (p2pai)</a></li><li><a href="../../reference/features/nexus-model-engine.html">Go node model engine</a></li><li><a href="../../reference/features/multi-upstream-nodes.html">Go node serving several gateways or Dev-Orchestrators</a></li><li><a href="../../reference/features/gpu-speedups.html">GPU speed-ups for Autopilot eval rounds and hardware profiles</a></li><li><a href="../../reference/features/host-ollama.html">Host Ollama behind the ollama-guard proxy (AMD GPU on Windows a…</a></li><li><a href="../../reference/features/benchmark-hf-provider.html">Hugging Face models on a benchmark provider (NBS-41)</a></li><li><a href="../../reference/features/network-self-training.html">idle-time network self-training (opt-in)</a></li><li><a href="../../reference/features/desktop-ollama-install.html">Installing Ollama on this computer from the desktop app</a></li><li><a href="../../reference/features/node-net-compose-desktop-design.html">Internet tools, compose testing and desktop-style toolkits on v…</a></li><li><a href="../../reference/features/job-artifacts.html">Job outputs as artifacts (slice D)</a></li><li><a href="../../reference/features/lan-discovery.html">LAN discovery</a></li><li><a href="../../reference/features/latency-optimization.html">Latency Optimization — Simple Improvements</a></li><li><a href="../../reference/features/licence-routing.html">Licence selection, detection and routing</a></li><li><a href="../../reference/features/node-linux-package.html">Linux package for the P2P-AI Node</a></li><li><a href="../../reference/features/discovery-client-access.html">Listing a gateway for users (clientaccess)</a></li><li><a href="../../reference/features/local-ci.html">Local checks without GitHub Actions (local-ci)</a></li><li><a href="../../reference/features/node-macos-package.html">macOS app for the P2P-AI Node</a></li><li><a href="../../reference/features/dht-bep5-codec.html">Mainline DHT (BEP-5) codec and routing table</a></li><li><a href="../../reference/features/dht-transport.html">Mainline DHT (BEP-5) UDP transport, bootstrap and iterative lookup</a></li><li><a href="../../reference/features/master-gateway-design.html">Master gateway, P2P-AI-Stuns and the opt-out (design)</a></li><li><a href="../../reference/features/master-scope-grants.html">Master scope grants (NR-13, RS-2b)</a></li><li><a href="../../reference/features/diagnostics-measured-benchmark.html">Measured diagnostics benchmark (P09 truth fix)</a></li><li><a href="../../reference/features/chat-media-jobs-design.html">Media generation jobs and safeguards for the chat app (design, …</a></li><li><a href="../../reference/features/media-jobs.html">Media jobs</a></li><li><a href="../../reference/features/minimum-score-routing.html">Minimum-score routing and own-model scoring (NBS-45, NBS-46)</a></li><li><a href="../../reference/features/model-catalog.html">Model catalog</a></li><li><a href="../../reference/features/gateway-api-routes.html">Model catalog, completions, embeddings, show, ps and pull (all …</a></li><li><a href="../../reference/features/request-and-project-caps.html">Monthly request caps, per-project caps and the pre-dispatch cap…</a></li><li><a href="../../reference/features/mutual-optin-handshake.html">Mutual opt-in handshake (decentralized ↔ centralized discovery)</a></li><li><a href="../../reference/features/fleet-membership-log.html">My fleet: a signed membership log (SHP-N1)</a></li><li><a href="../../reference/features/nat-traversal-design.html">NAT traversal</a></li><li><a href="../../reference/features/nexus-native-lane.html">Native NEXUS lane in the Go node (NR-8)</a></li><li><a href="../../reference/features/native-reach.html">Native reach</a></li><li><a href="../../reference/features/nexus-councils.html">Network councils (ADR-038 E9c)</a></li><li><a href="../../reference/features/network-map.html">Network map</a></li><li><a href="../../reference/features/network-selection-and-9router-plan.html">Network selection, 9Router support and pooled tiers</a></li><li><a href="../../reference/features/nexus-sweep-jobs.html">Network sweep jobs (ADR-038 E9a)</a></li><li><a href="../../reference/features/nexus-receipts-chat-memory.html">NEXUS answer receipts, token savings and the chat memory store …</a></li><li><a href="../../reference/features/nexus-network-runtime-plan.html">Nexus Engine as the network's runtime (plan)</a></li><li><a href="../../reference/features/nexus-engine-integration-design.html">Nexus Engine models in P2P-AI (design)</a></li><li><a href="../../reference/features/nexus-parity-gate.html">NEXUS Engine parity gate and pass list (ADR-038 E3)</a></li><li><a href="../../reference/features/nexus-swarm-grants.html">NEXUS swarm grants (ADR-038 E10, with E9d) — specification</a></li><li><a href="../../reference/features/node-approval.html">Node approval and approved hardware limits (Go gateway)</a></li><li><a href="../../reference/features/node-discovery.html">Node discovery (suggest mode) and servepublicnetwork</a></li><li><a href="../../reference/features/node-hardware-claims.html">Node hardware claims</a></li><li><a href="../../reference/features/node-manager.html">Node Manager</a></li><li><a href="../../reference/features/node-model-disk-quota.html">Node model disk quota (maxmodeldiskgb)</a></li><li><a href="../../reference/features/node-ollama-url-policy.html">Node ollamaurl policy (SSRF defence)</a></li><li><a href="../../reference/features/node-reputation.html">Node reputation, slow start and quarantine (public nodes)</a></li><li><a href="../../reference/features/node-gateway-tls.html">Node to gateway TLS (C++ and Rust nodes)</a></li><li><a href="../../reference/features/node-workspace-sync.html">Node workspace sync (Go gateway; Go and Python nodes)</a></li><li><a href="../../reference/features/node-workspace-tools.html">Node workspace tools (Go and Python nodes, MCP host)</a></li><li><a href="../../reference/features/node-windows-hardening.html">Nodes on Windows</a></li><li><a href="../../reference/features/multi-upstream-dev-orchestrators-plan.html">Nodes serving several gateways, and Dev-Orchestrators (plan)</a></li><li><a href="../../reference/features/node-output-token-cap.html">Nodes: output-token cap (maxoutputtokens)</a></li><li><a href="../../reference/features/node-key-file.html">Nodes: owner-only identity key file (NODE-SPEC 2.1)</a></li><li><a href="../../reference/features/node-resource-admission.html">Nodes: resource admission (refuse gateway overcommit)</a></li><li><a href="../../reference/features/node-lifecycle.html">Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></li><li><a href="../../reference/features/node-command-envelopes.html">Nodes: signed command envelopes, parsed the same way in every n…</a></li><li><a href="../../reference/features/node-job-log.html">Nodes: structured JSON job-log fields</a></li><li><a href="../../reference/features/offline-security-lab-design.html">Offline security lab</a></li><li><a href="../../reference/features/offline-security-lab.html">Offline security lab</a></li><li><a href="../../reference/features/embodied-body.html">One owner, one body (ENW-9)</a></li><li><a href="../../reference/features/open-enrollment.html">Open enrollment (gateway side)</a></li><li><a href="../../reference/features/operator-identity-and-limits.html">Operator identity on gateway adverts, per-person caps and the r…</a></li><li><a href="../../reference/features/turn-relay.html">Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a></li><li><a href="../../reference/features/docker-gpu-backend.html">Opt-in GPU backend for docker-p2p (--backend gpu)</a></li><li><a href="../../reference/features/runtime-routing.html">Opt-in runtime routing</a></li><li><a href="../../reference/features/node-output-checks.html">Output checks of public nodes</a></li><li><a href="../../reference/features/p2p-ai-stuns.html">P2P-AI-Stuns: the project's own public STUN servers</a></li><li><a href="../../reference/features/p2p-web-decentralized-network.html">P2P-Web: Decentralized network admin page</a></li><li><a href="../../reference/features/paid-jobs.html">Paid chat jobs (x402 settlement, NSR-33)</a></li><li><a href="../../reference/features/pay-quotes.html">Paid network quotes (x402, NSR-31)</a></li><li><a href="../../reference/features/peer-capabilities.html">Peer capability records and requirements routing</a></li><li><a href="../../reference/features/phase-routing.html">Phase routing</a></li><li><a href="../../reference/features/sandbox-sessions.html">Process sessions in the sandbox runner (shell-session, runner h…</a></li><li><a href="../../reference/features/project-drafts.html">Project drafts</a></li><li><a href="../../reference/features/project-memory-snapshot.html">Project memory snapshot</a></li><li><a href="../../reference/features/projects-and-workspaces.html">Projects and workspaces (Go gateway)</a></li><li><a href="../../reference/features/tool-capability-plan.html">Proposal: more public MCP tools, and getting more out of small …</a></li><li><a href="../../reference/features/benchmark-swarm-work.html">Providers take benchmark jobs from the peer network, with no ga…</a></li><li><a href="../../reference/features/public-consume.html">Public network, consume side</a></li><li><a href="../../reference/features/public-offer-auto.html">Public network, offer side</a></li><li><a href="../../reference/features/public-offer.html">Public network, offer side: joining an open hub</a></li><li><a href="../../reference/features/client-sdk-python.html">Python client library (p2pai)</a></li><li><a href="../../reference/features/python-node-reach.html">Python node</a></li><li><a href="../../reference/features/reach-mode.html">Reach mode switch and LAN paths in link statistics (ADR-026 sec…</a></li><li><a href="../../reference/features/reach-rendezvous.html">Reach rendezvous</a></li><li><a href="../../reference/features/receipt-log-verifier.html">Receipt transparency log verifier (EMB-46)</a></li><li><a href="../../reference/features/recorded-capture-replica.html">Recorded-capture replica and passive web checks (offline lab, B5)</a></li><li><a href="../../reference/features/relay-dial-allow-list.html">Relay dial allow-list (SHP-N2)</a></li><li><a href="../../reference/features/release-process.html">Release process: manual test gates and signed releases</a></li><li><a href="../../reference/features/release-products.html">Release products: the peer-node and peer-gateway archives</a></li><li><a href="../../reference/features/chat-connectors.html">Remote connectors</a></li><li><a href="../../reference/features/chat-connectors-design.html">Remote connectors and GitHub for chats and agent runs (design, …</a></li><li><a href="../../reference/features/embodied-hands.html">Remote hands and the body directory (EMB-43, ENW-2, ENW-6)</a></li><li><a href="../../reference/features/embodied-remote-hands-scope.html">Remote hands scope grammar (EMB-43, EMB-47, ENW-6, ENW-12)</a></li><li><a href="../../reference/features/remote-mcp-endpoint.html">Remote MCP endpoint (Go gateway)</a></li><li><a href="../../reference/features/embodied-trust.html">Remote-hands trust</a></li><li><a href="../../reference/features/request-tracing.html">Request tracing (OpenTelemetry, opt-in)</a></li><li><a href="../../reference/features/web-results.html">Results page</a></li><li><a href="../../reference/features/upload-sessions.html">Resumable upload sessions, quarantine and downloads (Go gateway)</a></li><li><a href="../../reference/features/retention-and-data-deletion.html">Retention and data deletion (Go gateway)</a></li><li><a href="../../reference/features/reach-portmap.html">Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a></li><li><a href="../../reference/features/routing-presets-endpoint.html">Routing presets on the gateway (NR-13, RS-2d)</a></li><li><a href="../../reference/features/sandbox-runner.html">Sandbox runner and POST /v1/runs</a></li><li><a href="../../reference/features/sandbox-workspace-tools.html">Sandbox workspace tools (exec-sandbox and git)</a></li><li><a href="../../reference/features/chat-schedules-feedback.html">Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a></li><li><a href="../../reference/features/chat-schedules-feedback-design.html">Scheduled prompts and shared ratings for the chat app (design, …</a></li><li><a href="../../reference/features/sched-replay.html">Scheduler weight replay harness (EV-1, PRC-G-29)</a></li><li><a href="../../reference/features/admin-scopes.html">Scoped admin keys: observe and propose (NR-13, RS-2a)</a></li><li><a href="../../reference/features/settings-shares-relay.html">Settings-share relay (/v1/settings-shares)</a></li><li><a href="../../reference/features/hardware-gating.html">Setup options gated by hardware (desktop app)</a></li><li><a href="../../reference/features/gateway-replicas.html">several Go gateway replicas with attached nodes</a></li><li><a href="../../reference/features/shell-session-tools.html">Shell-session toolkit (process, sessionclose)</a></li><li><a href="../../reference/features/relay-directory.html">Signed relay directory with pinned certificates (SHP-N4)</a></li><li><a href="../../reference/features/toolchain-manifests.html">Signed toolchain manifests</a></li><li><a href="../../reference/features/split-sessions.html">Split sessions started by the gateway</a></li><li><a href="../../reference/features/split-brain-reconcile.html">Split-brain reconcile (decentralized ↔ centralized discovery re…</a></li><li><a href="../../reference/features/sync-fabric.html">Sync fabric building blocks (internal/syncfabric)</a></li><li><a href="../../reference/features/tandemforge-interop.html">TandemForge as a P2P-AI node (design, phase 0)</a></li><li><a href="../../reference/features/task-board.html">Task board toolkit (task-board)</a></li><li><a href="../../reference/features/test-matrix.html">testmatrix: the project's tests on every Linux environment</a></li><li><a href="../../reference/features/text-extraction-and-search.html">Text extraction and search (fs-workspace 1.1.0)</a></li><li><a href="../../reference/features/everything-bundle.html">The "everything" bundle</a></li><li><a href="../../reference/features/code-nav.html">The code-nav toolkit: finddefinition for small models</a></li><li><a href="../../reference/features/compose-broker.html">The compose broker</a></li><li><a href="../../reference/features/compose-lab.html">The compose-lab toolkit</a></li><li><a href="../../reference/features/edit-toolkit.html">The edit toolkit</a></li><li><a href="../../reference/features/egress-proxy.html">The egress proxy</a></li><li><a href="../../reference/features/offline-docs.html">The offline-docs toolkit: lookupdocs for small models</a></li><li><a href="../../reference/features/quality-toolkit.html">The quality toolkit</a></li><li><a href="../../reference/features/tier-prompt-check.html">Tier prompt check (Jidoka) in the Go gateway (PRC-G-08, PRC-H-05)</a></li><li><a href="../../reference/features/chat-bypass-subagents-design.html">Time-boxed approval window and run trees for the chat app (desi…</a></li><li><a href="../../reference/features/tool-bundles.html">Tool bundles for agent runs (bundle)</a></li><li><a href="../../reference/features/tool-shares.html">Tool shares</a></li><li><a href="../../reference/features/tool-score-gate.html">Tool-call scorecard as an admission gate (tool-capability item 12)</a></li><li><a href="../../reference/features/tool-output-reducers.html">Tool-output reducers for agent runs (opt-in)</a></li><li><a href="../../reference/features/toolchain-packs.html">Toolchain packs for the built-in native sandbox (ADR-057 NB5)</a></li><li><a href="../../reference/features/probe-jobs.html">Toolchain probe jobs</a></li><li><a href="../../reference/features/toolkit-orchestration.html">Toolkit orchestration (experimental additions to the toolkit re…</a></li><li><a href="../../reference/features/chat-nexus-inspector-design.html">Turn inspector, token savings, memory and add-to-answer for the…</a></li><li><a href="../../reference/features/client-sdk-typescript.html">TypeScript client library (p2pai-client)</a></li><li><a href="../../reference/features/gateway-universal-accounts.html">Universal account sign-in at the Go gateway (ADR-030 phase A2a)</a></li><li><a href="../../reference/features/universal-accounts-design.html">Universal accounts on the gateway of gateways (design, ADR-030)</a></li><li><a href="../../reference/features/universal-sandbox-and-flows-design.html">Universal sandbox, per-OS copies and the project flow file (des…</a></li><li><a href="../../reference/features/usage-page.html">Usage page and tokens-saved ledger (B4)</a></li><li><a href="../../reference/features/volunteer-relay.html">Volunteer relays</a></li><li><a href="../../reference/features/decentralized-web.html">Web app (decentralized/web)</a></li><li><a href="../../reference/features/content-security-policy.html">Web app: Content-Security-Policy with per-request nonces</a></li><li><a href="../../reference/features/onboarding.html">Web app: Getting started page (guided onboarding)</a></li><li><a href="../../reference/features/health-endpoints.html">Web app: liveness and inference readiness</a></li><li><a href="../../reference/features/password-hashing.html">Web app: password hashing (Argon2id evaluation and migration)</a></li><li><a href="../../reference/features/per-user-gateway-keys.html">Web app: per-user gateway keys</a></li><li><a href="../../reference/features/project-instructions.html">Web app: project instructions on the OpenAI- and Ollama-compati…</a></li><li><a href="../../reference/features/support-page.html">Web app: public "Support the network" page</a></li><li><a href="../../reference/features/mfa.html">Web app: two-factor authentication (authenticator app, passkeys…</a></li><li><a href="../../reference/features/web-browse.html">Web browse on a volunteer node</a></li><li><a href="../../reference/features/web-fetch.html">Web fetch on a volunteer node</a></li><li><a href="../../reference/features/web-search.html">Web search and documentation lookup (websearch, docslookup)</a></li><li><a href="../../reference/features/native-web-tools.html">Web tools on native nodes (ADR-057 NB7)</a></li><li><a href="../../reference/features/web-account-sign-in.html">Website: sign in with a P2P-AI account (ADR-030 phase A3, web)</a></li><li><a href="../../reference/features/network-capabilities-brainstorm.html">What else the P2P-AI network could do (brainstorm)</a></li><li><a href="../../reference/features/node-windows-installer.html">Windows installer for the P2P-AI Node</a></li><li><a href="../../reference/features/volunteer-windows-vm.html">Windows VM for the all-in-one volunteer stack (setup.sh --windows)</a></li><li><a href="../../reference/features/workspace-snapshots.html">Workspace snapshots</a></li></ul></details>
+<a class="side-link" href="../../reference/commands/index.html">Commands (138)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>Benchmark queue: durable first-in-first-out jobs for opt-in providers (NBS-15, NBS-16, NBS-18, NBS-39)</span></p>
+<article class="content prose">
+<h1 id="benchmark-queue-durable-first-in-first-out-jobs-for-opt-in-providers-nbs-15-nbs-16-nbs-18-nbs-39">Benchmark queue: durable first-in-first-out jobs for opt-in providers (NBS-15, NBS-16, NBS-18, NBS-39)</h1>
+<p>Status: <strong>built 2026-12-21</strong> (NBS-15 queue, NBS-16 scheduler), NBS-18 verification built 2026-12-22, opt-in (<code>GATEWAY_BENCH=on</code>, default off). Plan: nexus-engine
+<code>docs/roadmap/NETWORK-BENCHMARK-SCORING-PLAN.md</code> (NBS-15); this repo's rows: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/NETWORK-BENCHMARK-SCORING.md" rel="noopener noreferrer" class="src-link">NETWORK-BENCHMARK-SCORING</a>.
+Code: <code>P2P-AI-Gateways/Go/internal/gateway/bench_queue.go</code>, <code>bench_sched.go</code> (NBS-16) and <code>bench_verify.go</code> (NBS-18),
+tests <code>bench_queue_test.go</code>, <code>bench_sched_test.go</code> and <code>bench_verify_test.go</code>.</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>Every model posted to the community catalog should be benchmarked by providers who opt in. The owner asked
+(2026-12-21) for a queue that <strong>persists until each job finishes, in the order the models were posted</strong>, and for
+jobs to go <strong>only to peers with enough storage and memory</strong>. This feature is that queue on a gateway: submitters
+(people, or the scheduler for automatic catalog jobs, NBS-16) add jobs; providers claim the oldest shard they can run,
+keep it alive with heartbeats, and submit a result digest. Scores themselves are computed elsewhere from signed
+result records (nexus-engine <code>nexus-bench</code>); the gateway is never a trust anchor for a score.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/0340124e89ac5e8a-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/0340124e89ac5e8a-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/0340124e89ac5e8a-light.svg" title="Open the diagram at full size"><img src="../../diagrams/0340124e89ac5e8a-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><strong>Order.</strong> Each job has an order time and a sequence number. For a job posted through the API the order time is the
+gateway's receipt time; for automatic jobs, the scheduler (NBS-16) passes the model's catalog posting time, so a model
+posted earlier is benchmarked earlier even if its job was created later. Claims always hand out the first queued shard
+in (order time, sequence, shard index) order.</li>
+<li><strong>Original place.</strong> A lease that is released or expires puts the shard back where it was: the position is the job's
+order key, never the time it was re-queued. Per-key caps refuse new jobs and never move earlier ones.</li>
+<li><strong>Idempotent jobs.</strong> The job id is SHA-256 of (key id, model CID, suite, tier, optional <code>request_id</code>). Posting the
+same request again returns the same job (200) instead of queueing twice. Use a new <code>request_id</code> to re-run.</li>
+<li><strong>Signed receipts.</strong> The answer carries a receipt: Ed25519 over
+<code>NEXUS-BENCH-RECEIPT-v1\0gateway=..\njob=..\nkey=..\nmodel=..\nsuite=..\ntier=..\nshards=..\norder_at=..\nseq=..\n</code>
+with the queue's public key, so a submitter can prove its place (<code>VerifyBenchReceipt</code>).</li>
+<li><strong>Fit before claim.</strong> A job states what one shard needs (<code>disk_mb</code>, <code>ram_mb</code>, <code>vram_mb</code>, <code>modality</code>); a claim states
+the provider's free resources. A shard is offered only when every need is covered. The provider client (NBS-17) also
+checks this itself before claiming and runs each job in a workspace it deletes afterwards.</li>
+<li><strong>States.</strong> Shard: <code>queued -&gt; leased -&gt; running (after the first heartbeat) -&gt; submitted</code>. Job: <code>queued</code>, <code>running</code>,
+<code>submitted</code> (all shards in; verification, NBS-18, moves it on), <code>cancelled</code>.</li>
+<li><strong>Position and ETA.</strong> <code>position</code> is the number of unfinished shards of jobs ahead. <code>eta_s</code> is position x mean
+shard time (last 50 shards) / providers seen in the last 10 minutes, given only after 3 measured shards.</li>
+<li><strong>Durability.</strong> With <code>GATEWAY_BENCH_QUEUE_FILE</code> every change is one JSON line, appended and fsynced before the
+answer. Each line has a counter <code>n</code>, the SHA-256 of the previous line (<code>prev</code>) and an Ed25519 signature with the queue
+key over <code>NEXUS-BENCH-QUEUE-LOG-v1\0</code> + the line without its signature. At start the file is replayed. Heartbeats are
+not written; every lease restored from the file gets a fresh lease period, so a restart never costs a provider its
+shard.</li>
+</ul>
+<h3 id="routes-all-need-a-user-or-admin-key">Routes (all need a <code>user</code> or <code>admin</code> key)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method and path</th>
+<th>Who</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/bench/jobs</code></td>
+<td>any key</td>
+<td>Queue a job. Body: <code>model_cid</code> (CIDv1 base32 or CIDv0), <code>suite</code> (<code>[a-z0-9-]</code>, 1-64), <code>tier</code> (<code>quick</code>|<code>standard</code>|<code>full</code>, default quick), <code>shards</code> (1-256; when absent: Quick 1, Standard/Full with <code>items</code> ceil(items / <code>GATEWAY_BENCH_SHARD_ITEMS</code>), else Standard 4 and Full 16 — NBS-16 auto-sharding), <code>items</code> (optional suite item count, 1-10,000,000), <code>needs</code> {<code>disk_mb</code>, <code>ram_mb</code>, <code>vram_mb</code>, <code>modality</code>}, optional <code>request_id</code>. 201 new, 200 existing</td>
+</tr>
+<tr>
+<td><code>GET /v1/bench/jobs</code></td>
+<td>owner</td>
+<td>Your newest 100 jobs</td>
+</tr>
+<tr>
+<td><code>GET /v1/bench/jobs/{id}</code></td>
+<td>owner or full admin</td>
+<td>State, shard states, position, ETA, receipt</td>
+</tr>
+<tr>
+<td><code>DELETE /v1/bench/jobs/{id}</code></td>
+<td>owner or full admin</td>
+<td>Cancel; running leases end (409 <code>lease_lost</code>)</td>
+</tr>
+<tr>
+<td><code>POST /v1/bench/claim</code></td>
+<td>any key except the job's submitter</td>
+<td>Body <code>caps</code> {<code>disk_mb</code>, <code>ram_mb</code>, <code>vram_mb</code>, <code>modalities</code>[]}. 200 lease or 204 nothing fits</td>
+</tr>
+<tr>
+<td><code>POST /v1/bench/leases/heartbeat</code></td>
+<td>lease holder</td>
+<td>Extends the lease</td>
+</tr>
+<tr>
+<td><code>POST /v1/bench/leases/release</code></td>
+<td>lease holder</td>
+<td>Gives the shard back at its original place. Optional <code>refused: true</code>: this provider will never run the job, so it is not offered the job again (until the gateway restarts)</td>
+</tr>
+<tr>
+<td><code>POST /v1/bench/leases/submit</code></td>
+<td>lease holder</td>
+<td><code>result_sha256</code> (64 hex) + <code>result_bytes</code> (1 B..1 TiB); optional <code>result_b64</code> (the record itself, ≤ 1 MiB, needs <code>GATEWAY_BENCH_RESULTS_DIR</code>; bytes must match the digest)</td>
+</tr>
+<tr>
+<td><code>GET /v1/bench/jobs/{id}/shards/{n}/result</code></td>
+<td>owner or full admin</td>
+<td>The stored result record of a submitted shard</td>
+</tr>
+<tr>
+<td><code>GET /v1/bench/log</code></td>
+<td>full admin</td>
+<td>NBS-19: signed queue log pages for an off-site replica (below)</td>
+</tr>
+<tr>
+<td><code>GET /v1/bench/queue</code></td>
+<td>any key</td>
+<td>Counts by state, queued shards, mean shard time (no key ids)</td>
+</tr>
+<tr>
+<td><code>POST /v1/bench/adverts</code></td>
+<td>any key</td>
+<td>NBS-16: <code>{advert, signature}</code> signed capability advert (below). <code>GET</code> shows your own advert and your key id</td>
+</tr>
+<tr>
+<td><code>POST /v1/bench/auto</code></td>
+<td>full admin</td>
+<td>NBS-16: automatic Quick jobs for a catalog item (the community hub, CSH-14, calls the same path in-process when a <code>model</code> package is listed, see <a href="community-hub.html">community-hub.md</a>): <code>model_cid</code>, <code>publisher_key_id</code>, <code>posted_at</code> (Unix ms, within the last year), <code>model_bytes</code>, <code>modality</code>, optional <code>suites</code> (1-16)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>POST /v1/bench/claim</code> also takes <code>caps.slots</code> (1-4, default 4): how many shards this provider runs at once.</p>
+<h3 id="scheduler-nbs-16">Scheduler (NBS-16)</h3>
+<p><strong>Random assignment</strong> (<code>GATEWAY_BENCH_ASSIGN=random</code>, the default). The queue order does not change: shards are
+still handed out in (order time, sequence, shard) order. What is random is <em>who</em> runs each one. When a provider claims
+and the oldest shard it fits has no live offer, the gateway draws one provider with <code>crypto/rand</code> from: the caller,
+plus every other provider that asked for work in the last 6 minutes, fits the shard, is not the submitter, has a free
+slot and has not already let an offer for this shard lapse. If the draw names someone else, that provider holds an
+offer for 90 seconds and the caller moves on to the next shard. An offer that lapses is drawn again without that
+provider. Offers live in memory only; after a restart shards are simply drawn again. <code>fifo</code> keeps the NBS-15
+behaviour (whoever asks first), for single-provider set-ups and tests.</p>
+<p><strong>Signed capability adverts.</strong> A provider signs what it can run with its result-signing Ed25519 key (the key
+<code>nexus-bench sign-result</code> uses, <code>bench-ed25519.pk8</code>):</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">NEXUS-BENCH-ADVERT-v1\0key_id=&lt;api key id&gt;
+node_public_key=&lt;64 hex&gt;
+disk_mb=&lt;n&gt;
+ram_mb=&lt;n&gt;
+vram_mb=&lt;n&gt;
+modalities=&lt;sorted, comma-separated&gt;
+slots=&lt;1-4&gt;
+issued_at=&lt;unix s&gt;
+expires_at=&lt;unix s&gt;</code></pre></div>
+<p>The gateway checks the key id is the posting key, <code>issued_at</code> is within 5 minutes of its clock, the advert lives at
+most 24 hours, and the signature. A claim is then bounded by the advert (the smaller of each number, modalities in
+both), the lease is bound to the node key (written to the signed queue log as <code>node</code>), and an uploaded result record
+is accepted only if it names the job's model and its <code>sig.public_key</code> is that node key.
+<code>GATEWAY_BENCH_ADVERTS=required</code> refuses claims (403 <code>advert_required</code>) until a provider has a live advert.
+Shared vector: <code>internal/gateway/testdata/bench-advert-vector.json</code> (copied to <code>P2P-AI-Nodes/Go/internal/benchprov/testdata/</code>).</p>
+<p><strong>Automatic Quick jobs.</strong> The catalog (CSH-14 hub routes, still to be built) or the operator calls <code>POST /v1/bench/auto</code> with a full admin key when a model is posted. Each Quick suite of the modality becomes a one-shard job
+owned by the publisher's key (the publisher can watch or cancel it and never grades it), ordered by <code>posted_at</code>, so
+models are benchmarked in the order they were posted. A repeated call joins the same jobs. Needs are derived:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>disk_mb</code></td>
+<td>model size in MiB + 256 (pack) + scratch for the modality (text/retrieval 512, vision 1024, audio 2048, image 4096, video/omni 16384)</td>
+</tr>
+<tr>
+<td><code>ram_mb</code></td>
+<td>model size in MiB × 1.25 + 1024</td>
+</tr>
+<tr>
+<td><code>vram_mb</code></td>
+<td>0 (Quick shards may run on CPU, so GPU hosts qualify too)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Quick suites with a runner today: text = <code>gsm8k</code>, <code>math-500</code>, <code>bbh</code>, <code>mmlu-pro</code>, <code>ifeval</code> (nexus-engine
+<code>scripts/bench/nbs_adapters.py</code>). Other modalities are answered under <code>skipped</code> until their adapters exist (NBS-5..11),
+unless the caller names <code>suites</code>.</p>
+<p>Modalities: <code>text</code>, <code>vision</code>, <code>image</code>, <code>video</code>, <code>audio</code>, <code>retrieval</code>, <code>omni</code>.</p>
+<h3 id="verification-nbs-18">Verification (NBS-18)</h3>
+<p>Off by default (<code>GATEWAY_BENCH_VERIFY_PERMILLE=0</code>: a job ends at <code>submitted</code>, as before). With a share set (the plan
+suggests 100-200, that is 10-20 %), a verified job needs result records, so <code>GATEWAY_BENCH_RESULTS_DIR</code> must be set and
+every lease of such a job carries <code>upload_required: true</code>.</p>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/9b086ae7554ce2cb-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/9b086ae7554ce2cb-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/9b086ae7554ce2cb-light.svg" title="Open the diagram at full size"><img src="../../diagrams/9b086ae7554ce2cb-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><strong>Re-runs look ordinary.</strong> A re-run or tie-break is a new shard of the same job that runs the same item slice (the
+lease names <code>item_shard</code> / <code>item_shards</code>; <code>p2pbench</code> passes them to the runner as <code>NEXUS_BENCH_SHARD</code> /
+<code>NEXUS_BENCH_SHARDS</code>). The lease does not say it is a check. It never goes to the submitter or to any key that
+already ran that slice.</li>
+<li><strong>Tolerance.</strong> Two records agree when benchmark, model CID and item count match and at least
+<code>GATEWAY_BENCH_VERIFY_TOLERANCE</code> permille (default 950, the plan's 95 %) of <code>item_scores_micro</code> values are equal.</li>
+<li><strong>States.</strong> A job is <code>verifying</code> while a re-run or tie-break is open, then <code>done</code>, or <code>needs_attention</code> when some
+slice has no two agreeing records. Nothing is dropped: every record stays under its digest.</li>
+<li><strong>Calibration jobs.</strong> A full admin posts a reference record (<code>POST /v1/bench/calibrations</code> with <code>model_cid</code>,
+<code>suite</code>, <code>needs</code>, <code>reference_b64</code>); it becomes a one-shard job that looks like any other. A result that agrees earns
+a credit, one that does not earns a strike. The same reference is queued once (request id <code>calib-&lt;digest&gt;</code>).</li>
+<li><strong>Strikes, quarantine, credits.</strong> <code>GATEWAY_BENCH_MAX_STRIKES</code> (default 3) strikes quarantine a key: its claims get
+403 <code>quarantined</code> until a full admin calls <code>POST /v1/bench/providers/{key_id}/reinstate</code>. Each provider earns one
+credit per shard confirmed by another provider or a reference. <code>GET /v1/bench/providers/me</code> shows your own
+standing; <code>GET /v1/bench/providers</code> (full admin) lists every key with credits or strikes.</li>
+<li><strong>Audit.</strong> Every decision (re-run, verdict, strike, credit, reinstatement) is a signed, hash-chained line in the
+queue log, replayed at start, so standing survives restarts.</li>
+<li><strong>Job view.</strong> <code>verification</code> gives counts by verdict, the number of re-runs, whether it is a calibration, and for
+each primary slice the digest of the record that stands.</li>
+</ul>
+<h3 id="credits-for-checked-work-nbs-18-follow-up">Credits for checked work (NBS-18 follow-up)</h3>
+<p>With <code>GATEWAY_BENCH_CREDIT_TOKENS</code> &gt; 0 (and <code>GATEWAY_CREDITS=on</code>, verification on), every shard the gateway confirms
+books that many tokens of <strong>pending</strong> credit to each confirming provider key in the contributor ledger
+(<a href="contributor-credits.html">contributor-credits.md</a>): both keys of a <code>verified</code> shard, the agreeing keys of a tie-break,
+the agreeing keys of a <code>corrected</code> shard, and the provider of a <code>calibration_ok</code> job. The entry is pending under the
+pseudo node <code>bench:&lt;key id&gt;</code>, so a strike against that key (lost tie-break, failed calibration) voids only its pending
+benchmark credit. Bookings happen only for live verdicts; replaying the queue file at start-up books nothing again.
+The key sees the total under <code>credits.bench</code> in <code>GET /v1/usage</code>. Code <code>bench_credits.go</code>, tests
+<code>bench_credits_test.go</code>, run <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_070456Z_gateway_8367098/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_070456Z_gateway_8367098</a>.</p>
+<h3 id="federation-nbs-27">Federation (NBS-27)</h3>
+<p>Trusted members of a federation exchange their signed result records, so a model benchmarked through one gateway is
+scored on the others without running the suite again (<code>bench_federation.go</code>, same shape as the community hub's
+CSH-15 federation):</p>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/9aa7e366f1182abd-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/9aa7e366f1182abd-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/9aa7e366f1182abd-light.svg" title="Open the diagram at full size"><img src="../../diagrams/9aa7e366f1182abd-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><strong>What is sent.</strong> The stored record of each primary shard of a finished job (not calibrations) whose verdict is not
+<code>pending</code>, <code>disputed</code>, <code>needs_attention</code> or <code>calibration_failed</code>; a <code>corrected</code> shard sends the agreeing re-run's
+record. Records that are not valid signed <code>nexus-bench-result-v1</code> records (or are over 256 KiB) are never sent.</li>
+<li><strong>Checks.</strong> <code>sharepkg.VerifyBenchResult</code> (Go reader of the Rust record: canonical form, exact keys, Ed25519 or
+Ed25519 + ML-DSA-65 with domain <code>nexus-bench-result-v1</code>, <code>NEXUS_REQUIRE_PQ</code>) at the sender, the hub and the
+receiver. The receiver lists who produced a record (<code>producer_key</code>) and which member it came from (<code>from</code>); scoring
+still happens in <code>nexus-bench</code>, which decides N1/N2 from the producer keys.</li>
+<li><strong>Switches.</strong> <code>GATEWAY_BENCH_FEDERATION</code> (off|share|accept|both) on members, <code>GATEWAY_BENCH_FEDERATION_HUB=on</code> on
+the hub (<a href="../configuration/nexus-fabric.html">nexus-fabric.md</a>).</li>
+</ul>
+<h3 id="one-queue-across-replicas-nbs-15">One queue across replicas (NBS-15)</h3>
+<p>With <code>GATEWAY_REDIS_URL</code> set, every replica of a gateway shares one benchmark queue (<code>bench_shared.go</code>). The shared
+log is a Redis list of the same signed, chained lines as the queue file. Each bench request takes a short Redis lock
+(<code>&lt;prefix&gt;:benchq:lock</code>, 10 s, waits at most 3 s, then 503), reads the lines other replicas appended, verifies each
+one with the queue public key (chain + Ed25519 + field checks, exactly like a file line) and applies it. A change is
+appended with a Lua script that adds line N only when the list holds N-1 lines, so even a replica whose lock ran out
+can never fork the chain. Each replica also appends every line to its own <code>GATEWAY_BENCH_QUEUE_FILE</code>, so the file is a
+full verified copy (restarts, <code>GET /v1/bench/log</code>). Shared beside the log: heartbeats (<code>benchq:hb</code>, lease period),
+uploaded result records (<code>benchq:rec</code>, 7 days, re-hashed when read) and signed capability adverts (<code>benchq:adv</code>, until
+they expire, signature re-checked when read). A replica that starts with a local queue and an empty Redis list seeds
+the list from its file. Rules: every replica needs the same <code>GATEWAY_BENCH_KEY_FILE</code> (refused at start otherwise); a
+line in Redis that does not verify, or a list shorter than a replica's copy, stops the queue with 503 on every
+replica until an operator fixes Redis; compaction is refused (409 <code>shared_queue</code>) because the Redis list is not
+trimmed yet; contributor credits are booked only by the replica that appends the verdict. Code <code>bench_shared.go</code>,
+tests <code>bench_shared_test.go</code> (miniredis, and real Redis with <code>P2P_TEST_REDIS_URL</code>), run
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_071812Z_gateway_ee0d000/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_071812Z_gateway_ee0d000</a>.</p>
+<h3 id="log-compaction-nbs-15">Log compaction (NBS-15)</h3>
+<p><code>POST /v1/bench/compact</code> (full admin key, no body) starts a new queue file with a signed <strong>checkpoint</strong> of the state
+the gateway holds now: a <code>checkpoint</code> line, one <code>snap_job</code> per job, one <code>snap_shard</code> per shard (state, lease holder,
+lease token hash, result digest, verification fields), one <code>snap_tally</code> per provider key with strikes or verified
+shards, and <code>checkpoint_end</code> with the same counts. The checkpoint's first line continues the hash chain of the old
+file (<code>n</code> = old head + 1, <code>prev</code> = old head hash), so the archive and the new file form one unbroken chain and an
+up-to-date replica just reads the checkpoint lines next. Steps: write a temporary file (0600) and fsync it, replay it
+into a scratch queue and compare, hard-link the old file to <code>&lt;file&gt;.to-&lt;n&gt;.archived</code> (nothing is deleted), rename the
+new file into place and fsync the folder. Leases stay valid. Answer: <code>{first_line, head, bytes_before, bytes_after, archived, jobs}</code>; 409 <code>compaction_failed</code> when there is nothing new since the last compaction or a step fails (the
+old file stays in use). After compaction <code>GET /v1/bench/log</code> answers 410 <code>compacted</code> for <code>from</code> before <code>first_line</code>:
+a replica that far behind reads the archived file. A checkpoint without <code>checkpoint_end</code> refuses to load (503).
+Memory-only facts are not kept: shard duration samples for the ETA and finished jobs already pruned from memory
+(those stay in the archive). Code <code>bench_compact.go</code>, tests <code>bench_compact_test.go</code>, run
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_071110Z_gateway_14d11ca/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_071110Z_gateway_14d11ca</a>.</p>
+<h3 id="queue-log-replica-nbs-19">Queue log replica (NBS-19)</h3>
+<p><code>GET /v1/bench/log?from=N&amp;limit=M</code> (full admin key, <code>bench_log.go</code>) hands out the signed queue file page by page:
+<code>public_key</code> (the queue key), <code>domain</code> (<code>NEXUS-BENCH-QUEUE-LOG-v1</code>), <code>head</code> (lines in the file), <code>from</code> and up to 1,000
+lines (8 MiB) exactly as written. Only bytes that were complete when the call started are read, and the queue lock is
+held only to read the head, so a replica pulling a large file never blocks claims. The master registry in
+nexus-p2p-private keeps a verified copy (<code>bench_replica.ts</code>, <code>MASTER_BENCH_REPLICA</code>): it pins the queue key, checks
+every line's chain link and Ed25519 signature (the signed text is the line with its <code>sig</code> value emptied), stores it
+owner-only and witnesses the head in its receipt transparency log. A gateway that rewrote its history would then
+disagree with a witnessed head. 409 <code>not_durable</code> when the queue has no file.</p>
+<h3 id="sealed-items-nbs-19">Sealed items (NBS-19)</h3>
+<p>Held-out items of a pack (built with <code>nexus-bench pack build --sealed-permille</code>) stay on the master, encrypted, and are
+released once, to one job, encrypted to the provider's X25519 vault key (nexus-p2p-private <code>bench_vault.ts</code>; release
+needs a master admin with scope <code>apply</code> and a fresh TOTP code). The provider opens them with
+<a href="../commands/p2pbench.html#vault-commands-nbs-19"><code>p2pbench vault-open</code></a> inside the job workspace, so they are deleted
+with it; the pack is retired after use. Release is a manual admin step for now; handing the envelope out with the lease
+is a follow-up.</p>
+<h3 id="developer-api-for-hugging-face-models-nbs-39">Developer API for Hugging Face models (NBS-39)</h3>
+<p>Owner request 2026-12-22: benchmarking is also a <strong>developer API service</strong> for models outside the NEXUS network. A
+developer with an API key names a public Hugging Face model and gets a structured JSON answer, <code>nexus-bench-api-v1</code>
+(<a href="../files/nexus-bench-api-v1.html">schema and example</a>). Hugging Face only for now. Opt-in:
+<code>GATEWAY_BENCH_HF=on</code> on top of <code>GATEWAY_BENCH=on</code> (code: <code>bench_hf.go</code>).</p>
+<div class="code" data-lang="mermaid" data-title="diagram source"><pre><code class="hljs">sequenceDiagram
+  participant D as Developer (API key)
+  participant G as Gateway (relay)
+  participant H as huggingface.co (fixed host)
+  participant Q as Benchmark queue
+  D-&gt;&gt;G: POST /v1/bench/hf {repo, revision?, suite, tier?}
+  G-&gt;&gt;H: GET /api/models/{repo}/revision/{rev}?blobs=true (no token, no redirects, 20 s, 4 MiB)
+  H--&gt;&gt;G: commit sha, gated/private, siblings with LFS sha256
+  G-&gt;&gt;G: refuse gated/private/pickle-only; manifest of .safetensors/.gguf; model CID
+  G-&gt;&gt;Q: enqueue (idempotent per key, repo, commit, suite, tier)
+  G--&gt;&gt;D: nexus-bench-api-v1 (201 new / 200 same)
+  D-&gt;&gt;G: GET /v1/bench/hf/{job}
+  G--&gt;&gt;D: status, queue {position, eta_s}, results[] with verdicts and record links
+</code></pre></div>
+<ul>
+<li><strong>Thin layer.</strong> The job is an ordinary queue job (same order, leases, providers, verification, result records as
+<code>POST /v1/bench/jobs</code>). Engine plan section 8.7 moves the queue to decentralized signed records; this gateway is then
+one optional relay that offers the API. The model id is computed from public data only, so every relay gets the same
+<code>model_cid</code> for the same commit.</li>
+<li><strong>Pinning.</strong> <code>revision</code> (default <code>main</code>) is resolved to the full 40-hex commit. The model CID is the CIDv1 (raw,
+sha2-256, <code>bafkrei...</code>) of the canonical JSON <code>{repo, revision, files[{path, sha256, size}] sorted}</code> over the
+<code>.safetensors</code> and <code>.gguf</code> files, using Hugging Face's LFS SHA-256 digests. Pickle files never enter it.</li>
+<li><strong>Needs</strong> are derived from the weight sizes: <code>disk_mb = ceil(total / 1 MiB) * 2 + 1024</code>, <code>ram_mb = ceil(total MiB * 1.2)</code>, modality <code>text</code>. Shards follow the tier (Quick 1, Standard 4, Full 16).</li>
+<li><strong>Idempotent.</strong> The request id is <code>hf-</code> + SHA-256(repo, commit, suite, tier), so the same key asking again (by
+branch or by commit) gets the same job with 200. Other keys get their own job and cannot see this one.</li>
+<li><strong>Answer.</strong> <code>GET /v1/bench/hf/{job}</code> (owner or full admin; others 404) reports status, queue position and ETA, and
+one result per finished shard with its score, record digest, NBS-18 verdict and record URL, plus one combined score
+when all shards are in. Imported published results (<code>imported[]</code>) are empty in this version.</li>
+<li><strong>Model details are kept.</strong> The manifest is stored in <code>GATEWAY_BENCH_RESULTS_DIR</code> under its own SHA-256
+(<code>bench_hf_store.go</code>). The model CID in the signed job line contains that SHA-256, so an edited file is never used. A
+restart or a log compaction loses nothing, and the claim answer hands the manifest to the provider as <code>hf</code>.</li>
+<li><strong>Records are checked on arrival.</strong> A shard of these jobs finishes only with a record that verifies and names the job's
+model and benchmark. The gateway reads scores from such records only, outside the queue lock.</li>
+<li><strong>Refusals.</strong> A provider that may not run a job says so once (<code>refused: true</code>) and goes on with the next job.</li>
+</ul>
+<p>Providers are the usual opt-in providers: <code>p2pbench</code> with nexus-engine (runtime, <code>nexus-bench</code>, pinned adapters).
+Bundling nexus-engine as an optional &quot;Benchmark provider&quot; component of the desktop app is engine plan 8.8 and the
+gateway half of row NBS-40 is this API; the desktop bundle is not built yet.</p>
+<h3 id="provider-client">Provider client</h3>
+<p><a href="../commands/p2pbench.html"><code>p2pbench</code></a> (NBS-17) is the provider side: it measures free disk above a floor and available
+RAM before each claim, re-checks the shard's needs locally, runs the operator's runner in a <code>nexus-bench-&lt;hex&gt;</code> workspace
+(0700) with a minimal environment, keeps the lease alive, submits, and deletes the workspace on every path (and sweeps
+left-over workspaces at start).</p>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Someone jumps the queue</td>
+<td>Order comes only from the gateway's signed receipt (or the catalog's posting time from the scheduler); receipts verify against the queue key; caps never reorder</td>
+<td>CWE-345, NIST AU-10</td>
+</tr>
+<tr>
+<td>A submitter benchmarks its own model</td>
+<td>The submitting key never gets a shard of its own job</td>
+<td>CWE-345</td>
+</tr>
+<tr>
+<td>Lost jobs on crash or restart</td>
+<td>fsync before answering; replay on start; leases restored with a fresh period</td>
+<td>NIST AU-9, CP-10</td>
+</tr>
+<tr>
+<td>Edited, reordered or removed log lines</td>
+<td>Hash chain + per-line signature; any failure makes every route answer 503 and leaves the file untouched</td>
+<td>NIST AU-10, CWE-636</td>
+</tr>
+<tr>
+<td>Stolen or guessed lease</td>
+<td>32-byte lease tokens from crypto/rand, bound to the holder key, compared in constant time; only their SHA-256 is stored</td>
+<td>CWE-330, CWE-208, CWE-312</td>
+</tr>
+<tr>
+<td>Reading or cancelling someone else's job</td>
+<td>Owner-only (or full admin); others get the same 404 as for a missing job</td>
+<td>CWE-639, CWE-204</td>
+</tr>
+<tr>
+<td>Flooding</td>
+<td>Live jobs per key (default 50), 4 leases per provider key, 100,000 live jobs, 512 MiB file cap (new jobs refused, none dropped), request body limit</td>
+<td>CWE-400, CWE-770</td>
+</tr>
+<tr>
+<td>Hostile bodies</td>
+<td>Strict key allow-lists, patterns for CIDs/suites/ids, whole-number ranges; replayed lines re-checked the same way</td>
+<td>CWE-20, CWE-502</td>
+</tr>
+<tr>
+<td>Data leaks</td>
+<td>Public summary has counts only; logs carry key ids, job ids and counts only; result bundles stay off the gateway (only a digest)</td>
+<td>CWE-200, CWE-532, CWE-117</td>
+</tr>
+<tr>
+<td>Wrong host for a job</td>
+<td>Claims must cover disk, RAM, VRAM and modality; with adverts, claims are bounded by what the provider signed</td>
+<td>owner rule 2026-12-21</td>
+</tr>
+<tr>
+<td>Publisher steers its job to a friendly provider</td>
+<td>Random assignment with crypto/rand among active capable providers; the submitter is never drawn; a lapsed offer is redrawn without that provider</td>
+<td>CWE-330, plan 8.4</td>
+</tr>
+<tr>
+<td>A provider hands in a record made elsewhere</td>
+<td>A lease bound to an advert accepts only a record for the job's model signed with the advertised node key</td>
+<td>CWE-345</td>
+</tr>
+<tr>
+<td>Replayed or stale adverts</td>
+<td>The advert names the posting key; issued within 5 minutes; at most 24 hours of life</td>
+<td>CWE-294, CWE-613</td>
+</tr>
+<tr>
+<td>A provider makes up results</td>
+<td>Sampled re-runs by another key, item-by-item comparison, tie-break, strikes and quarantine; calibration jobs with known answers; providers cannot tell checks from normal shards</td>
+<td>CWE-345, plan 8.4</td>
+</tr>
+<tr>
+<td>A provider checks its own work</td>
+<td>A re-run or tie-break never goes to the submitter or to a key that already ran that slice</td>
+<td>CWE-345</td>
+</tr>
+<tr>
+<td>Forged standing</td>
+<td>Strikes and credits only come from signed log lines the gateway writes; reinstatement needs a full admin key</td>
+<td>NIST AU-10, CWE-285</td>
+</tr>
+<tr>
+<td>Tampered stored records</td>
+<td>Records are read only by the digest in the signed log, re-hashed before comparison, size-capped</td>
+<td>CWE-345, CWE-22, CWE-400</td>
+</tr>
+<tr>
+<td>Developer API asks the gateway to fetch an attacker's URL (NBS-39)</td>
+<td>No URL or host in the body; the base is the constant <code>https://huggingface.co</code> (tests swap an unexported field); path segments escaped; redirects refused</td>
+<td>CWE-918, CWE-601</td>
+</tr>
+<tr>
+<td>Hostile or huge Hugging Face answers (NBS-39)</td>
+<td>20 s deadline, 4 MiB <code>io.LimitReader</code> cap (larger is refused, not truncated), at most 4 lookups at once, 10,000 files; commit, repo id, digests, sizes and file names checked</td>
+<td>CWE-400, CWE-770, CWE-20</td>
+</tr>
+<tr>
+<td>Benchmarking gated, private or pickle weights (NBS-39)</td>
+<td>Only <code>&quot;gated&quot;: false</code> passes (missing or other values fail closed); private/disabled refused; pickle-only repos refused and pickle files never in the manifest</td>
+<td>CWE-502, licence terms</td>
+</tr>
+<tr>
+<td>A provider submits a made-up, foreign or relabelled record (NBS-39)</td>
+<td>Signature, canonical form, model CID and benchmark checked before the shard finishes and again before a score is shown</td>
+<td>CWE-347, CWE-345</td>
+</tr>
+<tr>
+<td>Someone edits stored model details (NBS-41)</td>
+<td>Re-hashed against the SHA-256 inside the logged model CID; mismatch = not shown, not leased</td>
+<td>CWE-345, NIST SI-7</td>
+</tr>
+<tr>
+<td>Provider text in the answer (NBS-39)</td>
+<td>Control and format characters dropped, 128 characters at most</td>
+<td>CWE-150</td>
+</tr>
+<tr>
+<td>Path tricks in repo or file names (NBS-39)</td>
+<td>Repo <code>owner/name</code> pattern with no <code>..</code>; weight paths plain segments only</td>
+<td>CWE-22, CWE-20</td>
+</tr>
+<tr>
+<td>Users back-dating jobs</td>
+<td>Only a full admin key may call <code>/v1/bench/auto</code> (it sets an order time in the past); <code>posted_at</code> must be within the last year</td>
+<td>CWE-285</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keys: the queue key (<code>GATEWAY_BENCH_KEY_FILE</code>, 64-hex Ed25519 seed, mode 0600, created when missing) signs only
+receipts and log lines; use its own file (NIST SP 800-57 key separation). Without a key file an ephemeral key is used
+and receipts verify only while the process runs (development only; a queue file requires a key file).</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">export</span> GATEWAY_BENCH=on
+<span class="hljs-built_in">export</span> GATEWAY_BENCH_QUEUE_FILE=/data/bench-queue.jsonl   <span class="hljs-comment"># absolute path, kept 0600</span>
+<span class="hljs-built_in">export</span> GATEWAY_BENCH_KEY_FILE=/data/bench-queue-key.hex   <span class="hljs-comment"># created on first start, keep it with the queue file</span>
+<span class="hljs-comment"># optional: GATEWAY_BENCH_MAX_JOBS_PER_KEY=50  GATEWAY_BENCH_LEASE_SEC=600</span></code></pre></div>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Submit (a model posted to the catalog, GSM8K, 2 shards)</span>
+curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$KEY</span>&quot;</span> -d <span class="hljs-string">&#x27;{&quot;model_cid&quot;:&quot;bafy...&quot;,&quot;suite&quot;:&quot;gsm8k&quot;,&quot;shards&quot;:2,
+  &quot;needs&quot;:{&quot;disk_mb&quot;:2000,&quot;ram_mb&quot;:4000,&quot;modality&quot;:&quot;text&quot;}}&#x27;</span> https://gw.example/v1/bench/jobs
+<span class="hljs-comment"># Provider: claim, heartbeat, submit</span>
+curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$PKEY</span>&quot;</span> -d <span class="hljs-string">&#x27;{&quot;caps&quot;:{&quot;disk_mb&quot;:200000,&quot;ram_mb&quot;:32000,&quot;modalities&quot;:[&quot;text&quot;]}}&#x27;</span> \
+  https://gw.example/v1/bench/claim
+curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$PKEY</span>&quot;</span> -d <span class="hljs-string">&#x27;{&quot;job&quot;:&quot;bj_...&quot;,&quot;shard&quot;:0,&quot;lease_token&quot;:&quot;...&quot;}&#x27;</span> \
+  https://gw.example/v1/bench/leases/heartbeat
+curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$PKEY</span>&quot;</span> -d <span class="hljs-string">&#x27;{&quot;job&quot;:&quot;bj_...&quot;,&quot;shard&quot;:0,&quot;lease_token&quot;:&quot;...&quot;,
+  &quot;result_sha256&quot;:&quot;&lt;sha256 of the signed result bundle&gt;&quot;,&quot;result_bytes&quot;:5321}&#x27;</span> https://gw.example/v1/bench/leases/submit</code></pre></div>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>Go standard library only (<code>crypto/ed25519</code>, <code>crypto/sha256</code>, <code>crypto/rand</code>, <code>encoding/json</code>, <code>bufio</code>). No new
+module; <code>go.mod</code> unchanged (checked 2026-12-21).</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li>One gateway only for the queue itself: the shared Redis stream across replicas and sharing queued jobs between
+gateways are later rows. Finished results are shared between trusted members (NBS-27, &quot;Federation&quot;).</li>
+<li>Federated records are kept in memory only: after a restart they come back as senders rotate (every 10 minutes,
+8 records a call), so a large backlog takes a while to reach a new member.</li>
+<li>The file only grows; at 512 MiB new jobs are refused until an operator compacts it (compaction is a later row).</li>
+<li>Removing lines from the END of the file is not detectable from the file alone (a chain has no end marker); keep
+backups and compare the newest receipts you handed out.</li>
+<li><code>needs</code> of manual jobs and <code>caps</code> are still self-stated; automatic Quick jobs derive needs from the model size,
+and adverts make a provider sign its caps, but nothing measures a provider's hardware.</li>
+<li>Random assignment needs more than one active provider to mean anything; with a single provider it behaves like
+FIFO. A drawn provider that is asleep (idle backoff up to 5 minutes) delays its shard by up to 90 seconds per draw.</li>
+<li>The catalog hub (CSH-14) does not exist yet, so <code>/v1/bench/auto</code> is called by the operator or a script for now.</li>
+<li>Verification compares keys, not people: one operator with several provider keys could re-run its own work. Adverts
+(<code>required</code>) plus contributor accounts with MFA bound to node keys raise the cost; credits are not yet written to
+the shared contributor-credits ledger (a later row).</li>
+<li>Exact item agreement fits greedy text decoding. Sampled generators (image, audio, video) need a looser per-item
+check, which comes with their adapters (NBS-5..11); keep their tolerance in mind before turning verification on.</li>
+<li>A re-run needs a second capable provider, and a tie-break a third; with fewer, a sampled job stays <code>verifying</code>.</li>
+<li>A shard that crashes every provider is retried forever (it never drops).</li>
+<li>NBS-39: with a shared queue, another replica finds model details and records through Redis for 7 days. After that only
+the replica that stored them leases the job or shows its score, until the same POST is made again.</li>
+<li>NBS-39: refusals are kept in memory (256 per job); after a restart each provider is asked once more. A job that every
+provider refuses stays queued; <code>refusals</code> shows it.</li>
+<li>NBS-39: licences with non-commercial terms are accepted. A multi-quant GGUF repo counts every variant in the manifest
+and the needs (a per-file selection is a follow-up). Results already measured for the same model by other keys are not
+merged into the answer yet (each key gets its own job).</li>
+<li>NBS-39: the API depends on the Hugging Face API shape documented in <a href="../files/nexus-bench-api-v1.html">nexus-bench-api-v1</a>;
+if it changes, requests fail closed (502/403).</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every <code>/v1/bench/</code> route answers 404</td>
+<td><code>GATEWAY_BENCH</code> is off</td>
+</tr>
+<tr>
+<td>Every route answers 503</td>
+<td>The queue file or key did not load: see the <code>bench:</code> log line (link, chain broken, signature does not verify, unreadable). Restore the file from backup or the matching key; the file is never written over</td>
+</tr>
+<tr>
+<td>Start fails with &quot;needs GATEWAY_BENCH_KEY_FILE&quot;</td>
+<td>A queue file needs a durable key</td>
+</tr>
+<tr>
+<td>204 from <code>/v1/bench/claim</code></td>
+<td>Nothing fits your caps, or every queued job is your own</td>
+</tr>
+<tr>
+<td>409 <code>lease_lost</code></td>
+<td>The lease expired, was released or the job was cancelled; claim again</td>
+</tr>
+<tr>
+<td>429 on submit</td>
+<td>Your key has the most unfinished jobs allowed</td>
+</tr>
+<tr>
+<td>403 <code>advert_required</code> on claim</td>
+<td>Post a signed advert first (<code>p2pbench --advert-key</code>)</td>
+</tr>
+<tr>
+<td>400 on advert</td>
+<td>Wrong key id, clock off by more than 5 minutes, life over 24 hours, unsorted modalities, or bad signature</td>
+</tr>
+<tr>
+<td>400 on submit with a record</td>
+<td>The lease is bound to your advert key: sign the record with that key and for the job's model</td>
+</tr>
+<tr>
+<td>403 <code>quarantined</code> on claim</td>
+<td>Your key reached <code>GATEWAY_BENCH_MAX_STRIKES</code>; ask the operator to check and reinstate it</td>
+</tr>
+<tr>
+<td>400 on a digest-only submit</td>
+<td>The job is verified or a calibration: upload the record (<code>p2pbench</code> does this by itself)</td>
+</tr>
+<tr>
+<td>Job stays <code>verifying</code></td>
+<td>A re-run or tie-break waits for a provider that has not run that slice</td>
+</tr>
+<tr>
+<td>Gateway refuses to start with a verify share</td>
+<td>Set <code>GATEWAY_BENCH_RESULTS_DIR</code></td>
+</tr>
+<tr>
+<td><code>GET /v1/bench/federated</code> answers 404</td>
+<td><code>GATEWAY_BENCH_FEDERATION</code> is not <code>accept</code> or <code>both</code></td>
+</tr>
+<tr>
+<td>Nothing arrives from other members</td>
+<td>The hub needs <code>GATEWAY_BENCH_FEDERATION_HUB=on</code>, both members trust level <code>trusted</code>, the sender <code>share</code>/<code>both</code> with <code>GATEWAY_BENCH_RESULTS_DIR</code>; look for <code>bench_records_*</code> audit events</td>
+</tr>
+<tr>
+<td><code>/v1/bench/hf</code> answers 404</td>
+<td><code>GATEWAY_BENCH_HF</code> is off, or the Hugging Face repo/revision is private or missing</td>
+</tr>
+<tr>
+<td>403 <code>gated</code> / 422 <code>pickle_only</code> from <code>/v1/bench/hf</code></td>
+<td>The repo is gated, or has only pickle weights; neither is benchmarked by design</td>
+</tr>
+<tr>
+<td>422 <code>licence</code> from <code>/v1/bench/hf</code></td>
+<td>The model card names no licence, or one that is not on the accepted list</td>
+</tr>
+<tr>
+<td>Start-up says <code>GATEWAY_BENCH_HF=on needs GATEWAY_BENCH_RESULTS_DIR</code></td>
+<td>Set that folder: model details and result records are kept there</td>
+</tr>
+<tr>
+<td>400 <code>the result record is not usable for this job</code> on submit</td>
+<td>The record's signature, model CID or benchmark does not fit the lease; the word in brackets says which</td>
+</tr>
+<tr>
+<td>502 / 504 from <code>/v1/bench/hf</code></td>
+<td>The gateway cannot reach <code>huggingface.co:443</code> (egress policy, proxy) or the answer was too large or unexpected; see the error message</td>
+</tr>
+<tr>
+<td>Claims return 204 while shards are queued</td>
+<td>With random assignment those shards are offered to other providers for 90 s each</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<p>NBS-39/41 (scores in the answer, model details on disk and on the lease, refusals, licence rule):
+<code>go test -race ./internal/gateway -run &quot;TestBench&quot;</code> and <code>go test -race ./internal/benchprov ./sharepkg</code>:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_081751Z_gateway_f769321/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_081751Z_gateway_f769321</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_081843Z_bench_f769321/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_081843Z_bench_f769321</a>.</p>
+<p>NBS-39 (developer API for Hugging Face models): <code>go test -race ./internal/gateway -run &quot;TestBenchHF|TestBench&quot;</code>
+with a fake Hugging Face server (resolve, idempotency, view shape, other key 404, off by default, gated, private,
+pickle-only, no weights, no digest, oversized, mismatched and redirected answers, bad bodies):
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_073514Z_gateway_7bddb2c/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_073514Z_gateway_7bddb2c</a> (pass: 36
+passed, 0 failed, 1 skipped).</p>
+<p>NBS-19 (sealed items, provider side): <code>go test ./internal/benchprov -run TestVault</code> (opens the master's TypeScript
+envelope; other job, other key, a changed byte and a relabelled job refused; key file owner-only and never
+overwritten) and a CLI round trip as an unprivileged user: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_065902Z_bench_ef8b95f/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_065902Z_bench_ef8b95f</a> (pass).</p>
+<p>NBS-19 (queue log route): <code>go test ./internal/gateway -run TestBenchLog</code> (2 tests: admin only, paging and bad paging,
+served lines byte-identical to the file, chain and signatures checked the way a replica checks them, 409 without a
+file; writes the cross-language vector used by nexus-p2p-private <code>bench_replica.test.ts</code>): run folder in <code>docs/CHANGELOG.md</code>.</p>
+<p>NBS-27: <code>go test ./internal/gateway -run BenchFed</code> (4 tests: config checks and <code>bench_v1</code>; end to end a Rust-signed
+record reaches the accepting member byte-identical with the hub's origin, tampered and disputed records are not sent,
+learned records are not re-shared, unsafe paths and filters refused; public members refused and stop asking, batch
+checks and the one-a-minute gate; receiver body checks, duplicate handling and the per-origin cap) and
+<code>go test ./sharepkg -run Bench</code> (Rust vectors, tamper cases, require-PQ): <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_060403Z_gateway_15563c1/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_060403Z_gateway_15563c1</a> (pass).</p>
+<p>NBS-18: <code>go test ./internal/gateway -run 'TestBenchVerify|TestBenchCalibration'</code> (4 tests): an agreeing re-run credits
+both and the first provider never gets its own re-run; a lying re-run is struck and quarantined; a lying primary is
+corrected to the agreeing record; a three-way split ends in <code>needs_attention</code>; admin-only reinstatement and
+calibration; unsampled shards earn nothing; config checks; strikes, credits and verdicts survive a restart.
+<code>internal/benchprov</code> adds 1 (item slice passed to the runner, required upload with <code>--upload</code> off). Real end to end with
+two providers and every shard sampled (records agreed item by item, job <code>done</code>, both credited):
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_040206Z_bench_1b2945e/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-22_040206Z_bench_1b2945e</code></a> (pass);
+race tests <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_040956Z_gateway_1b2945e/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-22_040956Z_gateway_1b2945e</code></a>;
+SAST gate <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_041019Z_sast_1b2945e/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-22_041019Z_sast_1b2945e</code></a>.</p>
+<p>NBS-16: <code>go test ./internal/gateway -run TestBench</code> adds 6 tests in <code>bench_sched_test.go</code> (random offers keep order
+and exclude the submitter, a lapsed offer is redrawn without that provider, crypto draws spread evenly, advert
+binding/time/field/signature checks and claim bounds, lease-bound record checks, automatic Quick jobs, config checks,
+shared advert vector); <code>internal/benchprov</code> adds 2 (vector, advert before claim and renewal, foreign-bound lease given
+back) and <code>cmd/p2pbench</code> 1 (advert key file). Real end to end with adverts required:
+<code>scripts/real/nbs_provider_e2e.sh</code>, run record
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-21_120243Z_bench_6abb33e</code></a> (pass);
+race tests <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-21_115607Z_gateway_6abb33e</code></a>.</p>
+<p><code>go test ./internal/gateway -run TestBench</code> (7 tests): strict bodies, idempotent signed receipts, owner-only views,
+FIFO, own-job refusal, resource fit, original place after release and expiry, caps, cancel, restart replay, and
+edited / reordered / removed / foreign-key files failing closed. Run record:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-21_112027Z_gateway_a3b52ec/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-21_112027Z_gateway_a3b52ec</code></a>
+(7/7 with <code>-race</code>; the full Go job log is attached; one unrelated timing test timed out once under CPU load and
+passed 3/3 alone).</p>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/benchmark-queue.md"><code>docs/features/benchmark-queue.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/artifacts-and-exports.html"><span>Previous</span>Artifacts and ZIP exports (Go gateway)</a><a class="pager-next" href="../../reference/features/bounded-security-state.html"><span>Next</span>Bounded security state</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#routes-all-need-a-user-or-admin-key">Routes (all need a user or admin key)</a></li><li class="toc-l3"><a href="#scheduler-nbs-16">Scheduler (NBS-16)</a></li><li class="toc-l3"><a href="#verification-nbs-18">Verification (NBS-18)</a></li><li class="toc-l3"><a href="#credits-for-checked-work-nbs-18-follow-up">Credits for checked work (NBS-18 follow-up)</a></li><li class="toc-l3"><a href="#federation-nbs-27">Federation (NBS-27)</a></li><li class="toc-l3"><a href="#one-queue-across-replicas-nbs-15">One queue across replicas (NBS-15)</a></li><li class="toc-l3"><a href="#log-compaction-nbs-15">Log compaction (NBS-15)</a></li><li class="toc-l3"><a href="#queue-log-replica-nbs-19">Queue log replica (NBS-19)</a></li><li class="toc-l3"><a href="#sealed-items-nbs-19">Sealed items (NBS-19)</a></li><li class="toc-l3"><a href="#developer-api-for-hugging-face-models-nbs-39">Developer API for Hugging Face models (NBS-39)</a></li><li class="toc-l3"><a href="#provider-client">Provider client</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>
