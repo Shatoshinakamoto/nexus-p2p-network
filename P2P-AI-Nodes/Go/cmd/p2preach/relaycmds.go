@@ -299,6 +299,7 @@ func serveCmd(args []string, stderr io.Writer) int {
 		"--dial-allow; verified op by op, re-read on SIGHUP; needs --dial-allow-fleet-id")
 	dialAllowFleetID := fs.String("dial-allow-fleet-id", "", "the fleet id (64 hex) the --dial-allow-fleet log must have")
 	listFlags := addRelayListFlags(fs) // SHP-N4 (relaylistcmds.go)
+	pfFlags := addPortForwardFlags(fs) // SHP-N15 (forwardcmds.go)
 	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
 		return 2
 	}
@@ -418,10 +419,13 @@ func serveCmd(args []string, stderr io.Writer) int {
 		}
 		ep.Addr = cep.Addr
 	}
-	fw, err := parseForward(*forward)
-	if err != nil {
-		fmt.Fprintln(stderr, "p2preach: --forward:", err)
-		return 2
+	fw := map[int]string{}
+	// With the port-forward service on, --forward may be empty: the service is then the only thing dialers reach.
+	if *forward != "" || !pfFlags.on() {
+		if fw, err = parseForward(*forward); err != nil {
+			fmt.Fprintln(stderr, "p2preach: --forward:", err)
+			return 2
+		}
 	}
 	if *maxConns < 1 || *maxConns > 1024 {
 		fmt.Fprintln(stderr, "p2preach: --max-conns must be 1-1024")
@@ -447,6 +451,10 @@ func serveCmd(args []string, stderr io.Writer) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	log.SetOutput(stderr)
+	// SHP-N15: the port-forward service adds its own entry to the forward map (a loopback listener of this process).
+	if code := pfFlags.start(ctx, key, fw, dialAllow, stderr); code != 0 {
+		return code
+	}
 	id := reach.GatewayIDOf(key.Public().(ed25519.PublicKey))
 	if dialAllow != nil {
 		go reloadDialAllowOnHUP(ctx, loadAllow, dialAllow)
@@ -480,12 +488,31 @@ func serveCmd(args []string, stderr io.Writer) int {
 	return 0
 }
 
-func dialCmd(args []string, stderr io.Writer) int {
-	fs := flag.NewFlagSet("dial", flag.ContinueOnError)
+// dialSetup is what the dial flags give: the dialer and where it goes. `dial` and `forward` (SHP-N15,
+// forwardcmds.go) share it, so both reach a gateway by exactly the same rules.
+type dialSetup struct {
+	d      *reach.Dialer
+	to     string            // <gateway id>.reach.p2p-ai.invalid:<port>
+	host   string            // the relay name in to
+	gwID   string            // the 40-hex gateway id in to
+	port   int               // the port in to
+	target ed25519.PublicKey // --to-key, or nil
+	listen netip.AddrPort    // --listen, when given
+}
+
+// parseDialSetup reads the flags of `dial` (and of name's own flags, added by extra) and builds the dialer. The
+// second result is the exit code when the first is nil. defaultListen "" means the caller picks the listener.
+//
+// Security: every flag fails closed (NIST CM-6); the listener is loopback only (CWE-441).
+func parseDialSetup(name string, args []string, stderr io.Writer, defaultListen string, extra func(*flag.FlagSet)) (*dialSetup, int) {
+	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	if extra != nil {
+		extra(fs)
+	}
 	relays := fs.String("relay", "", "https URLs of the gateway's relays, 1-4, comma separated")
 	to := fs.String("to", "", "<gateway id>.reach.p2p-ai.invalid:<port>")
-	listen := fs.String("listen", "127.0.0.1:18090", "loopback address to accept local connections on")
+	listen := fs.String("listen", defaultListen, "loopback address to accept local connections on")
 	caFile := fs.String("ca", "", "PEM CA bundle for the relays; default the system roots")
 	allowPrivate := fs.Bool("allow-private-relay", false, "allow relays on private or loopback addresses (LAN, tests)")
 	punch := fs.Bool("punch", true, "try a direct QUIC path through both NATs after the first relayed connection (phase 2)")
@@ -503,14 +530,14 @@ func dialCmd(args []string, stderr io.Writer) int {
 	listFlags := addRelayListFlags(fs) // SHP-N4 (relaylistcmds.go)
 	toRelays := fs.String("to-relays", "", "names of the --relays-file relays the target listens on, comma separated; default all of them")
 	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
-		return 2
+		return nil, 2
 	}
 	listed, bad := listFlags.on()
 	// SECURITY: as for serve: only the list's relays, by their pins (CWE-636).
 	if bad || (!listed && *toRelays != "") || (listed && (*relays != "" || *caFile != "" || *rvList != "" || *stunList != "" ||
 		*turnURLs != "" || *turnBorrow)) {
 		fmt.Fprintln(stderr, "p2preach: --relays-file and --relays-key go together (--to-relays needs them) and cannot be used with --relay, --ca, --rendezvous, --stun, --turn or --turn-borrow")
-		return 2
+		return nil, 2
 	}
 	if listed {
 		*punch = false
@@ -520,60 +547,60 @@ func dialCmd(args []string, stderr io.Writer) int {
 	var target ed25519.PublicKey
 	if (*dialerKeyFile == "") != (*toKey == "") {
 		fmt.Fprintln(stderr, "p2preach: --dialer-key-file and --to-key go together")
-		return 2
+		return nil, 2
 	}
 	if *dialerKeyFile != "" {
 		// SECURITY: the allow-list path is the relay alone (no punch, rendezvous or TURN), like the gateway side.
 		if *rvList != "" || *turnURLs != "" || *turnBorrow {
 			fmt.Fprintln(stderr, "p2preach: --dialer-key-file cannot be used with --rendezvous, --turn or --turn-borrow")
-			return 2
+			return nil, 2
 		}
 		if d.DialerKey, err = reach.LoadSeedKey(*dialerKeyFile); err != nil {
 			fmt.Fprintln(stderr, "p2preach: --dialer-key-file:", err)
-			return 2
+			return nil, 2
 		}
 		if target, err = reach.ParsePublicKey(*toKey); err != nil {
 			fmt.Fprintln(stderr, "p2preach: --to-key:", err)
-			return 2
+			return nil, 2
 		}
 		d.Punch, d.Target = false, target
 	}
 	if d.TURN, err = (reach.TURNSetup{URLs: *turnURLs, SecretFile: *turnSecret, TTL: *turnTTL, CAFile: *turnCA}).Config(); err != nil {
 		fmt.Fprintln(stderr, "p2preach: --turn:", err)
-		return 2
+		return nil, 2
 	}
 	if *turnCA != "" {
 		if d.TURNRootCAs, err = reach.LoadCAFile(*turnCA); err != nil {
 			fmt.Fprintln(stderr, "p2preach: --turn-ca:", err)
-			return 2
+			return nil, 2
 		}
 	}
 	if (d.TURN != nil || d.TURNBorrow) && !*punch {
 		fmt.Fprintln(stderr, "p2preach: --turn and --turn-borrow use the direct path, so they need --punch")
-		return 2
+		return nil, 2
 	}
 	if d.Rendezvous, err = parseRendezvousList(*rvList, *allowPrivate); err != nil {
 		fmt.Fprintln(stderr, "p2preach: --rendezvous:", err)
-		return 2
+		return nil, 2
 	}
 	if d.STUN, err = parseSTUNList(*stunList); err != nil {
 		fmt.Fprintln(stderr, "p2preach: --stun:", err)
-		return 2
+		return nil, 2
 	}
 	entries := strings.FieldsFunc(*relays, func(r rune) bool { return r == ',' || r == ' ' })
 	if len(entries) > 4 || len(entries) == 0 && len(d.Rendezvous) == 0 && !listed {
 		fmt.Fprintln(stderr, "p2preach: --relay needs 1 to 4 URLs (or give --rendezvous for hole punching only)")
-		return 2
+		return nil, 2
 	}
 	if len(entries) == 0 && !listed && (!*punch || len(d.STUN) == 0) {
 		fmt.Fprintln(stderr, "p2preach: without --relay, --punch and at least one --stun server are needed")
-		return 2
+		return nil, 2
 	}
 	for _, e := range entries {
 		ep, err := reach.ParseRelayURL(e, *allowPrivate)
 		if err != nil {
 			fmt.Fprintln(stderr, "p2preach: --relay:", err)
-			return 2
+			return nil, 2
 		}
 		d.Relays = append(d.Relays, ep)
 	}
@@ -582,31 +609,42 @@ func dialCmd(args []string, stderr io.Writer) int {
 	port, perr := strconv.Atoi(portText)
 	if err != nil || !isReach || perr != nil || port < 1 || port > 65535 {
 		fmt.Fprintln(stderr, "p2preach: --to must be <gateway id>.reach.p2p-ai.invalid:<port>")
-		return 2
+		return nil, 2
 	}
 	// SECURITY: the key named by --to-key must be the one --to names, so the TLS name and the route agree (CWE-345).
 	if target != nil && reach.GatewayIDOf(target) != gwID {
 		fmt.Fprintln(stderr, "p2preach: --to-key does not match the gateway id in --to")
-		return 2
+		return nil, 2
 	}
 	// SECURITY: loopback only, so the forwarder is not a relay for the LAN (CWE-441).
-	lap, err := netip.ParseAddrPort(*listen)
-	if err != nil || !lap.Addr().IsLoopback() {
-		fmt.Fprintln(stderr, "p2preach: --listen must be a loopback address and port")
-		return 2
+	var lap netip.AddrPort
+	if *listen != "" {
+		if lap, err = netip.ParseAddrPort(*listen); err != nil || !lap.Addr().IsLoopback() {
+			fmt.Fprintln(stderr, "p2preach: --listen must be a loopback address and port")
+			return nil, 2
+		}
 	}
 	if d.RootCAs, err = loadRoots(*caFile); err != nil {
 		fmt.Fprintln(stderr, "p2preach: --ca:", err)
-		return 2
+		return nil, 2
 	}
 	if listed {
 		book, err := listFlags.book(*toRelays, *allowPrivate, log.Printf)
 		if err != nil {
 			fmt.Fprintln(stderr, "p2preach:", err)
-			return 2
+			return nil, 2
 		}
 		d.RelaySource = book.Relays
 	}
+	return &dialSetup{d: d, to: *to, host: host, gwID: gwID, port: port, target: target, listen: lap}, 0
+}
+
+func dialCmd(args []string, stderr io.Writer) int {
+	ds, code := parseDialSetup("dial", args, stderr, "127.0.0.1:18090", nil)
+	if ds == nil {
+		return code
+	}
+	d, to, host, gwID, lap := ds.d, &ds.to, ds.host, ds.gwID, ds.listen
 	ln, err := net.Listen("tcp", lap.String())
 	if err != nil {
 		fmt.Fprintln(stderr, "p2preach: cannot listen:", err)
@@ -707,6 +745,12 @@ func keygenCmd(args []string, stdout, stderr io.Writer) int {
 // Security: a file that does not parse leaves the current list in place and is logged without its content
 // (fail safe: a typo never opens the gateway to everyone, CWE-20, CWE-532).
 func reloadDialAllowOnHUP(ctx context.Context, load func() ([]ed25519.PublicKey, error), list *reach.DialAllowList) {
+	reloadKeysOnHUP(ctx, "dial-allow", load, list)
+}
+
+// reloadKeysOnHUP is reloadDialAllowOnHUP for any key list; label is a fixed word for the log line (SHP-N15 uses
+// it for --port-forward-keys, where a removed device loses its open forwards at once).
+func reloadKeysOnHUP(ctx context.Context, label string, load func() ([]ed25519.PublicKey, error), list *reach.DialAllowList) {
 	hup := make(chan os.Signal, 1)
 	signal.Notify(hup, syscall.SIGHUP)
 	defer signal.Stop(hup)
@@ -720,10 +764,10 @@ func reloadDialAllowOnHUP(ctx context.Context, load func() ([]ed25519.PublicKey,
 				err = list.Set(keys)
 			}
 			if err != nil {
-				log.Printf("p2preach dial-allow kind=reload outcome=failed (list unchanged)")
+				log.Printf("p2preach %s kind=reload outcome=failed (list unchanged)", label)
 				continue
 			}
-			log.Printf("p2preach dial-allow kind=reload outcome=ok keys=%d", list.Len())
+			log.Printf("p2preach %s kind=reload outcome=ok keys=%d", label, list.Len())
 		}
 	}
 }
