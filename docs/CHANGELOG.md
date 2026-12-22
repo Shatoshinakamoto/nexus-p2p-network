@@ -1,3 +1,10 @@
+## 2026-12-22 — Benchmarking made decentralized (roadmap)
+
+### Changed
+- Owner rule 2026-12-22: network benchmarking follows the decentralized design of the community sharing hub. Pointer
+  page [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md) gains this repo's new rows
+  (engine plan section 8.7, decision NBS-D11). Docs only.
+
 ## 2026-12-22 — One benchmark queue across gateway replicas (NBS-15)
 
 ### Added
