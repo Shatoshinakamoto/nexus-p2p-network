@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7c2cd257e0ace8d3df0c71f6c1ef0142b378389f6962f1483e14e88c0f9a1551",
+   "size": 1470
+  },
+  "command.txt": {
+   "sha256": "4854885347e5b74be34c21455fe90ae46fc5a2a94bb8ea24f08294b6879ff836",
+   "size": 84
+  },
+  "environment.md": {
+   "sha256": "889046417ab7bd1882ef224aac72c767324c9a2240477e5f6b0ac36c2a1e3bb2",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "497fd72d03b329f2f89b827db93e7dc86389b40e514cf21f5c909a367cb3a10b",
+   "size": 10343
+  },
+  "results/summary.txt": {
+   "sha256": "af5ef7d33d2c66b20c621e99c8d007642a300c214555a679e83011b3a4a69268",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3982fa09881baf92b4d328f7e4a1f22bc4f0d1c76633218da6afb4e9798fb838",
+  "run_id": "2026-12-22_041019Z_sast_1b2945e"
+ },
+ "run": {
+  "area": "docs",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "cbd03e2b34416593f766af8f77995570606f5cfd",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T04:23:22Z",
+  "dirty": true,
+  "duration_s": 23.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_042322Z_docs_cbd03e2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 47,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Docs job replay for the A2A desktop and IDE status row",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
