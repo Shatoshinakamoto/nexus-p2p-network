@@ -1,3 +1,13 @@
+## 2026-12-22 — Go node seeding and provider leases (CSH-16)
+
+### Added
+- `P2P-AI-Nodes/Go/sharestore`: block store with nexus-share's folder layout, CAR v1 import, dag-pb completeness walk,
+  block exchange answers (HAVE/GET) and lease planning/signing within operator caps; vectors written by nexus-share
+  (`testdata/`, byte-exact by `.gitattributes`).
+- `P2P-AI-Nodes/Go/cmd/p2pshare`: `keygen`, `import`, `check`, `lease` (optionally posts to a gateway's
+  `/v1/hub/leases`), `serve` (`POST /v1/share/exchange`, loopback by default). Page `docs/commands/p2pshare.md`;
+  feature page section 10.
+
 ## 2026-12-22 — Community hub federation between trusted members (CSH-15)
 
 ### Added

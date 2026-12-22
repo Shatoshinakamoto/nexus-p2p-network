@@ -186,3 +186,28 @@ curl -s -H "Authorization: Bearer $KEY" https://gw-b.example.org/v1/hub/listings
 | member log `hub_listings_unavailable code=not_trusted` | the hub approved this member as `public` | ask the hub admin to approve it as `trusted` |
 | nothing arrives, no log line | the hub did not announce `hub_v1` | set `GATEWAY_HUB_FEDERATION_HUB=on` on the hub |
 | receiver log `conflicts=1` | a learned manifest equivocates with one already held | nothing to do; the first one seen stays |
+
+## 10. Go node seeding and leases (CSH-16)
+
+A Go node can hold packages and promise to serve them, the same way a NEXUS node does with `nexus-share seed` and
+`nexus-share lease`. Library `P2P-AI-Nodes/Go/sharestore`, command [`p2pshare`](../commands/p2pshare.md).
+
+| Piece | What it does | Mirrors (nexus-engine `crates/nexus-share`) |
+|---|---|---|
+| `Store` | one file per block, named by CID; re-hash on write and read; byte cap; 0700, no symlinked folder | `blocks.rs` `DiskBlocks` |
+| `ImportCAR` | reads a package's `content.car` (single-root header only), checks every block | `car.rs` `read_car`, `blocks.rs` `seed_car` |
+| `Missing` | walks the dag-pb tree; empty = complete | `blocks.rs` `missing`, `unixfs.rs` `decode_node` |
+| `Serve` | HAVE (bitmap) and GET answers with the same status codes; denied learns nothing; busy refuses GET | `exchange.rs` `serve` |
+| `PlanLeases`, `SignLease` | lease only complete packages, at most `MaxPackages`, 1-30 days, renew two days before the end | `lease.rs` |
+
+How it is secure: content addressing on every read and write (CWE-345, NIST SI-7); file names are CID text only
+(CWE-22, CWE-59); atomic writes (CWE-367); every size bounded (CWE-400, CWE-409, CWE-770); the operator's caps decide
+what is leased; `serve` listens on loopback unless told otherwise (NIST CM-7); keys are owner-only (CWE-732). On
+Windows the store folder inherits its parent's ACL (TODO(security): owner-only DACL as the gateway does).
+
+Cross-language check (in the test run below): `nexus-share` packs a package; `p2pshare` imports, checks and leases it
+with the same key file; `nexus-share availability` accepts the Go-signed lease and `nexus-share fetch --peer-store`
+installs the package from the Go-written store, byte-identical.
+
+Limitations: `p2pshare serve` speaks the exchange protocol over plain HTTP for a local proxy or tunnel; the swarm
+transport (nexus-swarm request types 48/49 over QUIC) is NEXUS-only. Leases are posted to one gateway per run.

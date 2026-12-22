@@ -1,3 +1,19 @@
+## 2026-12-22 — Go node seeding: verified blocks and capped leases (CSH-16)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-345, CWE-22, CWE-59, CWE-367, CWE-400, CWE-409, CWE-770, CWE-732, CWE-319, CWE-522
+- **Severity:** n/a (new opt-in command)
+- **Affected:** `P2P-AI-Nodes/Go/sharestore`, `P2P-AI-Nodes/Go/cmd/p2pshare`
+- **What changed:** a Go node stores only blocks that hash to their CID (checked on write and read), names files by
+  CID only, refuses a symlinked store, writes atomically, caps every size; leases only packages it fully holds,
+  within `--max-packages` and 1-30 days; `serve` is loopback unless `--allow-remote`; key files must be owner-only;
+  lease posts use https unless `--allow-http` (INSECURE, DEV ONLY) and never follow redirects.
+- **Why it is secure now:** integrity (NIST SI-7), least functionality (NIST CM-7), bounded resources (CWE-400,
+  CWE-770), protected credentials (NIST IA-5, CWE-522). Accepted risk: on Windows the store folder inherits the
+  parent's ACL (TODO(security) in `sharestore.go`).
+- **Verification:** `go test -race ./sharestore/ ./cmd/p2pshare/ ./sharepkg/` and the cross-language run
+  (nexus-share pack -> p2pshare import/check/lease -> nexus-share availability and fetch); HistoryTest run recorded
+  with this change.
+
 ## 2026-12-22 — Community hub federation limited to trusted members, verified twice (CSH-15)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-345, CWE-347, CWE-757, CWE-807, CWE-400, CWE-770, CWE-613
