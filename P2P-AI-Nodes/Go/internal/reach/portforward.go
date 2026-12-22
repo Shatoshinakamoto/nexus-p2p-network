@@ -46,8 +46,10 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/subtle"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -614,8 +616,17 @@ func (s *PortForwardServer) conn(ctx context.Context, c net.Conn, br *bufio.Read
 	_ = c.SetDeadline(time.Time{})
 	f.connsAll.Add(1)
 	in, out := splice(c, br, local, s.cfg.IdleTimeout)
-	f.in.Add(uint64(in))
-	f.out.Add(uint64(out))
+	f.in.Add(byteCount(in))
+	f.out.Add(byteCount(out))
+}
+
+// byteCount converts a byte count from splice to the counter's type; a negative value (never returned by splice)
+// counts as 0 instead of wrapping to a huge number (CWE-190).
+func byteCount(n int64) uint64 {
+	if n < 0 {
+		return 0
+	}
+	return uint64(n)
 }
 
 // dialLoopback connects to port on this machine's loopback, IPv4 first, then IPv6 (dev servers bind either).
@@ -714,19 +725,31 @@ func (p *PortForwardClient) clientTLS() (*tls.Config, error) {
 		return nil, err
 	}
 	want := p.ServerKey
-	return &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS13,
-		NextProtos: []string{PortForwardALPN}, ServerName: RelayName(GatewayIDOf(want)),
-		// SECURITY: InsecureSkipVerify only turns off the CA chain; VerifyConnection below pins the serving agent's
-		// own Ed25519 key on every handshake, so this is pinning, not "no verification" (CWE-295). A relay in the
-		// middle cannot present that key.
-		InsecureSkipVerify: true,
-		VerifyConnection: func(cs tls.ConnectionState) error {
-			got, ok := peerEd25519(cs)
-			if !ok || subtle.ConstantTimeCompare(got, want) != 1 || cs.NegotiatedProtocol != PortForwardALPN {
-				return errors.New("reach: the serving agent's key does not match")
-			}
-			return nil
-		}}, nil
+	// SECURITY: the serving agent is trusted by its own Ed25519 key alone (CWE-295). relayTLS (tunnel.go) is the
+	// package's one pinned-TLS configuration: with an "spki:" pin it replaces the CA chain check by a constant-time
+	// comparison of the SHA-256 of the presented public key, on every handshake, and fails closed. The pin here is
+	// computed from the key the person gave, so a relay in the middle cannot present a matching certificate.
+	spki, err := x509.MarshalPKIXPublicKey(want)
+	if err != nil {
+		return nil, errors.New("reach: the serving agent's key cannot be encoded")
+	}
+	sum := sha256.Sum256(spki)
+	cfg := relayTLS(RelayName(GatewayIDOf(want)), spkiPinPrefix+hex.EncodeToString(sum[:]), nil)
+	pinned := cfg.VerifyConnection
+	cfg.Certificates, cfg.MinVersion, cfg.NextProtos = []tls.Certificate{cert}, tls.VersionTLS13, []string{PortForwardALPN}
+	// SECURITY: after the pin, compare the raw key once more and require this protocol's ALPN, so a stream to
+	// another TLS service of the same key is not taken for a forward (CWE-295, CWE-441).
+	cfg.VerifyConnection = func(cs tls.ConnectionState) error {
+		if err := pinned(cs); err != nil {
+			return errors.New("reach: the serving agent's key does not match")
+		}
+		got, ok := peerEd25519(cs)
+		if !ok || subtle.ConstantTimeCompare(got, want) != 1 || cs.NegotiatedProtocol != PortForwardALPN {
+			return errors.New("reach: the serving agent's key does not match")
+		}
+		return nil
+	}
+	return cfg, nil
 }
 
 // stream opens one authenticated stream, sends req and returns the answer.
