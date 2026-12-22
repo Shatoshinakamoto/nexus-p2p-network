@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6f60bbd6442cf3ecada4350ce3f3de0d10c427ee3fbb357e83ed32369157256e",
+   "size": 1613
+  },
+  "command.txt": {
+   "sha256": "e8f301b4fa3eb480d6a507e15b1980825bfc252bc1822d04cf8be34de3a24aeb",
+   "size": 473
+  },
+  "environment.md": {
+   "sha256": "feff83a0da2ee42f507e2da9420e87cc8f19dbb782b6ef66cb4859cd285ef41a",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "911ad9560d6d6c0fd20342624ee607d1185574673d68da34dc53eb1ea0b7eb2b",
+   "size": 2161
+  },
+  "results/summary.txt": {
+   "sha256": "bb9d93a761da6290b93168414570e9984d761dc3978a469cafe89242cf873532",
+   "size": 222
+  }
+ },
+ "previous": {
+  "manifest_sha256": "09b1810f4df7ecef91a8bc44c3d4d6642202f60b885a3faa5c9dd941a0c15237",
+  "run_id": "2026-12-22_071812Z_gateway_ee0d000"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e0d2c34f5",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T07:40:02Z",
+  "dirty": false,
+  "duration_s": 338.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_074002Z_gateway_e0d2c34",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N1 fleet membership log: CI replay (gofmt 1.27.5, vet, race tests, build)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -4,6 +4,7 @@ package main
 //
 //	p2preach relay --name relay.example.org --cert cert.pem --key key.pem [--listen :8443] [--allow-ids file]
 //	               [--max-gateways 256] [--dials-per-min 120]
+//	               [--dial-allow-list off|on] [--max-per-source 16] [--route-bytes-per-sec 8388608]   (SHP-N2)
 //	    Runs a relay (an opt-in role of a public gateway or hub, decision Q5).
 //	p2preach serve --relay https://relay.example.org/ --key-file /data/discovery-key --forward 8090=gateway:8090
 //	               [--ca ca.pem] [--max-conns 64] [--allow-private-relay]
@@ -11,6 +12,9 @@ package main
 //	p2preach dial --relay https://relay.example.org/[,...] --to <gateway id>.reach.p2p-ai.invalid:8090
 //	              [--listen 127.0.0.1:18090] [--ca ca.pem] [--allow-private-relay]
 //	    Node side: a loopback listener whose every connection is carried to the gateway through a relay.
+//	SHP-N2 dial allow-list (docs/features/relay-dial-allow-list.md): `relay --dial-allow-list on` (or
+//	P2P_REACH_RELAY_DIAL_ALLOWLIST=on), `serve --dial-allow FILE` (device public keys; re-read on SIGHUP, removals
+//	end those devices' sessions at once) and `dial --dialer-key-file FILE --to-key KEY`.
 //	serve and dial also take --rendezvous URL[,...] (phase 3b: HTTPS signaling as a fallback, or the only signaling
 //	when no --relay is given) and --stun HOST:PORT[,...] (extra STUN servers; needed without a relay).
 //	serve also takes --portmap off|auto|ROUTER (phase 4: map the punch socket's UDP port on the home router with PCP
@@ -30,6 +34,7 @@ import (
 	"crypto/ed25519"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/base64"
 	"errors"
 	"flag"
 	"fmt"
@@ -82,7 +87,19 @@ func relayCmd(args []string, stderr io.Writer) int {
 	selfSigned := fs.String("self-signed", "", "volunteer relay (2026-12-07): state folder for a self-signed certificate "+
 		"made on first start; the relay prints its pinned URL https://NAME:PORT/pin/<sha256>. Not with --cert/--key")
 	publicPort := fs.Int("public-port", 0, "the port gateways reach this relay on, for the printed URL (a forwarded port); default the --listen port")
+	// SHP-N2 (relayallow.go): off by default; the environment variable is the default so a container can turn it on.
+	dialAllow := fs.String("dial-allow-list", envOr("P2P_REACH_RELAY_DIAL_ALLOWLIST", "off"),
+		"off or on: gateways are reachable only by the device keys they list; every other dialer hears offline "+
+			"(default $P2P_REACH_RELAY_DIAL_ALLOWLIST, else off)")
+	maxPerSource := fs.Int("max-per-source", 16, "live allow-listed sessions per source /24 or /56, 1-1000")
+	routeBPS := fs.Int64("route-bytes-per-sec", 8<<20, "bytes per second of all streams of one route, 65536-1073741824")
 	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
+		return 2
+	}
+	// SECURITY: fail closed on any other value (NIST CM-6, CWE-20).
+	if *dialAllow != "off" && *dialAllow != "on" || *maxPerSource < 1 || *maxPerSource > 1000 ||
+		*routeBPS < 64<<10 || *routeBPS > 1<<30 {
+		fmt.Fprintln(stderr, "p2preach: --dial-allow-list must be off or on; --max-per-source 1-1000; --route-bytes-per-sec 65536-1073741824")
 		return 2
 	}
 	n := strings.ToLower(strings.TrimSpace(*name))
@@ -114,7 +131,8 @@ func relayCmd(args []string, stderr io.Writer) int {
 		}
 	}
 	r, err := reach.NewRelay(reach.RelayConfig{Name: n, TLS: &tls.Config{Certificates: []tls.Certificate{cert}},
-		MaxGateways: *maxGW, DialsPerMin: *dpm, AllowIDs: allow})
+		MaxGateways: *maxGW, DialsPerMin: *dpm, AllowIDs: allow, DialAllowList: *dialAllow == "on",
+		MaxPerSource: *maxPerSource, RouteBytesPerSec: *routeBPS})
 	if err != nil {
 		fmt.Fprintln(stderr, "p2preach:", err)
 		return 2
@@ -138,7 +156,7 @@ func relayCmd(args []string, stderr io.Writer) int {
 		defer pc.Close()
 		go func() { _ = reach.NewResponder(reach.ResponderConfig{}).Serve(ctx, pc) }()
 	}
-	log.Printf("p2preach %s: relay %s on %s (STUN %v)", version, n, ln.Addr(), *stun)
+	log.Printf("p2preach %s: relay %s on %s (STUN %v, dial allow-list %s)", version, n, ln.Addr(), *stun, *dialAllow)
 	if pin != "" {
 		port := *publicPort
 		if port == 0 {
@@ -280,8 +298,28 @@ func serveCmd(args []string, stderr io.Writer) int {
 	turnLendAllow := fs.String("turn-lend-allow", "", "lend only to dialers whose public address is in these CIDR prefixes; empty = any")
 	turnPeers := fs.Bool("turn-peers", false, "accept dialers' own TURN relayed candidates (always on with --turn)")
 	turnPeerAllow := fs.String("turn-peer-allow", "", "accept dialers' TURN relayed candidates only in these CIDR prefixes; empty = any public")
+	// SHP-N2: the device keys allowed to dial this agent through an allow-list relay; re-read on SIGHUP.
+	dialAllowFile := fs.String("dial-allow", "", "file of device public keys (base64 Ed25519, one per line, at most 64) allowed "+
+		"to dial; needs a relay started with --dial-allow-list on; turns the punch path off; re-read on SIGHUP")
 	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
 		return 2
+	}
+	var dialAllow *reach.DialAllowList
+	if *dialAllowFile != "" {
+		// SECURITY: only an allow-list relay checks dialers' keys, so every path around it is off (NIST AC-3).
+		if *rvList != "" || *turnURLs != "" || *turnPeers || *portMap != "off" || *punchTCP || *relayURL == "" {
+			fmt.Fprintln(stderr, "p2preach: --dial-allow needs --relay and cannot be used with --rendezvous, --turn, --turn-peers, --portmap or --punch-tcp")
+			return 2
+		}
+		keys, err := reach.LoadDialAllowFile(*dialAllowFile)
+		if err == nil {
+			dialAllow, err = reach.NewDialAllowList(keys)
+		}
+		if err != nil {
+			fmt.Fprintln(stderr, "p2preach: --dial-allow:", err)
+			return 2
+		}
+		*punch = false
 	}
 	// SECURITY: TURN is opt-in (NIST CM-7); the secret comes from a file only (CWE-214); lending and peers are
 	// separately opt-in with allow-lists (NIST AC-3).
@@ -380,6 +418,12 @@ func serveCmd(args []string, stderr io.Writer) int {
 	defer stop()
 	log.SetOutput(stderr)
 	id := reach.GatewayIDOf(key.Public().(ed25519.PublicKey))
+	if dialAllow != nil {
+		go reloadDialAllowOnHUP(ctx, *dialAllowFile, dialAllow)
+		// Public values only: the route dialers' relays know this agent by, and the list size (CWE-532).
+		log.Printf("p2preach %s: dial allow-list on: route %s, %d device keys", version,
+			reach.RouteIDOf(key.Public().(ed25519.PublicKey)), dialAllow.Len())
+	}
 	if ep.Addr != "" {
 		log.Printf("p2preach %s: serving gateway %s through relay %s (nodes dial %s)", version, id, ep.Name, reach.RelayName(id))
 	} else {
@@ -390,7 +434,7 @@ func serveCmd(args []string, stderr io.Writer) int {
 	if err := reach.RunTunnel(ctx, reach.TunnelConfig{RelayAddr: ep.Addr, RelayName: ep.Name, RelayPin: ep.Pin, RootCAs: roots, Key: key,
 		Forward: fw, MaxConns: *maxConns, Punch: *punch, PunchBind: *punchBind, Rendezvous: rvs, STUN: stun,
 		PortMap: pm, PunchTCP: *punchTCP, TURN: turnCfg, TURNPeers: *turnPeers, TURNPeerAllow: peerAllow,
-		Logf: log.Printf}); err != nil {
+		DialAllow: dialAllow, Logf: log.Printf}); err != nil {
 		fmt.Fprintln(stderr, "p2preach:", err)
 		return 2
 	}
@@ -414,11 +458,35 @@ func dialCmd(args []string, stderr io.Writer) int {
 	turnTTL := fs.Duration("turn-ttl", 0, "lifetime of each TURN credential, 2m-1h (default 10m)")
 	turnCA := fs.String("turn-ca", "", "PEM CA bundle for turns: servers (own and borrowed); default the system roots")
 	turnBorrow := fs.Bool("turn-borrow", false, "ask the gateway for short-lived TURN credentials (UDP-blocked networks); needs --punch")
+	// SHP-N2: dial through an allow-list relay, proving this device's key.
+	dialerKeyFile := fs.String("dialer-key-file", "", "this device's key (64 hex seed, mode 0600) for allow-list relays; needs --to-key")
+	toKey := fs.String("to-key", "", "the gateway's public key (base64 Ed25519); must match the id in --to; needs --dialer-key-file")
 	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
 		return 2
 	}
 	d := &reach.Dialer{Punch: *punch, Logf: log.Printf, TURNBorrow: *turnBorrow}
 	var err error
+	var target ed25519.PublicKey
+	if (*dialerKeyFile == "") != (*toKey == "") {
+		fmt.Fprintln(stderr, "p2preach: --dialer-key-file and --to-key go together")
+		return 2
+	}
+	if *dialerKeyFile != "" {
+		// SECURITY: the allow-list path is the relay alone (no punch, rendezvous or TURN), like the gateway side.
+		if *rvList != "" || *turnURLs != "" || *turnBorrow {
+			fmt.Fprintln(stderr, "p2preach: --dialer-key-file cannot be used with --rendezvous, --turn or --turn-borrow")
+			return 2
+		}
+		if d.DialerKey, err = reach.LoadSeedKey(*dialerKeyFile); err != nil {
+			fmt.Fprintln(stderr, "p2preach: --dialer-key-file:", err)
+			return 2
+		}
+		if target, err = reach.ParsePublicKey(*toKey); err != nil {
+			fmt.Fprintln(stderr, "p2preach: --to-key:", err)
+			return 2
+		}
+		d.Punch = false
+	}
 	if d.TURN, err = (reach.TURNSetup{URLs: *turnURLs, SecretFile: *turnSecret, TTL: *turnTTL, CAFile: *turnCA}).Config(); err != nil {
 		fmt.Fprintln(stderr, "p2preach: --turn:", err)
 		return 2
@@ -460,8 +528,14 @@ func dialCmd(args []string, stderr io.Writer) int {
 	}
 	host, portText, err := net.SplitHostPort(*to)
 	gwID, isReach := reach.ParseRelayName(host)
-	if port, perr := strconv.Atoi(portText); err != nil || !isReach || perr != nil || port < 1 || port > 65535 {
+	port, perr := strconv.Atoi(portText)
+	if err != nil || !isReach || perr != nil || port < 1 || port > 65535 {
 		fmt.Fprintln(stderr, "p2preach: --to must be <gateway id>.reach.p2p-ai.invalid:<port>")
+		return 2
+	}
+	// SECURITY: the key named by --to-key must be the one --to names, so the TLS name and the route agree (CWE-345).
+	if target != nil && reach.GatewayIDOf(target) != gwID {
+		fmt.Fprintln(stderr, "p2preach: --to-key does not match the gateway id in --to")
 		return 2
 	}
 	// SECURITY: loopback only, so the forwarder is not a relay for the LAN (CWE-441).
@@ -504,7 +578,13 @@ func dialCmd(args []string, stderr io.Writer) int {
 			defer func() { <-sem }()
 			defer c.Close()
 			start := time.Now()
-			rc, err := d.DialContext(ctx, *to)
+			var rc net.Conn
+			var err error
+			if target != nil {
+				rc, err = d.DialDevice(ctx, target, port)
+			} else {
+				rc, err = d.DialContext(ctx, *to)
+			}
 			if err != nil {
 				log.Printf("p2preach dial outcome=failed err=%q gateway=%s", err.Error(), gwID)
 				return
@@ -545,6 +625,7 @@ func keygenCmd(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("keygen", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	out := fs.String("out", "", "key file to create, or to read when it exists (64 hex seed, mode 0600)")
+	pubOut := fs.Bool("public-key", false, "also print the base64 public key (a third line), for gateways' --dial-allow files (SHP-N2)")
 	if err := fs.Parse(args); err != nil || fs.NArg() != 0 || *out == "" {
 		fmt.Fprintln(stderr, "p2preach: keygen needs --out FILE")
 		return 2
@@ -560,7 +641,38 @@ func keygenCmd(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintln(stdout, id)
 	fmt.Fprintln(stdout, reach.RelayName(id))
+	if *pubOut {
+		// A public value only (CWE-532): the line a gateway's --dial-allow file lists for this device.
+		fmt.Fprintln(stdout, base64.StdEncoding.EncodeToString(key.Public().(ed25519.PublicKey)))
+	}
 	return 0
+}
+
+// reloadDialAllowOnHUP re-reads the --dial-allow file on every SIGHUP and sends the new list to the relay, which
+// closes removed devices' sessions at once (SHP-N2).
+//
+// Security: a file that does not parse leaves the current list in place and is logged without its content
+// (fail safe: a typo never opens the gateway to everyone, CWE-20, CWE-532).
+func reloadDialAllowOnHUP(ctx context.Context, path string, list *reach.DialAllowList) {
+	hup := make(chan os.Signal, 1)
+	signal.Notify(hup, syscall.SIGHUP)
+	defer signal.Stop(hup)
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-hup:
+			keys, err := reach.LoadDialAllowFile(path)
+			if err == nil {
+				err = list.Set(keys)
+			}
+			if err != nil {
+				log.Printf("p2preach dial-allow kind=reload outcome=failed (list unchanged)")
+				continue
+			}
+			log.Printf("p2preach dial-allow kind=reload outcome=ok keys=%d", list.Len())
+		}
+	}
 }
 
 // rendezvousCmd runs a standalone HTTPS rendezvous (ADR-026 phase 3b): the /v1/reach/* protocol that the Go hub and

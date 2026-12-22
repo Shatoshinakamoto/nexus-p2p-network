@@ -154,6 +154,10 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2026-12-22 07:54:51 | bench | `948f2ae` | pass | [Hugging Face fetch for benchmark providers (NBS-41), live download](runs/2026-12-22_075451Z_bench_948f2ae/RUN.md) |
 | 2026-12-22 07:54:40 | bench | `948f2ae` | pass | [Hugging Face fetch for benchmark providers (NBS-41), unit tests](runs/2026-12-22_075440Z_bench_948f2ae/RUN.md) |
+| 2026-12-22 07:49:11 | gateway | `e9812ab` | pass | [SHP-N1 fleet membership log: CI replay after rebase onto NBS-39 (gofmt 1.27.5, vet, race tests, build, API docs, DCO)](runs/2026-12-22_074911Z_gateway_e9812ab/RUN.md) |
+| 2026-12-22 07:41:41 | gateway | `e2915ab` | pass | [SHP-N2: Go gateway module still builds and its relay/reach tests pass with the changed reach package](runs/2026-12-22_074141Z_gateway_e2915ab/RUN.md) |
+| 2026-12-22 07:40:02 | gateway | `e0d2c34` | pass | [SHP-N1 fleet membership log: CI replay (gofmt 1.27.5, vet, race tests, build)](runs/2026-12-22_074002Z_gateway_e0d2c34/RUN.md) |
+| 2026-12-22 07:39:28 | reach | `e2915ab` | pass | [SHP-N2 relay dial allow-list: Go node module CI replay (gofmt, vet, race tests, build) + API docs and DCO checks](runs/2026-12-22_073928Z_reach_e2915ab/RUN.md) |
 | 2026-12-22 07:35:14 | gateway | `7bddb2c` | pass | [NBS-39 developer benchmark API for Hugging Face models (gateway bench tests)](runs/2026-12-22_073514Z_gateway_7bddb2c/RUN.md) |
 | 2026-12-22 07:18:12 | gateway | `ee0d000` | pass | [Shared benchmark queue across replicas over Redis (NBS-15)](runs/2026-12-22_071812Z_gateway_ee0d000/RUN.md) |
 | 2026-12-22 07:11:10 | gateway | `14d11ca` | pass | [Benchmark queue log compaction (NBS-15)](runs/2026-12-22_071110Z_gateway_14d11ca/RUN.md) |

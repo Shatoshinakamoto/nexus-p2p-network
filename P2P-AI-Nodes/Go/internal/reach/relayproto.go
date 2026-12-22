@@ -13,6 +13,15 @@ package reach
 //	node agent    --TLS--> relay  "DIAL <40 hex gateway id> <port>\n"  <- "OK\n" or "ERR <code>\n", then raw bytes
 //	node agent    --TLS--> relay  "PUNCH <40 hex gateway id>\n"  offer / answer for a direct QUIC path (punch.go)
 //
+// Dial allow-list mode (SHP-N2, relayallow.go; relay opt-in, off by default): the challenge carries
+// "dial_allow":true, the gateway sends {"t":"allow","keys":[<b64 Ed25519>...]} (at most 64) on its control channel
+// whenever its list changes, and dialers use
+//
+//	node agent    --TLS--> relay  "DIALK <64 hex route> <port>\n"   route = hex SHA-256 of the gateway's public key
+//	    relay  -> {"t":"challenge","nonce":<64 hex>,"relay":<relay host name>}
+//	    dialer -> {"t":"dial","public_key":<b64 Ed25519>,"sig":<b64>}   (signs nonce, relay, route and port)
+//	    relay  -> "OK\n" then raw bytes, or "ERR offline\n" (absent route and key not allowed look the same)
+//
 // Every connection to the relay is TLS (the relay's own certificate, verified by both agents), so the gateway ids,
 // connection ids and ports are not visible on the path. Inside a DIAL/DATA pair the node's own TLS runs end to end
 // to the gateway with the node's CA, host name and pin checks: the relay forwards ciphertext only (design R2).
@@ -77,6 +86,10 @@ type controlMsg struct {
 	TurnCands []string  `json:"turn_cands,omitempty"`
 	TurnLend  bool      `json:"turn_lend,omitempty"`
 	Turn      *turnLend `json:"turn,omitempty"`
+	// SHP-N2 dial allow-list mode (relayallow.go): the relay announces the mode in its challenge, and a gateway sends
+	// the public keys of the devices allowed to dial it.
+	DialAllow bool     `json:"dial_allow,omitempty"`
+	Keys      []string `json:"keys,omitempty"`
 }
 
 // GatewayIDOf is the 40-hex id of an Ed25519 public key: the first 20 bytes of its SHA-256, the same rule as the
@@ -170,7 +183,13 @@ func writeMsg(w io.Writer, m controlMsg) error {
 func newLineReader(r io.Reader) *bufio.Reader { return bufio.NewReaderSize(r, 4096) }
 
 // readMsg reads one strict JSON control message line of at most maxMsg bytes.
-func readMsg(r *bufio.Reader) (controlMsg, error) {
+func readMsg(r *bufio.Reader) (controlMsg, error) { return readMsgN(r, maxMsg) }
+
+// readMsgN reads one strict JSON control message line of at most limit bytes (the allow-list message of SHP-N2 is
+// the only one allowed to be longer than maxMsg).
+//
+// Security: bounded before any parsing (CWE-400, CWE-770); strict JSON with unknown fields refused (CWE-20).
+func readMsgN(r *bufio.Reader, limit int) (controlMsg, error) {
 	var m controlMsg
 	var b []byte
 	for {
@@ -181,7 +200,7 @@ func readMsg(r *bufio.Reader) (controlMsg, error) {
 		if c == '\n' {
 			break
 		}
-		if len(b) >= maxMsg {
+		if len(b) >= limit {
 			return m, errors.New("reach: control message too long")
 		}
 		b = append(b, c)

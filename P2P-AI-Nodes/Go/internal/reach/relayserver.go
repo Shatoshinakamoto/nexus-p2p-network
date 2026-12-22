@@ -15,6 +15,8 @@ package reach
 //     minute per source /24 or /56, pending dials, and idle and handshake timeouts.
 //   - CWE-532, NIST AU-3: logs carry gateway ids and outcomes only; addresses are not logged.
 //   - TLS 1.2 minimum with the operator's certificate (NIST SC-8, SC-13).
+//   - SHP-N2 (relayallow.go, opt-in DialAllowList): registered routes are reachable only by device keys the gateway
+//     listed; in that mode the anonymous DIAL and PUNCH verbs answer as if no gateway were registered (fail closed).
 //
 // Dependencies: Go standard library only.
 
@@ -54,6 +56,15 @@ type RelayConfig struct {
 	// HandshakeWait bounds the TLS handshake and the first line (default 10 s).
 	HandshakeWait time.Duration
 	Logf          func(format string, args ...any)
+	// DialAllowList (SHP-N2, relayallow.go) turns on the dial allow-list mode: a registered gateway is reachable only
+	// by the device keys it lists ("DIALK"), every other dialer hears "offline", and the anonymous DIAL and PUNCH
+	// verbs are refused as if no gateway were registered. Off by default (NIST CM-7).
+	DialAllowList bool
+	// MaxPerSource caps live allow-listed sessions per source /24 or /56 (default 16; allow-list mode).
+	MaxPerSource int
+	// RouteBytesPerSec caps the bytes per second of all streams of one route, both directions (default 8 MiB/s,
+	// at least 64 KiB/s; allow-list mode).
+	RouteBytesPerSec int64
 }
 
 // Relay is the relay server.
@@ -67,6 +78,12 @@ type Relay struct {
 	rateT time.Time
 	// punches maps a punch id to the dialer waiting for that gateway's answer (phase 2).
 	punches map[string]punchWait
+	// SHP-N2 allow-list mode, memory only: routes by full SHA-256 of the gateway key, live sessions per route, live
+	// sessions per source prefix, and counters.
+	routes     map[string]*gwSession
+	routeDials map[string]map[*allowedDial]struct{}
+	srcActive  map[netip.Prefix]int
+	allowM     allowCounters
 }
 
 type punchWait struct {
@@ -80,6 +97,11 @@ type gwSession struct {
 	active int
 	punch  int // punch requests waiting for an answer
 	done   chan struct{}
+	// Allow-list mode (SHP-N2): the route id, the device keys allowed to dial (empty = nobody), the route's bandwidth
+	// budget. Carried over when the same key registers again (a restarted agent), then replaced by its next list.
+	route  string
+	allow  map[dialKey]bool
+	budget *byteBudget
 }
 
 // NewRelay checks cfg and returns a relay.
@@ -113,12 +135,18 @@ func NewRelay(cfg RelayConfig) (*Relay, error) {
 	if cfg.HandshakeWait <= 0 {
 		cfg.HandshakeWait = 10 * time.Second
 	}
+	def(&cfg.MaxPerSource, 16)
+	if cfg.RouteBytesPerSec <= 0 {
+		cfg.RouteBytesPerSec = 8 << 20
+	}
+	cfg.RouteBytesPerSec = max(cfg.RouteBytesPerSec, minRouteBytesPerSec)
 	if cfg.Logf == nil {
 		cfg.Logf = log.Printf
 	}
 	return &Relay{cfg: cfg, gws: map[string]*gwSession{}, pend: map[string]chan net.Conn{},
 		conns: make(chan struct{}, cfg.MaxConns), rate: map[netip.Prefix]int{}, rateT: time.Now(),
-		punches: map[string]punchWait{}}, nil
+		punches: map[string]punchWait{}, routes: map[string]*gwSession{}, routeDials: map[string]map[*allowedDial]struct{}{},
+		srcActive: map[netip.Prefix]int{}}, nil
 }
 
 // Registered reports whether a gateway id holds a tunnel now (for tests and the status view).
@@ -181,6 +209,10 @@ func (r *Relay) handle(ctx context.Context, raw net.Conn) {
 		r.serveDial(c, br, rest, raw.RemoteAddr())
 	case "PUNCH":
 		r.servePunch(c, br, rest, raw.RemoteAddr())
+	case "DIALK":
+		if r.cfg.DialAllowList {
+			r.serveDialKey(c, br, rest, raw.RemoteAddr())
+		}
 	}
 }
 
@@ -191,7 +223,9 @@ func (r *Relay) serveTunnel(c *tls.Conn, br *bufio.Reader) {
 		return
 	}
 	nonce := hex.EncodeToString(nonceB)
-	if writeMsg(c, controlMsg{T: "challenge", Nonce: nonce, Relay: r.cfg.Name}) != nil {
+	// SHP-N2: the challenge says whether this relay enforces dial allow-lists, so a gateway that needs one never
+	// registers at a relay that would let anyone dial it (fail closed on the gateway side).
+	if writeMsg(c, controlMsg{T: "challenge", Nonce: nonce, Relay: r.cfg.Name, DialAllow: r.cfg.DialAllowList}) != nil {
 		return
 	}
 	m, err := readMsg(br)
@@ -210,6 +244,9 @@ func (r *Relay) serveTunnel(c *tls.Conn, br *bufio.Reader) {
 		return
 	}
 	s := &gwSession{id: id, out: make(chan controlMsg, 64), done: make(chan struct{})}
+	if pub, ok := decodeKey(m.PublicKey); ok { // already checked by verifyRegistration
+		s.route = RouteIDOf(pub)
+	}
 	r.mu.Lock()
 	old := r.gws[id]
 	if old == nil && len(r.gws) >= r.cfg.MaxGateways {
@@ -220,9 +257,19 @@ func (r *Relay) serveTunnel(c *tls.Conn, br *bufio.Reader) {
 	}
 	if old != nil {
 		s.active = old.active
-		close(old.done) // the newest registration of a key wins (a restarted agent)
+		s.allow, s.budget = old.allow, old.budget // same key, same route: the newest list it sends replaces this
+		close(old.done)                           // the newest registration of a key wins (a restarted agent)
+	}
+	if s.allow == nil {
+		s.allow = map[dialKey]bool{} // SECURITY: deny by default until the gateway sends its list (NIST AC-3)
+	}
+	if s.budget == nil {
+		s.budget = newByteBudget(r.cfg.RouteBytesPerSec)
 	}
 	r.gws[id] = s
+	if r.cfg.DialAllowList {
+		r.routes[s.route] = s
+	}
 	r.mu.Unlock()
 	r.cfg.Logf("reach relay kind=register gateway=%s outcome=ok", id)
 	defer func() {
@@ -231,6 +278,9 @@ func (r *Relay) serveTunnel(c *tls.Conn, br *bufio.Reader) {
 			delete(r.gws, id)
 		}
 		r.mu.Unlock()
+		if r.cfg.DialAllowList {
+			r.dropRoute(s) // SECURITY: the list and its live sessions go with the control channel (memory only)
+		}
 		r.cfg.Logf("reach relay kind=unregister gateway=%s", id)
 	}()
 	if writeMsg(c, controlMsg{T: "ok"}) != nil {
@@ -238,16 +288,26 @@ func (r *Relay) serveTunnel(c *tls.Conn, br *bufio.Reader) {
 	}
 	_ = c.SetDeadline(time.Time{})
 	readErr := make(chan struct{})
+	limit := maxMsg
+	if r.cfg.DialAllowList {
+		limit = maxAllowMsg // the allow message is the one longer message, and only in this mode
+	}
 	go func() {
 		defer close(readErr)
 		for {
 			// SECURITY: a silent control channel is dropped (CWE-400).
 			_ = c.SetReadDeadline(time.Now().Add(controlSilenceS * time.Second))
-			m, err := readMsg(br)
+			m, err := readMsgN(br, limit)
 			if err != nil {
 				return
 			}
 			switch m.T {
+			case "allow":
+				allow, ok := parseAllowMsg(m)
+				if !r.cfg.DialAllowList || !ok {
+					return // SECURITY: a bad list ends the registration, closing its sessions (fail closed)
+				}
+				r.setAllow(s, allow)
 			case "ping":
 				select {
 				case s.out <- controlMsg{T: "pong"}:
@@ -290,6 +350,12 @@ func (r *Relay) serveDial(c *tls.Conn, br *bufio.Reader, rest string, from net.A
 	if !r.allowDial(from) {
 		_, _ = io.WriteString(c, "ERR rate_limited\n")
 		r.cfg.Logf("reach relay kind=dial gateway=%s outcome=refused:rate", id)
+		return
+	}
+	if r.cfg.DialAllowList {
+		// SECURITY: in allow-list mode an anonymous dial gets the same answer as a dial to an absent gateway
+		// (CWE-203); only DIALK with a listed key reaches a gateway.
+		_, _ = io.WriteString(c, "ERR no_gateway\n")
 		return
 	}
 	connID, ch, s, ok := r.openPending(id)
@@ -419,30 +485,38 @@ func Splice(a, b net.Conn, idle time.Duration) (int64, int64) { return splice(a,
 // splice copies both ways until either side ends or the stream is idle; a is read through ar (which may hold
 // bytes already buffered). It returns the bytes a->b and b->a.
 func splice(a net.Conn, ar io.Reader, b net.Conn, idle time.Duration) (int64, int64) {
+	return spliceLimited(a, ar, b, idle, nil)
+}
+
+// spliceLimited is splice with both directions drawing on one bandwidth budget (nil = unlimited; SHP-N2, CWE-770).
+func spliceLimited(a net.Conn, ar io.Reader, b net.Conn, idle time.Duration, budget *byteBudget) (int64, int64) {
 	var ab int64
 	done := make(chan struct{})
 	go func() {
-		ab = idleCopy(b, ar, a, idle)
+		ab = idleCopyLimited(b, ar, a, idle, budget)
 		_ = a.Close()
 		_ = b.Close()
 		close(done)
 	}()
-	ba := idleCopy(a, b, b, idle)
+	ba := idleCopyLimited(a, b, b, idle, budget)
 	_ = a.Close()
 	_ = b.Close()
 	<-done
 	return ab, ba
 }
 
-// idleCopy copies src to dst until either side ends or srcConn is silent for idle (CWE-400); a busy stream is
+// idleCopyLimited copies src to dst until either side ends or srcConn is silent for idle (CWE-400); a busy stream is
 // never cut.
-func idleCopy(dst io.Writer, src io.Reader, srcConn net.Conn, idle time.Duration) int64 {
+//
+// budget, when not nil, is spent for every chunk first (SHP-N2 per-route bandwidth cap).
+func idleCopyLimited(dst io.Writer, src io.Reader, srcConn net.Conn, idle time.Duration, budget *byteBudget) int64 {
 	buf := make([]byte, 32<<10)
 	var total int64
 	for {
 		_ = srcConn.SetReadDeadline(time.Now().Add(idle))
 		n, err := src.Read(buf)
 		if n > 0 {
+			budget.take(n) // SECURITY: per-route bandwidth cap (CWE-770); no-op when nil
 			if _, werr := dst.Write(buf[:n]); werr != nil {
 				return total
 			}
@@ -476,6 +550,12 @@ func (r *Relay) servePunch(c *tls.Conn, br *bufio.Reader, id string, from net.Ad
 	if !r.allowDial(from) {
 		fail("rate_limited")
 		r.cfg.Logf("reach relay kind=punch gateway=%s outcome=refused:rate", id)
+		return
+	}
+	if r.cfg.DialAllowList {
+		// SECURITY: punch signaling would let an unlisted dialer learn a gateway's addresses; in allow-list mode it
+		// answers as for an absent gateway (CWE-203, CWE-200).
+		fail("no_gateway")
 		return
 	}
 	m, err := readMsg(br)

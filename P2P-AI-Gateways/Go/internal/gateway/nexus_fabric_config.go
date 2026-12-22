@@ -48,6 +48,10 @@ type FabricConfig struct {
 	// CoordQueuesFile (GATEWAY_COORD_QUEUES_FILE, optional): CWF-16, where resources and live tickets are kept across
 	// restarts (coord_queues_file.go; owner-only, atomic). Empty = in memory only.
 	CoordQueuesFile string
+	// FleetLog (off|on|bound, default off; GATEWAY_FLEET_LOG): SHP-N1 signed fleet membership log carrier
+	// (fleet_log.go, internal/fleet). bound: the fleet's first device must be a node bound to the caller's
+	// contributor account (needs GATEWAY_CONTRIBUTOR_ACCOUNTS=on|require).
+	FleetLog string
 	// Bench (off|on, default off; GATEWAY_BENCH): NBS-15 durable FIFO benchmark queue (bench_queue.go).
 	Bench string
 	// BenchQueueFile (GATEWAY_BENCH_QUEUE_FILE, optional absolute path): append-only, hash-chained, signed queue log
@@ -258,6 +262,7 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.Foreman = strings.ToLower(strings.TrimSpace(g("FOREMAN", "off")))
 	f.CoordQueues = strings.ToLower(strings.TrimSpace(g("COORD_QUEUES", "off")))
 	f.CoordQueuesFile = strings.TrimSpace(g("COORD_QUEUES_FILE", ""))
+	f.FleetLog = strings.ToLower(strings.TrimSpace(g("FLEET_LOG", "off")))
 	f.CoordQueuesFederation = strings.ToLower(strings.TrimSpace(g("COORD_QUEUES_FEDERATION", "off")))
 	f.Bench = strings.ToLower(strings.TrimSpace(g("BENCH", "off")))
 	f.BenchQueueFile = strings.TrimSpace(g("BENCH_QUEUE_FILE", ""))
@@ -340,6 +345,11 @@ func (f FabricConfig) validate() error {
 	case "", "off", "on":
 	default:
 		return errors.New("GATEWAY_COORD_QUEUES must be off or on")
+	}
+	switch f.FleetLog {
+	case "", "off", "on", "bound":
+	default:
+		return errors.New("GATEWAY_FLEET_LOG must be off, on or bound") // SECURITY: unknown value fails start-up (CWE-1188)
 	}
 	switch f.CoordQueuesFederation {
 	case "", "off", "on":
