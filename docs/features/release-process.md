@@ -269,6 +269,9 @@ Limits: the program files are not code-signed, so Windows and macOS warn before 
 signature. The images are not scanned at the tag; CI scanned the ones it built from the same commit. For a release that is not a
 pre-release use 4.5. Never move a tag that was published, and never replace its images: make the next number.
 
+Test evidence: the two jobs for the program files, run outside GitHub with their stop cases on 2026-12-22
+([run](../../HistoryTest/runs/2026-12-22_191030Z_release-workflow_8436541/RUN.md)).
+
 If a job fails, repair the cause on `main` and make the next number. Only when nothing in the source is wrong (a time limit, a
 registry that did not answer, a tag without a Release) run the failed jobs again. A program that does not build stops the job, and
 then none of the program files is attached (since 2026-12-22; before that, the others were attached without a word).

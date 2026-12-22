@@ -15,6 +15,11 @@
 - **Accepted risk:** the workflow does not look whether the tagged commit passed CI, and it does not scan the images. The person who
   makes the tag checks that ([features/release-process.md](features/release-process.md), section 4.5d). The program files are
   not code-signed.
+- **Verification:** `scripts/test_release_workflow.py` (10 deliberate mistakes in the workflow, each noticed), and the scripts of
+  both jobs run outside GitHub: five builds, two builds that must stop, one upload of six files with a stand-in for `gh`,
+  and five that must stop
+  ([run](../HistoryTest/runs/2026-12-22_191030Z_release-workflow_8436541/RUN.md)). The images, their signatures and the real
+  upload run on GitHub only and are checked with the next pre-release.
 
 ## 2026-12-22 — Embodied commons: a skill that sends or pays could be accepted (please update)
 - **Type:** patch

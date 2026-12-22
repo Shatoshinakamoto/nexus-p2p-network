@@ -2328,3 +2328,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_184220Z_sandbox-job-env_be37089,2026-12-22T18:42:20Z,sandbox-job-env,be37089,,cloud container,pass,150,0,9,"Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)"
 2026-12-22_184731Z_sast_be37089,2026-12-22T18:47:31Z,sast,be37089,,cloud container,pass,4,0,0,"SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps"
 2026-12-22_190052Z_embodied-irreversible_a4b1722,2026-12-22T19:00:52Z,embodied-irreversible,a4b1722,,cloud container,pass,64,0,0,"Embodied commons: the rule for steps that send, pay, publish or delete (ENW-12), Go and the gateway"
+2026-12-22_191030Z_release-workflow_8436541,2026-12-22T19:10:30Z,release-workflow,8436541,,cloud container,pass,18,0,0,"Release workflow: five programs built, and the cases in which a job must stop"
