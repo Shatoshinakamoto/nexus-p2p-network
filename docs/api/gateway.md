@@ -371,6 +371,8 @@ they are stored and again at start-up; readers still verify everything themselve
 | `GET` | `/v1/hub/listings/{cid}` | key | One listing plus `manifest` (the signed text, byte for byte) | |
 | `DELETE` | `/v1/hub/listings/{cid}` | the uploader or admin | Remove a listing and its leases | |
 | `GET` | `/v1/hub/listings/{cid}/leases` | key | Active signed lease texts and `availability` | |
+| `POST` | `/v1/hub/votes` | key | Post a signed `nexus-share-vote-v1` vote `{vote}` for a listed item; one per voter key and target, newer replaces older, publisher and revoked keys refused, 120 per API key per hour (CSH-25) | |
+| `GET` | `/v1/hub/listings/{cid}/votes` | key | Vote tally per target (Wilson lower bound) and the newest 500 signed vote texts | |
 | `POST` | `/v1/hub/leases` | key | Post a signed `nexus-share-lease-v1` lease `{lease}` for a listed manifest with the same root; one per provider key, newer replaces older, 64 providers per listing | |
 | `GET` | `/v1/hub/manifests` | key | Signed manifest texts in listing order for node sync, `?after=<listed_at ms>&limit=&mature=true`; answer has `next_after` | |
 

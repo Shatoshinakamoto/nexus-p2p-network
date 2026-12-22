@@ -681,7 +681,7 @@ func nameOK(s string) bool {
 	return true
 }
 
-// SignRecord signs a manifest or lease object (without `sig`; integers as int64) with an Ed25519 key in the Rust
+// SignRecord signs a manifest, lease or vote object (without `sig`; integers as int64) with an Ed25519 key in the Rust
 // writer's v1 form and returns the canonical bytes. It is for Go nodes signing their own leases (CSH-16) and for
 // tests; it re-verifies its output, so it can never emit a record this package would refuse.
 //
@@ -710,6 +710,8 @@ func SignRecord(obj map[string]any, ed ed25519.PrivateKey, now int64) ([]byte, e
 		_, err = VerifyManifest(b, Policy{})
 	case LeaseFormat:
 		_, err = VerifyLease(b, Policy{}, now)
+	case VoteFormat:
+		_, err = VerifyVote(b, Policy{}, now)
 	default:
 		err = errors.New("bad_format")
 	}

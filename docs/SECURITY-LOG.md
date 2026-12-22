@@ -7,6 +7,14 @@
 - **Why it is secure now:** lines are handed out exactly as signed and the replica trusts only the pinned queue key, never this route.
 - **Verification:** `go test -race -run TestBench ./internal/gateway` ok (2026-12-22_064942Z_gateway_d2a0f90); `scripts/check_api_docs.py` 536 routes, 0 missing.
 
+## 2026-12-22 — Signed hub votes resist stuffing and replay (CSH-14, CSH-25)
+- **Type:** hardening (new opt-in feature, part of `GATEWAY_HUB=on`)
+- **CVE / CWE / advisory:** none; CWE-347, CWE-294, CWE-20, CWE-117, CWE-400, CWE-532, CWE-613, CWE-732, CWE-770; OWASP API6; NIST SI-7, SC-13.
+- **Severity:** no CVSS (new feature). Go standard library only; no new dependencies, no CVE lookup needed.
+- **Affected:** `P2P-AI-Nodes/Go/sharepkg/vote.go` (new), `sharepkg.go` (`SignRecord`), `P2P-AI-Gateways/Go/internal/gateway/hub_votes.go` (new), `community_hub.go`.
+- **What changed:** signed votes verified on post and on load; one per voter key and target, newer-only; publisher and revoked keys refused; caps and a per-key hourly limit; tally by Wilson lower bound.
+- **Why it is secure now:** a vote cannot be forged, replayed as another record type, replayed older-over-newer, or cast by the publisher on its own item (tests `sharepkg/vote_test.go`, `hub_votes_test.go`). Votes stay a hint; content is always checked by CID. Formal compliance needs an assessment.
+- **Verification:** HistoryTest run for this change (area `hub`).
 ## 2026-12-22 — Benchmark federation relays only verified, signed records between trusted members (NBS-27)
 - **Type:** hardening (new feature, off by default)
 - **CVE / CWE / advisory:** none; CWE-347 / CWE-345 (records verified at sender, hub and receiver; NIST SI-7), CWE-757 (`NEXUS_REQUIRE_PQ` honoured), CWE-807 (origin label from the authenticated member session), CWE-400 / CWE-770 (8 records of 256 KiB a call, one call a minute, fan-out 64, 2,000 per origin, 10,000 and 128 MiB in total), CWE-22 (records read by 64-hex digest only), NIST AC-3 (trusted members only).
