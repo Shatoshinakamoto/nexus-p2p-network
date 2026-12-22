@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "552421363766bca636d4cff20f61f882ea3aad8a8a3c2fb76b12c3a13adb7d66",
+   "size": 1717
+  },
+  "command.txt": {
+   "sha256": "de2b03e7a18d116058e845b613d2da6cf0d3f315e36e5dfe388fdfd9572b5ce7",
+   "size": 94
+  },
+  "environment.md": {
+   "sha256": "b06fc046ffe906ef107c97fc905253ab680129311ca763d6dcfa82e2a0ffff0e",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "e75d8e8d4232164c57e90420dc677f17ee8ca886ba570cae68b6208d1ce2250a",
+   "size": 70981
+  },
+  "projects/input/csh17_check.sh": {
+   "sha256": "4a4ac407dd2e4931272809760e308f2cb57c9cb28a4c826e95da332d0604bc16",
+   "size": 517
+  },
+  "results/summary.txt": {
+   "sha256": "b7d4a712b6352ee1043c9e03734baa77953bf4a2f9dedac20fc5d3b7c6b6dc24",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1255c9446fe98b1c50f58b63bf24913e32670d8c73fad431f67bafa15167e55a",
+  "run_id": "2026-12-22_051341Z_node-share_99ceb29"
+ },
+ "run": {
+  "area": "hub",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d7a838b34e7b9a4a2ae9bdd51d2a8c3ddb18ca0d",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T05:24:34Z",
+  "dirty": false,
+  "duration_s": 39.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_052434Z_hub_d7a838b",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 52,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CSH-17 verified publisher badge",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

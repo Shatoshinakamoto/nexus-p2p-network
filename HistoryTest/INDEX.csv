@@ -2208,3 +2208,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_045023Z_hub_3c2383d,2026-12-22T04:50:23Z,hub,3c2383d,,cloud container,pass,9,0,0,CSH-14 community hub routes + Go nexus-share reader
 2026-12-22_050545Z_hub_98c8bb4,2026-12-22T05:05:45Z,hub,98c8bb4,,cloud container,pass,16,0,0,CSH-15 community hub federation between trusted members
 2026-12-22_051341Z_node-share_99ceb29,2026-12-22T05:13:41Z,node-share,99ceb29,,cloud container,pass,14,0,0,"CSH-16 Go node seeding and leases, cross-language with nexus-share"
+2026-12-22_052434Z_hub_d7a838b,2026-12-22T05:24:34Z,hub,d7a838b,,cloud container,pass,52,0,0,CSH-17 verified publisher badge

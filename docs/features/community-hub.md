@@ -248,3 +248,5 @@ the hub).
 | 400 "does not prove the publisher key" | wrong key file, gateway id or challenge | ask a new challenge; use the gateway id it returned |
 | 409 "bound to another account" | someone else bound this key | the other account unbinds it, or an admin removes it |
 | 404 on every publisher route | `GATEWAY_HUB` or contributor accounts are off | turn both on |
+
+Test evidence: [2026-12-22_052434Z_hub_d7a838b](../../HistoryTest/runs/2026-12-22_052434Z_hub_d7a838b/RUN.md) (pass; full gateway suite passed before the commit).

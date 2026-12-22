@@ -10,7 +10,7 @@
 - **Why it is secure now:** NIST IA-2(1) and SP 800-63B AAL2 for the account, NIST AC-3 for ownership, replay-safe
   proof (CWE-294). Accepted risk: bindings are per replica when several replicas share Redis (documented).
 - **Verification:** `go test -race ./internal/gateway/ -run 'TestHubPublisher|TestContributor|TestHub'` and the full
-  gateway suite; `go test ./cmd/p2pshare/`; HistoryTest run recorded with this change.
+  gateway suite; `go test ./cmd/p2pshare/`; run `HistoryTest/runs/2026-12-22_052434Z_hub_d7a838b`.
 
 ## 2026-12-22 — Go node seeding: verified blocks and capped leases (CSH-16)
 - **Type:** hardening
