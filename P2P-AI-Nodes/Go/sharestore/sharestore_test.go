@@ -277,3 +277,48 @@ func TestPlanAndSignLeases(t *testing.T) {
 		t.Fatalf("lease with node: %v %v", err, err2)
 	}
 }
+
+// TestWriteCARRoundTrip: the CAR written back from the store has the Rust vector's header and blocks (same length;
+// the order is DFS pre-order, root first, as trustless gateways send it, while the Rust writer puts the root last),
+// imports again into a fresh store complete, and an incomplete DAG is refused.
+func TestWriteCARRoundTrip(t *testing.T) {
+	s, root, _ := seeded(t)
+	var buf bytes.Buffer
+	n, err := WriteCAR(s, root, &buf, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := vec(t, "content.car")
+	if n != int64(buf.Len()) || buf.Len() != len(want) || !bytes.Equal(buf.Bytes()[:59], want[:59]) {
+		t.Fatalf("written CAR header/length differs from the Rust vector (%d vs %d bytes)", buf.Len(), len(want))
+	}
+	s2, err := Open(filepath.Join(t.TempDir(), "again"), 1<<30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r2, n2, err := ImportCAR(s2, bytes.NewReader(buf.Bytes()), ReadLimits{MaxTotalBytes: 1 << 30, MaxBlocks: 1000})
+	if err != nil || r2 != root || n2 != 3 {
+		t.Fatalf("re-import: %v %v %d", err, r2, n2)
+	}
+	if miss, err := Missing(s2, root, 1000); err != nil || len(miss) != 0 {
+		t.Fatalf("re-imported DAG incomplete: %v %d", err, len(miss))
+	}
+	// Drop one leaf: refused, nothing partial is claimed complete.
+	links, err := NodeLinks(mustRead(t, s, root))
+	if err != nil || len(links) == 0 {
+		t.Skip("root has no links in this vector")
+	}
+	s.Remove(links[0])
+	if _, err := WriteCAR(s, root, &bytes.Buffer{}, 1000); err == nil || err.Error() != "incomplete" {
+		t.Fatalf("want incomplete, got %v", err)
+	}
+}
+
+func mustRead(t *testing.T, s *Store, c CID) []byte {
+	t.Helper()
+	b, ok := s.Read(c)
+	if !ok {
+		t.Fatal("block missing")
+	}
+	return b
+}

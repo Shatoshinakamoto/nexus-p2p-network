@@ -102,8 +102,8 @@ dependency, so `go.sum` is unchanged; govulncheck is run in CI on both modules (
 
 ## 6. Limitations & known risks
 
-- Votes and "works with" reports are built (section 13); abuse reports go to the Private master (CSH-19) and
-  mirroring of package bytes is not built on the gateway yet (later CSH-14 work);
+- Votes and "works with" reports are built (section 13); abuse reports go to the Private master (CSH-19);
+  package mirrors (section 14) are uploaded by an admin, not fetched automatically from seeders;
   Go nodes seeding and signing leases are CSH-16; the verified-publisher badge from MFA contributor accounts is
   CSH-17.
 - Federation (section 9) sends listings in rotating batches of 8 every 10 minutes, so a gateway with many listings
@@ -337,3 +337,63 @@ runtime's load check is the final word on "works with". Votes are not shared bet
 
 Test evidence: HistoryTest run for this change (area `hub`), `hub_votes_test.go` and `sharepkg/vote_test.go`.
 
+## 14. Package mirrors (CSH-14)
+
+With `GATEWAY_HUB_MIRROR=on` (and `GATEWAY_HUB=on`, `GATEWAY_HUB_DIR`) the gateway can keep the bytes of listed
+packages, so an item stays available when no seeder is online (storage tier T4 in the nexus-engine plan). An admin
+chooses what to host and uploads the package's CAR, which `nexus-share pack` writes beside the manifest
+(`content.car`); the hub never fetches bytes on its own.
+
+| Method | Path | Who | Answer |
+|---|---|---|---|
+| `PUT` | `/v1/hub/listings/{cid}/car` | admin | `{mirrored: true, root_cid, blocks, took_ms}`; 200 again when already mirrored |
+| `GET` | `/v1/hub/listings/{cid}/car` | any key | the CAR v1, root block first (DFS), each block once |
+| `DELETE` | `/v1/hub/listings/{cid}/car` | admin | `{mirrored: false}` |
+
+A listing view and search row show `"mirrored": true` when this gateway holds the bytes.
+
+```bash
+# operator: host a listed package
+curl -sS -X PUT -H "Authorization: Bearer $ADMIN_KEY" -H 'Content-Type: application/vnd.ipld.car' \
+  --data-binary @content.car https://gw.example.org/v1/hub/listings/<manifest cid>/car
+# anyone with a key: download it, then install with the signed manifest (checks every block and file again)
+curl -sS -H "Authorization: Bearer $KEY" -o pkg.car https://gw.example.org/v1/hub/listings/<manifest cid>/car
+```
+
+How it works: the upload goes to a temporary block store under `<GATEWAY_HUB_DIR>/mirror/`; `sharestore.ImportCAR`
+hashes each block against its CID; the CAR root must equal the listing's signed `root_cid` and the DAG must be
+complete (`sharestore.Missing`); only then are the blocks copied into `mirror/blocks` (blocks shared with another
+mirror are stored once) and `mirror/mirrors.json` records manifest CID -> root. On start every mirror is checked for
+completeness again and dropped if a block is missing or changed. Left-over temporary stores of a
+crashed upload are removed on start. Deleting or revoking the listing drops its mirror
+and removes blocks no other mirror uses.
+
+How it is secure:
+- Integrity (CWE-345, NIST SI-7): nothing enters the mirror store unless every block hashes to its CID, the root is the
+  signed one and nothing is missing; readers verify again on install, so the gateway is never trusted for content.
+- Access (NIST AC-3, CWE-285): only admin keys upload or remove; reading needs a key, like every hub route.
+- Licence (CSH-22): pointer-only listings are never mirrored; for `model` and `dataset` the SPDX licence must be in
+  the gateway licence registry without the unknown or no-host flags; revoked items and publishers (section 12) are
+  refused (409 `not_allowed`, 403 `revoked`).
+- Resource limits (CWE-400, CWE-409, CWE-770): the body is capped at the signed size + 2 % + 64 MiB (+16 MiB framing);
+  a transfer may take one minute plus its size at 64 KiB/s (longer than the server's 30 s read timeout, still bounded);
+  the store has a byte cap (`GATEWAY_HUB_MIRROR_MAX_GB`, 507 when full, the upload's blocks are removed again); one
+  upload at a time (429).
+- Storage (CWE-22, CWE-732): blocks are files named by CID text in the owner-only hub folder; `mirrors.json` is
+  written atomically; an unreadable `mirrors.json` stops start-up (CWE-636).
+- Logging (CWE-117, NIST AU-3): key id, CID and fixed reason words only.
+
+Limits: uploads are whole-CAR (no resume); a mirror is not shared with federated gateways; a mirror does not sign a
+lease, so `availability` does not count it yet; the admin decides what to host (licence and legal checks beyond the
+registry flags are the operator's).
+
+| Symptom | Fix |
+|---|---|
+| 404 on `/car` routes | `GATEWAY_HUB_MIRROR` is off, the item is not listed, or (GET) not mirrored |
+| 400 `bad_car (root_mismatch)` | the CAR is for another package version; use the `content.car` packed with this manifest |
+| 400 `bad_car (incomplete)` | the CAR misses blocks (a cut download); export it again |
+| 409 `not_allowed (licence_no_host)` | the model or dataset licence forbids hosting copies; leave it pointer-only |
+| 507 `bad_car (mirror_full)` | raise `GATEWAY_HUB_MIRROR_MAX_GB` or remove mirrors |
+
+Test evidence: [2026-12-22_073031Z_hub_b8d349b](../../HistoryTest/runs/2026-12-22_073031Z_hub_b8d349b/RUN.md), [2026-12-22_073538Z_hub_f245ec6](../../HistoryTest/runs/2026-12-22_073538Z_hub_f245ec6/RUN.md), `hub_mirror_test.go` (CAR packed by nexus-engine
+`nexus-share`, testdata of `P2P-AI-Nodes/Go/sharestore`) and `sharestore` `TestWriteCARRoundTrip`.

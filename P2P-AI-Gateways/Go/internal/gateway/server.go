@@ -668,6 +668,17 @@ func New(cfg Config) *Gateway {
 		} else {
 			g.share = h
 			log.Printf("community hub on (GATEWAY_HUB=on)")
+			if cfg.Fabric.HubMirror == "on" {
+				// CSH-14 package mirrors (hub_mirror.go).
+				// SECURITY: an unreadable mirror index stops start-up (CWE-636).
+				if m, err := newHubMirror(cfg.Fabric.HubDir, cfg.Fabric.HubMirrorMaxGB); err != nil {
+					if g.initErr == nil {
+						g.initErr = fmt.Errorf("community hub mirrors: %w", err)
+					}
+				} else {
+					h.mirror = m
+				}
+			}
 			if g.contrib != nil {
 				// CSH-17 verified publisher badge: needs contributor accounts (MFA) and the hub.
 				// SECURITY: an unreadable bindings file stops start-up (CWE-636).

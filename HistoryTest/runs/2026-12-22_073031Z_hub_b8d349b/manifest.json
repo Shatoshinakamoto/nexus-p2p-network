@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c1003567d5d5e857b12049739639251e88d5d4ecb4cb648bc9d1c5cd8e107932",
+   "size": 1611
+  },
+  "command.txt": {
+   "sha256": "8149c0971e3bcc8264d60e70eac65b2f5e97d783e3a69f1249edbba4d8dc484a",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "05c1523a2638fbb5fe1b837b86e04425637e8870a03347f0234614e37ecccc8d",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "e83d530354fd3d31beac4499605afe6388981685adc8dd8ac30bb715a2f5f372",
+   "size": 266745
+  },
+  "results/summary.txt": {
+   "sha256": "40495c09deb2c70e66ff6cfb4e7968af7ed7a5cd522101ef3465acbad5f43012",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "369d0d0c6a743c9baf7430f3e592fb1821899f0088039d64800c50919c01c0d1",
+  "run_id": "2026-12-22_071110Z_gateway_14d11ca"
+ },
+ "run": {
+  "area": "hub",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b8d349b0af5b029532b152eaa80f5805ce56f84a",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T07:30:31Z",
+  "dirty": false,
+  "duration_s": 59.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_073031Z_hub_b8d349b",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 167,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community sharing hub thread",
+  "shortened_logs": [],
+  "skipped": 2,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CSH-14 hub package mirrors",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

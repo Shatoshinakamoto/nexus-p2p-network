@@ -490,6 +490,66 @@ func NodeLinks(b []byte) ([]CID, error) {
 	return links, nil
 }
 
+// WriteCAR writes the complete DAG under root from s as a CAR v1 stream in depth-first order, each block once
+// (the trustless-gateway "order=dfs;dups=n" form and the order nexus-share writes), and returns the bytes written.
+// It checks completeness first, so a partial DAG never produces a partial CAR.
+//
+// Errors: incomplete (a block is missing), bad_node, too_many_blocks, write errors.
+//
+// SECURITY: every block is re-hashed by Read before it is sent (CWE-345); the walk is capped (CWE-400).
+func WriteCAR(s *Store, root CID, w io.Writer, maxBlocks int) (int64, error) {
+	if miss, err := Missing(s, root, maxBlocks); err != nil {
+		return 0, err
+	} else if len(miss) > 0 {
+		return 0, errors.New("incomplete")
+	}
+	rb := root.Bytes()
+	h := append([]byte{}, carHeaderPrefix...)
+	h = append(h, 0x58, byte(len(rb)+1), 0x00)
+	h = append(h, rb...)
+	h = append(h, carHeaderSuffix...)
+	out := binary.AppendUvarint(nil, uint64(len(h)))
+	out = append(out, h...)
+	var total int64
+	flush := func() error {
+		n, err := w.Write(out)
+		total += int64(n)
+		out = out[:0]
+		return err
+	}
+	seen := map[CID]bool{}
+	stack := []CID{root}
+	for len(stack) > 0 {
+		c := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		if seen[c] {
+			continue
+		}
+		seen[c] = true
+		b, ok := s.Read(c)
+		if !ok {
+			return total, errors.New("incomplete")
+		}
+		cb := c.Bytes()
+		out = binary.AppendUvarint(out, uint64(len(cb)+len(b)))
+		out = append(out, cb...)
+		out = append(out, b...)
+		if err := flush(); err != nil {
+			return total, err
+		}
+		if c.Codec == CodecDagPB {
+			links, err := NodeLinks(b)
+			if err != nil {
+				return total, err
+			}
+			for i := len(links) - 1; i >= 0; i-- {
+				stack = append(stack, links[i])
+			}
+		}
+	}
+	return total, flush()
+}
+
 // Missing returns every block of the DAG under root that s lacks (walking only the held part), like blocks.rs
 // missing. An empty result means the package is complete.
 //

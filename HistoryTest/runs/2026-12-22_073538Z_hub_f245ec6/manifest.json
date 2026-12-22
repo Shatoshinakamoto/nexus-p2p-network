@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "37665b8f13c2f8b4ce57b559018723c0982ae52eade0c48e5a0402950d7702a8",
+   "size": 1607
+  },
+  "command.txt": {
+   "sha256": "f5c6ae2c1cb249b2ebb33dea9fed97fdf6e929451fe3f2892f988b7c6e45856c",
+   "size": 154
+  },
+  "environment.md": {
+   "sha256": "3fb59b28ed7365d337f915761e0c83bb05b4abf9ccacb877b28fda9449627e11",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "d61f625904b1e7671c24fa8a3b3d4c580b2ad776a5c50e0d86ba766580ea18bc",
+   "size": 276942
+  },
+  "results/summary.txt": {
+   "sha256": "f072cf88c586734dab6d98e35a7d15c5f3fb10f4c2ef963049419d719727cb82",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "394c6b2f44604ceb20a2407e9225718684e992ca35de782356c8cc388c7f0823",
+  "run_id": "2026-12-22_073031Z_hub_b8d349b"
+ },
+ "run": {
+  "area": "hub",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f245ec6b057d04d01aa41037b89ae9ae2b756301",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T07:35:38Z",
+  "dirty": false,
+  "duration_s": 418.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_073538Z_hub_f245ec6",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 170,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community sharing hub thread",
+  "shortened_logs": [],
+  "skipped": 3,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CSH-14 hub mirrors: slow uploads, full gateway suite after merge",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

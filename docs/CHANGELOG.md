@@ -12,6 +12,19 @@
 - `scripts/bench/p2pbench-nexus-runner.sh` ran the same questions for every shard of a split job. It now passes the shard to
   the adapters (needs nexus-engine from 2026-12-22 or later).
 
+## 2026-12-22 — Community hub package mirrors (CSH-14)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/hub_mirror.go`: with `GATEWAY_HUB_MIRROR=on` an admin can upload a listed
+  package's CAR (`PUT /v1/hub/listings/{cid}/car`); the gateway checks every block, the signed root and completeness
+  in a temporary store, then keeps it under `GATEWAY_HUB_DIR/mirror` (cap `GATEWAY_HUB_MIRROR_MAX_GB`, default 20)
+  and serves it (`GET .../car`, DFS CAR); `DELETE .../car` and listing removal drop it. Listings show `mirrored`.
+  Uploads may outlast the server's 30 s read timeout (limit grows with the signed size).
+- `P2P-AI-Nodes/Go/sharestore`: `WriteCAR` (CAR v1, root first, each block once, refuses incomplete DAGs).
+  Docs: [features/community-hub.md](features/community-hub.md) section 14, [api/gateway.md](api/gateway.md),
+  [configuration/nexus-fabric.md](configuration/nexus-fabric.md).
+  Run: [2026-12-22_073031Z_hub_b8d349b](../HistoryTest/runs/2026-12-22_073031Z_hub_b8d349b/RUN.md), [2026-12-22_073538Z_hub_f245ec6](../HistoryTest/runs/2026-12-22_073538Z_hub_f245ec6/RUN.md)
+
 ## 2026-12-22 — Developer benchmark API answers with scores (NBS-39/41, gateway half)
 
 ### Added
