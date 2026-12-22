@@ -7,6 +7,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | Document | Description |
 |---|---|
 | [files/site-ecosystem.md](files/site-ecosystem.md) | `site/tools/ecosystem.json`: the list of public NEXUS sites every page of the documentation site links to, every entry and both allow-lists |
+| [commands/site-tools.md](commands/site-tools.md) | `site/tools/build.mjs`, `check.mjs`, `serve.mjs`, `vendor.mjs`: build, check and preview the documentation site, and how diagrams are drawn |
 | [commands/site-check-ecosystem.md](commands/site-check-ecosystem.md) | `site/tools/check-ecosystem.mjs`: checks the links between the NEXUS sites, offline or with `--live` |
 | [configuration/site-vercel.md](configuration/site-vercel.md) | `site/vercel.json`: which branches deploy, when a deployment is skipped, redirects and every security header |
 | [configuration/site-live-workflow.md](configuration/site-live-workflow.md) | `.github/workflows/site-live.yml`: moves the branch Vercel deploys, only when `site/` changed on `main` |

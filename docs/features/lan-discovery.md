@@ -31,7 +31,7 @@ sequenceDiagram
   G-->>N: unicast answer: PTR -> <id12>._p2p-ai._tcp.local., SRV port <node port>, TXT id=<gateway id>
   Note over N: address = the answer packet's source (must be private, link-local or loopback)
   N->>G: TLS to that address:port, GET /v1/discovery/advert (leaf certificate recorded)
-  Note over N: verifyAdvert (Ed25519, shape, expiry); same id as the answer; signed tls_pin_sha256 == recorded leaf
+  Note over N: verifyAdvert (Ed25519, shape, expiry), same id as the answer, signed tls_pin_sha256 == recorded leaf
   N->>G: signed latency probes on the node port, trusting the pin only
   N->>G: (auto mode) join at https://address:port with pin_only, open enrollment, trust public
 ```

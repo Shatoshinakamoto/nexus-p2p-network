@@ -200,13 +200,13 @@ sequenceDiagram
   participant L as Gateway (node port)
   participant N as Go node
   C->>G: POST /v1/projects/{id}/workspace/sync/delta
-  G->>G: copy must be ready on a live session; upload grant (random, 15 min), keep only its hash
+  G->>G: copy must be ready on a live session, upload grant (random, 15 min), keep only its hash
   G-->>C: 202 {object: workspace.delta, state: pending, base_version}
   L-->>N: signed workspace_delta {workspace_id, version, manifest_sha256, grant, limits}
   N->>N: walk the copy, hash every file, compare with .meta-<id>.json
   loop each new or changed file
     N->>L: POST /v1/node/files (session, grant, X-Content-SHA256, X-P2P-Path)
-    L->>L: hash, type allow-list, quota; store with a 1 h expiry
+    L->>L: hash, type allow-list, quota, store with a 1 h expiry
     L-->>N: 200 {file_id}
   end
   N->>L: command_result {changes[path, file_id], deleted[path], manifest_sha256}

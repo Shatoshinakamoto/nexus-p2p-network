@@ -141,7 +141,7 @@ sequenceDiagram
   Note over D: verify, store (removals are now applied)
   D->>C: GET /v1/fleet/log
   C-->>D: every op
-  Note over D: verify; store all or nothing
+  Note over D: verify, store all or nothing
   D->>C: POST the removals the carrier lacks (with their ancestors)
   D->>C: POST the other ops the carrier lacks
 ```

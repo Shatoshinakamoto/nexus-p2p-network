@@ -88,10 +88,10 @@ sequenceDiagram
   LB->>B: auth
   B->>R: GET P:nsess:hello:<peer> -> A, A alive?
   B->>R: LPUSH P:nsess:q:<A> HMAC("ncall", A, call)
-  R->>A: BRPOP; A runs /v1/node/auth itself
+  R->>A: BRPOP, A runs /v1/node/auth itself
   A->>R: SET P:nsess:tok:<sha256(token)> = A.<peer>
   A->>R: XADD P:relay:out:<B> signed acc/head/data/end
-  R->>B: XREAD; B answers the node
+  R->>B: XREAD, B answers the node
 ```
 
 * **What is shared:** which replica holds each pending hello (`P:nsess:hello:<peer>`, 60 s), which replica holds each session (`P:nsess:tok:<sha256(token)>` = `<replica>.<peer>`, 30 min, refreshed at most once a minute on contact), and which replicas are alive (`P:nsess:live:<replica>`, 10 s, refreshed every 2 s; deleted on a clean stop).
@@ -129,7 +129,7 @@ sequenceDiagram
   participant N as node
   U->>C: chat
   C->>R: SET P:nsess:job:<job>, P:nsess:cmd:<cid> (sealed)
-  C->>R: LPUSH P:nsess:cmdq:<peer> sealed signed envelope; PUBLISH P:nsess:wake
+  C->>R: LPUSH P:nsess:cmdq:<peer> sealed signed envelope, PUBLISH P:nsess:wake
   N->>A: heartbeat
   A->>R: pull P:nsess:cmdq:<peer>
   A->>N: commands
@@ -139,7 +139,7 @@ sequenceDiagram
   N->>B: event seq k again, then the rest
   B->>R: CAS P:nsess:tok:<digest> A -> B, read P:nsess:snap:<digest>
   B->>R: XADD P:nsess:jev:<C>
-  R->>C: XREAD; copies dropped by seq; answer to the user
+  R->>C: XREAD, copies dropped by seq, answer to the user
 ```
 
 * **Session takeover.** The holder keeps a sealed record of each session, `P:nsess:snap:<sha256(token)>`: the node's public key, whether it enrolled openly, and its last capabilities body exactly as the node sent it (at most 256 KiB, no secret). When a node call reaches a replica after the holder stopped, that replica claims the session with a compare-and-set on `P:nsess:tok:<digest>` (only one replica can win) and rebuilds it from the record, replaying the capabilities through the normal checks (`applyCaps`: sandbox and web runner acceptance, tool-host rules, approvals, digest pins). The node keeps its token and notices only one slower answer. A record that fails its MAC, names another peer or whose public key does not hash to the peer id is refused: the node gets 401 and signs in again. Dev-Orchestrator slot sessions are not moved.

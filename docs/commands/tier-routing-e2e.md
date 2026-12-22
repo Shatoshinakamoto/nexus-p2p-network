@@ -95,5 +95,5 @@ N skipped`. Environment variables read: none (children get an environment built 
 
 ## Test evidence
 
-* 2026-11-21, cloud, with `--web`: 22 passed, 0 failed, 1 skipped, web suite 3 of 3 ([run](../../HistoryTest/runs/{R}/RUN.md)). Porting found the live suite's usage check still expected the shared `web-service` key; with per-user keys (the default) it now checks the user's own key.
+* 2026-11-21, cloud, with `--web`: 22 passed, 0 failed, 1 skipped, web suite 3 of 3 ([run](../../HistoryTest/runs/2026-11-21_175543Z_e2e-tiers_b40fcbf/RUN.md)). Porting found the live suite's usage check still expected the shared `web-service` key; with per-user keys (the default) it now checks the user's own key.
 * 2026-11-21, cloud, Ollama 0.12.6 CPU, granite4:3b: 20 passed, 0 failed, 1 skipped ([run](../../HistoryTest/runs/2026-11-21_173741Z_e2e-tiers_14344f0/RUN.md)).

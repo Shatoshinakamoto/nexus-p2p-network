@@ -1,3 +1,21 @@
+## 2026-12-22 - Public site: every diagram draws and says what its document says
+
+### Fixed
+- 41 diagrams in 39 documents were shown as raw source text because of a `;` in a message or brackets without quotes. They
+  draw now, and `site/tools/check.mjs` fails when a diagram could not be drawn.
+- 33 flowcharts had lost signs: Mermaid drops a `>` in a label and takes `<id>` for a tag, so "TLS >= 1.2" was shown as
+  "TLS = 1.2". The build hands both signs over as text now and refuses a drawing that lost one.
+- Long file names in headings, long formulas and the forms of two example apps no longer make a page wider than a phone.
+- Links to archived runs in [content security policy](features/content-security-policy.md),
+  [discovery client access](features/discovery-client-access.md), [request and project caps](features/request-and-project-caps.md),
+  [tier prompt check](features/tier-prompt-check.md), [tier routing test](commands/tier-routing-e2e.md) and
+  [load test](commands/load-test.md); two of them still held a placeholder. `STATUS.md` no longer links to the removed bridge program.
+
+### Added
+- [Site tools](commands/site-tools.md): the first page about `build.mjs`, `check.mjs`, `serve.mjs` and `vendor.mjs`.
+
+Run: [`2026-12-22_154434Z_site_9b05e8a`](../HistoryTest/runs/2026-12-22_154434Z_site_9b05e8a/RUN.md) (44 site tests passed, 0 failed; 200 page views without a finding)
+
 ## 2026-12-22 - Signals between your own machines, without a second enrolment (ENW-26)
 
 ### Added
@@ -1463,7 +1481,7 @@ for a dead `ollama` container name lookup before the backend breaker opens.
 - `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md`: PRC-F-05 closed (BUILD); real Docker run remains PRC-F-03/F-04.
 - `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` / `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated (DONE 847, NOT_DONE 367).
 
-Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-16_125121Z_node-dns-opt_28ef77b/RUN.md) (`python -I -m unittest discover -s scripts -p "test_node_dns_opt.py" -v`, 5/5 OK).
+Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-16_055603Z_node-dns-opt_28ef77b/RUN.md) (`python -I -m unittest discover -s scripts -p "test_node_dns_opt.py" -v`, 5/5 OK).
 
 ## 2026-12-16 - D6 eta probe in the Auto benchmark arithmetic (PRC-G-24, G-02)
 

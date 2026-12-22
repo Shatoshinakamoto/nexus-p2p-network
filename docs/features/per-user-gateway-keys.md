@@ -23,7 +23,7 @@ sequenceDiagram
   alt none, cap changed, or undecryptable
     W->>G: POST /v1/admin/keys {name: web-user-<id>, role: user, monthly_token_cap}
     G-->>W: {id, key}
-    W->>DB: replace row (key sealed with AES-256-GCM); trigger queues the old key id
+    W->>DB: replace row (key sealed with AES-256-GCM), trigger queues the old key id
     W->>G: DELETE /v1/admin/keys/<old id> (retried until done)
   end
   W->>G: POST /v1/chat/completions, Bearer <the user's key>

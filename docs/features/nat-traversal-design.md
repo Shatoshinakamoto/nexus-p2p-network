@@ -118,16 +118,16 @@ flowchart LR
   subgraph Volunteer node host
     N["node (any of 5 languages)\nunchanged"] -- "CONNECT gw:8090\n(TLS inside)" --> RA["p2preach dial\n(was gateway-relay)"]
   end
-  subgraph Home gateway host, behind NAT
+  subgraph home ["Home gateway host, behind NAT"]
     RB["p2preach serve"] -- "TCP to 127.0.0.1:8090 / :8080" --> G["gateway (any language)\nunchanged"]
   end
   RA -- "1. LAN / public TCP" --> G
   RA == "2. QUIC over punched UDP" ==> RB
-  RA -. "3. TCP via relay (TLS end to end)" .-> RL[(relay: public gateway or hub)]
+  RA -. "3. TCP via relay (TLS end to end)" .-> RL[("relay: public gateway or hub")]
   RL -. "outbound tunnel held by gateway" .-> RB
-  RA -- "signed connect request" --> RZ[(rendezvous: directory or hub)]
+  RA -- "signed connect request" --> RZ[("rendezvous: directory or hub")]
   RB -- "long poll, outbound" --> RZ
-  RA & RB -- "Binding" --> S[(STUN servers)]
+  RA & RB -- "Binding" --> S[("STUN servers")]
 ```
 
 * **`dial` mode** (node side, or any client): replaces the `gateway-relay` container's `gateway` mode. The node keeps

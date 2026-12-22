@@ -42,7 +42,7 @@ sequenceDiagram
   App->>AS: POST /token grant_type=refresh_token, resource=gw-id
   AS-->>App: new refresh_token + access_token (aud gw-id, 5 min)
   App->>G: request with Bearer access_token
-  G->>AS: GET /v1/keys (once, cached; in A2 the key comes from the hub)
+  G->>AS: GET /v1/keys (once, cached, in A2 the key comes from the hub)
 ```
 
 ### Clients
@@ -103,7 +103,7 @@ sequenceDiagram
   S->>M: mail with https://issuer/verify-email?t=ev1_…
   P->>S: GET /verify-email?t=… (shows a button only)
   P->>S: POST /verify-email t=… (same Origin)
-  S->>S: live, unused, same address? set email_verified; forget the token
+  S->>S: live, unused, same address? set email_verified, forget the token
 ```
 
 Transport, exactly one: `ACCOUNTS_SMTP_ADDR` (port 465 = implicit TLS, otherwise STARTTLS is required unless the

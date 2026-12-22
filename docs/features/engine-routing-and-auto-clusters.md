@@ -25,13 +25,13 @@ All of it is **off by default**. With the default settings the gateway behaves e
 
 ```mermaid
 flowchart LR
-  N[Node capabilities<br/>engines list] --> L[engine_lanes.go<br/>bounded lanes + pool]
-  L --> R[Registry node entry]
-  R --> A[autocluster.go<br/>tier x pool x trust x shard]
-  Q[Chat request] --> P[plan(): trust, requirements,<br/>licence, federation filters]
-  P --> E[engine_routing.go<br/>policy / heavy-light reorder]
-  E --> D[route_ladder.go<br/>climb-up / climb-down / custom]
-  D --> F[failover list -> node]
+  N["Node capabilities<br/>engines list"] --> L["engine_lanes.go<br/>bounded lanes + pool"]
+  L --> R["Registry node entry"]
+  R --> A["autocluster.go<br/>tier x pool x trust x shard"]
+  Q["Chat request"] --> P["plan(): trust, requirements,<br/>licence, federation filters"]
+  P --> E["engine_routing.go<br/>policy / heavy-light reorder"]
+  E --> D["route_ladder.go<br/>climb-up / climb-down / custom"]
+  D --> F["failover list -> node"]
 ```
 
 **Lanes.** The node's `engines` list holds up to four entries `{kind, front_of?, slots?, features[]}`. Kinds are
@@ -41,8 +41,8 @@ flowchart LR
 **Pools.** `tools` (role tools, no model), `mixed` (a native/swarm NEXUS residency next to Ollama: one member, one
 memory budget, never counted twice), `nexus` (any NEXUS lane, including the proxy), `ollama` (everything else).
 
-**Heaviness.** `h = 0.35·min(1, log2(1+prompt/2048)/4) + 0.25·min(1, tools/8) + 0.20·[agent run] + 0.10·[steering]
-+ 0.10·[context ≥ 32768]`, where "context" is the requested `num_ctx` **or the prompt itself** (since 2026-12-06,
+**Heaviness.** `h = 0.35·min(1, log2(1+prompt/2048)/4) + 0.25·min(1, tools/8) + 0.20·[agent run] + 0.10·[steering] +
+0.10·[context ≥ 32768]`, where "context" is the requested `num_ctx` **or the prompt itself** (since 2026-12-06,
 P11-1: a 100k-token document sent with the default `num_ctx` used to score at most 0.35 and could never be heavy).
 `h ≥ 0.45` is heavy (compared with a 1e-9 tolerance, so the binary64 sum 0.35 + 0.10 = 0.44999… counts), `h ≤ 0.30` light, the band between is neutral (order unchanged, a
 hysteresis so runs do not bounce between engines). Heavy: inside each tier, native/swarm first, then proxy, then

@@ -18,6 +18,8 @@
  *            6. ecosystem  links to the other NEXUS sites follow tools/ecosystem.json
  *            7. labs       every Visual Lab spec is sound, its generated scene and page
  *                          files are current, and the source it cites exists
+ *            8. diagrams   every diagram was drawn at build time; one that failed
+ *                          would be shown to readers as its raw source text
  *
  * Usage:   node check.mjs [--links-only] [--json]
  * Exit codes: 0 no problem found; 1 at least one problem (each is printed with
@@ -222,6 +224,22 @@ if (!args.has('--links-only')) {
   // A spec that cannot be written as a page (a line break in its title, say) is a problem, not a crash.
   try { stale = syncLabPages({ siteDir: SITE, entries, valid: (spec) => validateSpec(spec).length === 0 }).stale; } catch (e) { add('labs', 'content/lab', String(e.message).slice(0, 160)); }
   for (const id of stale) add('labs', `content/lab/${id}.page`, 'the page file is missing or out of date (run the site build)');
+}
+
+/* ---------------------------------------------------------------- 8. diagrams that were not drawn */
+
+if (!args.has('--links-only')) {
+  // The build leaves `diagrams/<hash>.failed` beside a diagram it could not draw, and the page then shows the
+  // diagram's source text. That is a fault on a public page, so it fails the check. Fix the Mermaid block in the
+  // document it comes from (the mark holds the parser's message and the first lines of the block) and rebuild.
+  // SECURITY: only the first two lines of the mark are printed, cut to 240 characters (CWE-117).
+  const dir = join(SITE, 'diagrams');
+  if (existsSync(dir)) {
+    for (const name of readdirSync(dir).filter((n) => n.endsWith('.failed')).sort()) {
+      const note = readFileSync(join(dir, name), 'utf8').split('\n').slice(0, 2).join(' | ').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 240);
+      add('diagram', `diagrams/${name}`, `this diagram could not be drawn and shows as raw text: ${note}`);
+    }
+  }
 }
 
 /* ---------------------------------------------------------------- report */

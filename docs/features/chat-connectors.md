@@ -52,14 +52,14 @@ sequenceDiagram
   participant N as Model node
   participant M as Remote MCP server
   A->>G: POST /v1/agents/runs {connectors: ["github"], connector_trust?, connector_approvals?}
-  G->>M: initialize / tools/list (Bearer token of this key; Streamable HTTP)
+  G->>M: initialize / tools/list (Bearer token of this key, Streamable HTTP)
   G->>N: step 1 with tools github__get_issue, ...
   N-->>G: call github__get_issue {n: 7}
   G-->>A: approval (access "connector", connector, remote_tool, read|write)
   A->>G: approve (arguments_sha256)
   G->>M: tools/call get_issue {n: 7}
   M-->>G: result (text)
-  G->>N: step 2 (result fenced as data from GitHub; only nodes >= connector_trust)
+  G->>N: step 2 (result fenced as data from GitHub, only nodes >= connector_trust)
 ```
 
 * Code: `connector_mcp.go` (MCP client: one short session per operation, JSON or SSE answers, protocol versions

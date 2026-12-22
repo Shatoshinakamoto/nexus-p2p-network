@@ -2313,3 +2313,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_143942Z_security-scan_a80eedd,2026-12-22T14:39:42Z,security-scan,a80eedd,claude/net-vite-kev-1797949687,cloud container,pass,16,0,,"All dependency lock files against npm audit, OSV and the CISA catalog of exploited faults"
 2026-12-22_152241Z_embodied-signals_64f0ae1,2026-12-22T15:22:41Z,embodied-signals,64f0ae1,,cloud container,pass,5,0,0,"ENW-26 signals between the machines on one device list, and two relay faults fixed"
 2026-12-22_152502Z_embodied-signals-smoke_64f0ae1,2026-12-22T15:25:02Z,embodied-signals-smoke,64f0ae1,,cloud container,pass,,,,"ENW-26 signals between three machines with the real gateway, p2pnode and p2phands"
+2026-12-22_153500Z_site_b7d3eb9,2026-12-22T15:35:00Z,site,b7d3eb9,,cloud container,pass,44,0,0,Documentation site: every diagram draws and keeps its signs
+2026-12-22_154434Z_site_9b05e8a,2026-12-22T15:44:34Z,site,9b05e8a,,cloud container,pass,44,0,0,Documentation site: every diagram draws and keeps its signs

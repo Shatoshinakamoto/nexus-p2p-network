@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -euo pipefail; node --test site/tools/*.test.mjs; node site/tools/check.mjs; node site/tools/check-ecosystem.mjs --site p2p; node site/tools/check-labs.mjs; cd /tmp/claude-0/-home-user/25d75bc7-2414-573d-817e-fbe680b87df3/scratchpad/audit; node page-sweep.cjs http://127.0.0.1:8103 p2p-pr.txt /tmp/claude-0/-home-user/25d75bc7-2414-573d-817e-fbe680b87df3/scratchpad/out-p2pdiag.json
