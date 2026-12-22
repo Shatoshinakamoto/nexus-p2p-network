@@ -1,3 +1,16 @@
+## 2026-12-22 - Decentralized gateway: one broken request no longer stops it (please update)
+
+### Security
+- `decentralized/gateway` and `decentralized/gateway-core`: a single request without a key could end the whole gateway
+  process, either with a request path that is not one, or by breaking off in the middle of a chat request while projects
+  are on. Both are answered or dropped on their own now. Affected: `v0.1.0-alpha.1`, `.2`, `.3`, `.5` and `main` before this
+  change; the Go gateway is not concerned. **Please update**; details are in the [SECURITY-LOG](SECURITY-LOG.md) entry of
+  the same day. RUNS_PLACEHOLDER
+
+### Changed
+- The same gateways answer 400 `invalid_request` to a path that begins with two slashes (before: 404, or the page behind
+  the second slash). This happens when an app's base address ends with a slash; remove that slash.
+
 ## 2026-12-22 - Gateways: safer calls to registered nodes, uploads leave no copies, stricter code scan (please update)
 
 ### Security

@@ -82,6 +82,7 @@ The operator routes of this layer (`/v1/admin/overview*`, `/v1/admin/decentraliz
 - Probe nonces are validated (exactly 32 lowercase hex) before signing (CWE-20); the base gateway's per-IP limiter and lockout apply (CWE-307, CWE-770).
 - Projects: a project you cannot see answers 404 like a missing one, roles are checked on every call (CWE-639, OWASP API1); file paths are validated after percent-decoding and are only manifest keys, blobs are named by digest (CWE-22); streaming body caps and per-project counts (CWE-770); digest re-check on read (CWE-354); search hits and downloads are untrusted data (OWASP LLM01, CWE-79); erasure with the key and the project (NIST SI-12).
 - Peer view: https-only endpoints by the protocol's rules, and the **resolved** address is checked in the DNS lookup at connect time so DNS rebinding cannot reach internal hosts; no redirects, 2 MiB / 2 KiB caps, timeouts (CWE-918, CWE-601, CWE-400); adverts verified before use, latency measured here (CWE-345, CWE-294); admin-only route (CWE-306).
+- One request never stops the service: a request path that is not one gets 400 (404 on the node port), an error in a handler is answered as 500 for that request only, and a client that breaks off is dropped (CWE-248, CWE-400, NIST SC-5).
 - Same canonical bytes as the Go gateway and the directory, checked by the shared vectors (CWE-347).
 
 ## 4. How to use it
@@ -142,6 +143,7 @@ Add the discovery settings to advertise:
 - `configuration error: DGW_...`: the named setting is missing or invalid.
 - `discovery key file must not be readable by group or others`: `chmod 600` the file.
 - Probe answers 404: discovery is off.
+- `the request path must begin with exactly one slash` (400): the app's base address ends with a slash, so its requests start with `//`. Remove that slash.
 - Directory never lists this gateway: read `last_error` per directory in `GET /v1/admin/decentralized` or the log line `discovery: advertisement to "..." failed: <reason>`. `address_not_allowed` = the directory resolves to a private address, which production refuses; a test stack sets `DGW_DISCOVERY_PRIVATE_ALLOW` to its own subnet. `tls_untrusted_certificate` / `tls_name_mismatch` = the directory's certificate is not trusted for that name. `http_<status>` = the directory refused the advert.
 
 ## Federation member (TypeScript)

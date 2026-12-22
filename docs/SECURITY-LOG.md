@@ -1,3 +1,24 @@
+## 2026-12-22 — Decentralized gateway: one broken request no longer stops it (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned. CWE-248, CWE-400; CWE-436 for the second slash
+- **Severity:** our own assessment: 7.5 high, `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H`; no EPSS without a CVE; KEV no
+- **Affected versions:** the TypeScript gateways `decentralized/gateway` and `decentralized/gateway-core` in the pre-releases
+  `v0.1.0-alpha.1`, `v0.1.0-alpha.2`, `v0.1.0-alpha.3` and `v0.1.0-alpha.5`, and in everything built from `main` before this
+  change. The Go gateway is not concerned (checked: it answers such a request and goes on).
+- **What was fixed:** two ways in which one request, without any key, ended the whole gateway process. (1) A request line
+  whose path is not one, on the client API and on the loopback proxy of attached nodes. (2) With projects on
+  (`DGW_PROJECTS_DIR`, which `decentralized/run.mjs start` and `deploy/Dockerfile.site` set), a client that broke off in the
+  middle of a chat request; a phone that lost its connection could do that by accident.
+- **What to do:** update the gateway. No setting prevents it in an older one; a supervisor that starts the gateway again only
+  shortens the outage.
+- **Why it is secure now:** the request target is read in one place without a throw
+  (`decentralized/gateway-core/src/request_target.ts`) and refused with 400 after the lockout and the per-address limit;
+  every listener answers for a handler that throws, so an error in one request stays in that request (NIST SC-5, SI-10,
+  SI-11). A path that begins with two slashes is refused as well: a proxy in front of the gateway that filters by path sees
+  another path than the gateway did.
+- **Verification:** `gateway-core/tests/request_target.test.ts`, `gateway/tests/broken_requests.test.ts`; the started
+  programs were stopped by either request before the change and go on serving after it. RUNS_PLACEHOLDER
+
 ## 2026-12-22 — Gateways: calls to registered nodes and temporary copies of uploads (please update)
 - **Type:** patch
 - **CVE / CWE / advisory:** none assigned. (1) CWE-918, CWE-367, CWE-601. (2) CWE-459, CWE-400, CWE-770
