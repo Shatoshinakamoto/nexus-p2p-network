@@ -13,6 +13,15 @@
 - **Verification:** `go test -race -count=1 ./sharepkg/` passes, with the seven records signed by the Rust writer, nine
   rule cases and thirteen cases of the whole-number rule (the exact tie 337 against 288, and the largest counts): [2026-12-22_112248Z_node_eb40b4d](../HistoryTest/runs/2026-12-22_112248Z_node_eb40b4d/RUN.md). Whole module: [2026-12-22_114239Z_node_26bb01c](../HistoryTest/runs/2026-12-22_114239Z_node_26bb01c/RUN.md)
 
+## 2026-12-22 — Benchmark jobs taken from the peer network: only an admitted, deterministic winner runs (NBS-36)
+- **Type:** hardening (new opt-in command `p2pbench swarm-work`; nothing changes unless it is started)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-347, CWE-290, CWE-362, CWE-367, CWE-459, CWE-78, CWE-522, CWE-532, CWE-918, CWE-770, CWE-250
+- **Severity:** not scored. No new modules and `go.mod` unchanged, so no CVE lookup of new packages was needed.
+- **Affected:** `P2P-AI-Nodes/Go/internal/benchprov/swarmwork.go`, `cmd/p2pbench/swarm.go`, `sharepkg/benchqueue.go`, `sharepkg/sharepkg.go`, `sharepkg/benchhost.go`
+- **What changed:** a provider can take benchmark jobs from the peer network without a gateway. Every job, witness, claim and result is verified again at the provider. A job is run only by the admitted provider with the lowest claim rank (SHA-256 over a fixed label, job, shard, role and key), decided after a settle time; the submitter's key can neither win nor witness its own job; a claim counts only when its signer is the provider it names. The result must carry the provider's key, the job's model content id and benchmark, and the model file is hashed before and after the run. The workspace is deleted on every path. The command refuses root, reads the token from an owner-only file and talks only to a literal loopback address.
+- **Why it is secure now:** without a gateway there is no central party to assign work, so the rule itself must stop key minting (required admitted list, CWE-345), forged records (signature checks, CWE-347, NIST SC-13), double runs (one deterministic winner, run inside the claim, CWE-362) and a score for the wrong model (CWE-367). The Go rule and the Rust rule read the same 14 winner cases.
+- **Residual risk:** results are only as trustworthy as their signers, so readers must choose whose keys they trust; the verification re-run role is not taken by this command yet; clocks more than 5 minutes apart make records unusable; not run on Windows, macOS or across two networks.
+- **Verification:** `go test ./...` in the node module and `-race` on `sharepkg`, `internal/benchprov`, `cmd/p2pbench` (pass), `HistoryTest/runs/2026-12-22_112518Z_bench_34acd94`; `scripts/real/nbs_swarm_work_e2e.sh` with a real nexus-runtime, a real model and the real `nexus-bench` as the checker (pass), `HistoryTest/runs/2026-12-22_112642Z_bench_34acd94`. Formal compliance needs an assessment.
 ## 2026-12-22 — Port forward client: one pinned-TLS configuration, checked byte counters (SHP-N15 follow-up)
 - **Type:** patch
 - **CVE / CWE / advisory:** none; CWE-295, CWE-190 (gosec G402 x1, G115 x2)
