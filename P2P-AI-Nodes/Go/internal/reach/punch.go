@@ -249,7 +249,7 @@ func checkAnswer(m controlMsg, id, nonce string, offered []string, allowLoopback
 	pool := x509.NewCertPool()
 	pool.AddCert(cert)
 	// SECURITY: full verification with the pinned certificate as the only root and the relay name as server name.
-	tc := &tls.Config{RootCAs: pool, ServerName: RelayName(id), NextProtos: []string{quicALPN}, MinVersion: tls.VersionTLS13}
+	tc := SessionTLS(&tls.Config{RootCAs: pool, ServerName: RelayName(id), NextProtos: []string{quicALPN}})
 	return cands, tc, nil
 }
 
@@ -506,6 +506,34 @@ func (c *tcpPathConn) DirectPath() string { return "tcp" }
 // RTT is the TCP connect time of this connection, about one round trip.
 func (c *tcpPathConn) RTT() time.Duration { return c.connect }
 
+// KeyExchange names the key exchange of this connection's TLS session (SHP-N3, keyexchange.go).
+func (c *tcpPathConn) KeyExchange() string { return tlsConnKeyExchange(c.Conn) }
+
+// KeyExchange names the key exchange of the QUIC connection this stream belongs to (SHP-N3, keyexchange.go).
+func (s *streamConn) KeyExchange() string { return KeyExchange(s.c.ConnectionState().TLS) }
+
+// tlsConnKeyExchange is KeyExchange for a net.Conn that is a *tls.Conn; "unknown" for any other.
+func tlsConnKeyExchange(c net.Conn) string {
+	if t, ok := c.(*tls.Conn); ok {
+		return KeyExchange(t.ConnectionState())
+	}
+	return KeyExchangeUnknown
+}
+
+// quicNoPostQuantum is the application error a QUIC connection is closed with when one end requires a post-quantum key
+// exchange and the session has none (SHP-N3). The other end reads the code, so both logs name the reason; an older
+// agent or the Python node shows the text.
+const (
+	quicNoPostQuantum     quic.ApplicationErrorCode = 2
+	quicNoPostQuantumText                           = "post-quantum key exchange required"
+)
+
+// closedForPostQuantum reports whether err is the other end's close for that reason.
+func closedForPostQuantum(err error) bool {
+	var ae *quic.ApplicationError
+	return errors.As(err, &ae) && ae.Remote && ae.ErrorCode == quicNoPostQuantum
+}
+
 func (s *streamConn) LocalAddr() net.Addr  { return s.c.LocalAddr() }
 func (s *streamConn) RemoteAddr() net.Addr { return s.c.RemoteAddr() }
 
@@ -545,7 +573,7 @@ func startPunchServer(ctx context.Context, cfg TunnelConfig, sem chan struct{}) 
 	if err != nil {
 		return nil, err
 	}
-	tc := &tls.Config{Certificates: []tls.Certificate{cert}, NextProtos: []string{quicALPN}, MinVersion: tls.VersionTLS13}
+	tc := sessionTLSWith(&tls.Config{Certificates: []tls.Certificate{cert}, NextProtos: []string{quicALPN}}, cfg.groups)
 	ln, err := p.tr.Listen(tc, quicConfig())
 	if err != nil {
 		p.close()
@@ -601,7 +629,7 @@ func (s *punchServer) startTCP(ctx context.Context, cert tls.Certificate, port u
 		s.cfg.Logf("reach tcp kind=listen outcome=failed err=%q (QUIC and relay only)", err.Error())
 		return
 	}
-	tc := &tls.Config{Certificates: []tls.Certificate{cert}, NextProtos: []string{tcpALPN}, MinVersion: tls.VersionTLS13}
+	tc := sessionTLSWith(&tls.Config{Certificates: []tls.Certificate{cert}, NextProtos: []string{tcpALPN}}, s.cfg.groups)
 	s.tcpLn = raw
 	if s.cfg.PortMap.IsValid() {
 		// SECURITY: the TCP mapping names this listener's own port, nothing else (R9).
@@ -621,18 +649,32 @@ func (s *punchServer) startTCP(ctx context.Context, cert tls.Certificate, port u
 				continue
 			}
 			go func() {
-				tlsc := tls.Server(c, tc)
+				// SECURITY: SHP-N3: with RequirePostQuantum a classical dialer is refused at its hello, with an alert it
+				// understands, so it never takes this for a working path (watchconn.go, CWE-757).
+				w := newWatchedConn(c, true, s.cfg.RequirePostQuantum)
+				tlsc := tls.Server(w, tc)
 				_ = c.SetDeadline(time.Now().Add(tcpHandshake)) // SECURITY: no slow handshake (CWE-400)
 				hctx, cancel := context.WithTimeout(ctx, tcpHandshake)
 				err := tlsc.HandshakeContext(hctx)
 				cancel()
 				defer func() { <-s.tcpConns }() // the cap covers the whole connection, like maxQUICConns
+				if w.keyExchangeRefusal() != nil {
+					s.cfg.Logf("reach tcp kind=conn outcome=%s key_exchange=%q", w.outcome(), w.KeyExchange())
+					_ = w.Close()
+					return
+				}
 				if err != nil || tlsc.ConnectionState().NegotiatedProtocol != tcpALPN {
-					_ = c.Close()
+					_ = w.Close()
+					return
+				}
+				// SECURITY: the TLS stack has the last word, not the reading of the hellos (defence in depth).
+				if kex := KeyExchange(tlsc.ConnectionState()); CheckKeyExchange(s.cfg.RequirePostQuantum, kex) != nil {
+					s.cfg.Logf("reach tcp kind=conn outcome=%s key_exchange=%q", refusedPostQuantum, kex)
+					_ = tlsc.Close()
 					return
 				}
 				_ = c.SetDeadline(time.Time{})
-				s.serveStream(ctx, tlsc, "tcp")
+				s.serveStream(ctx, &tcpPathConn{Conn: tlsc}, "tcp")
 			}()
 		}
 	}()
@@ -660,10 +702,21 @@ func (s *punchServer) acceptOn(ctx context.Context, ln *quic.Listener, via strin
 		}
 		go func() {
 			defer func() { <-s.conns }()
-			s.cfg.Logf("reach quic kind=conn via=%s outcome=ok", via)
+			kex := KeyExchange(c.ConnectionState().TLS)
+			// SECURITY: SHP-N3: a classical session is refused before any stream of it is served (CWE-757). The dialer
+			// gets the reason as the connection's close code.
+			if CheckKeyExchange(s.cfg.RequirePostQuantum, kex) != nil {
+				s.cfg.Logf("reach quic kind=conn via=%s outcome=%s key_exchange=%q", via, refusedPostQuantum, kex)
+				_ = c.CloseWithError(quicNoPostQuantum, quicNoPostQuantumText)
+				return
+			}
+			s.cfg.Logf("reach quic kind=conn via=%s outcome=ok key_exchange=%q", via, kex)
 			for {
 				st, err := c.AcceptStream(ctx)
 				if err != nil {
+					if closedForPostQuantum(err) {
+						s.cfg.Logf("reach quic kind=conn via=%s outcome=%s by=dialer key_exchange=%q", via, refusedPostQuantum, kex)
+					}
 					return
 				}
 				go s.serveStream(ctx, &streamConn{Stream: st, c: c}, "quic")
@@ -702,9 +755,10 @@ func (s *punchServer) serveStream(ctx context.Context, st net.Conn, kind string)
 	}
 	defer local.Close()
 	_ = st.SetReadDeadline(time.Time{})
+	kex, _ := ConnKeyExchange(st) // SHP-N3: read before the splice closes st
 	up, down := splice(st, st, local, s.cfg.IdleTimeout)
-	s.cfg.Logf("reach %s kind=stream port=%d outcome=ok bytes_in=%d bytes_out=%d ms=%d", kind, port, up, down,
-		time.Since(start).Milliseconds())
+	s.cfg.Logf("reach %s kind=stream port=%d outcome=ok bytes_in=%d bytes_out=%d ms=%d key_exchange=%q", kind, port, up,
+		down, time.Since(start).Milliseconds(), kex)
 }
 
 // allow applies the punch budget of this agent.
@@ -811,6 +865,37 @@ type quicPath struct {
 	// Phase 7: via "turn" = QUIC from this dialer's TURN allocation (own or borrowed); borrowed is closed with it.
 	via      string
 	borrowed *turnAlloc
+	// tcpKex (SHP-N3) is the key exchange of the first TLS session to tcp; every later one is checked by itself.
+	tcpKex string
+}
+
+// keyExchange names the key exchange of the path's session (SHP-N3).
+func (p *quicPath) keyExchange() string {
+	if p.c != nil {
+		return KeyExchange(p.c.ConnectionState().TLS)
+	}
+	return p.tcpKex
+}
+
+// check refuses the path when this dialer requires a post-quantum key exchange and the path's session has none: it
+// closes the path, telling the agent why, and returns ErrPostQuantumRequired.
+func (p *quicPath) check(require bool) error {
+	err := CheckKeyExchange(require, p.keyExchange())
+	if err != nil {
+		if p.c != nil {
+			_ = p.c.CloseWithError(quicNoPostQuantum, quicNoPostQuantumText)
+		}
+		p.close("")
+	}
+	return err
+}
+
+// goneReason is the log word for why a QUIC path ended.
+func (p *quicPath) goneReason() string {
+	if p.c != nil && closedForPostQuantum(context.Cause(p.c.Context())) {
+		return "post_quantum_required"
+	}
+	return "quic_closed"
 }
 
 // kind names the path for Path and the log lines: "quic", "turn" or "tcp".
@@ -864,7 +949,7 @@ func (d *Dialer) directConn(ctx context.Context, id string, port int) net.Conn {
 		return nil
 	}
 	if p.c == nil {
-		c, err := dialTCPPath(ctx, p.tcp, p.tc)
+		c, err := dialTCPPath(ctx, p.tcp, p.tc, d.RequirePostQuantum) // SHP-N3: each connection is a session of its own
 		if err == nil {
 			err = writePortHdr(c, port)
 		}
@@ -939,12 +1024,12 @@ func (d *Dialer) maybePunch(id string) {
 		if err == nil {
 			d.ps.paths[id] = p
 			d.ps.mu.Unlock()
-			d.logf("reach dial kind=punch gateway=%s outcome=ok path=%s ms=%d net=%s", id, p.kind(), time.Since(start).Milliseconds(), p.scope()) // net= PRC-B-38 (netscope.go)
+			d.logPunched(id, p, start)
 			if done := p.closed(); done != nil {
 				go func() {
 					<-done
 					d.dropPath(id, p)
-					d.logf("reach dial kind=path gateway=%s path=relay reason=quic_closed", id)
+					d.logf("reach dial kind=path gateway=%s path=relay reason=%s", id, p.goneReason())
 				}()
 			}
 			return
@@ -958,6 +1043,13 @@ func (d *Dialer) logf(format string, args ...any) {
 	if d.Logf != nil {
 		d.Logf(format, args...)
 	}
+}
+
+// logPunched writes the line of a new direct path. net= is PRC-B-38 (netscope.go), key_exchange= SHP-N3
+// (keyexchange.go); both are fixed words (CWE-117).
+func (d *Dialer) logPunched(id string, p *quicPath, start time.Time) {
+	d.logf("reach dial kind=punch gateway=%s outcome=ok path=%s ms=%d net=%s key_exchange=%q", id, p.kind(),
+		time.Since(start).Milliseconds(), p.scope(), p.keyExchange())
 }
 
 // udp returns the dialer's shared UDP socket, opened on first use.
@@ -1025,6 +1117,7 @@ func (d *Dialer) punch(ctx context.Context, id string) (*quicPath, error) {
 		if err != nil {
 			return nil, err
 		}
+		sessionTLSWith(tc, d.groups)
 		targets := punchTargets(cands, mine, d.AllowLoopback)
 		if len(targets) == 0 {
 			return nil, errors.New("reach: no usable gateway candidate")
@@ -1033,6 +1126,13 @@ func (d *Dialer) punch(ctx context.Context, id string) (*quicPath, error) {
 		go p.probe(pctx, targets)
 		path, err := d.dialAll(pctx, p, targets, cands, tc, own, ans.Turn)
 		pcancel()
+		if err == nil {
+			// SECURITY: SHP-N3: every direct path ends at the same agent with the same TLS, so one check of the winner
+			// decides; a classical path is never used while the switch is on (CWE-757).
+			if err = path.check(d.RequirePostQuantum); err != nil {
+				return nil, err
+			}
+		}
 		return path, err
 	}
 	return nil, last
@@ -1056,7 +1156,10 @@ func (d *Dialer) dialAll(ctx context.Context, p *udpPeer, targets, cands []netip
 	n := 0
 	if !d.noDirectUDP {
 		n++
-		go func() { pth, err := dialDirect(ctx, p.tr, targets, tc, !d.noQUIC); ch <- res{pth, err} }()
+		go func() {
+			pth, err := dialDirect(ctx, p.tr, targets, tc, !d.noQUIC, d.RequirePostQuantum)
+			ch <- res{pth, err}
+		}()
 	}
 	pub := publicTargets(cands, d.AllowLoopback)
 	viaTURN := func(a *turnAlloc, borrowed bool) {
@@ -1137,7 +1240,7 @@ func (d *Dialer) punchedConn(ctx context.Context, id string, port int) (net.Conn
 	} else {
 		d.ps.paths[id] = p
 		d.ps.mu.Unlock()
-		d.logf("reach dial kind=punch gateway=%s outcome=ok path=%s ms=%d net=%s", id, p.kind(), time.Since(start).Milliseconds(), p.scope()) // net= PRC-B-38 (netscope.go)
+		d.logPunched(id, p, start)
 		if done := p.closed(); done != nil {
 			go func() { <-done; d.dropPath(id, p) }()
 		}
@@ -1187,8 +1290,9 @@ func (d *Dialer) signal(ctx context.Context, r RelayEndpoint, id string, offer c
 // Security: both sides dial only the candidates the gateway signed (checkAnswer) and filtered by punchTargets (R4),
 // and both verify the gateway's pinned certificate with full TLS 1.3 verification (R1, CWE-295) before any byte of
 // the node's own connection is sent.
-// quicOn false skips QUIC (tests only, Dialer.noQUIC).
-func dialDirect(ctx context.Context, tr *quic.Transport, targets []netip.AddrPort, tc *tls.Config, quicOn bool) (*quicPath, error) {
+// quicOn false skips QUIC (tests only, Dialer.noQUIC). require is Dialer.RequirePostQuantum: the TCP side checks it in the
+// handshake; the caller checks the winner of either kind (quicPath.check).
+func dialDirect(ctx context.Context, tr *quic.Transport, targets []netip.AddrPort, tc *tls.Config, quicOn, require bool) (*quicPath, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	type res struct {
@@ -1211,12 +1315,12 @@ func dialDirect(ctx context.Context, tr *quic.Transport, targets []netip.AddrPor
 	ttc := tc.Clone()
 	ttc.NextProtos = []string{tcpALPN}
 	go func() {
-		ap, err := tcpFirst(ctx, targets, ttc)
+		ap, kex, err := tcpFirst(ctx, targets, ttc, require)
 		if err != nil {
 			ch <- res{nil, err}
 			return
 		}
-		ch <- res{&quicPath{tcp: ap, tc: ttc}, nil}
+		ch <- res{&quicPath{tcp: ap, tc: ttc, tcpKex: kex}, nil}
 	}()
 	var won *quicPath
 	var errs []error
@@ -1239,39 +1343,52 @@ func dialDirect(ctx context.Context, tr *quic.Transport, targets []netip.AddrPor
 	return won, nil
 }
 
-// tcpFirst opens TLS over TCP to every target at once and returns the address of the first verified handshake
-// (that connection is closed again; each forwarded connection opens its own, see directConn).
-func tcpFirst(ctx context.Context, targets []netip.AddrPort, tc *tls.Config) (netip.AddrPort, error) {
+// tcpFirst opens TLS over TCP to every target at once and returns the address of the first verified handshake and its
+// key exchange (that connection is closed again; each forwarded connection opens its own, see directConn).
+func tcpFirst(ctx context.Context, targets []netip.AddrPort, tc *tls.Config, require bool) (netip.AddrPort, string, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	type res struct {
 		ap  netip.AddrPort
+		kex string
 		err error
 	}
 	ch := make(chan res, len(targets))
 	for _, t := range targets {
 		go func(t netip.AddrPort) {
-			c, err := dialTCPPath(ctx, t, tc)
+			c, err := dialTCPPath(ctx, t, tc, require)
+			kex := ""
 			if c != nil {
+				kex = c.KeyExchange()
 				_ = c.Close()
 			}
-			ch <- res{t, err}
+			ch <- res{t, kex, err}
 		}(t)
 	}
+	// SECURITY: a fixed text: the dial errors name the candidate address, and this error is logged (CWE-532). The two
+	// refusals of SHP-N3 are fixed texts too, and they say why.
+	last := errors.New("reach: no TCP direct path")
 	for range targets {
-		if r := <-ch; r.err == nil {
-			return r.ap, nil
+		r := <-ch
+		if r.err == nil {
+			return r.ap, r.kex, nil
+		}
+		for _, known := range []error{ErrPostQuantumRequired, ErrPeerRequiresPostQuantum} {
+			if errors.Is(r.err, known) {
+				last = known
+			}
 		}
 	}
-	// SECURITY: a fixed text: the dial errors name the candidate address, and this error is logged (CWE-532).
-	return netip.AddrPort{}, errors.New("reach: no TCP direct path")
+	return netip.AddrPort{}, "", last
 }
 
 // dialTCPPath opens one verified TLS 1.3 connection over TCP to a gateway agent (phase 4b).
 //
 // Security: tc pins the certificate from the signed answer as the only root, with the relay name as server name and
 // ALPN tcpALPN; a server that does not prove the gateway key, or does not speak tcpALPN, is refused (R1, CWE-295).
-func dialTCPPath(ctx context.Context, ap netip.AddrPort, tc *tls.Config) (*tcpPathConn, error) {
+//
+// require is Dialer.RequirePostQuantum; a refusal by either end comes back as one of the two errors of keyexchange.go.
+func dialTCPPath(ctx context.Context, ap netip.AddrPort, tc *tls.Config, require bool) (*tcpPathConn, error) {
 	dctx, cancel := context.WithTimeout(ctx, tcpHandshake)
 	defer cancel()
 	start := time.Now()
@@ -1282,9 +1399,18 @@ func dialTCPPath(ctx context.Context, ap netip.AddrPort, tc *tls.Config) (*tcpPa
 	// A connect faster than the clock's tick (Windows reads a coarse clock; loopback in tests) measures 0, which
 	// would read as "no sample". The connect did succeed, so the floor is 1 microsecond (found by the PC run r8d).
 	connect := max(time.Since(start), time.Microsecond)
-	c := tls.Client(raw, tc.Clone())
+	w := newWatchedConn(raw, false, require) // SHP-N3: the same check as on a relayed stream (watchconn.go)
+	c := tls.Client(w, tc.Clone())
 	if err := c.HandshakeContext(dctx); err != nil {
-		_ = raw.Close()
+		if refused := w.keyExchangeRefusal(); refused != nil {
+			err = refused
+		}
+		_ = w.Close()
+		return nil, err
+	}
+	// SECURITY: the TLS stack has the last word, not the reading of the hellos (defence in depth, CWE-757).
+	if err := CheckKeyExchange(require, KeyExchange(c.ConnectionState())); err != nil {
+		_ = c.Close()
 		return nil, err
 	}
 	if c.ConnectionState().NegotiatedProtocol != tcpALPN {

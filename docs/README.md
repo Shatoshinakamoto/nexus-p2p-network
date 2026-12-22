@@ -7,6 +7,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | Document | Description |
 |---|---|
 | [files/site-ecosystem.md](files/site-ecosystem.md) | `site/tools/ecosystem.json`: the list of public NEXUS sites every page of the documentation site links to, every entry and both allow-lists |
+| [commands/site-tools.md](commands/site-tools.md) | `site/tools/build.mjs`, `check.mjs`, `serve.mjs`, `vendor.mjs`: build, check and preview the documentation site, and how diagrams are drawn |
 | [commands/site-check-ecosystem.md](commands/site-check-ecosystem.md) | `site/tools/check-ecosystem.mjs`: checks the links between the NEXUS sites, offline or with `--live` |
 | [configuration/site-vercel.md](configuration/site-vercel.md) | `site/vercel.json`: which branches deploy, when a deployment is skipped, redirects and every security header |
 | [configuration/site-live-workflow.md](configuration/site-live-workflow.md) | `.github/workflows/site-live.yml`: moves the branch Vercel deploys, only when `site/` changed on `main` |
@@ -449,6 +450,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/relay-dial-allow-list.md](features/relay-dial-allow-list.md) | SHP-N2 (2026-12-22): the relay's opt-in dial allow-list mode: nodes register under the SHA-256 of their key and list the device keys allowed to dial them; everyone else hears "offline"; removal ends live sessions; memory-only, capped, address-free counters |
 | [features/relay-directory.md](features/relay-directory.md) | SHP-N4 (2026-12-22): one signed `relays.json` with pinned relay keys: a node listens on every relay, a dialer tries the target's relays, older, expired or tampered lists and wrong pins are refused; sign your own list to use your own relays; off unless configured |
 | [features/reach-port-forward.md](features/reach-port-forward.md) | SHP-N15 (2026-12-22): forward a loopback port of a remote dev server to this machine over the reach tunnel: opt-in per port and per device key on the serving side, loopback only on both ends, mutual TLS inside the tunnel, every forward listed with who opened it and closable, caps and audit lines; off unless configured |
+| [features/reach-post-quantum.md](features/reach-post-quantum.md) | SHP-N3 (2026-12-22): the post-quantum key exchange (X25519 with ML-KEM-768) of every session between two machines: set in one place, named in logs, lists and `/status`, required with `--require-post-quantum on`; tests that a relay sees ciphertext only, and what a relay still learns |
 | [files/relays-json.md](files/relays-json.md) | The signed relay list and its `.seen` file: every key, the signed text, safe changes, risks |
 | [files/port-forward-lists.md](files/port-forward-lists.md) | SHP-N15: the port list, the device key list and the admin socket of port forwarding: format, safe changes, risks |
 | [features/reach-rendezvous.md](features/reach-rendezvous.md) | The HTTPS reach rendezvous (ADR-026 phase 3b): hole-punch signaling as a fallback beside the relays, or alone; protocol `/v1/reach/*`, shared vectors, threat model, `p2preach rendezvous`, the Go gateway and hub, the directory |

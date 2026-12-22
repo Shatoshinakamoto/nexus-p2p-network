@@ -33,7 +33,7 @@
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
 <a class="side-link" href="../../reference/features/index.html">Features (249)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (139)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (141)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
 <a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (59)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
@@ -60,6 +60,10 @@
 <tr>
 <td><a href="../files/site-ecosystem.html">files/site-ecosystem.md</a></td>
 <td><code>site/tools/ecosystem.json</code>: the list of public NEXUS sites every page of the documentation site links to, every entry and both allow-lists</td>
+</tr>
+<tr>
+<td><a href="../commands/site-tools.html">commands/site-tools.md</a></td>
+<td><code>site/tools/build.mjs</code>, <code>check.mjs</code>, <code>serve.mjs</code>, <code>vendor.mjs</code>: build, check and preview the documentation site, and how diagrams are drawn</td>
 </tr>
 <tr>
 <td><a href="../commands/site-check-ecosystem.html">commands/site-check-ecosystem.md</a></td>
@@ -151,6 +155,10 @@
 <tr>
 <td><a href="../api/node-local.html">api/node-local.md</a></td>
 <td>Services on a volunteer's machine: node status port, Node Manager, sandbox runner, web runner, egress proxy, the node's Ollama calls, the Ollama guard, ingress, mock Ollama</td>
+</tr>
+<tr>
+<td><a href="../commands/go-test-parts.html">commands/go-test-parts.md</a></td>
+<td><code>scripts/go_test_parts.py</code>: the tests of one slow Go package in several processes; the gateway package in about 55 s instead of 190 s</td>
 </tr>
 <tr>
 <td><a href="../commands/check-api-docs.html">commands/check-api-docs.md</a></td>
@@ -785,7 +793,7 @@
 </tr>
 <tr>
 <td><a href="../commands/p2phands.html">commands/p2phands.md</a></td>
-<td><code>p2phands</code>: remote-hands keys, provider (dry or exec executor) and requester from a terminal (EMB-43, ENW-6)</td>
+<td><code>p2phands</code>: remote-hands keys, provider (dry or exec executor) and requester from a terminal (EMB-43, ENW-6); <code>signal</code> and <code>listen</code> between your own machines (ENW-26)</td>
 </tr>
 <tr>
 <td><a href="../features/embodied-hands.html">features/embodied-hands.md</a></td>
@@ -797,11 +805,15 @@
 </tr>
 <tr>
 <td><a href="../features/embodied-body.html">features/embodied-body.md</a></td>
-<td>One owner, one body: signed body cert and event signals between a person's own nodes (ENW-9)</td>
+<td>One owner, one body: event signals between a person's own machines, by their signed device list (ENW-26) or an owner cert (ENW-9)</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/research/enw10-small-model-study.md" rel="noopener noreferrer" class="src-link">research/enw10-small-model-study.md</a></td>
 <td>ENW-10 measurement: small local models with and without commons skills; replay plus model-on-drift wins (88 % vs 58 % at 3B)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/research/enw29-gap-board-simulation.md" rel="noopener noreferrer" class="src-link">research/enw29-gap-board-simulation.md</a></td>
+<td>ENW-29 simulation: what a gap board is worth; naming a pack's intents gives most of the gain, closing gaps on overall pack votes closes 13 to 23 % of them wrongly, reports that name the intent none</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/research/enw23-hands-benchmark-measurement.md" rel="noopener noreferrer" class="src-link">research/enw23-hands-benchmark-measurement.md</a></td>

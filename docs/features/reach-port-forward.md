@@ -98,6 +98,7 @@ reach portfwd kind=close reason=operator forward=<32 hex> key=<40 hex> port=3000
 | `unknown_forward` | The forward was closed, or the id belongs to another key | Start `p2preach forward` again |
 | `target_down` | Nothing listens on that loopback port right now | Start the dev server |
 | `bad_request` | A message of the wrong shape | Use the same version on both sides |
+| `post_quantum_required` | One side has `--require-post-quantum on` and the session has no post-quantum key exchange | Update `p2preach` on the other machine, or set the switch to `off` |
 
 ## 3. How it is secure
 
@@ -123,9 +124,9 @@ semi-trusted and carries ciphertext. The admin socket is a local boundary guarde
 
 Cryptography: TLS 1.3 from the Go standard library with Ed25519 certificates made from the agents' own keys (the same
 helper as the QUIC direct path). No own cryptography. In FIPS mode on RHEL check that your Go build's module accepts
-Ed25519 (FIPS 186-5) before relying on this. Dev-server traffic is rarely long-lived secret data, so post-quantum
-key exchange was not a goal here; Go's TLS 1.3 offers the hybrid X25519MLKEM768 group by default where both sides
-have it.
+Ed25519 (FIPS 186-5) before relying on this. The key exchange is the post-quantum hybrid X25519MLKEM768 when both
+machines have it. Since 2026-12-22 (SHP-N3) it is shown for every forward (`forwards list`, the `open` lines), and
+`--require-post-quantum on` refuses a forward without it on either side: [reach-post-quantum.md](reach-post-quantum.md).
 
 Writing this code does not make a deployment compliant with any of the standards named. That needs an assessment.
 

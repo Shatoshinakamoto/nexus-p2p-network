@@ -225,7 +225,7 @@ sequenceDiagram
   loop every GATEWAY_ACCOUNTS_FEED_POLL_SEC (30 s)
     G->>A: GET /v1/revocations?since=t  (Bearer: gw-x feed key)
     A-->>G: {now, aud: gw-x, revocations: [{sub, sid?, at}], more}
-    G->>G: apply; remember last good answer
+    G->>G: apply, remember last good answer
   end
   Note over G: no good answer for MAX_STALE_SEC: refuse this home's tokens (503)
 ```

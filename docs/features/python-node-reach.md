@@ -139,6 +139,11 @@ Hash-pinned lock: `deploy/requirements/node-punch.txt` ([deploy-requirements.md]
 * `discovery: "auto"` still joins only gateways without a relay; relay-name gateways found by discovery are a follow-up.
 * TandemForge's vendored copy of `p2pnode` gets both modules with its next `scripts/sync_p2pnode.py`; it then needs
   aioquic in its own lock for the direct path.
+* **Post-quantum key exchange (measured 2026-12-22, SHP-N3):** the node gets the hybrid X25519MLKEM768 with OpenSSL 3.5 or
+  newer (relay path) and with aioquic 1.9.2 and cryptography 50.0.2 (direct path). With OpenSSL 3.0 the relay path is
+  classical. Python's `ssl` module cannot say which one a session has, so this node cannot show it, and
+  `reach.require_post_quantum: true` stops the start. The Go agent on the other side names it and can refuse it:
+  [reach-post-quantum.md](reach-post-quantum.md#the-python-node).
 
 ## 7. Troubleshooting
 
@@ -152,6 +157,7 @@ Hash-pinned lock: `deploy/requirements/node-punch.txt` ([deploy-requirements.md]
 | log `reach dial kind=punch ... outcome=failed err=TimeoutError` | No direct path (often a symmetric NAT on one side); the relay keeps working; the next try is in 2 minutes |
 | log `p2preach dial outcome=failed err=no_gateway` | The gateway agent is not registered at the relay: start the gateway's `p2preach serve` |
 | log `err=SSLCertVerificationError` | The relay's certificate is not trusted: check `reach.ca_file` |
+| `reach.require_post_quantum works in the Go node only: this node cannot tell a session's key exchange` | Use the Go node, or remove the key and require it on the gateway side |
 
 ## 8. Test evidence
 

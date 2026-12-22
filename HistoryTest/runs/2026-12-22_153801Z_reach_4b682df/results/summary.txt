@@ -1,0 +1,11 @@
+id: 2026-12-22_153801Z_reach_4b682df
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 3
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 1266.9
+commit: 4b682df1689b3a72518c71d83744f927018cb2f8
+machine: cloud

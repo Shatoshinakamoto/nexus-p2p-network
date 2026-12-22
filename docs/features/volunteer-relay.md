@@ -35,8 +35,8 @@ sequenceDiagram
   V->>V: first start: P-256 key + self-signed cert for --name (0600, O_EXCL)
   V-->>V: log "p2preach relay url=https://name:port/pin/<sha256>"
   Note over G: operator sets --relay / GATEWAY_REACH_SERVE_RELAY to the pinned URL
-  G->>V: TLS; certificate accepted only if SHA-256(leaf) == pin; signed registration
-  N->>V: TLS (same pin check, from the advert / join file); DIAL <gateway id> 8090
+  G->>V: TLS, certificate accepted only if SHA-256(leaf) == pin, signed registration
+  N->>V: TLS (same pin check, from the advert / join file), DIAL <gateway id> 8090
   V->>G: connect request over the tunnel
   N->>G: the node's own TLS, CA/pin and token checks, end to end through the relay
 ```

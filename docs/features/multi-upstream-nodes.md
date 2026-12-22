@@ -83,7 +83,7 @@ sequenceDiagram
   participant N as Go node (2 upstreams)
   participant G as Go gateway (standby upstream)
   N->>G: heartbeat status {available_slots: 0, queued: 1, standby: true}
-  G->>G: excludeReason: on standby; catalog: listed, providers 0
+  G->>G: excludeReason: on standby, catalog: listed, providers 0
   Note over N: main gateway quiet for main_idle_s
   N->>G: heartbeat status {available_slots: 1, standby: false}
   G->>N: run_inference (one job, the free slot)

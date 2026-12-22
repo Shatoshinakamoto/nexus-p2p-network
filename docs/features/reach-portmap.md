@@ -38,7 +38,7 @@ sequenceDiagram
   B->>R: QUIC Initial from any port to the mapped address
   R->>A: forwarded (the mapping accepts any sender)
   A-->>B: QUIC handshake, verified against the gateway key
-  Note over A,R: renew at half-life; on stop: lifetime 0 (delete)
+  Note over A,R: renew at half-life, on stop: lifetime 0 (delete)
 ```
 
 * Code: `P2P-AI-Nodes/Go/internal/reach/portmap.go`; wired into the punch socket in `punch.go` (`udpPeer.pm`,

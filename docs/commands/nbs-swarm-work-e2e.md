@@ -13,6 +13,9 @@ by the real `nexus-bench`, so the Go code is checked against the Rust rule and n
 4. another pass runs nothing and the scratch folder is empty;
 5. a job for another model is skipped.
 
+Between the first and the second job the script waits for the next second: a witness states whole seconds, jobs seen in
+the same second are ordered by their content id, and one pass takes one job.
+
 | Variable | Required | Meaning |
 |---|---|---|
 | `NEXUS_RUNTIME_BIN` | yes | built `nexus-runtime` of nexus-engine (with NBS-34) |
@@ -45,4 +48,6 @@ after the restore on main (`9797caee6`):
 [2026-12-22_121724Z_bench_9797cae](../../HistoryTest/runs/2026-12-22_121724Z_bench_9797cae/RUN.md) (pass);
 after the fix that stops the runtime:
 [2026-12-22_133134Z_bench_db2b6cc](../../HistoryTest/runs/2026-12-22_133134Z_bench_db2b6cc/RUN.md) (pass; the list of
-`nexus-runtime serve` processes is the same before and after the check).
+`nexus-runtime serve` processes is the same before and after the check);
+with the wait between the two jobs and the stricter `nexus-bench` of NBS-56: nexus-engine
+`HistoryTest/runs/2026-12-22_153000Z_bench_da3b86c` (pass).

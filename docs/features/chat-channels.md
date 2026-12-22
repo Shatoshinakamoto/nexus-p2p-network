@@ -21,12 +21,12 @@ sequenceDiagram
   participant W as Chat page (signed in)
   P->>B: /link
   B->>G: message (Telegram poll, Slack event, Discord interaction)
-  G-->>P: one-time code ABCD-EFGH (10 minutes; Discord: only the asker sees it)
+  G-->>P: one-time code ABCD-EFGH (10 minutes, Discord: only the asker sees it)
   P->>W: Channels: enter code, pick model
   W->>G: POST /v1/channels/links {code, model} (person's key)
   P->>B: a question
   B->>G: message
-  G->>G: re-check key, model, limits; one Ask completion as that key
+  G->>G: re-check key, model, limits, one Ask completion as that key
   G-->>B: answer (plain text, capped)
 ```
 

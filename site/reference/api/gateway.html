@@ -33,7 +33,7 @@
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
 <a class="side-link" href="../../reference/features/index.html">Features (249)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (139)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (141)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
 <a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (59)</a>
 <details class="side-group" open><summary>API Guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API Guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html" aria-current="page">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
@@ -1993,8 +1993,8 @@ never decides trust for a node. Limits, privacy rules and storage are in
 <td><code>GET</code></td>
 <td><code>/v1/embodied/packs</code></td>
 <td>key</td>
-<td>Pack summaries, best score first, <code>?app=&amp;publisher=&amp;limit=</code></td>
-<td></td>
+<td>Pack summaries, best score first, <code>?app=&amp;publisher=&amp;fp=&amp;intent=&amp;limit=</code>; <code>intent</code> (a word of the remote-hands menu) keeps the packs with a verified skill for it, best reported on first. A pack with intent tags lists them as <code>intents: [{app, intent, skills, ok_votes, fail_votes, score}]</code></td>
+<td><a href="../features/embodied-commons.html">embodied-commons.md</a> section 14</td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -2021,8 +2021,8 @@ never decides trust for a node. Limits, privacy rules and storage are in
 <td><code>POST</code></td>
 <td><code>/v1/embodied/packs/{id}/replays</code></td>
 <td>key</td>
-<td>Replay counts <code>{app_version, ok, fail}</code>; one vote per key and app version, the latest replaces the earlier one</td>
-<td></td>
+<td>Replay counts <code>{app_version, ok, fail}</code>; one vote per key and app version, the latest replaces the earlier one. With <code>app</code> and <code>intent</code> beside them the report is about that intent only and leaves the pack's vote alone; 400 <code>no_such_skill</code> when the pack has no verified skill for the pair</td>
+<td><a href="../features/embodied-commons.html">embodied-commons.md</a> section 14</td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -2049,7 +2049,7 @@ never decides trust for a node. Limits, privacy rules and storage are in
 <td><code>POST</code></td>
 <td><code>/v1/embodied/gaps</code></td>
 <td>key</td>
-<td>Gap report: <code>{kind: cannot_do, app, app_version, intent}</code> (ENW-8) or <code>{kind: a11y, app, app_version, controls, unlabeled, unreachable}</code> (ENW-7); counts and menu words only, no free text; one entry per key per row, 200 per key per day</td>
+<td>Gap report: <code>{kind: cannot_do, app, app_version, intent}</code> (ENW-8) or <code>{kind: a11y, app, app_version, controls, unlabeled[, unreachable]}</code> (ENW-7; leave <code>unreachable</code> out when it was not measured, ENW-30); counts and menu words only, no free text; one entry per key per row, 200 per key per day</td>
 <td><a href="../features/embodied-commons.html">embodied-commons.md</a> section 10</td>
 </tr>
 <tr>
@@ -2058,6 +2058,13 @@ never decides trust for a node. Limits, privacy rules and storage are in
 <td>key</td>
 <td>Bounty board, <code>?kind=&amp;app=</code>: rows with at least k distinct reporters, most reported first, with <code>reporters</code> and medians; never reporter ids</td>
 <td></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/embodied/gaps/board</code></td>
+<td>key</td>
+<td>ENW-29 gap board, <code>?app=&amp;intent=&amp;status=open|closed</code>: the <code>cannot_do</code> gaps with at least k distinct reporters. Open rows list up to 5 <code>candidates</code> (packs with a verified skill for the intent, their reports, and how many good ones are still needed); closed rows name the pack that was proven first (<code>closed_by</code>, <code>closed_at</code>). Closed means at least k distinct keys reported that intent of that pack as working on that app version, and they are the majority; counts only, never key ids</td>
+<td><a href="../features/embodied-commons.html">embodied-commons.md</a> section 14</td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -2319,15 +2326,22 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>POST</code></td>
 <td><code>/v1/embodied/body/signals</code></td>
 <td>key</td>
-<td>Send a body signal <code>{cert: {text, sig}, signal: {text, sig}}</code>: the owner-signed body cert and the sender node's signed signal are both verified (freshness, nonce, sender in the cert) before it is queued for the other nodes of that body</td>
+<td>Send a body signal <code>{cert: {text, sig}, signal: {text, sig}}</code>. The body cert (signed by the body's owner, or by the sending machine itself with a device list, ENW-26) and the sender node's signed signal are both verified (freshness 60 s, nonce once, sender in the cert) before it is queued, for 10 minutes, for the other nodes of the cert. Answer <code>{queued_for}</code>: how many other nodes the cert names, not how many had room. 400 <code>bad_cert</code>, <code>bad_signal</code>; 409 <code>duplicate</code>; 429 above 60 a minute, or above 512 different receivers (counted per body) in 10 minutes, per key</td>
+<td><a href="../features/embodied-body.html">embodied-body.md</a></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/embodied/body/pull</code></td>
+<td>key + node key</td>
+<td>Take the waiting signals of a machine that is no hands provider (ENW-26): <code>{node, owners, ts, sig}</code>, where <code>owners</code> are the 1 to 255 bodies it listens to and <code>sig</code> is made with the node key over the node, the owners, the time and a hash of the API key of this call. Answer <code>{object: &quot;list&quot;, data: [{cert, signal}], more}</code>, at most 128 signals, each handed out once; the machine verifies each one again. For the next 10 minutes only these bodies get a place in the machine's queues. 401 <code>bad_proof</code></td>
 <td><a href="../features/embodied-body.html">embodied-body.md</a></td>
 </tr>
 <tr>
 <td><code>POST</code></td>
 <td><code>/v1/embodied/hands/{hp}/signals</code></td>
-<td>the provider's key</td>
-<td>Pull queued signals for this body node <code>{ts, sig, owner}</code> (<code>sig</code> by the node key over the pull proof); the node verifies each signal again</td>
-<td></td>
+<td>the provider's key + node key</td>
+<td>The same for a registered provider and one body: <code>{ts, sig, owner}</code> (<code>sig</code> by the node key over the pull proof); the same answer with <code>more</code></td>
+<td><a href="../features/embodied-body.html">embodied-body.md</a></td>
 </tr>
 </tbody>
 </table></div>

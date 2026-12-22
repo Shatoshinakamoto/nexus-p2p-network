@@ -48,6 +48,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -65,6 +66,8 @@ const (
 	hfMaxSmallAll = int64(256) << 20         // all of them together
 	hfMaxHops     = 4                        // redirects per file
 	hfStall       = 60 * time.Second         // longest wait without a single new byte
+	hfMaxWait     = 5 * time.Minute          // longest pause after "too many requests" (Hugging Face counts per 5 minutes)
+	hfWaits       = 2                        // pauses per request
 )
 
 // hfRedirectHosts are the only hosts a download may be redirected to. Every entry is explained, with the date and how
@@ -89,6 +92,7 @@ var (
 	hfCommitRe = regexp.MustCompile(`^[0-9a-f]{40}$`)
 	hfPathRe   = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9._+-]{0,127}(/[A-Za-z0-9_][A-Za-z0-9._+-]{0,127}){0,7}$`)
 	hfHostRe   = regexp.MustCompile(`^[A-Za-z0-9.-]{1,253}(:[0-9]{1,5})?$`)
+	hfResetRe  = regexp.MustCompile(`;t=([0-9]{1,6})$`) // RateLimit: "api";r=0;t=55
 )
 
 // hfLicences is a byte-identical copy of nexus-engine registry/unx-license-flags.json (UNX-DOC-03), the list
@@ -218,6 +222,7 @@ type hfClient struct {
 	hosts map[string]bool // allowed url.URL.Host values, the base's host included
 	tr    http.RoundTripper
 	stall time.Duration
+	pause func(time.Duration) <-chan time.Time // time.After; tests don't wait
 }
 
 func newHFClient() *hfClient {
@@ -225,7 +230,7 @@ func newHFClient() *hfClient {
 	// SECURITY: normal certificate checks, TLS 1.2 or newer (NIST SC-8, SP 800-52r2).
 	tr.TLSClientConfig = &tls.Config{MinVersion: tls.VersionTLS12}
 	tr.DisableCompression = true // the signed size and digest are those of the plain bytes
-	h := &hfClient{base: hfBase, hosts: map[string]bool{}, tr: tr, stall: hfStall}
+	h := &hfClient{base: hfBase, hosts: map[string]bool{}, tr: tr, stall: hfStall, pause: time.After}
 	for _, n := range hfRedirectHosts {
 		h.hosts[n] = true
 	}
@@ -285,10 +290,44 @@ func (s *stallReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
-// get requests rawURL and passes the body to use. The request ends when ctx ends or when no byte arrives for h.stall.
-// SECURITY: no Authorization header, no cookie jar; every error text is fixed, so no signed URL is logged (CWE-532).
+// get is try, but after "too many requests" (HTTP 429) it pauses and asks again, at most hfWaits times. Hugging Face
+// counts per address, so a provider that shares its address (an office, a cloud network) meets this limit without
+// having done much itself; giving the shard back at once would only move the same request to the next claim. The lease
+// stays alive meanwhile, and ctx ends the pause when the lease is lost, the job runs out of time or p2pbench stops.
 func (h *hfClient) get(ctx context.Context, rawURL string, rule func(*http.Request, []*http.Request) error,
 	use func(*http.Response, io.Reader) error) error {
+	for n := 0; ; n++ {
+		wait, err := h.try(ctx, rawURL, rule, use)
+		if wait == 0 || n == hfWaits {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return hfRefusal("download stopped (cancelled, lease lost or out of time)")
+		case <-h.pause(wait):
+		}
+	}
+}
+
+// hfReset reads how long to pause from a 429 answer: Retry-After in seconds, else the reset time in RateLimit, else one
+// minute. SECURITY: the server's figure is kept between 1 second and hfMaxWait (CWE-400).
+func hfReset(hd http.Header) time.Duration {
+	v := hd.Get("Retry-After")
+	if m := hfResetRe.FindStringSubmatch(hd.Get("RateLimit")); v == "" && m != nil {
+		v = m[1]
+	}
+	s, err := strconv.ParseInt(v, 10, 32)
+	if err != nil || s < 0 {
+		return time.Minute
+	}
+	return min(time.Duration(s+1)*time.Second, hfMaxWait) // one second more: the window must really be over
+}
+
+// try requests rawURL once and passes the body to use. The request ends when ctx ends or when no byte arrives for
+// h.stall. wait is above zero only for HTTP 429: how long to pause before asking again.
+// SECURITY: no Authorization header, no cookie jar; every error text is fixed, so no signed URL is logged (CWE-532).
+func (h *hfClient) try(ctx context.Context, rawURL string, rule func(*http.Request, []*http.Request) error,
+	use func(*http.Response, io.Reader) error) (wait time.Duration, err error) {
 	rctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	var once sync.Once
@@ -308,7 +347,7 @@ func (h *hfClient) get(ctx context.Context, rawURL string, rule func(*http.Reque
 	}
 	req, err := http.NewRequestWithContext(rctx, http.MethodGet, rawURL, nil)
 	if err != nil {
-		return hfRefusal("cannot build the Hugging Face request")
+		return 0, hfRefusal("cannot build the Hugging Face request")
 	}
 	req.Header.Set("User-Agent", "p2pbench/1") // generic name, no personal data
 	req.Header.Set("Accept-Encoding", "identity")
@@ -316,25 +355,28 @@ func (h *hfClient) get(ctx context.Context, rawURL string, rule func(*http.Reque
 	if err != nil {
 		var r hfRefusal
 		if errors.As(err, &r) {
-			return r
+			return 0, r
 		}
-		return fail("Hugging Face could not be reached")
+		return 0, fail("Hugging Face could not be reached")
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return hfRefusal(fmt.Sprintf("Hugging Face answered HTTP %d", resp.StatusCode))
+		if resp.StatusCode == http.StatusTooManyRequests {
+			wait = hfReset(resp.Header)
+		}
+		return wait, hfRefusal(fmt.Sprintf("Hugging Face answered HTTP %d", resp.StatusCode))
 	}
 	if ce := resp.Header.Get("Content-Encoding"); ce != "" && ce != "identity" {
-		return hfRefusal("Hugging Face sent an encoded body; refused")
+		return 0, hfRefusal("Hugging Face sent an encoded body; refused")
 	}
 	if err := use(resp, &stallReader{r: resp.Body, t: t, d: h.stall}); err != nil {
 		var r hfRefusal
 		if errors.As(err, &r) {
-			return r
+			return 0, r
 		}
-		return fail("download failed (network or disk)")
+		return 0, fail("download failed (network or disk)")
 	}
-	return nil
+	return 0, nil
 }
 
 func (h *hfClient) repoURL(prefix, repo string) string {

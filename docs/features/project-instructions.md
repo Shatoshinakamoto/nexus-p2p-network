@@ -39,7 +39,7 @@ sequenceDiagram
   else owned
     W->>E: [system: project instructions] + client messages, project defaults
     E-->>W: tokens
-    W-->>C: completion; usage recorded with project_id
+    W-->>C: completion, usage recorded with project_id
   end
 ```
 

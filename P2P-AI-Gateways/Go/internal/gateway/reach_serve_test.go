@@ -95,6 +95,9 @@ func TestReachServeConfigValidation(t *testing.T) {
 		{"max conns", func(c *Config) { c.ReachServeMaxConns = 0 }, false},
 		{"missing ca file", func(c *Config) { c.ReachServeCAFile = filepath.Join(t.TempDir(), "none.pem") }, false},
 		{"no node port", func(c *Config) { c.NodeListen = "" }, false},
+		{"post-quantum required", func(c *Config) { c.ReachServeRequirePQ = "on" }, true},
+		{"post-quantum off", func(c *Config) { c.ReachServeRequirePQ = "off" }, true},
+		{"post-quantum bad switch", func(c *Config) { c.ReachServeRequirePQ = "true" }, false},
 		{"api only", func(c *Config) { c.NodeListen, c.ReachServeAPI = "", "on" }, true},
 		{"api and node same port", func(c *Config) { c.Listen, c.ReachServeAPI = "0.0.0.0:8090", "on" }, false},
 		// phase 7: operator-run TURN
@@ -191,6 +194,7 @@ func TestReachServeEndToEnd(t *testing.T) {
 	caFile := filepath.Join(t.TempDir(), "relay-ca.pem")
 	writePEMCert(t, caFile, relayCert.Certificate[0])
 	cfg.ReachServeCAFile = caFile
+	cfg.ReachServeRequirePQ = "on" // SHP-N3: Go's TLS on both ends has the hybrid, so an ordinary node still gets through
 	g := &Gateway{Cfg: cfg, stop: make(chan struct{})}
 	if err := g.startReachServe(); err != nil {
 		t.Fatal(err)
@@ -219,6 +223,13 @@ func TestReachServeEndToEnd(t *testing.T) {
 	// SECURITY: only the node port is forwarded; another port of the same gateway is refused (CWE-441).
 	if _, err := client.Get("https://" + name + ":1/"); err == nil {
 		t.Fatal("a port that is not forwarded was reachable")
+	}
+	// SECURITY: a node without the hybrid is refused before its request reaches the gateway, and is told why (CWE-757).
+	tr := client.Transport.(*http.Transport).Clone()
+	tr.TLSClientConfig.CurvePreferences = []tls.CurveID{tls.X25519}
+	client.Transport = tr
+	if _, err := client.Get("https://" + name + ":" + nodePort + "/v1/node/hello"); err == nil || !strings.Contains(err.Error(), "insufficient security level") {
+		t.Fatalf("a classical session got through: %v", err)
 	}
 }
 

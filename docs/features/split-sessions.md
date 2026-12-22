@@ -19,7 +19,7 @@ sequenceDiagram
   C->>G: chat request for the split model
   G->>G: sign a fresh plan (plan_sign.go), audit log
   G->>S: POST /api/chat, HMAC-signed body + X-P2P-Plan
-  S->>S: verify signature, window, nonce; validate turns
+  S->>S: verify signature, window, nonce, validate turns
   S->>H: run with plan.b64 and prompt.chat (0600 temp files)
   H->>H: verify plan (pinned gateway key, digest, own stage)
   H->>T: mTLS session, plan, activations

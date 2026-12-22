@@ -394,6 +394,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/gateway-accounts-e2e</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/gateway-conformance</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/generate-env</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/go-test-parts</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/history-test</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/hub-accounts-e2e</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/isolation-probe</loc></url>
@@ -474,6 +475,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/site-check-ecosystem</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/site-check-labs</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/site-image-smoke</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/site-tools</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/smoke-autopilot</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/smoke-toolkits</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/smoke-web</loc></url>

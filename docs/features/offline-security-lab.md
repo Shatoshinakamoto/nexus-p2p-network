@@ -118,7 +118,7 @@ sequenceDiagram
   G->>R: signed run_job {lab:{engine, approve_tools}}
   R->>R: validate list (≤16 plain ids), set P2P_LAB_APPROVED_TOOLS itself
   R->>L: p2plab scan
-  L->>L: per-run tool selected only if approved; plan says so
+  L->>L: per-run tool selected only if approved, plan says so
   R->>G: result + attestation (signed approved_tools)
   G->>G: attested list == requested list? (else 422)
   G->>O: report + approved_tools + attestation

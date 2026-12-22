@@ -137,7 +137,7 @@ sequenceDiagram
   participant N as Node (opted in)
   D->>R: signed advert: role dev-orchestrator, open slots, tls pin, reach info
   N->>R: list adverts (opt-in "help Dev-Orchestrators")
-  N->>N: verify signature, pin; pick one with an open slot it fits
+  N->>N: verify signature, pin, pick one with an open slot it fits
   N->>D: connect (LAN, STUN hole punch over QUIC, or relay)
   D->>N: measure class (model_info + short check), grant a slot lease
   N-->>D: heartbeats while the lease lasts

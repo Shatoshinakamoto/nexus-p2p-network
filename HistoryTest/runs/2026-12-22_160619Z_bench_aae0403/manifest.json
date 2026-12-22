@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4bf7a492aad92621f6b4045f19d51ab7ea399179074a7a8aca0b50ca92c223f1",
+   "size": 1770
+  },
+  "command.txt": {
+   "sha256": "1f509fe424fa0e99fa28584748cc90f86ddca1fb4f9f6294d35fd996b7e33a02",
+   "size": 91
+  },
+  "environment.md": {
+   "sha256": "66f5d9285b850541000d6dccca3fa5f1a79c569d66755e60364c316df11e7d20",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "ffa8df9e039644849b249918dccc6937dc790a821ee49cf4e4ff2f01c41795f5",
+   "size": 6921
+  },
+  "results/summary.txt": {
+   "sha256": "0a27ad9af8025ab970159d728366da82060346972f37608958034e5c0dc2d593",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "67782a4676dfa65e4065964c30448a87d4283b77838420be8bca7212f4804738",
+  "run_id": "2026-12-22_154434Z_site_9b05e8a"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "aae0403c0f41d4191f1227c09776037838230c2f",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T16:06:19Z",
+  "dirty": true,
+  "duration_s": 17.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_160619Z_bench_aae0403",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 113,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "p2pbench waits when Hugging Face answers too many requests: Go tests of the provider with the race detector",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

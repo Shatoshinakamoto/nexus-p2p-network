@@ -29,7 +29,7 @@ sequenceDiagram
   C->>G: POST /v1/chat/completions {top_p, seed, stop, reasoning_effort, response_format}
   G->>G: checkOptions, parseThink, parseResponseFormat (400 on bad values)
   G->>N: signed run_inference {options{top_p,top_k,seed,stop}, think, format}
-  N->>N: samplingOptions re-checks; chatFormat bounds format
+  N->>N: samplingOptions re-checks, chatFormat bounds format
   N->>O: /api/chat {options, think, format}
   O-->>N: chunks with message.thinking and message.content
   N-->>G: token events: {token:"", reasoning:"..."} and {token:"..."}

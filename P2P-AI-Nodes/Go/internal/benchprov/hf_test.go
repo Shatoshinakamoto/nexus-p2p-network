@@ -19,8 +19,10 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -50,6 +52,7 @@ type fakeHF struct {
 	cdnBody  func(w http.ResponseWriter, r *http.Request, name, body string)
 	asked    []string // every request path, in order
 	headers  []http.Header
+	pauses   []time.Duration // waits after HTTP 429
 }
 
 func newFakeHF(t *testing.T) *fakeHF {
@@ -122,7 +125,67 @@ func (f *fakeHF) listing() map[string]any {
 func (f *fakeHF) client() *hfClient {
 	host := func(s *httptest.Server) string { return strings.TrimPrefix(s.URL, "https://") }
 	return &hfClient{base: f.srv.URL, hosts: map[string]bool{host(f.srv): true, host(f.cdn): true},
-		tr: f.srv.Client().Transport, stall: 10 * time.Second}
+		tr: f.srv.Client().Transport, stall: 10 * time.Second, pause: f.pause}
+}
+
+// pause records how long the client would have waited after HTTP 429 and lets it go on at once.
+func (f *fakeHF) pause(d time.Duration) <-chan time.Time {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.pauses = append(f.pauses, d)
+	return time.After(0)
+}
+
+// Hugging Face counts requests per address, so 429 is normal behind a shared one: the provider waits as long as the
+// answer says, within bounds, and gives the shard back only when that did not help.
+func TestHFTooManyRequests(t *testing.T) {
+	model := func(f *fakeHF, busy int32, header, value string) {
+		var n atomic.Int32
+		f.cdnBody = func(w http.ResponseWriter, _ *http.Request, name, body string) {
+			if name == "model.safetensors" && n.Add(1) <= busy {
+				w.Header().Set(header, value)
+				w.WriteHeader(http.StatusTooManyRequests)
+				return
+			}
+			fmt.Fprint(w, body)
+		}
+	}
+	for name, c := range map[string]struct {
+		busy          int32
+		header, value string
+		pauses        []time.Duration
+		done          bool
+	}{
+		"reset time":       {1, "RateLimit", `"resolvers";r=0;t=55`, []time.Duration{56 * time.Second}, true},
+		"retry after":      {2, "Retry-After", "7", []time.Duration{8 * time.Second, 8 * time.Second}, true},
+		"never ends":       {3, "Retry-After", "7", []time.Duration{8 * time.Second, 8 * time.Second}, false},
+		"a day is cut":     {1, "Retry-After", "86400", []time.Duration{hfMaxWait}, true},
+		"no usable figure": {1, "Retry-After", "-5", []time.Duration{time.Minute}, true},
+		"a date":           {1, "Retry-After", "Wed, 21 Oct 2026 07:28:00 GMT", []time.Duration{time.Minute}, true},
+		"overflow":         {1, "RateLimit", `"api";r=0;t=99999999999999999999`, []time.Duration{time.Minute}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFakeHF(t)
+			model(f, c.busy, c.header, c.value)
+			out, g := f.job(t, context.Background(), hfLease(f.model()), `echo '{}' > "$NEXUS_BENCH_WORKSPACE/result.json"`, nil)
+			if out.Submitted != c.done || !slices.Equal(f.pauses, c.pauses) {
+				t.Fatalf("outcome %+v, pauses %v", out, f.pauses)
+			}
+			if !c.done && (g.released != 1 || !strings.Contains(fmt.Sprint(out.Err), "HTTP 429")) {
+				t.Fatalf("released %d, error %v", g.released, out.Err)
+			}
+		})
+	}
+	// A stop ends the pause at once.
+	f := newFakeHF(t)
+	model(f, 9, "Retry-After", "200")
+	ctx, cancel := context.WithCancel(context.Background())
+	out, _ := f.job(t, ctx, hfLease(f.model()), "exit 1", func(c *Config) {
+		c.hf.pause = func(time.Duration) <-chan time.Time { cancel(); return nil }
+	})
+	if out.Submitted || !strings.Contains(fmt.Sprint(out.Err), "stopped") {
+		t.Fatalf("outcome %+v", out)
+	}
 }
 
 func (f *fakeHF) model() *HFModel {

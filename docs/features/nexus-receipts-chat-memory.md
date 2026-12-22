@@ -28,7 +28,7 @@ sequenceDiagram
     NX-->>N: answer + x-nexus-* headers
     N->>N: nexus_receipt.go: allow-list, patterns, ranges
     N->>G: completed {nexus_tokens, nexus_receipt}
-    G->>G: node_attach.go chatChunk: check again; nexus_receipts.go noteNexus (NEXUS nodes only)
+    G->>G: node_attach.go chatChunk: check again, nexus_receipts.go noteNexus (NEXUS nodes only)
     G-->>A: answer (no receipt in the body)
     A->>G: GET /v1/jobs/{id} (owner check)
     G-->>A: {..., nexus: {original, packed, saved, receipt}}

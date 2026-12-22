@@ -222,10 +222,17 @@ func tcpPathOff(log string) bool {
 // without its TCP listener because of the number (tcpPathOff; see tcpAgent for when that happens), another harness
 // is started on a number that is free for both protocols, three times at most; the ones before it stop with the
 // test. A harness that still has no listener is returned as it is, and the caller's checks fail with its log.
-func tcpHarness(t *testing.T, first string) (*harness, context.Context) {
+//
+// opts change the agent's config further (SHP-N3 tests).
+func tcpHarness(t *testing.T, first string, opts ...func(*TunnelConfig)) (*harness, context.Context) {
 	t.Helper()
 	bind := first
-	opt := func(c *TunnelConfig) { c.PunchTCP, c.PunchBind = true, bind }
+	opt := func(c *TunnelConfig) {
+		c.PunchTCP, c.PunchBind = true, bind
+		for _, o := range opts {
+			o(c)
+		}
+	}
 	h, ctx := punchHarness(t, true, opt)
 	for i := 0; i < 3 && tcpPathOff(h.logs.all()); i++ {
 		bind = freeTCPAndUDPPort(t)
@@ -276,7 +283,7 @@ func TestPunchTCPRefusesWrongKeyAndALPN(t *testing.T) {
 	}
 	ctx := context.Background()
 	// The right pin works.
-	c, err := dialTCPPath(ctx, ap, pinned(ps.certDER))
+	c, err := dialTCPPath(ctx, ap, pinned(ps.certDER), false)
 	if err != nil {
 		t.Fatalf("pinned dial: %v", err)
 	}
@@ -287,7 +294,7 @@ func TestPunchTCPRefusesWrongKeyAndALPN(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c, err := dialTCPPath(ctx, ap, pinned(otherDER)); err == nil {
+	if c, err := dialTCPPath(ctx, ap, pinned(otherDER), false); err == nil {
 		c.Close()
 		t.Fatal("a server with another key was accepted")
 	}
@@ -373,7 +380,7 @@ func TestTCPFirstErrorNamesNoAddress(t *testing.T) {
 	}
 	ap := l.Addr().(*net.TCPAddr).AddrPort()
 	l.Close() // nothing listens there now
-	_, err = tcpFirst(context.Background(), []netip.AddrPort{ap}, &tls.Config{MinVersion: tls.VersionTLS13})
+	_, _, err = tcpFirst(context.Background(), []netip.AddrPort{ap}, &tls.Config{MinVersion: tls.VersionTLS13}, false)
 	if err == nil || strings.Contains(err.Error(), "127.0.0.1") {
 		t.Fatalf("error %v", err)
 	}

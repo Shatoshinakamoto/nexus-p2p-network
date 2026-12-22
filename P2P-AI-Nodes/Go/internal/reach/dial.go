@@ -21,6 +21,7 @@ import (
 	"bufio"
 	"context"
 	"crypto/ed25519"
+	"crypto/tls"
 	"crypto/x509"
 	"errors"
 	"fmt"
@@ -120,9 +121,19 @@ type Dialer struct {
 	// RelaySource (SHP-N4), when set, gives the relays for each dial instead of Relays (a RelayBook's Relays). Such a
 	// dialer uses the relays only (no punch), and tries the one that worked last first.
 	RelaySource func() ([]RelayEndpoint, error)
-	lastRelay   atomic.Pointer[RelayEndpoint]
-	td          turnDialer
-	ps          punchState
+	// RequirePostQuantum (SHP-N3, keyexchange.go) refuses sessions without a post-quantum key exchange: a direct path is
+	// not used, and on a relayed connection, where the TLS session is the caller's, nothing is forwarded until its
+	// handshake showed one. Off (the default) such sessions work and are named (KeyExchange).
+	RequirePostQuantum bool
+	// OwnTLS says that the caller ends the TLS session inside every connection itself, checks its key exchange there and
+	// tells the other end in its own protocol (the port-forward client), so a relayed connection is watched but never
+	// refused here. The direct path is checked all the same.
+	OwnTLS    bool
+	lastRelay atomic.Pointer[RelayEndpoint]
+	td        turnDialer
+	ps        punchState
+	// groups (tests only) replaces the key exchange groups of the direct paths, standing in for a peer without the hybrid.
+	groups []tls.CurveID
 	// noDirectUDP (tests only) skips QUIC from the punch socket, so a TURN path is what a punch finds.
 	noDirectUDP bool
 	// noQUIC (tests only) skips the QUIC side of the direct dial, standing in for a network that blocks UDP, so the
@@ -201,7 +212,9 @@ func (d *Dialer) tryRelays(ctx context.Context, dial func(RelayEndpoint) (net.Co
 		c, err := dial(r)
 		if err == nil {
 			d.lastRelay.Store(&r)
-			return c, nil
+			// SHP-N3: the relay forwards the caller's own TLS session; read its key exchange, and hold the session back
+			// when it must be post-quantum (watchconn.go).
+			return newWatchedConn(c, false, d.RequirePostQuantum && !d.OwnTLS), nil
 		}
 		last = err
 		if ctx.Err() != nil {

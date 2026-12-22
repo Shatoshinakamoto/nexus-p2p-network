@@ -20,10 +20,10 @@ sequenceDiagram
   participant G as Gateway
   C->>G: GET /v1/p2p/pay/quote-key  (pin the key once)
   C->>G: POST /v1/p2p/pay/quotes {model, max_prompt_tokens, max_completion_tokens}
-  G->>G: price = rate card(tokens) + gateway fee; amount per chain; sign NEXUS-PAY-QUOTE-v1
+  G->>G: price = rate card(tokens) + gateway fee, amount per chain, sign NEXUS-PAY-QUOTE-v1
   G-->>C: x402 v2 PaymentRequired (accepts[] + extension nexus-quote = signed quote)
   C->>C: verify signature + expiry, check own spending caps (NSR-32)
-  Note over C,G: NSR-33: pay on one accepted chain, retry with proof; gateway takeQuote() once
+  Note over C,G: NSR-33: pay on one accepted chain, retry with proof, gateway takeQuote() once
 ```
 
 - **Price**: the operator's rate card (`rate_card` in the price list, the same `ProviderRateCard` strategies as
