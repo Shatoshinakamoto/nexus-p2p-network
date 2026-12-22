@@ -140,8 +140,13 @@ func TestPortForwardCommandsEndToEnd(t *testing.T) {
 	if f.KeyID != reach.GatewayIDOf(devPub) || f.Port != devPort || time.Since(f.Opened) > time.Minute || f.Opened.IsZero() {
 		t.Fatalf("listing: %+v", f)
 	}
+	// SHP-N3: with which key exchange, in the table and in the JSON.
+	if f.KeyExchange != reach.KeyExchangeHybrid || !strings.Contains(out, `"key_exchange": "post-quantum hybrid"`) {
+		t.Fatalf("key exchange in the listing: %+v", f)
+	}
 	if code, out, _ := runLocked("forwards", "list", "--admin", sock); code != 0 || !strings.Contains(out, f.ID) ||
-		!strings.Contains(out, f.KeyID) || !strings.Contains(out, strconv.Itoa(devPort)) {
+		!strings.Contains(out, f.KeyID) || !strings.Contains(out, strconv.Itoa(devPort)) ||
+		!strings.Contains(out, "KEY EXCHANGE") || !strings.Contains(out, "post-quantum hybrid") {
 		t.Fatalf("forwards list: %d %q", code, out)
 	}
 
