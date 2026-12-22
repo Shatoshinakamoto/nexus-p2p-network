@@ -1,3 +1,12 @@
+## 2026-12-22 — Sealed benchmark items reach one provider, encrypted to its key (NBS-19)
+- **Type:** hardening (new commands; nothing changes for providers who do not use them)
+- **CVE / CWE / advisory:** none; CWE-200 / CWE-311 (items never in clear outside the job workspace), CWE-345 (pack and job bound into HKDF info and AES-GCM AAD; expected pack and job checked), CWE-330 (OS CSPRNG key), CWE-732 (key and output created new, owner-only), CWE-250 (refuses root), CWE-532 (keys and items never printed); NIST SP 800-56A/56C, SP 800-38D.
+- **Severity:** not scored. Go standard library only (crypto/ecdh, crypto/hkdf, crypto/aes, crypto/cipher); no new modules, so no CVE lookup was needed.
+- **Affected:** `P2P-AI-Nodes/Go/internal/benchprov/vault.go` (new), `cmd/p2pbench/main.go`.
+- **What changed:** `p2pbench vault-key` and `vault-open`.
+- **Why it is secure now:** only the provider holding the key the master released to can read the items, only for the named job, and a changed byte fails authentication.
+- **Verification:** `go test -race ./internal/benchprov ./cmd/p2pbench` ok; CLI round trip as user nobody; run 2026-12-22_065902Z_bench_ef8b95f.
+
 ## 2026-12-22 — Queue log can be replicated off-site and checked line by line (NBS-19)
 - **Type:** hardening (new admin route; the queue itself is unchanged)
 - **CVE / CWE / advisory:** none; NIST AU-9 / AU-10 (an off-site replica that verifies every chain link and signature makes a rewritten history detectable), NIST AC-3 / AC-6 (full admin key only: the log names job ids, model CIDs and provider key ids), CWE-20 (allow-listed paging integers), CWE-400 (1,000 lines and 8 MiB a page; no lock held while reading the file).

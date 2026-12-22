@@ -45,6 +45,26 @@ Privileges: an ordinary user. It refuses to run as root (CWE-250): it needs only
 Claims always send `slots: 1` (this client runs one shard at a time), so a gateway with random assignment never
 draws it while it is busy.
 
+## Vault commands (NBS-19)
+
+`p2pbench vault-key --out FILE` writes a new X25519 vault key (64 hex, created new, mode 0600) and prints
+`{"vault_public_key": "<64 hex>"}`; give the public key to the master admin who releases a sealed pack to your job.
+`p2pbench vault-open --key FILE --envelope FILE --pack ID --job ID --out FILE` opens the envelope from the master's
+release (`POST /v1/master/admin/bench/vault/release` in nexus-p2p-private) and writes the sealed items (created new,
+mode 0600). Put `--out` inside the job's workspace so it is deleted with it.
+
+| Flag | Type | Default | Allowed | What it does | Security |
+|---|---|---|---|---|---|
+| `--out` | path | (required) | new file | Key file (vault-key) or items file (vault-open) | Created new (never overwritten), owner-only (CWE-732) |
+| `--key` | path | (required for vault-open) | regular file, mode 0600 on POSIX, 64 hex | This provider's X25519 vault key | Never printed (CWE-532) |
+| `--envelope` | path | (required for vault-open) | regular file ≤ 130 MiB | The master's release answer | Strict JSON, unknown fields refused (CWE-20) |
+| `--pack`, `--job` | string | (required for vault-open) | 64 hex; `[a-z0-9_-]{1,64}` | The pack and job you expect | An envelope for another pack or job is refused (`wrong_pack_or_job`); both are also bound into the key and the AES-GCM AAD (CWE-345) |
+
+Errors (exit 1): `bad_envelope`, `wrong_pack_or_job`, `cannot_open` (another key, or a changed byte), `digest_mismatch`,
+key-file errors, `out_exists_or_unwritable`. Both commands refuse root (exit 2). Crypto: X25519 + HKDF-SHA256 +
+AES-256-GCM from the Go standard library; tests open a real envelope made by the master's TypeScript code
+([2026-12-22_065902Z_bench_ef8b95f](../../HistoryTest/runs/2026-12-22_065902Z_bench_ef8b95f/RUN.md)).
+
 ## The runner contract
 
 The runner starts in the workspace (also `$HOME` and `$TMPDIR`) with only `PATH`, the variables named by `--pass-env`

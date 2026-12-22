@@ -5,6 +5,9 @@
 //	p2pbench run   --gateway URL --key-file FILE --scratch DIR --runner /abs/prog [--runner-arg A]... [flags]
 //	p2pbench once  (same flags): at most one shard, then exit (0 = submitted or idle, 1 = failed)
 //	p2pbench check (same flags): validate the settings and print the measured caps, no network
+//	p2pbench vault-key  --out FILE: new X25519 vault key (owner-only); prints the public key for the master (NBS-19)
+//	p2pbench vault-open --key FILE --envelope FILE --pack ID --job ID --out FILE: opens sealed items released to
+//	                    this provider for one job (written owner-only; the runner deletes the workspace afterwards)
 //	p2pbench version
 //
 // Exit codes: 0 success; 1 runtime failure; 2 invalid arguments or config, or running as root.
@@ -98,13 +101,20 @@ func readAdvertKey(path string) (ed25519.PrivateKey, error) {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: p2pbench run|once|check|version [flags]")
+		fmt.Fprintln(stderr, "usage: p2pbench run|once|check|vault-key|vault-open|version [flags]")
 		return 2
 	}
 	cmd := args[0]
 	if cmd == "version" {
 		fmt.Fprintln(stdout, "p2pbench", version)
 		return 0
+	}
+	if cmd == "vault-key" || cmd == "vault-open" {
+		if os.Geteuid() == 0 {
+			fmt.Fprintln(stderr, "p2pbench: refusing to run as root") // SECURITY: CWE-250
+			return 2
+		}
+		return vaultCmd(cmd, args[1:], stdout, stderr)
 	}
 	if cmd != "run" && cmd != "once" && cmd != "check" {
 		fmt.Fprintln(stderr, "unknown command", cmd)
@@ -204,5 +214,64 @@ func run(args []string, stdout, stderr io.Writer) int {
 		case <-time.After(wait):
 		}
 	}
+	return 0
+}
+
+// vaultCmd runs vault-key and vault-open (NBS-19). Errors are fixed words; item text and keys are never printed
+// (CWE-532).
+func vaultCmd(cmd string, args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("p2pbench "+cmd, flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	out := fs.String("out", "", "output file (created new, owner-only)")
+	key := fs.String("key", "", "owner-only X25519 vault key file (vault-open)")
+	env := fs.String("envelope", "", "envelope JSON from the master's release (vault-open)")
+	pack := fs.String("pack", "", "expected pack id, 64 hex (vault-open)")
+	job := fs.String("job", "", "expected job id (vault-open)")
+	if fs.Parse(args) != nil || *out == "" || fs.NArg() != 0 {
+		return 2
+	}
+	if cmd == "vault-key" {
+		pub, err := benchprov.NewVaultKey(*out)
+		if err != nil {
+			fmt.Fprintln(stderr, "p2pbench:", err)
+			return 1
+		}
+		fmt.Fprintf(stdout, "{\"vault_public_key\":%q}\n", pub)
+		return 0
+	}
+	if *key == "" || *env == "" || *pack == "" || *job == "" {
+		return 2
+	}
+	k, err := benchprov.ReadVaultKey(*key)
+	if err != nil {
+		fmt.Fprintln(stderr, "p2pbench:", err)
+		return 1
+	}
+	st, err := os.Lstat(*env)
+	if err != nil || !st.Mode().IsRegular() || st.Size() > benchprov.MaxEnvelope {
+		fmt.Fprintln(stderr, "p2pbench: bad_envelope") // SECURITY: regular file, capped (CWE-59, CWE-400)
+		return 1
+	}
+	raw, err := os.ReadFile(*env)
+	if err != nil {
+		fmt.Fprintln(stderr, "p2pbench: bad_envelope")
+		return 1
+	}
+	plain, err := benchprov.OpenVaultEnvelope(raw, k, *pack, *job)
+	if err != nil {
+		fmt.Fprintln(stderr, "p2pbench:", err)
+		return 1
+	}
+	f, err := os.OpenFile(*out, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600) // SECURITY: new, owner-only (CWE-732)
+	if err != nil {
+		fmt.Fprintln(stderr, "p2pbench: out_exists_or_unwritable")
+		return 1
+	}
+	defer f.Close()
+	if _, err := f.Write(plain); err != nil {
+		fmt.Fprintln(stderr, "p2pbench: write_failed")
+		return 1
+	}
+	fmt.Fprintf(stdout, "{\"ok\":true,\"bytes\":%d}\n", len(plain))
 	return 0
 }

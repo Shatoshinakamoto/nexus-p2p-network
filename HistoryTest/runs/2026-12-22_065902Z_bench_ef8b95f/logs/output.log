@@ -1,0 +1,6 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	6.226s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.067s
+{"ok":true,"bytes":5232}
+0448df1688e55b7a3479ec42f463d7db954b926fe5d8acd943f1c685e532c344  /tmp/tmp.Vhc4wdPzx3/sealed.jsonl
+p2pbench: wrong_pack_or_job
+CLI-OK

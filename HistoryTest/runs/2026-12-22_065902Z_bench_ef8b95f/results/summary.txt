@@ -1,0 +1,11 @@
+id: 2026-12-22_065902Z_bench_ef8b95f
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 2
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 8.9
+commit: ef8b95f8537e297b7f7774d1fda058d827b1c4d8
+machine: cloud

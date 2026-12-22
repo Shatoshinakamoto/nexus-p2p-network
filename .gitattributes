@@ -42,3 +42,5 @@ P2P-AI-Gateways/Go/internal/gateway/testdata/*-vector.json text eol=lf
 P2P-AI-Nodes/Go/sharepkg/testdata/** -text
 # sharestore vectors: a CAR and a manifest written by nexus-share, compared byte for byte (CID checks, CWE-345 tests).
 P2P-AI-Nodes/Go/sharestore/testdata/** -text
+# NBS-19 vault envelope vector from the master's TypeScript tests: compared byte for byte, never converted.
+P2P-AI-Nodes/Go/internal/benchprov/testdata/** -text

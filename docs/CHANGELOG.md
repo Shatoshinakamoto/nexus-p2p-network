@@ -1,3 +1,12 @@
+## 2026-12-22 — Provider side of the sealed item vault (NBS-19)
+
+### Added
+- `P2P-AI-Nodes/Go/internal/benchprov/vault.go` and `p2pbench vault-key` / `vault-open`: an X25519 vault key per
+  provider, and opening the master's one-job release envelope (X25519 + HKDF-SHA256 + AES-256-GCM, bound to pack and
+  job). Vector `internal/benchprov/testdata/bench-vault-envelope.json` from the master's TypeScript tests.
+  Docs: [commands/p2pbench.md](commands/p2pbench.md#vault-commands-nbs-19), [features/benchmark-queue.md](features/benchmark-queue.md#sealed-items-nbs-19).
+  Run: [2026-12-22_065902Z_bench_ef8b95f](../HistoryTest/runs/2026-12-22_065902Z_bench_ef8b95f/RUN.md)
+
 ## 2026-12-22 — Benchmark queue log pages for an off-site replica (NBS-19, gateway part)
 
 ### Added

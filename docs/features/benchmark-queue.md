@@ -200,6 +200,15 @@ every line's chain link and Ed25519 signature (the signed text is the line with 
 owner-only and witnesses the head in its receipt transparency log. A gateway that rewrote its history would then
 disagree with a witnessed head. 409 `not_durable` when the queue has no file.
 
+### Sealed items (NBS-19)
+
+Held-out items of a pack (built with `nexus-bench pack build --sealed-permille`) stay on the master, encrypted, and are
+released once, to one job, encrypted to the provider's X25519 vault key (nexus-p2p-private `bench_vault.ts`; release
+needs a master admin with scope `apply` and a fresh TOTP code). The provider opens them with
+[`p2pbench vault-open`](../commands/p2pbench.md#vault-commands-nbs-19) inside the job workspace, so they are deleted
+with it; the pack is retired after use. Release is a manual admin step for now; handing the envelope out with the lease
+is a follow-up.
+
 ### Provider client
 
 [`p2pbench`](../commands/p2pbench.md) (NBS-17) is the provider side: it measures free disk above a floor and available
@@ -305,6 +314,10 @@ module; `go.mod` unchanged (checked 2026-12-21).
 | Claims return 204 while shards are queued | With random assignment those shards are offered to other providers for 90 s each |
 
 ## 8. Test evidence
+
+NBS-19 (sealed items, provider side): `go test ./internal/benchprov -run TestVault` (opens the master's TypeScript
+envelope; other job, other key, a changed byte and a relabelled job refused; key file owner-only and never
+overwritten) and a CLI round trip as an unprivileged user: [2026-12-22_065902Z_bench_ef8b95f](../../HistoryTest/runs/2026-12-22_065902Z_bench_ef8b95f/RUN.md) (pass).
 
 NBS-19 (queue log route): `go test ./internal/gateway -run TestBenchLog` (2 tests: admin only, paging and bad paging,
 served lines byte-identical to the file, chain and signatures checked the way a replica checks them, 409 without a

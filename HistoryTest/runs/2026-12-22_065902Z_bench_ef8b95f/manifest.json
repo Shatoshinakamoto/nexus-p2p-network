@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "38822dabbe30cf1f54f7dc0c9e50e1a224566d3264c76abbcbce4ce659ad721f",
+   "size": 1651
+  },
+  "command.txt": {
+   "sha256": "de18f0e9aefdc3d80db84b89af4a7de0ae319b36e7985bbaf09214e9a6d88dfc",
+   "size": 929
+  },
+  "environment.md": {
+   "sha256": "db44f987c2186b8cf70d4301bcc4798561b5570ba220d3e914713759c7db442e",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "d96e2c6140248753ce929142c0cf91c62549a4ea7e8c7b8081a3472a3d979301",
+   "size": 303
+  },
+  "results/summary.txt": {
+   "sha256": "64fcfadd8eb89cda3c7988d5c51f5b8c008f7c5ae0b8d5d27fd7ce2a855e6119",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "bd45d4c6308eebf306fc42f9ffb9c92941faf1d28ef58eef515fd19da3bf6274",
+  "run_id": "2026-12-22_064942Z_gateway_d2a0f90"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ef8b95f8537e297b7f7774d1fda058d827b1c4d8",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T06:59:02Z",
+  "dirty": true,
+  "duration_s": 8.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_065902Z_bench_ef8b95f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NBS-19 sealed vault provider side (p2pbench vault-key/vault-open)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
