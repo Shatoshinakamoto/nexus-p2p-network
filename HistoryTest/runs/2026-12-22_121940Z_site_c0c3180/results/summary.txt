@@ -1,0 +1,11 @@
+id: 2026-12-22_121940Z_site_c0c3180
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 11
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 23.6
+commit: c0c31806bd6326897578759166c71afe89660e26
+machine: cloud

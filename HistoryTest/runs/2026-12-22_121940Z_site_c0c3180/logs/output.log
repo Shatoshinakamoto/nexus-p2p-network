@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: the workflow grants write access in one job only and uses no action
+ok 1 - the workflow grants write access in one job only and uses no action
+  ---
+  duration_ms: 3.159432
+  type: 'test'
+  ...
+# Subtest: a missing branch is created at the pushed commit
+ok 2 - a missing branch is created at the pushed commit
+  ---
+  duration_ms: 16.770228
+  type: 'test'
+  ...
+# Subtest: a branch that is behind the pushed commit moves forward without force
+ok 3 - a branch that is behind the pushed commit moves forward without force
+  ---
+  duration_ms: 15.6323
+  type: 'test'
+  ...
+# Subtest: nothing is written when the branch already holds the commit
+ok 4 - nothing is written when the branch already holds the commit
+  ---
+  duration_ms: 29.925257
+  type: 'test'
+  ...
+# Subtest: a diverged branch is refused and nothing is written
+ok 5 - a diverged branch is refused and nothing is written
+  ---
+  duration_ms: 52.30943
+  type: 'test'
+  ...
+# Subtest: a failure other than "not found" never creates the branch
+ok 6 - a failure other than "not found" never creates the branch
+  ---
+  duration_ms: 18.849579
+  type: 'test'
+  ...
+# Subtest: an unexpected answer for the branch is refused
+ok 7 - an unexpected answer for the branch is refused
+  ---
+  duration_ms: 9.777422
+  type: 'test'
+  ...
+# Subtest: a commit id or repository name of the wrong shape is refused before any call
+ok 8 - a commit id or repository name of the wrong shape is refused before any call
+  ---
+  duration_ms: 25.697385
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 243.720013
+checked 1424 files, 664 pages, 136970 internal links: no problems
+check-ecosystem: site "p2p", 664 pages, 5969 links to other NEXUS sites (15 different pages), 0 problems
+test_build_is_deterministic_and_rebased (__main__.FakeRepoTest.test_build_is_deterministic_and_rebased) ... ok
+test_cli_write_check_and_out_path (__main__.FakeRepoTest.test_cli_write_check_and_out_path) ... ok
+test_order_once_and_skips (__main__.FakeRepoTest.test_order_once_and_skips) ... ok
+test_oversized_page_is_an_error (__main__.FakeRepoTest.test_oversized_page_is_an_error) ... ok
+test_symlink_outside_root_is_skipped (__main__.FakeRepoTest.test_symlink_outside_root_is_skipped) ... ok
+test_with_history (__main__.FakeRepoTest.test_with_history) ... ok
+test_glob (__main__.PureTest.test_glob) ... ok
+test_rebase_link (__main__.PureTest.test_rebase_link) ... ok
+test_transform_headings_and_fences (__main__.PureTest.test_transform_headings_and_fences) ... ok
+test_transform_links (__main__.PureTest.test_transform_links) ... ok
+test_unclosed_fence_is_closed (__main__.PureTest.test_unclosed_fence_is_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.599s
+
+OK
