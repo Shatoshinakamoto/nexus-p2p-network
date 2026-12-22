@@ -131,6 +131,12 @@
 <td>Project owner (NXDB-58.W2/W5)</td>
 <td>2026-12-22</td>
 </tr>
+<tr>
+<td><code>.gitleaksignore</code>: nineteen entries <code>P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:{5,18,32,42,46,71,96,136,161,211,267,287,303,329,349,365,385,410,453}</code></td>
+<td>False positive: every flagged line is a <code>node_key</code> (public Ed25519 key of a throwaway test identity) or the <code>log_key</code> (public key of the test receipt log) in the reputation vector shared with NXDB. The file holds public keys, digests and signatures only; no private key or seed is in it. One line each, so anything else added to the file is still reported. Copying the vector again can move the lines: scan the folder and update them</td>
+<td>Embodied network thread (ENW-27, vector written by nexus-database <code>crates/nxdb/tests/embodied_network.rs</code>)</td>
+<td>2026-12-22</td>
+</tr>
 </tbody>
 </table></div>
 <p><code>.gitleaksignore</code> sits at the repository root; gitleaks reads it by itself. Each line is a finding's fingerprint

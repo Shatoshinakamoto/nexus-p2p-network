@@ -214,7 +214,10 @@ each step it is about to take it writes <code>{&quot;step&quot;: {&quot;intent&q
 <code>{&quot;done&quot;: true, &quot;receipt_digest&quot;: &quot;&lt;64 hex&gt;&quot;}</code>. It must act only after <code>{&quot;ok&quot;: true}</code> and stop on any refusal, with one exception when
 <code>--yield-wait-s</code> is set: <code>{&quot;ok&quot;: false, &quot;error&quot;: &quot;resync&quot;, &quot;resync&quot;: true}</code> means the task was paused while the
 person used the machine and the step was not admitted. The program re-reads the screen and sends its next step
-line (the same step or another), or exits; exiting is reported as <code>stopped</code> / <code>owner_present</code>.</p>
+line (the same step or another), or exits; exiting is reported as <code>stopped</code> / <code>owner_present</code>.
+The <code>receipt_digest</code> must be the digest of the receipt written for this run. A gateway lets one receipt count for one
+task only: when the program hands back a digest that already counts for another task, the done report is refused and
+the task is closed as <code>stopped</code> / <code>receipt_reused</code> (ENW-27, <a href="../features/embodied-trust.html">embodied-trust.md</a>).</p>
 <h2 id="request-requester">request (requester)</h2>
 <div class="table-wrap"><table>
 <thead>

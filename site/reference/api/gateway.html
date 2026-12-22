@@ -2249,8 +2249,8 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>POST</code></td>
 <td><code>/v1/embodied/hands/{hp}/tasks/{ht}</code></td>
 <td>the provider's key</td>
-<td>Final report, once: <code>{status: done|refused|failed|stopped, receipt_digest?, steps?, error?, rehearsal?}</code></td>
-<td></td>
+<td>Final report, once: <code>{status: done|refused|failed|stopped, receipt_digest?, steps?, error?, rehearsal?}</code>. 409 <code>receipt_reused</code> when a done report names a receipt digest that already counts for another task; the task stays running (ENW-27)</td>
+<td><a href="../features/embodied-trust.html">embodied-trust.md</a></td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -2277,7 +2277,7 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>POST</code></td>
 <td><code>/v1/embodied/hands/tasks/{ht}/logged</code></td>
 <td>the requester or the provider's owner</td>
-<td><code>{sth, index, proof}</code>: proves the task's receipt digest is in a signed transparency log (pinned <code>GATEWAY_EMBODIED_RECEIPT_LOG_KEYS</code>, RFC 9162 inclusion); 409 <code>receipt_reused</code> when the receipt already counts for another task</td>
+<td><code>{sth, index, proof}</code>: proves the task's receipt digest is in a signed transparency log (pinned <code>GATEWAY_EMBODIED_RECEIPT_LOG_KEYS</code>, RFC 9162 inclusion); 409 <code>receipt_reused</code> when the receipt counts for another task (it is taken at the report)</td>
 <td><a href="../features/embodied-trust.html">embodied-trust.md</a></td>
 </tr>
 <tr>

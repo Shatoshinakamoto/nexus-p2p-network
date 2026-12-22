@@ -107,9 +107,59 @@ will not move a device without one.</li>
 </tbody>
 </table></div>
 <p><strong>Score.</strong> The score is the Wilson lower bound (95 %) of <code>good / (done + failed)</code>. A task is <code>good</code> when it is done,
-logged, not disputed and has no rejecting witness. One logged receipt counts for one task: naming it for a second task
-answers 409 <code>receipt_reused</code>. Refusals, stops and cancels are not the provider's work, so they
+logged, not disputed and has no rejecting witness. Refusals, stops and cancels are not the provider's work, so they
 are not counted.</p>
+<p><strong>One receipt, one task.</strong> A receipt is the record of one run. The first done report that names a receipt digest
+keeps it, for every node on this gateway, as long as that task's outcome is in the book. A second done report with
+the same digest is refused with 409 <code>receipt_reused</code>, and the task stays running. The provider helper
+(<code>embodiedhands</code>) then closes that task as <code>stopped</code> with the word <code>receipt_reused</code> and without the digest, so the
+requester is not left waiting for the lease to run out. A stop is not counted, so the refused report changes no
+number.</p>
+<p><strong>Same answers as NXDB (ENW-27).</strong> <code>nxdb serve --embodied</code> keeps the same kind of reputation book
+(nexus-database <code>body_reputation.rs</code>). Both sides are tested against one shared list of 21 steps,
+<code>P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json</code>, which nexus-database writes
+(<code>crates/nxdb/tests/embodied_network.rs</code>). Copy the file again when it changes there. The gateway test
+<code>TestNXDBReputationVector</code> (<code>embodied_nxdb_reputation_test.go</code>) drives the gateway's own routes with those steps.
+After every accepted step the eight numbers (<code>tasks</code>, <code>done</code>, <code>logged</code>, <code>disputed</code>, <code>witnessed</code>, <code>witness_rejected</code>,
+<code>good</code>, <code>score</code>) must equal NXDB's, and every refused step must be refused with the same HTTP status.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step in the vector</th>
+<th>NXDB</th>
+<th>Gateway</th>
+<th>Why they differ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The same report sent again</td>
+<td>200, nothing changes</td>
+<td>409 <code>not_running</code>, nothing changes</td>
+<td>A gateway task is reported once; the numbers are equal either way</td>
+</tr>
+<tr>
+<td>A verdict signed for another receipt</td>
+<td>400 <code>receipt_mismatch</code></td>
+<td>400 <code>bad_signature</code></td>
+<td>The gateway builds the signed statement from the task's own receipt, so the fault shows as a signature that does not fit</td>
+</tr>
+<tr>
+<td>A dispute reason outside the menu</td>
+<td>400 <code>bad_reason</code></td>
+<td>400 <code>invalid_request</code></td>
+<td>Same refusal, the gateway's general word for a malformed body</td>
+</tr>
+<tr>
+<td>An end time too far ahead, a malformed node key</td>
+<td>400 <code>bad_time</code>, 400 <code>bad_node</code></td>
+<td>cannot be sent</td>
+<td>The gateway stamps the node key and the end time itself; a client never supplies them</td>
+</tr>
+</tbody>
+</table></div>
+<p>NXDB takes each event as one request to <code>/v1/reputation</code>. The gateway has no such route on purpose: its book is
+filled only by its own task flow, so no client can hand it an outcome.</p>
 <p><strong>Witness statement.</strong> Ed25519 over <code>P2P-EMBODIED-WITNESS-V1\n</code> followed by canonical JSON
 <code>{&quot;criterion&quot;:{&quot;kind&quot;:..,&quot;url&quot;:..,&quot;value&quot;:..},&quot;receipt&quot;:..,&quot;task&quot;:..,&quot;verdict&quot;:..}</code>. Keys are sorted, there are no
 spaces, and strings are written as Go <code>encoding/json</code> writes them. The shared code is in
@@ -135,9 +185,14 @@ simulator's run record, and <code>result</code> is <code>pass</code> or <code>fa
 <td>CWE-345, NIST AU-10</td>
 </tr>
 <tr>
-<td>One logged receipt reported for many tasks</td>
-<td>The first task that proves a digest keeps it, over all nodes, as long as its outcome is in the book (<code>receipt_reused</code>)</td>
+<td>One receipt reported for many tasks</td>
+<td>The first done report that names a digest keeps it, over all nodes, as long as its outcome is in the book. A later report with it is refused (<code>receipt_reused</code>), and so is a proof for any other task</td>
 <td>CWE-294</td>
+</tr>
+<tr>
+<td>A copied digest proven first</td>
+<td>The digest is taken at the report, before the receipt is public in the log, so a node that copies it from the log comes too late</td>
+<td>CWE-294, CWE-345</td>
 </tr>
 <tr>
 <td>Forged tree heads</td>
@@ -202,8 +257,16 @@ modules were added, so there are no new CVEs to check (2026-12-12).</p>
 <ul>
 <li>Reputation lives in memory, like the rest of remote hands. It resets when the gateway restarts, and it is
 per gateway, not shared through federation yet.</li>
-<li>The first task to prove a receipt keeps it, and digests in the log are public. A provider that copies another node's
-digest and proves it first blocks the real one (the refused task then does not count as good).</li>
+<li>The first done report that names a receipt keeps it. A provider must report to the gateway before it appends the
+receipt to the public log, as in the diagram above. One that publishes first can be blocked by a node that copies
+the digest and reports it sooner. Until 2026-12-22 the digest was only taken when it was proven, which left that
+opening to anyone who read the log.</li>
+<li>The book keeps the newest 512 outcomes of a node. When an outcome leaves the book its receipt is free again, so
+&quot;one receipt, one task&quot; holds for the outcomes the book still knows.</li>
+<li>An executor must write a new receipt for every run. One that hands back the same digest twice gets its second task
+closed as <code>stopped</code> / <code>receipt_reused</code>.</li>
+<li>Any provider with a running task can learn whether a digest is already taken (the report answers 409). Digests
+of logged receipts are public anyway.</li>
 <li>A witness can only check things visible from the public internet. A file on the provider's own disk cannot be
 witnessed.</li>
 <li>The rehearsal record is the provider's claim. The gateway checks its shape, not that the simulation really ran.
@@ -235,7 +298,7 @@ can add.</li>
 </tr>
 <tr>
 <td><code>receipt_reused</code></td>
-<td>the receipt digest already counts for another task</td>
+<td>a done report, or a proof, names a receipt digest that already counts for another task. As a task's <code>error</code> word next to status <code>stopped</code>: the provider closed the task after that refusal. Check that the executor writes a new receipt for every run</td>
 </tr>
 <tr>
 <td><code>not_independent</code></td>
@@ -250,6 +313,9 @@ can add.</li>
 <h2 id="8-test-evidence">8. Test evidence</h2>
 <ul>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf</a>: gateway full suite + node packages (pass).</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7</a>: ENW-27, the reputation
+vector shared with NXDB, the receipt taken at the report, the late proof; whole gateway package and the node
+packages <code>embodiedhands</code>, <code>embodiedpack</code>, <code>cmd/p2phands</code> (pass).</li>
 </ul>
 
 </article>

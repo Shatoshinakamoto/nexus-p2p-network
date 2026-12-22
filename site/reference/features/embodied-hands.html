@@ -317,6 +317,10 @@ cannot check that it did. Not yet tried on a real Windows desktop (PC check ENW-
 <td>the person took the machine back (people first, ENW-20); nothing is wrong</td>
 </tr>
 <tr>
+<td>task <code>stopped</code> with <code>receipt_reused</code></td>
+<td>the executor handed back a receipt digest that already counts for another task, so the gateway refused the done report and the provider closed the task (ENW-27). The executor must write a new receipt for every run; see <a href="embodied-trust.html">embodied-trust.md</a></td>
+</tr>
+<tr>
 <td><code>--yield-wait-s</code> refused at start</td>
 <td>it needs <code>--yield-idle-s</code> or <code>--presence-file</code>, and a value of 0 or 5 to 600</td>
 </tr>

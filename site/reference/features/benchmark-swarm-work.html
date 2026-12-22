@@ -230,6 +230,11 @@ work loop with a fake runtime; the command's flags; whole node Go module, race d
 better-ranked rival, one won, 4 real GSM8K questions answered by Qwen2.5-0.5B on the native runtime, result
 published; <code>nexus-bench</code> verified every record and named the same order and winners:
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_112642Z_bench_34acd94</a> (pass).</li>
+<li>After the restore on main (the squash of PR 761 had removed this feature by mistake; PR 763, <code>9797caee6</code>, put it
+back): race tests of the three packages and <code>go vet</code> for Windows
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_121658Z_bench_9797cae/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_121658Z_bench_9797cae</a> (pass), and the
+same real end-to-end check with <code>p2pbench</code> built from that commit
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_121724Z_bench_9797cae/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_121724Z_bench_9797cae</a> (pass).</li>
 </ul>
 
 </article>
