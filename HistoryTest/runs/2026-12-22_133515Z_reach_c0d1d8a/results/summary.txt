@@ -1,0 +1,11 @@
+id: 2026-12-22_133515Z_reach_c0d1d8a
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 61
+failed: 0
+skipped: 14
+count_unit: packages
+exit_code: 0
+duration_s: 648.8
+commit: c0d1d8a25d52755bfdf4464add40ed55bdcd5006
+machine: cloud

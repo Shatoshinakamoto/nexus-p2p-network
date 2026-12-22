@@ -1,0 +1,11 @@
+id: 2026-12-22_134957Z_ci_ff13c23
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 9
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.1
+commit: ff13c236a69356a5b952971184239a435d38a70e
+machine: cloud

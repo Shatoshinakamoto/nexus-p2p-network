@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "73575c67676cf167620496b96157f231bfd6f7ea9ef35146834aa77f198aba89",
+   "size": 2088
+  },
+  "command.txt": {
+   "sha256": "aea8f24faa3ff5053ce4712a15e5d941ed56393831b1b88c33d76fe502aa9a0b",
+   "size": 436
+  },
+  "environment.md": {
+   "sha256": "2b5a2cd7f55a11d380e12730393de759591c17ba588253fea5a29a51b72c1fa2",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "93819310ff239c77a5755da851d03a9162ee7ae39e0cbf13d77647802e34b598",
+   "size": 224
+  },
+  "results/gate.json": {
+   "sha256": "e5a3f376356f7cd3db8af8453178af10ab9d3524e5ad4e61f3b79800b71a1043",
+   "size": 33872
+  },
+  "results/summary.txt": {
+   "sha256": "ca713b741f3a4fff5eb87cb182e4fe9d58de4c0768cb2a2d9d2595dcbdb54b38",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "193390497470177a9ae3cae28665a34f476aa31c2daf0d15185d095224e5e65a",
+  "run_id": "2026-12-22_141150Z_ci_1d87e6a"
+ },
+ "run": {
+  "area": "security",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1d87e6a27b0673fa6861c39263848b9c6a655feb",
+  "count_unit": "",
+  "date_utc": "2026-12-22T14:11:51Z",
+  "dirty": false,
+  "duration_s": 61.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_141151Z_security_1d87e6a",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Secret scan of the whole history and SAST gate on main, as the two CI jobs run them",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -153,7 +153,12 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 14:18:44 | site | `353749b` | pass | [Visual Lab batch 1: 26 specs, shared site rules and site checks](runs/2026-12-22_141844Z_site_353749b/RUN.md) |
+| 2026-12-22 14:11:51 | security | `1d87e6a` | pass | [Secret scan of the whole history and SAST gate on main, as the two CI jobs run them](runs/2026-12-22_141151Z_security_1d87e6a/RUN.md) |
+| 2026-12-22 14:11:50 | ci | `1d87e6a` | pass | [Publish gate in the CI workflow: images wait for the secret scan and the SAST gate](runs/2026-12-22_141150Z_ci_1d87e6a/RUN.md) |
+| 2026-12-22 14:04:12 | docs | `2f5e46b` | pass | [Docs checks after the FocusQueue row correction (FQK-1)](runs/2026-12-22_140412Z_docs_2f5e46b/RUN.md) |
+| 2026-12-22 13:49:57 | ci | `ff13c23` | pass | [CI cancel rule for main and job time limits: 9 checks](runs/2026-12-22_134957Z_ci_ff13c23/RUN.md) |
 | 2026-12-22 13:35:36 | embodied-long-smoke | `0ab6358` | pass | [ENW-PC-5 fix with the real programs: 100 s task, 25 s pause, silent requester, gateway restart, 60 s offer](runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md) |
+| 2026-12-22 13:35:15 | reach | `c0d1d8a` | pass | [Reach test helpers step off an unusable port number (SHP-PC-N15 find): Go job and SAST gate replay](runs/2026-12-22_133515Z_reach_c0d1d8a/RUN.md) |
 | 2026-12-22 13:31:39 | embodied-long-tasks | `0ab6358` | pass | [ENW-PC-5 fix: remote-hands tasks longer than 90 s and pauses longer than the lease; reconnect inside the offer](runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md) |
 | 2026-12-22 13:31:34 | bench | `db2b6cc` | pass | [p2pbench swarm-work against a real runtime and a real model, and no runtime left behind (NBS-36 fix)](runs/2026-12-22_133134Z_bench_db2b6cc/RUN.md) |
 | 2026-12-22 13:31:19 | bench | `db2b6cc` | pass | [Benchmark swarm relay against a real runtime, and no runtime left behind (NBS-35 fix)](runs/2026-12-22_133119Z_bench_db2b6cc/RUN.md) |

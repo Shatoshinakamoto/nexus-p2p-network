@@ -26,6 +26,71 @@
 - `site/tools/ecosystem.test.mjs`: 8 tests of the shared cross-site rules (all spellings, paths, anchors, a long
   hostile text, and a stand-in site that breaks each rule).
   Run: [2026-12-22_141844Z_site_353749b](../HistoryTest/runs/2026-12-22_141844Z_site_353749b/RUN.md)
+## 2026-12-22 — Container images are published only after the secret scan and the SAST gate
+
+### Changed
+- `.github/workflows/ci-cd.yml`: the job `build-images` ("Publish container images") now also waits for `secret-scan` and
+  `sast`. Before, it waited only for the two stack tests, so images were pushed from commits whose scans were red. While
+  one of the four jobs is red, nothing is published; the next green push to `main` publishes again.
+
+### Added
+- `scripts/test_ci_concurrency.py`: 7 more tests (16 in all). A job with `packages: write` must wait for all four jobs,
+  must not have a status function such as `always()` in its `if`, and no gate job may ignore its own failure.
+- [files/gitleaks-config.md](files/gitleaks-config.md): one reviewed entry for a made-up test key (`keepTestKey` in
+  `fleet_keep_test.go`) that kept the secret scan red on `main` since 12:08 UTC.
+- [SECURITY-LOG.md](SECURITY-LOG.md): review of the ten commits that were published on 2026-12-21 and 2026-12-22 with a
+  red secret scan. None holds a real credential. Nothing published was changed.
+
+Runs: [workflow test](../HistoryTest/runs/2026-12-22_141150Z_ci_1d87e6a/RUN.md), [secret scan and SAST gate](../HistoryTest/runs/2026-12-22_141151Z_security_1d87e6a/RUN.md), both pass.
+
+## 2026-12-22 - FocusQueue planning rows corrected: ideas only, no licence (FQK-1)
+
+### Fixed
+- `docs/roadmap/universal-500k-wave2/E01.tsv`: the 2,500 generated FocusQueue rows said `verified_contract`, 250 of them
+  as `NativePort`. FocusQueue publishes no licence and nothing of it was ported. The rows now say
+  `ideas_only_no_licence`, as in nexus-engine since its pull request 530, and
+  [the index page](roadmap/UNIVERSAL-500K-WAVE2-ECOSYSTEM-INDEX.md) explains it.
+
+Documentation only. No code, `LICENSE` or `NOTICE` file changed.
+
+## 2026-12-22 — CI runs on `main` finish again instead of being cancelled by the next push
+
+### Fixed
+- `.github/workflows/ci-cd.yml`: `concurrency.cancel-in-progress` was `true` for every ref, so each push to `main`
+  cancelled the CI run before it. 76 of the 98 newest runs on `main` were cancelled and none finished after 09:09 UTC,
+  so nobody could confirm that a red secret scan, SAST gate or Windows test was fixed. The value is now
+  `${{ github.ref != 'refs/heads/main' }}`: a run on `main` that has started always finishes, the newest push waits
+  behind it, and older waiting pushes are dropped. Branches and pull requests still cancel their older run.
+- The `desktop` job had no time limit (GitHub's default is 6 hours); it now stops after 30 minutes. It takes 3 to 5.
+
+### Added
+- `scripts/test_ci_concurrency.py` (9 tests, standard library only), run in the `scripts` job: fails if a newer push
+  would cancel a run on `main` again, if a job sets its own cancel rule, or if a job has no time limit.
+- [features/ci-security-scanning.md](features/ci-security-scanning.md): which runs are cancelled and why, what that
+  costs, and an open question it showed: `build-images` publishes without waiting for the secret scan or the SAST gate.
+
+## 2026-12-22 — Reach tests: the TCP punch helpers step off a port number that cannot be had (PC find)
+
+### Fixed
+- `P2P-AI-Nodes/Go/internal/reach/punch_tcp_test.go`: `TestPunchTCPMappedCandidate` failed on the Windows PC on
+  2026-12-22 (check SHP-PC-N15). The agent's TCP listener takes the number of its UDP punch port. Windows reserved
+  TCP ports 49697 to 49996 there and hands out ports in sequence, so all 8 tries of the helper `tcpAgent` (49827 to
+  49842) fell into that block. After a refused number the helper now asks for one that is free on TCP and on UDP
+  below the dynamic range (`freeTCPAndUDPPort`, built on the package's `tcpAndUDPOnOnePort`).
+- The same helper now also takes another number when another program holds the port ("address already in use").
+  That had failed `TestPunchTCPRefusesWrongKeyAndALPN` once in a cloud run
+  ([run of 12:08Z](../HistoryTest/runs/2026-12-22_120832Z_fleet_995160a/RUN.md)).
+- `TestPunchTCPPathWhenUDPBlocked` had the same weakness with a single try; it now starts its agent through the new
+  helper `tcpHarness`.
+
+### Added
+- `TestTCPHelpersTakeAnotherNumber`: holds a port number on TCP and checks that both helpers come back with a
+  listener on another number. Without it that branch ran only on a PC that reserves ports, which is how the 8 tries
+  went wrong unnoticed.
+
+Test code only; nothing in the product changed. The Windows case itself can only be confirmed on the PC.
+Run: [Go job and code scan gate replay](../HistoryTest/runs/2026-12-22_133515Z_reach_c0d1d8a/RUN.md): 60 of 60 Go packages
+that have tests, no known vulnerabilities, code scan gate 0 new, and the changed tests 25 times in a row.
 
 ## 2026-12-22 - Remote hands: long tasks and long pauses are no longer lost (ENW-PC-5)
 
