@@ -8,7 +8,7 @@
 - **Why it is secure now:** a correctly signed job that keeps its data at home is still refused, so a relay cannot leak it by
   mistake (NIST AC-4); a record cannot claim a kept adapter over numbers that fail the gate (NIST SI-7).
 - **Not covered:** the function does not prove that a teacher is better. `nexus-distil audit` does, from the cited records.
-- **Verification:** `go test ./sharepkg/` in `P2P-AI-Nodes/Go`. Run: RUN_LINK
+- **Verification:** `go test ./sharepkg/` in `P2P-AI-Nodes/Go`. Run: [2026-12-22_084418Z_node_1a7a5fb](../HistoryTest/runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md)
 
 ## 2026-12-22 — Hub package mirrors store only verified, complete, hostable content (CSH-14)
 - **Type:** hardening

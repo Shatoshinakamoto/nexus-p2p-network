@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7fbf8c44b9349731ecd93c3a60b6b3760ceb5844e1c3a86e9e8488ecf4441e1f",
+   "size": 1438
+  },
+  "command.txt": {
+   "sha256": "00671afaa6e88c3406e7cc27a61ffe6bd714c382b9a3fad799273ce96ffa1bfe",
+   "size": 109
+  },
+  "environment.md": {
+   "sha256": "bbc5e651ce67857dca4068c886d58365b534943e6acd11bb2fa8d97491c32deb",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "b02690ec752e746786f4a7b65320a9f5d53cf1f18f83afd155fec44929ffa86c",
+   "size": 998
+  },
+  "results/summary.txt": {
+   "sha256": "040f5bc109c22eb860c2ce3bfd04d384c2a54eb2362f5e73f4484d52699a203e",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e69f3164058bd57f7dc96052d86967c7c4bc120e573c015c95caf2e10faa6d9b",
+  "run_id": "2026-12-22_081843Z_bench_f769321"
+ },
+ "run": {
+  "area": "node",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1a7a5fb659d736dd9d6aa1441b1cee1b66553b9b",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T08:44:18Z",
+  "dirty": false,
+  "duration_s": 7.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_084418Z_node_1a7a5fb",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go reader for distillation ledger records (DST-10a)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

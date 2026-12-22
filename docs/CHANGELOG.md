@@ -6,7 +6,7 @@
   requester's machine. Vectors signed by the Rust writer in `testdata/distil-*.json`. Library only; nothing calls it yet.
   Docs: [features/distil-ledger-reader.md](features/distil-ledger-reader.md), this repository's rows in
   [roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md](roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md).
-  Run: RUN_LINK
+  Run: [2026-12-22_084418Z_node_1a7a5fb](../HistoryTest/runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md)
 
 ## 2026-12-22 — Community hub package mirrors (CSH-14)
 
