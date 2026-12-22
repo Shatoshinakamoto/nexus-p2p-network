@@ -35,6 +35,7 @@ const (
 	extEarlyData     = 42       // early_data
 	extVersions      = 43       // supported_versions
 	extKeyShare      = 51       // key_share
+	noCommonVersion  = 70       // alert protocol_version
 	insufficientSec  = 71       // alert insufficient_security
 	helloClientHello = 1
 	helloServerHello = 2

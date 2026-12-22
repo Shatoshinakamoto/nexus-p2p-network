@@ -519,7 +519,7 @@ func (s *PortForwardServer) handle(ctx context.Context, raw net.Conn) {
 		return
 	}
 	// SECURITY: SHP-N3: every stream is a TLS session of its own, so each one is checked (CWE-757).
-	if checkKeyExchange(s.cfg.RequirePostQuantum, kex) != nil {
+	if CheckKeyExchange(s.cfg.RequirePostQuantum, kex) != nil {
 		s.refuse(c, "stream", FwdPostQuantum, keyID, 0)
 		return
 	}
@@ -806,7 +806,7 @@ func (p *PortForwardClient) stream(ctx context.Context, cfg *tls.Config, req fwd
 	}
 	// SECURITY: SHP-N3: refuse before the first request is sent; the serving side hears the reason as a fixed word, over
 	// the session both ends have just authenticated (CWE-757).
-	if err := checkKeyExchange(p.RequirePostQuantum, KeyExchange(c.ConnectionState())); err != nil {
+	if err := CheckKeyExchange(p.RequirePostQuantum, KeyExchange(c.ConnectionState())); err != nil {
 		_ = writeFwdMsg(c, fwdMsg{T: "error", Code: FwdPostQuantum})
 		return fail(err)
 	}

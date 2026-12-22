@@ -668,7 +668,7 @@ func (s *punchServer) startTCP(ctx context.Context, cert tls.Certificate, port u
 					return
 				}
 				// SECURITY: the TLS stack has the last word, not the reading of the hellos (defence in depth).
-				if kex := KeyExchange(tlsc.ConnectionState()); checkKeyExchange(s.cfg.RequirePostQuantum, kex) != nil {
+				if kex := KeyExchange(tlsc.ConnectionState()); CheckKeyExchange(s.cfg.RequirePostQuantum, kex) != nil {
 					s.cfg.Logf("reach tcp kind=conn outcome=%s key_exchange=%q", refusedPostQuantum, kex)
 					_ = tlsc.Close()
 					return
@@ -705,7 +705,7 @@ func (s *punchServer) acceptOn(ctx context.Context, ln *quic.Listener, via strin
 			kex := KeyExchange(c.ConnectionState().TLS)
 			// SECURITY: SHP-N3: a classical session is refused before any stream of it is served (CWE-757). The dialer
 			// gets the reason as the connection's close code.
-			if checkKeyExchange(s.cfg.RequirePostQuantum, kex) != nil {
+			if CheckKeyExchange(s.cfg.RequirePostQuantum, kex) != nil {
 				s.cfg.Logf("reach quic kind=conn via=%s outcome=%s key_exchange=%q", via, refusedPostQuantum, kex)
 				_ = c.CloseWithError(quicNoPostQuantum, quicNoPostQuantumText)
 				return
@@ -880,7 +880,7 @@ func (p *quicPath) keyExchange() string {
 // check refuses the path when this dialer requires a post-quantum key exchange and the path's session has none: it
 // closes the path, telling the agent why, and returns ErrPostQuantumRequired.
 func (p *quicPath) check(require bool) error {
-	err := checkKeyExchange(require, p.keyExchange())
+	err := CheckKeyExchange(require, p.keyExchange())
 	if err != nil {
 		if p.c != nil {
 			_ = p.c.CloseWithError(quicNoPostQuantum, quicNoPostQuantumText)
@@ -1409,7 +1409,7 @@ func dialTCPPath(ctx context.Context, ap netip.AddrPort, tc *tls.Config, require
 		return nil, err
 	}
 	// SECURITY: the TLS stack has the last word, not the reading of the hellos (defence in depth, CWE-757).
-	if err := checkKeyExchange(require, KeyExchange(c.ConnectionState())); err != nil {
+	if err := CheckKeyExchange(require, KeyExchange(c.ConnectionState())); err != nil {
 		_ = c.Close()
 		return nil, err
 	}

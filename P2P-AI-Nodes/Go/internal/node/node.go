@@ -1446,7 +1446,8 @@ func (n *Node) Status() map[string]any {
 	ready, blocked, minutes := n.idle.snapshot()
 	return map[string]any{"peer_id": n.Ident.PeerID, "mode": n.Cfg.Mode, "registered": n.Registered(), "version": Version, "hardware": n.HW,
 		"loaded": names, "counters": cs, "active_jobs": n.Exec.ActiveJobs(),
-		"readings": n.currentReadings(), // G3: live CPU, GPU, RAM, temperature and the limits (readings.go)
+		"gateway_key_exchange": n.gw.KeyExchange(),  // SHP-N3: a fixed word, "" before the first TLS connection
+		"readings":             n.currentReadings(), // G3: live CPU, GPU, RAM, temperature and the limits (readings.go)
 		// ADR-039 M4: each upstream's state for the desktop app's Upstreams list (loopback only, counts only).
 		"upstream_mode": n.Cfg.UpstreamMode, "upstreams": n.upstreamStates(),
 		// Operator view of the idle detector (loopback only): why the node is or is not idle right now.

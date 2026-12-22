@@ -6,9 +6,12 @@ package reach
 import (
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"errors"
+	"fmt"
 	"io/fs"
 	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -124,10 +127,10 @@ func TestSessionTLSPrefersHybrid(t *testing.T) {
 					t.Errorf("%s: version %x, group %v, word %q; want %v, %q", end, st.Version, st.CurveID, KeyExchange(st), tc.group, tc.word)
 				}
 			}
-			if err := checkKeyExchange(true, KeyExchange(cs)); (err == nil) != (tc.word == KeyExchangeHybrid) {
+			if err := CheckKeyExchange(true, KeyExchange(cs)); (err == nil) != (tc.word == KeyExchangeHybrid) {
 				t.Errorf("with the switch on: %v", err)
 			}
-			if err := checkKeyExchange(false, KeyExchange(cs)); err != nil {
+			if err := CheckKeyExchange(false, KeyExchange(cs)); err != nil {
 				t.Errorf("with the switch off: %v", err)
 			}
 		})
@@ -210,6 +213,7 @@ func TestKeyExchangeWord(t *testing.T) {
 		{tls.VersionTLS13, tls.CurveP256, KeyExchangeClassical},
 		{tls.VersionTLS13, 0x0100, KeyExchangeClassical}, // ffdhe2048
 		{tls.VersionTLS12, tls.X25519, KeyExchangeClassical},
+		{tls.VersionTLS12, 0, KeyExchangeClassical}, // RSA, or a group crypto/tls does not name yet
 		// SECURITY: nothing that is not known for sure is called post-quantum (CWE-636).
 		{tls.VersionTLS12, tls.X25519MLKEM768, KeyExchangeUnknown}, // cannot be
 		{tls.VersionTLS13, 0, KeyExchangeUnknown},                  // no key exchange (resumption without one)
@@ -222,12 +226,50 @@ func TestKeyExchangeWord(t *testing.T) {
 		if got != tc.want {
 			t.Errorf("version %x group %x: %q, want %q", tc.version, tc.group, got, tc.want)
 		}
-		if err := checkKeyExchange(true, got); (err == nil) != (tc.want == KeyExchangeHybrid) || (err != nil && !errors.Is(err, ErrPostQuantumRequired)) {
+		if err := CheckKeyExchange(true, got); (err == nil) != (tc.want == KeyExchangeHybrid) || (err != nil && !errors.Is(err, ErrPostQuantumRequired)) {
 			t.Errorf("version %x group %x with the switch on: %v", tc.version, tc.group, err)
 		}
 	}
 	if KeyExchange(tls.ConnectionState{}) != KeyExchangeUnknown {
 		t.Error("a connection without a handshake has a key exchange")
+	}
+}
+
+// TestHandshakeRefusal: the reason of a failed handshake, from real handshakes and the errors a program wraps around them.
+func TestHandshakeRefusal(t *testing.T) {
+	// The other side's alert, as the watched connection of the serving side writes it.
+	client, server := tlsPair(t)
+	a, b := tcpPair(t)
+	go func() {
+		_, _ = b.Read(make([]byte, 4096))
+		_, _ = b.Write(alertInsufficientSecurity)
+	}()
+	if err := tls.Client(a, SessionTLS(client)).Handshake(); HandshakeRefusal(err) != ErrPeerRequiresPostQuantum ||
+		HandshakeRefusal(&url.Error{Op: "Post", URL: "x", Err: err}) != ErrPeerRequiresPostQuantum {
+		t.Errorf("alert insufficient_security: %v", err)
+	}
+	// A server without TLS 1.3, and an untrusted certificate.
+	client, server = tlsPair(t)
+	server.MaxVersion = tls.VersionTLS12
+	if _, _, cerr, _ := handshake(t, SessionTLS(client), server); HandshakeRefusal(cerr) != ErrPeerHasNoTLS13 {
+		t.Errorf("TLS 1.2 only: %v", cerr)
+	}
+	client, server = tlsPair(t)
+	client.RootCAs = x509.NewCertPool()
+	if _, _, cerr, serr := handshake(t, SessionTLS(client), SessionTLS(server)); cerr == nil || HandshakeRefusal(cerr) != nil || HandshakeRefusal(serr) != nil {
+		t.Errorf("untrusted certificate: %v, %v", cerr, serr)
+	}
+	for err, want := range map[error]error{
+		nil:                    nil,
+		ErrPostQuantumRequired: ErrPostQuantumRequired,
+		fmt.Errorf("dial: %w", ErrPeerRequiresPostQuantum):           ErrPeerRequiresPostQuantum,
+		errors.New("remote error: tls: insufficient security level"): nil, // a text alone is no alert
+		&net.OpError{Op: "remote error"}:                             nil,
+		&net.OpError{Op: "read", Err: tls.AlertError(71)}:            nil,
+	} {
+		if got := HandshakeRefusal(err); got != want {
+			t.Errorf("%v: %v, want %v", err, got, want)
+		}
 	}
 }
 

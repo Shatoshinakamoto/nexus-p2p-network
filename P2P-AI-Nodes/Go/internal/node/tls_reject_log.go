@@ -102,23 +102,29 @@ func (t tlsTrust) logReject(base string, err error) {
 	if u, perr := url.Parse(base); perr == nil && u.Host != "" {
 		host = safeASCII(u.Host)
 	}
-	key := host + "|" + reason
-	now := time.Now()
-	tlsRejectMu.Lock()
-	if last, seen := tlsRejectLast[key]; seen && now.Sub(last) < tlsRejectEvery {
-		tlsRejectMu.Unlock()
+	if !tlsRejectDue(host+"|"+reason, time.Now()) {
 		return
 	}
-	if len(tlsRejectLast) >= tlsRejectMax {
-		tlsRejectLast = map[string]time.Time{} // SECURITY: bounded memory; worst case a line is logged again
-	}
-	tlsRejectLast[key] = now
-	tlsRejectMu.Unlock()
 	if leaf == "" {
 		leaf = "unknown"
 	}
 	// SECURITY: fixed reason/hint strings, sanitized host, public leaf hash; no pins, paths or keys (CWE-532, CWE-117).
 	log.Printf("tls: refused gateway certificate host=%s reason=%s served_leaf_sha256=%s hint=%q", host, reason, leaf, hint)
+}
+
+// tlsRejectDue reports whether a refusal line for key (host + "|" + reason) is due now, and remembers it.
+// Security: at most one line per key and tlsRejectEvery, so a retry loop cannot flood the log (CWE-400).
+func tlsRejectDue(key string, now time.Time) bool {
+	tlsRejectMu.Lock()
+	defer tlsRejectMu.Unlock()
+	if last, seen := tlsRejectLast[key]; seen && now.Sub(last) < tlsRejectEvery {
+		return false
+	}
+	if len(tlsRejectLast) >= tlsRejectMax {
+		tlsRejectLast = map[string]time.Time{} // SECURITY: bounded memory; worst case a line is logged again
+	}
+	tlsRejectLast[key] = now
+	return true
 }
 
 // safeASCII keeps printable ASCII and caps the length, so a host string cannot inject log lines (CWE-117).

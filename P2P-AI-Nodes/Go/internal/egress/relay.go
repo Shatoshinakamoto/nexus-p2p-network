@@ -28,9 +28,11 @@ package egress
 //   - Limits: tunnels per minute, tunnels at once, and an idle timeout per tunnel (CWE-400, CWE-770).
 //   - Clients must come from a private or loopback address, so a port published by mistake is not an open
 //     relay for the internet.
+//   - A relay-name target (ADR-026) is a session between two machines: its key exchange is in the log line, and with
+//     ReachDial's own switch a classical one is refused (SHP-N3, docs/features/reach-post-quantum.md, CWE-757).
 //   - Logs name only the configured target or "-" (CWE-117, CWE-532).
 //
-// Dependencies: Go standard library only (net/http, net/netip).
+// Dependencies: Go standard library only (net/http, net/netip), and this module's internal/reach for relay names.
 
 import (
 	"context"
@@ -304,6 +306,9 @@ func (r *Relay) dial(ctx context.Context, t RelayTarget) (net.Conn, *Refusal) {
 			return nil, refuse(CodeResolve, 502)
 		}
 		conn, err := r.cfg.ReachDial(ctx, t.String())
+		if reach.HandshakeRefusal(err) != nil {
+			return nil, refuse(CodePostQuantum, 502) // SHP-N3: the only path was refused for its key exchange
+		}
 		if err != nil {
 			return nil, refuse(CodeConnect, 502)
 		}
@@ -370,8 +375,30 @@ func (r *Relay) deny(w http.ResponseWriter, target string, ref *Refusal, start t
 
 // logLine writes one line per tunnel. SECURITY: target is a configured target or "-" (CWE-117, CWE-532).
 func (r *Relay) logLine(target, outcome string, up, down int64, start time.Time) {
-	r.cfg.Logf("egress kind=relay target=%s outcome=%s bytes_up=%d bytes_down=%d ms=%d",
-		target, outcome, up, down, r.cfg.Now().Sub(start).Milliseconds())
+	r.logTunnel(target, outcome, up, down, start, "")
+}
+
+// logTunnel is logLine with a last field; more is empty or begins with a space.
+func (r *Relay) logTunnel(target, outcome string, up, down int64, start time.Time, more string) {
+	r.cfg.Logf("egress kind=relay target=%s outcome=%s bytes_up=%d bytes_down=%d ms=%d%s",
+		target, outcome, up, down, r.cfg.Now().Sub(start).Milliseconds(), more)
+}
+
+// tunnelOutcome is the outcome of a finished tunnel over up, and the key exchange field of a relay-name target
+// (SHP-N3): which one the node's session with its gateway had, or that a side refused it. Fixed words only (CWE-117).
+func tunnelOutcome(up net.Conn) (outcome, more string) {
+	word, isReach := reach.ConnKeyExchange(up)
+	if !isReach {
+		return "ok", ""
+	}
+	more = fmt.Sprintf(" key_exchange=%q", word)
+	switch reach.ConnRefusal(up) {
+	case nil:
+		return "ok", more
+	case reach.ErrPostQuantumRequired:
+		return "refused:" + CodePostQuantum, more
+	}
+	return "refused:" + CodePostQuantum + " by=gateway", more
 }
 
 func (r *Relay) serveConnect(w http.ResponseWriter, req *http.Request, start time.Time) {
@@ -416,18 +443,24 @@ func (r *Relay) serveConnect(w http.ResponseWriter, req *http.Request, start tim
 	}
 	var sent int64
 	done := make(chan struct{})
+	end := func() {
+		// SHP-N3: when this side refused the session for its key exchange, the node gets the standard TLS alert first and
+		// can say why, instead of a connection that just ended.
+		reach.TellRefused(client, up)
+		_ = client.Close()
+		_ = up.Close()
+	}
 	go func() {
 		// rw.Reader may already hold bytes the node sent right after its CONNECT line.
 		sent = idleCopy(up, rw.Reader, client, r.cfg.IdleTimeout)
-		_ = up.Close()
-		_ = client.Close()
+		end()
 		close(done)
 	}()
 	received := idleCopy(client, up, up, r.cfg.IdleTimeout)
-	_ = up.Close()
-	_ = client.Close()
+	end()
 	<-done
-	r.logLine(name, "ok", sent, received, start)
+	outcome, more := tunnelOutcome(up)
+	r.logTunnel(name, outcome, sent, received, start, more)
 }
 
 // idleCopy copies src to dst until either side ends or src is silent for idle. srcConn is the connection that

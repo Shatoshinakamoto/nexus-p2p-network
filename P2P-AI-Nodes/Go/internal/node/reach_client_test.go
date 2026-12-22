@@ -65,7 +65,7 @@ type reachRig struct {
 	pool     *x509.CertPool
 }
 
-func startReachRig(t *testing.T, ctx context.Context, key []byte, target string) reachRig {
+func startReachRig(t *testing.T, ctx context.Context, key []byte, target string, opts ...func(*reach.TunnelConfig)) reachRig {
 	t.Helper()
 	cert, caPEM, pool := reachTestCA(t, nil, []net.IP{net.ParseIP("127.0.0.1")})
 	r, err := reach.NewRelay(reach.RelayConfig{Name: "127.0.0.1", TLS: &tls.Config{Certificates: []tls.Certificate{cert}},
@@ -83,11 +83,13 @@ func startReachRig(t *testing.T, ctx context.Context, key []byte, target string)
 		t.Fatal(err)
 	}
 	reg := make(chan struct{}, 4)
-	go func() {
-		_ = reach.RunTunnel(ctx, reach.TunnelConfig{RelayAddr: ln.Addr().String(), RelayName: "127.0.0.1", RootCAs: pool,
-			Key: key, Forward: map[int]string{8090: target}, Logf: func(string, ...any) {},
-			OnRegistered: func() { reg <- struct{}{} }})
-	}()
+	tc := reach.TunnelConfig{RelayAddr: ln.Addr().String(), RelayName: "127.0.0.1", RootCAs: pool,
+		Key: key, Forward: map[int]string{8090: target}, Logf: func(string, ...any) {},
+		OnRegistered: func() { reg <- struct{}{} }}
+	for _, opt := range opts {
+		opt(&tc)
+	}
+	go func() { _ = reach.RunTunnel(ctx, tc) }()
 	select {
 	case <-reg:
 	case <-time.After(5 * time.Second):
@@ -337,6 +339,12 @@ func TestReachConfigValidation(t *testing.T) {
 		{"turn no secret", ReachConfig{Relays: []string{"https://relay.example.org"}, TURN: &ReachTURNConfig{URLs: []string{"turn:turn.example.org"}}}, relayURL, "", false, false},
 		{"turn bad url", ReachConfig{Relays: []string{"https://relay.example.org"}, TURN: &ReachTURNConfig{URLs: []string{"stun:turn.example.org"}, SecretFile: secret}}, relayURL, "", false, false},
 		{"turn ttl", ReachConfig{Relays: []string{"https://relay.example.org"}, TURN: &ReachTURNConfig{URLs: []string{"turn:turn.example.org"}, SecretFile: secret, TTLSeconds: 30}}, relayURL, "", false, false},
+		// SHP-N3: reach.require_post_quantum is about the connection, so it needs https and nothing else.
+		{"post-quantum, relay", ReachConfig{Relays: []string{"https://relay.example.org"}, RequirePostQuantum: true}, relayURL, "", false, true},
+		{"post-quantum, direct https", ReachConfig{RequirePostQuantum: true}, "https://gw.example.org", "", false, true},
+		{"post-quantum, gateway_proxy", ReachConfig{RequirePostQuantum: true}, "https://gw.example.org", "http://127.0.0.1:3128", false, true},
+		{"post-quantum, auto mode", ReachConfig{RequirePostQuantum: true}, "", "", true, true},
+		{"post-quantum, plain http", ReachConfig{RequirePostQuantum: true}, "http://gw.example.org", "", false, false},
 		{"turn world-writable secret", ReachConfig{Relays: []string{"https://relay.example.org"}, TURN: &ReachTURNConfig{URLs: []string{"turn:turn.example.org"}, SecretFile: loose}}, relayURL, "", false, runtime.GOOS == "windows"},
 	}
 	// SHP-N2/N4: the device key for allow-list relays.
@@ -380,5 +388,14 @@ func TestReachConfigValidation(t *testing.T) {
 	// SECURITY: a string "false" cannot set punch (strict types, CWE-1287).
 	if _, err := ParseConfig([]byte(strings.Replace(good, `"punch":false`, `"punch":"false"`, 1))); err == nil {
 		t.Fatal("string punch accepted")
+	}
+	// SHP-N3: the same for require_post_quantum: on, or a start error, never silently off.
+	if c, err := ParseConfig([]byte(strings.Replace(good, `"punch":false`, `"require_post_quantum":true`, 1))); err != nil || !c.Reach.RequirePostQuantum {
+		t.Fatalf("require_post_quantum not read: %+v %v", c.Reach, err)
+	}
+	for _, v := range []string{`"on"`, `"true"`, `1`} {
+		if _, err := ParseConfig([]byte(strings.Replace(good, `"punch":false`, `"require_post_quantum":`+v, 1))); err == nil {
+			t.Fatalf("require_post_quantum %s accepted", v)
+		}
 	}
 }

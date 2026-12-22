@@ -88,6 +88,11 @@ func keyExchangeWord(version uint16, group tls.CurveID) string {
 		}
 		return KeyExchangeUnknown
 	}
+	// TLS 1.2 and older know RSA, finite fields and elliptic curves only. crypto/tls names no group for them in a
+	// VerifyConnection hook, and none at all when it was RSA.
+	if version != 0 && version < tls.VersionTLS13 {
+		return KeyExchangeClassical
+	}
 	// The IANA registry "TLS Supported Groups" holds elliptic curve and finite field groups below 0x0200, and ML-KEM
 	// and the hybrids above it.
 	if group > 0 && group < 0x0200 {
@@ -99,6 +104,10 @@ func keyExchangeWord(version uint16, group tls.CurveID) string {
 // ErrPostQuantumRequired is this side's refusal of a session without a post-quantum key exchange.
 var ErrPostQuantumRequired = errors.New("reach: refused: this side requires a post-quantum key exchange and this session has none (require-post-quantum is on)")
 
+// ErrPeerHasNoTLS13 means the other side speaks TLS 1.2 or older only, which has no post-quantum key exchange, and this
+// session is TLS 1.3 only.
+var ErrPeerHasNoTLS13 = errors.New("reach: the other side speaks no TLS 1.3, which a session between two machines needs")
+
 // ErrPeerRequiresPostQuantum means the other side refused the session as not secure enough. On a relayed or TCP path that
 // is told with a TLS alert that a TLS server may also send for a reason of its own, so the text does not claim more.
 var ErrPeerRequiresPostQuantum = errors.New("reach: refused by the other side as not secure enough: it most likely requires a post-quantum key exchange (require-post-quantum), and one of the two programs of this session has none")
@@ -106,8 +115,8 @@ var ErrPeerRequiresPostQuantum = errors.New("reach: refused by the other side as
 // refusedPostQuantum is the outcome= word of every log line about such a refusal.
 const refusedPostQuantum = "refused:post_quantum_required"
 
-// checkKeyExchange returns ErrPostQuantumRequired when require is set and word is not the hybrid.
-func checkKeyExchange(require bool, word string) error {
+// CheckKeyExchange returns ErrPostQuantumRequired when require is set and word is not the hybrid.
+func CheckKeyExchange(require bool, word string) error {
 	if require && word != KeyExchangeHybrid {
 		return ErrPostQuantumRequired
 	}
@@ -143,6 +152,30 @@ func ConnKeyExchange(c net.Conn) (word string, ok bool) {
 func ConnRefusal(c net.Conn) error {
 	if r, ok := c.(interface{ keyExchangeRefusal() error }); ok {
 		return r.keyExchangeRefusal()
+	}
+	return nil
+}
+
+// HandshakeRefusal tells what err, the error of a TLS handshake or of a request that needed one, says about the key
+// exchange: ErrPostQuantumRequired when this side refused it, ErrPeerRequiresPostQuantum when the other side did,
+// ErrPeerHasNoTLS13 when the two have no TLS version in common, and nil for every other error. A program that runs its
+// own TLS over a Dialer's connection (internal/node) names the reason with it.
+func HandshakeRefusal(err error) error {
+	for _, known := range []error{ErrPostQuantumRequired, ErrPeerRequiresPostQuantum} {
+		if errors.Is(err, known) {
+			return known
+		}
+	}
+	// crypto/tls reports an alert it received as "remote error" around a type of its own, so the text is all there is to
+	// compare; tls.AlertError gives the same text for the same number in every Go version.
+	var op *net.OpError
+	if errors.As(err, &op) && op.Op == "remote error" && op.Err != nil {
+		switch op.Err.Error() {
+		case tls.AlertError(insufficientSec).Error():
+			return ErrPeerRequiresPostQuantum
+		case tls.AlertError(noCommonVersion).Error():
+			return ErrPeerHasNoTLS13
+		}
 	}
 	return nil
 }

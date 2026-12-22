@@ -355,6 +355,8 @@ type upstreamStatus struct {
 	UpstreamState
 	Kind      string `json:"kind"`
 	GatewayID string `json:"gateway_id"`
+	// KeyExchange is Client.KeyExchange of this upstream's session (SHP-N3): a fixed word, or "".
+	KeyExchange string `json:"key_exchange"`
 }
 
 // upstreamStates lists the main upstream and every extra one, in scheduler order, for Status.
@@ -363,12 +365,16 @@ func (n *Node) upstreamStates() []upstreamStatus {
 	for _, u := range n.Cfg.Upstreams {
 		kinds[u.Name], ids[u.Name] = u.Kind, u.GatewayID
 	}
+	kex := map[string]string{MainUpstream: n.gw.KeyExchange()}
+	for _, s := range n.subs {
+		kex[s.up] = s.gw.KeyExchange()
+	}
 	out := []upstreamStatus{}
 	if n.Exec == nil || n.Exec.Sched == nil {
 		return out
 	}
 	for _, st := range n.Exec.Sched.States() {
-		out = append(out, upstreamStatus{UpstreamState: st, Kind: kinds[st.Name], GatewayID: ids[st.Name]})
+		out = append(out, upstreamStatus{UpstreamState: st, Kind: kinds[st.Name], GatewayID: ids[st.Name], KeyExchange: kex[st.Name]})
 	}
 	return out
 }

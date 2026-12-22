@@ -9,14 +9,24 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/base64"
 	"fmt"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 )
 
@@ -217,5 +227,123 @@ func TestGatewayModeReachExtra(t *testing.T) {
 	t.Setenv("P2P_EGRESS_REACH_PUNCH", "0")
 	if _, _, err := loadRelayConfig(); err == nil {
 		t.Error("rendezvous with punching off accepted")
+	}
+}
+
+// SHP-N3: P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM is 0 or 1, and 1 without a relayed gateway stops the start, because
+// nothing would be checked (CWE-636).
+func TestGatewayModeRequirePostQuantumSetting(t *testing.T) {
+	const name = "P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM"
+	t.Setenv("P2P_EGRESS_GATEWAY_TARGETS", "gw.example.org:8090")
+	for _, relays := range []string{"", "https://relay.example.org/"} {
+		t.Setenv("P2P_EGRESS_REACH_RELAYS", relays)
+		for value, ok := range map[string]bool{"": true, "0": true, "1": relays != "", "on": false, "true": false, "yes": false, "2": false} {
+			t.Setenv(name, value)
+			if _, _, err := loadRelayConfig(); (err == nil) != ok {
+				t.Errorf("relays %q, %s=%q: %v", relays, name, value, err)
+			}
+		}
+	}
+}
+
+// TestGatewayModeKeyExchange: a node's TLS session through the gateway relay, a real reach relay and a real agent. The
+// log line names its key exchange; with the switch on a gateway without the hybrid is refused and the node's TLS reports
+// why; a refusal by the gateway side is named too.
+func TestGatewayModeKeyExchange(t *testing.T) {
+	x25519 := []tls.CurveID{tls.X25519}
+	for _, tc := range []struct {
+		name            string
+		node, gateway   []tls.CurveID // nil = Go's defaults, which have the hybrid
+		relayRequires   bool
+		gatewayRequires bool
+		works           bool
+		log             string
+	}{
+		{"hybrid", nil, nil, false, false, true, `outcome=ok .* key_exchange="post-quantum hybrid"`},
+		{"hybrid, required", nil, nil, true, true, true, `outcome=ok .* key_exchange="post-quantum hybrid"`},
+		{"classical gateway", nil, x25519, false, false, true, `outcome=ok .* key_exchange="classical"`},
+		{"classical gateway, required", nil, x25519, true, false, false, `outcome=refused:post_quantum_required bytes_up=.* key_exchange="classical"`},
+		{"classical node, required", x25519, nil, true, false, false, `outcome=refused:post_quantum_required bytes_up=.* key_exchange="classical"`},
+		{"classical node, required by the gateway side", x25519, nil, false, true, false, `outcome=refused:post_quantum_required by=gateway bytes_up=.* key_exchange="classical"`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			quiet := func(string, ...any) {}
+			// The gateway: a TLS server behind an agent; the certificate of httptest names example.com.
+			gw := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "gateway") }))
+			gw.TLS = &tls.Config{CurvePreferences: tc.gateway}
+			gw.Config.ErrorLog = log.New(io.Discard, "", 0)
+			gw.StartTLS()
+			defer gw.Close()
+			// The relay and the agent.
+			cert, pin, err := reach.LoadOrCreateRelayCert(filepath.Join(t.TempDir(), "relay"), "127.0.0.1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			relay, err := reach.NewRelay(reach.RelayConfig{Name: "127.0.0.1", TLS: &tls.Config{Certificates: []tls.Certificate{cert}}, Logf: quiet})
+			if err != nil {
+				t.Fatal(err)
+			}
+			ln, err := net.Listen("tcp", "127.0.0.1:0")
+			if err != nil {
+				t.Fatal(err)
+			}
+			go func() { _ = relay.Serve(ctx, ln) }()
+			pub, key, _ := ed25519.GenerateKey(rand.Reader)
+			registered := make(chan struct{}, 4)
+			go func() {
+				_ = reach.RunTunnel(ctx, reach.TunnelConfig{RelayAddr: ln.Addr().String(), RelayName: "127.0.0.1", RelayPin: pin, Key: key,
+					Forward: map[int]string{8090: gw.Listener.Addr().String()}, RequirePostQuantum: tc.gatewayRequires, Logf: quiet,
+					OnRegistered: func() { registered <- struct{}{} }})
+			}()
+			select {
+			case <-registered:
+			case <-time.After(10 * time.Second):
+				t.Fatal("the agent did not register")
+			}
+			// This program, configured as the all-in-one stack does it.
+			target := reach.RelayName(reach.GatewayIDOf(pub)) + ":8090"
+			t.Setenv("P2P_EGRESS_GATEWAY_TARGETS", target)
+			t.Setenv("P2P_EGRESS_GATEWAY_ALLOW_PRIVATE", "1")
+			t.Setenv("P2P_EGRESS_REACH_RELAYS", "https://"+ln.Addr().String()+"/pin/"+pin)
+			t.Setenv("P2P_EGRESS_REACH_PUNCH", "0")
+			t.Setenv("P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM", map[bool]string{true: "1", false: "0"}[tc.relayRequires])
+			cfg, _, err := loadRelayConfig()
+			if err != nil {
+				t.Fatal(err)
+			}
+			lines := make(chan string, 4)
+			cfg.Logf = func(f string, a ...any) { lines <- fmt.Sprintf(f, a...) }
+			h, err := egress.NewRelay(cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			srv := httptest.NewServer(h)
+			defer srv.Close()
+			// The node.
+			pool := x509.NewCertPool()
+			pool.AddCert(gw.Certificate())
+			proxy, _ := url.Parse(srv.URL)
+			tr := &http.Transport{Proxy: http.ProxyURL(proxy), DisableKeepAlives: true,
+				TLSClientConfig: &tls.Config{RootCAs: pool, ServerName: "example.com", CurvePreferences: tc.node}}
+			res, err := (&http.Client{Timeout: 20 * time.Second, Transport: tr}).Get("https://" + target + "/")
+			if (err == nil) != tc.works {
+				t.Fatalf("request: %v", err)
+			}
+			if err == nil {
+				res.Body.Close()
+			} else if !strings.Contains(err.Error(), "insufficient security level") {
+				t.Errorf("the node is not told why: %v", err)
+			}
+			select {
+			case line := <-lines:
+				if !regexp.MustCompile("^egress kind=relay target=" + regexp.QuoteMeta(target) + " " + tc.log + "$").MatchString(line) {
+					t.Errorf("log line %q, want %s", line, tc.log)
+				}
+			case <-time.After(10 * time.Second):
+				t.Error("no log line")
+			}
+		})
 	}
 }

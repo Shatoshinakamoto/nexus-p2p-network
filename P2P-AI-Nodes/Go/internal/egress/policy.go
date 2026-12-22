@@ -62,6 +62,9 @@ const (
 	CodeRate          = "rate_limited"
 	CodeBudget        = "budget_exhausted"
 	CodeBusy          = "busy"
+	// CodePostQuantum: mode gateway with the switch on (SHP-N3): a relay-name target's session has no post-quantum key
+	// exchange.
+	CodePostQuantum = "post_quantum_required"
 	// CodeAddress: mode socket (bridge.go): the target resolved to an address outside the bridge's rule (not private,
 	// or loopback, link-local, metadata).
 	CodeAddress = "address_not_allowed"
