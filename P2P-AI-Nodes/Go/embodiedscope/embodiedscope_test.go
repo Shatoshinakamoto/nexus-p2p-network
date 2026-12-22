@@ -6,7 +6,8 @@
 // tampered scopes and wrong keys (CWE-347), non-canonical text (CWE-436); the step checker refusing intents, apps,
 // handles, reversibility over the limit, unclassified/irreversible steps and budget overrun; leases lapsing (dead-man
 // stop) and never renewing past the end; revocation lists: signed by the pinned master only, applied at admit and
-// mid-session, and a required-but-stale list failing closed (CWE-636).
+// mid-session, and a required-but-stale list failing closed (CWE-636); Session.Alive, the check a watcher uses
+// between two steps, agreeing with Check on lease and scope end and spending nothing from the step budget.
 package embodiedscope
 
 import (
@@ -124,6 +125,87 @@ func TestUndoableLimitAndLease(t *testing.T) {
 	ss2.Renew(t0.Add(9*time.Minute + 50*time.Second))
 	if err := ss2.Check(Step{Intent: "click", App: "excel", Reversibility: Undoable}, t0.Add(10*time.Minute)); err == nil {
 		t.Fatal("no step at or after not_after")
+	}
+}
+
+// TestSessionAlive: Alive is the time half of Check. It says the same as Check about a lapsed lease and an ended
+// scope, ends the session for good like Check does, and takes nothing from the step budget, so watching a session
+// between its steps can never use it up or keep it alive.
+func TestSessionAlive(t *testing.T) {
+	npub, _ := keys()
+	node := hex.EncodeToString(npub)
+	_, rpriv := keys()
+	sc := base(node)
+	sc.MaxReversible, sc.MaxSteps = Undoable, 2
+	lease := time.Duration(sc.LeaseS) * time.Second
+	click := Step{Intent: "click", App: "excel", Reversibility: Undoable}
+	admit := func(at time.Time) *Session {
+		t.Helper()
+		s, err := Parse(signedRaw(t, sc, rpriv))
+		if err != nil {
+			t.Fatal(err)
+		}
+		ss, err := Admit(s, policy(node), nil, at)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ss
+	}
+
+	// Alive spends no step: after any number of looks both steps of the budget are still there.
+	ss := admit(t0)
+	for i := 0; i < 100; i++ {
+		if err := ss.Alive(t0.Add(time.Second)); err != nil {
+			t.Fatalf("live session: %v", err)
+		}
+	}
+	for i := 0; i < 2; i++ {
+		if err := ss.Check(click, t0.Add(time.Second)); err != nil {
+			t.Fatalf("step %d after watching: %v", i, err)
+		}
+	}
+	if err := ss.Check(click, t0.Add(time.Second)); !errors.Is(err, ErrBudget) {
+		t.Fatalf("the budget is two steps: %v", err)
+	}
+	// A spent budget is not a dead session: Alive is about time only.
+	if err := ss.Alive(t0.Add(2 * time.Second)); err != nil || ss.Stopped() {
+		t.Fatalf("a spent budget does not stop the session: %v", err)
+	}
+
+	// SECURITY: Alive does not renew. At the end of the lease it says ErrLease, exactly where Check does, and the
+	// session is over for good: neither a later heartbeat nor a step brings it back (dead-man stop).
+	ss = admit(t0)
+	if err := ss.Alive(t0.Add(lease - time.Millisecond)); err != nil {
+		t.Fatalf("inside the lease: %v", err)
+	}
+	if err := ss.Alive(t0.Add(lease)); !errors.Is(err, ErrLease) || !ss.Stopped() {
+		t.Fatalf("at the end of the lease: %v", err)
+	}
+	if err := ss.Renew(t0.Add(time.Second)); !errors.Is(err, ErrLease) {
+		t.Fatalf("a session Alive ended cannot be renewed: %v", err)
+	}
+	if err := ss.Check(click, t0.Add(time.Second)); !errors.Is(err, ErrLease) {
+		t.Fatalf("a session Alive ended takes no step: %v", err)
+	}
+
+	// The scope's end: heartbeats keep the lease, the scope still ends, and Alive says so like Check.
+	end := time.UnixMilli(sc.NotAfter)
+	ss = admit(end.Add(-30 * time.Second))
+	if err := ss.Renew(end.Add(-10 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if err := ss.Alive(end.Add(-time.Millisecond)); err != nil {
+		t.Fatalf("just before the scope's end: %v", err)
+	}
+	if err := ss.Alive(end); err == nil || !ss.Stopped() {
+		t.Fatal("no session at or after not_after")
+	}
+
+	// A revoked session is not alive.
+	ss = admit(t0)
+	ss.stopped = true
+	if err := ss.Alive(t0); !errors.Is(err, ErrLease) {
+		t.Fatalf("a stopped session: %v", err)
 	}
 }
 

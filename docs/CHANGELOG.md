@@ -18,8 +18,75 @@
   went wrong unnoticed.
 
 Test code only; nothing in the product changed. The Windows case itself can only be confirmed on the PC.
-Run: [Go job and code scan gate replay](../HistoryTest/runs/2026-12-22_133515Z_reach_c0d1d8a/RUN.md): 61 of 61 Go packages
+Run: [Go job and code scan gate replay](../HistoryTest/runs/2026-12-22_133515Z_reach_c0d1d8a/RUN.md): 60 of 60 Go packages
 that have tests, no known vulnerabilities, code scan gate 0 new, and the changed tests 25 times in a row.
+
+## 2026-12-22 - Remote hands: long tasks and long pauses are no longer lost (ENW-PC-5)
+
+Found by the PC check ENW-PC-5 on Windows 11: a task that did all 5 steps in 171 s ended as `stopped` /
+`provider_gone`, and a pause of more than 60 s ended as `lease_lapsed` although a heartbeat arrived every 2 s.
+
+### Added
+- `P2P-AI-Nodes/Go/embodiedhands/watch.go`: every task has a watch. From admission until the executor returns the
+  provider reads its task every third of the lease (30 s at most; `Provider.WatchEvery` can make it more frequent).
+  The read is the provider's sign of life, renews the lease from each new heartbeat, and ends a paused task at once
+  when the requester cancels or goes silent or the scope ends. It also runs during a simulator rehearsal (ENW-15).
+- `embodiedscope.Session.Alive`: the time half of `Check` (lease and scope end) without spending a step.
+- `embodiedhands`: `ErrGone` (the gateway no longer knows the provider), `ErrOfferEnded`, `Provider.OnRegister`.
+  `Provider.Serve` registers again after a drop, for the rest of the time the body was offered for.
+- `p2phands serve --offer-s N` (60 to 28800, default 7200): how long the body is offered. `serve` prints
+  `registered again as hp_...` after a reconnect and ends with "the offer has ended" when the time is over.
+  `Provider.Serve` ends the offer by the provider's own clock as well, between two tasks, so a gateway that cannot
+  be reached does not keep the body offered.
+- `p2phands serve --dry-step-s N` (0 to 600, default 1): the dry executor waits that long after each step, so a
+  slow task for a test needs no helper program.
+- `scripts/embodied_hands_long_smoke.sh`: the real gateway and `p2phands` on one machine: a 100 s task with a 10 s
+  lease, a 25 s pause, a requester that goes silent during a pause, a gateway restart and a 60 s offer.
+- Tests: `TestHandsE2ELongStep`, `TestHandsE2ELongPause`, `TestHandsE2EPauseEnds`, `TestHandsE2EComesBack`,
+  `TestTrustE2ELongRehearsal`, `TestHandsWorkingProviderStaysLive` (gateway); `watch_test.go`, `serve_test.go`
+  (`embodiedhands`); `TestSessionAlive` (`embodiedscope`); `TestServeOfferRange`, `TestDryExecWaits`
+  (`cmd/p2phands`).
+
+### Changed
+- Gateway: `GET /v1/embodied/hands/tasks/{ht}` by the provider's owner, while that provider runs the task, counts as
+  the provider's sign of life (a provider cannot poll while it works). A requester's read and a read of a finished
+  task do not count, and no read moves the registration's `ttl_s`.
+- Gateway: a task is brought up to date whenever it is read, beaten or cancelled, so a task whose provider went
+  silent shows `stopped` / `provider_gone` at once instead of when somebody next listed bodies or submitted. A
+  heartbeat for such a task answers 409 `task_ended`.
+- `embodiedhands`: a registration always names its lifetime (`ttl_s`), 2 hours when the advert gives none, which is
+  the gateway's own default. `Provider.Now` is now called from two goroutines while a task runs.
+- A stop that only the watch saw after the last step was admitted leaves a finished task `done`; a provider that was
+  refused a step is still never reported as `done`.
+- `p2phands serve` now ends on the stop signal of a service manager as on Ctrl-C (SIGTERM; on Windows a closed
+  console window, a logoff or a shutdown) and removes its registration. Before, a stopped provider stayed in the
+  directory for 90 s and counted against the two providers a key may have.
+
+### Fixed
+- Bug 1 of ENW-PC-5: a task longer than 90 s was lost as `provider_gone` because the provider gave no sign of life
+  while it worked.
+- Bug 2 of ENW-PC-5: a gap of more than a lease between two steps (a pause for the person, one slow step, a long
+  rehearsal) ended the task as `lease_lapsed` although heartbeats arrived the whole time.
+- A heartbeat that arrived after the lease had lapsed was reported as `revoked` instead of `lease_lapsed` when the
+  provider had a revocation list configured.
+- `p2phands serve` and `Provider.Serve` polled a dropped provider id for ever (after a sleep, a network outage, a
+  gateway restart or the end of the 2 hour registration) and never got a task again, without saying so.
+
+Runs: [2026-12-22_133139Z_embodied-long-tasks_0ab6358](../HistoryTest/runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md) (whole gateway package and the node packages with the race
+detector, pass) and [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md) (the real programs, pass). Feature page:
+[embodied-hands.md](features/embodied-hands.md), "Long tasks and long pauses" and "Coming back after a drop".
+
+## 2026-12-22 — Benchmark swarm checks no longer leave a runtime running
+
+### Fixed
+- `scripts/real/nbs_swarm_relay_e2e.sh` and `scripts/real/nbs_swarm_work_e2e.sh` started the real `nexus-runtime`
+  through a shell function sent to the background. The remembered process id was the subshell's, so the cleanup
+  stopped the subshell and the runtime kept running after the check, with benchmark sharing on, on a random
+  loopback port and with its scratch folder already removed. Both scripts now start the runtime directly, so the
+  cleanup stops the runtime itself. Found on 2026-12-22 as twelve left-over processes in the cloud container; the
+  checks themselves were not affected (NBS-35, NBS-36). Test history:
+  [relay](../HistoryTest/runs/2026-12-22_133119Z_bench_db2b6cc/RUN.md),
+  [swarm-work](../HistoryTest/runs/2026-12-22_133134Z_bench_db2b6cc/RUN.md).
 
 ## 2026-12-22 — Visual Lab: labs run a model taken from the code
 

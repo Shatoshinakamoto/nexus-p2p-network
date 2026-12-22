@@ -10,7 +10,10 @@
 //  3. hands the executor a step gate: before every step the gate reads the task from the gateway, stops at once on
 //     cancel or expiry, renews the lease from the requester's last heartbeat (dead-man, ENW-6), then checks the
 //     step (embodiedscope.Session.Check: intent, app, reversibility, budget, handles);
-//  4. reports done/failed/stopped/refused with the receipt digest and the number of steps taken.
+//  4. reads the task between the steps as well (watch.go): a provider cannot poll while it works, so this read is
+//     its sign of life at the gateway, it keeps the lease following the heartbeats through a long step or a pause,
+//     and it ends a paused task that was cancelled;
+//  5. reports done/failed/stopped/refused with the receipt digest and the number of steps taken.
 //
 // The executor (a NEXUS desktop UI Automation executor, a test fake, ...) is the only part that touches the screen
 // or a device; it must call the gate before every effect and stop when the gate returns an error.
@@ -41,6 +44,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope"
@@ -89,6 +93,29 @@ const yieldPoll = 250 * time.Millisecond
 
 // ErrGateway is returned by the gate when the task status cannot be read: no status, no step (fail closed).
 var ErrGateway = errors.New("gateway_unreachable")
+
+// ErrGone is returned by PollOnce when the gateway no longer knows this provider: it was silent for too long (the
+// machine slept, the network was down), the time it was offered for ran out, or the gateway was restarted. Serve
+// then registers again inside the time the body was offered for; a caller of PollOnce may call Register.
+var ErrGone = errors.New("provider_gone")
+
+// ErrOfferEnded is returned by Serve when the time the body was offered for is over (Advert.TTLSeconds, 2 hours
+// when not set). Offering the body again is a new decision of its owner: start Serve again after Register.
+var ErrOfferEnded = errors.New("offer_ended")
+
+// defaultOffer is how long a body is offered when the advert names no ttl; it is the gateway's own default.
+// minOffer is the shortest registration a gateway accepts.
+const (
+	defaultOffer = 2 * time.Hour
+	minOffer     = time.Minute
+)
+
+// goneBackoff and errBackoff are Serve's pauses before it registers again and after any other failed poll.
+// Variables only so that tests need not wait for them.
+var (
+	goneBackoff = time.Second
+	errBackoff  = 5 * time.Second
+)
 
 // ErrReceiptReused is the word a task is closed with when the gateway refuses its done report because the receipt
 // digest already counts for another task (one receipt, one task; see reportR).
@@ -142,12 +169,14 @@ type Provider struct {
 	AllowHTTP bool
 	Advert    Advert
 	Policy    embodiedscope.Policy
-	// Revocations returns the newest verified revocation list, or nil. Called for every task.
+	// Revocations returns the newest verified revocation list, or nil. Called for every task, before every step
+	// and at every watch read (watch.go), never by two goroutines at once.
 	Revocations func() *embodiedscope.Revocations
 	Executor    Executor
 	// HTTP is the client to use; nil = a client with a 40 s timeout.
 	HTTP *http.Client
-	// Now is the clock; nil = time.Now.
+	// Now is the clock; nil = time.Now. While a task runs it is called from two goroutines (the executor's gate
+	// and the task's watch), so a replacement must be safe for that.
 	Now func() time.Time
 	// Rehearser runs a physical task (embodiedwitness.IsPhysical) in a simulator twin first (ENW-15). Nil = physical
 	// tasks are refused with "no_rehearsal": no device ever moves without a rehearsal.
@@ -169,12 +198,31 @@ type Provider struct {
 	// SECURITY: nothing is done while paused, and after the pause every check of the gate runs again (task
 	// status, dead-man lease, revocations, scope), so a pause can never extend what the requester was allowed.
 	YieldWait time.Duration
+	// WatchEvery is how often a task is read from the gateway between its steps (watch.go): that read keeps the
+	// lease and the gateway registration alive through a long step or a pause and ends a task that was cancelled
+	// meanwhile. Zero (the default) means a third of the scope's lease, at most 30 s. A shorter value makes a
+	// cancel during a pause take effect sooner (never below 100 ms); a longer one is ignored.
+	WatchEvery time.Duration
+	// OnRegister, when set, is called by Serve with the new provider id each time it had to register again
+	// (ErrGone). The id of the first registration is ID() after Register.
+	OnRegister func(id string)
 
+	// regMu guards id and offerEnd: Serve may register again while another goroutine of the caller reads the id
+	// (ID, witness checks, body signals).
+	regMu sync.RWMutex
+	// id is the provider id of the current registration.
 	id string
+	// offerEnd is when the offer of the last Register call ends. Serve never registers past it.
+	offerEnd time.Time
 }
 
-// ID returns the provider id the gateway gave at registration ("" before Register).
-func (p *Provider) ID() string { return p.id }
+// ID returns the provider id the gateway gave at the last registration ("" before Register). It changes when Serve
+// had to register again (see OnRegister).
+func (p *Provider) ID() string {
+	p.regMu.RLock()
+	defer p.regMu.RUnlock()
+	return p.id
+}
 
 func (p *Provider) now() time.Time {
 	if p.Now != nil {
@@ -235,7 +283,8 @@ func (p *Provider) call(ctx context.Context, method, path string, body, out any)
 	return resp.StatusCode, nil
 }
 
-// Register advertises the body. It must be called before Poll.
+// Register advertises the body. It must be called before Poll. The body is offered from now for
+// Advert.TTLSeconds (2 hours when zero); calling Register again starts a new offer.
 func (p *Provider) Register(ctx context.Context) error {
 	if p.Advert.NodeKey != p.Policy.Node {
 		return errors.New("advert node_key must equal the policy's node key")
@@ -243,25 +292,65 @@ func (p *Provider) Register(ctx context.Context) error {
 	if err := p.checkWitnessSetup(); err != nil {
 		return err
 	}
+	offer := defaultOffer
+	if p.Advert.TTLSeconds > 0 {
+		offer = time.Duration(p.Advert.TTLSeconds) * time.Second
+	}
+	return p.register(ctx, offer, p.now().Add(offer))
+}
+
+// register sends the advert with ttl as its lifetime and stores the new provider id and the end of the offer.
+func (p *Provider) register(ctx context.Context, ttl time.Duration, offerEnd time.Time) error {
+	a := p.Advert
+	a.TTLSeconds = int(ttl / time.Second) // always said out loud, so provider and gateway count the same time
 	var out struct {
 		ID string `json:"id"`
 	}
-	if _, err := p.call(ctx, http.MethodPost, "/v1/embodied/hands", p.Advert, &out); err != nil {
+	if _, err := p.call(ctx, http.MethodPost, "/v1/embodied/hands", a, &out); err != nil {
 		return err
 	}
 	if !providerIDRe.MatchString(out.ID) {
 		return errors.New("bad provider id from gateway")
 	}
-	p.id = out.ID
+	p.regMu.Lock()
+	p.id, p.offerEnd = out.ID, offerEnd
+	p.regMu.Unlock()
 	return nil
+}
+
+// registerAgain registers once more after the gateway dropped the provider (ErrGone), for the rest of the time the
+// body was offered for. It returns ErrOfferEnded when less than a minute of that time is left.
+//
+// Security: the owner agreed to offer the body until offerEnd, not longer. The new registration asks for exactly
+// the time that is left, so coming back after a sleep or an outage never extends the offer (consent with an end,
+// CWE-613, NIST AC-12). Policy, advert and keys are the ones the owner started with.
+func (p *Provider) registerAgain(ctx context.Context) error {
+	p.regMu.RLock()
+	end := p.offerEnd
+	p.regMu.RUnlock()
+	left := end.Sub(p.now())
+	if left < minOffer {
+		return ErrOfferEnded
+	}
+	return p.register(ctx, left, end)
+}
+
+// offerOver reports whether the time the body was offered for has passed by the provider's own clock. It is false
+// before the first Register.
+func (p *Provider) offerOver() bool {
+	p.regMu.RLock()
+	end := p.offerEnd
+	p.regMu.RUnlock()
+	return !end.IsZero() && !p.now().Before(end)
 }
 
 // Stop removes the registration.
 func (p *Provider) Stop(ctx context.Context) error {
-	if p.id == "" {
+	id := p.ID()
+	if id == "" {
 		return nil
 	}
-	_, err := p.call(ctx, http.MethodDelete, "/v1/embodied/hands/"+p.id, nil, nil)
+	_, err := p.call(ctx, http.MethodDelete, "/v1/embodied/hands/"+id, nil, nil)
 	return err
 }
 
@@ -278,15 +367,17 @@ type wireTask struct {
 // person_present flag is at most this many seconds old.
 const presentPollS = 5
 
-// PollOnce waits up to waitS seconds for tasks and handles each one in turn. It returns how many tasks it handled.
+// PollOnce waits up to waitS seconds for tasks and handles each one in turn. It returns how many tasks it handled,
+// and ErrGone when the gateway no longer knows this provider.
 func (p *Provider) PollOnce(ctx context.Context, waitS int) (int, error) {
-	if p.id == "" {
+	id := p.ID()
+	if id == "" {
 		return 0, errors.New("not registered")
 	}
 	var out struct {
 		Data []wireTask `json:"data"`
 	}
-	path := fmt.Sprintf("/v1/embodied/hands/%s/tasks?wait_s=%d", p.id, waitS)
+	path := fmt.Sprintf("/v1/embodied/hands/%s/tasks?wait_s=%d", id, waitS)
 	if p.Presence != nil {
 		// ENW-20: tell the gateway whether the person is here, so it can turn new tasks away early. With a
 		// presence check the poll is always short: the gateway only learns of a change on the next poll, and
@@ -300,9 +391,12 @@ func (p *Provider) PollOnce(ctx context.Context, waitS int) (int, error) {
 		if p.Presence() {
 			present = 1
 		}
-		path = fmt.Sprintf("/v1/embodied/hands/%s/tasks?wait_s=%d&present=%d", p.id, waitS, present)
+		path = fmt.Sprintf("/v1/embodied/hands/%s/tasks?wait_s=%d&present=%d", id, waitS, present)
 	}
-	if _, err := p.call(ctx, http.MethodGet, path, nil, &out); err != nil {
+	if code, err := p.call(ctx, http.MethodGet, path, nil, &out); err != nil {
+		if code == http.StatusNotFound {
+			return 0, ErrGone
+		}
 		return 0, err
 	}
 	n := 0
@@ -316,16 +410,53 @@ func (p *Provider) PollOnce(ctx context.Context, waitS int) (int, error) {
 	return n, nil
 }
 
-// Serve polls until ctx ends, then stops the registration.
+// Serve polls until ctx ends or the offer is over, then stops the registration. It returns ctx's error, or
+// ErrOfferEnded when the time the body was offered for has passed.
+//
+// A gateway drops a provider that shows no sign of life for 90 s (a machine that slept, a network outage) and
+// forgets every provider when it restarts. Serve then registers again for the rest of the offer, under a new
+// provider id (OnRegister). Before, it went on polling the dropped id for ever and never got a task again.
+//
+// Security: see registerAgain: the offer's end is never moved. Serve also ends by the provider's own clock when
+// the offer is over, between two polls and never in the middle of a task, so a gateway that cannot be reached, or
+// one that counts time differently, cannot keep the body offered past the time the owner chose (CWE-613, NIST
+// AC-12). Nothing is done faster than once per goneBackoff, so a gateway that keeps answering "gone" cannot make
+// the provider spin (CWE-400).
 func (p *Provider) Serve(ctx context.Context) error {
 	defer func() { _ = p.Stop(context.Background()) }()
+	pause := func(d time.Duration) {
+		t := time.NewTimer(d)
+		defer t.Stop()
+		select {
+		case <-ctx.Done():
+		case <-t.C:
+		}
+	}
 	for ctx.Err() == nil {
-		if _, err := p.PollOnce(ctx, 25); err != nil && ctx.Err() == nil {
-			// Back off briefly; the gateway drops a provider after 90 s without a poll.
-			select {
-			case <-ctx.Done():
-			case <-time.After(5 * time.Second):
+		// SECURITY: the owner's end of the offer holds without the gateway's help (CWE-613).
+		if p.offerOver() {
+			return ErrOfferEnded
+		}
+		_, err := p.PollOnce(ctx, 25)
+		switch {
+		case err == nil || ctx.Err() != nil:
+		case errors.Is(err, ErrGone):
+			pause(goneBackoff)
+			if ctx.Err() != nil {
+				break
 			}
+			switch rerr := p.registerAgain(ctx); {
+			case rerr == nil:
+				if p.OnRegister != nil {
+					p.OnRegister(p.ID())
+				}
+			case errors.Is(rerr, ErrOfferEnded):
+				return ErrOfferEnded
+			default:
+				pause(errBackoff) // the gateway cannot be reached right now; the next poll says "gone" again
+			}
+		default:
+			pause(errBackoff)
 		}
 	}
 	return ctx.Err()
@@ -347,7 +478,8 @@ func (p *Provider) reportR(ctx context.Context, tid, status, word, digest string
 	if hex64Re.MatchString(digest) {
 		body["receipt_digest"] = digest
 	}
-	code, _ := p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+p.id+"/tasks/"+tid, body, nil)
+	id := p.ID()
+	code, _ := p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+id+"/tasks/"+tid, body, nil)
 	// ENW-27: a gateway refuses a done report whose receipt digest already counts for another task (409
 	// receipt_reused). A receipt is the record of one run, so an executor that hands back the same digest twice
 	// cannot claim the second task with it.
@@ -356,7 +488,7 @@ func (p *Provider) reportR(ctx context.Context, tid, status, word, digest string
 	// stop does not count for or against the body's reputation. The only other 409 on this route is not_running
 	// (the task was cancelled or expired meanwhile); this second report is then refused too and changes nothing.
 	if code == http.StatusConflict && status == "done" && body["receipt_digest"] != nil {
-		_, _ = p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+p.id+"/tasks/"+tid,
+		_, _ = p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+id+"/tasks/"+tid,
 			map[string]any{"status": "stopped", "error": ErrReceiptReused.Error(), "steps": steps}, nil)
 	}
 }
@@ -377,16 +509,22 @@ func word(err error) string {
 }
 
 // waitForPerson pauses a task while the person uses the machine (ENW-31). left is the task's remaining pause
-// budget and is reduced by the time waited. It returns true when the person left within the budget, false when
-// the budget ran out, was zero (YieldWait off) or ctx ended; the caller then stops the task.
-// SECURITY: only the clock and Presence are read while waiting; no step and no network call happens (people
-// first, ENW-20). The wait is bounded by MaxYieldWait (CWE-400).
-func (p *Provider) waitForPerson(ctx context.Context, left *time.Duration) bool {
+// budget and is reduced by the time waited. stop is closed when the task has to end for another reason (the watch
+// saw a cancel, the end of the scope or a lapsed lease, see watch.go). It returns true when the person left within
+// the budget, false when the budget ran out, was zero (YieldWait off), the task was stopped or ctx ended; the
+// caller then stops the task.
+// SECURITY: only the clock and Presence are read here and no step happens (people first, ENW-20). The task's watch
+// goes on reading the task status meanwhile, which is how a cancelled or expired task ends during a pause instead
+// of holding the body until the person leaves. The wait is bounded by MaxYieldWait (CWE-400).
+func (p *Provider) waitForPerson(ctx context.Context, left *time.Duration, stop <-chan struct{}) bool {
 	for *left > 0 {
 		d := min(yieldPoll, *left)
 		t := time.NewTimer(d)
 		select {
 		case <-ctx.Done():
+			t.Stop()
+			return false
+		case <-stop:
 			t.Stop()
 			return false
 		case <-t.C:
@@ -424,54 +562,29 @@ func (p *Provider) handle(ctx context.Context, wt wireTask) {
 		p.report(ctx, wt.ID, "refused", ErrOwnerPresent.Error(), "", 0)
 		return
 	}
-	steps, lastBeat := 0, wt.Beat
+	// The live state of the task, shared by the executor's gate and the watch (watch.go).
+	live := &run{p: p, id: wt.ID, sess: sess, lastBeat: wt.Beat, stopped: make(chan struct{})}
 	yieldLeft := min(max(p.YieldWait, 0), MaxYieldWait) // pause budget of this task (ENW-31)
-	var stopErr error
-	gate := func(st embodiedscope.Step) error {
-		if stopErr != nil {
-			return stopErr
-		}
-		// SECURITY: people first (ENW-20): checked before every step and before any network call, so the
-		// person taking the machine back stops remote hands within one step, gateway reachable or not.
-		if p.Presence != nil && p.Presence() {
-			// ENW-31: with YieldWait the task pauses here instead of stopping. The step is not admitted either
-			// way: after a pause the executor has to look at the screen again and come back.
-			if !p.waitForPerson(ctx, &yieldLeft) {
-				stopErr = ErrOwnerPresent
-				return stopErr
-			}
-			return ErrResync
-		}
-		// SECURITY: read the task before every step; no answer = no step (fail closed, CWE-636).
-		var cur wireTask
-		if _, err := p.call(ctx, http.MethodGet, "/v1/embodied/hands/tasks/"+wt.ID, nil, &cur); err != nil {
-			stopErr = ErrGateway
-			return stopErr
-		}
-		if cur.Status != "running" {
-			stopErr = ErrStopped
-			return stopErr
-		}
-		// Dead-man (ENW-6): the lease runs from the requester's newest heartbeat; without one it lapses.
-		if cur.Beat > lastBeat {
-			lastBeat = cur.Beat
-			_ = sess.Renew(time.UnixMilli(cur.Beat))
-		}
-		// A newer revocation list stops a live session at once (EMB-47).
-		if p.Revocations != nil {
-			if sess.Revoke(p.Revocations()); sess.Stopped() {
-				stopErr = embodiedscope.ErrRevoked
-				return stopErr
-			}
-		}
-		if err := sess.Check(st, p.now()); err != nil {
-			if sess.Stopped() {
-				stopErr = err
-			}
-			return err
-		}
-		steps++
-		return nil
+	gate := live.gate(ctx, &yieldLeft)
+	// ENW-PC-5: from here until the executor returns the watch reads the task between its steps. That keeps the
+	// gateway registration and the lease alive through a long step, a rehearsal or a pause, and ends a paused
+	// task that was cancelled or whose scope ended. SECURITY: the watch can stop a task and renew a live lease
+	// from the requester's heartbeat; it cannot admit a step (see watch.go).
+	wctx, stopWatch := context.WithCancel(ctx)
+	watched := make(chan struct{})
+	go func() {
+		defer close(watched)
+		live.watch(wctx, watchEvery(time.Duration(sess.Scope().LeaseS)*time.Second, p.WatchEvery))
+	}()
+	// endWatch stops the watch and waits for it, then hands back what the report needs: the steps admitted, why
+	// the task had to stop (nil = it did not) and whether the executor was told so by the gate. After it returns
+	// nothing else touches the run, so the values are final.
+	endWatch := func() (steps int, stopErr error, told bool) {
+		stopWatch()
+		<-watched
+		live.mu.Lock()
+		defer live.mu.Unlock()
+		return live.steps, live.stopErr, live.told
 	}
 	task := Task{ID: wt.ID, Scope: sess.Scope()}
 	if wt.Task != nil && packRe.MatchString(wt.Task.Pack) && skillRe.MatchString(wt.Task.Skill) {
@@ -481,24 +594,30 @@ func (p *Provider) handle(ctx context.Context, wt wireTask) {
 	var reh *embodiedwitness.Rehearsal
 	if embodiedwitness.IsPhysical(task.Scope.Capability) {
 		if p.Rehearser == nil {
+			_, _, _ = endWatch() // refused before any step: the run has nothing to report
 			p.report(ctx, wt.ID, "refused", ErrNoRehearsal.Error(), "", 0)
 			return
 		}
 		r, err := p.Rehearser.Rehearse(ctx, task)
 		// SECURITY: a malformed record counts as a failed rehearsal (fail closed, CWE-636).
 		if err != nil || r.Check() != nil {
+			_, _, _ = endWatch()
 			p.report(ctx, wt.ID, "refused", ErrRehearsalFailed.Error(), "", 0)
 			return
 		}
 		if r.Result != "pass" {
+			_, _, _ = endWatch()
 			p.reportR(ctx, wt.ID, "refused", ErrRehearsalFailed.Error(), "", 0, &r)
 			return
 		}
 		reh = &r
 	}
 	digest, err := p.Executor.Run(ctx, task, gate)
+	steps, stopErr, told := endWatch()
 	switch {
-	case stopErr != nil:
+	// The task had to stop and the executor either was told so by the gate or ended with an error of its own.
+	// SECURITY: an executor that was refused a step is never reported as done, whatever it returns (CWE-636).
+	case stopErr != nil && (told || err != nil):
 		p.reportR(ctx, wt.ID, "stopped", word(stopErr), digest, steps, reh)
 	case errors.Is(err, ErrResync):
 		// The executor does not resume after a pause and ended instead: that is the person taking the machine
@@ -507,6 +626,9 @@ func (p *Provider) handle(ctx context.Context, wt wireTask) {
 	case err != nil:
 		p.reportR(ctx, wt.ID, "failed", word(err), digest, steps, reh)
 	default:
+		// Also when the watch saw a stop only after the last step was admitted (the requester cancelled or went
+		// away while the executor wrote its receipt): every step was admitted under a live lease, so the work is
+		// reported as done. The gateway refuses the report anyway when it has already ended the task.
 		p.reportR(ctx, wt.ID, "done", "", digest, steps, reh)
 	}
 }

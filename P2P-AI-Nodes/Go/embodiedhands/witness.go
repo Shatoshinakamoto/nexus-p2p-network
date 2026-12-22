@@ -59,7 +59,8 @@ func (p *Provider) checkWitnessSetup() error {
 
 // WitnessOnce answers the pending witness checks once and returns how many verdicts it sent.
 func (p *Provider) WitnessOnce(ctx context.Context) (int, error) {
-	if p.id == "" || p.Witness == nil {
+	id := p.ID()
+	if id == "" || p.Witness == nil {
 		return 0, errors.New("not registered as a witness")
 	}
 	var out struct {
@@ -69,7 +70,7 @@ func (p *Provider) WitnessOnce(ctx context.Context) (int, error) {
 			Criterion embodiedwitness.Criterion `json:"criterion"`
 		} `json:"data"`
 	}
-	if _, err := p.call(ctx, http.MethodGet, "/v1/embodied/hands/"+p.id+"/witness", nil, &out); err != nil {
+	if _, err := p.call(ctx, http.MethodGet, "/v1/embodied/hands/"+id+"/witness", nil, &out); err != nil {
 		return 0, err
 	}
 	chk := p.Witness.Checker
@@ -94,7 +95,7 @@ func (p *Provider) WitnessOnce(ctx context.Context) (int, error) {
 		if err != nil {
 			continue
 		}
-		if _, err := p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+p.id+"/witness/"+it.Task, map[string]any{"verdict": v, "sig": sig}, nil); err == nil {
+		if _, err := p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+id+"/witness/"+it.Task, map[string]any{"verdict": v, "sig": sig}, nil); err == nil {
 			n++
 		}
 	}

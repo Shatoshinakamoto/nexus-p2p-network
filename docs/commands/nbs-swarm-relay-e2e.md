@@ -23,6 +23,14 @@ Privileges: an ordinary user. Network: loopback only. The runtime gets its own `
 owner-only temporary folder that is removed on exit; the random token is never printed. Exit code 0: pass; otherwise
 the last line names what failed. It takes a few seconds after the Go build.
 
+The script stops the runtime it started when it ends, also after a failure (CWE-404). Until 2026-12-22 it did not:
+it remembered the process id of a subshell, so each run left one runtime running. To find runtimes left by older
+runs, `pgrep -af "nexus-runtime serve"` shows them with a `--models-dir` under the temporary folder; stop those by
+their process id.
+
 ```bash
 NEXUS_RUNTIME_BIN=/path/to/nexus-engine/target/debug/nexus-runtime bash scripts/real/nbs_swarm_relay_e2e.sh
 ```
+
+Test evidence: [2026-12-22_133119Z_bench_db2b6cc](../../HistoryTest/runs/2026-12-22_133119Z_bench_db2b6cc/RUN.md)
+(pass; the list of `nexus-runtime serve` processes is the same before and after the check).

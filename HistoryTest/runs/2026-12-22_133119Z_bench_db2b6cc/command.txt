@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash /tmp/own/leak_check.sh env NEXUS_RUNTIME_BIN=/home/user/nexus-engine/target/debug/nexus-runtime NEXUS_BENCH_BIN=/home/user/nexus-engine/target/debug/nexus-bench NBS_PROVIDER_USER=nbsprov bash scripts/real/nbs_swarm_relay_e2e.sh

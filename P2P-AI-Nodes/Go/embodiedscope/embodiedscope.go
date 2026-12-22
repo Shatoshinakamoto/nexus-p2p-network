@@ -497,13 +497,9 @@ type Step struct {
 //
 // Security: point 4-5 of the package comment; an unknown reversibility counts as irreversible (fail closed).
 func (ss *Session) Check(st Step, now time.Time) error {
-	if ss.stopped || !now.Before(ss.leaseEnd) {
-		ss.stopped = true
-		return ErrLease
-	}
-	if now.UnixMilli() >= ss.scope.NotAfter {
-		ss.stopped = true
-		return ErrExpired
+	// The time checks live in Alive so that a watcher between steps and the step check can never disagree.
+	if err := ss.Alive(now); err != nil {
+		return err
 	}
 	if !in(ss.scope.Intents, st.Intent) {
 		return ErrIntent
@@ -530,6 +526,27 @@ func (ss *Session) Check(st Step, now time.Time) error {
 		return ErrBudget
 	}
 	ss.steps++
+	return nil
+}
+
+// Alive reports whether the session could still take a step at now, without taking one: nil, ErrLease when the
+// lease has lapsed (or the session was stopped before) or ErrExpired when the scope has ended. Either error ends the
+// session for good, exactly as in Check. Nothing is spent from the step budget.
+//
+// It exists for whoever watches a session between two steps (embodiedhands, watch.go): a task that is paused or in
+// the middle of a long step can then be ended at the moment its lease lapses instead of at the next step.
+//
+// Security: the same two time checks as Check, in the same order, so a watcher can never see a session as alive
+// that Check would refuse on time grounds (dead-man stop, CWE-613).
+func (ss *Session) Alive(now time.Time) error {
+	if ss.stopped || !now.Before(ss.leaseEnd) {
+		ss.stopped = true
+		return ErrLease
+	}
+	if now.UnixMilli() >= ss.scope.NotAfter {
+		ss.stopped = true
+		return ErrExpired
+	}
 	return nil
 }
 

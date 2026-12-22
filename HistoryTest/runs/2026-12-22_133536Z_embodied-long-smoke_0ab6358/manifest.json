@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d32261e26ae5d64a86cf9bdafec77dfaf6ef6efd5d6637a2cbc339aa5b14d19a",
+   "size": 2421
+  },
+  "command.txt": {
+   "sha256": "bd9a76b3cbf2d00ff3a378f9b1c4ba759b45a0da5eb2d66c0fa9cee3fed42303",
+   "size": 105
+  },
+  "environment.md": {
+   "sha256": "db44ae2e603456fc42a919568ed51f1dc495726323aac28aa04013ce31c33005",
+   "size": 209
+  },
+  "logs/output.log": {
+   "sha256": "76694fcf01201e02d3d0c5a5274fd76862469e0c7e4789628fa12de47220bf1a",
+   "size": 1196
+  },
+  "results/summary.txt": {
+   "sha256": "fd483a0914014314248fd9f6570cdbf3612881c9fd7ecbce20589c607573fb5b",
+   "size": 301
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0b06deb67cfef78ef0b73fd55333d41d56e150c39a875caee592ebeb28db9ca6",
+  "run_id": "2026-12-22_133139Z_embodied-long-tasks_0ab6358"
+ },
+ "run": {
+  "area": "embodied-long-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "0ab635818e27ae20b1806d6bfaf912cb5c5be387",
+  "count_unit": "",
+  "date_utc": "2026-12-22T13:35:36Z",
+  "dirty": false,
+  "duration_s": 174.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_133536Z_embodied-long-smoke_0ab6358",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "embodied network thread (ENW-PC-5 fix)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-PC-5 fix with the real programs: 100 s task, 25 s pause, silent requester, gateway restart, 60 s offer",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

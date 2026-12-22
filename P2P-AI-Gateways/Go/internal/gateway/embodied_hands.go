@@ -11,12 +11,14 @@ package gateway
 //	provider:  POST   /v1/embodied/hands                    {node_key, os, capabilities, apps, sandboxes, devices, ttl_s}
 //	anyone:    GET    /v1/embodied/bodies?capability=&app=&os=          body directory (ENW-2), menus only
 //	requester: POST   /v1/embodied/hands/{hp}/tasks         {scope: {scope, sig}}   -> task (queued)
-//	provider:  GET    /v1/embodied/hands/{hp}/tasks?wait_s=25          long poll; also the provider's heartbeat
+//	provider:  GET    /v1/embodied/hands/{hp}/tasks?wait_s=25          long poll; also the provider's sign of life
 //	requester: POST   /v1/embodied/hands/tasks/{id}/heartbeat          keeps the lease alive (dead-man, ENW-6)
-//	both:      GET    /v1/embodied/hands/tasks/{id}                    status, last heartbeat, receipt digest
+//	both:      GET    /v1/embodied/hands/tasks/{id}                    status, last heartbeat, receipt digest; read by
+//	                                                                   the provider's owner while the task runs, it is
+//	                                                                   the provider's sign of life too (ENW-PC-5)
 //	requester: DELETE /v1/embodied/hands/tasks/{id}                    cancel
 //	provider:  POST   /v1/embodied/hands/{hp}/tasks/{id}    {status, error?, receipt_digest?, steps?}  final report
-//	provider:  DELETE /v1/embodied/hands/{hp}                          stop (or: no poll for 90 s, or ttl)
+//	provider:  DELETE /v1/embodied/hands/{hp}                          stop (or: no sign of life for 90 s, or ttl)
 //
 // Trust boundaries: the requester's scope is untrusted until the provider admits it; the gateway checks signature,
 // shape, node key, advertised capability/apps/sandbox and time so obviously wrong tasks never reach a provider, but
@@ -98,11 +100,14 @@ type handsAdvert struct {
 }
 
 type handsProvider struct {
-	ID       string
-	Owner    string
-	Advert   handsAdvert
-	Created  time.Time
-	Expires  time.Time
+	ID      string
+	Owner   string
+	Advert  handsAdvert
+	Created time.Time
+	Expires time.Time
+	// LastPoll is when the provider last showed that it is alive: a poll for tasks, witness checks or body signals,
+	// or its owner's read of a task it is running (a provider cannot poll while it works, ENW-PC-5). A provider
+	// that shows nothing for handsIdle is dropped (liveLocked).
 	LastPoll time.Time
 	// Executor is the verified executor score of the advert, or nil (ENW-22, embodied_executor.go).
 	Executor *handsExecutor
@@ -700,6 +705,11 @@ func (g *Gateway) handsTaskForLocked(k *APIKey, tid string) (*handsTask, bool, *
 	if t == nil {
 		return nil, false, newErr(404, "no such task", "not_found")
 	}
+	// ENW-PC-5: bring the task up to date before anyone reads or changes it. A provider that was silent for too
+	// long is dropped here and its open tasks end as stopped / provider_gone. Before, that only happened when
+	// somebody listed bodies, submitted or polled, so whether a requester saw a dead task as "running" depended on
+	// what other callers did. The rule itself (handsIdle, ttl) is unchanged.
+	h.liveLocked(t.Provider)
 	if t.Requester == k.ID {
 		return t, true, nil
 	}
@@ -709,12 +719,29 @@ func (g *Gateway) handsTaskForLocked(k *APIKey, tid string) (*handsTask, bool, *
 	return nil, false, newErr(404, "no such task", "not_found")
 }
 
+// handsTaskGet handles GET /v1/embodied/hands/tasks/{id}: the task as its requester or the owner of its provider
+// may see it (others get 404, CWE-639).
+//
+// ENW-PC-5: read by the key that owns the provider while that provider runs the task, it also counts as the
+// provider's sign of life. A provider cannot poll while it works (a poll would hand it the next task), and the PC
+// check lost a finished 171 s task to the 90 s idle rule. The provider helper reads its task before every step and
+// between steps (embodiedhands, watch.go), so a working provider is never silent for long.
+//
+// Security: nothing new is granted. Only the key that owns the provider counts, only for a task that provider is
+// running right now, and that key could keep the registration alive by polling anyway. A requester's read never
+// counts, a finished task never counts, and the registration's own end (ttl_s) is not moved, so a registration
+// still ends when its owner said it would (CWE-613).
 func (g *Gateway) handsTaskGet(w http.ResponseWriter, k *APIKey, tid string) *apiErr {
-	g.hands.mu.Lock()
-	defer g.hands.mu.Unlock()
+	h := g.hands
+	h.mu.Lock()
+	defer h.mu.Unlock()
 	t, _, e := g.handsTaskForLocked(k, tid)
 	if e != nil {
 		return e
+	}
+	// handsTaskForLocked has just dropped the provider if it was silent for too long, so a provider found here is live.
+	if p := h.providers[t.Provider]; p != nil && p.Owner == k.ID && t.Status == "running" {
+		p.LastPoll = h.now()
 	}
 	return ok(w, t.view())
 }

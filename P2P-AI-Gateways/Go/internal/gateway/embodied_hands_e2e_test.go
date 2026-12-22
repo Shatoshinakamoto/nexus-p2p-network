@@ -8,6 +8,13 @@
 // lapses (dead-man, ENW-6); a requester's cancel stops the executor at its next step; a scope revoked by the master
 // list mid-run stops at once (EMB-47); an executor that hands back one receipt digest for two tasks can claim only
 // the first, and the second is closed as stopped without the digest (ENW-27, CWE-294).
+//
+// Long tasks and long pauses (found by the PC check ENW-PC-5, tests at the end of the file): a step that comes 150 s
+// after the one before it, longer than the lease and than the gateway's 90 s idle limit, still ends as done and
+// counts; a pause of 120 s for the person resumes; a pause ends at once when the requester cancels, goes silent
+// (dead-man) or the scope ends, so a paused task never holds the body past what the requester allowed (CWE-613).
+// A provider the gateway dropped after 90 s of silence registers again under a new id and takes tasks again, and
+// its new registration ends when the first one would have.
 package gateway
 
 import (
@@ -60,13 +67,18 @@ func step(intent, rev string) embodiedscope.Step {
 	return embodiedscope.Step{Intent: intent, App: "notepad", Reversibility: rev}
 }
 
+// handsRig is one gateway with one provider. Its clocks are offsets on the real clock so that signed scopes stay
+// valid; they are atomic because the provider's watch reads them on its own goroutine.
 type handsRig struct {
-	e        *env
-	req      string
-	node     string
-	p        *embodiedhands.Provider
-	revoked  *embodiedscope.Revocations
-	clockOff time.Duration
+	e    *env
+	req  string
+	node string
+	p    *embodiedhands.Provider
+	// revoked is the revocation list the provider's owner holds (nil = none).
+	revoked atomic.Pointer[embodiedscope.Revocations]
+	// clockOff moves the provider's clock only (nanoseconds); gwOff moves the gateway's. advance moves both.
+	clockOff atomic.Int64
+	gwOff    atomic.Int64
 }
 
 func newHandsRig(t *testing.T, ex embodiedhands.Executor) *handsRig {
@@ -81,12 +93,52 @@ func newHandsRig(t *testing.T, ex embodiedhands.Executor) *handsRig {
 		// The owner switched on desktop.app only; browser.page is advertised but not in the local policy.
 		Policy: embodiedscope.Policy{Node: node, Offers: map[string]embodiedscope.Offer{
 			"desktop.app": {Apps: []string{"notepad"}, Sandboxes: []string{"vm"}}}},
-		Revocations: func() *embodiedscope.Revocations { return rig.revoked },
-		Executor:    ex, Now: func() time.Time { return time.Now().Add(rig.clockOff) }}
+		Revocations: func() *embodiedscope.Revocations { return rig.revoked.Load() },
+		Executor:    ex, Now: func() time.Time { return time.Now().Add(time.Duration(rig.clockOff.Load())) }}
+	h := e.gw.hands
+	h.mu.Lock()
+	h.now = func() time.Time { return time.Now().Add(time.Duration(rig.gwOff.Load())) }
+	h.mu.Unlock()
 	if err := rig.p.Register(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	return rig
+}
+
+// advance moves the provider's and the gateway's clock forward together.
+func (r *handsRig) advance(d time.Duration) {
+	r.clockOff.Add(int64(d))
+	r.gwOff.Add(int64(d))
+}
+
+// beatAndWatch sends the requester's heartbeat for task id and waits until the provider's watch has read the task
+// after it (seen at the gateway as the provider's newest sign of life), so the provider knows this heartbeat.
+func (r *handsRig) beatAndWatch(t *testing.T, id string) {
+	t.Helper()
+	if got := r.e.call("POST", "/v1/embodied/hands/tasks/"+id+"/heartbeat", r.req, nil); got.status != 200 {
+		t.Errorf("heartbeat: %d %s", got.status, got.text)
+		return
+	}
+	r.awaitWatch(t)
+}
+
+// awaitWatch waits until the provider has read its task at the gateway after this call began.
+func (r *handsRig) awaitWatch(t *testing.T) {
+	t.Helper()
+	h := r.e.gw.hands
+	h.mu.Lock()
+	mark := h.now()
+	h.mu.Unlock()
+	for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(5 * time.Millisecond) {
+		h.mu.Lock()
+		p := h.providers[r.p.ID()]
+		seen := p != nil && p.LastPoll.After(mark)
+		h.mu.Unlock()
+		if seen {
+			return
+		}
+	}
+	t.Errorf("the provider's watch did not read the task within 10 s")
 }
 
 func (r *handsRig) submit(t *testing.T, n int, mod func(*embodiedscope.Scope)) string {
@@ -172,7 +224,7 @@ func TestHandsE2EDeadManStop(t *testing.T) {
 	ex.hook = func(i int) {
 		if i == 1 {
 			// The requester went silent: the provider's clock passes the 60 s lease with no new heartbeat.
-			r.clockOff = 61 * time.Second
+			r.clockOff.Store(int64(61 * time.Second))
 		}
 	}
 	r = newHandsRig(t, ex)
@@ -191,12 +243,12 @@ func TestHandsE2EHeartbeatKeepsLease(t *testing.T) {
 	ex.hook = func(i int) {
 		if i == 1 {
 			// 50 s pass, the requester beats, then 50 s more: 100 s total but never 60 s without a beat.
-			r.clockOff = 50 * time.Second
+			r.clockOff.Store(int64(50 * time.Second))
 			h := r.e.gw.hands
 			h.mu.Lock()
 			h.tasks[id].LastBeat = time.Now().Add(50 * time.Second)
 			h.mu.Unlock()
-			r.clockOff = 100 * time.Second
+			r.clockOff.Store(int64(100 * time.Second))
 		}
 	}
 	r = newHandsRig(t, ex)
@@ -240,7 +292,7 @@ func TestHandsE2ECancelAndRevoke(t *testing.T) {
 				t.Error(err)
 				return
 			}
-			r2.revoked = rev
+			r2.revoked.Store(rev)
 		}
 	}
 	id2 := r2.submit(t, 7, nil)
@@ -409,5 +461,228 @@ func TestHandsE2EYieldResume(t *testing.T) {
 	r.runOnce(t)
 	if got := r.task(id); got["status"] != "cancelled" || ex.done != 1 || ex.resyncs != 1 {
 		t.Fatalf("cancel during pause: %v (steps run %d, resyncs %d)", got, ex.done, ex.resyncs)
+	}
+}
+
+// longWatch is the watch interval of the tests below: the shortest the provider accepts, so a test needs only a
+// fraction of a second of real time for minutes on the test clocks.
+const longWatch = 100 * time.Millisecond
+
+// TestHandsE2ELongStep (ENW-PC-5, both bugs without a pause): the second step comes 150 s after the first. That is
+// longer than the 60 s lease and longer than the 90 s a gateway waits for a provider's sign of life, and the
+// provider cannot poll while it works. The requester sends a heartbeat every 30 s the whole time.
+//   - the lease follows the heartbeats, so the late step is admitted (before: lease_lapsed);
+//   - the provider's reads of its running task keep its registration, so the report is accepted and the task counts
+//     for its reputation (before: stopped / provider_gone and nothing counted).
+func TestHandsE2ELongStep(t *testing.T) {
+	var r *handsRig
+	var id string
+	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable"), step("click", "undoable")}}
+	ex.hook = func(i int) {
+		if i != 1 {
+			return
+		}
+		for k := 0; k < 5; k++ {
+			r.advance(30 * time.Second)
+			r.beatAndWatch(t, id)
+		}
+	}
+	r = newHandsRig(t, ex)
+	r.p.WatchEvery = longWatch
+	id = r.submit(t, 41, nil)
+	r.runOnce(t)
+	if got := r.task(id); got["status"] != "done" || got["steps"] != float64(2) || ex.done != 2 {
+		t.Fatalf("a step 150 s after the last one, with heartbeats: %v (steps run %d)", got, ex.done)
+	}
+	if bodies := r.e.call("GET", "/v1/embodied/bodies", r.req, nil); !strings.Contains(bodies.text, r.p.ID()) {
+		t.Fatalf("the working provider must still be registered: %s", bodies.text)
+	}
+	if rep := r.e.call("GET", "/v1/embodied/reputation/"+r.node, r.req, nil); rep.json["tasks"] != float64(1) || rep.json["done"] != float64(1) {
+		t.Fatalf("the long task must count: %v", rep.json)
+	}
+}
+
+// TestHandsE2ELongPause (ENW-PC-5, bug 2): the person takes the machine after the first step and keeps it for
+// 120 s, with a heartbeat from the requester every 30 s. When the person leaves, the task resumes and finishes.
+// SECURITY: nothing was done during the pause (one resync, three steps in all), and the pause was inside the
+// budget the owner set (YieldWait).
+func TestHandsE2ELongPause(t *testing.T) {
+	var present atomic.Bool
+	var r *handsRig
+	var id string
+	steps := []embodiedscope.Step{step("navigate", "undoable"), step("click", "undoable"), step("click", "undoable")}
+	ex := &fakeExec{steps: steps, resume: true}
+	paused := make(chan struct{})
+	ex.hook = func(i int) {
+		if i != 1 {
+			return
+		}
+		present.Store(true) // the person touches the mouse after the first step
+		go func() {
+			defer close(paused)
+			for k := 0; k < 4; k++ {
+				r.advance(30 * time.Second)
+				r.beatAndWatch(t, id)
+			}
+			present.Store(false)
+		}()
+	}
+	r = newHandsRig(t, ex)
+	r.p.Presence = present.Load
+	r.p.YieldWait = 60 * time.Second // real time; the pause below takes well under a second of it
+	r.p.WatchEvery = longWatch
+	id = r.submit(t, 42, nil)
+	r.runOnce(t)
+	<-paused
+	if got := r.task(id); got["status"] != "done" || got["steps"] != float64(3) || ex.done != 3 || ex.resyncs != 1 {
+		t.Fatalf("a 120 s pause with heartbeats: %v (steps run %d, resyncs %d)", got, ex.done, ex.resyncs)
+	}
+	if rep := r.e.call("GET", "/v1/embodied/reputation/"+r.node, r.req, nil); rep.json["done"] != float64(1) {
+		t.Fatalf("the paused task must count once it is done: %v", rep.json)
+	}
+}
+
+// TestHandsE2EPauseEnds (ENW-PC-5): a paused task does not hold the body until the person leaves. It ends at once
+// when the requester cancels, when the requester goes silent for longer than the lease (dead-man, ENW-6) and when
+// the scope ends. In each case the person is still at the machine, the pause budget (60 s of real time) is far from
+// used up, and no further step is taken.
+func TestHandsE2EPauseEnds(t *testing.T) {
+	steps := []embodiedscope.Step{step("navigate", "undoable"), step("click", "undoable"), step("click", "undoable")}
+	cases := []struct {
+		name string
+		// scope changes the task's scope (nil = the default: 60 s lease, valid for 10 minutes).
+		scope func(*embodiedscope.Scope)
+		// during runs while the task is paused.
+		during func(t *testing.T, r *handsRig, id string)
+		status string
+		word   any
+	}{
+		{"cancelled", nil, func(_ *testing.T, r *handsRig, id string) {
+			r.e.call("DELETE", "/v1/embodied/hands/tasks/"+id, r.req, nil)
+		}, "cancelled", "cancelled_by_requester"},
+		{"requester silent", nil, func(_ *testing.T, r *handsRig, _ string) {
+			r.advance(61 * time.Second) // no heartbeat: the 60 s lease lapses
+		}, "stopped", "lease_lapsed"},
+		{"scope ended", func(s *embodiedscope.Scope) {
+			s.NotAfter = time.Now().Add(100 * time.Second).UnixMilli()
+		}, func(t *testing.T, r *handsRig, id string) {
+			// Heartbeats keep the lease, so it is the scope's own end that stops the task.
+			for k := 0; k < 3; k++ {
+				r.advance(30 * time.Second)
+				r.beatAndWatch(t, id)
+			}
+			r.advance(11 * time.Second)
+		}, "expired", "scope_expired"},
+	}
+	for n, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			var present atomic.Bool
+			var r *handsRig
+			var id string
+			ex := &fakeExec{steps: steps, resume: true}
+			acted := make(chan struct{})
+			ex.hook = func(i int) {
+				if i != 1 {
+					return
+				}
+				present.Store(true) // the person arrives after the first step and stays
+				go func() {
+					defer close(acted)
+					c.during(t, r, id)
+				}()
+			}
+			r = newHandsRig(t, ex)
+			r.p.Presence = present.Load
+			r.p.YieldWait = 60 * time.Second
+			r.p.WatchEvery = longWatch
+			id = r.submit(t, 50+n, c.scope)
+			start := time.Now()
+			r.runOnce(t)
+			took := time.Since(start)
+			<-acted
+			got := r.task(id)
+			if got["status"] != c.status || got["error"] != c.word || ex.done != 1 || ex.resyncs != 0 {
+				t.Fatalf("%v (steps run %d, resyncs %d)", got, ex.done, ex.resyncs)
+			}
+			// The pause budget is 60 s; ending "at once" means long before that.
+			if took > 20*time.Second {
+				t.Fatalf("the pause ended only after %v", took)
+			}
+			if rep := r.e.call("GET", "/v1/embodied/reputation/"+r.node, r.req, nil); rep.json["tasks"] != float64(0) {
+				t.Fatalf("a task that was stopped during a pause must not count: %v", rep.json)
+			}
+		})
+	}
+}
+
+// TestHandsE2EComesBack: the provider's machine sleeps for 91 s, so the gateway drops it. Before, the provider went
+// on polling the dropped id for ever and never got a task again. Now Serve registers again, under a new id, and a
+// task for that id runs.
+// SECURITY: coming back does not extend the offer. The owner offered the body for 2 hours (the default) and the
+// new registration ends when the first one would have (consent with an end, CWE-613).
+func TestHandsE2EComesBack(t *testing.T) {
+	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable")}}
+	r := newHandsRig(t, ex)
+	first := r.p.ID()
+	h := r.e.gw.hands
+	h.mu.Lock()
+	firstEnd := h.providers[first].Expires
+	h.mu.Unlock()
+	again := make(chan string, 1)
+	r.p.OnRegister = func(id string) { again <- id }
+	ctx, cancel := context.WithCancel(context.Background())
+	ended := make(chan error, 1)
+	go func() { ended <- r.p.Serve(ctx) }()
+	r.awaitWatch(t) // the provider is polling
+
+	r.advance(91 * time.Second) // the machine sleeps: no sign of life for 91 s
+	if bodies := r.e.call("GET", "/v1/embodied/bodies", r.req, nil); strings.Contains(bodies.text, first) {
+		t.Fatalf("a provider that was silent for 91 s must be dropped: %s", bodies.text)
+	}
+	var second string
+	select {
+	case second = <-again:
+	case <-time.After(20 * time.Second):
+		t.Fatal("the provider did not register again")
+	}
+	if second == first || second != r.p.ID() {
+		t.Fatalf("the provider must come back under a new id: first %s, new %s", first, second)
+	}
+	h.mu.Lock()
+	secondEnd := h.providers[second].Expires
+	h.mu.Unlock()
+	if secondEnd.After(firstEnd.Add(5 * time.Second)) {
+		t.Fatalf("the new registration must end when the first one would have: first %v, new %v", firstEnd, secondEnd)
+	}
+	if secondEnd.Before(firstEnd.Add(-time.Minute)) {
+		t.Fatalf("the new registration must last for the rest of the offer: first %v, new %v", firstEnd, secondEnd)
+	}
+
+	// The old id is gone for good, the new one takes a task.
+	old := r.e.call("POST", "/v1/embodied/hands/"+first+"/tasks", r.req, Map{"scope": handsScope(t, r.node, 61, nil)})
+	if old.status != 404 {
+		t.Fatalf("a task for the dropped id: want 404, got %d", old.status)
+	}
+	sub := r.e.call("POST", "/v1/embodied/hands/"+second+"/tasks", r.req, Map{"scope": handsScope(t, r.node, 62, func(s *embodiedscope.Scope) {
+		// The scope starts on the test clocks, which the sleep moved forward.
+		now := h.now()
+		s.IssuedAt, s.NotAfter = now.Add(-time.Second).UnixMilli(), now.Add(10*time.Minute).UnixMilli()
+	})})
+	if sub.status != 201 {
+		t.Fatalf("a task for the new id: %d %s", sub.status, sub.text)
+	}
+	id := sub.json["id"].(string)
+	var got Map
+	for end := time.Now().Add(20 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+		if got = r.task(id); got["status"] == "done" {
+			break
+		}
+	}
+	if got["status"] != "done" {
+		t.Fatalf("the provider that came back must run tasks again: %v", got)
+	}
+	cancel()
+	if err := <-ended; !errors.Is(err, context.Canceled) {
+		t.Fatalf("Serve after cancel: %v", err)
 	}
 }

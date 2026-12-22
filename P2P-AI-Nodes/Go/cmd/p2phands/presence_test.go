@@ -1,14 +1,74 @@
 // presence_test.go — tests of the people-first switch of `p2phands serve` (presenceFrom, ENW-20).
 // Covers: both flags off = no check; range and absolute-path validation (CWE-20); the presence file turning
-// the check on and off; --yield-idle-s refused at start where idle time cannot be read (no silent no-op).
+// the check on and off; --yield-idle-s refused at start where idle time cannot be read (no silent no-op);
+// `serve --offer-s` only inside the range a gateway accepts, so an offer always has an end (CWE-613), and
+// `--dry-step-s` inside its range; the dry executor waiting after a step and giving the wait up when stopped.
 package main
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
+	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope"
 )
+
+// TestServeOfferRange: --offer-s is checked before anything else is read, and only 60 to 28800 seconds pass.
+func TestServeOfferRange(t *testing.T) {
+	t.Setenv("P2P_HANDS_GATEWAY", "") // a value that passes the range check stops at the missing gateway
+	for _, v := range []string{"0", "59", "28801", "-5"} {
+		err := serve([]string{"--offer-s", v})
+		if _, usage := err.(usageErr); !usage || !strings.Contains(err.Error(), "--offer-s") {
+			t.Fatalf("--offer-s %s must be refused as a usage error, got %v", v, err)
+		}
+	}
+	for _, v := range []string{"60", "7200", "28800"} {
+		err := serve([]string{"--offer-s", v})
+		if err == nil || strings.Contains(err.Error(), "--offer-s") {
+			t.Fatalf("--offer-s %s is inside the range, got %v", v, err)
+		}
+	}
+	// --dry-step-s, the wait of the dry executor after a step, has a range too (CWE-20, CWE-400).
+	for _, v := range []string{"-1", "601"} {
+		err := serve([]string{"--dry-step-s", v})
+		if _, usage := err.(usageErr); !usage || !strings.Contains(err.Error(), "--dry-step-s") {
+			t.Fatalf("--dry-step-s %s must be refused as a usage error, got %v", v, err)
+		}
+	}
+	for _, v := range []string{"0", "35", "600"} {
+		err := serve([]string{"--dry-step-s", v})
+		if err == nil || strings.Contains(err.Error(), "--dry-step-s") {
+			t.Fatalf("--dry-step-s %s is inside the range, got %v", v, err)
+		}
+	}
+}
+
+// TestDryExecWaits: the dry executor waits after each allowed step and gives up the wait when serve is stopped.
+func TestDryExecWaits(t *testing.T) {
+	st := []embodiedscope.Step{{Intent: "click", App: "notepad", Reversibility: "undoable"}, {Intent: "click", App: "notepad", Reversibility: "undoable"}}
+	allow := func(embodiedscope.Step) error { return nil }
+	start := time.Now()
+	if _, err := (dryExec{steps: st, wait: 150 * time.Millisecond}).Run(context.Background(), embodiedhands.Task{ID: "ht_0000000000000001"}, allow); err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(start); took < 300*time.Millisecond {
+		t.Fatalf("two steps with a 150 ms wait took only %v", took)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	start = time.Now()
+	if _, err := (dryExec{steps: st, wait: time.Minute}).Run(ctx, embodiedhands.Task{ID: "ht_0000000000000001"}, allow); err != context.Canceled {
+		t.Fatalf("a stopped serve must end the wait: %v", err)
+	}
+	if took := time.Since(start); took > 5*time.Second {
+		t.Fatalf("the wait was not given up: %v", took)
+	}
+}
 
 func TestPresenceFrom(t *testing.T) {
 	if f, err := presenceFrom(0, ""); f != nil || err != nil {
