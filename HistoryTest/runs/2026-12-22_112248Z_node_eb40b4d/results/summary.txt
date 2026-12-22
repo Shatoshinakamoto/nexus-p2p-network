@@ -1,0 +1,11 @@
+id: 2026-12-22_112248Z_node_eb40b4d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 1
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 7.6
+commit: eb40b4d28f41458f9a8f255681d066a56933e5df
+machine: cloud

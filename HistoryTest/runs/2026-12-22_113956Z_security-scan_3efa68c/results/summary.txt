@@ -1,0 +1,11 @@
+id: 2026-12-22_113956Z_security-scan_3efa68c
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 84.9
+commit: 3efa68c425f88cb15ffbb3745df40c70ac563181
+machine: cloud

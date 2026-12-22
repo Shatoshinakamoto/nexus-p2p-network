@@ -20,6 +20,7 @@ only data its owner marked public may go to strangers.
 | Id | Task | Builds on | Status |
 |---|---|---|---|
 | DST-10a | Go reader for the four record kinds with vectors signed by the Rust writer ([page](../features/distil-ledger-reader.md)) | `sharepkg` | **Done 2026-12-22** |
+| DST-14 (Go half) | The reader accepts the row-by-row answer counts and applies the same whole-number gate as the Rust reader | DST-10a | **Done 2026-12-22** |
 | DST-10b | Gateway as an optional relay of records between peers, off by default, caps per key; never a trust anchor | DST-10a, `bench_federation.go` | Open |
 | DST-10c | Export demand per task class and tier (ADR-052 maths in `climb_best.go`, `internal/sched/ladder_index.go`), so the engine trains the skill that is asked for most | `climb_best.go` | Open |
 | LTS-6 | Provider advert for LoRA training with its own switch and caps, optional relay of `nexus-lora-job-v1`, credits when the requester accepts the adapter | nexus-engine LTS-3, `bench_sched.go`, `credits.go` | Open |

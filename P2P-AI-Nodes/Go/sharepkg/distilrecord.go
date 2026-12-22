@@ -18,6 +18,7 @@ package sharepkg
 
 import (
 	"errors"
+	"math/big"
 )
 
 // Record kinds; each format id is also the signature domain.
@@ -296,29 +297,71 @@ func (r *DistilRecord) job(b map[string]any) error {
 	return nil
 }
 
+// maxAnswerCount is the largest count a record can hold: the Rust reader stores these as 32-bit numbers.
+const maxAnswerCount = int64(1)<<32 - 1
+
 // distilGate is record.rs gate: the held-out loss fell by at least 1 % and the checked answers did not get worse.
+//
+// "Worse" depends on what the record holds (plan row DST-14). With the row-by-row counts `wins` (wrong before, right
+// after) and `losses` (right before, wrong after), a lesson fails when the lost answers are more than chance explains.
+// With the two totals alone, as in records made before those counts existed, the total may not fall.
+//
+// Security: integers only, so this reader and the Rust reader reach the same answer from the signed numbers (CWE-345);
+// the row-by-row counts must add up to the totals, or a signer could show a small loss row by row and a large one in
+// total.
 func distilGate(m map[string]any) (bool, error) {
 	before, ok1 := m["loss_before_micro"].(int64)
 	after, ok2 := m["loss_after_micro"].(int64)
 	if !ok1 || !ok2 || before < 0 || after < 0 || before > 100_000_000 || after > 100_000_000 {
 		return false, errors.New("bad_loss")
 	}
+	bad := errors.New("bad_answers")
 	if v, has := m["answers"]; has {
 		a, ok := v.(map[string]any)
-		if !ok || keys(a, []string{"n", "before", "after"}, nil) != nil {
-			return false, errors.New("bad_answers")
+		if !ok || keys(a, []string{"n", "before", "after"}, []string{"wins", "losses"}) != nil {
+			return false, bad
 		}
 		n, okN := a["n"].(int64)
 		right, okB := a["before"].(int64)
 		now, okA := a["after"].(int64)
-		if !okN || !okB || !okA || n < 1 || right < 0 || now < 0 || right > n || now > n {
-			return false, errors.New("bad_answers")
+		if !okN || !okB || !okA || n < 1 || n > maxAnswerCount || right < 0 || now < 0 || right > n || now > n {
+			return false, bad
 		}
-		if now < right {
+		_, hasWins := a["wins"]
+		_, hasLosses := a["losses"]
+		switch {
+		case hasWins != hasLosses:
+			return false, bad
+		case hasWins:
+			wins, okW := a["wins"].(int64)
+			losses, okL := a["losses"].(int64)
+			// Every value is at most 2^32 here, so the sums cannot overflow.
+			if !okW || !okL || wins < 0 || losses < 0 || losses > right || wins > n-right || right+wins != now+losses {
+				return false, bad
+			}
+			if clearlyMore(losses, wins) {
+				return false, nil
+			}
+		case now < right:
 			return false, nil
 		}
 	}
 	return before > 0 && (before-after)*1000 >= before*10, nil
+}
+
+// clearlyMore is answers.rs clearly_more: a rows against b rows is more than chance explains, which is the Wilson
+// 95 % lower bound of a/(a+b) above one half, written without floating point as (a-b)^2 > 1.96^2 * (a+b).
+//
+// Security: big integers, so no input can overflow (CWE-190) and both readers agree to the last unit.
+func clearlyMore(a, b int64) bool {
+	if a <= b {
+		return false
+	}
+	d := big.NewInt(a - b)
+	left := new(big.Int).Mul(d, d)
+	left.Mul(left, big.NewInt(10_000))
+	right := new(big.Int).Mul(big.NewInt(38_416), big.NewInt(a+b))
+	return left.Cmp(right) > 0
 }
 
 // text returns m[k] when it is a string, else "".

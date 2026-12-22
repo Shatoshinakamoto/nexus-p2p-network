@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b4bc85b7cc0d8f4c43ab241c2c7244b24d58bc5e3a21cb29571a1236090a66b7",
+   "size": 1354
+  },
+  "command.txt": {
+   "sha256": "3e807859274dbafe1ac511f494378264fc664152cd96c8e40f7db57b78b8e0d8",
+   "size": 112
+  },
+  "environment.md": {
+   "sha256": "69a80812ba052f45d4d0fbb46685a0cbb5683f5a29b9dd2f4f947828d8e6b204",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "fd2258346ae93ffd5f4ed131863e2aeb545d5d9ae09e507bdc25f6b7df403d4e",
+   "size": 65
+  },
+  "results/summary.txt": {
+   "sha256": "f85d8f07527a9bbce9f70754c6da08306867f29f36ab7d6b2d537d62c382c6ab",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6fd501e45b79ccc1cdad8ad4d1413f3b942b20f7892ca0a0e56ac5c5c6aee2c1",
+  "run_id": "2026-12-22_110920Z_embodied-hands-benchmark_46a42c1"
+ },
+ "run": {
+  "area": "node",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "eb40b4d28f41458f9a8f255681d066a56933e5df",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T11:22:48Z",
+  "dirty": false,
+  "duration_s": 7.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_112248Z_node_eb40b4d",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 1,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "sharepkg: distillation record reader with row-by-row answer counts (DST-14)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
