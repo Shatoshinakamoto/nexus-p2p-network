@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0c511d1d8577c032b117b8a5b96331d3446b4acc01dc75993c8a51dacf15035c",
+   "size": 1496
+  },
+  "command.txt": {
+   "sha256": "e32ca4baf39f654735b0e359e9e3ae54b75ee61a895fb98bd239830373565e9c",
+   "size": 173
+  },
+  "environment.md": {
+   "sha256": "c0f8de59f383575b6e35f110813185635f7ff2d59d01939d9fef221726dc833c",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "9b77ce2c0c55b46a652b695b8827db9358698ffafb3865ca34c24c704ff21c30",
+   "size": 5381
+  },
+  "results/summary.txt": {
+   "sha256": "2ace0f54f5dfb04b269a92f0f08b7bd4085449246b5a0cba534fa428d46a60ac",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9fbf8c43861eb942abe44c166788eef93522cfd5ae04680939ac275a2158a524",
+  "run_id": "2026-12-22_095819Z_bench_1290ad8"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1290ad82594235364386e7d21bd483f9223ea03a",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T09:59:18Z",
+  "dirty": true,
+  "duration_s": 248.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_095918Z_bench_1290ad8",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 59,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 15,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Full gateway and node Go test suites after the swarm relay (NBS-35/36)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

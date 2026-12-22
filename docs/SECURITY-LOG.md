@@ -1,3 +1,19 @@
+## 2026-12-22 — Benchmark swarm relay stays on the machine and stores only verified records (NBS-35/36)
+- **Type:** hardening (new opt-in feature, off by default)
+- **CVE / CWE / advisory:** none; CWE-918, CWE-347, CWE-345, CWE-400, CWE-522, CWE-117, CWE-59, CWE-250
+- **Severity:** not scored. No new third-party dependencies, so no CVE lookup was needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/bench_swarm_relay.go` (new), `bench_federation.go`,
+  `bench_queue.go`, `nexus_fabric_config.go`, `server.go`; `P2P-AI-Nodes/Go/internal/benchprov/swarm.go` (new),
+  `cmd/p2pbench/swarm.go` (new)
+- **What changed:** the gateway and `p2pbench` can exchange signed benchmark result records with a nexus-runtime on
+  the same machine. The address must be a literal loopback address (no proxy, no redirects); the token comes from an
+  owner-only file and is never logged; an imported record is stored only when it hashes to its listed id and its
+  signature verifies; pages, fetches, sizes and time are bounded; only verified records are sent.
+- **Why it is secure now:** NIST SC-7 (no path to another host), SI-7 (integrity before storage), SC-5 (bounded
+  resources), IA-5 (token handling).
+- **Accepted risk:** an imported record is a signer's claim, not this gateway's result. Exported records are public.
+- **Verification:** [2026-12-22_095813Z_bench_1290ad8](../HistoryTest/runs/2026-12-22_095813Z_bench_1290ad8/RUN.md), [2026-12-22_095819Z_bench_1290ad8](../HistoryTest/runs/2026-12-22_095819Z_bench_1290ad8/RUN.md), [2026-12-22_095918Z_bench_1290ad8](../HistoryTest/runs/2026-12-22_095918Z_bench_1290ad8/RUN.md)
+
 ## 2026-12-22 — Peer scores are signed, bound to one node, and never skipped (NBS-45/46)
 - **Type:** hardening (opt-in feature, off unless `GATEWAY_BENCH_HOSTS=on`), and a fix for leftover runner processes
 - **CVE / CWE / advisory:** none; CWE-347, CWE-345, CWE-294, CWE-613, CWE-636, CWE-770, CWE-367, CWE-918, CWE-526, CWE-404

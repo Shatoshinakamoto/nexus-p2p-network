@@ -18,6 +18,7 @@ p2pbench run   --gateway URL --key-file FILE --scratch DIR --runner /abs/prog [-
 p2pbench once  ...same flags...   # at most one shard, then exit
 p2pbench check ...same flags...   # validate settings, no network (key file optional)
 p2pbench host-card --model TAG --node-id ID --key FILE --result FILE... --out FILE [--valid-days N]
+p2pbench swarm-publish --token-file FILE [--runtime URL] RECORD.json|FOLDER ...
 p2pbench own   --model TAG --model-file FILE --suite ID... --key FILE --runner /abs/prog --scratch DIR --records DIR --out FILE [flags]
 p2pbench version
 ```
@@ -119,6 +120,25 @@ or a second card, or don't use `own`.
 Exit codes: 0 done or stopped by a signal, 1 `--once` could not score (the last line says why), 2 bad arguments or run
 as root. Real check: [nbs-own-score-e2e](nbs-own-score-e2e.md).
 
+## swarm-publish (NBS-36)
+
+Hands signed result records to the benchmark peer network through a `nexus-runtime` on this machine that has
+`share_bench` on. From there they pass from peer to peer, so they do not depend on one gateway
+([benchmark swarm relay](../features/benchmark-swarm-relay.md)).
+
+| Flag | Type | Default | Meaning | Security |
+|---|---|---|---|---|
+| `--token-file` | path | required | Owner-only file with the runtime's management token | Refused when group or others can read it; never printed (CWE-522) |
+| `--runtime` | URL | `http://127.0.0.1:11436` | The runtime on this machine | Literal loopback address only, no proxy, no redirects (CWE-918) |
+| arguments | paths | required | Record files, or folders whose `*.json` files are looked at (not recursive, 1,000 files at most) | Only files that verify as result records are sent; symlinks and files over 256 KiB are skipped (CWE-347, CWE-59) |
+
+Output: one line `{"sent":N,"skipped":M}`. Exit codes: 0 done, 1 the runtime could not be used (unreachable, token
+refused, sharing off), 2 bad flags. Everything sent is public to every peer that shares benchmark records.
+
+```bash
+p2pbench swarm-publish --token-file ~/.config/nexus/runtime-token ~/bench/records
+```
+
 ## Vault commands (NBS-19)
 
 `p2pbench vault-key --out FILE` writes a new X25519 vault key (64 hex, created new, mode 0600) and prints
@@ -187,6 +207,8 @@ p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --sc
   adapters on the native runtime: [`HistoryTest/runs/2026-12-21_113729Z_bench_e074ef1`](../../HistoryTest/runs/2026-12-21_113729Z_bench_e074ef1/RUN.md) (pass).
 
 - Hugging Face jobs: [unit tests](../../HistoryTest/runs/2026-12-22_075440Z_bench_948f2ae/RUN.md) and [one live download](../../HistoryTest/runs/2026-12-22_075451Z_bench_948f2ae/RUN.md).
+
+- `swarm-publish` against a real nexus-runtime: [2026-12-22_095813Z_bench_1290ad8](../../HistoryTest/runs/2026-12-22_095813Z_bench_1290ad8/RUN.md); unit tests: [2026-12-22_095819Z_bench_1290ad8](../../HistoryTest/runs/2026-12-22_095819Z_bench_1290ad8/RUN.md).
 
 ## Limitations
 

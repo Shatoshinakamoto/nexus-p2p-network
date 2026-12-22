@@ -2241,3 +2241,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_084106Z_gateway_db16a8d,2026-12-22T08:41:06Z,gateway,db16a8d,,cloud container,pass,17,0,12,NXDB-58 network record fixes on newest main: affected Go packages
 2026-12-22_090414Z_bench_4a1bc9a,2026-12-22T09:04:14Z,bench,4a1bc9a,,cloud container,pass,,,,"Own-model scoring and minimum-score routing, end to end"
 2026-12-22_090624Z_bench_4a1bc9a,2026-12-22T09:06:24Z,bench,4a1bc9a,,cloud container,pass,7,0,0,Minimum-score routing and own-model scoring: all gateway and node tests
+2026-12-22_095813Z_bench_1290ad8,2026-12-22T09:58:13Z,bench,1290ad8,,cloud container,pass,1,0,0,"Benchmark swarm relay against a real nexus-runtime (NBS-35, NBS-36 first part)"
+2026-12-22_095819Z_bench_1290ad8,2026-12-22T09:58:19Z,bench,1290ad8,,cloud container,pass,113,0,2,Benchmark swarm relay and swarm-publish unit tests with the race detector (NBS-35/36)
+2026-12-22_095918Z_bench_1290ad8,2026-12-22T09:59:18Z,bench,1290ad8,,cloud container,pass,59,0,15,Full gateway and node Go test suites after the swarm relay (NBS-35/36)

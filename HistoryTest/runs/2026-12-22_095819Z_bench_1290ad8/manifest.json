@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fe7fa66dcef37e67c1b13828124a209496e8c57df770cd8bf6b761ce800cf2ed",
+   "size": 1639
+  },
+  "command.txt": {
+   "sha256": "22d8909fe7bcb61a100031367125eee9c8fbb8a0d772ab197c3cdecfbe52bb38",
+   "size": 286
+  },
+  "environment.md": {
+   "sha256": "eeb107322a7295d0634c9f87bb7e64a207e686b3660210e03b6825c91db48ad0",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "b54c9cbf439d10309b31c695dce0b71a50103dba9c5ba2ef60b493a6b0618898",
+   "size": 34169
+  },
+  "results/summary.txt": {
+   "sha256": "e75e9677cf2b7ac9df5e907d01a332861a52c12eede9a07d7878bd435cdac7ef",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c529770542cdcbc5bc166ccb7959b36ed10ace6ad86feada041784f6d3fce287",
+  "run_id": "2026-12-22_095813Z_bench_1290ad8"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1290ad82594235364386e7d21bd483f9223ea03a",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T09:58:19Z",
+  "dirty": true,
+  "duration_s": 57.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_095819Z_bench_1290ad8",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 113,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 2,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Benchmark swarm relay and swarm-publish unit tests with the race detector (NBS-35/36)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

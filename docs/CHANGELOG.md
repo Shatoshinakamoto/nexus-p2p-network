@@ -1,3 +1,17 @@
+## 2026-12-22 — Benchmark results reach the peer network (NBS-35, NBS-36 first part)
+
+### Added
+- `GATEWAY_BENCH_SWARM` (off by default; with `_URL`, `_TOKEN_FILE`, `_POLL_SEC`): the gateway hands its own verified
+  result records to the benchmark peer network through a nexus-runtime on the same machine, and reads verified
+  records of other peers (`GET /v1/bench/federated`, `from: "swarm"`). New route `GET /v1/bench/swarm`. Docs:
+  [features/benchmark-swarm-relay.md](features/benchmark-swarm-relay.md).
+- `p2pbench swarm-publish`: a provider hands its result records to the peer network
+  ([commands/p2pbench.md](commands/p2pbench.md#swarm-publish-nbs-36)).
+- `scripts/real/nbs_swarm_relay_e2e.sh`. Runs: [2026-12-22_095813Z_bench_1290ad8](../HistoryTest/runs/2026-12-22_095813Z_bench_1290ad8/RUN.md), [2026-12-22_095819Z_bench_1290ad8](../HistoryTest/runs/2026-12-22_095819Z_bench_1290ad8/RUN.md), [2026-12-22_095918Z_bench_1290ad8](../HistoryTest/runs/2026-12-22_095918Z_bench_1290ad8/RUN.md).
+
+### Changed
+- `GET /v1/bench/federated` also answers when only `GATEWAY_BENCH_SWARM=import|both` is set.
+
 ## 2026-12-22 — Choose a peer by its benchmark score, and score your own models (NBS-45, NBS-46)
 
 ### Added
