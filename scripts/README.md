@@ -136,6 +136,14 @@ reference ([docs/api/](../docs/api/README.md)). It reads files as text only and 
 python3 -I scripts/check_api_docs.py          # exit 1 lists each route missing from docs/api/
 ```
 
+`scripts/go_test_parts.py` runs the tests of one slow Go package in several processes side by side (the gateway
+package in about 55 s instead of 190 s) and fails when any listed test has no result. Unit tests:
+`scripts/test_go_test_parts.py`. Every option: [docs/commands/go-test-parts.md](../docs/commands/go-test-parts.md).
+
+```bash
+python3 scripts/go_test_parts.py              # exit 1 names each failed test
+```
+
 `scripts/build_docs_bundle.py` builds [DOCUMENTATION.md](../DOCUMENTATION.md), every documentation page in one file
 with a table of contents. Tests: `scripts/test_build_docs_bundle.py`. Every option:
 [docs/commands/build-docs-bundle.md](../docs/commands/build-docs-bundle.md).

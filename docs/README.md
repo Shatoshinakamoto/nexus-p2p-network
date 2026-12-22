@@ -32,6 +32,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [api/web.md](api/web.md) | The web app's routes: sign-in and MFA, chat and models, conversations and projects, the legacy peer registry, administration and health |
 | [api/decentralized.md](api/decentralized.md) | The decentralized gateway's added routes (projects, accounts, operator, federation) and the discovery directory |
 | [api/node-local.md](api/node-local.md) | Services on a volunteer's machine: node status port, Node Manager, sandbox runner, web runner, egress proxy, the node's Ollama calls, the Ollama guard, ingress, mock Ollama |
+| [commands/go-test-parts.md](commands/go-test-parts.md) | `scripts/go_test_parts.py`: the tests of one slow Go package in several processes; the gateway package in about 55 s instead of 190 s |
 | [commands/check-api-docs.md](commands/check-api-docs.md) | `scripts/check_api_docs.py`: fails when a route in the source is missing from `docs/api/` |
 
 ## Universal docs (apply to every language)

@@ -1,4 +1,9 @@
-## 2026-12-22 - Two gateway tests no longer fail on a busy machine
+## 2026-12-22 - Gateway tests: three times faster, and two that no longer fail on a busy machine
+
+### Added
+- `scripts/go_test_parts.py` runs the tests of one Go package in several processes: the 1,726 tests of the gateway
+  package take about 55 s instead of 190 s. A listed test without a result makes the run fail. Page:
+  [commands/go-test-parts.md](commands/go-test-parts.md). CI is unchanged.
 
 ### Fixed
 - `TestInjectRelayRestartNeedsOwnerOptIn` waited 3 s for the end of a stream that a fake node holds open for 3 s, so the
