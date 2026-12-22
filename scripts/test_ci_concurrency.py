@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
-"""Checks which CI runs a newer push may cancel (`.github/workflows/ci-cd.yml`, `concurrency`), and the job time limits.
+"""Checks three rules of the CI workflow (`.github/workflows/ci-cd.yml`): which runs a newer push may cancel, that every
+job has a time limit, and that container images are published only after the security gates.
 
-Purpose: keep results coming for `main`. Until 2026-12-22 every push to `main` cancelled the CI run before it, so 76
-of the 98 newest runs were cancelled and nobody could see whether a red secret scan, SAST gate or Windows test was
-fixed. The workflow now cancels older runs on every ref except `main`. These tests fail if that is changed back, or
-if a job loses the time limit that stops a stuck run now that a newer push no longer does.
+Purpose: keep results coming for `main`, and keep unchecked commits out of the registry.
+- Until 2026-12-22 every push to `main` cancelled the CI run before it, so 76 of the 98 newest runs were cancelled and
+  nobody could see whether a red secret scan, SAST gate or Windows test was fixed. The workflow now cancels older runs
+  on every ref except `main`. These tests fail if that is changed back, or if a job loses the time limit that stops a
+  stuck run now that a newer push no longer does.
+- Until 2026-12-22 the job that publishes the images waited only for the two stack tests, so ten commits with a red
+  secret scan were published on 2026-12-21 and 2026-12-22 (reviewed afterwards: no real credential in any of them).
+  These tests fail if a job that may write packages does not wait for the secret scan and the SAST gate, or if one of
+  those gates can be skipped or can fail without stopping the publish job.
 
 Input: the workflow file of this checkout, read as text. No network, no GitHub account, nothing is executed.
 Output: unittest results, exit code 0 or 1. Run: python3 -I scripts/test_ci_concurrency.py
 
-Security: a test signal that silently stops is a missed failure (NIST SP 800-218 PW.8, NIST SP 800-53 SA-11). The
-expression is compared with one fixed form and never evaluated as code (CWE-95).
+Security: a test signal that silently stops is a missed failure (NIST SP 800-218 PW.8, NIST SP 800-53 SA-11), and a
+pushed image cannot be called back (NIST SP 800-218 PS.3, CWE-798). Expressions are compared as text and never
+evaluated as code (CWE-95).
 
 Dependencies: standard library only. The file is not loaded with a YAML package: the CI job that runs this installs
 none, and a new package for a few lines is not worth its supply-chain risk.
@@ -23,6 +30,13 @@ WORKFLOW = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "ci-c
 
 # The one accepted form: cancel everywhere except on one named ref. Group 1 is that ref.
 EXCEPT_ONE_REF = re.compile(r"\$\{\{ github\.ref != '(refs/heads/[A-Za-z0-9._/-]+)' \}\}")
+
+# Every job that may write to the package registry must wait for these jobs: the two that start and test the images,
+# and the two that look for committed secrets and for high-severity code findings.
+PUBLISH_GATES = {"component-stack", "compose-smoke", "secret-scan", "sast"}
+
+# GitHub skips a job when a job in its `needs` did not succeed, unless the job's own `if` calls one of these.
+STATUS_FUNCTION = re.compile(r"\b(?:always|failure|cancelled|success)\s*\(")
 
 
 def block(text, key):
@@ -69,6 +83,60 @@ def jobs_of(text):
     return dict(zip(parts[1::2], parts[2::2]))
 
 
+def job_setting(body, key):
+    """Return the one-line value of a job's own `key:` (four spaces in), or None when the job does not set it.
+
+    body: one value of `jobs_of`. key: for example `if` or `needs`. Step settings are indented deeper and are not
+    looked at. Raises AssertionError when the key is there twice.
+    """
+    found = re.findall(r"^    %s:(.*)$" % re.escape(key), body, flags=re.M)
+    if len(found) > 1:
+        raise AssertionError("%r is set %d times in one job" % (key, len(found)))
+    return found[0].split(" #", 1)[0].strip() if found else None
+
+
+def needs_of(body):
+    """Return the job ids a job waits for, as a set. An absent `needs` gives an empty set.
+
+    Raises AssertionError for a form other than `[a, b]` or `a` on one line: a list over several lines would read as
+    empty here, and an unknown form must be read by a person, not guessed (fail closed).
+    """
+    value = job_setting(body, "needs")
+    if value is None:
+        return set()
+    match = re.fullmatch(r"\[([a-z0-9-]+(?:, ?[a-z0-9-]+)*)\]|([a-z0-9-]+)", value)
+    if not match:
+        raise AssertionError("unknown needs form: %r" % value)
+    return set(re.split(r", ?", match.group(1) or match.group(2)))
+
+
+def publish_problems(jobs):
+    """Return what is wrong with the publishing rules, as a sorted list of sentences; an empty list means all is well.
+
+    jobs: the result of `jobs_of`. A publishing job is any job with `packages: write`, whatever its name is, so a
+    second one added later is held to the same rule. No publishing job at all is a problem too: it would mean that
+    this check looks at nothing.
+    """
+    problems = []
+    publishers = [name for name, body in jobs.items() if re.search(r"^      packages: write\b", body, flags=re.M)]
+    if not publishers:
+        problems.append("no job has packages: write, so this check looks at nothing")
+    for name in publishers:
+        missing = PUBLISH_GATES - needs_of(jobs[name])
+        if missing:
+            problems.append("%s does not wait for %s" % (name, ", ".join(sorted(missing))))
+        if STATUS_FUNCTION.search(job_setting(jobs[name], "if") or ""):
+            problems.append("%s has a status function in its if, so it can run after a red gate" % name)
+    for name in sorted(PUBLISH_GATES):
+        if name not in jobs:
+            problems.append("the gate %s does not exist" % name)
+            continue
+        # A failure that is ignored counts as a success for the jobs that wait for it.
+        if re.search(r"^ +(?:- )?continue-on-error:(?! *false\b)", jobs[name], flags=re.M):
+            problems.append("%s may fail without stopping the publish job (continue-on-error)" % name)
+    return sorted(problems)
+
+
 class WorkflowRules(unittest.TestCase):
     """The rules themselves, checked against the workflow file of this checkout."""
 
@@ -105,6 +173,16 @@ class WorkflowRules(unittest.TestCase):
                          if not re.search(r"^    timeout-minutes: [1-9][0-9]*$", body, flags=re.M))
         self.assertEqual(without, [])
 
+    def test_images_are_published_only_after_the_security_gates(self):
+        self.assertEqual(publish_problems(jobs_of(self.text)), [])
+
+    def test_the_secret_scan_and_the_sast_gate_run_on_every_push(self):
+        # A skipped gate skips the publish job as well, which is safe but would stop publishing without a red job.
+        jobs = jobs_of(self.text)
+        for name in ("secret-scan", "sast"):
+            with self.subTest(job=name):
+                self.assertIsNone(job_setting(jobs[name], "if"))
+
 
 class CheckerItself(unittest.TestCase):
     """The checker must refuse what it is there to refuse."""
@@ -128,6 +206,51 @@ class CheckerItself(unittest.TestCase):
     def test_comments_do_not_count_as_settings(self):
         text = "concurrency:\n  # cancel-in-progress: true\n\n  group: a\n  cancel-in-progress: false\nenv:\n  X: y\n"
         self.assertEqual(block(text, "concurrency"), {"group": "a", "cancel-in-progress": "false"})
+
+    # A small workflow that follows the rules; each test below breaks one thing in it.
+    GOOD = ("name: CI\njobs:\n"
+            "  component-stack:\n    timeout-minutes: 5\n"
+            "  compose-smoke:\n    needs: component-stack\n"
+            "  secret-scan:\n    steps:\n      - run: scan\n        continue-on-error: false\n"
+            "  sast:\n    steps:\n      - run: gate\n"
+            "  publish:\n    needs: [component-stack, compose-smoke, secret-scan, sast] # all four\n"
+            "    if: github.ref == 'refs/heads/main'\n    permissions:\n      packages: write\n")
+
+    def problems(self, old, new):
+        """Return the problems of GOOD after replacing `old` (which must be there exactly once) with `new`."""
+        self.assertEqual(self.GOOD.count(old), 1, old)
+        return publish_problems(jobs_of(self.GOOD.replace(old, new)))
+
+    def test_a_workflow_that_follows_the_publish_rules_passes(self):
+        self.assertEqual(publish_problems(jobs_of(self.GOOD)), [])
+
+    def test_a_publish_job_that_misses_a_gate_is_found(self):
+        self.assertEqual(self.problems(", secret-scan, sast]", "]"), ["publish does not wait for sast, secret-scan"])
+        needs = "    needs: [component-stack, compose-smoke, secret-scan, sast] # all four\n"
+        self.assertEqual(self.problems(needs, ""),
+                         ["publish does not wait for component-stack, compose-smoke, sast, secret-scan"])
+
+    def test_a_status_function_or_an_ignored_failure_is_found(self):
+        for condition in ("always()", "${{ !cancelled() }}", "github.ref == 'refs/heads/main' || failure ()"):
+            with self.subTest(condition=condition):
+                self.assertEqual(self.problems("if: github.ref == 'refs/heads/main'", "if: " + condition),
+                                 ["publish has a status function in its if, so it can run after a red gate"])
+        for step in ("      - run: gate\n        continue-on-error: true\n",
+                     "      - continue-on-error: ${{ true }}\n        run: gate\n"):
+            with self.subTest(step=step):
+                self.assertEqual(self.problems("      - run: gate\n", step),
+                                 ["sast may fail without stopping the publish job (continue-on-error)"])
+
+    def test_a_renamed_gate_or_no_publisher_is_found(self):
+        self.assertEqual(self.problems("  sast:\n", "  code-scan:\n"), ["the gate sast does not exist"])
+        self.assertEqual(self.problems("      packages: write\n", "      packages: read\n"),
+                         ["no job has packages: write, so this check looks at nothing"])
+
+    def test_an_unknown_needs_form_is_refused(self):
+        for value in ("needs:\n      - sast", "needs: [sast,\n      secret-scan]", "needs: ${{ x }}"):
+            with self.subTest(value=value):
+                with self.assertRaises(AssertionError):
+                    needs_of("    " + value + "\n")
 
 
 if __name__ == "__main__":

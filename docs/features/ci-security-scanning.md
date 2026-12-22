@@ -31,13 +31,16 @@ flowchart LR
   PR --> SC[security-scans: trivy config + language audits + SBOM]
   PR --> LJ[language jobs] --> CS[component-stack: build images, smoke test, trivy image]
   LJ --> RC[compose-smoke: root compose stack, end-to-end smoke]
+  PR --> SA[sast: Bandit, gosec, Semgrep, baseline gate]
   CS -->|main only| BI[build-images: build, trivy image, login, push]
   RC -->|main only| BI
+  SS -->|main only| BI
+  SA -->|main only| BI
 ```
 * `scripts/ci-install-scanners.sh` downloads the gitleaks and trivy release archives and checks each one against a SHA-256 hash pinned in the script before unpacking it. If the hash does not match, the job stops and nothing is installed. See [commands/ci-install-scanners.md](../commands/ci-install-scanners.md).
 * `secret-scan` checks out the whole history (`fetch-depth: 0`) and runs `gitleaks git --redact`, so a secret that was deleted in a later commit is still found and the log never prints the secret itself.
 * `component-stack` builds the five images (gateway, bridge, node, web, runtime-tests). It writes a full JSON report for each image (all severities, including unfixed) to the `trivy-image-reports` artifact, then fails if any image has a fixable HIGH or CRITICAL finding. Every image is scanned before the job fails, so one run shows all findings.
-* `build-images` runs only after both `component-stack` and `compose-smoke` pass ([commands/compose-smoke.md](../commands/compose-smoke.md)). It rebuilds the images with commit-SHA tags and scans those exact images. It logs in to GHCR and pushes only after they pass, so a base image that changed between jobs cannot slip through unscanned.
+* `build-images` runs only after `component-stack`, `compose-smoke` ([commands/compose-smoke.md](../commands/compose-smoke.md)), `secret-scan` and `sast` ([commands/sast-gate.md](../commands/sast-gate.md)) have all passed (the last two since 2026-12-22). If one of them is red, cancelled or skipped, GitHub skips the publish job. It rebuilds the images with commit-SHA tags and scans those exact images. It logs in to GHCR and pushes only after they pass, so a base image that changed between jobs cannot slip through unscanned.
 
 **Which runs are cancelled** (`concurrency` at the top of the workflow, changed 2026-12-22). There is one run per
 branch or pull request at a time.
@@ -49,7 +52,9 @@ branch or pull request at a time.
 
 The setting is `cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}`. `scripts/test_ci_concurrency.py` (run in
 the `scripts` job) fails if it is changed back, if a job sets its own cancel rule, or if a job has no
-`timeout-minutes`: the time limits are what ends a stuck run on `main` now.
+`timeout-minutes`: the time limits are what ends a stuck run on `main` now. The same script fails if a job with
+`packages: write` does not wait for the four jobs above, if its `if` holds a status function such as `always()` (that
+would let it run after a red gate), or if a gate job ignores its own failure (`continue-on-error`).
 
 ## 3. How it is secure
 | Threat | Control | Reference |
@@ -57,6 +62,7 @@ the `scripts` job) fails if it is changed back, if a job sets its own cancel rul
 | A fault on `main` stays unseen because every run is cancelled by the next push | A run on `main` that has started always finishes; checked by `scripts/test_ci_concurrency.py` | NIST SA-11, SSDF PW.8 |
 | Credential committed to the repo (now or in history) | gitleaks over every commit; redacted output | CWE-798, CWE-312, NIST IA-5(7), SSDF PW.7 |
 | Publishing an image with a known, fixable vulnerability | trivy gate before `docker compose push` | NIST RA-5, SI-2, SSDF RV.1.1 |
+| Publishing images of a commit with a committed secret or an unreviewed high-severity code finding | `build-images` waits for `secret-scan` and `sast`; checked by `scripts/test_ci_concurrency.py` | CWE-798, NIST SA-11, SSDF PS.3 |
 | Root containers, unpinned installs and other Dockerfile mistakes | `trivy config` gate | CIS Docker Benchmark 4.x, NIST CM-6 |
 | A re-tagged or compromised Action or scanner release | Actions pinned by commit SHA; scanner archives pinned by SHA-256; exact scanner versions | CWE-494, CWE-829, SLSA, NIST SP 800-161, CISA Secure by Design |
 | A re-pushed base-image tag, or a malicious or changed PyPI file | Base and compose images pinned by digest; image Python packages installed with `--require-hashes --only-binary=:all:` | CWE-494, CWE-1357, CIS Docker 4.2, NIST CM-2, ASVS V14.2 |
@@ -109,7 +115,9 @@ Rebuild, let CI run trivy, and note the bump in `docs/CHANGELOG.md`.
 ## 6. Limitations and known risks
 * **Not every commit on `main` gets its own run.** While one run is going, GitHub keeps one waiting run and a newer push takes its place. A red run can therefore cover several commits; find the one at fault with the job log, or push a branch at the commit in doubt (a branch has its own group, so it runs at once).
 * **A run on `main` is not stopped when a newer commit arrives.** It uses its runners to the end (a full run takes about 20 minutes), and `build-images` publishes that commit's images although a newer commit exists. The images are tagged with the commit SHA, so nothing newer is overwritten. This repository is public and uses standard GitHub-hosted runners, which GitHub does not bill for public repositories (checked 2026-12-22 in [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)).
-* **`build-images` does not wait for `secret-scan`, `sast`, `security-scans` or `test-all`.** Its `needs` are `component-stack` and `compose-smoke`, so images were published from commits whose secret scan or SAST gate was red (for example the run of 2026-12-22 08:49 UTC). TODO(security): decide whether publishing should also wait for those jobs (NIST CM-3, SSDF PS.3).
+* **One unreviewed finding stops publishing.** Since 2026-12-22 no image is published while the secret scan or the SAST gate is red, also when the finding is a test value. That is intended: review it (section 4), and the next push to `main` publishes again. A finding in an old commit counts as well, because the secret scan reads the whole history.
+* **`build-images` does not wait for `security-scans` or `test-all`.** The images are scanned by trivy before the push, but a red dependency audit (a tool or client that is in no image) or a failing test on the Windows runner does not hold them back.
+* **Images published before that change.** Ten commits on `main` were published on 2026-12-21 and 2026-12-22 with a red secret scan, four of them with a red SAST gate too. All their findings were reviewed: no real credential, and no fault in code that the images run. The list is in the SECURITY-LOG entry of 2026-12-22. Nothing published was changed or removed.
 * **Unfixed vulnerabilities do not fail the build** (`--ignore-unfixed`). They are listed in the JSON reports, which are reviewed by hand in [files/image-vulnerability-review.md](../files/image-vulnerability-review.md) (last review 2026-11-09, at every release after that). Accepted risk, recorded in SECURITY-LOG on 2026-11-02.
 * The scanner hashes were copied from each release's own checksums file, so they prove the archive has not changed since 2026-11-02 (trust on first use). Since 2026-11-23 the trivy archive must also verify with cosign against trivy's release workflow for that exact tag, which proves who built it. gitleaks publishes no signature or Sigstore bundle for its releases (checked 2026-11-23: no `.sig`, `.pem` or `.sigstore.json` next to `gitleaks_8.30.1_checksums.txt`), so gitleaks stays hash-pinned only. That is an accepted risk (SECURITY-LOG 2026-11-23); re-check when gitleaks is bumped. cosign 3.1.3 itself is hash-pinned (trust on first use).
 * The trivy vulnerability database is fetched at run time and is not pinned. A database outage or rate limit makes the scan step fail (closed), and a re-run usually fixes it.
@@ -124,6 +132,7 @@ Rebuild, let CI run trivy, and note the bump in `docs/CHANGELOG.md`.
 | Error | Cause and fix |
 |---|---|
 | A run on `main` shows as cancelled and none of its jobs ran | It was waiting behind a run that was still going, and a newer push took its place in line. Its commit is covered by the next run that starts; look at the newest run on `main`. |
+| `Publish container images` shows as skipped on `main` | One of the four jobs it waits for (`component-stack`, `compose-smoke`, `secret-scan`, `sast`) did not pass. Fix that job or review its finding (section 4); the next push to `main` publishes. Do not add `always()` to the publish job. |
 | No run on `main` finishes any more | Check that `cancel-in-progress` is still the expression from section 2 (`python3 -I scripts/test_ci_concurrency.py`). If one run has been going for over an hour, read its jobs: one of them is stuck and will stop at its `timeout-minutes`. |
 | `sha256sum: WARNING: 1 computed checksum did NOT match` | The downloaded archive differs from the pinned one. Do not bypass it. Check the upstream release page, and if the release was legitimately re-published, update the hash with review and a SECURITY-LOG entry. |
 | `error: only Linux x86_64 is supported` | Run on a GitHub ubuntu runner, or install the scanners from your OS packages. |

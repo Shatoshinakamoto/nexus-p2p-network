@@ -1,3 +1,18 @@
+## 2026-12-22 — Container images are published only after the secret scan and the SAST gate
+
+### Changed
+- `.github/workflows/ci-cd.yml`: the job `build-images` ("Publish container images") now also waits for `secret-scan` and
+  `sast`. Before, it waited only for the two stack tests, so images were pushed from commits whose scans were red. While
+  one of the four jobs is red, nothing is published; the next green push to `main` publishes again.
+
+### Added
+- `scripts/test_ci_concurrency.py`: 7 more tests (16 in all). A job with `packages: write` must wait for all four jobs,
+  must not have a status function such as `always()` in its `if`, and no gate job may ignore its own failure.
+- [files/gitleaks-config.md](files/gitleaks-config.md): one reviewed entry for a made-up test key (`keepTestKey` in
+  `fleet_keep_test.go`) that kept the secret scan red on `main` since 12:08 UTC.
+- [SECURITY-LOG.md](SECURITY-LOG.md): review of the ten commits that were published on 2026-12-21 and 2026-12-22 with a
+  red secret scan. None holds a real credential. Nothing published was changed.
+
 ## 2026-12-22 — CI runs on `main` finish again instead of being cancelled by the next push
 
 ### Fixed
