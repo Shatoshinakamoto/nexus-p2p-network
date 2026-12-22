@@ -365,6 +365,9 @@ are the whole library.
     [2026-12-22_123639Z_fleet_60d51cc](../../HistoryTest/runs/2026-12-22_123639Z_fleet_60d51cc/RUN.md).
   * The whole node module again on that commit without `gitleaks` on `PATH`: **pass**, 37 packages ok, 0 failed
     (8 without tests): [2026-12-22_125058Z_fleet_60d51cc](../../HistoryTest/runs/2026-12-22_125058Z_fleet_60d51cc/RUN.md).
+  * After a second rebase (main had gained site, docs and archive commits, no Go file): a short check, not a full
+    replay: gofmt, vet, build of both modules, `go test -race` of the six packages the change touches, API docs, DCO:
+    **pass**: [2026-12-22_125504Z_fleet_b305603](../../HistoryTest/runs/2026-12-22_125504Z_fleet_b305603/RUN.md).
   * No single run of the whole replay ended green: each of the two full replays had one failing test outside this
     change, and each was followed by a green run of the whole node module on the same commit.
   * Not run: anything on Windows or macOS; `serve` through a real relay port forward; a real gateway process with the
