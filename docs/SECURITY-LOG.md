@@ -1,3 +1,15 @@
+## 2026-12-22 — Distillation and LoRA job records are checked before anything relays them (DST-10a)
+- **Type:** hardening (new library function, not called by a shipped program yet)
+- **CVE / CWE / advisory:** none; CWE-347, CWE-757, CWE-200, CWE-345, CWE-20, CWE-400
+- **Severity:** n/a. Go standard library only, so no CVE lookup was needed.
+- **Affected:** `P2P-AI-Nodes/Go/sharepkg/distilrecord.go`
+- **What changed:** signature, canonical text, exact fields, chain position, licence scope, training gate and data class are
+  checked in Go with vectors signed by the Rust writer.
+- **Why it is secure now:** a correctly signed job that keeps its data at home is still refused, so a relay cannot leak it by
+  mistake (NIST AC-4); a record cannot claim a kept adapter over numbers that fail the gate (NIST SI-7).
+- **Not covered:** the function does not prove that a teacher is better. `nexus-distil audit` does, from the cited records.
+- **Verification:** `go test ./sharepkg/` in `P2P-AI-Nodes/Go`. Run: RUN_LINK
+
 ## 2026-12-22 — Hub package mirrors store only verified, complete, hostable content (CSH-14)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-345, CWE-285, CWE-400, CWE-409, CWE-770, CWE-732, CWE-117
