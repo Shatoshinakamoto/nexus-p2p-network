@@ -20,6 +20,8 @@ package gateway
 //	GET    /v1/hub/listings/{cid}/leases                       active signed leases (readers verify them again)
 //	DELETE /v1/hub/listings/{cid}                              uploader or admin
 //	POST   /v1/hub/leases                      {lease}         post a provider lease for a listed manifest
+//	POST   /v1/hub/votes                       {vote}          post a signed vote / "works with" report (hub_votes.go)
+//	GET    /v1/hub/listings/{cid}/votes                        vote tally + signed vote texts (hub_votes.go)
 //	GET    /v1/hub/manifests?after=&limit=&mature=             signed manifest texts in listing order (node sync)
 //
 // When the benchmark queue is on (GATEWAY_BENCH=on), a newly listed `model` package queues the automatic Quick
@@ -81,7 +83,7 @@ const (
 )
 
 var (
-	hubPathRe  = regexp.MustCompile(`^/v1/hub/listings/(b[a-z2-7]{58})(/leases)?$`)
+	hubPathRe  = regexp.MustCompile(`^/v1/hub/listings/(b[a-z2-7]{58})(/leases|/votes)?$`)
 	hubWordRe  = regexp.MustCompile(`^[a-z0-9/-]{1,80}$`)
 	hubHex64Re = regexp.MustCompile(`^[0-9a-f]{64}$`)
 )
@@ -90,7 +92,7 @@ func (f FabricConfig) hubOn() bool { return f.Hub == "on" }
 
 // isCommunityHubRoute reports whether p is a hub route.
 func isCommunityHubRoute(p string) bool {
-	return p == "/v1/hub/listings" || p == "/v1/hub/leases" || p == "/v1/hub/manifests" ||
+	return p == "/v1/hub/listings" || p == "/v1/hub/leases" || p == "/v1/hub/votes" || p == "/v1/hub/manifests" ||
 		strings.HasPrefix(p, "/v1/hub/listings/")
 }
 
@@ -121,7 +123,10 @@ type communityHub struct {
 	leases      map[string]map[string]*hubLease // manifest CID -> provider key -> lease
 	lastPublish map[string]time.Time
 	totalBytes  int
-	pubs        *hubPublishers // CSH-17 badge source; nil without contributor accounts (hub_publishers.go)
+	pubs        *hubPublishers                 // CSH-17 badge source; nil without contributor accounts (hub_publishers.go)
+	votes       map[string]map[string]*hubVote // CSH-25: manifest CID -> voter key + target -> vote (hub_votes.go)
+	voteBytes   int
+	voteRate    map[string]*hubVoteWindow // API key id -> votes this hour
 }
 
 // hubIndex is the on-disk index (manifests live in manifests/<cid>.json).
@@ -139,7 +144,8 @@ type hubIndexEntry struct {
 // newCommunityHub opens the hub. dir "" keeps it in memory. Errors stop start-up (CWE-636).
 func newCommunityHub(dir string, now time.Time) (*communityHub, error) {
 	h := &communityHub{dir: dir, listings: map[string]*hubListing{}, byNameVer: map[string]string{},
-		leases: map[string]map[string]*hubLease{}, lastPublish: map[string]time.Time{}}
+		leases: map[string]map[string]*hubLease{}, lastPublish: map[string]time.Time{},
+		votes: map[string]map[string]*hubVote{}, voteRate: map[string]*hubVoteWindow{}}
 	if dir == "" {
 		return h, nil
 	}
@@ -152,7 +158,10 @@ func newCommunityHub(dir string, now time.Time) (*communityHub, error) {
 			return nil, fmt.Errorf("community hub: make %s owner-only: %w", filepath.Base(d), err)
 		}
 	}
-	return h, h.load(now)
+	if err := h.load(now); err != nil {
+		return h, err
+	}
+	return h, h.loadVotes(now)
 }
 
 func nameVerKey(l *sharepkg.Listing) string { return l.Publisher + "\n" + l.Name + "\n" + l.Version }
@@ -220,6 +229,7 @@ func (h *communityHub) removeLocked(cid string) {
 	delete(h.listings, cid)
 	delete(h.byNameVer, nameVerKey(&l.Listing))
 	delete(h.leases, cid)
+	h.dropVotesLocked(cid)
 	h.totalBytes -= len(l.raw)
 	for i, x := range h.order {
 		if x == l {
@@ -328,6 +338,8 @@ func (g *Gateway) handleCommunityHub(w http.ResponseWriter, r *http.Request, ip 
 		return g.hubList(w, r, k)
 	case p == "/v1/hub/leases" && m == http.MethodPost:
 		return g.hubLeasePost(w, r, k)
+	case p == "/v1/hub/votes" && m == http.MethodPost:
+		return g.hubVotePost(w, r, k)
 	case p == "/v1/hub/manifests" && m == http.MethodGet:
 		return g.hubManifests(w, r)
 	}
@@ -358,6 +370,8 @@ func (g *Gateway) handleCommunityHub(w http.ResponseWriter, r *http.Request, ip 
 		}
 		sort.Strings(out)
 		return ok(w, Map{"object": "list", "data": out, "availability": h.availabilityLocked(cid, now.Unix())})
+	case sub == "/votes" && m == http.MethodGet:
+		return ok(w, h.votesViewLocked(l))
 	case sub == "" && m == http.MethodDelete:
 		// SECURITY: only the uploader or an admin may delete (NIST AC-3, CWE-285).
 		if k.ID != l.Uploader && k.Role != "admin" {

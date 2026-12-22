@@ -1,3 +1,12 @@
+## 2026-12-22 — Community hub votes and "works with" reports (CSH-14, CSH-25)
+
+### Added
+- `P2P-AI-Nodes/Go/sharepkg/vote.go`: Go reader of `nexus-share-vote-v1` votes (`VerifyVote`, `TallyVotes`,
+  `WilsonLower`, `VoteWithOK`); `SignRecord` signs votes too. Rust-signed vectors `testdata/vote-ed25519.json` and
+  `vote-hybrid.json`.
+- `P2P-AI-Gateways/Go/internal/gateway/hub_votes.go`: `POST /v1/hub/votes` and `GET /v1/hub/listings/{cid}/votes`
+  (tally per target, Wilson lower bound, newest 500 signed texts); stored in `GATEWAY_HUB_DIR/votes.json`.
+  See `docs/features/community-hub.md` section 13.
 ## 2026-12-22 — Benchmark queue auto-sharding (NBS-16)
 
 ### Added

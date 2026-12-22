@@ -1,3 +1,11 @@
+## 2026-12-22 — Signed hub votes resist stuffing and replay (CSH-14, CSH-25)
+- **Type:** hardening (new opt-in feature, part of `GATEWAY_HUB=on`)
+- **CVE / CWE / advisory:** none; CWE-347, CWE-294, CWE-20, CWE-117, CWE-400, CWE-532, CWE-613, CWE-732, CWE-770; OWASP API6; NIST SI-7, SC-13.
+- **Severity:** no CVSS (new feature). Go standard library only; no new dependencies, no CVE lookup needed.
+- **Affected:** `P2P-AI-Nodes/Go/sharepkg/vote.go` (new), `sharepkg.go` (`SignRecord`), `P2P-AI-Gateways/Go/internal/gateway/hub_votes.go` (new), `community_hub.go`.
+- **What changed:** signed votes verified on post and on load; one per voter key and target, newer-only; publisher and revoked keys refused; caps and a per-key hourly limit; tally by Wilson lower bound.
+- **Why it is secure now:** a vote cannot be forged, replayed as another record type, replayed older-over-newer, or cast by the publisher on its own item (tests `sharepkg/vote_test.go`, `hub_votes_test.go`). Votes stay a hint; content is always checked by CID. Formal compliance needs an assessment.
+- **Verification:** HistoryTest run for this change (area `hub`).
 ## 2026-12-22 — Benchmark queue auto-sharding is bounded (NBS-16)
 - **Type:** hardening (new behaviour behind `GATEWAY_BENCH=on`)
 - **CVE / CWE / advisory:** none; CWE-20 (`items` is a whole number 1-10,000,000, strict body keys), CWE-400 / CWE-190 (shard count capped at 256; arithmetic on capped values), NIST SC-5.

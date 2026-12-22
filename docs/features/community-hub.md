@@ -102,7 +102,8 @@ dependency, so `go.sum` is unchanged; govulncheck is run in CI on both modules (
 
 ## 6. Limitations & known risks
 
-- Votes and "works with" reports, abuse reports and mirroring of package bytes are not built yet (later CSH-14 work);
+- Votes and "works with" reports are built (section 13); abuse reports go to the Private master (CSH-19) and
+  mirroring of package bytes is not built on the gateway yet (later CSH-14 work);
   Go nodes seeding and signing leases are CSH-16; the verified-publisher badge from MFA contributor accounts is
   CSH-17.
 - Federation (section 9) sends listings in rotating batches of 8 every 10 minutes, so a gateway with many listings
@@ -291,4 +292,48 @@ does not bring a removed listing back; the publisher lists it again. Each replic
 | start-up refuses `stored hub revocation list` | `revocations.json` was changed on disk; delete it, the next poll fetches a fresh list |
 
 Test evidence: [2026-12-22_054241Z_hub_6be36ac](../../HistoryTest/runs/2026-12-22_054241Z_hub_6be36ac/RUN.md) (pass; full gateway suite passed before the commit).
+
+## 13. Votes and "works with" reports (CSH-14, CSH-25)
+
+Anyone with a key can post a signed `nexus-share-vote-v1` record for a listed item: "this item version works / is
+broken", optionally "... with <target>" (a model, quant or runtime label such as `Qwen/Qwen2.5-0.5B-Instruct`).
+Votes are made with `nexus-share vote` (nexus-engine) or `sharepkg.SignRecord` in Go; the format is nexus-engine
+`docs/files/share-package-format.md` section 7a.
+
+| Method | Path | Body / answer |
+|---|---|---|
+| `POST` | `/v1/hub/votes` | `{"vote": "<signed text>"}` -> 201 `{accepted, tally}` |
+| `GET` | `/v1/hub/listings/{cid}/votes` | `{object, data: [newest 500 signed vote texts], total, tally: [{with, works, broken, score}]}` |
+
+```bash
+nexus-share vote --manifest manifest.json --key-dir ~/.nexus/share-keys --out vote.json \
+  --works --with Qwen/Qwen2.5-0.5B-Instruct --note "loads and answers"
+curl -sS -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+  --data "$(jq -Rs '{vote: .}' < vote.json)" https://gw.example.org/v1/hub/votes
+curl -sS -H "Authorization: Bearer $KEY" https://gw.example.org/v1/hub/listings/<cid>/votes
+```
+
+The tally keeps one vote per voter key and target (newest `at` wins; a tie counts as broken) and ranks targets by
+the Wilson lower bound (95 %), the same rule as nexus-engine `vote.rs` and `sharepkg.TallyVotes`. Readers can verify
+and tally the served texts again.
+
+How it is secure: votes verify before they are stored and again when `GATEWAY_HUB_DIR/votes.json` is loaded (a vote
+changed on disk is dropped) (CWE-347, NIST SI-7); own signature domain, so a vote is never a manifest or lease
+signature; one vote per key and target and only a newer one replaces it (CWE-294); the publisher's own key and
+revoked keys (section 12) are refused, and the tally ignores the publisher (OWASP API6); 16 KiB per vote, 2,000 per
+listing, 64 MiB per gateway, 120 votes per API key per hour, 500 texts per answer (CWE-400, CWE-770); notes are
+never logged (CWE-532); `votes.json` is written atomically in the owner-only hub folder (CWE-732).
+
+Limits: one person with many keys can still cast many votes (each key once); the Wilson bound and the verified
+publisher badge make that costly, but it is a hint, never a trust signal: content is always checked by CID, and the
+runtime's load check is the final word on "works with". Votes are not shared between federated gateways yet.
+
+| Symptom | Fix |
+|---|---|
+| 400 `bad_vote (post_dated)` | the signer's clock is more than 10 minutes ahead |
+| 403 `forbidden` | the publisher's own key cannot vote on its item |
+| 409 `conflict` | an equal or newer vote from this key for this target is held; sign a newer one |
+| 429 `rate_limited` | 120 votes per API key per hour |
+
+Test evidence: HistoryTest run for this change (area `hub`), `hub_votes_test.go` and `sharepkg/vote_test.go`.
 
