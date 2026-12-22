@@ -198,3 +198,5 @@ are the whole library.
   ok, 0 failed: [2026-12-22_081849Z_fleet_fa66789](../../HistoryTest/runs/2026-12-22_081849Z_fleet_fa66789/RUN.md).
 * Live check of the built gateway and `p2pnode` over TLS (genesis, add, sync, remove after a gateway restart, two refusals):
   [2026-12-22_082516Z_fleet_fa66789](../../HistoryTest/runs/2026-12-22_082516Z_fleet_fa66789/RUN.md).
+* Same replay after rebasing onto `origin/main` (CSH-14, NBS-39/41):
+  [2026-12-22_082659Z_fleet_effb09a](../../HistoryTest/runs/2026-12-22_082659Z_fleet_effb09a/RUN.md).

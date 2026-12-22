@@ -231,3 +231,5 @@ absent or refusing node. `(*Relay).DialAllowMetrics()` returns the counters.
 * Gateway relay and agent (`internal/gateway/reach_dial_allow_test.go`) and the fleet log as the list
   (`cmd/p2preach/fleetallow_test.go`), both modules' full suites, 59 packages ok, 0 failed:
   [2026-12-22_081849Z_fleet_fa66789](../../HistoryTest/runs/2026-12-22_081849Z_fleet_fa66789/RUN.md).
+* Same replay after rebasing onto `origin/main` (CSH-14, NBS-39/41):
+  [2026-12-22_082659Z_fleet_effb09a](../../HistoryTest/runs/2026-12-22_082659Z_fleet_effb09a/RUN.md).
