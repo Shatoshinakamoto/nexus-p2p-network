@@ -1,3 +1,19 @@
+## 2026-12-22 — Port forward client: one pinned-TLS configuration, checked byte counters (SHP-N15 follow-up)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-295, CWE-190 (gosec G402 x1, G115 x2)
+- **Severity:** not scored. The earlier code did verify the serving agent's key on every handshake, so no known
+  exploitable flaw; the findings were new high-severity scanner findings that fail the `sast` gate.
+- **Affected:** `P2P-AI-Nodes/Go/internal/reach/portforward.go` as pushed with SHP-N15 earlier the same day.
+- **What changed:** the forward client no longer has its own `InsecureSkipVerify` block. It uses `relayTLS` with a
+  public-key pin computed from the serving agent's Ed25519 key (the package's existing, reviewed pinning code), raises
+  the minimum to TLS 1.3, and then compares the raw key and the protocol name again. Byte counts from the copy loop go
+  through `byteCount`, which turns a negative value into 0 instead of a huge number.
+- **Why it is secure now:** one pinning implementation in the package instead of two (NIST SC-8, SC-23, CWE-295);
+  integer conversion is range-checked (CWE-190). Nothing was added to `.sast-baseline.json`.
+- **Process note:** the SHP-N15 replays did not include the `sast` job. The replay for this change does (Bandit 1.9.4,
+  gosec v2.30.0, Semgrep 1.184.0, then `scripts/sast_gate.py`).
+- **Verification:** run linked in the following commit.
+
 ## 2026-12-22 — Fleet dispatch answers only a live member's signed ask (SHP-N6 slice)
 - **Type:** hardening (new read-only route, off unless `GATEWAY_FLEET_LOG` is on)
 - **CVE / CWE / advisory:** none; CWE-285, CWE-639, CWE-200, CWE-203, CWE-294, CWE-347, CWE-613, CWE-20, CWE-770,

@@ -1,3 +1,13 @@
+## 2026-12-22 — Port forward client uses the shared pinned-TLS configuration (SHP-N15 follow-up)
+
+### Fixed
+- `P2P-AI-Nodes/Go/internal/reach/portforward.go`: the device side of a forward now builds its TLS configuration with
+  the package's existing pinned configuration (`relayTLS`, public-key pin) and then checks the key and the protocol
+  name once more, instead of a second hand-written pinning block (gosec G402). Byte counters refuse a negative count
+  before converting it (gosec G115, CWE-190). Fixed in code, nothing added to the SAST baseline. The SHP-N15 commits
+  were pushed without a local SAST run; the gate replayed locally on that tree showed these 3 new findings.
+  Run: linked in the following commit.
+
 ## 2026-12-22 — Fleet dispatch: "where should this run?" as a read-only answer (SHP-N6 slice)
 
 ### Added
