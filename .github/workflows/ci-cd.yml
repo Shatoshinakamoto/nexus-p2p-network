@@ -14,9 +14,26 @@ env:
   # SECURITY/determinism: node tests must not probe the runner's real GPU (nvidia-smi/rocm-smi/WMI); GPU detection is tested with mocked output.
   P2P_NODE_GPU_PROBE: "0"
 
+# One run per branch or pull request at a time (group key: workflow name + ref).
+#
+# cancel-in-progress is an expression, so `main` and every other ref behave differently:
+#   - main (false): a run that has started is left to finish when the next push arrives. The next push waits
+#     in line. GitHub keeps ONE waiting run per group and a newer push takes its place, so between two finished
+#     runs only the newest commit is tested. Result: at most one run running and one waiting, and main always
+#     gets finished runs.
+#   - every other branch, and pull requests (their ref is refs/pull/<n>/merge): true. A newer push cancels the
+#     older run, so runners are not held by work nobody will read.
+# Why (2026-12-22): with a plain `true`, each push to main cancelled the run before it. 76 of the 98 newest runs
+# on main were cancelled and none finished after 09:09 UTC, so a red secret scan, SAST gate or Windows test
+# could not be confirmed as fixed (NIST SP 800-218 PW.8, NIST SP 800-53 SA-11). A cancel could also stop
+# build-images half way through its pushes. scripts/test_ci_concurrency.py keeps this setting.
+# SECURITY: github.ref is set by GitHub and is only compared with a fixed text here. It never reaches a shell,
+# so a branch name cannot inject a command (CWE-78), and only the branch `main` gives `refs/heads/main`.
+# Cost: a run on main now uses its runners to the end even when a newer commit exists. Every job has
+# timeout-minutes, so a stuck run cannot hold runners for long.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   go:
@@ -87,6 +104,9 @@ jobs:
     # The desktop app (P2P-AI-Desktop/app): the TypeScript view (type check, tests, build, npm audit) and the Tauri
     # shell (fmt, clippy, tests). SECURITY: pinned actions, no credentials kept, npm ci from the lockfile (SLSA).
     runs-on: ubuntu-latest
+    # SECURITY/cost: stop a hung job well before GitHub's 360-minute default (NIST SC-5, CWE-400). The job takes
+    # 3 to 5 minutes. It was the only job without a limit, and a newer push no longer ends a stuck run on main.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -465,6 +485,10 @@ jobs:
             [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
             if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_.Message } }
           }
+      # A run on main must not be cancelled by the next push, and every job needs a time limit. Reads this file as
+      # text, standard library only (docs/features/ci-security-scanning.md, section 2). Added 2026-12-22.
+      - name: Check the cancel rule and time limits of this workflow
+        run: python3 -I scripts/test_ci_concurrency.py
       # Every HTTP route the source serves must be named in the developer API reference (docs/api/).
       # Lexical scan, files read as text and never executed (docs/commands/check-api-docs.md). Added 2026-11-12;
       # it replaced the syntax check of the root test_integration.py harness, removed the same day.
