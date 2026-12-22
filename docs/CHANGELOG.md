@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ## 2026-12-22 - Providers take benchmark jobs from the peer network, with no gateway (NBS-36)
 ### Added
 - `p2pbench swarm-work` (`P2P-AI-Nodes/Go/cmd/p2pbench/swarm.go`, `internal/benchprov/swarmwork.go`): reads the signed
@@ -11,6 +12,34 @@
   checked by the real `nexus-bench`.
 - Runs: [unit](../HistoryTest/runs/2026-12-22_112518Z_bench_34acd94/RUN.md),
   [real runtime and model](../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md).
+=======
+## 2026-12-22 — Port forward client uses the shared pinned-TLS configuration (SHP-N15 follow-up)
+
+### Fixed
+- `P2P-AI-Nodes/Go/internal/reach/portforward.go`: the device side of a forward now builds its TLS configuration with
+  the package's existing pinned configuration (`relayTLS`, public-key pin) and then checks the key and the protocol
+  name once more, instead of a second hand-written pinning block (gosec G402). Byte counters refuse a negative count
+  before converting it (gosec G115, CWE-190). Fixed in code, nothing added to the SAST baseline. The SHP-N15 commits
+  were pushed without a local SAST run; the gate replayed locally on that tree showed these 3 new findings.
+  Run: [2026-12-22_110013Z_gateway_8f152d6](../HistoryTest/runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md).
+
+## 2026-12-22 — Fleet dispatch: "where should this run?" as a read-only answer (SHP-N6 slice)
+
+### Added
+- `POST /v1/fleet/dispatch` (gateway, on only with `GATEWAY_FLEET_LOG`): a device of a fleet sends a signed ask and
+  gets its fleet's machines ranked for a job (free slots, fit rate, session path, jobs in flight, hardware claims), a
+  fixed reason for each machine that can't take it, and a list of what the gateway does not know. It starts nothing.
+- `internal/fleet/ask.go`: the signed ask (Ed25519, own signing domain, 2-minute window, nonce).
+- Docs: [features/fleet-dispatch.md](features/fleet-dispatch.md), route in [api/gateway.md](api/gateway.md).
+  Run: [2026-12-22_110013Z_gateway_8f152d6](../HistoryTest/runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md).
+
+### Not built
+- Starting the job on the chosen machine, a client that signs the ask, and ranking by network path quality (the
+  gateway does not hold that data). See the plan row SHP-N6.
+## 2026-12-22 - Remote hands: yield and resume (ENW-31)
+### Added
+- `embodiedhands.Provider.YieldWait` and the gate answer `ErrResync` ("resync"): with a pause budget a running remote-hands task pauses while the person uses the machine and resumes when they leave; the paused step is not admitted and the executor must re-read the screen before asking again. `p2phands serve --yield-wait-s N` (5 to 600, needs a presence switch); line protocol answer `{"ok": false, "error": "resync", "resync": true}`. Off by default; without it a task stops as before.
+>>>>>>> origin/main
 
 ## 2026-12-22 - Hands benchmark measured, not built (ENW-23)
 ### Added

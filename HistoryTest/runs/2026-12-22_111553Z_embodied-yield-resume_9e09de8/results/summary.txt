@@ -1,0 +1,11 @@
+id: 2026-12-22_111553Z_embodied-yield-resume_9e09de8
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 27
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 211.9
+commit: 9e09de8e6fba7766e77132e5a5c47ba7fd565a96
+machine: cloud

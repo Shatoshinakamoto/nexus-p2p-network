@@ -14,7 +14,9 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -28,6 +30,10 @@ type fakeExec struct {
 	hook  func(i int)
 	done  int
 	task  embodiedhands.Task
+	// resume makes the executor go on after a pause (ENW-31): on embodiedhands.ErrResync it "re-reads the screen"
+	// (counted in resyncs) and asks the gate again. Without it the executor stops on any gate error.
+	resume  bool
+	resyncs int
 }
 
 func (f *fakeExec) Run(_ context.Context, t embodiedhands.Task, gate embodiedhands.Gate) (string, error) {
@@ -36,7 +42,12 @@ func (f *fakeExec) Run(_ context.Context, t embodiedhands.Task, gate embodiedhan
 		if f.hook != nil {
 			f.hook(i)
 		}
-		if err := gate(st); err != nil {
+		err := gate(st)
+		for f.resume && errors.Is(err, embodiedhands.ErrResync) {
+			f.resyncs++
+			err = gate(st)
+		}
+		if err != nil {
 			return "", err
 		}
 		f.done++
@@ -302,5 +313,76 @@ func TestHandsE2EPeopleFirst(t *testing.T) {
 	}
 	if bad := r.e.call("GET", "/v1/embodied/hands/"+r.p.ID()+"/tasks?wait_s=0&present=yes", r.p.Key, nil); bad.status != 400 {
 		t.Fatalf("malformed present: %d", bad.status)
+	}
+}
+
+// TestHandsE2EYieldResume covers ENW-31: with YieldWait a task pauses while the person is there and resumes.
+//   - the person steps in after the first step and leaves again: the gate answers resync once, the executor
+//     re-reads the screen and all steps finish; the paused step was not admitted twice (step count stays 3);
+//   - the person stays longer than the pause budget: the task stops with owner_present, as without YieldWait;
+//   - an executor that cannot resume ends on the resync answer: reported as the person's stop, not a failure;
+//   - SECURITY: a pause extends nothing: a task the requester cancelled during the pause stops when it resumes,
+//     before any further step (the gate's checks all run again after a pause).
+func TestHandsE2EYieldResume(t *testing.T) {
+	var present atomic.Bool
+	steps := []embodiedscope.Step{step("navigate", "undoable"), step("click", "undoable"), step("click", "undoable")}
+	ex := &fakeExec{steps: steps, resume: true}
+	r := newHandsRig(t, ex)
+	r.p.Presence = present.Load
+	r.p.YieldWait = 3 * time.Second
+	arrive := func(leaveAfter time.Duration, during func()) func(int) {
+		return func(i int) {
+			if i != 1 {
+				return
+			}
+			present.Store(true) // the person touches the mouse after the first step
+			if during != nil {
+				during()
+			}
+			if leaveAfter > 0 {
+				time.AfterFunc(leaveAfter, func() { present.Store(false) })
+			}
+		}
+	}
+
+	ex.hook = arrive(400*time.Millisecond, nil)
+	id := r.submit(t, 31, nil)
+	r.runOnce(t)
+	if got := r.task(id); got["status"] != "done" || ex.done != 3 || ex.resyncs != 1 || got["steps"] != float64(3) {
+		t.Fatalf("pause then resume: %v (steps run %d, resyncs %d)", got, ex.done, ex.resyncs)
+	}
+
+	// The person stays: the budget runs out and the task stops, nothing further is done.
+	*ex = fakeExec{steps: steps, resume: true, hook: arrive(0, nil)}
+	r.p.YieldWait = 300 * time.Millisecond
+	id = r.submit(t, 32, nil)
+	r.runOnce(t)
+	if got := r.task(id); got["status"] != "stopped" || got["error"] != "owner_present" || ex.done != 1 || ex.resyncs != 0 {
+		t.Fatalf("person stays: %v (steps run %d, resyncs %d)", got, ex.done, ex.resyncs)
+	}
+	present.Store(false)
+	r.p.PollOnce(context.Background(), 0)
+
+	// An executor that does not know resync ends on it: a stop by the person, not counted as a failure.
+	*ex = fakeExec{steps: steps, hook: arrive(300*time.Millisecond, nil)}
+	r.p.YieldWait = 3 * time.Second
+	id = r.submit(t, 33, nil)
+	r.runOnce(t)
+	if got := r.task(id); got["status"] != "stopped" || got["error"] != "owner_present" || ex.done != 1 {
+		t.Fatalf("executor without resume: %v (steps run %d)", got, ex.done)
+	}
+	if bodies := r.e.call("GET", "/v1/embodied/bodies", r.req, nil); strings.Contains(bodies.text, `"failed":1`) {
+		t.Fatalf("a pause must not count as a failure: %s", bodies.text)
+	}
+	r.p.PollOnce(context.Background(), 0)
+
+	// Cancelled during the pause: on resume the gate reads the task again and stops before the next step.
+	id = r.submit(t, 34, nil)
+	*ex = fakeExec{steps: steps, resume: true, hook: arrive(300*time.Millisecond, func() {
+		r.e.call("DELETE", "/v1/embodied/hands/tasks/"+id, r.req, nil)
+	})}
+	r.runOnce(t)
+	if got := r.task(id); got["status"] != "cancelled" || ex.done != 1 || ex.resyncs != 1 {
+		t.Fatalf("cancel during pause: %v (steps run %d, resyncs %d)", got, ex.done, ex.resyncs)
 	}
 }

@@ -1,0 +1,69 @@
+=== RUN   TestPresenceFrom
+--- PASS: TestPresenceFrom (0.00s)
+=== RUN   TestMinScoreFrom
+--- PASS: TestMinScoreFrom (0.01s)
+=== RUN   TestProgExecResync
+--- PASS: TestProgExecResync (1.06s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	2.098s
+=== RUN   TestHTTPRefusedAndNodeMatch
+--- PASS: TestHTTPRefusedAndNodeMatch (0.00s)
+=== RUN   TestWordsAreFixed
+--- PASS: TestWordsAreFixed (0.00s)
+=== RUN   TestNewExecutorScore
+--- PASS: TestNewExecutorScore (0.01s)
+=== RUN   TestPublicIP
+--- PASS: TestPublicIP (0.00s)
+=== RUN   TestHTTPSCheckerGuardAndKinds
+--- PASS: TestHTTPSCheckerGuardAndKinds (0.02s)
+=== RUN   TestWitnessSetup
+--- PASS: TestWitnessSetup (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	1.055s
+=== RUN   TestAdmitAndSteps
+--- PASS: TestAdmitAndSteps (0.00s)
+=== RUN   TestUndoableLimitAndLease
+--- PASS: TestUndoableLimitAndLease (0.00s)
+=== RUN   TestShapeRefusals
+--- PASS: TestShapeRefusals (0.00s)
+=== RUN   TestTamperAndNodeChecks
+--- PASS: TestTamperAndNodeChecks (0.00s)
+=== RUN   TestRobotEnvelope
+--- PASS: TestRobotEnvelope (0.00s)
+=== RUN   TestRevocations
+--- PASS: TestRevocations (0.01s)
+=== RUN   TestMasterVector
+--- PASS: TestMasterVector (0.00s)
+=== RUN   FuzzParse
+=== RUN   FuzzParse/seed#0
+=== RUN   FuzzParse/seed#1
+=== RUN   FuzzParse/seed#2
+=== RUN   FuzzParse/seed#3
+=== RUN   FuzzParse/seed#4
+=== RUN   FuzzParse/seed#5
+=== RUN   FuzzParse/seed#6
+=== RUN   FuzzParse/seed#7
+--- PASS: FuzzParse (0.00s)
+=== RUN   FuzzParseRevocations
+=== RUN   FuzzParseRevocations/seed#0
+=== RUN   FuzzParseRevocations/seed#1
+=== RUN   FuzzParseRevocations/seed#2
+=== RUN   FuzzParseRevocations/seed#3
+=== RUN   FuzzParseRevocations/seed#4
+=== RUN   FuzzParseRevocations/seed#5
+=== RUN   FuzzParseRevocations/seed#6
+=== RUN   FuzzParseRevocations/seed#7
+--- PASS: FuzzParseRevocations (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.037s
+--- PASS: TestHandsE2EDone (0.01s)
+--- PASS: TestHandsE2EPolicyRefuses (0.00s)
+--- PASS: TestHandsE2EIrreversibleRefused (0.00s)
+--- PASS: TestHandsE2EDeadManStop (0.00s)
+--- PASS: TestHandsE2EHeartbeatKeepsLease (0.00s)
+--- PASS: TestHandsE2ECancelAndRevoke (0.01s)
+--- PASS: TestHandsE2ETaskRef (0.01s)
+--- PASS: TestHandsE2EPeopleFirst (0.01s)
+--- PASS: TestHandsE2EYieldResume (1.82s)
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.920s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	179.834s
