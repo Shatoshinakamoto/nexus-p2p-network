@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e1d64ca6ff73acfdc81620ba81ec052bbb5c6ec4a4a2bb6834ca77a5788caaa3",
+   "size": 1608
+  },
+  "command.txt": {
+   "sha256": "7cb8c6a19bbea2713da4213a012c44d6e444811923cc720415067db239809386",
+   "size": 502
+  },
+  "environment.md": {
+   "sha256": "bc2391a99bd0ca90d23dcadb26b1eec8c519234c39c1cfa75bd0a3f76b149dfc",
+   "size": 215
+  },
+  "logs/output.log": {
+   "sha256": "d3d3e1d27103a9bcdc6bf16316b2fb4e7691fdf7c761013ea5e9a3f6ae3f529b",
+   "size": 83590
+  },
+  "results/summary.txt": {
+   "sha256": "02da31f1ffdbae1b351d9b2cb65509c1789337d4b54a16dda9ed5c2f9e0550e2",
+   "size": 268
+  }
+ },
+ "previous": {
+  "manifest_sha256": "28c915a2d4e438f0ccf861cf00bf2132325d8a8f09170b7aec56fffdd3785566",
+  "run_id": "2026-12-22_095137Z_embodied-people-first_3bbcfc4"
+ },
+ "run": {
+  "area": "embodied-scored-executors",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "255b2d4eab1c0099c86d6f755db956f4068a9d95",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T10:10:05Z",
+  "dirty": false,
+  "duration_s": 192.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_101005Z_embodied-scored-executors_255b2d4",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 34,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Scored executors for remote hands (ENW-22)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

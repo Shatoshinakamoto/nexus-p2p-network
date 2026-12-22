@@ -2250,3 +2250,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_094202Z_node_a103687,2026-12-22T09:42:02Z,node,a103687,claude/project-thread-tt1cxu,cloud container,pass,36,0,9,Go node module on the merged code: vet and all tests with the race detector
 2026-12-22_094354Z_node_a9d6d06,2026-12-22T09:43:54Z,node,a9d6d06,claude/project-thread-tt1cxu,cloud container,pass,36,0,9,Go node module on the final merged code: all tests with the race detector
 2026-12-22_095137Z_embodied-people-first_3bbcfc4,2026-12-22T09:51:37Z,embodied-people-first,3bbcfc4,,cloud container,pass,161,0,0,People-first remote hands (ENW-20)
+2026-12-22_101005Z_embodied-scored-executors_255b2d4,2026-12-22T10:10:05Z,embodied-scored-executors,255b2d4,,cloud container,pass,34,0,0,Scored executors for remote hands (ENW-22)

@@ -1,0 +1,566 @@
+=== RUN   TestPresenceFrom
+--- PASS: TestPresenceFrom (0.00s)
+=== RUN   TestMinScoreFrom
+--- PASS: TestMinScoreFrom (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	0.007s
+=== RUN   TestHTTPRefusedAndNodeMatch
+--- PASS: TestHTTPRefusedAndNodeMatch (0.00s)
+=== RUN   TestWordsAreFixed
+--- PASS: TestWordsAreFixed (0.00s)
+=== RUN   TestNewExecutorScore
+--- PASS: TestNewExecutorScore (0.00s)
+=== RUN   TestPublicIP
+--- PASS: TestPublicIP (0.00s)
+=== RUN   TestHTTPSCheckerGuardAndKinds
+--- PASS: TestHTTPSCheckerGuardAndKinds (0.01s)
+=== RUN   TestWitnessSetup
+--- PASS: TestWitnessSetup (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	0.021s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	0.388s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	0.007s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	0.029s
+=== RUN   TestBenchHostMinScoreRoutesChat
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 node attach: peer 3d056192dac9f40f95ac8ab6568e2bd446c96cac authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer 3d056192dac9f40f95ac8ab6568e2bd446c96cac routed as strong-3d0561 (cluster edge)
+2026/12/22 10:10:15 node attach: peer a59390fab1c8479387ed8db4176b76e1948b9dde authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer a59390fab1c8479387ed8db4176b76e1948b9dde routed as weak-a59390 (cluster edge)
+2026/12/22 10:10:15 node attach: peer ac7284e695551f608d7727b52b2d00de004d3256 authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer ac7284e695551f608d7727b52b2d00de004d3256 routed as silent-ac7284 (cluster edge)
+2026/12/22 10:10:15 INFO request request_id=req-921b2104c4be1d3c method=POST route=inference path=/v1/chat/completions status=200 duration_ms=8 client_ip=127.0.0.1 key_id=admin-root job_id=job-b6cf8a3eb4118bbb model=m node=strong-3d0561 tier=edge node_attempts=1
+2026/12/22 10:10:15 INFO request request_id=req-64440d4ab5c774f0 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=10 client_ip=127.0.0.1 key_id=admin-root job_id=job-a8031b3e0f97b0b7 model=m node=strong-3d0561 tier=edge node_attempts=1
+2026/12/22 10:10:15 INFO request request_id=req-eccbd8040fba70e4 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=11 client_ip=127.0.0.1 key_id=admin-root job_id=job-955d64232f8f1ea0 model=m node=strong-3d0561 tier=edge node_attempts=1
+2026/12/22 10:10:15 INFO request request_id=req-fdd67b01ec8cf36e method=POST route=inference path=/v1/chat/completions status=200 duration_ms=10 client_ip=127.0.0.1 key_id=admin-root job_id=job-93980e87be7c7c41 model=m node=strong-3d0561 tier=edge node_attempts=1
+2026/12/22 10:10:15 INFO request request_id=req-37108e4999fcecdc method=POST route=inference path=/v1/chat/completions status=200 duration_ms=11 client_ip=127.0.0.1 key_id=admin-root job_id=job-907971b22413703c model=m node=strong-3d0561 tier=edge node_attempts=1
+2026/12/22 10:10:15 INFO request request_id=req-80b8a5f78d5f728b method=POST route=inference path=/v1/chat/completions status=200 duration_ms=11 client_ip=127.0.0.1 key_id=admin-root job_id=job-2b916aee0d06e752 model=m node=strong-3d0561 tier=edge node_attempts=1
+2026/12/22 10:10:15 ERROR request request_id=req-1802e9951b706d7f method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 10:10:15 ERROR request request_id=req-37fc6b97ea44f01d method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 10:10:15 ERROR request request_id=req-3536e272a69ef9c4 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 10:10:15 ERROR request request_id=req-608ce517a5ceb6dd method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 10:10:15 ERROR request request_id=req-2e380ae51d4ee992 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 10:10:15 ERROR request request_id=req-c044395b43c4fce4 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 10:10:15 INFO request request_id=req-22f72618bbfd8e83 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=9 client_ip=127.0.0.1 key_id=admin-root job_id=job-d14f2ff6b6815c35 model=m node=strong-3d0561 tier=edge node_attempts=1
+2026/12/22 10:10:15 INFO request request_id=req-2988b3efa9504c33 method=POST route=admin path=/v1/admin/scheduler/explain status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestBenchHostMinScoreRoutesChat (0.09s)
+=== RUN   TestBenchHostTierFloor
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 node attach: peer 8e5908e2d5465b53b387591281911fbbd4f36c0d authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer 8e5908e2d5465b53b387591281911fbbd4f36c0d routed as weak-8e5908 (cluster edge)
+2026/12/22 10:10:15 ERROR request request_id=req-e29b739cca8f8407 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+2026/12/22 10:10:15 node attach: peer 446f2a16fb6443ab2e49cb8e8fb4d64cabf6303a authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer 446f2a16fb6443ab2e49cb8e8fb4d64cabf6303a routed as strong-446f2a (cluster edge)
+2026/12/22 10:10:15 INFO request request_id=req-c74443bae3beac31 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=11 client_ip=127.0.0.1 key_id=admin-root job_id=job-c0de5cbab2d41c6f model=m node=strong-446f2a tier=edge node_attempts=1
+--- PASS: TestBenchHostTierFloor (0.02s)
+=== RUN   TestBenchHostStolenAndForgedCards
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 node attach: peer 205f8ada78ee8061295a814da7f581976f0490b1 authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer 205f8ada78ee8061295a814da7f581976f0490b1 routed as owner-205f8a (cluster edge)
+2026/12/22 10:10:15 node attach: peer f83cae3cd472174857e3341efd661ece61668053 authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer f83cae3cd472174857e3341efd661ece61668053 routed as thief-f83cae (cluster edge)
+2026/12/22 10:10:15 node attach: peer d9efb09f309db481d6e6b46fe3e0c7f0cf07126e authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer d9efb09f309db481d6e6b46fe3e0c7f0cf07126e routed as selfmade-d9efb0 (cluster edge)
+2026/12/22 10:10:15 node attach: peer 16fff721dbe98ec8f15e486c9aef91a55b304891 authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer 16fff721dbe98ec8f15e486c9aef91a55b304891 routed as othertag-16fff7 (cluster edge)
+2026/12/22 10:10:15 node attach: peer 31c7517e4043fadf52f1042f4cd048184ee7f246 authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer 31c7517e4043fadf52f1042f4cd048184ee7f246 routed as flood-31c751 (cluster edge)
+2026/12/22 10:10:15 ERROR request request_id=req-6e16c7889f4a9d03 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+--- PASS: TestBenchHostStolenAndForgedCards (0.01s)
+=== RUN   TestBenchHostHiddenWorseRun
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 node attach: peer 5936e481ffbc707ac0e49312c6ee53c5551a7f9b authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer 5936e481ffbc707ac0e49312c6ee53c5551a7f9b routed as a-5936e4 (cluster edge)
+2026/12/22 10:10:15 ERROR request request_id=req-5608160d2e2563eb method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_not_met model=m
+--- PASS: TestBenchHostHiddenWorseRun (0.00s)
+=== RUN   TestBenchHostPublicNodeNeedsConfirmation
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 node attach: peer 3fcbb2d39aed0febdbf8fae37fb0c5ac07247cca authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer 3fcbb2d39aed0febdbf8fae37fb0c5ac07247cca routed as a-3fcbb2 (cluster edge)
+2026/12/22 10:10:15 INFO request request_id=req-16e90f70d1326cd4 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 ERROR request request_id=req-ea7d30384ac3306c method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=k9b29aca1a8 error_code=min_score_not_met model=m
+2026/12/22 10:10:15 ERROR request request_id=req-25f762788ffc86f8 method=POST route=inference path=/v1/chat/completions status=503 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=no_capacity model=m
+2026/12/22 10:10:15 node attach: peer 5c2947bbc161877d2c4ca2d2ad9c77c32419b76f authenticated from 127.0.0.1
+2026/12/22 10:10:15 node attach: peer 5c2947bbc161877d2c4ca2d2ad9c77c32419b76f routed as b-5c2947 (cluster edge)
+2026/12/22 10:10:15 INFO request request_id=req-073ae391f21f5a19 method=POST route=inference path=/v1/chat/completions status=200 duration_ms=9 client_ip=127.0.0.1 key_id=k9b29aca1a8 job_id=job-eded634fa88c5535 model=m node=a-3fcbb2 tier=edge node_attempts=1
+--- PASS: TestBenchHostPublicNodeNeedsConfirmation (0.01s)
+=== RUN   TestBenchHostNeverIgnored
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 WARN request request_id=req-77478ab66c7d1c55 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_off
+2026/12/22 10:10:15 WARN request request_id=req-2ff63595e04acde1 method=POST route=admin path=/v1/admin/scheduler/explain status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=min_score_off
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 WARN request request_id=req-10d50db336739299 method=GET route=models path=/v1/models status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-2c1b469b66ca79d4 method=POST route=inference path=/v1/messages status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-6865120854aec276 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-d644db5da646352e method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-cc04aa5ad1752828 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-6bc1564bae692de6 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-562069545e468052 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-1999ad85654e0bd4 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-0d0c3be767083a24 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-ab9f083f68c5c24c method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-18f64b828454d51a method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-38a053bb70fa33c8 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-007d1b32285a98fa method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-34106e9436907003 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-32b501b5518a7dc3 method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-324c5e44cd08f3fd method=POST route=inference path=/v1/chat/completions status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+--- PASS: TestBenchHostNeverIgnored (0.01s)
+=== RUN   TestBenchHostSettings
+--- PASS: TestBenchHostSettings (0.00s)
+=== RUN   TestHandsExecutorScore
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-00b723505abdc333 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-0df8ef80bf077553 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key k03a3717814 registered provider hp_807b00a2fe7fbfa0 (1 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-6cb8673aae740b05 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k03a3717814
+2026/12/22 10:10:15 INFO request request_id=req-65a056aea228afbf method=GET route=other path=/v1/embodied/bodies status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kfb73bd74e6
+2026/12/22 10:10:15 embodied hands: key kfb73bd74e6 queued task ht_ffa821d241918ead on hp_807b00a2fe7fbfa0 (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-cbfc095e7d437148 method=POST route=other path=/v1/embodied/hands/hp_807b00a2fe7fbfa0/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kfb73bd74e6
+2026/12/22 10:10:15 WARN request request_id=req-69e6eed2f530d7a3 method=POST route=other path=/v1/embodied/hands/hp_807b00a2fe7fbfa0/tasks status=409 duration_ms=0 client_ip=127.0.0.1 key_id=kfb73bd74e6 error_code=score_not_met
+2026/12/22 10:10:15 WARN request request_id=req-3b296b0d93f5297c method=POST route=other path=/v1/embodied/hands/hp_807b00a2fe7fbfa0/tasks status=409 duration_ms=0 client_ip=127.0.0.1 key_id=kfb73bd74e6 error_code=score_not_met
+2026/12/22 10:10:15 WARN request request_id=req-681fe8b3b17b4abf method=POST route=other path=/v1/embodied/hands/hp_807b00a2fe7fbfa0/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kfb73bd74e6 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-51be23fdef15c30e method=POST route=other path=/v1/embodied/hands/hp_807b00a2fe7fbfa0/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kfb73bd74e6 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-d8054709307b055b method=POST route=other path=/v1/embodied/hands/hp_807b00a2fe7fbfa0/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kfb73bd74e6 error_code=invalid_request
+2026/12/22 10:10:15 INFO request request_id=req-8927170f4289748d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key kab142e7641 registered provider hp_de300b9adad26b08 (1 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-c1ca41112c0fd399 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kab142e7641
+2026/12/22 10:10:15 WARN request request_id=req-7dd71900504bc6ff method=POST route=other path=/v1/embodied/hands/hp_de300b9adad26b08/tasks status=409 duration_ms=0 client_ip=127.0.0.1 key_id=kfb73bd74e6 error_code=score_not_met
+2026/12/22 10:10:15 embodied hands: key kfb73bd74e6 queued task ht_1cec48bd0cbc4c98 on hp_de300b9adad26b08 (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-f158c21e9dd22a53 method=POST route=other path=/v1/embodied/hands/hp_de300b9adad26b08/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kfb73bd74e6
+2026/12/22 10:10:15 INFO request request_id=req-4224f5c462407dce method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key k16588bba29 registered provider hp_e90c916037c1356d (1 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-0667920355ce61bf method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k16588bba29
+2026/12/22 10:10:15 WARN request request_id=req-839d37dcd22d4a37 method=POST route=other path=/v1/embodied/hands/hp_e90c916037c1356d/tasks status=409 duration_ms=0 client_ip=127.0.0.1 key_id=kfb73bd74e6 error_code=score_not_met
+2026/12/22 10:10:15 WARN request request_id=req-84e8ee29b8c84430 method=POST route=other path=/v1/embodied/hands/hp_0000000000000000/tasks status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kfb73bd74e6 error_code=not_found
+2026/12/22 10:10:15 INFO request request_id=req-143fd020f92f13f1 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 WARN request request_id=req-3bf9d0901f275606 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kf5ca800fe5 error_code=bad_executor_score
+2026/12/22 10:10:15 WARN request request_id=req-27bcdf33ddd9d6b8 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kf5ca800fe5 error_code=bad_executor_score
+2026/12/22 10:10:15 WARN request request_id=req-b3051650407fa158 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kf5ca800fe5 error_code=bad_executor_score
+2026/12/22 10:10:15 WARN request request_id=req-dbfb37cf8854ab8c method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kf5ca800fe5 error_code=bad_executor_score
+2026/12/22 10:10:15 WARN request request_id=req-4b2d14fd45798c38 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kf5ca800fe5 error_code=bad_executor_score
+--- PASS: TestHandsExecutorScore (0.01s)
+=== RUN   TestHandsExecutorScoreNeverUnchecked
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-8da283ff0b79c527 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 WARN request request_id=req-01524eb870159c7a method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kd89a90b8fd error_code=min_score_off
+2026/12/22 10:10:15 INFO request request_id=req-af7f0a76541ec8bf method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key k5854f34e99 registered provider hp_173931fea7723fd8 (1 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-f9d53ca2bc6ba4bc method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k5854f34e99
+2026/12/22 10:10:15 INFO request request_id=req-a6c4970f296b67ff method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 WARN request request_id=req-0227cc59420e7a43 method=POST route=other path=/v1/embodied/hands/hp_173931fea7723fd8/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=ke377fc93e8 error_code=min_score_off
+2026/12/22 10:10:15 embodied hands: key ke377fc93e8 queued task ht_de77559dac844c34 on hp_173931fea7723fd8 (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-9bacdd24beb2d756 method=POST route=other path=/v1/embodied/hands/hp_173931fea7723fd8/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ke377fc93e8
+--- PASS: TestHandsExecutorScoreNeverUnchecked (0.00s)
+=== RUN   TestHandsE2EDone
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-d1c67288450f7c55 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-fe52e384ca8762df method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key kf7f0e0f22d registered provider hp_1a6124f451350301 (2 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-1dde1f64784f2226 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kf7f0e0f22d
+2026/12/22 10:10:15 embodied hands: key k411c5c2283 queued task ht_ade7a4c290f96f9e on hp_1a6124f451350301 (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-bb5d4b4ba45bd889 method=POST route=other path=/v1/embodied/hands/hp_1a6124f451350301/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k411c5c2283
+2026/12/22 10:10:15 INFO request request_id=req-b5c8a5dc955c9cac method=GET route=other path=/v1/embodied/hands/hp_1a6124f451350301/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf7f0e0f22d
+2026/12/22 10:10:15 INFO request request_id=req-29f5e58a4b13d734 method=GET route=other path=/v1/embodied/hands/tasks/ht_ade7a4c290f96f9e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf7f0e0f22d
+2026/12/22 10:10:15 INFO request request_id=req-8bdd7d55486ef265 method=GET route=other path=/v1/embodied/hands/tasks/ht_ade7a4c290f96f9e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf7f0e0f22d
+2026/12/22 10:10:15 INFO request request_id=req-698fe0edcd05e2dc method=GET route=other path=/v1/embodied/hands/tasks/ht_ade7a4c290f96f9e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf7f0e0f22d
+2026/12/22 10:10:15 embodied hands: provider hp_1a6124f451350301 reported task ht_ade7a4c290f96f9e done
+2026/12/22 10:10:15 INFO request request_id=req-2a3a0309d678a9f3 method=POST route=other path=/v1/embodied/hands/hp_1a6124f451350301/tasks/ht_ade7a4c290f96f9e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf7f0e0f22d
+2026/12/22 10:10:15 INFO request request_id=req-fdade0d30037102c method=GET route=other path=/v1/embodied/hands/tasks/ht_ade7a4c290f96f9e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k411c5c2283
+--- PASS: TestHandsE2EDone (0.00s)
+=== RUN   TestHandsE2EPolicyRefuses
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-ef60c7fef38ea7f4 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-4c3c28273f04ecea method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key kb995bd37b8 registered provider hp_e20494a00d3810be (2 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-64d53314187f8a75 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kb995bd37b8
+2026/12/22 10:10:15 embodied hands: key k6ae80cd4ab queued task ht_40a8a16af914cf7e on hp_e20494a00d3810be (browser.page)
+2026/12/22 10:10:15 INFO request request_id=req-57c7dc1f05ecfa48 method=POST route=other path=/v1/embodied/hands/hp_e20494a00d3810be/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k6ae80cd4ab
+2026/12/22 10:10:15 INFO request request_id=req-360c7e2580aa7938 method=GET route=other path=/v1/embodied/hands/hp_e20494a00d3810be/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb995bd37b8
+2026/12/22 10:10:15 embodied hands: provider hp_e20494a00d3810be reported task ht_40a8a16af914cf7e refused
+2026/12/22 10:10:15 INFO request request_id=req-9cae64666678a4c5 method=POST route=other path=/v1/embodied/hands/hp_e20494a00d3810be/tasks/ht_40a8a16af914cf7e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb995bd37b8
+2026/12/22 10:10:15 INFO request request_id=req-639a07f7b88b1034 method=GET route=other path=/v1/embodied/hands/tasks/ht_40a8a16af914cf7e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6ae80cd4ab
+--- PASS: TestHandsE2EPolicyRefuses (0.00s)
+=== RUN   TestHandsE2EIrreversibleRefused
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-329431d23ac9a976 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-6792fb3012350705 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key kf2da7491ab registered provider hp_9753bed303a53792 (2 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-479cc266ea30b48a method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kf2da7491ab
+2026/12/22 10:10:15 embodied hands: key k6ed7208d1e queued task ht_51a4cdd79dc2d6ae on hp_9753bed303a53792 (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-06b8fede7979abb6 method=POST route=other path=/v1/embodied/hands/hp_9753bed303a53792/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k6ed7208d1e
+2026/12/22 10:10:15 INFO request request_id=req-f5308bb50e9f56ea method=GET route=other path=/v1/embodied/hands/hp_9753bed303a53792/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf2da7491ab
+2026/12/22 10:10:15 INFO request request_id=req-7063894d2712f3fc method=GET route=other path=/v1/embodied/hands/tasks/ht_51a4cdd79dc2d6ae status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf2da7491ab
+2026/12/22 10:10:15 INFO request request_id=req-c870c59e444a2f93 method=GET route=other path=/v1/embodied/hands/tasks/ht_51a4cdd79dc2d6ae status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf2da7491ab
+2026/12/22 10:10:15 embodied hands: provider hp_9753bed303a53792 reported task ht_51a4cdd79dc2d6ae failed
+2026/12/22 10:10:15 INFO request request_id=req-28f90757284b5f63 method=POST route=other path=/v1/embodied/hands/hp_9753bed303a53792/tasks/ht_51a4cdd79dc2d6ae status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf2da7491ab
+2026/12/22 10:10:15 INFO request request_id=req-707eca9e749f4a08 method=GET route=other path=/v1/embodied/hands/tasks/ht_51a4cdd79dc2d6ae status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6ed7208d1e
+--- PASS: TestHandsE2EIrreversibleRefused (0.00s)
+=== RUN   TestHandsE2EDeadManStop
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-56cecee65156345e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-bf953dd5aed69a26 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key k7799f49da8 registered provider hp_49e33fd979d6eed8 (2 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-c64a6ae4e98d2fe0 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k7799f49da8
+2026/12/22 10:10:15 embodied hands: key k569d15eeb0 queued task ht_1d82cc7b4ffb6cba on hp_49e33fd979d6eed8 (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-f12b8efd4d6bf59f method=POST route=other path=/v1/embodied/hands/hp_49e33fd979d6eed8/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k569d15eeb0
+2026/12/22 10:10:15 INFO request request_id=req-6ec74be25c48106d method=GET route=other path=/v1/embodied/hands/hp_49e33fd979d6eed8/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7799f49da8
+2026/12/22 10:10:15 INFO request request_id=req-7cae021aaac9866d method=GET route=other path=/v1/embodied/hands/tasks/ht_1d82cc7b4ffb6cba status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7799f49da8
+2026/12/22 10:10:15 INFO request request_id=req-7ac22e7e8e431f75 method=GET route=other path=/v1/embodied/hands/tasks/ht_1d82cc7b4ffb6cba status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7799f49da8
+2026/12/22 10:10:15 embodied hands: provider hp_49e33fd979d6eed8 reported task ht_1d82cc7b4ffb6cba stopped
+2026/12/22 10:10:15 INFO request request_id=req-e15e0e443218ee6f method=POST route=other path=/v1/embodied/hands/hp_49e33fd979d6eed8/tasks/ht_1d82cc7b4ffb6cba status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7799f49da8
+2026/12/22 10:10:15 INFO request request_id=req-e672164f2ca1b3d4 method=GET route=other path=/v1/embodied/hands/tasks/ht_1d82cc7b4ffb6cba status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k569d15eeb0
+--- PASS: TestHandsE2EDeadManStop (0.00s)
+=== RUN   TestHandsE2EHeartbeatKeepsLease
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-570c24dad4f6c029 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-2a96393d7072dcee method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key ke5f7e01562 registered provider hp_86c2623d43002833 (2 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-697ec6344513dbed method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ke5f7e01562
+2026/12/22 10:10:15 embodied hands: key ke047fe7ea9 queued task ht_be1c7c79cbf17368 on hp_86c2623d43002833 (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-a24fcb921b2d3a7f method=POST route=other path=/v1/embodied/hands/hp_86c2623d43002833/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ke047fe7ea9
+2026/12/22 10:10:15 INFO request request_id=req-41888aa8081c6c70 method=GET route=other path=/v1/embodied/hands/hp_86c2623d43002833/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke5f7e01562
+2026/12/22 10:10:15 INFO request request_id=req-58c83f95a1837927 method=GET route=other path=/v1/embodied/hands/tasks/ht_be1c7c79cbf17368 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke5f7e01562
+2026/12/22 10:10:15 INFO request request_id=req-0c1496f8e760e6eb method=GET route=other path=/v1/embodied/hands/tasks/ht_be1c7c79cbf17368 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke5f7e01562
+2026/12/22 10:10:15 embodied hands: provider hp_86c2623d43002833 reported task ht_be1c7c79cbf17368 done
+2026/12/22 10:10:15 INFO request request_id=req-0c2693b33578d635 method=POST route=other path=/v1/embodied/hands/hp_86c2623d43002833/tasks/ht_be1c7c79cbf17368 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke5f7e01562
+2026/12/22 10:10:15 INFO request request_id=req-84f7b2317e2cbcb1 method=GET route=other path=/v1/embodied/hands/tasks/ht_be1c7c79cbf17368 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke047fe7ea9
+--- PASS: TestHandsE2EHeartbeatKeepsLease (0.00s)
+=== RUN   TestHandsE2ECancelAndRevoke
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-098bbf45d79f435b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-4d9dfa2017ff0e34 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key k2390897a96 registered provider hp_fd1c2dc2790f376c (2 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-170d394f1311a999 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k2390897a96
+2026/12/22 10:10:15 embodied hands: key k1e6e85e7bc queued task ht_8b030e3b0e510e1d on hp_fd1c2dc2790f376c (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-8d7dbeeee801fa1d method=POST route=other path=/v1/embodied/hands/hp_fd1c2dc2790f376c/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k1e6e85e7bc
+2026/12/22 10:10:15 INFO request request_id=req-3079bbcb6e1fa39e method=GET route=other path=/v1/embodied/hands/hp_fd1c2dc2790f376c/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2390897a96
+2026/12/22 10:10:15 INFO request request_id=req-b1a07ea06bebd51e method=GET route=other path=/v1/embodied/hands/tasks/ht_8b030e3b0e510e1d status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2390897a96
+2026/12/22 10:10:15 embodied hands: key k1e6e85e7bc cancelled task ht_8b030e3b0e510e1d
+2026/12/22 10:10:15 INFO request request_id=req-668dbea8cb75c12d method=DELETE route=other path=/v1/embodied/hands/tasks/ht_8b030e3b0e510e1d status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1e6e85e7bc
+2026/12/22 10:10:15 INFO request request_id=req-bee6e9b2dce66a46 method=GET route=other path=/v1/embodied/hands/tasks/ht_8b030e3b0e510e1d status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2390897a96
+2026/12/22 10:10:15 WARN request request_id=req-2eb8dbd965e9b2fc method=POST route=other path=/v1/embodied/hands/hp_fd1c2dc2790f376c/tasks/ht_8b030e3b0e510e1d status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k2390897a96 error_code=not_running
+2026/12/22 10:10:15 INFO request request_id=req-bad322a092fa1bf1 method=GET route=other path=/v1/embodied/hands/tasks/ht_8b030e3b0e510e1d status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1e6e85e7bc
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-1100e22c3eb3087f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-a17eb1ae5fbbd7c3 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key k12d9bdf244 registered provider hp_68127048a33bff8d (2 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-15e65a69c3118021 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k12d9bdf244
+2026/12/22 10:10:15 embodied hands: key kf50366952f queued task ht_87afd87c372039d8 on hp_68127048a33bff8d (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-4c548ccb47fd3f57 method=POST route=other path=/v1/embodied/hands/hp_68127048a33bff8d/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kf50366952f
+2026/12/22 10:10:15 INFO request request_id=req-8838133b0efba0a4 method=GET route=other path=/v1/embodied/hands/hp_68127048a33bff8d/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k12d9bdf244
+2026/12/22 10:10:15 INFO request request_id=req-172dfe318b642dd2 method=GET route=other path=/v1/embodied/hands/tasks/ht_87afd87c372039d8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k12d9bdf244
+2026/12/22 10:10:15 INFO request request_id=req-fe80b76fa3711e68 method=GET route=other path=/v1/embodied/hands/tasks/ht_87afd87c372039d8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k12d9bdf244
+2026/12/22 10:10:15 embodied hands: provider hp_68127048a33bff8d reported task ht_87afd87c372039d8 stopped
+2026/12/22 10:10:15 INFO request request_id=req-152584b3e3021be1 method=POST route=other path=/v1/embodied/hands/hp_68127048a33bff8d/tasks/ht_87afd87c372039d8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k12d9bdf244
+2026/12/22 10:10:15 INFO request request_id=req-c5501b0b9e28645d method=GET route=other path=/v1/embodied/hands/tasks/ht_87afd87c372039d8 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kf50366952f
+--- PASS: TestHandsE2ECancelAndRevoke (0.01s)
+=== RUN   TestHandsE2ETaskRef
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-300d8a24bdeead7e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-10d4fdf647cc7389 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key k2787b6807b registered provider hp_146f3df3a9da6acf (2 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-1ea0de07d851f3ff method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k2787b6807b
+2026/12/22 10:10:15 WARN request request_id=req-63c4bef1be314224 method=POST route=other path=/v1/embodied/hands/hp_146f3df3a9da6acf/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kad7ec40763 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-78dfa4d9f9f96f31 method=POST route=other path=/v1/embodied/hands/hp_146f3df3a9da6acf/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kad7ec40763 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-9eaff276253b5cd6 method=POST route=other path=/v1/embodied/hands/hp_146f3df3a9da6acf/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kad7ec40763 error_code=invalid_request
+2026/12/22 10:10:15 embodied hands: key kad7ec40763 queued task ht_c247249019a11a5a on hp_146f3df3a9da6acf (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-346738afb13ae8d3 method=POST route=other path=/v1/embodied/hands/hp_146f3df3a9da6acf/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kad7ec40763
+2026/12/22 10:10:15 INFO request request_id=req-5363f9eddfa27f8d method=GET route=other path=/v1/embodied/hands/hp_146f3df3a9da6acf/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2787b6807b
+2026/12/22 10:10:15 INFO request request_id=req-7e9686bbfeaf2122 method=GET route=other path=/v1/embodied/hands/tasks/ht_c247249019a11a5a status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2787b6807b
+2026/12/22 10:10:15 embodied hands: provider hp_146f3df3a9da6acf reported task ht_c247249019a11a5a done
+2026/12/22 10:10:15 INFO request request_id=req-6ced98539244aa53 method=POST route=other path=/v1/embodied/hands/hp_146f3df3a9da6acf/tasks/ht_c247249019a11a5a status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2787b6807b
+--- PASS: TestHandsE2ETaskRef (0.00s)
+=== RUN   TestHandsE2EPeopleFirst
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-96829901d1004d3f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-5247913a5c4d95e6 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key k1b6c21e05c registered provider hp_2e1bbf9bc1aa9e10 (2 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-c9ddcdc37fe2a828 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 embodied hands: key k28e5ca58b8 queued task ht_05f2d19736d19663 on hp_2e1bbf9bc1aa9e10 (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-cda2655639e3d04c method=POST route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k28e5ca58b8
+2026/12/22 10:10:15 INFO request request_id=req-e12642aeb6b8caa0 method=GET route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 INFO request request_id=req-9e268059c3f6faae method=GET route=other path=/v1/embodied/hands/tasks/ht_05f2d19736d19663 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 embodied hands: provider hp_2e1bbf9bc1aa9e10 reported task ht_05f2d19736d19663 stopped
+2026/12/22 10:10:15 INFO request request_id=req-9ca580f14998e1d8 method=POST route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks/ht_05f2d19736d19663 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 INFO request request_id=req-e7072823c633e4fc method=GET route=other path=/v1/embodied/hands/tasks/ht_05f2d19736d19663 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k28e5ca58b8
+2026/12/22 10:10:15 INFO request request_id=req-0dd0b17640dd0a9e method=GET route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 WARN request request_id=req-2f07da8fc71f9334 method=POST route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k28e5ca58b8 error_code=person_present
+2026/12/22 10:10:15 INFO request request_id=req-4a898292bf1c4a84 method=GET route=other path=/v1/embodied/bodies status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k28e5ca58b8
+2026/12/22 10:10:15 INFO request request_id=req-a7839f1893c45acc method=GET route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 embodied hands: key k28e5ca58b8 queued task ht_d26a1b49655868ef on hp_2e1bbf9bc1aa9e10 (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-834b1c6f17aaf039 method=POST route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k28e5ca58b8
+2026/12/22 10:10:15 INFO request request_id=req-dcb13b5cd54a2bf1 method=GET route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 embodied hands: provider hp_2e1bbf9bc1aa9e10 reported task ht_d26a1b49655868ef refused
+2026/12/22 10:10:15 INFO request request_id=req-aa758db2cfe6c4df method=POST route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks/ht_d26a1b49655868ef status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 INFO request request_id=req-56b832b2bb6fd6ca method=GET route=other path=/v1/embodied/hands/tasks/ht_d26a1b49655868ef status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k28e5ca58b8
+2026/12/22 10:10:15 INFO request request_id=req-d171ca77d2d76b87 method=GET route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 embodied hands: key k28e5ca58b8 queued task ht_6f2726824012d760 on hp_2e1bbf9bc1aa9e10 (desktop.app)
+2026/12/22 10:10:15 INFO request request_id=req-edaec735b9cab760 method=POST route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k28e5ca58b8
+2026/12/22 10:10:15 INFO request request_id=req-427e7a231202e352 method=GET route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 INFO request request_id=req-aa4330693fcec2a8 method=GET route=other path=/v1/embodied/hands/tasks/ht_6f2726824012d760 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 INFO request request_id=req-20d22ac2419ea120 method=GET route=other path=/v1/embodied/hands/tasks/ht_6f2726824012d760 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 INFO request request_id=req-e259d116bffb55b3 method=GET route=other path=/v1/embodied/hands/tasks/ht_6f2726824012d760 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 embodied hands: provider hp_2e1bbf9bc1aa9e10 reported task ht_6f2726824012d760 done
+2026/12/22 10:10:15 INFO request request_id=req-5fa47a344cbb4d71 method=POST route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks/ht_6f2726824012d760 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c
+2026/12/22 10:10:15 INFO request request_id=req-527ce07d9e576bbf method=GET route=other path=/v1/embodied/hands/tasks/ht_6f2726824012d760 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k28e5ca58b8
+2026/12/22 10:10:15 INFO request request_id=req-508a7f7fe6ebc50a method=GET route=other path=/v1/embodied/reputation/1ece5420d5e2410a177add8845ff442738dcf6e0a670b438bc45f0d1c6a7e1b9 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k28e5ca58b8
+2026/12/22 10:10:15 WARN request request_id=req-3d561996459200cb method=GET route=other path=/v1/embodied/hands/hp_2e1bbf9bc1aa9e10/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1b6c21e05c error_code=invalid_request
+--- PASS: TestHandsE2EPeopleFirst (0.01s)
+=== RUN   TestHandsOffAndConfig
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 INFO request request_id=req-82d7ec7b7d0c85ae method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 WARN request request_id=req-9b1ce4ee46ad851b method=GET route=other path=/v1/embodied/bodies status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2026/12/22 10:10:15 WARN request request_id=req-2b12a5070f142476 method=GET route=other path=/v1/embodied/hands/tasks/ht_0123456789abcdef status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+--- PASS: TestHandsOffAndConfig (0.00s)
+=== RUN   TestHandsRegisterAndDirectory
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-6fbe4280267097d3 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-fd63f0a35f22b63e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 WARN request request_id=req-797b862454504aac method=POST route=other path=/v1/embodied/hands status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/22 10:10:15 WARN request request_id=req-2f989023ce350e04 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-03cfd2d9aafe99d9 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-3e0211d37d2ae738 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-ffa2d1691ff12041 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-2dc0fc87b0a13a04 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-e3100530cc41fc3f method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-6f60f739e6ebf3a9 method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-8d2332afca670e7e method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-d32258fe43b793ba method=POST route=other path=/v1/embodied/hands status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552 error_code=invalid_request
+2026/12/22 10:10:15 embodied hands: key kcf3d441552 registered provider hp_52b6792d51256676 (1 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-f3744b939a3b715d method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552
+2026/12/22 10:10:15 embodied hands: key kcf3d441552 registered provider hp_bdf92c69d1b7ab3a (1 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-1f00ea7f4b8fce85 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552
+2026/12/22 10:10:15 WARN request request_id=req-e27cd75031bc9951 method=POST route=other path=/v1/embodied/hands status=429 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552 error_code=provider_limit
+2026/12/22 10:10:15 INFO request request_id=req-4ac87542717bb82d method=GET route=other path=/v1/embodied/bodies status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kca8feb0578
+2026/12/22 10:10:15 INFO request request_id=req-c3d83bf8a245fdb0 method=GET route=other path=/v1/embodied/bodies status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kca8feb0578
+2026/12/22 10:10:15 WARN request request_id=req-1fc3b7f09c5c8df4 method=GET route=other path=/v1/embodied/bodies status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kca8feb0578 error_code=invalid_request
+2026/12/22 10:10:15 WARN request request_id=req-f2d309cacbe93408 method=DELETE route=other path=/v1/embodied/hands/hp_52b6792d51256676 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kca8feb0578 error_code=not_found
+2026/12/22 10:10:15 embodied hands: key kcf3d441552 stopped provider hp_52b6792d51256676
+2026/12/22 10:10:15 INFO request request_id=req-ad2440f2e4684fc3 method=DELETE route=other path=/v1/embodied/hands/hp_52b6792d51256676 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kcf3d441552
+--- PASS: TestHandsRegisterAndDirectory (0.01s)
+=== RUN   TestHandsTaskLifecycle
+2026/12/22 10:10:15 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:15 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:15 INFO request request_id=req-84a85e8369fa3389 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-3c235f7dd32d8a39 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 INFO request request_id=req-1fab1c83eb30faec method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:15 embodied hands: key kc1c9812973 registered provider hp_fbc891e6aae1b7ef (1 capabilities)
+2026/12/22 10:10:15 INFO request request_id=req-832e2a2620a519b6 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kc1c9812973
+2026/12/22 10:10:15 WARN request request_id=req-e84b3d047dd97de1 method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k3a3eeb1fce error_code=bad_scope
+2026/12/22 10:10:15 WARN request request_id=req-8695a8ecdb0ee64c method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k3a3eeb1fce error_code=not_for_this_node
+2026/12/22 10:10:15 WARN request request_id=req-0694d977b35802c6 method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k3a3eeb1fce error_code=not_offered
+2026/12/22 10:10:15 WARN request request_id=req-e160b4ea83844811 method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k3a3eeb1fce error_code=not_offered
+2026/12/22 10:10:15 WARN request request_id=req-d696303fb8ff7ceb method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k3a3eeb1fce error_code=invalid_request
+2026/12/22 10:10:16 embodied hands: key k3a3eeb1fce queued task ht_70e388cca5561190 on hp_fbc891e6aae1b7ef (desktop.app)
+2026/12/22 10:10:16 INFO request request_id=req-589ce52bb84b1423 method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k3a3eeb1fce
+2026/12/22 10:10:16 INFO request request_id=req-8c4d4fbb40d06113 method=GET route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks status=200 duration_ms=201 client_ip=127.0.0.1 key_id=kc1c9812973
+2026/12/22 10:10:16 WARN request request_id=req-1f494c477712053a method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k3a3eeb1fce error_code=scope_used
+2026/12/22 10:10:16 WARN request request_id=req-a949a3d9e7799f90 method=GET route=other path=/v1/embodied/hands/tasks/ht_70e388cca5561190 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k95262e2918 error_code=not_found
+2026/12/22 10:10:16 INFO request request_id=req-93265958903e1164 method=GET route=other path=/v1/embodied/hands/tasks/ht_70e388cca5561190 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1c9812973
+2026/12/22 10:10:16 WARN request request_id=req-7bd47b18ca2b50a2 method=POST route=other path=/v1/embodied/hands/tasks/ht_70e388cca5561190/heartbeat status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kc1c9812973 error_code=not_found
+2026/12/22 10:10:16 INFO request request_id=req-1d5f46767d8a4628 method=POST route=other path=/v1/embodied/hands/tasks/ht_70e388cca5561190/heartbeat status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3a3eeb1fce
+2026/12/22 10:10:16 WARN request request_id=req-3a196420bec13a45 method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks/ht_70e388cca5561190 status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc1c9812973 error_code=invalid_request
+2026/12/22 10:10:16 WARN request request_id=req-996451543b9290b8 method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks/ht_70e388cca5561190 status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc1c9812973 error_code=invalid_request
+2026/12/22 10:10:16 WARN request request_id=req-399ffb587d505711 method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks/ht_70e388cca5561190 status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc1c9812973 error_code=invalid_request
+2026/12/22 10:10:16 WARN request request_id=req-f389afb6b7ec76a5 method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks/ht_70e388cca5561190 status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc1c9812973 error_code=invalid_request
+2026/12/22 10:10:16 WARN request request_id=req-dfc35deb954f02b1 method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks/ht_70e388cca5561190 status=400 duration_ms=0 client_ip=127.0.0.1 key_id=kc1c9812973 error_code=invalid_request
+2026/12/22 10:10:16 WARN request request_id=req-b200918729caef28 method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks/ht_70e388cca5561190 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k3a3eeb1fce error_code=not_found
+2026/12/22 10:10:16 embodied hands: provider hp_fbc891e6aae1b7ef reported task ht_70e388cca5561190 done
+2026/12/22 10:10:16 INFO request request_id=req-9b08a26477c99318 method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks/ht_70e388cca5561190 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc1c9812973
+2026/12/22 10:10:16 WARN request request_id=req-14e705d3dc9970dd method=POST route=other path=/v1/embodied/hands/hp_fbc891e6aae1b7ef/tasks/ht_70e388cca5561190 status=409 duration_ms=0 client_ip=127.0.0.1 key_id=kc1c9812973 error_code=not_running
+2026/12/22 10:10:16 INFO request request_id=req-19f44818b6b920c7 method=GET route=other path=/v1/embodied/hands/tasks/ht_70e388cca5561190 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3a3eeb1fce
+2026/12/22 10:10:16 WARN request request_id=req-69601a0505fd32a2 method=POST route=other path=/v1/embodied/hands/tasks/ht_70e388cca5561190/heartbeat status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k3a3eeb1fce error_code=task_ended
+--- PASS: TestHandsTaskLifecycle (0.21s)
+=== RUN   TestHandsCancelCapsExpiry
+2026/12/22 10:10:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:16 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:16 INFO request request_id=req-af843628d962ef0b method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 INFO request request_id=req-fb2e2def7d8288fa method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied hands: key k6b62a72999 registered provider hp_07d5e636197b82a0 (1 capabilities)
+2026/12/22 10:10:16 INFO request request_id=req-450666db9339a074 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k6b62a72999
+2026/12/22 10:10:16 embodied hands: key kbf2aef2b40 queued task ht_6fd1345f48a18d22 on hp_07d5e636197b82a0 (desktop.app)
+2026/12/22 10:10:16 INFO request request_id=req-58d9d5986b73fdaf method=POST route=other path=/v1/embodied/hands/hp_07d5e636197b82a0/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kbf2aef2b40
+2026/12/22 10:10:16 embodied hands: key kbf2aef2b40 queued task ht_4f5e0c8f6321b2a9 on hp_07d5e636197b82a0 (desktop.app)
+2026/12/22 10:10:16 INFO request request_id=req-a219a43740abdeaa method=POST route=other path=/v1/embodied/hands/hp_07d5e636197b82a0/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kbf2aef2b40
+2026/12/22 10:10:16 embodied hands: key kbf2aef2b40 queued task ht_d91e2acd33bd67de on hp_07d5e636197b82a0 (desktop.app)
+2026/12/22 10:10:16 INFO request request_id=req-4d1ca06b5d82da3a method=POST route=other path=/v1/embodied/hands/hp_07d5e636197b82a0/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kbf2aef2b40
+2026/12/22 10:10:16 embodied hands: key kbf2aef2b40 queued task ht_830eeccc9e0b308f on hp_07d5e636197b82a0 (desktop.app)
+2026/12/22 10:10:16 INFO request request_id=req-4986c1da84da6e78 method=POST route=other path=/v1/embodied/hands/hp_07d5e636197b82a0/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kbf2aef2b40
+2026/12/22 10:10:16 WARN request request_id=req-a9fdf6ebafb4cfb4 method=POST route=other path=/v1/embodied/hands/hp_07d5e636197b82a0/tasks status=429 duration_ms=0 client_ip=127.0.0.1 key_id=kbf2aef2b40 error_code=task_limit
+2026/12/22 10:10:16 embodied hands: key kbf2aef2b40 cancelled task ht_6fd1345f48a18d22
+2026/12/22 10:10:16 INFO request request_id=req-2855cf3a389dc0cb method=DELETE route=other path=/v1/embodied/hands/tasks/ht_6fd1345f48a18d22 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbf2aef2b40
+2026/12/22 10:10:16 INFO request request_id=req-14c30c5d35864ce6 method=GET route=other path=/v1/embodied/hands/hp_07d5e636197b82a0/tasks status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k6b62a72999
+2026/12/22 10:10:16 WARN request request_id=req-1180344b4ae812f3 method=POST route=other path=/v1/embodied/hands/hp_07d5e636197b82a0/tasks/ht_6fd1345f48a18d22 status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k6b62a72999 error_code=not_running
+2026/12/22 10:10:16 INFO request request_id=req-b19d283201498040 method=GET route=other path=/v1/embodied/hands/tasks/ht_4f5e0c8f6321b2a9 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbf2aef2b40
+2026/12/22 10:10:16 INFO request request_id=req-6b2dc8aeefe90aab method=GET route=other path=/v1/embodied/bodies status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbf2aef2b40
+2026/12/22 10:10:16 WARN request request_id=req-0632aa49325e9faf method=GET route=other path=/v1/embodied/hands/hp_07d5e636197b82a0/tasks status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k6b62a72999 error_code=not_found
+--- PASS: TestHandsCancelCapsExpiry (0.00s)
+=== RUN   TestHandsStopEndsQueuedTasks
+2026/12/22 10:10:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:16 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:16 INFO request request_id=req-dd54c06f54717077 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 INFO request request_id=req-f4660851af9c38cf method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied hands: key k5b93d4aaf7 registered provider hp_abf4e6e8d7df8f5b (1 capabilities)
+2026/12/22 10:10:16 INFO request request_id=req-8b51a875255c6702 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k5b93d4aaf7
+2026/12/22 10:10:16 embodied hands: key k9486e40dcf queued task ht_94e2ec862dada96b on hp_abf4e6e8d7df8f5b (desktop.app)
+2026/12/22 10:10:16 INFO request request_id=req-55e5167b492303e3 method=POST route=other path=/v1/embodied/hands/hp_abf4e6e8d7df8f5b/tasks status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k9486e40dcf
+2026/12/22 10:10:16 embodied hands: key k5b93d4aaf7 stopped provider hp_abf4e6e8d7df8f5b
+2026/12/22 10:10:16 INFO request request_id=req-992b22292fe9cdde method=DELETE route=other path=/v1/embodied/hands/hp_abf4e6e8d7df8f5b status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k5b93d4aaf7
+2026/12/22 10:10:16 INFO request request_id=req-354991e4adb0e4d5 method=GET route=other path=/v1/embodied/hands/tasks/ht_94e2ec862dada96b status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k9486e40dcf
+--- PASS: TestHandsStopEndsQueuedTasks (0.00s)
+=== RUN   TestCommonsServesNXDBPacks
+2026/12/22 10:10:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:16 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:10:16 INFO request request_id=req-2da9e435997313a7 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 INFO request request_id=req-2fe84d310c15413c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k83fb16d7f3 pack=pk_ce46f58d2b2d04714821207d3e52d376 bytes=2977
+2026/12/22 10:10:16 INFO request request_id=req-714de751508d1ebe method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k83fb16d7f3
+2026/12/22 10:10:16 INFO request request_id=req-031d49d14527a309 method=GET route=other path=/v1/embodied/packs/pk_ce46f58d2b2d04714821207d3e52d376/pack status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3923357774
+2026/12/22 10:10:16 INFO request request_id=req-41fa96db9f4b9ceb method=GET route=other path=/v1/embodied/packs/pk_ce46f58d2b2d04714821207d3e52d376/pack status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3923357774
+2026/12/22 10:10:16 INFO request request_id=req-2fa0952a52b77b7c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k4291b6d50d pack=pk_8c373186ca27c58310c3718677717cbb bytes=13557
+2026/12/22 10:10:16 INFO request request_id=req-a99beebfa4ba53ef method=POST route=other path=/v1/embodied/packs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k4291b6d50d
+2026/12/22 10:10:16 INFO request request_id=req-a9ab32e360a24e5b method=GET route=other path=/v1/embodied/packs/pk_8c373186ca27c58310c3718677717cbb/pack status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3923357774
+2026/12/22 10:10:16 INFO request request_id=req-793feb1ca3c0be8f method=GET route=other path=/v1/embodied/packs/pk_8c373186ca27c58310c3718677717cbb/pack status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k3923357774
+2026/12/22 10:10:16 INFO request request_id=req-7b9a38f140a4ed88 method=GET route=other path=/v1/embodied/packs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3923357774
+--- PASS: TestCommonsServesNXDBPacks (0.01s)
+=== RUN   TestEmbodiedFedRelaysNXDBHybridHead
+2026/12/22 10:10:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:16 federation hub on (hub_id=hub-1 hub_public_key_hex=1d2dc15d4e26785fc0eda17612497337868a88da1b6a7ac514a4546751d0d27d)
+2026/12/22 10:10:16 embodied commons federation on (GATEWAY_EMBODIED_FEDERATION=, hub=on)
+2026/12/22 10:10:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:16 federation member on (hub https://127.0.0.1:41593, member_id=86f00737932ac3ee55c51e262c004bd9028246bb)
+2026/12/22 10:10:16 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:10:16 embodied commons federation on (GATEWAY_EMBODIED_FEDERATION=share, hub=)
+2026/12/22 10:10:16 INFO request request_id=req-63c457245ce50880 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 10:10:16 federation hub: member 86f00737932ac3ee55c51e262c004bd9028246bb is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:10:16 INFO federation event=joined hub_id=hub-1 member_id=86f00737932ac3ee55c51e262c004bd9028246bb
+2026/12/22 10:10:16 federation hub: member 86f00737932ac3ee55c51e262c004bd9028246bb routed as fed-86f00737932a-trusted
+2026/12/22 10:10:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:16 federation member on (hub https://127.0.0.1:41593, member_id=7d1f55208f00a0ad2a21c8a134cc0f8f8f7fb354)
+2026/12/22 10:10:16 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:10:16 embodied commons federation on (GATEWAY_EMBODIED_FEDERATION=accept, hub=)
+2026/12/22 10:10:16 INFO request request_id=req-d0e0e39c5a3728d6 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 10:10:16 federation hub: member 7d1f55208f00a0ad2a21c8a134cc0f8f8f7fb354 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:10:16 INFO federation event=joined hub_id=hub-1 member_id=7d1f55208f00a0ad2a21c8a134cc0f8f8f7fb354
+2026/12/22 10:10:16 federation hub: member 7d1f55208f00a0ad2a21c8a134cc0f8f8f7fb354 routed as fed-7d1f55208f00-trusted
+2026/12/22 10:10:16 INFO request request_id=req-61f626ccc7e5e175 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=kc5a128e430 pack=pk_8c373186ca27c58310c3718677717cbb bytes=13557
+2026/12/22 10:10:16 INFO request request_id=req-93d1207bd6e2ea88 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kc5a128e430
+2026/12/22 10:10:16 INFO federation event=embodied_heads_shared accepted=1 heads=1
+2026/12/22 10:10:16 INFO federation event=embodied_heads_received command_id=331878d15c0d1466 from=m-86f00737932a invalid=0 stored=1
+2026/12/22 10:10:16 INFO request request_id=req-75b3825782e0205f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 INFO request request_id=req-146da02f5011d2b4 method=GET route=other path=/v1/embodied/federated status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k3b98e27926
+--- PASS: TestEmbodiedFedRelaysNXDBHybridHead (0.03s)
+=== RUN   TestNXDBWitnessAndAdvert
+2026/12/22 10:10:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:16 embodied remote hands on (GATEWAY_EMBODIED_HANDS=on)
+2026/12/22 10:10:16 INFO request request_id=req-daec8f0001b9a903 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied hands: key kbbb7392d6f registered provider hp_21b777dcf82358b1 (2 capabilities)
+2026/12/22 10:10:16 INFO request request_id=req-bd808680d232aca3 method=POST route=other path=/v1/embodied/hands status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kbbb7392d6f
+2026/12/22 10:10:16 INFO request request_id=req-25dd050b27793330 method=GET route=other path=/v1/embodied/bodies status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kbbb7392d6f
+--- PASS: TestNXDBWitnessAndAdvert (0.00s)
+=== RUN   TestNXDBConsensusParity
+2026/12/22 10:10:16 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:10:16 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:10:16 INFO request request_id=req-20b61053d0eb79a8 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k954458f353 pack=pk_56781f83c60e563d0c69228a18fd0836 bytes=1093
+2026/12/22 10:10:16 INFO request request_id=req-c819d10aa4049a3d method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k954458f353
+2026/12/22 10:10:16 INFO request request_id=req-c2c18e947898a0e7 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=kdb594a7933 pack=pk_e78cdfc8d6ac26a98fb980ebd543bfc2 bytes=1093
+2026/12/22 10:10:16 INFO request request_id=req-11e8a6a45cd98509 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kdb594a7933
+2026/12/22 10:10:16 INFO request request_id=req-32a7493a859fa26a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k9ddc07bdbf pack=pk_9feb434f26082bfd077cbebe759fea9b bytes=1093
+2026/12/22 10:10:16 INFO request request_id=req-ab48bd727d1ab916 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k9ddc07bdbf
+2026/12/22 10:10:16 INFO request request_id=req-5f726c0368641a87 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k04caeb96ef pack=pk_1149e3959706166a064651226071807e bytes=1093
+2026/12/22 10:10:16 INFO request request_id=req-a53c5a6ba17d9d22 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k04caeb96ef
+2026/12/22 10:10:16 INFO request request_id=req-6d8f4345886656d9 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=kf9d7d036fc pack=pk_c9473454c752a0dab30cbfc501e3e56d bytes=1093
+2026/12/22 10:10:16 INFO request request_id=req-9aae2509f010d4d5 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kf9d7d036fc
+2026/12/22 10:10:16 INFO request request_id=req-a09ef80c6a220f5f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k8231f7fa1b pack=pk_0035448e1ed77de70cb33f2829d2408b bytes=1093
+2026/12/22 10:10:16 INFO request request_id=req-d7fc26e8151233e0 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k8231f7fa1b
+2026/12/22 10:10:16 INFO request request_id=req-62f34bbbebedd46d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k135f02353f pack=pk_3a5671533c79bfd6efc9a76cac9315af bytes=1091
+2026/12/22 10:10:16 INFO request request_id=req-9ec282d1812069ee method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k135f02353f
+2026/12/22 10:10:16 INFO request request_id=req-68cd9c0c81796880 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k5c06f7b07d pack=pk_033c7a82895a26f4db182473082d9c8a bytes=1091
+2026/12/22 10:10:16 INFO request request_id=req-1394291e3848eddb method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k5c06f7b07d
+2026/12/22 10:10:16 INFO request request_id=req-997232c0ca2e6d88 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k04b9ede065 pack=pk_aa4795f77bb76ec683d70b4fc2e4d4e2 bytes=1091
+2026/12/22 10:10:16 INFO request request_id=req-872591e5f79a1ff7 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k04b9ede065
+2026/12/22 10:10:16 INFO request request_id=req-251b1a6190342762 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=kb01f875ae2 pack=pk_f85fb41aa8819a100f7a6b19f6a09730 bytes=1091
+2026/12/22 10:10:16 INFO request request_id=req-ff73393716d53a12 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kb01f875ae2
+2026/12/22 10:10:16 INFO request request_id=req-2f848e71cb3f4e36 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=ka749f3a835 pack=pk_3479e43d54a850e567e96732846c844d bytes=1091
+2026/12/22 10:10:16 INFO request request_id=req-957a14dc4c5e7996 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ka749f3a835
+2026/12/22 10:10:16 INFO request request_id=req-a7c93329b3b53dad method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=kd1d8444a58 pack=pk_67988913c6523dc22b48347fcd7afa35 bytes=1211
+2026/12/22 10:10:16 INFO request request_id=req-738da17f221db1f5 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kd1d8444a58
+2026/12/22 10:10:16 INFO request request_id=req-b4e9246a2641bee5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k9836f07398 pack=pk_62618b8db7997111f043636d08b54a0e bytes=1091
+2026/12/22 10:10:16 INFO request request_id=req-229c9a68d4a1e693 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k9836f07398
+2026/12/22 10:10:16 INFO request request_id=req-65899ff339f82934 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k5b0f0a72c0 pack=pk_a0f14c47596691f822b79ef4a4b5ebd7 bytes=1091
+2026/12/22 10:10:16 INFO request request_id=req-b8ba0e80d9097baa method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k5b0f0a72c0
+2026/12/22 10:10:16 INFO request request_id=req-4384cc0fc8143f0d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=ke25d7ef996 pack=pk_a55dc6be82ae05cba951e16cacf75324 bytes=1091
+2026/12/22 10:10:16 INFO request request_id=req-faad6efd453239ca method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=ke25d7ef996
+2026/12/22 10:10:16 INFO request request_id=req-1df429288ef210e4 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k5c1588cf99 pack=pk_b885148fb7f2f2e52d7222b241300570 bytes=1091
+2026/12/22 10:10:16 INFO request request_id=req-93f5d5581a1b8f30 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k5c1588cf99
+2026/12/22 10:10:16 INFO request request_id=req-26ccb3a27048d434 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=kaf0f08b19b pack=pk_4137357a12147e0dbde3b73c5db7c39e bytes=1093
+2026/12/22 10:10:16 INFO request request_id=req-c0c38a35cc9ac094 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kaf0f08b19b
+2026/12/22 10:10:16 INFO request request_id=req-b1e09bd4f8e52c4a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=kb77101d207 pack=pk_2178624c98527dd7c290a08edafbc28d bytes=1093
+2026/12/22 10:10:16 INFO request request_id=req-3ac632f8917d6d5a method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kb77101d207
+2026/12/22 10:10:16 INFO request request_id=req-12f0ed25e829a28a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k738ab1b3e4 pack=pk_53914dd501afb065b674645ca0add660 bytes=1095
+2026/12/22 10:10:16 INFO request request_id=req-a7f97b2ad096360f method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k738ab1b3e4
+2026/12/22 10:10:16 INFO request request_id=req-98617bdd77e50168 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k36dd2dd0fd pack=pk_37f1c99608ce93140d44da3e44247417 bytes=1095
+2026/12/22 10:10:16 INFO request request_id=req-40e46edb01b29903 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k36dd2dd0fd
+2026/12/22 10:10:16 INFO request request_id=req-effa6ff2feb9c1bb method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k1c090fc358 pack=pk_b8316228aa178a3ea483cb3dfb3d2b38 bytes=1095
+2026/12/22 10:10:16 INFO request request_id=req-0fd87ebad7fbeccf method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k1c090fc358
+2026/12/22 10:10:16 INFO request request_id=req-07fb0772f3d5b2fe method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=kbab58a661a pack=pk_270e41d2c13e099d8506b2866930974c bytes=1095
+2026/12/22 10:10:16 INFO request request_id=req-e6f2e622012d5e42 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kbab58a661a
+2026/12/22 10:10:16 INFO request request_id=req-4e9e5d7842ea8c65 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k693fa627b4 pack=pk_f9b2197f8310b8a0d13e6b0de8769f10 bytes=899
+2026/12/22 10:10:16 INFO request request_id=req-53e52c8993ea1f02 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k693fa627b4
+2026/12/22 10:10:16 INFO request request_id=req-b5fee6949d84cb1d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k001c6597d9 pack=pk_d0822f04bb9092b777d629cbe72b263b bytes=899
+2026/12/22 10:10:16 INFO request request_id=req-3d67ccb343dc3392 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k001c6597d9
+2026/12/22 10:10:16 INFO request request_id=req-01bdd6469e87bbe5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=kb639023f2f pack=pk_14bdeb127851f2df10db0c5313346f7a bytes=899
+2026/12/22 10:10:16 INFO request request_id=req-5336f6cf5b0fcc8f method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kb639023f2f
+2026/12/22 10:10:16 INFO request request_id=req-61ff05e77cd564f9 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=kf2417c470d pack=pk_48b0ba1204299038cfc20377bb503f86 bytes=884
+2026/12/22 10:10:16 INFO request request_id=req-b833483447f0c016 method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=kf2417c470d
+2026/12/22 10:10:16 INFO request request_id=req-455f5f7fd30a320e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 embodied commons: publish key=k66cfa086e2 pack=pk_2062fb01efeccd7e8115e393e83e8dcc bytes=884
+2026/12/22 10:10:16 INFO request request_id=req-3b7afb6826ec98ac method=POST route=other path=/v1/embodied/packs status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k66cfa086e2
+2026/12/22 10:10:16 INFO request request_id=req-526917760b60ae59 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 10:10:16 INFO request request_id=req-06941d472fbbd2d4 method=GET route=other path=/v1/embodied/consensus status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ked80bc2db7
+2026/12/22 10:10:16 INFO request request_id=req-32c1940c014328e6 method=GET route=other path=/v1/embodied/consensus status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ked80bc2db7
+--- PASS: TestNXDBConsensusParity (0.02s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	0.522s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	179.539s
