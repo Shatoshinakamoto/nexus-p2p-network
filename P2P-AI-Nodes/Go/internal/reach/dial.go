@@ -29,8 +29,10 @@ import (
 	"net/netip"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -40,8 +42,11 @@ type RelayEndpoint struct {
 	Name string // TLS server name
 	// Pin, when set, is the SHA-256 (64 lowercase hex) of the relay's TLS leaf certificate: the relay is trusted by
 	// that pin alone instead of a CA chain. Volunteer relays (2026-12-07, docs/features/volunteer-relay.md) use a
-	// self-signed certificate and publish their URL as https://host:port/pin/<sha256>.
+	// self-signed certificate and publish their URL as https://host:port/pin/<sha256>. A relay of a signed list
+	// (SHP-N4, relaylist.go) has "spki:" and the SHA-256 of the certificate's public key instead.
 	Pin string
+	// PublicOnly refuses to connect when the host resolves to a non-public address (relays of a signed list, CWE-918).
+	PublicOnly bool
 }
 
 // relayPinPath is the path a pinned relay URL carries: /pin/<64 lowercase hex>.
@@ -109,8 +114,15 @@ type Dialer struct {
 	TURNRootCAs *x509.CertPool // for lent "turns:" servers; nil = system roots
 	// DialerKey (SHP-N2) is this device's Ed25519 key, used by DialDevice to prove itself to allow-list relays.
 	DialerKey ed25519.PrivateKey
-	td        turnDialer
-	ps        punchState
+	// Target, when set with DialerKey, makes DialContext and DialGateway prove the device key to allow-list relays
+	// (DialDevice) for this one node, so any program with a dialer can use them. Every other gateway id is refused.
+	Target ed25519.PublicKey
+	// RelaySource (SHP-N4), when set, gives the relays for each dial instead of Relays (a RelayBook's Relays). Such a
+	// dialer uses the relays only (no punch), and tries the one that worked last first.
+	RelaySource func() ([]RelayEndpoint, error)
+	lastRelay   atomic.Pointer[RelayEndpoint]
+	td          turnDialer
+	ps          punchState
 	// noDirectUDP (tests only) skips QUIC from the punch socket, so a TURN path is what a punch finds.
 	noDirectUDP bool
 	// noQUIC (tests only) skips the QUIC side of the direct dial, standing in for a network that blocks UDP, so the
@@ -140,14 +152,21 @@ func (d *Dialer) DialGateway(ctx context.Context, id string, port int) (net.Conn
 	if !gatewayIDRe.MatchString(id) || port < 1 || port > 65535 {
 		return nil, errors.New("reach: bad gateway id or port")
 	}
-	if len(d.Relays) == 0 {
+	if d.Target != nil {
+		// SECURITY: only the node this dialer was set up for, and never an anonymous dial instead (CWE-441, CWE-636).
+		if GatewayIDOf(d.Target) != id {
+			return nil, errors.New("reach: this dialer's device key is for another gateway")
+		}
+		return d.DialDevice(ctx, d.Target, port)
+	}
+	if len(d.Relays) == 0 && d.RelaySource == nil {
 		if !d.Punch || len(d.Rendezvous) == 0 {
 			return nil, errors.New("reach: no relay configured")
 		}
 		// Rendezvous only: a direct path or nothing (no relay to fall back on).
 		return d.punchedConn(ctx, id, port)
 	}
-	if d.Punch {
+	if d.Punch && d.RelaySource == nil {
 		if c := d.directConn(ctx, id, port); c != nil {
 			return c, nil
 		}
@@ -157,10 +176,31 @@ func (d *Dialer) DialGateway(ctx context.Context, id string, port int) (net.Conn
 	if timeout <= 0 {
 		timeout = 15 * time.Second
 	}
-	var last error
-	for _, r := range d.Relays {
-		c, err := dialVia(ctx, r, d.RootCAs, timeout, id, port)
+	return d.tryRelays(ctx, func(r RelayEndpoint) (net.Conn, error) {
+		return dialVia(ctx, r, d.RootCAs, timeout, id, port)
+	})
+}
+
+// tryRelays calls dial for each of the target's relays in turn until one connects. An error of one relay (down, wrong
+// pin, target not there) only moves on to the next; the last error is returned.
+func (d *Dialer) tryRelays(ctx context.Context, dial func(RelayEndpoint) (net.Conn, error)) (net.Conn, error) {
+	relays := d.Relays
+	if d.RelaySource != nil {
+		var err error
+		if relays, err = d.RelaySource(); err != nil {
+			return nil, err // SECURITY: an expired list means no relay, not the old ones (CWE-636)
+		}
+		if last := d.lastRelay.Load(); last != nil {
+			if i := slices.Index(relays, *last); i > 0 {
+				relays = append([]RelayEndpoint{*last}, slices.Delete(slices.Clone(relays), i, i+1)...)
+			}
+		}
+	}
+	last := errors.New("reach: no relay configured")
+	for _, r := range relays {
+		c, err := dial(r)
 		if err == nil {
+			d.lastRelay.Store(&r)
 			return c, nil
 		}
 		last = err
@@ -172,7 +212,7 @@ func (d *Dialer) DialGateway(ctx context.Context, id string, port int) (net.Conn
 }
 
 func dialVia(ctx context.Context, r RelayEndpoint, roots *x509.CertPool, timeout time.Duration, id string, port int) (net.Conn, error) {
-	c, err := dialRelay(ctx, r.Addr, r.Name, r.Pin, roots, timeout)
+	c, err := dialEndpoint(ctx, r, roots, timeout)
 	if err != nil {
 		return nil, err
 	}

@@ -153,8 +153,12 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 09:42:02 | node | `a103687` | pass | [Go node module on the merged code: vet and all tests with the race detector](runs/2026-12-22_094202Z_node_a103687/RUN.md) |
+| 2026-12-22 09:17:34 | reach | `dea5875` | pass | [SHP-N4 signed relay directory: CI replay of both Go modules on newest main](runs/2026-12-22_091734Z_reach_dea5875/RUN.md) |
+| 2026-12-22 09:15:15 | reach | `548337d` | pass | [SHP-N4 signed relay directory: real p2preach binaries over loopback TLS relays](runs/2026-12-22_091515Z_reach_548337d/RUN.md) |
+| 2026-12-22 09:10:10 | gateway | `548337d` | pass | [Agent guardrail data race: gateway package after the fix](runs/2026-12-22_091010Z_gateway_548337d/RUN.md) |
 | 2026-12-22 09:06:24 | bench | `4a1bc9a` | pass | [Minimum-score routing and own-model scoring: all gateway and node tests](runs/2026-12-22_090624Z_bench_4a1bc9a/RUN.md) |
 | 2026-12-22 09:04:14 | bench | `4a1bc9a` | pass | [Own-model scoring and minimum-score routing, end to end](runs/2026-12-22_090414Z_bench_4a1bc9a/RUN.md) |
+| 2026-12-22 08:53:31 | reach | `ba5f99f` | fail | [SHP-N4 signed relay directory: CI replay of both Go modules](runs/2026-12-22_085331Z_reach_ba5f99f/RUN.md) |
 | 2026-12-22 08:52:45 | node | `a222748` | pass | [sharepkg with the race detector after the test was shortened (DST-10a)](runs/2026-12-22_085245Z_node_a222748/RUN.md) |
 | 2026-12-22 08:44:18 | node | `1a7a5fb` | pass | [Go reader for distillation ledger records (DST-10a)](runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md) |
 | 2026-12-22 08:41:06 | gateway | `db16a8d` | pass | [NXDB-58 network record fixes on newest main: affected Go packages](runs/2026-12-22_084106Z_gateway_db16a8d/RUN.md) |

@@ -1,0 +1,53 @@
+p2preach 0.4.0
+PASS the relay logs the pin that 'relays pin' prints
+signed version 1 with 4 relays, publisher ecuecdpByw9D4eSp4xPrI2s4lMbt+rdXzirP0a+eMxM=
+signature ok, version 1, issued 2026-12-22T09:15:15Z, expires 2027-01-21T09:15:15Z
+relay4.test 127.0.0.1:46875 spki_sha256=86de156fdc61705dd839c1864ece45bbba93f492af1eda80a5517221199192ef
+relay3.test 127.0.0.1:45455 spki_sha256=86de156fdc61705dd839c1864ece45bbba93f492af1eda80a5517221199192ef
+relay1.test 127.0.0.1:45337 spki_sha256=86de156fdc61705dd839c1864ece45bbba93f492af1eda80a5517221199192ef
+relay2.test 127.0.0.1:38239 spki_sha256=77435ae2a42cef344b97156ee0e6767fa5fef198381101a2693ad969aab25447
+PASS laptop reaches the node through relay 1
+PASS laptop reaches the node through relay 2
+PASS phone passes over the dead and the wrongly pinned relay to relay 1
+PASS phone reaches the node through relay 2
+PASS stranger never gets through
+PASS stranger hears offline
+PASS a wrongly pinned relay never carries a session
+PASS the dialer says why
+PASS the node refuses the wrongly pinned relay too
+PASS removed laptop: session on relay 1 ends
+PASS removed laptop: session on relay 2 ends
+PASS phone session on relay 1 stays
+PASS phone session on relay 2 stays
+signed version 2 with 1 relays, publisher ecuecdpByw9D4eSp4xPrI2s4lMbt+rdXzirP0a+eMxM=
+PASS relay 1 left the list: its session ends
+PASS the session on relay 2 stays
+PASS older list: older than one already seen
+PASS tampered list: not signed by the configured publisher
+PASS another publisher: not signed by the configured publisher
+PASS loopback relays without the switch: address is not public
+PASS no private key in logs or list
+PASS no dialer address in relay logs
+--- node agent log
+2026/12/22 09:15:15 reach relays kind=load outcome=ok version=1 relays=4 expires=2027-01-21T09:15:15Z
+2026/12/22 09:15:15 p2preach 0.4.0: dial allow-list on: route 6c02e60a3e10f11da9d9aada8a4e840749e71316fb763c91cec31ca8d000d0ad, 3 device keys
+2026/12/22 09:15:15 p2preach 0.4.0: serving gateway 6c02e60a3e10f11da9d9aada8a4e840749e71316 through every relay of the signed list (nodes dial 6c02e60a3e10f11da9d9aada8a4e840749e71316.reach.p2p-ai.invalid)
+2026/12/22 09:15:15 reach tunnel kind=session outcome=ended err="dial tcp 127.0.0.1:46875: connect: connection refused" retry_s=1 relay=relay4.test
+2026/12/22 09:15:15 reach tunnel kind=session outcome=ended err="reach: relay certificate does not match its pin" retry_s=1 relay=relay3.test
+2026/12/22 09:15:15 reach tunnel kind=register outcome=ok gateway=6c02e60a3e10f11da9d9aada8a4e840749e71316 relay=relay1.test
+2026/12/22 09:15:15 reach tunnel kind=register outcome=ok gateway=6c02e60a3e10f11da9d9aada8a4e840749e71316 relay=relay2.test
+2026/12/22 09:15:17 reach tunnel kind=session outcome=ended err="reach: relay certificate does not match its pin" retry_s=2 relay=relay3.test
+2026/12/22 09:15:17 reach tunnel kind=session outcome=ended err="dial tcp 127.0.0.1:46875: connect: connection refused" retry_s=2 relay=relay4.test
+2026/12/22 09:15:19 reach tunnel kind=session outcome=ended err="dial tcp 127.0.0.1:46875: connect: connection refused" retry_s=4 relay=relay4.test
+2026/12/22 09:15:19 reach tunnel kind=session outcome=ended err="reach: relay certificate does not match its pin" retry_s=4 relay=relay3.test
+2026/12/22 09:15:23 reach tunnel kind=session outcome=ended err="dial tcp 127.0.0.1:46875: connect: connection refused" retry_s=8 relay=relay4.test
+2026/12/22 09:15:24 reach tunnel kind=session outcome=ended err="reach: relay certificate does not match its pin" retry_s=8 relay=relay3.test
+2026/12/22 09:15:31 p2preach dial-allow kind=reload outcome=ok keys=2
+2026/12/22 09:15:31 reach tunnel kind=connect port=8090 outcome=ok bytes_in=304 bytes_out=304 ms=15225 relay=relay2.test
+2026/12/22 09:15:31 reach tunnel kind=connect port=8090 outcome=ok bytes_in=304 bytes_out=304 ms=15208 relay=relay1.test
+2026/12/22 09:15:32 p2preach dial-allow kind=reload outcome=ok keys=2
+2026/12/22 09:15:32 reach relays kind=load outcome=ok version=2 relays=1 expires=2027-01-21T09:15:32Z
+2026/12/22 09:15:32 reach relays kind=stop relay=relay4.test
+2026/12/22 09:15:32 reach relays kind=stop relay=relay3.test
+2026/12/22 09:15:32 reach relays kind=stop relay=relay1.test
+2026/12/22 09:15:32 reach tunnel kind=connect port=8090 outcome=ok bytes_in=328 bytes_out=328 ms=16452 relay=relay1.test

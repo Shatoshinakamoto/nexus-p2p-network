@@ -39,6 +39,10 @@
 //	                                  after the relays, or the only signaling when no relay is set (then
 //	                                  P2P_EGRESS_REACH_STUN is required and the punched QUIC path is the only path)
 //	P2P_EGRESS_REACH_STUN             0-4 extra STUN servers HOST:PORT; the relays also answer STUN
+//	P2P_EGRESS_REACH_DIALER_KEY_FILE  SHP-N2/N4 (2026-12-22): this device's Ed25519 key (64 hex seed, owner-only file),
+//	                                  proved to relays in dial allow-list mode; with it P2P_EGRESS_REACH_GATEWAY_KEY,
+//	                                  the base64 public key of the one gateway P2P_EGRESS_REACH_RELAYS leads to. Relays
+//	                                  only: punching is off for that gateway, no rendezvous. Not used for _EXTRA entries.
 //	P2P_EGRESS_REACH_EXTRA            ADR-039 follow-up (2026-12-07): more gateways behind NAT, each with its own relays
 //	                                  and rendezvous services (a node's extra upstreams, for example a Dev-Orchestrator
 //	                                  at home). 0-7 entries separated by ';', each GATEWAY_ID|RELAYS|RENDEZVOUS with
@@ -238,6 +242,13 @@ func loadReachDial(allowPrivate bool) (func(context.Context, string) (net.Conn, 
 	text := strings.TrimSpace(os.Getenv("P2P_EGRESS_REACH_RELAYS"))
 	rvText := strings.TrimSpace(os.Getenv("P2P_EGRESS_REACH_RENDEZVOUS"))
 	extraText := strings.TrimSpace(os.Getenv("P2P_EGRESS_REACH_EXTRA"))
+	dkFile := strings.TrimSpace(os.Getenv("P2P_EGRESS_REACH_DIALER_KEY_FILE"))
+	gwKey := strings.TrimSpace(os.Getenv("P2P_EGRESS_REACH_GATEWAY_KEY"))
+	// SECURITY: both or neither, and only with relays alone: no other path checks the gateway's list, and a missing
+	// half must not turn into an anonymous dial (NIST AC-3, CWE-636).
+	if (dkFile == "") != (gwKey == "") || (dkFile != "" && (text == "" || rvText != "")) {
+		return nil, errors.New("P2P_EGRESS_REACH_DIALER_KEY_FILE and P2P_EGRESS_REACH_GATEWAY_KEY go together and need P2P_EGRESS_REACH_RELAYS without P2P_EGRESS_REACH_RENDEZVOUS")
+	}
 	if text == "" && rvText == "" && extraText == "" {
 		return nil, nil
 	}
@@ -249,6 +260,15 @@ func loadReachDial(allowPrivate bool) (func(context.Context, string) (net.Conn, 
 	if text != "" || rvText != "" {
 		if main, err = buildReachDialer("P2P_EGRESS_REACH_RELAYS", text, rvText, sh, allowPrivate); err != nil {
 			return nil, err
+		}
+		if dkFile != "" {
+			if main.DialerKey, err = reach.LoadSeedKey(dkFile); err != nil {
+				return nil, fmt.Errorf("P2P_EGRESS_REACH_DIALER_KEY_FILE: %w", err)
+			}
+			if main.Target, err = reach.ParsePublicKey(gwKey); err != nil {
+				return nil, fmt.Errorf("P2P_EGRESS_REACH_GATEWAY_KEY: %w", err)
+			}
+			main.Punch = false
 		}
 	}
 	extra := map[string]*reach.Dialer{}

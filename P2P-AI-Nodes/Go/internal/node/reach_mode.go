@@ -98,7 +98,7 @@ func applyUpstreamReachMode(c *Config) error {
 // reachEmpty is true for a reach block with nothing set.
 func reachEmpty(r ReachConfig) bool {
 	return len(r.Relays) == 0 && len(r.Rendezvous) == 0 && len(r.STUN) == 0 && r.Punch == nil && r.CAFile == "" &&
-		!r.AllowPrivateRelay && r.TURN == nil
+		!r.AllowPrivateRelay && r.TURN == nil && !r.deviceKey()
 }
 
 // relayOnlyAdvert reports whether a verified advert can only be reached through a relay or a punch: its attach or probe

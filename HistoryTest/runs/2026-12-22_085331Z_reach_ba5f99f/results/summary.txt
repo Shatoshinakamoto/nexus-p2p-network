@@ -1,0 +1,11 @@
+id: 2026-12-22_085331Z_reach_ba5f99f
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 1
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 579.2
+commit: ba5f99f9c24011f2c7e99a9de4a9cede09775724
+machine: cloud

@@ -994,7 +994,11 @@ similar variables, with or without this key. Empty => a direct connection.
 (bool, default `false`; LAN and tests only). Go only (2026-12-07, ADR-026 phase 7, `docs/features/turn-relay.md`): `turn`
 (object: `borrow` bool, `urls` 0-4 `turn:`/`turns:` URLs, `secret_file` path, `ttl_s` 120-3600 or 0 = 600, `ca_file`);
 it needs relays or rendezvous (or `discovery` `"auto"`, where it is the one `reach` key allowed) and `punch`; `urls`
-need `secret_file`; an empty block, a bad URL or an unsafe secret file is a config error (exit 2). With relays or rendezvous set, `gateway_url` must be
+need `secret_file`; an empty block, a bad URL or an unsafe secret file is a config error (exit 2). Go only (2026-12-22,
+SHP-N2/N4, `docs/features/relay-dial-allow-list.md` section 4.3): `dialer_key_file` (path to a 64-hex Ed25519 seed,
+owner-only; relative to the config file; may be `identity_key_file`) and `gateway_public_key` (canonical base64, must
+match the id in `gateway_url`): the node proves this key to relays in dial allow-list mode. Both or neither; they need
+`relays`, make `punch` default to `false`, and are a config error with `punch` true, `rendezvous`, `stun` or `turn`. With relays or rendezvous set, `gateway_url` must be
 `https://<gateway id>.reach.p2p-ai.invalid:PORT`; it is a config error together with `gateway_proxy`, in `discovery`
 `"auto"` (Go: filled from each picked advert there), with duplicates, more than 4 entries, a private relay without
 `allow_private_relay`, rendezvous with `punch` false, or no relay and no STUN server (exit 2). The node's TLS runs end

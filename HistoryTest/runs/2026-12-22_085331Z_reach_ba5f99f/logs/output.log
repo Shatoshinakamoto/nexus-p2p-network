@@ -1,0 +1,172 @@
+== P2P-AI-Nodes/Go gofmt, vet
+
+== P2P-AI-Nodes/Go go test -race
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.066s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.063s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.028s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.039s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	1.194s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	12.577s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.089s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	1.037s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.071s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	1.032s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	1.070s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.297s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.056s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	1.029s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	9.682s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	1.157s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	1.901s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	4.053s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	1.019s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	7.134s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab/testhelpers	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	2.464s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	1.096s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	71.423s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	1.125s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	28.465s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	20.226s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	17.885s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	1.267s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	1.061s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	7.581s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	1.015s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	1.917s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	1.031s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	1.182s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	1.071s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	7.021s
+== P2P-AI-Nodes/Go build
+== P2P-AI-Nodes/Go govulncheck v1.9.0
+No vulnerabilities found.
+== P2P-AI-Gateways/Go gofmt, vet
+
+== P2P-AI-Gateways/Go go test -race
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	1.317s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	1.088s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	1.015s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	3.677s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	1.021s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	1.024s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	1.336s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	2.193s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	3.073s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	1.015s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/fleet	3.083s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	1.128s
+--- FAIL: TestAgentGuardTurnBudget (0.13s)
+FAIL
+FAIL	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	273.369s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	1.021s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	1.024s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	1.029s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	1.076s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	1.015s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	1.018s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	1.044s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	13.753s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	10.661s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	1.874s
+FAIL
+2026/12/22 09:02:58 INFO request request_id=req-9656d2da20416d74 method=POST route=projects path=/v1/projects/a782f3d15572693d26e14320d324ce5d/workspace/commit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k43094238d9
+2026/12/22 09:02:58 workspace sync: key k43094238d9 started copy of project a782f3d15572693d26e14320d324ce5d version 1 draft "" (1 file(s), 6 byte(s)) on peer fcd2b3fc3dda998004d963cc442da7447997297f
+2026/12/22 09:02:58 INFO request request_id=req-696053be5d7ed3ff method=POST route=projects path=/v1/projects/a782f3d15572693d26e14320d324ce5d/workspace/sync status=202 duration_ms=1 client_ip=127.0.0.1 key_id=k43094238d9
+2026/12/22 09:02:58 INFO request request_id=req-505b0feef1934e6a method=GET route=projects path=/v1/projects/a782f3d15572693d26e14320d324ce5d/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k43094238d9
+2026/12/22 09:02:58 workspace sync: project a782f3d15572693d26e14320d324ce5d version 1 ready on peer fcd2b3fc3dda998004d963cc442da7447997297f (1 fetched, 0 reused)
+2026/12/22 09:02:58 INFO request request_id=req-ed7a47f69eacd7a6 method=GET route=projects path=/v1/projects/a782f3d15572693d26e14320d324ce5d/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k43094238d9
+2026/12/22 09:02:58 workspace tools: key k43094238d9 ran workspace_restore on project a782f3d15572693d26e14320d324ce5d: refused (tool_unavailable) after 0 ms
+2026/12/22 09:02:58 WARN request request_id=req-dc6e7d468603231a method=POST route=projects path=/v1/projects/a782f3d15572693d26e14320d324ce5d/workspace/tools/workspace_restore status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k43094238d9 error_code=tool_unavailable
+2026/12/22 09:02:58 workspace tools: key k43094238d9 ran workspace_snapshot on project a782f3d15572693d26e14320d324ce5d: refused (tool_unavailable) after 0 ms
+2026/12/22 09:02:58 WARN request request_id=req-cef1cb7a5b1e1242 method=POST route=projects path=/v1/projects/a782f3d15572693d26e14320d324ce5d/workspace/tools/workspace_snapshot status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k43094238d9 error_code=tool_unavailable
+2026/12/22 09:02:58 workspace tools: key k43094238d9 ran workspace_snapshot_drop on project a782f3d15572693d26e14320d324ce5d: refused (tool_unavailable) after 0 ms
+2026/12/22 09:02:58 WARN request request_id=req-25c856e09e1519e3 method=POST route=projects path=/v1/projects/a782f3d15572693d26e14320d324ce5d/workspace/tools/workspace_snapshot_drop status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k43094238d9 error_code=tool_unavailable
+2026/12/22 09:02:58 workspace tools: key k43094238d9 ran workspace_snapshots on project a782f3d15572693d26e14320d324ce5d: refused (tool_unavailable) after 0 ms
+2026/12/22 09:02:58 WARN request request_id=req-58e10e8be5be9962 method=POST route=projects path=/v1/projects/a782f3d15572693d26e14320d324ce5d/workspace/tools/workspace_snapshots status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k43094238d9 error_code=tool_unavailable
+2026/12/22 09:02:58 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:02:58 node attach: peer 802ed0afdddaa04fa79be3bd12ec12d79c147055 authenticated from 127.0.0.1
+2026/12/22 09:02:58 node attach: peer 802ed0afdddaa04fa79be3bd12ec12d79c147055 routed as docker-live-node-802ed0 (cluster edge)
+2026/12/22 09:02:58 workspace sync: keep-list of 0 copy(ies) sent to peer 802ed0afdddaa04fa79be3bd12ec12d79c147055
+2026/12/22 09:02:58 INFO request request_id=req-f0bd5738c69ad681 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 09:02:58 INFO request request_id=req-f5d00294de01fc50 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 09:02:58 projects: key k0134a707c5 created project c0e447d5e42bb063ada8b72d6821aa08
+2026/12/22 09:02:58 INFO request request_id=req-f284dbc6167703f0 method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k0134a707c5
+2026/12/22 09:02:58 projects: key k0134a707c5 set member k4af8b5f053 of project c0e447d5e42bb063ada8b72d6821aa08 to viewer
+2026/12/22 09:02:58 INFO request request_id=req-3835bdec79113b9a method=PATCH route=projects path=/v1/projects/c0e447d5e42bb063ada8b72d6821aa08 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k0134a707c5
+2026/12/22 09:02:58 INFO request request_id=req-f373d64c71d02b2b method=POST route=files path=/v1/files status=201 duration_ms=0 client_ip=127.0.0.1 key_id=k0134a707c5
+2026/12/22 09:02:58 projects: key k0134a707c5 committed 1 change(s) to project c0e447d5e42bb063ada8b72d6821aa08 (version 1)
+2026/12/22 09:02:58 INFO request request_id=req-e17c816a7b606765 method=POST route=projects path=/v1/projects/c0e447d5e42bb063ada8b72d6821aa08/workspace/commit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k0134a707c5
+2026/12/22 09:02:58 workspace sync: key k0134a707c5 started copy of project c0e447d5e42bb063ada8b72d6821aa08 version 1 draft "" (1 file(s), 6 byte(s)) on peer 802ed0afdddaa04fa79be3bd12ec12d79c147055
+2026/12/22 09:02:58 INFO request request_id=req-def23cb9c163d056 method=POST route=projects path=/v1/projects/c0e447d5e42bb063ada8b72d6821aa08/workspace/sync status=202 duration_ms=1 client_ip=127.0.0.1 key_id=k0134a707c5
+2026/12/22 09:02:58 INFO request request_id=req-9ed8d251a6c69ba3 method=GET route=projects path=/v1/projects/c0e447d5e42bb063ada8b72d6821aa08/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k0134a707c5
+2026/12/22 09:02:58 workspace sync: project c0e447d5e42bb063ada8b72d6821aa08 version 1 ready on peer 802ed0afdddaa04fa79be3bd12ec12d79c147055 (1 fetched, 0 reused)
+2026/12/22 09:02:58 INFO request request_id=req-b872767d46b1be42 method=GET route=projects path=/v1/projects/c0e447d5e42bb063ada8b72d6821aa08/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k0134a707c5
+2026/12/22 09:02:58 workspace tools: key k4af8b5f053 ran workspace_diff on project c0e447d5e42bb063ada8b72d6821aa08: ok in 13 ms
+2026/12/22 09:02:58 INFO request request_id=req-ee3fd63545de969f method=POST route=projects path=/v1/projects/c0e447d5e42bb063ada8b72d6821aa08/workspace/tools/workspace_diff status=200 duration_ms=14 client_ip=127.0.0.1 key_id=k4af8b5f053
+2026/12/22 09:02:58 WARN request request_id=req-1087cb8664af993b method=POST route=projects path=/v1/projects/c0e447d5e42bb063ada8b72d6821aa08/workspace/tools/workspace_diff status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k4af8b5f053 error_code=invalid_request
+2026/12/22 09:02:58 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:02:58 node attach: peer ce43583ce143ad3bb58c7ad0453f6f3a662839a6 authenticated from 127.0.0.1
+2026/12/22 09:02:58 node attach: peer ce43583ce143ad3bb58c7ad0453f6f3a662839a6 routed as docker-live-node-ce4358 (cluster edge)
+2026/12/22 09:02:58 workspace sync: keep-list of 0 copy(ies) sent to peer ce43583ce143ad3bb58c7ad0453f6f3a662839a6
+2026/12/22 09:02:58 INFO request request_id=req-dd122b28b98a3a89 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 09:02:58 INFO request request_id=req-2351deb2c43df9b6 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 09:02:58 projects: key ke2a67dcb75 created project 928c31f73a40da0d7712ef8f19a2ee7d
+2026/12/22 09:02:58 INFO request request_id=req-7a1aba3dee157afa method=POST route=projects path=/v1/projects status=201 duration_ms=1 client_ip=127.0.0.1 key_id=ke2a67dcb75
+2026/12/22 09:02:58 projects: key ke2a67dcb75 set member k674388ea8b of project 928c31f73a40da0d7712ef8f19a2ee7d to viewer
+2026/12/22 09:02:58 INFO request request_id=req-3c55adf7c15181c9 method=PATCH route=projects path=/v1/projects/928c31f73a40da0d7712ef8f19a2ee7d status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ke2a67dcb75
+2026/12/22 09:02:58 INFO request request_id=req-1c3c390164504eb6 method=POST route=files path=/v1/files status=201 duration_ms=5 client_ip=127.0.0.1 key_id=ke2a67dcb75
+2026/12/22 09:02:58 projects: key ke2a67dcb75 committed 1 change(s) to project 928c31f73a40da0d7712ef8f19a2ee7d (version 1)
+2026/12/22 09:02:58 INFO request request_id=req-d4ffaabe66e44bfc method=POST route=projects path=/v1/projects/928c31f73a40da0d7712ef8f19a2ee7d/workspace/commit status=200 duration_ms=7 client_ip=127.0.0.1 key_id=ke2a67dcb75
+2026/12/22 09:02:58 workspace sync: key ke2a67dcb75 started copy of project 928c31f73a40da0d7712ef8f19a2ee7d version 1 draft "" (1 file(s), 6 byte(s)) on peer ce43583ce143ad3bb58c7ad0453f6f3a662839a6
+2026/12/22 09:02:58 INFO request request_id=req-1e3027fe2480ba7b method=POST route=projects path=/v1/projects/928c31f73a40da0d7712ef8f19a2ee7d/workspace/sync status=202 duration_ms=0 client_ip=127.0.0.1 key_id=ke2a67dcb75
+2026/12/22 09:02:58 INFO request request_id=req-4fd8159ce3b6bbd2 method=GET route=projects path=/v1/projects/928c31f73a40da0d7712ef8f19a2ee7d/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke2a67dcb75
+2026/12/22 09:02:58 workspace sync: project 928c31f73a40da0d7712ef8f19a2ee7d version 1 ready on peer ce43583ce143ad3bb58c7ad0453f6f3a662839a6 (1 fetched, 0 reused)
+2026/12/22 09:02:58 INFO request request_id=req-c0a2d06216f0d303 method=GET route=projects path=/v1/projects/928c31f73a40da0d7712ef8f19a2ee7d/workspace/sync status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke2a67dcb75
+2026/12/22 09:02:58 workspace tools: key ke2a67dcb75 ran workspace_diff on project 928c31f73a40da0d7712ef8f19a2ee7d: refused (tool_unavailable) after 0 ms
+2026/12/22 09:02:58 WARN request request_id=req-260313561a364d1b method=POST route=projects path=/v1/projects/928c31f73a40da0d7712ef8f19a2ee7d/workspace/tools/workspace_diff status=409 duration_ms=0 client_ip=127.0.0.1 key_id=ke2a67dcb75 error_code=tool_unavailable
+2026/12/22 09:02:58 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 09:02:58 INFO request request_id=req-470e8688666f0a65 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 09:02:58 INFO request request_id=req-77023f0c9a9382b1 method=POST route=other path=/v1/workspaces status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k575a23db1a
+2026/12/22 09:02:58 INFO request request_id=req-e3b53fae6ed616ec method=GET route=other path=/v1/workspaces status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k575a23db1a
+2026/12/22 09:02:58 INFO request request_id=req-d0b2abf9b9685317 method=GET route=other path=/v1/workspaces/949d1344825ceb1903405b9fd7d121cf status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k575a23db1a
+2026/12/22 09:02:58 INFO request request_id=req-935eba1d36b90fe8 method=POST route=other path=/v1/workspaces status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k575a23db1a
+2026/12/22 09:02:58 INFO request request_id=req-8707f3c5fe0653ae method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 09:02:58 WARN request request_id=req-4d0908d729d5033b method=GET route=other path=/v1/workspaces/949d1344825ceb1903405b9fd7d121cf status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k2f2c5acac4 error_code=not_found
+2026/12/22 09:02:58 WARN request request_id=req-fca9301437f9ccfe method=POST route=other path=/v1/workspaces status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/22 09:02:58 INFO request request_id=req-6baf7bcbfd4cd282 method=DELETE route=other path=/v1/workspaces/949d1344825ceb1903405b9fd7d121cf status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k575a23db1a
+2026/12/22 09:02:58 WARN request request_id=req-d61bff7f3fd149d4 method=GET route=other path=/v1/workspaces/949d1344825ceb1903405b9fd7d121cf status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k575a23db1a error_code=not_found
+FAIL
+FAIL	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	273.369s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	1.021s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	1.024s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	1.029s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	1.076s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	1.015s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	1.018s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	1.044s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	13.753s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	10.661s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	1.874s
+FAIL
+== P2P-AI-Gateways/Go build
+== P2P-AI-Gateways/Go govulncheck v1.9.0
+No vulnerabilities found.
+== api docs, dco
+total: 544 routes, 0 missing
+check_dco: 1 commit(s) checked, 0 unsigned

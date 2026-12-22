@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "86671c1727aa4f83211abd96cdc8f9ac210a4de68a218a22142fcf0aefb2bd93",
+   "size": 1839
+  },
+  "artifacts/replay.sh": {
+   "sha256": "44b7c7634dd14a506d8ded37b5ae919b058900a1e1051e490ef200bcc989a2fd",
+   "size": 964
+  },
+  "command.txt": {
+   "sha256": "33703b35401013a1711f5d3accf5a99944ae6ba5fb8ab194eccf17aa4cfeba1e",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "b5e6321a840def0817333d0c92e1998db310c15c1221c5997c68d09bb11f00c0",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "600fc988a6764bb6049c3eefb530fcc0e1b0580638012f41bb7fa8e95b2d0385",
+   "size": 18642
+  },
+  "results/summary.txt": {
+   "sha256": "cbfd522e85df83af763df7f36086006efa5d4dac1221365dd66c01f44d4cac47",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a794f2e09ea575cab2e89d9fd2e19f041682d968d0bbc05ebfcef3eccb52c13c",
+  "run_id": "2026-12-22_084106Z_gateway_db16a8d"
+ },
+ "run": {
+  "area": "reach",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ba5f99f9c24011f2c7e99a9de4a9cede09775724",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T08:53:31Z",
+  "dirty": true,
+  "duration_s": 579.2,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_085331Z_reach_ba5f99f",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {
+   "artifacts/replay.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "SHP-N4",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N4 signed relay directory: CI replay of both Go modules",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

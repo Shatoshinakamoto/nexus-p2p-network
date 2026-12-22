@@ -98,7 +98,9 @@ using the `p2preach serve` overlay.
 ```
 
 Optional keys: `stun` (0-4 `host:port`, required without relays), `ca_file` (the relays' CA bundle),
-`allow_private_relay` (LAN relays), `turn` (operator-run TURN for UDP-blocked networks, [turn-relay.md](turn-relay.md#43-node); the one key kept in auto mode). Extra upstreams (ADR-039) take their own `reach` block; the main one is never
+`allow_private_relay` (LAN relays), `turn` (operator-run TURN for UDP-blocked networks, [turn-relay.md](turn-relay.md#43-node); the one key kept in auto mode), and, Go node only
+since 2026-12-22, `dialer_key_file` with `gateway_public_key` (a device key for relays in dial allow-list mode; relays only,
+no punching: [relay-dial-allow-list.md section 4.3](relay-dial-allow-list.md#43-several-relays-and-nodes-as-dialers-shp-n4-2026-12-22)). Extra upstreams (ADR-039) take their own `reach` block; the main one is never
 inherited. In `discovery: "auto"` mode leave `reach` out: it is filled from each picked advert.
 
 **Desktop Built-in engine:** import the join file of a gateway behind NAT as usual; node.json gets the `reach` block.

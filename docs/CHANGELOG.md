@@ -43,6 +43,35 @@
   [features/embodied-trust.md](features/embodied-trust.md), [api/gateway.md](api/gateway.md).
   Run: [2026-12-22_080824Z_gateway_a97f09d](../HistoryTest/runs/2026-12-22_080824Z_gateway_a97f09d/RUN.md)
 
+## 2026-12-22 — Data race in the agent guardrail summary
+
+### Fixed
+- Reading an agent run while its guardrail (`GATEWAY_AGENT_GUARDRAIL=on`) recorded a decision could return a mix of old and
+  new counts: the summary was changed in place while the API read it. It is now replaced as a whole
+  (`internal/gateway/agent_guardrail.go`). The race detector found it in the CI replay for SHP-N4.
+  Runs: [2026-12-22_085331Z_reach_ba5f99f](../HistoryTest/runs/2026-12-22_085331Z_reach_ba5f99f/RUN.md) (found), [2026-12-22_091010Z_gateway_548337d](../HistoryTest/runs/2026-12-22_091010Z_gateway_548337d/RUN.md) (fixed).
+
+## 2026-12-22 — Signed relay directory; device keys for the node and p2pegress (SHP-N4)
+
+### Added
+- `p2preach relays keygen|pin|sign|show`: one signed `relays.json` with relay names, addresses and public-key pins, a rising
+  version and an expiry time.
+- `p2preach serve --relays-file FILE --relays-key KEY`: listens on every relay of the list, each with its own reconnect;
+  `p2preach dial --relays-file ... [--to-relays NAMES]` tries the target's relays. Off unless given.
+  Docs: [features/relay-directory.md](features/relay-directory.md), [files/relays-json.md](files/relays-json.md),
+  [commands/p2preach.md](commands/p2preach.md).
+- Go node `reach.dialer_key_file` and `reach.gateway_public_key`, p2pegress `P2P_EGRESS_REACH_DIALER_KEY_FILE` and
+  `P2P_EGRESS_REACH_GATEWAY_KEY`: reach a gateway through a relay in dial allow-list mode.
+- `scripts/real/relay_directory_e2e.sh`: the real binaries on loopback, including `serve --dial-allow-fleet`.
+  Runs: CI replay with Go 1.27.5 of both Go modules [2026-12-22_085331Z_reach_ba5f99f](../HistoryTest/runs/2026-12-22_085331Z_reach_ba5f99f/RUN.md) (58 of 59 packages ok under `-race`, govulncheck v1.9.0: no
+  vulnerabilities found; the one failure was a data race in the gateway's agent guardrail that was already on main), fixed and
+  passed in [2026-12-22_091010Z_gateway_548337d](../HistoryTest/runs/2026-12-22_091010Z_gateway_548337d/RUN.md); the whole replay on newest main: 59 of 59
+  packages, no vulnerabilities found, [2026-12-22_091734Z_reach_dea5875](../HistoryTest/runs/2026-12-22_091734Z_reach_dea5875/RUN.md); real binaries [2026-12-22_091515Z_reach_548337d](../HistoryTest/runs/2026-12-22_091515Z_reach_548337d/RUN.md) (22 checks passed, 0 failed).
+
+### Changed
+- `p2preach relay` logs `spki_sha256=<hex>` at start, the value a relay list carries.
+- A dial allow-list change now reaches the tunnels to all relays that share the list, not just one.
+
 ## 2026-12-22 — Fleet log signer on the node; dial allow-list in the gateway (SHP-N1, SHP-N2)
 
 ### Added

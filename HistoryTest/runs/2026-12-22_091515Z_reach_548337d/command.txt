@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+setpriv --reuid=65534 --regid=65534 --clear-groups env HOME=/tmp bash /tmp/wt-bin/relay_directory_e2e.sh /tmp/wt-bin

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9d5e837834325d2f4f5a8cefeeaad8a98201090f840f0e361187edde0d57f0cb",
+   "size": 1748
+  },
+  "command.txt": {
+   "sha256": "f3f8cf372aad5f69905085a25f1e66e9a3e7ddbadb0e9bfa1f72827e9029ca87",
+   "size": 180
+  },
+  "environment.md": {
+   "sha256": "02ad090a4ba78861c1852da4304be1507779e7e5d18990c301ed3b5033346fa7",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "7603d477966cea65a92643f587e87c15ec12da85b2609a0bb00299d29a7aa58d",
+   "size": 4352
+  },
+  "results/summary.txt": {
+   "sha256": "59e50e8df0fe999f218e1cbbcd3ab55f93f05805cf3a9e76f9e961612821cb09",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ec4b974ad1b1ead2385df58964ac80046f13b0596014653118f174a4f25585b0",
+  "run_id": "2026-12-22_091010Z_gateway_548337d"
+ },
+ "run": {
+  "area": "reach",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "548337d1efbb078de9865a3ae81e234aec5ba94b",
+  "count_unit": "",
+  "date_utc": "2026-12-22T09:15:15Z",
+  "dirty": true,
+  "duration_s": 18.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_091515Z_reach_548337d",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N4 signed relay directory: real p2preach binaries over loopback TLS relays",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
