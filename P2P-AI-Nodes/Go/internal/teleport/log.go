@@ -81,6 +81,9 @@ func NewLog(path string) (*Log, error) {
 	return &Log{path: abs}, nil
 }
 
+// Path is the full name of the log file.
+func (l *Log) Path() string { return l.path }
+
 type logFile struct {
 	Schema  string   `json:"schema"`
 	Records []Record `json:"records"`

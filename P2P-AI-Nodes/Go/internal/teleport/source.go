@@ -72,6 +72,7 @@ type lookOptions struct {
 	leaveOut []string // paths, or folders with a "/" at the end
 	loose    bool     // a path in leaveOut that did not change is no error
 	also     []string // paths to compare even if git does not name them
+	outside  []string // files the caller is going to write; one inside the checkout is refused
 	person   bool     // use the person's own list of ignored files and their line-end setting (the sending machine)
 	// each gets every changed and new file with the bytes that travel, in the order of Files.
 	each func(f File, content []byte) error
@@ -116,6 +117,32 @@ func openRepo(ctx context.Context, dir, private string) (*git, error) {
 	return g, nil
 }
 
+// within reports whether the file name lies in the folder top or deeper. The file itself need not exist; links and other
+// spellings of the same folder (upper and lower case on Windows and macOS) are followed.
+func within(name, top string) bool {
+	t, err := os.Stat(top)
+	if err != nil {
+		return false
+	}
+	d, err := filepath.Abs(filepath.Dir(name))
+	if err != nil {
+		return false
+	}
+	if real, err := filepath.EvalSymlinks(d); err == nil {
+		d = real
+	}
+	for {
+		if s, err := os.Stat(d); err == nil && os.SameFile(s, t) {
+			return true
+		}
+		up := filepath.Dir(d)
+		if up == d {
+			return false
+		}
+		d = up
+	}
+}
+
 // look reads the checkout of g.
 //
 // Errors: a state that cannot travel (no commit, no branch, a merge under way, a shallow clone, SHA-256 ids, a bare
@@ -129,6 +156,13 @@ func look(ctx context.Context, g *git, o lookOptions) (*Look, error) {
 	b, berr := os.Stat(g.dir)
 	if aerr != nil || berr != nil || !os.SameFile(a, b) {
 		return nil, refuse(RefusedState, "%s is not the top folder of a git checkout", g.dir)
+	}
+	for _, name := range o.outside {
+		// A file of this program in the checkout would be a change made after packing, and Settle would never call the
+		// workspace moved. Said now, before anybody answers a question.
+		if name != "" && within(name, g.dir) {
+			return nil, refuse(RefusedBadName, "%s lies in the checkout: choose a place outside of it", name)
+		}
 	}
 	facts, err := g.line(ctx, "rev-parse", "--is-shallow-repository", "--show-object-format", "--absolute-git-dir")
 	f := strings.SplitN(facts, "\n", 3)

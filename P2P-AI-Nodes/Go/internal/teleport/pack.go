@@ -48,6 +48,7 @@ type Options struct {
 	Base     []string // revisions a person names for the same purpose; each must be here
 	LeaveOut []string // changed or new files, or folders ending in "/", that stay behind
 	NamesOK  []string // files whose name looks like a secret but is harmless
+	Outside  []string // files the caller is going to write (the pack, the log): they must not lie in the checkout
 	MaxBytes int64    // limit for the bundle and the files together
 	Now      time.Time
 }
@@ -105,7 +106,7 @@ func (p *Pack) fill(ctx context.Context, o Options) error {
 	defer spool.Close()
 	var found []Finding
 	total := int64(0)
-	l, err := look(ctx, g, lookOptions{leaveOut: o.LeaveOut, person: true, each: func(f File, content []byte) error {
+	l, err := look(ctx, g, lookOptions{leaveOut: o.LeaveOut, outside: o.Outside, person: true, each: func(f File, content []byte) error {
 		if total += f.Size; total > o.MaxBytes {
 			return refuse(RefusedTooLarge, "the uncommitted files are larger than %d MiB", o.MaxBytes>>20)
 		}

@@ -353,7 +353,7 @@ func (c *teleportCall) leave(ctx context.Context) error {
 		return err
 	}
 	o := teleport.Options{Dir: c.from, Key: c.id.Priv, To: to, FleetID: fleetID, Base: c.bases, LeaveOut: c.leaveOut, NamesOK: c.namesOK,
-		MaxBytes: int64(c.maxMB) << 20, Now: c.now()}
+		Outside: []string{c.file, c.log.Path()}, MaxBytes: int64(c.maxMB) << 20, Now: c.now()}
 	if c.op == "send" { // ask the other machine first: what it has decides what has to travel
 		conn, err := c.dial(ctx)
 		if err != nil {
@@ -480,7 +480,9 @@ func (c *teleportCall) acceptAll(ctx context.Context) error {
 	}
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
-	box := &teleport.Inbox{Receiver: r, Audit: func(line string) { fmt.Fprintln(c.err, line) }, OnArrival: func(a *teleport.Arrived, in *teleport.Incoming) {
+	// The time in front of an audit line is this machine's (NIST AU-8); the line itself holds fixed words and short ids.
+	audit := func(line string) { fmt.Fprintln(c.err, c.now().UTC().Format(time.RFC3339), line) }
+	box := &teleport.Inbox{Receiver: r, Audit: audit, OnArrival: func(a *teleport.Arrived, in *teleport.Incoming) {
 		c.say("a workspace arrived: %s", a.Folder)
 		c.emit(arrived(a, in))
 		if c.once {
