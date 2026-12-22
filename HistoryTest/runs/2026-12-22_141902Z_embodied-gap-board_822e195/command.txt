@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -euo pipefail; (cd P2P-AI-Gateways/Go && go test -count=1 ./internal/gateway 2>&1 | grep -v " INFO \| WARN " | tail -40; go test -race -count=1 -v ./internal/gateway -run "Commons|Gap|Intent|Consensus|NXDB" 2>&1 | grep -E "^(--- |ok|FAIL|PASS|panic|WARNING: DATA RACE)|_test.go:[0-9]+:"); (cd P2P-AI-Nodes/Go && go test -race -count=1 ./embodiedpack ./embodiedscope)
