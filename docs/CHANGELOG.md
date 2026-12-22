@@ -1,3 +1,8 @@
+## 2026-12-22 - Embodied network: scored executors for remote hands (ENW-22)
+### Added
+- **Scored executors**: a hands advert may carry `executor_score`, a benchmark host bundle for the model its executor falls back to, bound to the hands node id and signed by the node key; the body directory shows `executor` (tag, model CID, benchmark ids). A task may carry `min_score`; the gateway answers 409 `score_not_met` with a fixed word unless the model's score is met and confirmed by an admitted key (`GATEWAY_BENCH_HOST_KEYS`). Needs `GATEWAY_BENCH_HOSTS=on`; refused, never ignored, when off. Files: gateway `embodied_executor.go`, node `embodiedhands/executor.go`; `p2phands node-id`, `serve --executor-score`, `request --min-score`.
+- Plan: ENW-22 done; ENW-27 partial (advert, witness and consensus already checked against NXDB's vector; reputation has none yet).
+
 ## 2026-12-22 - Embodied network: people-first remote hands (ENW-20) and plan part 2
 ### Added
 - **People first** (ENW-20): `embodiedhands.Provider.Presence` and `p2phands serve --yield-idle-s N` (Windows input idle time) / `--presence-file PATH` (any OS). While the machine's own person is using it the provider refuses queued tasks and stops a running task before its next step with `owner_present`; the poll carries `present=0|1`, the directory shows `person_present`, and the gateway answers new submits with 409 `person_present`. Not counted in reputation. Off unless asked for.

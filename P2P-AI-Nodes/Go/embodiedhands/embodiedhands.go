@@ -88,6 +88,8 @@ type Advert struct {
 	TTLSeconds   int      `json:"ttl_s,omitempty"`
 	// Witness offers checks of other nodes' results (ENW-5); set it only together with Provider.Witness.
 	Witness bool `json:"witness,omitempty"`
+	// ExecutorScore shows the benchmarked model the executor falls back to (ENW-22, executor.go); nil = none.
+	ExecutorScore *ExecutorScore `json:"executor_score,omitempty"`
 }
 
 // Task is one admitted task handed to the executor. Pack and Skill name the commons skill to run (empty when the

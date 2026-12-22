@@ -9,12 +9,14 @@ Remote hands from a terminal: create keys, run a provider (a body that offers a 
 
 ```
 p2phands keygen  --out FILE
+p2phands node-id --node-key FILE
 p2phands serve   --node-key FILE --apps LIST [--capability C] [--sandboxes LIST] [--os LABEL] [--requesters LIST]
                  [--executor dry --steps FILE | --executor exec --exec PROGRAM [--exec-arg A]...] [--once] [--allow-http]
-                 [--yield-idle-s N] [--presence-file PATH]
+                 [--yield-idle-s N] [--presence-file PATH] [--executor-score FILE]
 p2phands request --requester-key FILE --provider hp_... --node HEX --apps LIST [--capability C] [--intents LIST]
                  [--max-reversibility undoable|compensable] [--sandbox S] [--max-steps N] [--lease S] [--valid MIN]
                  [--pack pk_... --skill NAME] [--beat S] [--stop-beats-after S] [--allow-http]
+                 [--min-score BENCHMARK:LIMIT]
 ```
 
 Privileges: an ordinary user. Never run it as root or Administrator: the executor program runs with the same rights.
@@ -48,6 +50,7 @@ Privileges: an ordinary user. Never run it as root or Administrator: the executo
 | `--exec-arg` | string | none | exec: one argument (repeat the flag for more) |
 | `--once` | bool | false | handle the tasks of one poll (25 s), stop the registration and exit |
 | `--yield-idle-s` | whole number | 0 (off) | people first (ENW-20): 5 to 3600. While the last keyboard or mouse input is newer than this many seconds, refuse and stop remote tasks with `owner_present`. Windows only (refused at start elsewhere). Reads a tick count, never what was typed. If the reading fails mid-run the person counts as present |
+| `--executor-score` | path | empty (off) | ENW-22: a benchmark host bundle (`p2pbench host-card --node-id $(p2phands node-id ...)`) for the model the executor falls back to. Verified for this node before it is sent; refused at start if it was made for another node id. Holds signed public records only. The gateway needs `GATEWAY_BENCH_HOSTS=on` |
 | `--presence-file` | absolute path | empty (off) | people first: while this file exists, refuse and stop remote tasks. Only its existence is tested; it is never read. Any OS. Either switch being true is enough |
 | `--allow-http` | bool | false | **INSECURE, DEV ONLY**: allow a plain-http gateway (loopback tests) |
 
@@ -73,7 +76,11 @@ each step it is about to take it writes `{"step": {"intent": ..., "app": ..., "r
 | `--pack`, `--skill` | ids | empty | optional commons skill to run (`pk_<32 hex>`, `a-z0-9_.-`) |
 | `--beat` | int | 15 | seconds between heartbeats and status reads (keep it well under `--lease`) |
 | `--stop-beats-after` | int | 0 | dead-man test: stop heartbeats after this many seconds |
+| `--min-score` | `BENCHMARK:LIMIT` | empty | ENW-22: only accept a body whose executor model has a confirmed score, e.g. `gsm8k:0.7` (a maximum for benchmarks where lower is better). 409 `score_not_met` otherwise |
 | `--allow-http` | bool | false | **INSECURE, DEV ONLY** |
+
+`p2phands node-id --node-key FILE` prints the 40-hex id a benchmark host bundle names for this hands node (the
+first 20 bytes of SHA-256 of the node's public key). Only public values are printed.
 
 ## Exit codes and output
 

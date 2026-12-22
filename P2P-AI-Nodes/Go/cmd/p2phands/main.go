@@ -42,17 +42,21 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 )
 
 func main() {
@@ -63,6 +67,8 @@ func main() {
 	switch os.Args[1] {
 	case "keygen":
 		err = keygen(os.Args[2:])
+	case "node-id":
+		err = nodeID(os.Args[2:])
 	case "serve":
 		err = serve(os.Args[2:])
 	case "request":
@@ -85,7 +91,7 @@ type usageErr struct{ msg string }
 func (u usageErr) Error() string { return u.msg }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: p2phands keygen --out FILE | serve [flags] | request [flags]  (see docs/commands/p2phands.md)")
+	fmt.Fprintln(os.Stderr, "usage: p2phands keygen --out FILE | node-id --node-key FILE | serve [flags] | request [flags]  (see docs/commands/p2phands.md)")
 	os.Exit(2)
 }
 
@@ -149,6 +155,64 @@ func keygen(args []string) error {
 	return nil
 }
 
+// minScoreFrom turns `--min-score BENCHMARK:LIMIT` into the min_score object of a task (ENW-22). The limit is a
+// minimum, or a maximum for benchmarks where lower is better; the gateway knows which and refuses the wrong one.
+// SECURITY: the benchmark id is an allow-listed word and the limit a bounded number (CWE-20); the gateway
+// validates both again.
+func minScoreFrom(v string) (map[string]any, error) {
+	name, lim, ok := strings.Cut(v, ":")
+	n, err := strconv.ParseFloat(lim, 64)
+	if !ok || !benchIDRe.MatchString(name) || err != nil || math.IsNaN(n) || math.Abs(n) > 1e6 {
+		return nil, usageErr{"--min-score must be BENCHMARK:LIMIT, e.g. gsm8k:0.7"}
+	}
+	key := "min"
+	if lower, known := sharepkg.BenchKnown(name); known && lower {
+		key = "max"
+	}
+	return map[string]any{"benchmark": name, key: n}, nil
+}
+
+var benchIDRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
+
+// nodeID prints the 40-hex id a benchmark host bundle must name for this hands node (ENW-22): pass it to
+// `p2pbench host-card --node-id`. Only public values are printed; the seed never is (CWE-532).
+func nodeID(args []string) error {
+	fs := flag.NewFlagSet("node-id", flag.ContinueOnError)
+	nodeKey := fs.String("node-key", "", "node seed file (p2phands keygen)")
+	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
+		return usageErr{"node-id needs --node-key FILE"}
+	}
+	seed, err := readSeed(*nodeKey)
+	if err != nil {
+		return err
+	}
+	fmt.Println(embodiedhands.HandsNodeID(pubHex(seed)))
+	return nil
+}
+
+// executorScoreFrom reads the benchmark host bundle file of `serve --executor-score` (ENW-22) and signs it for
+// this node. path "" = no score. The file is the owner's but is verified before use; it holds signed public
+// records only, no secret. Errors are fixed words from embodiedhands.NewExecutorScore.
+func executorScoreFrom(path string, seed ed25519.PrivateKey) (*embodiedhands.ExecutorScore, error) {
+	if path == "" {
+		return nil, nil
+	}
+	st, err := os.Lstat(path)
+	// SECURITY: a regular file of bounded size only (CWE-59, CWE-400).
+	if err != nil || !st.Mode().IsRegular() || st.Size() > 2*embodiedhands.MaxExecutorBundleBytes {
+		return nil, usageErr{"--executor-score must be a bundle file from p2pbench host-card (at most 256 KiB)"}
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, usageErr{"--executor-score: cannot read the file"}
+	}
+	x, err := embodiedhands.NewExecutorScore(b, seed.Seed())
+	if err != nil {
+		return nil, usageErr{"--executor-score refused: " + err.Error() + " (make it with p2pbench host-card --node-id $(p2phands node-id ...))"}
+	}
+	return x, nil
+}
+
 func gatewayFromEnv(allowHTTP bool) (string, string, error) {
 	gw := strings.TrimSpace(os.Getenv("P2P_HANDS_GATEWAY"))
 	if gw == "" {
@@ -190,6 +254,7 @@ func serve(args []string) error {
 	allowHTTP := fs.Bool("allow-http", false, "allow a plain-http gateway (INSECURE, DEV ONLY)")
 	yieldIdle := fs.Int("yield-idle-s", 0, "people first: yield while the keyboard or mouse was used in the last N seconds (5-3600, Windows; 0 = off)")
 	presenceFile := fs.String("presence-file", "", "people first: yield while this file exists (absolute path; any OS)")
+	execScore := fs.String("executor-score", "", "benchmark host bundle of the executor's fallback model (p2pbench host-card; needs GATEWAY_BENCH_HOSTS=on)")
 	if err := fs.Parse(args); err != nil {
 		return usageErr{err.Error()}
 	}
@@ -206,6 +271,10 @@ func serve(args []string) error {
 		return err
 	}
 	node := pubHex(seed)
+	score, err := executorScoreFrom(*execScore, seed)
+	if err != nil {
+		return err
+	}
 	appList, sbList := split(*apps), split(*sandboxes)
 	if len(appList) == 0 {
 		return usageErr{"--apps is required: the owner names every app remote hands may use"}
@@ -230,7 +299,8 @@ func serve(args []string) error {
 		return usageErr{"--executor must be dry or exec"}
 	}
 	p := &embodiedhands.Provider{Gateway: gw, Key: key, AllowHTTP: *allowHTTP,
-		Advert: embodiedhands.Advert{NodeKey: node, OS: *osName, Capabilities: []string{*capability}, Apps: appList, Sandboxes: sbList},
+		Advert: embodiedhands.Advert{NodeKey: node, OS: *osName, Capabilities: []string{*capability}, Apps: appList, Sandboxes: sbList,
+			ExecutorScore: score},
 		Policy: embodiedscope.Policy{Node: node, Requesters: split(*requesters),
 			Offers: map[string]embodiedscope.Offer{*capability: {Apps: appList, Sandboxes: sbList}}},
 		Executor: ex, Presence: presence}
@@ -391,6 +461,7 @@ func request(args []string) error {
 	beat := fs.Int("beat", 15, "seconds between heartbeats")
 	stopBeatAfter := fs.Int("stop-beats-after", 0, "dead-man test: stop sending heartbeats after this many seconds (0 = never)")
 	allowHTTP := fs.Bool("allow-http", false, "allow a plain-http gateway (INSECURE, DEV ONLY)")
+	minScore := fs.String("min-score", "", "ask for an executor model score: BENCHMARK:MIN, e.g. gsm8k:0.7 (the gateway needs GATEWAY_BENCH_HOSTS=on)")
 	if err := fs.Parse(args); err != nil {
 		return usageErr{err.Error()}
 	}
@@ -419,6 +490,13 @@ func request(args []string) error {
 		return usageErr{"the scope is not valid: " + err.Error()}
 	}
 	body := map[string]any{"scope": signed}
+	if *minScore != "" {
+		ms, err := minScoreFrom(*minScore)
+		if err != nil {
+			return err
+		}
+		body["min_score"] = ms
+	}
 	if *pack != "" || *skill != "" {
 		body["task"] = embodiedhands.TaskRef{Pack: *pack, Skill: *skill}
 	}
