@@ -1,23 +1,11 @@
 ---
-title: C++20 Split-Model Stage Worker
-description: Assigns contiguous transformer layer ranges across tail/head workers over mTLS.
+title: Splitting the layers of one model across machines
+description: A large model is a stack of layers. Each node tells the gateway which layers it can run. The gateway picks as few nodes as it can so that every layer is covered, then signs a plan. If a layer is missing, or one node can run them all, it refuses to make a plan.
 group: Inference & Pipelines
 order: 101
 scene: p2p-pipeline-stage-split
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# C++20 Split-Model Stage Worker
+# Splitting the layers of one model across machines
 
-```lab p2p-pipeline-stage-split
+```gen lab-spec p2p-pipeline-stage-split
 ```
-
-:::plain In plain English
-Assigns contiguous transformer layer ranges across tail/head workers over mTLS.
-:::
-
-:::math Core equations & invariants
-```text
-lat = sum_s (compute_s + comm_s)
-```
-:::

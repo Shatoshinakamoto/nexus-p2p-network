@@ -13,7 +13,10 @@
     { "source": "/architecture(\\.html)?", "destination": "/learn/architecture.html", "permanent": false },
     { "source": "/whitepaper(\\.html)?", "destination": "/learn/", "permanent": false },
     { "source": "/(api|tutorials|examples)\\.html", "destination": "/$1/", "permanent": false },
-    { "source": "/example/(.*)", "destination": "/examples/", "permanent": false }
+    { "source": "/example/(.*)", "destination": "/examples/", "permanent": false },
+    { "source": "/lab/p2p-nxdb-remote-snapshot(\\.html)?", "destination": "/lab/p2p-artifact-merkle-store.html", "permanent": false },
+    { "source": "/lab/p2p-site-bundle-federation(\\.html)?", "destination": "/lab/p2p-lesson-bundle-federation.html", "permanent": false },
+    { "source": "/lab/p2p-cold-slice-prefetch(\\.html)?", "destination": "/lab/p2p-pipeline-stage-split.html", "permanent": false }
   ],
   "headers": [
     {

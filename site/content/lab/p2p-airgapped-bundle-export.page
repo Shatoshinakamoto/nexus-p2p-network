@@ -1,23 +1,11 @@
 ---
-title: Offline Signed Bundle Export & Import
-description: Transfers verified models, lessons, and configs via USB/file without network.
+title: Bringing in a signed package from files, without a network
+description: A shared package is two files: the content, cut into small blocks, and a signed list that names it. You can carry both on any disk. One command checks every block and stores it. A second command checks the signature and says whether the package is complete.
 group: Federation & Universal Accounts
 order: 154
 scene: p2p-airgapped-bundle-export
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Offline Signed Bundle Export & Import
+# Bringing in a signed package from files, without a network
 
-```lab p2p-airgapped-bundle-export
+```gen lab-spec p2p-airgapped-bundle-export
 ```
-
-:::plain In plain English
-Transfers verified models, lessons, and configs via USB/file without network.
-:::
-
-:::math Core equations & invariants
-```text
-import iff verify_offline_merkle(bundle) == OK
-```
-:::

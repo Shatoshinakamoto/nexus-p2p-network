@@ -1,23 +1,11 @@
 ---
-title: Pre-Dispatch Roofline Fit-Card Gate
-description: Refuses infeasible remote dispatches before allocating KV cache.
+title: Speed cards decide which node goes first
+description: A node can send a card with the answer speed it claims for each model. The gateway times real jobs and stops trusting a card that claims too much. With fit routing on, nodes of the same group are sorted by their estimated finish time. No node is refused.
 group: Inference & Pipelines
 order: 109
 scene: p2p-fit-card-preflight
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Pre-Dispatch Roofline Fit-Card Gate
+# Speed cards decide which node goes first
 
-```lab p2p-fit-card-preflight
+```gen lab-spec p2p-fit-card-preflight
 ```
-
-:::plain In plain English
-Refuses infeasible remote dispatches before allocating KV cache.
-:::
-
-:::math Core equations & invariants
-```text
-feasible iff tok_s_bound >= target_tok_s
-```
-:::

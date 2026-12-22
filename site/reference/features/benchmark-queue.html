@@ -304,13 +304,13 @@ Memory-only facts are not kept: shard duration samples for the ETA and finished 
 <code>public_key</code> (the queue key), <code>domain</code> (<code>NEXUS-BENCH-QUEUE-LOG-v1</code>), <code>head</code> (lines in the file), <code>from</code> and up to 1,000
 lines (8 MiB) exactly as written. Only bytes that were complete when the call started are read, and the queue lock is
 held only to read the head, so a replica pulling a large file never blocks claims. The master registry in
-nexus-p2p-private keeps a verified copy (<code>bench_replica.ts</code>, <code>MASTER_BENCH_REPLICA</code>): it pins the queue key, checks
+master-service keeps a verified copy (<code>bench_replica.ts</code>, <code>MASTER_BENCH_REPLICA</code>): it pins the queue key, checks
 every line's chain link and Ed25519 signature (the signed text is the line with its <code>sig</code> value emptied), stores it
 owner-only and witnesses the head in its receipt transparency log. A gateway that rewrote its history would then
 disagree with a witnessed head. 409 <code>not_durable</code> when the queue has no file.</p>
 <h3 id="sealed-items-nbs-19">Sealed items (NBS-19)</h3>
 <p>Held-out items of a pack (built with <code>nexus-bench pack build --sealed-permille</code>) stay on the master, encrypted, and are
-released once, to one job, encrypted to the provider's X25519 vault key (nexus-p2p-private <code>bench_vault.ts</code>; release
+released once, to one job, encrypted to the provider's X25519 vault key (master-service <code>bench_vault.ts</code>; release
 needs a master admin with scope <code>apply</code> and a fresh TOTP code). The provider opens them with
 <a href="../commands/p2pbench.html#vault-commands-nbs-19"><code>p2pbench vault-open</code></a> inside the job workspace, so they are deleted
 with it; the pack is retired after use. Release is a manual admin step for now; handing the envelope out with the lease
@@ -666,7 +666,7 @@ envelope; other job, other key, a changed byte and a relabelled job refused; key
 overwritten) and a CLI round trip as an unprivileged user: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_065902Z_bench_ef8b95f/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_065902Z_bench_ef8b95f</a> (pass).</p>
 <p>NBS-19 (queue log route): <code>go test ./internal/gateway -run TestBenchLog</code> (2 tests: admin only, paging and bad paging,
 served lines byte-identical to the file, chain and signatures checked the way a replica checks them, 409 without a
-file; writes the cross-language vector used by nexus-p2p-private <code>bench_replica.test.ts</code>): run folder in <code>docs/CHANGELOG.md</code>.</p>
+file; writes the cross-language vector used by master-service <code>bench_replica.test.ts</code>): run folder in <code>docs/CHANGELOG.md</code>.</p>
 <p>NBS-27: <code>go test ./internal/gateway -run BenchFed</code> (4 tests: config checks and <code>bench_v1</code>; end to end a Rust-signed
 record reaches the accepting member byte-identical with the hub's origin, tampered and disputed records are not sent,
 learned records are not re-shared, unsafe paths and filters refused; public members refused and stop asking, batch

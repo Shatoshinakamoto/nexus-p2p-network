@@ -102,6 +102,12 @@
 <td>2026-12-22</td>
 </tr>
 <tr>
+<td><code>.gitleaksignore</code>: one fingerprint <code>4359934c7ad1471faa95ea686adf389bb536aec3:P2P-AI-Nodes/Go/internal/node/fleet_keep_test.go:generic-api-key:27</code></td>
+<td>False positive: <code>keepTestKey</code> is the made-up string <code>p2p-keep-test-key-</code> plus the digits 0 to 9. The fleet keeper test sends it only to its own <code>httptest</code> server; it appears nowhere else in the repository.</td>
+<td>same (found while making image publishing wait for this scan)</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
 <td><code>.gitleaksignore</code>: two fingerprints <code>28f292c8981bfe86564508ca4f02e05ec29f6709:P2P-AI-Nodes/Go/sharepkg/testdata/bench-queue-vectors.json:generic-api-key:{7,29}</code></td>
 <td>False positive: <code>key</code> is the signer's public Ed25519 key in the benchmark queue vector shared with nexus-bench (<code>benchqueue_test.go</code> compares it with <code>key.Public()</code>); the file holds signed records and public keys only.</td>
 <td>same (found while re-running the scan after NBS-35 landed)</td>

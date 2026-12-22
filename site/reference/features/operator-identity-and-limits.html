@@ -63,7 +63,7 @@ is never part of a default sign-in, and a gateway token never carries it by defa
 <li>Before each publish round, the gateway (<code>discovery_operator.go</code>) trades the refresh token at <code>&lt;issuer&gt;/token</code> for a
 5-minute access token. That token has scope <code>operate</code>, and its audience is the directories' audience. The gateway
 saves the rotated refresh token first, then sends the access token as <code>X-P2P-Operator</code> with the signed advert.</li>
-<li>The directory (<code>decentralized/directory/src/operator.ts</code>, copied into P2P-AI-Private <code>master/registry</code>) checks
+<li>The directory (<code>decentralized/directory/src/operator.ts</code>, copied into master-service) checks
 that token against the pinned account-service keys, then applies the per-person caps in <code>store.ts</code>. The token's
 subject is a <strong>pairwise id</strong> for the directory's audience, so the directory can count one person's gateways but
 cannot link them to that person's use of any gateway.</li>

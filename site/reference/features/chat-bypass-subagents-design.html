@@ -48,7 +48,7 @@
 <article class="content prose">
 <h1 id="time-boxed-approval-window-and-run-trees-for-the-chat-app-design-adr-060">Time-boxed approval window and run trees for the chat app (design, ADR-060)</h1>
 <p>Status: <strong>accepted</strong> (2026-12-07; B1-B4 answered by the maintainer, section 9). <strong>BW1 and BW2 built</strong> on the Go gateway
-(2026-12-07, guide <a href="approval-window-run-trees.html">approval-window-run-trees.md</a>); BW3 (chat app) is in P2P-AI-Private. It is the gateway part of the P2P-AI-Private chat
+(2026-12-07, guide <a href="approval-window-run-trees.html">approval-window-run-trees.md</a>); BW3 (chat app) is in master-service. It is the gateway part of the master-service chat
 frontend phase PRV-23g part 2 (plan items A9 &quot;bypass window&quot; and A4 &quot;subagents under their parent&quot;). The maintainer
 asked on 2026-12-07 to work on it after scheduled prompts (ADR-059). Building starts after the maintainer answers
 the choices in section 9; the recommended answers are shown as the planned behaviour.</p>
@@ -94,7 +94,7 @@ children (owner only).</li>
 <li>(B4 option B, not recommended now) a <code>spawn_agent</code> tool that lets a run start a child run: depth 1, at most 4
 children, each child inherits the parent's tools, limits and trust floor and counts toward the parent's caps.</li>
 </ul>
-<h3 id="23-chat-app-p2p-ai-private-after-the-gateway">2.3 Chat app (P2P-AI-Private, after the gateway)</h3>
+<h3 id="23-chat-app-master-service-after-the-gateway">2.3 Chat app (master-service, after the gateway)</h3>
 <ul>
 <li>Tools view: <strong>Approve checks for…</strong> 15 / 30 / 60 min button per project, then a red banner with the time left,
 the count of approved calls and <strong>End now</strong>.</li>
@@ -182,7 +182,7 @@ curl -sS -X POST -H <span class="hljs-string">&quot;Authorization: Bearer <span 
 <tr>
 <td>BW3</td>
 <td>Chat app banner, window buttons, run tree (PRV-23g part 2)</td>
-<td>P2P-AI-Private</td>
+<td>master-service</td>
 </tr>
 </tbody>
 </table></div>
@@ -214,7 +214,7 @@ run): at most 4 children, one level deep, sharing the parent's step, call, token
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/chat-bypass-subagents-design.md"><code>docs/features/chat-bypass-subagents-design.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/tier-prompt-check.html"><span>Previous</span>Tier prompt check (Jidoka) in the Go gateway (PRC-G-08, PRC-H-05)</a><a class="pager-next" href="../../reference/features/tool-bundles.html"><span>Next</span>Tool bundles for agent runs (bundle)</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#21-approval-window">2.1 Approval window</a></li><li class="toc-l3"><a href="#22-run-trees">2.2 Run trees</a></li><li class="toc-l3"><a href="#23-chat-app-p2p-ai-private-after-the-gateway">2.3 Chat app (P2P-AI-Private, after the gateway)</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it-when-built">4. How to use it (when built)</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-phases">7. Phases</a></li><li class="toc-l2"><a href="#8-troubleshooting-planned-messages">8. Troubleshooting (planned messages)</a></li><li class="toc-l2"><a href="#9-choices-all-answered-2026-12-07">9. Choices (all answered 2026-12-07)</a></li><li class="toc-l2"><a href="#10-test-evidence">10. Test evidence</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#21-approval-window">2.1 Approval window</a></li><li class="toc-l3"><a href="#22-run-trees">2.2 Run trees</a></li><li class="toc-l3"><a href="#23-chat-app-master-service-after-the-gateway">2.3 Chat app (master-service, after the gateway)</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it-when-built">4. How to use it (when built)</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-phases">7. Phases</a></li><li class="toc-l2"><a href="#8-troubleshooting-planned-messages">8. Troubleshooting (planned messages)</a></li><li class="toc-l2"><a href="#9-choices-all-answered-2026-12-07">9. Choices (all answered 2026-12-07)</a></li><li class="toc-l2"><a href="#10-test-evidence">10. Test evidence</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
