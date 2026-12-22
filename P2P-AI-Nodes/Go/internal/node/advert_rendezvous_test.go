@@ -78,12 +78,12 @@ func TestRendezvousOnlyPickPunchesAndIsPrintedWithRendezvous(t *testing.T) {
 		t.Fatalf("punch-only Dev-Orchestrator pick lines: %q %v", ol, err)
 	}
 	// The discovery probe punches for such a gateway (no relay to carry it).
-	d, err := probeReach(a.Relays, a.Rendezvous, a.STUN, false)
+	d, err := probeReach(a.Relays, a.Rendezvous, a.STUN, false, false)
 	if err != nil || !d.Punch || len(d.Relays) != 0 || len(d.STUN) != 2 {
 		t.Fatalf("probe dialer: %+v %v", d, err)
 	}
 	// With a relay, probes stay on the relay.
-	if d, err := probeReach([]string{"https://relay.example.org/"}, nil, nil, false); err != nil || d.Punch {
+	if d, err := probeReach([]string{"https://relay.example.org/"}, nil, nil, false, false); err != nil || d.Punch {
 		t.Fatalf("relayed probe dialer: %+v %v", d, err)
 	}
 }

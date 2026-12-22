@@ -1,0 +1,11 @@
+id: 2026-12-22_153500Z_site_b7d3eb9
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 44
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 67.0
+commit: b7d3eb9e25af595ffc73cbae15532a819f4457bd
+machine: cloud

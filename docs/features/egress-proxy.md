@@ -170,6 +170,7 @@ Answers of the proxy when it refuses: the HTTP status and the header `X-Egress-R
 | `rate_limited`, `budget_exhausted` | 429 | The volunteer's limit per minute or per day is used up. |
 | `busy` | 503 | Too many connections at once. |
 | `resolve_failed`, `connect_failed` | 502 | The name does not resolve, or no judged address answered. |
+| `post_quantum_required` | 502, or the log line only | Mode `gateway` with `P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM=1`: the session with a gateway reached by relay name has no post-quantum key exchange ([reach-post-quantum.md](reach-post-quantum.md)). Once the tunnel is open the node gets a TLS alert instead of a status. |
 | `address_not_allowed` | (log only) | Mode `socket`: the target resolved to an address outside the bridge's rule (not private, or loopback, link-local, metadata). The bridge answers no HTTP: it closes the connection and logs the code. |
 
 In mode `socket` the bridge sends no answer of its own: a refused connection is closed without a byte and the code

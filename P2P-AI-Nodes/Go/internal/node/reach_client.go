@@ -17,7 +17,8 @@ package node
 // by mistake (CWE-441); not together with gateway_proxy (one path owner, CWE-636); relay and rendezvous URLs public
 // https unless allow_private_relay (CWE-918, reach.ParseRelayURL); TLS to relays verified with the system roots or
 // ca_file (CWE-295), the relay private-CA option; at most 4 of each list (CWE-770); strict types (a string "false"
-// cannot switch punching on, CWE-1287).
+// cannot switch punching on, CWE-1287). require_post_quantum (SHP-N3, key_exchange.go) refuses a gateway connection
+// without a post-quantum key exchange (CWE-757, NIST SC-8, SC-13).
 //
 // Dependencies: this module's internal/reach (quic-go for the punched path, already pinned in go.mod); no new module.
 
@@ -66,6 +67,11 @@ type ReachConfig struct {
 	// publicGateway is set by discovery auto mode, never by a file: the gateway's address comes from an advert that
 	// somebody else signed, so a direct connection goes to public addresses only (NewGatewayClientReach, CWE-918).
 	publicGateway bool
+	// RequirePostQuantum (SHP-N3, 2026-12-22, docs/features/reach-post-quantum.md): refuse the gateway connection when
+	// its key exchange is not the post-quantum hybrid. It is about the connection, not about its path, so it is the one
+	// key of this block that also counts for a gateway reached directly or through gateway_proxy; discovery auto mode
+	// and reach_mode keep it. Default false: a classical session works and /status names it.
+	RequirePostQuantum bool `json:"require_post_quantum"`
 }
 
 // ReachTURNConfig is node.json reach.turn. Every key is optional; nothing set = off.
@@ -129,6 +135,11 @@ func validateReach(r ReachConfig, prefix, gatewayURL, proxy string, auto bool) e
 		if len(list) > maxReachList {
 			return cfgErr("%s.%s holds at most %d entries", prefix, name, maxReachList)
 		}
+	}
+	// SECURITY: plain http has no key exchange at all, so the setting could only fail later, at every connect
+	// (CWE-319, NIST CM-6). Auto mode has no URL yet; its adverts are https by rule.
+	if r.RequirePostQuantum && !auto && !strings.HasPrefix(gatewayURL, "https://") {
+		return cfgErr("%s.require_post_quantum needs an https gateway_url", prefix)
 	}
 	if len(r.CAFile) > 4096 || strings.ContainsRune(r.CAFile, 0) {
 		return cfgErr("%s.ca_file must be a path", prefix)
@@ -203,7 +214,7 @@ func reachDialer(r ReachConfig, logf func(string, ...any)) (*reach.Dialer, error
 		logf = log.Printf
 	}
 	// SECURITY: the names in the lists may resolve to anything, so the switch decides on every connection too (CWE-918).
-	d := &reach.Dialer{Punch: r.punchOn(), Logf: logf, PublicOnly: !r.AllowPrivateRelay}
+	d := &reach.Dialer{Punch: r.punchOn(), Logf: logf, RequirePostQuantum: r.RequirePostQuantum, PublicOnly: !r.AllowPrivateRelay}
 	seen := map[string]bool{}
 	for _, raw := range r.Relays {
 		ep, err := reach.ParseRelayURL(raw, r.AllowPrivateRelay)
@@ -288,8 +299,9 @@ func turnSettings(t *ReachTURNConfig) (turnDialerSettings, error) {
 // advert's relays, rendezvous and STUN servers. With a relay, punching is off for probes (a probe is a few small
 // requests; the relay is enough). A rendezvous-only advert (2026-12-07) has no relay, so the probe punches a direct
 // path with the advert's STUN servers, the same way the node will connect. With a relay, its round trip is the honest
-// latency of a relayed gateway (design section 4.7).
-func probeReach(relays, rendezvous, stun []string, allowPrivate bool) (*reach.Dialer, error) {
+// latency of a relayed gateway (design section 4.7). requirePQ is the node's own reach.require_post_quantum.
+func probeReach(relays, rendezvous, stun []string, allowPrivate, requirePQ bool) (*reach.Dialer, error) {
 	punch := len(relays) == 0
-	return reachDialer(ReachConfig{Relays: relays, Rendezvous: rendezvous, STUN: stun, Punch: &punch, AllowPrivateRelay: allowPrivate}, func(string, ...any) {})
+	return reachDialer(ReachConfig{Relays: relays, Rendezvous: rendezvous, STUN: stun, Punch: &punch, AllowPrivateRelay: allowPrivate,
+		RequirePostQuantum: requirePQ}, func(string, ...any) {})
 }

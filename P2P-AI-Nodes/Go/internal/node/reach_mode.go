@@ -7,7 +7,8 @@ package node
 //	auto   (default, also when the key is absent) every reach setting applies as configured: as before this file.
 //	public the node connects to gateways at their own address only (public or LAN): the reach blocks (relays,
 //	       rendezvous, STUN, punching, TURN) of the main gateway and of every upstream are dropped, and discovery skips
-//	       gateways that can only be reached through a relay or a punch (a relay-name attach URL).
+//	       gateways that can only be reached through a relay or a punch (a relay-name attach URL). What stays is
+//	       reach.require_post_quantum: it opens no path, it only refuses connections (SHP-N3).
 //	off    as public, and also no LAN discovery (discovery_lan): no multicast DNS question is ever sent.
 //
 // Inputs / trust boundaries: node.json reach_mode (operator input, allow-listed) and the signed, verified adverts that
@@ -59,7 +60,7 @@ func applyReachMode(c *Config) error {
 		return cfgErr("reach_mode %s: gateway_url is a relay name, which only a relay can reach; use the gateway's own address or reach_mode auto", c.ReachMode)
 	}
 	if !reachEmpty(c.Reach) {
-		c.Reach = ReachConfig{}
+		c.Reach = c.Reach.withoutPaths()
 		c.ReachModeOff = append(c.ReachModeOff, "reach")
 	}
 	if err := applyUpstreamReachMode(c); err != nil {
@@ -85,7 +86,7 @@ func applyUpstreamReachMode(c *Config) error {
 			return cfgErr("reach_mode %s: upstreams[%d].gateway_url is a relay name, which only a relay can reach", c.ReachMode, i)
 		}
 		if !reachEmpty(u.Reach) {
-			u.Reach = ReachConfig{}
+			u.Reach = u.Reach.withoutPaths()
 			name := fmt.Sprintf("upstreams[%d].reach", i)
 			if !contains(c.ReachModeOff, name) {
 				c.ReachModeOff = append(c.ReachModeOff, name)
@@ -95,7 +96,15 @@ func applyUpstreamReachMode(c *Config) error {
 	return nil
 }
 
-// reachEmpty is true for a reach block with nothing set.
+// withoutPaths is r with every setting that opens or shapes a path gone.
+//
+// Security: the ceiling removes paths, never a check: require_post_quantum stays, so a reach mode cannot switch off a
+// refusal the operator asked for (CWE-636, CWE-757).
+func (r ReachConfig) withoutPaths() ReachConfig {
+	return ReachConfig{RequirePostQuantum: r.RequirePostQuantum}
+}
+
+// reachEmpty is true for a reach block that opens no path (require_post_quantum alone opens none).
 func reachEmpty(r ReachConfig) bool {
 	return len(r.Relays) == 0 && len(r.Rendezvous) == 0 && len(r.STUN) == 0 && r.Punch == nil && r.CAFile == "" &&
 		!r.AllowPrivateRelay && r.TURN == nil && !r.deviceKey()

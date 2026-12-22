@@ -24,6 +24,10 @@ package gateway
 // around that relay, as `p2preach serve --dial-allow` does (NIST AC-3, CWE-636). The file is looked at every few
 // seconds, so a removed line ends that device's sessions without a restart (CWE-613).
 //
+// SHP-N3 (2026-12-22, docs/features/reach-post-quantum.md): the agent's log names the key exchange of every session, and
+// GATEWAY_REACH_SERVE_REQUIRE_POST_QUANTUM=on refuses a classical one, as `p2preach serve --require-post-quantum on`
+// does (CWE-757, NIST SC-8). The gateway's own TLS offers the post-quantum hybrid without any setting (Go 1.24 or newer).
+//
 // Dependencies: github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent (this repository's Go node module, replace
 // directive in go.mod), which brings quic-go v0.65.0 for the direct path; nothing else.
 
@@ -66,14 +70,15 @@ func validReachServeConfig(c *Config) (*reachServeSettings, error) {
 	if c.reachServeKeyFile() == "" {
 		return nil, errors.New("GATEWAY_REACH_SERVE=on needs GATEWAY_REACH_SERVE_KEY_FILE or GATEWAY_DISCOVERY_KEY_FILE")
 	}
-	var punch, punchTCP, allowPrivate, api, turnLend, turnPeers bool
+	var punch, punchTCP, allowPrivate, api, turnLend, turnPeers, requirePQ bool
 	for name, v := range map[string]struct {
 		raw string
 		dst *bool
 		def bool
 	}{"PUNCH": {c.ReachServePunch, &punch, true}, "PUNCH_TCP": {c.ReachServePunchTCP, &punchTCP, false},
 		"ALLOW_PRIVATE": {c.ReachServeAllowPrivate, &allowPrivate, false}, "API": {c.ReachServeAPI, &api, false},
-		"TURN_LEND": {c.ReachServeTURNLend, &turnLend, false}, "TURN_PEERS": {c.ReachServeTURNPeers, &turnPeers, false}} {
+		"TURN_LEND": {c.ReachServeTURNLend, &turnLend, false}, "TURN_PEERS": {c.ReachServeTURNPeers, &turnPeers, false},
+		"REQUIRE_POST_QUANTUM": {c.ReachServeRequirePQ, &requirePQ, false}} {
 		switch v.raw {
 		case "":
 			*v.dst = v.def
@@ -85,7 +90,8 @@ func validReachServeConfig(c *Config) (*reachServeSettings, error) {
 			return nil, fmt.Errorf("GATEWAY_REACH_SERVE_%s must be off or on", name)
 		}
 	}
-	s := &reachServeSettings{tun: reachagent.TunnelConfig{Punch: punch, PunchTCP: punchTCP, PunchBind: c.ReachServePunchBind, MaxConns: c.ReachServeMaxConns}}
+	s := &reachServeSettings{tun: reachagent.TunnelConfig{Punch: punch, PunchTCP: punchTCP, PunchBind: c.ReachServePunchBind, MaxConns: c.ReachServeMaxConns,
+		RequirePostQuantum: requirePQ}}
 	if c.ReachServeDialAllowFile != "" {
 		// SECURITY: only an allow-list relay checks dialers' keys, so every other path must be off. The default of
 		// PUNCH (on) turns off; an explicit "on" is a contradiction and stops the start.

@@ -24,7 +24,7 @@ sequenceDiagram
   Y->>G: POST /v1/coord/resources/{id}/join {units:1} -> state waiting, position 1
   Y->>G: GET /v1/coord/tickets/{ticket}/wait?timeout_s=50 (parked on a channel)
   X->>G: DELETE /v1/coord/tickets/{ticket} (release)
-  G-->>Y: state held (same instant; measured 1 ms in the test)
+  G-->>Y: state held (same instant, measured 1 ms in the test)
   Y->>G: POST /v1/foreman/grants {..., coord_ticket} -> run grant capped at the lease
 ```
 

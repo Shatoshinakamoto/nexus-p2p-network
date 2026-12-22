@@ -118,7 +118,7 @@ function parseNextTodo(text) {
 
     const gm = /^\|\s*(G\d)\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|/.exec(line);
     if (gm) {
-      gates.push({ id: gm[1].trim(), level: gm[2].trim(), proof: gm[3].trim(), blocks: gm[4].trim() });
+      gates.push({ id: cleanMd(gm[1]), level: cleanMd(gm[2]), proof: cleanMd(gm[3]), blocks: cleanMd(gm[4]) });
     }
   }
 

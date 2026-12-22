@@ -25,13 +25,13 @@ under the key `max_tokens` (17 cases), and every language's tests run them.
 
 ```mermaid
 flowchart LR
-  G[gateway run_inference<br/>options.max_tokens] --> V{output_token_limit}
-  V -- absent or null --> L[limit = max_output_tokens]
-  V -- whole number >= 1 --> M[min(value, max_output_tokens)]
-  V -- anything else --> E[error invalid_argument<br/>Ollama never called]
-  L --> O[Ollama num_predict]
+  G["gateway run_inference<br/>options.max_tokens"] --> V{"output_token_limit"}
+  V -- "absent or null" --> L["limit = max_output_tokens"]
+  V -- "whole number >= 1" --> M["min(value, max_output_tokens)"]
+  V -- "anything else" --> E["error invalid_argument<br/>Ollama never called"]
+  L --> O["Ollama num_predict"]
   M --> O
-  O --> S[stream: stop reading<br/>after that many tokens]
+  O --> S["stream: stop reading<br/>after that many tokens"]
 ```
 
 1. The executor first prepares the prompt (decompression and size caps, as before). Then it works out the token limit:

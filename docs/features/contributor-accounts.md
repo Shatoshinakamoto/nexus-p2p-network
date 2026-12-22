@@ -33,7 +33,7 @@ sequenceDiagram
   participant H as account service (home)
   participant G as gateway (GATEWAY_ID = gw-x)
   participant N as node machine
-  P->>H: sign in, scope "chat contribute" (passkey, or password + TOTP; password alone = 403)
+  P->>H: sign in, scope "chat contribute" (passkey, or password + TOTP, password alone = 403)
   H-->>P: refresh token
   P->>H: POST /token resource=gw-x scope=contribute
   H-->>P: 5-min access token (aud gw-x, scope contribute, pairwise sub)

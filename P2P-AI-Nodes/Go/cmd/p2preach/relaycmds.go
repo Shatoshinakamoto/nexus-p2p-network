@@ -19,6 +19,8 @@ package main
 //	SHP-N4 signed relay list (docs/features/relay-directory.md): `serve --relays-file relays.json --relays-key KEY`
 //	listens on every relay of the list, `dial --relays-file ... [--to-relays NAME,...]` tries the target's relays; both
 //	accept a relay only by its pin (relaylistcmds.go).
+//	SHP-N3 (docs/features/reach-post-quantum.md): serve, dial and forward take --require-post-quantum on|off. The log
+//	lines about sessions name the key exchange either way (key_exchange=).
 //	serve and dial also take --rendezvous URL[,...] (phase 3b: HTTPS signaling as a fallback, or the only signaling
 //	when no --relay is given) and --stun HOST:PORT[,...] (extra STUN servers; needed without a relay).
 //	serve also takes --portmap off|auto|ROUTER (phase 4: map the punch socket's UDP port on the home router with PCP
@@ -31,7 +33,7 @@ package main
 // Security: every flag fails closed (NIST CM-6); TLS verification to relays is always on and cannot be turned off
 // (CWE-295); the key file is only read, never created (the gateway owns it); the dial listener binds loopback only,
 // so it is not an open relay for the LAN (CWE-441); logs carry gateway ids, ports and counts, never addresses
-// (CWE-532).
+// (CWE-532); --require-post-quantum on refuses sessions that recorded traffic could one day give away (CWE-757).
 
 import (
 	"context"
@@ -300,6 +302,7 @@ func serveCmd(args []string, stderr io.Writer) int {
 	dialAllowFleetID := fs.String("dial-allow-fleet-id", "", "the fleet id (64 hex) the --dial-allow-fleet log must have")
 	listFlags := addRelayListFlags(fs) // SHP-N4 (relaylistcmds.go)
 	pfFlags := addPortForwardFlags(fs) // SHP-N15 (forwardcmds.go)
+	requirePQ := addRequirePQFlag(fs)  // SHP-N3
 	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
 		return 2
 	}
@@ -452,9 +455,10 @@ func serveCmd(args []string, stderr io.Writer) int {
 	defer stop()
 	log.SetOutput(stderr)
 	// SHP-N15: the port-forward service adds its own entry to the forward map (a loopback listener of this process).
-	if code := pfFlags.start(ctx, key, fw, dialAllow, stderr); code != 0 {
+	if code := pfFlags.start(ctx, key, fw, dialAllow, requirePQ.on(), stderr); code != 0 {
 		return code
 	}
+	requirePQ.announce()
 	id := reach.GatewayIDOf(key.Public().(ed25519.PublicKey))
 	if dialAllow != nil {
 		go reloadDialAllowOnHUP(ctx, loadAllow, dialAllow)
@@ -465,7 +469,7 @@ func serveCmd(args []string, stderr io.Writer) int {
 	if book != nil {
 		log.Printf("p2preach %s: serving gateway %s through every relay of the signed list (nodes dial %s)", version, id, reach.RelayName(id))
 		if err := reach.RunTunnels(ctx, reach.TunnelConfig{Key: key, Forward: fw, MaxConns: *maxConns, DialAllow: dialAllow,
-			Logf: log.Printf}, book, hupChan(ctx)); err != nil {
+			RequirePostQuantum: requirePQ.on(), OwnTLS: pfFlags.ownTLS(), Logf: log.Printf}, book, hupChan(ctx)); err != nil {
 			fmt.Fprintln(stderr, "p2preach:", err)
 			return 2
 		}
@@ -481,11 +485,50 @@ func serveCmd(args []string, stderr io.Writer) int {
 	if err := reach.RunTunnel(ctx, reach.TunnelConfig{RelayAddr: ep.Addr, RelayName: ep.Name, RelayPin: ep.Pin, RootCAs: roots, Key: key,
 		Forward: fw, MaxConns: *maxConns, Punch: *punch, PunchBind: *punchBind, Rendezvous: rvs, STUN: stun,
 		PortMap: pm, PunchTCP: *punchTCP, TURN: turnCfg, TURNPeers: *turnPeers, TURNPeerAllow: peerAllow,
-		DialAllow: dialAllow, Logf: log.Printf}); err != nil {
+		DialAllow: dialAllow, RequirePostQuantum: requirePQ.on(), OwnTLS: pfFlags.ownTLS(), Logf: log.Printf}); err != nil {
 		fmt.Fprintln(stderr, "p2preach:", err)
 		return 2
 	}
 	return 0
+}
+
+// requirePQFlag is the value of --require-post-quantum on|off of serve, dial and forward (SHP-N3,
+// docs/features/reach-post-quantum.md).
+//
+// Security: any other text ends the command with exit code 2, so a typo cannot leave the check off (NIST CM-6).
+type requirePQFlag bool
+
+func addRequirePQFlag(fs *flag.FlagSet) *requirePQFlag {
+	v := new(requirePQFlag)
+	fs.Var(v, "require-post-quantum", "on or off: with on, refuse every session between the two machines that has no post-quantum "+
+		"key exchange (X25519 with ML-KEM-768), and a program that speaks no TLS 1.3 through a relay; with off such sessions "+
+		"work and the log names them (key_exchange=)")
+	return v
+}
+
+func (v *requirePQFlag) on() bool { return bool(*v) }
+
+// String and Set make it a flag.Value.
+func (v *requirePQFlag) String() string {
+	if v != nil && v.on() {
+		return "on"
+	}
+	return "off"
+}
+
+func (v *requirePQFlag) Set(text string) error {
+	on, err := reach.ParseRequirePostQuantum(text)
+	if err == nil {
+		*v = requirePQFlag(on)
+	}
+	return err
+}
+
+// announce logs that the switch is on, so the log says why a session was refused later.
+func (v *requirePQFlag) announce() {
+	if v.on() {
+		log.Printf("p2preach %s: sessions without a post-quantum key exchange are refused (--require-post-quantum on)", version)
+	}
 }
 
 // dialSetup is what the dial flags give: the dialer and where it goes. `dial` and `forward` (SHP-N15,
@@ -498,6 +541,8 @@ type dialSetup struct {
 	port   int               // the port in to
 	target ed25519.PublicKey // --to-key, or nil
 	listen netip.AddrPort    // --listen, when given
+
+	requirePQ *requirePQFlag // --require-post-quantum
 }
 
 // parseDialSetup reads the flags of `dial` (and of name's own flags, added by extra) and builds the dialer. The
@@ -529,6 +574,7 @@ func parseDialSetup(name string, args []string, stderr io.Writer, defaultListen 
 	toKey := fs.String("to-key", "", "the gateway's public key (base64 Ed25519); must match the id in --to; needs --dialer-key-file")
 	listFlags := addRelayListFlags(fs) // SHP-N4 (relaylistcmds.go)
 	toRelays := fs.String("to-relays", "", "names of the --relays-file relays the target listens on, comma separated; default all of them")
+	requirePQ := addRequirePQFlag(fs) // SHP-N3
 	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
 		return nil, 2
 	}
@@ -542,7 +588,8 @@ func parseDialSetup(name string, args []string, stderr io.Writer, defaultListen 
 	if listed {
 		*punch = false
 	}
-	d := &reach.Dialer{Punch: *punch, Logf: log.Printf, TURNBorrow: *turnBorrow, PublicOnly: !*allowPrivate}
+	d := &reach.Dialer{Punch: *punch, Logf: log.Printf, TURNBorrow: *turnBorrow, RequirePostQuantum: requirePQ.on(),
+		PublicOnly: !*allowPrivate}
 	var err error
 	var target ed25519.PublicKey
 	if (*dialerKeyFile == "") != (*toKey == "") {
@@ -636,7 +683,7 @@ func parseDialSetup(name string, args []string, stderr io.Writer, defaultListen 
 		}
 		d.RelaySource = book.Relays
 	}
-	return &dialSetup{d: d, to: *to, host: host, gwID: gwID, port: port, target: target, listen: lap}, 0
+	return &dialSetup{d: d, to: *to, host: host, gwID: gwID, port: port, target: target, listen: lap, requirePQ: requirePQ}, 0
 }
 
 func dialCmd(args []string, stderr io.Writer) int {
@@ -655,6 +702,7 @@ func dialCmd(args []string, stderr io.Writer) int {
 	go func() { <-ctx.Done(); _ = ln.Close() }()
 	log.SetOutput(stderr)
 	log.Printf("p2preach %s: %s reaches %s (connect with TLS server name %s)", version, ln.Addr(), *to, host)
+	ds.requirePQ.announce()
 	sem := make(chan struct{}, 64) // SECURITY: local connections at once (CWE-770)
 	for {
 		c, err := ln.Accept()
@@ -687,6 +735,12 @@ func dialCmd(args []string, stderr io.Writer) int {
 				path = p.DirectPath()
 			}
 			up, down := reach.Splice(c, rc, 5*time.Minute)
+			// SHP-N3: one of the two sides requires a post-quantum key exchange and the session had none. The program
+			// behind c has been told with a TLS alert; this line says it in plain words (a fixed text, CWE-117).
+			if refused := reach.ConnRefusal(rc); refused != nil {
+				log.Printf("p2preach dial outcome=failed err=%q gateway=%s", refused.Error(), gwID)
+				return
+			}
 			// Phase 5b per-link stats (new fields after path=, so older readers still match): the gateway id (a public key hash, already in --to, never an address) and the
 			// direct path's round trip at the end (QUIC smoothed RTT, or the TCP connect time); -1 when relayed.
 			// SECURITY: only fixed words and numbers besides the validated 40-hex id (CWE-117, CWE-532).
@@ -700,8 +754,11 @@ func dialCmd(args []string, stderr io.Writer) int {
 			if n, ok := rc.(interface{ NetScope() string }); ok {
 				scope = n.NetScope()
 			}
-			log.Printf("p2preach dial outcome=ok path=%s rtt_ms=%d bytes_up=%d bytes_down=%d ms=%d gateway=%s net=%s",
-				path, rtt, up, down, time.Since(start).Milliseconds(), gwID, scope)
+			// SHP-N3: the key exchange of the session, one of three fixed words. On the relay path it is the program's own
+			// TLS session with the gateway; "unknown" there means no TLS was seen, so the relay could read it.
+			kex, _ := reach.ConnKeyExchange(rc)
+			log.Printf("p2preach dial outcome=ok path=%s rtt_ms=%d bytes_up=%d bytes_down=%d ms=%d gateway=%s net=%s key_exchange=%q",
+				path, rtt, up, down, time.Since(start).Milliseconds(), gwID, scope, kex)
 		}()
 	}
 }

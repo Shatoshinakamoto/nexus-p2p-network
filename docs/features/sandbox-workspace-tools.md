@@ -47,12 +47,12 @@ sequenceDiagram
     participant N as Go node (holds the copy)
     participant R as p2psandbox (no network)
     C->>G: POST /v1/projects/{id}/workspace/tools/run_tests {arguments: {framework: "pytest"}, timeout_ms?}
-    G->>G: tool table: kind sandbox, access exec; editor role; GATEWAY_EXEC for this key;<br/>argument names and types; run and per-key slots
-    G->>G: ready copy, no copy/delta/other call of the project; node online, approved,<br/>runner and node list workspace_v1, mode serves the origin, runner idle
+    G->>G: tool table: kind sandbox, access exec, editor role, GATEWAY_EXEC for this key,<br/>argument names and types, run and per-key slots
+    G->>G: ready copy, no copy/delta/other call of the project, node online, approved,<br/>runner and node list workspace_v1, mode serves the origin, runner idle
     G-->>N: signed run_job {steps: [one fixed step], env, wall_s, workspace: {workspace_id, max_files, max_bytes}}
-    N->>N: workspace lock; list regular files of the copy; re-open and re-hash each; bounds; names
+    N->>N: workspace lock, list regular files of the copy, re-open and re-hash each, bounds, names
     N->>R: POST /v1/sandbox/run {envelope (unchanged), workspace_files: [{path, data}]}
-    R->>R: verify signature, TTL, replay; check snapshot vs signed bounds and paths;<br/>write into a fresh workspace; run the step; discard the workspace
+    R->>R: verify signature, TTL, replay, check snapshot vs signed bounds and paths,<br/>write into a fresh workspace, run the step, discard the workspace
     R-->>N: {evidence: {steps, workspace: {files, bytes, manifest_sha256}}}
     N->>G: command_result
     G->>G: parseRunResult (job id, allow-listed fields), snapshot record names this copy

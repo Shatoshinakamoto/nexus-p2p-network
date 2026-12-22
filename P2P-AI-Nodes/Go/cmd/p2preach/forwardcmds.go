@@ -12,7 +12,7 @@ package main
 //	    Device side: a loopback listener whose connections reach 127.0.0.1:3000 on the serving machine.
 //	p2preach forwards list  --admin SOCKET [--json]
 //	p2preach forwards close --admin SOCKET FORWARD_ID
-//	    Serving side: show the open forwards (who opened each, when) and close one.
+//	    Serving side: show the open forwards (who opened each, when, with which key exchange) and close one.
 //
 // Inputs / trust boundaries: flags and files come from the local operator; the key list file holds public keys.
 // Everything from the network is handled in internal/reach (portforward.go). The admin socket is a local boundary
@@ -74,15 +74,24 @@ func addPortForwardFlags(fs *flag.FlagSet) *portForwardFlags {
 // on reports whether the operator turned port forwarding on.
 func (p *portForwardFlags) on() bool { return *p.ports != "" }
 
+// ownTLS is TunnelConfig.OwnTLS: the service port, whose TLS sessions end in this process. The service checks their
+// key exchange itself, because only it knows the device's key id for the audit line (SHP-N3).
+func (p *portForwardFlags) ownTLS() map[int]bool {
+	if !p.on() {
+		return nil
+	}
+	return map[int]bool{*p.service: true}
+}
+
 // start checks the flags and, when port forwarding is on, starts the service on a new loopback listener, adds the
-// service port to fw and starts the admin socket and the key reload. It returns 0, or the exit code after printing
-// the reason.
+// service port to fw and starts the admin socket and the key reload. requirePQ is --require-post-quantum. It returns 0,
+// or the exit code after printing the reason.
 //
 // Security: off by default; a port-forward flag without --port-forward-ports is an error instead of being ignored,
 // so a typo cannot leave the operator believing something is limited that is not (NIST CM-6). Without a key list
 // nothing starts (deny by default, NIST AC-3).
 func (p *portForwardFlags) start(ctx context.Context, key ed25519.PrivateKey, fw map[int]string, dialAllow *reach.DialAllowList,
-	stderr io.Writer) int {
+	requirePQ bool, stderr io.Writer) int {
 	if !p.on() {
 		if *p.keys != "" || *p.admin != "" {
 			fmt.Fprintln(stderr, "p2preach: --port-forward-keys and --port-forward-admin need --port-forward-ports")
@@ -129,7 +138,7 @@ func (p *portForwardFlags) start(ctx context.Context, key ed25519.PrivateKey, fw
 		return 2
 	}
 	srv, err := reach.NewPortForwardServer(reach.PortForwardConfig{Key: key, Ports: ports, Keys: keys, MaxForwards: *p.max,
-		MaxConns: *p.maxConns, IdleTimeout: *p.idle, Logf: log.Printf})
+		MaxConns: *p.maxConns, IdleTimeout: *p.idle, RequirePostQuantum: requirePQ, Logf: log.Printf})
 	if err != nil {
 		fmt.Fprintln(stderr, "p2preach:", err)
 		return 2
@@ -240,10 +249,16 @@ func forwardCmd(args []string, stderr io.Writer) int {
 	defer stop()
 	log.SetOutput(stderr)
 	local := ln.Addr().String() // this machine's own loopback listener, shown to its own operator
+	// SHP-N3: the forward's TLS session ends in this process, so it is checked here, where the serving side can be told
+	// the reason in the forward's own words; the dialer keeps checking the direct path.
+	ds.d.OwnTLS = true
+	ds.requirePQ.announce()
 	c := &reach.PortForwardClient{Key: key, ServerKey: server, RemotePort: *remotePort, IdleTimeout: *idle, Logf: log.Printf,
-		Dial: func(ctx context.Context) (net.Conn, error) { return ds.d.DialGateway(ctx, ds.gwID, ds.port) },
-		OnOpen: func(id string) {
-			log.Printf("p2preach %s: forward %s open: %s reaches port %d on gateway %s", version, id, local, *remotePort, ds.gwID)
+		RequirePostQuantum: ds.requirePQ.on(),
+		Dial:               func(ctx context.Context) (net.Conn, error) { return ds.d.DialGateway(ctx, ds.gwID, ds.port) },
+		OnOpen: func(id, keyExchange string) {
+			log.Printf("p2preach %s: forward %s open: %s reaches port %d on gateway %s, key exchange: %s", version, id, local, *remotePort,
+				ds.gwID, keyExchange)
 		}}
 	err = c.Run(ctx, ln)
 	var refused *reach.ForwardRefused
@@ -253,6 +268,9 @@ func forwardCmd(args []string, stderr io.Writer) int {
 	case errors.As(err, &refused):
 		// SECURITY: a fixed word and our own sentence for it; the peer's text is never printed (CWE-117).
 		fmt.Fprintf(stderr, "p2preach: forward refused (%s): %s\n", refused.Code, reach.ForwardRefusalText(refused.Code))
+	case errors.Is(err, reach.ErrPostQuantumRequired):
+		fmt.Fprintf(stderr, "p2preach: forward refused (%s): this device requires a post-quantum key exchange and the serving "+
+			"machine has none; update p2preach there, or leave --require-post-quantum off\n", reach.FwdPostQuantum)
 	case errors.Is(err, reach.ErrForwardClosed):
 		fmt.Fprintln(stderr, "p2preach: the serving side closed the forward (operator, idle time, key removed or agent stopped)")
 	case errors.Is(err, reach.ErrOffline):
@@ -316,10 +334,11 @@ func forwardsCmd(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "no open forwards")
 		return 0
 	}
-	fmt.Fprintln(stdout, "FORWARD                           PORT   OPENED (UTC)          CONNS  OPENED BY (key id)")
+	fmt.Fprintln(stdout, "FORWARD                           PORT   OPENED (UTC)          CONNS  KEY EXCHANGE         OPENED BY (key id)")
 	for _, f := range list {
-		// Values from our own agent, of fixed shapes: hex ids, numbers and a time (CWE-117).
-		fmt.Fprintf(stdout, "%-32s  %-5s  %-20s  %-5d  %s\n", f.ID, strconv.Itoa(f.Port), f.Opened.UTC().Format(time.RFC3339), f.Conns, f.KeyID)
+		// Values from our own agent, of fixed shapes: hex ids, numbers, a time and a fixed word (CWE-117).
+		fmt.Fprintf(stdout, "%-32s  %-5s  %-20s  %-5d  %-19s  %s\n", f.ID, strconv.Itoa(f.Port), f.Opened.UTC().Format(time.RFC3339), f.Conns,
+			f.KeyExchange, f.KeyID)
 	}
 	return 0
 }

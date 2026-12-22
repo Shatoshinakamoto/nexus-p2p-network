@@ -143,10 +143,10 @@ C++ use the crates and libraries they already had.
 Shared vectors: `decentralized/protocol/vectors/vectors.json` (`advert_client`, `advert_client_refused`). Runs on
 commit `bfb5d13`, all pass:
 
-* [protocol library 13/13](../HistoryTest/runs/2026-11-17_051615Z_protocol_bfb5d13/RUN.md)
-* [Go gateway package ok](../HistoryTest/runs/2026-11-17_051616Z_gateway_bfb5d13/RUN.md)
-* [Go node package ok](../HistoryTest/runs/2026-11-17_051749Z_node-go_bfb5d13/RUN.md)
-* [Python node 908 passed, 7 skipped](../HistoryTest/runs/2026-11-17_051820Z_node-python_bfb5d13/RUN.md)
-* [TypeScript node 327/327](../HistoryTest/runs/2026-11-17_052058Z_node-ts_bfb5d13/RUN.md)
-* [Rust node 188/188](../HistoryTest/runs/2026-11-17_052113Z_node-rust_bfb5d13/RUN.md)
-* [C++ node 164/164](../HistoryTest/runs/2026-11-17_052133Z_node-cpp_bfb5d13/RUN.md)
+* [protocol library 13/13](../../HistoryTest/runs/2026-11-17_051615Z_protocol_bfb5d13/RUN.md)
+* [Go gateway package ok](../../HistoryTest/runs/2026-11-17_051616Z_gateway_bfb5d13/RUN.md)
+* [Go node package ok](../../HistoryTest/runs/2026-11-17_051749Z_node-go_bfb5d13/RUN.md)
+* [Python node 908 passed, 7 skipped](../../HistoryTest/runs/2026-11-17_051820Z_node-python_bfb5d13/RUN.md)
+* [TypeScript node 327/327](../../HistoryTest/runs/2026-11-17_052058Z_node-ts_bfb5d13/RUN.md)
+* [Rust node 188/188](../../HistoryTest/runs/2026-11-17_052113Z_node-rust_bfb5d13/RUN.md)
+* [C++ node 164/164](../../HistoryTest/runs/2026-11-17_052133Z_node-cpp_bfb5d13/RUN.md)

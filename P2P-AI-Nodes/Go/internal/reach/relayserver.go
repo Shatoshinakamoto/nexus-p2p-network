@@ -489,16 +489,21 @@ func splice(a net.Conn, ar io.Reader, b net.Conn, idle time.Duration) (int64, in
 }
 
 // spliceLimited is splice with both directions drawing on one bandwidth budget (nil = unlimited; SHP-N2, CWE-770).
+//
+// SHP-N3: when b is a Dialer's connection that refused a's TLS session for its key exchange, a hears that as a TLS alert
+// before it is closed (TellRefused, watchconn.go; nothing is sent in any other case).
 func spliceLimited(a net.Conn, ar io.Reader, b net.Conn, idle time.Duration, budget *byteBudget) (int64, int64) {
 	var ab int64
 	done := make(chan struct{})
 	go func() {
 		ab = idleCopyLimited(b, ar, a, idle, budget)
+		TellRefused(a, b)
 		_ = a.Close()
 		_ = b.Close()
 		close(done)
 	}()
 	ba := idleCopyLimited(a, b, b, idle, budget)
+	TellRefused(a, b)
 	_ = a.Close()
 	_ = b.Close()
 	<-done

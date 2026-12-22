@@ -17,13 +17,13 @@ p2preach relay --name HOST --cert FILE --key FILE [--listen :8443] [--allow-ids 
                [--dial-allow-list off|on] [--max-per-source 16] [--route-bytes-per-sec 8388608]
 p2preach serve [--relay URL] [--rendezvous URL[,...]] [--stun HOST:PORT[,...]] [--portmap off|auto|ROUTER] [--punch-tcp] --key-file FILE
                --forward PORT=HOST:PORT[,...] [--ca FILE] [--max-conns 64] [--allow-private-relay]
-               [--connect HOST:PORT] [--punch=true|false] [--punch-bind :0]
+               [--connect HOST:PORT] [--punch=true|false] [--punch-bind :0] [--require-post-quantum on|off]
                [--dial-allow FILE | --dial-allow-fleet LOG --dial-allow-fleet-id ID]
                [--turn URL[,...] --turn-secret-file FILE [--turn-ttl 10m] [--turn-ca FILE] [--turn-lend]
                 [--turn-lend-allow CIDR[,...]]] [--turn-peers] [--turn-peer-allow CIDR[,...]]
 p2preach dial [--relay URL[,...]] [--rendezvous URL[,...]] [--stun HOST:PORT[,...]]
               --to ID.reach.p2p-ai.invalid:PORT [--listen 127.0.0.1:18090] [--ca FILE]
-              [--allow-private-relay] [--punch=true|false]
+              [--allow-private-relay] [--punch=true|false] [--require-post-quantum on|off]
               [--turn URL[,...] --turn-secret-file FILE [--turn-ttl 10m]] [--turn-ca FILE] [--turn-borrow]
 p2preach rendezvous --cert FILE --key FILE [--listen :8444] [--host NAME[:PORT]] [--max-gateways 1024]
                     [--connects-per-min 30]
@@ -40,7 +40,7 @@ p2preach dial --relays-file FILE --relays-key KEY [--relays-seen FILE] [--to-rel
 p2preach serve ... --port-forward-ports PORT[,...] [--port-forward-keys FILE] [--port-forward-service 4700]
                [--port-forward-max 8] [--port-forward-max-conns 16] [--port-forward-idle 10m] [--port-forward-admin SOCKET]
 p2preach forward --to ID.reach.p2p-ai.invalid:4700 --remote-port PORT --device-key-file FILE --server-key KEY
-                 [--listen 127.0.0.1:PORT] [--idle 10m] plus the relay flags of dial
+                 [--listen 127.0.0.1:PORT] [--idle 10m] plus the relay flags of dial (and --require-post-quantum on|off)
 p2preach forwards list --admin SOCKET [--json]
 p2preach forwards close --admin SOCKET FORWARD_ID
 p2preach relays keygen --out FILE
@@ -167,6 +167,7 @@ and byte counts, never addresses (CWE-532).
 | `--dial-allow` | file | empty (off) | one canonical base64 Ed25519 public key per line, `#` comments, at most 64 keys | (SHP-N2, 2026-12-22) The devices allowed to dial this agent through an allow-list relay. The agent registers only at relays that announce the mode (else `dial_allow_unsupported`, fail closed), turns `--punch` off, and refuses `--rendezvous`, `--turn`, `--turn-peers`, `--portmap` and `--punch-tcp` (paths that would bypass the list). `kill -HUP` re-reads the file; removed devices' sessions end at once; a file that does not parse leaves the list unchanged. Public keys only, so the file need not be secret |
 | `--dial-allow-fleet` | file | empty (off) | a fleet log from `p2pnode --fleet-op sync` ([p2pnode-fleet.md](p2pnode-fleet.md)) | (SHP-N1, 2026-12-22) Instead of `--dial-allow`: the live members of this signed log may dial (at most 64). Every op is verified (CWE-347). `kill -HUP` re-reads it; removed devices' sessions end; an older, foreign or broken file never brings a device back or widens the list. The same paths are refused as with `--dial-allow` |
 | `--dial-allow-fleet-id` | text | none, **required** with `--dial-allow-fleet` | 64 lowercase hex | The fleet the log must be, so nobody can swap in a valid log of their own (CWE-345) |
+| `--require-post-quantum` | word | `off` | `on`, `off` | (SHP-N3, 2026-12-22, [features/reach-post-quantum.md](../features/reach-post-quantum.md)) `on` refuses every session with a dialing machine that has no post-quantum key exchange (X25519 with ML-KEM-768, FIPS 203): relayed, direct and port forwards. On a relayed path no byte passes before the check, so a program without TLS is refused as well. Both ends are told (CWE-757, NIST SC-8). `off`: such sessions work and the log names them (`key_exchange=`). Any other value stops the start |
 
 It pings every 20 s, redials with backoff from 1 s up to 60 s with jitter, and waits 60 s after an allow-list refusal
 (or a `dial_allow_unsupported` refusal).
@@ -186,6 +187,7 @@ Nodes in the volunteer stack do not need it: p2pegress in mode gateway carries r
 | `--punch` | bool | `true` | `--punch=false` to turn off | (0.3.0) After the first relayed connection, tries a direct QUIC path in the background; new connections use it once it is up. Since phase 4b it tries TLS over TCP to the same signed candidates at the same time, so a gateway agent with `--punch-tcp` is reached directly even when UDP is blocked here. Each connection's log line says `path=relay`, `path=quic` or `path=tcp` |
 | `--dialer-key-file` | file | empty (off) | 64 hex seed, mode 0600 (as `keygen` writes it) | (SHP-N2) This device's key, proved to an allow-list relay for each dial (`DIALK`). Needs `--to-key`; turns `--punch` off; refuses `--rendezvous`, `--turn` and `--turn-borrow`. A refused or absent node ends the local connection with `err="reach: target offline"` |
 | `--to-key` | base64 | empty | a canonical base64 Ed25519 public key whose gateway id equals the id in `--to` | (SHP-N2) The node's public key; the relay route is its SHA-256. A key that does not match `--to` stops the start (CWE-345) |
+| `--require-post-quantum` | word | `off` | `on`, `off` | (SHP-N3, 2026-12-22) As for `serve`: refuse a session with the gateway that has no post-quantum key exchange. The program behind the local port gets the TLS alert "insufficient security level" |
 
 The client must still run TLS to the gateway with the relay name as the server name (or a pin).
 
@@ -193,9 +195,13 @@ Each local connection ends with one log line (phase 5b, 2026-11-23; read by the 
 table):
 
 ```
-p2preach dial outcome=ok path=quic|tcp|turn|relay rtt_ms=<n> bytes_up=<n> bytes_down=<n> ms=<n> gateway=<40 hex> net=lan|wan
+p2preach dial outcome=ok path=quic|tcp|turn|relay rtt_ms=<n> bytes_up=<n> bytes_down=<n> ms=<n> gateway=<40 hex> net=lan|wan key_exchange="<words>"
 p2preach dial outcome=failed err="<reason>" gateway=<40 hex>
 ```
+
+`key_exchange=` (2026-12-22, SHP-N3, [features/reach-post-quantum.md](../features/reach-post-quantum.md)) is
+`"post-quantum hybrid"`, `"classical"` or `"unknown"`. On a relayed path it is about the TLS session of the program that
+uses the local port; `"unknown"` there means that no TLS was seen, so **the relay can read that connection**.
 
 `rtt_ms` is the direct path's round trip when the connection ends: QUIC's smoothed RTT, or for `path=tcp` the TCP
 connect time (about one round trip); `-1` for a relayed connection. `gateway=` is the id from `--to` (a hash of the
@@ -252,10 +258,13 @@ destination; many mobile and carrier-grade NATs), UDP blocked, or a NAT that acc
 test, [commands/punch-nat-e2e.md](punch-nat-e2e.md).
 
 Log lines (never addresses): relay `reach relay kind=punch gateway=<id> outcome=ok|refused:<why>|failed:timeout`;
-gateway agent `reach punch kind=answer outcome=ok cands=<n> targets=<n>`, `reach quic kind=conn outcome=ok`,
+gateway agent `reach punch kind=answer outcome=ok cands=<n> targets=<n>`, `reach quic kind=conn via=quic|turn outcome=ok`,
 `reach quic kind=stream port=<p> outcome=ok bytes_in=<n> bytes_out=<n> ms=<n>` or `outcome=refused:port|busy`;
 dialer `reach dial kind=punch gateway=<id> outcome=ok ms=<n>` or `outcome=failed err=...`,
-`reach dial kind=path gateway=<id> path=relay reason=quic_closed`.
+`reach dial kind=path gateway=<id> path=relay reason=quic_closed`. Since 2026-12-22 the lines about a session (`reach tunnel
+kind=connect`, `reach quic|tcp kind=conn|stream`, `reach dial kind=punch ... outcome=ok`) end with `key_exchange="<words>"`,
+and a session refused by `--require-post-quantum on` has `outcome=refused:post_quantum_required`, with ` by=dialer` when
+the other side refused it.
 
 ## Operator-run TURN: `--turn*` (phase 7, 2026-12-07)
 
@@ -449,7 +458,7 @@ cannot leave you thinking something is limited that is not.
 Opens one forward and listens on loopback until Ctrl-C or until the serving side closes the forward. It takes every
 relay flag of [`dial`](#dial-the-node-side-as-a-local-forwarder) (`--relay`, `--ca`, `--allow-private-relay`,
 `--punch`, `--rendezvous`, `--stun`, `--turn*`, `--dialer-key-file`, `--to-key`, `--relays-file`, `--relays-key`,
-`--relays-seen`, `--to-relays`) with the same rules, plus:
+`--relays-seen`, `--to-relays`, `--require-post-quantum`) with the same rules, plus:
 
 | Flag | Type | Default | Allowed | Effect and security |
 |---|---|---|---|---|
@@ -470,11 +479,12 @@ The words are listed in [features/reach-port-forward.md](../features/reach-port-
 | Flag / argument | Type | Default | Effect and security |
 |---|---|---|---|
 | `--admin` | path | none, **required** | The serving agent's `--port-forward-admin` socket. Access is by file permission: only the agent's user can open it |
-| `--json` | bool | off | `list` only: a JSON array with `id`, `key_id` (who opened it), `port`, `opened` (UTC), `conns`, `conns_all`, `bytes_in`, `bytes_out`. For a UI or a script |
+| `--json` | bool | off | `list` only: a JSON array with `id`, `key_id` (who opened it), `port`, `opened` (UTC), `conns`, `conns_all`, `bytes_in`, `bytes_out`, `key_exchange` (since 2026-12-22: the weakest of the forward's streams). For a UI or a script |
 | `FORWARD_ID` | text | | `close` only: the 32-hex id from `list`. Any other shape is refused before anything is sent |
 
-`list` prints one line per forward: id, port, time opened (UTC), connections now, and the key id of the device that
-opened it (the id `p2preach keygen` prints on that device). `close` prints `closed` (exit 0), or
+`list` prints one line per forward: id, port, time opened (UTC), connections now, the key exchange, and the key id of the
+device that opened it (the id `p2preach keygen` prints on that device). Use the same version of `p2preach` for the agent
+and for this command: an older one answers `bad answer on the admin socket`. `close` prints `closed` (exit 0), or
 `no such forward is open` (exit 1). A close is written to the agent's log as `reach portfwd kind=close reason=operator`.
 Exit `1` also when no agent answers on the socket; `2` for bad arguments. Neither command contacts the network.
 
@@ -536,6 +546,9 @@ p2preach dial --relay https://relay.example.org/ --to <node id>.reach.p2p-ai.inv
 # The same list taken from the owner's signed fleet log (SHP-N1).
 p2preach serve --relay https://relay.example.org/ --key-file /data/node-key --forward 8090=127.0.0.1:8090 --dial-allow-fleet /data/fleet.json --dial-allow-fleet-id <fleet id>
 
+# SHP-N3: only sessions with a post-quantum key exchange (set it on one end or on both).
+p2preach serve --relay https://relay.example.org/ --key-file /data/node-key --forward 8090=127.0.0.1:8090 --require-post-quantum on
+
 # A gateway behind NAT: tunnel to that relay, nodes may reach its node port 8090 only.
 p2preach serve --relay https://relay.example.org:8443/ --key-file /data/discovery-key --forward 8090=gateway:8090
 
@@ -565,6 +578,9 @@ imports quic-go v0.65.0 (with golang.org/x/crypto v0.59.0, x/net v0.62.0, x/sys 
 and checked against `go.sum`. A Windows binary: add `GOOS=windows GOARCH=amd64`.
 
 ## Test evidence
+
+- SHP-N3 post-quantum key exchange (2026-12-22): see
+  [features/reach-post-quantum.md section 8](../features/reach-post-quantum.md#8-test-evidence).
 
 - SHP-N15 port forwarding (2026-12-22): see
   [features/reach-port-forward.md section 8](../features/reach-port-forward.md#8-test-evidence).

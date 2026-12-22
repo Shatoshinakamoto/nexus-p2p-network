@@ -33,7 +33,7 @@
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
 <a class="side-link" href="../../reference/features/index.html">Features (249)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (139)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (141)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
 <a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (59)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
@@ -404,7 +404,7 @@
 <td>SBOM, pinned deps, vuln scans</td>
 <td>D</td>
 <td>✅</td>
-<td>CI <code>security-scans</code>: CycloneDX SBOM artifact, govulncheck, cargo-audit and pip-audit at pinned versions, npm audit (production dependencies), <code>trivy config</code>; <code>secret-scan</code>: gitleaks over full history; <code>component-stack</code>: <code>trivy image</code> on all five images (HIGH/CRITICAL fail the build). Actions pinned by commit SHA, base images by digest, image Python installs hash-locked (2026-11-02, <a href="../features/ci-security-scanning.html">features/ci-security-scanning.md</a>). Remaining: verify scanner signatures with cosign. <strong>Closed 2026-12-12; remaining work: PRC-C-12</strong> (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md" rel="noopener noreferrer" class="src-link">PARTIAL-ROW-CLOSURE-2026-12-12-C</a>).</td>
+<td>CI <code>security-scans</code>: CycloneDX SBOM artifact, govulncheck, cargo-audit and pip-audit at pinned versions, npm audit (production dependencies; since 2026-12-22 also every lock file with its development tools, critical), <code>trivy config</code>; <code>secret-scan</code>: gitleaks over full history; <code>component-stack</code>: <code>trivy image</code> on all five images (HIGH/CRITICAL fail the build). Actions pinned by commit SHA, base images by digest, image Python installs hash-locked (2026-11-02, <a href="../features/ci-security-scanning.html">features/ci-security-scanning.md</a>). Remaining: verify scanner signatures with cosign. <strong>Closed 2026-12-12; remaining work: PRC-C-12</strong> (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-C.md" rel="noopener noreferrer" class="src-link">PARTIAL-ROW-CLOSURE-2026-12-12-C</a>).</td>
 </tr>
 </tbody>
 </table></div>

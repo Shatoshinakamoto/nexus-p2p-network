@@ -47,6 +47,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
@@ -807,8 +808,9 @@ var discoveryRelayRoots *x509.CertPool
 // ok is false when the advert has no usable relay (the probe then fails as before).
 // SECURITY: only the advert's signed relays (adReach, CWE-345), only to this advert's own relay name
 // (reach.Dialer refuses any other host, CWE-441); TLS to the relay verified (CWE-295) and the gateway's own TLS,
-// with the advert's pin, inside it; punching off for probes (no UDP sockets for a few small requests).
-func relayProbeClient(c *http.Client, a *advert, allowPrivate bool) (*http.Client, bool) {
+// with the advert's pin, inside it; punching off for probes (no UDP sockets for a few small requests). requirePQ is the
+// node's reach.require_post_quantum (SHP-N3).
+func relayProbeClient(c *http.Client, a *advert, allowPrivate, requirePQ bool) (*http.Client, bool) {
 	if !isReachHost(a.Probe) {
 		return c, true
 	}
@@ -817,7 +819,7 @@ func relayProbeClient(c *http.Client, a *advert, allowPrivate bool) (*http.Clien
 	if !ok || (len(a.Relays) == 0 && (len(a.Rendezvous) == 0 || len(a.STUN) == 0)) {
 		return c, false
 	}
-	d, err := probeReach(a.Relays, a.Rendezvous, a.STUN, allowPrivate)
+	d, err := probeReach(a.Relays, a.Rendezvous, a.STUN, allowPrivate, requirePQ)
 	if err != nil {
 		return c, false
 	}
@@ -856,6 +858,9 @@ func getLimited(ctx context.Context, c *http.Client, u string, max int64) ([]byt
 		return nil, err
 	}
 	resp, err := c.Do(req)
+	if errors.Is(err, reach.ErrPostQuantumRequired) {
+		return nil, reach.ErrPostQuantumRequired // SHP-N3: a fixed text, so the reason survives for probeMedian
+	}
 	if err != nil {
 		return nil, errors.New("request failed")
 	}
@@ -911,16 +916,16 @@ func Discover(ctx context.Context, cfg Config, now func() time.Time, client *htt
 			// the advert (verifyAdvert), so a directory cannot add it (CWE-345).
 			rejected[id] = "no sandbox offered"
 		default:
-			pc, ok := relayProbeClient(client, a, allowPrivate)
+			pc, ok := relayProbeClient(client, a, allowPrivate, cfg.Reach.RequirePostQuantum)
 			if a.lan.IP != nil {
 				pc, ok = lanProbeClient(a), true
 			}
-			ms := 0.0
+			ms, why := 0.0, probeFailed
 			if ok {
-				ms, ok = probeMedian(ctx, pc, a, cfg.DiscoveryProbes, now)
+				ms, why = probeMedian(ctx, pc, a, cfg.DiscoveryProbes, cfg.Reach.RequirePostQuantum, now)
 			}
-			if !ok {
-				rejected[id] = "probe failed"
+			if why != "" {
+				rejected[id] = why
 				continue
 			}
 			out = append(out, DiscoveryEntry{GatewayID: id, API: a.API, Attach: a.Attach, Enrollment: a.Enrollment, Region: a.Region,
@@ -1070,9 +1075,9 @@ func DiscoverOrchestrators(ctx context.Context, cfg Config, now func() time.Time
 		case !orchFits(cfg.Role, a.OpenSlots):
 			rejected[id] = "no open place for this node"
 		default:
-			ms, ok := probeMedian(ctx, client, a, cfg.DiscoveryProbes, now)
-			if !ok {
-				rejected[id] = "probe failed"
+			ms, why := probeMedian(ctx, client, a, cfg.DiscoveryProbes, cfg.Reach.RequirePostQuantum, now)
+			if why != "" {
+				rejected[id] = why
 				continue
 			}
 			out = append(out, DiscoveryEntry{GatewayID: id, API: a.API, Attach: a.Attach, Enrollment: a.Enrollment, Region: a.Region,
@@ -1122,27 +1127,39 @@ func JoinPickOrchLines(cfg Config, pick DiscoveryEntry) (string, error) {
 	return s + "role=dev-orchestrator\n", nil
 }
 
+// The two reasons a probe gives for rejecting a gateway. Only the first counts against its history (record): the second
+// is a rule of this node, not a fault of the gateway.
+const (
+	probeFailed        = "probe failed"
+	probeNoPostQuantum = "no post-quantum key exchange (reach.require_post_quantum)"
+)
+
 // probeMedian sends n probes with fresh nonces, times each round trip itself and returns the median in
-// milliseconds. One bad or missing answer fails the gateway.
-func probeMedian(ctx context.Context, c *http.Client, a *advert, n int, now func() time.Time) (float64, bool) {
-	pc := pinnedProbeClient(c, a.TLSPin)
+// milliseconds. One bad or missing answer fails the gateway; why is then the reason (probeFailed or
+// probeNoPostQuantum), else empty. requirePQ is the node's reach.require_post_quantum: the probe refuses what the join
+// would refuse, so auto mode cannot pick a gateway it can never use (SHP-N3, key_exchange.go).
+func probeMedian(ctx context.Context, c *http.Client, a *advert, n int, requirePQ bool, now func() time.Time) (ms float64, why string) {
+	pc := probeKeyExchange(pinnedProbeClient(c, a.TLSPin), isReachHost(a.Probe) && a.lan.IP == nil, requirePQ)
 	var rtts []float64
 	for i := 0; i < n; i++ {
 		nb := make([]byte, 16)
 		if _, err := rand.Read(nb); err != nil {
-			return 0, false
+			return 0, probeFailed
 		}
 		nonce := hex.EncodeToString(nb)
 		start := time.Now()
 		body, err := getLimited(ctx, pc, a.Probe+"?nonce="+nonce, discProbeMaxBytes)
 		rtt := time.Since(start)
+		if errors.Is(err, reach.ErrPostQuantumRequired) {
+			return 0, probeNoPostQuantum
+		}
 		if err != nil || !verifyProbeReply(bytes.TrimSpace(body), nonce, a, now().Unix()) {
-			return 0, false
+			return 0, probeFailed
 		}
 		rtts = append(rtts, float64(rtt.Microseconds())/1000)
 	}
 	sort.Float64s(rtts)
-	return rtts[len(rtts)/2], true
+	return rtts[len(rtts)/2], ""
 }
 
 // ------------------------------------------------------------------ selection (the rule auto mode will use)
@@ -1222,7 +1239,7 @@ func (h *GatewayHistory) record(open []DiscoveryEntry, rejected map[string]strin
 	}
 	ids := make([]string, 0, len(rejected))
 	for id, why := range rejected {
-		if why == "probe failed" {
+		if why == probeFailed {
 			ids = append(ids, id)
 		}
 	}
@@ -1317,13 +1334,14 @@ func ReselectAutoWith(ctx context.Context, cfg Config, currentID string, now fun
 	// dialer with the advert's signed relays and rendezvous; any other gateway directly. Never the previous
 	// gateway's relays (CWE-441). Relay TLS uses the system roots.
 	// Phase 7: the node's own reach.turn (borrow, own TURN) is a node setting, not the previous gateway's, so it stays.
-	turn := cfg.Reach.TURN
+	// SHP-N3: so is reach.require_post_quantum, which counts for a directly reached gateway too.
+	turn, requirePQ := cfg.Reach.TURN, cfg.Reach.RequirePostQuantum
 	// SECURITY: a gateway from a directory is reached at public addresses only (CWE-918); a LAN gateway's URL is the
 	// literal address that answered.
-	cfg.Reach = ReachConfig{publicGateway: !allowPrivate && !pick.lan}
+	cfg.Reach = ReachConfig{RequirePostQuantum: requirePQ, publicGateway: !allowPrivate && !pick.lan}
 	if isReachHost(cfg.GatewayURL) {
 		cfg.Reach = ReachConfig{Relays: append([]string{}, pick.Relays...), Rendezvous: append([]string{}, pick.Rendezvous...),
-			STUN: append([]string{}, pick.STUN...), AllowPrivateRelay: allowPrivate, TURN: turn}
+			STUN: append([]string{}, pick.STUN...), AllowPrivateRelay: allowPrivate, TURN: turn, RequirePostQuantum: requirePQ}
 	}
 	if !hex64.MatchString(cfg.GatewayPublicKeyHex) || !nodeIDRe.MatchString(cfg.GatewayID) {
 		return cfg, DiscoveryEntry{}, false, errors.New("advertised gateway identity is malformed")

@@ -30,6 +30,65 @@
 - The compose files limit the gateway's `/tmp`.
 - In offer mode the hub link does not use the environment's proxy variables; `GATEWAY_FEDERATION_PROXY` still works.
 
+## 2026-12-22 - A benchmark provider waits when Hugging Face says "too many requests" (NBS-41)
+
+### Changed
+- `p2pbench`: after HTTP 429 the provider pauses as long as the answer says (`Retry-After`, or the reset time in the
+  `RateLimit` header, else one minute) and asks again, at most 5 minutes and twice per request. Before, it gave the shard
+  back at once and usually got the same job and the same answer again. Hugging Face counts requests per address, so
+  providers behind one address meet this together. Page: [features/benchmark-hf-provider.md](features/benchmark-hf-provider.md).
+  Test: `TestHFTooManyRequests` in `HistoryTest/runs/2026-12-22_160619Z_bench_aae0403`.
+
+### Fixed
+- `scripts/real/nbs_swarm_work_e2e.sh` could fail by chance: two jobs seen in the same second are ordered by their content
+  id, so the pass could take the second job first. The script now waits for the next second between them.
+- `scripts/real/nbs_own_score_e2e.sh` says what is wrong when the model answers every question, instead of reporting that
+  a floor above the score was accepted.
+- All five check scripts that use `nexus-bench` pass with its stricter command line (nexus-engine NBS-56).
+
+## 2026-12-22 - Post-quantum key exchange between my machines: named, shown, and required on request (SHP-N3)
+
+### Added
+- Every session between two machines names its key exchange: `post-quantum hybrid` (X25519 with ML-KEM-768), `classical`
+  or `unknown`. It is in the log lines of `p2preach serve`, `dial` and `forward` and of `p2pegress`
+  (`key_exchange="..."`), in `p2preach forwards list` and its `--json`, and in the Go node's `GET /status`
+  (`gateway_key_exchange`, and `key_exchange` per upstream).
+- A switch that refuses a session without it, on both ends with a clear message, off by default:
+  `--require-post-quantum on|off` (`p2preach serve`, `dial`, `forward`), node.json `reach.require_post_quantum` (Go node,
+  on every path to the gateway), `P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM` (`p2pegress`) and
+  `GATEWAY_REACH_SERVE_REQUIRE_POST_QUANTUM` (Go gateway's built-in agent).
+- Tests with a relay whose operator writes down every byte: a known text never appears there, on the plain relay, the
+  dial allow-list relay and a port forward. A relay that strikes the hybrid out of a hello gets no session.
+- Page [features/reach-post-quantum.md](features/reach-post-quantum.md), with a list of what a relay still learns.
+
+### Changed
+- The Go node uses TLS 1.3 only for a gateway reached through a relay or a punched path. A gateway that speaks TLS 1.2 only
+  no longer works there (log: `reason=no_tls13`). Direct `https` gateways are unchanged.
+- `p2preach forwards list` needs the same version as the agent it asks: the list has a new field.
+- The Python node refuses `reach.require_post_quantum`: it cannot tell a session's key exchange. Measured: it gets the
+  hybrid with OpenSSL 3.5, and a classical key exchange with OpenSSL 3.0.
+
+Runs: `HistoryTest/runs/2026-12-22_153801Z_reach_4b682df` (pass, the full replay),
+`HistoryTest/runs/2026-12-22_151440Z_reach_ad10588` (fail, the first one; both causes are explained in its note).
+
+## 2026-12-22 - Public site: every diagram draws and says what its document says
+
+### Fixed
+- 41 diagrams in 39 documents were shown as raw source text because of a `;` in a message or brackets without quotes. They
+  draw now, and `site/tools/check.mjs` fails when a diagram could not be drawn.
+- 33 flowcharts had lost signs: Mermaid drops a `>` in a label and takes `<id>` for a tag, so "TLS >= 1.2" was shown as
+  "TLS = 1.2". The build hands both signs over as text now and refuses a drawing that lost one.
+- Long file names in headings, long formulas and the forms of two example apps no longer make a page wider than a phone.
+- Links to archived runs in [content security policy](features/content-security-policy.md),
+  [discovery client access](features/discovery-client-access.md), [request and project caps](features/request-and-project-caps.md),
+  [tier prompt check](features/tier-prompt-check.md), [tier routing test](commands/tier-routing-e2e.md) and
+  [load test](commands/load-test.md); two of them still held a placeholder. `STATUS.md` no longer links to the removed bridge program.
+
+### Added
+- [Site tools](commands/site-tools.md): the first page about `build.mjs`, `check.mjs`, `serve.mjs` and `vendor.mjs`.
+
+Run: [`2026-12-22_154434Z_site_9b05e8a`](../HistoryTest/runs/2026-12-22_154434Z_site_9b05e8a/RUN.md) (44 site tests passed, 0 failed; 200 page views without a finding)
+
 ## 2026-12-22 - Signals between your own machines, without a second enrolment (ENW-26)
 
 ### Added
@@ -1495,7 +1554,7 @@ for a dead `ollama` container name lookup before the backend breaker opens.
 - `docs/roadmap/PARTIAL-ROW-CLOSURE-2026-12-12-F.md`: PRC-F-05 closed (BUILD); real Docker run remains PRC-F-03/F-04.
 - `docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt` / `UNIVERSAL-ROADMAP-TOTALS.txt`: regenerated (DONE 847, NOT_DONE 367).
 
-Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-16_125121Z_node-dns-opt_28ef77b/RUN.md) (`python -I -m unittest discover -s scripts -p "test_node_dns_opt.py" -v`, 5/5 OK).
+Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-16_055603Z_node-dns-opt_28ef77b/RUN.md) (`python -I -m unittest discover -s scripts -p "test_node_dns_opt.py" -v`, 5/5 OK).
 
 ## 2026-12-16 - D6 eta probe in the Auto benchmark arithmetic (PRC-G-24, G-02)
 

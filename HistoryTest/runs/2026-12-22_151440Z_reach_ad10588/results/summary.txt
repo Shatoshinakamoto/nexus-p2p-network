@@ -1,0 +1,11 @@
+id: 2026-12-22_151440Z_reach_ad10588
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 3
+failed: 2
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 1119.3
+commit: ad105888a919b8f79fb6319c92fe60ab75320152
+machine: cloud

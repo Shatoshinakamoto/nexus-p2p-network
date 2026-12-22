@@ -18,11 +18,11 @@ Optionally two more, `egress` and `web` (profile `web`, Go node only, since 2026
 
 ```mermaid
 flowchart LR
-  G[Gateway, remote] -- signed web_fetch over https --> N[p2p-node]
-  N -- Unix socket, read-only mount --> W[web runner, web_internal only]
-  W -- CONNECT host:443 --> E[egress proxy, web_internal + web_out]
+  G["Gateway, remote"] -- signed web_fetch over https --> N["p2p-node"]
+  N -- Unix socket, read-only mount --> W["web runner, web_internal only"]
+  W -- CONNECT host:443 --> E["egress proxy, web_internal + web_out"]
   E -- public addresses only, ports 80 and 443 --> I((internet))
-  E -. refused: 10/8, 172.16/12, 192.168/16, 100.64/10, loopback, link-local, metadata .-> L[this machine and its LAN]
+  E -. "refused: 10/8, 172.16/12, 192.168/16, 100.64/10, loopback, link-local, metadata" .-> L["this machine and its LAN"]
 ```
 
 ```mermaid

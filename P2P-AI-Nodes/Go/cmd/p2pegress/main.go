@@ -43,6 +43,10 @@
 //	                                  proved to relays in dial allow-list mode; with it P2P_EGRESS_REACH_GATEWAY_KEY,
 //	                                  the base64 public key of the one gateway P2P_EGRESS_REACH_RELAYS leads to. Relays
 //	                                  only: punching is off for that gateway, no rendezvous. Not used for _EXTRA entries.
+//	P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM  SHP-N3 (2026-12-22): 1 refuses every session with a gateway behind NAT that
+//	                                  has no post-quantum key exchange; default 0 (the log line names it either way).
+//	                                  It counts for relay-name targets only; the node's own reach.require_post_quantum
+//	                                  covers every path.
 //	P2P_EGRESS_REACH_EXTRA            ADR-039 follow-up (2026-12-07): more gateways behind NAT, each with its own relays
 //	                                  and rendezvous services (a node's extra upstreams, for example a Dev-Orchestrator
 //	                                  at home). 0-7 entries separated by ';', each GATEWAY_ID|RELAYS|RENDEZVOUS with
@@ -65,6 +69,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"crypto/x509"
 	"errors"
@@ -148,17 +153,32 @@ func loadRelayConfig() (egress.RelayConfig, string, error) {
 	return cfg, listen, err
 }
 
-// reachShared holds the reach settings every relayed gateway shares: punch switch, STUN servers and relay CA.
+// reachShared holds the reach settings every relayed gateway shares: punch switch, STUN servers, relay CA and the
+// post-quantum switch.
 type reachShared struct {
-	punch bool
-	stun  []string
-	pool  *x509.CertPool
+	punch     bool
+	stun      []string
+	pool      *x509.CertPool
+	requirePQ bool
 }
 
 // maxReachExtra is the most extra relayed gateways (P2P_EGRESS_REACH_EXTRA): a node's 7 extra upstreams.
 const maxReachExtra = 7
 
-// loadReachShared reads P2P_EGRESS_REACH_PUNCH, P2P_EGRESS_REACH_STUN and P2P_EGRESS_REACH_CA.
+// requirePQSetting reads P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM.
+// Security: 0 or 1; any other text stops the start, so a typo cannot leave the check off (CWE-20, NIST CM-6).
+func requirePQSetting() (bool, error) {
+	switch strings.TrimSpace(os.Getenv("P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM")) {
+	case "", "0":
+		return false, nil
+	case "1":
+		return true, nil
+	}
+	return false, errors.New("P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM must be 0 or 1")
+}
+
+// loadReachShared reads P2P_EGRESS_REACH_PUNCH, P2P_EGRESS_REACH_STUN, P2P_EGRESS_REACH_CA and
+// P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM.
 // Security: strict values (CWE-20); the CA file is read once and certificate checks stay on (CWE-295).
 func loadReachShared() (reachShared, error) {
 	var sh reachShared
@@ -189,7 +209,9 @@ func loadReachShared() (reachShared, error) {
 		}
 		sh.pool = pool
 	}
-	return sh, nil
+	var err error
+	sh.requirePQ, err = requirePQSetting()
+	return sh, err
 }
 
 // buildReachDialer makes one gateway's dialer from its relay and rendezvous lists (comma or space separated).
@@ -201,7 +223,8 @@ func buildReachDialer(what, relaysText, rvText string, sh reachShared, allowPriv
 	if len(entries) > 4 {
 		return nil, fmt.Errorf("%s: at most 4 relays", what)
 	}
-	d := &reach.Dialer{Punch: sh.punch, Logf: log.Printf, STUN: sh.stun, RootCAs: sh.pool, PublicOnly: !allowPrivate}
+	d := &reach.Dialer{Punch: sh.punch, Logf: log.Printf, STUN: sh.stun, RootCAs: sh.pool, RequirePostQuantum: sh.requirePQ,
+		PublicOnly: !allowPrivate}
 	for _, e := range entries {
 		ep, err := reach.ParseRelayURL(e, allowPrivate)
 		if err != nil {
@@ -250,6 +273,10 @@ func loadReachDial(allowPrivate bool) (func(context.Context, string) (net.Conn, 
 		return nil, errors.New("P2P_EGRESS_REACH_DIALER_KEY_FILE and P2P_EGRESS_REACH_GATEWAY_KEY go together and need P2P_EGRESS_REACH_RELAYS without P2P_EGRESS_REACH_RENDEZVOUS")
 	}
 	if text == "" && rvText == "" && extraText == "" {
+		// SECURITY: the switch guards relay-name targets only; without one it would promise a check nobody makes (CWE-636).
+		if on, err := requirePQSetting(); on || err != nil {
+			return nil, cmp.Or(err, errors.New("P2P_EGRESS_REACH_REQUIRE_POST_QUANTUM=1 needs P2P_EGRESS_REACH_RELAYS, _RENDEZVOUS or _EXTRA"))
+		}
 		return nil, nil
 	}
 	sh, err := loadReachShared()

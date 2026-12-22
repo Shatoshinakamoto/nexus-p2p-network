@@ -31,7 +31,7 @@ sequenceDiagram
   N->>N: NEXUS gate, generate, provenance mark
   N-->>GW: progress events, then bytes + record (digest, mark key id)
   GW->>GW: size and type check, digest, mark signature check
-  GW-->>App: job state; output as an artifact (download)
+  GW-->>App: job state, output as an artifact (download)
 ```
 
 * **Kinds (D1):** `image` (PNG, 64-768 px, 1-8 steps) and `speech` (WAV, up to 60 s) first; `music` (WAV up to

@@ -22,9 +22,11 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/netguard"
 )
 
@@ -47,6 +49,8 @@ type Client struct {
 	// trust says how this client checks the gateway's certificate (CA file, pins, pin-only), so a refused
 	// handshake can be logged with its reason (tls_reject_log.go). Zero value for plain-http clients.
 	trust tlsTrust
+	// kex holds the key exchange word (a string) of the newest TLS connection; gateway clients only (key_exchange.go).
+	kex atomic.Value
 }
 
 func NewClient(base string, t TLSConfig, timeout time.Duration) (*Client, error) {
@@ -81,11 +85,21 @@ func NewGatewayClient(base string, t TLSConfig, timeout time.Duration, proxy str
 // with r active, every gateway connection goes through the in-process relay / punch dialer to base's relay name, and
 // the node's TLS (CA or pin, mTLS) runs end to end inside it. r and proxy are exclusive (validateReach).
 // Security: the dialer only ever reaches the one gateway id in base (reach.Dialer.DialContext refuses anything that
-// is not a relay name, CWE-441); no environment proxy (CWE-441).
+// is not a relay name, CWE-441); no environment proxy (CWE-441). Inside a relay or punched path the node's TLS is a
+// device-to-device session: TLS 1.3 with the post-quantum hybrid first (SHP-N3, reach.SessionTLS); on every path its
+// key exchange is remembered, and refused with r.RequirePostQuantum (key_exchange.go, CWE-757).
 func NewGatewayClientReach(base string, t TLSConfig, timeout time.Duration, proxy string, r ReachConfig) (*Client, error) {
 	c, err := newClient(base, t, timeout, nil)
 	if err != nil {
 		return c, err
+	}
+	if tlsCfg := c.hc.Transport.(*http.Transport).TLSClientConfig; tlsCfg != nil {
+		if r.Active() {
+			reach.SessionTLS(tlsCfg)
+		}
+		c.watchKeyExchange(tlsCfg, r.RequirePostQuantum)
+	} else if r.RequirePostQuantum {
+		return nil, errors.New("reach.require_post_quantum needs an https gateway URL")
 	}
 	if r.Active() {
 		if proxy != "" {
@@ -263,6 +277,7 @@ func (c *Client) doCtx(ctx context.Context, method, path string, body any, heade
 		res, err := c.hc.Do(req)
 		if err != nil {
 			c.trust.logReject(c.base, err) // PC finding 2026-12-12: say why the gateway's certificate was refused
+			c.noteKeyExchangeRefusal(err)  // SHP-N3: or its key exchange
 		}
 		return res, err
 	}

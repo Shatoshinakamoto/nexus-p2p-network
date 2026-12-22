@@ -1,0 +1,1366 @@
+[
+ {
+  "p": "examples/p2p-web-chat.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "lab/ed25519-federation-hub-mesh.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "lab/drafts-node-consensus.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "learn/accounts-federation-and-reputation.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "lab/nexus-parity-and-dual-router.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "learn/configuration-and-deployment.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "lab/tandemforge-quorum-scheduler.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "learn/multi-language-parity-and-hermes.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "learn/full-stack-architecture.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/configuration/peer-node-compose.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/account-service.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/agent-guardrail.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/autopilot-and-auto-improve.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/chat-answer-options.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/benchmark-queue.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/chat-channels.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/chat-connectors.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/chat-media-jobs-design.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/contributor-accounts.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/contributor-credits.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/coordinator-queues.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/dev-orchestrator.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/egress-proxy.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/embodied-body.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/embodied-commons.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/embodied-hands.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/engine-routing-and-auto-clusters.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [
+   "**or the prompt itself**"
+  ],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/gateway-replicas.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/fleet-membership-log.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/gateway-scheduler.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/gateway-shared-state.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/gateway-universal-accounts.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/gateway-trust-levels.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/job-failover.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/lan-discovery.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/model-catalog.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/multi-upstream-dev-orchestrators-plan.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/multi-upstream-nodes.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/nat-traversal-design.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/native-reach.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/nexus-engine-integration-design.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/nexus-receipts-chat-memory.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-command-envelopes.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-gateway-tls.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-job-log.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-key-file.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-macos-package.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-manager.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-output-token-cap.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-reputation.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-resource-admission.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-workspace-sync.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/offline-docs.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/offline-security-lab.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/p2p-ai-stuns.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/paid-jobs.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/pay-quotes.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/per-user-gateway-keys.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/project-instructions.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/reach-portmap.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/relay-dial-allow-list.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/remote-mcp-endpoint.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/runtime-routing.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/sandbox-workspace-tools.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/split-sessions.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/tool-score-gate.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/volunteer-relay.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/project/universal-architecture.html",
+  "vp": "desktop",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "examples/p2p-web-chat.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "lab/ed25519-federation-hub-mesh.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "lab/nexus-parity-and-dual-router.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "lab/drafts-node-consensus.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "learn/accounts-federation-and-reputation.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "lab/tandemforge-quorum-scheduler.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "learn/configuration-and-deployment.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "learn/full-stack-architecture.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "learn/multi-language-parity-and-hermes.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/configuration/peer-node-compose.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/agent-guardrail.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/account-service.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/autopilot-and-auto-improve.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/benchmark-queue.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/chat-answer-options.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/chat-channels.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/chat-connectors.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/chat-media-jobs-design.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/contributor-accounts.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/contributor-credits.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/coordinator-queues.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/dev-orchestrator.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/egress-proxy.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/embodied-body.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/embodied-commons.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/embodied-hands.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/engine-routing-and-auto-clusters.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [
+   "**or the prompt itself**"
+  ],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/fleet-membership-log.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/gateway-replicas.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/gateway-scheduler.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/gateway-shared-state.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/gateway-trust-levels.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/gateway-universal-accounts.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/job-failover.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/lan-discovery.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/model-catalog.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/multi-upstream-dev-orchestrators-plan.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 28,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/multi-upstream-nodes.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/nat-traversal-design.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/native-reach.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/nexus-engine-integration-design.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/nexus-receipts-chat-memory.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-command-envelopes.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-gateway-tls.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-job-log.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-key-file.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-macos-package.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-manager.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-reputation.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-output-token-cap.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-resource-admission.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/node-workspace-sync.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/offline-docs.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/offline-security-lab.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/p2p-ai-stuns.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/paid-jobs.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/pay-quotes.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/per-user-gateway-keys.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/project-instructions.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/reach-portmap.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/relay-dial-allow-list.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/remote-mcp-endpoint.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/runtime-routing.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/sandbox-workspace-tools.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/split-sessions.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/tool-score-gate.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/features/volunteer-relay.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ },
+ {
+  "p": "reference/project/universal-architecture.html",
+  "vp": "phone",
+  "errs": [],
+  "over": 0,
+  "wide": [],
+  "img": [],
+  "raw": [],
+  "h1": 1
+ }
+]

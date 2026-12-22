@@ -56,6 +56,36 @@
 - **Verification:** `python3 -I scripts/test_sast_gate.py` (14 tests); the report of v2.30.0 now stops the gate; the new
   reports of all three scanners pass. Runs: @@SCANRUNS@@.
 
+## 2026-12-22 — Post-quantum key exchange named, reported and optionally required (SHP-N3)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-757, CWE-326, CWE-319, CWE-636, CWE-20, CWE-400, CWE-770, CWE-532; FIPS 203, NIST
+  SC-8, SC-12, SC-13, AU-3, CM-6
+- **Severity:** not scored, no vulnerability. No new dependency: Go's `crypto/tls` (Go 1.27.5) and quic-go v0.65.0 as before.
+- **Affected:** `P2P-AI-Nodes/Go/internal/reach` (new `keyexchange.go`, `tlshello.go`, `watchconn.go`), `cmd/p2preach`,
+  `internal/node`, `internal/egress`, `cmd/p2pegress`; `P2P-AI-Gateways/Go/internal/gateway/reach_serve.go`;
+  `P2P-AI-Nodes/Python/p2pnode/reach.py` (refuses the setting).
+- **What was wrong:** Go offers the hybrid X25519MLKEM768 by default, but nothing here set it, showed it or noticed when it
+  was missing. A program without it, a TLS 1.2 gateway or `GODEBUG=tlsmlkem=0` led to a classical session, or on a relayed
+  path to no encryption at all, without a word. The design page claimed that the hybrid "covers long-lived confidentiality
+  on every path"; corrected.
+- **What changed:** one function sets TLS 1.3 and the groups of every session between two machines; each session is named;
+  a switch (off by default) refuses one without the hybrid.
+- **Why it is secure now:**
+  - A relay cannot weaken the exchange: both TLS ends sign over the hellos each of them saw (CWE-757).
+  - With the switch on, a relayed stream passes no byte before both hellos are checked, so plain text, TLS 1.2, a classical
+    group and early data do not get through (fail closed, CWE-636, CWE-319). What is not recognised is `unknown`.
+  - The hello parser reads untrusted bytes with exact lengths and fixed limits and was fuzzed (CWE-20, CWE-125, CWE-770).
+  - Certificate, name and pin checks are untouched (CWE-295). Logs hold fixed words only (CWE-532, CWE-117).
+- **Accepted risk:** the switch is off by default, so older machines keep working. The identity keys stay classical
+  (Ed25519, ECDSA): this protects recorded traffic, not against an attacker with a quantum computer at the time of the
+  connection. A relay still learns who talks to whom, when and how much. The refusal alert is not signed, so somebody on
+  the path can forge a refusal (they can cut the connection anyway), never an acceptance.
+- **Verification:** full local replay of the workflow in `HistoryTest/runs/2026-12-22_153801Z_reach_4b682df` (pass: Go
+  with the race detector, Python, govulncheck, gitleaks, bandit, gosec, semgrep, 60 s of fuzzing). The first replay,
+  `HistoryTest/runs/2026-12-22_151440Z_reach_ad10588`, failed on two gosec findings in the new hello parser, which were
+  corrected in the code, and on a test of another area that depends on the PATH. Windows and macOS were cross-compiled
+  only.
+
 ## 2026-12-22 — Body signals: strangers could block a machine, late signals were lost (ENW-9, found with ENW-26)
 - **Type:** patch
 - **CVE / CWE / advisory:** none; CWE-459 (incomplete cleanup), CWE-770, CWE-400, CWE-203

@@ -38,7 +38,7 @@ sequenceDiagram
   participant R as registry (allow-listed host)
   C->>G: chat model=new:1b
   G->>G: catalog: new:1b -> sha256:c..., auto_provision
-  G->>G: scheduler: no node proves sha256:c...; pick node with room (score)
+  G->>G: scheduler: no node proves sha256:c..., pick node with room (score)
   G-->>C: 503 model_provisioning, Retry-After 15
   G->>N: signed load_model{name:new:1b, digest:c...} (next heartbeat)
   N->>R: ollama pull new:1b (only if allow_pull and allowed)

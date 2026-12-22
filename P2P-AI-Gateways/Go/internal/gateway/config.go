@@ -895,6 +895,9 @@ type Config struct {
 	// ReachServeDialAllowFile (GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE, SHP-N2, 2026-12-22): file of device public keys; when
 	// set, only those devices reach this gateway through its relay, and the paths around the relay are refused.
 	ReachServeDialAllowFile string
+	// ReachServeRequirePQ (GATEWAY_REACH_SERVE_REQUIRE_POST_QUANTUM off (default) | on, SHP-N3, 2026-12-22): refuse every
+	// session through the agent that has no post-quantum key exchange (docs/features/reach-post-quantum.md).
+	ReachServeRequirePQ string
 	// Operator-run TURN (2026-12-07, phase 7, docs/features/turn-relay.md), off by default:
 	// GATEWAY_REACH_SERVE_TURN 0-4 turn:/turns: URLs; _TURN_SECRET_FILE the servers' shared secret (file only);
 	// _TURN_TTL credential lifetime 2m-1h (Go duration, default 10m); _TURN_CA_FILE CA for turns:; _TURN_LEND off | on
@@ -1757,6 +1760,7 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.ReachServeAllowPrivate = strings.ToLower(strings.TrimSpace(g("REACH_SERVE_ALLOW_PRIVATE", "")))
 	c.ReachServeMaxConns = int(num("REACH_SERVE_MAX_CONNS", float64(c.ReachServeMaxConns)))
 	c.ReachServeDialAllowFile = strings.TrimSpace(g("REACH_SERVE_DIAL_ALLOW_FILE", ""))
+	c.ReachServeRequirePQ = strings.ToLower(strings.TrimSpace(g("REACH_SERVE_REQUIRE_POST_QUANTUM", "")))
 	c.ReachServeTURN = strings.TrimSpace(g("REACH_SERVE_TURN", ""))
 	c.ReachServeTURNSecretFile = strings.TrimSpace(g("REACH_SERVE_TURN_SECRET_FILE", ""))
 	c.ReachServeTURNTTL = strings.TrimSpace(g("REACH_SERVE_TURN_TTL", ""))

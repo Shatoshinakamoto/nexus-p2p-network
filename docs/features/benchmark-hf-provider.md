@@ -31,6 +31,9 @@ flowchart TD
 2. The repo's file list is read at the pinned commit. The weight files there must be exactly those of the lease.
 3. Small config and tokenizer files are fetched first, then the weights, one at a time, into `<workspace>/model`.
 4. The runner starts only when every file passed. Heartbeats run during the download; a lost lease stops it.
+5. When Hugging Face answers "too many requests" (HTTP 429), the provider pauses as long as the answer says and asks
+   again, at most twice per request. Hugging Face counts requests per address, so a provider in an office or a cloud
+   network can meet this limit without having sent much itself. The lease stays alive during the pause.
 
 ## 3. How it is secure
 
@@ -43,6 +46,7 @@ flowchart TD
 | Code execution from the repo | Only `.safetensors`/`.gguf` and an exact list of small text files are ever requested; no pickle, no `.py` (CWE-502, CWE-829) |
 | Path traversal, links | Strict pattern, `filepath.IsLocal`, `os.Root`, new files only, folders 0700 and files 0600 (CWE-22, CWE-59) |
 | Filling the disk, endless downloads | Real sizes checked against free disk above `--floor-mb` before the download and before each file; 60 s without a byte stops it; `--run-timeout` covers download and run (CWE-400) |
+| An answer that makes the provider wait without end | A pause after HTTP 429 is at least 1 s and at most 5 minutes whatever the server says, twice per request; a lost lease, `--run-timeout` or stopping the program ends it at once (CWE-400) |
 | Leaking credentials or signed links | No token or cookie is sent; error texts and logs never contain a URL (CWE-522, CWE-532) |
 | Model whose licence does not allow it | Licence must be named and on the project's list; gated, private and disabled repos refused (CWE-636) |
 | Leftovers | Workspace deleted after success, failure, lost lease, Ctrl+C, SIGTERM and SIGHUP; after a crash or `kill -9` at the next start (CWE-459) |
@@ -87,7 +91,7 @@ look up for CVEs (2026-12-22).
   job repeatedly.
 - The CDN host list was checked from one place in the United States. A provider elsewhere may be sent to another
   host; the job is then refused and the log names that host.
-- No resume and no retry: a broken download gives the shard back. All weight files of a repo are fetched, also every
+- No resume, and no retry except after HTTP 429: a broken download gives the shard back. All weight files of a repo are fetched, also every
   quantisation of a GGUF repo.
 - Binary tokenizers (`tokenizer.model`) are not fetched, so a repo without `tokenizer.json` may not load.
 
@@ -100,6 +104,7 @@ look up for CVEs (2026-12-22).
 | `the model card names no licence` / `... is not on the accepted list` | Expected for unlicensed models and unknown licences |
 | `not enough free disk above the floor for this model` | Free disk space or lower `--floor-mb` |
 | `download stalled; stopped` | No data for 60 s. The shard went back to the queue |
+| `Hugging Face answered HTTP 429` | Too many requests came from this internet address. The provider waited twice, as long as Hugging Face asked, and still got this answer. The shard went back to the queue; let the provider rest for some minutes, or run fewer programs that use Hugging Face behind the same address |
 | `download stopped (cancelled, lease lost or out of time)` | The program was stopped, or `--run-timeout` is too short for this model and connection |
 
 ## 8. Test evidence
@@ -111,4 +116,7 @@ look up for CVEs (2026-12-22).
 - Whole path with a real gateway, two providers and the native runtime (`scripts/real/nbs_hf_runner_e2e.sh`):
   [SmolLM2-135M, 40 questions](../../HistoryTest/runs/2026-12-22_082624Z_bench_421d221/RUN.md) and
   [Qwen2.5-0.5B, 12 questions](../../HistoryTest/runs/2026-12-22_083049Z_bench_421d221/RUN.md), both passed.
+- Waiting after HTTP 429: unit tests with the race detector [2026-12-22_160619Z_bench_aae0403](../../HistoryTest/runs/2026-12-22_160619Z_bench_aae0403/RUN.md)
+  (113 passed, 1 skipped: the live test). The whole path with SmolLM2-135M, which had failed twice with HTTP 429 the same
+  day, passed with this change; the run is in nexus-engine, `HistoryTest/runs/2026-12-22_153554Z_bench_da3b86c`.
 - Not tested: Windows, macOS, a GGUF repo through the whole path, a second provider re-running a shard of these jobs.

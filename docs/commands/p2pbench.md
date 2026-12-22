@@ -267,6 +267,8 @@ p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --sc
 ## Limitations
 
 - Needs and caps are self-stated; NBS-16 derives needs from model and pack sizes and checks signed adverts.
+- After "too many requests" (HTTP 429) `p2pbench` waits as long as Hugging Face says, at most 5 minutes and twice per
+  request, and keeps the lease alive meanwhile.
 - A Hugging Face job that failed for a passing reason (network, unknown CDN host, full disk) goes back to the head of the
   queue and may be offered to this provider again; a declined one (licence, exit code 3) is not ([details](../features/benchmark-hf-provider.md#6-limitations-and-known-risks)).
 - Except for Hugging Face jobs, fetching the model is the runner's job, and so is the pack; the provider client does not yet use the community block exchange.

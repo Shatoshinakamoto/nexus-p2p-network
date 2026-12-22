@@ -29,7 +29,10 @@ section 4.9 were still missing:
 | `public` | the in-process agent (`GATEWAY_REACH_SERVE`: relay tunnel, punching, TURN, router mapping) is off and the signed advert names no relays, rendezvous or STUN servers (`GATEWAY_DISCOVERY_REACH_*`). LAN discovery, the offered relay and the rendezvous keep their own switches | the `reach` blocks of the main gateway and every upstream are dropped; discovery skips gateways reachable only through a relay (a relay-name attach URL) unless found on the LAN; a relay-name `gateway_url` is refused at start |
 | `off` | as `public`, and also `GATEWAY_DISCOVERY_LAN`, `GATEWAY_REACH_RELAY_OFFER` and `GATEWAY_REACH_RENDEZVOUS` off | as `public`, and also `discovery_lan` off |
 
-The mode is a **ceiling**: it only turns settings off, never on. Turning it down is always the safe direction.
+The mode is a **ceiling**: it only turns settings off, never on. Turning it down is always the safe direction. One
+key of the node's `reach` block stays in force under every mode: `require_post_quantum` (2026-12-22). It is a check of the
+gateway connection, not a way to reach the gateway, so dropping it would weaken the node
+([reach-post-quantum.md](reach-post-quantum.md)).
 
 ## 2. How it works
 

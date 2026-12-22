@@ -34,17 +34,17 @@ sequenceDiagram
   participant R as Relay (--dial-allow-list on)
   participant D as Listed device (dial --dialer-key-file)
   participant X as Unlisted dialer
-  G->>R: TUNNEL; R: challenge {nonce, relay, dial_allow: true}
+  G->>R: TUNNEL, R: challenge {nonce, relay, dial_allow: true}
   G->>R: register {gateway_id, public_key, sig(nonce, relay, id)}
   R-->>G: ok   (route = SHA-256(public_key), allow-list empty = nobody)
   G->>R: allow {keys: [device keys, at most 64]}
-  D->>R: DIALK <route> <port>; R: challenge {nonce, relay}
+  D->>R: DIALK <route> <port>, R: challenge {nonce, relay}
   D->>R: dial {public_key, sig(nonce, relay, route, port)}
   R->>G: connect {id, port}   (only for a listed key)
   G->>R: DATA <id>
   R-->>D: OK, then the device's own TLS end to end to the node
   X->>R: DIALK <route> <port>, dial {its key, valid sig}
-  R-->>X: ERR offline   (same answer as for an absent route; the node never hears of it)
+  R-->>X: ERR offline   (same answer as for an absent route, the node never hears of it)
   G->>R: allow {keys without D}
   R--xD: live stream closed at once
 ```

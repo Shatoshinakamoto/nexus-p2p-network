@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f325578a303e733fc03e97042002738d1ea2da875232fe9b39f44267e4037758",
+   "size": 2896
+  },
+  "artifacts/own-n3.sh": {
+   "sha256": "0fb277a9975cc0762d87b57e23c23a72b3c7947d30d2dc8c59469a04cca4d77c",
+   "size": 1504
+  },
+  "artifacts/replay.sh": {
+   "sha256": "395e607b92b6c5009ca7f55a59e48eeb0263fcf5119c2af5e8db63fd9fdd37fb",
+   "size": 6284
+  },
+  "command.txt": {
+   "sha256": "d6a36780b17c1a101b7a2c814a6d9c0080b93beee32711584b820a7db65bfcb4",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "45386ee55b76fad687b2b318fec59018c590064472030ccb9b7adfcdeed69f11",
+   "size": 774
+  },
+  "logs/output.log": {
+   "sha256": "30ca9dd2de4a9c94815791d9318529d1997a53dbedc29629d151091a622b7095",
+   "size": 8957
+  },
+  "results/summary.txt": {
+   "sha256": "4b8299c3dc1130499a4c3df013e5ad1f1fc3fca9ef10c0758b29c82c42a927bf",
+   "size": 248
+  }
+ },
+ "previous": {
+  "manifest_sha256": "41046188af4ece4666d120a34a07d60838dd418c8a12db664de0ab5f4a5c0c22",
+  "run_id": "2026-12-22_152502Z_embodied-signals-smoke_64f0ae1"
+ },
+ "run": {
+  "area": "reach",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "4b682df1689b3a72518c71d83744f927018cb2f8",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T15:38:01Z",
+  "dirty": false,
+  "duration_s": 1266.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_153801Z_reach_4b682df",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Sheprd concepts thread (cloud), SHP-N3",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Post-quantum key exchange between two machines (SHP-N3): CI replay (Go, Python, scripts, DCO, SAST) and the row's own ch",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

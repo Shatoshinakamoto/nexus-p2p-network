@@ -121,6 +121,11 @@ PY
 auth "$URL/v1/nexus/swarm/bench/records?kind=result" | grep -q '"records":\[\]' || fail "a result exists for a job we lost"
 echo "job 1: a rival ranked ahead by the Rust rule had claimed it; we witnessed it, saw we could not win, signed no claim and ran nothing"
 
+# A witness states whole seconds, and two jobs with the same order time are ordered by their id. So the second job must
+# be seen in a later second than the first one, or the queue starts with it in half of those cases and this check
+# fails by chance (seen 2026-12-22).
+SEEN="$(date +%s)"; while [[ "$(date +%s)" == "$SEEN" ]]; do sleep 0.1; done
+
 # --- 2. we win the second job against a rival that claimed first, run real questions and publish ---
 JW="$(job jw "$MODEL_CID" 30)" || fail "second job"
 RB="$(rival "$JW" behind)" || fail "no rival key ranked behind us"

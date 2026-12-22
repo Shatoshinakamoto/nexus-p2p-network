@@ -14,7 +14,8 @@
 # Inputs (environment): NBS_ENGINE (nexus-engine checkout with built nexus-bench), NBS_PACK (verified gsm8k pack),
 #          NBS_MODEL_FILE (the GGUF), NBS_MODEL (tag), NBS_ENDPOINT (http://127.0.0.1:port of a server that has this
 #          model loaded, OpenAI and Ollama routes, for example `nexus-runtime serve`), GATEWAY_BIN, P2PNODE_BIN,
-#          P2PBENCH_BIN; optional NBS_LIMIT (questions, default 6).
+#          P2PBENCH_BIN; optional NBS_LIMIT (questions, default 6; enough that the
+#          model gets at least one wrong, or no floor lies above its score).
 # Privileges: normal user (p2pbench refuses root). Network: loopback only. CPU only when the model server is.
 # Security: throw-away keys from a CSPRNG in an owner-only temporary folder that is removed on exit; set -euo pipefail;
 #          no secret is printed (CWE-532).
@@ -124,6 +125,8 @@ import json, sys
 w, limit = sys.argv[1], int(sys.argv[2])
 x = json.load(open(f"{w}/x")); b = json.load(open(f"{w}/bundle.json")); r = json.loads(b["results"][0])
 assert len(x["candidates"]) == 1, x
+if r["value_micro"] >= 1_000_000:  # then no floor lies above the score, and the refusal below can't be checked
+    sys.exit("the model answered every question: use a larger NBS_LIMIT")
 s = json.dumps(x["candidates"][0])
 assert "scored" in s and f'"value": {r["value_micro"] / 1e6:g}' in s and r["n_items"] == limit, (s, r["value_micro"])
 print(f'real score of {b["model"]}: {r["value_micro"] / 1e6:.2f} on {limit} questions, hardware {r["hardware"]}')
