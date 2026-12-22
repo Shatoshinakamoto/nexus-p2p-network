@@ -1,0 +1,11 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.215s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	226.678s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	1.126s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	1.069s
+total: 543 routes, 0 missing
+check_dco: 2 commit(s) checked, 0 unsigned
+ALL-OK

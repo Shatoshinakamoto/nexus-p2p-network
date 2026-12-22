@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "741301c349a69d93ccff5ac067f29727eb4587c257e4a9a179e9346f1f6d18b2",
+   "size": 1556
+  },
+  "command.txt": {
+   "sha256": "2a74b42835e3b139ddc9e613c2f59ce7115c2a97da6458a7a595dfbed6e43116",
+   "size": 528
+  },
+  "environment.md": {
+   "sha256": "5e94f591d2bdab98077734863fbea05956d4476ae5f721760ebe9a9c271c08aa",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "3826135ea6f77ef34a895c36d5ab3b9d8fa067e8518b5c77946b426ba2e0b04e",
+   "size": 684
+  },
+  "results/summary.txt": {
+   "sha256": "a02a46caee4b57104e3d48e3c0aa8417877a7b0918236dbd1fd90071c8a4dc8b",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5f3a01e7b5569dbfd59192426a2da5354258994d9fd5002d29da803aa81c360f",
+  "run_id": "2026-12-22_082222Z_sast_e6ec236"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8516de1dfa6806d650b73f28abcb5977ce118bea",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T08:30:18Z",
+  "dirty": false,
+  "duration_s": 291.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_083018Z_gateway_8516de1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 4,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NXDB-58 network record fixes rebased onto main: affected Go packages",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

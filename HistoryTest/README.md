@@ -153,6 +153,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 08:30:49 | bench | `421d221` | pass | [Hugging Face benchmark API, model with a known score](runs/2026-12-22_083049Z_bench_421d221/RUN.md) |
+| 2026-12-22 08:30:18 | gateway | `8516de1` | pass | [NXDB-58 network record fixes rebased onto main: affected Go packages](runs/2026-12-22_083018Z_gateway_8516de1/RUN.md) |
 | 2026-12-22 08:26:59 | fleet | `effb09a` | pass | [SHP-N1/N2 CI replay after rebase](runs/2026-12-22_082659Z_fleet_effb09a/RUN.md) |
 | 2026-12-22 08:26:24 | bench | `421d221` | pass | [Hugging Face benchmark API with a real provider](runs/2026-12-22_082624Z_bench_421d221/RUN.md) |
 | 2026-12-22 08:25:16 | fleet | `fa66789` | pass | [SHP-N1 live: real gateway and p2pnode --fleet-op over TLS](runs/2026-12-22_082516Z_fleet_fa66789/RUN.md) |

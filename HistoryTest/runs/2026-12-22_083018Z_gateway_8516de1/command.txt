@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -euo pipefail; export GOTOOLCHAIN=go1.27.5; F="$(go env GOROOT)/bin/gofmt"; (cd P2P-AI-Nodes/Go; test -z "$("$F" -l .)"; go vet ./...; go build ./...; go test -race -count=1 ./embodiedpack); (cd P2P-AI-Gateways/Go; test -z "$("$F" -l .)"; go vet ./...; go build ./...; go test -race -count=1 ./internal/gateway/... ./cmd/...); python3 -I scripts/check_api_docs.py | tail -1; python3 scripts/check_dco.py --range origin/main..HEAD | tail -1; echo ALL-OK
