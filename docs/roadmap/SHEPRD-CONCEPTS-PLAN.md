@@ -219,7 +219,8 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   caller's fleet machines for a job from data the gateway already holds and starts nothing. Only a signed ask from a
   live member of the API key's own fleet is answered; other fleets' machines never appear. The answer lists what the
   gateway does not know (network path quality, free GPU memory now). Open items are in the row. No new PC check: the
-  route has no Windows-specific code. RUNLINKSHORT
+  route has no Windows-specific code. Run `2026-12-22_110013Z_gateway_8f152d6` (60 of 60 Go packages, SAST
+  gate 0 new).
 
 ## 7. PC checks
 

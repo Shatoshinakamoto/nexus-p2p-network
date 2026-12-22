@@ -175,4 +175,4 @@ Known limits:
 
 ## 8. Test evidence
 
-Run: linked in the following commit.
+[2026-12-22_110013Z_gateway_8f152d6](../../HistoryTest/runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md): CI go job replayed for both Go modules (60 packages passed, 0 failed, 14 without tests), `govulncheck` (no vulnerabilities found), API docs check (548 routes, 0 missing), DCO, and the `sast` job (0 new findings). The tests of this feature are `internal/fleet/ask_test.go` and `internal/gateway/fleet_dispatch_test.go`. Windows not tested.

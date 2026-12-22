@@ -12,7 +12,7 @@
   integer conversion is range-checked (CWE-190). Nothing was added to `.sast-baseline.json`.
 - **Process note:** the SHP-N15 replays did not include the `sast` job. The replay for this change does (Bandit 1.9.4,
   gosec v2.30.0, Semgrep 1.184.0, then `scripts/sast_gate.py`).
-- **Verification:** run linked in the following commit.
+- **Verification:** [2026-12-22_110013Z_gateway_8f152d6](../HistoryTest/runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md) (60 Go packages passed, 0 failed, 14 without tests; `govulncheck`: no vulnerabilities found; SAST gate: 0 new findings; 14 of 14 real-binary port forward checks). Windows not tested.
 
 ## 2026-12-22 — Fleet dispatch answers only a live member's signed ask (SHP-N6 slice)
 - **Type:** hardening (new read-only route, off unless `GATEWAY_FLEET_LOG` is on)
@@ -33,6 +33,7 @@
   within its window (read-only data of the member's own fleet); hardware and fit values are the nodes' own claims;
   Ed25519 here is not a FIPS-validated module and not post-quantum; Windows is not tested. See
   [features/fleet-dispatch.md section 6](features/fleet-dispatch.md#6-limitations-and-known-risks).
+- **Verification:** [2026-12-22_110013Z_gateway_8f152d6](../HistoryTest/runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md) (60 Go packages passed, 0 failed, 14 without tests; `govulncheck`: no vulnerabilities found; SAST gate: 0 new findings; 14 of 14 real-binary port forward checks). Windows not tested.
 - **Verification:** run linked in the following commit.
 ## 2026-12-22 — Remote hands pause keeps every check (ENW-31 yield and resume)
 - **Type:** hardening

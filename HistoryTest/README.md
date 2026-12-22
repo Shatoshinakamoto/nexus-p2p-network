@@ -154,6 +154,7 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2026-12-22 11:15:53 | embodied-yield-resume | `9e09de8` | pass | [Remote hands yield and resume (ENW-31)](runs/2026-12-22_111553Z_embodied-yield-resume_9e09de8/RUN.md) |
 | 2026-12-22 11:09:20 | embodied-hands-benchmark | `46a42c1` | pass | [ENW-23 hands benchmark measurement (217 items, Qwen2.5 1.5B and 3B)](runs/2026-12-22_110920Z_embodied-hands-benchmark_46a42c1/RUN.md) |
+| 2026-12-22 11:00:13 | gateway | `8f152d6` | pass | [SHP-N6 fleet dispatch slice and SHP-N15 TLS follow-up: CI go job, SAST job and real-binary port forward check](runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md) |
 | 2026-12-22 10:35:49 | gateway | `5f03266` | pass | [Gateway Go module again after one timing failure in run 2026-12-22_102502Z_reach_5f03266](runs/2026-12-22_103549Z_gateway_5f03266/RUN.md) |
 | 2026-12-22 10:35:14 | embodied-hub-bridge | `99262e2` | pass | [Embodied packs joined to the community hub (ENW-21)](runs/2026-12-22_103514Z_embodied-hub-bridge_99262e2/RUN.md) |
 | 2026-12-22 10:29:41 | sharestore | `510eea7` | pass | [File id helper: read length checked before conversion (gosec G115)](runs/2026-12-22_102941Z_sharestore_510eea7/RUN.md) |

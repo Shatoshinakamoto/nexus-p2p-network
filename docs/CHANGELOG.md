@@ -6,7 +6,7 @@
   name once more, instead of a second hand-written pinning block (gosec G402). Byte counters refuse a negative count
   before converting it (gosec G115, CWE-190). Fixed in code, nothing added to the SAST baseline. The SHP-N15 commits
   were pushed without a local SAST run; the gate replayed locally on that tree showed these 3 new findings.
-  Run: linked in the following commit.
+  Run: [2026-12-22_110013Z_gateway_8f152d6](../HistoryTest/runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md).
 
 ## 2026-12-22 — Fleet dispatch: "where should this run?" as a read-only answer (SHP-N6 slice)
 
@@ -16,7 +16,7 @@
   fixed reason for each machine that can't take it, and a list of what the gateway does not know. It starts nothing.
 - `internal/fleet/ask.go`: the signed ask (Ed25519, own signing domain, 2-minute window, nonce).
 - Docs: [features/fleet-dispatch.md](features/fleet-dispatch.md), route in [api/gateway.md](api/gateway.md).
-  Run: linked in the following commit.
+  Run: [2026-12-22_110013Z_gateway_8f152d6](../HistoryTest/runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md).
 
 ### Not built
 - Starting the job on the chosen machine, a client that signs the ask, and ranking by network path quality (the
