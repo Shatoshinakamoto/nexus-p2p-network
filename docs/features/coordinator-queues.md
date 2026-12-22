@@ -196,4 +196,4 @@ idle member waiter ended; off on either side = no hub routes) plus the full Go s
 
 SHP-N5 person-first leases: `coord_priority_test.go` (4 tests: class order and the human allow-list, take-over
 and disconnect/resume, watcher wakes on change without ids, PATCH checks and file persistence) plus the full Go
-suite: see the 2026-12-22 `gateway-coord-priority` run in `HistoryTest/runs/`.
+suite: `HistoryTest/runs/2026-12-22_040243Z_gateway-coord-priority_a23c8d7`.

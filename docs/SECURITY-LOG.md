@@ -5,7 +5,7 @@
 - **Affected:** `P2P-AI-Gateways/Go/internal/gateway/coord_priority.go` (new), `coord_queues.go`, `coord_queues_file.go`.
 - **What changed:** see `docs/features/coordinator-queues.md` (section "Person-first machine leases").
 - **Why it is secure now:** the person's priority cannot be claimed by an agent key, and the emergency stop is limited to the person and admins. Take-over revokes foreman grants of preempted tickets so a run cannot continue without its turn. Formal compliance needs an assessment.
-- **Verification:** `go vet`, coord tests (17, 4 new) and the full gateway suite; run folder in `HistoryTest/runs/` dated 2026-12-22 (area `gateway-coord-priority`).
+- **Verification:** `go vet`, coord tests (17, 4 new) and the full gateway suite; `HistoryTest/runs/2026-12-22_040243Z_gateway-coord-priority_a23c8d7/`.
 
 ## 2026-12-21 — Mainline DHT (BEP-5) UDP transport hardened against spoofing, flooding and amplification (P01/P06)
 - **Type:** hardening (new transport on an untrusted network surface, designed fail-closed; no vulnerability being remediated)
