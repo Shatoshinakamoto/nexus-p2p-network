@@ -49,9 +49,33 @@ sequenceDiagram
 | `GET /v1/embodied/reputation/{node key}` | any key | counts and score; also in every `/v1/embodied/bodies` entry |
 
 **Score.** The score is the Wilson lower bound (95 %) of `good / (done + failed)`. A task is `good` when it is done,
-logged, not disputed and has no rejecting witness. One logged receipt counts for one task: naming it for a second task
-answers 409 `receipt_reused`. Refusals, stops and cancels are not the provider's work, so they
+logged, not disputed and has no rejecting witness. Refusals, stops and cancels are not the provider's work, so they
 are not counted.
+
+**One receipt, one task.** A receipt is the record of one run. The first done report that names a receipt digest
+keeps it, for every node on this gateway, as long as that task's outcome is in the book. A second done report with
+the same digest is refused with 409 `receipt_reused`, and the task stays running. The provider helper
+(`embodiedhands`) then closes that task as `stopped` with the word `receipt_reused` and without the digest, so the
+requester is not left waiting for the lease to run out. A stop is not counted, so the refused report changes no
+number.
+
+**Same answers as NXDB (ENW-27).** `nxdb serve --embodied` keeps the same kind of reputation book
+(nexus-database `body_reputation.rs`). Both sides are tested against one shared list of 21 steps,
+`P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json`, which nexus-database writes
+(`crates/nxdb/tests/embodied_network.rs`). Copy the file again when it changes there. The gateway test
+`TestNXDBReputationVector` (`embodied_nxdb_reputation_test.go`) drives the gateway's own routes with those steps.
+After every accepted step the eight numbers (`tasks`, `done`, `logged`, `disputed`, `witnessed`, `witness_rejected`,
+`good`, `score`) must equal NXDB's, and every refused step must be refused with the same HTTP status.
+
+| Step in the vector | NXDB | Gateway | Why they differ |
+|---|---|---|---|
+| The same report sent again | 200, nothing changes | 409 `not_running`, nothing changes | A gateway task is reported once; the numbers are equal either way |
+| A verdict signed for another receipt | 400 `receipt_mismatch` | 400 `bad_signature` | The gateway builds the signed statement from the task's own receipt, so the fault shows as a signature that does not fit |
+| A dispute reason outside the menu | 400 `bad_reason` | 400 `invalid_request` | Same refusal, the gateway's general word for a malformed body |
+| An end time too far ahead, a malformed node key | 400 `bad_time`, 400 `bad_node` | cannot be sent | The gateway stamps the node key and the end time itself; a client never supplies them |
+
+NXDB takes each event as one request to `/v1/reputation`. The gateway has no such route on purpose: its book is
+filled only by its own task flow, so no client can hand it an outcome.
 
 **Witness statement.** Ed25519 over `P2P-EMBODIED-WITNESS-V1\n` followed by canonical JSON
 `{"criterion":{"kind":..,"url":..,"value":..},"receipt":..,"task":..,"verdict":..}`. Keys are sorted, there are no
@@ -70,7 +94,8 @@ Code: gateway `embodied_trust.go` (routes, reputation) and `embodied_hands.go` (
 | Threat | Control | Reference |
 |---|---|---|
 | Fake reputation from self-reports | Only log-proven receipts count; the digest comes from the task, never from the request | CWE-345, NIST AU-10 |
-| One logged receipt reported for many tasks | The first task that proves a digest keeps it, over all nodes, as long as its outcome is in the book (`receipt_reused`) | CWE-294 |
+| One receipt reported for many tasks | The first done report that names a digest keeps it, over all nodes, as long as its outcome is in the book. A later report with it is refused (`receipt_reused`), and so is a proof for any other task | CWE-294 |
+| A copied digest proven first | The digest is taken at the report, before the receipt is public in the log, so a node that copies it from the log comes too late | CWE-294, CWE-345 |
 | Forged tree heads | STH must be signed by a key pinned in `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS`; RFC 9162 inclusion | CWE-347 |
 | Strangers attaching proofs or disputes | Only the requester or the provider owner can attach proofs, and only the requester can dispute or ask; others get 404 | CWE-639, AC-3 |
 | Collusion | A witness must differ from the provider's owner key, the provider's node and the requester; each witness node once per task | CWE-284 |
@@ -104,8 +129,16 @@ modules were added, so there are no new CVEs to check (2026-12-12).
 
 - Reputation lives in memory, like the rest of remote hands. It resets when the gateway restarts, and it is
   per gateway, not shared through federation yet.
-- The first task to prove a receipt keeps it, and digests in the log are public. A provider that copies another node's
-  digest and proves it first blocks the real one (the refused task then does not count as good).
+- The first done report that names a receipt keeps it. A provider must report to the gateway before it appends the
+  receipt to the public log, as in the diagram above. One that publishes first can be blocked by a node that copies
+  the digest and reports it sooner. Until 2026-12-22 the digest was only taken when it was proven, which left that
+  opening to anyone who read the log.
+- The book keeps the newest 512 outcomes of a node. When an outcome leaves the book its receipt is free again, so
+  "one receipt, one task" holds for the outcomes the book still knows.
+- An executor must write a new receipt for every run. One that hands back the same digest twice gets its second task
+  closed as `stopped` / `receipt_reused`.
+- Any provider with a running task can learn whether a digest is already taken (the report answers 409). Digests
+  of logged receipts are public anyway.
 - A witness can only check things visible from the public internet. A file on the provider's own disk cannot be
   witnessed.
 - The rehearsal record is the provider's claim. The gateway checks its shape, not that the simulation really ran.
@@ -121,7 +154,7 @@ modules were added, so there are no new CVEs to check (2026-12-12).
 | `log_not_configured` | `GATEWAY_EMBODIED_RECEIPT_LOG_KEYS` is empty |
 | `bad_sth` | the tree head is not signed by a pinned key, or is malformed |
 | `bad_proof` | wrong index or proof, or the log holds another digest |
-| `receipt_reused` | the receipt digest already counts for another task |
+| `receipt_reused` | a done report, or a proof, names a receipt digest that already counts for another task. As a task's `error` word next to status `stopped`: the provider closed the task after that refusal. Check that the executor writes a new receipt for every run |
 | `not_independent` | the witness shares an owner or node with the provider, or is the requester |
 | `rehearsal_required` / `rehearsal_failed` | a physical done report has no rehearsal, or the rehearsal failed |
 

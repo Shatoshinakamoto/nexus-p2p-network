@@ -1,3 +1,23 @@
+## 2026-12-22 - Remote hands: reputation gives the same answers as NXDB (ENW-27)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/embodied_nxdb_reputation_test.go` (`TestNXDBReputationVector`): the gateway's
+  reputation is replayed against the 21 steps of the vector shared with NXDB
+  (`P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json`, written by nexus-database). After every
+  accepted step the eight reputation numbers must equal NXDB's, and every refused step must be refused with the same
+  HTTP status. Four known differences are listed in [embodied-trust.md](features/embodied-trust.md).
+
+### Changed
+- One receipt counts for one task from the moment of the report. `POST /v1/embodied/hands/{hp}/tasks/{ht}` answers
+  409 `receipt_reused` when a done report names a receipt digest that already counts for another task; the task stays
+  running. Before, the digest was only taken when it was proven in the log. This is the rule and the moment NXDB uses.
+- `embodiedhands` (provider helper): after that refusal the task is closed as `stopped` with the word
+  `receipt_reused` and without the digest, so the requester is not left waiting for the lease to run out.
+
+### Fixed
+- A proof attached after a task's outcome had left the 512-outcome book put its receipt back into the gateway's
+  receipt table, where nothing removed it again. Such a proof is still accepted for the task but no longer counted.
+
 ## 2026-12-22 - Distillation records: answers compared one by one (DST-14, Go reader)
 
 ### Changed

@@ -5,7 +5,9 @@
 // an unpinned key or for another receipt (CWE-345, CWE-347); only the requester or the provider owner attaching proofs
 // and only the requester disputing or asking witnesses (CWE-639); disputes once, menu words only (CWE-20); witness
 // independence (CWE-284), signature check of verdicts with the witness node key; reputation counting only logged,
-// undisputed, unrejected work; physical "done" refused without a passing rehearsal.
+// undisputed, unrejected work; physical "done" refused without a passing rehearsal; one receipt counting for one
+// task from the report on (CWE-294, ENW-27); a proof that arrives after its outcome left the bounded book not being
+// counted again (CWE-770).
 package gateway
 
 import (
@@ -165,20 +167,79 @@ func TestTrustReceiptCountsOnce(t *testing.T) {
 	node := newNodeKey()
 	for i, nk := range []string{node, node, newNodeKey()} {
 		prov, req := e.userKey(-1), e.userKey(-1)
-		_, tid, _ := runTask(t, e, prov, req, handsAdvertBody(nk), nil, Map{"status": "done", "receipt_digest": digest, "steps": 1})
+		hp, tid, rep := runTask(t, e, prov, req, handsAdvertBody(nk), nil, Map{"status": "done", "receipt_digest": digest, "steps": 1})
 		body := Map{"sth": ls.sth(root, 2), "index": 1, "proof": proof}
-		r := e.call("POST", "/v1/embodied/hands/tasks/"+tid+"/logged", req, body)
 		if i == 0 {
 			// The same proof again for the same task changes nothing and is no error.
+			r := e.call("POST", "/v1/embodied/hands/tasks/"+tid+"/logged", req, body)
 			if a := e.call("POST", "/v1/embodied/hands/tasks/"+tid+"/logged", req, body); r.status != 200 || a.status != 200 {
 				t.Fatalf("first task: %d, again %d %s", r.status, a.status, a.text)
 			}
-		} else if r.status != 409 || !strings.Contains(r.text, "receipt_reused") {
-			t.Fatalf("task %d: want 409 receipt_reused, got %d %s", i, r.status, r.text)
+			continue
+		}
+		// ENW-27 (same rule as NXDB): the report itself is refused, by the same node or another one; the task
+		// stays running and can still be reported with its own receipt.
+		if rep.status != 409 || !strings.Contains(rep.text, "receipt_reused") {
+			t.Fatalf("task %d: want 409 receipt_reused at the report, got %d %s", i, rep.status, rep.text)
+		}
+		if r := e.call("POST", "/v1/embodied/hands/tasks/"+tid+"/logged", req, body); r.status != 409 || !strings.Contains(r.text, "not_done") {
+			t.Fatalf("task %d: a refused report must not be loggable: %d %s", i, r.status, r.text)
+		}
+		if i == 1 {
+			own := strings.Repeat("cd", 32)
+			if r := e.call("POST", "/v1/embodied/hands/"+hp+"/tasks/"+tid, prov, Map{"status": "done", "receipt_digest": own, "steps": 1}); r.status != 200 {
+				t.Fatalf("report with its own receipt: %d %s", r.status, r.text)
+			}
 		}
 	}
 	if r := e.call("GET", "/v1/embodied/reputation/"+node, e.userKey(-1), nil); r.json["good"] != float64(1) || r.json["tasks"] != float64(2) {
 		t.Fatalf("one receipt, one good task: %s", r.text)
+	}
+}
+
+// TestTrustLateProofAfterEviction: the book keeps the newest 512 outcomes per node. A task whose outcome has left
+// the book may still attach its proof, but that must not put its receipt back into the receipts table, where
+// nothing would ever remove it again (CWE-770), and it must not change the node's numbers.
+func TestTrustLateProofAfterEviction(t *testing.T) {
+	ls := newLogSigner()
+	e := trustEnv(t, ls.pub)
+	h := e.gw.hands
+	digest := strings.Repeat("a1", 32)
+	root, proof := twoLeafProof(digest)
+	node := newNodeKey()
+	prov, req := e.userKey(-1), e.userKey(-1)
+	_, tid, rep := runTask(t, e, prov, req, handsAdvertBody(node), nil, Map{"status": "done", "receipt_digest": digest, "steps": 1})
+	if rep.status != 200 {
+		t.Fatalf("report: %d %s", rep.status, rep.text)
+	}
+	h.mu.Lock()
+	if h.receipts[digest] == nil {
+		h.mu.Unlock()
+		t.Fatal("a done report must take its receipt")
+	}
+	// Fill the node's book past its bound with failed outcomes, as later tasks would.
+	for i := 0; i < trustOutcomesNode; i++ {
+		h.recordOutcomeLocked(&handsTask{Status: "failed", NodeKey: node})
+	}
+	held, books := h.receipts[digest], len(h.rep[node])
+	h.mu.Unlock()
+	if held != nil || books != trustOutcomesNode {
+		t.Fatalf("the oldest outcome must leave the book with its receipt: held=%v book=%d", held != nil, books)
+	}
+	before := e.call("GET", "/v1/embodied/reputation/"+node, req, nil)
+	r := e.call("POST", "/v1/embodied/hands/tasks/"+tid+"/logged", req, Map{"sth": ls.sth(root, 2), "index": 1, "proof": proof})
+	if r.status != 200 {
+		t.Fatalf("a late proof is still accepted for the task: %d %s", r.status, r.text)
+	}
+	h.mu.Lock()
+	held, n := h.receipts[digest], len(h.receipts)
+	h.mu.Unlock()
+	if held != nil || n != 0 {
+		t.Fatalf("a late proof must not count the receipt again: held=%v table=%d", held != nil, n)
+	}
+	after := e.call("GET", "/v1/embodied/reputation/"+node, req, nil)
+	if before.text != after.text || after.json["logged"] != float64(0) {
+		t.Fatalf("numbers changed by a proof for an outcome outside the book:\n%s\n%s", before.text, after.text)
 	}
 }
 

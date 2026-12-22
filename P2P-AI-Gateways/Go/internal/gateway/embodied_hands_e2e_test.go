@@ -6,7 +6,8 @@
 // though the gateway relayed it (deny by default, NIST AC-3); an irreversible step is refused by the gate whatever
 // the scope says (ENW-12); a requester that stops sending heartbeats is stopped at the next step when the lease
 // lapses (dead-man, ENW-6); a requester's cancel stops the executor at its next step; a scope revoked by the master
-// list mid-run stops at once (EMB-47).
+// list mid-run stops at once (EMB-47); an executor that hands back one receipt digest for two tasks can claim only
+// the first, and the second is closed as stopped without the digest (ENW-27, CWE-294).
 package gateway
 
 import (
@@ -116,6 +117,30 @@ func TestHandsE2EDone(t *testing.T) {
 	got := r.task(id)
 	if got["status"] != "done" || got["steps"].(float64) != 3 || got["receipt_digest"] != strings.Repeat("cd", 32) {
 		t.Fatalf("done: %v", got)
+	}
+}
+
+// TestHandsE2EReceiptCountsOnce (ENW-27): an executor that hands back the same receipt digest for two tasks can
+// claim only the first. The gateway refuses the second done report (409 receipt_reused) and the provider helper
+// closes that task as stopped, without the digest, so the requester is not left waiting for the lease to lapse.
+// The second task counts neither for nor against the body (a stop is not counted), exactly as in NXDB's book.
+func TestHandsE2EReceiptCountsOnce(t *testing.T) {
+	ex := &fakeExec{steps: []embodiedscope.Step{step("navigate", "undoable")}} // always answers "cd" x 32
+	r := newHandsRig(t, ex)
+	first := r.submit(t, 0, nil)
+	r.runOnce(t)
+	second := r.submit(t, 1, nil)
+	r.runOnce(t)
+	if v := r.task(first); v["status"] != "done" || v["receipt_digest"] != strings.Repeat("cd", 32) {
+		t.Fatalf("first task: %v", v)
+	}
+	v := r.task(second)
+	if v["status"] != "stopped" || v["error"] != "receipt_reused" || v["receipt_digest"] != nil {
+		t.Fatalf("second task must be closed as stopped / receipt_reused without the digest: %v", v)
+	}
+	rep := r.e.call("GET", "/v1/embodied/reputation/"+r.node, r.req, nil)
+	if rep.json["tasks"] != float64(1) || rep.json["done"] != float64(1) {
+		t.Fatalf("only the first task counts: %s", rep.text)
 	}
 }
 

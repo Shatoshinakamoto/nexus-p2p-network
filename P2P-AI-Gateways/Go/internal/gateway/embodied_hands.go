@@ -144,7 +144,7 @@ type embodiedHands struct {
 	now       func() time.Time
 	// rep is the reputation book per node key and logKeys the pinned receipt-log keys (embodied_trust.go).
 	rep map[string][]*repOutcome
-	// receipts maps a logged receipt digest to the outcome it counts for (one task per receipt, CWE-294).
+	// receipts maps a reported receipt digest to the outcome it counts for (one task per receipt, CWE-294).
 	receipts map[string]*repOutcome
 	logKeys  []string
 	// body relays owner-body signals (embodied_body.go, ENW-9).
@@ -673,9 +673,21 @@ func (g *Gateway) handsReport(w http.ResponseWriter, r *http.Request, k *APIKey,
 	if e != nil {
 		return e
 	}
+	// SECURITY: one receipt counts for one task, whichever machine names it (CWE-294, ENW-27: the same rule and
+	// the same moment as NXDB's reputation book, which refuses the outcome). Without this a provider could name one
+	// receipt for every task. The task stays running; the provider reports again with its own receipt or as failed.
+	if st == "done" && rec != "" && h.receipts[rec] != nil {
+		return newErr(409, "this receipt already counts for another task", "receipt_reused")
+	}
 	t.Status, t.Error, t.Receipt, t.Steps, t.Updated = st, errW, rec, steps, h.now()
 	t.trust.Rehearsal = reh
 	h.recordOutcomeLocked(t)
+	if o := t.trust.outcome; o != nil && st == "done" && rec != "" {
+		if h.receipts == nil {
+			h.receipts = map[string]*repOutcome{}
+		}
+		o.Receipt, h.receipts[rec] = rec, o // dropped with the outcome (forgetReceipts)
+	}
 	log.Printf("embodied hands: provider %s reported task %s %s", hp, tid, st)
 	return ok(w, t.view())
 }

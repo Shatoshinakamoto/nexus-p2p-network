@@ -201,6 +201,7 @@ or benchmark queue. The score says what the model can do; it does not prove the 
 | 429 `provider_busy` / `task_limit` / `provider_limit` | caps reached; wait or stop something |
 | 409 `person_present` on submit | the person at that machine is using it; try later or pick another body |
 | task `stopped` or `refused` with `owner_present` | the person took the machine back (people first, ENW-20); nothing is wrong |
+| task `stopped` with `receipt_reused` | the executor handed back a receipt digest that already counts for another task, so the gateway refused the done report and the provider closed the task (ENW-27). The executor must write a new receipt for every run; see [embodied-trust.md](embodied-trust.md) |
 | `--yield-wait-s` refused at start | it needs `--yield-idle-s` or `--presence-file`, and a value of 0 or 5 to 600 |
 | executor gets `{"ok": false, "error": "resync", "resync": true}` | the task was paused for the person and may go on: re-read the screen, send the next step line (ENW-31) |
 | `--yield-idle-s` refused at start | input idle time is read on Windows only; use `--presence-file` |

@@ -114,6 +114,28 @@ f8622283c4321272bca50aed801b721c80fcc1b8:P2P-AI-Clients/Go/p2pai/client_test.go:
 P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-network-vectors.json:generic-api-key:17
 P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-network-vectors.json:generic-api-key:362
 P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-network-vectors.json:generic-api-key:376
+# Public Ed25519 node keys and the public receipt-log key of throwaway test identities in the reputation vector
+# shared with NXDB (ENW-27, added 2026-12-22). No private key is in the file. Copying the vector again can move
+# these lines: run `gitleaks detect --no-git --source P2P-AI-Nodes/Go/embodiedpack/testdata` and update them.
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:5
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:18
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:32
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:42
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:46
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:71
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:96
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:136
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:161
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:211
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:267
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:287
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:303
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:329
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:349
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:365
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:385
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:410
+P2P-AI-Nodes/Go/embodiedpack/testdata/nxdb-reputation-vector.json:generic-api-key:453
 # 2026-12-22: same public USDC-on-Base contract address as the 9a26ced3 entry above; fa139ef0 re-aligned the line (NSR-36), which gave it a new fingerprint.
 fa139ef0d274ffc64c2c48eb916545acbd1dfd63:P2P-AI-Gateways/Go/internal/gateway/pay_quotes_test.go:generic-api-key:25
 # 2026-12-22: fleetTestKey is a made-up string ("p2p-test-key-" plus the digits 0-9) that the fleet test sends only to its own httptest server; it appears nowhere else.
