@@ -354,6 +354,23 @@ never decides trust for a node. Limits, privacy rules and storage are in
 | `GET` | `/v1/embodied/gaps` | key | Bounty board, `?kind=&app=`: rows with at least k distinct reporters, most reported first, with `reporters` and medians; never reporter ids | |
 | `GET` | `/v1/embodied/federated` | key | Pack heads learned from other federation members, `?app=&publisher=` (64 hex); `from`, `from_trust` stamped by the hub and a `fetch` link when the origin gave an https source; the gateway never fetches it | `GATEWAY_EMBODIED_FEDERATION=accept\|both`; [embodied-commons.md](../features/embodied-commons.md) section 9 |
 
+## Community sharing hub (CSH-14, Go gateway only)
+
+Off by default: every route answers 404 unless `GATEWAY_HUB=on`. Every route needs a key; writes count against the
+key's rate limit. Manifests and leases are verified (canonical text, Ed25519 or hybrid Ed25519 + ML-DSA-65) before
+they are stored and again at start-up; readers still verify everything themselves. Limits, privacy and storage are in
+[community-hub.md](../features/community-hub.md).
+
+| Method | Path | Auth | What it does | Needs / more |
+|---|---|---|---|---|
+| `POST` | `/v1/hub/listings` | key | List a signed `nexus-share-v1` manifest `{manifest: "<exact text>"}` (201; 200 when already listed; 409 `conflict` when the publisher listed another manifest for the name and version); one listing per key per 2 s; a `model` listing also queues the NBS-16 Quick benchmark when `GATEWAY_BENCH=on` (`bench` in the answer) | `GATEWAY_HUB=on` |
+| `GET` | `/v1/hub/listings` | key | Listings newest first, `?q=&kind=&category=&publisher=&mature=true&limit=&offset=`; each with `availability` (`providers`, `covered_until`, `recruit`) | |
+| `GET` | `/v1/hub/listings/{cid}` | key | One listing plus `manifest` (the signed text, byte for byte) | |
+| `DELETE` | `/v1/hub/listings/{cid}` | the uploader or admin | Remove a listing and its leases | |
+| `GET` | `/v1/hub/listings/{cid}/leases` | key | Active signed lease texts and `availability` | |
+| `POST` | `/v1/hub/leases` | key | Post a signed `nexus-share-lease-v1` lease `{lease}` for a listed manifest with the same root; one per provider key, newer replaces older, 64 providers per listing | |
+| `GET` | `/v1/hub/manifests` | key | Signed manifest texts in listing order for node sync, `?after=<listed_at ms>&limit=&mature=true`; answer has `next_after` | |
+
 ## Remote hands, bodies and trust (EMB-43, ENW-2, ENW-5, ENW-6, ENW-9, Go gateway only)
 
 Off by default: every route answers 404 unless `GATEWAY_EMBODIED_HANDS=on`. Every route needs a key; writes count

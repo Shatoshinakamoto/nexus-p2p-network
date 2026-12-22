@@ -1,3 +1,20 @@
+## 2026-12-22 — Community hub routes and nexus-share reader (CSH-14)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-347, CWE-345, CWE-757, CWE-636, CWE-613, CWE-294, CWE-20, CWE-22, CWE-400, CWE-770, CWE-200, CWE-117
+- **Severity:** n/a (new opt-in feature, controls applied at build time)
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/community_hub.go`, `nexus_fabric_config.go`, `server.go`;
+  `P2P-AI-Nodes/Go/sharepkg`
+- **What changed:** new opt-in hub routes; every manifest and lease is verified (canonical text only, Ed25519 or
+  hybrid AND, partial post-quantum sets refused, `NEXUS_REQUIRE_PQ` fail-closed) before storage and again at
+  start-up (a changed file stops the start); equivocation refused; one lease per provider and manifest, newer only;
+  caps per key and gateway; uploader ids never shown to others; owner-only atomic storage; fixed-word audit lines.
+  Cross-language vectors found a nexus-engine bug (hybrid leases over the 4 KiB cap were refused there); fixed in
+  nexus-engine the same day (cap 16 KiB).
+- **Why it is secure now:** NIST SC-13/SI-7 (signature and integrity), CM-7 (off by default), AC-3 (key on every
+  route, uploader-only delete), AU-3 (audit lines without content); ASVS V5 input validation.
+- **Verification:** `go test -race ./...` in P2P-AI-Gateways/Go (all packages ok) and `go test -race ./sharepkg/`;
+  `scripts/check_api_docs.py` 0 missing; HistoryTest run recorded with this change.
+
 ## 2026-12-22 — Benchmark results checked by a second provider, tie-breaks, strikes and calibration jobs (NBS-18)
 - **Type:** hardening (new integrity control on the opt-in benchmark queue; off by default)
 - **CVE / CWE / advisory:** none (Go standard library only). CWE-345 (a provider's result is confirmed by another key or a reference before it earns credit; re-runs never go to a key that ran the slice, and are not offered to it under random assignment), CWE-330 (sampling with crypto/rand), CWE-285 (reinstatement, provider list and calibration need a full admin key), CWE-22/CWE-400 (records read only by the digest in the signed log, re-hashed, size-capped), CWE-532 (logs carry key ids, job ids and counts only). NIST AU-10 (every verdict, strike, credit and reinstatement is a signed, hash-chained log line), SI-7.

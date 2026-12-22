@@ -102,6 +102,7 @@ type Gateway struct {
 	acct            acctLive         // the hub-announced home and revocations (accounts_accept.go, phase A2b)
 	rv              *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
 	commons         *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
+	share           *communityHub    // /v1/hub/* (community_hub.go, CSH-14); nil unless GATEWAY_HUB=on
 	hands           *embodiedHands   // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
 	gaps            *embodiedGaps    // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
 	embFed          *embodiedFed     // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
@@ -650,6 +651,19 @@ func New(cfg Config) *Gateway {
 		} else {
 			g.hub = h
 			log.Printf("federation hub on (hub_id=%s hub_public_key_hex=%s)", h.hubID, hex.EncodeToString(h.pub))
+		}
+	}
+	if cfg.Fabric.hubOn() {
+		// CSH-14 community sharing hub (community_hub.go).
+		// SECURITY: a changed or unreadable stored manifest stops start-up (fail closed, CWE-636).
+		h, err := newCommunityHub(cfg.Fabric.HubDir, time.Now())
+		if err != nil {
+			if g.initErr == nil {
+				g.initErr = fmt.Errorf("community hub (GATEWAY_HUB_DIR): %w", err)
+			}
+		} else {
+			g.share = h
+			log.Printf("community hub on (GATEWAY_HUB=on)")
 		}
 	}
 	if cfg.Fabric.embodiedCommonsOn() {
@@ -1637,6 +1651,8 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		return g.handleSelfTrain(w, r, ip)
 	case isEmbodiedRoute(p):
 		return g.handleEmbodied(w, r, ip)
+	case isCommunityHubRoute(p):
+		return g.handleCommunityHub(w, r, ip)
 	case isEmbodiedFedRoute(p):
 		return g.handleEmbodiedFed(w, r, ip) // ENW-1 heads learned from other members (embodied_federation.go)
 	case isEmbodiedHandsRoute(p):

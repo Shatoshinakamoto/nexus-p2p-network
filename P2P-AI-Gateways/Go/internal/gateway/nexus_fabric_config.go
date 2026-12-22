@@ -139,6 +139,11 @@ type FabricConfig struct {
 	EmbodiedCommons    string
 	EmbodiedCommonsDir string
 	EmbodiedWarnK      int
+	// Hub (off|on, default off; GATEWAY_HUB): CSH-14 community sharing hub, /v1/hub/* (community_hub.go): signed
+	// nexus-share manifests and provider leases. Off: the routes answer 404. HubDir (GATEWAY_HUB_DIR, optional):
+	// keep manifests and leases on disk, owner-only; empty = memory only.
+	Hub    string
+	HubDir string
 	// EmbodiedHands (off|on, default off; GATEWAY_EMBODIED_HANDS): EMB-43/ENW-2 remote hands relay and body
 	// directory, /v1/embodied/hands*, /v1/embodied/bodies (embodied_hands.go). Off: the routes answer 404.
 	EmbodiedHands string
@@ -250,6 +255,8 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.NxmPlans = strings.ToLower(strings.TrimSpace(g("NXM_PLANS", "off")))
 	f.EmbodiedCommons = strings.ToLower(strings.TrimSpace(g("EMBODIED_COMMONS", "off")))
 	f.EmbodiedCommonsDir = strings.TrimSpace(g("EMBODIED_COMMONS_DIR", ""))
+	f.Hub = strings.ToLower(strings.TrimSpace(g("HUB", "off")))
+	f.HubDir = strings.TrimSpace(g("HUB_DIR", ""))
 	f.EmbodiedWarnK = intv("EMBODIED_WARN_K", 5)
 	f.EmbodiedHands = strings.ToLower(strings.TrimSpace(g("EMBODIED_HANDS", "off")))
 	f.EmbodiedReceiptLogKeys = strings.TrimSpace(g("EMBODIED_RECEIPT_LOG_KEYS", ""))
@@ -393,6 +400,12 @@ func (f FabricConfig) validate() error {
 	default:
 		// SECURITY: fail closed at start on an unknown word (CWE-20).
 		return errors.New("GATEWAY_EMBODIED_COMMONS must be off or on")
+	}
+	switch f.Hub {
+	case "", "off", "on":
+	default:
+		// SECURITY: fail closed at start on an unknown word (CWE-20).
+		return errors.New("GATEWAY_HUB must be off or on")
 	}
 	// SECURITY: a warning below 3 reporters could single one out (k-anonymity, CWE-359).
 	if f.EmbodiedCommons == "on" && (f.EmbodiedWarnK < 3 || f.EmbodiedWarnK > 1000) {

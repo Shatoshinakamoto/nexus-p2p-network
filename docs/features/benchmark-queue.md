@@ -69,7 +69,7 @@ sequenceDiagram
 | `GET /v1/bench/jobs/{id}/shards/{n}/result` | owner or full admin | The stored result record of a submitted shard |
 | `GET /v1/bench/queue` | any key | Counts by state, queued shards, mean shard time (no key ids) |
 | `POST /v1/bench/adverts` | any key | NBS-16: `{advert, signature}` signed capability advert (below). `GET` shows your own advert and your key id |
-| `POST /v1/bench/auto` | full admin | NBS-16: automatic Quick jobs for a catalog item: `model_cid`, `publisher_key_id`, `posted_at` (Unix ms, within the last year), `model_bytes`, `modality`, optional `suites` (1-16) |
+| `POST /v1/bench/auto` | full admin | NBS-16: automatic Quick jobs for a catalog item (the community hub, CSH-14, calls the same path in-process when a `model` package is listed, see [community-hub.md](community-hub.md)): `model_cid`, `publisher_key_id`, `posted_at` (Unix ms, within the last year), `model_bytes`, `modality`, optional `suites` (1-16) |
 
 `POST /v1/bench/claim` also takes `caps.slots` (1-4, default 4): how many shards this provider runs at once.
 

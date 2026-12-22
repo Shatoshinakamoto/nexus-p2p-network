@@ -1,3 +1,14 @@
+## 2026-12-22 — Community sharing hub on the gateway (CSH-14) and Go reader of nexus-share records
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/community_hub.go` (`GATEWAY_HUB=on`, `GATEWAY_HUB_DIR`): `/v1/hub/listings`
+  (list, search, one listing with the signed manifest text, uploader delete), `/v1/hub/listings/{cid}/leases`,
+  `/v1/hub/leases`, `/v1/hub/manifests` (node sync). A listed `model` package queues the NBS-16 automatic Quick
+  benchmark jobs when `GATEWAY_BENCH=on`. Feature page `docs/features/community-hub.md`.
+- `P2P-AI-Nodes/Go/sharepkg`: Go reader of signed `nexus-share-v1` manifests and `nexus-share-lease-v1` leases
+  (canonical text, Ed25519 and hybrid Ed25519 + ML-DSA-65, field rules, manifest CID), checked against vectors
+  signed by nexus-engine's `nexus-share` tool (`testdata/`, kept byte-exact by `.gitattributes`).
+
 ## 2026-12-22 — embodiedpack: ENW-12 check pinned against NXDB (NXDB-58.W12)
 
 ### Added

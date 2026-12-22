@@ -1,0 +1,271 @@
+// File: P2P-AI-Gateways/Go/internal/gateway/community_hub_test.go
+// Purpose: CSH-14 community hub routes: off by default; a manifest signed by the Rust `nexus-share` tool lists,
+// is found by search and served byte-identical; tampered/unsigned/equivocating manifests are refused; leases need a
+// listed manifest with the same root, newer replaces older, ended leases are refused; uploader-only delete; mature
+// listings hidden by default; a stored manifest changed on disk stops start-up; a listed model queues the automatic
+// Quick benchmark jobs (NBS-16) owned by the publisher key.
+// Security exercised: CWE-347, CWE-345, CWE-613, CWE-285, CWE-200, CWE-636, CWE-20.
+package gateway
+
+import (
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/hex"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
+)
+
+func shareHubEnv(t *testing.T, dir string, bench bool) *env {
+	t.Helper()
+	return setup(t, func(c *Config) {
+		c.Fabric = defaultFabric()
+		c.Fabric.Hub, c.Fabric.HubDir = "on", dir
+		if bench {
+			c.Fabric.Bench = "on"
+		}
+		c.KeyRateRPS, c.KeyRateBurst = 1000, 1000
+	})
+}
+
+func shareVector(t *testing.T, name string) string {
+	t.Helper()
+	b, err := os.ReadFile("../../../../P2P-AI-Nodes/Go/sharepkg/testdata/" + name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// goShare signs a small manifest in Go (sharepkg.SignRecord).
+func goShare(t *testing.T, ed ed25519.PrivateKey, kind, name, version string, mod func(map[string]any)) string {
+	t.Helper()
+	m := map[string]any{
+		"format": sharepkg.Format, "kind": kind, "name": name, "version": version, "title": "T " + name,
+		"summary": "Summary of " + name, "categories": []any{}, "tags": []any{"demo"}, "licence": "MIT",
+		"files": []any{map[string]any{"path": "a.bin", "bytes": int64(1 << 20), "sha256": strings.Repeat("b", 64),
+			"cid": "bafkreiadymqrq26nyqbryrn7iw3fhqj35uzqeiksdhwpr454ohrbxpocye"}},
+		"root_cid": "bafybeigiabaqa67ds4i4e443kygc7jjj4kn2iclk45jfjnbpebohqziz3y",
+		"labels":   map[string]any{"contains_scripts": false, "mature": false}, "pointer_only": false,
+		"created_at": "2026-12-22T04:00:00Z",
+	}
+	if mod != nil {
+		mod(m)
+	}
+	b, err := sharepkg.SignRecord(m, ed, time.Now().Unix())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func goLease(t *testing.T, ed ed25519.PrivateKey, manifest, root string, from, until int64) string {
+	t.Helper()
+	b, err := sharepkg.SignRecord(map[string]any{"format": sharepkg.LeaseFormat, "manifest_cid": manifest,
+		"root_cid": root, "from": from, "until": until}, ed, time.Now().Unix())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func TestHubOffAndConfig(t *testing.T) {
+	e := setup(t, nil)
+	if r := e.call("GET", "/v1/hub/listings", e.userKey(-1), nil); r.status != 404 {
+		t.Fatalf("off: want 404, got %d", r.status)
+	}
+	f := defaultFabric()
+	f.Hub = "yes"
+	if f.validate() == nil {
+		t.Fatal("unknown word must fail start-up")
+	}
+}
+
+func TestHubListSearchAndServeRustManifest(t *testing.T) {
+	e := shareHubEnv(t, "", false)
+	k, other := e.userKey(-1), e.userKey(-1)
+	if r := e.call("GET", "/v1/hub/listings", "", nil); r.status != 401 {
+		t.Fatalf("no key: %d", r.status)
+	}
+	m := shareVector(t, "manifest-ed25519.json")
+	r := e.call("POST", "/v1/hub/listings", k, Map{"manifest": m})
+	if r.status != 201 || r.json["name"] != "sql-persona" || r.json["mine"] != true {
+		t.Fatalf("list: %d %s", r.status, r.text)
+	}
+	cid := r.json["cid"].(string)
+	if cid != sharepkg.CIDOf([]byte(m)) {
+		t.Fatal("cid")
+	}
+	if r := e.call("POST", "/v1/hub/listings", k, Map{"manifest": m}); r.status != 200 {
+		t.Fatalf("again: %d", r.status)
+	}
+	// Hybrid-signed vector from another key.
+	if r := e.call("POST", "/v1/hub/listings", other, Map{"manifest": shareVector(t, "manifest-hybrid.json")}); r.status != 201 || r.json["pq"] != true {
+		t.Fatalf("hybrid: %d %s", r.status, r.text)
+	}
+	s := e.call("GET", "/v1/hub/listings?q="+url.QueryEscape("careful sql")+"&kind=prompt&category=prompts", other, nil)
+	data := s.json["data"].([]any)
+	if s.status != 200 || len(data) != 1 {
+		t.Fatalf("search: %s", s.text)
+	}
+	if _, has := data[0].(map[string]any)["mine"]; has || strings.Contains(s.text, "uploader") {
+		t.Fatal("uploader must not be shown to other keys (CWE-200)")
+	}
+	one := e.call("GET", "/v1/hub/listings/"+cid, other, nil)
+	if one.status != 200 || one.json["manifest"] != m {
+		t.Fatalf("one: %s", one.text)
+	}
+	sync := e.call("GET", "/v1/hub/manifests?limit=1", other, nil)
+	sd := sync.json["data"].([]any)
+	if sync.status != 200 || len(sd) != 1 || sd[0].(map[string]any)["manifest"] != m {
+		t.Fatalf("sync: %s", sync.text)
+	}
+	next := int64(sync.json["next_after"].(float64))
+	sync2 := e.call("GET", "/v1/hub/manifests?after="+strconv.FormatInt(next, 10), other, nil)
+	if sync2.status != 200 || next <= 0 || len(sync2.json["data"].([]any)) != 1 {
+		t.Fatalf("sync page 2: %s", sync2.text)
+	}
+	for _, bad := range []string{"?q=" + strings.Repeat("a", 201), "?kind=A%20B", "?publisher=xyz", "?limit=0"} {
+		if r := e.call("GET", "/v1/hub/listings"+bad, other, nil); r.status != 400 {
+			t.Errorf("%s: want 400, got %d", bad, r.status)
+		}
+	}
+}
+
+func TestHubRefusalsLeasesAndDelete(t *testing.T) {
+	e := shareHubEnv(t, "", false)
+	k, other := e.userKey(-1), e.userKey(-1)
+	_, ed, _ := ed25519.GenerateKey(rand.Reader)
+	m := goShare(t, ed, "prompt", "one", "1.0.0", nil)
+	tampered := strings.Replace(m, "Summary of one", "Summary of two", 1)
+	for name, body := range map[string]Map{
+		"tampered": {"manifest": tampered},
+		"empty":    {"manifest": ""},
+		"extra":    {"manifest": m, "x": "y"},
+		"not json": {"manifest": "{"},
+	} {
+		if r := e.call("POST", "/v1/hub/listings", k, body); r.status != 400 {
+			t.Errorf("%s: want 400, got %d %s", name, r.status, r.text)
+		}
+	}
+	r := e.call("POST", "/v1/hub/listings", k, Map{"manifest": m})
+	if r.status != 201 {
+		t.Fatalf("list: %s", r.text)
+	}
+	cid := r.json["cid"].(string)
+	// Rate: one listing per 2 s per key.
+	if r := e.call("POST", "/v1/hub/listings", k, Map{"manifest": goShare(t, ed, "prompt", "two", "1.0.0", nil)}); r.status != 429 {
+		t.Fatalf("rate: %d", r.status)
+	}
+	// Same publisher, name and version, different text: equivocation.
+	eq := goShare(t, ed, "prompt", "one", "1.0.0", func(m map[string]any) { m["summary"] = "Different" })
+	if r := e.call("POST", "/v1/hub/listings", other, Map{"manifest": eq}); r.status != 409 {
+		t.Fatalf("equivocation: %d", r.status)
+	}
+	// Leases.
+	now := time.Now().Unix()
+	root := "bafybeigiabaqa67ds4i4e443kygc7jjj4kn2iclk45jfjnbpebohqziz3y"
+	_, p1, _ := ed25519.GenerateKey(rand.Reader)
+	if r := e.call("POST", "/v1/hub/leases", other, Map{"lease": goLease(t, p1, cid, root, now-60, now+86400)}); r.status != 201 {
+		t.Fatalf("lease: %d %s", r.status, r.text)
+	}
+	if r := e.call("POST", "/v1/hub/leases", other, Map{"lease": goLease(t, p1, cid, root, now-120, now+86400)}); r.status != 409 {
+		t.Fatalf("older lease must not replace: %d", r.status)
+	}
+	if r := e.call("POST", "/v1/hub/leases", other, Map{"lease": goLease(t, p1, cid, root, now-30, now+2*86400)}); r.status != 201 {
+		t.Fatalf("newer lease: %d", r.status)
+	}
+	unlisted := sharepkg.CIDOf([]byte("nothing"))
+	if r := e.call("POST", "/v1/hub/leases", other, Map{"lease": goLease(t, p1, unlisted, root, now-60, now+86400)}); r.status != 404 {
+		t.Fatalf("unlisted: %d", r.status)
+	}
+	if r := e.call("POST", "/v1/hub/leases", other, Map{"lease": goLease(t, p1, cid, unlisted, now-60, now+86400)}); r.status != 400 {
+		t.Fatalf("root mismatch: %d", r.status)
+	}
+	if r := e.call("POST", "/v1/hub/leases", other, Map{"lease": goLease(t, p1, cid, root, now-2*86400, now-86400)}); r.status != 400 {
+		t.Fatalf("ended: %d", r.status)
+	}
+	ls := e.call("GET", "/v1/hub/listings/"+cid+"/leases", other, nil)
+	if ls.status != 200 || len(ls.json["data"].([]any)) != 1 || ls.json["availability"].(map[string]any)["providers"].(float64) != 1 {
+		t.Fatalf("leases: %s", ls.text)
+	}
+	// Delete: uploader only (or admin).
+	if r := e.call("DELETE", "/v1/hub/listings/"+cid, other, nil); r.status != 403 {
+		t.Fatalf("other delete: %d", r.status)
+	}
+	if r := e.call("DELETE", "/v1/hub/listings/"+cid, k, nil); r.status != 200 {
+		t.Fatalf("delete: %d", r.status)
+	}
+	if r := e.call("GET", "/v1/hub/listings/"+cid, k, nil); r.status != 404 {
+		t.Fatalf("after delete: %d", r.status)
+	}
+}
+
+func TestHubMatureHiddenAndDiskReload(t *testing.T) {
+	dir := t.TempDir()
+	e := shareHubEnv(t, dir, false)
+	k := e.userKey(-1)
+	_, ed, _ := ed25519.GenerateKey(rand.Reader)
+	m := goShare(t, ed, "prompt", "adult", "1.0.0", func(m map[string]any) {
+		m["labels"] = map[string]any{"contains_scripts": false, "mature": true}
+	})
+	r := e.call("POST", "/v1/hub/listings", k, Map{"manifest": m})
+	if r.status != 201 {
+		t.Fatalf("list: %s", r.text)
+	}
+	cid := r.json["cid"].(string)
+	if r := e.call("GET", "/v1/hub/listings", k, nil); len(r.json["data"].([]any)) != 0 {
+		t.Fatal("mature listing shown without mature=true")
+	}
+	if r := e.call("GET", "/v1/hub/listings?mature=true", k, nil); len(r.json["data"].([]any)) != 1 {
+		t.Fatal("mature=true must show it")
+	}
+	// Reload from disk: same listing.
+	h, err := newCommunityHub(dir, time.Now())
+	if err != nil || h.listings[cid] == nil {
+		t.Fatalf("reload: %v", err)
+	}
+	// A manifest changed on disk stops start-up (fail closed).
+	p := filepath.Join(dir, "manifests", cid+".json")
+	b, _ := os.ReadFile(p)
+	os.WriteFile(p, []byte(strings.Replace(string(b), "Summary of adult", "Summary of adulT", 1)), 0o600)
+	if _, err := newCommunityHub(dir, time.Now()); err == nil {
+		t.Fatal("changed manifest must stop start-up")
+	}
+}
+
+func TestHubModelQueuesBenchmark(t *testing.T) {
+	e := shareHubEnv(t, "", true)
+	k := e.userKey(-1)
+	_, ed, _ := ed25519.GenerateKey(rand.Reader)
+	m := goShare(t, ed, "model", "tiny-model", "1.0.0", func(m map[string]any) {
+		m["categories"] = []any{"models/text"}
+	})
+	r := e.call("POST", "/v1/hub/listings", k, Map{"manifest": m})
+	if r.status != 201 {
+		t.Fatalf("list: %s", r.text)
+	}
+	bench := r.json["bench"].(map[string]any)
+	if bench["queued"].(float64) != float64(len(benchQuickSuites["text"])) || bench["modality"] != "text" {
+		t.Fatalf("bench: %s", r.text)
+	}
+	b := e.gw.benchBook()
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	pub := ed.Public().(ed25519.PublicKey)
+	n := 0
+	for _, j := range b.order {
+		if j.ModelCID == r.json["cid"] && j.KeyID == hex.EncodeToString(pub) {
+			n++
+		}
+	}
+	if n != len(benchQuickSuites["text"]) {
+		t.Fatalf("jobs owned by the publisher key: %d", n)
+	}
+}
