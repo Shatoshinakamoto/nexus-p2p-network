@@ -889,6 +889,9 @@ type Config struct {
 	ReachServePortMap, ReachServeCAFile, ReachServeAPI, ReachServeAllowPrivate                               string
 	ReachServeRendezvous, ReachServeSTUN                                                                     []string
 	ReachServeMaxConns                                                                                       int
+	// ReachServeDialAllowFile (GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE, SHP-N2, 2026-12-22): file of device public keys; when
+	// set, only those devices reach this gateway through its relay, and the paths around the relay are refused.
+	ReachServeDialAllowFile string
 	// Operator-run TURN (2026-12-07, phase 7, docs/features/turn-relay.md), off by default:
 	// GATEWAY_REACH_SERVE_TURN 0-4 turn:/turns: URLs; _TURN_SECRET_FILE the servers' shared secret (file only);
 	// _TURN_TTL credential lifetime 2m-1h (Go duration, default 10m); _TURN_CA_FILE CA for turns:; _TURN_LEND off | on
@@ -902,6 +905,11 @@ type Config struct {
 	// _STUN on | off; _MAX_GATEWAYS 1-10000 (64); _DIALS_PER_MIN 1-6000 (120); _ALLOW_IDS_FILE (gateway id allow-list).
 	ReachRelayOffer, ReachRelayListen, ReachRelayName, ReachRelayStateDir, ReachRelaySTUN, ReachRelayAllowIDsFile string
 	ReachRelayPublicPort, ReachRelayMaxGateways, ReachRelayDialsPerMin                                            int
+	// SHP-N2 (2026-12-22, docs/features/relay-dial-allow-list.md): _DIAL_ALLOWLIST off (default) | on makes registered
+	// nodes reachable only by the device keys they list; _MAX_PER_SOURCE 1-1000 (16) and _ROUTE_BYTES_PER_SEC
+	// 65536-1073741824 (8388608) bound its sessions.
+	ReachRelayDialAllowList                            string
+	ReachRelayMaxPerSource, ReachRelayRouteBytesPerSec int
 	// ReachMode (GATEWAY_REACH_MODE, PRC-B-38, 2026-12-12, reach_mode.go): auto (default, settings as configured) |
 	// public (no agent, no relays in the advert) | off (also no LAN discovery, relay offer or rendezvous). A ceiling:
 	// it only turns settings off. ReachModeOff lists the GATEWAY_* names it turned off (filled by applyReachMode).
@@ -993,7 +1001,7 @@ func DefaultConfig() Config {
 		ModelIdleTTLSec: 900, NodeQuarantineSec: 30, NodeAckTimeoutSec: 5, JobFailoverMaxMoves: 1, KVCacheRatio: 0.025, DefaultContextTokens: 4096,
 		NodeTrust: "trusted", DefaultMinTrust: "trusted",
 		Federation: "off", FederationMaxConcurrent: 2, FederationMonthlyTokens: 1000000, FederationMinNodeTrust: "trusted",
-		FederationHub: "off", DiscoveryAdvertise: "off", ReachRendezvous: "off", ReachRendezvousMax: 1024, ReachServe: "off", ReachServeMaxConns: 64, ReachRelayOffer: "off", ReachMode: "auto", ReachRelayMaxGateways: 64, ReachRelayDialsPerMin: 120, SettingsShares: "off", SettingsSharesMax: 2048, AccountsAccept: "off", DiscoveryEnrollment: "closed", DiscoveryIntervalSec: 600, NodeOpenMax: 20, NodeOpenPerAddressDay: 3, NodeOpenPerRangeDay: 10, ReputationHalfLifeDays: 7, ReputationQuarantine: 0.25, CanaryEvery: 50, DuplicateMinSimilarity: 0.5, CreditsHoldDays: 7, ContributorAccounts: "off", ContributorMaxNodes: 8, AccountsFeedPollSec: 30, AccountsFeedMaxStaleSec: 600, AdminHistoryDays: 30, FederationHubOpenMax: 20, FederationHubOpenCluster: "volunteers", PublicOfferProbes: 3, PublicOfferTop: 3,
+		FederationHub: "off", DiscoveryAdvertise: "off", ReachRendezvous: "off", ReachRendezvousMax: 1024, ReachServe: "off", ReachServeMaxConns: 64, ReachRelayOffer: "off", ReachMode: "auto", ReachRelayMaxGateways: 64, ReachRelayDialsPerMin: 120, ReachRelayDialAllowList: "off", ReachRelayMaxPerSource: 16, ReachRelayRouteBytesPerSec: 8 << 20, SettingsShares: "off", SettingsSharesMax: 2048, AccountsAccept: "off", DiscoveryEnrollment: "closed", DiscoveryIntervalSec: 600, NodeOpenMax: 20, NodeOpenPerAddressDay: 3, NodeOpenPerRangeDay: 10, ReputationHalfLifeDays: 7, ReputationQuarantine: 0.25, CanaryEvery: 50, DuplicateMinSimilarity: 0.5, CreditsHoldDays: 7, ContributorAccounts: "off", ContributorMaxNodes: 8, AccountsFeedPollSec: 30, AccountsFeedMaxStaleSec: 600, AdminHistoryDays: 30, FederationHubOpenMax: 20, FederationHubOpenCluster: "volunteers", PublicOfferProbes: 3, PublicOfferTop: 3,
 		Role: roleGateway, OrchSlots: defaultOrchSlots(),
 	}
 }
@@ -1744,6 +1752,7 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.ReachServeAPI = strings.ToLower(strings.TrimSpace(g("REACH_SERVE_API", "")))
 	c.ReachServeAllowPrivate = strings.ToLower(strings.TrimSpace(g("REACH_SERVE_ALLOW_PRIVATE", "")))
 	c.ReachServeMaxConns = int(num("REACH_SERVE_MAX_CONNS", float64(c.ReachServeMaxConns)))
+	c.ReachServeDialAllowFile = strings.TrimSpace(g("REACH_SERVE_DIAL_ALLOW_FILE", ""))
 	c.ReachServeTURN = strings.TrimSpace(g("REACH_SERVE_TURN", ""))
 	c.ReachServeTURNSecretFile = strings.TrimSpace(g("REACH_SERVE_TURN_SECRET_FILE", ""))
 	c.ReachServeTURNTTL = strings.TrimSpace(g("REACH_SERVE_TURN_TTL", ""))
@@ -1761,6 +1770,9 @@ func parseEnv(get func(string) string) (Config, error) {
 	c.ReachRelayMaxGateways = int(num("REACH_RELAY_MAX_GATEWAYS", float64(c.ReachRelayMaxGateways)))
 	c.ReachRelayDialsPerMin = int(num("REACH_RELAY_DIALS_PER_MIN", float64(c.ReachRelayDialsPerMin)))
 	c.ReachRelayAllowIDsFile = strings.TrimSpace(g("REACH_RELAY_ALLOW_IDS_FILE", ""))
+	c.ReachRelayDialAllowList = strings.ToLower(strings.TrimSpace(g("REACH_RELAY_DIAL_ALLOWLIST", "off")))
+	c.ReachRelayMaxPerSource = int(num("REACH_RELAY_MAX_PER_SOURCE", float64(c.ReachRelayMaxPerSource)))
+	c.ReachRelayRouteBytesPerSec = int(num("REACH_RELAY_ROUTE_BYTES_PER_SEC", float64(c.ReachRelayRouteBytesPerSec)))
 	// SECURITY: allow-listed reach mode, then applied as a ceiling over the settings above (reach_mode.go, NIST CM-7).
 	if m, err := parseReachMode(g("REACH_MODE", "")); err != nil {
 		if firstErr == nil {

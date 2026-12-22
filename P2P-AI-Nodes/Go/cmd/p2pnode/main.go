@@ -14,6 +14,12 @@
 //	                        {ok, ...} or {ok:false, status, code, message}; never prints the token or the key.
 //	                        Exit 0 done, 1 refused or unreachable, 2 bad arguments, config or token.
 //
+//	p2pnode --fleet-op key|show|sync|genesis|add|remove|label [--config F] [--fleet-...]
+//	                        SHP-N1 fleet membership log (fleet.go, docs/commands/p2pnode-fleet.md): show and sign one
+//	                        membership op with the EXISTING identity key, offline (--fleet-key, --fleet-log) or against
+//	                        the config's gateway. The API key comes from P2P_FLEET_API_KEY or an owner-only file.
+//	                        Exit 0 done, 1 refused, unreachable or not confirmed, 2 bad arguments, key, config or log.
+//
 //	p2pnode --keygen FILE   create the node identity key in FILE once (owner-only, keyfile*.go) or read the
 //	                        existing one, print the node's peer id and exit. The volunteer setup uses it to name
 //	                        the gateway's own tools node (GATEWAY_LOCAL_TOOL_PEERS, ADR-037 P3) before it starts.
@@ -77,6 +83,8 @@ func run() int {
 	contribCh := fs.String("challenge", "", "with --contributor-proof: the p2pcb1_ challenge from POST /v1/contributor/challenge")
 	contribAction := fs.String("contributor", "", "with --config: bind, status or unbind this node at its gateway; the account token (scope contribute) is read from stdin")
 	contribPeer := fs.String("contributor-peer", "", "with --contributor unbind: the peer id to unbind (default this node)")
+	var fleetArgs fleetFlags
+	fleetArgs.register(fs)
 	logJSON := fs.Bool("log-json", false, "write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -91,6 +99,13 @@ func run() int {
 	}
 	if *contribProof != "" {
 		return contributorProof(*contribProof, *contribGW, *contribCh)
+	}
+	if fleetArgs.op != "" {
+		return fleetRun(fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
+	}
+	if fleetArgs != (fleetFlags{}) {
+		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op")
+		return 2
 	}
 	if *keygen != "" {
 		// SECURITY: the same file checks as a normal start (permissions, no links, size; keyfile*.go).

@@ -8,6 +8,7 @@ go vet ./... && go test ./...
 ./p2pnode --config node.json [--once] [--print-capabilities] [--version]
 ./p2pnode --keygen FILE    # make (or read) the identity key in FILE, print its peer id, exit 0
 ./p2pnode --join-check < gw.p2p-join   # check a gateway join file, print its values as key=value lines
+./p2pnode --fleet-op key|show|sync|genesis|add|remove|label ...   # sign your fleet's membership log (docs/commands/p2pnode-fleet.md)
 ```
 `--keygen` (ADR-037 P3, added 2026-12-01) lets setup learn a node's peer id before the node first starts (the gateway's own tools node, `GATEWAY_LOCAL_TOOL_PEERS`). An existing key is read, never replaced; a new one is written owner-only (0600). Only the public peer id is printed.
 

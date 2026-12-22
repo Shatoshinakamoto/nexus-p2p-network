@@ -1,3 +1,22 @@
+## 2026-12-22 — Fleet log signer on the node; dial allow-list in the gateway (SHP-N1, SHP-N2)
+
+### Added
+- `p2pnode --fleet-op key|show|sync|genesis|add|remove|label`: signs the owner's fleet log with the node identity key,
+  offline or against a gateway. The log is verified on the node first, the exact signed text is shown, and nothing is
+  signed without `yes`. The API key comes from `P2P_FLEET_API_KEY` or an owner-only file.
+  Docs: [commands/p2pnode-fleet.md](commands/p2pnode-fleet.md), [features/fleet-membership-log.md](features/fleet-membership-log.md).
+- `P2P-AI-Nodes/Go/internal/fleet`: byte-identical copy of the gateway's fleet rules, plus log files; shared vector
+  `P2P-AI-Gateways/Go/internal/fleet/testdata/fleet-log-vector.json` checked by both modules.
+- `GATEWAY_REACH_RELAY_DIAL_ALLOWLIST=off|on` (default off), `GATEWAY_REACH_RELAY_MAX_PER_SOURCE`,
+  `GATEWAY_REACH_RELAY_ROUTE_BYTES_PER_SEC`: dial allow-list mode of the gateway's volunteer relay.
+- `GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE`: the in-process reach agent gives its relay a device list, re-read every 5 s.
+- `p2preach serve --dial-allow-fleet LOG --dial-allow-fleet-id ID`: the list from a verified fleet log; a signed remove
+  closes the device's sessions after a reload. Docs: [features/relay-dial-allow-list.md](features/relay-dial-allow-list.md),
+  [commands/p2preach.md](commands/p2preach.md). RUNLINKS
+
+### Changed
+- `internal/fleet/fleet.go`: `CheckUnsigned` checks an op before it is signed; the rules are unchanged.
+
 ## 2026-12-22 — Hugging Face benchmarks run end to end (NBS-41)
 
 ### Added

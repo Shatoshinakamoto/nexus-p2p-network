@@ -115,6 +115,9 @@ GATEWAY_REACH_RELAY_STATE_DIR=/var/lib/p2p-gateway/relay ./gateway
 | `GATEWAY_REACH_RELAY_MAX_GATEWAYS` | int | `64` | 1-10000 | CWE-770 |
 | `GATEWAY_REACH_RELAY_DIALS_PER_MIN` | int | `120` | 1-6000 | Per source /24 or /56 (NIST SC-5) |
 | `GATEWAY_REACH_RELAY_ALLOW_IDS_FILE` | path | empty (any gateway) | 40-hex ids, one per line, `#` comments | Operator allow-list; any other line stops the start (fail closed) |
+| `GATEWAY_REACH_RELAY_DIAL_ALLOWLIST` | enum | `off` | `off`, `on` | (SHP-N2, 2026-12-22) Registered nodes are reachable only by the device keys they list; everyone else hears "offline" ([relay-dial-allow-list.md](relay-dial-allow-list.md#41-in-the-go-gateway)). `on` cuts off ordinary nodes that dial through this relay |
+| `GATEWAY_REACH_RELAY_MAX_PER_SOURCE` | int | `16` | 1-1000 | Allow-list mode only: live sessions per source /24 or /56 (CWE-770) |
+| `GATEWAY_REACH_RELAY_ROUTE_BYTES_PER_SEC` | int | `8388608` | 65536-1073741824 | Allow-list mode only: bytes per second of one node's sessions (NIST SC-5) |
 
 The gateway logs `reach relay offer: serving on <addr>; relay url=<pinned URL>`. Docker settings:
 [configuration/volunteer-compose.md](../configuration/volunteer-compose.md#volunteer-relay-offer-composereach-relayyml-setupsh---offer-relay-port-added-2026-12-07-experimental).

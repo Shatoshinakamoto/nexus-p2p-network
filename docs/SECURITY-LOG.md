@@ -1,3 +1,12 @@
+## 2026-12-22 — Node signs fleet ops only on a log it verified; dial allow-list in the gateway (SHP-N1, SHP-N2)
+- **Type:** hardening (new opt-in command and settings, off by default)
+- **CVE / CWE / advisory:** none; CWE-345 / CWE-347 / CWE-294 (every op of a fetched or stored log re-verified, carrier's head and state ignored, pinned fleet id or own copy, ops only ever added so no rollback), NIST AU-10 (the person sees the exact signed text; no `yes`, no signature), CWE-214 / CWE-532 / CWE-732 / CWE-319 (API key from environment or owner-only file, never argv or output, only over verified TLS or loopback), CWE-117 / CWE-150 (the gateway's text is not repeated, only allow-listed codes), CWE-203 and NIST AC-3 (gateway relay and agent in dial allow-list mode), CWE-636 (a bad switch, a bad list, or any path around the relay stops the start; a bad reload changes nothing), CWE-613 (removed devices lose live sessions), CWE-770 (log size, op, batch, session and bandwidth caps).
+- **Severity:** not scored. Go standard library only; no new modules.
+- **Affected:** `P2P-AI-Nodes/Go/internal/fleet/` (new), `internal/node/fleet_sign.go` (new), `cmd/p2pnode/fleet.go` (new), `cmd/p2preach/fleetallow.go` (new), `cmd/p2preach/relaycmds.go`, `reachagent/reachagent.go`; `P2P-AI-Gateways/Go/internal/fleet/fleet.go`, `internal/gateway/reach_relay_offer.go`, `reach_serve.go`, `config.go`, `admin_ui.go`.
+- **What changed:** see the changelog entry of the same date.
+- **Why it is secure now:** a carrier cannot make a node sign on a forged, swapped or shortened log that the node has a copy or pin of, and the two copies of the rules cannot drift unnoticed. A gateway with a device list never registers where the list is not enforced. Accepted risks: without a copy or `--fleet-id` the first fetch is trust on first use (shown as NOT PINNED); a restarted `p2preach` trusts its file as it is, so an attacker who can write that file can hide a recent removal; `--fleet-yes` skips the person.
+- **Verification:** RUNLINKS
+
 ## 2026-12-22 — Hub package mirrors store only verified, complete, hostable content (CSH-14)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-345, CWE-285, CWE-400, CWE-409, CWE-770, CWE-732, CWE-117

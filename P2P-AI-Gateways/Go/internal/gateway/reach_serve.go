@@ -19,6 +19,11 @@ package gateway
 // verified with the system roots or GATEWAY_REACH_SERVE_CA_FILE (CWE-295); router mapping opt-in and only for the
 // agent's own sockets (risk R9); private relays only with GATEWAY_REACH_SERVE_ALLOW_PRIVATE=on (LAN, tests; CWE-918).
 //
+// SHP-N2 (2026-12-22, docs/features/relay-dial-allow-list.md): with GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE the agent gives
+// its relay the device keys allowed to dial it, registers only at a relay that enforces them, and refuses every path
+// around that relay, as `p2preach serve --dial-allow` does (NIST AC-3, CWE-636). The file is looked at every few
+// seconds, so a removed line ends that device's sessions without a restart (CWE-613).
+//
 // Dependencies: github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent (this repository's Go node module, replace
 // directive in go.mod), which brings quic-go v0.65.0 for the direct path; nothing else.
 
@@ -29,6 +34,7 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -80,6 +86,23 @@ func validReachServeConfig(c *Config) (*reachServeSettings, error) {
 		}
 	}
 	s := &reachServeSettings{tun: reachagent.TunnelConfig{Punch: punch, PunchTCP: punchTCP, PunchBind: c.ReachServePunchBind, MaxConns: c.ReachServeMaxConns}}
+	if c.ReachServeDialAllowFile != "" {
+		// SECURITY: only an allow-list relay checks dialers' keys, so every other path must be off. The default of
+		// PUNCH (on) turns off; an explicit "on" is a contradiction and stops the start.
+		if c.ReachServeRelay == "" || c.ReachServePunch == "on" || punchTCP || turnPeers || len(c.ReachServeRendezvous) > 0 ||
+			c.ReachServeTURN != "" || orDefault(c.ReachServePortMap, "off") != "off" {
+			return nil, errors.New("GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE needs GATEWAY_REACH_SERVE_RELAY and cannot be used with _PUNCH=on, " +
+				"_PUNCH_TCP, _RENDEZVOUS, _TURN, _TURN_PEERS or _PORTMAP (they reach this gateway around the list)")
+		}
+		keys, err := reachagent.LoadDialAllowFile(c.ReachServeDialAllowFile)
+		if err == nil {
+			s.tun.DialAllow, err = reachagent.NewDialAllowList(keys)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE: %v", err)
+		}
+		s.tun.Punch = false
+	}
 	if c.ReachServeRelay != "" {
 		ep, err := reachagent.ParseRelayURL(c.ReachServeRelay, allowPrivate)
 		if err != nil {
@@ -255,10 +278,59 @@ func (g *Gateway) startReachServe() error {
 		log.Printf("reach: serving gateway %s by hole punching only, %d rendezvous, no relay fallback (nodes dial %s)",
 			id, len(cfg.Rendezvous), reachagent.RelayName(id))
 	}
+	if cfg.DialAllow != nil {
+		// Public values only: the route and the list size (CWE-532).
+		log.Printf("reach: dial allow-list on: route %s, %d device keys", reachagent.RouteIDOf(key.Public().(ed25519.PublicKey)), cfg.DialAllow.Len())
+		go watchDialAllow(ctx, g.Cfg.ReachServeDialAllowFile, cfg.DialAllow, dialAllowPoll)
+	}
 	go func() {
 		if err := reachagent.RunTunnel(ctx, cfg); err != nil && ctx.Err() == nil {
 			log.Printf("reach: agent stopped: %v", err)
 		}
 	}()
 	return nil
+}
+
+// dialAllowPoll is how often the dial allow-list file is looked at. Polling works on every system and in containers
+// where the file is a mounted secret or config map; the file is at most 64 KiB.
+const dialAllowPoll = 5 * time.Second
+
+// watchDialAllow reads the file every interval and gives a changed list to the relay, which ends removed devices'
+// sessions at once (SHP-N2).
+//
+// Security: a file that is missing or does not parse leaves the list as it is and is logged once, without its content
+// (a typo neither opens the gateway nor hides, CWE-636, CWE-532).
+func watchDialAllow(ctx context.Context, path string, list *reachagent.DialAllowList, every time.Duration) {
+	t := time.NewTicker(every)
+	defer t.Stop()
+	var last []ed25519.PublicKey
+	first, failed := true, false
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+		keys, err := reachagent.LoadDialAllowFile(path)
+		if err != nil {
+			if !failed {
+				log.Printf("reach: dial allow-list reload failed (list unchanged)")
+			}
+			failed = true
+			continue
+		}
+		recovered := failed
+		failed = false
+		// The first look always sets the list: the file may have changed between the start-up read and now.
+		if !first && !recovered && slices.EqualFunc(keys, last, func(a, b ed25519.PublicKey) bool { return a.Equal(b) }) {
+			continue
+		}
+		if err := list.Set(keys); err != nil {
+			continue // LoadDialAllowFile already applied the same bounds
+		}
+		if !first {
+			log.Printf("reach: dial allow-list reloaded, %d device keys", list.Len()) // audit (NIST AU-2)
+		}
+		first, last = false, keys
+	}
 }

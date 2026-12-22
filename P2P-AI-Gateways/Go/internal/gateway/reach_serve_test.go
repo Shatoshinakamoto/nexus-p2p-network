@@ -256,6 +256,10 @@ func TestRelayOfferConfigValidation(t *testing.T) {
 		{"bad stun", func(c *Config) { c.ReachRelaySTUN = "yes" }, false},
 		{"limits", func(c *Config) { c.ReachRelayMaxGateways = 0 }, false},
 		{"dial limit", func(c *Config) { c.ReachRelayDialsPerMin = 99999 }, false},
+		{"dial allow-list on", func(c *Config) { c.ReachRelayDialAllowList = "on" }, true},
+		{"bad dial allow-list switch", func(c *Config) { c.ReachRelayDialAllowList = "yes" }, false},
+		{"no sessions per source", func(c *Config) { c.ReachRelayMaxPerSource = 0 }, false},
+		{"route bandwidth too small", func(c *Config) { c.ReachRelayRouteBytesPerSec = 1000 }, false},
 		{"missing allow file", func(c *Config) { c.ReachRelayAllowIDsFile = filepath.Join(t.TempDir(), "none") }, false},
 	}
 	for _, tc := range cases {
