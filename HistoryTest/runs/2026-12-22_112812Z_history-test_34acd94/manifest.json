@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b7ad3c83ed512db219e232dd5bf4a7353fb2169796efa8804b9c513eee1577f7",
+   "size": 1545
+  },
+  "command.txt": {
+   "sha256": "cac7c87f158556a0a4fbeb400cd050250cbfd9aef4ff3711d035d3638190c3ce",
+   "size": 103
+  },
+  "environment.md": {
+   "sha256": "dbe559e8b7f421ce69bdba1fcbf0505cc4dea5d2c5ead1707c5c8e196e7098ca",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "aad5a00aa8a3a26da8c936bad358d676bd319d627fbd9b60364205449c025aa2",
+   "size": 124
+  },
+  "results/summary.txt": {
+   "sha256": "3c625f175cda2807bf760f8c8f0e946aa9cf9df59e30b77cf17a8e59011b758b",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6fd501e45b79ccc1cdad8ad4d1413f3b942b20f7892ca0a0e56ac5c5c6aee2c1",
+  "run_id": "2026-12-22_110920Z_embodied-hands-benchmark_46a42c1"
+ },
+ "run": {
+  "area": "history-test",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "34acd9435fc16438c51d976b23c0f4262d69d8ee",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T11:28:12Z",
+  "dirty": true,
+  "duration_s": 16.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_112812Z_history-test_34acd94",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 24,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "roadmap-audit thread (coordinator relay)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Recorder: key-like redaction and gitleaks gate before a run is recorded",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
