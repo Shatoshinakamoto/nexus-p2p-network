@@ -2219,3 +2219,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_071110Z_gateway_14d11ca,2026-12-22T07:11:10Z,gateway,14d11ca,,cloud container,pass,31,0,0,Benchmark queue log compaction (NBS-15)
 2026-12-22_071812Z_gateway_ee0d000,2026-12-22T07:18:12Z,gateway,ee0d000,,cloud container,pass,34,0,0,Shared benchmark queue across replicas over Redis (NBS-15)
 2026-12-22_073514Z_gateway_7bddb2c,2026-12-22T07:35:14Z,gateway,7bddb2c,,cloud container,pass,36,0,1,NBS-39 developer benchmark API for Hugging Face models (gateway bench tests)
+2026-12-22_073928Z_reach_e2915ab,2026-12-22T07:39:28Z,reach,e2915ab,,cloud container,pass,35,0,9,"SHP-N2 relay dial allow-list: Go node module CI replay (gofmt, vet, race tests, build) + API docs and DCO checks"
+2026-12-22_074141Z_gateway_e2915ab,2026-12-22T07:41:41Z,gateway,e2915ab,,cloud container,pass,40,0,1,SHP-N2: Go gateway module still builds and its relay/reach tests pass with the changed reach package

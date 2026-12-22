@@ -127,7 +127,7 @@ What Sheprd adds is a **personal fleet** layer on top: "my machines" as one work
 | Id | Rank | Row | Builds on | Status |
 |---|---|---|---|---|
 | SHP-N1 | A | **My fleet: a signed membership log.** Each of a person's machines and phones signs add / remove / label operations with its node key; every machine keeps the log; removals win and travel first (a stolen laptop is cut off even while other parts are down); whoever carries the log (gateway, relay, LAN) can delay it but never forge or reorder it. Device labels (`work`, `personal`) filter every fleet view | node keys, contributor accounts with MFA, node approval | [ ] |
-| SHP-N2 | A | **Dial allow-list on the relay.** A node registers with the relay under the SHA-256 of its key and gives the relay the public keys of the devices allowed to dial it; any other dialer hears "offline", exactly as if the node were not there. Revoking a device ends its sessions at once. No accounts on the relay, memory-only state, per-address / per-route / bandwidth / idle-time caps, metrics with no address or payload | turn relay, reach rendezvous | [ ] |
+| SHP-N2 | A | **Dial allow-list on the relay.** A node registers with the relay under the SHA-256 of its key and gives the relay the public keys of the devices allowed to dial it; any other dialer hears "offline", exactly as if the node were not there. Revoking a device ends its sessions at once. No accounts on the relay, memory-only state, per-address / per-route / bandwidth / idle-time caps, metrics with no address or payload | turn relay, reach rendezvous | [x] built 2026-12-22 in the Go relay (`internal/reach/relayallow.go`, opt-in `p2preach relay --dial-allow-list on`); see `docs/features/relay-dial-allow-list.md`. Gateway volunteer relay wiring and direct paths open |
 | SHP-N3 | B | **End-to-end tunnel inside relayed streams with a post-quantum hybrid handshake** (X25519 + ML-KEM-768, FIPS 203) so the relay only ever sees ciphertext; TLS to the relay protects metadata only. Use a vetted library (rustls/aws-lc-rs hybrid groups already chosen in NTI-92), never our own Noise implementation | NTI-92 nexus-tls, post-quantum .nxu v2 | [ ] |
 | SHP-N4 | B | **Signed relay directory with pinned certificates.** One signed `relays.json`; a node listens on every relay it knows, a dialer dials the *target's* relays (relays never forward to each other); a relay whose certificate does not match its pin is refused; people can replace the public list with their own relays | decentralized directory, signed gateway adverts | [ ] |
 | SHP-N5 | A | **Person-first machine leases.** Extend shared leases with priority classes Human > Agent > Automation, immediate human take-over, emergency disconnect, read-only watchers and a visible wait queue. Applies to remote hands, sandbox sessions, borrowed GPUs and the owner's PC test queue (SHP-17) | `shared_leases.go`, embodied remote-hands scopes, coordinator queues | [x] built 2026-12-22 on coordinator queues (`coord_priority.go`) |
@@ -165,6 +165,11 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
 * 2026-12-22: SHP-6 review notes (`core/src/review_notes.rs`) and SHP-14 task budgets (`core/src/budgets.rs`) built in
   nexus-p2p-ide core; SHP-N5 person-first machine leases built in nexus-p2p-network (`coord_priority.go`: classes,
   take-over, emergency disconnect, watchers), which is the network half of SHP-17.
+* 2026-12-22: SHP-N2 relay dial allow-list built in nexus-p2p-network (`P2P-AI-Nodes/Go/internal/reach/relayallow.go`,
+  `p2preach relay --dial-allow-list on`, `serve --dial-allow`, `dial --dialer-key-file --to-key`): route = SHA-256 of
+  the node key, signed dial proofs, identical "offline" for absent and unlisted, revocation closes live sessions,
+  memory-only, caps, address-free counters. Runs `2026-12-22_073928Z_reach_e2915ab`, `2026-12-22_074141Z_gateway_e2915ab`.
+  Open: the Go gateway's volunteer relay and in-process agent, SHP-N1 fleet log as the list source, direct paths.
 
 ## 7. PC checks
 

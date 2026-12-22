@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d4c8bf5eb6b693068ed4b2f020961330b1f991ded45d92f088ae092b2f9c7772",
+   "size": 1823
+  },
+  "command.txt": {
+   "sha256": "ada40c3639cbebe136d0da714738fd8f4f165eadc4ba60e757b3ec1d62d9784c",
+   "size": 431
+  },
+  "environment.md": {
+   "sha256": "a5af6a660c953ee4152d2373ba1ee41a764986083ef5fcbe229043d76aae967d",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "13655761e462561532fb8cf2abc4ca22b9aa18d6c22e4e0aad1cdc82e31b9876",
+   "size": 2117
+  },
+  "results/summary.txt": {
+   "sha256": "c16771810754e0c4df287143d3b612532d6ddd9294571f6ab40aa2ea57b1c9ed",
+   "size": 218
+  }
+ },
+ "previous": {
+  "manifest_sha256": "49a2a6c6ecb3946890ef98c7652f009e7909b1c01323b5f144d9cb24f4992863",
+  "run_id": "2026-12-22_073928Z_reach_e2915ab"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e2915ab0b",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T07:41:41Z",
+  "dirty": false,
+  "duration_s": 80.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_074141Z_gateway_e2915ab",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 40,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "SHP-N2 relay dial allow-list",
+  "shortened_logs": [],
+  "skipped": 1,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N2: Go gateway module still builds and its relay/reach tests pass with the changed reach package",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

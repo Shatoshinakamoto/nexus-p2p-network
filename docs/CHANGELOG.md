@@ -1,3 +1,21 @@
+## 2026-12-22 — Relay dial allow-list (SHP-N2)
+
+### Added
+- `P2P-AI-Nodes/Go/internal/reach/relayallow.go`: opt-in dial allow-list mode of the relay
+  (`p2preach relay --dial-allow-list on` or `P2P_REACH_RELAY_DIAL_ALLOWLIST=on`, default off). A node registers under
+  the SHA-256 of its key and sends the device keys allowed to dial it (at most 64); dialers prove their key with a
+  signed relay nonce (`DIALK`); absent routes and unlisted keys both hear `ERR offline`; removing a key closes its live
+  sessions at once; memory-only state; caps per source, per route, bandwidth and idle time; counters without
+  addresses, keys or payload. New flags: `relay --max-per-source`, `--route-bytes-per-sec`; `serve --dial-allow FILE`
+  (re-read on SIGHUP); `dial --dialer-key-file`, `--to-key`; `keygen --public-key`.
+  Docs: [features/relay-dial-allow-list.md](features/relay-dial-allow-list.md), [commands/p2preach.md](commands/p2preach.md).
+  Runs: [2026-12-22_073928Z_reach_e2915ab](../HistoryTest/runs/2026-12-22_073928Z_reach_e2915ab/RUN.md),
+  [2026-12-22_074141Z_gateway_e2915ab](../HistoryTest/runs/2026-12-22_074141Z_gateway_e2915ab/RUN.md)
+
+### Changed
+- In allow-list mode the relay answers the anonymous `DIAL` and `PUNCH` verbs as for an absent gateway; the challenge
+  carries `dial_allow: true`. Nothing changes with the mode off.
+
 ## 2026-12-22 — Developer benchmark API for Hugging Face models (NBS-39, gateway half of NBS-40)
 
 ### Added
