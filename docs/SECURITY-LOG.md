@@ -49,7 +49,8 @@
 - **Why it is secure now:** a changed, old or expired list, or a server without the listed key, is never used, and there is no weaker path to fall back to (NIST SC-8, SC-13, AC-3, SI-7). Accepted risks: the first list on a new machine is trust on first use within its expiry time; whoever can delete the seen file while the agent is stopped can offer an older, unexpired list; an expired list makes the node unreachable through its relays.
 - **Verification:** CI replay with Go 1.27.5 of both Go modules [2026-12-22_085331Z_reach_ba5f99f](../HistoryTest/runs/2026-12-22_085331Z_reach_ba5f99f/RUN.md) (58 of 59 packages ok under `-race`, govulncheck v1.9.0: no
   vulnerabilities found; the one failure was a data race in the gateway's agent guardrail that was already on main), fixed and
-  passed in [2026-12-22_091010Z_gateway_548337d](../HistoryTest/runs/2026-12-22_091010Z_gateway_548337d/RUN.md); real binaries [2026-12-22_091515Z_reach_548337d](../HistoryTest/runs/2026-12-22_091515Z_reach_548337d/RUN.md) (22 checks passed, 0 failed). gosec 2.30.0 on both modules and Semgrep 1.184.0 on the changed files: no new findings (2026-12-22).
+  passed in [2026-12-22_091010Z_gateway_548337d](../HistoryTest/runs/2026-12-22_091010Z_gateway_548337d/RUN.md); the whole replay on newest main: 59 of 59
+  packages, no vulnerabilities found, [2026-12-22_091734Z_reach_dea5875](../HistoryTest/runs/2026-12-22_091734Z_reach_dea5875/RUN.md); real binaries [2026-12-22_091515Z_reach_548337d](../HistoryTest/runs/2026-12-22_091515Z_reach_548337d/RUN.md) (22 checks passed, 0 failed). gosec 2.30.0 on both modules and Semgrep 1.184.0 on the changed files: no new findings (2026-12-22).
 
 ## 2026-12-22 — Node signs fleet ops only on a log it verified; dial allow-list in the gateway (SHP-N1, SHP-N2)
 - **Type:** hardening (new opt-in command and settings, off by default)

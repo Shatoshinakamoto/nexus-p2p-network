@@ -196,7 +196,7 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   every relay of the list with independent reconnect, `dial` through the target's relays, dial allow-list and revocation on
   all of them. Also a device key for the Go node's own dialer and p2pegress (open under SHP-N2), and the first run of
   `serve --dial-allow-fleet` with the real binaries. Runs `2026-12-22_085331Z_reach_ba5f99f` (58 of 59 packages; the failure
-  was an older race in the gateway, fixed), `2026-12-22_091010Z_gateway_548337d`, `2026-12-22_091515Z_reach_548337d`.
+  was an older race in the gateway, fixed), `2026-12-22_091734Z_reach_dea5875` (59 of 59 on newest main), `2026-12-22_091010Z_gateway_548337d`, `2026-12-22_091515Z_reach_548337d`.
 
 ## 7. PC checks
 

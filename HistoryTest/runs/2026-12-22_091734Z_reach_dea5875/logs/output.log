@@ -1,0 +1,90 @@
+== P2P-AI-Nodes/Go gofmt, vet
+
+== P2P-AI-Nodes/Go go test -race
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.064s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.111s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.038s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.034s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	1.218s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	12.447s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.067s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	1.028s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.065s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	1.026s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	1.068s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.303s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.047s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	1.029s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	4.841s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	1.152s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	1.860s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	4.543s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	1.018s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	6.068s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab/testhelpers	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	2.468s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	1.070s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	70.400s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	1.095s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	28.120s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	20.117s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	17.593s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	1.210s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	1.048s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	7.112s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	1.015s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	1.918s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	1.028s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	1.322s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	2.815s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	6.267s
+== P2P-AI-Nodes/Go build
+== P2P-AI-Nodes/Go govulncheck v1.9.0
+No vulnerabilities found.
+== P2P-AI-Gateways/Go gofmt, vet
+
+== P2P-AI-Gateways/Go go test -race
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	1.195s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	1.063s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	1.018s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	3.695s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	1.018s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	1.018s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	1.419s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	1.953s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	3.074s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	1.016s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/fleet	2.837s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	1.116s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	267.932s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	1.015s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	1.026s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	1.025s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	1.058s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	1.016s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	1.027s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	1.039s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	12.874s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	10.007s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	1.752s
+== P2P-AI-Gateways/Go build
+== P2P-AI-Gateways/Go govulncheck v1.9.0
+No vulnerabilities found.
+== api docs, dco
+total: 544 routes, 0 missing
+check_dco: 4 commit(s) checked, 0 unsigned
+ALL-OK
