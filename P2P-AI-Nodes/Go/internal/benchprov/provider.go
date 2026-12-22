@@ -333,7 +333,7 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 			err = errors.New("Hugging Face jobs are off on this provider")
 		}
 		if err != nil {
-			c.release(ref)
+			c.refuse(ref) // it will never run here
 			out.Err = fmt.Errorf("%v; released", err)
 			return out
 		}
@@ -370,12 +370,22 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 	default:
 	}
 	if fetchErr != nil {
-		c.release(ref)
+		var never hfNever
+		if errors.As(fetchErr, &never) {
+			c.refuse(ref) // the model itself is not acceptable; asking this host again changes nothing
+		} else {
+			c.release(ref) // network trouble or a full disk may pass
+		}
 		out.Err = fmt.Errorf("model not fetched: %v; shard released", fetchErr)
 		return out
 	}
 	if runErr != nil {
-		c.release(ref)
+		var ee *exec.ExitError
+		if errors.As(runErr, &ee) && ee.ExitCode() == runnerDeclines {
+			c.refuse(ref) // the operator's runner says it cannot run this kind of job at all
+		} else {
+			c.release(ref)
+		}
 		out.Err = fmt.Errorf("runner failed: %v; shard released", runErr)
 		return out
 	}
@@ -410,6 +420,24 @@ func (c *Config) release(ref map[string]any) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	_, _, _ = c.post(ctx, "/v1/bench/leases/release", ref)
+}
+
+// runnerDeclines is the runner exit code that means "this host will never run this job" (docs/commands/p2pbench.md).
+const runnerDeclines = 3
+
+// refuse gives a shard back and asks the gateway not to offer this job to this provider again, so one job it may not
+// run (licence, format, switched off) does not keep it from the rest of the queue. An older gateway does not know the
+// field and answers 400; the shard is then released the plain way.
+func (c *Config) refuse(ref map[string]any) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	body := map[string]any{"refused": true}
+	for k, v := range ref {
+		body[k] = v
+	}
+	if code, _, err := c.post(ctx, "/v1/bench/leases/release", body); err == nil && code == http.StatusBadRequest {
+		_, _, _ = c.post(ctx, "/v1/bench/leases/release", ref)
+	}
 }
 
 // heartbeats keeps the lease alive; a 409 means the lease is gone, so the runner is stopped at once.

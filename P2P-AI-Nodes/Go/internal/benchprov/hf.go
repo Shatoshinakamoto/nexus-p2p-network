@@ -117,6 +117,12 @@ type hfRefusal string
 
 func (e hfRefusal) Error() string { return string(e) }
 
+// hfNever is an hfRefusal about the model itself (licence, access, file list at a pinned commit): asking this host
+// again cannot change it, so the provider tells the gateway not to offer the job to it again (provider.go refuse).
+type hfNever string
+
+func (e hfNever) Error() string { return string(e) }
+
 // hfPathOK reports whether p may be created below the model folder on this OS.
 func hfPathOK(p string) bool {
 	// SECURITY: pattern first, then the OS's own rule (reserved names such as NUL on Windows), then no segment that
@@ -378,7 +384,7 @@ func (h *hfClient) listing(ctx context.Context, m *HFModel) ([]hfWant, error) {
 	}
 	// SECURITY: only an explicit "gated": false is open (CWE-636).
 	if string(a.Gated) != "false" || a.Private || a.Disabled {
-		return nil, hfRefusal("the model is gated, private or disabled on Hugging Face")
+		return nil, hfNever("the model is gated, private or disabled on Hugging Face")
 	}
 	var lic, name string
 	_ = json.Unmarshal(a.CardData.License, &lic) // a list or another type leaves "" and is refused below
@@ -387,10 +393,10 @@ func (h *hfClient) listing(ctx context.Context, m *HFModel) ([]hfWant, error) {
 		lic = name // Hugging Face's form for licences without an id: license: other + license_name
 	}
 	if strings.TrimSpace(lic) == "" {
-		return nil, hfRefusal("the model card names no licence")
+		return nil, hfNever("the model card names no licence")
 	}
 	if !hfLicenceOK(lic) {
-		return nil, hfRefusal("the model's licence is not on the accepted list")
+		return nil, hfNever("the model's licence is not on the accepted list")
 	}
 	leased := make(map[string]HFFile, len(m.Files))
 	for _, f := range m.Files {
@@ -405,35 +411,35 @@ func (h *hfClient) listing(ctx context.Context, m *HFModel) ([]hfWant, error) {
 			continue // SECURITY: everything not on the lists is never requested (pickle, .py, images, ...)
 		}
 		if !hfPathOK(s.Name) || seen[strings.ToLower(s.Name)] {
-			return nil, hfRefusal("the Hugging Face listing has an unsafe or repeated file name")
+			return nil, hfNever("the Hugging Face listing has an unsafe or repeated file name")
 		}
 		seen[strings.ToLower(s.Name)] = true
 		w := hfWant{path: s.Name, size: s.Size}
 		if s.LFS != nil {
 			if !tokenRe.MatchString(s.LFS.SHA256) || s.LFS.Size != s.Size {
-				return nil, hfRefusal("the Hugging Face listing has a malformed digest")
+				return nil, hfNever("the Hugging Face listing has a malformed digest")
 			}
 			w.sha256 = s.LFS.SHA256
 		}
 		if weight {
 			// SECURITY: the lease must agree with Hugging Face file by file (CWE-345).
 			if leased[s.Name] != (HFFile{Path: s.Name, SHA256: w.sha256, Size: s.Size}) {
-				return nil, hfRefusal("the lease's weight files differ from the ones Hugging Face lists at this commit")
+				return nil, hfNever("the lease's weight files differ from the ones Hugging Face lists at this commit")
 			}
 			weights = append(weights, w)
 			continue
 		}
 		if s.Size < 0 || s.Size > hfMaxSmall {
-			return nil, hfRefusal("a config or tokenizer file is too large")
+			return nil, hfNever("a config or tokenizer file is too large")
 		}
 		smallSum += s.Size
 		small = append(small, w)
 	}
 	if len(weights) != len(m.Files) {
-		return nil, hfRefusal("the lease's weight files differ from the ones Hugging Face lists at this commit")
+		return nil, hfNever("the lease's weight files differ from the ones Hugging Face lists at this commit")
 	}
 	if smallSum > hfMaxSmallAll {
-		return nil, hfRefusal("the config and tokenizer files are too large together")
+		return nil, hfNever("the config and tokenizer files are too large together")
 	}
 	sort.Slice(small, func(i, j int) bool { return small[i].path < small[j].path })
 	sort.Slice(weights, func(i, j int) bool { return weights[i].path < weights[j].path })

@@ -31,7 +31,9 @@ type fakeGW struct {
 	calls     []string
 	submitted map[string]any
 	released  int
-	lostAfter int // heartbeats before answering 409 (0 = never)
+	refused   int  // releases that said "do not offer this again"
+	old       bool // a gateway from before the refused field: it answers 400 to it
+	lostAfter int  // heartbeats before answering 409 (0 = never)
 	beats     int
 	claims    []map[string]any // claim bodies (NBS-16 tests read caps.slots)
 	adverts   []map[string]any // posted adverts
@@ -67,6 +69,13 @@ func (f *fakeGW) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Write([]byte(`{}`))
 	case "/v1/bench/leases/release":
+		if _, has := body["refused"]; has {
+			if f.old {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			f.refused++
+		}
 		f.released++
 		w.Write([]byte(`{}`))
 	case "/v1/bench/leases/submit":

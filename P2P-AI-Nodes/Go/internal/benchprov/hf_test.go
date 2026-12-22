@@ -404,6 +404,46 @@ func TestHFRunnerFailureLeavesNothing(t *testing.T) {
 	}
 }
 
+// What can never change on this host is refused for good; trouble that may pass is only released. A gateway that does
+// not know the field still gets its shard back.
+func TestHFRefuseOrRelease(t *testing.T) {
+	ok := "echo '{}' > result.json"
+	for name, tc := range map[string]struct {
+		mod     func(*fakeHF)
+		runner  string
+		cfg     func(*Config)
+		refused int
+	}{
+		"licence":         {func(f *fakeHF) { f.card["license"] = "my-own" }, ok, nil, 1},
+		"gated":           {func(f *fakeHF) { f.extra["gated"] = "auto" }, ok, nil, 1},
+		"switched off":    {nil, ok, func(c *Config) { c.NoHF = true }, 1},
+		"runner declines": {nil, "exit 3", nil, 1},
+		"runner crashes":  {nil, "exit 1", nil, 0},
+		"network":         {func(f *fakeHF) { f.cdn.Close() }, ok, nil, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newFakeHF(t)
+			l := hfLease(f.model())
+			if tc.mod != nil {
+				tc.mod(f)
+			}
+			out, g := f.job(t, context.Background(), l, tc.runner, tc.cfg)
+			if out.Err == nil || g.released != 1 || g.refused != tc.refused || g.submitted != nil {
+				t.Fatalf("%v: released %d refused %d", out.Err, g.released, g.refused)
+			}
+		})
+	}
+	f := newFakeHF(t)
+	g := &fakeGW{lease: hfLease(f.model()), old: true}
+	srv := httptest.NewServer(g)
+	defer srv.Close()
+	c, _ := newCfg(t, srv.URL, script(t, ok))
+	c.hf, c.NoHF = f.client(), true
+	if out := c.RunOnce(context.Background()); out.Err == nil || g.released != 1 || g.refused != 0 {
+		t.Fatalf("older gateway: %v released %d", out.Err, g.released)
+	}
+}
+
 // The licence list is nexus-engine's own file, and the rule is the one of nexus-share licence.rs.
 func TestHFLicenceList(t *testing.T) {
 	// nexus-engine registry/unx-license-flags.json at 1410f7e9. When it changes there: copy it, update this digest and

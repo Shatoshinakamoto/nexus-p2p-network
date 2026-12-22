@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -23,7 +24,8 @@ const hfCommit = "12fd25f77366fa6b3b4b768ec3050bf629380bac"
 // hfModel is a fake answer in the shape of GET /api/models/{repo}/revision/{rev}?blobs=true (checked against the live
 // API on 2026-12-22: siblings[] {rfilename, blobId, size, lfs {sha256, size, pointerSize}}, gated false|"auto"|"manual").
 func hfModel(id string, gated any, siblings ...Map) Map {
-	return Map{"id": id, "sha": hfCommit, "private": false, "disabled": false, "gated": gated, "siblings": siblings}
+	return Map{"id": id, "sha": hfCommit, "private": false, "disabled": false, "gated": gated, "siblings": siblings,
+		"cardData": Map{"license": "apache-2.0"}}
 }
 
 func hfLFS(name string, size int64, digestByte string) Map {
@@ -58,6 +60,10 @@ func newFakeHF(t *testing.T) *fakeHF {
 			body = hfModel("org/pickle", false, hfLFS("pytorch_model.bin", 10, "a"), hfLFS("x.ckpt", 10, "b"))
 		case "/api/models/org/empty/revision/main":
 			body = hfModel("org/empty", false, Map{"rfilename": "README.md", "size": 10})
+		case "/api/models/org/nolicence/revision/main":
+			m := hfModel("org/nolicence", false, hfLFS("m.safetensors", 10, "a"))
+			delete(m, "cardData")
+			body = m
 		case "/api/models/org/nodigest/revision/main":
 			body = hfModel("org/nodigest", false, Map{"rfilename": "m.gguf", "size": 10})
 		case "/api/models/org/huge/revision/main":
@@ -83,9 +89,10 @@ func newFakeHF(t *testing.T) *fakeHF {
 }
 
 func setupHF(t *testing.T) (*env, *fakeHF) {
+	dir := t.TempDir()
 	e := setup(t, func(c *Config) {
-		benchOnCfg(c)
-		c.Fabric.BenchHF = "on"
+		benchFileCfg(dir)(c)
+		c.Fabric.BenchHF, c.Fabric.BenchResultsDir = "on", filepath.Join(dir, "results")
 	})
 	f := newFakeHF(t)
 	e.gw.benchHFState().base = f.srv.URL
@@ -120,6 +127,10 @@ func TestBenchHFOffByDefault(t *testing.T) {
 		t.Fatal("GATEWAY_BENCH_HF=yes accepted")
 	}
 	fc.BenchHF = "on"
+	if fc.validate() == nil {
+		t.Fatal("GATEWAY_BENCH_HF=on without GATEWAY_BENCH_RESULTS_DIR accepted")
+	}
+	fc.BenchResultsDir = t.TempDir()
 	if err := fc.validate(); err != nil {
 		t.Fatalf("valid config refused: %v", err)
 	}
@@ -198,8 +209,8 @@ func TestBenchHFResolveIdempotentAndView(t *testing.T) {
 	if l["job"] != job { // the oldest fitting shard first: the gsm8k job was queued first
 		t.Fatalf("claimed %v, want %s", l["job"], job)
 	}
-	if s := e.call("POST", "/v1/bench/leases/submit", prov, leaseBody(l, Map{"result_sha256": strings.Repeat("e", 64),
-		"result_bytes": 321})); s.status != 200 {
+	rec := hfRecord(t, cid, "gsm8k", 1, []int64{1e6, 0, 1e6, 1e6})
+	if s := e.call("POST", "/v1/bench/leases/submit", prov, leaseBody(l, hfUpload(rec))); s.status != 200 {
 		t.Fatalf("lease submit: %d %s", s.status, s.text)
 	}
 	g := e.call("GET", "/v1/bench/hf/"+job, dev, nil).json
@@ -208,7 +219,7 @@ func TestBenchHFResolveIdempotentAndView(t *testing.T) {
 		t.Fatalf("after submit: %v", g)
 	}
 	r0 := res[0].(map[string]any)
-	if r0["benchmark"] != "gsm8k" || r0["result_sha256"] != strings.Repeat("e", 64) || r0["verified"] != "unverified" ||
+	if r0["benchmark"] != "gsm8k" || r0["result_sha256"] != sha256Hex(rec) || r0["verified"] != "unverified" ||
 		r0["record_url"] != "/v1/bench/jobs/"+job+"/shards/0/result" {
 		t.Fatalf("result entry: %v", r0)
 	}
@@ -236,6 +247,7 @@ func TestBenchHFRefusals(t *testing.T) {
 		{"org/private", "not_found", 404},
 		{"org/pickle", "pickle_only", 422},
 		{"org/empty", "unsupported_model", 422},
+		{"org/nolicence", "licence", 422},
 		{"org/nodigest", "unsupported_model", 422},
 		{"org/huge", "upstream_error", 502},
 		{"org/other", "upstream_error", 502},
@@ -304,7 +316,10 @@ func TestBenchHFBadBodies(t *testing.T) {
 }
 
 func TestBenchHFFixedBase(t *testing.T) {
-	e := setup(t, func(c *Config) { benchOnCfg(c); c.Fabric.BenchHF = "on" })
+	e := setup(t, func(c *Config) {
+		benchOnCfg(c)
+		c.Fabric.BenchHF, c.Fabric.BenchResultsDir = "on", t.TempDir()
+	})
 	if h := e.gw.benchHFState(); h.base != "https://huggingface.co" || h.client.CheckRedirect == nil {
 		t.Fatalf("base %q", h.base)
 	}

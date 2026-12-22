@@ -39,6 +39,13 @@ type BenchResult struct {
 	CreatedAt   string
 	ProducerKey string // Ed25519 public key, lowercase hex
 	Hybrid      bool   // v2 (Ed25519 + ML-DSA-65)
+
+	BenchmarkVersion string
+	DataSHA256       string  // the item set the run used
+	Hardware         string  // the producer's own words (untrusted text; escape it before showing it)
+	CILowMicro       *int64  // 95 % interval stated by the producer; nil when the record has none
+	CIHighMicro      *int64  //
+	ItemScoresMicro  []int64 // one score per item; nil when the record has none
 }
 
 // VerifyBenchResult checks result record bytes: size, canonical form, key set, the fields a federation needs, and
@@ -87,10 +94,27 @@ func VerifyBenchResult(b []byte, pol Policy) (*BenchResult, error) {
 		return nil, errors.New("bad_n_items")
 	}
 	if l, has := obj["item_scores_micro"]; has {
-		if items, isList := l.([]any); !isList || int64(len(items)) != r.NItems {
+		items, isList := l.([]any)
+		if !isList || int64(len(items)) != r.NItems {
 			return nil, errors.New("bad_item_scores_micro")
 		}
+		r.ItemScoresMicro = make([]int64, len(items)) // bounded by MaxBenchRecord (CWE-400)
+		for i, it := range items {
+			if r.ItemScoresMicro[i], ok = it.(int64); !ok {
+				return nil, errors.New("bad_item_scores_micro")
+			}
+		}
 	}
+	for k, dst := range map[string]**int64{"ci_low_micro": &r.CILowMicro, "ci_high_micro": &r.CIHighMicro} {
+		if _, has := obj[k]; has {
+			n, isInt := num(k)
+			if !isInt {
+				return nil, errors.New("bad_" + k)
+			}
+			*dst = &n
+		}
+	}
+	r.BenchmarkVersion, r.DataSHA256, r.Hardware = str("benchmark_version"), str("data_sha256"), str("hardware")
 	if _, isMap := obj["config"].(map[string]any); !isMap {
 		return nil, errors.New("bad_config")
 	}

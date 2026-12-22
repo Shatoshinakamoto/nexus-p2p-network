@@ -1,3 +1,20 @@
+## 2026-12-22 — Developer benchmark API answers with scores (NBS-39/41, gateway half)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_hf_store.go`: `nexus-bench-api-v1` answers now carry each shard's score
+  (`results[].score`, `score_status`) from its signed record, a combined `score`, `shards` and `refusals`. Model details are
+  kept in `GATEWAY_BENCH_RESULTS_DIR` under their own SHA-256, survive restarts and compaction, and go to the provider as
+  `hf` on the lease. Models without an accepted licence are refused (422 `licence`).
+- `POST /v1/bench/leases/release` takes `refused: true`; `p2pbench` sends it for jobs it may never run (also for runner
+  exit code 3), so one such job no longer blocks a provider.
+- `sharepkg.BenchResult` also returns item scores, interval, benchmark version, item-set digest and hardware.
+  Docs: [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md), [features/benchmark-queue.md](features/benchmark-queue.md),
+  [commands/p2pbench.md](commands/p2pbench.md). Runs: @RUNS@
+
+### Changed
+- `GATEWAY_BENCH_HF=on` now needs `GATEWAY_BENCH_RESULTS_DIR` (start-up refuses otherwise). Shards of these jobs finish only
+  with a valid record for the job's model and benchmark. `POST /v1/bench/jobs` refuses a `request_id` starting with `hf-`.
+
 ## 2026-12-22 — Benchmark providers fetch Hugging Face models safely (NBS-41, provider half)
 
 ### Added

@@ -181,7 +181,7 @@ func (b *benchBook) offeredTo(j *benchJob, s *benchShard, key string, held map[s
 	}
 	cands := []string{key}
 	for id, p := range b.provs {
-		if id == key || id == j.KeyID || s.passed[id] || now.Sub(p.seen) > benchActiveWindow || !p.caps.fits(j.Needs) ||
+		if id == key || id == j.KeyID || s.passed[id] || j.refused[id] || now.Sub(p.seen) > benchActiveWindow || !p.caps.fits(j.Needs) ||
 			held[id] >= p.caps.Slots || held[id] >= benchMaxProvLeases ||
 			// SECURITY: NBS-18 re-runs and tie-breaks are never offered to a key that already ran that item slice
 			// (it could not claim it anyway; offering would only stall the check for an offer window). CWE-345.

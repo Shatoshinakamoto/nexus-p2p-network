@@ -64,7 +64,7 @@ sequenceDiagram
 | `DELETE /v1/bench/jobs/{id}` | owner or full admin | Cancel; running leases end (409 `lease_lost`) |
 | `POST /v1/bench/claim` | any key except the job's submitter | Body `caps` {`disk_mb`, `ram_mb`, `vram_mb`, `modalities`[]}. 200 lease or 204 nothing fits |
 | `POST /v1/bench/leases/heartbeat` | lease holder | Extends the lease |
-| `POST /v1/bench/leases/release` | lease holder | Gives the shard back at its original place |
+| `POST /v1/bench/leases/release` | lease holder | Gives the shard back at its original place. Optional `refused: true`: this provider will never run the job, so it is not offered the job again (until the gateway restarts) |
 | `POST /v1/bench/leases/submit` | lease holder | `result_sha256` (64 hex) + `result_bytes` (1 B..1 TiB); optional `result_b64` (the record itself, ≤ 1 MiB, needs `GATEWAY_BENCH_RESULTS_DIR`; bytes must match the digest) |
 | `GET /v1/bench/jobs/{id}/shards/{n}/result` | owner or full admin | The stored result record of a submitted shard |
 | `GET /v1/bench/log` | full admin | NBS-19: signed queue log pages for an off-site replica (below) |
@@ -290,8 +290,14 @@ sequenceDiagram
 - **Idempotent.** The request id is `hf-` + SHA-256(repo, commit, suite, tier), so the same key asking again (by
   branch or by commit) gets the same job with 200. Other keys get their own job and cannot see this one.
 - **Answer.** `GET /v1/bench/hf/{job}` (owner or full admin; others 404) reports status, queue position and ETA, and
-  one result per finished shard with its record digest, NBS-18 verdict and record URL. Scores come from the records
-  (`nexus-bench score`); imported published results (`imported[]`) are empty in this version.
+  one result per finished shard with its score, record digest, NBS-18 verdict and record URL, plus one combined score
+  when all shards are in. Imported published results (`imported[]`) are empty in this version.
+- **Model details are kept.** The manifest is stored in `GATEWAY_BENCH_RESULTS_DIR` under its own SHA-256
+  (`bench_hf_store.go`). The model CID in the signed job line contains that SHA-256, so an edited file is never used. A
+  restart or a log compaction loses nothing, and the claim answer hands the manifest to the provider as `hf`.
+- **Records are checked on arrival.** A shard of these jobs finishes only with a record that verifies and names the job's
+  model and benchmark. The gateway reads scores from such records only, outside the queue lock.
+- **Refusals.** A provider that may not run a job says so once (`refused: true`) and goes on with the next job.
 
 Providers are the usual opt-in providers: `p2pbench` with nexus-engine (runtime, `nexus-bench`, pinned adapters).
 Bundling nexus-engine as an optional "Benchmark provider" component of the desktop app is engine plan 8.8 and the
@@ -328,6 +334,9 @@ left-over workspaces at start).
 | Developer API asks the gateway to fetch an attacker's URL (NBS-39) | No URL or host in the body; the base is the constant `https://huggingface.co` (tests swap an unexported field); path segments escaped; redirects refused | CWE-918, CWE-601 |
 | Hostile or huge Hugging Face answers (NBS-39) | 20 s deadline, 4 MiB `io.LimitReader` cap (larger is refused, not truncated), at most 4 lookups at once, 10,000 files; commit, repo id, digests, sizes and file names checked | CWE-400, CWE-770, CWE-20 |
 | Benchmarking gated, private or pickle weights (NBS-39) | Only `"gated": false` passes (missing or other values fail closed); private/disabled refused; pickle-only repos refused and pickle files never in the manifest | CWE-502, licence terms |
+| A provider submits a made-up, foreign or relabelled record (NBS-39) | Signature, canonical form, model CID and benchmark checked before the shard finishes and again before a score is shown | CWE-347, CWE-345 |
+| Someone edits stored model details (NBS-41) | Re-hashed against the SHA-256 inside the logged model CID; mismatch = not shown, not leased | CWE-345, NIST SI-7 |
+| Provider text in the answer (NBS-39) | Control and format characters dropped, 128 characters at most | CWE-150 |
 | Path tricks in repo or file names (NBS-39) | Repo `owner/name` pattern with no `..`; weight paths plain segments only | CWE-22, CWE-20 |
 | Users back-dating jobs | Only a full admin key may call `/v1/bench/auto` (it sets an order time in the past); `posted_at` must be within the last year | CWE-285 |
 
@@ -383,12 +392,12 @@ module; `go.mod` unchanged (checked 2026-12-21).
   check, which comes with their adapters (NBS-5..11); keep their tolerance in mind before turning verification on.
 - A re-run needs a second capable provider, and a tie-break a third; with fewer, a sampled job stays `verifying`.
 - A shard that crashes every provider is retried forever (it never drops).
-- NBS-39: the job-to-repo mapping of the developer API is kept in memory (bounded at 10,000). After a restart, or on
-  another replica of a shared queue, `GET /v1/bench/hf/{job}` still answers but `repo`, `revision` and `files` are
-  null until the same POST is made again (it is idempotent and restores them).
-- NBS-39: the licence check against the licence registry (CSH-22 "pointer-only" licences) is not wired in yet; only
-  gated, private and disabled repos are refused. A multi-quant GGUF repo counts every variant in the manifest and the
-  needs (a per-file selection is a follow-up). Results already measured for the same model by other keys are not
+- NBS-39: with a shared queue, another replica finds model details and records through Redis for 7 days. After that only
+  the replica that stored them leases the job or shows its score, until the same POST is made again.
+- NBS-39: refusals are kept in memory (256 per job); after a restart each provider is asked once more. A job that every
+  provider refuses stays queued; `refusals` shows it.
+- NBS-39: licences with non-commercial terms are accepted. A multi-quant GGUF repo counts every variant in the manifest
+  and the needs (a per-file selection is a follow-up). Results already measured for the same model by other keys are not
   merged into the answer yet (each key gets its own job).
 - NBS-39: the API depends on the Hugging Face API shape documented in [nexus-bench-api-v1](../files/nexus-bench-api-v1.md);
   if it changes, requests fail closed (502/403).
@@ -414,10 +423,16 @@ module; `go.mod` unchanged (checked 2026-12-21).
 | Nothing arrives from other members | The hub needs `GATEWAY_BENCH_FEDERATION_HUB=on`, both members trust level `trusted`, the sender `share`/`both` with `GATEWAY_BENCH_RESULTS_DIR`; look for `bench_records_*` audit events |
 | `/v1/bench/hf` answers 404 | `GATEWAY_BENCH_HF` is off, or the Hugging Face repo/revision is private or missing |
 | 403 `gated` / 422 `pickle_only` from `/v1/bench/hf` | The repo is gated, or has only pickle weights; neither is benchmarked by design |
+| 422 `licence` from `/v1/bench/hf` | The model card names no licence, or one that is not on the accepted list |
+| Start-up says `GATEWAY_BENCH_HF=on needs GATEWAY_BENCH_RESULTS_DIR` | Set that folder: model details and result records are kept there |
+| 400 `the result record is not usable for this job` on submit | The record's signature, model CID or benchmark does not fit the lease; the word in brackets says which |
 | 502 / 504 from `/v1/bench/hf` | The gateway cannot reach `huggingface.co:443` (egress policy, proxy) or the answer was too large or unexpected; see the error message |
 | Claims return 204 while shards are queued | With random assignment those shards are offered to other providers for 90 s each |
 
 ## 8. Test evidence
+
+NBS-39/41 (scores in the answer, model details on disk and on the lease, refusals, licence rule):
+`go test -race ./internal/gateway -run "TestBench"` and `go test -race ./internal/benchprov ./sharepkg`: @RUNS@.
 
 NBS-39 (developer API for Hugging Face models): `go test -race ./internal/gateway -run "TestBenchHF|TestBench"`
 with a fake Hugging Face server (resolve, idempotency, view shape, other key 404, off by default, gated, private,

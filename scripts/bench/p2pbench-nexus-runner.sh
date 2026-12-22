@@ -17,7 +17,7 @@ set -euo pipefail
 # SECURITY: a Hugging Face job (NBS-41) must be answered by the model p2pbench verified into NEXUS_BENCH_MODEL_DIR. This
 # example benchmarks whatever NBS_ENDPOINT already serves, so it would sign a result for the wrong model (CWE-345):
 # refuse. Start p2pbench with --hf=false, or use a runner that serves that folder.
-if [[ -n "${NEXUS_BENCH_MODEL_DIR:-}" ]]; then echo "this runner cannot serve a downloaded model" >&2; exit 2; fi
+if [[ -n "${NEXUS_BENCH_MODEL_DIR:-}" ]]; then echo "this runner cannot serve a downloaded model" >&2; exit 3; fi
 : "${NBS_ENGINE:?}" "${NBS_PACK_ROOT:?}" "${NBS_ENDPOINT:?}" "${NBS_MODEL:?}" "${NBS_KEY_DIR:?}"
 limit="${NBS_LIMIT:-10}"
 [[ "$limit" =~ ^[0-9]{1,6}$ ]] || { echo "bad NBS_LIMIT" >&2; exit 2; }

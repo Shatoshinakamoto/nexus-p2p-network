@@ -27,7 +27,7 @@ There is no URL field: the gateway only ever asks the fixed host `https://huggin
 | Field | Type | Meaning |
 |---|---|---|
 | `format` | string | `"nexus-bench-api-v1"` |
-| `repo` | string or null | The repo id as asked. Null after a gateway restart until the same POST is made again (the mapping is kept in memory) |
+| `repo` | string or null | The repo id as asked. Null only when the stored model details are missing or damaged; the same POST restores them |
 | `revision` | string or null | The pinned 40-hex commit (same null rule) |
 | `files` | array or null | The pinned weight files `{path, sha256, size}`, sorted by path; `.safetensors` and `.gguf` only, never pickle (same null rule) |
 | `model_cid` | string | CIDv1 (raw codec, sha2-256, base32 `bafkrei...`) of the canonical manifest below: the model's identity in the queue |
@@ -35,6 +35,9 @@ There is no URL field: the gateway only ever asks the fixed host `https://huggin
 | `suite`, `tier` | string | As asked (tier defaulted) |
 | `status` | string | Queue state: `queued`, `running`, `verifying`, `submitted` (no verification on this gateway), `done`, `needs_attention`, `cancelled` |
 | `queue` | object | `{position, eta_s}`: shards ahead of this job and an ETA in seconds; each is null when not known (finished job, or fewer than 3 measured shards for the ETA) |
+| `shards` | object | `{total, finished}`: primary shards of the job, and how many have a result |
+| `score` | object or null | One score over all shards (below); null until every shard is in and the shards may be combined |
+| `refusals` | int | How many providers said they will not run this job (their licence rule, switched off, no runner for it) since the gateway started. A high number with `status: queued` means the job may never run |
 | `results` | array | One entry per finished primary shard (below); empty until a provider submits |
 | `imported` | array | Published results imported with citations (NBS-23 / engine plan section 6); always empty in this version |
 | `records_url` | string | The queue job view (`GET /v1/bench/jobs/{id}`) with the signed receipt and verification details |
@@ -51,10 +54,30 @@ There is no URL field: the gateway only ever asks the fixed host `https://huggin
 | `result_bytes` | int | Size of that record |
 | `verified` | string | `unverified` (no verification on this job), or the NBS-18 verdict: `unsampled`, `pending`, `verified`, `disputed`, `corrected`, `needs_attention`, `calibration_ok`, `calibration_failed` |
 | `record_url` | string | `GET /v1/bench/jobs/{id}/shards/{n}/result`: the record bytes, when `GATEWAY_BENCH_RESULTS_DIR` is set (verify and score them offline with `nexus-bench verify` / `nexus-bench score`) |
-| `signer_key` | string | Optional: the provider's advertised Ed25519 node key (hex) when its lease was bound to a signed advert |
+| `signer_key` | string | Ed25519 key (hex) that signed the record; before the record is read, the advertised node key when the lease was bound to one |
+| `score_status` | string | `ok`, or why there is no score: `no_record` (record not on this gateway), `invalid_record` (signature or form), `other_model`, `other_benchmark` |
+| `score` | object or null | The score inside the signed record, only with `score_status: "ok"` (next table) |
 
-Scores (type scores, universal score) are computed from the records by `nexus-bench score`; they are not in this
-version of the answer (engine rows NBS-20/21 add them).
+`results[].score`. Values are whole numbers in millionths, so `510000` means 0.51:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `value_micro` | int | The shard's score |
+| `ci_low_micro`, `ci_high_micro` | int or null | 95 % interval stated by the producer; both null when the record has none |
+| `n_items` | int | Questions or tasks scored |
+| `benchmark_version`, `data_sha256` | string | Which version and which exact item set |
+| `hardware` | string | What the provider says it ran on. Provider text: cut to 128 printable characters, escape it before showing it as HTML |
+| `created_at` | string | UTC time in the record |
+| `post_quantum` | bool | Signed with Ed25519 and ML-DSA-65, not Ed25519 alone |
+
+Top-level `score`: `{value_micro, n_items, benchmark, benchmark_version, data_sha256, method}`. `method` is `item_mean`:
+the mean over every item of every shard. It stays null when a shard is missing, a verdict puts a record in doubt
+(`pending`, `disputed`, `needs_attention`, `calibration_failed`), the shards used another benchmark version or item set,
+or a record's value is not the mean of its items. It has no interval.
+
+**What a score proves.** The signature proves who made the record and that nobody changed it. It does not prove that the
+run was honest: look at `verified`, and only `verified` or `corrected` mean that a second provider got the same answers.
+Type scores and the universal score over several benchmarks still come from `nexus-bench score`.
 
 ## Canonical manifest and model CID
 
@@ -73,7 +96,9 @@ SHA-256 before loading (plan 8.8). The CID itself covers only the listed weight 
 ## The lease object `hf` (NBS-41)
 
 A claim answer (`POST /v1/bench/claim`) for a Hugging Face job carries one extra field, `hf`: the canonical manifest as
-an object. Read by `p2pbench` (`P2P-AI-Nodes/Go/internal/benchprov/hf.go`); written by the gateway half (separate change).
+an object. Read by `p2pbench` (`P2P-AI-Nodes/Go/internal/benchprov/hf.go`), written by the gateway
+(`bench_hf_store.go`). `upload_required` is always true on these leases. A job whose stored manifest is missing or
+changed is not leased.
 
 | Key | Type | Rule checked by the provider |
 |---|---|---|
@@ -104,7 +129,15 @@ curl -s -H "Authorization: Bearer $KEY" -d '{"repo":"HuggingFaceTB/SmolLM2-135M-
   "status": "submitted",
   "queue": {"position": null, "eta_s": null},
   "results": [{"benchmark": "gsm8k", "tier": "quick", "shard": 0, "result_sha256": "9e1d...", "result_bytes": 5321,
-               "verified": "unverified", "record_url": "/v1/bench/jobs/bj_0f3c.../shards/0/result"}],
+               "verified": "unverified", "signer_key": "5c1a...", "score_status": "ok",
+               "score": {"value_micro": 510000, "ci_low_micro": 413478, "ci_high_micro": 605782, "n_items": 100,
+                         "benchmark_version": "1", "data_sha256": "65ec5cf4...", "hardware": "cpu-cloud",
+                         "created_at": "2026-12-22T08:00:00Z", "post_quantum": true},
+               "record_url": "/v1/bench/jobs/bj_0f3c.../shards/0/result"}],
+  "shards": {"total": 1, "finished": 1},
+  "score": {"value_micro": 510000, "n_items": 100, "benchmark": "gsm8k", "benchmark_version": "1",
+            "data_sha256": "65ec5cf4...", "method": "item_mean"},
+  "refusals": 0,
   "imported": [],
   "records_url": "/v1/bench/jobs/bj_0f3c...",
   "receipt": {"gateway_id": "...", "key_id": "k...", "signature": "...", "public_key": "...", "domain": "NEXUS-BENCH-RECEIPT-v1"}
@@ -123,6 +156,7 @@ Every error is the gateway's usual `{"error": {"message", "code"}}` body.
 | 403 | `forbidden` | The repo is private or disabled |
 | 404 | `not_found` | API off, no public repo/revision, or a job that is not yours (same answer on purpose, CWE-204) |
 | 405 | `method_not_allowed` | Other methods on `/v1/bench/hf[/{job}]` |
+| 422 | `licence` | The model card names no licence, or one that is unknown or may not be hosted by others (the rule providers apply) |
 | 422 | `pickle_only` | Only `.bin/.pt/.pth/.ckpt/.pkl/.pickle` weights (CWE-502) |
 | 422 | `unsupported_model` | No `.safetensors`/`.gguf` weights, a weight file without an LFS SHA-256 or with an unusual name, over 10,000 files, or too large for the queue |
 | 429 | `rate_limited` | Your key already has the most unfinished benchmark jobs |

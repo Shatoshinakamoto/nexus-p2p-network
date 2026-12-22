@@ -1,3 +1,13 @@
+## 2026-12-22 — Scores shown to developers come only from verified records (NBS-39/41)
+- **Type:** hardening (opt-in feature, off unless `GATEWAY_BENCH_HF=on`)
+- **CVE / CWE / advisory:** none; CWE-347/CWE-345 (signature, model CID and benchmark checked on arrival and before a score is shown; manifest re-hashed against the digest inside the logged CID), CWE-22 (file names are digests), CWE-150 (provider text stripped of control characters), CWE-636 (missing manifest or licence = refused), CWE-770/CWE-400 (bounded caches; signature work for views outside the queue lock)
+- **Severity:** not scored. No new modules, so no CVE lookup was needed.
+- **Affected:** `bench_hf_store.go` (new), `bench_hf.go`, `bench_queue.go`, `bench_sched.go`, `nexus_fabric_config.go`, `sharepkg/benchrecord.go`, `benchprov/provider.go`, `benchprov/hf.go`.
+- **What changed:** the answer carries scores; model details are stored by content address; providers can refuse a job for good.
+- **Why it is secure now:** a provider cannot finish a shard with a forged, foreign or relabelled record, and nobody with write access to the results folder can swap the model behind a job (NIST SI-7, SI-10).
+- **Not covered:** a signature does not prove an honest run; only the `verified` and `corrected` verdicts mean a second provider agreed.
+- **Verification:** @RUNS@
+
 ## 2026-12-22 — Benchmark providers download only pinned, verified Hugging Face files (NBS-41)
 - **Type:** hardening (new outbound download in `p2pbench`; happens only for leases with an `hf` object, off with `--hf=false`)
 - **CVE / CWE / advisory:** none; CWE-345/CWE-494 (CID recomputed, weight list compared with Hugging Face, SHA-256 while streaming), CWE-918/CWE-601/CWE-319 (fixed base, https only, two exact hosts), CWE-502/CWE-829 (no pickle, no repo code), CWE-22/CWE-59 (path pattern, `os.Root`, new files only), CWE-400 (size caps, disk floor, stall limit, run timeout), CWE-459 (workspace deleted on every path), CWE-522/CWE-532 (no token sent, no URL logged), CWE-636 (unknown licence refused)

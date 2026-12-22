@@ -39,9 +39,13 @@ package gateway
 //     paths match a strict pattern (CWE-20). Gated (any value but false), private or disabled repos are refused.
 //   - Pickle: repos whose only weights are .bin/.pt/.pth/.ckpt/.pkl/.pickle are refused; pickle files never enter the
 //     manifest, so providers never load them (CWE-502).
+//   - Licence: the model card must name a licence on the project's list, the rule providers apply too (CWE-636).
+//   - Scores in the answer come only from records whose signature, model and benchmark were checked
+//     (bench_hf_store.go, CWE-347, CWE-345).
 //   - Logs name key ids, job ids and the repo id only (CWE-117 safe: the repo id matched the pattern; CWE-532).
 //
-// Dependencies: Go standard library only (net/http, encoding/json, encoding/base32, crypto/sha256).
+// Dependencies: Go standard library (net/http, encoding/json, encoding/base32, crypto/sha256) and this repository's
+// internal/licence (through bench_hf_store.go).
 
 import (
 	"context"
@@ -70,8 +74,7 @@ const (
 	benchHFParallel   = 4      // resolves running at once per gateway (CWE-770)
 	benchHFMaxSibling = 10_000 // files listed in one answer
 	benchHFMaxFile    = 2 << 40
-	benchHFMaxKept    = 10_000 // job -> manifest entries kept in memory
-	benchHFReqPrefix  = "hf-"  // request id prefix that marks a job made by this API
+	benchHFReqPrefix  = "hf-" // request id prefix that marks a job made by this API
 )
 
 var (
@@ -105,14 +108,12 @@ type benchHFManifest struct {
 	Files    []benchHFFile `json:"files"`
 }
 
-// benchHF is the per-gateway state of the API: the outbound client and the job -> manifest map.
+// benchHF is the per-gateway state of the API: the outbound client.
 type benchHF struct {
 	base   string // benchHFBase; tests (same package) swap it for an httptest server
 	client *http.Client
 	sem    chan struct{}
-
-	mu    sync.Mutex
-	byJob map[string]*benchHFManifest
+	scores benchHFScores // verified scores by record digest (bench_hf_store.go)
 }
 
 var benchHFs sync.Map // *Gateway -> *benchHF
@@ -124,7 +125,7 @@ func (g *Gateway) benchHFState() *benchHF {
 	}
 	tr := http.DefaultTransport.(*http.Transport).Clone() // SECURITY: default TLS verification (NIST SC-8)
 	tr.ResponseHeaderTimeout = benchHFTimeout
-	nh := &benchHF{base: benchHFBase, sem: make(chan struct{}, benchHFParallel), byJob: map[string]*benchHFManifest{},
+	nh := &benchHF{base: benchHFBase, sem: make(chan struct{}, benchHFParallel),
 		client: &http.Client{Transport: tr, Timeout: benchHFTimeout,
 			// SECURITY: a redirect could point anywhere; refuse it (CWE-918, CWE-601).
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
@@ -164,6 +165,10 @@ type benchHFAnswer struct {
 	Private  bool            `json:"private"`
 	Disabled bool            `json:"disabled"`
 	Gated    json.RawMessage `json:"gated"`
+	CardData struct {
+		License     json.RawMessage `json:"license"`
+		LicenseName json.RawMessage `json:"license_name"`
+	} `json:"cardData"`
 	Siblings []struct {
 		Name string `json:"rfilename"`
 		Size int64  `json:"size"`
@@ -240,6 +245,11 @@ func (h *benchHF) resolve(ctx context.Context, repo, rev string) (*benchHFManife
 	if a.Private || a.Disabled {
 		return nil, newErr(403, "this model is private or disabled on Hugging Face", "forbidden")
 	}
+	// SECURITY: the same licence rule every provider applies before it downloads (benchprov/hf.go): refuse here what all
+	// of them would refuse, instead of queueing a job nobody may run. Missing or unlisted = refused (CWE-636).
+	if !benchHFLicenceOK(a.CardData.License, a.CardData.LicenseName) {
+		return nil, newErr(422, "the model card names no licence, or one that is not on the accepted list", "licence")
+	}
 	if len(a.Siblings) > benchHFMaxSibling {
 		return nil, newErr(422, "this repo lists too many files", "unsupported_model")
 	}
@@ -299,18 +309,20 @@ func (g *Gateway) benchHFRoutes(w http.ResponseWriter, r *http.Request, b *bench
 			return newErr(404, "not found", "not_found")
 		}
 		var out Map
+		var todo []benchHFTodo
 		e := b.locked(func(now time.Time) *apiErr {
 			j := b.jobs[id]
 			// SECURITY: someone else's job, or a job this API did not make, looks like a missing one (CWE-639).
 			if j == nil || (j.KeyID != k.ID && k.Role != "admin") || !strings.HasPrefix(j.RequestID, benchHFReqPrefix) {
 				return newErr(404, "not found", "not_found")
 			}
-			out = b.hfView(j, h.manifest(id), now)
+			out, todo = b.hfView(j, b.hfManifest(j.ModelCID), now)
 			return nil
 		})
 		if e != nil {
 			return e
 		}
+		b.hfFillScores(&h.scores, out, todo) // outside the queue lock: it reads files and checks signatures
 		return ok(w, out)
 	case p == "/v1/bench/hf" || strings.HasPrefix(p, "/v1/bench/hf/"):
 		return newErr(405, "method not allowed", "method_not_allowed")
@@ -360,7 +372,16 @@ func (g *Gateway) benchHFSubmit(w http.ResponseWriter, r *http.Request, b *bench
 	}
 	cid := benchHFCID(canon)
 	reqID := benchHFReqID(repo, m.Revision, suite, tier)
+	if int64(len(canon)) > benchMaxResult {
+		return newErr(422, "this repo lists too many weight files", "unsupported_model")
+	}
+	// Stored before the job is queued, so a queued job always finds its model details again after a restart.
+	if err := b.putHFManifest(canon); err != nil {
+		log.Printf("bench: could not store a model manifest (%v)", err)
+		return newErr(503, "the model details could not be stored; try again", "unavailable")
+	}
 	var out Map
+	var todo []benchHFTodo
 	created := false
 	e = b.locked(func(now time.Time) *apiErr {
 		j, isNew, e := b.enqueueLocked(k.ID, cid, suite, tier, reqID, benchAutoShards(tier, 0, b.shardItems), needs, now)
@@ -368,13 +389,13 @@ func (g *Gateway) benchHFSubmit(w http.ResponseWriter, r *http.Request, b *bench
 			return e
 		}
 		created = isNew
-		h.remember(j.ID, m)
-		out = b.hfView(j, m, now)
+		out, todo = b.hfView(j, m, now)
 		return nil
 	})
 	if e != nil {
 		return e
 	}
+	b.hfFillScores(&h.scores, out, todo)
 	status := http.StatusOK
 	if created {
 		status = http.StatusCreated
@@ -382,26 +403,6 @@ func (g *Gateway) benchHFSubmit(w http.ResponseWriter, r *http.Request, b *bench
 	}
 	send(w, status, out, nil)
 	return nil
-}
-
-// remember keeps the manifest of an API job for its view (memory only, bounded; a POST of the same request restores
-// it after a restart).
-func (h *benchHF) remember(id string, m *benchHFManifest) {
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	if _, has := h.byJob[id]; !has && len(h.byJob) >= benchHFMaxKept {
-		for old := range h.byJob { // SECURITY: bounded map (CWE-770); any entry may go, a re-POST restores it
-			delete(h.byJob, old)
-			break
-		}
-	}
-	h.byJob[id] = m
-}
-
-func (h *benchHF) manifest(id string) *benchHFManifest {
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	return h.byJob[id]
 }
 
 // locked runs fn with the queue lock held, the shared queue caught up and expired leases swept: the same steps
@@ -427,9 +428,11 @@ func (b *benchBook) locked(fn func(now time.Time) *apiErr) *apiErr {
 	return fn(now)
 }
 
-// hfView builds the nexus-bench-api-v1 answer for job j. m may be nil after a restart (repo and revision are then
+// hfView builds the nexus-bench-api-v1 answer for job j, without scores, plus the list of records whose scores
+// hfFillScores adds after the lock is released. m is nil when the stored manifest is gone (repo and revision are then
 // null until the same POST is made again). Caller holds b.mu.
-func (b *benchBook) hfView(j *benchJob, m *benchHFManifest, now time.Time) Map {
+func (b *benchBook) hfView(j *benchJob, m *benchHFManifest, now time.Time) (Map, []benchHFTodo) {
+	todo := []benchHFTodo{}
 	jv := b.view(j, now)
 	queue := Map{"position": nil, "eta_s": nil}
 	if v, has := jv["position"]; has {
@@ -459,12 +462,14 @@ func (b *benchBook) hfView(j *benchJob, m *benchHFManifest, now time.Time) Map {
 			res["signer_key"] = use.Node
 		}
 		results = append(results, res)
+		todo = append(todo, benchHFTodo{res: res, digest: use.Result, model: j.ModelCID, suite: j.Suite, verdict: s.Verdict})
 	}
 	out := Map{"format": benchHFFormat, "repo": nil, "revision": nil, "files": nil, "model_cid": j.ModelCID,
 		"job": j.ID, "suite": j.Suite, "tier": j.Tier, "status": jv["state"], "queue": queue, "results": results,
+		"score": nil, "shards": Map{"total": j.Primary, "finished": len(results)}, "refusals": len(j.refused),
 		"imported": []Map{}, "records_url": "/v1/bench/jobs/" + j.ID, "receipt": jv["receipt"]}
 	if m != nil {
 		out["repo"], out["revision"], out["files"] = m.Repo, m.Revision, m.Files
 	}
-	return out
+	return out, todo
 }

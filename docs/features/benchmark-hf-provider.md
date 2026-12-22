@@ -79,9 +79,10 @@ look up for CVEs (2026-12-22).
 
 ## 6. Limitations and known risks
 
-- **A refused job stays first in the queue.** The shard goes back to its original place, and the gateway may offer it to
-  the same provider again. `p2pbench` then asks less often (up to every 5 minutes) and gets no other work until someone
-  else takes that shard. The gateway needs a "refused, do not offer again" answer to fix this.
+- **Refusals.** For a licence, access or file-list problem, `--hf=false`, or runner exit code 3, `p2pbench` tells the
+  gateway not to offer the job again (`refused: true`). Network trouble, a full disk and runner crashes only give the
+  shard back, so the same job may come again. A gateway older than 2026-12-22 does not know refusals and may offer the
+  job repeatedly.
 - The CDN host list was checked from one place in the United States. A provider elsewhere may be sent to another
   host; the job is then refused and the log names that host.
 - No resume and no retry: a broken download gives the shard back. All weight files of a repo are fetched, also every

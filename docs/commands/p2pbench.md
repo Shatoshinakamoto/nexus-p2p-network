@@ -76,7 +76,9 @@ gets `NEXUS_BENCH_MODEL_DIR` (the verified download, `<workspace>/model`), `NEXU
 `NEXUS_BENCH_HF_REVISION`; it must benchmark that folder, and must not turn on `trust_remote_code`. For other jobs it
 fetches the model itself. It fetches the pack, runs the
 shard and writes `result.json` (a regular file, not a link) in the workspace: normally the signed
-`nexus-bench-result-v1` record from `nexus-bench sign-result`. Exit 0 = success. Its output goes to `runner.log` in the
+`nexus-bench-result-v1` record from `nexus-bench sign-result`. Exit 0 = success; exit 3 = this
+host will never run this kind of job (the gateway stops offering it here); any other code = failed, the shard goes back
+to the queue. Its output goes to `runner.log` in the
 workspace (capped at 1 MiB) and is deleted with it.
 
 ## Exit codes and output

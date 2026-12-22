@@ -368,6 +368,11 @@ func (f FabricConfig) validate() error {
 			// The API is a layer over the queue; on without the queue would be a silent no-op.
 			return errors.New("GATEWAY_BENCH_HF=on needs GATEWAY_BENCH=on")
 		}
+		if f.BenchResultsDir == "" {
+			// Model details and result records live there; without it a restart would strand queued jobs and the
+			// answer could show no score.
+			return errors.New("GATEWAY_BENCH_HF=on needs GATEWAY_BENCH_RESULTS_DIR")
+		}
 	default:
 		return errors.New("GATEWAY_BENCH_HF must be off or on")
 	}

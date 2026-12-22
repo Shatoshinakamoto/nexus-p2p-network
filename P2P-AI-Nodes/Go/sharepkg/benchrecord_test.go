@@ -21,6 +21,15 @@ func TestVerifyBenchResultRustVectors(t *testing.T) {
 		r.NItems != 100 || r.ValueMicro != 510000 || r.Hybrid {
 		t.Fatalf("summary: %+v", r)
 	}
+	sum := int64(0)
+	for _, v := range r.ItemScoresMicro {
+		sum += v
+	}
+	if len(r.ItemScoresMicro) != 100 || sum != 51_000_000 || r.CILowMicro == nil || *r.CILowMicro != 413478 ||
+		r.CIHighMicro == nil || *r.CIHighMicro != 605782 || r.BenchmarkVersion != "1" || r.Hardware != "cpu-cloud" ||
+		len(r.DataSHA256) != 64 {
+		t.Fatalf("details: %+v", r)
+	}
 	if _, err := VerifyBenchResult(ed, Policy{RequirePQ: true}); err != ErrPQRequired {
 		t.Fatalf("require-pq must refuse v1: %v", err)
 	}
