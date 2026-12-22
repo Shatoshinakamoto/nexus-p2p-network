@@ -658,6 +658,7 @@ var configSchema = []configSetting{
 	{"REACH_SERVE_TURN_PEER_ALLOW", "discovery", "list", "", nil, nil, nil, "Accept nodes' TURN relayed addresses only in these CIDR prefixes. Empty = any public address."},
 	// PRC-B-38 (reach_mode.go): the one reach mode switch; a ceiling that only turns reach settings off.
 	{"REACH_MODE", "discovery", "enum", "auto", nil, nil, []string{"auto", "public", "off"}, "Reach mode: auto uses the reach settings as configured; public turns off the connectivity agent and the advert's relays (reached at its own address only); off also turns off LAN discovery, the offered relay and the rendezvous."},
+	{"REACH_SERVE_DIAL_ALLOW_FILE", "discovery", "string", "", nil, nil, nil, "File of device public keys (base64 Ed25519, one per line, at most 64). When set, only these devices reach this gateway through its relay, which must run in dial allow-list mode; ordinary nodes can no longer dial it there. Punching, rendezvous, TURN and port mapping must be off. Read again when it changes; removed devices are cut off."},
 	{"REACH_RELAY_OFFER", "discovery", "enum", "off", nil, nil, []string{"off", "on"}, "Volunteer relay: carry the relay traffic of gateways behind NAT on its own port (needs a public address or a forwarded TCP+UDP port). Its pinned URL is logged."},
 	{"REACH_RELAY_LISTEN", "discovery", "string", ":8444", nil, nil, nil, "TCP (relay) and UDP (STUN) address of the volunteer relay; its own port."},
 	{"REACH_RELAY_NAME", "discovery", "string", "", nil, nil, nil, "This relay's public host name or public IP address; the certificate names it."},
@@ -667,6 +668,9 @@ var configSchema = []configSetting{
 	{"REACH_RELAY_MAX_GATEWAYS", "discovery", "integer", "64", fp(1), fp(10000), nil, "Gateways registered at once."},
 	{"REACH_RELAY_DIALS_PER_MIN", "discovery", "integer", "120", fp(1), fp(6000), nil, "Dials per minute per source network."},
 	{"REACH_RELAY_ALLOW_IDS_FILE", "discovery", "string", "", nil, nil, nil, "Optional file of gateway ids (40 hex, one per line) allowed to register; empty = any gateway."},
+	{"REACH_RELAY_DIAL_ALLOWLIST", "discovery", "enum", "off", nil, nil, []string{"off", "on"}, "Dial allow-list mode of the volunteer relay: a registered node is reachable only by the device keys it lists, everyone else hears offline. Turning it on cuts off nodes that dial through this relay without a device key."},
+	{"REACH_RELAY_MAX_PER_SOURCE", "discovery", "integer", "16", fp(1), fp(1000), nil, "Allow-list mode: live sessions at once per source network."},
+	{"REACH_RELAY_ROUTE_BYTES_PER_SEC", "discovery", "integer", "8388608", fp(65536), fp(1073741824), nil, "Allow-list mode: bytes per second shared by all sessions of one node."},
 	{"ACCOUNTS_ACCEPT", "accounts", "enum", "off", nil, nil, []string{"off", "on"}, "ADR-030: accept universal account sign-ins (5-minute tokens from the account services in ACCOUNTS_HOMES). Needs a unique GATEWAY_ID and ACCOUNTS_KEY."},
 	// PRC-B-39 revocation feed for gateways that pin a home without a hub (accounts_feed.go). The key is set as a file.
 	{"ACCOUNTS_FEED_POLL_SEC", "accounts", "integer", "30", fp(5), fp(600), nil, "How often to ask each pinned account service for revocations (needs ACCOUNTS_FEED_KEY_FILE)."},

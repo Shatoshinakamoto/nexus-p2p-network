@@ -1,6 +1,7 @@
 # Relay dial allow-list (SHP-N2)
 
-Status: **built 2026-12-22** in the Go relay (`P2P-AI-Nodes/Go/internal/reach`, `p2preach relay|serve|dial|keygen`).
+Status: **built 2026-12-22** in the Go relay (`P2P-AI-Nodes/Go/internal/reach`, `p2preach relay|serve|dial|keygen`)
+and in the Go gateway (volunteer relay and in-process agent, section 4.1).
 Plan row SHP-N2 of [roadmap/SHEPRD-CONCEPTS-PLAN.md](../roadmap/SHEPRD-CONCEPTS-PLAN.md) section 4.7. Concept from
 Sheprd's blind relay (Apache-2.0), ideas only, no code copied (credited in `CREDITS.md`). **Off by default.**
 
@@ -136,6 +137,40 @@ Notes:
        --dialer-key-file ~/.p2p/device-key --to-key <node public key, base64>
    ```
 
+### 4.1 In the Go gateway
+
+| Setting | Type | Default | Allowed | Description and security |
+|---|---|---|---|---|
+| `GATEWAY_REACH_RELAY_DIAL_ALLOWLIST` | enum | `off` | `off`, `on` | The volunteer relay (`GATEWAY_REACH_RELAY_OFFER=on`) runs in dial allow-list mode. Any other value stops the start (NIST CM-6). **`on` cuts off nodes that dial through this relay without a device key** |
+| `GATEWAY_REACH_RELAY_MAX_PER_SOURCE` | int | `16` | 1-1000 | Live allow-listed sessions per source /24 or /56 (CWE-770). Used only in this mode |
+| `GATEWAY_REACH_RELAY_ROUTE_BYTES_PER_SEC` | int | `8388608` | 65536-1073741824 | Bytes per second of all sessions of one node (NIST SC-5). Used only in this mode |
+| `GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE` | path | empty (off) | list file as in step 2 | The in-process agent (`GATEWAY_REACH_SERVE=on`) gives its relay this list. It registers only at a relay that enforces lists, turns punching off, and refuses to start with `_PUNCH=on`, `_PUNCH_TCP`, `_RENDEZVOUS`, `_TURN`, `_TURN_PEERS`, `_PORTMAP` or no relay (NIST AC-3, CWE-636). The file is looked at every 5 s: a removed key loses its sessions; a file that does not parse changes nothing |
+
+```bash
+# A gateway that offers the closed door to others:
+GATEWAY_REACH_RELAY_OFFER=on GATEWAY_REACH_RELAY_NAME=relay.example.org \
+GATEWAY_REACH_RELAY_STATE_DIR=/var/lib/p2p-gateway/relay GATEWAY_REACH_RELAY_DIAL_ALLOWLIST=on ./gateway
+# A gateway behind NAT that only its owner's devices can reach through it (plus its TLS, key and node port settings):
+GATEWAY_REACH_SERVE=on GATEWAY_REACH_SERVE_RELAY=https://relay.example.org:8444/pin/<64 hex> \
+GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE=/etc/p2p/dial-allow ./gateway
+```
+
+### 4.2 The list from your fleet log (SHP-N1)
+
+Instead of a hand-kept file, `serve` can allow the live members of your signed
+[fleet log](fleet-membership-log.md):
+
+```
+p2pnode --config node.json --fleet-op sync --fleet-log /data/fleet.json --fleet-gateway https://gw.example.org
+p2preach serve --relay https://relay.example.org/ --key-file /data/node-key --forward 8090=127.0.0.1:8090 \
+    --dial-allow-fleet /data/fleet.json --dial-allow-fleet-id <fleet id>
+```
+
+Every op is verified again, and the log must be the pinned fleet (CWE-345, CWE-347). After a new `sync`, send
+`kill -HUP <pid>`: a removed device's sessions end. While the agent runs, ops are only ever added, so an older file
+cannot bring a removed device back; a restart starts from the file alone. A fleet of more than 64 members is refused,
+not cut short. Devices dial with their node identity key as `--dialer-key-file` (the same 64-hex format).
+
 Library use (Go): `reach.RelayConfig{DialAllowList: true, MaxPerSource: …, RouteBytesPerSec: …}`,
 `reach.NewDialAllowList(keys)` in `TunnelConfig.DialAllow` (call `Set` to change it), and
 `(&reach.Dialer{Relays: …, DialerKey: key}).DialDevice(ctx, nodePub, port)`, which returns `reach.ErrOffline` for an
@@ -155,8 +190,13 @@ absent or refusing node. `(*Relay).DialAllowMetrics()` returns the counters.
 * **Old agents.** A gateway agent from before this change rejects the challenge's new `dial_allow` field and cannot
   register at a relay in this mode; agents without a list register but nobody can dial them (deny by default).
   The anonymous `DIAL` used by p2pegress and the Python node is refused in this mode.
-* **Not yet in the Go gateway's volunteer relay** (`GATEWAY_REACH_RELAY_*`) or the gateway's in-process agent; those use
-  the open relay protocol. Wiring them (and SHP-N1's signed fleet log as the source of the device list) is follow-up work.
+* **Dialing with a device key is only in `p2preach dial`** (and the Go library). The node's own in-process dialer
+  (node.json `reach`) and p2pegress still dial anonymously, so an ordinary node cannot attach to a gateway through a relay
+  in this mode. The gateway itself dials nothing through relays.
+* **The gateway's in-process agent reads a key file, not a fleet log**; only `p2preach serve` takes the log. Neither
+  fetches the log by itself: a removal reaches the relay after `sync` and `SIGHUP` (which Windows does not have; restart
+  the agent there).
+* **The gateway relay's counters** (`GET /v1/admin/reach/stats`) show `dialk` outcomes as counts, without node ids.
 * **Timing.** Absent and unlisted dials take the same steps; tiny differences in one map lookup remain, far below
   network jitter. Rate limits apply equally to both.
 * **A relay restart** drops all lists; agents send theirs again when they re-register (seconds).
@@ -174,6 +214,8 @@ absent or refusing node. `(*Relay).DialAllowMetrics()` returns the counters.
 | `ERR busy` | The node already has 32 live sessions through this relay |
 | Streams are slow | The route's bandwidth cap (`--route-bytes-per-sec`, default 8 MiB/s) is shared by all its streams |
 | `dial-allow kind=reload outcome=failed (list unchanged)` | The file has a line that is not a base64 Ed25519 key, or more than 64 keys |
+| `GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE needs ...` at start | Turn off the listed paths; they reach the gateway around the list |
+| `p2preach: --dial-allow: the log is not the fleet of --dial-allow-fleet-id` | Wrong file or id; print both with `p2pnode --fleet-op show --fleet-log FILE` |
 | `relay_dial_allow_list_empty` in an agent's log | The relay enforces lists and this agent sent none, so nobody can dial it there |
 
 ## 8. Test evidence
@@ -186,3 +228,8 @@ absent or refusing node. `(*Relay).DialAllowMetrics()` returns the counters.
   [2026-12-22_073928Z_reach_e2915ab](../../HistoryTest/runs/2026-12-22_073928Z_reach_e2915ab/RUN.md).
 * The Go gateway module (which compiles the changed package): gofmt, vet, build and its relay/reach tests with the race
   detector, 40 passed, 0 failed — [2026-12-22_074141Z_gateway_e2915ab](../../HistoryTest/runs/2026-12-22_074141Z_gateway_e2915ab/RUN.md).
+* Gateway relay and agent (`internal/gateway/reach_dial_allow_test.go`) and the fleet log as the list
+  (`cmd/p2preach/fleetallow_test.go`), both modules' full suites, 59 packages ok, 0 failed:
+  [2026-12-22_081849Z_fleet_fa66789](../../HistoryTest/runs/2026-12-22_081849Z_fleet_fa66789/RUN.md).
+* Same replay after rebasing onto `origin/main` (CSH-14, NBS-39/41):
+  [2026-12-22_082659Z_fleet_effb09a](../../HistoryTest/runs/2026-12-22_082659Z_fleet_effb09a/RUN.md).

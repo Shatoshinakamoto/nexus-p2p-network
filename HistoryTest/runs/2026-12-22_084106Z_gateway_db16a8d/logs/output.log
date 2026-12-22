@@ -1,0 +1,30 @@
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.238s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	1.051s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	3.635s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	63.576s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	26.172s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.046s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.023s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.022s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	1.139s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	11.744s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.053s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	1.024s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.047s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	230.723s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/fleet	2.283s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	1.141s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	1.056s
+ALL-OK

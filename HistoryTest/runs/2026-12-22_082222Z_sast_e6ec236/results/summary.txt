@@ -1,0 +1,11 @@
+id: 2026-12-22_082222Z_sast_e6ec236
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.1
+commit: e6ec236d37beb55c8fcdb243e8d2cb2da056ff77
+machine: cloud

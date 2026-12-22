@@ -14,9 +14,11 @@ p2preach natcheck [--stun host:port,...] [--use-public-stun] [--ip both|4|6] [--
 p2preach stun-serve [--listen :3478] [--per-source 10] [--global 2000]
 p2preach relay --name HOST --cert FILE --key FILE [--listen :8443] [--allow-ids FILE] [--max-gateways 256]
                [--dials-per-min 120] [--stun=true|false]
+               [--dial-allow-list off|on] [--max-per-source 16] [--route-bytes-per-sec 8388608]
 p2preach serve [--relay URL] [--rendezvous URL[,...]] [--stun HOST:PORT[,...]] [--portmap off|auto|ROUTER] [--punch-tcp] --key-file FILE
                --forward PORT=HOST:PORT[,...] [--ca FILE] [--max-conns 64] [--allow-private-relay]
                [--connect HOST:PORT] [--punch=true|false] [--punch-bind :0]
+               [--dial-allow FILE | --dial-allow-fleet LOG --dial-allow-fleet-id ID]
                [--turn URL[,...] --turn-secret-file FILE [--turn-ttl 10m] [--turn-ca FILE] [--turn-lend]
                 [--turn-lend-allow CIDR[,...]]] [--turn-peers] [--turn-peer-allow CIDR[,...]]
 p2preach dial [--relay URL[,...]] [--rendezvous URL[,...]] [--stun HOST:PORT[,...]]
@@ -148,6 +150,8 @@ and byte counts, never addresses (CWE-532).
 | `--punch-bind` | UDP address | `:0` | `host:port` | The one UDP socket for STUN, probes and QUIC. A fixed port helps only if you also forward it; it is not needed. With `--punch-tcp` the TCP listener uses the same host and port number |
 | `--punch-tcp` | bool | off | `--punch-tcp` to turn on | (phase 4b, 2026-11-23) Also offers the direct path as TLS 1.3 over TCP on the punch socket's port number, for dialers whose network blocks UDP; with `--portmap` that TCP port is mapped on the router too. Needs `--punch`. See [features/reach-portmap.md](../features/reach-portmap.md#21-the-tcp-direct-path-phase-4b---punch-tcp) | Opt-in: one more listener (NIST CM-7). The same pinned certificate and `--forward` map as QUIC, a distinct ALPN `p2preach-tcp/1`, a 5 s handshake deadline and at most 64 TCP connections at once (CWE-295, CWE-400, CWE-770) |
 | `--dial-allow` | file | empty (off) | one canonical base64 Ed25519 public key per line, `#` comments, at most 64 keys | (SHP-N2, 2026-12-22) The devices allowed to dial this agent through an allow-list relay. The agent registers only at relays that announce the mode (else `dial_allow_unsupported`, fail closed), turns `--punch` off, and refuses `--rendezvous`, `--turn`, `--turn-peers`, `--portmap` and `--punch-tcp` (paths that would bypass the list). `kill -HUP` re-reads the file; removed devices' sessions end at once; a file that does not parse leaves the list unchanged. Public keys only, so the file need not be secret |
+| `--dial-allow-fleet` | file | empty (off) | a fleet log from `p2pnode --fleet-op sync` ([p2pnode-fleet.md](p2pnode-fleet.md)) | (SHP-N1, 2026-12-22) Instead of `--dial-allow`: the live members of this signed log may dial (at most 64). Every op is verified (CWE-347). `kill -HUP` re-reads it; removed devices' sessions end; an older, foreign or broken file never brings a device back or widens the list. The same paths are refused as with `--dial-allow` |
+| `--dial-allow-fleet-id` | text | none, **required** with `--dial-allow-fleet` | 64 lowercase hex | The fleet the log must be, so nobody can swap in a valid log of their own (CWE-345) |
 
 It pings every 20 s, redials with backoff from 1 s up to 60 s with jitter, and waits 60 s after an allow-list refusal
 (or a `dial_allow_unsupported` refusal).
@@ -389,6 +393,8 @@ p2preach relay --name relay.example.org --cert /certs/fullchain.pem --key /certs
 P2P_REACH_RELAY_DIAL_ALLOWLIST=on p2preach relay --name relay.example.org --cert /certs/fullchain.pem --key /certs/key.pem
 p2preach serve --relay https://relay.example.org/ --key-file /data/node-key --forward 8090=127.0.0.1:8090 --dial-allow /data/dial-allow
 p2preach dial --relay https://relay.example.org/ --to <node id>.reach.p2p-ai.invalid:8090 --dialer-key-file ~/.p2p/device-key --to-key <node public key>
+# The same list taken from the owner's signed fleet log (SHP-N1).
+p2preach serve --relay https://relay.example.org/ --key-file /data/node-key --forward 8090=127.0.0.1:8090 --dial-allow-fleet /data/fleet.json --dial-allow-fleet-id <fleet id>
 
 # A gateway behind NAT: tunnel to that relay, nodes may reach its node port 8090 only.
 p2preach serve --relay https://relay.example.org:8443/ --key-file /data/discovery-key --forward 8090=gateway:8090

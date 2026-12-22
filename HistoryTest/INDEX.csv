@@ -2227,9 +2227,17 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_074911Z_gateway_e9812ab,2026-12-22T07:49:11Z,gateway,e9812ab,,cloud container,pass,23,0,6,"SHP-N1 fleet membership log: CI replay after rebase onto NBS-39 (gofmt 1.27.5, vet, race tests, build, API docs, DCO)"
 2026-12-22_075440Z_bench_948f2ae,2026-12-22T07:54:40Z,bench,948f2ae,,cloud container,pass,87,0,1,"Hugging Face fetch for benchmark providers (NBS-41), unit tests"
 2026-12-22_075451Z_bench_948f2ae,2026-12-22T07:54:51Z,bench,948f2ae,,cloud container,pass,1,0,0,"Hugging Face fetch for benchmark providers (NBS-41), live download"
+2026-12-22_080041Z_gateway_9e260e7,2026-12-22T08:00:41Z,gateway,9e260e7,,cloud container,fail,0,1,0,"NXDB-58 network records: gateway consensus and receipt fixes, CI replay of the Go jobs"
+2026-12-22_080824Z_gateway_a97f09d,2026-12-22T08:08:24Z,gateway,a97f09d,,cloud container,pass,58,0,15,"NXDB-58 network records: gateway consensus and receipt fixes, CI replay of the Go jobs on current main"
 2026-12-22_081751Z_gateway_f769321,2026-12-22T08:17:51Z,gateway,f769321,,cloud container,pass,42,0,1,"NBS-39/41 gateway: scores, stored model details, refusals"
 2026-12-22_081843Z_bench_f769321,2026-12-22T08:18:43Z,bench,f769321,,cloud container,pass,94,0,1,NBS-41 provider: refuse or release; record reader details
+2026-12-22_081849Z_fleet_fa66789,2026-12-22T08:18:49Z,fleet,fa66789,,cloud container,pass,59,0,15,"SHP-N1 node signer, SHP-N2 gateway dial allow-list: CI replay of both Go modules"
+2026-12-22_082222Z_sast_e6ec236,2026-12-22T08:22:22Z,sast,e6ec236,,cloud container,pass,,,,SAST gate on current main plus the NXDB-58 network record fixes
+2026-12-22_082516Z_fleet_fa66789,2026-12-22T08:25:16Z,fleet,fa66789,,cloud container,pass,6,0,,SHP-N1 live: real gateway and p2pnode --fleet-op over TLS
 2026-12-22_082624Z_bench_421d221,2026-12-22T08:26:24Z,bench,421d221,,cloud container,pass,,,,Hugging Face benchmark API with a real provider
+2026-12-22_082659Z_fleet_effb09a,2026-12-22T08:26:59Z,fleet,effb09a,,cloud container,pass,59,0,15,SHP-N1/N2 CI replay after rebase
+2026-12-22_083018Z_gateway_8516de1,2026-12-22T08:30:18Z,gateway,8516de1,,cloud container,pass,4,0,4,NXDB-58 network record fixes rebased onto main: affected Go packages
 2026-12-22_083049Z_bench_421d221,2026-12-22T08:30:49Z,bench,421d221,,cloud container,pass,,,,"Hugging Face benchmark API, model with a known score"
+2026-12-22_084106Z_gateway_db16a8d,2026-12-22T08:41:06Z,gateway,db16a8d,,cloud container,pass,17,0,12,NXDB-58 network record fixes on newest main: affected Go packages
 2026-12-22_090414Z_bench_4a1bc9a,2026-12-22T09:04:14Z,bench,4a1bc9a,,cloud container,pass,,,,"Own-model scoring and minimum-score routing, end to end"
 2026-12-22_090624Z_bench_4a1bc9a,2026-12-22T09:06:24Z,bench,4a1bc9a,,cloud container,pass,7,0,0,Minimum-score routing and own-model scoring: all gateway and node tests

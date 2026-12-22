@@ -55,7 +55,18 @@ type (
 	Responder       = reach.Responder
 )
 
+// DialAllowList is the SHP-N2 list of device keys allowed to dial an agent (TunnelConfig.DialAllow).
+type DialAllowList = reach.DialAllowList
+
 var (
+	// NewDialAllowList returns a list; its Set replaces it, which ends removed devices' sessions at once.
+	NewDialAllowList = reach.NewDialAllowList
+	// LoadDialAllowFile reads a list file: base64 Ed25519 public keys, one per line, '#' comments, at most 64.
+	LoadDialAllowFile = reach.LoadDialAllowFile
+	// RouteIDOf is the route an allow-list relay knows a node by (SHA-256 of its public key).
+	RouteIDOf = reach.RouteIDOf
+	// ErrOffline is a dial to an absent node, or by a device it does not list (the same answer by design).
+	ErrOffline = reach.ErrOffline
 	// NewResponder returns a STUN responder; run it with (*Responder).Serve on a UDP socket.
 	NewResponder = reach.NewResponder
 	// LoadOrCreateRelayCert returns a volunteer relay's self-signed certificate and its pin, made once in a folder.

@@ -133,6 +133,7 @@ name for join files. The certificate must name that relay name (the desktop app'
 | `GATEWAY_REACH_SERVE_API` | enum | `off` | `off`, `on` | no | Also forward the API port. Keep `off` unless clients must reach the API through the relay |
 | `GATEWAY_REACH_SERVE_MAX_CONNS` | integer | `64` | 1-1024 | no | Forwarded connections at once (CWE-770) |
 | `GATEWAY_REACH_SERVE_ALLOW_PRIVATE` | enum | `off` | `off`, `on` | no | **INSECURE outside a LAN or test:** allows private / loopback relays (CWE-918) |
+| `GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE` | path | empty | device public keys, one per line, at most 64 | no | (SHP-N2, 2026-12-22) Only these devices reach this gateway, through a relay in dial allow-list mode; punching, rendezvous, TURN and port mapping must be off, else the start stops (NIST AC-3). Ordinary nodes can no longer dial it there. Details: [relay-dial-allow-list.md](relay-dial-allow-list.md#41-in-the-go-gateway) |
 | `GATEWAY_REACH_SERVE_TURN`, `_TURN_SECRET_FILE`, `_TURN_TTL`, `_TURN_CA_FILE`, `_TURN_LEND`, `_TURN_LEND_ALLOW`, `_TURN_PEERS`, `_TURN_PEER_ALLOW` | | off | | no | Operator-run TURN (phase 7, 2026-12-07): every key, default and security note in [turn-relay.md](turn-relay.md#42-gateway) |
 
 ## 5. Dependencies

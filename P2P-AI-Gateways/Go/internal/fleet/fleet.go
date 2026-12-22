@@ -48,6 +48,11 @@
 // managed by signed, attributable operations), NIST AU-10 (non-repudiation: every op names and is signed by its
 // signer).
 //
+// Two copies: the gateway (carrier) and the node (signer, p2pnode --fleet-op) are separate Go modules, so this file
+// exists byte for byte in P2P-AI-Gateways/Go/internal/fleet and P2P-AI-Nodes/Go/internal/fleet. Edit the gateway's and
+// copy it; the node module's copy_test.go fails when they differ, and both modules check the same signed bytes, hashes,
+// states and refusals in testdata/fleet-log-vector.json (gateway module), so neither side can drift alone (NIST SI-7).
+//
 // Dependencies: Go standard library only (crypto/ed25519, crypto/sha256, encoding/hex, sort, strconv).
 package fleet
 
@@ -189,14 +194,31 @@ func Sign(o Op, priv ed25519.PrivateKey) Op {
 //
 // Security: CWE-20 (allow-lists), CWE-347 (signature verified with crypto/ed25519 before anything trusts the op).
 func (o Op) CheckForm(now time.Time) error {
+	if !isHex(o.Sig, 128) {
+		return fail("bad_format", "sig must be 128 lowercase hex characters")
+	}
+	if err := o.checkFields(now); err != nil {
+		return err
+	}
+	pub, _ := hex.DecodeString(o.Signer)
+	sig, _ := hex.DecodeString(o.Sig)
+	// SECURITY: CWE-347; the op is untrusted until this check passes.
+	if !ed25519.Verify(ed25519.PublicKey(pub), o.SignedBytes(), sig) {
+		return fail("bad_signature", "signature does not verify")
+	}
+	return nil
+}
+
+// checkFields is CheckForm without the signature: every signed field against its allow-list and bounds (CWE-20).
+func (o Op) checkFields(now time.Time) error {
 	if o.V != Version {
 		return fail("bad_format", "unsupported version")
 	}
 	if o.Seq < 0 || o.Seq >= MaxOps {
 		return fail("bad_format", "seq out of range")
 	}
-	if !isHex(o.Prev, 64) || !isHex(o.Device, 64) || !isHex(o.Signer, 64) || !isHex(o.Sig, 128) {
-		return fail("bad_format", "prev, device, signer and sig must be lowercase hex of the right length")
+	if !isHex(o.Prev, 64) || !isHex(o.Device, 64) || !isHex(o.Signer, 64) {
+		return fail("bad_format", "prev, device and signer must be lowercase hex of the right length")
 	}
 	if (o.Seq == 0) != (o.Prev == zeroHash) {
 		return fail("bad_format", "only the genesis op (seq 0) has the zero prev")
@@ -218,12 +240,6 @@ func (o Op) CheckForm(now time.Time) error {
 	}
 	if o.Seq == 0 && (o.Kind != KindAdd || o.Device != o.Signer) {
 		return fail("bad_genesis", "the genesis op is the first device adding itself")
-	}
-	pub, _ := hex.DecodeString(o.Signer)
-	sig, _ := hex.DecodeString(o.Sig)
-	// SECURITY: CWE-347; the op is untrusted until this check passes.
-	if !ed25519.Verify(ed25519.PublicKey(pub), o.SignedBytes(), sig) {
-		return fail("bad_signature", "signature does not verify")
 	}
 	return nil
 }
@@ -291,7 +307,11 @@ const (
 
 // Add offers one op. It returns Accepted, Duplicate (the identical op is already in the log: CWE-294 replay is a
 // no-op) or an *Error with a code. The log is unchanged on error (fail closed).
-func (l *Log) Add(o Op, now time.Time) (string, error) {
+func (l *Log) Add(o Op, now time.Time) (string, error) { return l.add(o, now, RemoveReserve) }
+
+// add is Add with the number of slots kept for removes: RemoveReserve for new ops, 0 when a device loads a log that a
+// carrier or its own file already holds (the ops come sorted by seq then, so removes may sit before other ops).
+func (l *Log) add(o Op, now time.Time, reserve int) (string, error) {
 	if err := o.CheckForm(now); err != nil {
 		return "", err
 	}
@@ -299,64 +319,84 @@ func (l *Log) Add(o Op, now time.Time) (string, error) {
 	if l.Has(h) {
 		return Duplicate, nil
 	}
-	// SECURITY (CWE-400): bounded log; the last RemoveReserve slots take removes only (rule 4).
-	if len(l.ops) >= MaxOps || (o.Kind != KindRemove && len(l.ops) >= MaxOps-RemoveReserve) {
-		return "", fail("full", "the fleet log is full")
-	}
-	if o.Seq == 0 {
-		if l.genesis != "" {
-			// SECURITY: one fleet per log; a genesis from another fleet is never mixed in (CWE-345).
-			return "", fail("other_fleet", "this log already has a different genesis")
-		}
-		l.ops[h], l.genesis = o, h
-		return Accepted, nil
-	}
-	parent, ok := l.ops[o.Prev]
-	if !ok {
-		// SECURITY: an op is only judged against the exact history it names (no reordering, CWE-345).
-		return "", fail("unknown_parent", "prev is not in this log (send the missing ops first)")
-	}
-	if o.Seq != parent.Seq+1 {
-		return "", fail("bad_seq", "seq must be the parent's seq + 1")
-	}
-	if l.children[o.Prev] > 0 && l.tips() >= MaxTips {
-		return "", fail("too_many_branches", "too many open branches")
-	}
-	mem, gone := pathState(l.path(o.Prev))
-	if _, isMember := mem[o.Signer]; !isMember {
-		// SECURITY: NIST AC-2; only a member on the op's own history may sign.
-		return "", fail("not_member", "the signer is not a member at this point of the log")
-	}
-	switch o.Kind {
-	case KindAdd:
-		if _, isMember := mem[o.Device]; isMember {
-			return "", fail("already_member", "the device is already a member")
-		}
-		if gone[o.Device] {
-			// SECURITY: rule 3; a removed key never comes back.
-			return "", fail("removed_device", "a removed device cannot be added again; use a new key")
-		}
-		if len(mem) >= MaxMembers {
-			return "", fail("full", "the fleet has the most members allowed")
-		}
-	case KindRemove:
-		if _, isMember := mem[o.Device]; !isMember {
-			return "", fail("not_a_member", "the device to remove is not a member")
-		}
-		if len(mem) < 2 {
-			return "", fail("last_member", "the last member cannot be removed; start a new fleet instead")
-		}
-	case KindLabel:
-		if _, isMember := mem[o.Device]; !isMember {
-			return "", fail("not_a_member", "the device to label is not a member")
-		}
+	if err := l.admit(o, reserve); err != nil {
+		return "", err
 	}
 	l.ops[h] = o
+	if o.Seq == 0 {
+		l.genesis = h
+		return Accepted, nil
+	}
 	l.children[o.Prev]++
 	if o.Kind == KindRemove {
 		l.removes++
 	}
 	return Accepted, nil
+}
+
+// CheckUnsigned reports whether o, complete but for its signature, would be accepted here once o.Signer signs it. A
+// signer calls it before it shows the op to the person and signs. It never replaces Add: nothing is stored or trusted.
+func (l *Log) CheckUnsigned(o Op, now time.Time) error {
+	if err := o.checkFields(now); err != nil {
+		return err
+	}
+	return l.admit(o, RemoveReserve)
+}
+
+// admit is rule 1 and the bounds for an op that passed checkFields; it changes nothing.
+func (l *Log) admit(o Op, reserve int) error {
+	// SECURITY (CWE-400): bounded log; the last RemoveReserve slots take removes only (rule 4).
+	if len(l.ops) >= MaxOps || (o.Kind != KindRemove && len(l.ops) >= MaxOps-reserve) {
+		return fail("full", "the fleet log is full")
+	}
+	if o.Seq == 0 {
+		if l.genesis != "" {
+			// SECURITY: one fleet per log; a genesis from another fleet is never mixed in (CWE-345).
+			return fail("other_fleet", "this log already has a different genesis")
+		}
+		return nil
+	}
+	parent, ok := l.ops[o.Prev]
+	if !ok {
+		// SECURITY: an op is only judged against the exact history it names (no reordering, CWE-345).
+		return fail("unknown_parent", "prev is not in this log (send the missing ops first)")
+	}
+	if o.Seq != parent.Seq+1 {
+		return fail("bad_seq", "seq must be the parent's seq + 1")
+	}
+	if l.children[o.Prev] > 0 && l.tips() >= MaxTips {
+		return fail("too_many_branches", "too many open branches")
+	}
+	mem, gone := pathState(l.path(o.Prev))
+	if _, isMember := mem[o.Signer]; !isMember {
+		// SECURITY: NIST AC-2; only a member on the op's own history may sign.
+		return fail("not_member", "the signer is not a member at this point of the log")
+	}
+	switch o.Kind {
+	case KindAdd:
+		if _, isMember := mem[o.Device]; isMember {
+			return fail("already_member", "the device is already a member")
+		}
+		if gone[o.Device] {
+			// SECURITY: rule 3; a removed key never comes back.
+			return fail("removed_device", "a removed device cannot be added again; use a new key")
+		}
+		if len(mem) >= MaxMembers {
+			return fail("full", "the fleet has the most members allowed")
+		}
+	case KindRemove:
+		if _, isMember := mem[o.Device]; !isMember {
+			return fail("not_a_member", "the device to remove is not a member")
+		}
+		if len(mem) < 2 {
+			return fail("last_member", "the last member cannot be removed; start a new fleet instead")
+		}
+	case KindLabel:
+		if _, isMember := mem[o.Device]; !isMember {
+			return fail("not_a_member", "the device to label is not a member")
+		}
+	}
+	return nil
 }
 
 // tips counts ops with no children.

@@ -155,6 +155,33 @@ func TestTrustLoggedAndDispute(t *testing.T) {
 	}
 }
 
+// TestTrustReceiptCountsOnce: the digest of one logged receipt reported for a second task (same or another machine)
+// is refused, so it cannot raise a score twice (CWE-294).
+func TestTrustReceiptCountsOnce(t *testing.T) {
+	ls := newLogSigner()
+	e := trustEnv(t, ls.pub)
+	digest := strings.Repeat("ab", 32)
+	root, proof := twoLeafProof(digest)
+	node := newNodeKey()
+	for i, nk := range []string{node, node, newNodeKey()} {
+		prov, req := e.userKey(-1), e.userKey(-1)
+		_, tid, _ := runTask(t, e, prov, req, handsAdvertBody(nk), nil, Map{"status": "done", "receipt_digest": digest, "steps": 1})
+		body := Map{"sth": ls.sth(root, 2), "index": 1, "proof": proof}
+		r := e.call("POST", "/v1/embodied/hands/tasks/"+tid+"/logged", req, body)
+		if i == 0 {
+			// The same proof again for the same task changes nothing and is no error.
+			if a := e.call("POST", "/v1/embodied/hands/tasks/"+tid+"/logged", req, body); r.status != 200 || a.status != 200 {
+				t.Fatalf("first task: %d, again %d %s", r.status, a.status, a.text)
+			}
+		} else if r.status != 409 || !strings.Contains(r.text, "receipt_reused") {
+			t.Fatalf("task %d: want 409 receipt_reused, got %d %s", i, r.status, r.text)
+		}
+	}
+	if r := e.call("GET", "/v1/embodied/reputation/"+node, e.userKey(-1), nil); r.json["good"] != float64(1) || r.json["tasks"] != float64(2) {
+		t.Fatalf("one receipt, one good task: %s", r.text)
+	}
+}
+
 func TestTrustNoLogKeys(t *testing.T) {
 	e := trustEnv(t, "")
 	prov, req := e.userKey(-1), e.userKey(-1)

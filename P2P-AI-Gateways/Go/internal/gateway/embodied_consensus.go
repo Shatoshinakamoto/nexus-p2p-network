@@ -9,8 +9,12 @@ package gateway
 // For each (kind, app, app fingerprint, name) the commons compares the step lists that distinct publisher keys
 // published (newest pack per publisher). An entry is listed only when at least k distinct publishers
 // (GATEWAY_EMBODIED_WARN_K, default 5) published it: for recipes this is EMB-45's "published only above k distinct
-// contributors" rule, for skills it is ENW-3's "k publishers agree". Each step position shows the most common step,
-// how many publishers agree on it and whether that reaches k ("agreed"); positions under k are marked "disputed".
+// contributors" rule, for skills it is ENW-3's "k publishers agree". An entry is "agreed" only when at least k
+// publishers published the SAME whole list, and then that list is shown; otherwise the most common step per position
+// is shown, where a list that already ended votes for ending. Each position carries how many publishers have that
+// step there; positions under k are marked "disputed". (Until 2026-12-22 positions alone decided: one publisher with a
+// longer list hid an agreement, and steps of different lists could add up to an "agreed" list nobody published. Same
+// rule and shared vector as nexus-database crates/nxdb/src/serve_consensus.rs.)
 // The combined score is the mean commons score of the agreeing packs.
 //
 // Skills are compared by (action kind, target, expected screen before, expected screen after); recipes by (text,
@@ -27,6 +31,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -129,6 +134,51 @@ func truncate(s string, n int) string {
 	return s[:n]
 }
 
+// agreedList returns the step list to show for the lists of distinct publishers: the whole list most publishers
+// published when at least k did, else the most common step per position, where a list that already ended votes for
+// ending. Ties go to the smaller list or step (ending first), so the answer does not depend on map order.
+//
+// Security: "agreed" is then only ever said of a list that k publishers really signed (CWE-345).
+func agreedList(lists [][]string, k int) []string {
+	slices.SortFunc(lists, slices.Compare[[]string])
+	var best []string
+	bestN := 0
+	for i := 0; i < len(lists); {
+		j := i + 1
+		for j < len(lists) && slices.Equal(lists[i], lists[j]) {
+			j++
+		}
+		if j-i > bestN {
+			best, bestN = lists[i], j-i
+		}
+		i = j
+	}
+	if bestN >= k {
+		return best
+	}
+	out := []string{}
+	for {
+		votes, ended := map[string]int{}, 0
+		for _, l := range lists {
+			if len(out) < len(l) {
+				votes[l[len(out)]]++
+			} else {
+				ended++
+			}
+		}
+		step, n := "", 0
+		for key, c := range votes {
+			if c > n || (c == n && key < step) {
+				step, n = key, c
+			}
+		}
+		if ended >= n {
+			return out
+		}
+		out = append(out, step)
+	}
+}
+
 // commonsConsensus handles GET /v1/embodied/consensus.
 func (g *Gateway) commonsConsensus(w http.ResponseWriter, r *http.Request) *apiErr {
 	q := r.URL.Query()
@@ -168,52 +218,36 @@ func (g *Gateway) commonsConsensus(w http.ResponseWriter, r *http.Request) *apiE
 			continue
 		}
 		var any consItem
-		maxLen := 0
+		lists := make([][]string, 0, len(ms))
 		for _, m := range ms {
 			any = m.it
-			if len(m.it.Keys) > maxLen {
-				maxLen = len(m.it.Keys)
-			}
+			lists = append(lists, m.it.Keys)
 		}
-		steps := make([]Map, 0, maxLen)
-		agreeAll := true
-		majority := make([]string, maxLen)
-		for i := 0; i < maxLen; i++ {
-			count := map[string]int{}
-			show := map[string]string{}
+		majority := agreedList(lists, k)
+		steps := make([]Map, 0, len(majority))
+		for i, key := range majority {
+			agree, show := 0, ""
 			for _, m := range ms {
-				if i < len(m.it.Keys) {
-					count[m.it.Keys[i]]++
-					show[m.it.Keys[i]] = m.it.Show[i]
+				if i < len(m.it.Keys) && m.it.Keys[i] == key {
+					agree++
+					show = m.it.Show[i]
 				}
 			}
-			best, bestN := "", 0
-			for key, n := range count {
-				if n > bestN || (n == bestN && key < best) {
-					best, bestN = key, n
-				}
-			}
-			majority[i] = best
-			st := Map{"n": i + 1, "step": show[best], "agree": bestN, "of": len(ms), "agreed": bestN >= k}
-			if bestN < k {
-				agreeAll = false
+			st := Map{"n": i + 1, "step": show, "agree": agree, "of": len(ms), "agreed": agree >= k}
+			if agree < k {
 				st["disputed"] = true
 			}
 			steps = append(steps, st)
 		}
-		// Combined score: mean score of the publishers whose whole list equals the majority list.
+		// Combined score: mean score of the publishers whose whole list equals the shown list.
 		sum, n := 0.0, 0
 		for _, m := range ms {
-			same := len(m.it.Keys) == maxLen
-			for i := 0; same && i < maxLen; i++ {
-				same = m.it.Keys[i] == majority[i]
-			}
-			if same {
+			if slices.Equal(m.it.Keys, majority) {
 				sum += m.score
 				n++
 			}
 		}
-		e := Map{"kind": kind, "app": any.App, "name": any.Name, "publishers": len(ms), "agreeing": n, "agreed": agreeAll, "steps": steps, "k": k}
+		e := Map{"kind": kind, "app": any.App, "name": any.Name, "publishers": len(ms), "agreeing": n, "agreed": n >= k, "steps": steps, "k": k}
 		if any.FP != "" {
 			e["app_fp"] = any.FP
 		}

@@ -186,10 +186,15 @@ recipes by app, app fingerprint and name. It counts distinct publisher keys, usi
 
 - An entry is listed only when at least k distinct publishers published it (`GATEWAY_EMBODIED_WARN_K`, default 5).
   For recipes this is EMB-45's k-anonymity rule.
-- Each step position shows the most common step, how many publishers agree (`agree` of `of`), and `agreed` (at
-  least k agree). Positions where fewer than k agree are marked `disputed`.
-- `agreed: true` means every step reached k. `score` is the mean commons score of the publishers whose whole list
-  matches the majority.
+- `agreed: true` means at least k publishers published the **same whole list**; that list is shown. Otherwise the most
+  common step per position is shown, and a list that has already ended votes for ending.
+- Each step shows how many publishers have it at that position (`agree` of `of`) and `agreed` (at least k). Positions
+  under k are marked `disputed`. `agreeing` counts publishers whose whole list equals the one shown, and `score` is
+  their mean commons score.
+- Until 2026-12-22 positions alone decided. One publisher with a longer list then hid an agreement, and steps from
+  different lists could add up to an "agreed" list nobody had published. In a simulation with 10 % slips the old rule
+  found 76 % of the real agreements, the new one all of them (nexus-database `docs/research/nxdb58-network-records.md`).
+  NXDB's `GET /v1/pack-consensus` uses the same rule; `TestNXDBConsensusParity` checks both on one vector.
 - Skills are compared by action kind, target and the expected screens before and after each step. Recipes are
   compared by step text, needs and checkpoint.
 - No publisher keys or uploader ids appear in the answer (CWE-359).

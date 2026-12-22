@@ -1,0 +1,11 @@
+id: 2026-12-22_080824Z_gateway_a97f09d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 58
+failed: 0
+skipped: 15
+count_unit: packages
+exit_code: 0
+duration_s: 253.7
+commit: a97f09d294aebcf9185db8a13e259ea40d35bbee
+machine: cloud

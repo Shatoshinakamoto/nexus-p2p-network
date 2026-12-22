@@ -1,0 +1,11 @@
+id: 2026-12-22_080041Z_gateway_9e260e7
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 0
+failed: 1
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 427.9
+commit: 9e260e7c5e9d1bb89340f713815aed4f67ee791f
+machine: cloud

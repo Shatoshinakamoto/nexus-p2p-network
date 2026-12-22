@@ -154,10 +154,18 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 |---|---|---|---|---|
 | 2026-12-22 09:06:24 | bench | `4a1bc9a` | pass | [Minimum-score routing and own-model scoring: all gateway and node tests](runs/2026-12-22_090624Z_bench_4a1bc9a/RUN.md) |
 | 2026-12-22 09:04:14 | bench | `4a1bc9a` | pass | [Own-model scoring and minimum-score routing, end to end](runs/2026-12-22_090414Z_bench_4a1bc9a/RUN.md) |
+| 2026-12-22 08:41:06 | gateway | `db16a8d` | pass | [NXDB-58 network record fixes on newest main: affected Go packages](runs/2026-12-22_084106Z_gateway_db16a8d/RUN.md) |
 | 2026-12-22 08:30:49 | bench | `421d221` | pass | [Hugging Face benchmark API, model with a known score](runs/2026-12-22_083049Z_bench_421d221/RUN.md) |
+| 2026-12-22 08:30:18 | gateway | `8516de1` | pass | [NXDB-58 network record fixes rebased onto main: affected Go packages](runs/2026-12-22_083018Z_gateway_8516de1/RUN.md) |
+| 2026-12-22 08:26:59 | fleet | `effb09a` | pass | [SHP-N1/N2 CI replay after rebase](runs/2026-12-22_082659Z_fleet_effb09a/RUN.md) |
 | 2026-12-22 08:26:24 | bench | `421d221` | pass | [Hugging Face benchmark API with a real provider](runs/2026-12-22_082624Z_bench_421d221/RUN.md) |
+| 2026-12-22 08:25:16 | fleet | `fa66789` | pass | [SHP-N1 live: real gateway and p2pnode --fleet-op over TLS](runs/2026-12-22_082516Z_fleet_fa66789/RUN.md) |
+| 2026-12-22 08:22:22 | sast | `e6ec236` | pass | [SAST gate on current main plus the NXDB-58 network record fixes](runs/2026-12-22_082222Z_sast_e6ec236/RUN.md) |
+| 2026-12-22 08:18:49 | fleet | `fa66789` | pass | [SHP-N1 node signer, SHP-N2 gateway dial allow-list: CI replay of both Go modules](runs/2026-12-22_081849Z_fleet_fa66789/RUN.md) |
 | 2026-12-22 08:18:43 | bench | `f769321` | pass | [NBS-41 provider: refuse or release; record reader details](runs/2026-12-22_081843Z_bench_f769321/RUN.md) |
 | 2026-12-22 08:17:51 | gateway | `f769321` | pass | [NBS-39/41 gateway: scores, stored model details, refusals](runs/2026-12-22_081751Z_gateway_f769321/RUN.md) |
+| 2026-12-22 08:08:24 | gateway | `a97f09d` | pass | [NXDB-58 network records: gateway consensus and receipt fixes, CI replay of the Go jobs on current main](runs/2026-12-22_080824Z_gateway_a97f09d/RUN.md) |
+| 2026-12-22 08:00:41 | gateway | `9e260e7` | fail | [NXDB-58 network records: gateway consensus and receipt fixes, CI replay of the Go jobs](runs/2026-12-22_080041Z_gateway_9e260e7/RUN.md) |
 | 2026-12-22 07:54:51 | bench | `948f2ae` | pass | [Hugging Face fetch for benchmark providers (NBS-41), live download](runs/2026-12-22_075451Z_bench_948f2ae/RUN.md) |
 | 2026-12-22 07:54:40 | bench | `948f2ae` | pass | [Hugging Face fetch for benchmark providers (NBS-41), unit tests](runs/2026-12-22_075440Z_bench_948f2ae/RUN.md) |
 | 2026-12-22 07:49:11 | gateway | `e9812ab` | pass | [SHP-N1 fleet membership log: CI replay after rebase onto NBS-39 (gofmt 1.27.5, vet, race tests, build, API docs, DCO)](runs/2026-12-22_074911Z_gateway_e9812ab/RUN.md) |

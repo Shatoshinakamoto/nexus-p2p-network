@@ -37,6 +37,10 @@ decentralized/directory/tests/fixtures/** text eol=lf
 # on windows-latest at 8de208e0 (2026-12-19). Keep LF. SECURITY: pinned signed bytes across verifiers (NIST SI-7).
 P2P-AI-Gateways/Go/internal/gateway/testdata/*-vector.json text eol=lf
 
+# SHP-N1 fleet log vector: compared byte for byte by the gateway's internal/fleet TestFleetSharedVector and read by the
+# node module's internal/fleet TestSharedVector. Keep LF. SECURITY: pinned signed bytes across two signers (NIST SI-7).
+P2P-AI-Gateways/Go/internal/fleet/testdata/** text eol=lf
+
 # nexus-share test vectors (sharepkg) are byte-compared with what the Rust writer signed: keep them exactly as committed.
 # SECURITY: a CRLF checkout would change the signed bytes and break the cross-language check (CWE-347 tests).
 P2P-AI-Nodes/Go/sharepkg/testdata/** -text

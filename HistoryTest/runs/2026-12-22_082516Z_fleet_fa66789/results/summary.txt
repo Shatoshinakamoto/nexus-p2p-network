@@ -1,0 +1,11 @@
+id: 2026-12-22_082516Z_fleet_fa66789
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 6
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.6
+commit: fa667893f8ee62adab23c505551dea72c7bcd1c9
+machine: cloud

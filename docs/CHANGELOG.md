@@ -13,6 +13,47 @@
 ### Fixed
 - Stopping a benchmark run now also ends the programs that the runner started; before, they could keep running.
 
+## 2026-12-22 — Consensus compares whole lists; a logged receipt counts once (ENW-3, ENW-13)
+
+### Fixed
+- `GET /v1/embodied/consensus`: a skill or recipe is `agreed` only when k publishers published the same whole list.
+  Position-by-position counting let one longer list hide a real agreement, and could mark a list as agreed that
+  nobody had published. Without an agreement the most usual route is still shown, with `agreed: false`.
+- Remote-hands reports: a receipt proven in the receipt log counts for one task over all nodes. A second use is
+  refused with 409 `receipt_reused`, so one finished task can no longer earn reputation many times.
+
+### Security
+- 15 static-analysis findings already on main reviewed and recorded in `.sast-baseline.json`, so the SAST gate passes
+  again ([files/sast-baseline.md](files/sast-baseline.md)).
+
+### Added
+- `embodiedpack/testdata/nxdb-network-vectors.json`: test vector shared with NXDB (nexus-database d1d1369): witness
+  signatures, machine advert and consensus answers. The gateway tests check NXDB's records byte for byte.
+  Docs: [features/embodied-commons.md](features/embodied-commons.md),
+  [features/embodied-trust.md](features/embodied-trust.md), [api/gateway.md](api/gateway.md).
+  Run: [2026-12-22_080824Z_gateway_a97f09d](../HistoryTest/runs/2026-12-22_080824Z_gateway_a97f09d/RUN.md)
+
+## 2026-12-22 — Fleet log signer on the node; dial allow-list in the gateway (SHP-N1, SHP-N2)
+
+### Added
+- `p2pnode --fleet-op key|show|sync|genesis|add|remove|label`: signs the owner's fleet log with the node identity key,
+  offline or against a gateway. The log is verified on the node first, the exact signed text is shown, and nothing is
+  signed without `yes`. The API key comes from `P2P_FLEET_API_KEY` or an owner-only file.
+  Docs: [commands/p2pnode-fleet.md](commands/p2pnode-fleet.md), [features/fleet-membership-log.md](features/fleet-membership-log.md).
+- `P2P-AI-Nodes/Go/internal/fleet`: byte-identical copy of the gateway's fleet rules, plus log files; shared vector
+  `P2P-AI-Gateways/Go/internal/fleet/testdata/fleet-log-vector.json` checked by both modules.
+- `GATEWAY_REACH_RELAY_DIAL_ALLOWLIST=off|on` (default off), `GATEWAY_REACH_RELAY_MAX_PER_SOURCE`,
+  `GATEWAY_REACH_RELAY_ROUTE_BYTES_PER_SEC`: dial allow-list mode of the gateway's volunteer relay.
+- `GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE`: the in-process reach agent gives its relay a device list, re-read every 5 s.
+- `p2preach serve --dial-allow-fleet LOG --dial-allow-fleet-id ID`: the list from a verified fleet log; a signed remove
+  closes the device's sessions after a reload. Docs: [features/relay-dial-allow-list.md](features/relay-dial-allow-list.md),
+  [commands/p2preach.md](commands/p2preach.md). Runs:
+  [2026-12-22_081849Z_fleet_fa66789](../HistoryTest/runs/2026-12-22_081849Z_fleet_fa66789/RUN.md),
+  [2026-12-22_082516Z_fleet_fa66789](../HistoryTest/runs/2026-12-22_082516Z_fleet_fa66789/RUN.md)
+
+### Changed
+- `internal/fleet/fleet.go`: `CheckUnsigned` checks an op before it is signed; the rules are unchanged.
+
 ## 2026-12-22 — Hugging Face benchmarks run end to end (NBS-41)
 
 ### Added
