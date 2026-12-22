@@ -2275,3 +2275,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_114239Z_node_26bb01c,2026-12-22T11:42:39Z,node,26bb01c,,cloud container,pass,37,0,8,"Whole node module after merging main, with the row-by-row answer gate in sharepkg (DST-14)"
 2026-12-22_114738Z_node_a1d873f,2026-12-22T11:47:38Z,node,a1d873f,,cloud container,pass,37,0,8,"Whole node module after the second merge of main, before landing the row-by-row answer gate (DST-14)"
 2026-12-22_115015Z_node_3ca13bd,2026-12-22T11:50:15Z,node,3ca13bd,,cloud container,pass,37,0,8,"Whole node module after the third merge of main, before landing the row-by-row answer gate (DST-14)"
+2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7,2026-12-22T12:26:54Z,embodied-nxdb-reputation,ed420c7,,cloud container,pass,4,0,0,ENW-27: gateway reputation replayed against NXDB's shared vector; receipt taken at the report

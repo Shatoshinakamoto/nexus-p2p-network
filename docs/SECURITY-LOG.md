@@ -22,7 +22,7 @@
   `TestTrustReceiptCountsOnce`, `TestTrustLateProofAfterEviction`, `TestHandsE2EReceiptCountsOnce`) and
   `go test -race -count=1 ./embodiedhands ./embodiedpack ./cmd/p2phands`; with the report rule switched off the
   first, second and fourth of those tests fail. gosec 2.30.0 on both Go modules through `scripts/sast_gate.py`: no
-  new high-severity finding. Run: RUN_LINK_ENW27
+  new high-severity finding. Run: [2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7](../HistoryTest/runs/2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7/RUN.md) (pass, 4 packages, gateway 181 s).
 
 ## 2026-12-22 — Secret scan: public test keys of the NXDB reputation vector (ENW-27)
 - **Type:** accepted risk

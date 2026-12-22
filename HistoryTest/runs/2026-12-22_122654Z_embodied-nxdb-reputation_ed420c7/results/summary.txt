@@ -1,0 +1,11 @@
+id: 2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 4
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 205.8
+commit: ed420c73f874806df07b2705a0af686e724ab78d
+machine: cloud

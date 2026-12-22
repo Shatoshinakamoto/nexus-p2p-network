@@ -18,6 +18,8 @@
 - A proof attached after a task's outcome had left the 512-outcome book put its receipt back into the gateway's
   receipt table, where nothing removed it again. Such a proof is still accepted for the task but no longer counted.
 
+Run: [2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7](../HistoryTest/runs/2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7/RUN.md), pass (whole gateway package and three node packages).
+
 ## 2026-12-22 - Distillation records: answers compared one by one (DST-14, Go reader)
 
 ### Changed

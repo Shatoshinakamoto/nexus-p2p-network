@@ -161,3 +161,6 @@ modules were added, so there are no new CVEs to check (2026-12-12).
 ## 8. Test evidence
 
 - [HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf](../../HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf/RUN.md): gateway full suite + node packages (pass).
+- [HistoryTest/runs/2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7](../../HistoryTest/runs/2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7/RUN.md): ENW-27, the reputation
+  vector shared with NXDB, the receipt taken at the report, the late proof; whole gateway package and the node
+  packages `embodiedhands`, `embodiedpack`, `cmd/p2phands` (pass).
