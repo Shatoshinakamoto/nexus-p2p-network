@@ -389,3 +389,36 @@ func TestTipsBound(t *testing.T) {
 		t.Fatalf("tips %d", n)
 	}
 }
+
+// RemovalOps is every remove with its ancestors and nothing else, verifies alone, and already gives the cut.
+func TestRemovalOpsVerifyAlone(t *testing.T) {
+	phone, laptop, tablet, evil := newDev(t), newDev(t), newDev(t), newDev(t)
+	l := New()
+	g := op(phone, nil, KindAdd, phone.pub, "mobile")
+	al := op(phone, &g, KindAdd, laptop.pub, "work")
+	at := op(phone, &al, KindAdd, tablet.pub, "home")
+	stolen := op(laptop, &at, KindAdd, evil.pub, "") // the thief's branch
+	rm := op(phone, &at, KindRemove, laptop.pub, "") // the removal, on the head the phone knew
+	lab := op(tablet, &rm, KindLabel, tablet.pub, "lab")
+	for _, o := range []Op{g, al, at} {
+		mustAdd(t, l, o)
+	}
+	if len(l.RemovalOps()) != 0 {
+		t.Fatal("no remove yet: nothing travels first")
+	}
+	for _, o := range []Op{stolen, rm, lab} {
+		mustAdd(t, l, o)
+	}
+	first := l.RemovalOps()
+	if len(first) != 4 || first[0].Hash() != g.Hash() || first[3].Hash() != rm.Hash() {
+		t.Fatalf("want genesis..remove (4 ops), got %d", len(first))
+	}
+	alone := New()
+	for _, o := range first {
+		mustAdd(t, alone, o)
+	}
+	st := alone.State()
+	if !alone.IsRemoved(laptop.pub) || len(st.Members) != 2 || has(members(st), laptop.pub) || has(members(st), evil.pub) {
+		t.Fatalf("the removal part alone must cut the laptop off: %+v", st)
+	}
+}

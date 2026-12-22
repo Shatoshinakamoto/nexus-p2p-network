@@ -14,7 +14,7 @@
 //	                        {ok, ...} or {ok:false, status, code, message}; never prints the token or the key.
 //	                        Exit 0 done, 1 refused or unreachable, 2 bad arguments, config or token.
 //
-//	p2pnode --fleet-op key|show|sync|genesis|add|remove|label [--config F] [--fleet-...]
+//	p2pnode --fleet-op key|show|devices|sync|keep|serve|genesis|add|remove|label [--config F] [--fleet-...]
 //	                        SHP-N1 fleet membership log (fleet.go, docs/commands/p2pnode-fleet.md): show and sign one
 //	                        membership op with the EXISTING identity key, offline (--fleet-key, --fleet-log) or against
 //	                        the config's gateway. The API key comes from P2P_FLEET_API_KEY or an owner-only file.

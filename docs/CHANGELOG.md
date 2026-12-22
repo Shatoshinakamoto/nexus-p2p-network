@@ -1,3 +1,37 @@
+## 2026-12-22 — Every Go node keeps its fleet's signed log (SHP-N1: keeper, sync, machine-to-machine)
+
+### Added
+- **Node keeper** (`P2P-AI-Nodes/Go/internal/fleet/keeper.go`, `keeper_unix.go`, `keeper_windows.go`): this machine's
+  own copy of the fleet log in one owner-only file. Every op is verified by the existing rules before it is stored;
+  the file only ever gains ops (no rollback); removals are stored first and kept even when the rest of an offer is
+  refused; one fleet per file; an OS file lock around load-change-save. Refusals carry one fixed word (`forged`,
+  `reordered`, `truncated`, `other_fleet`, `not_pinned`, `rule_broken`, `bad_time`, `oversized`, `malformed`).
+- **Sync round** (`internal/node/fleet_keep.go`, `node.FleetSync`): fetch the carrier's removals, then its whole log,
+  then send it the removals and the other ops it lacks. Audit lines of fixed words on stderr.
+- `p2pnode --fleet-op devices` (read the verified devices and labels, no network), `--fleet-op keep` (a sync round
+  every `--fleet-interval`, unattended, pinned fleets only) and `--fleet-op serve --fleet-listen 127.0.0.1:PORT` (a
+  machine carries its own copy on loopback, so another of your machines syncs with it through a reach port forward
+  and no gateway; `internal/node/fleet_peer.go`).
+- Gateway: `GET /v1/fleet/log?removes=1` answers only the remove ops and the ops they stand on
+  (`fleet.RemovalOps`, in both copies of the rules file). Any other query on that route is now refused with 400.
+- Docs: [features/fleet-membership-log.md](features/fleet-membership-log.md) sections 2.3 to 2.6,
+  [commands/p2pnode-fleet.md](commands/p2pnode-fleet.md), [api/gateway.md](api/gateway.md),
+  [api/node-local.md](api/node-local.md).
+
+### Changed
+- `p2pnode --fleet-op sync` now runs the keeper's round (removals first; the JSON output has `pulled`, `pushed`,
+  `carrier_behind`, `refused`, `removed_now` in place of `accepted`, `duplicate`, `rejected`). With an empty file and
+  no `--fleet-id` it still takes the carrier's fleet on trust, and now says `NOT PINNED`.
+- Every `--fleet-op` action that may write `--fleet-log` requires it to be this user's own regular 0600 file (not a
+  link) and merges into it under a lock instead of writing over it. `show` still reads any readable file.
+
+### Fixed
+- Two `p2pnode --fleet-op` commands writing the same `--fleet-log` at once could lose one command's ops (the second
+  writer saved over the first). Writes are now merged under a file lock.
+
+### Not built
+- Automatic LAN gossip, a keeper inside the node's main loop (`node.json`), the Python node, desktop and phone
+  signers, a run on Windows (plan check SHP-PC-N1). See the feature page, section 6.
 ## 2026-12-22 — Public site: only real site changes are deployed
 
 ### Added

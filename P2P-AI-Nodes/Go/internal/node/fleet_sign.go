@@ -276,14 +276,22 @@ func NewFleetCarrier(cfg Config, base, apiKey string) (*FleetCarrier, error) {
 // call sends one request and returns the bounded answer body; a refusal is a *ContributorError with the status and an
 // allow-listed code (the gateway's text is not repeated on the terminal, CWE-150).
 func (c *FleetCarrier) call(ctx context.Context, method string, body any) ([]byte, error) {
-	res, err := c.gw.doCtx(ctx, method, fleetRoute, body, map[string]string{"Authorization": "Bearer " + c.key})
+	return c.callRoute(ctx, method, fleetRoute, body)
+}
+
+// callRoute is call for a route this file built itself (fleetRoute, with or without its one fixed query).
+func (c *FleetCarrier) callRoute(ctx context.Context, method, route string, body any) ([]byte, error) {
+	res, err := c.gw.doCtx(ctx, method, route, body, map[string]string{"Authorization": "Bearer " + c.key})
 	if err != nil {
 		return nil, errors.New("the gateway did not answer")
 	}
 	defer res.Body.Close()
 	data, err := io.ReadAll(io.LimitReader(res.Body, fleet.MaxLogBytes+1))
-	if err != nil || len(data) > fleet.MaxLogBytes {
-		return nil, errors.New("the gateway's answer was too large or cut")
+	if err != nil {
+		return nil, errors.New("the gateway's answer was cut")
+	}
+	if len(data) > fleet.MaxLogBytes {
+		return nil, &FleetAnswerError{Word: fleet.RefusedOversized} // SECURITY: CWE-400; refused, never read further
 	}
 	if res.StatusCode == 200 {
 		return data, nil

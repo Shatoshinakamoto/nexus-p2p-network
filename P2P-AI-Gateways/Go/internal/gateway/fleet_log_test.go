@@ -130,6 +130,17 @@ func TestFleetLogOwnLogOnlyAndRemovalsWin(t *testing.T) {
 	if ops := r.json["ops"].([]any); len(ops) != 5 || ops[0].(map[string]any)["seq"].(float64) != 0 {
 		t.Fatalf("log: %s", r.text)
 	}
+	// removes=1 gives the removal and the ops it stands on (genesis, add laptop), not the thief's branch; the
+	// answer verifies on its own. Any other query is refused.
+	r = e.call("GET", fleetLogRoute+"?removes=1", k1, nil)
+	if ops := r.json["ops"].([]any); r.status != 200 || len(ops) != 3 || ops[2].(map[string]any)["op"] != "remove" {
+		t.Fatalf("removes first: %d %s", r.status, r.text)
+	}
+	for _, q := range []string{"?removes=0", "?removes=1&removes=1", "?x=1", "?removes=1&x=1", "?removes="} {
+		if r := e.call("GET", fleetLogRoute+q, k1, nil); r.status != 400 {
+			t.Fatalf("query %s: %d", q, r.status)
+		}
+	}
 	// k2 starting its own fleet with the same genesis op is a separate copy (its own key, its own log).
 	if r := fleetPostOps(e, k2, g); r.json["added"].(float64) != 1 {
 		t.Fatalf("k2 genesis: %s", r.text)
