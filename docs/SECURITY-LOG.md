@@ -1,3 +1,12 @@
+## 2026-12-22 — Fleet membership log: signed, chained, removals win (SHP-N1)
+- **Type:** hardening (new opt-in feature; nothing changes unless GATEWAY_FLEET_LOG=on|bound)
+- **CVE / CWE / advisory:** none; CWE-347 (Ed25519 check of every op, domain-separated message), CWE-345/CWE-924/CWE-294 (SHA-256 prev chain covering the signature: no reorder, splice, cross-fleet replay; identical op is a no-op), CWE-639 and NIST AC-3 (a key reaches only its own log; no id in routes), NIST AC-2/AC-2(3) (membership only by signed ops of members; removed keys never return; removals on any branch win and void the removed device's unseen ops), NIST IA-2(1) (`bound`: genesis device must be a node bound to the caller's MFA contributor account), CWE-20 (strict allow-lists, unknown JSON fields refused), CWE-400/CWE-770 (op, member, branch, batch, body, per-gateway caps), CWE-636/CWE-1188 (off by default, bad setting stops start-up, `bound` without contributor accounts answers 503), CWE-532 (logs hold ids and counts only).
+- **Severity:** not scored. Go standard library only (crypto/ed25519, crypto/sha256); no new modules, so no CVE lookup was needed.
+- **Affected:** `internal/fleet/fleet.go` (new), `internal/gateway/fleet_log.go` (new), `server.go`, `nexus_fabric_config.go`.
+- **What changed:** a person's devices keep a signed membership log; the gateway carries a copy per key and serves label-filtered fleet views.
+- **Why it is secure now:** a carrier can only delay ops, never forge, change or reorder them; one remove from any member cuts a stolen device off on every replica that has it. Accepted risk: any member key can remove other members (a thief can lock the fleet, fail closed); documented in the feature page.
+- **Verification:** CI replay with Go 1.27.5 (gofmt clean, go vet, `go test -race -count=1 ./...` 23 packages ok / 0 failed, go build); run 2026-12-22_074002Z_gateway_e0d2c34.
+
 ## 2026-12-22 — Relay dial allow-list: only listed devices reach a node, everyone else hears "offline" (SHP-N2)
 - **Type:** hardening (new opt-in relay mode, off by default)
 - **CVE / CWE / advisory:** none; CWE-203 / CWE-204 / CWE-208 (absent route and unlisted key give the same answer after the same steps; no node-side work for unlisted dials; anonymous DIAL and PUNCH refused as for an absent gateway), CWE-287 / CWE-294 / CWE-347 (Ed25519 proof over a fresh relay nonce, relay name, route and port), CWE-613 and NIST AC-2(3)/AC-12 (removal closes live sessions at once; a route that leaves closes all of them), CWE-400 / CWE-770 and NIST SC-5 (per-source dial and session caps, per-route session and bandwidth caps, idle timeout, 64-key lists, 4 KiB allow message), CWE-20 (strict lines, JSON and canonical keys), CWE-532 / CWE-200 (logs and counters without address, route, key or payload), CWE-636 and NIST AC-3 (a gateway with a list refuses a relay that does not enforce one, and refuses punch, rendezvous and TURN paths around it), memory-only state (no data at rest).
@@ -15,6 +24,7 @@
 - **What changed:** a developer API over the benchmark queue for public Hugging Face models; gated (any value but `false`, fails closed), private and disabled repos refused.
 - **Why it is secure now:** the gateway only ever talks to one fixed host with bounded calls, trusts nothing in the answer without checking it, and never queues weights that would run code when loaded (NIST SC-7, SI-10).
 - **Verification:** `go test -race` 36 bench tests pass (fake Hugging Face server; 1 real-Redis test skipped without a server); run 2026-12-22_073514Z_gateway_7bddb2c.
+
 
 ## 2026-12-22 — Shared benchmark queue verifies every line from Redis (NBS-15)
 - **Type:** hardening (new behaviour only when GATEWAY_REDIS_URL and GATEWAY_BENCH=on)

@@ -1,3 +1,17 @@
+## 2026-12-22 — My fleet: a signed membership log (SHP-N1)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/fleet`: append-only log of Ed25519-signed `add` / `remove` / `label` ops chained by
+  SHA-256 (seq + prev); path-local membership checks, forks kept (deepest branch is the main chain), removals win on
+  any branch and void the removed device's unseen ops, removals travel first (tried first, reserved slots), label
+  allow-list, deterministic commutative merge, bounded sizes. Standard library only.
+- `P2P-AI-Gateways/Go/internal/gateway/fleet_log.go`: `GATEWAY_FLEET_LOG=off|on|bound` (default off);
+  `GET`/`POST`/`DELETE /v1/fleet/log` and `GET /v1/fleet/devices?label=` for the caller's own log only; `bound`
+  requires the genesis device to be a node bound to the caller's contributor account.
+  Docs: [features/fleet-membership-log.md](features/fleet-membership-log.md), [api/gateway.md](api/gateway.md),
+  [configuration/nexus-fabric.md](configuration/nexus-fabric.md); roadmap SHP-N1 set to partial (node signers open).
+  Run: [2026-12-22_074002Z_gateway_e0d2c34](../HistoryTest/runs/2026-12-22_074002Z_gateway_e0d2c34/RUN.md)
+
 ## 2026-12-22 — Relay dial allow-list (SHP-N2)
 
 ### Added
@@ -29,6 +43,7 @@
   [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md), [api/gateway.md](api/gateway.md),
   [configuration/nexus-fabric.md](configuration/nexus-fabric.md), [roadmap row](roadmap/NETWORK-BENCHMARK-SCORING.md).
   Run: [2026-12-22_073514Z_gateway_7bddb2c](../HistoryTest/runs/2026-12-22_073514Z_gateway_7bddb2c/RUN.md) (36 passed, 0 failed, 1 skipped: real-Redis test without a server)
+
 
 ## 2026-12-22 — Benchmarking made decentralized (roadmap)
 
