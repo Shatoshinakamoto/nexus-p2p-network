@@ -1,3 +1,12 @@
+## 2026-12-22 - Two gateway tests no longer fail on a busy machine
+
+### Fixed
+- `TestInjectRelayRestartNeedsOwnerOptIn` waited 3 s for the end of a stream that a fake node holds open for 3 s, so the
+  busier side lost. It now waits up to 20 s.
+- `TestRelayTraceJoin` sent the trace spans once, right after the answer; the gateway that holds the node ends two of
+  them a moment later. The test now sends until they are there and fails if they do not come. With a span held back by
+  60 ms the old test fails every time and the new one passes. Tests only, the gateway is unchanged.
+
 ## 2026-12-22 - Accessibility gap reports without a reachability count (ENW-30)
 
 ### Changed

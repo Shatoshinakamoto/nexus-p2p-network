@@ -48,9 +48,15 @@ func TestRelayTraceJoin(t *testing.T) {
 		r := b.call("POST", "/api/chat", b.userKey(-1), chat(prompt, Map{"stream": false}))
 		eq(t, r.status, 200, r.text)
 		f.shutdown()
-		flushTraces(a.gw)
-		flushTraces(b.gw)
-		ss := col.spans(t)
+		// The home replica (A) ends its spans after the answer has left for B, so on a busy machine they can miss the
+		// first flush. Flush until they are there; when they never come, waitFor fails the test.
+		var ss []exportedSpan
+		waitFor(t, func() bool {
+			flushTraces(a.gw)
+			flushTraces(b.gw)
+			ss = col.spans(t)
+			return !on || (len(findSpans(ss, "relay.serve")) > 0 && len(findSpans(ss, "node.generate")) > 0)
+		}, "the home replica's spans relay.serve and node.generate")
 		attempts := findSpans(ss, "node.attempt")
 		serves := findSpans(ss, "relay.serve")
 		gens := findSpans(ss, "node.generate")
