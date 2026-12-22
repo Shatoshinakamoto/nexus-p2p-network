@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8c4a85f6386f2453c2ea27c95127990c1a13c2e4a840db32c906f82a50477725",
+   "size": 1372
+  },
+  "command.txt": {
+   "sha256": "e339fc298656b8bb2ae6d41d1f2540118fbfea2297d63b5282e96f4330c3ccf6",
+   "size": 106
+  },
+  "environment.md": {
+   "sha256": "fe9a897332ec973cace0b782ce7d30d3b4ef777d215cdb8272e5c14730fcebf0",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "4ba8b34567c49b73139b5f7d24496adf6b825c289ab5bcffb3bccd7bb7dbc6d7",
+   "size": 3254
+  },
+  "results/summary.txt": {
+   "sha256": "ceb393590ea5ebde5ee5825c07578dc44a4c69f1145e2d12a8a076f00017d0e8",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c3dde5fd66ff891e6a464956c9b955f4cf966e814835a5e925c1a857be35f05a",
+  "run_id": "2026-12-22_112248Z_node_eb40b4d"
+ },
+ "run": {
+  "area": "node",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "26bb01c4ff084f6c996922c3442142cd470f9fda",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T11:42:39Z",
+  "dirty": false,
+  "duration_s": 87.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_114239Z_node_26bb01c",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 37,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Whole node module after merging main, with the row-by-row answer gate in sharepkg (DST-14)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

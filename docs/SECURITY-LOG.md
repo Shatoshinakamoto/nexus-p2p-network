@@ -11,7 +11,7 @@
 - **Not covered:** a small loss of accuracy that chance could explain passes the gate by design. With few checked answers
   that is a wide margin; the record shows the counts, so a reader can ask for more.
 - **Verification:** `go test -race -count=1 ./sharepkg/` passes, with the seven records signed by the Rust writer, nine
-  rule cases and thirteen cases of the whole-number rule (the exact tie 337 against 288, and the largest counts): [2026-12-22_112248Z_node_eb40b4d](../HistoryTest/runs/2026-12-22_112248Z_node_eb40b4d/RUN.md). Whole module: FULLRUN_LINK
+  rule cases and thirteen cases of the whole-number rule (the exact tie 337 against 288, and the largest counts): [2026-12-22_112248Z_node_eb40b4d](../HistoryTest/runs/2026-12-22_112248Z_node_eb40b4d/RUN.md). Whole module: [2026-12-22_114239Z_node_26bb01c](../HistoryTest/runs/2026-12-22_114239Z_node_26bb01c/RUN.md)
 
 ## 2026-12-22 — Port forward client: one pinned-TLS configuration, checked byte counters (SHP-N15 follow-up)
 - **Type:** patch
