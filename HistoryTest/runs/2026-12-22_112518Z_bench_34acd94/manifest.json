@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f476b060f0f7aeefb5d42d0a1932789750c3d66724c21a0cd09f19ac04b374ab",
+   "size": 1846
+  },
+  "command.txt": {
+   "sha256": "bffb88aee0f5c0bb7dae3dc105f15e1ca4cc1a5a40557874e1acb7265b3f7743",
+   "size": 226
+  },
+  "environment.md": {
+   "sha256": "170d158a2584d952f3ba4b605f788db263886b0eb81305ffea3dfd29f4dd7d02",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "56c895654d174c0f1a1ab5c05219a29266316343f5017bdeedf98a5309bd48e7",
+   "size": 3463
+  },
+  "results/summary.txt": {
+   "sha256": "fa316af9b57817c3fafc74107c11a7e6bb7c6f56bc2439d04787f0bd77b1d146",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6fd501e45b79ccc1cdad8ad4d1413f3b942b20f7892ca0a0e56ac5c5c6aee2c1",
+  "run_id": "2026-12-22_110920Z_embodied-hands-benchmark_46a42c1"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "34acd9435fc16438c51d976b23c0f4262d69d8ee",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T11:25:18Z",
+  "dirty": true,
+  "duration_s": 75.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_112518Z_bench_34acd94",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 40,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "p2pbench swarm-work: claim rules shared with the engine, work loop, command (NBS-36)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
