@@ -1,0 +1,20 @@
+[90m10:30AM[0m [32mINF[0m [1m2910 commits scanned.[0m
+[90m10:30AM[0m [32mINF[0m [1mscanned ~775086492 bytes (775.09 MB) in 1m22.7s[0m
+[90m10:30AM[0m [32mINF[0m [1mno leaks found[0m
+high-severity findings: 154  in baseline: 152  new: 2  baseline entries no longer found: 13
+NEW gosec G115 P2P-AI-Nodes/Go/sharestore/filecid.go:53 (line sha256 7dfb7e9811112094)
+NEW gosec G115 P2P-AI-Nodes/Go/sharestore/filecid.go:53 (line sha256 7dfb7e9811112094)
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/crypto.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/crypto.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/crypto.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/crypto.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/crypto.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/media_mark.go
+FIXED or moved (remove from the baseline): gosec G115 P2P-AI-Nodes/Go/internal/node/nexus_backend.go
+FIXED or moved (remove from the baseline): gosec G122 P2P-AI-Nodes/Go/internal/node/workspace.go
+FIXED or moved (remove from the baseline): gosec G122 P2P-AI-Nodes/Go/internal/node/workspace.go
+FIXED or moved (remove from the baseline): gosec G123 P2P-AI-Nodes/Go/internal/node/httpc.go
+FIXED or moved (remove from the baseline): gosec G123 P2P-AI-Nodes/Go/internal/node/httpc.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/node/config.go
+FIXED or moved (remove from the baseline): gosec G703 P2P-AI-Nodes/Go/internal/node/upstreams.go
+SAST gate: FAIL. Fix each new finding, or review it and add it to the baseline with its reason (docs/files/sast-baseline.md).

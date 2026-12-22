@@ -140,7 +140,7 @@ What Sheprd adds is a **personal fleet** layer on top: "my machines" as one work
 | SHP-N12 | C | **Shared workspace layout per node.** One small document per node (bounded size and counts) listing its workspaces and agent tabs, so every client of that node shows the same ones | node manager, projects and workspaces | [ ] |
 | SHP-N13 | C | **Read-only session sharing.** A live link or a fixed snapshot of an agent conversation for a guest, end-to-end encrypted, admission per guest, revocable | settings-shares relay, turn relay | [ ] |
 | SHP-N14 | B | **My fleet as local CI runners.** Idle machines of my fleet take queued local-CI replay jobs (the owner's "prove CI locally before push" rule) and the SHP-24 merge-queue groups, with per-job caps and results signed by the runner | local CI, gateway scheduler, foreman run grants | [ ] |
-| SHP-N15 | C | **Forward a listening port** of a remote agent's dev server to my machine over the tunnel, loopback only, opt-in per port, shown in the UI with who opened it | reach portmap, egress proxy | [ ] |
+| SHP-N15 | C | **Forward a listening port** of a remote agent's dev server to my machine over the tunnel, loopback only, opt-in per port, shown in the UI with who opened it | reach portmap, egress proxy | [~] built 2026-12-22 in the Go agent (`internal/reach/portforward.go`, `portforwardadmin.go`; `p2preach serve --port-forward-ports`, `p2preach forward`, `p2preach forwards list\|close`); see `docs/features/reach-port-forward.md`. Open: a UI that shows the list (the data is `forwards list --json`), the gateway's in-process agent, the Python node and p2pegress, per-device caps, UDP, changing the port list without a restart, Windows (SHP-PC-N15) |
 
 Network-side decisions: SHP-N1/N2/N5 first (they turn existing transport into a safe personal fleet); keep every
 relay blind and stateless; never add a relay path that bypasses the existing node approval and grants; Offline Mode
@@ -207,6 +207,14 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   all of them. Also a device key for the Go node's own dialer and p2pegress (open under SHP-N2), and the first run of
   `serve --dial-allow-fleet` with the real binaries. Runs `2026-12-22_085331Z_reach_ba5f99f` (58 of 59 packages; the failure
   was an older race in the gateway, fixed), `2026-12-22_091734Z_reach_dea5875` (59 of 59 on newest main), `2026-12-22_091010Z_gateway_548337d`, `2026-12-22_091515Z_reach_548337d`.
+* 2026-12-22: SHP-N15 port forwarding built in nexus-p2p-network (Go agent): `p2preach serve --port-forward-ports` exposes
+  listed loopback ports to listed device keys, `p2preach forward` opens a loopback listener on the device, and
+  `p2preach forwards list|close` shows each forward with the key id that opened it and closes it. It is one more entry in
+  the existing forward map, so it runs over the relay, allow-list relay, relay list and punch paths unchanged, with TLS
+  1.3 between the two agents inside. Caps on forwards, connections and idle time; audit lines in fixed words. Open: a
+  UI, the gateway's in-process agent, the Python node, p2pegress, per-device caps, UDP, Windows. Run
+  `2026-12-22_100151Z_reach_11c69fb` (60 of 60 Go packages, 14 of 14 real-binary checks) and
+  `2026-12-22_101544Z_reach_164e880` (the same on newest main).
 
 ## 7. PC checks
 
@@ -217,3 +225,9 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   fail, two processes wrote the same temporary file and damaged the table. Fixed the same day (unique temporary
   names, OS file lock around load-change-save, damaged table set aside); PC recheck pending.
 * SHP-PC-3: make, open and finish an agent worktree on Windows (long paths, a file open in another program, CRLF).
+* SHP-PC-N15: port forwarding on Windows (nexus-p2p-network, `p2preach`). Not run yet. Check: `go test ./internal/reach
+  ./cmd/p2preach` (the admin-socket tests skip themselves there); then by hand `serve --port-forward-ports` with
+  `--port-forward-admin` in the user profile, `forward`, a fetch through it, `forwards list` and `forwards close`;
+  that `--listen 0.0.0.0:PORT` is refused; and that Windows Firewall does not ask to open the loopback listeners.
+  Unknown there: Unix-socket support and who can open the socket file (no POSIX modes), and SIGHUP for the key list
+  (Windows has none, so a key removal needs a restart).

@@ -1,3 +1,32 @@
+## 2026-12-22 — Scanner findings on main reviewed: one fixed-argument process call, two test values that are not secrets
+- **Type:** accepted risk (three reviewed scanner entries; no code change)
+- **CVE / CWE / advisory:** none. CWE-78 and CWE-426 (process call), CWE-798 (what the secret scan looks for).
+- **Severity:** not scored. No credential was exposed.
+- **Affected:** `.sast-baseline.json`, `.gitleaksignore`; findings in `P2P-AI-Nodes/Go/internal/benchprov/stop_windows.go:23`, `P2P-AI-Gateways/Go/internal/gateway/pay_quotes_test.go:25`, `P2P-AI-Nodes/Go/cmd/p2pnode/fleet_test.go:24`.
+- **What changed:** one baseline entry for Semgrep `dangerous-exec-command`, and four exact gitleaks fingerprints (commit, file, rule, line). No path or value wildcard was added.
+- **Why it is secure now:** the process call runs `taskkill.exe` by its full path in the Windows system folder with fixed flags and the numeric id of the process the code itself started, so no outside text reaches the command line and `PATH` is not searched. `testEVMToken` is the public USDC contract address on Base, already accepted for an earlier commit. `fleetTestKey` is a made-up literal sent only to the test's own local server. The two `key` values in `sharepkg/testdata/bench-queue-vectors.json` (four fingerprints in all) are the signers' public Ed25519 keys. All were read in the source before being listed; neither is a credential, so nothing needs revoking. An edit of any of the three lines makes the finding new again.
+- **Residual risk:** the Windows process-stop path has not been run on Windows (noted in the file header and `docs/commands/p2pbench.md`).
+- **Verification:** full-history `gitleaks git --config .gitleaks.toml` (2,906+ commits) and `scripts/sast_gate.py check` with Bandit 1.9.4, gosec 2.30.0 and Semgrep 1.184.0; secret scan clean, SAST gate left with the two `filecid.go` findings of other work; run `HistoryTest/runs/2026-12-22_102856Z_security-scan_8a2c70a`. Formal compliance needs an assessment.
+## 2026-12-22 — Port forwarding that can only reach listed loopback ports (SHP-N15)
+- **Type:** hardening (new opt-in feature, off unless `p2preach serve --port-forward-ports` lists a port)
+- **CVE / CWE / advisory:** none; CWE-918, CWE-441, CWE-668, CWE-306, CWE-287, CWE-295, CWE-639, CWE-613, CWE-770, CWE-400,
+  CWE-20, CWE-117, CWE-532, CWE-732, CWE-59
+- **Severity:** not scored. No new modules and `go.mod` unchanged, so no CVE lookup of new packages was needed;
+  `govulncheck` v1.9.0 ran over both Go modules (see the run).
+- **Affected:** `P2P-AI-Nodes/Go/internal/reach/portforward.go`, `portforwardadmin.go` (new); `cmd/p2preach/forwardcmds.go`
+  (new), `relaycmds.go`, `main.go`.
+- **What changed:** a device can ask a serving agent for a forward to a port. The request holds a port number only; the
+  agent connects to its own loopback, and only for ports and device keys its operator listed. The two agents run TLS 1.3
+  with both Ed25519 keys inside the tunnel. The device's listener accepts loopback addresses only. Forwards are listed
+  with the opener's key id and time, can be closed, end when the key leaves the list, and are capped in number,
+  connections and idle time. Every decision is logged in fixed words.
+- **Why it is secure now:** a forward can't be pointed at another host (no host in the protocol, NIST AC-4), nothing is
+  exposed that the operator did not list (NIST CM-7, AC-3), a relay sees ciphertext only (NIST SC-8), and the operator
+  can see and end every forward (NIST AU-2, AC-2(3)).
+- **Not covered:** caps are global, not per device; local processes on either machine can reach the loopback listeners;
+  the admin socket's directory check is POSIX only and Windows is not tested; a listed port reaches whatever program
+  listens there. See [features/reach-port-forward.md section 6](features/reach-port-forward.md#6-limitations-and-known-risks).
+- **Verification:** [2026-12-22_100151Z_reach_11c69fb](../HistoryTest/runs/2026-12-22_100151Z_reach_11c69fb/RUN.md) (60 Go packages passed, 0 failed; 14 of 14 real-binary checks; `govulncheck`: no vulnerabilities found). Windows not tested.
 ## 2026-12-22 — Jobs from the peer network: deny by default, own clock, verified (NBS-35 job side)
 - **Type:** hardening (new opt-in feature, off by default)
 - **CVE / CWE / advisory:** none; CWE-285, CWE-345, CWE-347, CWE-20, CWE-294, CWE-400

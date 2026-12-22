@@ -1,0 +1,114 @@
+== P2P-AI-Nodes/Go gofmt, vet
+
+== P2P-AI-Nodes/Go go test -race
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.071s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.105s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.034s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	1.022s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.033s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	1.247s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	13.043s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.064s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	1.036s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.083s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	1.036s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	1.068s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.328s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.051s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	1.026s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	5.007s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	1.156s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	1.862s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	4.193s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	1.015s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	5.710s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab/testhelpers	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	2.468s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	1.077s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	71.076s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	1.078s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	31.699s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	20.145s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	17.601s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	1.207s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	1.048s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	7.154s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	1.014s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	1.917s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	1.025s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	4.766s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	2.731s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	6.488s
+== P2P-AI-Nodes/Go build
+== P2P-AI-Nodes/Go govulncheck v1.9.0
+No vulnerabilities found.
+== P2P-AI-Gateways/Go gofmt, vet
+
+== P2P-AI-Gateways/Go go test -race
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	1.235s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	1.070s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	1.017s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	3.497s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	1.015s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	1.014s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	1.415s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	1.878s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	3.066s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	1.014s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/fleet	2.786s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	1.114s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	267.206s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	1.024s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	1.032s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	1.031s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	1.051s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	1.022s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	1.024s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	1.044s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	12.744s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	10.679s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	1.734s
+== P2P-AI-Gateways/Go build
+== P2P-AI-Gateways/Go govulncheck v1.9.0
+No vulnerabilities found.
+== api docs, dco
+total: 546 routes, 0 missing
+check_dco: 2 commit(s) checked, 0 unsigned
+== real binaries: relay, serve, forward, forwards (three processes and a tiny HTTP server)
+p2preach: created a new key
+p2preach: created a new key
+p2preach: created a new key
+PASS: fetch the dev server's page through the forward
+PASS: the local listener is bound to loopback only
+PASS: forwards list shows the forward with the key id that opened it
+PASS: forwards list --json has key_id, port and an opened time
+PASS: the admin socket is mode 600
+PASS: a port that is not on the allow-list is refused (port_not_allowed, exit 1)
+PASS: a key that is not on the list is refused (unknown_key, exit 1)
+PASS: binding 0.0.0.0 is refused (exit 2)
+PASS: a host in the port allow-list is refused (exit 2)
+PASS: forwards close ends the forward; the device command exits 1
+PASS: after the close nothing answers on the local port
+PASS: audit lines: open, refusals and operator close with the key id
+PASS: the relay log has no payload and no forward data
+PASS: the admin socket is removed when the agent stops
+--- serve audit lines (ids are throwaway test keys)
+reach portfwd kind=open outcome=ok forward=e36439f5efda34bde1575a9354aa7d62 key=fdd2769c71ea24925ac8caf1262ec0eb20eb094a port=37599
+reach portfwd kind=open outcome=refused reason=port_not_allowed key=fdd2769c71ea24925ac8caf1262ec0eb20eb094a port=52565
+reach portfwd kind=open outcome=refused reason=unknown_key key=495cebf79ba93e57d302c5366b207b06081493ee port=0
+reach portfwd kind=close reason=operator forward=e36439f5efda34bde1575a9354aa7d62 key=fdd2769c71ea24925ac8caf1262ec0eb20eb094a port=37599 conns=1 bytes_in=78 bytes_out=202 s=0
+passed 14, failed 0
+ALL-OK

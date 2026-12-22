@@ -153,12 +153,17 @@ results are described in `docs/CHANGELOG.md`, `docs/SECURITY-LOG.md` and the pul
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 11:09:20 | embodied-hands-benchmark | `46a42c1` | pass | [ENW-23 hands benchmark measurement (217 items, Qwen2.5 1.5B and 3B)](runs/2026-12-22_110920Z_embodied-hands-benchmark_46a42c1/RUN.md) |
+| 2026-12-22 10:35:49 | gateway | `5f03266` | pass | [Gateway Go module again after one timing failure in run 2026-12-22_102502Z_reach_5f03266](runs/2026-12-22_103549Z_gateway_5f03266/RUN.md) |
 | 2026-12-22 10:35:14 | embodied-hub-bridge | `99262e2` | pass | [Embodied packs joined to the community hub (ENW-21)](runs/2026-12-22_103514Z_embodied-hub-bridge_99262e2/RUN.md) |
 | 2026-12-22 10:29:41 | sharestore | `510eea7` | pass | [File id helper: read length checked before conversion (gosec G115)](runs/2026-12-22_102941Z_sharestore_510eea7/RUN.md) |
+| 2026-12-22 10:28:56 | security-scan | `8a2c70a` | fail | [Secret scan and SAST gate replay after reviewed entries](runs/2026-12-22_102856Z_security-scan_8a2c70a/RUN.md) |
+| 2026-12-22 10:25:02 | reach | `5f03266` | fail | [SHP-N15 port forwarding: CI replay and real-binary check on main with the remote-hands changes](runs/2026-12-22_102502Z_reach_5f03266/RUN.md) |
 | 2026-12-22 10:18:16 | embodied-presence-poll | `ff23d6f` | pass | [Presence poll capped at 5 s (ENW-PC-4 finding)](runs/2026-12-22_101816Z_embodied-presence-poll_ff23d6f/RUN.md) |
 | 2026-12-22 10:17:43 | bench | `27170f2` | pass | [Swarm job relay and Go job/witness reader, race detector, plus full gateway and node suites (NBS-35)](runs/2026-12-22_101743Z_bench_27170f2/RUN.md) |
 | 2026-12-22 10:17:35 | bench | `27170f2` | pass | [Benchmark swarm relay with jobs against a real nexus-runtime and nexus-bench (NBS-35)](runs/2026-12-22_101735Z_bench_27170f2/RUN.md) |
+| 2026-12-22 10:15:44 | reach | `164e880` | pass | [SHP-N15 port forwarding: CI replay and real-binary check again on newest main](runs/2026-12-22_101544Z_reach_164e880/RUN.md) |
 | 2026-12-22 10:10:05 | embodied-scored-executors | `255b2d4` | pass | [Scored executors for remote hands (ENW-22)](runs/2026-12-22_101005Z_embodied-scored-executors_255b2d4/RUN.md) |
+| 2026-12-22 10:01:51 | reach | `11c69fb` | pass | [SHP-N15 port forwarding: CI replay of both Go modules and the real-binary forward check](runs/2026-12-22_100151Z_reach_11c69fb/RUN.md) |
 | 2026-12-22 09:59:18 | bench | `1290ad8` | pass | [Full gateway and node Go test suites after the swarm relay (NBS-35/36)](runs/2026-12-22_095918Z_bench_1290ad8/RUN.md) |
 | 2026-12-22 09:58:19 | bench | `1290ad8` | pass | [Benchmark swarm relay and swarm-publish unit tests with the race detector (NBS-35/36)](runs/2026-12-22_095819Z_bench_1290ad8/RUN.md) |
 | 2026-12-22 09:58:13 | bench | `1290ad8` | pass | [Benchmark swarm relay against a real nexus-runtime (NBS-35, NBS-36 first part)](runs/2026-12-22_095813Z_bench_1290ad8/RUN.md) |

@@ -37,6 +37,12 @@ p2preach serve --relays-file FILE --relays-key KEY [--relays-seen FILE] --key-fi
 p2preach dial --relays-file FILE --relays-key KEY [--relays-seen FILE] [--to-relays NAME[,...]]
               --to ID.reach.p2p-ai.invalid:PORT [--dialer-key-file FILE --to-key KEY] [--listen 127.0.0.1:18090]
               [--allow-private-relay]
+p2preach serve ... --port-forward-ports PORT[,...] [--port-forward-keys FILE] [--port-forward-service 4700]
+               [--port-forward-max 8] [--port-forward-max-conns 16] [--port-forward-idle 10m] [--port-forward-admin SOCKET]
+p2preach forward --to ID.reach.p2p-ai.invalid:4700 --remote-port PORT --device-key-file FILE --server-key KEY
+                 [--listen 127.0.0.1:PORT] [--idle 10m] plus the relay flags of dial
+p2preach forwards list --admin SOCKET [--json]
+p2preach forwards close --admin SOCKET FORWARD_ID
 p2preach relays keygen --out FILE
 p2preach relays pin --cert FILE
 p2preach relays sign --key-file FILE --in DRAFT --out FILE [--version N] [--valid 720h] [--allow-private-relay]
@@ -150,7 +156,7 @@ and byte counts, never addresses (CWE-532).
 |---|---|---|---|---|
 | `--relay` | URL | none, **required** | `https://host[:port]/`, no user info, path or query | The relay to hold a tunnel to. A private IP needs `--allow-private-relay` (CWE-918) |
 | `--key-file` | file | none, **required** | 64 hex characters (32-byte seed), mode 0600 | The gateway's discovery key (`GATEWAY_DISCOVERY_KEY_FILE`), so the relay name equals the advert's id. Read only, never created; a group- or world-readable file is refused (CWE-732) |
-| `--forward` | list | none, **required** | 1 to 8 `PORT=HOST:PORT` entries | The only ports dialers may ask for, and where each goes (normally the gateway's node port). Any other port is ignored (CWE-441) |
+| `--forward` | list | none, **required** unless `--port-forward-ports` is given | 1 to 8 `PORT=HOST:PORT` entries | The only ports dialers may ask for, and where each goes (normally the gateway's node port). Any other port is ignored (CWE-441) |
 | `--ca` | PEM file | system roots | at least one certificate | CAs for the relay. Verification is always on (CWE-295) |
 | `--max-conns` | int | `64` | 1 to 1024 | Forwarded streams at once (CWE-770) |
 | `--allow-private-relay` | bool | off | | Allows a relay on a private or loopback address (LAN, tests) |
@@ -416,6 +422,81 @@ p2preach dial --relays-file /ro/relays.json --relays-key <public key> --relays-s
 **Real check:** `scripts/real/relay_directory_e2e.sh BIN_DIR` (an ordinary user, bash and python3; `BIN_DIR` holds the
 built `p2preach` and `p2pnode`). Loopback only, throw-away keys, prints `PASS`/`FAIL` lines, exit 1 on any failure.
 
+## Port forwarding: `forward`, `forwards` and `serve --port-forward-*` (SHP-N15, 2026-12-22)
+
+Forward a loopback port of a serving agent's machine (a remote dev server) to this machine. Design, threat model and
+a walk-through: [features/reach-port-forward.md](../features/reach-port-forward.md). The two allow-lists:
+[files/port-forward-lists.md](../files/port-forward-lists.md). **Off unless `--port-forward-ports` is given.**
+
+### `serve`: the port-forward flags (serving side)
+
+| Flag | Type | Default | Allowed | Effect and security |
+|---|---|---|---|---|
+| `--port-forward-ports` | list | empty (off) | 1 to 16 port numbers, commas or spaces, no duplicates | The loopback ports of this machine that listed devices may forward. Numbers only: a host or a name stops the start, so a forward can never leave this machine (CWE-918). With it, `--forward` may be left out |
+| `--port-forward-keys` | file | the `--dial-allow` / `--dial-allow-fleet` list | one canonical base64 Ed25519 public key per line, `#` comments, at most 64 | The devices that may open forwards. Re-read on `kill -HUP`; a removed device's forwards close at once; a file that does not parse leaves the list unchanged. With no list at all the agent does not start (deny by default, NIST AC-3) |
+| `--port-forward-service` | int | `4700` | 1 to 65535, not a `--forward` port | The tunnel port devices dial for the service (the port in the device's `--to`). It is not a port of this machine: the agent maps it to its own loopback listener |
+| `--port-forward-max` | int | `8` | 1 to 64 | Forwards open at once (CWE-770) |
+| `--port-forward-max-conns` | int | `16` | 1 to 256 | TCP connections per forward at once (CWE-770) |
+| `--port-forward-idle` | duration | `10m` | 1m to 24h | A forward that carried no connection for this long is closed, and so is a connection silent this long (CWE-613) |
+| `--port-forward-admin` | path | empty (off) | an absolute path of at most 100 characters in a directory closed to group and others | A Unix socket (mode 0600) for `forwards list` and `forwards close`. A directory others can enter, a relative path, an existing file or link, or a socket another agent answers on stops the start (CWE-732, CWE-59) |
+
+`--port-forward-keys` or `--port-forward-admin` without `--port-forward-ports` stops the start (exit 2), so a typo
+cannot leave you thinking something is limited that is not.
+
+### `forward`: the device side
+
+Opens one forward and listens on loopback until Ctrl-C or until the serving side closes the forward. It takes every
+relay flag of [`dial`](#dial-the-node-side-as-a-local-forwarder) (`--relay`, `--ca`, `--allow-private-relay`,
+`--punch`, `--rendezvous`, `--stun`, `--turn*`, `--dialer-key-file`, `--to-key`, `--relays-file`, `--relays-key`,
+`--relays-seen`, `--to-relays`) with the same rules, plus:
+
+| Flag | Type | Default | Allowed | Effect and security |
+|---|---|---|---|---|
+| `--to` | text | none, **required** | `<agent id>.reach.p2p-ai.invalid:<service port>` | The serving agent and its `--port-forward-service` port (normally 4700) |
+| `--remote-port` | int | none, **required** | 1 to 65535 | The loopback port on the serving machine. A number only; there is no way to name a host |
+| `--device-key-file` | file | `--dialer-key-file` | 64 hex seed, mode 0600 (`p2preach keygen`) | This device's key. Its public half must be on the serving side's key list. A group- or world-readable file is refused (CWE-732) |
+| `--server-key` | text | `--to-key` | canonical base64 Ed25519 public key | The serving agent's public key. The TLS session inside the tunnel is pinned to it, and it must match the id in `--to` (CWE-295, CWE-345). Required one way or the other |
+| `--listen` | address | `127.0.0.1:<remote port>` | a literal loopback IP and port | Where local programs connect. **Loopback only:** `0.0.0.0`, `[::]`, a LAN address or a host name is refused (exit 2), so the dev server is never offered to the network (CWE-668). There is no flag to change this |
+| `--idle` | duration | `10m` | 1m to 24h | Closes a connection silent this long |
+
+Exit codes: `0` stopped by you; `1` refused, closed by the serving side, or the path failed (the reason is printed);
+`2` bad arguments. A refusal prints a fixed word and a plain sentence, for example
+`p2preach: forward refused (port_not_allowed): the serving machine does not expose this port (its --port-forward-ports list)`.
+The words are listed in [features/reach-port-forward.md](../features/reach-port-forward.md#refusal-words).
+
+### `forwards list` and `forwards close`: the serving side's view
+
+| Flag / argument | Type | Default | Effect and security |
+|---|---|---|---|
+| `--admin` | path | none, **required** | The serving agent's `--port-forward-admin` socket. Access is by file permission: only the agent's user can open it |
+| `--json` | bool | off | `list` only: a JSON array with `id`, `key_id` (who opened it), `port`, `opened` (UTC), `conns`, `conns_all`, `bytes_in`, `bytes_out`. For a UI or a script |
+| `FORWARD_ID` | text | | `close` only: the 32-hex id from `list`. Any other shape is refused before anything is sent |
+
+`list` prints one line per forward: id, port, time opened (UTC), connections now, and the key id of the device that
+opened it (the id `p2preach keygen` prints on that device). `close` prints `closed` (exit 0), or
+`no such forward is open` (exit 1). A close is written to the agent's log as `reach portfwd kind=close reason=operator`.
+Exit `1` also when no agent answers on the socket; `2` for bad arguments. Neither command contacts the network.
+
+```bash
+# Basic (serving machine): let my laptop reach the dev server on port 3000.
+p2preach serve --relay https://relay.example.org/ --key-file ~/.p2preach/agent.key \
+  --port-forward-ports 3000 --port-forward-keys ~/.p2preach/forward-keys
+# Basic (laptop): http://127.0.0.1:3000 now reaches it.
+p2preach forward --relay https://relay.example.org/ --to <agent id>.reach.p2p-ai.invalid:4700 \
+  --server-key <agent public key> --device-key-file ~/.config/p2preach/device.key --remote-port 3000
+# Common: two ports, an admin socket, a tighter cap; another local port on the laptop.
+p2preach serve --relay https://relay.example.org/ --key-file ~/.p2preach/agent.key --port-forward-ports 3000,5173 \
+  --port-forward-keys ~/.p2preach/forward-keys --port-forward-admin ~/.p2preach/forwards.sock --port-forward-max 4
+p2preach forward ... --remote-port 5173 --listen 127.0.0.1:8080
+p2preach forwards list --admin ~/.p2preach/forwards.sock
+p2preach forwards close --admin ~/.p2preach/forwards.sock <forward id>
+# Advanced: an allow-list relay and a signed relay list; one key list decides who may dial and who may forward.
+p2preach serve --relays-file relays.json --relays-key <publisher key> --key-file ~/.p2preach/agent.key \
+  --dial-allow ~/.p2preach/devices --port-forward-ports 3000 --port-forward-admin ~/.p2preach/forwards.sock
+p2preach forward --relays-file relays.json --relays-key <publisher key> --to <agent id>.reach.p2p-ai.invalid:4700 \
+  --dialer-key-file ~/.config/p2preach/device.key --to-key <agent public key> --remote-port 3000
+```
+
 ## Environment, exit codes, output
 
 | Variable | Used by | Meaning |
@@ -483,6 +564,9 @@ imports quic-go v0.65.0 (with golang.org/x/crypto v0.59.0, x/net v0.62.0, x/sys 
 and checked against `go.sum`. A Windows binary: add `GOOS=windows GOARCH=amd64`.
 
 ## Test evidence
+
+- SHP-N15 port forwarding (2026-12-22): see
+  [features/reach-port-forward.md section 8](../features/reach-port-forward.md#8-test-evidence).
 
 - SHP-N4 signed relay directory (2026-12-22): see
   [features/relay-directory.md section 8](../features/relay-directory.md#8-test-evidence).

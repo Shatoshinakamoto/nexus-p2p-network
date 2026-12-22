@@ -1,0 +1,73 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "03461eba2c2c63abe73b64f390e85a8d36f0f5f99b5deaabf2b02333ea74417c",
+   "size": 2142
+  },
+  "artifacts/portfwd_e2e.sh": {
+   "sha256": "f549491c8446978dcb51656bd12cdc6a600effd6f09053d589732c289cd38aab",
+   "size": 6421
+  },
+  "artifacts/replay.sh": {
+   "sha256": "06b6f03cd94e94d9ecd86b4719c8a914b4c01d79ce4f5454ecab3a289b6720d7",
+   "size": 1346
+  },
+  "command.txt": {
+   "sha256": "9410b856d66d23e24d7305dfd47bfe18aa0528568975fdd4e6b7eeaea39a64d3",
+   "size": 90
+  },
+  "environment.md": {
+   "sha256": "7d1e9a913f09fa5d0142411753c6956f3f2aaa496be21074c4a814039fdb6cd7",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "75a35456dff83c405efb9af28ddd53b93a9be459b801aec78d7b598995b225d3",
+   "size": 20251
+  },
+  "results/summary.txt": {
+   "sha256": "f05b8b4461984efed629c5e4c74309e127fd8ddf86d4d7d54014459077b4eea8",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea5177dd89b96f1e6296f5cd39e15940317b0c4a5b5995846ceb1265d1ef7de0",
+  "run_id": "2026-12-22_101816Z_embodied-presence-poll_ff23d6f"
+ },
+ "run": {
+  "area": "reach",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5f032664458a4d444bdd6ba44d8feb8469724a0e",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T10:25:02Z",
+  "dirty": false,
+  "duration_s": 550.9,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_102502Z_reach_5f03266",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {
+   "artifacts/portfwd_e2e.sh": {
+    "private-ip": 1
+   },
+   "artifacts/replay.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N15 port forwarding: CI replay and real-binary check on main with the remote-hands changes",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}
