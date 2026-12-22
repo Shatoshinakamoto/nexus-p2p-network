@@ -1,0 +1,11 @@
+id: 2026-12-22_102856Z_security-scan_8a2c70a
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 1
+duration_s: 312.6
+commit: 8a2c70a95866a92fbaea90e6154fb9fc748b6c84
+machine: cloud

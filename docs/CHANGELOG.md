@@ -10,6 +10,7 @@
 - Still open: gosec G115 on `P2P-AI-Nodes/Go/sharestore/filecid.go:53` (two findings) belongs to the community sharing
   work and is not changed here, so the `sast` job stays red until that lands.
 - Docs: `files/gitleaks-config.md`, `files/sast-baseline.md`, `SECURITY-LOG.md`.
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-22_102856Z_security-scan_8a2c70a/RUN.md) (verdict fail: secret scan clean over 2,910 commits; SAST gate has only the two `filecid.go` findings left).
 ## 2026-12-22 — Gateways witness and queue jobs from the peer network (NBS-35 job side)
 
 ### Added
