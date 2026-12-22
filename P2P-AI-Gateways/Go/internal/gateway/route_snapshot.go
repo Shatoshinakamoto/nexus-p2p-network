@@ -141,8 +141,9 @@ func cloneNodeLocked(n *Node) *Node {
 		MaxLoaded: n.MaxLoaded, JobLimit: n.JobLimit, RatePerMin: n.RatePerMin,
 		upKnown: n.upKnown, upStandby: n.upStandby, upQueued: n.upQueued, upSlotLimit: n.upSlotLimit,
 		orchHold: n.orchHold, orchOverflow: n.orchOverflow, openEnrolled: n.openEnrolled, InjectRelay: n.InjectRelay,
-		Fit:     n.Fit, // a signed card, replaced as a whole (fit_routing.go)
-		FitHost: n.FitHost, PowerEco: n.PowerEco,
+		Fit:        n.Fit,        // a signed card, replaced as a whole (fit_routing.go)
+		BenchHosts: n.BenchHosts, // verified cards, never changed after the node is built (bench_hosts.go)
+		FitHost:    n.FitHost, PowerEco: n.PowerEco,
 		Draftless: append([]string(nil), n.Draftless...),
 	}
 	if n.Lanes != nil {

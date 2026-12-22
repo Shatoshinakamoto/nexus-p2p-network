@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash scripts/real/nbs_min_score_tests.sh

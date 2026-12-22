@@ -40,6 +40,8 @@ P2P-AI-Gateways/Go/internal/gateway/testdata/*-vector.json text eol=lf
 # nexus-share test vectors (sharepkg) are byte-compared with what the Rust writer signed: keep them exactly as committed.
 # SECURITY: a CRLF checkout would change the signed bytes and break the cross-language check (CWE-347 tests).
 P2P-AI-Nodes/Go/sharepkg/testdata/** -text
+# Copies of nexus-engine files that a test pins by SHA-256 (benchmark registry): never converted.
+P2P-AI-Nodes/Go/sharepkg/data/** -text
 # sharestore vectors: a CAR and a manifest written by nexus-share, compared byte for byte (CID checks, CWE-345 tests).
 P2P-AI-Nodes/Go/sharestore/testdata/** -text
 # NBS-19 vault envelope vector from the master's TypeScript tests: compared byte for byte, never converted.

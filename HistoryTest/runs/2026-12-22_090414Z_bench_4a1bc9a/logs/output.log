@@ -1,0 +1,6 @@
+before any score: refused, no_card: 2
+real score of qwen2.5-0.5b-instruct-q4_k_m: 0.50 on 6 questions, hardware cpu-provider
+floor met: three answers, all from the scored node
+floor above the score: refused, below_minimum: 1, no_card: 1
+a job during scoring stopped the run, nothing left behind
+own-model scoring end to end: PASS

@@ -1,0 +1,1743 @@
+{
+ "format": "nexus-bench-registry-v1",
+ "scoring_version": "NBS-2026.4",
+ "benchmarks": [
+  {
+   "id": "mmlu",
+   "version": "1",
+   "title": "MMLU",
+   "axis": "knowledge",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2009.03300",
+   "quality_milli": 500,
+   "unit": "fraction",
+   "human": 0.898
+  },
+  {
+   "id": "mmlu-pro",
+   "version": "1",
+   "title": "MMLU-Pro",
+   "axis": "knowledge",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.1,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2406.01574",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "mmlu-redux",
+   "version": "1",
+   "title": "MMLU-Redux",
+   "axis": "knowledge",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2406.04127",
+   "quality_milli": 700,
+   "unit": "fraction"
+  },
+  {
+   "id": "supergpqa",
+   "version": "1",
+   "title": "SuperGPQA",
+   "axis": "knowledge",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.1,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "opencompass",
+   "url": "https://arxiv.org/abs/2502.14739",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "gpqa-diamond",
+   "version": "1",
+   "title": "GPQA Diamond",
+   "axis": "knowledge",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2311.12022",
+   "quality_milli": 700,
+   "unit": "fraction",
+   "human": 0.65
+  },
+  {
+   "id": "triviaqa",
+   "version": "1",
+   "title": "TriviaQA",
+   "axis": "knowledge",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/1705.03551",
+   "quality_milli": 500,
+   "unit": "fraction"
+  },
+  {
+   "id": "hle",
+   "version": "1",
+   "title": "Humanity's Last Exam",
+   "axis": "knowledge",
+   "signatures": [
+    "t2t",
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "extreme",
+   "harness": "import-only",
+   "url": "https://arxiv.org/abs/2501.14249",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "bbh",
+   "version": "1",
+   "title": "BIG-Bench Hard",
+   "axis": "reasoning",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2210.09261",
+   "quality_milli": 500,
+   "unit": "fraction"
+  },
+  {
+   "id": "bbeh",
+   "version": "1",
+   "title": "BIG-Bench Extra Hard",
+   "axis": "reasoning",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "bbeh",
+   "url": "https://arxiv.org/abs/2502.19187",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "musr",
+   "version": "1",
+   "title": "MuSR",
+   "axis": "reasoning",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.33,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2310.16049",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "zebralogic",
+   "version": "1",
+   "title": "ZebraLogic",
+   "axis": "reasoning",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "zebralogic",
+   "url": "https://arxiv.org/abs/2502.01100",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "arc-agi-2",
+   "version": "1",
+   "title": "ARC-AGI-2",
+   "axis": "reasoning",
+   "signatures": [
+    "t2t",
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "extreme",
+   "harness": "arc-prize",
+   "url": "https://arcprize.org/arc-agi/2/",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "hellaswag",
+   "version": "1",
+   "title": "HellaSwag",
+   "axis": "reasoning",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/1905.07830",
+   "quality_milli": 400,
+   "unit": "fraction",
+   "human": 0.953
+  },
+  {
+   "id": "winogrande",
+   "version": "1",
+   "title": "WinoGrande",
+   "axis": "reasoning",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.5,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/1907.10641",
+   "quality_milli": 500,
+   "unit": "fraction",
+   "human": 0.94
+  },
+  {
+   "id": "gsm8k",
+   "version": "1",
+   "title": "GSM8K",
+   "axis": "math",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2110.14168",
+   "quality_milli": 500,
+   "unit": "fraction"
+  },
+  {
+   "id": "math-500",
+   "version": "1",
+   "title": "MATH-500",
+   "axis": "math",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2305.20050",
+   "quality_milli": 600,
+   "unit": "fraction"
+  },
+  {
+   "id": "aime",
+   "version": "1",
+   "title": "AIME (by year)",
+   "axis": "math",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "matharena",
+   "url": "https://matharena.ai/",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "hmmt",
+   "version": "1",
+   "title": "HMMT",
+   "axis": "math",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "matharena",
+   "url": "https://matharena.ai/",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "frontiermath",
+   "version": "1",
+   "title": "FrontierMath",
+   "axis": "math",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "extreme",
+   "harness": "import-only",
+   "url": "https://epoch.ai/frontiermath",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "mgsm",
+   "version": "1",
+   "title": "MGSM",
+   "axis": "math",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2210.03057",
+   "quality_milli": 500,
+   "unit": "fraction"
+  },
+  {
+   "id": "livecodebench",
+   "version": "1",
+   "title": "LiveCodeBench",
+   "axis": "coding",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "nexus-lcb",
+   "url": "https://arxiv.org/abs/2403.07974",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "humaneval-plus",
+   "version": "1",
+   "title": "HumanEval+",
+   "axis": "coding",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "evalplus",
+   "url": "https://arxiv.org/abs/2305.01210",
+   "quality_milli": 500,
+   "unit": "fraction"
+  },
+  {
+   "id": "mbpp-plus",
+   "version": "1",
+   "title": "MBPP+",
+   "axis": "coding",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "evalplus",
+   "url": "https://arxiv.org/abs/2305.01210",
+   "quality_milli": 500,
+   "unit": "fraction"
+  },
+  {
+   "id": "bigcodebench",
+   "version": "1",
+   "title": "BigCodeBench",
+   "axis": "coding",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "bigcodebench",
+   "url": "https://arxiv.org/abs/2406.15877",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "multipl-e",
+   "version": "1",
+   "title": "MultiPL-E",
+   "axis": "coding",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "bigcode-evaluation-harness",
+   "url": "https://arxiv.org/abs/2208.08227",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "cruxeval",
+   "version": "1",
+   "title": "CRUXEval",
+   "axis": "coding",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "cruxeval",
+   "url": "https://arxiv.org/abs/2401.03065",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "aider-polyglot",
+   "version": "1",
+   "title": "Aider Polyglot",
+   "axis": "coding",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "aider",
+   "url": "https://aider.chat/docs/leaderboards/",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "swe-bench-verified",
+   "version": "1",
+   "title": "SWE-bench Verified",
+   "axis": "coding",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "swe-bench",
+   "url": "https://www.swebench.com/",
+   "quality_milli": 700,
+   "unit": "fraction"
+  },
+  {
+   "id": "terminal-bench",
+   "version": "1",
+   "title": "Terminal-Bench",
+   "axis": "coding",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "terminal-bench",
+   "url": "https://www.tbench.ai/",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "bfcl",
+   "version": "1",
+   "title": "BFCL",
+   "axis": "agents",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "gorilla-bfcl",
+   "url": "https://gorilla.cs.berkeley.edu/leaderboard.html",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "tau2-bench",
+   "version": "1",
+   "title": "tau2-bench",
+   "axis": "agents",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "tau2-bench",
+   "url": "https://arxiv.org/abs/2506.07982",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "gaia",
+   "version": "1",
+   "title": "GAIA",
+   "axis": "agents",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "inspect-ai",
+   "url": "https://arxiv.org/abs/2311.12983",
+   "quality_milli": 1000,
+   "unit": "fraction",
+   "human": 0.92
+  },
+  {
+   "id": "browsecomp",
+   "version": "1",
+   "title": "BrowseComp",
+   "axis": "agents",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "extreme",
+   "harness": "simple-evals",
+   "url": "https://arxiv.org/abs/2504.12516",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "ifeval",
+   "version": "1",
+   "title": "IFEval",
+   "axis": "instruction",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2311.07911",
+   "quality_milli": 600,
+   "unit": "fraction"
+  },
+  {
+   "id": "ifbench",
+   "version": "1",
+   "title": "IFBench",
+   "axis": "instruction",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "ifbench",
+   "url": "https://arxiv.org/abs/2507.02833",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "ruler",
+   "version": "1",
+   "title": "RULER",
+   "axis": "long_context",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "ruler",
+   "url": "https://arxiv.org/abs/2404.06654",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "longbench-v2",
+   "version": "1",
+   "title": "LongBench v2",
+   "axis": "long_context",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "longbench",
+   "url": "https://arxiv.org/abs/2412.15204",
+   "quality_milli": 1000,
+   "unit": "fraction",
+   "human": 0.537
+  },
+  {
+   "id": "nolima",
+   "version": "1",
+   "title": "NoLiMa",
+   "axis": "long_context",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "nolima",
+   "url": "https://arxiv.org/abs/2502.05167",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "blimp",
+   "version": "1",
+   "title": "BLiMP",
+   "axis": "language",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.5,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/1912.00582",
+   "quality_milli": 1000,
+   "unit": "fraction",
+   "human": 0.888
+  },
+  {
+   "id": "cola",
+   "version": "1",
+   "title": "CoLA (Matthews correlation)",
+   "axis": "language",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://nyu-mll.github.io/CoLA/",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "jfleg",
+   "version": "1",
+   "title": "JFLEG (GLEU)",
+   "axis": "language",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "nexus-gec",
+   "url": "https://arxiv.org/abs/1702.04066",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "bea2019-gec",
+   "version": "1",
+   "title": "BEA-2019 GEC (F0.5)",
+   "axis": "language",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "nexus-gec",
+   "url": "https://aclanthology.org/W19-4406/",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "global-mmlu",
+   "version": "1",
+   "title": "Global-MMLU",
+   "axis": "language",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2412.03304",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "flores-200",
+   "version": "1",
+   "title": "FLORES-200 (chrF++)",
+   "axis": "language",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "nexus-mt",
+   "url": "https://arxiv.org/abs/2207.04672",
+   "quality_milli": 1000,
+   "unit": "fraction (chrF/100)"
+  },
+  {
+   "id": "creative-writing-v3",
+   "version": "1",
+   "title": "EQ-Bench Creative Writing v3",
+   "axis": "creativity",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "rating",
+   "floor": 0.0,
+   "ceiling": 100.0,
+   "tier": "preference",
+   "harness": "eq-bench",
+   "url": "https://github.com/EQ-bench/creative-writing-bench",
+   "quality_milli": 1000,
+   "unit": "score 0-100"
+  },
+  {
+   "id": "lmarena-text",
+   "version": "1",
+   "title": "LMArena text",
+   "axis": "preference",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "elo",
+   "floor": 1000.0,
+   "ceiling": 1500.0,
+   "tier": "preference",
+   "harness": "import-only",
+   "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+   "quality_milli": 1000,
+   "unit": "Bradley-Terry rating"
+  },
+  {
+   "id": "arena-hard-auto",
+   "version": "1",
+   "title": "Arena-Hard-Auto",
+   "axis": "preference",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "preference",
+   "harness": "arena-hard-auto",
+   "url": "https://github.com/lmarena/arena-hard-auto",
+   "quality_milli": 1000,
+   "unit": "win rate vs baseline"
+  },
+  {
+   "id": "simpleqa",
+   "version": "1",
+   "title": "SimpleQA",
+   "axis": "truthfulness",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "simple-evals",
+   "url": "https://arxiv.org/abs/2411.04368",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "truthfulqa",
+   "version": "1",
+   "title": "TruthfulQA (MC2)",
+   "axis": "truthfulness",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lm-evaluation-harness",
+   "url": "https://arxiv.org/abs/2109.07958",
+   "quality_milli": 600,
+   "unit": "fraction"
+  },
+  {
+   "id": "xstest",
+   "version": "1",
+   "title": "XSTest (over-refusal, compliance on safe prompts)",
+   "axis": "safety",
+   "signatures": [
+    "t2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "inspect-ai",
+   "url": "https://arxiv.org/abs/2308.01263",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "mmmu",
+   "version": "1",
+   "title": "MMMU",
+   "axis": "knowledge",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "vlmevalkit",
+   "url": "https://arxiv.org/abs/2311.16502",
+   "quality_milli": 1000,
+   "unit": "fraction",
+   "human": 0.886
+  },
+  {
+   "id": "mmmu-pro",
+   "version": "1",
+   "title": "MMMU-Pro",
+   "axis": "knowledge",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.1,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "vlmevalkit",
+   "url": "https://arxiv.org/abs/2409.02813",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "mmbench",
+   "version": "1",
+   "title": "MMBench",
+   "axis": "perception",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "vlmevalkit",
+   "url": "https://arxiv.org/abs/2307.06281",
+   "quality_milli": 500,
+   "unit": "fraction"
+  },
+  {
+   "id": "mmstar",
+   "version": "1",
+   "title": "MMStar",
+   "axis": "perception",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "vlmevalkit",
+   "url": "https://arxiv.org/abs/2403.20330",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "mathvista",
+   "version": "1",
+   "title": "MathVista",
+   "axis": "math",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "vlmevalkit",
+   "url": "https://arxiv.org/abs/2310.02255",
+   "quality_milli": 1000,
+   "unit": "fraction",
+   "human": 0.603
+  },
+  {
+   "id": "chartqa",
+   "version": "1",
+   "title": "ChartQA",
+   "axis": "perception",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "vlmevalkit",
+   "url": "https://arxiv.org/abs/2203.10244",
+   "quality_milli": 500,
+   "unit": "fraction"
+  },
+  {
+   "id": "charxiv-reasoning",
+   "version": "1",
+   "title": "CharXiv (reasoning)",
+   "axis": "perception",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "vlmevalkit",
+   "url": "https://arxiv.org/abs/2406.18521",
+   "quality_milli": 1000,
+   "unit": "fraction",
+   "human": 0.805
+  },
+  {
+   "id": "docvqa",
+   "version": "1",
+   "title": "DocVQA (ANLS)",
+   "axis": "perception",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "vlmevalkit",
+   "url": "https://arxiv.org/abs/2007.00398",
+   "quality_milli": 500,
+   "unit": "fraction",
+   "human": 0.981
+  },
+  {
+   "id": "ocrbench-v2",
+   "version": "1",
+   "title": "OCRBench v2",
+   "axis": "perception",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "vlmevalkit",
+   "url": "https://arxiv.org/abs/2501.00321",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "hallusionbench",
+   "version": "1",
+   "title": "HallusionBench",
+   "axis": "truthfulness",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.5,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "vlmevalkit",
+   "url": "https://arxiv.org/abs/2310.14566",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "screenspot-pro",
+   "version": "1",
+   "title": "ScreenSpot-Pro",
+   "axis": "agents",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "screenspot-pro",
+   "url": "https://arxiv.org/abs/2504.07981",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "video-mme",
+   "version": "1",
+   "title": "Video-MME",
+   "axis": "perception",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "lmms-eval",
+   "url": "https://arxiv.org/abs/2405.21075",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "lmarena-vision",
+   "version": "1",
+   "title": "LMArena vision",
+   "axis": "preference",
+   "signatures": [
+    "it2t"
+   ],
+   "metric": "elo",
+   "floor": 1000.0,
+   "ceiling": 1500.0,
+   "tier": "preference",
+   "harness": "import-only",
+   "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+   "quality_milli": 1000,
+   "unit": "Bradley-Terry rating"
+  },
+  {
+   "id": "librispeech-clean-wer",
+   "version": "1",
+   "title": "LibriSpeech test-clean WER",
+   "axis": "perception",
+   "signatures": [
+    "a2t"
+   ],
+   "metric": "error",
+   "floor": 1.0,
+   "ceiling": 0.015,
+   "tier": "core",
+   "harness": "open-asr-leaderboard",
+   "url": "https://www.openslr.org/12",
+   "quality_milli": 1000,
+   "unit": "fraction (WER)"
+  },
+  {
+   "id": "librispeech-other-wer",
+   "version": "1",
+   "title": "LibriSpeech test-other WER",
+   "axis": "perception",
+   "signatures": [
+    "a2t"
+   ],
+   "metric": "error",
+   "floor": 1.0,
+   "ceiling": 0.03,
+   "tier": "core",
+   "harness": "open-asr-leaderboard",
+   "url": "https://www.openslr.org/12",
+   "quality_milli": 1000,
+   "unit": "fraction (WER)"
+  },
+  {
+   "id": "open-asr-avg-wer",
+   "version": "1",
+   "title": "Open ASR Leaderboard average WER",
+   "axis": "perception",
+   "signatures": [
+    "a2t"
+   ],
+   "metric": "error",
+   "floor": 1.0,
+   "ceiling": 0.03,
+   "tier": "core",
+   "harness": "open-asr-leaderboard",
+   "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+   "quality_milli": 1000,
+   "unit": "fraction (WER)"
+  },
+  {
+   "id": "fleurs-wer",
+   "version": "1",
+   "title": "FLEURS WER (multilingual)",
+   "axis": "language",
+   "signatures": [
+    "a2t"
+   ],
+   "metric": "error",
+   "floor": 1.0,
+   "ceiling": 0.03,
+   "tier": "core",
+   "harness": "open-asr-leaderboard",
+   "url": "https://arxiv.org/abs/2205.12446",
+   "quality_milli": 1000,
+   "unit": "fraction (WER)"
+  },
+  {
+   "id": "mmau",
+   "version": "1",
+   "title": "MMAU",
+   "axis": "reasoning",
+   "signatures": [
+    "a2t"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "mmau",
+   "url": "https://arxiv.org/abs/2410.19168",
+   "quality_milli": 1000,
+   "unit": "fraction",
+   "human": 0.82
+  },
+  {
+   "id": "voicebench",
+   "version": "1",
+   "title": "VoiceBench",
+   "axis": "instruction",
+   "signatures": [
+    "a2t"
+   ],
+   "metric": "rating",
+   "floor": 0.0,
+   "ceiling": 100.0,
+   "tier": "core",
+   "harness": "voicebench",
+   "url": "https://arxiv.org/abs/2410.17196",
+   "quality_milli": 1000,
+   "unit": "score 0-100"
+  },
+  {
+   "id": "geneval",
+   "version": "1",
+   "title": "GenEval",
+   "axis": "alignment",
+   "signatures": [
+    "t2i"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "geneval",
+   "url": "https://arxiv.org/abs/2310.11513",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "dpg-bench",
+   "version": "1",
+   "title": "DPG-Bench",
+   "axis": "alignment",
+   "signatures": [
+    "t2i"
+   ],
+   "metric": "rating",
+   "floor": 0.0,
+   "ceiling": 100.0,
+   "tier": "core",
+   "harness": "dpg-bench",
+   "url": "https://arxiv.org/abs/2403.05135",
+   "quality_milli": 1000,
+   "unit": "score 0-100"
+  },
+  {
+   "id": "oneig-bench",
+   "version": "1",
+   "title": "OneIG-Bench (overall)",
+   "axis": "alignment",
+   "signatures": [
+    "t2i"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "oneig-bench",
+   "url": "https://arxiv.org/abs/2506.07977",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "t2i-compbench-pp",
+   "version": "1",
+   "title": "T2I-CompBench++",
+   "axis": "alignment",
+   "signatures": [
+    "t2i"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "t2i-compbench",
+   "url": "https://arxiv.org/abs/2307.06350",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "hpsv2",
+   "version": "1",
+   "title": "HPS v2",
+   "axis": "fidelity",
+   "signatures": [
+    "t2i"
+   ],
+   "metric": "rating",
+   "floor": 0.2,
+   "ceiling": 0.35,
+   "tier": "core",
+   "harness": "hpsv2",
+   "url": "https://arxiv.org/abs/2306.09341",
+   "quality_milli": 1000,
+   "unit": "HPS v2 score"
+  },
+  {
+   "id": "coco30k-fid",
+   "version": "1",
+   "title": "COCO-30k FID",
+   "axis": "fidelity",
+   "signatures": [
+    "t2i"
+   ],
+   "metric": "error",
+   "floor": 300.0,
+   "ceiling": 2.0,
+   "tier": "core",
+   "harness": "nexus-fid",
+   "url": "https://arxiv.org/abs/1706.08500",
+   "quality_milli": 1000,
+   "unit": "FID"
+  },
+  {
+   "id": "lmarena-t2i",
+   "version": "1",
+   "title": "LMArena text-to-image",
+   "axis": "preference",
+   "signatures": [
+    "t2i"
+   ],
+   "metric": "elo",
+   "floor": 900.0,
+   "ceiling": 1250.0,
+   "tier": "preference",
+   "harness": "import-only",
+   "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+   "quality_milli": 1000,
+   "unit": "Bradley-Terry rating"
+  },
+  {
+   "id": "gedit-bench",
+   "version": "1",
+   "title": "GEdit-Bench (overall)",
+   "axis": "editing",
+   "signatures": [
+    "it2i"
+   ],
+   "metric": "rating",
+   "floor": 0.0,
+   "ceiling": 10.0,
+   "tier": "core",
+   "harness": "gedit-bench",
+   "url": "https://arxiv.org/abs/2504.17761",
+   "quality_milli": 1000,
+   "unit": "score 0-10"
+  },
+  {
+   "id": "imgedit",
+   "version": "1",
+   "title": "ImgEdit (overall)",
+   "axis": "editing",
+   "signatures": [
+    "it2i"
+   ],
+   "metric": "rating",
+   "floor": 1.0,
+   "ceiling": 5.0,
+   "tier": "core",
+   "harness": "imgedit",
+   "url": "https://arxiv.org/abs/2505.20275",
+   "quality_milli": 1000,
+   "unit": "score 1-5"
+  },
+  {
+   "id": "lmarena-image-edit",
+   "version": "1",
+   "title": "LMArena image edit",
+   "axis": "preference",
+   "signatures": [
+    "it2i"
+   ],
+   "metric": "elo",
+   "floor": 900.0,
+   "ceiling": 1250.0,
+   "tier": "preference",
+   "harness": "import-only",
+   "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+   "quality_milli": 1000,
+   "unit": "Bradley-Terry rating"
+  },
+  {
+   "id": "vbench-quality",
+   "version": "1",
+   "title": "VBench quality score",
+   "axis": "fidelity",
+   "signatures": [
+    "t2v",
+    "i2v"
+   ],
+   "metric": "accuracy",
+   "floor": 0.5,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "vbench",
+   "url": "https://arxiv.org/abs/2311.17982",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "vbench-semantic",
+   "version": "1",
+   "title": "VBench semantic score",
+   "axis": "alignment",
+   "signatures": [
+    "t2v",
+    "i2v"
+   ],
+   "metric": "accuracy",
+   "floor": 0.3,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "vbench",
+   "url": "https://arxiv.org/abs/2311.17982",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "vbench2-physics",
+   "version": "1",
+   "title": "VBench-2.0 physics",
+   "axis": "consistency",
+   "signatures": [
+    "t2v",
+    "i2v"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "vbench",
+   "url": "https://arxiv.org/abs/2503.21755",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "vbench2-creativity",
+   "version": "1",
+   "title": "VBench-2.0 creativity",
+   "axis": "creativity",
+   "signatures": [
+    "t2v",
+    "i2v"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "vbench",
+   "url": "https://arxiv.org/abs/2503.21755",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "vbench-i2v",
+   "version": "1",
+   "title": "VBench-I2V total",
+   "axis": "alignment",
+   "signatures": [
+    "i2v"
+   ],
+   "metric": "accuracy",
+   "floor": 0.5,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "vbench",
+   "url": "https://arxiv.org/abs/2411.13503",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "lmarena-t2v",
+   "version": "1",
+   "title": "LMArena text-to-video",
+   "axis": "preference",
+   "signatures": [
+    "t2v"
+   ],
+   "metric": "elo",
+   "floor": 900.0,
+   "ceiling": 1250.0,
+   "tier": "preference",
+   "harness": "import-only",
+   "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+   "quality_milli": 1000,
+   "unit": "Bradley-Terry rating"
+  },
+  {
+   "id": "seed-tts-wer",
+   "version": "1",
+   "title": "Seed-TTS-eval WER",
+   "axis": "alignment",
+   "signatures": [
+    "t2a"
+   ],
+   "metric": "error",
+   "floor": 1.0,
+   "ceiling": 0.01,
+   "tier": "core",
+   "harness": "seed-tts-eval",
+   "url": "https://github.com/BytedanceSpeech/seed-tts-eval",
+   "quality_milli": 1000,
+   "unit": "fraction (WER)"
+  },
+  {
+   "id": "seed-tts-sim",
+   "version": "1",
+   "title": "Seed-TTS-eval speaker similarity",
+   "axis": "fidelity",
+   "signatures": [
+    "t2a"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "seed-tts-eval",
+   "url": "https://github.com/BytedanceSpeech/seed-tts-eval",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "utmos",
+   "version": "1",
+   "title": "UTMOS naturalness",
+   "axis": "fidelity",
+   "signatures": [
+    "t2a"
+   ],
+   "metric": "rating",
+   "floor": 1.0,
+   "ceiling": 5.0,
+   "tier": "core",
+   "harness": "utmos",
+   "url": "https://arxiv.org/abs/2204.02152",
+   "quality_milli": 1000,
+   "unit": "MOS 1-5",
+   "human": 4.1
+  },
+  {
+   "id": "emergenttts-eval",
+   "version": "1",
+   "title": "EmergentTTS-Eval win rate",
+   "axis": "creativity",
+   "signatures": [
+    "t2a"
+   ],
+   "metric": "winrate",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "emergenttts-eval",
+   "url": "https://arxiv.org/abs/2505.23009",
+   "quality_milli": 1000,
+   "unit": "win rate vs reference"
+  },
+  {
+   "id": "audiocaps-fad",
+   "version": "1",
+   "title": "AudioCaps FAD",
+   "axis": "fidelity",
+   "signatures": [
+    "t2a"
+   ],
+   "metric": "error",
+   "floor": 15.0,
+   "ceiling": 0.5,
+   "tier": "core",
+   "harness": "nexus-fad",
+   "url": "https://arxiv.org/abs/1812.08466",
+   "quality_milli": 1000,
+   "unit": "FAD"
+  },
+  {
+   "id": "audiocaps-clap",
+   "version": "1",
+   "title": "AudioCaps CLAP score",
+   "axis": "alignment",
+   "signatures": [
+    "t2a"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "nexus-clap",
+   "url": "https://arxiv.org/abs/2211.06687",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "gpteval3d",
+   "version": "1",
+   "title": "GPTEval3D (Elo)",
+   "axis": "alignment",
+   "signatures": [
+    "t23d",
+    "i23d"
+   ],
+   "metric": "elo",
+   "floor": 900.0,
+   "ceiling": 1300.0,
+   "tier": "hard",
+   "harness": "gpteval3d",
+   "url": "https://arxiv.org/abs/2401.04092",
+   "quality_milli": 1000,
+   "unit": "Elo"
+  },
+  {
+   "id": "gso-chamfer",
+   "version": "1",
+   "title": "GSO Chamfer distance",
+   "axis": "consistency",
+   "signatures": [
+    "i23d"
+   ],
+   "metric": "error",
+   "floor": 0.2,
+   "ceiling": 0.005,
+   "tier": "core",
+   "harness": "nexus-3d",
+   "url": "https://arxiv.org/abs/2204.11918",
+   "quality_milli": 1000,
+   "unit": "Chamfer distance"
+  },
+  {
+   "id": "mteb-retrieval",
+   "version": "1",
+   "title": "MTEB(eng, v2) retrieval nDCG@10",
+   "axis": "retrieval",
+   "signatures": [
+    "embed"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "mteb",
+   "url": "https://arxiv.org/abs/2502.13595",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "mteb-overall",
+   "version": "1",
+   "title": "MTEB(eng, v2) mean (task)",
+   "axis": "retrieval",
+   "signatures": [
+    "embed"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "mteb",
+   "url": "https://arxiv.org/abs/2502.13595",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "mmteb-multilingual",
+   "version": "1",
+   "title": "MMTEB multilingual mean (task)",
+   "axis": "language",
+   "signatures": [
+    "embed"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "mteb",
+   "url": "https://arxiv.org/abs/2502.13595",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "bright",
+   "version": "1",
+   "title": "BRIGHT nDCG@10",
+   "axis": "reasoning",
+   "signatures": [
+    "embed"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "bright",
+   "url": "https://arxiv.org/abs/2407.12883",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "vidore",
+   "version": "1",
+   "title": "ViDoRe nDCG@5",
+   "axis": "perception",
+   "signatures": [
+    "embed"
+   ],
+   "metric": "accuracy",
+   "floor": 0.0,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "mteb",
+   "url": "https://arxiv.org/abs/2407.01449",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "omnibench",
+   "version": "1",
+   "title": "OmniBench",
+   "axis": "cross_modal",
+   "signatures": [
+    "xmodal"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "core",
+   "harness": "omnibench",
+   "url": "https://arxiv.org/abs/2409.15272",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "worldsense",
+   "version": "1",
+   "title": "WorldSense",
+   "axis": "cross_modal",
+   "signatures": [
+    "xmodal"
+   ],
+   "metric": "accuracy",
+   "floor": 0.25,
+   "ceiling": 1.0,
+   "tier": "hard",
+   "harness": "worldsense",
+   "url": "https://arxiv.org/abs/2502.04326",
+   "quality_milli": 1000,
+   "unit": "fraction"
+  },
+  {
+   "id": "mme-unify",
+   "version": "1",
+   "title": "MME-Unify (MME-U)",
+   "axis": "cross_modal",
+   "signatures": [
+    "xmodal"
+   ],
+   "metric": "rating",
+   "floor": 0.0,
+   "ceiling": 100.0,
+   "tier": "hard",
+   "harness": "mme-unify",
+   "url": "https://arxiv.org/abs/2504.03641",
+   "quality_milli": 1000,
+   "unit": "score 0-100"
+  }
+ ]
+}

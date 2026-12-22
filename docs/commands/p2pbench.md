@@ -17,6 +17,8 @@ deletes the workspace. Nothing is kept after a job unless the operator opts in w
 p2pbench run   --gateway URL --key-file FILE --scratch DIR --runner /abs/prog [--runner-arg A]... [flags]
 p2pbench once  ...same flags...   # at most one shard, then exit
 p2pbench check ...same flags...   # validate settings, no network (key file optional)
+p2pbench host-card --model TAG --node-id ID --key FILE --result FILE... --out FILE [--valid-days N]
+p2pbench own   --model TAG --model-file FILE --suite ID... --key FILE --runner /abs/prog --scratch DIR --records DIR --out FILE [flags]
 p2pbench version
 ```
 
@@ -46,6 +48,76 @@ Privileges: an ordinary user. It refuses to run as root (CWE-250): it needs only
 
 Claims always send `slots: 1` (this client runs one shard at a time), so a gateway with random assignment never
 draws it while it is busy.
+
+## host-card (NBS-45)
+
+`p2pbench host-card` signs your own result records for one model into the
+[bundle file](../files/bench-host-bundle.md) that your node sends to its gateway, so requests can choose peers by a
+[minimum score](../features/minimum-score-routing.md). It uses no network. Exit codes: 0 written, 1 refused (one word
+says why), 2 bad arguments or run as root.
+
+| Flag | Type | Default | Allowed | What it does | Security |
+|---|---|---|---|---|---|
+| `--model` | string | (required) | a model tag, at most 200 characters | Tag as your node serves it | Part of what is signed |
+| `--node-id` | hex | (required) | 40 hex (`p2pnode --keygen KEYFILE` prints it) | The node that shows the card | The bundle is worthless on any other node (CWE-345) |
+| `--key` | path | (required) | regular file, mode 0600 on POSIX, Ed25519 PKCS#8 | The key that signed the results | Kept in memory only (CWE-522) |
+| `--result` | path | (required) | 1 to 64 regular files, at most 512 KiB each; repeatable | Signed result records; the newest per benchmark is used, at most 8 benchmarks | Records of another key, model or hardware are refused |
+| `--valid-days` | int | 14 | 1 to 30 | Life of the card | Shorter = stale scores fade sooner (CWE-613) |
+| `--out` | path | (required) | file in an existing folder | Bundle file, replaced in one step | A reader never sees half a file (CWE-367) |
+
+Example: `p2pbench host-card --model qwen2.5:0.5b --node-id 0011...33 --key bench.pk8 --result gsm8k.json --result
+mmlu-pro.json --valid-days 7 --out qwen-score.json`
+
+## `own` (NBS-46)
+
+`p2pbench own` scores a model **you** serve, on your machine, while the machine is idle, and keeps the bundle file that
+your node shows for [minimum-score routing](../features/minimum-score-routing.md) up to date. It takes no jobs from
+others and sends nothing itself: the only connection it makes is to your node's loopback status page.
+
+```text
+p2pbench own --model qwen2.5:0.5b --model-file /models/qwen.gguf --suite gsm8k --suite mmlu-pro --tier quick \
+  --key /home/me/bench/bench-ed25519.pk8 --runner /opt/p2p/scripts/bench/p2pbench-nexus-runner.sh \
+  --scratch /home/me/bench/scratch --records /home/me/bench/records --out /home/me/node/qwen-score.json \
+  --pass-env NBS_ENGINE --pass-env NBS_PACK_ROOT --pass-env NBS_ENDPOINT --pass-env NBS_MODEL --pass-env NBS_KEY_DIR
+```
+
+and in the node's config `"bench_host_cards": {"qwen2.5:0.5b": "qwen-score.json"}`.
+
+| Flag | Type | Default | Allowed | What it does | Security |
+|---|---|---|---|---|---|
+| `--model` | string | (required) | a model tag, at most 200 characters | Tag as your node serves it | Part of what is signed |
+| `--model-file` | path | (required) | absolute, regular file | Weights behind the tag; hashed to the model CID | Hashed again after a run: a file swapped meanwhile gets no score (CWE-367) |
+| `--suite` | string | (required) | a benchmark id, 1 to 8, repeatable | What to score | Checked before it reaches the runner (CWE-88) |
+| `--tier` | string | `quick` | `quick`, `standard`, `full` | Passed to the runner | |
+| `--key` | path | (required) | regular file, mode 0600 on POSIX, Ed25519 PKCS#8 | Key the runner signs with; signs the card too | Kept in memory only; a record by another key is refused (CWE-522, CWE-347) |
+| `--node-status` | URL | `http://127.0.0.1:8081` | loopback only | The node's `status_listen` | No remote address (CWE-918) |
+| `--runner`, `--runner-arg` | path, string | (required), none | absolute path; repeatable | Benchmark program and its arguments | Started without a shell (CWE-78) |
+| `--pass-env` | name | none | repeatable | Variable handed to the runner | Everything else in the environment is withheld (CWE-526) |
+| `--scratch` | path | (required) | existing absolute folder, not a link | Workspaces, deleted after every run | (CWE-459) |
+| `--floor-mb` | int | 20480 | >= 0 | Free disk that must stay | (CWE-400) |
+| `--run-timeout` | duration | `2h` | >= `1m` | Longest run of one suite | (CWE-400) |
+| `--records` | path | (required) | existing absolute folder, not a link | Keeps the newest signed record per suite | |
+| `--out` | path | (required) | absolute file | Bundle for the node, replaced in one step | (CWE-367) |
+| `--every` | duration | `168h` | `1h` to `720h` | Score again after this time | |
+| `--valid` | duration | `336h` | `1h` to `720h` | Life of the card | Stale scores fade (CWE-613) |
+| `--idle-for` | duration | `10m` | >= 0 | How long the node must have been idle first | |
+| `--max-cpu` | number | 30 | above 0, at most 100 | CPU use below which the machine counts as idle | |
+| `--once` | bool | off | | Score what is due, then exit | |
+
+**When it runs.** Only when the node answers, has no job, took none since the last look, and the CPU is below
+`--max-cpu`, all for `--idle-for`. While a benchmark runs it looks every 3 seconds; the first job ends the runner and
+every program the runner started, and the score is tried again after the next idle time. If the node can't be asked,
+nothing runs (CWE-636). It scores again when the model file, the runner setup or `--every` says so. After a failure it
+waits 1 hour, then longer, up to 24 hours.
+
+**Graphics cards.** `own` does not start a model server and does not use the graphics card itself, but the server behind
+your `NBS_ENDPOINT` may. If that card also draws your screen, long runs can make the display slow: use a CPU server
+or a second card, or don't use `own`.
+
+**Windows.** Built and checked with `go vet` for Windows, not yet run there. Ending a runner uses `taskkill /T`.
+
+Exit codes: 0 done or stopped by a signal, 1 `--once` could not score (the last line says why), 2 bad arguments or run
+as root. Real check: [nbs-own-score-e2e](nbs-own-score-e2e.md).
 
 ## Vault commands (NBS-19)
 

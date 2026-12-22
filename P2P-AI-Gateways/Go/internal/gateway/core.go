@@ -1089,6 +1089,8 @@ type Node struct {
 	trust atomic.Uint32
 	// Fit is the node's NR-15 fit card (fit_routing.go): a bounded claim, set once when the entry is built.
 	Fit *fitCard
+	// BenchHosts are the node's verified benchmark cards (NBS-45, bench_hosts.go); set once when the node is built.
+	BenchHosts []benchHostEntry
 	// FitHost groups nodes on one machine for the NR-15 host bandwidth budget (fit_host.go); "" = not grouped.
 	FitHost string
 	// PowerEco and Draftless are the P11-7 / P11-5 owner-declared decode hints (phase_routing.go): allow-listed

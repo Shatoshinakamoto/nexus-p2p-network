@@ -1,3 +1,17 @@
+## 2026-12-22 — Peer scores are signed, bound to one node, and never skipped (NBS-45/46)
+- **Type:** hardening (opt-in feature, off unless `GATEWAY_BENCH_HOSTS=on`), and a fix for leftover runner processes
+- **CVE / CWE / advisory:** none; CWE-347, CWE-345, CWE-294, CWE-613, CWE-636, CWE-770, CWE-367, CWE-918, CWE-526, CWE-404
+- **Severity:** not scored. No new modules, so no CVE lookup was needed.
+- **Affected:** gateway `bench_hosts.go`, `server.go`; node `bench_host_cards.go`; `sharepkg/hostbundle.go`, `benchhost.go`;
+  `benchprov/own.go`, `stop_unix.go`, `stop_windows.go`, `provider.go`; `cmd/p2pbench`.
+- **What changed:** score cards carry a proof for one node id and one model tag; the newest known result decides; public
+  nodes need a second key that agrees; a route that can't check a floor refuses the request. Refusal reasons count only
+  nodes of the trust level the caller asked for. A stopped benchmark run ends its whole process group.
+- **Why it is secure now:** a node can't show another node's card, an edited record or only its best run (NIST SI-7), and
+  every doubt refuses the node instead of ignoring the floor (NIST SC-24).
+- **Not covered:** a signature doesn't prove an honest run, and the gateway can't see which weights are behind a tag.
+- **Verification:** [2026-12-22_090624Z_bench_4a1bc9a](../HistoryTest/runs/2026-12-22_090624Z_bench_4a1bc9a/RUN.md), [2026-12-22_090414Z_bench_4a1bc9a](../HistoryTest/runs/2026-12-22_090414Z_bench_4a1bc9a/RUN.md)
+
 ## 2026-12-22 — Hub package mirrors store only verified, complete, hostable content (CSH-14)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-345, CWE-285, CWE-400, CWE-409, CWE-770, CWE-732, CWE-117

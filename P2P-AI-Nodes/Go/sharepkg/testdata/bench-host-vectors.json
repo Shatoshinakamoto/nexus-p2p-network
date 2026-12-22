@@ -1,0 +1,682 @@
+{
+  "cases": [
+    {
+      "answer": {
+        "ok": {
+          "confirmed_by": 0,
+          "hardware": "gpu-24g",
+          "n_items": 100,
+          "result_cid": "bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu",
+          "value_micro": 800000
+        }
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "meets the minimum exactly",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 800000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "below_minimum"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "one step below",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 800001,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "ok": {
+          "confirmed_by": 0,
+          "hardware": "gpu-24g",
+          "n_items": 100,
+          "result_cid": "bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu",
+          "value_micro": 800000
+        }
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "lower bound passes",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": true,
+        "confirm_peers": 0,
+        "limit_micro": 711000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "below_minimum"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "lower bound fails",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": true,
+        "confirm_peers": 0,
+        "limit_micro": 712000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "unknown_benchmark"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "unknown benchmark",
+      "request": {
+        "admitted": [],
+        "benchmark": "no-such-bench",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 1,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "no_result"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "no result",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 1,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"88ba77be2176c68733037412f8125056f517ca93ae8ac2c0828e0c020c39af6af8a6696b94ff3c2f81b8226aff09c0b6640eca927d65df3cb5ab4b24249d7608\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "newest_result_not_listed"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "hidden worse run",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 1,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-22T01:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"07743839adc888b698acd2f77fd2d88b74ae5c79f9c2f9362335df05a59bec8919c879af2e66c918892aaa452bfc6e7401fab802c1e6f04aab409ef4d0f7ab05\"},\"value_micro\":300000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "below_minimum"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\",\"bafkreieloqevd7bwu6buu7k74ue47fvaeebkdkclv22lsq3mg4oje4776q\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"80f5999ec53bfa4343a9392360baea772a83ea268b72e23e93f311933c1ded5f1db6205417cd530e48b56737e10de55cc5422f837fb1a63c691af5161d8e9207\"}}",
+      "name": "same second, worse one counts",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 750000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"fadf2697f051ad2e24fcfb5c2f5fc0d530a11bfa92d7e33b192b2ff33100e4e58283f4602aab5aa00ddffcb604e2511a969031d2f9866608525033d69fe9b109\"},\"value_micro\":700000}"
+      ]
+    },
+    {
+      "answer": {
+        "ok": {
+          "confirmed_by": 0,
+          "hardware": "gpu-24g",
+          "n_items": 100,
+          "result_cid": "bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu",
+          "value_micro": 800000
+        }
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "other hardware is ignored",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 800000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-22T02:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"cpu-avx2\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"9844cf6eb034c7474de2dc6013535860f79dd6c6e9d75a3b764d99070fbb81d4405422687f650c3ec9b04210d98e57d3060a1d646ac3aa4451cfe9ece92a8505\"},\"value_micro\":950000}"
+      ]
+    },
+    {
+      "answer": {
+        "ok": {
+          "confirmed_by": 0,
+          "hardware": "gpu-24g",
+          "n_items": 100,
+          "result_cid": "bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu",
+          "value_micro": 800000
+        }
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "impossible date is ignored",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 800000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-02-30T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"fc33181b626cdcc14b8be3e7a5b3ce4c0ef5878def57f2603c18e3d8c32622470db319b51b1c8855559d7d4b54d441137f278a6757d14d43923201303e6bbe0b\"},\"value_micro\":950000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "result_too_old"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "too old",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 1,
+        "max_age_secs": 86400,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "result_too_old"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreiasjbzr75ul4nsyzxkxvyi3g4axm7map5aarfamvbduen6qn3ffza\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"fc8a58cd35348852ba165cc8593ab3b62354f2c8ea198406d2aeadfbc83421838d5a6838eaba7e406a2ca38fef1c6d17544891b6431211785734824ba7173c0b\"}}",
+      "name": "result from the future",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 1,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-25T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"3b18d9f3e630239347986b45458a9e03f37643b8d6bf95506d2c185990b64c8ee17891bb45e8a7f203c6d42c368a087c40891caa5adb13b5143205c34e4c850b\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "too_few_items"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "too few items",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 1,
+        "max_age_secs": 604800,
+        "min_items": 101,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "card_not_live"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "card expired",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 1,
+        "max_age_secs": 2592000,
+        "min_items": 100,
+        "now": 1798545600,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "card_not_live"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "card not started",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 1,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797768000,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "ok": {
+          "confirmed_by": 0,
+          "hardware": "gpu-24g",
+          "n_items": 100,
+          "result_cid": "bafkreiez4bfha3jccpzdv2ws2u6bucpqx2jpx3wnwtirkf3ybeix5bjkkm",
+          "value_micro": 50000
+        }
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreiez4bfha3jccpzdv2ws2u6bucpqx2jpx3wnwtirkf3ybeix5bjkkm\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"ad4f5c4e9f6dd5b9329e112bb6bcea85421805b5b5ae360c8a5f3892f3b5e6b5cb43de8174e79e1b7e1a8414dfac07a4bfab3f06faf7721bc29eb7098e42860e\"}}",
+      "name": "error metric, low enough",
+      "request": {
+        "admitted": [],
+        "benchmark": "librispeech-clean-wer",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 50000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"librispeech-clean-wer\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"35246bb750c912273081ebafcdccb10383ba6b6ed0f502ddd7a2aaeeffc63315094d9e80ccec75585d96087dfbaa219ce126648b3b58084eb56163538716c006\"},\"value_micro\":50000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "below_minimum"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreiez4bfha3jccpzdv2ws2u6bucpqx2jpx3wnwtirkf3ybeix5bjkkm\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"ad4f5c4e9f6dd5b9329e112bb6bcea85421805b5b5ae360c8a5f3892f3b5e6b5cb43de8174e79e1b7e1a8414dfac07a4bfab3f06faf7721bc29eb7098e42860e\"}}",
+      "name": "error metric, too high",
+      "request": {
+        "admitted": [],
+        "benchmark": "librispeech-clean-wer",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 49999,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"librispeech-clean-wer\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"35246bb750c912273081ebafcdccb10383ba6b6ed0f502ddd7a2aaeeffc63315094d9e80ccec75585d96087dfbaa219ce126648b3b58084eb56163538716c006\"},\"value_micro\":50000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "no_interval"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreiez4bfha3jccpzdv2ws2u6bucpqx2jpx3wnwtirkf3ybeix5bjkkm\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"ad4f5c4e9f6dd5b9329e112bb6bcea85421805b5b5ae360c8a5f3892f3b5e6b5cb43de8174e79e1b7e1a8414dfac07a4bfab3f06faf7721bc29eb7098e42860e\"}}",
+      "name": "error metric has no interval",
+      "request": {
+        "admitted": [],
+        "benchmark": "librispeech-clean-wer",
+        "confident": true,
+        "confirm_peers": 0,
+        "limit_micro": 50000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"librispeech-clean-wer\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000,50000],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"35246bb750c912273081ebafcdccb10383ba6b6ed0f502ddd7a2aaeeffc63315094d9e80ccec75585d96087dfbaa219ce126648b3b58084eb56163538716c006\"},\"value_micro\":50000}"
+      ]
+    },
+    {
+      "answer": {
+        "ok": {
+          "confirmed_by": 2,
+          "hardware": "gpu-24g",
+          "n_items": 100,
+          "result_cid": "bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu",
+          "value_micro": 800000
+        }
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "two peers confirm",
+      "request": {
+        "admitted": [
+          "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+          "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1"
+        ],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 2,
+        "limit_micro": 800000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"88ba77be2176c68733037412f8125056f517ca93ae8ac2c0828e0c020c39af6af8a6696b94ff3c2f81b8226aff09c0b6640eca927d65df3cb5ab4b24249d7608\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1\",\"signature\":\"eded2f5075df66fb797d5c292a781d3c9bb80d2b8476bf1452e12734d20c1643d397403ff1ada3be8744f0b75324db5eba983a30e74cb2a572dc41ac02df4808\"},\"value_micro\":780000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"c28b5715f07a9a7fbbcefea0e322f4faf36674b6e302e6cec064e820ea5ebdcffbb4440e6bff502e99d171ef811d6da45c6819f7003b952ec5dd2ba3c5a01909\"},\"value_micro\":400000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":2,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"33570b632fa9d2937a492ffd6aae2c37ac85ce7945e223dd6f74aac118e50af20d0339191384b406f955eba530b686d458ea1bdcd6625b3b481bce1a9ea1c102\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"808d14828475dd9e91f8441b1b79065c32d1d55a5ca241cee0ff4b620ee12a02694dae0849f9f7f43744d1460e31668e5602cad6634c883ca1ad9521d0fab007\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "not_confirmed"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "another run set or config does not count",
+      "request": {
+        "admitted": [
+          "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+          "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1"
+        ],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 3,
+        "limit_micro": 800000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"88ba77be2176c68733037412f8125056f517ca93ae8ac2c0828e0c020c39af6af8a6696b94ff3c2f81b8226aff09c0b6640eca927d65df3cb5ab4b24249d7608\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1\",\"signature\":\"eded2f5075df66fb797d5c292a781d3c9bb80d2b8476bf1452e12734d20c1643d397403ff1ada3be8744f0b75324db5eba983a30e74cb2a572dc41ac02df4808\"},\"value_micro\":780000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"c28b5715f07a9a7fbbcefea0e322f4faf36674b6e302e6cec064e820ea5ebdcffbb4440e6bff502e99d171ef811d6da45c6819f7003b952ec5dd2ba3c5a01909\"},\"value_micro\":400000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":2,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"33570b632fa9d2937a492ffd6aae2c37ac85ce7945e223dd6f74aac118e50af20d0339191384b406f955eba530b686d458ea1bdcd6625b3b481bce1a9ea1c102\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"808d14828475dd9e91f8441b1b79065c32d1d55a5ca241cee0ff4b620ee12a02694dae0849f9f7f43744d1460e31668e5602cad6634c883ca1ad9521d0fab007\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "not_confirmed"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "own key does not count",
+      "request": {
+        "admitted": [
+          "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c"
+        ],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 1,
+        "limit_micro": 800000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"88ba77be2176c68733037412f8125056f517ca93ae8ac2c0828e0c020c39af6af8a6696b94ff3c2f81b8226aff09c0b6640eca927d65df3cb5ab4b24249d7608\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1\",\"signature\":\"eded2f5075df66fb797d5c292a781d3c9bb80d2b8476bf1452e12734d20c1643d397403ff1ada3be8744f0b75324db5eba983a30e74cb2a572dc41ac02df4808\"},\"value_micro\":780000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"c28b5715f07a9a7fbbcefea0e322f4faf36674b6e302e6cec064e820ea5ebdcffbb4440e6bff502e99d171ef811d6da45c6819f7003b952ec5dd2ba3c5a01909\"},\"value_micro\":400000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":2,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"33570b632fa9d2937a492ffd6aae2c37ac85ce7945e223dd6f74aac118e50af20d0339191384b406f955eba530b686d458ea1bdcd6625b3b481bce1a9ea1c102\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"808d14828475dd9e91f8441b1b79065c32d1d55a5ca241cee0ff4b620ee12a02694dae0849f9f7f43744d1460e31668e5602cad6634c883ca1ad9521d0fab007\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "not_confirmed"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "nobody admitted",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 1,
+        "limit_micro": 800000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"88ba77be2176c68733037412f8125056f517ca93ae8ac2c0828e0c020c39af6af8a6696b94ff3c2f81b8226aff09c0b6640eca927d65df3cb5ab4b24249d7608\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1\",\"signature\":\"eded2f5075df66fb797d5c292a781d3c9bb80d2b8476bf1452e12734d20c1643d397403ff1ada3be8744f0b75324db5eba983a30e74cb2a572dc41ac02df4808\"},\"value_micro\":780000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"c28b5715f07a9a7fbbcefea0e322f4faf36674b6e302e6cec064e820ea5ebdcffbb4440e6bff502e99d171ef811d6da45c6819f7003b952ec5dd2ba3c5a01909\"},\"value_micro\":400000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":2,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"33570b632fa9d2937a492ffd6aae2c37ac85ce7945e223dd6f74aac118e50af20d0339191384b406f955eba530b686d458ea1bdcd6625b3b481bce1a9ea1c102\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"808d14828475dd9e91f8441b1b79065c32d1d55a5ca241cee0ff4b620ee12a02694dae0849f9f7f43744d1460e31668e5602cad6634c883ca1ad9521d0fab007\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "not_confirmed"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "tie is not a confirmation",
+      "request": {
+        "admitted": [
+          "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+          "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c"
+        ],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 1,
+        "limit_micro": 800000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"88ba77be2176c68733037412f8125056f517ca93ae8ac2c0828e0c020c39af6af8a6696b94ff3c2f81b8226aff09c0b6640eca927d65df3cb5ab4b24249d7608\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1\",\"signature\":\"eded2f5075df66fb797d5c292a781d3c9bb80d2b8476bf1452e12734d20c1643d397403ff1ada3be8744f0b75324db5eba983a30e74cb2a572dc41ac02df4808\"},\"value_micro\":780000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"c28b5715f07a9a7fbbcefea0e322f4faf36674b6e302e6cec064e820ea5ebdcffbb4440e6bff502e99d171ef811d6da45c6819f7003b952ec5dd2ba3c5a01909\"},\"value_micro\":400000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":2,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"33570b632fa9d2937a492ffd6aae2c37ac85ce7945e223dd6f74aac118e50af20d0339191384b406f955eba530b686d458ea1bdcd6625b3b481bce1a9ea1c102\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"808d14828475dd9e91f8441b1b79065c32d1d55a5ca241cee0ff4b620ee12a02694dae0849f9f7f43744d1460e31668e5602cad6634c883ca1ad9521d0fab007\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "not_confirmed"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "a peer that says both counts against",
+      "request": {
+        "admitted": [
+          "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394"
+        ],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 1,
+        "limit_micro": 800000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"88ba77be2176c68733037412f8125056f517ca93ae8ac2c0828e0c020c39af6af8a6696b94ff3c2f81b8226aff09c0b6640eca927d65df3cb5ab4b24249d7608\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T05:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"ff7958722285036ff87bea914ad041a9eb013b2b86a64b46902419fb424061cb919ce813aaa196d64227d5ceb50c553e648bb331efa5d3c982705e31312a310a\"},\"value_micro\":200000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "not_confirmed"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "stricter tolerance",
+      "request": {
+        "admitted": [
+          "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+          "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1"
+        ],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 2,
+        "limit_micro": 800000,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 990
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"88ba77be2176c68733037412f8125056f517ca93ae8ac2c0828e0c020c39af6af8a6696b94ff3c2f81b8226aff09c0b6640eca927d65df3cb5ab4b24249d7608\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1\",\"signature\":\"eded2f5075df66fb797d5c292a781d3c9bb80d2b8476bf1452e12734d20c1643d397403ff1ada3be8744f0b75324db5eba983a30e74cb2a572dc41ac02df4808\"},\"value_micro\":780000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c\",\"signature\":\"c28b5715f07a9a7fbbcefea0e322f4faf36674b6e302e6cec064e820ea5ebdcffbb4440e6bff502e99d171ef811d6da45c6819f7003b952ec5dd2ba3c5a01909\"},\"value_micro\":400000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":2,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"33570b632fa9d2937a492ffd6aae2c37ac85ce7945e223dd6f74aac118e50af20d0339191384b406f955eba530b686d458ea1bdcd6625b3b481bce1a9ea1c102\"},\"value_micro\":800000}",
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"6e7a1cdd29b0b78fd13af4c5598feff4ef2a97166e3ca6f2e4fbfccd80505bf1\",\"signature\":\"808d14828475dd9e91f8441b1b79065c32d1d55a5ca241cee0ff4b620ee12a02694dae0849f9f7f43744d1460e31668e5602cad6634c883ca1ad9521d0fab007\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "bad_signature"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-48g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"526349272552b6b669e0bf7a7399c6720fe2a5d448876cefa605e534c482a256464b6d7edf1e8263b4b578b9af5739b49c5c1cfcfc4c9800af2f755ea5063300\"}}",
+      "name": "changed card",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 1,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "wrong_signer"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394\",\"signature\":\"e549a62073311fe6447293b845a0bf561a7b6d4579e9e933215a3ba0c671aad4f67f09ef46735f8d83036effd6de5e0bbfd45d6ddadb51411ec5540b3e986f0a\"}}",
+      "name": "card for another node's key",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 1,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    },
+    {
+      "answer": {
+        "error": "no_result"
+      },
+      "card": "{\"expires_at\":\"2026-12-29T00:00:00Z\",\"format\":\"nexus-bench-host-v1\",\"hardware\":\"gpu-24g\",\"issued_at\":\"2026-12-22T00:00:00Z\",\"model_cid\":\"bafkreif5brd76kx2p5zbqb7gsxz2ljlcl23vzcmwgudjipnvqbopp46cyy\",\"node_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"results\":[\"bafkreia45re2pnsn6hhmfess57rajn3ag36x3dhfvb5jl2w4tzvjsreadu\"],\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"fef86f016a95ff21ae7144cc77cc416e60e46ebbbeaa326d9a829bc5193b69d8e98e9f08e5c1f138d09825aa6857f04f088907102d09640cc264ffd4b4a27702\"}}",
+      "name": "card for another model",
+      "request": {
+        "admitted": [],
+        "benchmark": "gsm8k",
+        "confident": false,
+        "confirm_peers": 0,
+        "limit_micro": 1,
+        "max_age_secs": 604800,
+        "min_items": 100,
+        "now": 1797940800,
+        "tolerance_permille": 950
+      },
+      "results": [
+        "{\"benchmark\":\"gsm8k\",\"benchmark_version\":\"1\",\"config\":{\"chain_of_thought\":true,\"harness\":\"vector\",\"harness_version\":\"1\",\"seed\":1,\"shots\":0,\"temperature_milli\":0,\"thinking\":\"off\",\"tools\":false},\"created_at\":\"2026-12-21T00:00:00Z\",\"data_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"format\":\"nexus-bench-result-v1\",\"hardware\":\"gpu-24g\",\"item_scores_micro\":[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"model_cid\":\"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku\",\"model_name\":\"vector model\",\"n_items\":100,\"sig\":{\"public_key\":\"8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c\",\"signature\":\"4b0df5dde51e70ae6f773b888967c014dc41755d8b6e22319d86b792742943177c7bd51a731b85d0cdb82c155813a7fc6eec92e92358b465aafa2eb71bef1809\"},\"value_micro\":800000}"
+      ]
+    }
+  ],
+  "format": "nexus-bench-host-vectors-v1"
+}

@@ -8,6 +8,10 @@
 //	p2pbench vault-key  --out FILE: new X25519 vault key (owner-only); prints the public key for the master (NBS-19)
 //	p2pbench vault-open --key FILE --envelope FILE --pack ID --job ID --out FILE: opens sealed items released to
 //	                    this provider for one job (written owner-only; the runner deletes the workspace afterwards)
+//	p2pbench host-card --model TAG --node-id ID --key FILE --result FILE... --out FILE: signs this owner's own
+//	                    results into the bundle a node sends to its gateway (host.go, NBS-45)
+//	p2pbench own  --model TAG --model-file FILE --suite NAME... --key FILE ...: scores this owner's own model while the
+//	                    node is idle and keeps that bundle up to date (own.go, NBS-46)
 //	p2pbench version
 //
 // Exit codes: 0 success; 1 runtime failure; 2 invalid arguments or config, or running as root.
@@ -36,7 +40,7 @@ import (
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node"
 )
 
-const version = "0.2.0"
+const version = "0.3.0"
 
 type multi []string
 
@@ -98,7 +102,7 @@ func readAdvertKey(path string) (ed25519.PrivateKey, error) {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: p2pbench run|once|check|vault-key|vault-open|version [flags]")
+		fmt.Fprintln(stderr, "usage: p2pbench run|once|check|own|host-card|vault-key|vault-open|version [flags]")
 		return 2
 	}
 	cmd := args[0]
@@ -106,10 +110,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "p2pbench", version)
 		return 0
 	}
-	if cmd == "vault-key" || cmd == "vault-open" {
+	if cmd == "vault-key" || cmd == "vault-open" || cmd == "host-card" || cmd == "own" {
 		if os.Geteuid() == 0 {
 			fmt.Fprintln(stderr, "p2pbench: refusing to run as root") // SECURITY: CWE-250
 			return 2
+		}
+		if cmd == "host-card" {
+			return hostCardCmd(args[1:], stdout, stderr)
+		}
+		if cmd == "own" {
+			return ownCmd(args[1:], stdout, stderr)
 		}
 		return vaultCmd(cmd, args[1:], stdout, stderr)
 	}

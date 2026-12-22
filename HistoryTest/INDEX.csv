@@ -2231,3 +2231,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_081843Z_bench_f769321,2026-12-22T08:18:43Z,bench,f769321,,cloud container,pass,94,0,1,NBS-41 provider: refuse or release; record reader details
 2026-12-22_082624Z_bench_421d221,2026-12-22T08:26:24Z,bench,421d221,,cloud container,pass,,,,Hugging Face benchmark API with a real provider
 2026-12-22_083049Z_bench_421d221,2026-12-22T08:30:49Z,bench,421d221,,cloud container,pass,,,,"Hugging Face benchmark API, model with a known score"
+2026-12-22_090414Z_bench_4a1bc9a,2026-12-22T09:04:14Z,bench,4a1bc9a,,cloud container,pass,,,,"Own-model scoring and minimum-score routing, end to end"
+2026-12-22_090624Z_bench_4a1bc9a,2026-12-22T09:06:24Z,bench,4a1bc9a,,cloud container,pass,7,0,0,Minimum-score routing and own-model scoring: all gateway and node tests

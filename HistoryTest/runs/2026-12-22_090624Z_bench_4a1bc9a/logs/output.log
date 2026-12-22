@@ -1,0 +1,69 @@
+gateway package: 1675 tests listed, 1675 ran in 3 parts, 16 skipped
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/fleet	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	(cached)
+gateway other packages: ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	0.062s
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	1.405s
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	(cached)
+node: ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	(cached)
+== race detector
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	1.895s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	1.465s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	4.590s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	9.123s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	3.761s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.185s
+== fuzz
+fuzz: elapsed: 11s, execs: 43736 (0/sec), new interesting: 12 (total: 193)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	11.056s

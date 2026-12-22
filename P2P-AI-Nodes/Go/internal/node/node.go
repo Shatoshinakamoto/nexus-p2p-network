@@ -115,6 +115,8 @@ type Node struct {
 	fitHost string
 	// fitSigned are the signed measured fit cards from fit_signed_cards (fit_signed.go), or nil.
 	fitSigned *FitSignedCards
+	// benchCards are the owner's own benchmark scores from bench_host_cards (bench_host_cards.go), or nil.
+	benchCards *BenchHostCards
 	// slots is the NR-7 slot split between Ollama and the native lane, and its enforcement (slot_split.go).
 	slots slotGate
 }
@@ -180,6 +182,9 @@ func NewNode(cfg Config) (*Node, error) {
 		return nil, err
 	}
 	if n.fitSigned, err = LoadFitSignedCards(cfg.FitSignedCards); err != nil { // fail closed (CM-6)
+		return nil, err
+	}
+	if n.benchCards, err = NewBenchHostCards(cfg.BenchHostCards, n.Ident.PeerID); err != nil { // NBS-45, fail closed (CM-6)
 		return nil, err
 	}
 	// One executor (and scheduler) for the main session and every extra upstream: max_concurrent_jobs is the cap for
@@ -530,6 +535,10 @@ func (n *Node) Capabilities() map[string]any {
 		// NR-15 / RTM-19: signed measured cards; the gateway decides whether it trusts the signer (fit_signed.go).
 		if fs := n.fitSigned.wire(modelNames); fs != nil {
 			caps["fit_signed"] = fs
+		}
+		// NBS-45: the owner's own benchmark scores, only for tags reported above (bench_host_cards.go).
+		if bh := n.benchCards.wire(modelNames, time.Now()); bh != nil {
+			caps["bench_hosts"] = bh
 		}
 		// NR-21: declared NEXUS model slices for gateway-built layer-split plans (nxm_slices.go).
 		if sl := nxmSlicesWire(n.Cfg.NxmSlices); sl != nil {
@@ -1287,6 +1296,7 @@ func (n *Node) cycle(wait int) (bool, int, error) {
 	n.refreshWeb()
 	n.refreshCompose()
 	n.refreshNexus()
+	n.refreshBenchCards()
 	cmds, _ := resp["commands"].([]any)
 	if len(cmds) > 32 {
 		cmds = cmds[:32]

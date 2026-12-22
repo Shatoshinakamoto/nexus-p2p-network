@@ -98,6 +98,10 @@ type FabricConfig struct {
 	// POST /v1/bench/hf and GET /v1/bench/hf/{job} (bench_hf.go). Needs GATEWAY_BENCH=on. The gateway then makes
 	// outbound HTTPS calls to the fixed host huggingface.co only.
 	BenchHF string
+	// BenchHosts (off|on, default off; GATEWAY_BENCH_HOSTS): NBS-45 choose nodes by a minimum benchmark score measured on
+	// their own hardware (bench_hosts.go). BenchHostKeys (GATEWAY_BENCH_HOST_KEYS): 0-64 admitted Ed25519 benchmark keys
+	// whose results confirm a node's claim. BenchTierFloors (GATEWAY_BENCH_TIER_FLOORS): tier=benchmark:limit[:items],...
+	BenchHosts, BenchHostKeys, BenchTierFloors string
 	// CoordQueuesFederation (off|on, default off; GATEWAY_COORD_QUEUES_FEDERATION): CWF-17. On a hub: trusted members
 	// may join resources created with "shared": true. On a member: /v1/coord/hub/... reaches the hub's queues.
 	CoordQueuesFederation string
@@ -284,6 +288,9 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.BenchShardItems = intv("BENCH_SHARD_ITEMS", f.BenchShardItems)
 	f.BenchCreditTokens = intv("BENCH_CREDIT_TOKENS", f.BenchCreditTokens)
 	f.BenchHF = strings.ToLower(strings.TrimSpace(g("BENCH_HF", "off")))
+	f.BenchHosts = strings.ToLower(strings.TrimSpace(g("BENCH_HOSTS", "off")))
+	f.BenchHostKeys = strings.TrimSpace(g("BENCH_HOST_KEYS", ""))
+	f.BenchTierFloors = strings.TrimSpace(g("BENCH_TIER_FLOORS", ""))
 	f.Boards = strings.ToLower(strings.TrimSpace(g("FABRIC_BOARDS", "off")))
 	f.BoardsFile = strings.TrimSpace(g("FABRIC_BOARDS_FILE", ""))
 	f.ShadowFile = strings.TrimSpace(g("ENGINE_SHADOW_FILE", ""))
@@ -521,6 +528,9 @@ func (f FabricConfig) validate() error {
 		return err
 	}
 	if err := f.validateHubFed(); err != nil {
+		return err
+	}
+	if err := f.validateBenchHosts(); err != nil {
 		return err
 	}
 	if err := f.validateBenchFed(); err != nil {

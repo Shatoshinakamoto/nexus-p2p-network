@@ -174,7 +174,7 @@ func (g *Gateway) replanner(c *Canon, mode, clusterHdr string, trust Trust) repl
 	return func() (ready, full []*Node) {
 		// SECURITY: the same requirement and federation filters as plan(), so the wait never considers a node the
 		// request could not use (NIST AC-4).
-		full = meetsAll(g.Reg.Saturated(c.Model, trust), c.Requirements)
+		full = g.eligible(g.Reg.Saturated(c.Model, trust), c)
 		if !fedPlain(c) {
 			full = withoutMembers(full)
 		}

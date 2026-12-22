@@ -1,3 +1,18 @@
+## 2026-12-22 — Choose a peer by its benchmark score, and score your own models (NBS-45, NBS-46)
+
+### Added
+- `requirements.min_score` on chat and generate requests, and a floor per tier (`GATEWAY_BENCH_TIER_FLOORS`): only peers
+  whose own copy of the model scored high enough get the job. Off unless `GATEWAY_BENCH_HOSTS=on`. New optional setting
+  `GATEWAY_BENCH_HOST_KEYS` for confirmations. Docs: [features/minimum-score-routing.md](features/minimum-score-routing.md).
+- Node config `bench_host_cards` and `p2pbench host-card`: show signed scores of your own models
+  ([files/bench-host-bundle.md](files/bench-host-bundle.md)).
+- `p2pbench own`: scores your own models while the machine is idle and stops when a user's job arrives
+  ([commands/p2pbench.md](commands/p2pbench.md#own-nbs-46)). Not run on Windows yet.
+- `scripts/real/nbs_own_score_e2e.sh`, `scripts/real/nbs_min_score_tests.sh`. Runs: [2026-12-22_090414Z_bench_4a1bc9a](../HistoryTest/runs/2026-12-22_090414Z_bench_4a1bc9a/RUN.md), [2026-12-22_090624Z_bench_4a1bc9a](../HistoryTest/runs/2026-12-22_090624Z_bench_4a1bc9a/RUN.md).
+
+### Fixed
+- Stopping a benchmark run now also ends the programs that the runner started; before, they could keep running.
+
 ## 2026-12-22 — Hugging Face benchmarks run end to end (NBS-41)
 
 ### Added

@@ -712,6 +712,8 @@ func SignRecord(obj map[string]any, ed ed25519.PrivateKey, now int64) ([]byte, e
 		_, err = VerifyLease(b, Policy{}, now)
 	case VoteFormat:
 		_, err = VerifyVote(b, Policy{}, now)
+	case BenchHostFormat: // NBS-46: a provider's card for its own model and hardware
+		_, err = VerifyHostCard(b, Policy{})
 	default:
 		err = errors.New("bad_format")
 	}

@@ -107,14 +107,16 @@ type Gateway struct {
 	hubRev          *hubRevocations  // CSH-18 master hub revocation list reader (hub_revocations.go); nil = off
 	hubFed          *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
 	benchFed        *benchFederation // NBS-27 benchmark federation state (bench_federation.go); nil unless a switch is on
-	hands           *embodiedHands   // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
-	gaps            *embodiedGaps    // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
-	embFed          *embodiedFed     // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
-	toolShares      *shareStore      // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
-	shares          *settingsShares  // /v1/settings-shares/* (settings_shares.go); nil unless GATEWAY_SETTINGS_SHARES is open or keys
-	audit           auditLog         // admin changes and refused admin requests (admin_observe.go)
-	adminLogAt      atomic.Int64     // last Redis admin-history log line (shared_admin.go)
-	usageHist       *usageHistory    // hourly token totals for the admin charts (admin_observe.go)
+	benchHostOnce   sync.Once        // NBS-45 parsed settings (bench_hosts.go hostRules)
+	benchHostRules  *benchHostRules
+	hands           *embodiedHands  // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
+	gaps            *embodiedGaps   // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
+	embFed          *embodiedFed    // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
+	toolShares      *shareStore     // /v1/tool-shares/* (tool_share.go); nil unless GATEWAY_TOOL_SHARES=on
+	shares          *settingsShares // /v1/settings-shares/* (settings_shares.go); nil unless GATEWAY_SETTINGS_SHARES is open or keys
+	audit           auditLog        // admin changes and refused admin requests (admin_observe.go)
+	adminLogAt      atomic.Int64    // last Redis admin-history log line (shared_admin.go)
+	usageHist       *usageHistory   // hourly token totals for the admin charts (admin_observe.go)
 	Keys            *KeyStore
 	Reg             *Registry
 	ipLimit         Limiter // *RateLimiter, or *SharedLimiter when GATEWAY_REDIS_URL is set
@@ -1826,8 +1828,20 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 				return newErr(400, "trust must be private, trusted or public", "invalid_request")
 			}
 		}
+		// Optional "min_score" (NBS-45): explain the decision for a request with this minimum benchmark score.
+		var req *Requirements
+		if v, has := b["min_score"]; has {
+			f, err := parseScoreFloor(v)
+			if err != nil {
+				return newErr(400, err.Error(), "invalid_request")
+			}
+			req = &Requirements{MinScore: f}
+			if e := g.scoreRequirementOK(req); e != nil {
+				return e
+			}
+		}
 		need := ModelVRAMGB(model, g.Cfg.ModelVRAMGB)
-		return ok(w, g.Reg.ExplainKV(model, need, g.Reg.KVExtraGB(need, ctx), lvl))
+		return ok(w, g.explainScores(g.Reg.ExplainKV(model, need, g.Reg.KVExtraGB(need, ctx), lvl), model, req))
 	case m == "POST" && nodeTrustRe.MatchString(p):
 		// Admin: set one node's trust level (trust.go). Applies to the next request.
 		k, e := g.auth(ip, r, true)
@@ -2319,6 +2333,10 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		}
 		// Inline tool use (chat_tools.go): the "p2p" field turns the request into a bounded agent run.
 		if _, withTools := b["p2p"]; withTools {
+			// SECURITY: tool runs do not carry requirements, so a minimum score must not be dropped unseen (CWE-636).
+			if minScoreAsked(b) {
+				return newErr(400, "requirements.min_score is not available for tool runs", "invalid_request")
+			}
 			// SECURITY: paid capacity is priced per chat job only; a paid agent run would be unpriced (NSR-33).
 			if len(r.Header.Values(payHeaderOptIn)) > 0 {
 				return newErr(400, "paid capacity is not available for tool runs yet", "invalid_request")
@@ -2336,6 +2354,9 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		}
 		// SECURITY: strict, bounded schema (CWE-20); routing hint only, never a permission.
 		if c.Requirements, e = ParseRequirements(b["requirements"]); e != nil {
+			return e
+		}
+		if e := g.scoreRequirementOK(c.Requirements); e != nil { // NBS-45
 			return e
 		}
 		// SECURITY: licence is an authorization constraint (CWE-863, NIST AC-3). The request may
@@ -2594,6 +2615,8 @@ type Canon struct {
 	// Requirements limits routing to peers whose capability record v1 meets it
 	// (platform_caps.go); nil when the request has none.
 	Requirements *Requirements
+	// scoreWhy counts why nodes failed a minimum score in the last plan (bench_hosts.go), for the refusal text.
+	scoreWhy map[string]int
 	// Licence, when set, limits routing to models whose declared licence meets this request's
 	// requirement (internal/licence.go). The gateway sets it after resolving the effective
 	// requirement from gateway policy, the owner's ceiling and the request; a client's body
@@ -2989,7 +3012,7 @@ func (g *Gateway) plan(c *Canon, mode, clusterHdr string, trust Trust) (finals, 
 	// Requirements filter before tier planning, so every stage of a tiered request (pre and
 	// final) runs on a peer that meets them.
 	// ADR-048 / 049 / 050 (runtime_routing.go): opt-in hints only reorder; nil when every switch is off.
-	cands := meetsAll(g.Reg.CandidatesHint(c.Model, need, kv, trust, g.routeHintsFor(c)), c.Requirements)
+	cands := g.eligible(g.Reg.CandidatesHint(c.Model, need, kv, trust, g.routeHintsFor(c)), c)
 	// Licence filter: when the gateway resolved a requirement for this request, keep only
 	// nodes whose declared model licence meets it (page 12 §3.2, internal/licence.go
 	// Evaluate). The decision is per model, not per node, so the filter is idempotent.
@@ -3020,12 +3043,12 @@ func (g *Gateway) plan(c *Canon, mode, clusterHdr string, trust Trust) (finals, 
 	for _, m := range g.Cfg.DistributedModels {
 		useDist = useDist || m == c.Model
 	}
-	if !useDist && len(cands) == 0 && len(meetsAll(g.Reg.Distributed(c.Model, trust), c.Requirements)) > 0 {
+	if !useDist && len(cands) == 0 && len(g.eligible(g.Reg.Distributed(c.Model, trust), c)) > 0 {
 		useDist = true
 	}
 	if useDist {
 		// A split model goes only to its pipeline's head node (sharded_pipelines.go).
-		dist := meetsAll(g.Reg.Distributed(c.Model, trust), c.Requirements)
+		dist := g.eligible(g.Reg.Distributed(c.Model, trust), c)
 		if c.Licence != nil {
 			kept, refused := g.licenceFilterLocked(c, dist)
 			c.LicenceOutcome = refused
@@ -3959,9 +3982,17 @@ func (g *Gateway) infer(w http.ResponseWriter, r *http.Request, key *APIKey, c *
 		// SECURITY: fail closed, never fall back to a lower level (NIST SC-24, CWE-636). The
 		// planner is asked again without the filter only to choose the error code; that answer
 		// is never used for routing.
+		why := c.scoreWhy
 		if lower, _ := g.plan(c, mode, r.Header.Get("X-P2P-Cluster"), TrustPublic); len(lower) > 0 {
 			return errNoEligibleNode()
 		}
+		c.scoreWhy = why // the reasons shown count only nodes at the asked trust level (CWE-200)
+	}
+	if len(finals) == 0 && len(c.scoreWhy) > 0 {
+		// NBS-45: a minimum score (the request's or a tier's) removed the last nodes. Fixed words and counts only.
+		e := newErr(503, "no node meets the minimum benchmark score for this model ("+scoreRefusal(c.scoreWhy)+")", "min_score_not_met")
+		e.retry = 60
+		return e
 	}
 	if len(finals) == 0 && c.Requirements != nil {
 		// Requirements are allow-listed text (platform_caps.go), safe to echo (CWE-79/117).

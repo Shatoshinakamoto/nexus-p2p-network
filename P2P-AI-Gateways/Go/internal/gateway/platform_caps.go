@@ -291,6 +291,23 @@ type Requirements struct {
 	// Verification is the lowest level the record must have: "probed" or "manifest"
 	// ("self_reported" asks for nothing). Empty = no minimum.
 	Verification string
+	// MinScore (NBS-45, bench_hosts.go) is a minimum benchmark score measured on the peer's own hardware. It is not
+	// part of the platform record: only chat routing checks it (Gateway.eligible), every other caller refuses it.
+	MinScore *scoreFloor
+}
+
+// platformAsks reports whether r asks anything of the platform record (all of r but MinScore).
+func (r *Requirements) platformAsks() bool {
+	return len(r.Languages) > 0 || len(r.Tools) > 0 || r.OS != "" || r.Distro != "" || r.Arch != "" || r.Toolkit != "" ||
+		r.Verification != "" || r.MinScore == nil
+}
+
+// withoutMinScore refuses min_score where it is not enforced. SECURITY: a floor is never ignored silently (CWE-636).
+func (r *Requirements) withoutMinScore() *apiErr {
+	if r != nil && r.MinScore != nil {
+		return newErr(400, "requirements.min_score works with chat requests only", "invalid_request")
+	}
+	return nil
 }
 
 // parseVersion turns "3.12.1" into [3 12 1]. The pattern already guaranteed digits and dots.
@@ -327,7 +344,8 @@ func compareVersions(a, b []int) int {
 // ParseRequirements validates the "requirements" object of a chat request.
 //
 // Shape: {"languages": ["python>=3.12", "node"], "os": "linux", "distro": "debian",
-// "arch": "amd64", "tools": ["pytest"], "mcp_toolkit": "dev-core"}; every key is optional.
+// "arch": "amd64", "tools": ["pytest"], "mcp_toolkit": "dev-core", "min_score": {"benchmark": "gsm8k", "min": 0.7}};
+// every key is optional.
 // Returns (nil, nil) when v is nil.
 //
 // Security: unknown keys are refused, so a typo ("language") fails loudly instead of silently
@@ -382,6 +400,12 @@ func ParseRequirements(v any) (*Requirements, *apiErr) {
 				return bad("verification must be self_reported, probed or manifest")
 			}
 			r.Verification = s
+		case "min_score":
+			f, err := parseScoreFloor(val)
+			if err != nil {
+				return bad(err.Error()) // fixed texts, no request content (CWE-117)
+			}
+			r.MinScore = f
 		case "os", "distro", "arch", "mcp_toolkit":
 			s, isStr := val.(string)
 			if !isStr || !platWordRe.MatchString(s) {
@@ -439,7 +463,7 @@ func (r *Requirements) Meets(p *PlatformCaps) bool {
 		return true
 	}
 	if p == nil {
-		return false
+		return !r.platformAsks() // only a minimum score, which is checked elsewhere
 	}
 	if (r.OS != "" && p.OS.Family != r.OS) || (r.Distro != "" && p.OS.Distro != r.Distro) ||
 		(r.Arch != "" && p.OS.Arch != r.Arch) {
@@ -493,6 +517,9 @@ func (r *Requirements) Describe() string {
 		if kv[1] != "" {
 			parts = append(parts, kv[0]+"="+kv[1])
 		}
+	}
+	if r.MinScore != nil {
+		parts = append(parts, "min_score="+r.MinScore.raw)
 	}
 	sort.Strings(parts)
 	return strings.Join(parts, ", ")

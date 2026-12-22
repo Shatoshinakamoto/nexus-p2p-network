@@ -176,10 +176,8 @@ func (c *Config) Check() error {
 			return fmt.Errorf("unknown modality %q", m)
 		}
 	}
-	for _, n := range c.PassEnv {
-		if !regexp.MustCompile(`^[A-Z_][A-Z0-9_]{0,63}$`).MatchString(n) || strings.HasPrefix(n, "NEXUS_BENCH_") {
-			return fmt.Errorf("bad pass-env name %q", n)
-		}
+	if err := checkPassEnv(c.PassEnv); err != nil {
+		return err
 	}
 	if err := checkAdvertKey(c.AdvertKey); err != nil {
 		return err
@@ -505,6 +503,8 @@ func (c *Config) runRunner(ctx context.Context, ws string, l *Lease) error {
 	w := &capped{w: logf, left: maxRunnerLog}
 	cmd.Stdout, cmd.Stderr = w, w
 	cmd.WaitDelay = 5 * time.Second
+	ownGroup(cmd) // a stopped job also ends the runner's own children (stop_unix.go, stop_windows.go)
+	defer endGroup(cmd)
 	return cmd.Run()
 }
 

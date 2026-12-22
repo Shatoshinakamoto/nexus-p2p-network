@@ -46,6 +46,7 @@ type BenchResult struct {
 	CILowMicro       *int64  // 95 % interval stated by the producer; nil when the record has none
 	CIHighMicro      *int64  //
 	ItemScoresMicro  []int64 // one score per item; nil when the record has none
+	Config           string  // run settings as canonical JSON; two runs are the same test only when it is equal
 }
 
 // VerifyBenchResult checks result record bytes: size, canonical form, key set, the fields a federation needs, and
@@ -115,9 +116,15 @@ func VerifyBenchResult(b []byte, pol Policy) (*BenchResult, error) {
 		}
 	}
 	r.BenchmarkVersion, r.DataSHA256, r.Hardware = str("benchmark_version"), str("data_sha256"), str("hardware")
-	if _, isMap := obj["config"].(map[string]any); !isMap {
+	cfg, isMap := obj["config"].(map[string]any)
+	if !isMap {
 		return nil, errors.New("bad_config")
 	}
+	canon, err := Canonical(cfg)
+	if err != nil {
+		return nil, errors.New("bad_config")
+	}
+	r.Config = string(canon)
 	pk, v2, err := verifySig(obj, BenchResultFormat, pol)
 	if err != nil {
 		return nil, err
