@@ -174,8 +174,13 @@ func (b *benchBook) sharedLock() (func(), error) {
 // Security: each line goes through replay (chain + Ed25519 signature + field checks), exactly like a line read from
 // the local file (CWE-345, CWE-20). A line that fails stops the queue (CWE-636).
 func (b *benchBook) sharedCatchUp() error {
+	// SECURITY: before a line is applied that could no longer be copied to the local file. The copy may have stopped
+	// (mirror) while this request waited for b.mu; one more line would then leave a gap in it (CWE-362, NIST AU-10).
 	if b.closed {
-		return errBenchClosed // before a line is applied that could no longer be copied to the local file
+		return errBenchClosed
+	}
+	if b.loadErr != nil {
+		return b.loadErr
 	}
 	for {
 		ctx, cancel := b.sh.ctx()

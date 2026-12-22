@@ -78,6 +78,7 @@ const (
 	payFacilitatorTO    = 20 * time.Second
 	payReceiptsInMemory = 5000
 	payLedgerLineLimit  = 16 * 1024
+	payLedgerRoom       = payLedgerLineLimit / 2 // room for several records of about 1 KiB; a line that the start can read
 	payTokenFileLimit   = 4096
 	payPromptPerMsgTok  = 8 // fixed per-message overhead in the prompt estimate
 	payReceiptListLimit = 200
@@ -256,6 +257,7 @@ type payLedger struct {
 	f    *os.File // stays set after close, so a late record is refused and not lost
 	size int64    // bytes in f; a write that fails is cut back to it (line_log.go)
 	down error    // why no more records are taken: that did not work, or the gateway has stopped
+	full bool     // the last write failed and was cut back, so ready tries whether there is room again
 	ring []PayReceipt
 	// payouts is what is owed per payout key, summed over every served record in the file (pay_served.go).
 	payouts map[string]*payoutTotal
@@ -342,28 +344,42 @@ func openPayLedger(path string, pub ed25519.PublicKey) (*payLedger, error) {
 
 // write adds one record to the file as one line, on the disk before it returns. Caller holds l.mu.
 //
-// Security: all or nothing (NIST AU-9, line_log.go). After half a line that could not be removed, or once the gateway
-// has stopped, every record is refused, and with it the payment step that needs the record (CWE-636).
+// Security: all or nothing (NIST AU-9, line_log.go). Once the end of the file is not this gateway's own any more, or
+// once the gateway has stopped, every record is refused, and with it the payment step that needs the record (CWE-636).
 func (l *payLedger) write(record []byte) error {
 	if l.down != nil {
 		return l.down
 	}
 	line := append(record, '\n')
-	if err := appendLine(l.f, l.size, line); err != nil {
-		if errors.Is(err, errTornLine) {
-			l.down = err
-			log.Printf("pay ledger stopped (%v): no payment is taken until the last line of GATEWAY_PAY_LEDGER_FILE is repaired and the gateway restarted", err)
-		}
+	if err := l.checked(appendLine(l.f, l.size, line)); err != nil {
 		return err
 	}
 	l.size += int64(len(line))
 	return nil
 }
 
+// checked remembers what err, the result of a write to the file, means for the next payment, and returns it. Caller
+// holds l.mu.
+func (l *payLedger) checked(err error) error {
+	l.full = err != nil
+	if errors.Is(err, errTornLine) {
+		l.down = err
+		log.Printf("pay ledger stopped (%v): no payment is taken until GATEWAY_PAY_LEDGER_FILE ends with a complete line, no other gateway uses it and this one is restarted", err)
+	}
+	return err
+}
+
 // ready returns why the ledger takes no more records, or nil. A payment asks this before anything is charged.
+//
+// SECURITY: a write that failed cleanly leaves a good file on a full disk. Every payment after it used to be charged
+// and then missing in the file. Now a test line has to fit first (CWE-636, NIST AU-5), and payments go on without a
+// restart when there is room again.
 func (l *payLedger) ready() error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if l.down == nil && l.full {
+		return l.checked(roomFor(l.f, l.size, payLedgerRoom))
+	}
 	return l.down
 }
 
@@ -636,9 +652,9 @@ func (g *Gateway) paySettle(parent context.Context, w http.ResponseWriter, k *AP
 	if !g.payQuotes.takeQuote(q.QuoteID, now) {
 		return PayReceipt{}, true, refuse("quote_used_or_expired")
 	}
-	ctx, cancel := context.WithTimeout(parent, 2*payFacilitatorTO)
-	defer cancel()
+	ctx, cancel := context.WithTimeout(parent, payFacilitatorTO)
 	va, _, err := g.pay.fac.call(ctx, "/verify", raw, *chosen)
+	cancel()
 	if err != nil {
 		log.Printf("pay verify failed key=%s quote=%s: %v", k.ID, q.QuoteID, err)
 		return PayReceipt{}, true, newErr(502, "payment check is unavailable; nothing was charged", "pay_facilitator")
@@ -647,6 +663,22 @@ func (g *Gateway) paySettle(parent context.Context, w http.ResponseWriter, k *AP
 		log.Printf("pay verify refused key=%s quote=%s reason=%s", k.ID, q.QuoteID, safeReason(va.InvalidReason))
 		return PayReceipt{}, true, refuse(safeReason(va.InvalidReason))
 	}
+	// From here on money moves, and the receipt must follow it into the ledger. The stop waits for this part and begins
+	// no new one, and the disk may have filled up during the check above.
+	if !g.paying.enter() {
+		log.Printf("pay refused key=%s quote=%s: %v", k.ID, q.QuoteID, errPayLedgerClosed)
+		return PayReceipt{}, true, newErr(503, "the gateway is stopping; nothing was charged", "pay_ledger_unavailable")
+	}
+	defer g.paying.leave()
+	if err := g.pay.ledger.ready(); err != nil {
+		log.Printf("pay refused key=%s quote=%s: %v", k.ID, q.QuoteID, err)
+		return PayReceipt{}, true, newErr(503, "payments cannot be recorded right now; nothing was charged", "pay_ledger_unavailable")
+	}
+	log.Printf("pay settling key=%s quote=%s", k.ID, q.QuoteID) // NIST AU-10: known even if the program is killed now
+	// SECURITY: neither a client that goes away nor the gateway's stop ends the charge. The facilitator may have carried
+	// it out already, and then nobody would learn of it (CWE-636).
+	ctx, cancel = context.WithTimeout(context.WithoutCancel(parent), payFacilitatorTO)
+	defer cancel()
 	sa, settleRaw, err := g.pay.fac.call(ctx, "/settle", raw, *chosen)
 	if err != nil {
 		// SECURITY-WARNING: the settle may or may not have reached the chain; the operator reconciles from the log.

@@ -2,8 +2,9 @@ package gateway
 
 // line_log_test.go — tests for line_log.go, the write step of the benchmark queue and the payment ledger (NIST AU-9,
 // CWE-636, CWE-754): a write that fails half way or cannot be synced leaves the file as it was, also when the open
-// handle may not shorten it (Windows); bytes that are not this call's own are never removed; a closed file is left
-// alone; a last line without a newline gets one before the next line follows.
+// handle may not shorten it (Windows); bytes that are not this call's own are never removed; a file that another
+// program has changed or closed is left alone (CWE-362); a look for free space leaves nothing behind; a last line
+// without a newline gets one before the next line follows.
 
 import (
 	"errors"
@@ -122,6 +123,61 @@ func TestAppendLineAllOrNothing(t *testing.T) {
 			// With space again the next line follows directly.
 			if err := appendLine(f, int64(len(old)), []byte(line)); err != nil || readText(t, path) != old+line {
 				t.Fatalf("next line: %v, file %q", err, readText(t, path))
+			}
+		})
+	}
+}
+
+// TestAppendLineStopsWhenTheFileIsNotItsOwn: two gateways on the same files, for example because the new one was
+// started before the old one had ended. The second writer must stop, and the file must stay readable.
+func TestAppendLineStopsWhenTheFileIsNotItsOwn(t *testing.T) {
+	const line = "{\"n\":2}\n"
+	for name, text := range map[string]string{
+		"another program added a line": "{\"n\":1}\n{\"other\":2}\n",
+		"another program cut it":       "",
+	} {
+		t.Run(name, func(t *testing.T) {
+			f, path := openLines(t, text)
+			const own = int64(len("{\"n\":1}\n"))
+			for what, err := range map[string]error{
+				"line": appendLine(f, own, []byte(line)),
+				"room": roomFor(f, own, 100),
+			} {
+				if !errors.Is(err, errTornLine) {
+					t.Errorf("%s: %v", what, err)
+				}
+			}
+			if got := readText(t, path); got != text {
+				t.Fatalf("the file of the other program became %q", got)
+			}
+		})
+	}
+}
+
+// TestRoomForLeavesNothingBehind: the look for free space writes a line and removes it, whatever the answer is.
+func TestRoomForLeavesNothingBehind(t *testing.T) {
+	const old = "{\"n\":1}\n"
+	for name, tc := range map[string]struct {
+		disk       fullDisk
+		room, torn bool
+		want       string // behind the old text
+	}{
+		"room":                     {disk: fullDisk{room: -1}, room: true},
+		"room, Windows handle":     {disk: fullDisk{room: -1, noTrunc: true}, room: true},
+		"some room":                {disk: fullDisk{room: 99}},
+		"no room":                  {disk: fullDisk{room: 0}},
+		"not synced":               {disk: fullDisk{room: -1, syncErr: errors.New("input/output error")}},
+		"room, cannot be cut back": {disk: fullDisk{room: -1, noTrunc: true, name: "no-such-folder/no-such-file"}, torn: true, want: strings.Repeat(" ", 99) + "\n"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f, path := openLines(t, old)
+			d := tc.disk
+			d.File = f
+			if err := roomFor(&d, int64(len(old)), 100); (err == nil) != tc.room || errors.Is(err, errTornLine) != tc.torn {
+				t.Fatalf("error %v, room wanted: %v, torn wanted: %v", err, tc.room, tc.torn)
+			}
+			if got := readText(t, path); got != old+tc.want {
+				t.Fatalf("file holds %q", got)
 			}
 		})
 	}

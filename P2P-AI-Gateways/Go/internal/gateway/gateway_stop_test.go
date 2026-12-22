@@ -1,11 +1,16 @@
-// gateway_stop_test.go -- what the gateway's stop leaves behind (Gateway.Close, server.go): every record that changed
-// after the last maintenance tick is on disk. How the program waits for the stop is tested in gatewayrun/run_test.go.
+// gateway_stop_test.go -- what the gateway's stop waits for and leaves behind (Gateway.Close, server.go): every record
+// that changed after the last maintenance tick is on disk, the last requests are answered, also by attached nodes, and
+// a client that does not read or send holds up neither the stop nor the benchmark queue (CWE-400). Payments at a stop
+// are in pay_ledger_close_test.go. How the program waits for the stop is tested in gatewayrun/run_test.go.
 package gateway
 
 import (
+	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -65,6 +70,129 @@ func TestCloseSavesTheUseOfTheLastRequest(t *testing.T) {
 		t.Fatalf("the use after a restart: %d %s", u.status, u.text)
 	}
 }
+
+// TestStopLetsAttachedNodesAnswer: the answer of a node behind NAT arrives over the node listener. That one used to
+// close first, so the last requests to such nodes could only fail, and the stop waited for them in vain.
+func TestStopLetsAttachedNodesAnswer(t *testing.T) {
+	ae := setupAttach(t, nil)
+	nodes, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go func() { _ = ae.gw.ServeNodeAttach(nodes) }()
+	ln, _ := serveLocal(t, ae.gw)
+	ae.srv.URL = "http://" + ln.Addr().String()
+
+	arrived, release := make(chan struct{}), make(chan struct{})
+	f := newFakeNode(t, ae)
+	f.url = "http://" + nodes.Addr().String()
+	f.onRun = func(Map) []Map {
+		close(arrived)
+		<-release
+		return []Map{{"type": "token", "token": "in time"}, {"type": "completed", "tokens": 1}}
+	}
+	f.attach(enroll)
+	f.run()
+	t.Cleanup(f.shutdown)
+	last := ae.chatAsync(ae.userKey(1000), chat("one more", nil))
+	<-arrived
+	closed := make(chan struct{})
+	go func() { ae.gw.Close(); close(closed) }()
+	<-ae.gw.stop
+	for { // until the listener of the API is closed: from here on the stop only waits
+		c, err := net.Dial("tcp", ln.Addr().String())
+		if err != nil {
+			break
+		}
+		_ = c.Close()
+	}
+	close(release)
+	if r := within(t, last, func() {}, "the last answer"); r.status != 200 || !strings.Contains(r.text, "in time") {
+		t.Fatalf("the last request during the stop: %d %s", r.status, r.text)
+	}
+	<-closed
+}
+
+// TestSlowClientsHoldNeitherTheQueueNorTheStop: one client asks for its jobs and reads nothing, others announce a body
+// and send only the first byte. Each of them used to keep the lock of the benchmark queue for as long as it liked:
+// nobody else got an answer, and the stop never ended.
+func TestSlowClientsHoldNeitherTheQueueNorTheStop(t *testing.T) {
+	for name, request := range map[string]string{
+		"reads nothing":    "GET /v1/bench/jobs HTTP/1.1\r\nHost: gw\r\nAuthorization: Bearer %s\r\n\r\n",
+		"claims for ever":  "POST /v1/bench/claim HTTP/1.1\r\nHost: gw\r\nAuthorization: Bearer %s\r\nContent-Length: 100\r\n\r\n{",
+		"uploads for ever": "POST /v1/bench/leases/result HTTP/1.1\r\nHost: gw\r\nAuthorization: Bearer %s\r\nContent-Length: 100\r\n\r\n{",
+	} {
+		t.Run(name, func(t *testing.T) {
+			e := setup(t, func(c *Config) {
+				benchOnCfg(c)
+				c.KeyRateRPS, c.KeyRateBurst = 1000, 1000
+			})
+			ln, _ := serveLocal(t, e.gw)
+			e.srv.URL = "http://" + ln.Addr().String()
+			key := e.userKey(-1)
+			for i := range 20 { // together an answer that is larger than the buffers of the server
+				benchSubmit(t, e, key, fmt.Sprintf("suite-%d", i), 1)
+			}
+
+			// A pipe has no buffer: a write waits until the other side reads, on every system alike.
+			slow, server := net.Pipe()
+			defer slow.Close()
+			only := make(oneConn, 1)
+			only <- server
+			close(only)
+			e.gw.mu.Lock()
+			srv := e.gw.srv
+			e.gw.mu.Unlock()
+			go func() { _ = srv.Serve(only) }()
+			if _, err := fmt.Fprintf(slow, request, key); err != nil {
+				t.Fatal(err)
+			}
+			waitFor(t, func() bool { return e.gw.requests.wait(0) > 0 }, "the slow request has begun")
+			if e.gw.requests.wait(100*time.Millisecond) == 0 {
+				t.Fatal("the slow request has ended, so this test shows nothing")
+			}
+
+			other := make(chan resp, 1)
+			go func() {
+				req, _ := http.NewRequest("GET", e.srv.URL+"/v1/bench/queue", nil)
+				req.Header.Set("Authorization", "Bearer "+key)
+				r, err := http.DefaultClient.Do(req)
+				if err != nil {
+					other <- resp{status: -1, text: err.Error()}
+					return
+				}
+				defer r.Body.Close()
+				b, _ := io.ReadAll(r.Body)
+				other <- resp{status: r.StatusCode, text: string(b)}
+			}()
+			if r := within(t, other, func() { slow.Close() }, "another client of the queue"); r.status != 200 {
+				t.Fatalf("another client of the queue: %d %s", r.status, r.text)
+			}
+
+			e.gw.stopGrace = 50 * time.Millisecond
+			closed := make(chan struct{})
+			go func() { e.gw.Close(); close(closed) }()
+			select {
+			case <-closed:
+			case <-time.After(3 * time.Second):
+				slow.Close()
+				t.Fatal("the stop waits for a client that does nothing")
+			}
+		})
+	}
+}
+
+// oneConn is a listener that hands out the connections in the channel and then ends.
+type oneConn chan net.Conn
+
+func (l oneConn) Accept() (net.Conn, error) {
+	if c, ok := <-l; ok {
+		return c, nil
+	}
+	return nil, io.EOF
+}
+func (oneConn) Close() error   { return nil }
+func (oneConn) Addr() net.Addr { return &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)} }
 
 // TestServeAfterTheStop: a signal during the start finds no server to shut down yet. The gateway must not serve then.
 func TestServeAfterTheStop(t *testing.T) {

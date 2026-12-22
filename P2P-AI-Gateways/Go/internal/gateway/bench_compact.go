@@ -46,6 +46,8 @@ import (
 	"sort"
 	"strconv"
 	"time"
+
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
 // benchSnap is the snapshot part of a checkpoint line. Only the fields of the line's op are set.
@@ -348,7 +350,7 @@ func (b *benchBook) reopen(path string, want int64) error {
 	var fh *os.File
 	st, err := os.Lstat(path)
 	if err == nil && st.Mode().IsRegular() {
-		fh, err = os.OpenFile(path, os.O_RDWR|os.O_APPEND, 0o600)
+		fh, err = replacefile.OpenFile(path, os.O_RDWR|os.O_APPEND, 0o600) // a virus scanner may look at the new file first
 	}
 	if fh != nil {
 		if now, err := fh.Stat(); err == nil && os.SameFile(st, now) && now.Size() == want {

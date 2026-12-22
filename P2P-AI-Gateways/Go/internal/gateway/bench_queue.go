@@ -50,6 +50,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -497,14 +498,15 @@ func (b *benchBook) replay(line []byte) error {
 // writeLine adds one signed line (without its newline) to the queue file, on the disk before it returns.
 // Caller holds b.mu.
 //
-// Security: all or nothing (NIST AU-9, line_log.go). When half a line could not be removed again, the queue stops with
-// 503 on every route instead of writing lines that the next start would refuse (CWE-636).
+// Security: all or nothing (NIST AU-9, line_log.go). When half a line could not be removed again, or another program
+// has written to the file, the queue stops with 503 on every route instead of writing lines that the next start would
+// refuse (CWE-636).
 func (b *benchBook) writeLine(line []byte) error {
 	buf := append(append(make([]byte, 0, len(line)+1), line...), '\n')
 	if err := appendLine(b.file, b.fileSize, buf); err != nil {
 		if errors.Is(err, errTornLine) {
 			b.loadErr = err
-			log.Printf("bench: queue stopped (%v); repair the last line of GATEWAY_BENCH_QUEUE_FILE and restart", err)
+			log.Printf("bench: queue stopped (%v): see that GATEWAY_BENCH_QUEUE_FILE ends with a complete line and that no other gateway uses it, then restart this one", err)
 		}
 		return err
 	}
@@ -875,24 +877,49 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 	if hp := strings.TrimSuffix(r.URL.Path, "/"); hp == "/v1/bench/hf" || strings.HasPrefix(hp, "/v1/bench/hf/") {
 		return g.benchHFRoutes(w, r, b, k, hp)
 	}
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.sh != nil {
-		// NBS-15 shared queue (bench_shared.go): serialise with the other replicas, then apply what they appended.
-		unlock, err := b.sharedLock()
-		if err != nil {
-			log.Printf("bench: %v", err)
-			return newErr(503, "the shared benchmark queue is busy or unreachable; try again", "unavailable")
-		}
-		defer unlock()
-		if err := b.sharedCatchUp(); err != nil {
-			// SECURITY: fail closed on an unreadable or unverifiable shared line (CWE-636).
-			log.Printf("bench: %v", err)
-			return newErr(503, "the shared benchmark queue could not be read; an operator must check it", "unavailable")
-		}
+	// SECURITY: a client decides how fast it sends and reads. Nothing here waits for one while the queue is locked:
+	// a single slow client used to stop the queue for everybody else, and the gateway's stop with it (CWE-400, CWE-667).
+	body, e := readRawBody(w, r, benchBodyMax)
+	if e != nil {
+		return e
 	}
-	now := b.now()
-	b.sweep(now)
+	r.Body = io.NopCloser(bytes.NewReader(body))
+	held := &heldAnswer{ResponseWriter: w}
+	if e := b.locked(func(now time.Time) *apiErr { return g.benchRoute(held, r, b, k, now) }); e != nil {
+		return e
+	}
+	held.send()
+	return nil
+}
+
+// benchBodyMax is the largest body of a queue route: an uploaded result record. Most routes allow far less.
+const benchBodyMax = 2 << 20
+
+// heldAnswer keeps the answer of a queue route in memory until send. Headers go straight to the client's writer,
+// which sends nothing before the status.
+type heldAnswer struct {
+	http.ResponseWriter
+	status int
+	body   []byte
+}
+
+func (a *heldAnswer) WriteHeader(status int) { a.status = status }
+
+func (a *heldAnswer) Write(p []byte) (int, error) {
+	a.body = append(a.body, p...)
+	return len(p), nil
+}
+
+func (a *heldAnswer) send() {
+	if a.status != 0 {
+		a.ResponseWriter.WriteHeader(a.status)
+	}
+	_, _ = a.ResponseWriter.Write(a.body) // a client that has gone needs no answer
+}
+
+// benchRoute answers the routes that read or change the queue. The caller holds b.mu, so neither w nor the body of r
+// may wait for the client (see handleBench).
+func (g *Gateway) benchRoute(w http.ResponseWriter, r *http.Request, b *benchBook, k *APIKey, now time.Time) *apiErr {
 	p := strings.TrimSuffix(r.URL.Path, "/")
 	switch {
 	case p == "/v1/bench/jobs" && r.Method == http.MethodPost:
@@ -1156,7 +1183,7 @@ func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBoo
 		return newErr(404, "not found", "not_found")
 	}
 	// A submit may carry the result record itself (at most 1 MiB, base64): allow for the encoding overhead.
-	body, e := g.readBodyLimit(w, r, 2<<20)
+	body, e := g.readBodyLimit(w, r, benchBodyMax)
 	if e != nil {
 		return e
 	}

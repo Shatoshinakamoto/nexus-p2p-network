@@ -231,8 +231,11 @@ type Gateway struct {
 	// hub is the federation hub (federation_hub.go), nil unless GATEWAY_FEDERATION_HUB=on.
 	hub       *fedHub
 	stop      chan struct{}
+	stopGrace time.Duration // what requests in flight may still take when the stop begins (stopRequests; tests less)
 	closeOnce sync.Once
 	benchMu   sync.Mutex // one loader of the benchmark queue at a time (bench_queue.go benchBook)
+	requests  inFlight   // every request that handle has not finished; the stop waits for the last ones
+	paying    inFlight   // payments between the charge and their receipt; the stop waits for them (pay_settle.go)
 	saveMu    sync.Mutex // one saveState at a time, so that an older record never replaces a newer one
 	ext       *extState  // ADR-051 RS-1 extensions a private build registered (ext_routes.go); nil in the public build
 	// relayOfferURL is the pinned URL of this gateway's volunteer relay ("" when off; reach_relay_offer.go).
@@ -266,7 +269,7 @@ type Gateway struct {
 }
 
 func New(cfg Config) *Gateway {
-	g := &Gateway{Cfg: cfg, jobs: map[string]*job{}, keyIn: map[string]int{}, avgStageS: 2, started: time.Now(), stop: make(chan struct{}), metrics: newMetrics(), log: slog.Default()}
+	g := &Gateway{Cfg: cfg, jobs: map[string]*job{}, keyIn: map[string]int{}, avgStageS: 2, started: time.Now(), stop: make(chan struct{}), stopGrace: stopRequests, metrics: newMetrics(), log: slog.Default()}
 	g.tracer = newTracer(cfg, g.log)
 	g.initExt(extRegistered()) // ADR-051 RS-1: freeze package ext and mount a private build's extensions
 	g.Cfg.flowDefaults()       // flow ceilings (flow_api.go); once here so handlers only read g.Cfg
@@ -1065,6 +1068,7 @@ func (g *Gateway) Close() { g.closeOnce.Do(g.shutdown) }
 // shutdown is the one stop behind Close.
 func (g *Gateway) shutdown() {
 	close(g.stop)
+	g.paying.refuse()      // nobody is charged any more; a charge that has begun is waited for below
 	defer g.heads.Close()  // stops the head driver child (nil-safe)
 	defer g.tracer.close() // last: spans of requests ended by the shutdown below are still sent
 	g.stopBuiltinSandbox() // the built-in tools node drains its jobs before the listeners close
@@ -1108,7 +1112,7 @@ func (g *Gateway) shutdown() {
 	// State is saved twice: now, in case the system ends the program during the wait below, and again after it, with the
 	// use that the last requests are billed for.
 	g.saveState()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), g.stopGrace)
 	defer cancel()
 	g.mu.Lock()
 	srv := g.srv
@@ -1123,15 +1127,9 @@ func (g *Gateway) shutdown() {
 	if g.hub != nil {
 		g.hub.closeAll() // federated requests fail over now, not after the node timeout
 	}
-	if asrv != nil {
-		_ = asrv.Shutdown(ctx)
-	}
-	if hsrv != nil {
-		_ = hsrv.Shutdown(ctx)
-	}
-	if srv != nil {
-		_ = srv.Shutdown(ctx)
-	}
+	g.endRequests(ctx, srv) // before the node listener, over which attached nodes still send the last answers
+	endServer(ctx, asrv)
+	endServer(ctx, hsrv)
 	g.saveState()
 	if g.shared != nil {
 		_ = g.shared.Close() // after the last request, which still records its use and gives its lease back there
@@ -1153,6 +1151,47 @@ func (g *Gateway) shutdown() {
 	g.closeBenchBook()
 	if g.pay != nil {
 		g.pay.ledger.close()
+	}
+}
+
+// Time limits of the stop. Each part ends as soon as there is nothing left to wait for.
+const (
+	stopRequests = 5 * time.Second                  // the requests in flight
+	stopPaying   = payFacilitatorTO + 2*time.Second // after that, charges that have begun, until the receipt is in the ledger
+	stopAnswers  = 2 * time.Second                  // the answers to those payments
+	stopRecords  = 5 * time.Second                  // what requests that were cut off still have to record
+)
+
+// endServer stops srv (nil is allowed): no new connections, and time until ctx is over for the requests in flight.
+//
+// SECURITY: Shutdown alone leaves the connections open that did not end in time. A client that does not read its
+// answer would keep its request, and every lock that this holds, for as long as it likes (CWE-400, CWE-404).
+func endServer(ctx context.Context, srv *http.Server) {
+	if srv != nil && srv.Shutdown(ctx) != nil {
+		_ = srv.Close()
+	}
+}
+
+// endRequests is endServer for the listener of the API, whose requests charge people and write the signed files. It
+// returns when the last request has ended, or after the time limits above.
+func (g *Gateway) endRequests(ctx context.Context, srv *http.Server) {
+	if srv == nil || srv.Shutdown(ctx) == nil {
+		return
+	}
+	if g.paying.wait(0) > 0 {
+		// SECURITY: a payment service that is slow to answer must not leave a charge without a receipt (CWE-636,
+		// NIST AU-10).
+		if n := g.paying.wait(stopPaying); n > 0 {
+			log.Printf("stopping: %d payment(s) without an answer; look for \"pay settling\" without a result in this log", n)
+		}
+		last, cancel := context.WithTimeout(context.Background(), stopAnswers)
+		_ = srv.Shutdown(last) // a second Shutdown only waits again
+		cancel()
+	}
+	_ = srv.Close() // SECURITY: see endServer
+	// The requests that were cut off end now. Some still have a refund, a returned session draw or their use to record.
+	if n := g.requests.wait(stopRecords); n > 0 {
+		log.Printf("stopping: %d request(s) did not end in time", n)
 	}
 }
 
@@ -1357,6 +1396,8 @@ func bearer(r *http.Request) string {
 }
 
 func (g *Gateway) handle(rw http.ResponseWriter, r *http.Request) {
+	g.requests.enter() // first, so that everything below has ended when the stop sees it leave
+	defer g.requests.leave()
 	// Request metrics: route class (fixed set, never the raw path) and status class.
 	start, route := time.Now(), classifyRoute(r.URL.Path)
 	w := &statusWriter{ResponseWriter: rw}
@@ -1531,6 +1572,19 @@ func (g *Gateway) readBody(w http.ResponseWriter, r *http.Request) (Map, *apiErr
 
 // readBodyLimit reads a JSON object body of at most limit bytes (413 above it).
 func (g *Gateway) readBodyLimit(w http.ResponseWriter, r *http.Request, limit int64) (Map, *apiErr) {
+	b, e := readRawBody(w, r, limit)
+	if e != nil {
+		return nil, e
+	}
+	var m Map
+	if json.Unmarshal(b, &m) != nil || m == nil {
+		return nil, newErr(400, "invalid JSON object body", "invalid_request")
+	}
+	return m, nil
+}
+
+// readRawBody reads a body of at most limit bytes (413 above it).
+func readRawBody(w http.ResponseWriter, r *http.Request, limit int64) ([]byte, *apiErr) {
 	r.Body = http.MaxBytesReader(w, r.Body, limit) // streaming cap (CWE-770)
 	b, err := io.ReadAll(r.Body)
 	if err != nil {
@@ -1540,11 +1594,7 @@ func (g *Gateway) readBodyLimit(w http.ResponseWriter, r *http.Request, limit in
 		}
 		return nil, newErr(400, "unreadable body", "invalid_request")
 	}
-	var m Map
-	if json.Unmarshal(b, &m) != nil || m == nil {
-		return nil, newErr(400, "invalid JSON object body", "invalid_request")
-	}
-	return m, nil
+	return b, nil
 }
 
 var (

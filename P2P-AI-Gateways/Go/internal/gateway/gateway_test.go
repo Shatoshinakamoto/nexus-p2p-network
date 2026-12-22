@@ -213,12 +213,15 @@ type resp struct {
 
 // chatAsync posts a chat completion from another goroutine. A transport error gives status -1
 // (t.Fatal must not be called off the test goroutine).
-func (e *env) chatAsync(key string, body any) <-chan resp {
+func (e *env) chatAsync(key string, body any, hdr ...string) <-chan resp {
 	ch := make(chan resp, 1)
 	go func() {
 		b, _ := json.Marshal(body)
 		req, _ := http.NewRequest("POST", e.srv.URL+"/v1/chat/completions", bytes.NewReader(b))
 		req.Header.Set("Authorization", "Bearer "+key)
+		for i := 0; i+1 < len(hdr); i += 2 {
+			req.Header.Set(hdr[i], hdr[i+1])
+		}
 		r, err := http.DefaultClient.Do(req)
 		if err != nil {
 			ch <- resp{status: -1}

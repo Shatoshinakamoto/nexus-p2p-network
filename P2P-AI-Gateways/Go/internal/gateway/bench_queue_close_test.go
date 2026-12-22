@@ -4,8 +4,8 @@ package gateway
 // benchBook, bench_compact.go compact and reopen, bench_log.go): a stopped queue takes nothing, in the file or in
 // memory (CWE-636); one loader at a time (CWE-362, CWE-772); the queue's own handle is closed before the compacted
 // file replaces the old one, because Windows does not replace an open file; a switch that fails leaves the old queue
-// working and nothing behind; a file that cannot be opened again stops the queue; log pages keep their line numbers
-// while compactions run (CWE-367).
+// working and nothing behind; a file that cannot be opened again stops the queue, and so does a second gateway on the
+// same file; log pages keep their line numbers while compactions run (CWE-367).
 
 import (
 	"encoding/json"
@@ -321,6 +321,26 @@ func TestBenchQueueStopsAfterATornLine(t *testing.T) {
 	b.mu.Unlock()
 	if r := job("after"); r.status != 503 || !errors.Is(b.down(), errTornLine) {
 		t.Fatalf("after a torn write: %d %s, down %v", r.status, r.text, b.down())
+	}
+}
+
+// TestBenchTwoGatewaysOnOneFile: somebody starts the new gateway before the old one has ended. The one that writes
+// second stops with 503. It used to put its line behind that of the other, and then neither of them could be started.
+func TestBenchTwoGatewaysOnOneFile(t *testing.T) {
+	dir := t.TempDir()
+	first, second := setup(t, benchFileCfg(dir)), setup(t, benchFileCfg(dir))
+	for _, e := range []*env{first, second} {
+		eq(t, e.call("GET", "/v1/bench/queue", adminKey, nil).status, 200, "both have read the file")
+	}
+	job := Map{"model_cid": benchCID, "suite": "of-the-second", "shards": 1, "needs": Map{"disk_mb": 1, "ram_mb": 1, "modality": "text"}}
+	benchSubmit(t, first, adminKey, "of-the-first", 1)
+	for range 2 {
+		eq(t, second.call("POST", "/v1/bench/jobs", adminKey, job).status, 503, "the gateway that writes second")
+	}
+	benchSubmit(t, first, adminKey, "of-the-first-again", 1)
+	restartBench(second)
+	if r := second.call("GET", "/v1/bench/jobs", adminKey, nil); r.status != 200 || len(r.json["data"].([]any)) != 2 {
+		t.Fatalf("the file afterwards: %d %s", r.status, r.text)
 	}
 }
 
