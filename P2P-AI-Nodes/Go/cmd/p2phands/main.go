@@ -9,6 +9,7 @@
 //
 //	--executor dry   runs the steps listed in --steps FILE (JSON list of {intent, app, reversibility, handles}) through
 //	                 the gate and does nothing else: proves admission, leases and stops without touching the screen.
+//	                 It waits --dry-step-s seconds after each step (1 by default); a long wait gives a slow task.
 //	--executor exec  starts --exec PROGRAM (argument list from --exec-arg, no shell) per task. The program reads one
 //	                 JSON line {task_id, pack, skill, scope} on stdin, then for each step it is ABOUT to take writes
 //	                 {"step": {intent, app, reversibility, handles}} and must wait for the answer line {"ok": true} or
@@ -16,6 +17,11 @@
 //	                 {"ok": false, "error": "resync", "resync": true}: the task was paused for the person; re-read
 //	                 the screen and send the next step line, or exit); it ends with {"done": true, "receipt_digest": "<hex>"}.
 //	                 This is the hook for NEXUS's UI Automation executor.
+//
+// serve offers the body for --offer-s seconds (2 hours by default, 8 at most) and ends when that time is over. A
+// provider the gateway dropped meanwhile (the machine slept, the network was down) registers again for the rest of
+// that time, under a new provider id that it prints. Ctrl-C or a stop signal ends serve and removes the
+// registration at once.
 //
 // Environment (secrets come from files, never flags):
 //
@@ -54,6 +60,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands"
@@ -249,6 +256,7 @@ func serve(args []string) error {
 	requesters := fs.String("requesters", "", "optional comma-separated requester public keys (only these are accepted)")
 	executor := fs.String("executor", "dry", "dry | exec")
 	steps := fs.String("steps", "", "dry: JSON file with the steps to gate")
+	dryStepS := fs.Int("dry-step-s", 1, "dry: seconds to wait after each allowed step (0-600); a long wait makes a slow task for tests")
 	prog := fs.String("exec", "", "exec: program to start per task (absolute path)")
 	var progArgs multi
 	fs.Var(&progArgs, "exec-arg", "exec: one argument for the program (repeat)")
@@ -258,8 +266,16 @@ func serve(args []string) error {
 	presenceFile := fs.String("presence-file", "", "people first: yield while this file exists (absolute path; any OS)")
 	yieldWait := fs.Int("yield-wait-s", 0, "yield and resume: pause a running task up to N seconds in total while the person is there, then resume (5-600; 0 = stop at once; needs --yield-idle-s or --presence-file)")
 	execScore := fs.String("executor-score", "", "benchmark host bundle of the executor's fallback model (p2pbench host-card; needs GATEWAY_BENCH_HOSTS=on)")
+	offerS := fs.Int("offer-s", 7200, "how long the body is offered, in seconds (60-28800); serve ends when the time is over")
 	if err := fs.Parse(args); err != nil {
 		return usageErr{err.Error()}
+	}
+	// SECURITY: an offer always has an end the owner chose (CWE-613); the range is the gateway's own (CWE-20).
+	if *offerS < 60 || *offerS > 28800 {
+		return usageErr{"--offer-s must be from 60 to 28800 (8 hours)"}
+	}
+	if *dryStepS < 0 || *dryStepS > 600 {
+		return usageErr{"--dry-step-s must be from 0 to 600"}
 	}
 	presence, err := presenceFrom(*yieldIdle, *presenceFile)
 	if err != nil {
@@ -296,7 +312,7 @@ func serve(args []string) error {
 				return usageErr{"--steps must be a JSON list of steps (at most 1 MiB)"}
 			}
 		}
-		ex = dryExec{steps: st}
+		ex = dryExec{steps: st, wait: time.Duration(*dryStepS) * time.Second}
 	case "exec":
 		if *prog == "" || !strings.ContainsAny(*prog, `/\`) {
 			return usageErr{"--exec needs an absolute program path"}
@@ -307,24 +323,39 @@ func serve(args []string) error {
 	}
 	p := &embodiedhands.Provider{Gateway: gw, Key: key, AllowHTTP: *allowHTTP,
 		Advert: embodiedhands.Advert{NodeKey: node, OS: *osName, Capabilities: []string{*capability}, Apps: appList, Sandboxes: sbList,
-			ExecutorScore: score},
+			ExecutorScore: score, TTLSeconds: *offerS},
 		Policy: embodiedscope.Policy{Node: node, Requesters: split(*requesters),
 			Offers: map[string]embodiedscope.Offer{*capability: {Apps: appList, Sandboxes: sbList}}},
 		Executor: ex, Presence: presence, YieldWait: time.Duration(*yieldWait) * time.Second}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	// Ctrl-C and the stop signal of a service manager (on Windows also a closed console window, a logoff or a
+	// shutdown) end serve the same way: the registration is removed at once. Without the second signal a stopped
+	// provider stayed in the body directory, and counted against the two providers a key may have, until the
+	// gateway's 90 s idle limit dropped it.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := p.Register(ctx); err != nil {
 		return err
 	}
-	fmt.Printf("provider %s node %s offering %s %v in %v\n", p.ID(), node, *capability, appList, sbList)
+	fmt.Printf("provider %s node %s offering %s %v in %v for %d s\n", p.ID(), node, *capability, appList, sbList, *offerS)
 	if *once {
 		defer p.Stop(context.Background())
 		n, err := p.PollOnce(ctx, 25)
 		fmt.Printf("handled %d task(s)\n", n)
 		return err
 	}
+	// The gateway drops a provider that was silent for 90 s (the machine slept, the network was down). Serve then
+	// registers again for the rest of the offer; requesters find the new id in the body directory.
+	p.OnRegister = func(id string) {
+		fmt.Printf("%s the gateway had dropped this provider; registered again as %s for the rest of the offer\n",
+			time.Now().UTC().Format(time.RFC3339), id)
+	}
 	err = p.Serve(ctx)
-	if errors.Is(err, context.Canceled) {
+	switch {
+	case errors.Is(err, context.Canceled):
+		return nil
+	case errors.Is(err, embodiedhands.ErrOfferEnded):
+		// Not an error: the owner offered the body for a set time and that time is over.
+		fmt.Printf("the offer has ended after %d s; run serve again to offer the body again\n", *offerS)
 		return nil
 	}
 	return err
@@ -374,10 +405,15 @@ type multi []string
 func (m *multi) String() string     { return strings.Join(*m, " ") }
 func (m *multi) Set(v string) error { *m = append(*m, v); return nil }
 
-// dryExec gates a fixed list of steps and does nothing else.
-type dryExec struct{ steps []embodiedscope.Step }
+// dryExec gates a fixed list of steps and does nothing else. After each allowed step it waits `wait`
+// (--dry-step-s), which stands in for the time a real step takes: with a long wait the dry run is a slow task that
+// can be interrupted by hand and that outlasts a lease or the gateway's idle limit (PC check ENW-PC-5).
+type dryExec struct {
+	steps []embodiedscope.Step
+	wait  time.Duration
+}
 
-func (d dryExec) Run(_ context.Context, t embodiedhands.Task, gate embodiedhands.Gate) (string, error) {
+func (d dryExec) Run(ctx context.Context, t embodiedhands.Task, gate embodiedhands.Gate) (string, error) {
 	for i, st := range d.steps {
 		err := gate(st)
 		// ENW-31: after a pause a real executor re-reads the screen; the dry run only says so and asks again.
@@ -391,7 +427,14 @@ func (d dryExec) Run(_ context.Context, t embodiedhands.Task, gate embodiedhands
 			return "", err
 		}
 		fmt.Printf("task %s: step %d %s in %s allowed (dry run, nothing done)\n", t.ID, i+1, st.Intent, st.App)
-		time.Sleep(time.Second)
+		// The wait ends early when serve is stopped (Ctrl-C), so a long --dry-step-s never keeps the command alive.
+		timer := time.NewTimer(d.wait)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return "", ctx.Err()
+		case <-timer.C:
+		}
 	}
 	return "", nil
 }

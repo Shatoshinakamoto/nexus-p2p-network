@@ -14,7 +14,8 @@ grammar is [embodied-remote-hands-scope.md](embodied-remote-hands-scope.md).
   `done | refused | failed | stopped` with a receipt digest.
 - **Dead-man stop (ENW-6)**: the requester sends heartbeats; the provider renews the lease only from a newer
   heartbeat and stops at the next step when the lease lapses, the task is cancelled or expires, or the master's
-  revocation list names the scope or requester (EMB-47).
+  revocation list names the scope or requester (EMB-47). The provider reads the task between its steps as well, so
+  the lease follows the heartbeats through a slow step or a pause (see "Long tasks and long pauses" below).
 
 ## 2. How it works
 
@@ -34,6 +35,10 @@ sequenceDiagram
     P->>G: GET /v1/embodied/hands/tasks/{id} (status, last_beat)
     P-->>P: Renew from newer beat, Revoke, Check(step)
   end
+  loop between steps, every third of the lease (30 s at most)
+    P->>G: GET /v1/embodied/hands/tasks/{id} (also the provider's sign of life)
+    P-->>P: Renew from newer beat, Revoke; stop if cancelled, expired or lapsed
+  end
   R->>G: POST .../tasks/{id}/heartbeat (every < lease)
   P->>G: POST /v1/embodied/hands/{hp}/tasks/{id} {status, receipt_digest, steps}
   R->>G: GET /v1/embodied/hands/tasks/{id}
@@ -45,15 +50,73 @@ sequenceDiagram
 | `DELETE /v1/embodied/hands/{hp}` | provider (owner key) | stop; queued and running tasks become `stopped` |
 | `GET /v1/embodied/bodies` | any key | directory: menus and node public keys only |
 | `POST /v1/embodied/hands/{hp}/tasks` | requester | `{scope: {scope, sig}, task?: {pack: pk_…, skill: name}}` -> `ht_…` (queued). The optional task names a commons skill; never free text |
-| `GET /v1/embodied/hands/{hp}/tasks?wait_s=0..30` | provider | long poll; also its liveness signal |
+| `GET /v1/embodied/hands/{hp}/tasks?wait_s=0..30` | provider | long poll; also its sign of life |
 | `POST /v1/embodied/hands/{hp}/tasks/{ht}` | provider | final report, once |
 | `POST /v1/embodied/hands/tasks/{ht}/heartbeat` | requester | lease heartbeat |
-| `GET /v1/embodied/hands/tasks/{ht}` | requester or provider owner | status, `last_beat_ms`, `receipt_digest`, `steps` |
+| `GET /v1/embodied/hands/tasks/{ht}` | requester or provider owner | status, `last_beat_ms`, `receipt_digest`, `steps`. Read by the provider's owner while that provider runs the task, it is the provider's sign of life too |
 | `DELETE /v1/embodied/hands/tasks/{ht}` | requester | cancel |
 
 Task states: `queued -> running -> done | refused | failed | stopped`, or `cancelled` / `expired` (at the scope's
-`not_after`). Providers that do not poll for 90 s, or pass their `ttl_s` (60-28,800 s, default 2 h), drop out.
+`not_after`). Providers that show no sign of life for 90 s, or pass their `ttl_s` (60-28,800 s, default 2 h), drop
+out, and their open tasks end as `stopped` / `provider_gone`. A sign of life is a poll (for tasks, witness checks
+or body signals) or the owner's read of a task the provider is running. A task is brought up to date whenever it is
+read, so a requester sees `provider_gone` as soon as it is true.
 State is in memory only, by design: a gateway restart ends every task (fail safe).
+
+### Long tasks and long pauses (ENW-PC-5)
+
+The PC check ENW-PC-5 (Windows 11, 2026-12-22) found two faults. Both came from the provider talking to the gateway
+only at a step:
+
+| What happened on the PC | Why | Now |
+|---|---|---|
+| A task that did all 5 steps in 171 s ended as `stopped` / `provider_gone` and did not count | a provider cannot poll while it works (a poll would hand it the next task), and the gateway dropped it after 90 s without a poll | the provider's reads of its running task count as its sign of life |
+| After a pause of more than 60 s the task ended as `lease_lapsed`, although a heartbeat arrived every 2 s | the lease was renewed only at a step, from the newest heartbeat, which by then was past the old lease end | the lease is renewed between steps too, from each new heartbeat |
+
+Every task now has a **watch** in the provider (`P2P-AI-Nodes/Go/embodiedhands/watch.go`). From the moment a task
+is admitted until its executor returns, the watch reads the task from the gateway every third of the lease (20 s
+for a 60 s lease, 30 s at most, so three reads fit into the gateway's 90 s). `Provider.WatchEvery` can make it more
+frequent (never below 100 ms); a longer value is ignored. Each read:
+
+1. is the provider's sign of life while it cannot poll;
+2. renews the lease from the requester's newest heartbeat, so a lease lapses when the heartbeats stop and for no
+   other reason. A requester should send a heartbeat at least every third of the lease (`p2phands request` sends
+   one every 15 s for its 60 s lease);
+3. ends the task when the gateway says it is over (cancelled, expired, provider dropped), when the lease has lapsed,
+   when the scope has ended or when the master revoked it. A gate that is paused for the person wakes at once. An
+   executor in the middle of a step learns of it at its next gate call, as before: a step in flight is never
+   interrupted.
+
+The watch also runs during the simulator rehearsal of a physical task (ENW-15), which can take longer than a lease.
+
+What bounds a pause: it holds the lease only while heartbeats arrive, for at most `--yield-wait-s` in total (10
+minutes in the library), and never past the scope's `not_after`. A paused task whose requester cancels, goes
+silent or runs out of scope ends at once and frees the body, instead of waiting for the person to leave.
+
+A watch read waits for its answer no longer than the time between two reads (at least 2 s, at most 10 s). A
+gateway that accepts the read and then says nothing therefore counts as "no answer" quickly: nothing is renewed and
+the lease check ends the task when the lease is over. Without the bound such a gateway held a paused task for the
+HTTP client's 40 s.
+
+A provider that was refused a step is never reported as `done`, whatever its executor returns. A stop that only
+the watch saw after the last step was admitted (the requester cancelled while the executor wrote its receipt)
+leaves the finished task `done`; a gateway that has already ended the task refuses that report anyway.
+
+### Coming back after a drop
+
+A gateway drops a provider that was silent for 90 s (the machine slept, the network was down) and forgets every
+provider when it restarts. `Provider.Serve` used to go on polling the dropped id and never got a task again. Now:
+
+- `PollOnce` returns `ErrGone` for the gateway's 404, and `Serve` registers again after one second, under a **new
+  provider id** (`Provider.OnRegister`; `p2phands serve` prints it). Requesters find the new id in the directory;
+  tasks that were queued for the old id ended as `provider_gone`.
+- The body is offered for a set time: `Advert.TTLSeconds`, `p2phands serve --offer-s` (60 to 28,800 s, 2 hours by
+  default). Registering again asks for exactly the time that is left, so coming back never extends the offer.
+  With less than a minute left, `Serve` ends with `ErrOfferEnded` and `p2phands serve` exits with a line that says
+  so. Offering the body again is a new decision of its owner.
+- `Serve` also ends by the provider's own clock when the offer is over (checked between two polls, never in the
+  middle of a task), so a gateway that cannot be reached, or one that counts time differently, cannot keep the
+  body offered.
 
 ## 3. How it is secure
 
@@ -63,7 +126,11 @@ State is in memory only, by design: a gateway restart ends every task (fail safe
 | Forged or altered scope | Ed25519 with domain prefix, canonical text, checked at the gateway and again at the provider | CWE-347, NIST SC-13 |
 | Replayed scope | one task per scope id per gateway; the scope's own short validity | CWE-294 |
 | Irreversible actions | not expressible; unclassified or irreversible steps refused by the gate | ENW-12, CWE-636 |
-| Requester disappears mid-task | lease renewed only by newer heartbeats; stop at the next step | ENW-6, CWE-613 |
+| Requester disappears mid-task | lease renewed only by newer heartbeats (at every step and between steps); a heartbeat that comes after the lease lapsed does not revive it; stop at the next step, and at once when the task is paused | ENW-6, CWE-613 |
+| A paused or slow task holding a body past what the requester allowed | the watch ends it when the requester cancels or goes silent or the scope ends; a pause is bounded by `--yield-wait-s` and the scope's `not_after`; no answer of the gateway can admit a step or move the scope's end; a watch read is bounded (10 s at most), so a silent gateway cannot put off the lease check | CWE-613, CWE-636, CWE-400 |
+| A dead provider kept in the directory by somebody else | only the provider owner's read of a task that provider is running counts as its sign of life; a requester's read, a read of a finished task and a stranger's read (404) do not; no read moves the registration's own end (`ttl_s`) | CWE-639, CWE-613 |
+| A provider that offers its body for longer than its owner agreed | an offer always has an end (`ttl_s`, at most 8 hours); registering again after a drop asks only for the time left; the provider ends the offer by its own clock as well, without the gateway's help | CWE-613, NIST AC-12 |
+| Two goroutines changing one session (the executor's gate and the watch) | one lock for the session, the stop word and the step count | CWE-362 |
 | Remote hands acting while the machine's own person is using it | people first (ENW-20): with `Presence` set (`p2phands serve --yield-idle-s` / `--presence-file`) the provider checks before every step, with no network call, and stops with `owner_present`; it refuses queued tasks and the gateway answers new ones with 409 `person_present`. An unreadable idle time counts as "person here" | NIST AC-3, CWE-636 |
 | A provider claiming a benchmark score it did not earn, or copying another node's card | executor score (ENW-22): card, results and proof verified with the shared record verifier; the proof names this hands node id and the node key signs for the card; the provider's own number never counts without a matching measurement by an admitted key; refused, not ignored, when `GATEWAY_BENCH_HOSTS` is off | CWE-345, CWE-347, CWE-294, CWE-636 |
 | Gateway unreachable mid-task | no status read = no step (`gateway_unreachable`) | CWE-636 |
@@ -108,7 +175,9 @@ curl -sS -X POST -H "Authorization: Bearer $KEY" https://gw.example.org/v1/embod
 ```
 
 Command line: [p2phands](../commands/p2phands.md) (`keygen`, `serve` with a `dry` or `exec` executor, `request`).
-Smoke test: `bash scripts/embodied_hands_smoke.sh`.
+Smoke tests with the real programs: `bash scripts/embodied_hands_smoke.sh` (about 20 s) and, for long tasks, long
+pauses and reconnects, `bash scripts/embodied_hands_long_smoke.sh` (about 4 minutes); both are described on the
+command page.
 
 ## 5. Dependencies
 
@@ -140,17 +209,20 @@ switches). A running task then **pauses** instead of stopping when the person st
    `resync`. That step was **not** admitted. The executor re-reads the screen, because the person may have changed
    anything, and asks the gate again, for the same step or another one.
 3. The gate then runs every check again: task status at the gateway, the requester's lease, revocations, scope
-   and step budget. A task the requester cancelled, or whose lease ran out during the pause, stops here.
+   and step budget.
 4. The person stays longer than the budget: the task stops with `owner_present`, as without the switch.
 
-The requester keeps sending heartbeats during a pause; if it stops, the lease lapses and the task ends when it
-would resume. An executor that does not know `resync` stops on it, and the task is reported as `stopped` /
-`owner_present`, not as a failure. A task that has not started is still refused while the person is there.
+The requester keeps sending heartbeats during a pause, and the provider's watch keeps the lease following them
+(see "Long tasks and long pauses" above), so a pause may be longer than the lease. If the requester cancels, stops
+sending heartbeats for longer than the lease, or the scope ends, the pause ends at once and the task with it. An
+executor that does not know `resync` stops on it, and the task is reported as `stopped` / `owner_present`, not as a
+failure. A task that has not started is still refused while the person is there.
 
 Security: a pause extends nothing the requester was allowed (all checks run again after it, CWE-636 fail
-closed); no step and no network call happens while paused (people first); the pause is bounded at 10 minutes
-in the library and 600 s in the command (CWE-400); the value is range-checked (CWE-20). Tests:
-`TestHandsE2EYieldResume` (gateway package) and `TestProgExecResync` (`cmd/p2phands`). Evidence:
+closed); no step happens while paused, the provider only reads the task's status (people first); the pause is
+bounded at 10 minutes in the library and 600 s in the command (CWE-400); the value is range-checked (CWE-20). Tests:
+`TestHandsE2EYieldResume`, `TestHandsE2ELongPause`, `TestHandsE2EPauseEnds` (gateway package) and
+`TestProgExecResync` (`cmd/p2phands`). Evidence:
 `HistoryTest/runs/2026-12-22_111553Z_embodied-yield-resume_9e09de8`.
 
 ### Scored executors (ENW-22)
@@ -188,7 +260,15 @@ or benchmark queue. The score says what the model can do; it does not prove the 
 - The per-step status read costs one request per step; executors should batch effects into meaningful steps.
 - Yield and resume (ENW-31): while a task is paused the gateway still shows it as `running`, so the requester
   cannot tell a pause from a slow step. The executor must really re-read the screen after `resync`; the provider
-  cannot check that it did. Not yet tried on a real Windows desktop (PC check ENW-PC-5).
+  cannot check that it did. The first run on a real Windows desktop (PC check ENW-PC-5, 2026-12-22) paused,
+  resumed and stopped as designed and found the two faults fixed above; the recheck of the fix is still to come.
+- Long tasks (ENW-PC-5): a step in flight is not interrupted when the task is cancelled or its lease lapses; the
+  executor is told at its next gate call. The lease compares the gateway's heartbeat times with the provider's
+  clock, so clocks that differ by more than a few seconds shorten or lengthen a lease by that much. An executor
+  that stays inside one step for more than 90 s after the gateway has already ended the task (cancelled, expired)
+  gives no sign of life in that time; the provider is then dropped and comes back under a new id.
+- Coming back after a drop gives the provider a new id; a requester that kept the old one has to look the body up
+  again. Tasks that were queued for the old id are not moved over.
 - The real desktop executor is NEXUS's UI Automation executor; its end-to-end run is PC check ENW-PC-3.
 
 ## 7. Troubleshooting
@@ -208,10 +288,19 @@ or benchmark queue. The score says what the model can do; it does not prove the 
 | 409 `score_not_met` on submit | the body's executor model does not meet `min_score`; the word in brackets says why (`no_card`, `below_minimum`, `not_confirmed`, `result_too_old`, ...) |
 | 400 `min_score_off` | the gateway runs without `GATEWAY_BENCH_HOSTS=on` |
 | 400 `bad_executor_score` at registration | the bundle was made for another node id or tag (`bad_proof`), is damaged, too big, or has more than 4 records |
-| task `stopped` with `lease_lapsed` | the requester did not beat within the lease |
+| task `stopped` with `lease_lapsed` | the requester did not beat within the lease. With a provider built before 2026-12-22 it also happened after any gap of more than a lease between two steps (a pause, a slow step); update the provider |
+| task `stopped` with `provider_gone` | the gateway had no sign of life from the provider for 90 s, or its offer ended. With a provider or gateway built before 2026-12-22 it also happened to every task longer than 90 s; update both |
+| `p2phands serve` prints "registered again as hp_…" | the gateway had dropped the provider (sleep, network outage, gateway restart); it is offered again under the new id for the rest of `--offer-s` |
+| `p2phands serve` ends with "the offer has ended" | the time given with `--offer-s` (2 hours by default) is over; run it again to offer the body again |
+| `p2phands serve` fails to register with 429 right after an earlier `serve` was killed | a key may have two providers; one that was killed outright stays listed until the gateway drops it after 90 s. Stop `serve` with Ctrl-C or a stop signal, which removes the registration at once |
 | task `refused` with `capability_not_offered` | the owner's local policy does not switch that capability on |
 
 ## 8. Test evidence
 
 - `P2P-AI-Gateways/Go/internal/gateway/embodied_hands_test.go`, `embodied_hands_e2e_test.go`,
   `P2P-AI-Nodes/Go/embodiedhands/embodiedhands_test.go`; run folder listed in the plan's evidence section.
+- Long tasks, long pauses and coming back (ENW-PC-5): `TestHandsE2ELongStep`, `TestHandsE2ELongPause`,
+  `TestHandsE2EPauseEnds`, `TestHandsE2EComesBack`, `TestTrustE2ELongRehearsal`,
+  `TestHandsWorkingProviderStaysLive` (gateway package); `watch_test.go`, `serve_test.go` (`embodiedhands`);
+  `TestSessionAlive` (`embodiedscope`); `TestServeOfferRange`, `TestDryExecWaits` (`cmd/p2phands`); and with the
+  real programs `scripts/embodied_hands_long_smoke.sh`. Evidence: RUN-FOLDER-PC5.

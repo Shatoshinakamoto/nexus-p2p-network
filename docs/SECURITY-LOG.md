@@ -1,3 +1,52 @@
+## 2026-12-22 — Remote hands: the lease and the registration follow the work, not the steps (ENW-PC-5)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-613, CWE-636, CWE-362, CWE-639, CWE-400
+- **Severity:** not scored. No CVE; two availability faults of our own code found by the Windows PC check, and the
+  security review of their fix. Go standard library only, so no dependency lookup was needed.
+- **Affected:** `P2P-AI-Nodes/Go/embodiedhands/watch.go` (new), `embodiedhands.go` (`handle`, `Serve`, `Register`,
+  `PollOnce`), `embodiedscope/embodiedscope.go` (`Session.Alive`), `cmd/p2phands/main.go` (`--offer-s`, `--dry-step-s`, stop signal),
+  `P2P-AI-Gateways/Go/internal/gateway/embodied_hands.go` (`handsTaskGet`, `handsTaskForLocked`). Only gateways with
+  `GATEWAY_EMBODIED_HANDS=on`.
+- **What changed:** the provider reads its running task between the steps (a "watch"), which renews the lease from
+  each new heartbeat and counts at the gateway as the provider's sign of life. A paused task ends at once when the
+  requester cancels, goes silent or the scope ends. A provider the gateway dropped registers again for the rest of
+  its offer. The session, the stop word and the step count sit behind one lock now that two goroutines use them.
+- **Why it is secure now:**
+  - Dead-man switch (CWE-613): the lease still follows the requester's heartbeats and nothing else. A heartbeat that
+    comes after the lease lapsed does not revive it; a read without an answer renews nothing, so the lease lapses
+    when the gateway cannot be reached (fail closed, CWE-636). No answer of the gateway can admit a step, widen a
+    scope or move its end: the watch can only stop a task or renew a live lease by the length the requester signed.
+  - A pause holds a lease only while heartbeats arrive, for at most `--yield-wait-s` (10 minutes) and never past
+    the scope's `not_after`; before, a paused task held the body until the person left even when the requester
+    had cancelled.
+  - Sign of life (CWE-639): only the key that owns the provider counts, only for a task that provider is running.
+    A requester cannot keep a dead body in the directory, a read of a finished task does not count, and the
+    registration's own end (`ttl_s`) is never moved.
+  - Consent with an end (CWE-613, NIST AC-12): registering again asks for exactly the time left of the offer the
+    owner made (`--offer-s`, at most 8 hours), and with less than a minute left the provider stops instead. The
+    provider also ends the offer by its own clock, between two tasks, so the end does not depend on a gateway that
+    can be reached. `p2phands serve` removes its registration on a stop signal as on Ctrl-C, so a body its owner
+    stopped leaves the directory at once.
+  - A watch read waits for its answer for a bounded time (the time between two reads, 2 s to 10 s). A gateway that
+    accepts the read and says nothing held a paused task for the HTTP client's 40 s before; now the lease check
+    ends it within the bound (`TestWatchSilentGatewayCannotHoldAPause`: 2.1 s with the bound, 40 s without).
+  - A provider that was refused a step is never reported as `done`, whatever its executor returns (CWE-636).
+  - One lock for the session (CWE-362); one read per interval and task, never more often than every 100 ms, and at
+    most one registration a second after a drop (CWE-400).
+- **Not covered:** a step in flight is not interrupted by a cancel or a lapsed lease; the executor is told at its
+  next gate call, as before. The lease compares the gateway's heartbeat times with the provider's clock, so clocks
+  that differ shorten or lengthen a lease by that difference. The owner's key reading a running task from another
+  program keeps a dead provider registered until the task's scope ends (30 minutes at most).
+- **Verification:** `go test -count=1 ./internal/gateway` (whole gateway package) and
+  `go test -race -count=1 ./embodiedhands ./embodiedscope ./embodiedpack ./embodiedwitness ./embodiedbody ./cmd/p2phands`.
+  With the gateway's sign-of-life line switched off `TestHandsE2ELongStep` and `TestHandsE2ELongPause` fail with
+  `provider_gone`; with the watch's renewal switched off they fail with `lease_lapsed` and `TestHandsE2EPauseEnds`
+  waits out the whole pause budget: the two faults of the PC check, reproduced. `go vet` for Linux and Windows.
+  `bash scripts/embodied_hands_long_smoke.sh` runs the real gateway and `p2phands`: a 100 s task with a 10 s lease
+  ends `done`, a 25 s pause resumes, a silent requester ends a paused task after 18 s, the provider registers
+  again after a gateway restart, a 60 s offer ends by itself, and every stopped provider is gone from the directory.
+  Run: [RUN-FOLDER-PC5](../HistoryTest/runs/RUN-FOLDER-PC5/RUN.md). The PC recheck (ENW-PC-5) is still to come.
+
 ## 2026-12-22 — Remote hands: a receipt is taken at the report, not at the proof (ENW-27)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-294, CWE-345, CWE-770

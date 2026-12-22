@@ -11,7 +11,8 @@ Remote hands from a terminal: create keys, run a provider (a body that offers a 
 p2phands keygen  --out FILE
 p2phands node-id --node-key FILE
 p2phands serve   --node-key FILE --apps LIST [--capability C] [--sandboxes LIST] [--os LABEL] [--requesters LIST]
-                 [--executor dry --steps FILE | --executor exec --exec PROGRAM [--exec-arg A]...] [--once] [--allow-http]
+                 [--executor dry --steps FILE [--dry-step-s N] | --executor exec --exec PROGRAM [--exec-arg A]...]
+                 [--once] [--offer-s N] [--allow-http]
                  [--yield-idle-s N] [--presence-file PATH] [--yield-wait-s N] [--executor-score FILE]
 p2phands request --requester-key FILE --provider hp_... --node HEX --apps LIST [--capability C] [--intents LIST]
                  [--max-reversibility undoable|compensable] [--sandbox S] [--max-steps N] [--lease S] [--valid MIN]
@@ -46,9 +47,11 @@ Privileges: an ordinary user. Never run it as root or Administrator: the executo
 | `--requesters` | list | empty | when set, only these requester public keys are admitted |
 | `--executor` | word | `dry` | `dry`: gate the steps in `--steps` and do nothing else; `exec`: run `--exec` per task |
 | `--steps` | path | empty | dry: JSON list of `{intent, app, reversibility, handles}` |
+| `--dry-step-s` | whole number | 1 | dry: seconds to wait after each allowed step, 0 to 600. Nothing is done in that time; a long wait makes a slow task for tests (one that can be interrupted by hand, or that outlasts a lease). The wait ends when `serve` is stopped. No security effect: the dry executor never touches the machine |
 | `--exec` | path | none | exec: absolute path of the executor program (no shell) |
 | `--exec-arg` | string | none | exec: one argument (repeat the flag for more) |
 | `--once` | bool | false | handle the tasks of one poll (25 s), stop the registration and exit |
+| `--offer-s` | whole number | 7200 | how long the body is offered, 60 to 28800 seconds (8 hours). `serve` ends with exit code 0 and the line "the offer has ended" when the time is over; run it again to offer the body again. Security: an offer always has an end its owner chose, and nothing extends it (not a reconnect either) |
 | `--yield-idle-s` | whole number | 0 (off) | people first (ENW-20): 5 to 3600. While the last keyboard or mouse input is newer than this many seconds, refuse and stop remote tasks with `owner_present`. Windows only (refused at start elsewhere). Reads a tick count, never what was typed. If the reading fails mid-run the person counts as present |
 | `--yield-wait-s` | whole number | 0 (off) | yield and resume (ENW-31): 5 to 600. A running task pauses up to this many seconds in total while the person is there, then resumes after the executor re-reads the screen; 0 stops at once. Needs `--yield-idle-s` or `--presence-file`. Security: after a pause every gate check runs again, so a pause never extends the requester's lease or scope |
 | `--executor-score` | path | empty (off) | ENW-22: a benchmark host bundle (`p2pbench host-card --node-id $(p2phands node-id ...)`) for the model the executor falls back to. Verified for this node before it is sent; refused at start if it was made for another node id. Holds signed public records only. The gateway needs `GATEWAY_BENCH_HOSTS=on` |
@@ -66,6 +69,24 @@ The `receipt_digest` must be the digest of the receipt written for this run. A g
 task only: when the program hands back a digest that already counts for another task, the done report is refused and
 the task is closed as `stopped` / `receipt_reused` (ENW-27, [embodied-trust.md](../features/embodied-trust.md)).
 
+### Long tasks, pauses and reconnects
+
+While a task runs, `serve` reads it from the gateway between the steps as well (every third of the lease, 30 s at
+most). That read is the provider's sign of life, keeps the lease following the requester's heartbeats through a
+slow step or a pause, and ends a paused task at once when the requester cancels, goes silent or the scope ends.
+Before 2026-12-22 a task longer than 90 s was lost as `provider_gone` and a pause longer than the lease ended as
+`lease_lapsed` (PC check ENW-PC-5).
+
+A gateway drops a provider that showed no sign of life for 90 s (the machine slept, the network was down) and
+forgets every provider when it restarts. `serve` then registers again after a second, for the rest of `--offer-s`,
+and prints `registered again as hp_...`. The provider id has changed: requesters find the new one with
+`GET /v1/embodied/bodies`.
+
+`serve` ends when the offer is over (by its own clock, between two tasks), on Ctrl-C and on the stop signal of a
+service manager (SIGTERM; on Windows also when its console window is closed, at logoff and at shutdown). Each time
+it removes its registration, so the body leaves the directory at once. A `serve` that is killed outright stays
+listed until the gateway drops it after 90 s, and until then counts against the two providers a key may have.
+
 ## request (requester)
 
 | Flag | Type | Default | Meaning |
@@ -81,7 +102,7 @@ the task is closed as `stopped` / `receipt_reused` (ENW-27, [embodied-trust.md](
 | `--lease` | int | 60 | lease seconds 10-600 |
 | `--valid` | int | 10 | scope validity, minutes 1-30 |
 | `--pack`, `--skill` | ids | empty | optional commons skill to run (`pk_<32 hex>`, `a-z0-9_.-`) |
-| `--beat` | int | 15 | seconds between heartbeats and status reads (keep it well under `--lease`) |
+| `--beat` | int | 15 | seconds between heartbeats and status reads (keep it at or under a third of `--lease`: the provider reads the newest heartbeat every third of the lease) |
 | `--stop-beats-after` | int | 0 | dead-man test: stop heartbeats after this many seconds |
 | `--min-score` | `BENCHMARK:LIMIT` | empty | ENW-22: only accept a body whose executor model has a confirmed score, e.g. `gsm8k:0.7` (a maximum for benchmarks where lower is better). 409 `score_not_met` otherwise |
 | `--allow-http` | bool | false | **INSECURE, DEV ONLY** |
@@ -91,8 +112,9 @@ first 20 bytes of SHA-256 of the node's public key). Only public values are prin
 
 ## Exit codes and output
 
-0 done; 1 runtime failure or the task ended other than `done`; 2 bad usage or configuration. Output is plain lines
-(provider id, task id, status lines); keys and seeds are never printed.
+0 done (for `serve` also: stopped with Ctrl-C or a stop signal, or the offer of `--offer-s` has ended); 1 runtime failure or the
+task ended other than `done`; 2 bad usage or configuration. Output is plain lines (provider id, task id, status
+lines, "registered again as hp_..." after a reconnect); keys and seeds are never printed.
 
 ## Examples
 
@@ -102,7 +124,22 @@ P2P_HANDS_GATEWAY=https://gw.example.org P2P_HANDS_KEY_FILE=~/.p2p/gw.key \
   p2phands serve --node-key ~/.p2p/node.seed --apps notepad --sandboxes vm --os windows:11 --executor dry --steps steps.json
 P2P_HANDS_GATEWAY=https://gw.example.org P2P_HANDS_KEY_FILE=~/.p2p/req.key \
   p2phands request --requester-key ~/.p2p/req.seed --provider hp_0123456789abcdef --node <node hex> --apps notepad --intents navigate,click
+# Offer the body for a working day, give way to the person at the machine, and pause up to 5 minutes for them:
+P2P_HANDS_GATEWAY=https://gw.example.org P2P_HANDS_KEY_FILE=~/.p2p/gw.key \
+  p2phands serve --node-key ~/.p2p/node.seed --apps notepad --os windows:11 --executor exec --exec C:\\nexus\\uia-exec.exe \
+    --offer-s 28800 --yield-idle-s 30 --yield-wait-s 300
 ```
 
-Smoke test on a developer machine: `bash scripts/embodied_hands_smoke.sh` (local gateway, dry run to done, exec run
-stopped by the dead-man lease).
+## Smoke tests
+
+Both scripts build the gateway and `p2phands`, start a gateway on `127.0.0.1` and run the real programs against
+it. They need `go`, `curl` and `python3`, no privileges, and run on Linux or macOS developer machines and in CI.
+All keys are random per run, live in a `mktemp` folder (umask 077) that is removed on exit, and are never printed.
+The gateway is reached over plain HTTP on the loopback address only (**INSECURE, DEV ONLY**).
+
+| Script | What it proves | Time | Environment |
+|---|---|---|---|
+| `bash scripts/embodied_hands_smoke.sh` | a dry run to `done`; an exec run stopped by the dead-man lease | about 20 s | `EMBODIED_SMOKE_PORT` (default 18931) |
+| `bash scripts/embodied_hands_long_smoke.sh` | ENW-PC-5: a 100 s task with steps 20 s apart and a 10 s lease ends `done`; a 25 s pause for the person resumes; a silent requester ends a paused task with `lease_lapsed`; after a gateway restart the provider registers again and runs a task; a 60 s offer ends by itself | about 4 min | `EMBODIED_SMOKE_PORT` (default 18932) |
+
+Exit code 0 when every case behaved as expected, 1 when one did not (the transcript says which).

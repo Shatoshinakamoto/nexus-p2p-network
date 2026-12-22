@@ -6,7 +6,9 @@
 // owners and filtering; task submit refusals (bad signature CWE-347, another node, app not offered, replay of a scope
 // id CWE-294, per-key open-task cap); the long poll waking on a new task; only the requester and the provider's owner
 // seeing a task (others 404, CWE-639); heartbeats, cancel, final report words only, one report per task; tasks
-// expiring at the scope's end and providers dropping out after 90 s without a poll (dead-man).
+// expiring at the scope's end and providers dropping out after 90 s without a poll (dead-man); a provider that is
+// working stays registered through its owner's reads of the running task, and nothing else counts as a sign of
+// life: not the requester's read, not a read of a finished task, and never past the registration's own end (ENW-PC-5).
 package gateway
 
 import (
@@ -16,6 +18,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -308,5 +311,122 @@ func TestHandsStopEndsQueuedTasks(t *testing.T) {
 	got := e.call("GET", "/v1/embodied/hands/tasks/"+tid, req, nil)
 	if got.json["status"] != "stopped" || got.json["error"] != "provider_stopped" {
 		t.Fatalf("stop must end queued tasks: %s", got.text)
+	}
+}
+
+// TestHandsWorkingProviderStaysLive (ENW-PC-5). A provider cannot poll while it runs a task, so the read of that
+// task by the provider's owner is its sign of life. The PC check lost a finished 171 s task to the 90 s idle rule.
+//   - with a read every 60 s the provider is still registered after 3 minutes without a poll, its report is
+//     accepted and the task counts;
+//   - SECURITY: nothing else keeps a registration alive. The requester's read does not (a requester must not be able
+//     to hold a dead body in the directory), a read of a finished task does not, a stranger's read is a 404, and the
+//     registration's own end (ttl_s) is not moved by any read (CWE-613);
+//   - a task whose provider went silent shows stopped / provider_gone to the requester at once, whoever asks first.
+func TestHandsWorkingProviderStaysLive(t *testing.T) {
+	e := handsEnv(t)
+	var off atomic.Int64 // test clock: the real clock plus this many nanoseconds
+	h := e.gw.hands
+	h.mu.Lock()
+	h.now = func() time.Time { return time.Now().Add(time.Duration(off.Load())) }
+	h.mu.Unlock()
+	wait := func(d time.Duration) { off.Add(int64(d)) }
+	// start registers a provider (ttl in seconds), queues one task and hands it out: the task is running.
+	n := 400
+	start := func(ttl int) (prov, req, hp, tid string) {
+		t.Helper()
+		prov, req = e.userKey(-1), e.userKey(-1)
+		node := newNodeKey()
+		advert := handsAdvertBody(node)
+		advert["ttl_s"] = ttl
+		hp = e.call("POST", "/v1/embodied/hands", prov, advert).json["id"].(string)
+		n++
+		// The scope starts on the test clock, so it is still valid after the clock was moved by earlier cases.
+		sub := e.call("POST", "/v1/embodied/hands/"+hp+"/tasks", req, Map{"scope": handsScope(t, node, n, func(s *embodiedscope.Scope) {
+			now := h.now()
+			s.IssuedAt, s.NotAfter = now.Add(-time.Second).UnixMilli(), now.Add(10*time.Minute).UnixMilli()
+		})})
+		if sub.status != 201 {
+			t.Fatalf("submit: %d %s", sub.status, sub.text)
+		}
+		tid = sub.json["id"].(string)
+		if poll := e.call("GET", "/v1/embodied/hands/"+hp+"/tasks?wait_s=0", prov, nil); len(poll.json["data"].([]any)) != 1 {
+			t.Fatalf("poll: %s", poll.text)
+		}
+		return prov, req, hp, tid
+	}
+	listed := func(key, hp string) bool {
+		return strings.Contains(e.call("GET", "/v1/embodied/bodies", key, nil).text, hp)
+	}
+
+	// 1. The owner reads its running task every 60 s: 3 minutes without a poll and the provider is still there.
+	prov, req, hp, tid := start(600)
+	tp := "/v1/embodied/hands/tasks/" + tid
+	for i := 0; i < 3; i++ {
+		wait(60 * time.Second)
+		if r := e.call("GET", tp, prov, nil); r.status != 200 || r.json["status"] != "running" {
+			t.Fatalf("owner read %d: %d %s", i, r.status, r.text)
+		}
+	}
+	if !listed(req, hp) {
+		t.Fatal("a provider that reads its running task must stay registered")
+	}
+	if r := e.call("POST", "/v1/embodied/hands/"+hp+"/tasks/"+tid, prov, Map{"status": "done", "steps": 5}); r.status != 200 {
+		t.Fatalf("report after 180 s: %d %s", r.status, r.text)
+	}
+	if r := e.call("GET", tp, req, nil); r.json["status"] != "done" || r.json["steps"] != float64(5) {
+		t.Fatalf("the long task must end as done: %s", r.text)
+	}
+
+	// 2. A read of the finished task is not a sign of life: 91 s after the last one that counted, the provider is gone.
+	wait(60 * time.Second)
+	if r := e.call("GET", tp, prov, nil); r.status != 200 {
+		t.Fatalf("owner read of the done task: %d", r.status)
+	}
+	wait(31 * time.Second)
+	if r := e.call("GET", tp, prov, nil); r.status != 404 {
+		t.Fatalf("the owner of a dropped provider no longer sees its tasks: want 404, got %d", r.status)
+	}
+	if listed(req, hp) {
+		t.Fatal("reading a finished task must not keep a provider registered")
+	}
+
+	// 3. The requester's read is not a sign of life either, and it shows the truth at once: provider_gone.
+	prov, req, hp, tid = start(600)
+	tp = "/v1/embodied/hands/tasks/" + tid
+	stranger := e.userKey(-1)
+	wait(60 * time.Second)
+	if r := e.call("GET", tp, req, nil); r.json["status"] != "running" {
+		t.Fatalf("requester read at 60 s: %s", r.text)
+	}
+	if r := e.call("GET", tp, stranger, nil); r.status != 404 {
+		t.Fatalf("stranger: want 404, got %d", r.status)
+	}
+	wait(31 * time.Second)
+	if r := e.call("GET", tp, req, nil); r.json["status"] != "stopped" || r.json["error"] != "provider_gone" {
+		t.Fatalf("requester read at 91 s must show the silent provider's task as stopped: %s", r.text)
+	}
+	if r := e.call("POST", tp+"/heartbeat", req, nil); r.status != 409 {
+		t.Fatalf("heartbeat for a task whose provider is gone: want 409, got %d", r.status)
+	}
+	if r := e.call("GET", tp, prov, nil); r.status != 404 {
+		t.Fatalf("owner read after the drop: want 404, got %d", r.status)
+	}
+
+	// 4. No read moves the registration's own end: with ttl_s=120 the provider is gone after 2 minutes although
+	// its owner read the running task every 30 s.
+	prov, req, hp, tid = start(120)
+	tp = "/v1/embodied/hands/tasks/" + tid
+	for i := 0; i < 3; i++ {
+		wait(30 * time.Second)
+		if r := e.call("GET", tp, prov, nil); r.status != 200 || r.json["status"] != "running" {
+			t.Fatalf("owner read %d inside the ttl: %d %s", i, r.status, r.text)
+		}
+	}
+	wait(31 * time.Second)
+	if r := e.call("GET", tp, prov, nil); r.status != 404 {
+		t.Fatalf("owner read after the ttl: want 404, got %d", r.status)
+	}
+	if r := e.call("GET", tp, req, nil); r.json["status"] != "stopped" || r.json["error"] != "provider_gone" || listed(req, hp) {
+		t.Fatalf("the registration must end at its ttl: %s", r.text)
 	}
 }

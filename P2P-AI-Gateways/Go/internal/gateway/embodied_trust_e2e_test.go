@@ -1,6 +1,7 @@
 // embodied_trust_e2e_test.go — end-to-end tests of ENW-15 (physical rehearsal) and ENW-5 (witnessed done) with the
 // real provider helper (P2P-AI-Nodes/Go/embodiedhands) against a real gateway: a robot never moves without a passing
-// rehearsal, and a witness node's signed verdict lands next to the receipt where anyone can check it.
+// rehearsal, and a witness node's signed verdict lands next to the receipt where anyone can check it. A rehearsal
+// that takes longer than the lease and the gateway's idle limit no longer loses the task (ENW-PC-5).
 package gateway
 
 import (
@@ -11,6 +12,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope"
@@ -39,11 +41,55 @@ func robotRig(t *testing.T, ex embodiedhands.Executor, reh embodiedhands.Rehears
 			Sandboxes: []string{"device_envelope"}},
 		Policy: embodiedscope.Policy{Node: node, Offers: map[string]embodiedscope.Offer{"robot.move": {Apps: []string{"arm1"},
 			Sandboxes: []string{"device_envelope"}, Envelope: &embodiedscope.Envelope{MaxSpeedMMS: 100, MaxForceN: 10, Zone: "bench"}}}},
-		Executor: ex, Rehearser: reh}
+		Executor: ex, Rehearser: reh, Now: func() time.Time { return time.Now().Add(time.Duration(rig.clockOff.Load())) }}
+	h := e.gw.hands
+	h.mu.Lock()
+	h.now = func() time.Time { return time.Now().Add(time.Duration(rig.gwOff.Load())) }
+	h.mu.Unlock()
 	if err := rig.p.Register(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	return rig
+}
+
+// slowRehearser passes, after during(task id) has run: a simulator run that takes its time.
+type slowRehearser struct {
+	run    string
+	during func(id string)
+}
+
+func (s slowRehearser) Rehearse(_ context.Context, t embodiedhands.Task) (embodiedwitness.Rehearsal, error) {
+	s.during(t.ID)
+	return embodiedwitness.Rehearsal{Sim: "mujoco", Run: s.run, Result: "pass"}, nil
+}
+
+// TestTrustE2ELongRehearsal (ENW-PC-5 for physical tasks): the simulator rehearsal before a move takes 120 s,
+// longer than the 60 s lease and the gateway's 90 s idle limit. The provider reads its task during the rehearsal
+// too, so with a heartbeat every 30 s the lease holds, the provider keeps its registration and the move is done
+// and counted. SECURITY: the rehearsal is still required and named in the result (ENW-15); nothing moved before it.
+func TestTrustE2ELongRehearsal(t *testing.T) {
+	var r *handsRig
+	ex := &fakeExec{steps: []embodiedscope.Step{{Intent: "move_robot", App: "arm1", Reversibility: "compensable"}}}
+	run := strings.Repeat("5", 64)
+	r = robotRig(t, ex, slowRehearser{run: run, during: func(id string) {
+		if ex.done != 0 {
+			t.Errorf("the arm moved before its rehearsal ended")
+		}
+		for k := 0; k < 4; k++ {
+			r.advance(30 * time.Second)
+			r.beatAndWatch(t, id)
+		}
+	}})
+	r.p.WatchEvery = longWatch
+	id := r.submit(t, 505, robotScope)
+	r.runOnce(t)
+	got := r.task(id)
+	if got["status"] != "done" || ex.done != 1 || got["rehearsal"].(Map)["run"] != run {
+		t.Fatalf("a move after a 120 s rehearsal: %v (moves %d)", got, ex.done)
+	}
+	if rep := r.e.call("GET", "/v1/embodied/reputation/"+r.node, r.req, nil); rep.json["done"] != float64(1) {
+		t.Fatalf("the rehearsed move must count: %v", rep.json)
+	}
 }
 
 func robotScope(s *embodiedscope.Scope) {

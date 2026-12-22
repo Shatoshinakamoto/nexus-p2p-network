@@ -73,21 +73,22 @@ func (p *Provider) SendSignal(ctx context.Context, event, ref string) error {
 // PullSignals fetches this node's queued signals, verifies each and hands the good ones to OnSignal. It returns how
 // many were delivered.
 func (p *Provider) PullSignals(ctx context.Context) (int, error) {
-	if p.id == "" {
+	id := p.ID() // one id for the proof and the path, also when Serve registers again meanwhile
+	if id == "" {
 		return 0, errors.New("not registered")
 	}
 	own, err := p.bodyCert()
 	if err != nil {
 		return 0, err
 	}
-	ts, sig := embodiedbody.PullProof(p.id, p.now(), p.Body.Key)
+	ts, sig := embodiedbody.PullProof(id, p.now(), p.Body.Key)
 	var out struct {
 		Data []struct {
 			Cert   embodiedbody.Signed `json:"cert"`
 			Signal embodiedbody.Signed `json:"signal"`
 		} `json:"data"`
 	}
-	if _, err := p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+p.id+"/signals", map[string]any{"ts": ts, "sig": sig, "owner": own.Owner}, &out); err != nil {
+	if _, err := p.call(ctx, http.MethodPost, "/v1/embodied/hands/"+id+"/signals", map[string]any{"ts": ts, "sig": sig, "owner": own.Owner}, &out); err != nil {
 		return 0, err
 	}
 	b := p.Body
