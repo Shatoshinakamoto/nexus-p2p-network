@@ -236,7 +236,8 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   (a new check that walks all 13 views found the same in Extensions and, in a low window, Routing pages), the scroll
   bar track was white, unsent message text rode into a fork's chat, and two tests failed on Windows only (a `\\?\`
   path handed to `git worktree add`; port numbers inside a block Windows reserves). New PC check SHP-PC-6. Runs
-  `2026-12-22_133044Z_ide-app_8f42aef` (IDE: core 572 passed, 0 failed, 6 ignored; ui-smoke 272 passed, 0 failed).
+  `2026-12-22_133044Z_ide-app_8f42aef` (IDE: core 572 passed, 0 failed, 6 ignored; ui-smoke 272 passed, 0 failed) and
+  `2026-12-22_133515Z_reach_c0d1d8a` (network: 61 of 61 Go packages with tests, SAST gate 0 new).
 * 2026-12-22: SHP-N1 node keeper built in nexus-p2p-network: every Go node keeps its own verified copy of the fleet log
   (`internal/fleet/keeper.go`: add-only file under an OS lock, removals first, fixed refusal words, one fleet per file),
   syncs it with a carrier (`node.FleetSync`, gateway `GET /v1/fleet/log?removes=1`), reads it (`--fleet-op devices`),

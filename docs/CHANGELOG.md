@@ -18,6 +18,8 @@
   went wrong unnoticed.
 
 Test code only; nothing in the product changed. The Windows case itself can only be confirmed on the PC.
+Run: [Go job and code scan gate replay](../HistoryTest/runs/2026-12-22_133515Z_reach_c0d1d8a/RUN.md): 61 of 61 Go packages
+that have tests, no known vulnerabilities, code scan gate 0 new, and the changed tests 25 times in a row.
 
 ## 2026-12-22 — Visual Lab: labs run a model taken from the code
 

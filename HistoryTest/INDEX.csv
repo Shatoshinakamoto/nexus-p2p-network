@@ -2296,3 +2296,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_125058Z_fleet_60d51cc,2026-12-22T12:50:58Z,fleet,60d51cc,,cloud container,pass,37,0,8,SHP-N1 node keeper after the rebase: node module tests again without gitleaks on PATH
 2026-12-22_125504Z_fleet_b305603,2026-12-22T12:55:04Z,fleet,b305603,,cloud container,pass,6,0,0,SHP-N1 node keeper: short check on the final commits after the second rebase (main gained no Go change)
 2026-12-22_130850Z_site_13be9d2,2026-12-22T13:08:50Z,site,13be9d2,claude/project-thread-y2fgpw,cloud container,pass,11,0,0,"Visual Lab spec engine: rule tests, page-file tests and site checks"
+2026-12-22_133515Z_reach_c0d1d8a,2026-12-22T13:35:15Z,reach,c0d1d8a,,cloud container,pass,61,0,14,Reach test helpers step off an unusable port number (SHP-PC-N15 find): Go job and SAST gate replay

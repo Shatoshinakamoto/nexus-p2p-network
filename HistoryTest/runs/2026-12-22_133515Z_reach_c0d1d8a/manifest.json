@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "42f3d39a980263e223c95937eff842f806760442429bca0d37d87067092b0530",
+   "size": 2404
+  },
+  "artifacts/replay.sh": {
+   "sha256": "d1dd6e488ded00888edddb77f1cbebdd055ffae4ba87efa8b937ffc25ac1a4ee",
+   "size": 3096
+  },
+  "command.txt": {
+   "sha256": "742e5fdc4453eea01e002b221b8efffa57e628487f5c85b1eba5bc9c7ef6cbbc",
+   "size": 93
+  },
+  "environment.md": {
+   "sha256": "499ba0056c9dc5b9dc5e652bc10f25be43f18d430724b1d00506030fc09eb22d",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "456be5def54949d89a7e3f1473b943842b4ca10a4ada87f1671044bceff68a9b",
+   "size": 6097
+  },
+  "results/summary.txt": {
+   "sha256": "3ff9744cf4521831227ead53c525f2e8c6be36e005f6165470055382c2a5ec8d",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9cd9b7d72cfeae554f8d1f7520e620e82c994f2021972178e242d5569be3d6c0",
+  "run_id": "2026-12-22_130850Z_site_13be9d2"
+ },
+ "run": {
+  "area": "reach",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c0d1d8a25d52755bfdf4464add40ed55bdcd5006",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T13:35:15Z",
+  "dirty": false,
+  "duration_s": 648.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_133515Z_reach_c0d1d8a",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 61,
+  "record": "captured",
+  "redactions": {
+   "artifacts/replay.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "Sheprd concepts thread (cloud)",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Reach test helpers step off an unusable port number (SHP-PC-N15 find): Go job and SAST gate replay",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
