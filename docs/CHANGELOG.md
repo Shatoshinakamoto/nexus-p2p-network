@@ -14,7 +14,7 @@
 ### Added
 - [Site tools](commands/site-tools.md): the first page about `build.mjs`, `check.mjs`, `serve.mjs` and `vendor.mjs`.
 
-Run: @@RUN@@
+Run: [`2026-12-22_154434Z_site_9b05e8a`](../HistoryTest/runs/2026-12-22_154434Z_site_9b05e8a/RUN.md) (44 site tests passed, 0 failed; 200 page views without a finding)
 
 ## 2026-12-22 — Vite raised to a fixed version; critical faults in development tools now fail CI
 

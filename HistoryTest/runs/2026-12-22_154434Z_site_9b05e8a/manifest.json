@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "cb1fa0449aeb79828ee16b5d0bad154fe570679c80136dbf790978f840dad155",
+   "size": 1932
+  },
+  "command.txt": {
+   "sha256": "3ecaf3f52269776bb102410c1f2b7b57f8241c69998aa72954065c812410a362",
+   "size": 458
+  },
+  "environment.md": {
+   "sha256": "e01a0825c61504b1459219e9f35f9f9de8daf6416a7992e57c18aa02a0f5a122",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "56be208bff31c95bbbbc5a092e7a53611b02cc909a57a0c187936cc32f4951c4",
+   "size": 9706
+  },
+  "results/out-p2pdiag.json": {
+   "sha256": "bee8af3ad5ff3b56bc6bca88915d7a140d550c0df418a43f02bc0480e3e30b5b",
+   "size": 30972
+  },
+  "results/summary.txt": {
+   "sha256": "93714661aa0ef8e4690ccc94a08789ead9f8b03e8702a62913ac2ed293c23160",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "81b585a2c965e229f75d238fdfc0b6572b970878213307435bfbbc422daca0b4",
+  "run_id": "2026-12-22_153500Z_site_b7d3eb9"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9b05e8a9e5f3583187ecedd5122fec7d3b4077f4",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T15:44:34Z",
+  "dirty": false,
+  "duration_s": 70.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_154434Z_site_9b05e8a",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 44,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Documentation site: every diagram draws and keeps its signs",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
