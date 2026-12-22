@@ -228,3 +228,6 @@ absent or refusing node. `(*Relay).DialAllowMetrics()` returns the counters.
   [2026-12-22_073928Z_reach_e2915ab](../../HistoryTest/runs/2026-12-22_073928Z_reach_e2915ab/RUN.md).
 * The Go gateway module (which compiles the changed package): gofmt, vet, build and its relay/reach tests with the race
   detector, 40 passed, 0 failed — [2026-12-22_074141Z_gateway_e2915ab](../../HistoryTest/runs/2026-12-22_074141Z_gateway_e2915ab/RUN.md).
+* Gateway relay and agent (`internal/gateway/reach_dial_allow_test.go`) and the fleet log as the list
+  (`cmd/p2preach/fleetallow_test.go`), both modules' full suites, 59 packages ok, 0 failed:
+  [2026-12-22_081849Z_fleet_fa66789](../../HistoryTest/runs/2026-12-22_081849Z_fleet_fa66789/RUN.md).

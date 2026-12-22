@@ -185,7 +185,8 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   log locally, shows the exact signed text, signs genesis/add/remove/label and syncs with the gateway; the rules file is
   byte-identical in both Go modules with a shared vector. The gateway's volunteer relay and in-process agent have the
   opt-in dial allow-list; `p2preach serve --dial-allow-fleet` takes its list from a verified fleet log, removals close
-  sessions. Open: desktop/phone signers, gossip, node in-process device-key dialing, direct paths. RUNLINKS
+  sessions. Open: desktop/phone signers, gossip, node in-process device-key dialing, direct paths. Runs
+  `2026-12-22_081849Z_fleet_fa66789`, `2026-12-22_082516Z_fleet_fa66789`.
 
 ## 7. PC checks
 

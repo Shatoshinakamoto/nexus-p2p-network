@@ -12,7 +12,9 @@
 - `GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE`: the in-process reach agent gives its relay a device list, re-read every 5 s.
 - `p2preach serve --dial-allow-fleet LOG --dial-allow-fleet-id ID`: the list from a verified fleet log; a signed remove
   closes the device's sessions after a reload. Docs: [features/relay-dial-allow-list.md](features/relay-dial-allow-list.md),
-  [commands/p2preach.md](commands/p2preach.md). RUNLINKS
+  [commands/p2preach.md](commands/p2preach.md). Runs:
+  [2026-12-22_081849Z_fleet_fa66789](../HistoryTest/runs/2026-12-22_081849Z_fleet_fa66789/RUN.md),
+  [2026-12-22_082516Z_fleet_fa66789](../HistoryTest/runs/2026-12-22_082516Z_fleet_fa66789/RUN.md)
 
 ### Changed
 - `internal/fleet/fleet.go`: `CheckUnsigned` checks an op before it is signed; the rules are unchanged.

@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2e295bbcf3aa361ef015ed9161aabc5c466a14c8232a8179b48f6cd92c082c90",
+   "size": 1711
+  },
+  "artifacts/smoke.sh": {
+   "sha256": "f341168f249b824a4f599a3f5d420973f117ed7c7520f1291d701e70c5c4c92b",
+   "size": 2436
+  },
+  "command.txt": {
+   "sha256": "434e74068606fa4801e89b0b6a73358caa1133efa50549559336a690cf21d516",
+   "size": 85
+  },
+  "environment.md": {
+   "sha256": "96cd27afb7e070bf1b04c8a2c570e600073ef4a399ea97556cb03e4fe07bd1f5",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "4d96354c72123ae4feeb6cfe3bfee353c8c47df3e87316e389d759aebe287817",
+   "size": 2753
+  },
+  "results/summary.txt": {
+   "sha256": "a1f935e07b0a59e9a494f6d57b3accdc350ded04dce17f42723963dc9ae24ae1",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f9d4a02114033a3407c2504fc4bf511bfc2b27b3f6427cd9a5249ee2f9c9f1b5",
+  "run_id": "2026-12-22_081849Z_fleet_fa66789"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "fa667893f8ee62adab23c505551dea72c7bcd1c9",
+  "count_unit": "",
+  "date_utc": "2026-12-22T08:25:16Z",
+  "dirty": false,
+  "duration_s": 0.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_082516Z_fleet_fa66789",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 6,
+  "record": "captured",
+  "redactions": {
+   "artifacts/smoke.sh": {
+    "secret": 1
+   }
+  },
+  "requested_by": "SHP-N1/SHP-N2 gap closure",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N1 live: real gateway and p2pnode --fleet-op over TLS",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

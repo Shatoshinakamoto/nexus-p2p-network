@@ -145,7 +145,7 @@ are the whole library.
 
 | Name | Version | Purpose | CVE status |
 |---|---|---|---|
-| Go standard library (`crypto/ed25519`, `crypto/sha256`, `encoding/hex`, `encoding/json`) | Go 1.27.5 (CI toolchain) | signatures, hashes, wire format | no new modules added; the toolchain is the one CI pins (see `go.mod` note). No new third-party dependency, so no new CVE lookup was needed (2026-12-22). |
+| Go standard library (`crypto/ed25519`, `crypto/sha256`, `encoding/hex`, `encoding/json`) | Go 1.27.5 (CI toolchain) | signatures, hashes, wire format | no new modules added; `govulncheck` v1.9.0 found nothing in either module (2026-12-22); the toolchain is the one CI pins (see `go.mod` note). No new third-party dependency, so no new CVE lookup was needed (2026-12-22). |
 
 ## 6. Limitations and known risks
 
@@ -194,3 +194,7 @@ are the whole library.
   removal locks, order-free batches with removes first, commutative merge, op and branch bounds) and
   `internal/gateway/fleet_log_test.go` (off by default, own log only, label filter allow-list, strict body,
   `bound` genesis, config validation).
+* Node signer (`internal/fleet`, `internal/node/fleet_sign.go`, `cmd/p2pnode/fleet_test.go`), both modules' full suites, 59 packages
+  ok, 0 failed: [2026-12-22_081849Z_fleet_fa66789](../../HistoryTest/runs/2026-12-22_081849Z_fleet_fa66789/RUN.md).
+* Live check of the built gateway and `p2pnode` over TLS (genesis, add, sync, remove after a gateway restart, two refusals):
+  [2026-12-22_082516Z_fleet_fa66789](../../HistoryTest/runs/2026-12-22_082516Z_fleet_fa66789/RUN.md).

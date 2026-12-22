@@ -5,7 +5,7 @@
 - **Affected:** `P2P-AI-Nodes/Go/internal/fleet/` (new), `internal/node/fleet_sign.go` (new), `cmd/p2pnode/fleet.go` (new), `cmd/p2preach/fleetallow.go` (new), `cmd/p2preach/relaycmds.go`, `reachagent/reachagent.go`; `P2P-AI-Gateways/Go/internal/fleet/fleet.go`, `internal/gateway/reach_relay_offer.go`, `reach_serve.go`, `config.go`, `admin_ui.go`.
 - **What changed:** see the changelog entry of the same date.
 - **Why it is secure now:** a carrier cannot make a node sign on a forged, swapped or shortened log that the node has a copy or pin of, and the two copies of the rules cannot drift unnoticed. A gateway with a device list never registers where the list is not enforced. Accepted risks: without a copy or `--fleet-id` the first fetch is trust on first use (shown as NOT PINNED); a restarted `p2preach` trusts its file as it is, so an attacker who can write that file can hide a recent removal; `--fleet-yes` skips the person.
-- **Verification:** RUNLINKS
+- **Verification:** CI replay with Go 1.27.5 (gofmt, vet, build, `go test -race ./...` of both modules: 59 packages ok, 0 failed), API-docs and DCO checks: run 2026-12-22_081849Z_fleet_fa66789; live gateway and node binaries over TLS: run 2026-12-22_082516Z_fleet_fa66789; govulncheck v1.9.0 on both modules: no vulnerabilities found (2026-12-22).
 
 ## 2026-12-22 — Hub package mirrors store only verified, complete, hostable content (CSH-14)
 - **Type:** hardening
