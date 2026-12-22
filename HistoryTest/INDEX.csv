@@ -2243,3 +2243,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_085245Z_node_a222748,2026-12-22T08:52:45Z,node,a222748,,cloud container,pass,11,0,0,sharepkg with the race detector after the test was shortened (DST-10a)
 2026-12-22_090414Z_bench_4a1bc9a,2026-12-22T09:04:14Z,bench,4a1bc9a,,cloud container,pass,,,,"Own-model scoring and minimum-score routing, end to end"
 2026-12-22_090624Z_bench_4a1bc9a,2026-12-22T09:06:24Z,bench,4a1bc9a,,cloud container,pass,7,0,0,Minimum-score routing and own-model scoring: all gateway and node tests
+2026-12-22_094202Z_node_a103687,2026-12-22T09:42:02Z,node,a103687,claude/project-thread-tt1cxu,cloud container,pass,36,0,9,Go node module on the merged code: vet and all tests with the race detector
