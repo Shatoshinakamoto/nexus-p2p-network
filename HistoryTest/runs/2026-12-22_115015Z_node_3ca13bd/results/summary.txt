@@ -1,0 +1,11 @@
+id: 2026-12-22_115015Z_node_3ca13bd
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 37
+failed: 0
+skipped: 8
+count_unit: packages
+exit_code: 0
+duration_s: 80.0
+commit: 3ca13bde604ab702cdd78c99a7ca28f235bec665
+machine: cloud

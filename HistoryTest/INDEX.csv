@@ -2274,3 +2274,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_113956Z_security-scan_3efa68c,2026-12-22T11:39:56Z,security-scan,3efa68c,,cloud container,pass,,,,"Secret scan over full history, all branches, after the last two fingerprints"
 2026-12-22_114239Z_node_26bb01c,2026-12-22T11:42:39Z,node,26bb01c,,cloud container,pass,37,0,8,"Whole node module after merging main, with the row-by-row answer gate in sharepkg (DST-14)"
 2026-12-22_114738Z_node_a1d873f,2026-12-22T11:47:38Z,node,a1d873f,,cloud container,pass,37,0,8,"Whole node module after the second merge of main, before landing the row-by-row answer gate (DST-14)"
+2026-12-22_115015Z_node_3ca13bd,2026-12-22T11:50:15Z,node,3ca13bd,,cloud container,pass,37,0,8,"Whole node module after the third merge of main, before landing the row-by-row answer gate (DST-14)"
