@@ -1,0 +1,2 @@
+# run in repository folder `P2P-AI-Nodes/Go`, as an argument list (no shell)
+bash -c set -euo pipefail; go vet ./...; echo "vet: ok"; go test -race -count=1 ./...; echo "ALL PACKAGES PASSED"
