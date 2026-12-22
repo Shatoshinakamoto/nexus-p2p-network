@@ -20,6 +20,12 @@
 //	                        the config's gateway. The API key comes from P2P_FLEET_API_KEY or an owner-only file.
 //	                        Exit 0 done, 1 refused, unreachable or not confirmed, 2 bad arguments, key, config or log.
 //
+//	p2pnode --teleport-op pack|send|accept|unpack|confirm|status [--fleet-key F] [--fleet-log F] [--teleport-...]
+//	                        SHP-N7 move a git checkout with its unpushed commits and uncommitted changes to another
+//	                        machine of the same fleet (teleport.go, docs/commands/p2pnode-teleport.md), over a reach
+//	                        port forward or as a file. Never deletes the old copy, never writes over a folder.
+//	                        Exit 0 done, 1 refused, unreachable or not confirmed, 2 bad arguments, key or log.
+//
 //	p2pnode --keygen FILE   create the node identity key in FILE once (owner-only, keyfile*.go) or read the
 //	                        existing one, print the node's peer id and exit. The volunteer setup uses it to name
 //	                        the gateway's own tools node (GATEWAY_LOCAL_TOOL_PEERS, ADR-037 P3) before it starts.
@@ -85,6 +91,8 @@ func run() int {
 	contribPeer := fs.String("contributor-peer", "", "with --contributor unbind: the peer id to unbind (default this node)")
 	var fleetArgs fleetFlags
 	fleetArgs.register(fs)
+	var teleportArgs teleportFlags
+	teleportArgs.register(fs)
 	logJSON := fs.Bool("log-json", false, "write logs as one JSON object per line on stderr (also P2P_NODE_LOG_JSON=1)")
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		return 2
@@ -100,11 +108,15 @@ func run() int {
 	if *contribProof != "" {
 		return contributorProof(*contribProof, *contribGW, *contribCh)
 	}
+	if teleportArgs.given(fs) {
+		// Checked as a whole there: an unknown action, a missing one, and any --fleet-op beside it are errors.
+		return teleportRun(teleportArgs, fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
+	}
 	if fleetArgs.op != "" {
 		return fleetRun(fleetArgs, *cfgPath, os.Stdin, os.Stdout, os.Stderr)
 	}
 	if fleetArgs != (fleetFlags{}) {
-		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op")
+		fmt.Fprintln(os.Stderr, "fleet: the --fleet-* arguments need --fleet-op or --teleport-op")
 		return 2
 	}
 	if *keygen != "" {
