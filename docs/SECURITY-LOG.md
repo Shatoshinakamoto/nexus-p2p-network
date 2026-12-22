@@ -1,3 +1,17 @@
+## 2026-12-22 — Accessibility gap reports: the reachability median needs k reporters of its own (ENW-30)
+- **Type:** hardening (security review of a small format change)
+- **CVE / CWE / advisory:** none; CWE-359, CWE-20
+- **Severity:** not scored, no vulnerability. Go standard library only, so no dependency lookup was needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_gaps.go`. Only gateways with
+  `GATEWAY_EMBODIED_COMMONS=on`.
+- **What changed:** an `a11y` gap report may leave `unreachable` out when it was not measured.
+- **Why it is secure now:** a row is listed at k reporters, but now only some of them may have measured reachability. A
+  median over one or two of them would be close to a single node's own number, so it is shown only with k measuring
+  reporters, and below that the row does not say how many there are (k-anonymity, CWE-359). A field that is present
+  must be a whole number within the count of controls; `null` is refused, never read as 0 or as "not measured"
+  (CWE-20). A report that did not measure it is left out of the median instead of counting as 0.
+- **Verification:** `TestA11yReportsWithoutReachability`.
+
 ## 2026-12-22 — Embodied commons: one key is one voice in a pack's score (ENW-36)
 - **Type:** patch
 - **CVE / CWE / advisory:** none; CWE-294 (weight without identity cost), CWE-770, CWE-807

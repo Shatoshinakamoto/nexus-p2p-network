@@ -158,13 +158,22 @@ refusals, caps, relay-off handling); run folder in the plan's evidence section.
 - `{"kind": "cannot_do", "app": "excel", "app_version": "16.89", "intent": "edit_document"}`: my agent cannot do this
   yet (ENW-8). `intent` comes from the remote-hands intent menu.
 - `{"kind": "a11y", "app": "notepad", "app_version": "11.2", "controls": 140, "unlabeled": 12, "unreachable": 3}`:
-  counts a node computed from its own atlas (ENW-7).
+  counts a node computed from its own atlas (ENW-7): controls seen, controls without a name, controls the keyboard
+  cannot reach.
+- The same without `unreachable` (ENW-30): the node did not measure it. **Leave the field out unless every counted
+  control said yes or no.** Many screen readers only ever say yes. Chrome's accessibility tree writes `focusable`
+  only where it is true (checked 2026-12-22 on Chromium 158: a `<div role="button">` that no keyboard can reach
+  carries nothing), so "0 unreachable" from it would be false exactly where the fault is. `null`, text or a fraction
+  is refused, not read as "not measured".
 
 `GET /v1/embodied/gaps?kind=&app=` lists rows with at least `GATEWAY_EMBODIED_WARN_K` distinct reporters
-(`reporters`, `intent` or the medians `median_controls`, `median_unlabeled_share`, `median_unreachable_share`),
-most reported first. One entry per key per row (a newer report replaces), 200 reports per key per day, 20,000
+(`reporters`, `intent` or the medians `median_controls` and `median_unlabeled_share`), most reported first.
+`median_unreachable_share` covers only the reporters that measured it, and is shown, with their number in
+`reach_reporters`, only when there are `GATEWAY_EMBODIED_WARN_K` of them: with fewer, it would be close to one node's
+own number (CWE-359). One entry per key per row (a newer report replaces), 200 reports per key per day, 20,000
 entries per gateway, 90 days, memory only. No text fields and no reporter ids anywhere (CWE-20, CWE-359, CWE-294,
-CWE-770). Code: `embodied_gaps.go`, tests `embodied_gaps_test.go`. Which `cannot_do` rows a pack has answered is on
+CWE-770). Code: `embodied_gaps.go`, tests `embodied_gaps_test.go`. An agent body in nexus-database prints ready
+bodies for both kinds (`nxdb body gap reports`); sending them stays the node's decision. Which `cannot_do` rows a pack has answered is on
 the gap board (section 14).
 
 ## 11. Pack v2: app fingerprints, recipes, sounds and vocal gestures (ENW-11, EMB-45, ENW-14)

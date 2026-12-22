@@ -5,7 +5,7 @@ package gateway
 // commons, so it is on only with GATEWAY_EMBODIED_COMMONS=on.
 //
 //	POST /v1/embodied/gaps {kind: "cannot_do", app, app_version, intent}
-//	POST /v1/embodied/gaps {kind: "a11y", app, app_version, controls, unlabeled, unreachable}
+//	POST /v1/embodied/gaps {kind: "a11y", app, app_version, controls, unlabeled[, unreachable]}
 //	GET  /v1/embodied/gaps?kind=&app=            rows with at least k distinct reporters (GATEWAY_EMBODIED_WARN_K)
 //
 // Which cannot_do rows a pack has answered is shown by GET /v1/embodied/gaps/board (ENW-29, embodied_gap_board.go).
@@ -15,13 +15,18 @@ package gateway
 // structure for one app version: controls seen, controls without an accessible name, controls not reachable by
 // keyboard. Rows show medians across reporters, so one wrong or hostile reporter cannot move them far.
 //
+// unreachable may be left out (ENW-30): many screen readers do not say which controls the keyboard cannot reach.
+// Chrome's accessibility tree, for one, writes "focusable" only where it is true, so its silence about a control is
+// "not told", not "0 unreachable". Such a report counts for the unlabeled share only.
+//
 // Inputs / trust boundaries: reports are untrusted claims from any key. Outputs: counts only.
 //
 // Security controls:
 //   - counts and menu words only: app ids and version labels use the commons patterns, intents come from the
 //     embodiedscope menu, numbers are bounded integers; no text field exists (CWE-20, CWE-359, OWASP LLM01);
 //   - k-anonymity: a row is listed only with at least k distinct reporter keys (k = GATEWAY_EMBODIED_WARN_K, >= 3),
-//     so no single node's report is ever visible (CWE-359); reporter key ids are never shown;
+//     so no single node's report is ever visible (CWE-359); reporter key ids are never shown; the reachability
+//     median has fewer reporters than its row, so it needs k reporters of its own before it is shown;
 //   - replay cannot inflate: one entry per key per row; a newer report replaces the older (CWE-294);
 //   - medians, not means, for a11y counts (a lone outlier cannot drag a row);
 //   - bounded: 200 reports per key per day, 20,000 entries per gateway, entries older than 90 days dropped, memory only
@@ -47,9 +52,11 @@ const (
 
 type gapRow struct{ kind, app, version, intent string }
 
-// gapEntry is a key's latest report for a row; first is when it reported the row for the first time.
+// gapEntry is a key's latest report for a row; first is when it reported the row for the first time. reach says
+// whether the reporter measured keyboard reachability at all: without it unreachable means nothing and is not used.
 type gapEntry struct {
 	controls, unlabeled, unreachable int
+	reach                            bool
 	at, first                        time.Time
 }
 
@@ -134,11 +141,18 @@ func (g *Gateway) gapsReport(w http.ResponseWriter, r *http.Request, k *APIKey) 
 	case "a11y":
 		c, ok1 := gapsCount(b["controls"])
 		u, ok2 := gapsCount(b["unlabeled"])
-		x, ok3 := gapsCount(b["unreachable"])
-		if len(b) != 6 || !ok1 || !ok2 || !ok3 || c < 1 || c > gapsMaxControls || u > c || x > c {
-			return bad("a11y needs exactly kind, app, app_version, controls (1-100000), unlabeled and unreachable (each <= controls)")
+		// "Not measured" is said by leaving the field out. A field that is there must be a count: null, text or a
+		// fraction is a mistake of the sender and is refused, never read as "not measured" or as 0 (CWE-20).
+		raw, measured := b["unreachable"]
+		x, ok3, keys := 0, true, 5
+		if measured {
+			x, ok3 = gapsCount(raw)
+			keys = 6
 		}
-		ent.controls, ent.unlabeled, ent.unreachable = c, u, x
+		if len(b) != keys || !ok1 || !ok2 || !ok3 || c < 1 || c > gapsMaxControls || u > c || x > c {
+			return bad("a11y needs exactly kind, app, app_version, controls (1-100000), unlabeled and, only when it was measured, unreachable (each <= controls)")
+		}
+		ent.controls, ent.unlabeled, ent.unreachable, ent.reach = c, u, x, measured
 	default:
 		return bad("kind must be cannot_do or a11y")
 	}
@@ -259,11 +273,19 @@ func (g *Gateway) gapsList(w http.ResponseWriter, r *http.Request) *apiErr {
 			for _, e := range m {
 				c = append(c, float64(e.controls))
 				ul = append(ul, float64(e.unlabeled)/float64(e.controls))
-				ur = append(ur, float64(e.unreachable)/float64(e.controls))
+				if e.reach { // a reporter that did not measure it is left out, not counted as 0
+					ur = append(ur, float64(e.unreachable)/float64(e.controls))
+				}
 			}
 			v["median_controls"] = medianInt(c)
 			v["median_unlabeled_share"] = float64(int(medianInt(ul)*1000+0.5)) / 1000
-			v["median_unreachable_share"] = float64(int(medianInt(ur)*1000+0.5)) / 1000
+			// SECURITY: this median covers only the reporters that measured reachability, possibly one of many. It
+			// needs k of them, or it would be one node's own number (k-anonymity, CWE-359). Below k the row does not
+			// say how many there are either.
+			if len(ur) >= s.k {
+				v["reach_reporters"] = len(ur)
+				v["median_unreachable_share"] = float64(int(medianInt(ur)*1000+0.5)) / 1000
+			}
 		}
 		out = append(out, v)
 	}

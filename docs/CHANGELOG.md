@@ -1,3 +1,13 @@
+## 2026-12-22 - Accessibility gap reports without a reachability count (ENW-30)
+
+### Changed
+- `POST /v1/embodied/gaps` with `kind: a11y` accepts a report without `unreachable`, for nodes whose screen reader does
+  not tell which controls the keyboard cannot reach. Until now such a node could send nothing, or a 0 that is not true.
+  A `null`, text or a fraction in the field is refused as before.
+- `GET /v1/embodied/gaps`: `median_unreachable_share` covers only the reporters that measured it. It is left out of a row
+  until k reporters did; from then on `reach_reporters` says how many. Rows whose reporters all send the field keep
+  the same numbers.
+
 ## 2026-12-22 - Embodied commons: one key is one voice (ENW-36)
 
 ### Fixed
