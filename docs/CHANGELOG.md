@@ -1,3 +1,12 @@
+## 2026-12-22 — Verified publisher badge on the community hub (CSH-17)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/hub_publishers.go`: contributor accounts (MFA, scope `contribute`) bind
+  nexus-share publisher keys (`POST/GET /v1/contributor/publishers`, `DELETE /v1/contributor/publishers/{key}`,
+  admin `GET/DELETE /v1/admin/contributors/publishers[/{key}]`); hub listings carry `verified` and
+  `GET /v1/hub/listings?verified=true` filters on it. Bindings in `GATEWAY_HUB_DIR/publishers.json`.
+- `p2pshare publisher-proof`: signs the bind challenge with a publisher key file.
+
 ## 2026-12-22 — Go node seeding and provider leases (CSH-16)
 
 ### Added

@@ -472,7 +472,8 @@ func contribSigned(gatewayID, challenge, peerID string) []byte {
 // isContributorRoute reports whether p belongs to this file.
 func isContributorRoute(p string) bool {
 	return p == "/v1/contributor/challenge" || p == "/v1/contributor/nodes" || contribNodePathRe.MatchString(p) ||
-		p == "/v1/contributor/score" || p == "/v1/admin/contributors" || contribAdminNodeRe.MatchString(p)
+		p == "/v1/contributor/score" || p == "/v1/admin/contributors" || contribAdminNodeRe.MatchString(p) ||
+		isPublisherRoute(p) // CSH-17 verified publisher badge (hub_publishers.go)
 }
 
 // isContributorSelfRoute reports a contributor's own route (challenge, nodes, one node, score), never an admin one.
@@ -493,6 +494,9 @@ func (g *Gateway) handleContributor(w http.ResponseWriter, r *http.Request, ip s
 		k, e := g.auth(ip, r, true)
 		if e != nil {
 			return e
+		}
+		if isPublisherRoute(p) {
+			return g.handlePublishersAdmin(w, r, k) // CSH-17 (hub_publishers.go)
 		}
 		switch {
 		case p == "/v1/admin/contributors" && m == http.MethodGet:
@@ -524,6 +528,9 @@ func (g *Gateway) handleContributor(w http.ResponseWriter, r *http.Request, ip s
 		if e := g.enforce(k); e != nil {
 			return e
 		}
+	}
+	if isPublisherRoute(p) {
+		return g.handlePublishersSelf(w, r, ip, k) // CSH-17 verified publisher badge (hub_publishers.go)
 	}
 	switch {
 	case p == "/v1/contributor/challenge" && m == http.MethodPost:

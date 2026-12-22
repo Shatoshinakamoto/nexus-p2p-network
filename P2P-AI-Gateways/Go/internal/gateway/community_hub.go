@@ -121,6 +121,7 @@ type communityHub struct {
 	leases      map[string]map[string]*hubLease // manifest CID -> provider key -> lease
 	lastPublish map[string]time.Time
 	totalBytes  int
+	pubs        *hubPublishers // CSH-17 badge source; nil without contributor accounts (hub_publishers.go)
 }
 
 // hubIndex is the on-disk index (manifests live in manifests/<cid>.json).
@@ -293,7 +294,9 @@ func (h *communityHub) viewLocked(l *hubListing, k *APIKey, now int64) Map {
 		"title": l.Title, "summary": l.Summary, "licence": l.Licence, "bytes": l.Bytes, "family": l.Family,
 		"mature": l.Mature, "contains_scripts": l.ContainsScripts, "pointer_only": l.PointerOnly,
 		"root_cid": l.RootCID, "created_at": l.CreatedAt, "categories": l.Categories, "tags": l.Tags,
-		"listed_at": l.AddedAt, "availability": h.availabilityLocked(l.CID, now)}
+		"listed_at": l.AddedAt, "availability": h.availabilityLocked(l.CID, now),
+		// CSH-17: the publisher key is held by an MFA contributor account on this gateway (hub_publishers.go).
+		"verified": h.pubs.verified(l.Publisher)}
 	if l.Origin != "" {
 		v["from"] = l.Origin // CSH-15: learned from this federation member (hub-stamped, CWE-807)
 	}
@@ -517,6 +520,7 @@ func (g *Gateway) hubList(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	}
 	limit = min(limit, hubPageMax)
 	mature := q.Get("mature") == "true"
+	onlyVerified := q.Get("verified") == "true"
 	words := strings.Fields(text)
 	if len(words) > 16 {
 		words = words[:16]
@@ -528,7 +532,8 @@ func (g *Gateway) hubList(w http.ResponseWriter, r *http.Request, k *APIKey) *ap
 	out, skipped := []Map{}, 0
 	for i := len(h.order) - 1; i >= 0 && len(out) < limit; i-- {
 		l := h.order[i]
-		if (l.Mature && !mature) || (kind != "" && l.Kind != kind) || (pub != "" && l.Publisher != pub) {
+		if (l.Mature && !mature) || (kind != "" && l.Kind != kind) || (pub != "" && l.Publisher != pub) ||
+			(onlyVerified && !h.pubs.verified(l.Publisher)) {
 			continue
 		}
 		if cat != "" && !hubCategoryMatch(l.Categories, cat) {

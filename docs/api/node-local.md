@@ -202,15 +202,26 @@ A deterministic Ollama stand-in for Compose tests: no model download, no GPU. Ne
 | `POST` | `/api/chat` · `/api/generate` | Answer "hi there"; a prompt with `[mock-slow-stream]` streams slowly for cancellation tests |
 | `GET` | `/mock/stats` | Counters the smoke tests read (slow streams, generations per model) |
 
+## Package seeding helper (p2pshare serve)
+
+`p2pshare serve` (`P2P-AI-Nodes/Go/cmd/p2pshare/main.go`, CSH-16) answers nexus-share block requests from its block
+store. Loopback (`127.0.0.1:7740`) unless `--allow-remote`; put TLS and access control in front when it is reachable
+from other machines. Page: [p2pshare.md](../commands/p2pshare.md).
+
+| Method | Path | Body | What it does |
+|---|---|---|---|
+| `POST` | `/v1/share/exchange` | one exchange request (binary, at most 16.7 KB: HAVE of up to 256 CIDs or GET of one block) | Answers `application/octet-stream`: status byte, then the HAVE bitmap or the block (re-hashed before it is sent). GET answers `busy` when `--max-inflight` uploads are running; other methods 405, larger bodies 413 |
+
 ## Gateway routes that node tools call
 
-Two node-side tools call gateway routes on their own. They serve nothing: each is a client of the gateway, listed here
+Three node-side tools call gateway routes on their own. They serve nothing: each is a client of the gateway, listed here
 so every route literal in the node source is accounted for. The routes themselves are documented on
 [gateway.md](gateway.md).
 
 | Tool | Calls | Why | Secrets |
 |---|---|---|---|
 | `p2pnode --contributor` (`P2P-AI-Nodes/Go/internal/node/contributor_bind.go`) | `POST /v1/contributor/challenge`, `POST /v1/contributor/nodes`, `GET /v1/contributor/score`, `DELETE /v1/contributor/nodes/{peer_id}` | Bind or unbind this node's existing key to a contributor account and print the combined score ([contributor-accounts.md](../features/contributor-accounts.md) section 4.1). Signs the challenge with the node's own identity key, which never leaves the machine | The 5-minute account token with scope `contribute`; never printed |
+| `p2pshare lease --gateway URL` (`P2P-AI-Nodes/Go/cmd/p2pshare/main.go`) | `POST /v1/hub/leases` | Post each newly signed provider lease to a gateway's community hub ([p2pshare.md](../commands/p2pshare.md), [community-hub.md](../features/community-hub.md) section 10). Redirects are never followed | Gateway key from `P2PSHARE_API_KEY_FILE` (mode 0600); https only unless `--allow-http` (**INSECURE — DEV ONLY**) |
 | `p2phands serve` and `p2phands request` (`P2P-AI-Nodes/Go/cmd/p2phands/main.go`; the provider side goes through the `P2P-AI-Nodes/Go/embodiedhands` package) | Provider: `POST /v1/embodied/hands`, `DELETE /v1/embodied/hands/{hp}`, `GET /v1/embodied/hands/{hp}/tasks`, `POST /v1/embodied/hands/{hp}/tasks/{ht}`, `GET /v1/embodied/hands/tasks/{ht}`, and when enabled `GET /v1/embodied/hands/{hp}/witness`, `POST /v1/embodied/hands/{hp}/witness/{ht}`, `POST /v1/embodied/body/signals`, `POST /v1/embodied/hands/{hp}/signals`. Requester: `POST /v1/embodied/hands/{hp}/tasks`, `GET /v1/embodied/hands/tasks/{ht}`, `POST /v1/embodied/hands/tasks/{ht}/heartbeat` | Provider and requester sides of remote hands ([p2phands.md](../commands/p2phands.md), [embodied-hands.md](../features/embodied-hands.md)) | Gateway key from `P2P_HANDS_KEY_FILE` (mode 0600); https only unless `--allow-http` (**INSECURE — DEV ONLY**) |
 
 ## Test evidence

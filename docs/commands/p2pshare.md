@@ -18,6 +18,7 @@ p2pshare check  --store DIR --manifest FILE
 p2pshare lease  --store DIR --key FILE --leases DIR --manifest FILE [--manifest FILE]...
                 [--days N] [--max-packages N] [--node HEX] [--gateway URL] [--allow-http]
 p2pshare serve  --store DIR [--listen ADDR] [--allow-remote] [--max-inflight N]
+p2pshare publisher-proof --key FILE --gateway-id ID --challenge C
 ```
 
 Privileges: an ordinary user. It needs no administrator rights and should never run as root (CWE-250).
@@ -87,6 +88,17 @@ so the API key never reaches another host.
 `POST /v1/share/exchange` takes one request of nexus-share's block exchange protocol (exchange.rs: HAVE of up to 256
 CIDs, or GET of one block; body at most 16.7 KB) and answers the binary answer (`application/octet-stream`). Other
 methods answer 405, a larger body 413. Timeouts: 5 s headers, 15 s read, 60 s write.
+
+## publisher-proof
+
+| Flag | Type | Default | Meaning |
+|---|---|---|---|
+| `--key` | path | required | publisher key (PKCS#8 Ed25519, mode 0600); nexus-share's `share-ed25519.pk8` works |
+| `--gateway-id` | `[A-Za-z0-9._:-]{1,128}` | required | the gateway id that `POST /v1/contributor/challenge` returned |
+| `--challenge` | `p2pcb1_` + 43 characters | required | the single-use challenge it returned |
+
+Prints `{challenge, publisher_key_hex, signature_hex}`, the body for `POST /v1/contributor/publishers` (CSH-17,
+feature page section 11). The signature covers the gateway id and the challenge, so it works once, on that gateway.
 
 ## Exit codes and output
 

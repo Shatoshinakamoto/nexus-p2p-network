@@ -212,3 +212,39 @@ installs the package from the Go-written store, byte-identical. Run:
 
 Limitations: `p2pshare serve` speaks the exchange protocol over plain HTTP for a local proxy or tunnel; the swarm
 transport (nexus-swarm request types 48/49 over QUIC) is NEXUS-only. Leases are posted to one gateway per run.
+
+## 11. Verified publisher badge (CSH-17)
+
+A listing shows `"verified": true` when its publisher key is bound to a contributor account on this gateway. Binding
+needs an account sign-in with the `contribute` scope, which the account service grants only after a multi-factor
+sign-in (passkey, or password plus authenticator code). Code: `hub_publishers.go`; needs
+`GATEWAY_CONTRIBUTOR_ACCOUNTS=on|require` and `GATEWAY_HUB=on`.
+
+```bash
+# 1. contributor (account token with the contribute scope)
+curl -s -X POST -H "Authorization: Bearer $ACCOUNT_TOKEN" https://gw.example.org/v1/contributor/challenge
+# 2. where the publisher key lives (nexus-share's share-ed25519.pk8 works)
+p2pshare publisher-proof --key ~/.nexus/share-keys/share-ed25519.pk8 --gateway-id gw-1 --challenge p2pcb1_... > proof.json
+# 3. contributor
+curl -s -X POST -H "Authorization: Bearer $ACCOUNT_TOKEN" --data @proof.json https://gw.example.org/v1/contributor/publishers
+# readers: only verified publishers
+curl -s -H "Authorization: Bearer $KEY" "https://gw.example.org/v1/hub/listings?verified=true"
+```
+
+How it is secure: MFA account only (NIST IA-2(1), SP 800-63B AAL2); possession of the key proven over a single-use,
+10-minute challenge that names this gateway (CWE-287, CWE-294, CWE-347), consumed before the check, with bad proofs
+counted toward the per-IP lockout (NIST AC-7); one account per key, own bindings only (NIST AC-3, CWE-639); at most
+`GATEWAY_CONTRIBUTOR_MAX_NODES` keys per account and 10,000 in total (CWE-770); `GATEWAY_HUB_DIR/publishers.json`
+owner-only and checked at start (CWE-636, CWE-732). The badge is a boolean; no account data is shown (CWE-359).
+
+What it means: a person with an MFA account here holds the key. It does not say the package is good. The badge is
+per gateway: listings learned by federation (section 9) show the receiver's own badge state. With several replicas
+(`GATEWAY_REDIS_URL`) each replica keeps its own publisher bindings (limitation; bind on each, or run one replica for
+the hub).
+
+| Answer | Meaning | Fix |
+|---|---|---|
+| 403 on `/v1/contributor/publishers` | the token lacks the `contribute` scope (no MFA sign-in) or is a plain key | sign in with a passkey or authenticator code |
+| 400 "does not prove the publisher key" | wrong key file, gateway id or challenge | ask a new challenge; use the gateway id it returned |
+| 409 "bound to another account" | someone else bound this key | the other account unbinds it, or an admin removes it |
+| 404 on every publisher route | `GATEWAY_HUB` or contributor accounts are off | turn both on |

@@ -415,6 +415,9 @@ attachment listener serves the same four contributor routes, so `p2pnode --contr
 | `POST` | `/v1/contributor/nodes` | account token with `contribute` | Bind a node `{challenge, peer_id, public_key_hex, signature_hex}`; the challenge is used up first, then the key must hash to `peer_id` and the Ed25519 signature must verify; 409 when bound elsewhere or at `GATEWAY_CONTRIBUTOR_MAX_NODES` | |
 | `GET` | `/v1/contributor/nodes` | account token with `contribute` | Own nodes, credits and combined score | |
 | `GET` | `/v1/contributor/score` | account token with `contribute` | Same answer as `GET /v1/contributor/nodes` | |
+| `POST` | `/v1/contributor/publishers` | account token with `contribute` | CSH-17: bind a nexus-share publisher key `{challenge, publisher_key_hex, signature_hex}`; the signature is Ed25519 over `NEXUS-SHARE-PUBLISHER-BIND-v1` 0x00 gateway_id 0x00 challenge 0x00 publisher_key_hex (`p2pshare publisher-proof`); 409 when bound to another account or at the per-account cap | `GATEWAY_CONTRIBUTOR_ACCOUNTS` + `GATEWAY_HUB`; [community-hub.md](../features/community-hub.md) section 11 |
+| `GET` | `/v1/contributor/publishers` | account token with `contribute` | The account's own bound publisher keys | |
+| `DELETE` | `/v1/contributor/publishers/{key}` | account token with `contribute` | Unbind one of the account's own publisher keys (64 hex); 404 otherwise | |
 | `DELETE` | `/v1/contributor/nodes/{peer_id}` | account token with `contribute` | Unbind an own node (40 hex); 409 while it is quarantined; 404 for a node that is not yours (same answer as not bound) | |
 
 ## Administration
@@ -436,6 +439,8 @@ also limit them to listed networks. Every change is written to the audit log.
 | `GET` | `/v1/admin/accounts/feed` | admin | Revocation feed state of each pinned account home: `home`, `applied`, `last_sync`, `last_error`, plus `enabled` and `max_stale_sec`; never tokens or keys (PRC-B-39) | `GATEWAY_ACCOUNTS_ACCEPT=on`; [gateway-universal-accounts.md](../features/gateway-universal-accounts.md) |
 | `GET` | `/v1/admin/contributors` | admin | Every contributor account key with its bound nodes and score | `GATEWAY_CONTRIBUTOR_ACCOUNTS`; [contributor-accounts.md](../features/contributor-accounts.md) |
 | `DELETE` | `/v1/admin/contributors/nodes/{peer_id}` | admin | Unbind any node (40 hex), also a quarantined one; written to the log with the admin key id | `GATEWAY_CONTRIBUTOR_ACCOUNTS` |
+| `GET` | `/v1/admin/contributors/publishers` | admin | Every bound publisher key with its account key id (CSH-17) | `GATEWAY_CONTRIBUTOR_ACCOUNTS` + `GATEWAY_HUB` |
+| `DELETE` | `/v1/admin/contributors/publishers/{key}` | admin | Remove any publisher binding; logged with the admin key id | |
 | `GET` | `/v1/admin/projects` | admin | Every project's metadata, `?owner=&orphaned=1&limit=&offset=` | |
 | `POST` | `/v1/admin/projects/{id}/owner` | admin | Give a project to another user key `{owner_key_id}` | |
 | `GET` | `/v1/admin/usage` | admin | Usage per key | |

@@ -9,6 +9,8 @@
 //	                                                             sign or renew leases for complete packages
 //	p2pshare serve  --store DIR [--listen ADDR] [--allow-remote] [--max-inflight N]
 //	                                                             answer block requests: POST /v1/share/exchange
+//	p2pshare publisher-proof --key FILE --gateway-id ID --challenge C
+//	                                                             prove the publisher key for a verified badge (CSH-17)
 //
 // The store folder has the same layout as nexus-engine's `nexus-share --store` (one file per block, named by CID),
 // and the key file is the same PKCS#8 form as its `share-ed25519.pk8`, so one folder and one key can serve both.
@@ -35,6 +37,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/x509"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -46,6 +49,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"time"
@@ -81,6 +85,8 @@ func main() {
 		err = lease(os.Args[2:])
 	case "serve":
 		err = serve(os.Args[2:])
+	case "publisher-proof":
+		err = publisherProof(os.Args[2:])
 	default:
 		usage()
 	}
@@ -91,7 +97,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: p2pshare keygen|import|check|lease|serve [flags] (docs/commands/p2pshare.md)")
+	fmt.Fprintln(os.Stderr, "usage: p2pshare keygen|import|check|lease|serve|publisher-proof [flags] (docs/commands/p2pshare.md)")
 	os.Exit(2)
 }
 
@@ -472,4 +478,40 @@ func serve(args []string) error {
 		return err
 	}
 	return nil
+}
+
+// publisherBindDomain and the message layout must match the gateway (hub_publishers.go pubSigned).
+const publisherBindDomain = "NEXUS-SHARE-PUBLISHER-BIND-v1"
+
+var (
+	gatewayIDRe = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,128}$`) // same rule as p2pnode --contributor-proof
+	challengeRe = regexp.MustCompile(`^p2pcb1_[A-Za-z0-9_-]{43}$`)
+)
+
+// publisherProofMessage is "NEXUS-SHARE-PUBLISHER-BIND-v1" 0x00 gateway_id 0x00 challenge 0x00 publisher_key_hex.
+func publisherProofMessage(gatewayID, challenge, publisher string) []byte {
+	return []byte(publisherBindDomain + "\x00" + gatewayID + "\x00" + challenge + "\x00" + publisher)
+}
+
+// publisherProof signs a gateway's single-use challenge with the publisher key (CSH-17). The output goes to
+// POST /v1/contributor/publishers with an account sign-in that has the contribute scope.
+//
+// SECURITY: the message names the gateway id and the challenge, so a proof works once and only on that gateway
+// (CWE-294); inputs are allow-listed (CWE-20); the key is never printed (CWE-532).
+func publisherProof(args []string) error {
+	fs := flag.NewFlagSet("publisher-proof", flag.ExitOnError)
+	keyPath := fs.String("key", "", "publisher key (PKCS#8 Ed25519, mode 0600; nexus-share's share-ed25519.pk8 works)")
+	gwID := fs.String("gateway-id", "", "the gateway's id, as POST /v1/contributor/challenge answered")
+	ch := fs.String("challenge", "", "the challenge, as POST /v1/contributor/challenge answered")
+	parse(fs, args)
+	if !gatewayIDRe.MatchString(*gwID) || !challengeRe.MatchString(*ch) {
+		bad("--gateway-id and --challenge are required, as the gateway gave them")
+	}
+	k, err := loadKey(*keyPath)
+	if err != nil {
+		bad(err.Error())
+	}
+	pub := sharestore.ProviderKey(k)
+	sig := ed25519.Sign(k, publisherProofMessage(*gwID, *ch, pub))
+	return printJSON(map[string]string{"challenge": *ch, "publisher_key_hex": pub, "signature_hex": hex.EncodeToString(sig)})
 }

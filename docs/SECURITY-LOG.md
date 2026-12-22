@@ -1,3 +1,17 @@
+## 2026-12-22 — Verified publisher badge needs an MFA account and a key-possession proof (CSH-17)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-287, CWE-294, CWE-347, CWE-639, CWE-203, CWE-770, CWE-636, CWE-732, CWE-359
+- **Severity:** n/a (new feature, needs contributor accounts and the hub)
+- **Affected:** `hub_publishers.go`, `community_hub.go`, `contributor_accounts.go`, `server.go`;
+  `P2P-AI-Nodes/Go/cmd/p2pshare`
+- **What changed:** a publisher key is marked verified only after an account with the MFA-only `contribute` scope
+  proves possession of it over a single-use challenge naming this gateway; one account per key; own bindings only;
+  capped; stored owner-only and checked at start.
+- **Why it is secure now:** NIST IA-2(1) and SP 800-63B AAL2 for the account, NIST AC-3 for ownership, replay-safe
+  proof (CWE-294). Accepted risk: bindings are per replica when several replicas share Redis (documented).
+- **Verification:** `go test -race ./internal/gateway/ -run 'TestHubPublisher|TestContributor|TestHub'` and the full
+  gateway suite; `go test ./cmd/p2pshare/`; HistoryTest run recorded with this change.
+
 ## 2026-12-22 — Go node seeding: verified blocks and capped leases (CSH-16)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-345, CWE-22, CWE-59, CWE-367, CWE-400, CWE-409, CWE-770, CWE-732, CWE-319, CWE-522

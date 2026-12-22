@@ -103,6 +103,7 @@ type Gateway struct {
 	rv              *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
 	commons         *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
 	share           *communityHub    // /v1/hub/* (community_hub.go, CSH-14); nil unless GATEWAY_HUB=on
+	pubs            *hubPublishers   // CSH-17 publisher keys bound to MFA contributor accounts (hub_publishers.go)
 	hubFed          *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
 	hands           *embodiedHands   // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
 	gaps            *embodiedGaps    // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
@@ -665,6 +666,17 @@ func New(cfg Config) *Gateway {
 		} else {
 			g.share = h
 			log.Printf("community hub on (GATEWAY_HUB=on)")
+			if g.contrib != nil {
+				// CSH-17 verified publisher badge: needs contributor accounts (MFA) and the hub.
+				// SECURITY: an unreadable bindings file stops start-up (CWE-636).
+				if p, err := newHubPublishers(cfg.Fabric.HubDir); err != nil {
+					if g.initErr == nil {
+						g.initErr = fmt.Errorf("community hub publisher bindings: %w", err)
+					}
+				} else {
+					g.pubs, h.pubs = p, p
+				}
+			}
 		}
 	}
 	if cfg.Fabric.hubFedShare() || cfg.Fabric.hubFedAccept() || cfg.Fabric.hubFedHubOn() {

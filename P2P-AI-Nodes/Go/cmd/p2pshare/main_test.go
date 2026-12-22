@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
@@ -122,5 +123,19 @@ func TestPostLeaseNoRedirect(t *testing.T) {
 	st, err := postLease(t.Context(), u, "k1", []byte("{}"))
 	if err != nil || st != http.StatusTemporaryRedirect || sawKey != "" {
 		t.Fatalf("redirect must not be followed: %d %v key-at-other=%q", st, err, sawKey)
+	}
+}
+
+func TestPublisherProofMessage(t *testing.T) {
+	// Must match the gateway's pubSigned (hub_publishers.go) byte for byte.
+	got := string(publisherProofMessage("gw-1", "p2pcb1_x", "ab"))
+	if got != "NEXUS-SHARE-PUBLISHER-BIND-v1\x00gw-1\x00p2pcb1_x\x00ab" {
+		t.Fatalf("message %q", got)
+	}
+	if !challengeRe.MatchString("p2pcb1_"+strings.Repeat("A", 43)) || challengeRe.MatchString("p2pcb1_short") {
+		t.Fatal("challenge format")
+	}
+	if gatewayIDRe.MatchString("gw 1") || !gatewayIDRe.MatchString("gw-1.example") {
+		t.Fatal("gateway id format")
 	}
 }
