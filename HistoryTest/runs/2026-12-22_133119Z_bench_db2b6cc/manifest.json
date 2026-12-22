@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "aa6706dac90073c3dbe59a10ddaaecb86bc8b232b03f42d8983fde851da17297",
+   "size": 2535
+  },
+  "command.txt": {
+   "sha256": "37fe1404f956ad7ee6b1f49a4a7da97bb5db652be2dde5600651b3755c656737",
+   "size": 296
+  },
+  "environment.md": {
+   "sha256": "1e42afe875eac03d942edae0091c64e5e20cccb86b61a5972b531c0ad284b7db",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "badff3878997ae5fe0a82064deef40850abaa8ecfad12965f98f8948c7aa9b3a",
+   "size": 1862
+  },
+  "results/summary.txt": {
+   "sha256": "960195618057784fe1f4153230e9920cdc6e1c9117a34d924121f372b3d2f863",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9cd9b7d72cfeae554f8d1f7520e620e82c994f2021972178e242d5569be3d6c0",
+  "run_id": "2026-12-22_130850Z_site_13be9d2"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "db2b6cc0d289620b1126a3c7f499eb05fcad1ad7",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T13:31:19Z",
+  "dirty": false,
+  "duration_s": 5.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_133119Z_bench_db2b6cc",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: Plan decentralized network benchmark scoring and universal score",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Benchmark swarm relay against a real runtime, and no runtime left behind (NBS-35 fix)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

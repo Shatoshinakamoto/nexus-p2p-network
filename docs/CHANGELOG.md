@@ -5,8 +5,10 @@
   through a shell function sent to the background. The remembered process id was the subshell's, so the cleanup
   stopped the subshell and the runtime kept running after the check, with benchmark sharing on, on a random
   loopback port and with its scratch folder already removed. Both scripts now start the runtime directly, so the
-  cleanup stops the runtime itself. Found on 2026-12-22 as ten left-over processes in the cloud container; the
-  checks themselves were not affected (NBS-35, NBS-36).
+  cleanup stops the runtime itself. Found on 2026-12-22 as twelve left-over processes in the cloud container; the
+  checks themselves were not affected (NBS-35, NBS-36). Test history:
+  [relay](../HistoryTest/runs/2026-12-22_133119Z_bench_db2b6cc/RUN.md),
+  [swarm-work](../HistoryTest/runs/2026-12-22_133134Z_bench_db2b6cc/RUN.md).
 
 ## 2026-12-22 — Visual Lab: labs run a model taken from the code
 

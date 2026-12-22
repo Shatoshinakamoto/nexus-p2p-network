@@ -6,7 +6,7 @@
 - **What changed:** the runtime is started as a plain background command with its settings in front, not through the helper function `run_rt`. A function sent to the background runs in a subshell, so `$!` was the subshell and `kill` never reached the runtime
 - **Why it is secure now:** a check leaves no server behind, so nothing with sharing switched on keeps running on a developer's or the owner's computer after a test (CWE-404; NIST CM-7 least functionality). The scripts still give the runtime its own `HOME` and settings file
 - **Residual risk:** runtimes left by earlier runs of these two scripts must be stopped by hand once (`pgrep -af "nexus-runtime serve"` shows them with a `--models-dir` under the temporary folder); a script killed with SIGKILL can't clean up
-- **Verification:** see the two runs named in the command pages of the scripts: both checks pass and the list of `nexus-runtime serve` processes is the same before and after
+- **Verification:** both checks pass and the list of `nexus-runtime serve` processes is the same before and after: [2026-12-22_133119Z_bench_db2b6cc](../HistoryTest/runs/2026-12-22_133119Z_bench_db2b6cc/RUN.md) (relay) and [2026-12-22_133134Z_bench_db2b6cc](../HistoryTest/runs/2026-12-22_133134Z_bench_db2b6cc/RUN.md) (swarm-work, real model)
 
 ## 2026-12-22 — Visual Lab: numbers come from a checked model, reader input is cleaned, bad models fail closed
 - **Type:** hardening
