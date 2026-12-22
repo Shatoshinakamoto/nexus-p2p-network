@@ -191,6 +191,10 @@ func (g *Gateway) commonsConsensus(w http.ResponseWriter, r *http.Request) *apiE
 	}
 	groups := map[string]map[string]member{} // group key -> publisher -> newest item
 	for _, p := range c.packs {
+		if len(p.cons) == 0 {
+			continue
+		}
+		score, _ := c.scoreLocked(p)
 		for _, it := range p.cons {
 			if it.Kind != kind || (app != "" && it.App != app) || (name != "" && it.Name != name) {
 				continue
@@ -200,8 +204,7 @@ func (g *Gateway) commonsConsensus(w http.ResponseWriter, r *http.Request) *apiE
 				groups[gk] = map[string]member{}
 			}
 			if old, has := groups[gk][p.Publisher]; !has || p.CreatedAt > old.created {
-				sm := c.summaryLocked(p, nil)
-				groups[gk][p.Publisher] = member{it: it, created: p.CreatedAt, score: sm["score"].(float64)}
+				groups[gk][p.Publisher] = member{it: it, created: p.CreatedAt, score: score}
 			}
 		}
 	}

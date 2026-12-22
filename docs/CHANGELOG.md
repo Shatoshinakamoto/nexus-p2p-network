@@ -1,3 +1,18 @@
+## 2026-12-22 - Embodied commons: one key is one voice (ENW-36)
+
+### Fixed
+- A pack's `score` counted every (key, app version) report as a vote, and version labels are free text. One key that
+  named 32 versions lifted a pack from 0.21 to 0.89 alone. The score now counts keys: each is one voice, the share of
+  the versions it reported on where the pack worked. The score of a pack whose reporters each named one version is
+  unchanged. The mean score of consensus skills follows.
+- The list of 32 app versions per pack could be filled by one key with made-up labels; reports about a real new version
+  then got 409 and the app-update warning could not come. A 33rd version now replaces the weakest one, where
+  a key's weight is split over the versions it named, so that 409 is gone.
+
+### Added
+- Pack summaries show `reporters`, the number of distinct keys behind the score. `ok_votes` and `fail_votes` still
+  count reports.
+
 ## 2026-12-22 - Gap board: the commons says which "cannot do yet" gaps have an answer (ENW-29)
 
 ### Added

@@ -12,7 +12,8 @@ EMB-14). The commons lets a gateway hold those packs for the whole network:
 
 - **EMB-40 commons**: publish, list and fetch packs per app and app version, so a node can use an app it never explored.
 - **EMB-41 reputation by replay**: nodes report how often a pack's skills replayed and failed. One vote per key per
-  pack and app version; the score is the Wilson lower bound of the success votes.
+  pack and app version; the score is the Wilson lower bound over the reporting keys, where each key is one voice: the
+  share of the app versions it reported on where the pack worked.
 - **EMB-42 app-update early warning**: when at least *k* distinct reporters (default 5) see a pack fail on an app
   version while it worked on another, the commons lists a warning so other nodes switch to a fallback first.
 
@@ -44,8 +45,9 @@ sequenceDiagram
 | `GET /v1/embodied/warnings?app=` | any key | warnings with `reporters`, `fail_share`, `worked_on` |
 
 A summary holds `id` (`pk_` + 32 hex of SHA-256(head ‖ 0x00 ‖ signature)), `publisher`, `apps`, `app_version`,
-`created_at`, `bytes`, `segments`, `score`, `ok_votes`, `fail_votes`, per-version counts and `warning`. A pack whose
-skills carry intent tags also has `intents`: per app and intent the number of skills and what testers say (section 14).
+`created_at`, `bytes`, `segments`, `score`, `reporters` (distinct keys), `ok_votes` and `fail_votes` (reports, one per
+key and app version), per-version counts and `warning`. A pack whose skills carry intent tags also has `intents`: per
+app and intent the number of skills and what testers say (section 14).
 
 ## 3. How it is secure
 
@@ -54,8 +56,8 @@ skills carry intent tags also has `intents`: per app and intent the number of sk
 | Forged or altered pack (S, T) | Ed25519 over the exact head before parsing; canonical head (same bytes Rust writes); Merkle root and every segment's length + SHA-256; re-verified when loaded from disk; served copy re-encoded from verified values | CWE-345, CWE-347, CWE-436, NIST SI-7 |
 | Consumer trusts the commons blindly (E) | the commons never decides trust: `pack-import` still needs the owner's trusted key list and checks every step on the live screen; peer counts capped in NEXUS | OWASP LLM06, plan rule ENW-R4 |
 | Privacy (I) | packs have no screen or typed text; votes are counts; reporter key ids never shown; uploader id only to that key/admin; warnings need k ≥ 3 reporters (default 5) | CWE-200, CWE-359 |
-| Vote stuffing / Sybil (T) | one vote per key per pack+version, latest replaces; uploaders of a publisher's packs cannot vote on them; Wilson lower bound; key issuance is the cost | CWE-294 |
-| Flooding (D) | 8 MiB per pack, 32 packs per key, 2,048 packs / 512 MiB per gateway, 32 versions and 4,096 votes per pack, 1 publish per key per 5 s, 120 votes per key per hour | CWE-400, CWE-770 |
+| Vote stuffing / Sybil (T) | one vote per key per pack+version, latest replaces; one key is one voice in the score however many versions it named (ENW-36); uploaders of a publisher's packs cannot vote on them; Wilson lower bound; key issuance is the cost | CWE-294 |
+| Flooding (D) | 8 MiB per pack, 32 packs per key, 2,048 packs / 512 MiB per gateway, 32 versions and 4,096 votes per pack, 1 publish per key per 5 s, 120 votes per key per hour; a 33rd version replaces the weakest one, where a key's weight is split over the versions it named, so made-up versions cannot shut out real ones (ENW-36) | CWE-400, CWE-770 |
 | Storage tampering (T) | owner-only folder/files (POSIX 0700/0600; Windows protected owner-only DACL on the folders, re-applied at start, and on every file from creation, since 2026-12-20 after ENW-PC-1), atomic writes, tampered or unreadable file stops start-up | CWE-367, CWE-636, CWE-732 |
 | Log injection / leakage (R, I) | key id, pack id, size and fixed words only | CWE-117, CWE-532, NIST AU-3 |
 
@@ -95,6 +97,8 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 - `app_version` is the uploader's label, not signed in the pack; ENW-11 moves a version fingerprint into the head
   (format change agreed with the nexus thread first).
 - Votes are per gateway key; a gateway that hands out keys freely makes votes cheap. Keep key issuance controlled.
+- App version labels are what reporters write. Many keys that work together can still push a version that only a single
+  key reported on out of a pack's list of 32.
 
 ## 7. Troubleshooting
 
@@ -104,7 +108,7 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
 | 400 `bad_pack` | not a valid `nexus-embodb-pack-v1` (signature, head, root, segment or size) |
 | 403 on replays | your key uploaded a pack of this publisher |
 | 400 `no_such_skill` on replays | the report names an app and intent for which this pack has no verified skill (see `intents` in its summary) |
-| 409 `limit_reached` | 32 packs for this key, or 32 versions for this pack |
+| 409 `limit_reached` | 32 packs for this key |
 | 429 | publish gap (5 s) or vote budget (120/h) |
 | start fails "embodied commons" | a pack file or the index in the commons folder was changed or damaged |
 

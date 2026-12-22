@@ -33,8 +33,9 @@ package gateway
 //     the format); replay reports are counts; reporter key ids are never shown; a warning needs at least k distinct
 //     reporters (GATEWAY_EMBODIED_WARN_K, default 5, minimum 3).
 //   - Vote integrity (CWE-294 replay, Sybil): one vote per key per pack and app version, the latest replaces the
-//     earlier one (resending cannot inflate); a key that uploaded any pack of a publisher key cannot vote on that
-//     publisher's packs; score is the Wilson lower bound, so a handful of votes is worth little.
+//     earlier one (resending cannot inflate); in the score a key is one voice however many versions it reported on
+//     (ENW-36); a key that uploaded any pack of a publisher key cannot vote on that publisher's packs; score is the
+//     Wilson lower bound, so a handful of votes is worth little.
 //   - Resource limits (CWE-400, CWE-770, plan rule ENW-R6): 8 MiB per pack, 32 packs per key, 2,048 packs and
 //     512 MiB per gateway, 32 app versions and 4,096 votes per pack, one publish per key per 5 s, 120 votes per key
 //     per hour; body read with a hard cap before parsing.
@@ -303,21 +304,76 @@ func (c *embodiedCommons) saveLocked() error {
 }
 
 // wilson is the lower bound of the Wilson score interval for s successes out of n (0 when n is 0).
-func wilson(s, n int) float64 {
+func wilson(s, n int) float64 { return wilsonShare(float64(s), n) }
+
+// wilsonShare is wilson for a sum of voices that need not be whole numbers.
+func wilsonShare(s float64, n int) float64 {
 	if n == 0 {
 		return 0
 	}
 	z := commonsWilsonZ
-	p := float64(s) / float64(n)
+	p := s / float64(n)
 	fn := float64(n)
 	lb := (p + z*z/(2*fn) - z*math.Sqrt(p*(1-p)/fn+z*z/(4*fn*fn))) / (1 + z*z/fn)
 	return math.Round(math.Max(0, lb)*1000) / 1000
+}
+
+// scoreLocked returns pack p's score and how many keys reported on it. The score is the Wilson lower bound over the
+// keys: each key is one voice, the share of the app versions it reported on where the pack worked.
+//
+// SECURITY: version labels are free text to a reporter. Until 2026-12-22 every label counted as a vote, so one key could
+// name 32 versions and lift a pack from 0.21 to 0.89 alone (ENW-36, CWE-294).
+func (c *embodiedCommons) scoreLocked(p *commonsPack) (score float64, reporters int) {
+	type tally struct{ ok, all int }
+	per := map[string]tally{}
+	for vk, good := range c.votes[p.ID] {
+		t := per[vk.key]
+		t.all++
+		if good {
+			t.ok++
+		}
+		per[vk.key] = t
+	}
+	voices := 0.0
+	for _, t := range per {
+		voices += float64(t.ok) / float64(t.all)
+	}
+	return wilsonShare(voices, len(per)), len(per)
+}
+
+// weakestVersion returns the app version that gives way when a report on ver would make a pack's votes cover more than
+// commonsMaxVersions versions, or "" when there is room. A key's weight is split evenly over the versions it reported
+// on; the version with the least weight goes, then the lowest label.
+//
+// SECURITY: until 2026-12-22 the 33rd version was refused, so one key could fill the list with made-up labels and shut
+// out every real version, and with it the app-update warning (ENW-36, CWE-770). Thirty made-up versions of one key
+// weigh a thirtieth each and go before a version that a single other key reported on.
+func weakestVersion(votes map[voteKey]bool, ver string) string {
+	of := map[string]int{} // versions per key
+	for vk := range votes {
+		of[vk.key]++
+	}
+	weight := map[string]float64{}
+	for vk := range votes {
+		weight[vk.version] += 1 / float64(of[vk.key])
+	}
+	if _, known := weight[ver]; known || len(weight) < commonsMaxVersions {
+		return ""
+	}
+	weakest := ""
+	for v, w := range weight {
+		if weakest == "" || w < weight[weakest] || (w == weight[weakest] && v < weakest) {
+			weakest = v
+		}
+	}
+	return weakest
 }
 
 // summaryLocked is the public view of a pack: counts only, never reporter ids; the uploader id only to that key
 // or an admin (CWE-359).
 func (c *embodiedCommons) summaryLocked(p *commonsPack, k *APIKey) Map {
 	ok, fail := 0, 0
+	score, reporters := c.scoreLocked(p)
 	versions := map[string][2]int{}
 	for vk, good := range c.votes[p.ID] {
 		x := versions[vk.version]
@@ -342,7 +398,7 @@ func (c *embodiedCommons) summaryLocked(p *commonsPack, k *APIKey) Map {
 	m := Map{
 		"id": p.ID, "publisher": p.Publisher, "apps": p.Apps, "app_version": p.AppVersion, "created_at": p.CreatedAt,
 		"bytes": p.Bytes, "segments": p.Segments, "added_at": p.AddedAt,
-		"score": wilson(ok, ok+fail), "ok_votes": ok, "fail_votes": fail, "versions": vs,
+		"score": score, "reporters": reporters, "ok_votes": ok, "fail_votes": fail, "versions": vs,
 		"warning": c.warningLocked(p) != nil,
 	}
 	if len(p.AppFPs) > 0 {
@@ -806,15 +862,15 @@ func (g *Gateway) commonsReplay(w http.ResponseWriter, r *http.Request, k *APIKe
 	votes := c.votesOf(id)
 	vk := voteKey{k.ID, ver}
 	if _, had := votes[vk]; !had {
+		if weak := weakestVersion(votes, ver); weak != "" {
+			for x := range votes {
+				if x.version == weak {
+					delete(votes, x)
+				}
+			}
+		}
 		if len(votes) >= commonsMaxVotesPack {
 			return newErr(507, "this pack holds the most votes allowed", "storage_full")
-		}
-		seen := map[string]bool{ver: true}
-		for x := range votes {
-			seen[x.version] = true
-		}
-		if len(seen) > commonsMaxVersions {
-			return newErr(409, "this pack already has votes for 32 app versions", "limit_reached")
 		}
 	}
 	// SECURITY: the latest report REPLACES this key's earlier one for this version (replay cannot inflate, CWE-294).

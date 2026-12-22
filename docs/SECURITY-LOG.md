@@ -1,3 +1,23 @@
+## 2026-12-22 — Embodied commons: one key is one voice in a pack's score (ENW-36)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-294 (weight without identity cost), CWE-770, CWE-807
+- **Severity:** not scored. No CVE; a vote-integrity fault of our own code, found while building ENW-29. It could mislead
+  the order of packs and suppress a warning; it could not make a node import or run anything (a node imports only from
+  publishers its owner listed and checks every step). Go standard library only, no dependency lookup needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go`, `embodied_consensus.go`, since 2026-12-12. Only
+  gateways with `GATEWAY_EMBODIED_COMMONS=on`. NXDB's signed pack votes (nexus-database `serve_votes.rs`) follow the same
+  old rule; its thread is told.
+- **What changed:** the score counts reporting keys instead of (key, version) pairs; a 33rd app version replaces the
+  weakest version instead of being refused; summaries show `reporters`.
+- **Why it is secure now:** a key's weight no longer depends on how many labels it invents: before, 32 labels were 32
+  votes (score 0.893 instead of 0.207). One key can no longer fill the version list: its weight is split over the
+  versions it named, so 30 made-up versions weigh a thirtieth each and give way before a version that a single other
+  key reported on, and the app-update warning for a real new version comes through. The stored votes and the index file
+  keep their shape.
+- **Accepted risk:** many keys of one person still weigh as many (key issuance is the cost), and together they can push
+  out a version that only a single key reported on.
+- **Verification:** `TestCommonsOneKeyOneVoice` fails on the code before the fix (0.893 against 0.207) and passes now.
+
 ## 2026-12-22 — Gap board: signed intent tags and reports about one intent (ENW-29)
 - **Type:** hardening (security review of a new opt-in feature)
 - **CVE / CWE / advisory:** none; CWE-345, CWE-294, CWE-359, CWE-20, CWE-436, CWE-770, CWE-833
