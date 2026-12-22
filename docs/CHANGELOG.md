@@ -1,3 +1,32 @@
+## 2026-12-22 - Public site: no more totals of generated idea lists, and no private repository names
+
+### Changed
+- 25 more Visual Labs of the public site are rewritten from the code. Each one names its source files, works out its
+  numbers from a rule taken from them, says whether the feature is on by default, and has hand-worked checks that run
+  on every build ([features/site-visual-lab.md](features/site-visual-lab.md),
+  [files/site-lab-specs.md](files/site-lab-specs.md)). 26 labs now use the format; 29 are still on an old engine and
+  carry no `verified` mark.
+- The labs show a unit in the singular for exactly 1 ("1 slot"), and slider values with thousands separators.
+- The home and roadmap pages no longer show totals of the generated idea lists ("goals verified and released"). The
+  audit note of 2026-12-19 at the top of those lists says that "verified" there only means that the rows were counted.
+  The lists are still linked, now as "Generated idea lists".
+
+### Removed
+- Three Visual Labs whose feature has no code in this repository: `p2p-nxdb-remote-snapshot`,
+  `p2p-site-bundle-federation` and `p2p-cold-slice-prefetch`. Their addresses redirect to the closest lab that has
+  code ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+### Security
+- Pages and data files of the public site no longer name a private NEXUS repository. The shared file
+  `site/tools/ecosystem.mjs` has a new function `hidePrivate()`; the builder writes every page through it, and the
+  site check fails when such a name is left ([files/site-ecosystem.md](files/site-ecosystem.md)). The documents in
+  the repository are unchanged.
+
+### Added
+- `site/tools/ecosystem.test.mjs`: 8 tests of the shared cross-site rules (all spellings, paths, anchors, a long
+  hostile text, and a stand-in site that breaks each rule).
+  Run: [2026-12-22_141844Z_site_353749b](../HistoryTest/runs/2026-12-22_141844Z_site_353749b/RUN.md)
+
 ## 2026-12-22 - Remote hands: long tasks and long pauses are no longer lost (ENW-PC-5)
 
 Found by the PC check ENW-PC-5 on Windows 11: a task that did all 5 steps in 171 s ended as `stopped` /
