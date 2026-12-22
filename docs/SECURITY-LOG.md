@@ -8,7 +8,7 @@
 - **Why it is secure now:** a correctly signed job that keeps its data at home is still refused, so a relay cannot leak it by
   mistake (NIST AC-4); a record cannot claim a kept adapter over numbers that fail the gate (NIST SI-7).
 - **Not covered:** the function does not prove that a teacher is better. `nexus-distil audit` does, from the cited records.
-- **Verification:** `go test ./sharepkg/` in `P2P-AI-Nodes/Go`. Run: [2026-12-22_084418Z_node_1a7a5fb](../HistoryTest/runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md)
+- **Verification:** `go test ./sharepkg/` in `P2P-AI-Nodes/Go`. Run: [2026-12-22_084418Z_node_1a7a5fb](../HistoryTest/runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md), [2026-12-22_085245Z_node_a222748](../HistoryTest/runs/2026-12-22_085245Z_node_a222748/RUN.md)
 
 ## 2026-12-22 — Node signs fleet ops only on a log it verified; dial allow-list in the gateway (SHP-N1, SHP-N2)
 - **Type:** hardening (new opt-in command and settings, off by default)

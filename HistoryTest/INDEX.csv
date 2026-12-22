@@ -2235,3 +2235,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_082659Z_fleet_effb09a,2026-12-22T08:26:59Z,fleet,effb09a,,cloud container,pass,59,0,15,SHP-N1/N2 CI replay after rebase
 2026-12-22_083049Z_bench_421d221,2026-12-22T08:30:49Z,bench,421d221,,cloud container,pass,,,,"Hugging Face benchmark API, model with a known score"
 2026-12-22_084418Z_node_1a7a5fb,2026-12-22T08:44:18Z,node,1a7a5fb,,cloud container,pass,11,0,0,Go reader for distillation ledger records (DST-10a)
+2026-12-22_085245Z_node_a222748,2026-12-22T08:52:45Z,node,a222748,,cloud container,pass,11,0,0,sharepkg with the race detector after the test was shortened (DST-10a)

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e8f99f41675c5b77f7974a1fa7532a688baa639d21fc1c3cc583461340c30d90",
+   "size": 1488
+  },
+  "command.txt": {
+   "sha256": "a2dcee357532c3e7f78272856c98a3aa458c8784a53cf4a64e5e09f1fd6f83a9",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "2171f1acd481ab8fb78f8b7c48c8d31fc81458f3e9b19ff6743d2125b75d89b7",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "88bc4343beec58425bfddf042f98de467142111333c8f0badba1118b5ef57ea6",
+   "size": 998
+  },
+  "results/summary.txt": {
+   "sha256": "e81803724f03afc77f20c29e03e4f354af507d5dbe04df6e23b48236bdf187e6",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e5be0fd3f189eed0917dd7df1a8863eacc58a1b7d6353a45c00c53ffa8044590",
+  "run_id": "2026-12-22_084418Z_node_1a7a5fb"
+ },
+ "run": {
+  "area": "node",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "a2227486c3e2384a1553318bd42505c3fcbb538d",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T08:52:45Z",
+  "dirty": false,
+  "duration_s": 8.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_085245Z_node_a222748",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "sharepkg with the race detector after the test was shortened (DST-10a)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
