@@ -299,14 +299,15 @@ func sealHead(key ed25519.PrivateKey, m *Manifest) (head []byte, digest string, 
 	if err != nil {
 		return nil, "", err
 	}
-	if len(raw) > maxManifest {
+	size := len(raw)
+	if size < 1 || size > maxManifest { // also the reason why the length below fits into 32 bits (CWE-190)
 		return nil, "", refuse(RefusedTooLarge, "the list of files is too long for one pack")
 	}
 	sum := sha256.Sum256(raw)
 	b := bytes.NewBufferString(magic)
 	b.Write(key.Public().(ed25519.PublicKey))
 	b.Write(ed25519.Sign(key, append([]byte(packDomain), raw...)))
-	b.Write(binary.BigEndian.AppendUint32(nil, uint32(len(raw)))) // #nosec G115 -- bounded by maxManifest above
+	b.Write(binary.BigEndian.AppendUint32(nil, uint32(size)))
 	b.Write(raw)
 	return b.Bytes(), hex.EncodeToString(sum[:]), nil
 }

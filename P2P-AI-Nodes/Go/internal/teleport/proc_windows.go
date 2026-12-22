@@ -34,8 +34,11 @@ func ownGroup(cmd *exec.Cmd) {
 	cmd.Cancel = func() error {
 		sys, err := windows.GetSystemDirectory()
 		if err == nil {
-			// #nosec G204 -- the system's own taskkill by full path; the only variable argument is a process number.
-			err = exec.Command(filepath.Join(sys, "taskkill.exe"), "/T", "/F", "/PID", strconv.Itoa(cmd.Process.Pid)).Run()
+			// #nosec G204 -- fixed arguments and the number of a process this package started
+			kill := exec.Command("taskkill", "/T", "/F", "/PID", strconv.Itoa(cmd.Process.Pid))
+			// SECURITY: the system's own program by its full path, not what the PATH or the current folder has (CWE-426).
+			kill.Path, kill.Err = filepath.Join(sys, "taskkill.exe"), nil
+			err = kill.Run()
 		}
 		if err != nil {
 			return cmd.Process.Kill() // at least git itself

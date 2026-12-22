@@ -548,9 +548,9 @@ func defaultExcludes() string {
 	if home, err := os.UserHomeDir(); base == "" && err == nil {
 		base = filepath.Join(home, ".config")
 	}
-	if p := filepath.Join(base, "git", "ignore"); base != "" && filepath.IsAbs(p) {
-		if st, err := os.Stat(p); err == nil && st.Mode().IsRegular() {
-			return p
+	if filepath.IsAbs(base) {
+		if _, ok := plainFile(base, "git/ignore"); ok {
+			return filepath.Join(base, "git", "ignore")
 		}
 	}
 	return ""

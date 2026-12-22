@@ -25,6 +25,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -66,12 +67,31 @@ next:
 				continue next
 			}
 		}
-		p := filepath.Join(dir, name)
-		if st, err := os.Stat(p); err == nil && st.Mode().IsRegular() && (runtime.GOOS == "windows" || st.Mode()&0o111 != 0) {
-			return p, nil
+		if st, ok := plainFile(dir, name); ok && (runtime.GOOS == "windows" || st.Mode()&0o111 != 0) {
+			return filepath.Join(dir, name), nil
 		}
 	}
 	return "", refuse(RefusedFailed, "git was not found: install Git (2.32 or newer)")
+}
+
+// plainFile looks for an ordinary file, or a link to one, with a name this package knows in a folder that a setting of the
+// person names (PATH, XDG_CONFIG_HOME).
+func plainFile(dir, name string) (fs.FileInfo, bool) {
+	st, err := fs.Stat(os.DirFS(dir), name)
+	return st, err == nil && st.Mode().IsRegular()
+}
+
+// command prepares one call of git. It is the only place in this package that starts it.
+//
+// Security: arguments are a list, never a shell line (CWE-78). The program is the one findGit chose outside of the
+// workspace, not the one that the PATH gives at this moment (CWE-426, CWE-427).
+func (g *git) command(ctx context.Context, args []string) *exec.Cmd {
+	// #nosec G204 -- git with a list of arguments: the sub-command is a constant of this package; ids and names were checked
+	// (isHex, checkBranch) or follow "--".
+	cmd := exec.CommandContext(ctx, "git", args...)
+	cmd.Path, cmd.Err = g.exe, nil
+	cmd.Dir = g.dir
+	return cmd
 }
 
 var gitVersion = regexp.MustCompile(`^git version ([0-9]{1,4})\.([0-9]{1,4})`)
@@ -194,12 +214,11 @@ func cleanLine(text string) string {
 
 // run starts one git command with stdin and stdout and waits for it.
 //
-// Security: arguments are a list, never a shell line (CWE-78). When ctx ends, git and everything it started are ended.
+// Security: none of the person's settings are active, only the pinned ones (args, env). When ctx ends, git and everything
+// it started are ended.
 func (g *git) run(ctx context.Context, stdin io.Reader, stdout io.Writer, args ...string) error {
-	// #nosec G204 -- the program is the git found outside the workspace, the sub-command is a constant of this package, and
-	// ids and names in args were checked (isHex, checkBranch) or follow "--".
-	cmd := exec.CommandContext(ctx, g.exe, g.args(args)...)
-	cmd.Dir, cmd.Env, cmd.Stdin, cmd.Stdout = g.dir, g.env(), stdin, stdout
+	cmd := g.command(ctx, g.args(args))
+	cmd.Env, cmd.Stdin, cmd.Stdout = g.env(), stdin, stdout
 	errText := &capWriter{max: maxGitStderr}
 	cmd.Stderr = errText
 	cmd.WaitDelay = 10 * time.Second
@@ -331,9 +350,7 @@ func (g *git) personalSetting(ctx context.Context, key, kind string) string {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	// #nosec G204 -- fixed arguments; `git config --get` prints a value and runs nothing.
-	cmd := exec.CommandContext(ctx, g.exe, args...)
-	cmd.Dir = g.dir
+	cmd := g.command(ctx, args) // `git config --get` prints a value and runs nothing
 	for _, e := range os.Environ() {
 		// SECURITY: GIT_* variables of the caller's shell can redirect git (GIT_DIR, GIT_CONFIG_COUNT); they stay out.
 		if !strings.HasPrefix(strings.ToUpper(e), "GIT_") {
