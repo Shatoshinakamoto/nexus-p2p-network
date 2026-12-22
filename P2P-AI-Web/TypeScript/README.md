@@ -34,8 +34,10 @@ Requires Node.js 22.
 cd P2P-AI-Web/TypeScript
 npm ci                      # exact versions from package-lock.json
 cp .env.example .env        # then edit; never commit .env
-npm run dev                 # http://localhost:3000
+npm run dev                 # http://localhost:3000, this computer only
 ```
+The development server listens on `127.0.0.1` only (since 2026-12-22; Next.js would use every network address by default). It is not hardened for a network: to look at the app from another device, build it and use `npm run start` behind a reverse proxy with TLS.
+
 For the first start, set `ADMIN_EMAIL` and a 12+ character `ADMIN_PASSWORD` in `.env`. An admin is created only if none exists. Remove both lines afterwards.
 
 To run with the gateway and Ollama in containers, use the root compose stack instead: [DEPLOYMENT.md](../../DEPLOYMENT.md).

@@ -25,6 +25,22 @@
 - `docs/features/embodied-remote-hands-scope.md` said that the scope library was not used yet. It has been since
   2026-12-12; the page now says who checks what.
 
+## 2026-12-22 — Vite raised to a fixed version; critical faults in development tools now fail CI
+
+### Security
+- `P2P-AI-Web/TypeScript/package-lock.json`: vite 8.3.5 -> 8.3.8. Versions 8.3.0 to 8.3.6 let anyone who can reach the
+  development server run code on that computer (GHSA-p4f5-76q4-ffq7, CVE-2026-140097), and CISA lists the fault as
+  exploited. Vite comes in through vitest, so it is a test tool and is in no image. The same lock file also gets
+  cross-spawn 7.1.2, semver 6.3.2 and 7.8.6, and typescript-eslint 8.74.0 with minimatch 11.0.12.
+- `npm run dev` of the web app listens on `127.0.0.1` only. Next.js uses every network address by default.
+
+### Added
+- CI job `security-scans`: `npm audit` over every `package-lock.json` in the repository, development tools included,
+  fails on critical ([features/ci-security-scanning.md](features/ci-security-scanning.md)). Until now only the production
+  dependencies of four packages were checked, so the Vite fault stayed unseen.
+
+Runs: [`2026-12-22_143842Z_web_a80eedd`](../HistoryTest/runs/2026-12-22_143842Z_web_a80eedd/RUN.md), [`2026-12-22_143942Z_security-scan_a80eedd`](../HistoryTest/runs/2026-12-22_143942Z_security-scan_a80eedd/RUN.md)
+
 ## 2026-12-22 - Gateway tests: three times faster, and two that no longer fail on a busy machine
 
 ### Added
