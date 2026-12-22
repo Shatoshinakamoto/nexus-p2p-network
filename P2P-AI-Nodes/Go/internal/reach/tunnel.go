@@ -87,6 +87,10 @@ type TunnelConfig struct {
 	TURNPeerAllow []netip.Prefix
 	// turnOnly (tests only) answers with the TURN relayed candidates alone, so a test proves that path.
 	turnOnly bool
+	// DialAllow (SHP-N2, relayallow.go), when set, registers only at relays that enforce dial allow-lists and sends
+	// them this list of device keys; every later Set is sent at once, so a removed device's sessions end at once.
+	// A relay that does not enforce allow-lists is refused (fail closed). nil = the open relay protocol.
+	DialAllow *DialAllowList
 }
 
 // tunnelDefaults checks cfg and fills in defaults.
@@ -115,6 +119,11 @@ func tunnelDefaults(cfg TunnelConfig) (TunnelConfig, error) {
 	}
 	if len(cfg.Rendezvous) > 0 && !cfg.Punch {
 		return cfg, errors.New("reach: a rendezvous carries punch signaling only, so it needs Punch")
+	}
+	// SECURITY: only an allow-list relay checks dialers' keys; a punch or rendezvous path would let any dialer reach
+	// this agent around the list, so a dial allow-list needs the relay path alone (SHP-N2, fail closed, NIST AC-3).
+	if cfg.DialAllow != nil && (cfg.Punch || len(cfg.Rendezvous) > 0 || cfg.RelayAddr == "") {
+		return cfg, errors.New("reach: a dial allow-list needs a relay and no punch or rendezvous path")
 	}
 	if cfg.RelayAddr == "" && len(cfg.STUN) == 0 {
 		return cfg, errors.New("reach: without a relay the agent needs at least one STUN server")
@@ -230,7 +239,7 @@ func RunTunnel(ctx context.Context, cfg TunnelConfig) error {
 			return nil
 		}
 		var refused *refusedError
-		if errors.As(err, &refused) && refused.code == "not_allowed" {
+		if errors.As(err, &refused) && (refused.code == "not_allowed" || refused.code == "dial_allow_unsupported") {
 			backoff = time.Minute // an allow-list refusal does not change quickly
 		} else if time.Since(start) > time.Minute {
 			backoff = time.Second // a session that held is not a failure streak
@@ -283,6 +292,11 @@ func tunnelOnce(ctx context.Context, cfg TunnelConfig, sem chan struct{}, ps *pu
 	if ch.T != "challenge" || !nonceRe.MatchString(ch.Nonce) || ch.Relay != cfg.RelayName {
 		return errors.New("reach: bad challenge from relay")
 	}
+	// SECURITY: a gateway with a dial allow-list never registers at a relay that would let any dialer through
+	// (SHP-N2, fail closed, NIST AC-3).
+	if cfg.DialAllow != nil && !ch.DialAllow {
+		return &refusedError{code: "dial_allow_unsupported"}
+	}
 	if err := writeMsg(c, signRegistration(cfg.Key, ch.Nonce, cfg.RelayName)); err != nil {
 		return err
 	}
@@ -311,6 +325,33 @@ func tunnelOnce(ctx context.Context, cfg TunnelConfig, sem chan struct{}, ps *pu
 		return writeMsg(c, m)
 	}
 	pingErr := make(chan error, 1)
+	if ch.DialAllow && cfg.DialAllow == nil {
+		// The relay enforces allow-lists and this agent sends none: nobody can dial it there (deny by default).
+		cfg.Logf("reach tunnel kind=register note=relay_dial_allow_list_empty")
+	}
+	if cfg.DialAllow != nil {
+		// SHP-N2: send the list now, then every change at once (a removal closes that device's sessions).
+		if err := write(cfg.DialAllow.message()); err != nil {
+			return err
+		}
+		go func() {
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-cfg.DialAllow.changed:
+					if err := write(cfg.DialAllow.message()); err != nil {
+						select {
+						case pingErr <- err:
+						default:
+						}
+						_ = c.Close()
+						return
+					}
+				}
+			}
+		}()
+	}
 	go func() {
 		t := time.NewTicker(pingEvery * time.Second)
 		defer t.Stop()
