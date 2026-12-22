@@ -1,3 +1,24 @@
+## 2026-12-22 — Reach tests: the TCP punch helpers step off a port number that cannot be had (PC find)
+
+### Fixed
+- `P2P-AI-Nodes/Go/internal/reach/punch_tcp_test.go`: `TestPunchTCPMappedCandidate` failed on the Windows PC on
+  2026-12-22 (check SHP-PC-N15). The agent's TCP listener takes the number of its UDP punch port. Windows reserved
+  TCP ports 49697 to 49996 there and hands out ports in sequence, so all 8 tries of the helper `tcpAgent` (49827 to
+  49842) fell into that block. After a refused number the helper now asks for one that is free on TCP and on UDP
+  below the dynamic range (`freeTCPAndUDPPort`, built on the package's `tcpAndUDPOnOnePort`).
+- The same helper now also takes another number when another program holds the port ("address already in use").
+  That had failed `TestPunchTCPRefusesWrongKeyAndALPN` once in a cloud run
+  ([run of 12:08Z](../HistoryTest/runs/2026-12-22_120832Z_fleet_995160a/RUN.md)).
+- `TestPunchTCPPathWhenUDPBlocked` had the same weakness with a single try; it now starts its agent through the new
+  helper `tcpHarness`.
+
+### Added
+- `TestTCPHelpersTakeAnotherNumber`: holds a port number on TCP and checks that both helpers come back with a
+  listener on another number. Without it that branch ran only on a PC that reserves ports, which is how the 8 tries
+  went wrong unnoticed.
+
+Test code only; nothing in the product changed. The Windows case itself can only be confirmed on the PC.
+
 ## 2026-12-22 — Visual Lab: labs run a model taken from the code
 
 ### Added
