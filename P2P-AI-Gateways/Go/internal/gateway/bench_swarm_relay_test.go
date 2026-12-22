@@ -6,7 +6,9 @@ package gateway
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -52,13 +54,14 @@ func newFakeBenchRuntime(t *testing.T) *fakeBenchRuntime {
 			f.posted = append(f.posted, raw)
 			_, _ = w.Write([]byte(`{"ok":true,"cid":"x","new":true}`))
 		case r.URL.Path == benchSwarmBasePath+"/records":
-			after := r.URL.Query().Get("after")
-			out := f.list
-			if after != "" && after != "0" {
-				out = nil // everything was in the first page
-			}
-			if out == nil {
-				out = []Map{}
+			after, kind := r.URL.Query().Get("after"), r.URL.Query().Get("kind")
+			out := []Map{}
+			if after == "" || after == "0" { // everything is in the first page
+				for _, x := range f.list {
+					if x["kind"] == kind {
+						out = append(out, x)
+					}
+				}
 			}
 			_ = json.NewEncoder(w).Encode(Map{"ok": true, "epoch": "00000000000000aa", "next": len(f.list), "records": out})
 		case r.URL.Path == benchSwarmBasePath+"/record":
@@ -86,6 +89,16 @@ func (f *fakeBenchRuntime) offer(raw []byte, as string) string {
 	}
 	f.mu.Lock()
 	f.list = append(f.list, Map{"cid": cid, "kind": "result", "bytes": len(raw)})
+	f.records[cid] = raw
+	f.mu.Unlock()
+	return cid
+}
+
+// offerJob lists raw as a job record under its true id.
+func (f *fakeBenchRuntime) offerJob(raw []byte) string {
+	cid := sharepkg.CIDOf(raw)
+	f.mu.Lock()
+	f.list = append(f.list, Map{"cid": cid, "kind": "job", "bytes": len(raw)})
 	f.records[cid] = raw
 	f.mu.Unlock()
 	return cid
@@ -340,4 +353,236 @@ func TestBenchSwarmRealRuntime(t *testing.T) {
 	if s.sent != 1 || s.learned < 1 {
 		t.Fatalf("sent %d learned %d", s.sent, s.learned)
 	}
+}
+
+// benchSwarmJobVectors returns the two job records the real `nexus-bench queue sign-job` wrote, with their keys.
+func benchSwarmJobVectors(t *testing.T) (records, keys []string) {
+	t.Helper()
+	var v struct {
+		Jobs []struct{ Record, Key string }
+	}
+	if err := json.Unmarshal([]byte(shareVector(t, "bench-queue-vectors.json")), &v); err != nil || len(v.Jobs) != 2 {
+		t.Fatalf("job vectors: %v", err)
+	}
+	for _, j := range v.Jobs {
+		records, keys = append(records, j.Record), append(keys, j.Key)
+	}
+	return records, keys
+}
+
+// benchSwarmJobsEnv is a gateway with the relay, a lasting benchmark key, the hub, and the given job mode.
+func benchSwarmJobsEnv(t *testing.T, rt *fakeBenchRuntime, jobs, keys string) *env {
+	t.Helper()
+	dir := t.TempDir()
+	tok := filepath.Join(dir, "runtime-token")
+	if err := os.WriteFile(tok, []byte(rt.token+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return setup(t, func(c *Config) {
+		benchOnCfg(c)
+		c.Fabric.Hub, c.Fabric.HubDir = "on", filepath.Join(dir, "hub")
+		c.Fabric.BenchKeyFile = filepath.Join(dir, "bench-key.hex")
+		c.Fabric.BenchSwarm, c.Fabric.BenchSwarmURL, c.Fabric.BenchSwarmTokenFile = "import", rt.srv.URL, tok
+		c.Fabric.BenchSwarmPollSec = 3600
+		c.Fabric.BenchSwarmJobs, c.Fabric.BenchSwarmJobKeys = jobs, keys
+	})
+}
+
+var benchSwarmJobNow = time.Date(2026, 12, 22, 9, 0, 0, 0, time.UTC) // one hour after the first vector was posted
+
+func TestBenchSwarmJobsConfig(t *testing.T) {
+	key := strings.Repeat("ab", 32)
+	base := func() FabricConfig {
+		f := defaultFabric()
+		f.Bench, f.Hub, f.BenchKeyFile = "on", "on", "/tmp/k"
+		f.BenchSwarm, f.BenchSwarmURL, f.BenchSwarmTokenFile, f.BenchSwarmPollSec = "import", "http://127.0.0.1:11436", "/tmp/t", 60
+		f.BenchSwarmJobs, f.BenchSwarmJobKeys = "accept", key
+		return f
+	}
+	if err := base().validateBenchSwarm(); err != nil {
+		t.Fatalf("good settings refused: %v", err)
+	}
+	for name, change := range map[string]func(*FabricConfig){
+		"word":            func(f *FabricConfig) { f.BenchSwarmJobs = "all" },
+		"relay off":       func(f *FabricConfig) { f.BenchSwarm = "off" },
+		"no lasting key":  func(f *FabricConfig) { f.BenchKeyFile = "" },
+		"accept, no keys": func(f *FabricConfig) { f.BenchSwarmJobKeys = "" },
+		"accept, no hub":  func(f *FabricConfig) { f.Hub = "off" },
+		"bad key":         func(f *FabricConfig) { f.BenchSwarmJobKeys = "xyz" },
+		"too many keys": func(f *FabricConfig) {
+			var l []string
+			for i := 0; i < 257; i++ {
+				l = append(l, fmt.Sprintf("%064x", i))
+			}
+			f.BenchSwarmJobKeys = strings.Join(l, ",")
+		},
+	} {
+		f := base()
+		change(&f)
+		if f.validateBenchSwarm() == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+	f := base()
+	f.BenchSwarmJobs, f.BenchSwarmJobKeys, f.Hub = "witness", "", "off"
+	if err := f.validateBenchSwarm(); err != nil {
+		t.Errorf("witness needs neither keys nor the hub: %v", err)
+	}
+}
+
+func TestBenchSwarmWitness(t *testing.T) {
+	rt := newFakeBenchRuntime(t)
+	recs, _ := benchSwarmJobVectors(t)
+	e := benchSwarmJobsEnv(t, rt, "witness", "")
+	g := e.gw
+	job := rt.offerJob([]byte(recs[0]))
+	rt.offerJob([]byte(strings.Replace(recs[0], `"shards":2`, `"shards":3`, 1))) // altered: no witness
+	rt.offerJob([]byte(recs[1]))                                                 // posted in 2028: no witness
+	for i := 0; i < 2; i++ {
+		if err := g.benchSwarmRound(context.Background(), benchSwarmJobNow); err != nil {
+			t.Fatalf("round %d: %v", i, err)
+		}
+	}
+	rt.mu.Lock()
+	posted := rt.posted
+	rt.mu.Unlock()
+	if len(posted) != 1 {
+		t.Fatalf("%d witness records posted, want one (the valid job, once)", len(posted))
+	}
+	w, err := sharepkg.VerifyBenchWitness(posted[0], sharepkg.Policy{})
+	b := g.benchBook()
+	if err != nil || w.JobCID != job || w.SeenAt != benchSwarmJobNow.Unix() || w.Key != hex.EncodeToString(b.pub) {
+		t.Fatalf("witness: %+v %v", w, err)
+	}
+	b.mu.Lock()
+	n := len(b.order)
+	b.mu.Unlock()
+	if n != 0 {
+		t.Fatalf("witness mode queued %d jobs", n)
+	}
+	s := g.benchSwarm
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.witnessed != 1 || s.jobsRefused != 2 || s.jobsQueued != 0 {
+		t.Fatalf("witnessed %d refused %d queued %d", s.witnessed, s.jobsRefused, s.jobsQueued)
+	}
+}
+
+func TestBenchSwarmAcceptJobs(t *testing.T) {
+	recs, keys := benchSwarmJobVectors(t)
+	model := "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku"
+	list := func(g *Gateway, kind string) {
+		g.share.mu.Lock()
+		l := &hubListing{}
+		l.CID, l.Kind = model, kind
+		g.share.listings[model] = l
+		g.share.mu.Unlock()
+	}
+	queued := func(g *Gateway) []*benchJob {
+		b := g.benchBook()
+		b.mu.Lock()
+		defer b.mu.Unlock()
+		return append([]*benchJob(nil), b.order...)
+	}
+	// allowed key, model listed here: queued once, with this gateway's own order time
+	rt := newFakeBenchRuntime(t)
+	e := benchSwarmJobsEnv(t, rt, "accept", keys[0])
+	list(e.gw, "model")
+	cid := rt.offerJob([]byte(recs[0]))
+	for i := 0; i < 2; i++ {
+		if err := e.gw.benchSwarmRound(context.Background(), benchSwarmJobNow); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// a relay that forgot what it saw (restart) still does not queue the job twice
+	e.gw.benchSwarm.mu.Lock()
+	e.gw.benchSwarm.seen, e.gw.benchSwarm.jobEpoch = map[string]bool{}, ""
+	e.gw.benchSwarm.mu.Unlock()
+	if err := e.gw.benchSwarmRound(context.Background(), benchSwarmJobNow.Add(time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	js := queued(e.gw)
+	if len(js) != 1 {
+		t.Fatalf("%d jobs queued, want 1", len(js))
+	}
+	j := js[0]
+	if j.KeyID != "swarm:"+keys[0][:32] || j.ModelCID != model || j.Suite != "gsm8k" || j.Tier != "quick" ||
+		len(j.Shards) != 2 || j.OrderAt != benchSwarmJobNow.UnixMilli() || j.RequestID != "sw-"+cid {
+		t.Fatalf("queued job: %+v", j)
+	}
+	// a key that is not on the list, a model that is not listed, a listing that is not a model: witnessed, not queued
+	for name, c := range map[string]struct{ keys, kind string }{
+		"other key":   {keys[1], "model"},
+		"not listed":  {keys[0], ""},
+		"not a model": {keys[0], "skill"},
+	} {
+		rt := newFakeBenchRuntime(t)
+		e := benchSwarmJobsEnv(t, rt, "accept", c.keys)
+		if c.kind != "" {
+			list(e.gw, c.kind)
+		}
+		rt.offerJob([]byte(recs[0]))
+		if err := e.gw.benchSwarmRound(context.Background(), benchSwarmJobNow); err != nil {
+			t.Fatal(err)
+		}
+		rt.mu.Lock()
+		w := len(rt.posted)
+		rt.mu.Unlock()
+		if n := len(queued(e.gw)); n != 0 || w != 1 {
+			t.Errorf("%s: %d jobs queued, %d witnesses; want 0 and 1", name, n, w)
+		}
+	}
+}
+
+// TestBenchSwarmRealWitness runs the job side against a real nexus-runtime that holds one fresh job signed by the
+// real `nexus-bench` (scripts/real/nbs_swarm_relay_e2e.sh sets NBS_SWARM_RUNTIME_URL, NBS_SWARM_TOKEN_FILE and
+// NBS_SWARM_JOB). The script then lets the Rust tools check the witness this gateway signed. Skipped otherwise.
+func TestBenchSwarmRealWitness(t *testing.T) {
+	base, tokFile, jobFile := os.Getenv("NBS_SWARM_RUNTIME_URL"), os.Getenv("NBS_SWARM_TOKEN_FILE"), os.Getenv("NBS_SWARM_JOB")
+	if base == "" || tokFile == "" || jobFile == "" {
+		t.Skip("needs a real nexus-runtime (scripts/real/nbs_swarm_relay_e2e.sh)")
+	}
+	raw, err := os.ReadFile(jobFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	job, err := sharepkg.VerifyBenchJob(raw, sharepkg.Policy{})
+	if err != nil {
+		t.Fatalf("Go refuses the job the Rust tool signed: %v", err)
+	}
+	dir := t.TempDir()
+	e := setup(t, func(c *Config) {
+		benchOnCfg(c)
+		c.Fabric.Hub, c.Fabric.HubDir = "on", filepath.Join(dir, "hub")
+		c.Fabric.BenchKeyFile = filepath.Join(dir, "bench-key.hex")
+		c.Fabric.BenchSwarm, c.Fabric.BenchSwarmURL, c.Fabric.BenchSwarmTokenFile = "import", base, tokFile
+		c.Fabric.BenchSwarmPollSec = 3600
+		c.Fabric.BenchSwarmJobs, c.Fabric.BenchSwarmJobKeys = "accept", job.Key
+	})
+	if err := e.gw.Cfg.Fabric.validateBenchSwarm(); err != nil {
+		t.Fatal(err)
+	}
+	e.gw.share.mu.Lock()
+	l := &hubListing{}
+	l.CID, l.Kind = job.ModelCID, "model"
+	e.gw.share.listings[job.ModelCID] = l
+	e.gw.share.mu.Unlock()
+	now := time.Now()
+	if err := e.gw.benchSwarmRound(context.Background(), now); err != nil {
+		t.Fatalf("round against the real runtime: %v", err)
+	}
+	s := e.gw.benchSwarm
+	s.mu.Lock()
+	w, q := s.witnessed, s.jobsQueued
+	s.mu.Unlock()
+	if w != 1 || q != 1 {
+		t.Fatalf("witnessed %d, queued %d; want 1 and 1 (the runtime must accept the witness this gateway signed)", w, q)
+	}
+	b := e.gw.benchBook()
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if len(b.order) != 1 || b.order[0].ModelCID != job.ModelCID || b.order[0].OrderAt != now.UnixMilli() {
+		t.Fatalf("queue: %+v", b.order)
+	}
+	t.Logf("real runtime: job %s witnessed at %d by key %s and queued", job.CID, now.Unix(), hex.EncodeToString(b.pub))
 }

@@ -1,3 +1,17 @@
+## 2026-12-22 — Gateways witness and queue jobs from the peer network (NBS-35 job side)
+
+### Added
+- `GATEWAY_BENCH_SWARM_JOBS` (off by default): `witness` signs when this gateway first saw each benchmark job that
+  travels between peers; `accept` also queues jobs of the submitter keys in `GATEWAY_BENCH_SWARM_JOB_KEYS` whose model
+  this hub lists. `GET /v1/bench/swarm` shows `jobs`, `witnessed`, `jobs_queued`, `jobs_skipped`, `jobs_refused`.
+  Docs: [features/benchmark-swarm-relay.md](features/benchmark-swarm-relay.md).
+- `sharepkg`: Go reader for job and witness records and a witness signer, pinned to the Rust writer by
+  `testdata/bench-queue-vectors.json`.
+- Runs: [2026-12-22_101735Z_bench_27170f2](../HistoryTest/runs/2026-12-22_101735Z_bench_27170f2/RUN.md), [2026-12-22_101743Z_bench_27170f2](../HistoryTest/runs/2026-12-22_101743Z_bench_27170f2/RUN.md).
+
+### Fixed
+- A benchmark job's `request_id` was shown only after a gateway restart; it is now shown at once.
+
 ## 2026-12-22 — Benchmark results reach the peer network (NBS-35, NBS-36 first part)
 
 ### Added

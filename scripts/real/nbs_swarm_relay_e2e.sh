@@ -5,7 +5,8 @@
 #          nexus-runtime with `share_bench` on. The runtime first gets one signed benchmark record (hybrid
 #          signature), then `p2pbench swarm-publish` hands it one more. Then one relay round runs: the gateway's own record must arrive in the runtime byte for
 #          byte, and the runtime's record must arrive in the gateway, verified, with origin "swarm".
-# Inputs (environment): NEXUS_RUNTIME_BIN = a built nexus-runtime of nexus-engine (with NBS-34). Only when run as
+# Inputs (environment): NEXUS_RUNTIME_BIN = a built nexus-runtime of nexus-engine (with NBS-34). Optional:
+#          NEXUS_BENCH_BIN = a built nexus-bench, to check the job side too. Only when run as
 #          root: NBS_PROVIDER_USER = an unprivileged user for the p2pbench step.
 # Privileges: normal user. Network: loopback only (no STUN or rendezvous server is set, LAN listening off).
 # Security: throw-away random token in an owner-only temporary folder that is removed on exit; the token is never
@@ -69,4 +70,30 @@ NBS_SWARM_RUNTIME_URL="$URL" NBS_SWARM_TOKEN_FILE="$W/token" NBS_SWARM_IMPORT_RE
 grep -q -- '--- PASS: TestBenchSwarmRealRuntime' "$W/go.log" || fail "the relay round against the real runtime"
 auth "$URL/v1/nexus/swarm/bench/status" | grep -q '"records":2' || fail "the runtime does not hold two records"
 echo "one relay round: the gateway's record is in the runtime, the runtime's record is in the gateway (origin swarm)"
+
+# Job side: a job signed by the real nexus-bench, witnessed and queued by the gateway code; then the Rust tools
+# check the witness the gateway signed and place the job in the queue at the gateway's time.
+if [[ -n "${NEXUS_BENCH_BIN:-}" ]]; then
+  B="$NEXUS_BENCH_BIN"; CID=bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku; mkdir "$W/q"
+  printf '{"format":"nexus-bench-job-v1","model_cid":"%s","pack_cid":"%s","benchmark":"gsm8k","tier":"quick","shards":1,"needs":{"disk_mb":2000,"ram_mb":4000,"vram_mb":0,"modality":"text"},"verify_permille":200,"posted_at":"%s"}' \
+    "$CID" "$CID" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$W/job.json"
+  JOB="$("$B" queue sign-job "$W/job.json" --key-dir "$W/keys" --out "$W/q/job.json" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["cid"])')"
+  R="$(auth -w '\n%{http_code}' --data-binary "@$W/q/job.json" "$URL/v1/nexus/swarm/bench/records")"
+  [[ "$R" == *'"new":true'*200 ]] || fail "the runtime refused the job: ${R:0:200}"
+  NBS_SWARM_RUNTIME_URL="$URL" NBS_SWARM_TOKEN_FILE="$W/token" NBS_SWARM_JOB="$W/q/job.json" \
+    go test ./internal/gateway/ -run 'TestBenchSwarmRealWitness$' -count=1 -v 2>&1 | tee "$W/go2.log" | grep -E '^(---|\s+bench_swarm|ok|FAIL)' || true
+  grep -q -- '--- PASS: TestBenchSwarmRealWitness' "$W/go2.log" || fail "the job round against the real runtime"
+  WCID="$(auth "$URL/v1/nexus/swarm/bench/records?kind=witness" | python3 -I -c 'import json,sys;r=json.load(sys.stdin)["records"];assert len(r)==1,r;print(r[0]["cid"])')"
+  auth -o "$W/q/witness.json" "$URL/v1/nexus/swarm/bench/record?cid=$WCID"
+  "$B" queue verify "$W/q/witness.json" >/dev/null || fail "nexus-bench refuses the witness the gateway signed"
+  python3 -I - "$B" "$W/q" "$JOB" <<'PY' || fail "nexus-bench does not place the job by the gateway's witness"
+import json, subprocess, sys, time
+o = json.loads(subprocess.check_output([sys.argv[1], "queue", "order", sys.argv[2], "--witnesses", "1"]))
+q = o["queue"]
+assert len(q) == 1 and q[0]["job"] == sys.argv[3] and abs(q[0]["order_at"] - time.time()) < 300, o
+PY
+  echo "jobs: the gateway witnessed and queued a job signed by nexus-bench; nexus-bench accepts the gateway's witness and orders the job by it"
+else
+  echo "jobs: skipped (set NEXUS_BENCH_BIN to a built nexus-bench to check the job side)"
+fi
 echo "benchmark swarm relay against the real runtime: PASS"

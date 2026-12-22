@@ -191,7 +191,10 @@ type FabricConfig struct {
 	// (GATEWAY_BENCH_SWARM_TOKEN_FILE) an owner-only file with its management token, BenchSwarmPollSec
 	// (GATEWAY_BENCH_SWARM_POLL_SEC, 10..3600, default 60) the time between rounds.
 	BenchSwarm, BenchSwarmURL, BenchSwarmTokenFile string
-	BenchSwarmPollSec                              int
+	// BenchSwarmJobs (off|witness|accept, default off; GATEWAY_BENCH_SWARM_JOBS) and BenchSwarmJobKeys
+	// (GATEWAY_BENCH_SWARM_JOB_KEYS, 64-hex submitter keys): job side of the relay (bench_swarm_jobs.go).
+	BenchSwarmJobs, BenchSwarmJobKeys string
+	BenchSwarmPollSec                 int
 	// HubRevocationsURL (GATEWAY_HUB_REVOCATIONS_URL, https or loopback http, default empty = off) and
 	// HubRevocationsKey (GATEWAY_HUB_REVOCATIONS_KEY, the master's 64-hex hub authority public key): CSH-18 reader;
 	// polls <url>/v1/hub/revocations every HubRevocationsPollSec (GATEWAY_HUB_REVOCATIONS_POLL_SEC, 30-86400,
@@ -329,6 +332,8 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.BenchSwarmURL = strings.TrimSpace(g("BENCH_SWARM_URL", ""))
 	f.BenchSwarmTokenFile = strings.TrimSpace(g("BENCH_SWARM_TOKEN_FILE", ""))
 	f.BenchSwarmPollSec = intv("BENCH_SWARM_POLL_SEC", 60)
+	f.BenchSwarmJobs = strings.ToLower(strings.TrimSpace(g("BENCH_SWARM_JOBS", "off")))
+	f.BenchSwarmJobKeys = strings.TrimSpace(g("BENCH_SWARM_JOB_KEYS", ""))
 	f.HubRevocationsURL = strings.TrimSpace(g("HUB_REVOCATIONS_URL", ""))
 	f.HubRevocationsKey = strings.ToLower(strings.TrimSpace(g("HUB_REVOCATIONS_KEY", "")))
 	f.HubRevocationsPollSec = intv("HUB_REVOCATIONS_POLL_SEC", 300)

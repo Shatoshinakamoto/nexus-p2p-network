@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6d56baf7f101822b3ca139a1e637cc74f9467c177da52899028276992d436171",
+   "size": 1705
+  },
+  "command.txt": {
+   "sha256": "2835f3f364daafdbaab342334f3514407e7f7fa98254837fbc6ab980bc2f2326",
+   "size": 268
+  },
+  "environment.md": {
+   "sha256": "dfa2270621f0ae6179485a444e52f9a896a29989bbe357204cb7d37bfa53b1ab",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "ecd848f3e947d00f7163b86e4e14bbce894f4fdd1ff23a04e98d000c6ad1736a",
+   "size": 1001
+  },
+  "results/summary.txt": {
+   "sha256": "143c17ada7e47c661c55f8fe99f12dd93d25b6a1460933f8848a1020e957a828",
+   "size": 245
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4c285c8b6fe7661d579a7a8b6ada40e5d1de39f274b236285b2f54da03bb9508",
+  "run_id": "2026-12-22_095918Z_bench_1290ad8"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "27170f29724f54208f90f51ed5338835ed0e0cc6",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T10:17:35Z",
+  "dirty": true,
+  "duration_s": 7.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_101735Z_bench_27170f2",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 2,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Benchmark swarm relay with jobs against a real nexus-runtime and nexus-bench (NBS-35)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

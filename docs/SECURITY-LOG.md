@@ -1,3 +1,18 @@
+## 2026-12-22 — Jobs from the peer network: deny by default, own clock, verified (NBS-35 job side)
+- **Type:** hardening (new opt-in feature, off by default)
+- **CVE / CWE / advisory:** none; CWE-285, CWE-345, CWE-347, CWE-20, CWE-294, CWE-400
+- **Severity:** not scored. No new third-party dependencies, so no CVE lookup was needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/bench_swarm_jobs.go` (new), `bench_swarm_relay.go`,
+  `nexus_fabric_config.go`; `P2P-AI-Nodes/Go/sharepkg/benchqueue.go` (new), `sharepkg.go`
+- **What changed:** a gateway can sign witness records for jobs that travel between peers and queue jobs of allowed
+  submitter keys. A job is used only when it hashes to its listed id and passes every field rule and the signature
+  check; `accept` needs a key list and a model listed on this hub; the order time is the gateway's own sighting; old
+  and future-dated jobs are ignored; a lasting key is required.
+- **Why it is secure now:** NIST AC-3 (deny by default), SI-7 (integrity before use), SC-5 (bounded work per round).
+- **Accepted risk:** a witness says only when this gateway saw a job. An allowed key can use the providers up to the
+  queue's cap per key.
+- **Verification:** [2026-12-22_101735Z_bench_27170f2](../HistoryTest/runs/2026-12-22_101735Z_bench_27170f2/RUN.md), [2026-12-22_101743Z_bench_27170f2](../HistoryTest/runs/2026-12-22_101743Z_bench_27170f2/RUN.md)
+
 ## 2026-12-22 — Benchmark swarm relay stays on the machine and stores only verified records (NBS-35/36)
 - **Type:** hardening (new opt-in feature, off by default)
 - **CVE / CWE / advisory:** none; CWE-918, CWE-347, CWE-345, CWE-400, CWE-522, CWE-117, CWE-59, CWE-250
