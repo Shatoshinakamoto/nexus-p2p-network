@@ -160,6 +160,8 @@ ENW-23 and ENW-28 as measurements, the rest as listed.
 
 ## 7. Evidence
 
+- [HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874](../../HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874/RUN.md): ENW-29, ENW-30, ENW-36: whole gateway package (1,726 tests, none failed), the changed areas and the node packages with the race detector. It follows the failed run [2026-12-22_141902Z_embodied-gap-board_822e195](../../HistoryTest/runs/2026-12-22_141902Z_embodied-gap-board_822e195/RUN.md), see that run's note.
+- [HistoryTest/runs/2026-12-22_143422Z_enw29-gap-board-sim_90c3874](../../HistoryTest/runs/2026-12-22_143422Z_enw29-gap-board-sim_90c3874/RUN.md): ENW-29 simulation, three settings.
 - [HistoryTest/runs/2026-12-12_194540Z_enw10-small-model_93958c4](../../HistoryTest/runs/2026-12-12_194540Z_enw10-small-model_93958c4/RUN.md) and [2026-12-12_201247Z_enw10-small-model_5970811](../../HistoryTest/runs/2026-12-12_201247Z_enw10-small-model_5970811/RUN.md): ENW-10 measurement (Qwen2.5 1.5B/3B on the NEXUS runtime).
 - [HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1](../../HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1/RUN.md): pack v2 reader vs the Rust vector, commons v2 checks, consensus (ENW-3/EMB-45/ENW-11/ENW-14), owner bodies (ENW-9), full gateway suite (pass).
 - [HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf](../../HistoryTest/runs/2026-12-12_191158Z_embodied-trust_fcbc1cf/RUN.md): ENW-13/5/15 (gateway full suite, node packages; pass). The 190751Z run before it is marked invalid (taken during a rebase).

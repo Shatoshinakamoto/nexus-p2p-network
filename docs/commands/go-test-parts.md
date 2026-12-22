@@ -5,7 +5,8 @@
 `go test` runs the tests of one package one after another. The gateway package has about 1,700 tests that mostly wait for
 timers, so one process needs about 190 s while the processor idles. This script builds the test program once, starts
 several processes that each run every n-th test, and adds the results up: about 55 s with four parts on a machine with
-four cores (measured 2026-12-22, same tests, same results).
+four cores (measured 2026-12-22, same tests, same results; run
+[2026-12-22_143516Z_embodied-gap-board_90c3874](../../HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874/RUN.md)).
 
 It is a development helper. CI keeps `go test -race ./...`; product code never calls it.
 

@@ -1,0 +1,18 @@
+part 1: ok   432 tests, done after 50 s
+part 2: ok   432 tests, done after 50 s
+part 3: ok   431 tests, done after 53 s
+part 4: ok   431 tests, done after 53 s
+ok: ./internal/gateway: 1726 tests, passed 1708, failed 0, skipped 18, 4 parts
+part 1: ok   35 tests, done after 13 s
+part 2: ok   35 tests, done after 14 s
+ok: ./internal/gateway: 70 tests, passed 70, failed 0, skipped 0, 2 parts, race detector
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.373s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.058s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	5.331s
+......# example.org/m [example.org/m.test]
+./m_test.go:10:28: undefined: undefined
+..
+----------------------------------------------------------------------
+Ran 8 tests in 1.357s
+
+OK

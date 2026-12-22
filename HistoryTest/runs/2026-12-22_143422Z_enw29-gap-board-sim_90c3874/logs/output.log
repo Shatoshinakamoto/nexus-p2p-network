@@ -1,0 +1,21 @@
+300 nodes, 10 explorers
+300 nodes, 10 explorers, 90 days, 10 seeds, k=5, 70% of skills good
+gateway         served  explored  wasted  tries  packs  solved  closed  false
+today            80.9%       890   90.8%   1.59    448   120.0       -      -
+tags             88.9%       169   14.3%   1.10     84   114.7       -      -
+board-pack       87.2%       183   24.9%   1.08     91   114.9   120.0  12.6%
+board-intent     90.6%       167    0.7%   1.05     82   120.0   120.0   0.0%
+60 nodes, 3 explorers
+60 nodes, 3 explorers, 90 days, 10 seeds, k=5, 70% of skills good
+gateway         served  explored  wasted  tries  packs  solved  closed  false
+today            72.3%       267   70.1%   1.53    133   112.7       -      -
+tags             78.9%       157   13.0%   1.10     78   109.9       -      -
+board-pack       76.7%       174   22.5%   1.07     86   112.9   111.8  15.1%
+board-intent     79.8%       156    0.0%   1.03     77   115.6   106.7   0.0%
+300 nodes, 10 explorers, good 0.4
+300 nodes, 10 explorers, 90 days, 10 seeds, k=5, 40% of skills good
+gateway         served  explored  wasted  tries  packs  solved  closed  false
+today            72.0%       890   83.4%   1.57    448   119.8       -      -
+tags             83.9%       297   29.8%   1.23    147   110.8       -      -
+board-pack       78.3%       427   50.1%   1.10    212   114.6   117.3  23.2%
+board-intent     86.0%       290    0.1%   1.05    143   119.8   119.8   0.0%

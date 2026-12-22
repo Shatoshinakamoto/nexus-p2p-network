@@ -1,0 +1,11 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c #!/usr/bin/env bash
+# The three settings of docs/research/enw29-gap-board-simulation.md side by side, printed one after the other.
+set -euo pipefail
+d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+s=scripts/research/enw29_gap_board_sim.py
+python3 -I "$s" > "$d/1" & a=$!
+python3 -I "$s" --nodes 60 --explorers 3 > "$d/2" & b=$!
+python3 -I "$s" --good 0.4 > "$d/3" & c=$!
+wait "$a"; wait "$b"; wait "$c"
+echo "300 nodes, 10 explorers"; cat "$d/1"; echo "60 nodes, 3 explorers"; cat "$d/2"; echo "300 nodes, 10 explorers, good 0.4"; cat "$d/3"

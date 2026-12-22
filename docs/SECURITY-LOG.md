@@ -10,7 +10,8 @@
   reporters, and below that the row does not say how many there are (k-anonymity, CWE-359). A field that is present
   must be a whole number within the count of controls; `null` is refused, never read as 0 or as "not measured"
   (CWE-20). A report that did not measure it is left out of the median instead of counting as 0.
-- **Verification:** `TestA11yReportsWithoutReachability`.
+- **Verification:** `TestA11yReportsWithoutReachability`; six deliberate faults in the new code, each of which makes it
+  fail. Run: `HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874`.
 
 ## 2026-12-22 — Embodied commons: one key is one voice in a pack's score (ENW-36)
 - **Type:** patch
@@ -31,6 +32,7 @@
 - **Accepted risk:** many keys of one person still weigh as many (key issuance is the cost), and together they can push
   out a version that only a single key reported on.
 - **Verification:** `TestCommonsOneKeyOneVoice` fails on the code before the fix (0.893 against 0.207) and passes now.
+  Run: `HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874`.
 
 ## 2026-12-22 — Gap board: signed intent tags and reports about one intent (ENW-29)
 - **Type:** hardening (security review of a new opt-in feature)
@@ -57,7 +59,7 @@
 - **Accepted risk:** k keys held by one person can close a gap with a bad skill until those who asked report the failure.
   Nothing is paid for closing a gap, nodes still import only from listed publishers and check every step.
 - **Verification:** `embodied_gap_board_test.go` (gateway) and `embodiedpack/skills_test.go` with the race detector, and
-  22 deliberate faults in the new code, each of which makes a test fail.
+  22 deliberate faults in the new code, each of which makes a test fail. Run: `HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874`.
 
 ## 2026-12-22 — The name of a private repository no longer reaches the public site
 - **Type:** hardening

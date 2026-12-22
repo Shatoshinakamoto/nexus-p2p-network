@@ -91,3 +91,6 @@ python3 -I scripts/research/enw29_gap_board_sim.py
 python3 -I scripts/research/enw29_gap_board_sim.py --nodes 60 --explorers 3
 python3 -I scripts/research/enw29_gap_board_sim.py --good 0.4
 ```
+
+Recorded run with all three tables:
+[HistoryTest/runs/2026-12-22_143422Z_enw29-gap-board-sim_90c3874](../../HistoryTest/runs/2026-12-22_143422Z_enw29-gap-board-sim_90c3874/RUN.md).

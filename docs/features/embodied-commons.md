@@ -119,6 +119,9 @@ Go standard library only (gateway and `embodiedpack`). No new third-party module
   caps, votes, warnings at k, delete, persistence, tamper) and `embodiedpack` tests.
 - [HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae](../../HistoryTest/runs/2026-12-12_120717Z_embodied-interop_48189ae/RUN.md):
   the Rust `nexus-embodb pack-verify` accepts the Go-made skills-only subset.
+- [HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874](../../HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874/RUN.md):
+  one key is one voice (ENW-36), accessibility reports without a reachability count (ENW-30) and the gap board
+  (ENW-29): the whole gateway suite, and these areas with the race detector.
 
 ## 9. Commons federation (ENW-1)
 
