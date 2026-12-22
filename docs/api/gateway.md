@@ -407,9 +407,9 @@ restart ends every task (fail safe). Ids: provider `hp_` + 16 hex, task `ht_` + 
 |---|---|---|---|---|
 | `POST` | `/v1/embodied/hands` | key (provider) | Advertise a body `{node_key, os, capabilities, apps, sandboxes, devices, witness?, ttl_s?}` (allow-listed words; `ttl_s` 60 to 28,800, default 2 h; 4 open providers per key); answers `hp_...` | `GATEWAY_EMBODIED_HANDS=on`; [embodied-hands.md](../features/embodied-hands.md) |
 | `DELETE` | `/v1/embodied/hands/{hp}` | the provider's key | Stop advertising; queued and running tasks become `stopped` | |
-| `GET` | `/v1/embodied/bodies` | key | Directory of live providers, `?capability=&app=&os=`: menus, node public keys and reputation only | |
+| `GET` | `/v1/embodied/bodies` | key | Directory of live providers, `?capability=&app=&os=`: menus, node public keys, `person_present` and reputation only | |
 | `POST` | `/v1/embodied/hands/{hp}/tasks` | key (requester) | Submit `{scope: {scope, sig}, task?: {pack: pk_..., skill}}`; the gateway checks the scope's signature, node key, offered capability, app and sandbox, replay and caps; answers `ht_...` (queued) | |
-| `GET` | `/v1/embodied/hands/{hp}/tasks` | the provider's key | Long poll for the next task with its exact signed scope, `?wait_s=0..30`; also the provider's liveness signal (dropped after 90 s without a poll) | |
+| `GET` | `/v1/embodied/hands/{hp}/tasks` | the provider's key | Long poll for the next task with its exact signed scope, `?wait_s=0..30`; also the provider's liveness signal (dropped after 90 s without a poll). Optional `&present=0\|1` (ENW-20): 1 = the provider's own person is using the machine, so new submits get 409 `person_present` until a poll says 0 | |
 | `POST` | `/v1/embodied/hands/{hp}/tasks/{ht}` | the provider's key | Final report, once: `{status: done\|refused\|failed\|stopped, receipt_digest?, steps?, error?, rehearsal?}` | |
 | `GET` | `/v1/embodied/hands/tasks/{ht}` | the requester or the provider's owner | Task status, `last_beat_ms`, `receipt_digest`, `steps`; other keys get 404 | |
 | `DELETE` | `/v1/embodied/hands/tasks/{ht}` | the requester | Cancel the task | |

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ecd2d134253e5d61a38377c55c21d2e6316151429a65627b4538fceb422a0fb3",
+   "size": 1612
+  },
+  "command.txt": {
+   "sha256": "e339fc298656b8bb2ae6d41d1f2540118fbfea2297d63b5282e96f4330c3ccf6",
+   "size": 106
+  },
+  "environment.md": {
+   "sha256": "fc5706ceaa108dfb0ead41032b608ac79b6030aaaee4e94481261b290593f2b5",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "f81dc9e86cb5ea6c04d4b5f0cd6f78f631123b30494c6437c5db9c62d74c72b5",
+   "size": 3263
+  },
+  "results/summary.txt": {
+   "sha256": "becf6ac17adfb753f736a59975cde0eb84831ad4e8490e2492697e00954fb5b7",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8bd1f804757fc9aca869ec45118d4135a9bc5d7c8c080dc8685ab08e24ca5140",
+  "run_id": "2026-12-22_094202Z_node_a103687"
+ },
+ "run": {
+  "area": "node",
+  "branch_or_pr": "claude/project-thread-tt1cxu",
+  "collected_utc": "",
+  "commit": "a9d6d06328c8dd67aada4c52dd8f34a7b24c2269",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T09:43:54Z",
+  "dirty": false,
+  "duration_s": 105.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_094354Z_node_a9d6d06",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 36,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "DST-10a",
+  "shortened_logs": [],
+  "skipped": 9,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Go node module on the final merged code: all tests with the race detector",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

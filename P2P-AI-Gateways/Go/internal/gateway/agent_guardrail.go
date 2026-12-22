@@ -197,14 +197,18 @@ func (g *Gateway) guardCheck(ctx context.Context, run *agentRun, step, n int, t 
 	}
 	turns, tokens, side := g.agents.guardSpent(run.ID)
 	g.agents.emit(run.ID, "tool.guard", "", payload, func(r *agentRun) {
-		if r.Guard == nil {
-			r.Guard = &agentGuardSummary{}
+		// SECURITY: agentStore.get hands out copies of the run that share this pointer and are read without the lock,
+		// so the summary is replaced, never changed in place (data race, CWE-362).
+		sum := agentGuardSummary{}
+		if r.Guard != nil {
+			sum = *r.Guard
 		}
-		r.Guard.Turns, r.Guard.Tokens, r.Guard.SideEffects = turns, tokens, side
-		r.Guard.Entries, r.Guard.HeadChain = int(e.Seq)+1, e.ChainSHA256
+		sum.Turns, sum.Tokens, sum.SideEffects = turns, tokens, side
+		sum.Entries, sum.HeadChain = int(e.Seq)+1, e.ChainSHA256
 		if !v.Allowed() && v.Code != "needs_approval" {
-			r.Guard.Refused++
+			sum.Refused++
 		}
+		r.Guard = &sum
 	})
 	switch {
 	case v.Allowed():

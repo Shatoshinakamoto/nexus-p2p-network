@@ -268,7 +268,8 @@ func loadUpstreamsFile(c *Config, baseDir string) error {
 func resolveUpstreamPaths(c *Config, baseDir string) {
 	for i := range c.Upstreams {
 		u := &c.Upstreams[i]
-		for _, p := range []*string{&u.EnrollTokenFile, &u.TLS.CAFile, &u.TLS.ClientCertFile, &u.TLS.ClientKeyFile} {
+		for _, p := range []*string{&u.EnrollTokenFile, &u.TLS.CAFile, &u.TLS.ClientCertFile, &u.TLS.ClientKeyFile,
+			&u.Reach.DialerKeyFile} {
 			if *p != "" && !filepath.IsAbs(*p) {
 				*p = filepath.Join(baseDir, *p)
 			}

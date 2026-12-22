@@ -64,6 +64,7 @@ State is in memory only, by design: a gateway restart ends every task (fail safe
 | Replayed scope | one task per scope id per gateway; the scope's own short validity | CWE-294 |
 | Irreversible actions | not expressible; unclassified or irreversible steps refused by the gate | ENW-12, CWE-636 |
 | Requester disappears mid-task | lease renewed only by newer heartbeats; stop at the next step | ENW-6, CWE-613 |
+| Remote hands acting while the machine's own person is using it | people first (ENW-20): with `Presence` set (`p2phands serve --yield-idle-s` / `--presence-file`) the provider checks before every step, with no network call, and stops with `owner_present`; it refuses queued tasks and the gateway answers new ones with 409 `person_present`. An unreadable idle time counts as "person here" | NIST AC-3, CWE-636 |
 | Gateway unreachable mid-task | no status read = no step (`gateway_unreachable`) | CWE-636 |
 | Seeing other people's tasks or bodies' owners | tasks visible to requester and provider owner only (others 404); directory has no owner key ids | CWE-639, CWE-359 |
 | Free text in adverts or reports (PII, log injection) | menus, strict patterns, fixed error words, 64-hex digests only | CWE-20, CWE-117, CWE-209 |
@@ -112,6 +113,21 @@ Smoke test: `bash scripts/embodied_hands_smoke.sh`.
 
 Go standard library and the sibling `embodiedscope` package. No new third-party modules (nothing to CVE-check).
 
+### People first (ENW-20)
+
+Off unless the owner asks for it. `p2phands serve --yield-idle-s 30` treats the person as present while their last
+keyboard or mouse input is newer than 30 seconds (Windows; the reading is a tick count only, nothing about what
+was typed). `--presence-file PATH` treats them as present while that file exists, on any system, so a script or a
+desktop switch can say "I'm here". While the person is present:
+
+- each poll carries `present=1` (and is shortened to 5 s), the directory shows `person_present: true` and a new
+  submit gets 409 `person_present`;
+- a task that was already queued is refused with `owner_present` before any step;
+- a running task stops before its next step with `owner_present`.
+
+Refusals and stops are not counted in the provider's reputation. A stopped task is not resumed; the requester
+submits again later or picks another body (resume is plan row ENW-31).
+
 ## 6. Limitations and known risks
 
 - The gateway is a relay: it cannot prove a provider did what it reports. Receipts go to the transparency log
@@ -127,6 +143,9 @@ Go standard library and the sibling `embodiedscope` package. No new third-party 
 | 400 `not_for_this_node` / `not_offered` | the scope names another node key, or a capability/app/sandbox the provider does not advertise |
 | 409 `scope_used` | that scope id was already submitted; sign a new scope |
 | 429 `provider_busy` / `task_limit` / `provider_limit` | caps reached; wait or stop something |
+| 409 `person_present` on submit | the person at that machine is using it; try later or pick another body |
+| task `stopped` or `refused` with `owner_present` | the person took the machine back (people first, ENW-20); nothing is wrong |
+| `--yield-idle-s` refused at start | input idle time is read on Windows only; use `--presence-file` |
 | task `stopped` with `lease_lapsed` | the requester did not beat within the lease |
 | task `refused` with `capability_not_offered` | the owner's local policy does not switch that capability on |
 

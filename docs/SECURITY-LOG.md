@@ -14,6 +14,27 @@
 - **Accepted risk:** an imported record is a signer's claim, not this gateway's result. Exported records are public.
 - **Verification:** [2026-12-22_095813Z_bench_1290ad8](../HistoryTest/runs/2026-12-22_095813Z_bench_1290ad8/RUN.md), [2026-12-22_095819Z_bench_1290ad8](../HistoryTest/runs/2026-12-22_095819Z_bench_1290ad8/RUN.md), [2026-12-22_095918Z_bench_1290ad8](../HistoryTest/runs/2026-12-22_095918Z_bench_1290ad8/RUN.md)
 
+## 2026-12-22 — Remote hands yield to the person at the machine (ENW-20)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (safety control; fail-closed handling CWE-636)
+- **Severity:** not scored
+- **Affected:** `P2P-AI-Nodes/Go/embodiedhands`, `cmd/p2phands`, gateway `embodied_hands.go`
+- **What changed:** optional presence check before every step (no network call) and before a task starts; gateway keeps a `person_present` flag per provider from the poll (`present` accepts only 0 or 1) and refuses new submits with 409. Windows idle time comes from `GetLastInputInfo` in a system-folder-only `user32.dll` load (CWE-427); it returns a tick count, no input content (CWE-359). An unreadable idle time counts as "person here".
+- **Why it is secure now:** a person using their own machine can no longer have remote steps land under their hands; the owner's access wins (NIST AC-3), and failure of the check stops remote hands instead of letting them run.
+- **Verification:** `TestHandsE2EPeopleFirst` (gateway + real provider helper), `TestPresenceFrom`, `GOOS=windows go vet`; HistoryTest run linked in CHANGELOG. Windows idle reading itself: PC check ENW-PC-4 (pending).
+
+## 2026-12-22 — Distillation and LoRA job records are checked before anything relays them (DST-10a)
+- **Type:** hardening (new library function, not called by a shipped program yet)
+- **CVE / CWE / advisory:** none; CWE-347, CWE-757, CWE-200, CWE-345, CWE-20, CWE-400
+- **Severity:** n/a. Go standard library only, so no CVE lookup was needed.
+- **Affected:** `P2P-AI-Nodes/Go/sharepkg/distilrecord.go`
+- **What changed:** signature, canonical text, exact fields, chain position, licence scope, training gate and data class are
+  checked in Go with vectors signed by the Rust writer.
+- **Why it is secure now:** a correctly signed job that keeps its data at home is still refused, so a relay cannot leak it by
+  mistake (NIST AC-4); a record cannot claim a kept adapter over numbers that fail the gate (NIST SI-7).
+- **Not covered:** the function does not prove that a teacher is better. `nexus-distil audit` does, from the cited records.
+- **Verification:** `go test ./sharepkg/` in `P2P-AI-Nodes/Go`. Run: [2026-12-22_084418Z_node_1a7a5fb](../HistoryTest/runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md), [2026-12-22_085245Z_node_a222748](../HistoryTest/runs/2026-12-22_085245Z_node_a222748/RUN.md)
+
 ## 2026-12-22 — Peer scores are signed, bound to one node, and never skipped (NBS-45/46)
 - **Type:** hardening (opt-in feature, off unless `GATEWAY_BENCH_HOSTS=on`), and a fix for leftover runner processes
 - **CVE / CWE / advisory:** none; CWE-347, CWE-345, CWE-294, CWE-613, CWE-636, CWE-770, CWE-367, CWE-918, CWE-526, CWE-404
@@ -45,6 +66,28 @@
 - **What changed:** the gateway remembers which task used a proven receipt and refuses a second task with 409 `receipt_reused`; consensus compares whole lists before it calls anything agreed.
 - **Why it is secure now:** one piece of logged evidence gives at most one unit of reputation, and k signatures must stand behind the exact list a client is told is agreed (NIST SI-10, AU-10). Limit: the record of used receipts lives as long as the task outcomes it belongs to and is per gateway.
 - **Verification:** `TestTrustReceiptCountsOnce` fails on the old code (200 instead of 409) and passes now; `TestNXDBConsensusParity`; CI replay of both Go modules, run 2026-12-22_080824Z_gateway_a97f09d. Three gitleaks hits in the new vector are public Ed25519 test keys, ignored by exact line ([files/gitleaks-config.md](files/gitleaks-config.md)).
+
+## 2026-12-22 — Agent guardrail summary read while it changed
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-362 (data race)
+- **Severity:** not scored. Low: only the counts and chain head shown in the run view; the guardrail's decisions and the
+  audit events have their own lock and were never affected. Opt-in feature, off by default.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/agent_guardrail.go`.
+- **What changed:** each decision stores a new summary instead of changing the one that run copies share.
+- **Why it is secure now:** a reader's copy never changes under it, so the shown count and audit head belong together (NIST AU-10).
+- **Verification:** `TestAgentGuardSummarySnapshot` fails on the old code and passes now; race found in [2026-12-22_085331Z_reach_ba5f99f](../HistoryTest/runs/2026-12-22_085331Z_reach_ba5f99f/RUN.md), package passes in [2026-12-22_091010Z_gateway_548337d](../HistoryTest/runs/2026-12-22_091010Z_gateway_548337d/RUN.md).
+
+## 2026-12-22 — Relays only from a signed list, only by pin (SHP-N4)
+- **Type:** hardening (new opt-in feature, off by default)
+- **CVE / CWE / advisory:** none; CWE-347 / CWE-345 (Ed25519 with its own domain, configured publisher only), CWE-294 (rising version, highest one remembered per publisher, conflicting lists refused), CWE-295 (public-key pin on every connection, no unpinned or CA fallback), CWE-672 (expiry enforced while running), CWE-918 / CWE-367 (every resolved address must be public), CWE-613 (a removed device or relay loses its live sessions on every relay), CWE-20 (strict, canonical values), CWE-400 / CWE-770 (16 KiB, 16 relays, one stream budget), CWE-636, CWE-732 / CWE-214 / CWE-532 (publisher key in an owner-only file, never argv or output).
+- **Severity:** not scored. Go standard library only; no new modules.
+- **Affected:** `P2P-AI-Nodes/Go/internal/reach/` (`relaylist.go`, `relayseen.go`, `relaymulti.go` new; `tunnel.go`, `dial.go`, `relayallow.go`), `cmd/p2preach/relaylistcmds.go` (new), `relaycmds.go`, `cmd/p2pegress/main.go`, `internal/node/reach_client.go`, `reach_mode.go`, `config.go`, `upstreams.go`.
+- **What changed:** see the changelog entry of the same date. `relayTLS` still sets `InsecureSkipVerify` only together with a pin check in `VerifyConnection`; it now also knows public-key pins. An empty or malformed pin fails.
+- **Why it is secure now:** a changed, old or expired list, or a server without the listed key, is never used, and there is no weaker path to fall back to (NIST SC-8, SC-13, AC-3, SI-7). Accepted risks: the first list on a new machine is trust on first use within its expiry time; whoever can delete the seen file while the agent is stopped can offer an older, unexpired list; an expired list makes the node unreachable through its relays.
+- **Verification:** CI replay with Go 1.27.5 of both Go modules [2026-12-22_085331Z_reach_ba5f99f](../HistoryTest/runs/2026-12-22_085331Z_reach_ba5f99f/RUN.md) (58 of 59 packages ok under `-race`, govulncheck v1.9.0: no
+  vulnerabilities found; the one failure was a data race in the gateway's agent guardrail that was already on main), fixed and
+  passed in [2026-12-22_091010Z_gateway_548337d](../HistoryTest/runs/2026-12-22_091010Z_gateway_548337d/RUN.md); the whole replay on newest main: 59 of 59
+  packages, no vulnerabilities found, [2026-12-22_091734Z_reach_dea5875](../HistoryTest/runs/2026-12-22_091734Z_reach_dea5875/RUN.md); real binaries [2026-12-22_091515Z_reach_548337d](../HistoryTest/runs/2026-12-22_091515Z_reach_548337d/RUN.md) (22 checks passed, 0 failed). gosec 2.30.0 on both modules and Semgrep 1.184.0 on the changed files: no new findings (2026-12-22).
 
 ## 2026-12-22 — Node signs fleet ops only on a log it verified; dial allow-list in the gateway (SHP-N1, SHP-N2)
 - **Type:** hardening (new opt-in command and settings, off by default)

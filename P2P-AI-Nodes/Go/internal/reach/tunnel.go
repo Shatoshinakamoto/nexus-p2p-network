@@ -39,7 +39,9 @@ import (
 	"math/big"
 	"net"
 	"net/netip"
+	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -48,6 +50,7 @@ type TunnelConfig struct {
 	RelayAddr string // relay host:port to dial
 	RelayName string // the relay's TLS host name; also the name the registration signs
 	// RelayPin (2026-12-07): SHA-256 hex of a volunteer relay's self-signed leaf; set = trust that leaf only.
+	// A "spki:" prefix means the SHA-256 of the leaf's public key instead (relay lists, SHP-N4, relaylist.go).
 	RelayPin string
 	RootCAs  *x509.CertPool // nil = system roots
 	Key      ed25519.PrivateKey
@@ -91,6 +94,16 @@ type TunnelConfig struct {
 	// them this list of device keys; every later Set is sent at once, so a removed device's sessions end at once.
 	// A relay that does not enforce allow-lists is refused (fail closed). nil = the open relay protocol.
 	DialAllow *DialAllowList
+	// Set by RunTunnels (SHP-N4, relaymulti.go) only: connect to public addresses only; one stream budget shared by the
+	// tunnels to all relays; and a context whose end also closes this relay's live streams.
+	relayPublicOnly bool
+	sem             chan struct{}
+	streams         context.Context
+}
+
+// endpoint is the relay of cfg.
+func (cfg TunnelConfig) endpoint() RelayEndpoint {
+	return RelayEndpoint{Addr: cfg.RelayAddr, Name: cfg.RelayName, Pin: cfg.RelayPin, PublicOnly: cfg.relayPublicOnly}
 }
 
 // tunnelDefaults checks cfg and fills in defaults.
@@ -161,17 +174,20 @@ func tunnelDefaults(cfg TunnelConfig) (TunnelConfig, error) {
 }
 
 // relayTLS is the client TLS configuration for a relay. With pin set (a volunteer relay's self-signed certificate,
-// from its URL's /pin/<sha256> path) the relay is trusted by that leaf alone; otherwise by the CA chain for name.
+// from its URL's /pin/<sha256> path) the relay is trusted by that leaf alone; with a "spki:" pin (a signed relay list,
+// SHP-N4) by the leaf's public key alone, so a renewed certificate with the same key still matches; otherwise by the
+// CA chain for name.
 //
 // Security: verification is always on (CWE-295): with a pin, Go's chain check is replaced by VerifyConnection,
-// which compares the SHA-256 of the presented leaf with the pin in constant time and fails closed on any mismatch
-// or missing certificate (the same pin-only rule as the node's tls.pin_only, ADR-037 P4). TLS 1.2 minimum (NIST SP
+// which compares the SHA-256 of the presented leaf (or of its public key, whose private half the TLS handshake proves)
+// with the pin in constant time and fails closed on any mismatch, malformed pin or missing certificate (the same pin-only rule as the node's tls.pin_only, ADR-037 P4). TLS 1.2 minimum (NIST SP
 // 800-52r2).
 func relayTLS(name, pin string, roots *x509.CertPool) *tls.Config {
 	if pin == "" {
 		return &tls.Config{ServerName: name, RootCAs: roots, MinVersion: tls.VersionTLS12}
 	}
-	want, err := hex.DecodeString(pin)
+	hexPin, spki := strings.CutPrefix(pin, spkiPinPrefix)
+	want, err := hex.DecodeString(hexPin)
 	return &tls.Config{ServerName: name, MinVersion: tls.VersionTLS12,
 		// SECURITY: InsecureSkipVerify only turns off the CA chain; VerifyConnection below still checks the pinned
 		// leaf on every handshake, so this is pinning, not "no verification" (CWE-295).
@@ -180,7 +196,11 @@ func relayTLS(name, pin string, roots *x509.CertPool) *tls.Config {
 			if err != nil || len(want) != sha256.Size || len(cs.PeerCertificates) == 0 {
 				return errors.New("reach: relay certificate does not match its pin")
 			}
-			sum := sha256.Sum256(cs.PeerCertificates[0].Raw)
+			pinned := cs.PeerCertificates[0].Raw
+			if spki {
+				pinned = cs.PeerCertificates[0].RawSubjectPublicKeyInfo
+			}
+			sum := sha256.Sum256(pinned)
 			if subtle.ConstantTimeCompare(sum[:], want) != 1 {
 				return errors.New("reach: relay certificate does not match its pin")
 			}
@@ -190,10 +210,35 @@ func relayTLS(name, pin string, roots *x509.CertPool) *tls.Config {
 
 // dialRelay opens a verified TLS connection to the relay (pinned when pin is set).
 func dialRelay(ctx context.Context, addr, name, pin string, roots *x509.CertPool, timeout time.Duration) (*tls.Conn, error) {
-	d := tls.Dialer{NetDialer: &net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second}, Config: relayTLS(name, pin, roots)}
+	return dialEndpoint(ctx, RelayEndpoint{Addr: addr, Name: name, Pin: pin}, roots, timeout)
+}
+
+// listedConnectTimeout is the most time spent connecting to one relay of a list, so one that swallows packets holds up
+// a dialer only briefly before the next relay is tried.
+const listedConnectTimeout = 5 * time.Second
+
+// dialEndpoint is dialRelay for an endpoint, with the extra rules of relay lists.
+//
+// Security: with PublicOnly every resolved address is checked right before connect(2), so a listed host name that
+// resolves (or rebinds) to a private or metadata address is not contacted (CWE-918, CWE-367).
+func dialEndpoint(ctx context.Context, ep RelayEndpoint, roots *x509.CertPool, timeout time.Duration) (*tls.Conn, error) {
+	if strings.HasPrefix(ep.Pin, spkiPinPrefix) {
+		timeout = min(timeout, listedConnectTimeout)
+	}
+	nd := &net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second}
+	if ep.PublicOnly {
+		nd.Control = func(_, address string, _ syscall.RawConn) error {
+			ap, err := netip.ParseAddrPort(address)
+			if err != nil || !AddrAllowed(ap.Addr(), false) {
+				return errors.New("reach: relay address not allowed")
+			}
+			return nil
+		}
+	}
+	d := tls.Dialer{NetDialer: nd, Config: relayTLS(ep.Name, ep.Pin, roots)}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	c, err := d.DialContext(ctx, "tcp", addr)
+	c, err := d.DialContext(ctx, "tcp", ep.Addr)
 	if err != nil {
 		return nil, err
 	}
@@ -207,7 +252,10 @@ func RunTunnel(ctx context.Context, cfg TunnelConfig) error {
 	if err != nil {
 		return err
 	}
-	sem := make(chan struct{}, cfg.MaxConns)
+	sem := cfg.sem
+	if sem == nil {
+		sem = make(chan struct{}, cfg.MaxConns)
+	}
 	var ps *punchServer
 	if cfg.Punch {
 		// The QUIC side lives as long as the agent, across relay sessions, so a path survives a relay reconnect.
@@ -270,7 +318,7 @@ func errText(err error) string {
 
 // tunnelOnce runs one control session: register, then serve connect messages until the channel fails.
 func tunnelOnce(ctx context.Context, cfg TunnelConfig, sem chan struct{}, ps *punchServer) error {
-	c, err := dialRelay(ctx, cfg.RelayAddr, cfg.RelayName, cfg.RelayPin, cfg.RootCAs, cfg.DialTimeout)
+	c, err := dialEndpoint(ctx, cfg.endpoint(), cfg.RootCAs, cfg.DialTimeout)
 	if err != nil {
 		return err
 	}
@@ -331,7 +379,8 @@ func tunnelOnce(ctx context.Context, cfg TunnelConfig, sem chan struct{}, ps *pu
 	}
 	if cfg.DialAllow != nil {
 		// SHP-N2: send the list now, then every change at once (a removal closes that device's sessions).
-		if err := write(cfg.DialAllow.message()); err != nil {
+		m, changed := cfg.DialAllow.message()
+		if err := write(m); err != nil {
 			return err
 		}
 		go func() {
@@ -339,8 +388,9 @@ func tunnelOnce(ctx context.Context, cfg TunnelConfig, sem chan struct{}, ps *pu
 				select {
 				case <-ctx.Done():
 					return
-				case <-cfg.DialAllow.changed:
-					if err := write(cfg.DialAllow.message()); err != nil {
+				case <-changed:
+					m, changed = cfg.DialAllow.message()
+					if err := write(m); err != nil {
 						select {
 						case pingErr <- err:
 						default:
@@ -422,12 +472,16 @@ func forwardOne(ctx context.Context, cfg TunnelConfig, id string, port int, targ
 		return
 	}
 	defer local.Close()
-	data, err := dialRelay(ctx, cfg.RelayAddr, cfg.RelayName, cfg.RelayPin, cfg.RootCAs, cfg.DialTimeout)
+	data, err := dialEndpoint(ctx, cfg.endpoint(), cfg.RootCAs, cfg.DialTimeout)
 	if err != nil {
 		cfg.Logf("reach tunnel kind=connect port=%d outcome=failed:relay", port)
 		return
 	}
 	defer data.Close()
+	if cfg.streams != nil {
+		// SECURITY: a relay that left the list (or an expired list) loses its live streams too (CWE-613).
+		defer context.AfterFunc(cfg.streams, func() { _ = data.Close(); _ = local.Close() })()
+	}
 	if _, err := io.WriteString(data, "DATA "+id+"\n"); err != nil {
 		return
 	}

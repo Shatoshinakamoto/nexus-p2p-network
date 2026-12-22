@@ -1,0 +1,11 @@
+id: 2026-12-22_095137Z_embodied-people-first_3bbcfc4
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 161
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 192.9
+commit: 3bbcfc4022d2ca18206592d609093513a2c8406a
+machine: cloud

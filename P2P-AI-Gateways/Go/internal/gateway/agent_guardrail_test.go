@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail"
 )
@@ -61,6 +62,34 @@ func TestAgentGuardTurnBudget(t *testing.T) {
 	}
 	if n != 3 || prev != g["head_chain_sha256"] {
 		t.Fatalf("guard events %d, head %s vs %v", n, prev, g["head_chain_sha256"])
+	}
+}
+
+// TestAgentGuardSummarySnapshot checks that a run copy handed to a reader keeps its guardrail summary while the run
+// goes on: the API reads that copy without the store's lock, so a change in place is a data race (CWE-362).
+func TestAgentGuardSummarySnapshot(t *testing.T) {
+	ae := guardEnv(t, nil)
+	f, _ := newToolNode(t, ae, toolCaps(false))
+	owner, _, pid := copiedProject(t, ae)
+	release := make(chan struct{})
+	// The first call is decided at once; the second one only after the copy below was taken.
+	newScript(f, callTools(toolCallOf("read_file", Map{"path": "a.txt"})),
+		held(release, callTools(toolCallOf("list_files", nil))))
+	id := startRun(t, ae, owner, runBody(pid, "read_file", "list_files"))
+	var snap agentRun
+	for i := 0; i < 500 && snap.Guard == nil; i++ {
+		time.Sleep(10 * time.Millisecond)
+		ae.gw.agents.mu.Lock()
+		snap = *ae.gw.agents.runs[id] // the same shallow copy as agentStore.get
+		ae.gw.agents.mu.Unlock()
+	}
+	close(release)
+	run := waitRun(t, ae, owner, id)
+	if g, _ := run["guardrail"].(map[string]any); g == nil || g["entries"] != float64(2) {
+		t.Fatalf("guardrail view: %v", run["guardrail"])
+	}
+	if snap.Guard == nil || snap.Guard.Entries != 1 {
+		t.Fatalf("the copy changed with the run: %+v", snap.Guard)
 	}
 }
 

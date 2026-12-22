@@ -57,6 +57,12 @@ type ReachConfig struct {
 	// TURN (phase 7, 2026-12-07, docs/features/turn-relay.md): this node's TURN options for UDP-blocked networks.
 	// It is the node's own setting, so unlike the other keys it is allowed (and kept) in discovery auto mode.
 	TURN *ReachTURNConfig `json:"turn"`
+	// DialerKeyFile and GatewayPublicKey (SHP-N2/N4, 2026-12-22, docs/features/relay-dial-allow-list.md) go together: the
+	// node proves the Ed25519 key in DialerKeyFile (64 hex seed, owner-only; the node's own identity_key_file is the
+	// key a fleet log lists) to relays in dial allow-list mode. GatewayPublicKey is the gateway's base64 public key and
+	// must match the id in gateway_url. Relays only: punch is off, rendezvous, stun and turn are refused.
+	DialerKeyFile    string `json:"dialer_key_file"`
+	GatewayPublicKey string `json:"gateway_public_key"`
 }
 
 // ReachTURNConfig is node.json reach.turn. Every key is optional; nothing set = off.
@@ -77,8 +83,16 @@ type ReachTURNConfig struct {
 // Active reports whether the block turns the in-process dialer on.
 func (r ReachConfig) Active() bool { return len(r.Relays) > 0 || len(r.Rendezvous) > 0 }
 
-// punchOn is Punch with its default (true).
-func (r ReachConfig) punchOn() bool { return r.Punch == nil || *r.Punch }
+// deviceKey reports whether the block sets the allow-list relay keys (either of them).
+func (r ReachConfig) deviceKey() bool { return r.DialerKeyFile != "" || r.GatewayPublicKey != "" }
+
+// punchOn is Punch with its default: true, or false with a device key (only the relay checks the allow-list).
+func (r ReachConfig) punchOn() bool {
+	if r.Punch == nil {
+		return !r.deviceKey()
+	}
+	return *r.Punch
+}
 
 // reachTarget returns the gateway id and port of an https relay-name URL (https://<id>.reach.p2p-ai.invalid[:PORT]),
 // or ok=false for any other URL.
@@ -115,6 +129,23 @@ func validateReach(r ReachConfig, prefix, gatewayURL, proxy string, auto bool) e
 	}
 	if len(r.CAFile) > 4096 || strings.ContainsRune(r.CAFile, 0) {
 		return cfgErr("%s.ca_file must be a path", prefix)
+	}
+	if r.deviceKey() {
+		// SECURITY: both or neither; relays only, since no other path checks the gateway's list and a fallback would
+		// be anonymous (NIST AC-3, CWE-636); the key must be the one gateway_url names (CWE-345).
+		if r.DialerKeyFile == "" || r.GatewayPublicKey == "" || len(r.DialerKeyFile) > 4096 || strings.ContainsRune(r.DialerKeyFile, 0) {
+			return cfgErr("%s.dialer_key_file and %s.gateway_public_key go together", prefix, prefix)
+		}
+		if len(r.Relays) == 0 || len(r.Rendezvous) > 0 || len(r.STUN) > 0 || r.TURN != nil || r.punchOn() {
+			return cfgErr("%s.dialer_key_file needs %s.relays and no punch, rendezvous, stun or turn", prefix, prefix)
+		}
+		pub, err := reach.ParsePublicKey(r.GatewayPublicKey)
+		if err != nil {
+			return cfgErr("%s.gateway_public_key must be a base64 Ed25519 public key", prefix)
+		}
+		if id, _, ok := reachTarget(gatewayURL); ok && id != reach.GatewayIDOf(pub) {
+			return cfgErr("%s.gateway_public_key does not match the gateway id in gateway_url", prefix)
+		}
 	}
 	if r.TURN != nil {
 		t := r.TURN
@@ -155,6 +186,7 @@ func validateReach(r ReachConfig, prefix, gatewayURL, proxy string, auto bool) e
 	if len(r.Rendezvous) > 0 && !r.punchOn() {
 		return cfgErr("%s.rendezvous carries punch signaling only, so it needs %s.punch", prefix, prefix)
 	}
+	r.DialerKeyFile = "" // read when the client is made: relative paths are resolved after this check, and the node creates its identity key later
 	if _, err := reachDialer(r, nil); err != nil {
 		return cfgErr("%s: %v", prefix, err)
 	}
@@ -198,6 +230,16 @@ func reachDialer(r ReachConfig, logf func(string, ...any)) (*reach.Dialer, error
 			return nil, fmt.Errorf("ca_file: %v", err)
 		}
 		d.RootCAs = pool
+	}
+	if r.DialerKeyFile != "" {
+		key, err := reach.LoadSeedKey(r.DialerKeyFile)
+		if err != nil {
+			return nil, fmt.Errorf("dialer_key_file: %v", err)
+		}
+		if d.Target, err = reach.ParsePublicKey(r.GatewayPublicKey); err != nil {
+			return nil, errors.New("bad gateway_public_key")
+		}
+		d.DialerKey = key
 	}
 	if r.TURN != nil {
 		ts, err := turnSettings(r.TURN)

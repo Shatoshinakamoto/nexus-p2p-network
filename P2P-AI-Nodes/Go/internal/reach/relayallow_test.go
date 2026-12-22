@@ -499,7 +499,8 @@ func TestDialAllowStrictLists(t *testing.T) {
 		t.Fatal(err)
 	}
 	var sb strings.Builder
-	if err := writeMsg(&sb, full.message()); err != nil || sb.Len() > maxAllowMsg {
+	fullMsg, _ := full.message()
+	if err := writeMsg(&sb, fullMsg); err != nil || sb.Len() > maxAllowMsg {
 		t.Errorf("64-key message is %d bytes (limit %d): %v", sb.Len(), maxAllowMsg, err)
 	}
 	// File parsing: comments, blank lines; any bad line fails the whole file.

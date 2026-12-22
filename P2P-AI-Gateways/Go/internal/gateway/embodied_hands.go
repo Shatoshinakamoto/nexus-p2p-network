@@ -103,8 +103,10 @@ type handsProvider struct {
 	Created  time.Time
 	Expires  time.Time
 	LastPoll time.Time
-	queue    []string
-	notify   chan struct{}
+	// Present is true while the provider says its own person is using the machine (ENW-20, poll present=1).
+	Present bool
+	queue   []string
+	notify  chan struct{}
 }
 
 type handsTask struct {
@@ -220,7 +222,7 @@ func (t *handsTask) view() Map {
 func (p *handsProvider) view(owner bool) Map {
 	m := Map{"id": p.ID, "node_key": p.Advert.NodeKey, "os": p.Advert.OS, "capabilities": p.Advert.Capabilities,
 		"apps": p.Advert.Apps, "sandboxes": p.Advert.Sandboxes, "devices": p.Advert.Devices, "busy": len(p.queue) >= handsQueue,
-		"witness": p.Advert.Witness}
+		"witness": p.Advert.Witness, "person_present": p.Present}
 	if owner {
 		m["expires_ms"] = p.Expires.UnixMilli()
 	}
@@ -466,6 +468,11 @@ func (g *Gateway) handsSubmit(w http.ResponseWriter, r *http.Request, k *APIKey,
 	if p == nil {
 		return newErr(404, "no such hands provider", "not_found")
 	}
+	// ENW-20 people first: the provider's own person is using the machine; say so now instead of queueing a
+	// task the provider would refuse. Not an error of the requester's and not counted against the provider.
+	if p.Present {
+		return newErr(409, "the person at that machine is using it right now; try again later or pick another body", "person_present")
+	}
 	now := h.now()
 	switch {
 	case s.Node != p.Advert.NodeKey:
@@ -524,6 +531,12 @@ func (g *Gateway) handsPoll(w http.ResponseWriter, r *http.Request, k *APIKey, h
 		}
 		wait = time.Duration(n) * time.Second
 	}
+	// ENW-20: present=1|0 says whether the provider's own person is using the machine. Absent = unchanged
+	// (older providers). SECURITY: two fixed values only (CWE-20).
+	present := r.URL.Query().Get("present")
+	if present != "" && present != "0" && present != "1" {
+		return newErr(400, "present must be 0 or 1", "invalid_request")
+	}
 	h := g.hands
 	deadline := time.NewTimer(wait)
 	defer deadline.Stop()
@@ -536,6 +549,9 @@ func (g *Gateway) handsPoll(w http.ResponseWriter, r *http.Request, k *APIKey, h
 			return e
 		}
 		p.LastPoll = h.now()
+		if present != "" {
+			p.Present = present == "1"
+		}
 		data := []Map{}
 		rest := p.queue[:0]
 		for _, id := range p.queue {

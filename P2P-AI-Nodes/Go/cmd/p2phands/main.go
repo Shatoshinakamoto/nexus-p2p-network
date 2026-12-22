@@ -46,6 +46,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
@@ -187,8 +188,14 @@ func serve(args []string) error {
 	fs.Var(&progArgs, "exec-arg", "exec: one argument for the program (repeat)")
 	once := fs.Bool("once", false, "handle the tasks of one poll and exit")
 	allowHTTP := fs.Bool("allow-http", false, "allow a plain-http gateway (INSECURE, DEV ONLY)")
+	yieldIdle := fs.Int("yield-idle-s", 0, "people first: yield while the keyboard or mouse was used in the last N seconds (5-3600, Windows; 0 = off)")
+	presenceFile := fs.String("presence-file", "", "people first: yield while this file exists (absolute path; any OS)")
 	if err := fs.Parse(args); err != nil {
 		return usageErr{err.Error()}
+	}
+	presence, err := presenceFrom(*yieldIdle, *presenceFile)
+	if err != nil {
+		return err
 	}
 	gw, key, err := gatewayFromEnv(*allowHTTP)
 	if err != nil {
@@ -226,7 +233,7 @@ func serve(args []string) error {
 		Advert: embodiedhands.Advert{NodeKey: node, OS: *osName, Capabilities: []string{*capability}, Apps: appList, Sandboxes: sbList},
 		Policy: embodiedscope.Policy{Node: node, Requesters: split(*requesters),
 			Offers: map[string]embodiedscope.Offer{*capability: {Apps: appList, Sandboxes: sbList}}},
-		Executor: ex}
+		Executor: ex, Presence: presence}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	if err := p.Register(ctx); err != nil {
@@ -244,6 +251,45 @@ func serve(args []string) error {
 		return nil
 	}
 	return err
+}
+
+// presenceFrom builds the people-first check of `serve` (ENW-20) from its two flags, or nil when both are off.
+//
+// idleS: 0 = off, else 5-3600: the person counts as present while their last keyboard or mouse input is
+// newer than idleS seconds (Windows only). file: "" = off, else an absolute path: present while it exists
+// (a switch the owner or another program sets, e.g. `type nul > here.flag`). Either one being true is enough.
+// Errors: a value out of range, a relative path, or --yield-idle-s on a system that cannot read idle time.
+//
+// Security: fails safe. If the idle reading stops working mid-run, the person counts as present and remote
+// hands stop (CWE-636). The file is only tested for existence, never read or followed for content.
+func presenceFrom(idleS int, file string) (func() bool, error) {
+	if idleS == 0 && file == "" {
+		return nil, nil
+	}
+	if idleS != 0 && (idleS < 5 || idleS > 3600) {
+		return nil, usageErr{"--yield-idle-s must be 0 or from 5 to 3600"}
+	}
+	if file != "" && !filepath.IsAbs(file) {
+		return nil, usageErr{"--presence-file must be an absolute path"}
+	}
+	if idleS != 0 {
+		// Probe once at start so an unsupported system is refused instead of silently never yielding.
+		if _, err := idleSeconds(); err != nil {
+			return nil, usageErr{"--yield-idle-s: " + err.Error()}
+		}
+	}
+	return func() bool {
+		if file != "" {
+			if _, err := os.Lstat(file); err == nil {
+				return true
+			}
+		}
+		if idleS != 0 {
+			n, err := idleSeconds()
+			return err != nil || n < idleS // SECURITY: an unreadable idle time counts as "person here"
+		}
+		return false
+	}, nil
 }
 
 type multi []string

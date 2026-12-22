@@ -1,0 +1,24 @@
+=== RUN   TestVerifyBenchResultRustVectors
+--- PASS: TestVerifyBenchResultRustVectors (0.00s)
+=== RUN   TestRustDistilVectorsVerify
+--- PASS: TestRustDistilVectorsVerify (0.00s)
+=== RUN   TestDistilLocalJobIsNotRelayed
+--- PASS: TestDistilLocalJobIsNotRelayed (0.00s)
+=== RUN   TestDistilEditedRecordsRefused
+--- PASS: TestDistilEditedRecordsRefused (6.32s)
+=== RUN   TestDistilRulesHoldForSignedRecords
+--- PASS: TestDistilRulesHoldForSignedRecords (0.01s)
+=== RUN   TestRustVectorsVerify
+--- PASS: TestRustVectorsVerify (0.00s)
+=== RUN   TestTamperAndDowngradeRefused
+--- PASS: TestTamperAndDowngradeRefused (0.00s)
+=== RUN   TestGoSignedRecordsAndFieldRules
+--- PASS: TestGoSignedRecordsAndFieldRules (0.00s)
+=== RUN   TestCIDShape
+--- PASS: TestCIDShape (0.00s)
+=== RUN   TestRustVoteVectorsVerify
+--- PASS: TestRustVoteVectorsVerify (0.00s)
+=== RUN   TestVoteFieldRulesAndTally
+--- PASS: TestVoteFieldRulesAndTally (0.00s)
+PASS
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	6.340s

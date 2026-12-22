@@ -2239,8 +2239,17 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_083018Z_gateway_8516de1,2026-12-22T08:30:18Z,gateway,8516de1,,cloud container,pass,4,0,4,NXDB-58 network record fixes rebased onto main: affected Go packages
 2026-12-22_083049Z_bench_421d221,2026-12-22T08:30:49Z,bench,421d221,,cloud container,pass,,,,"Hugging Face benchmark API, model with a known score"
 2026-12-22_084106Z_gateway_db16a8d,2026-12-22T08:41:06Z,gateway,db16a8d,,cloud container,pass,17,0,12,NXDB-58 network record fixes on newest main: affected Go packages
+2026-12-22_084418Z_node_1a7a5fb,2026-12-22T08:44:18Z,node,1a7a5fb,,cloud container,pass,11,0,0,Go reader for distillation ledger records (DST-10a)
+2026-12-22_085245Z_node_a222748,2026-12-22T08:52:45Z,node,a222748,,cloud container,pass,11,0,0,sharepkg with the race detector after the test was shortened (DST-10a)
+2026-12-22_085331Z_reach_ba5f99f,2026-12-22T08:53:31Z,reach,ba5f99f,,cloud container,fail,0,1,0,SHP-N4 signed relay directory: CI replay of both Go modules
 2026-12-22_090414Z_bench_4a1bc9a,2026-12-22T09:04:14Z,bench,4a1bc9a,,cloud container,pass,,,,"Own-model scoring and minimum-score routing, end to end"
 2026-12-22_090624Z_bench_4a1bc9a,2026-12-22T09:06:24Z,bench,4a1bc9a,,cloud container,pass,7,0,0,Minimum-score routing and own-model scoring: all gateway and node tests
+2026-12-22_091010Z_gateway_548337d,2026-12-22T09:10:10Z,gateway,548337d,,cloud container,pass,2,0,0,Agent guardrail data race: gateway package after the fix
+2026-12-22_091515Z_reach_548337d,2026-12-22T09:15:15Z,reach,548337d,,cloud container,pass,,,,SHP-N4 signed relay directory: real p2preach binaries over loopback TLS relays
+2026-12-22_091734Z_reach_dea5875,2026-12-22T09:17:34Z,reach,dea5875,,cloud container,pass,59,0,15,SHP-N4 signed relay directory: CI replay of both Go modules on newest main
+2026-12-22_094202Z_node_a103687,2026-12-22T09:42:02Z,node,a103687,claude/project-thread-tt1cxu,cloud container,pass,36,0,9,Go node module on the merged code: vet and all tests with the race detector
+2026-12-22_094354Z_node_a9d6d06,2026-12-22T09:43:54Z,node,a9d6d06,claude/project-thread-tt1cxu,cloud container,pass,36,0,9,Go node module on the final merged code: all tests with the race detector
+2026-12-22_095137Z_embodied-people-first_3bbcfc4,2026-12-22T09:51:37Z,embodied-people-first,3bbcfc4,,cloud container,pass,161,0,0,People-first remote hands (ENW-20)
 2026-12-22_095813Z_bench_1290ad8,2026-12-22T09:58:13Z,bench,1290ad8,,cloud container,pass,1,0,0,"Benchmark swarm relay against a real nexus-runtime (NBS-35, NBS-36 first part)"
 2026-12-22_095819Z_bench_1290ad8,2026-12-22T09:58:19Z,bench,1290ad8,,cloud container,pass,113,0,2,Benchmark swarm relay and swarm-publish unit tests with the race detector (NBS-35/36)
 2026-12-22_095918Z_bench_1290ad8,2026-12-22T09:59:18Z,bench,1290ad8,,cloud container,pass,59,0,15,Full gateway and node Go test suites after the swarm relay (NBS-35/36)

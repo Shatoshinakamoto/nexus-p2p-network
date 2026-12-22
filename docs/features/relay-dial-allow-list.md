@@ -171,6 +171,25 @@ Every op is verified again, and the log must be the pinned fleet (CWE-345, CWE-3
 cannot bring a removed device back; a restart starts from the file alone. A fleet of more than 64 members is refused,
 not cut short. Devices dial with their node identity key as `--dialer-key-file` (the same 64-hex format).
 
+### 4.3 Several relays, and nodes as dialers (SHP-N4, 2026-12-22)
+
+* **Several relays:** with `--relays-file` ([relay-directory.md](relay-directory.md)) the list goes to every relay, and a
+  removal ends that device's sessions on each of them.
+* **Go node:** the node's own dialer can prove a device key, so a node can attach to a gateway behind a closed relay.
+  In node.json, with `gateway_url` `https://<gateway id>.reach.p2p-ai.invalid:PORT`:
+
+  ```json
+  "reach": {"relays": ["https://relay.example.org:8443/pin/<64 hex>"],
+            "dialer_key_file": "node.key", "gateway_public_key": "<gateway public key, base64>"}
+  ```
+
+  `dialer_key_file` may be the node's own `identity_key_file`; that is the key a fleet log lists.
+* **p2pegress:** `P2P_EGRESS_REACH_DIALER_KEY_FILE` and `P2P_EGRESS_REACH_GATEWAY_KEY`
+  ([commands/p2pegress.md](../commands/p2pegress.md)).
+
+Both use the relays only: hole punching is off, and rendezvous, STUN and TURN are refused with a device key. There is no
+fallback to an anonymous dial.
+
 Library use (Go): `reach.RelayConfig{DialAllowList: true, MaxPerSource: …, RouteBytesPerSec: …}`,
 `reach.NewDialAllowList(keys)` in `TunnelConfig.DialAllow` (call `Set` to change it), and
 `(&reach.Dialer{Relays: …, DialerKey: key}).DialDevice(ctx, nodePub, port)`, which returns `reach.ErrOffline` for an
@@ -190,9 +209,9 @@ absent or refusing node. `(*Relay).DialAllowMetrics()` returns the counters.
 * **Old agents.** A gateway agent from before this change rejects the challenge's new `dial_allow` field and cannot
   register at a relay in this mode; agents without a list register but nobody can dial them (deny by default).
   The anonymous `DIAL` used by p2pegress and the Python node is refused in this mode.
-* **Dialing with a device key is only in `p2preach dial`** (and the Go library). The node's own in-process dialer
-  (node.json `reach`) and p2pegress still dial anonymously, so an ordinary node cannot attach to a gateway through a relay
-  in this mode. The gateway itself dials nothing through relays.
+* **Who can dial with a device key:** `p2preach dial`, the Go node and p2pegress (section 4.3, since SHP-N4). The Python
+  node, p2pegress's `P2P_EGRESS_REACH_EXTRA` gateways, discovery probes and the volunteer Compose files still dial
+  anonymously, so they cannot get through a relay in this mode. The gateway itself dials nothing through relays.
 * **The gateway's in-process agent reads a key file, not a fleet log**; only `p2preach serve` takes the log. Neither
   fetches the log by itself: a removal reaches the relay after `sync` and `SIGHUP` (which Windows does not have; restart
   the agent there).
@@ -220,6 +239,8 @@ absent or refusing node. `(*Relay).DialAllowMetrics()` returns the counters.
 
 ## 8. Test evidence
 
+* Several relays, device keys in the node and p2pegress, and `--dial-allow-fleet` with the real binaries (SHP-N4):
+  [relay-directory.md section 8](relay-directory.md#8-test-evidence).
 * Cloud CI replay of `P2P-AI-Nodes/Go` (gofmt, vet, `go test -race ./...`, build) with the new tests
   (`internal/reach/relayallow_test.go`: allow/deny, identical offline answer for absent and unlisted, revocation of a
   live session, per-source / per-route / rate / bandwidth / idle caps, bad and replayed proofs, memory-only state, a
