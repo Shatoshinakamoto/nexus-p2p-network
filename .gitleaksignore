@@ -121,3 +121,16 @@ ccae910dca7688b4292cdf4080e80106a3273c4b:P2P-AI-Nodes/Go/cmd/p2pnode/fleet_test.
 # 2026-12-22: "key" in the benchmark queue vector is the signer's PUBLIC Ed25519 key (benchqueue_test.go compares it with key.Public()); the vector holds no private key.
 28f292c8981bfe86564508ca4f02e05ec29f6709:P2P-AI-Nodes/Go/sharepkg/testdata/bench-queue-vectors.json:generic-api-key:7
 28f292c8981bfe86564508ca4f02e05ec29f6709:P2P-AI-Nodes/Go/sharepkg/testdata/bench-queue-vectors.json:generic-api-key:29
+# 2026-12-22: `key=` in the port-forward audit lines of three archived reach runs (SHP-N15) is GatewayIDOf(pub): the first 20 bytes of SHA-256 of a PUBLIC Ed25519 key that the test made for itself and threw away. A key id, not a credential; the logs hold no private key. Archived runs are append-only, so the lines cannot be edited; scripts/history_test.py now blanks such values when it packs a run.
+466f46750512ef708779ef23aebc68425d4450e3:HistoryTest/runs/2026-12-22_100151Z_reach_11c69fb/logs/output.log:generic-api-key:109
+466f46750512ef708779ef23aebc68425d4450e3:HistoryTest/runs/2026-12-22_100151Z_reach_11c69fb/logs/output.log:generic-api-key:110
+466f46750512ef708779ef23aebc68425d4450e3:HistoryTest/runs/2026-12-22_100151Z_reach_11c69fb/logs/output.log:generic-api-key:111
+466f46750512ef708779ef23aebc68425d4450e3:HistoryTest/runs/2026-12-22_100151Z_reach_11c69fb/logs/output.log:generic-api-key:112
+48fdce256b8ec6ad5f4da9aae92d9e80c185d2bb:HistoryTest/runs/2026-12-22_101544Z_reach_164e880/logs/output.log:generic-api-key:109
+48fdce256b8ec6ad5f4da9aae92d9e80c185d2bb:HistoryTest/runs/2026-12-22_101544Z_reach_164e880/logs/output.log:generic-api-key:110
+48fdce256b8ec6ad5f4da9aae92d9e80c185d2bb:HistoryTest/runs/2026-12-22_101544Z_reach_164e880/logs/output.log:generic-api-key:111
+48fdce256b8ec6ad5f4da9aae92d9e80c185d2bb:HistoryTest/runs/2026-12-22_101544Z_reach_164e880/logs/output.log:generic-api-key:112
+67841933469d6dd9e07b8009b92c23f65d275c37:HistoryTest/runs/2026-12-22_102502Z_reach_5f03266/logs/output.log:generic-api-key:192
+67841933469d6dd9e07b8009b92c23f65d275c37:HistoryTest/runs/2026-12-22_102502Z_reach_5f03266/logs/output.log:generic-api-key:193
+67841933469d6dd9e07b8009b92c23f65d275c37:HistoryTest/runs/2026-12-22_102502Z_reach_5f03266/logs/output.log:generic-api-key:194
+67841933469d6dd9e07b8009b92c23f65d275c37:HistoryTest/runs/2026-12-22_102502Z_reach_5f03266/logs/output.log:generic-api-key:195

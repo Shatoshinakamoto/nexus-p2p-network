@@ -2,6 +2,22 @@
 ### Added
 - `scripts/research/enw23_hands_benchmark.py` and `docs/research/enw23-hands-benchmark-measurement.md`: 217 app-update items from the ENW-10 simulated apps, two models, paired test and a no-model baseline. Result: a name comparison with no model solves 88 %, the 3B model 42 %, the 1.5B model 32 %; the benchmark was not proposed for the registry (plan row ENW-23 deferred). New plan row ENW-34: executors try the closest control name before asking a model.
 
+## 2026-12-22 — Test-run recorder blanks key-like values and refuses a run the secret scan would flag
+
+### Fixed
+- `secret-scan` job red on main again: twelve `generic-api-key` findings in the logs of three archived reach runs
+  (`2026-12-22_100151Z_reach_11c69fb`, `_101544Z_reach_164e880`, `_102502Z_reach_5f03266`). Each is the `key=` field of
+  a port-forward audit line: a key id (hash of a throwaway public test key), not a credential. Twelve exact
+  fingerprints with the reason are in `.gitleaksignore`.
+
+### Changed
+- `scripts/history_test.py`: text is now also scrubbed of key-like values, following the gitleaks rule that flagged
+  these lines (`[REDACTED:keylike-<8 hex>]`, the same mark for the same value). With `gitleaks` installed, `run` and
+  `add` scan the packed run before it exists and refuse it (exit code 3) when anything is found. Seven new tests.
+- Docs: `commands/history-test.md`, `files/gitleaks-config.md`, `SECURITY-LOG.md`.
+- Evidence: [recorder tests](../HistoryTest/runs/2026-12-22_112812Z_history-test_34acd94/RUN.md) (24 passed),
+  [secret scan replay](../HistoryTest/runs/2026-12-22_112829Z_security-scan_34acd94/RUN.md) (no leaks).
+
 ## 2026-12-22 - Security checks on main: reviewed entries for three scanner findings
 
 ### Fixed

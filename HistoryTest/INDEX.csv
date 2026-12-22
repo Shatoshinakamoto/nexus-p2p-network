@@ -2265,3 +2265,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_103514Z_embodied-hub-bridge_99262e2,2026-12-22T10:35:14Z,embodied-hub-bridge,99262e2,,cloud container,pass,92,0,0,Embodied packs joined to the community hub (ENW-21)
 2026-12-22_103549Z_gateway_5f03266,2026-12-22T10:35:49Z,gateway,5f03266,,cloud container,pass,23,0,6,Gateway Go module again after one timing failure in run 2026-12-22_102502Z_reach_5f03266
 2026-12-22_110920Z_embodied-hands-benchmark_46a42c1,2026-12-22T11:09:20Z,embodied-hands-benchmark,46a42c1,,cloud container,pass,,,,"ENW-23 hands benchmark measurement (217 items, Qwen2.5 1.5B and 3B)"
+2026-12-22_112812Z_history-test_34acd94,2026-12-22T11:28:12Z,history-test,34acd94,,cloud container,pass,24,0,0,Recorder: key-like redaction and gitleaks gate before a run is recorded
+2026-12-22_112829Z_security-scan_34acd94,2026-12-22T11:28:29Z,security-scan,34acd94,,cloud container,pass,,,,Secret scan over full history after reviewing 12 key-id findings in archived reach runs

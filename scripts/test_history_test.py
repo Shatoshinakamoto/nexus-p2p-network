@@ -73,11 +73,53 @@ class Redaction(unittest.TestCase):
     def test_ordinary_text_stays(self) -> None:
         text = ("max_tokens=4096 token_count: 12 Bearer authentication is basic operations PASSWORD=true ok 5 tests "
                 "key: calc.py keyboard=qwertyuiop monkey=bananas123 PUBKEY_FILE: /run/keys/gateway.pub "
-                "gateway_public_key_hex=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef "
-                "GPG_KEY=0123456789ABCDEF0123456789ABCDEF01234567")
+                "key=description-of-things keyring=aaaaaaaaaa1111111111 port=37529 conns=1")
         clean, counts = H.redact(text)
         self.assertEqual(clean, text)
         self.assertEqual(counts, {})
+
+    def test_key_like_values_are_blanked(self) -> None:
+        """SECURITY: what the CI secret scan (gitleaks generic-api-key) would flag never reaches a stored file.
+
+        A hash of a public key, a public key and a throwaway test key are all harmless, but once committed in an
+        append-only archive they keep the full-history scan red (CWE-532, CWE-200). The values are made up here.
+        """
+        key_id = "1c4f043b9a8e7d6c5b4a39281706f5e4d3c2b1a0"
+        pub = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        text = "\n".join([
+            "reach portfwd kind=open outcome=ok forward=ce1f9d0ee006b40bf0732641d5b62b90 key=%s port=37529" % key_id,
+            "reach portfwd kind=close reason=operator key=%s port=37529 conns=1" % key_id,
+            "gateway_public_key_hex=%s" % pub,
+            "GPG_KEY=0123456789ABCDEF0123456789ABCDEF01234567",
+            '{"key": "9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0"}',
+        ])
+        clean, counts = H.redact(text)
+        for leaked in (key_id, pub, "0123456789ABCDEF0123456789ABCDEF01234567", "9f8e7d6c5b4a3928"):
+            self.assertNotIn(leaked, clean)
+        self.assertEqual(counts, {"keylike": 5})
+        # The same value gets the same mark, so two log lines can still be matched to one key.
+        marks = [w for w in clean.split() if w.startswith("key=[REDACTED:keylike-")]
+        self.assertEqual(len(marks), 2)
+        self.assertEqual(marks[0], marks[1])
+        self.assertIn("forward=ce1f9d0ee006b40bf0732641d5b62b90", clean)  # not a key-like name: stays
+        again, counts2 = H.redact(clean)
+        self.assertEqual((again, counts2), (clean, {}))
+
+    def test_key_like_pattern_is_linear_on_long_input(self) -> None:
+        """SECURITY: a very long line of name characters must not hang the recorder (ReDoS, CWE-1333)."""
+        import time
+        started = time.monotonic()
+        H.redact("key" * 4000 + " " + "a-" * 4000)
+        first = time.monotonic() - started
+        started = time.monotonic()
+        H.redact("key" * 16000 + " " + "a-" * 16000)
+        # Four times the input may take about four times as long, not sixteen times (generous factor for noise).
+        self.assertLess(time.monotonic() - started, max(1.0, first * 10))
+
+    def test_entropy(self) -> None:
+        self.assertEqual(H.entropy(""), 0.0)
+        self.assertEqual(H.entropy("aaaa"), 0.0)
+        self.assertAlmostEqual(H.entropy("abcd"), 2.0)
 
     def test_redaction_is_stable(self) -> None:
         once, _ = H.redact("X_SECRET=abcdefgh1234 Bearer zzzz9999yyyy " + FAKE_PEM + " u://a:pw12345@h/ cookie: abcd1234efgh")
@@ -97,6 +139,63 @@ class Redaction(unittest.TestCase):
         self.assertEqual(H.count_results("ok  \tp2p/gw\t1.2s\nFAIL\tp2p/x\t0.1s\n?   \tp2p/y\t[no test files]\n"),
                          {"passed": 1, "failed": 1, "skipped": 1, "unit": "packages"})
         self.assertIsNone(H.count_results("nothing to count here"))
+
+
+class GitleaksGate(unittest.TestCase):
+    """The recorder refuses a run that the CI secret scan would flag (stand-in scanner, no real gitleaks needed)."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        self.log = self.base / "run.log"
+        self.log.write_text("Ran 1 test in 0.1s\n\nOK\n")
+
+    def record(self, leaks) -> tuple[int, str]:
+        real = H.gitleaks_new_run
+        H.gitleaks_new_run = lambda folder: leaks
+        self.addCleanup(setattr, H, "gitleaks_new_run", real)
+        return call("--dir", str(self.base / "HistoryTest"), "add", "--area", "demo", "--kind", "unit", "--verdict",
+                    "pass", "--commit", "abcdef1234567", "--when", "2026-11-11T08:45:01Z", "--log", str(self.log),
+                    "--title", "Demo run")
+
+    def test_clean_scan_records_the_run(self) -> None:
+        rc, out = self.record([])
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(len(H.run_ids(str(self.base / "HistoryTest"))), 1)
+
+    def test_no_scanner_records_the_run_and_says_so(self) -> None:
+        rc, out = self.record(None)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("gitleaks is not installed", out)
+
+    def test_finding_refuses_the_run_and_leaves_nothing(self) -> None:
+        rc, out = self.record(["logs/output.log:3 generic-api-key"])
+        self.assertEqual(rc, 3, out)
+        self.assertIn("logs/output.log:3 generic-api-key", out)
+        runs = self.base / "HistoryTest" / "runs"
+        self.assertEqual(H.run_ids(str(self.base / "HistoryTest")), [])
+        self.assertEqual([p.name for p in runs.iterdir()], [])  # the packing folder is gone too (CWE-377)
+
+    def test_report_holds_places_not_values(self) -> None:
+        """With a stand-in `gitleaks` program on PATH: places are returned, the matched value never is (CWE-532)."""
+        if os.name == "nt":
+            self.skipTest("the stand-in scanner is a POSIX shell script")
+        bindir = self.base / "bin"
+        bindir.mkdir()
+        fake = bindir / "gitleaks"
+        fake.write_text("#!/bin/sh\n"
+                        'while [ $# -gt 0 ]; do case "$1" in --source) src="$2";; --report-path) rep="$2";; esac; shift; done\n'
+                        'printf \'[{"File":"%s/logs/output.log","StartLine":7,"RuleID":"generic-api-key",'
+                        '"Secret":"REDACTED","Match":"key=REDACTED"}]\' "$src" > "$rep"\n'
+                        "exit 1\n")
+        fake.chmod(0o755)
+        old = os.environ.get("PATH", "")
+        os.environ["PATH"] = str(bindir) + os.pathsep + old
+        self.addCleanup(os.environ.__setitem__, "PATH", old)
+        folder = self.base / "packing"
+        (folder / "logs").mkdir(parents=True)
+        self.assertEqual(H.gitleaks_new_run(str(folder)), ["logs/output.log:7 generic-api-key"])
 
 
 class PackAndVerify(unittest.TestCase):
