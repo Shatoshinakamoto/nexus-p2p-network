@@ -60,6 +60,7 @@ const (
 	handsOpenPerKey     = 4
 	handsMaxTasks       = 1024
 	handsBody           = 16 << 10
+	handsRegisterBody   = 320 << 10 // an advert with an executor score: 128 KiB of records, doubled by JSON quoting
 	handsIdle           = 90 * time.Second
 	handsDefaultTTL     = 2 * time.Hour
 	handsMaxTTL         = 8 * time.Hour
@@ -103,6 +104,8 @@ type handsProvider struct {
 	Created  time.Time
 	Expires  time.Time
 	LastPoll time.Time
+	// Executor is the verified executor score of the advert, or nil (ENW-22, embodied_executor.go).
+	Executor *handsExecutor
 	// Present is true while the provider says its own person is using the machine (ENW-20, poll present=1).
 	Present bool
 	queue   []string
@@ -223,6 +226,9 @@ func (p *handsProvider) view(owner bool) Map {
 	m := Map{"id": p.ID, "node_key": p.Advert.NodeKey, "os": p.Advert.OS, "capabilities": p.Advert.Capabilities,
 		"apps": p.Advert.Apps, "sandboxes": p.Advert.Sandboxes, "devices": p.Advert.Devices, "busy": len(p.queue) >= handsQueue,
 		"witness": p.Advert.Witness, "person_present": p.Present}
+	if p.Executor != nil {
+		m["executor"] = p.Executor.view()
+	}
 	if owner {
 		m["expires_ms"] = p.Expires.UnixMilli()
 	}
@@ -314,14 +320,15 @@ func inMenu(menu []string) func(string) bool {
 
 // handsRegister handles POST /v1/embodied/hands.
 func (g *Gateway) handsRegister(w http.ResponseWriter, r *http.Request, k *APIKey) *apiErr {
-	body, e := g.readBodyLimit(w, r, handsBody)
+	// The advert may carry a benchmark bundle (ENW-22), so its body limit is larger than a task's.
+	body, e := g.readBodyLimit(w, r, handsRegisterBody)
 	if e != nil {
 		return e
 	}
 	bad := func(msg string) *apiErr { return newErr(400, msg, "invalid_request") }
 	for f := range body {
 		switch f {
-		case "node_key", "os", "capabilities", "apps", "sandboxes", "devices", "ttl_s", "witness":
+		case "node_key", "os", "capabilities", "apps", "sandboxes", "devices", "ttl_s", "witness", "executor_score":
 		default:
 			return bad("unknown field " + safeField(f))
 		}
@@ -360,6 +367,13 @@ func (g *Gateway) handsRegister(w http.ResponseWriter, r *http.Request, k *APIKe
 		}
 		ttl = time.Duration(f) * time.Second
 	}
+	// ENW-22: an optional executor score is verified in full here, before the hands lock (signature work).
+	var exec *handsExecutor
+	if v, has := body["executor_score"]; has {
+		if exec, e = g.parseHandsExecutor(v, a.NodeKey); e != nil {
+			return e
+		}
+	}
 	h := g.hands
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -374,7 +388,7 @@ func (g *Gateway) handsRegister(w http.ResponseWriter, r *http.Request, k *APIKe
 	}
 	now := h.now()
 	p := &handsProvider{ID: "hp_" + randHex(8), Owner: k.ID, Advert: a, Created: now, Expires: now.Add(ttl), LastPoll: now,
-		notify: make(chan struct{}, 1)}
+		notify: make(chan struct{}, 1), Executor: exec}
 	h.providers[p.ID] = p
 	log.Printf("embodied hands: key %s registered provider %s (%d capabilities)", k.ID, p.ID, len(a.Capabilities))
 	send(w, 201, p.view(true), nil)
@@ -438,8 +452,26 @@ func (g *Gateway) handsSubmit(w http.ResponseWriter, r *http.Request, k *APIKey,
 	if e != nil {
 		return e
 	}
-	if body["scope"] == nil || len(body) > 2 || (len(body) == 2 && body["task"] == nil) {
-		return newErr(400, "body must be {scope: {scope, sig}, task?: {pack, skill}}", "invalid_request")
+	for f := range body {
+		if f != "scope" && f != "task" && f != "min_score" {
+			return newErr(400, "body must be {scope: {scope, sig}, task?: {pack, skill}, min_score?: {...}}", "invalid_request")
+		}
+	}
+	if body["scope"] == nil {
+		return newErr(400, "body must be {scope: {scope, sig}, task?: {pack, skill}, min_score?: {...}}", "invalid_request")
+	}
+	// ENW-22: an optional minimum benchmark score for the provider's executor model. SECURITY: never ignored
+	// silently: with the switch off the task is refused, not queued unchecked (CWE-636).
+	var floor *scoreFloor
+	if v, has := body["min_score"]; has {
+		if !g.hostRules().on {
+			return newErr(400, "min_score is not enabled on this gateway", "min_score_off")
+		}
+		f, err := parseScoreFloor(v)
+		if err != nil {
+			return newErr(400, err.Error(), "invalid_request")
+		}
+		floor = f
 	}
 	// SECURITY: the optional task is a pack id and a skill name in fixed patterns, never free text (CWE-20, LLM01).
 	var pack, skill string
@@ -461,6 +493,21 @@ func (g *Gateway) handsSubmit(w http.ResponseWriter, r *http.Request, k *APIKey,
 		return newErr(400, "the scope is malformed or its signature is wrong", "bad_scope")
 	}
 	h := g.hands
+	if floor != nil {
+		// The check reads the node registry and the benchmark queue, so it runs outside the hands lock. The
+		// executor score never changes after registration, and provider ids are never reused.
+		h.mu.Lock()
+		var exec *handsExecutor
+		p := h.liveLocked(hp)
+		if p != nil {
+			exec = p.Executor
+		}
+		h.mu.Unlock()
+		// An unknown provider falls through to the 404 below.
+		if _, why := g.handsScoreCheck(exec, floor); p != nil && why != "" {
+			return newErr(409, "that body's executor does not meet min_score ("+why+")", "score_not_met")
+		}
+	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.expireLocked()

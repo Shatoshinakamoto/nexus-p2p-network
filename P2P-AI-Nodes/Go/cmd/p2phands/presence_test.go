@@ -45,3 +45,16 @@ func TestPresenceFrom(t *testing.T) {
 		t.Fatal("--yield-idle-s must be refused where idle time cannot be read")
 	}
 }
+
+// TestMinScoreFrom covers `request --min-score` (ENW-22): the shape, the min/max direction and refusals (CWE-20).
+func TestMinScoreFrom(t *testing.T) {
+	m, err := minScoreFrom("gsm8k:0.7")
+	if err != nil || m["benchmark"] != "gsm8k" || m["min"] != 0.7 {
+		t.Fatalf("%v %v", m, err)
+	}
+	for _, bad := range []string{"", "gsm8k", "gsm8k:x", "GSM 8K:0.7", "gsm8k:1e9", "gsm8k:NaN", ":0.5"} {
+		if _, err := minScoreFrom(bad); err == nil {
+			t.Errorf("%q must be refused", bad)
+		}
+	}
+}

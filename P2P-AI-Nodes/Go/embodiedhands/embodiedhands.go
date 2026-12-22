@@ -88,6 +88,8 @@ type Advert struct {
 	TTLSeconds   int      `json:"ttl_s,omitempty"`
 	// Witness offers checks of other nodes' results (ENW-5); set it only together with Provider.Witness.
 	Witness bool `json:"witness,omitempty"`
+	// ExecutorScore shows the benchmarked model the executor falls back to (ENW-22, executor.go); nil = none.
+	ExecutorScore *ExecutorScore `json:"executor_score,omitempty"`
 }
 
 // Task is one admitted task handed to the executor. Pack and Skill name the commons skill to run (empty when the
@@ -248,7 +250,8 @@ type wireTask struct {
 	Task   *TaskRef        `json:"task"`
 }
 
-// presentPollS is the long-poll wait while the person is at the machine (ENW-20).
+// presentPollS is the longest long-poll wait of a provider with a presence check (ENW-20): the gateway's
+// person_present flag is at most this many seconds old.
 const presentPollS = 5
 
 // PollOnce waits up to waitS seconds for tasks and handles each one in turn. It returns how many tasks it handled.
@@ -261,16 +264,19 @@ func (p *Provider) PollOnce(ctx context.Context, waitS int) (int, error) {
 	}
 	path := fmt.Sprintf("/v1/embodied/hands/%s/tasks?wait_s=%d", p.id, waitS)
 	if p.Presence != nil {
-		// ENW-20: tell the gateway whether the person is here, so it can turn new tasks away early. While the
-		// person is here the poll is short, so the gateway learns quickly when they leave.
-		if p.Presence() {
-			if waitS > presentPollS {
-				waitS = presentPollS
-			}
-			path = fmt.Sprintf("/v1/embodied/hands/%s/tasks?wait_s=%d&present=1", p.id, waitS)
-		} else {
-			path += "&present=0"
+		// ENW-20: tell the gateway whether the person is here, so it can turn new tasks away early. With a
+		// presence check the poll is always short: the gateway only learns of a change on the next poll, and
+		// the PC check ENW-PC-4 measured up to 24 s of stale "nobody here" with the 25 s poll. (A task handed
+		// over in that window is refused by handle() before any step, so this is about a prompt answer to the
+		// requester, not about safety.)
+		if waitS > presentPollS {
+			waitS = presentPollS
 		}
+		present := 0
+		if p.Presence() {
+			present = 1
+		}
+		path = fmt.Sprintf("/v1/embodied/hands/%s/tasks?wait_s=%d&present=%d", p.id, waitS, present)
 	}
 	if _, err := p.call(ctx, http.MethodGet, path, nil, &out); err != nil {
 		return 0, err

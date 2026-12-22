@@ -65,6 +65,7 @@ State is in memory only, by design: a gateway restart ends every task (fail safe
 | Irreversible actions | not expressible; unclassified or irreversible steps refused by the gate | ENW-12, CWE-636 |
 | Requester disappears mid-task | lease renewed only by newer heartbeats; stop at the next step | ENW-6, CWE-613 |
 | Remote hands acting while the machine's own person is using it | people first (ENW-20): with `Presence` set (`p2phands serve --yield-idle-s` / `--presence-file`) the provider checks before every step, with no network call, and stops with `owner_present`; it refuses queued tasks and the gateway answers new ones with 409 `person_present`. An unreadable idle time counts as "person here" | NIST AC-3, CWE-636 |
+| A provider claiming a benchmark score it did not earn, or copying another node's card | executor score (ENW-22): card, results and proof verified with the shared record verifier; the proof names this hands node id and the node key signs for the card; the provider's own number never counts without a matching measurement by an admitted key; refused, not ignored, when `GATEWAY_BENCH_HOSTS` is off | CWE-345, CWE-347, CWE-294, CWE-636 |
 | Gateway unreachable mid-task | no status read = no step (`gateway_unreachable`) | CWE-636 |
 | Seeing other people's tasks or bodies' owners | tasks visible to requester and provider owner only (others 404); directory has no owner key ids | CWE-639, CWE-359 |
 | Free text in adverts or reports (PII, log injection) | menus, strict patterns, fixed error words, 64-hex digests only | CWE-20, CWE-117, CWE-209 |
@@ -120,13 +121,42 @@ keyboard or mouse input is newer than 30 seconds (Windows; the reading is a tick
 was typed). `--presence-file PATH` treats them as present while that file exists, on any system, so a script or a
 desktop switch can say "I'm here". While the person is present:
 
-- each poll carries `present=1` (and is shortened to 5 s), the directory shows `person_present: true` and a new
-  submit gets 409 `person_present`;
+- each poll carries `present=1`, the directory shows `person_present: true` and a new submit gets 409
+  `person_present`. A provider with a presence switch polls every 5 s at most, so the gateway's flag is at most
+  about 5 s old (a task accepted in that gap is still refused by the provider before any step);
 - a task that was already queued is refused with `owner_present` before any step;
 - a running task stops before its next step with `owner_present`.
 
 Refusals and stops are not counted in the provider's reputation. A stopped task is not resumed; the requester
 submits again later or picks another body (resume is plan row ENW-31).
+
+### Scored executors (ENW-22)
+
+Needs `GATEWAY_BENCH_HOSTS=on` (see [minimum-score-routing.md](minimum-score-routing.md)); without it an advert
+with a score and a task with `min_score` are refused, never accepted unchecked.
+
+A provider may show which benchmarked model its executor falls back to when a replayed skill does not cover a
+step (the ENW-10 study measured 88 % task success with a 3B model against 71 % with a 1.5B one on such steps):
+
+```
+p2phands node-id --node-key hands.seed                 # prints the 40-hex hands node id
+p2pbench host-card --model qwen2.5-coder:3b --node-id <that id> --key bench-ed25519.pk8 \
+         --result r1.json --result confirm.json --valid-days 7 --out executor.json
+p2phands serve --node-key hands.seed --apps notepad --executor exec --exec C:\\nexus\\uia-exec.exe \
+         --executor-score executor.json
+```
+
+The bundle is the same file a chat node uses ([bench-host-bundle.md](../files/bench-host-bundle.md)); for hands it
+names the hands node id, and `p2phands` adds the node key's own signature. The directory then shows
+`executor: {model, model_cid, benchmarks}`. A requester asks with `p2phands request ... --min-score gsm8k:0.7`
+(body field `min_score`, the same object as `requirements.min_score` of a chat request). The gateway answers
+409 `score_not_met` with one fixed word when the body has no card (`no_card`), the score is too low
+(`below_minimum`), nobody else measured the same (`not_confirmed`) and so on.
+
+A hands provider is any key holder, so its own number never counts alone: one key of
+`GATEWAY_BENCH_HOST_KEYS`, other than the card's, must have measured the same model with matching answers. That
+record may ride in the bundle (up to 4 records, 128 KiB) or be known to the gateway from its nodes, federation
+or benchmark queue. The score says what the model can do; it does not prove the executor calls that model.
 
 ## 6. Limitations and known risks
 
@@ -146,6 +176,9 @@ submits again later or picks another body (resume is plan row ENW-31).
 | 409 `person_present` on submit | the person at that machine is using it; try later or pick another body |
 | task `stopped` or `refused` with `owner_present` | the person took the machine back (people first, ENW-20); nothing is wrong |
 | `--yield-idle-s` refused at start | input idle time is read on Windows only; use `--presence-file` |
+| 409 `score_not_met` on submit | the body's executor model does not meet `min_score`; the word in brackets says why (`no_card`, `below_minimum`, `not_confirmed`, `result_too_old`, ...) |
+| 400 `min_score_off` | the gateway runs without `GATEWAY_BENCH_HOSTS=on` |
+| 400 `bad_executor_score` at registration | the bundle was made for another node id or tag (`bad_proof`), is damaged, too big, or has more than 4 records |
 | task `stopped` with `lease_lapsed` | the requester did not beat within the lease |
 | task `refused` with `capability_not_offered` | the owner's local policy does not switch that capability on |
 

@@ -12,6 +12,18 @@
 ### Fixed
 - A benchmark job's `request_id` was shown only after a gateway restart; it is now shown at once.
 
+## 2026-12-22 - Remote hands: presence reaches the gateway within 5 s (ENW-PC-4 finding)
+### Changed
+- A hands provider with a presence switch (`--yield-idle-s` / `--presence-file`) now polls every 5 s at most, so the gateway's `person_present` flag is at most about 5 s old. The PC check ENW-PC-4 passed on Windows 11 but measured up to 24 s before a new request got 409 after the person arrived (25 s long poll). Tasks accepted in that gap were already refused by the provider before any step; this makes the answer prompt.
+- Plan: ENW-PC-4 done (passed on 792321b53).
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-22_101816Z_embodied-presence-poll_ff23d6f/RUN.md) (pass); the PC records are held by the PC pass.
+
+## 2026-12-22 - Embodied network: scored executors for remote hands (ENW-22)
+### Added
+- **Scored executors**: a hands advert may carry `executor_score`, a benchmark host bundle for the model its executor falls back to, bound to the hands node id and signed by the node key; the body directory shows `executor` (tag, model CID, benchmark ids). A task may carry `min_score`; the gateway answers 409 `score_not_met` with a fixed word unless the model's score is met and confirmed by an admitted key (`GATEWAY_BENCH_HOST_KEYS`). Needs `GATEWAY_BENCH_HOSTS=on`; refused, never ignored, when off. Files: gateway `embodied_executor.go`, node `embodiedhands/executor.go`; `p2phands node-id`, `serve --executor-score`, `request --min-score`.
+- Plan: ENW-22 done; ENW-27 partial (advert, witness and consensus already checked against NXDB's vector; reputation has none yet).
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-22_101005Z_embodied-scored-executors_255b2d4/RUN.md) (Windows type-check, node and gateway packages, pass).
+
 ## 2026-12-22 — Benchmark results reach the peer network (NBS-35, NBS-36 first part)
 
 ### Added

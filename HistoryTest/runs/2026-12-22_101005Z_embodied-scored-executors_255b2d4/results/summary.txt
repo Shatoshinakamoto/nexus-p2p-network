@@ -1,0 +1,11 @@
+id: 2026-12-22_101005Z_embodied-scored-executors_255b2d4
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 34
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 192.0
+commit: 255b2d4eab1c0099c86d6f755db956f4068a9d95
+machine: cloud
