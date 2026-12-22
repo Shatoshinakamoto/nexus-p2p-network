@@ -1,0 +1,11 @@
+id: 2026-12-22_124240Z_node_d8df32e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 37
+failed: 0
+skipped: 8
+count_unit: packages
+exit_code: 0
+duration_s: 85.2
+commit: d8df32e3806486e2e5aed68fc969a9a74aca1cb6
+machine: cloud
