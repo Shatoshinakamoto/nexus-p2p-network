@@ -1520,6 +1520,16 @@
       "reason": "vault-open: the path is the operator's own --envelope / --out flag on the operator's host, never network input. The envelope must be a regular file (Lstat, no link) under the size cap; the output is created with O_EXCL and mode 0600.",
       "reviewed_by": "Build NXDB shared robot body rows thread",
       "date": "2026-12-22"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 508,
+      "line_sha256": "04c8c4ab172e997d",
+      "reason": "CID.Bytes() is a short varint prefix (at most 10 bytes per varint) plus a 32-byte digest, always far below 255 bytes, so length + 1 fits one byte of the CAR header.",
+      "reviewed_by": "Build NXDB shared robot body rows thread",
+      "date": "2026-12-22"
     }
   ]
 }

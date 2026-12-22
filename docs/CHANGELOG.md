@@ -8,7 +8,7 @@
   refused with 409 `receipt_reused`, so one finished task can no longer earn reputation many times.
 
 ### Security
-- 14 static-analysis findings already on main reviewed and recorded in `.sast-baseline.json`, so the SAST gate passes
+- 15 static-analysis findings already on main reviewed and recorded in `.sast-baseline.json`, so the SAST gate passes
   again ([files/sast-baseline.md](files/sast-baseline.md)).
 
 ### Added

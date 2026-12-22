@@ -1,6 +1,6 @@
-## 2026-12-22 — Review of 14 static-analysis findings that were already on main
+## 2026-12-22 — Review of 15 static-analysis findings that were already on main
 - **Type:** accepted risk (reviewed, no code change)
-- **CVE / CWE / advisory:** none; gosec G703 (CWE-22) x6, gosec G115 (CWE-190) x8
+- **CVE / CWE / advisory:** none; gosec G703 (CWE-22) x6, gosec G115 (CWE-190) x9
 - **Severity:** the review found none exploitable; not scored.
 - **Affected:** `cmd/p2pbench/main.go`, `cmd/p2pshare/main.go`, `internal/reach/relayallow.go`, `sharestore/sharestore.go` in `P2P-AI-Nodes/Go`.
 - **What changed:** each line was read and added to `.sast-baseline.json` with the control that makes it safe ([files/sast-baseline.md](files/sast-baseline.md)).
