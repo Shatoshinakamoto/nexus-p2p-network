@@ -1,3 +1,7 @@
+## 2026-12-22 - Embodied packs joined to the community hub (ENW-21)
+### Added
+- `GET /v1/embodied/hub[?cid=]` (`embodied_hub_bridge.go`): community hub listings of kind `embodied-pack` / `nxdb-pack` whose pack the commons holds, each with the commons score, votes and warning state; `GET /v1/embodied/packs` rows gain `hub` (the listings that carry the pack). The join uses the listing's signed `pack_key` + `merkle_root` against the pack's own key and head; read-only, no change to hub or commons state. Plan row ENW-21 partial (community pages do not read it yet).
+
 ## 2026-12-22 - File id helper checks the read length before converting it (CSH-16)
 
 ### Fixed
