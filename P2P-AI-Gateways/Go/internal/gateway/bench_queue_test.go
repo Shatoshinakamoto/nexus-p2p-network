@@ -12,6 +12,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -133,6 +134,14 @@ func TestBenchBodyLimits(t *testing.T) {
 		if r := e.call("POST", c.path, c.key, Map{"result_b64": strings.Repeat("A", c.size)}); r.status < 400 || (r.status == 413) != c.tooLarge {
 			t.Errorf("%s with %d bytes: %d %s", c.path, c.size, r.status, r.text)
 		}
+	}
+	// SECURITY: of a body that is too large, no more than the limit comes into the gateway's memory (CWE-770).
+	body := strings.NewReader(strings.Repeat("A", benchBodyMax))
+	req, rec := httptest.NewRequest("POST", "/v1/bench/jobs", body), httptest.NewRecorder()
+	req.Header.Set("Authorization", "Bearer "+u)
+	e.gw.Handler().ServeHTTP(rec, req)
+	if read := body.Size() - int64(body.Len()); rec.Code != 413 || read > 2*4096 {
+		t.Errorf("a body of %d bytes: %d after %d bytes were read", body.Size(), rec.Code, read)
 	}
 }
 

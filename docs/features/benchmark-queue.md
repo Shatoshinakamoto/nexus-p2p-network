@@ -53,9 +53,9 @@ sequenceDiagram
   key over `NEXUS-BENCH-QUEUE-LOG-v1\0` + the line without its signature. At start the file is replayed. Heartbeats are
   not written; every lease restored from the file gets a fresh lease period, so a restart never costs a provider its
   shard. A write that fails half way (a full disk) is taken back, so the next line does not start inside the torn one.
-  Before each line the gateway checks that the file still has the length it left. If another program has written to it,
-  for example a second gateway that was started before the first one had ended, the gateway writes nothing more and
-  answers 503 until a restart. The other one goes on, and the file stays readable.
+  Each line is written under a lock on the file, and only when the file still has the length that this gateway left. If
+  another program has written to it, for example a second gateway that was started before the first one had ended, the
+  gateway writes nothing more and answers 503 until a restart. The other one goes on, and the file stays readable.
 - **Slow clients.** The gateway reads the whole request before it takes the queue's lock, and sends the answer after it
   has given the lock back. A client that sends or reads slowly holds up nobody but itself.
 - **Stop.** The gateway closes the file last, after the requests in flight have ended: they have five seconds, then their
@@ -242,8 +242,8 @@ does not replace an open file. When the rename still fails after two seconds of 
 program has the file open, the gateway removes the new file and the archive name, opens the old file again, checks that
 it is the same file with the same length, and goes on with it; without that proof the queue answers 503 until a
 restart. If somebody has the file for himself at that moment, as some virus scanners do on Windows, the gateway tries
-again for up to two seconds. An archive that already exists is left alone. If the archive name is still there from an interrupted
-compaction and names the current file, the next compaction uses it. Leases stay valid.
+again for up to two seconds. An archive that already exists is left alone. If the archive name is still there from an
+interrupted compaction and names the current file, the next compaction uses it. Leases stay valid.
 Answer: `{first_line, head, bytes_before, bytes_after, archived, jobs}`; 409 `compaction_failed` when there is nothing
 new since the last compaction or a step fails (the old file stays in use). After compaction `GET /v1/bench/log` answers
 410 `compacted` for `from` before `first_line`: a replica that far behind reads the archived file. A checkpoint without
@@ -337,7 +337,7 @@ left-over workspaces at start).
 | Lost jobs on crash or restart | fsync before answering; replay on start; leases restored with a fresh period | NIST AU-9, CP-10 |
 | Losing changes when the gateway stops, or when a compaction fails half way | One handle that belongs to the queue and is closed once, after the last request; changes after that are refused; the old file is taken back only when it is the same file with the same length | CWE-404, CWE-636, NIST SI-11 |
 | One slow client stops the queue for everybody, or the gateway's stop with it | No route sends, receives or looks anything up while it holds the queue's lock; a stop closes the connections that are left after five seconds | CWE-400, CWE-667, NIST SC-5 |
-| Two gateways on one queue file | The length of the file is compared before each line; the gateway that writes second stops with 503 and leaves the file as it is | CWE-362, CWE-636, NIST AU-9 |
+| Two gateways on one queue file | The length of the file is compared before each line, under a lock on the file; the gateway that writes second stops with 503 and leaves the file as it is | CWE-362, CWE-636, NIST AU-9 |
 | Edited, reordered or removed log lines | Hash chain + per-line signature; any failure makes every route answer 503 and leaves the file untouched | NIST AU-10, CWE-636 |
 | Stolen or guessed lease | 32-byte lease tokens from crypto/rand, bound to the holder key, compared in constant time; only their SHA-256 is stored | CWE-330, CWE-208, CWE-312 |
 | Reading or cancelling someone else's job | Owner-only (or full admin); others get the same 404 as for a missing job | CWE-639, CWE-204 |

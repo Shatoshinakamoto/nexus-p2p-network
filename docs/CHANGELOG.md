@@ -9,11 +9,13 @@
   its answer very slowly kept the queue's lock for that time, and the gateway could not be stopped either. The queue no
   longer waits for a client, and a stop closes the connections that are left.
 - **Paid jobs: a charge could be left without a record.** That happened when the client went away or the gateway stopped
-  while the payment was settled, and for every payment after the first one on a full disk. A charge that has begun is
-  now finished and recorded, a paid job that the stop cuts off gets its refund record, and while the disk is full nobody
-  is charged ([features/paid-jobs.md](features/paid-jobs.md)).
-- Two gateways on the same queue file or payment ledger, for example when the new one starts before the old one has ended,
-  no longer make the file unusable. The one that writes second stops using it.
+  while the payment was settled, and while the disk was full. A charge that has begun is now finished and recorded. A
+  paid job that fails, or that the stop cuts off before its answer has begun, gets its refund record. Before every charge
+  the gateway tests whether the disk has room for the records ([features/paid-jobs.md](features/paid-jobs.md)).
+- A payment that ended with "nothing was charged" can be sent again with the same quote.
+- Two gateways on the same files, for example when the new one starts before the old one has ended, no longer make them
+  unusable. On the payment ledger they take turns, and each knows what the other has recorded. On the queue file the one
+  that writes second stops using it.
 - **Windows: the benchmark queue could not be compacted, moved or deleted.** The gateway kept
   `GATEWAY_BENCH_QUEUE_FILE` and `GATEWAY_PAY_LEDGER_FILE` open after it had stopped, and it tried to replace the queue
   file while it had it open itself, which Windows refuses. It closes both files when it stops, and the queue file before a
