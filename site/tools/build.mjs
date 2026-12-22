@@ -39,6 +39,7 @@ import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeRenderer, esc, escAttr } from './lib/md.mjs';
 import { renderPage, rootOf } from './lib/shell.mjs';
+import { loadEcosystem, ecoHome, ecoCredits, ecoLabs } from './ecosystem.mjs';
 import { extractApi, loadSources } from './lib/api.mjs';
 import { collectDocs, deniedList, docResolvers, relUrl, REFERENCE_GROUPS } from './lib/docs.mjs';
 import { loadRoadmap, roadmapGenerators } from './lib/roadmap.mjs';
@@ -61,7 +62,13 @@ const log = (...a) => { if (!QUIET) console.log(...a); };
 const warnings = [];
 const warn = (m) => { warnings.push(m); };
 
+/** The shared list of public NEXUS sites (validated on load); this site's id in it is `p2p`. */
+const ECO = loadEcosystem();
+const ECO_ID = 'p2p';
+
 const SITE_INFO = {
+  eco: ECO,
+  ecoId: ECO_ID,
   name: 'NEXUS P2P Network',
   description: 'NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.',
   repo: REPO_URL,
@@ -361,6 +368,10 @@ const extraGens = {
 
 const gen = (name, info, body, env) => {
   if (name in extraGens) return extraGens[name](info, body, env);
+  // Cards and tables for the other NEXUS sites, from the shared manifest (so every site lists the same facts).
+  if (name === 'ecosystem') return ecoHome(ECO, ECO_ID, rootOf(env.pageUrl));
+  if (name === 'ecosystem-credits') return ecoCredits(ECO, ECO_ID, rootOf(env.pageUrl));
+  if (name === 'ecosystem-labs') return ecoLabs(ECO, ECO_ID);
   if (name === 'lab-list') {
     const list = labPages.filter((p) => !info.group || p.group === info.group).sort((a, b) => a.sort - b.sort || a.title.localeCompare(b.title));
     return `<div class="cards lab-cards">${list.map((p) => `<a class="card card-lab" href="${escAttr(relUrl(env.pageUrl, p.url))}" data-scene-thumb="${escAttr(p.meta.scene || '')}">` +

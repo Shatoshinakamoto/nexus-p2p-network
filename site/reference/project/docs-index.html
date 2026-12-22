@@ -29,12 +29,13 @@
     </div>
   </div>
 </header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (246)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (137)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
 <a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -56,6 +57,18 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="../files/site-ecosystem.html">files/site-ecosystem.md</a></td>
+<td><code>site/tools/ecosystem.json</code>: the list of public NEXUS sites every page of the documentation site links to, every entry and both allow-lists</td>
+</tr>
+<tr>
+<td><a href="../commands/site-check-ecosystem.html">commands/site-check-ecosystem.md</a></td>
+<td><code>site/tools/check-ecosystem.mjs</code>: checks the links between the NEXUS sites, offline or with <code>--live</code></td>
+</tr>
+<tr>
+<td><a href="../configuration/site-vercel.html">configuration/site-vercel.md</a></td>
+<td><code>site/vercel.json</code>: which branches deploy, when a deployment is skipped, redirects and every security header</td>
+</tr>
 <tr>
 <td><a href="user-guide.html">user-guide.md</a></td>
 <td><strong>The user guide, a screenshot tour</strong>: every page of the desktop app (Node and Gateway views) and the website, with what it shows and how to use it</td>
@@ -311,6 +324,14 @@
 <td>The logo and every icon file built from it: format, where it is used, why it is there</td>
 </tr>
 <tr>
+<td><a href="../files/pay-price-exchanges.html">files/pay-price-exchanges.md</a></td>
+<td>The fixed exchange ticker hosts that price paid-network quotes in non-pegged tokens (NSR-37): every entry, why, how to change it (added 2026-12-21)</td>
+</tr>
+<tr>
+<td><a href="../files/dco-exemptions.html">files/dco-exemptions.md</a></td>
+<td><code>scripts/dco-exemptions.txt</code>: owner-era commits the DCO gate does not flag; format, entries, how to change it (added 2026-12-19)</td>
+</tr>
+<tr>
 <td><a href="../files/account-service-data.html">files/account-service-data.md</a></td>
 <td><code>ACCOUNTS_DATA_DIR</code>: the account service's state file and keys, format, permissions, backup and restore</td>
 </tr>
@@ -459,6 +480,14 @@
 <td>Go gateway: durable agent runs (<code>/v1/agents/runs</code>) where a model works on a project for several steps with the workspace tools; tool policy, approvals of write calls by the run's key, per-step access checks, limits, an event log with SSE replay, cancellation, deadlines, restart handling; <code>GATEWAY_AGENT_RUNS</code></td>
 </tr>
 <tr>
+<td><a href="../features/a2a-server.html">features/a2a-server.md</a></td>
+<td>Go gateway: opt-in Agent2Agent (A2A) 1.0 server in front of agent runs: signed Agent Card, JSON-RPC and HTTP+JSON bindings, approvals as input-required; <code>GATEWAY_A2A</code></td>
+</tr>
+<tr>
+<td><a href="../features/a2a-protocol-support.html">features/a2a-protocol-support.md</a></td>
+<td>A2A evaluation, threat model, owner decisions D1-D8 and plan A2A-0..4 across the repositories</td>
+</tr>
+<tr>
 <td><a href="../features/task-board.html">features/task-board.md</a></td>
 <td>Task board toolkit: <code>task_list</code>, <code>task_add</code>, <code>task_update</code> per project, editor role and approval for changes</td>
 </tr>
@@ -588,7 +617,7 @@
 </tr>
 <tr>
 <td><a href="../commands/p2preach.html">commands/p2preach.md</a></td>
-<td><code>p2preach</code> 0.4.0, the connectivity agent of ADR-026: <code>natcheck</code>, <code>stun-serve</code>, the relay path (<code>relay</code>, <code>serve</code> for a gateway behind NAT, <code>dial</code> for nodes), hole punching the <code>rendezvous</code> command and the P2P-AI-Stuns <code>stuns</code> / <code>stuns-register</code> commands; every flag, exit codes, privacy</td>
+<td><code>p2preach</code> 0.4.0, the connectivity agent of ADR-026: <code>natcheck</code>, <code>stun-serve</code>, the relay path (<code>relay</code>, <code>serve</code> for a gateway behind NAT, <code>dial</code> for nodes), hole punching the <code>rendezvous</code> command and the P2P-AI-Stuns <code>stuns</code> / <code>stuns-register</code> commands, the signed relay directory (<code>relays</code>, <code>--relays-file</code>, SHP-N4); every flag, exit codes, privacy</td>
 </tr>
 <tr>
 <td><a href="../features/p2p-ai-stuns.html">features/p2p-ai-stuns.md</a></td>
@@ -723,8 +752,20 @@
 <td>Go gateway: N6 tool shares, a member lends picked local tools to a project's agent runs (<code>peer</code> tools, <code>GATEWAY_TOOL_SHARES</code>)</td>
 </tr>
 <tr>
+<td><a href="../features/community-hub.html">features/community-hub.md</a></td>
+<td>Go gateway: community sharing hub (CSH-14): signed nexus-share listings, search, node sync, provider leases, benchmark hook (<code>GATEWAY_HUB</code>), federation between trusted members (CSH-15), Go node seeding (CSH-16), verified publisher badge (CSH-17)</td>
+</tr>
+<tr>
 <td><a href="../features/embodied-commons.html">features/embodied-commons.md</a></td>
 <td>Go gateway: embodied skill and atlas commons (EMB-40..42): signed NEXUS packs, replay votes, app-update warnings (<code>GATEWAY_EMBODIED_COMMONS</code>)</td>
+</tr>
+<tr>
+<td><a href="../commands/p2pnode-fleet.html">commands/p2pnode-fleet.md</a></td>
+<td><code>p2pnode --fleet-op</code> (SHP-N1, 2026-12-22): sign your fleet's membership log with the node identity key (genesis, add, remove, label), verify and sync it with a gateway, offline use</td>
+</tr>
+<tr>
+<td><a href="../commands/p2pshare.html">commands/p2pshare.md</a></td>
+<td><code>p2pshare</code>: Go node seeding of community sharing packages, block exchange answers and provider leases within operator caps (CSH-16)</td>
 </tr>
 <tr>
 <td><a href="../commands/p2phands.html">commands/p2phands.md</a></td>
@@ -757,6 +798,30 @@
 <tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/EMBODIED-NETWORK-PLAN.md" rel="noopener noreferrer" class="src-link">roadmap/EMBODIED-NETWORK-PLAN.md</a></td>
 <td>Plan: embodied-capable decentralised network (EMB-40..47, ENW-1..16), safety rules, PC checks</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/OMASHEET-CONCEPTS.md" rel="noopener noreferrer" class="src-link"><code>roadmap/OMASHEET-CONCEPTS.md</code></a></td>
+<td>Omasheet concepts plan (OMS, 2026-12-21): this repo's rows; full plan and <code>.nxs</code> format in nexus-engine.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/COMMUNITY-SHARING-HUB.md" rel="noopener noreferrer" class="src-link">roadmap/COMMUNITY-SHARING-HUB.md</a></td>
+<td>Plan (2026-12-21, CSH ids): this repo's rows for the decentralized community sharing hub; full plan in nexus-engine</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/NETWORK-BENCHMARK-SCORING.md" rel="noopener noreferrer" class="src-link">roadmap/NETWORK-BENCHMARK-SCORING.md</a></td>
+<td>Plan (2026-12-21, NBS ids): this repo's rows for network benchmark scoring (durable FIFO queue, opt-in providers with ephemeral workspaces, verification); full plan in nexus-engine</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md" rel="noopener noreferrer" class="src-link">roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md</a></td>
+<td>Plan (2026-12-22, DST and LTS ids): this repo's rows for autonomous model-to-model distillation and LoRA training as a decentralized service; full plan in nexus-engine</td>
+</tr>
+<tr>
+<td><a href="../features/distil-ledger-reader.html">features/distil-ledger-reader.md</a></td>
+<td>Go library function <code>sharepkg.VerifyDistilRecord</code>: checks signed distillation and LoRA job records from nexus-engine (DST-10a)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/SHEPRD-CONCEPTS-PLAN.md" rel="noopener noreferrer" class="src-link">roadmap/SHEPRD-CONCEPTS-PLAN.md</a></td>
+<td>Plan (2026-12-21, SHP ids): concepts from the Sheprd agent workspace; this repo's rows are section 4.7 (SHP-N1..N15, a personal fleet: signed membership log, relay dial allow-list, post-quantum tunnel, person-first machine leases, smart dispatch, teleport, phone control, fleet CI runners); same file as nexus-engine</td>
 </tr>
 <tr>
 <td><a href="../features/upload-sessions.html">features/upload-sessions.md</a></td>
@@ -1106,6 +1171,11 @@
 | <a href="../features/ci-security-scanning.html">features/ci-security-scanning.md</a> | CI gitleaks, trivy image and config scans, SHA-pinned Actions and scanners |
 | <a href="../features/fuzz-testing.html">features/fuzz-testing.md</a> | Fuzz tests: the Go gateway's JSON inputs (chat requests, plan requests, node-port messages, node results, Redis records) and a map to the C++ runtime's fuzz targets |
 | <a href="../commands/p2p-stage-head.html">commands/p2p-stage-head.md</a> | <code>p2p_stage_head</code>: run the head stage of a sharded model with a gateway-signed plan against a stage worker over mTLS |
+| <a href="../commands/p2pbench.html">commands/p2pbench.md</a> | <code>p2pbench</code>: opt-in benchmark provider (NBS-17): measures free disk/RAM, claims the oldest fitting shard, runs the operator's runner in a workspace deleted afterwards, submits the result |
+| <a href="../commands/p2pbench-nexus-hf-runner.html">commands/p2pbench-nexus-hf-runner.md</a> | Runner for <code>p2pbench</code> that serves a downloaded Hugging Face model with the native runtime and signs its benchmark result (NBS-41), and its real end-to-end check |
+| <a href="../commands/nbs-swarm-relay-e2e.html">commands/nbs-swarm-relay-e2e.md</a> | <code>scripts/real/nbs_swarm_relay_e2e.sh</code>: the benchmark swarm relay and <code>p2pbench swarm-publish</code> against a real nexus-runtime |
+| <a href="../commands/nbs-own-score-e2e.html">commands/nbs-own-score-e2e.md</a> | <code>scripts/real/nbs_own_score_e2e.sh</code>: real gateway, two nodes and a real model for own-model scoring and minimum-score routing |
+| <a href="../commands/nbs-min-score-tests.html">commands/nbs-min-score-tests.md</a> | <code>scripts/real/nbs_min_score_tests.sh</code>: full Go suites, race and fuzz checks for minimum-score routing |
 | <a href="../commands/p2pshard.html">commands/p2pshard.md</a> | <code>p2pshard</code>: head node of a split model; registers with the gateway, verifies signed requests and runs <code>p2p_stage_head</code> per request |
 | <a href="../commands/split-session-e2e.html">commands/split-session-e2e.md</a> | <code>scripts/split_session_e2e.py</code>: whole split-session path on one host (gateway, p2pshard, head, tail) with a real model |
 | <a href="../commands/p2psplit.html">commands/p2psplit.md</a> | <code>p2psplit</code>: the split helper behind the desktop app's &quot;Split a big model across my GPUs&quot;; prepares keys and the gateway pipeline, runs both stages on this computer's GPUs |
@@ -1160,6 +1230,9 @@
 | <a href="../features/multi-upstream-dev-orchestrators-plan.html">features/multi-upstream-dev-orchestrators-plan.md</a> | Plan (accepted 2026-12-01, ADR-039): Go nodes serving several gateways or Dev-Orchestrators (main first or parallel, bounded queues), the owner-only Dev-Orchestrator role with measured class slots and sandbox-OS tools slots, threat model, phases M0-M6, choices O1-O5 |
 | <a href="../features/nexus-engine-integration-design.html">features/nexus-engine-integration-design.md</a> | Design (accepted 2026-11-23, ADR-033): Nexus Engine models as a Go node backend (proxy first, native runtime after a parity gate), the P2P-AI profile inside Nexus Engine, developer API groups, gateway-run tool loops, OS-named toolkits (<code>linux:filesystem</code>), the tool share connector for coding agents, threat model, phases N0-N10 and choices N1-N8 |
 | <a href="../features/nexus-network-runtime-plan.html">features/nexus-network-runtime-plan.md</a> | Plan (accepted 2026-12-01, ADR-038): Nexus Engine preferred on nodes when found, a Nexus stage worker for split sessions with the C++ runtime as fallback, Nexus capabilities across the network, P2P-AI node and gateway inside NEXUS Desktop, advert-field catch-up, choices X1-X5 |
+| <a href="../features/network-selection-and-9router-plan.html">features/network-selection-and-9router-plan.md</a> | Plan (NSR ids, 2026-12-19): how every client picks model, tier, engine, trust, peer, orchestration and budget; 9Router support; free/paid on 13 chains; pooled small-device tiers |
+| <a href="../features/pay-quotes.html">features/pay-quotes.md</a> | Gateway-signed x402 price quotes for paid network jobs (NSR-31, opt-in): price list, 13 chains, signature format, controls |
+| <a href="../features/paid-jobs.html">features/paid-jobs.md</a> | Paid chat jobs (NSR-33, opt-in): 402 challenge, x402 facilitator verify/settle, signed receipts and refund_due ledger |
 | <a href="../features/multi-upstream-nodes.html">features/multi-upstream-nodes.md</a> | Go node serving several gateways or Dev-Orchestrators (ADR-039 M1a scheduler 2026-12-01, M1b sessions 2026-12-02): one job cap for all, main-first or parallel, bounded queues, model-load guard, per-upstream keys, pins and work folders, config keys |
 | <a href="../features/nexus-parity-gate.html">features/nexus-parity-gate.md</a> | NEXUS Engine parity gate per model (ADR-038 E3, built 2026-12-02): the check against Ollama, the reviewed pass list, how the node and gateway read it |
 | <a href="../commands/nexus-parity-gate.html">commands/nexus-parity-gate.md</a> | <code>scripts/nexus_parity_gate.py</code>: <code>run</code>, <code>check</code> and <code>add</code>, every option, exit codes |
@@ -1197,13 +1270,25 @@
 | <a href="../features/web-account-sign-in.html">features/web-account-sign-in.md</a> | Universal accounts phase A3, web (2026-11-22): &quot;Sign in with a P2P-AI account&quot; on the website, chats with the account's own gateway token |
 | <a href="../features/gateway-universal-accounts.html">features/gateway-universal-accounts.md</a> | Universal accounts phase A2a (2026-11-17): the Go gateway accepts account tokens (<code>GATEWAY_ACCOUNTS_*</code>), scopes per route, a per-account user key |
 | <a href="../features/reach-portmap.html">features/reach-portmap.md</a> | Router port mapping with PCP and NAT-PMP (ADR-026 phase 4): opt-in <code>p2preach serve --portmap</code>, only the agent's own ports, short leases deleted on stop, threat model R9; phase 4b TLS-over-TCP direct path (<code>--punch-tcp</code>) for networks that block UDP |
+| <a href="../features/relay-dial-allow-list.html">features/relay-dial-allow-list.md</a> | SHP-N2 (2026-12-22): the relay's opt-in dial allow-list mode: nodes register under the SHA-256 of their key and list the device keys allowed to dial them; everyone else hears &quot;offline&quot;; removal ends live sessions; memory-only, capped, address-free counters |
+| <a href="../features/relay-directory.html">features/relay-directory.md</a> | SHP-N4 (2026-12-22): one signed <code>relays.json</code> with pinned relay keys: a node listens on every relay, a dialer tries the target's relays, older, expired or tampered lists and wrong pins are refused; sign your own list to use your own relays; off unless configured |
+| <a href="../features/reach-port-forward.html">features/reach-port-forward.md</a> | SHP-N15 (2026-12-22): forward a loopback port of a remote dev server to this machine over the reach tunnel: opt-in per port and per device key on the serving side, loopback only on both ends, mutual TLS inside the tunnel, every forward listed with who opened it and closable, caps and audit lines; off unless configured |
+| <a href="../files/relays-json.html">files/relays-json.md</a> | The signed relay list and its <code>.seen</code> file: every key, the signed text, safe changes, risks |
+| <a href="../files/port-forward-lists.html">files/port-forward-lists.md</a> | SHP-N15: the port list, the device key list and the admin socket of port forwarding: format, safe changes, risks |
 | <a href="../features/reach-rendezvous.html">features/reach-rendezvous.md</a> | The HTTPS reach rendezvous (ADR-026 phase 3b): hole-punch signaling as a fallback beside the relays, or alone; protocol <code>/v1/reach/*</code>, shared vectors, threat model, <code>p2preach rendezvous</code>, the Go gateway and hub, the directory |
 | <a href="../features/decentralized-protocol.html">features/decentralized-protocol.md</a> | Phase 1a library: signed gateway advertisement, signed latency probe, canonical JSON, endpoint rules, test vectors (<code>decentralized/protocol</code>) |
 | <a href="../features/decentralized-directory.html">features/decentralized-directory.md</a> | Phase 1b: the discovery directory service (publish and list signed advertisements, replay rule, caps, rate limit, settings) |
 | <a href="../features/discovery-advertise.html">features/discovery-advertise.md</a> | Phase 1c: the Go gateway publishes a signed advertisement to discovery directories and answers a signed latency probe (off by default); settings, routes, security |
 | <a href="../features/discovery-client-access.html">features/discovery-client-access.md</a> | ADR-028 C1: a gateway lists itself for users with a signed <code>client_access</code> block in its advert (off by default); block rules, settings, security |
+| <a href="../features/failsafe-discovery-escalation.html">features/failsafe-discovery-escalation.md</a> | Real probe + escalation engine for the 5-tier failsafe discovery chain: <code>EscalateDiscovery</code> walks only policy-permitted tiers, selects the first a probe reports reachable, bounded and fail-closed (replaces the hard-coded availability map) |
+| <a href="../features/split-brain-reconcile.html">features/split-brain-reconcile.md</a> | Deterministic split-brain reconcile that merges the mesh and central discovery views after a partition heals: unions disjoint ids, heals a both-sides id to the higher advertisement sequence, and reports a same-version content divergence or a cross-side public-key change as a fail-closed conflict rather than guessing |
+| <a href="../features/mutual-optin-handshake.html">features/mutual-optin-handshake.md</a> | Mutual opt-in handshake for the decentralized ↔ centralized discovery boundary: each side publishes a signed <code>OptInOffer</code>, the peer offer is verified (signature, optional key pin, freshness, replay guard) and <code>NegotiateMutualOptIn</code> returns the <code>MutualDiscoveryPolicy</code> as the intersection of both offers, so a cross-boundary tier needs both sides' consent |
+| <a href="../features/diagnostics-measured-benchmark.html">features/diagnostics-measured-benchmark.md</a> | Real measured diagnostics benchmark (P09 truth fix): the public diagnostics feed publishes this node's measured memory bandwidth and size instead of a hard-coded 800 GB/s fantasy peer, with measured/absent provenance flags; VRAM and NVMe are reported absent rather than fabricated, and the bounded micro-benchmark runs at most once per process |
+| <a href="../features/dht-bep5-codec.html">features/dht-bep5-codec.md</a> | Mainline DHT (BEP-5) codec and routing table (P01/P06 tier-1 foundation): a dependency-free, fail-closed bencode codec, Kademlia node id / XOR distance / compact-contact parsing, a size-bounded k-bucket routing table, and the KRPC message layer (ping, find_node, get_peers, announce_peer); bounded parsing of untrusted datagrams, no socket yet (transport is a follow-up) |
+| <a href="../features/dht-transport.html">features/dht-transport.md</a> | Mainline DHT (BEP-5) UDP transport, bootstrap and iterative lookup (P01/P06 follow-up): the socket + transaction-matched request/response layer, α-parallel iterative <code>find_node</code>/<code>get_peers</code>, bootstrap, and a bounded token-protected responder on the #754 codec/routing foundation; fail-closed bind, source-verified responses, bounded lookups/peer store, HMAC IP-bound announce token; no new dependency |
 | <a href="../features/node-output-checks.html">features/node-output-checks.md</a> | Rank 9b: known-answer canaries and duplicate checks of public nodes' output, strikes into reputation. |
 | <a href="../features/contributor-accounts.html">features/contributor-accounts.md</a> | PRC-B-31..33: contributor accounts with MFA bound to node keys (<code>GATEWAY_CONTRIBUTOR_ACCOUNTS</code>, off by default), combined score, credits ledger shared by replicas in Redis. |
+| <a href="../features/fleet-membership-log.html">features/fleet-membership-log.md</a> | SHP-N1: my fleet as a signed membership log (Ed25519 add/remove/label ops, hash chain, removals win), gateway carrier <code>/v1/fleet/log</code> and label-filtered <code>/v1/fleet/devices</code> (<code>GATEWAY_FLEET_LOG</code>, off by default). |
 | <a href="../features/contributor-credits.html">features/contributor-credits.md</a> | Rank 9c: contributor credits with no money (ledger, holding period, voided by strikes, spent past the cap) and the contributor terms version in approvals. |
 | <a href="../features/node-reputation.html">features/node-reputation.md</a> | Rank 9a: reputation of public nodes, slow start and quarantine of a bad record (<code>GATEWAY_REPUTATION</code>, off by default). |
 | <a href="../features/open-enrollment.html">features/open-enrollment.md</a> | Phase 3a: nodes may attach without the enrollment token, at public trust only and capped (off by default). |
@@ -1216,6 +1301,10 @@
 | <a href="../features/public-offer.html">features/public-offer.md</a> | Phase 3c-2: a gateway joins an open hub without a token; only nodes that opted in serve public work. |
 | <a href="../features/node-discovery.html">features/node-discovery.md</a> | Phase 1d (Go node): <code>discovery: suggest</code> and <code>p2pnode --discover</code>, and <code>serve_public_network</code> (default off) refusing public-network commands |
 | <a href="../features/federation-design.html">features/federation-design.md</a> | Design: federation v1 (gateway of gateways): opt-in members, outbound link, two-command allow-list, effective trust, slices; the maintainer's decisions of 2026-11-12 and the Federation Hub design (site links, nested hubs, clusters, project placement; section 9) |
+| <a href="../features/benchmark-queue.html">features/benchmark-queue.md</a> | Durable first-in-first-out benchmark queue on the gateway (NBS-15, 2026-12-21): signed receipts, signed hash-chained log, original-place leases, resource-fit claims; NBS-16 scheduler: crypto-random provider offers, signed capability adverts, automatic Quick jobs by posting time; <code>GATEWAY_BENCH=on</code> |
+| <a href="../features/benchmark-hf-provider.html">features/benchmark-hf-provider.md</a> | Benchmark provider: fetch a Hugging Face model pinned by commit and SHA-256, licence and file checks, run, keep nothing (NBS-41) |
+| <a href="../features/benchmark-swarm-relay.html">features/benchmark-swarm-relay.md</a> | Gateway as an optional relay to the benchmark peer network, and <code>p2pbench swarm-publish</code> (NBS-35, NBS-36 first part, <code>GATEWAY_BENCH_SWARM</code>) |
+| <a href="../features/minimum-score-routing.html">features/minimum-score-routing.md</a> | Choose a peer by a minimum benchmark score on its own hardware, per request or per tier (NBS-45, <code>GATEWAY_BENCH_HOSTS</code>) |
 | <a href="../features/network-map.html">features/network-map.md</a> | The whole network drawn from the Federation Hub site down to hubs, clusters, gateways, the five node types and each node's services, with the trust level and the data on every link |
 | <a href="../features/federation-hub.html">features/federation-hub.md</a> | Federation hub in the Go gateway (phase 7b): member listener, enrollment tokens, approval, routing to members by effective trust, re-validated answers, admin routes |
 | <a href="../features/federation-member.html">features/federation-member.md</a> | Federation member in the Go gateway (phase 7a): outbound hub link, member protocol, signed <code>fed_infer</code>, <code>fed_cancel</code> and opt-in <code>fed_experience</code>, capacity records, effective trust, caps, admin status and leave |
@@ -1255,6 +1344,9 @@
 | <a href="../files/gateway-conformance-cases.html">files/gateway-conformance-cases.md</a> | <code>P2P-AI-Gateways/conformance/cases.json</code>: fixture format, every key, how to add or remove a case |
 | <a href="../files/federation-hub-members.html">files/federation-hub-members.md</a> | <code>GATEWAY_FEDERATION_HUB_MEMBERS_FILE</code>: token digests, members, approvals and the pseudonym key; every key, permissions, safe changes |
 | <a href="../files/experience-store.html">files/experience-store.md</a> | <code>GATEWAY_WORKSPACE_DIR/experience/</code>: the experience store's own and foreign record files, every field, load checks, caps, who may delete what |
+| <a href="../files/nexus-bench-api-v1.html">files/nexus-bench-api-v1.md</a> | <code>nexus-bench-api-v1</code>: request allow-list, answer fields, canonical manifest and model CID, errors and the Hugging Face API shape relied on for the developer benchmark API (NBS-39) |
+| <a href="../files/hf-provider-lists.html">files/hf-provider-lists.md</a> | <code>p2pbench</code> Hugging Face lists: allowed download hosts, fetched files and what pins them, accepted licences (NBS-41) |
+| <a href="../files/bench-host-bundle.html">files/bench-host-bundle.md</a> | Bundle file with a provider's own signed scores, and the pinned copy of the benchmark registry (NBS-45) |
 | <a href="../files/flow-file.html">files/flow-file.md</a> | The <code>P2P-AI.md</code> flow file in its four forms (Markdown + YAML or TOML header, <code>.p2p-ai/flow.yaml</code>, <code>.p2p-ai/flow.json</code>): every key, limits, refusals, who approves changes |
 | <a href="../files/context-pool-files.html">files/context-pool-files.md</a> | <code>GATEWAY_WORKSPACE_DIR/context-pool/</code>: what the context pool writes, every field, load checks, who may change it |
 | <a href="../files/mcp-toolkits.html">files/mcp-toolkits.md</a> | <code>deploy/toolkits/*.json</code>: the MCP toolkit registry, every key, access classes, how to add or change a toolkit |
@@ -1290,7 +1382,7 @@
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

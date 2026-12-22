@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>p2pbench: opt-in benchmark provider (NBS-17) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="p2pbench: opt-in benchmark provider (NBS-17)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (246)</a>
+<details class="side-group" open><summary>Commands <span class="count">138</span></summary><ul><li><a href="../../reference/commands/index.html">Commands: overview</a></li><li><a href="../../reference/commands/make-icons.html">branding/makeicons.py</a></li><li><a href="../../reference/commands/build-node-windows.html">build.ps1: build the P2P-AI Node Windows installer</a></li><li><a href="../../reference/commands/proto-lint.html">Control-plane schema checks</a></li><li><a href="../../reference/commands/decentralized-run.html">decentralized/run.mjs - build, test, start and check the decent…</a></li><li><a href="../../reference/commands/generate-env.html">deploy/generateenv.py - make the secrets for the Docker stacks</a></li><li><a href="../../reference/commands/node-entrypoint.html">deploy/node-native-entrypoint.sh</a></li><li><a href="../../reference/commands/ollama-replay.html">deploy/ollamareplay.py</a></li><li><a href="../../reference/commands/peer-node-setup.html">deploy/peer-node/setup.sh and setup.ps1</a></li><li><a href="../../reference/commands/probe-platform.html">deploy/probe-platform.sh</a></li><li><a href="../../reference/commands/smoke-autopilot.html">deploy/smokeautopilot.py - real end-to-end run of Autopilot and…</a></li><li><a href="../../reference/commands/smoke-toolkits.html">deploy/smoketoolkits.py - real run of the gateway-side toolkits</a></li><li><a href="../../reference/commands/smoke-web.html">deploy/smokeweb.py - real-stack check of web fetch</a></li><li><a href="../../reference/commands/isolation-probe.html">deploy/volunteer/isolationprobe.py</a></li><li><a href="../../reference/commands/volunteer-setup-ps1.html">deploy/volunteer/setup.ps1</a></li><li><a href="../../reference/commands/volunteer-setup.html">deploy/volunteer/setup.sh</a></li><li><a href="../../reference/commands/desktop-app.html">Desktop app commands</a></li><li><a href="../../reference/commands/p2p-docker-smoke.html">Docker P2P node integration smoke test</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots</a></li><li><a href="../../reference/commands/engine-replay.html">engine-replay</a></li><li><a href="../../reference/commands/p2p-docker-federation.html">Federation Docker test</a></li><li><a href="../../reference/commands/p2p-docker-hub-site.html">Federation Hub site Docker test</a></li><li><a href="../../reference/commands/federation-hub.html">federation-hub</a></li><li><a href="../../reference/commands/runtime-fuzz-targets.html">fuzz&lt;target&gt; and fuzz&lt;target&gt;libfuzzer (C++ runtime fuzz targets)</a></li><li><a href="../../reference/commands/latency-baseline.html">Latency baseline</a></li><li><a href="../../reference/commands/make-tiny-qwen3moe.html">maketinyqwen3moe.py</a></li><li><a href="../../reference/commands/nbs-min-score-tests.html">nbsminscoretests.sh</a></li><li><a href="../../reference/commands/nbs-own-score-e2e.html">nbsownscoree2e.sh</a></li><li><a href="../../reference/commands/nbs-swarm-relay-e2e.html">nbsswarmrelaye2e.sh</a></li><li><a href="../../reference/commands/p2p-docker-negative.html">Negative Docker test</a></li><li><a href="../../reference/commands/p2p-accounts.html">p2p-accounts: the universal account service</a></li><li><a href="../../reference/commands/gateway-conformance.html">P2P-AI-Gateways/conformance/run.py</a></li><li><a href="../../reference/commands/p2p-codexbox-linux.html">p2p-codexbox-linux</a></li><li><a href="../../reference/commands/p2p-nativebox.html">p2p-nativebox — the built-in native sandbox helper</a></li><li><a href="../../reference/commands/p2p-winbox-codex.html">p2p-winbox-codex</a></li><li><a href="../../reference/commands/p2pai.html">p2pai (command-line client)</a></li><li><a href="../../reference/commands/p2pbench.html" aria-current="page">p2pbench: opt-in benchmark provider (NBS-17)</a></li><li><a href="../../reference/commands/p2pcompose.html">p2pcompose</a></li><li><a href="../../reference/commands/p2pegress.html">p2pegress and p2pegress-probe</a></li><li><a href="../../reference/commands/p2phands.html">p2phands</a></li><li><a href="../../reference/commands/p2plab.html">p2plab — native offline-security-lab engine</a></li><li><a href="../../reference/commands/p2plab-artex.html">p2plab-artex — ARTEX offline-security-lab engine driver</a></li><li><a href="../../reference/commands/p2pmanager.html">p2pmanager: local node dashboard and tray app</a></li><li><a href="../../reference/commands/p2pnode-fleet.html">p2pnode --fleet-op: sign your fleet's membership log</a></li><li><a href="../../reference/commands/p2preach.html">p2preach: the connectivity agent</a></li><li><a href="../../reference/commands/p2psandbox.html">p2psandbox</a></li><li><a href="../../reference/commands/p2pshard.html">p2pshard</a></li><li><a href="../../reference/commands/p2pshare.html">p2pshare</a></li><li><a href="../../reference/commands/p2psplit.html">p2psplit (the split helper)</a></li><li><a href="../../reference/commands/p2p-stage-head.html">p2pstagehead</a></li><li><a href="../../reference/commands/p2p-stage-worker.html">p2pstageworker</a></li><li><a href="../../reference/commands/p2pweb.html">p2pweb and p2pweb-probe</a></li><li><a href="../../reference/commands/build-node-linux.html">packaging/linux/build.sh: build the Linux node package</a></li><li><a href="../../reference/commands/build-node-macos.html">packaging/macos/build.sh: build the macOS node app</a></li><li><a href="../../reference/commands/p2p-docker-restart.html">Restart and key-rotation Docker test</a></li><li><a href="../../reference/commands/sched-replay.html">sched-replay</a></li><li><a href="../../reference/commands/account-passkey-browser.html">scripts/accountpasskeybrowser.mjs</a></li><li><a href="../../reference/commands/account-service-smoke.html">scripts/accountservicesmoke.py</a></li><li><a href="../../reference/commands/admin-replicas-e2e.html">scripts/adminreplicase2e.py - admin GUI pass on real binaries (…</a></li><li><a href="../../reference/commands/audit-traceability.html">scripts/audittraceability.py - per-row audit of the requirement…</a></li><li><a href="../../reference/commands/autopilot-log-replay.html">scripts/autopilotlogreplay.py - replay analysis of archived Aut…</a></li><li><a href="../../reference/commands/backup.html">scripts/backup.py</a></li><li><a href="../../reference/commands/p2pbench-nexus-hf-runner.html">scripts/bench/p2pbench-nexus-hf-runner.sh - benchmark a downloa…</a></li><li><a href="../../reference/commands/build-docs-bundle.html">scripts/builddocsbundle.py - all the documentation in one file</a></li><li><a href="../../reference/commands/busy-heartbeat-e2e.html">scripts/busyheartbeate2e.py</a></li><li><a href="../../reference/commands/capacity-model.html">scripts/capacitymodel.py</a></li><li><a href="../../reference/commands/check-dockerfile-pins.html">scripts/check-dockerfile-pins.py</a></li><li><a href="../../reference/commands/check-api-docs.html">scripts/checkapidocs.py - developer API docs coverage check</a></li><li><a href="../../reference/commands/check-autopilot-evals.html">scripts/checkautopilotevals.py - check the Autopilot eval tasks</a></li><li><a href="../../reference/commands/check-required-tests.html">scripts/checkrequiredtests.py - fail a run when a required test…</a></li><li><a href="../../reference/commands/ci-install-scanners.html">scripts/ci-install-scanners.sh</a></li><li><a href="../../reference/commands/client-sdk-e2e.html">scripts/clientsdke2e.py</a></li><li><a href="../../reference/commands/codex-windows-e2e.html">scripts/codexwindowse2e.py</a></li><li><a href="../../reference/commands/compose-hardening-check.html">scripts/compose-hardening-check.py</a></li><li><a href="../../reference/commands/compose-smoke.html">scripts/compose-smoke.py</a></li><li><a href="../../reference/commands/container-engine-sh.html">scripts/container-engine.sh</a></li><li><a href="../../reference/commands/contributor-desktop-e2e.html">scripts/contributordesktope2e.py</a></li><li><a href="../../reference/commands/cpu-bench.html">scripts/cpubench.py — CPU inference benchmark</a></li><li><a href="../../reference/commands/desktop-commander-stack-e2e.html">scripts/desktopcommanderstacke2e.py</a></li><li><a href="../../reference/commands/directory-image-smoke.html">scripts/directory-image-smoke.sh</a></li><li><a href="../../reference/commands/embed-e2e.html">scripts/embede2e.py</a></li><li><a href="../../reference/commands/gateway-accounts-e2e.html">scripts/gatewayaccountse2e.py</a></li><li><a href="../../reference/commands/history-test.html">scripts/historytest.py - record and check test runs in HistoryT…</a></li><li><a href="../../reference/commands/hub-accounts-e2e.html">scripts/hubaccountse2e.py</a></li><li><a href="../../reference/commands/lab-replica-e2e.html">scripts/labreplicae2e.py</a></li><li><a href="../../reference/commands/licence-review.html">scripts/licencereview.py: per-dependency licence review</a></li><li><a href="../../reference/commands/license-policy.html">scripts/licensepolicy.py</a></li><li><a href="../../reference/commands/load-test.html">scripts/loadtest.py and scripts/load-soak.sh - load and soak tests</a></li><li><a href="../../reference/commands/local-ci.html">scripts/localci.py</a></li><li><a href="../../reference/commands/native-bin.html">scripts/nativebin.py</a></li><li><a href="../../reference/commands/native-sandbox-e2e.html">scripts/nativesandboxe2e.py</a></li><li><a href="../../reference/commands/nexus-parity-gate.html">scripts/nexusparitygate.py</a></li><li><a href="../../reference/commands/nexus-profile-contract.html">scripts/nexusprofilecontract.py</a></li><li><a href="../../reference/commands/offline-lab-artex-e2e.html">scripts/offlinelabartexe2e.py</a></li><li><a href="../../reference/commands/offline-lab-e2e.html">scripts/offlinelabe2e.py</a></li><li><a href="../../reference/commands/ollama-models.html">scripts/ollamamodels.py</a></li><li><a href="../../reference/commands/p2p-dev.html">scripts/p2p.py dev</a></li><li><a href="../../reference/commands/peer-agent.html">scripts/peer-agent.mjs - legacy peer heartbeat agent</a></li><li><a href="../../reference/commands/peer-node-tls-test.html">scripts/peer-node-tls-test.sh</a></li><li><a href="../../reference/commands/pull-heartbeat-e2e.html">scripts/pullheartbeate2e.py</a></li><li><a href="../../reference/commands/punch-nat-e2e.html">scripts/punchnate2e.py</a></li><li><a href="../../reference/commands/python-node-delta-e2e.html">scripts/pythonnodedeltae2e.py</a></li><li><a href="../../reference/commands/redis-modes-e2e.html">scripts/redismodese2e.sh</a></li><li><a href="../../reference/commands/release-pc.html">scripts/release-pc.ps1</a></li><li><a href="../../reference/commands/release.html">scripts/release.py</a></li><li><a href="../../reference/commands/release-app.html">scripts/releaseapp.py</a></li><li><a href="../../reference/commands/remote-gateway-e2e.html">scripts/remotegatewaye2e.py</a></li><li><a href="../../reference/commands/sandbox-session-e2e.html">scripts/sandbox-session-e2e.sh</a></li><li><a href="../../reference/commands/sast-gate.html">scripts/sastgate.py - SAST gate (Bandit, gosec, Semgrep)</a></li><li><a href="../../reference/commands/selftrain-e2e.html">scripts/selftraine2e.py</a></li><li><a href="../../reference/commands/setup-ps1-pc-check.html">scripts/setup-ps1-pc-check.sh - Windows setup.ps1 check against…</a></li><li><a href="../../reference/commands/setup-bundle.html">scripts/setupbundle.py</a></li><li><a href="../../reference/commands/shell-session-stack-e2e.html">scripts/shellsessionstacke2e.py</a></li><li><a href="../../reference/commands/site-image-smoke.html">scripts/site-image-smoke.sh</a></li><li><a href="../../reference/commands/split-helper-e2e.html">scripts/splithelpere2e.py</a></li><li><a href="../../reference/commands/split-session-e2e.html">scripts/splitsessione2e.py</a></li><li><a href="../../reference/commands/sync-project-memory.html">scripts/syncprojectmemory.py</a></li><li><a href="../../reference/commands/tandemforge-accounts-e2e.html">scripts/tandemforgeaccountse2e.mjs</a></li><li><a href="../../reference/commands/tandemforge-gateway-mission-e2e.html">scripts/tandemforgegatewaymissione2e.py</a></li><li><a href="../../reference/commands/test-matrix-stack-e2e.html">scripts/testmatrixstacke2e.py</a></li><li><a href="../../reference/commands/test-status-schema.html">scripts/teststatusschema.py - same health/status fields on all …</a></li><li><a href="../../reference/commands/third-party-notices.html">scripts/thirdpartynotices.py</a></li><li><a href="../../reference/commands/tier-routing-e2e.html">scripts/tierroutinge2e.py</a></li><li><a href="../../reference/commands/toolcall-scorecard.html">scripts/toolcallscorecard.py</a></li><li><a href="../../reference/commands/tool-reducer-bench.html">scripts/toolreducerbench.py</a></li><li><a href="../../reference/commands/tracing-e2e.html">scripts/tracinge2e.py -- request tracing against a real Jaeger</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universalroadmapinventory.py</a></li><li><a href="../../reference/commands/volunteer-compare.html">scripts/volunteercompare.sh and scripts/volunteercompare.py</a></li><li><a href="../../reference/commands/volunteer-options.html">scripts/volunteeroptions.py</a></li><li><a href="../../reference/commands/volunteer-stack-check.html">scripts/volunteerstackcheck.py</a></li><li><a href="../../reference/commands/volunteer-stack-e2e.html">scripts/volunteerstacke2e.sh</a></li><li><a href="../../reference/commands/web-accounts-e2e.html">scripts/webaccountse2e.py</a></li><li><a href="../../reference/commands/dialect-sdk-check.html">sdkcheck.py</a></li><li><a href="../../reference/commands/p2p-docker-selftrain.html">Self-training Docker test</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs</a></li><li><a href="../../reference/commands/p2p-test-report.html">Test reports and saved logs (--report, --logs) for the Docker t…</a></li><li><a href="../../reference/commands/p2p-docker-sharded.html">Two-container sharded inference test</a></li><li><a href="../../reference/commands/p2p-docker-multi.html">Two-node Docker test</a></li></ul></details>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/commands/index.html">Commands</a><span class="sep">/</span><span>p2pbench: opt-in benchmark provider (NBS-17)</span></p>
+<article class="content prose">
+<h1 id="p2pbench-opt-in-benchmark-provider-nbs-17"><code>p2pbench</code>: opt-in benchmark provider (NBS-17)</h1>
+<p>Source: <code>P2P-AI-Nodes/Go/cmd/p2pbench</code> and <code>P2P-AI-Nodes/Go/internal/benchprov</code>. Queue side:
+<a href="../features/benchmark-queue.html">benchmark queue</a>. Plan rows: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/NETWORK-BENCHMARK-SCORING.md" rel="noopener noreferrer" class="src-link">NETWORK-BENCHMARK-SCORING</a>.</p>
+<h2 id="purpose">Purpose</h2>
+<p>Lets a machine owner donate benchmark runs. <code>p2pbench</code> measures what the host can offer (free disk above a floor,
+available RAM, optional VRAM, modalities), claims the oldest benchmark shard that fits from a gateway's queue, runs the
+operator's runner program in a fresh workspace, submits the result digest (optionally the small result record) and
+deletes the workspace. Nothing is kept after a job unless the operator opts in with <code>--keep-dir</code> (owner rule
+2026-12-21). Workspaces left by a crash are removed at the next start.</p>
+<h2 id="synopsis">Synopsis</h2>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pbench run   --gateway URL --key-file FILE --scratch DIR --runner /abs/prog [--runner-arg A]... [flags]
+p2pbench once  ...same flags...   # at most one shard, then exit
+p2pbench check ...same flags...   # validate settings, no network (key file optional)
+p2pbench host-card --model TAG --node-id ID --key FILE --result FILE... --out FILE [--valid-days N]
+p2pbench swarm-publish --token-file FILE [--runtime URL] RECORD.json|FOLDER ...
+p2pbench own   --model TAG --model-file FILE --suite ID... --key FILE --runner /abs/prog --scratch DIR --records DIR --out FILE [flags]
+p2pbench version</code></pre></div>
+<p>Privileges: an ordinary user. It refuses to run as root (CWE-250): it needs only its scratch folder and the network.</p>
+<h2 id="flags">Flags</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>What it does</th>
+<th>Security note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--gateway</code></td>
+<td>URL</td>
+<td>(required)</td>
+<td><code>https://host[:port]</code>; <code>http://</code> only to a loopback address</td>
+<td>The gateway with <code>GATEWAY_BENCH=on</code></td>
+<td>No user info, path or query; the API key never goes over plain http to another host (CWE-319)</td>
+</tr>
+<tr>
+<td><code>--key-file</code></td>
+<td>path</td>
+<td>(required for run/once)</td>
+<td>regular file, mode 0600 on POSIX, ≤ 1 KiB</td>
+<td>This provider's gateway API key</td>
+<td>Never logged, never passed to the runner (CWE-522, CWE-526)</td>
+</tr>
+<tr>
+<td><code>--scratch</code></td>
+<td>path</td>
+<td>(required)</td>
+<td>existing absolute folder (not a link)</td>
+<td>Parent of the per-job workspaces <code>nexus-bench-&lt;16 hex&gt;</code> (0700)</td>
+<td>Only folders with that exact name pattern are ever deleted</td>
+</tr>
+<tr>
+<td><code>--floor-mb</code></td>
+<td>int</td>
+<td>20480</td>
+<td>≥ 0</td>
+<td>Free disk always kept for the system</td>
+<td>Free space is measured with the unprivileged figure (statfs <code>Bavail</code>, <code>GetDiskFreeSpaceEx</code>)</td>
+</tr>
+<tr>
+<td><code>--ram-mb</code></td>
+<td>int</td>
+<td>0</td>
+<td>≥ 0</td>
+<td>RAM offered; 0 = measure available RAM (Linux, Windows; on macOS set it)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>--vram-mb</code></td>
+<td>int</td>
+<td>0</td>
+<td>≥ 0</td>
+<td>Free VRAM offered; 0 = no GPU jobs</td>
+<td>GPU display-safety rules apply to the runner</td>
+</tr>
+<tr>
+<td><code>--runner</code></td>
+<td>path</td>
+<td>(required)</td>
+<td>absolute program path</td>
+<td>The benchmark runner (for example a script calling <code>nbs_adapters.py</code>)</td>
+<td>Started without a shell (CWE-78)</td>
+</tr>
+<tr>
+<td><code>--runner-arg</code></td>
+<td>string</td>
+<td>none</td>
+<td>repeatable</td>
+<td>Arguments for the runner, passed as is</td>
+<td>No shell expansion</td>
+</tr>
+<tr>
+<td><code>--modality</code></td>
+<td>string</td>
+<td><code>text</code></td>
+<td>text, vision, image, video, audio, retrieval, omni; repeatable</td>
+<td>What this host benchmarks</td>
+<td></td>
+</tr>
+<tr>
+<td><code>--pass-env</code></td>
+<td>name</td>
+<td>none</td>
+<td><code>[A-Z_][A-Z0-9_]*</code>, not <code>NEXUS_BENCH_*</code>; repeatable</td>
+<td>Extra environment variable passed to the runner</td>
+<td>Pass only what the runner needs (CWE-526)</td>
+</tr>
+<tr>
+<td><code>--run-timeout</code></td>
+<td>duration</td>
+<td><code>2h</code></td>
+<td>≥ 1m</td>
+<td>Longest time one shard may run; the runner is killed after it</td>
+<td>CWE-400</td>
+</tr>
+<tr>
+<td><code>--heartbeat</code></td>
+<td>duration</td>
+<td><code>1m</code></td>
+<td>≥ 1s, below the gateway's <code>GATEWAY_BENCH_LEASE_SEC</code></td>
+<td>Lease heartbeat interval; a 409 stops the runner at once</td>
+<td></td>
+</tr>
+<tr>
+<td><code>--upload</code></td>
+<td>bool</td>
+<td>false</td>
+<td></td>
+<td>Also upload <code>result.json</code> (≤ 1 MiB) so the job's owner can download it (gateway needs <code>GATEWAY_BENCH_RESULTS_DIR</code>). Leases of verified or calibration jobs (NBS-18) say <code>upload_required</code> and are uploaded even without this flag; for them the runner gets the lease's <code>item_shard</code> / <code>item_shards</code> as <code>NEXUS_BENCH_SHARD</code> / <code>NEXUS_BENCH_SHARDS</code></td>
+<td>The gateway checks bytes against the digest</td>
+</tr>
+<tr>
+<td><code>--keep-dir</code></td>
+<td>path</td>
+<td>empty</td>
+<td>absolute folder</td>
+<td>Opt-in copy of each <code>result.json</code> as <code>&lt;sha256&gt;.json</code> (0600)</td>
+<td>Default keeps nothing</td>
+</tr>
+<tr>
+<td><code>--advert-key</code></td>
+<td>path</td>
+<td>empty</td>
+<td>regular file, mode 0600 on POSIX, Ed25519 PKCS#8 (DER as <code>nexus-bench</code> writes <code>bench-ed25519.pk8</code>, or PEM)</td>
+<td>NBS-16: before claiming, sign and post a capability advert (free disk, RAM, VRAM, modalities, 1 slot; 1 hour, renewed every 10 minutes or when the caps grow); leases bound to another key are given back</td>
+<td>Use the same key the runner signs results with, or the gateway refuses the uploaded record; the key stays in memory and never reaches the runner (CWE-522)</td>
+</tr>
+</tbody>
+</table></div>
+<p>| <code>--hf</code> | bool | true | <code>--hf=false</code> turns it off | NBS-41: take Hugging Face jobs. The pinned model is downloaded from huggingface.co into the workspace, checked, and deleted with it (<a href="../features/benchmark-hf-provider.html">feature page</a>) | Off = no connection to Hugging Face, such leases are given back. Hosts, files and licences are fixed lists (<a href="../files/hf-provider-lists.html">hf-provider-lists</a>) |</p>
+<p>Claims always send <code>slots: 1</code> (this client runs one shard at a time), so a gateway with random assignment never
+draws it while it is busy.</p>
+<h2 id="host-card-nbs-45">host-card (NBS-45)</h2>
+<p><code>p2pbench host-card</code> signs your own result records for one model into the
+<a href="../files/bench-host-bundle.html">bundle file</a> that your node sends to its gateway, so requests can choose peers by a
+<a href="../features/minimum-score-routing.html">minimum score</a>. It uses no network. Exit codes: 0 written, 1 refused (one word
+says why), 2 bad arguments or run as root.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>What it does</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--model</code></td>
+<td>string</td>
+<td>(required)</td>
+<td>a model tag, at most 200 characters</td>
+<td>Tag as your node serves it</td>
+<td>Part of what is signed</td>
+</tr>
+<tr>
+<td><code>--node-id</code></td>
+<td>hex</td>
+<td>(required)</td>
+<td>40 hex (<code>p2pnode --keygen KEYFILE</code> prints it)</td>
+<td>The node that shows the card</td>
+<td>The bundle is worthless on any other node (CWE-345)</td>
+</tr>
+<tr>
+<td><code>--key</code></td>
+<td>path</td>
+<td>(required)</td>
+<td>regular file, mode 0600 on POSIX, Ed25519 PKCS#8</td>
+<td>The key that signed the results</td>
+<td>Kept in memory only (CWE-522)</td>
+</tr>
+<tr>
+<td><code>--result</code></td>
+<td>path</td>
+<td>(required)</td>
+<td>1 to 64 regular files, at most 512 KiB each; repeatable</td>
+<td>Signed result records; the newest per benchmark is used, at most 8 benchmarks</td>
+<td>Records of another key, model or hardware are refused</td>
+</tr>
+<tr>
+<td><code>--valid-days</code></td>
+<td>int</td>
+<td>14</td>
+<td>1 to 30</td>
+<td>Life of the card</td>
+<td>Shorter = stale scores fade sooner (CWE-613)</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td>path</td>
+<td>(required)</td>
+<td>file in an existing folder</td>
+<td>Bundle file, replaced in one step</td>
+<td>A reader never sees half a file (CWE-367)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Example: <code>p2pbench host-card --model qwen2.5:0.5b --node-id 0011...33 --key bench.pk8 --result gsm8k.json --result mmlu-pro.json --valid-days 7 --out qwen-score.json</code></p>
+<h2 id="own-nbs-46"><code>own</code> (NBS-46)</h2>
+<p><code>p2pbench own</code> scores a model <strong>you</strong> serve, on your machine, while the machine is idle, and keeps the bundle file that
+your node shows for <a href="../features/minimum-score-routing.html">minimum-score routing</a> up to date. It takes no jobs from
+others and sends nothing itself: the only connection it makes is to your node's loopback status page.</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pbench own --model qwen2.5:0.5b --model-file /models/qwen.gguf --suite gsm8k --suite mmlu-pro --tier quick \
+  --key /home/me/bench/bench-ed25519.pk8 --runner /opt/p2p/scripts/bench/p2pbench-nexus-runner.sh \
+  --scratch /home/me/bench/scratch --records /home/me/bench/records --out /home/me/node/qwen-score.json \
+  --pass-env NBS_ENGINE --pass-env NBS_PACK_ROOT --pass-env NBS_ENDPOINT --pass-env NBS_MODEL --pass-env NBS_KEY_DIR</code></pre></div>
+<p>and in the node's config <code>&quot;bench_host_cards&quot;: {&quot;qwen2.5:0.5b&quot;: &quot;qwen-score.json&quot;}</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>What it does</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--model</code></td>
+<td>string</td>
+<td>(required)</td>
+<td>a model tag, at most 200 characters</td>
+<td>Tag as your node serves it</td>
+<td>Part of what is signed</td>
+</tr>
+<tr>
+<td><code>--model-file</code></td>
+<td>path</td>
+<td>(required)</td>
+<td>absolute, regular file</td>
+<td>Weights behind the tag; hashed to the model CID</td>
+<td>Hashed again after a run: a file swapped meanwhile gets no score (CWE-367)</td>
+</tr>
+<tr>
+<td><code>--suite</code></td>
+<td>string</td>
+<td>(required)</td>
+<td>a benchmark id, 1 to 8, repeatable</td>
+<td>What to score</td>
+<td>Checked before it reaches the runner (CWE-88)</td>
+</tr>
+<tr>
+<td><code>--tier</code></td>
+<td>string</td>
+<td><code>quick</code></td>
+<td><code>quick</code>, <code>standard</code>, <code>full</code></td>
+<td>Passed to the runner</td>
+<td></td>
+</tr>
+<tr>
+<td><code>--key</code></td>
+<td>path</td>
+<td>(required)</td>
+<td>regular file, mode 0600 on POSIX, Ed25519 PKCS#8</td>
+<td>Key the runner signs with; signs the card too</td>
+<td>Kept in memory only; a record by another key is refused (CWE-522, CWE-347)</td>
+</tr>
+<tr>
+<td><code>--node-status</code></td>
+<td>URL</td>
+<td><code>http://127.0.0.1:8081</code></td>
+<td>loopback only</td>
+<td>The node's <code>status_listen</code></td>
+<td>No remote address (CWE-918)</td>
+</tr>
+<tr>
+<td><code>--runner</code>, <code>--runner-arg</code></td>
+<td>path, string</td>
+<td>(required), none</td>
+<td>absolute path; repeatable</td>
+<td>Benchmark program and its arguments</td>
+<td>Started without a shell (CWE-78)</td>
+</tr>
+<tr>
+<td><code>--pass-env</code></td>
+<td>name</td>
+<td>none</td>
+<td>repeatable</td>
+<td>Variable handed to the runner</td>
+<td>Everything else in the environment is withheld (CWE-526)</td>
+</tr>
+<tr>
+<td><code>--scratch</code></td>
+<td>path</td>
+<td>(required)</td>
+<td>existing absolute folder, not a link</td>
+<td>Workspaces, deleted after every run</td>
+<td>(CWE-459)</td>
+</tr>
+<tr>
+<td><code>--floor-mb</code></td>
+<td>int</td>
+<td>20480</td>
+<td>&gt;= 0</td>
+<td>Free disk that must stay</td>
+<td>(CWE-400)</td>
+</tr>
+<tr>
+<td><code>--run-timeout</code></td>
+<td>duration</td>
+<td><code>2h</code></td>
+<td>&gt;= <code>1m</code></td>
+<td>Longest run of one suite</td>
+<td>(CWE-400)</td>
+</tr>
+<tr>
+<td><code>--records</code></td>
+<td>path</td>
+<td>(required)</td>
+<td>existing absolute folder, not a link</td>
+<td>Keeps the newest signed record per suite</td>
+<td></td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td>path</td>
+<td>(required)</td>
+<td>absolute file</td>
+<td>Bundle for the node, replaced in one step</td>
+<td>(CWE-367)</td>
+</tr>
+<tr>
+<td><code>--every</code></td>
+<td>duration</td>
+<td><code>168h</code></td>
+<td><code>1h</code> to <code>720h</code></td>
+<td>Score again after this time</td>
+<td></td>
+</tr>
+<tr>
+<td><code>--valid</code></td>
+<td>duration</td>
+<td><code>336h</code></td>
+<td><code>1h</code> to <code>720h</code></td>
+<td>Life of the card</td>
+<td>Stale scores fade (CWE-613)</td>
+</tr>
+<tr>
+<td><code>--idle-for</code></td>
+<td>duration</td>
+<td><code>10m</code></td>
+<td>&gt;= 0</td>
+<td>How long the node must have been idle first</td>
+<td></td>
+</tr>
+<tr>
+<td><code>--max-cpu</code></td>
+<td>number</td>
+<td>30</td>
+<td>above 0, at most 100</td>
+<td>CPU use below which the machine counts as idle</td>
+<td></td>
+</tr>
+<tr>
+<td><code>--once</code></td>
+<td>bool</td>
+<td>off</td>
+<td></td>
+<td>Score what is due, then exit</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>When it runs.</strong> Only when the node answers, has no job, took none since the last look, and the CPU is below
+<code>--max-cpu</code>, all for <code>--idle-for</code>. While a benchmark runs it looks every 3 seconds; the first job ends the runner and
+every program the runner started, and the score is tried again after the next idle time. If the node can't be asked,
+nothing runs (CWE-636). It scores again when the model file, the runner setup or <code>--every</code> says so. After a failure it
+waits 1 hour, then longer, up to 24 hours.</p>
+<p><strong>Graphics cards.</strong> <code>own</code> does not start a model server and does not use the graphics card itself, but the server behind
+your <code>NBS_ENDPOINT</code> may. If that card also draws your screen, long runs can make the display slow: use a CPU server
+or a second card, or don't use <code>own</code>.</p>
+<p><strong>Windows.</strong> Built and checked with <code>go vet</code> for Windows, not yet run there. Ending a runner uses <code>taskkill /T</code>.</p>
+<p>Exit codes: 0 done or stopped by a signal, 1 <code>--once</code> could not score (the last line says why), 2 bad arguments or run
+as root. Real check: <a href="nbs-own-score-e2e.html">nbs-own-score-e2e</a>.</p>
+<h2 id="swarm-publish-nbs-36">swarm-publish (NBS-36)</h2>
+<p>Hands signed result records to the benchmark peer network through a <code>nexus-runtime</code> on this machine that has
+<code>share_bench</code> on. From there they pass from peer to peer, so they do not depend on one gateway
+(<a href="../features/benchmark-swarm-relay.html">benchmark swarm relay</a>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Meaning</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--token-file</code></td>
+<td>path</td>
+<td>required</td>
+<td>Owner-only file with the runtime's management token</td>
+<td>Refused when group or others can read it; never printed (CWE-522)</td>
+</tr>
+<tr>
+<td><code>--runtime</code></td>
+<td>URL</td>
+<td><code>http://127.0.0.1:11436</code></td>
+<td>The runtime on this machine</td>
+<td>Literal loopback address only, no proxy, no redirects (CWE-918)</td>
+</tr>
+<tr>
+<td>arguments</td>
+<td>paths</td>
+<td>required</td>
+<td>Record files, or folders whose <code>*.json</code> files are looked at (not recursive, 1,000 files at most)</td>
+<td>Only files that verify as result records are sent; symlinks and files over 256 KiB are skipped (CWE-347, CWE-59)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Output: one line <code>{&quot;sent&quot;:N,&quot;skipped&quot;:M}</code>. Exit codes: 0 done, 1 the runtime could not be used (unreachable, token
+refused, sharing off), 2 bad flags. Everything sent is public to every peer that shares benchmark records.</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pbench swarm-publish --token-file ~/.config/nexus/runtime-token ~/bench/records</code></pre></div>
+<h2 id="vault-commands-nbs-19">Vault commands (NBS-19)</h2>
+<p><code>p2pbench vault-key --out FILE</code> writes a new X25519 vault key (64 hex, created new, mode 0600) and prints
+<code>{&quot;vault_public_key&quot;: &quot;&lt;64 hex&gt;&quot;}</code>; give the public key to the master admin who releases a sealed pack to your job.
+<code>p2pbench vault-open --key FILE --envelope FILE --pack ID --job ID --out FILE</code> opens the envelope from the master's
+release (<code>POST /v1/master/admin/bench/vault/release</code> in nexus-p2p-private) and writes the sealed items (created new,
+mode 0600). Put <code>--out</code> inside the job's workspace so it is deleted with it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>What it does</th>
+<th>Security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--out</code></td>
+<td>path</td>
+<td>(required)</td>
+<td>new file</td>
+<td>Key file (vault-key) or items file (vault-open)</td>
+<td>Created new (never overwritten), owner-only (CWE-732)</td>
+</tr>
+<tr>
+<td><code>--key</code></td>
+<td>path</td>
+<td>(required for vault-open)</td>
+<td>regular file, mode 0600 on POSIX, 64 hex</td>
+<td>This provider's X25519 vault key</td>
+<td>Never printed (CWE-532)</td>
+</tr>
+<tr>
+<td><code>--envelope</code></td>
+<td>path</td>
+<td>(required for vault-open)</td>
+<td>regular file ≤ 130 MiB</td>
+<td>The master's release answer</td>
+<td>Strict JSON, unknown fields refused (CWE-20)</td>
+</tr>
+<tr>
+<td><code>--pack</code>, <code>--job</code></td>
+<td>string</td>
+<td>(required for vault-open)</td>
+<td>64 hex; <code>[a-z0-9_-]{1,64}</code></td>
+<td>The pack and job you expect</td>
+<td>An envelope for another pack or job is refused (<code>wrong_pack_or_job</code>); both are also bound into the key and the AES-GCM AAD (CWE-345)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Errors (exit 1): <code>bad_envelope</code>, <code>wrong_pack_or_job</code>, <code>cannot_open</code> (another key, or a changed byte), <code>digest_mismatch</code>,
+key-file errors, <code>out_exists_or_unwritable</code>. Both commands refuse root (exit 2). Crypto: X25519 + HKDF-SHA256 +
+AES-256-GCM from the Go standard library; tests open a real envelope made by the master's TypeScript code
+(<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_065902Z_bench_ef8b95f/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_065902Z_bench_ef8b95f</a>).</p>
+<h2 id="the-runner-contract">The runner contract</h2>
+<p>The runner starts in the workspace (also <code>$HOME</code> and <code>$TMPDIR</code>) with only <code>PATH</code>, the variables named by <code>--pass-env</code>
+and: <code>NEXUS_BENCH_WORKSPACE</code>, <code>NEXUS_BENCH_JOB</code>, <code>NEXUS_BENCH_SHARD</code>, <code>NEXUS_BENCH_SHARDS</code>, <code>NEXUS_BENCH_MODEL_CID</code>,
+<code>NEXUS_BENCH_SUITE</code>, <code>NEXUS_BENCH_TIER</code> (all validated by pattern before use). For a Hugging Face job (NBS-41) it also
+gets <code>NEXUS_BENCH_MODEL_DIR</code> (the verified download, <code>&lt;workspace&gt;/model</code>), <code>NEXUS_BENCH_HF_REPO</code> and
+<code>NEXUS_BENCH_HF_REVISION</code>; it must benchmark that folder, and must not turn on <code>trust_remote_code</code>. For other jobs it
+fetches the model itself. It fetches the pack, runs the
+shard and writes <code>result.json</code> (a regular file, not a link) in the workspace: normally the signed
+<code>nexus-bench-result-v1</code> record from <code>nexus-bench sign-result</code>. Exit 0 = success; exit 3 = this
+host will never run this kind of job (the gateway stops offering it here); any other code = failed, the shard goes back
+to the queue. Its output goes to <code>runner.log</code> in the
+workspace (capped at 1 MiB) and is deleted with it.</p>
+<h2 id="exit-codes-and-output">Exit codes and output</h2>
+<p>Ctrl+C, SIGTERM and SIGHUP (a closed terminal) stop the job, give the shard back and delete the workspace.</p>
+<p>0 success (or idle for <code>once</code>); 1 a job failed (<code>once</code>); 2 bad arguments, bad config or running as root. Log lines go
+to stderr and name only job ids, shard numbers and byte counts.</p>
+<h2 id="examples">Examples</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Basic: check the settings</span>
+p2pbench check --gateway https://gw.example --scratch /srv/bench --runner /opt/bench/run-shard.sh
+<span class="hljs-comment"># Common: run forever for text benchmarks, keep 50 GiB free</span>
+p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --scratch /srv/bench \
+  --floor-mb 51200 --runner /opt/bench/run-shard.sh --modality text
+<span class="hljs-comment"># No Hugging Face downloads on this machine</span>
+p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --scratch /srv/bench \
+  --runner /opt/bench/run-shard.sh --hf=<span class="hljs-literal">false</span>
+<span class="hljs-comment"># Hugging Face jobs with the ready-made runner: docs/commands/p2pbench-nexus-hf-runner.md</span>
+<span class="hljs-comment"># Advanced: a GPU host, result upload, pass the runner its Hugging Face token variable</span>
+p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --scratch /srv/bench \
+  --vram-mb 22000 --modality text --modality vision --upload --pass-env HF_TOKEN \
+  --runner /opt/bench/run-shard.sh --runner-arg --threads --runner-arg 8</code></pre></div>
+<h2 id="test-evidence">Test evidence</h2>
+<ul>
+<li>
+<p>Unit tests: <code>go test -race ./internal/benchprov</code> (5 tests: keep-nothing on success, failure and lost lease; release
+before running a shard that does not fit; no inherited secrets; linked <code>result.json</code> and hostile leases refused;
+stale-workspace sweep touches only its own names and never follows links; config checks).</p>
+</li>
+<li>
+<p>End to end: <code>scripts/real/nbs_provider_e2e.sh</code> with a real gateway, <code>p2pbench</code> as a non-root user and the NEXUS
+adapters on the native runtime: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-21_113729Z_bench_e074ef1/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-21_113729Z_bench_e074ef1</code></a> (pass).</p>
+</li>
+<li>
+<p>Hugging Face jobs: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_075440Z_bench_948f2ae/RUN.md" rel="noopener noreferrer" class="src-link">unit tests</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_075451Z_bench_948f2ae/RUN.md" rel="noopener noreferrer" class="src-link">one live download</a>.</p>
+</li>
+<li>
+<p><code>swarm-publish</code> against a real nexus-runtime: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_095813Z_bench_1290ad8/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_095813Z_bench_1290ad8</a>; unit tests: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_095819Z_bench_1290ad8/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_095819Z_bench_1290ad8</a>.</p>
+</li>
+</ul>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Needs and caps are self-stated; NBS-16 derives needs from model and pack sizes and checks signed adverts.</li>
+<li>A Hugging Face job that failed for a passing reason (network, unknown CDN host, full disk) goes back to the head of the
+queue and may be offered to this provider again; a declined one (licence, exit code 3) is not (<a href="../features/benchmark-hf-provider.html#6-limitations-and-known-risks">details</a>).</li>
+<li>Except for Hugging Face jobs, fetching the model is the runner's job, and so is the pack; the provider client does not yet use the community block exchange.</li>
+<li>On macOS available RAM is not measured: set <code>--ram-mb</code>.</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/commands/p2pbench.md"><code>docs/commands/p2pbench.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/commands/p2pai.html"><span>Previous</span>p2pai (command-line client)</a><a class="pager-next" href="../../reference/commands/p2pcompose.html"><span>Next</span>p2pcompose</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#purpose">Purpose</a></li><li class="toc-l2"><a href="#synopsis">Synopsis</a></li><li class="toc-l2"><a href="#flags">Flags</a></li><li class="toc-l2"><a href="#host-card-nbs-45">host-card (NBS-45)</a></li><li class="toc-l2"><a href="#own-nbs-46">own (NBS-46)</a></li><li class="toc-l2"><a href="#swarm-publish-nbs-36">swarm-publish (NBS-36)</a></li><li class="toc-l2"><a href="#vault-commands-nbs-19">Vault commands (NBS-19)</a></li><li class="toc-l2"><a href="#the-runner-contract">The runner contract</a></li><li class="toc-l2"><a href="#exit-codes-and-output">Exit codes and output</a></li><li class="toc-l2"><a href="#examples">Examples</a></li><li class="toc-l2"><a href="#test-evidence">Test evidence</a></li><li class="toc-l2"><a href="#limitations">Limitations</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

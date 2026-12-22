@@ -29,6 +29,7 @@
     </div>
   </div>
 </header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 
 <main id="main" class="main">
@@ -47,12 +48,12 @@
 </div>
 </div>
 <div class="stats">
-<p><span class="stat"><b>276</b> HTTP routes across Gateway, Accounts &amp; Federation</span>
+<p><span class="stat"><b>298</b> HTTP routes across Gateway, Accounts &amp; Federation</span>
 <span class="stat"><b>68</b> interactive 3D architecture scenes</span>
 <span class="stat"><b>10</b> hands-on follow-along tutorials</span>
 <span class="stat"><b>4</b> zero-mock runnable web apps</span>
-<span class="stat"><b>2145</b> archived HistoryTest evidence runs</span>
-<span class="stat"><b>496</b> repository documents published</span>
+<span class="stat"><b>2266</b> archived HistoryTest evidence runs</span>
+<span class="stat"><b>534</b> repository documents published</span>
 <span class="stat"><b>1,652,200</b> Universal Expansion goals (<code>8,261,000</code> across 5 repos)</span></p>
 </div>
 <aside class="callout plain"><p class="callout-title">What NEXUS P2P Network is, in plain English</p><div class="callout-body">
@@ -66,10 +67,10 @@
 <a class="card" href="examples/index.html"><span class="card-kicker">Web developer</span><span class="card-title">Runnable web apps (4 apps)</span><span class="card-text">Copy-and-run vanilla HTML and JavaScript clients for streaming chat and live peer-mesh scheduler inspection against your local Go gateway on port 8080.</span></a>
 <a class="card" href="lab/index.html"><span class="card-kicker">Interactive 3D</span><span class="card-title">Visual Lab (68 Three.js scenes)</span><span class="card-text">Step visually through mandatory P2P inference routing, NEXUS Engine lanes, SyncFabric boards, licence routing, C++20 pipelines, STUN/ICE NAT punching, segmented sandboxes, and quorum scheduling.</span></a>
 <a class="card" href="gallery/index.html"><span class="card-kicker">Screenshots</span><span class="card-title">Desktop, Web &amp; IDE gallery (14 captures)</span><span class="card-text">Real captures from live runs of the NEXUS P2P Web Console, NEXUS P2P Desktop setup app, and NEXUS P2P IDE workspace.</span></a>
-<a class="card" href="api/index.html"><span class="card-kicker">Integrator</span><span class="card-title">HTTP API reference (276 routes)</span><span class="card-text">Every route served by the Go Gateway (215), Universal Accounts service (37), and Federation Hub (24), extracted from the source.</span></a>
-<a class="card" href="benchmarks/index.html"><span class="card-kicker">Measured</span><span class="card-title">Benchmarks (12 runs)</span><span class="card-text">Real CPU vs GPU decode speed (RX 7900 XT vs Ryzen 9 5900X), Vulkan multi-GPU layer splits, and load-test evidence from archived runs.</span></a>
-<a class="card" href="test-history/index.html"><span class="card-kicker">Audit trail</span><span class="card-title">TestHistory archive (2145 runs)</span><span class="card-text">Search and filter all 2145 SHA-256-chained test snapshots across 329 subsystems — including passes, failures, partial runs, and invalidations.</span></a>
-<a class="card" href="reference/index.html"><span class="card-kicker">Canonical docs</span><span class="card-title">Repository Reference (496 docs)</span><span class="card-text">Full rendered repository specifications, feature guides, CLI command manuals, Compose configurations, and the 1036-variable environment index.</span></a>
+<a class="card" href="api/index.html"><span class="card-kicker">Integrator</span><span class="card-title">HTTP API reference (298 routes)</span><span class="card-text">Every route served by the Go Gateway (234), Universal Accounts service (37), and Federation Hub (27), extracted from the source.</span></a>
+<a class="card" href="benchmarks/index.html"><span class="card-kicker">Measured</span><span class="card-title">Benchmarks (28 runs)</span><span class="card-text">Real CPU vs GPU decode speed (RX 7900 XT vs Ryzen 9 5900X), Vulkan multi-GPU layer splits, and load-test evidence from archived runs.</span></a>
+<a class="card" href="test-history/index.html"><span class="card-kicker">Audit trail</span><span class="card-title">TestHistory archive (2266 runs)</span><span class="card-text">Search and filter all 2266 SHA-256-chained test snapshots across 350 subsystems — including passes, failures, partial runs, and invalidations.</span></a>
+<a class="card" href="reference/index.html"><span class="card-kicker">Canonical docs</span><span class="card-title">Repository Reference (534 docs)</span><span class="card-text">Full rendered repository specifications, feature guides, CLI command manuals, Compose configurations, and the 1119-variable environment index.</span></a>
 <a class="card" href="roadmap/index.html"><span class="card-kicker">Honest status</span><span class="card-title">Roadmap &amp; 1,652,200 Universal goals</span><span class="card-text">Exact phase-by-phase breakdown of what passes in Docker today, what is partial, Universal Waves 1–5, and what remains open before public production release.</span></a></p>
 </div>
 <h2 id="core-architectural-invariants">Core architectural invariants</h2>
@@ -162,63 +163,29 @@ curl -s http://127.0.0.1:8080/api/chat \
 <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(data.<span class="hljs-property">choices</span>[<span class="hljs-number">0</span>].<span class="hljs-property">message</span>.<span class="hljs-property">content</span>);</code></pre></div>
 </div>
 <aside class="callout honest"><p class="callout-title">Pre-release status and verification honesty</p><div class="callout-body">
-<p>P2P-AI is <strong>in active development and not production-ready</strong>. Built at commit <code>8b1a097f8</code> (2026-12-17):</p>
+<p>P2P-AI is <strong>in active development and not production-ready</strong>. Built at commit <code>25f3845f1</code> (2026-12-22):</p>
 <ul>
 <li><strong>Verified in Docker today</strong>: Go gateway (<code>:8080</code> API / <code>:8090</code> node port) + outbound P2P nodes in all five languages (<code>python</code>, <code>go</code>, <code>rust</code>, <code>typescript</code>, <code>cpp</code>) + provider-local Ollama + Next.js web app + segmented Docker network probes (<code>189 PASS / 0 FAIL</code> per node language on Windows 11 Docker Desktop), plus <code>p2preach</code> NAT hole punching, universal accounts (<code>p2p-accounts</code> with OAuth PKCE/TOTP/Passkeys), Federation Hub, Project Drafts, <code>p2p-winbox-codex</code> Windows WFP netblock sandbox, and Vulkan two-GPU sharding tests on a single PC (<code>Qwen2.5-32B</code> 46:18 split and <code>qwen2.5:3b</code> 2-slot tail worker).</li>
-<li><strong>Still open before public production</strong>: multi-host WAN sharded inference with a live gateway head driver, public master registry launch, full Windows/Linux multi-host TLS acceptance, and formal third-party security compliance assessment. See <a href="roadmap/index.html">Roadmap &amp; readiness</a> and <a href="test-history/index.html">TestHistory</a> (<code>1759</code> pass / <code>87</code> partial / <code>224</code> fail / <code>75</code> invalid archived runs).</li>
+<li><strong>Still open before public production</strong>: multi-host WAN sharded inference with a live gateway head driver, public master registry launch, full Windows/Linux multi-host TLS acceptance, and formal third-party security compliance assessment. See <a href="roadmap/index.html">Roadmap &amp; readiness</a> and <a href="test-history/index.html">TestHistory</a> (<code>1867</code> pass / <code>92</code> partial / <code>231</code> fail / <code>76</code> invalid archived runs).</li>
 </ul>
 </div></aside>
 <h2 id="the-nexus-ecosystem">The NEXUS Ecosystem</h2>
-<p>NEXUS P2P Network connects local-first AI runtimes and agentic developer tools into a federated peer mesh:</p>
+<p>NEXUS P2P Network connects local-first AI runtimes and agentic developer tools into a federated peer mesh. Each sister
+project has its own documentation site with its own visual lab, tutorials and roadmap, and its own public repository.
+The list below is built from one shared file, so all four sites show the same links.</p>
 <div class="cards">
-<p><a class="card" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/"><span class="card-kicker">Core Runtime</span><span class="card-title">NEXUS Engine</span><span class="card-text">Native Rust AI runtime, OpenAI/Ollama proxy, <code>.nxm</code>/<code>.dbrt</code> containers, ternary SIMD kernels, and desktop app.</span></a>
-<a class="card" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/"><span class="card-kicker">Storage &amp; Knowledge</span><span class="card-title">NEXUS Database</span><span class="card-text">High-integrity Rust knowledge &amp; model database (<code>nxdb</code>) with Merkle partitions, wear budgets, safety guards, and 56 3D Visual Labs.</span></a>
-<a class="card" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/"><span class="card-kicker">Agentic IDE</span><span class="card-title">NEXUS P2P IDE</span><span class="card-text">Rust + Tauri + Monaco code editor powered by NEXUS P2P gateways with diff-before-write review and sandboxed runs.</span></a>
-<a class="card" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private"><span class="card-kicker">Private Core</span><span class="card-title">NEXUS P2P Private</span><span class="card-text">Private infrastructure, release signing workflows, and internal research modules.</span></a>
-<a class="card" href="learn/credits.html"><span class="card-kicker">Attribution</span><span class="card-title">Credits &amp; Licences</span><span class="card-text">Third-party notices, OpenAI Codex sandbox attributions, research inspirations, and ecosystem links.</span></a></p>
+<a class="card" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/"><span class="card-kicker">Core runtime</span><span class="card-title">NEXUS Engine</span><span class="card-text">Local-first AI runtime in Rust: a native model runtime, an OpenAI- and Ollama-compatible proxy, the .nxm and .dbrt model formats, and a desktop app.</span></a>
+<a class="card" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/"><span class="card-kicker">Storage and knowledge</span><span class="card-title">NEXUS Database</span><span class="card-text">The nxdb database in Rust: hash-checked partitions for knowledge and model data, per-drive write-wear budgets, safety guards, and the embodied-memory faculties.</span></a>
+<a class="card" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/"><span class="card-kicker">Agentic IDE</span><span class="card-title">NEXUS P2P IDE</span><span class="card-text">Code editor built with Rust, Tauri and Monaco: built-in AI agents, review of every change before it is written, sandboxed test runs, and Open VSX extensions.</span></a>
 </div>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Repository</th>
-<th>Live Docs (Vercel)</th>
-<th>GitHub Source</th>
-<th>Licence</th>
-</tr>
-</thead>
+<div class="table-wrap"><table class="eco-table"><thead><tr><th>Project</th><th>Documentation site</th><th>Visual lab</th><th>Tutorials</th><th>Roadmap</th><th>Source</th><th>Licence</th></tr></thead>
 <tbody>
-<tr>
-<td><strong>NEXUS Engine</strong></td>
-<td><a href="https://nexus-engine-docs-sigma.vercel.app/" rel="noopener noreferrer" class="ext">nexus-engine-docs-sigma.vercel.app</a></td>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-engine" rel="noopener noreferrer" class="ext">Shatoshinakamoto/nexus-engine</a></td>
-<td>MIT OR Apache-2.0</td>
-</tr>
-<tr>
-<td><strong>NEXUS Database</strong></td>
-<td><a href="https://nexus-database-docs.vercel.app/" rel="noopener noreferrer" class="ext">nexus-database-docs.vercel.app</a></td>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-database" rel="noopener noreferrer" class="ext">Shatoshinakamoto/nexus-database</a></td>
-<td>MIT OR Apache-2.0</td>
-</tr>
-<tr>
-<td><strong>NEXUS P2P Network</strong></td>
-<td><a href="https://p2p-ai-docs.vercel.app/" rel="noopener noreferrer" class="ext">p2p-ai-docs.vercel.app</a></td>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network" rel="noopener noreferrer" class="ext">Shatoshinakamoto/nexus-p2p-network</a></td>
-<td>Apache-2.0</td>
-</tr>
-<tr>
-<td><strong>NEXUS P2P IDE</strong></td>
-<td><a href="https://nexus-p2p-ide-docs.vercel.app/" rel="noopener noreferrer" class="ext">nexus-p2p-ide-docs.vercel.app</a></td>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide" rel="noopener noreferrer" class="ext">Shatoshinakamoto/nexus-p2p-ide</a></td>
-<td>Apache-2.0</td>
-</tr>
-<tr>
-<td><strong>NEXUS P2P Private</strong></td>
-<td>Private repository</td>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-private" rel="noopener noreferrer" class="ext">Shatoshinakamoto/nexus-p2p-private</a></td>
-<td>Private</td>
-</tr>
-</tbody>
-</table></div>
+<tr><td><strong>NEXUS Engine</strong></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">nexus-engine-docs-sigma.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/tutorials/">Tutorials</a></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/roadmap/">Roadmap</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">Shatoshinakamoto/nexus-engine</a></td><td>MIT OR Apache-2.0</td></tr>
+<tr><td><strong>NEXUS Database</strong></td><td><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">nexus-database-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a></td><td><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/tutorials/">Tutorials</a></td><td><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/roadmap/">Roadmap</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">Shatoshinakamoto/nexus-database</a></td><td>MIT OR Apache-2.0</td></tr>
+<tr><td><strong>NEXUS P2P Network</strong></td><td><a href="index.html">p2p-ai-docs.vercel.app</a> (this site)</td><td><a href="lab/index.html">Visual lab</a></td><td><a href="tutorials/index.html">Tutorials</a></td><td><a href="roadmap/index.html">Roadmap</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">Shatoshinakamoto/nexus-p2p-network</a></td><td>Apache-2.0</td></tr>
+<tr><td><strong>NEXUS P2P IDE</strong></td><td><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">nexus-p2p-ide-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a></td><td><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/tutorials/">Tutorials</a></td><td><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/roadmap/">Roadmap</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Shatoshinakamoto/nexus-p2p-ide</a></td><td>Apache-2.0</td></tr>
+</tbody></table></div>
+<p>Third-party notices, research inspirations and attributions are on the <a href="learn/credits.html">credits page</a>.</p>
 
 </article>
 
@@ -234,7 +201,7 @@ curl -s http://127.0.0.1:8080/api/chat \
     <div class="foot-col"><p class="foot-h">Learn</p><a href="learn/index.html">Architecture guides</a><a href="tutorials/index.html">Tutorials</a><a href="examples/index.html">Examples</a><a href="lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="api/index.html">HTTP API overview</a><a href="api/gateway.html">Gateway API</a><a href="api/accounts.html">Accounts API</a><a href="api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="benchmarks/index.html">Benchmarks</a><a href="test-history/index.html">TestHistory archive</a><a href="reference/index.html">Reference docs</a><a href="roadmap/index.html">Roadmap</a><a href="gallery/index.html">Screenshots</a><a href="learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

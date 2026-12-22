@@ -29,12 +29,13 @@
     </div>
   </div>
 </header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (225)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (129)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (34)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (50)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (246)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (137)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
 <details class="side-group" open><summary>API Guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API Guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html" aria-current="page">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -474,8 +475,30 @@ path to its one upstream, so it adds no routes of its own.</p>
 </tr>
 </tbody>
 </table></div>
+<h2 id="package-seeding-helper-p2pshare-serve">Package seeding helper (p2pshare serve)</h2>
+<p><code>p2pshare serve</code> (<code>P2P-AI-Nodes/Go/cmd/p2pshare/main.go</code>, CSH-16) answers nexus-share block requests from its block
+store. Loopback (<code>127.0.0.1:7740</code>) unless <code>--allow-remote</code>; put TLS and access control in front when it is reachable
+from other machines. Page: <a href="../commands/p2pshare.html">p2pshare.md</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Body</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/share/exchange</code></td>
+<td>one exchange request (binary, at most 16.7 KB: HAVE of up to 256 CIDs or GET of one block)</td>
+<td>Answers <code>application/octet-stream</code>: status byte, then the HAVE bitmap or the block (re-hashed before it is sent). GET answers <code>busy</code> when <code>--max-inflight</code> uploads are running; other methods 405, larger bodies 413</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="gateway-routes-that-node-tools-call">Gateway routes that node tools call</h2>
-<p>Two node-side tools call gateway routes on their own. They serve nothing: each is a client of the gateway, listed here
+<p>Three node-side tools call gateway routes on their own. They serve nothing: each is a client of the gateway, listed here
 so every route literal in the node source is accounted for. The routes themselves are documented on
 <a href="gateway.html">gateway.md</a>.</p>
 <div class="table-wrap"><table>
@@ -493,6 +516,18 @@ so every route literal in the node source is accounted for. The routes themselve
 <td><code>POST /v1/contributor/challenge</code>, <code>POST /v1/contributor/nodes</code>, <code>GET /v1/contributor/score</code>, <code>DELETE /v1/contributor/nodes/{peer_id}</code></td>
 <td>Bind or unbind this node's existing key to a contributor account and print the combined score (<a href="../features/contributor-accounts.html">contributor-accounts.md</a> section 4.1). Signs the challenge with the node's own identity key, which never leaves the machine</td>
 <td>The 5-minute account token with scope <code>contribute</code>; never printed</td>
+</tr>
+<tr>
+<td><code>p2pnode --fleet-op</code> (<code>P2P-AI-Nodes/Go/internal/node/fleet_sign.go</code>)</td>
+<td><code>GET /v1/fleet/log</code>, <code>POST /v1/fleet/log</code> (the gateway's API port, <code>--fleet-gateway</code>)</td>
+<td>Fetch, verify and extend the owner's signed fleet log with this node's identity key (<a href="../commands/p2pnode-fleet.html">p2pnode-fleet.md</a>). The key never leaves the machine</td>
+<td>The owner's gateway API key, from <code>P2P_FLEET_API_KEY</code> or an owner-only file; never printed</td>
+</tr>
+<tr>
+<td><code>p2pshare lease --gateway URL</code> (<code>P2P-AI-Nodes/Go/cmd/p2pshare/main.go</code>)</td>
+<td><code>POST /v1/hub/leases</code></td>
+<td>Post each newly signed provider lease to a gateway's community hub (<a href="../commands/p2pshare.html">p2pshare.md</a>, <a href="../features/community-hub.html">community-hub.md</a> section 10). Redirects are never followed</td>
+<td>Gateway key from <code>P2PSHARE_API_KEY_FILE</code> (mode 0600); https only unless <code>--allow-http</code> (<strong>INSECURE — DEV ONLY</strong>)</td>
 </tr>
 <tr>
 <td><code>p2phands serve</code> and <code>p2phands request</code> (<code>P2P-AI-Nodes/Go/cmd/p2phands/main.go</code>; the provider side goes through the <code>P2P-AI-Nodes/Go/embodiedhands</code> package)</td>
@@ -514,7 +549,7 @@ Runs are archived under <code>HistoryTest/runs/</code>.</li>
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/api/node-local.md"><code>docs/api/node-local.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/api/node-port.html"><span>Previous</span>Node port and federation hub port</a><a class="pager-next" href="../../reference/api/web.html"><span>Next</span>Web app API</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#node-status-port">Node status port</a></li><li class="toc-l2"><a href="#node-manager">Node Manager</a></li><li class="toc-l2"><a href="#sandbox-runner">Sandbox runner</a></li><li class="toc-l2"><a href="#web-runner">Web runner</a></li><li class="toc-l2"><a href="#egress-proxy">Egress proxy</a></li><li class="toc-l2"><a href="#what-a-node-calls-on-its-ollama">What a node calls on its Ollama</a></li><li class="toc-l2"><a href="#deploy-helpers">Deploy helpers</a></li><li class="toc-l3"><a href="#ollama-guard">Ollama guard</a></li><li class="toc-l3"><a href="#ingress-proxy">Ingress proxy</a></li><li class="toc-l3"><a href="#mock-ollama-test-only">Mock Ollama (test only)</a></li><li class="toc-l2"><a href="#gateway-routes-that-node-tools-call">Gateway routes that node tools call</a></li><li class="toc-l2"><a href="#test-evidence">Test evidence</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#node-status-port">Node status port</a></li><li class="toc-l2"><a href="#node-manager">Node Manager</a></li><li class="toc-l2"><a href="#sandbox-runner">Sandbox runner</a></li><li class="toc-l2"><a href="#web-runner">Web runner</a></li><li class="toc-l2"><a href="#egress-proxy">Egress proxy</a></li><li class="toc-l2"><a href="#what-a-node-calls-on-its-ollama">What a node calls on its Ollama</a></li><li class="toc-l2"><a href="#deploy-helpers">Deploy helpers</a></li><li class="toc-l3"><a href="#ollama-guard">Ollama guard</a></li><li class="toc-l3"><a href="#ingress-proxy">Ingress proxy</a></li><li class="toc-l3"><a href="#mock-ollama-test-only">Mock Ollama (test only)</a></li><li class="toc-l2"><a href="#package-seeding-helper-p2pshare-serve">Package seeding helper (p2pshare serve)</a></li><li class="toc-l2"><a href="#gateway-routes-that-node-tools-call">Gateway routes that node tools call</a></li><li class="toc-l2"><a href="#test-evidence">Test evidence</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
@@ -524,7 +559,7 @@ Runs are archived under <code>HistoryTest/runs/</code>.</li>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
     <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">NEXUS P2P IDE (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">NEXUS P2P IDE (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
   </div>
 </footer>
 <dialog class="search-dialog" id="search-dialog" aria-label="Search">

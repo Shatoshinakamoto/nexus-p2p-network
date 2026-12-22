@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2A server (Go gateway, GATEWAYA2A) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="A2A server (Go gateway, GATEWAYA2A)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">247</span></summary><ul><li><a href="../../reference/features/index.html">Features: overview</a></li><li><a href="../../reference/features/failsafe-discovery-escalation.html">5-tier failsafe discovery: real probe + escalation engine</a></li><li><a href="../../reference/features/gateway-tool-executor-design.html">A separately sandboxed gateway tool executor: design</a></li><li><a href="../../reference/features/a2a-protocol-support.html">A2A protocol support</a></li><li><a href="../../reference/features/a2a-server.html" aria-current="page">A2A server (Go gateway, GATEWAYA2A)</a></li><li><a href="../../reference/features/account-service.html">Account service</a></li><li><a href="../../reference/features/decentralized-accounts.html">Accounts on the decentralized gateway (DGWACCOUNTS)</a></li><li><a href="../../reference/features/agent-guardrail.html">Agent guardrail for agent runs and foreman loops (opt-in)</a></li><li><a href="../../reference/features/agent-runs.html">Agent runs (Go gateway)</a></li><li><a href="../../reference/features/volunteer-all-in-one.html">All-in-one volunteer stack (deploy/volunteer/)</a></li><li><a href="../../reference/features/approval-window-run-trees.html">Approval window, run trees and helper agents (ADR-060)</a></li><li><a href="../../reference/features/artifacts-and-exports.html">Artifacts and ZIP exports (Go gateway)</a></li><li><a href="../../reference/features/benchmark-queue.html">Benchmark queue</a></li><li><a href="../../reference/features/bounded-security-state.html">Bounded security state</a></li><li><a href="../../reference/features/branding.html">Branding: one logo, one badge per app</a></li><li><a href="../../reference/features/native-sandbox.html">Built-in native sandbox (p2p-nativebox, no Docker, no VM)</a></li><li><a href="../../reference/features/bundled-setup.html">Bundled setup: the desktop app carries its own setup files</a></li><li><a href="../../reference/features/chat-answer-options.html">Chat answer options</a></li><li><a href="../../reference/features/chat-channels.html">Chat channels: Telegram, Slack and Discord (PRV-23m H3)</a></li><li><a href="../../reference/features/ci-security-scanning.html">CI security scanning and pinned build inputs</a></li><li><a href="../../reference/features/cluster-architecture.html">Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a></li><li><a href="../../reference/features/codex-linux-sandbox.html">Codex Linux sandbox backend (codex-linux, ADR-039 M11)</a></li><li><a href="../../reference/features/codex-windows-sandbox.html">Codex Windows sandbox backend (p2p-winbox-codex)</a></li><li><a href="../../reference/features/coding-agents.html">Coding agents page (B4 agents matrix)</a></li><li><a href="../../reference/features/community-hub.html">Community sharing hub on the gateway (CSH-14)</a></li><li><a href="../../reference/features/compression.html">Compression — Eco-Friendly Bandwidth Reduction</a></li><li><a href="../../reference/features/container-engines.html">Container engines: Docker or Podman</a></li><li><a href="../../reference/features/context-pool.html">Context pool</a></li><li><a href="../../reference/features/contributor-accounts.html">Contributor accounts with MFA bound to node keys, combined scor…</a></li><li><a href="../../reference/features/contributor-credits.html">Contributor credits (no money) and the contributor terms version</a></li><li><a href="../../reference/features/coordinator-queues.html">Coordinator queues</a></li><li><a href="../../reference/features/cpu-speedups.html">CPU speed-ups for Autopilot eval rounds (measurements and plan)</a></li><li><a href="../../reference/features/decentralized-network-design.html">decentralized discovery, public network access and the decentra…</a></li><li><a href="../../reference/features/decentralized-gateway.html">Decentralized main gateway (decentralized/gateway)</a></li><li><a href="../../reference/features/decentralized-protocol.html">Decentralized protocol library (decentralized/protocol)</a></li><li><a href="../../reference/features/files-workspaces-agents-mcp-design.html">Design record</a></li><li><a href="../../reference/features/desktop-account-sign-in.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app-core.html">Desktop app core: options list to setup command</a></li><li><a href="../../reference/features/desktop-config-gateway-sandbox.html">Desktop app setup</a></li><li><a href="../../reference/features/desktop-commander-upstream.html">Desktop Commander upstream, opt-in</a></li><li><a href="../../reference/features/desktop-installers.html">Desktop installers</a></li><li><a href="../../reference/features/desktop-local-boards.html">Desktop: editable "My boards" (PRC-G-28 / G-17)</a></li><li><a href="../../reference/features/desktop-boards-page.html">Desktop: task boards panel (NR-11)</a></li><li><a href="../../reference/features/dev-orchestrator.html">Dev-Orchestrator mode of the Go gateway</a></li><li><a href="../../reference/features/dev-images.html">Developer sandbox images (dev-core)</a></li><li><a href="../../reference/features/discovery-advertise.html">Discovery advertising in the Go gateway — phase 1c</a></li><li><a href="../../reference/features/decentralized-directory.html">Discovery directory (decentralized/directory) — phase 1b</a></li><li><a href="../../reference/features/distil-ledger-reader.html">Distillation ledger reader (DST-10a)</a></li><li><a href="../../reference/features/dual-engine-slot-split.html">Dual-engine memory ledger and slot split (NR-7)</a></li><li><a href="../../reference/features/embedding-retrieval.html">Embedding retrieval for Autopilot and large codebases</a></li><li><a href="../../reference/features/embodied-commons.html">Embodied skill and atlas commons (EMB-40, EMB-41, EMB-42)</a></li><li><a href="../../reference/features/backup-encryption.html">Encrypted backups (p2p-backupcrypt)</a></li><li><a href="../../reference/features/engine-routing-and-auto-clusters.html">Engine lanes, engine routing, routing modes and automatic clusters</a></li><li><a href="../../reference/features/engine-routing-shadow-and-replay.html">Engine routing shadow mode and offline replay (NR-14)</a></li><li><a href="../../reference/features/autopilot-and-auto-improve.html">Experimental</a></li><li><a href="../../reference/features/job-failover.html">Failover of a running job to another node (GATEWAYJOBFAILOVER)</a></li><li><a href="../../reference/features/federation-hub.html">Federation hub (Go gateway)</a></li><li><a href="../../reference/features/federation-member.html">Federation member (Go gateway)</a></li><li><a href="../../reference/features/federation-design.html">federation v1 (gateway of gateways)</a></li><li><a href="../../reference/features/file-attachments-and-agentic-workspaces.html">File Input / Output and Agentic Workspace System (Go Gateway + …</a></li><li><a href="../../reference/features/fit-card-routing.html">Fit-card routing (NR-15)</a></li><li><a href="../../reference/features/foreman-run-grants.html">Foreman run grants for tools nodes (NR-10)</a></li><li><a href="../../reference/features/reach-port-forward.html">Forward a port of a remote dev server to my machine (SHP-N15)</a></li><li><a href="../../reference/features/fuzz-testing.html">Fuzz testing</a></li><li><a href="../../reference/features/gateway-admin-gui.html">Gateway admin GUI (Go gateway)</a></li><li><a href="../../reference/features/gateway-conformance.html">Gateway API conformance suite</a></li><li><a href="../../reference/features/gateway-api-dialects.html">Gateway API dialects</a></li><li><a href="../../reference/features/benchmark-swarm-relay.html">Gateway as an optional relay to the benchmark peer network (NBS…</a></li><li><a href="../../reference/features/gateway-extensions.html">Gateway extensions (ADR-051 RS-1) and the registry restructure …</a></li><li><a href="../../reference/features/gateway-metrics.html">Gateway metrics (GET /metrics)</a></li><li><a href="../../reference/features/nxm-auto-plans.html">Gateway plans that dispatch .nxm slices (NR-21, opt-in)</a></li><li><a href="../../reference/features/gateway-presets.html">Gateway presets and language gateway images</a></li><li><a href="../../reference/features/gateway-routing-setup.html">Gateway routing setup</a></li><li><a href="../../reference/features/gateway-scheduler.html">Gateway scheduler</a></li><li><a href="../../reference/features/gateway-shared-state.html">Gateway shared state (Redis)</a></li><li><a href="../../reference/features/gateway-structured-logs.html">Gateway structured logs and request ids (all four gateways)</a></li><li><a href="../../reference/features/nexus-tool-loop.html">Gateway Tool Loops on NEXUS Nodes (ADR-038 Phase E2)</a></li><li><a href="../../reference/features/gateway-trust-levels.html">Gateway trust levels (private, trusted, public)</a></li><li><a href="../../reference/features/gateway-plan-signing.html">Gateway-signed execution plans (Go gateway)</a></li><li><a href="../../reference/features/gateway-head-driver.html">Gateway-supervised head driver (PRC-B-21, PRC-C-07; live-route …</a></li><li><a href="../../reference/features/git-commit-tool.html">gitcommit: save an agent's work as a checkpoint, a patch or a c…</a></li><li><a href="../../reference/features/client-sdk-go.html">Go client library and CLI (p2pai)</a></li><li><a href="../../reference/features/nexus-model-engine.html">Go node model engine</a></li><li><a href="../../reference/features/multi-upstream-nodes.html">Go node serving several gateways or Dev-Orchestrators</a></li><li><a href="../../reference/features/gpu-speedups.html">GPU speed-ups for Autopilot eval rounds and hardware profiles</a></li><li><a href="../../reference/features/host-ollama.html">Host Ollama behind the ollama-guard proxy (AMD GPU on Windows a…</a></li><li><a href="../../reference/features/benchmark-hf-provider.html">Hugging Face models on a benchmark provider (NBS-41)</a></li><li><a href="../../reference/features/network-self-training.html">idle-time network self-training (opt-in)</a></li><li><a href="../../reference/features/desktop-ollama-install.html">Installing Ollama on this computer from the desktop app</a></li><li><a href="../../reference/features/node-net-compose-desktop-design.html">Internet tools, compose testing and desktop-style toolkits on v…</a></li><li><a href="../../reference/features/job-artifacts.html">Job outputs as artifacts (slice D)</a></li><li><a href="../../reference/features/lan-discovery.html">LAN discovery</a></li><li><a href="../../reference/features/latency-optimization.html">Latency Optimization — Simple Improvements</a></li><li><a href="../../reference/features/licence-routing.html">Licence selection, detection and routing</a></li><li><a href="../../reference/features/node-linux-package.html">Linux package for the P2P-AI Node</a></li><li><a href="../../reference/features/discovery-client-access.html">Listing a gateway for users (clientaccess)</a></li><li><a href="../../reference/features/local-ci.html">Local checks without GitHub Actions (local-ci)</a></li><li><a href="../../reference/features/node-macos-package.html">macOS app for the P2P-AI Node</a></li><li><a href="../../reference/features/dht-bep5-codec.html">Mainline DHT (BEP-5) codec and routing table</a></li><li><a href="../../reference/features/dht-transport.html">Mainline DHT (BEP-5) UDP transport, bootstrap and iterative lookup</a></li><li><a href="../../reference/features/master-gateway-design.html">Master gateway, P2P-AI-Stuns and the opt-out (design)</a></li><li><a href="../../reference/features/master-scope-grants.html">Master scope grants (NR-13, RS-2b)</a></li><li><a href="../../reference/features/diagnostics-measured-benchmark.html">Measured diagnostics benchmark (P09 truth fix)</a></li><li><a href="../../reference/features/chat-media-jobs-design.html">Media generation jobs and safeguards for the chat app (design, …</a></li><li><a href="../../reference/features/media-jobs.html">Media jobs</a></li><li><a href="../../reference/features/minimum-score-routing.html">Minimum-score routing and own-model scoring (NBS-45, NBS-46)</a></li><li><a href="../../reference/features/model-catalog.html">Model catalog</a></li><li><a href="../../reference/features/gateway-api-routes.html">Model catalog, completions, embeddings, show, ps and pull (all …</a></li><li><a href="../../reference/features/request-and-project-caps.html">Monthly request caps, per-project caps and the pre-dispatch cap…</a></li><li><a href="../../reference/features/mutual-optin-handshake.html">Mutual opt-in handshake (decentralized ↔ centralized discovery)</a></li><li><a href="../../reference/features/fleet-membership-log.html">My fleet: a signed membership log (SHP-N1)</a></li><li><a href="../../reference/features/nat-traversal-design.html">NAT traversal</a></li><li><a href="../../reference/features/nexus-native-lane.html">Native NEXUS lane in the Go node (NR-8)</a></li><li><a href="../../reference/features/native-reach.html">Native reach</a></li><li><a href="../../reference/features/nexus-councils.html">Network councils (ADR-038 E9c)</a></li><li><a href="../../reference/features/network-map.html">Network map</a></li><li><a href="../../reference/features/network-selection-and-9router-plan.html">Network selection, 9Router support and pooled tiers</a></li><li><a href="../../reference/features/nexus-sweep-jobs.html">Network sweep jobs (ADR-038 E9a)</a></li><li><a href="../../reference/features/nexus-receipts-chat-memory.html">NEXUS answer receipts, token savings and the chat memory store …</a></li><li><a href="../../reference/features/nexus-network-runtime-plan.html">Nexus Engine as the network's runtime (plan)</a></li><li><a href="../../reference/features/nexus-engine-integration-design.html">Nexus Engine models in P2P-AI (design)</a></li><li><a href="../../reference/features/nexus-parity-gate.html">NEXUS Engine parity gate and pass list (ADR-038 E3)</a></li><li><a href="../../reference/features/nexus-swarm-grants.html">NEXUS swarm grants (ADR-038 E10, with E9d) — specification</a></li><li><a href="../../reference/features/node-approval.html">Node approval and approved hardware limits (Go gateway)</a></li><li><a href="../../reference/features/node-discovery.html">Node discovery (suggest mode) and servepublicnetwork</a></li><li><a href="../../reference/features/node-hardware-claims.html">Node hardware claims</a></li><li><a href="../../reference/features/node-manager.html">Node Manager</a></li><li><a href="../../reference/features/node-model-disk-quota.html">Node model disk quota (maxmodeldiskgb)</a></li><li><a href="../../reference/features/node-ollama-url-policy.html">Node ollamaurl policy (SSRF defence)</a></li><li><a href="../../reference/features/node-reputation.html">Node reputation, slow start and quarantine (public nodes)</a></li><li><a href="../../reference/features/node-gateway-tls.html">Node to gateway TLS (C++ and Rust nodes)</a></li><li><a href="../../reference/features/node-workspace-sync.html">Node workspace sync (Go gateway; Go and Python nodes)</a></li><li><a href="../../reference/features/node-workspace-tools.html">Node workspace tools (Go and Python nodes, MCP host)</a></li><li><a href="../../reference/features/node-windows-hardening.html">Nodes on Windows</a></li><li><a href="../../reference/features/multi-upstream-dev-orchestrators-plan.html">Nodes serving several gateways, and Dev-Orchestrators (plan)</a></li><li><a href="../../reference/features/node-output-token-cap.html">Nodes: output-token cap (maxoutputtokens)</a></li><li><a href="../../reference/features/node-key-file.html">Nodes: owner-only identity key file (NODE-SPEC 2.1)</a></li><li><a href="../../reference/features/node-resource-admission.html">Nodes: resource admission (refuse gateway overcommit)</a></li><li><a href="../../reference/features/node-lifecycle.html">Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></li><li><a href="../../reference/features/node-command-envelopes.html">Nodes: signed command envelopes, parsed the same way in every n…</a></li><li><a href="../../reference/features/node-job-log.html">Nodes: structured JSON job-log fields</a></li><li><a href="../../reference/features/offline-security-lab-design.html">Offline security lab</a></li><li><a href="../../reference/features/offline-security-lab.html">Offline security lab</a></li><li><a href="../../reference/features/embodied-body.html">One owner, one body (ENW-9)</a></li><li><a href="../../reference/features/open-enrollment.html">Open enrollment (gateway side)</a></li><li><a href="../../reference/features/operator-identity-and-limits.html">Operator identity on gateway adverts, per-person caps and the r…</a></li><li><a href="../../reference/features/turn-relay.html">Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a></li><li><a href="../../reference/features/docker-gpu-backend.html">Opt-in GPU backend for docker-p2p (--backend gpu)</a></li><li><a href="../../reference/features/runtime-routing.html">Opt-in runtime routing</a></li><li><a href="../../reference/features/node-output-checks.html">Output checks of public nodes</a></li><li><a href="../../reference/features/p2p-ai-stuns.html">P2P-AI-Stuns: the project's own public STUN servers</a></li><li><a href="../../reference/features/p2p-web-decentralized-network.html">P2P-Web: Decentralized network admin page</a></li><li><a href="../../reference/features/paid-jobs.html">Paid chat jobs (x402 settlement, NSR-33)</a></li><li><a href="../../reference/features/pay-quotes.html">Paid network quotes (x402, NSR-31)</a></li><li><a href="../../reference/features/peer-capabilities.html">Peer capability records and requirements routing</a></li><li><a href="../../reference/features/phase-routing.html">Phase routing</a></li><li><a href="../../reference/features/sandbox-sessions.html">Process sessions in the sandbox runner (shell-session, runner h…</a></li><li><a href="../../reference/features/project-drafts.html">Project drafts</a></li><li><a href="../../reference/features/project-memory-snapshot.html">Project memory snapshot</a></li><li><a href="../../reference/features/projects-and-workspaces.html">Projects and workspaces (Go gateway)</a></li><li><a href="../../reference/features/tool-capability-plan.html">Proposal: more public MCP tools, and getting more out of small …</a></li><li><a href="../../reference/features/public-consume.html">Public network, consume side</a></li><li><a href="../../reference/features/public-offer-auto.html">Public network, offer side</a></li><li><a href="../../reference/features/public-offer.html">Public network, offer side: joining an open hub</a></li><li><a href="../../reference/features/client-sdk-python.html">Python client library (p2pai)</a></li><li><a href="../../reference/features/python-node-reach.html">Python node</a></li><li><a href="../../reference/features/reach-mode.html">Reach mode switch and LAN paths in link statistics (ADR-026 sec…</a></li><li><a href="../../reference/features/reach-rendezvous.html">Reach rendezvous</a></li><li><a href="../../reference/features/receipt-log-verifier.html">Receipt transparency log verifier (EMB-46)</a></li><li><a href="../../reference/features/recorded-capture-replica.html">Recorded-capture replica and passive web checks (offline lab, B5)</a></li><li><a href="../../reference/features/relay-dial-allow-list.html">Relay dial allow-list (SHP-N2)</a></li><li><a href="../../reference/features/release-process.html">Release process: manual test gates and signed releases</a></li><li><a href="../../reference/features/release-products.html">Release products: the peer-node and peer-gateway archives</a></li><li><a href="../../reference/features/chat-connectors.html">Remote connectors</a></li><li><a href="../../reference/features/chat-connectors-design.html">Remote connectors and GitHub for chats and agent runs (design, …</a></li><li><a href="../../reference/features/embodied-hands.html">Remote hands and the body directory (EMB-43, ENW-2, ENW-6)</a></li><li><a href="../../reference/features/embodied-remote-hands-scope.html">Remote hands scope grammar (EMB-43, EMB-47, ENW-6, ENW-12)</a></li><li><a href="../../reference/features/remote-mcp-endpoint.html">Remote MCP endpoint (Go gateway)</a></li><li><a href="../../reference/features/embodied-trust.html">Remote-hands trust</a></li><li><a href="../../reference/features/request-tracing.html">Request tracing (OpenTelemetry, opt-in)</a></li><li><a href="../../reference/features/web-results.html">Results page</a></li><li><a href="../../reference/features/upload-sessions.html">Resumable upload sessions, quarantine and downloads (Go gateway)</a></li><li><a href="../../reference/features/retention-and-data-deletion.html">Retention and data deletion (Go gateway)</a></li><li><a href="../../reference/features/reach-portmap.html">Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a></li><li><a href="../../reference/features/routing-presets-endpoint.html">Routing presets on the gateway (NR-13, RS-2d)</a></li><li><a href="../../reference/features/sandbox-runner.html">Sandbox runner and POST /v1/runs</a></li><li><a href="../../reference/features/sandbox-workspace-tools.html">Sandbox workspace tools (exec-sandbox and git)</a></li><li><a href="../../reference/features/chat-schedules-feedback.html">Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a></li><li><a href="../../reference/features/chat-schedules-feedback-design.html">Scheduled prompts and shared ratings for the chat app (design, …</a></li><li><a href="../../reference/features/sched-replay.html">Scheduler weight replay harness (EV-1, PRC-G-29)</a></li><li><a href="../../reference/features/admin-scopes.html">Scoped admin keys: observe and propose (NR-13, RS-2a)</a></li><li><a href="../../reference/features/settings-shares-relay.html">Settings-share relay (/v1/settings-shares)</a></li><li><a href="../../reference/features/hardware-gating.html">Setup options gated by hardware (desktop app)</a></li><li><a href="../../reference/features/gateway-replicas.html">several Go gateway replicas with attached nodes</a></li><li><a href="../../reference/features/shell-session-tools.html">Shell-session toolkit (process, sessionclose)</a></li><li><a href="../../reference/features/relay-directory.html">Signed relay directory with pinned certificates (SHP-N4)</a></li><li><a href="../../reference/features/toolchain-manifests.html">Signed toolchain manifests</a></li><li><a href="../../reference/features/split-sessions.html">Split sessions started by the gateway</a></li><li><a href="../../reference/features/split-brain-reconcile.html">Split-brain reconcile (decentralized ↔ centralized discovery re…</a></li><li><a href="../../reference/features/sync-fabric.html">Sync fabric building blocks (internal/syncfabric)</a></li><li><a href="../../reference/features/tandemforge-interop.html">TandemForge as a P2P-AI node (design, phase 0)</a></li><li><a href="../../reference/features/task-board.html">Task board toolkit (task-board)</a></li><li><a href="../../reference/features/test-matrix.html">testmatrix: the project's tests on every Linux environment</a></li><li><a href="../../reference/features/text-extraction-and-search.html">Text extraction and search (fs-workspace 1.1.0)</a></li><li><a href="../../reference/features/everything-bundle.html">The "everything" bundle</a></li><li><a href="../../reference/features/code-nav.html">The code-nav toolkit: finddefinition for small models</a></li><li><a href="../../reference/features/compose-broker.html">The compose broker</a></li><li><a href="../../reference/features/compose-lab.html">The compose-lab toolkit</a></li><li><a href="../../reference/features/edit-toolkit.html">The edit toolkit</a></li><li><a href="../../reference/features/egress-proxy.html">The egress proxy</a></li><li><a href="../../reference/features/offline-docs.html">The offline-docs toolkit: lookupdocs for small models</a></li><li><a href="../../reference/features/quality-toolkit.html">The quality toolkit</a></li><li><a href="../../reference/features/tier-prompt-check.html">Tier prompt check (Jidoka) in the Go gateway (PRC-G-08, PRC-H-05)</a></li><li><a href="../../reference/features/chat-bypass-subagents-design.html">Time-boxed approval window and run trees for the chat app (desi…</a></li><li><a href="../../reference/features/tool-bundles.html">Tool bundles for agent runs (bundle)</a></li><li><a href="../../reference/features/tool-shares.html">Tool shares</a></li><li><a href="../../reference/features/tool-score-gate.html">Tool-call scorecard as an admission gate (tool-capability item 12)</a></li><li><a href="../../reference/features/tool-output-reducers.html">Tool-output reducers for agent runs (opt-in)</a></li><li><a href="../../reference/features/toolchain-packs.html">Toolchain packs for the built-in native sandbox (ADR-057 NB5)</a></li><li><a href="../../reference/features/probe-jobs.html">Toolchain probe jobs</a></li><li><a href="../../reference/features/toolkit-orchestration.html">Toolkit orchestration (experimental additions to the toolkit re…</a></li><li><a href="../../reference/features/chat-nexus-inspector-design.html">Turn inspector, token savings, memory and add-to-answer for the…</a></li><li><a href="../../reference/features/client-sdk-typescript.html">TypeScript client library (p2pai-client)</a></li><li><a href="../../reference/features/gateway-universal-accounts.html">Universal account sign-in at the Go gateway (ADR-030 phase A2a)</a></li><li><a href="../../reference/features/universal-accounts-design.html">Universal accounts on the gateway of gateways (design, ADR-030)</a></li><li><a href="../../reference/features/universal-sandbox-and-flows-design.html">Universal sandbox, per-OS copies and the project flow file (des…</a></li><li><a href="../../reference/features/usage-page.html">Usage page and tokens-saved ledger (B4)</a></li><li><a href="../../reference/features/volunteer-relay.html">Volunteer relays</a></li><li><a href="../../reference/features/decentralized-web.html">Web app (decentralized/web)</a></li><li><a href="../../reference/features/content-security-policy.html">Web app: Content-Security-Policy with per-request nonces</a></li><li><a href="../../reference/features/onboarding.html">Web app: Getting started page (guided onboarding)</a></li><li><a href="../../reference/features/health-endpoints.html">Web app: liveness and inference readiness</a></li><li><a href="../../reference/features/password-hashing.html">Web app: password hashing (Argon2id evaluation and migration)</a></li><li><a href="../../reference/features/per-user-gateway-keys.html">Web app: per-user gateway keys</a></li><li><a href="../../reference/features/project-instructions.html">Web app: project instructions on the OpenAI- and Ollama-compati…</a></li><li><a href="../../reference/features/support-page.html">Web app: public "Support the network" page</a></li><li><a href="../../reference/features/mfa.html">Web app: two-factor authentication (authenticator app, passkeys…</a></li><li><a href="../../reference/features/web-browse.html">Web browse on a volunteer node</a></li><li><a href="../../reference/features/web-fetch.html">Web fetch on a volunteer node</a></li><li><a href="../../reference/features/web-search.html">Web search and documentation lookup (websearch, docslookup)</a></li><li><a href="../../reference/features/native-web-tools.html">Web tools on native nodes (ADR-057 NB7)</a></li><li><a href="../../reference/features/web-account-sign-in.html">Website: sign in with a P2P-AI account (ADR-030 phase A3, web)</a></li><li><a href="../../reference/features/network-capabilities-brainstorm.html">What else the P2P-AI network could do (brainstorm)</a></li><li><a href="../../reference/features/node-windows-installer.html">Windows installer for the P2P-AI Node</a></li><li><a href="../../reference/features/volunteer-windows-vm.html">Windows VM for the all-in-one volunteer stack (setup.sh --windows)</a></li><li><a href="../../reference/features/workspace-snapshots.html">Workspace snapshots</a></li></ul></details>
+<a class="side-link" href="../../reference/commands/index.html">Commands (137)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>A2A server (Go gateway, GATEWAYA2A)</span></p>
+<article class="content prose">
+<h1 id="a2a-server-go-gateway-gateway_a2a">A2A server (Go gateway, <code>GATEWAY_A2A</code>)</h1>
+<p>Code: <code>P2P-AI-Gateways/Go/internal/gateway/a2a.go</code> (card, key, JSON-RPC binding, task mapping, streaming) and
+<code>a2a_rest.go</code> (HTTP+JSON binding). Tests: <code>a2a_test.go</code>. Settings: <code>config.go</code> (<code>GATEWAY_A2A*</code>), admin page rows in
+<code>admin_ui.go</code>. Design record, threat model and the owner's decisions D1-D8:
+<a href="a2a-protocol-support.html">a2a-protocol-support.md</a>. Plan id: A2A-1.</p>
+<p>Security references (CWE-306, CWE-639, CWE-918, CWE-345, CWE-644, CWE-400; NIST AC-3, IA-2, SC-8, SC-13, CM-7;
+OWASP API1, API7, API8) are explained in section 3.</p>
+<h2 id="1-overview">1. Overview</h2>
+<p><a href="https://a2a-protocol.org/" rel="noopener noreferrer" class="ext">Agent2Agent (A2A)</a> is the open protocol, now a Linux Foundation project (version 1.0.0,
+March 2026), that lets an agent from one vendor hand a task to an agent from another. MCP connects a model to tools;
+A2A connects agents to agents.</p>
+<p>With <code>GATEWAY_A2A=true</code> the gateway answers as an A2A 1.0 agent. Any A2A client (Google ADK, LangGraph, CrewAI,
+the official SDKs, or NEXUS's own client) can then start an agent run on this gateway's nodes, follow it, approve
+its write calls and read the answer, without knowing NEXUS's native <code>/v1/agents/runs</code> API.</p>
+<p>It is a translation layer only. The native routes stay the default and are unchanged; A2A is <strong>off by default</strong> and
+adds nothing a key cannot already do through <code>/v1/agents/runs</code>.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/13101d43f172932a-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/13101d43f172932a-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/13101d43f172932a-light.svg" title="Open the diagram at full size"><img src="../../diagrams/13101d43f172932a-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<p><strong>Card.</strong> One card, built at start and signed once. It names two interfaces, <code>JSONRPC</code> at <code>&lt;base&gt;/a2a/v1</code> and
+<code>HTTP+JSON</code> at <code>&lt;base&gt;/a2a/rest</code>, both <code>protocolVersion 1.0</code>; capabilities <code>streaming: true</code>,
+<code>pushNotifications</code> (true only with <code>GATEWAY_A2A_PUSH</code>), <code>extendedAgentCard: false</code>; one security scheme <code>gatewayKey</code> (HTTP Bearer, a gateway API
+key or universal account token); input and output modes <code>text/plain</code> and <code>application/json</code>; one skill
+<code>agent-run</code>. <code>&lt;base&gt;</code> is <code>GATEWAY_A2A_PUBLIC_URL</code>. The signature follows the spec (section 8.4): JWS with a detached
+payload over the RFC 8785 (JCS) canonical card without <code>signatures</code>, protected header <code>{alg: EdDSA, typ: JOSE, kid, jku}</code>. <code>kid</code> is <code>a2a-</code> plus the first 8 bytes of SHA-256 of the public key in hex.</p>
+<p><strong>Task = run.</strong> The task id and the context id are both the run id. States map as follows:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Run state</th>
+<th>A2A state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>queued</code></td>
+<td><code>TASK_STATE_SUBMITTED</code></td>
+</tr>
+<tr>
+<td><code>running</code>, no pending approval</td>
+<td><code>TASK_STATE_WORKING</code></td>
+</tr>
+<tr>
+<td><code>running</code>, write call waiting for approval</td>
+<td><code>TASK_STATE_INPUT_REQUIRED</code> (status message carries the approval)</td>
+</tr>
+<tr>
+<td><code>completed</code></td>
+<td><code>TASK_STATE_COMPLETED</code> (artifact <code>result</code>, text/plain)</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>TASK_STATE_FAILED</code> (status message carries the error code)</td>
+</tr>
+<tr>
+<td><code>cancelled</code></td>
+<td><code>TASK_STATE_CANCELED</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Starting a task.</strong> <code>SendMessage</code> without <code>taskId</code> starts a run. The message needs <code>role: ROLE_USER</code>, a
+<code>messageId</code>, and only text parts. NEXUS fields ride in <code>metadata.nexus</code>: <code>projectId</code>, <code>model</code>, <code>bundle</code>, <code>tools</code>.
+<code>GATEWAY_A2A_DEFAULT_PROJECT</code> and <code>GATEWAY_A2A_DEFAULT_MODEL</code> fill the first two when missing. The run is
+started through the same function as <code>POST /v1/agents/runs</code>, so every check there applies.</p>
+<p><strong>Answering an approval.</strong> <code>SendMessage</code> with <code>taskId</code> (and <code>contextId</code> equal to it, if given) continues a task. It
+is accepted only from the key that owns the run, only while the run waits for a decision, and only as one data part
+<code>{decision: &quot;approve&quot;|&quot;reject&quot;, approvalId, argumentsSha256}</code>. A digest that does not match the waiting call's
+arguments is refused, exactly as on the native route.</p>
+<p><strong>Blocking and streaming.</strong> <code>SendMessage</code> waits (unless <code>configuration.returnImmediately</code>) until the task is
+terminal or input-required, at most <code>GATEWAY_A2A_BLOCK_S</code> seconds. <code>SendStreamingMessage</code> and <code>SubscribeToTask</code>
+answer Server-Sent Events: the task first, then <code>statusUpdate</code> and <code>artifactUpdate</code> events; the artifact is sent
+before the final <code>COMPLETED</code> status; the stream ends at a terminal or input-required state.</p>
+<p><strong>Not offered:</strong> push notifications unless <code>GATEWAY_A2A_PUSH</code> is on (-32003 otherwise), the extended card (-32007), <code>referenceTaskIds</code> (-32004), file parts
+by <code>url</code> or <code>raw</code> (-32005), tenants, gRPC.</p>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<p>Threat model (STRIDE): the card and key set are public; every other request comes from a network client holding (or
+not) a gateway key. Assets: projects and their node copies, run answers, the card key, node capacity.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unauthenticated use</td>
+<td>Every operation needs the same key or account token as <code>/v1/agents/runs</code>; 401 otherwise</td>
+<td>CWE-306, NIST IA-2</td>
+</tr>
+<tr>
+<td>Reading or steering another key's task</td>
+<td>Tasks are looked up through the run store with the caller's key; another key's task answers <code>TaskNotFound</code> like an unknown id; only the owner may answer an approval</td>
+<td>CWE-639, OWASP API1, NIST AC-3</td>
+</tr>
+<tr>
+<td>A2A as a way round write approvals</td>
+<td>Every write call still waits for the owner's decision, bound to the SHA-256 of its arguments; the A2A path calls the same <code>decide</code> function</td>
+<td>NIST AC-3, AC-6</td>
+</tr>
+<tr>
+<td>SSRF through the gateway</td>
+<td><code>url</code> and <code>raw</code> parts are refused; push webhooks (opt-in) only at operator-listed hosts, https on 443, and every resolved address checked at connect time (no private, loopback, link-local, CGNAT, documentation, NAT64 or 6to4 addresses), no proxy, no redirects</td>
+<td>CWE-918, CWE-350, OWASP API7</td>
+</tr>
+<tr>
+<td>Leaking webhook secrets</td>
+<td>Push token and bearer credential kept in memory only, sent only to that webhook, never returned by Get/List, never logged</td>
+<td>CWE-522, CWE-532</td>
+</tr>
+<tr>
+<td>Card spoofing or redirection</td>
+<td>The card URL comes from configuration, never the Host header; the card is signed (EdDSA, RFC 8785 canonical form) with its own key; clients pin the key</td>
+<td>CWE-644, CWE-345, NIST SC-8, SC-13</td>
+</tr>
+<tr>
+<td>Key reuse</td>
+<td><code>GATEWAY_A2A_KEY_FILE</code> must differ from every other gateway key by path and value</td>
+<td>NIST SP 800-57</td>
+</tr>
+<tr>
+<td>Hidden instructions in the card</td>
+<td>The agent name refuses control, zero-width and bidi characters</td>
+<td>CWE-74</td>
+</tr>
+<tr>
+<td>Malformed or oversized input</td>
+<td>Allow-listed fields and types at every level, unknown fields refused, at most 32 parts, text capped like run input, body capped at <code>MaxBodyBytes</code>, page size at most 100</td>
+<td>CWE-20, OWASP API8, CWE-400</td>
+</tr>
+<tr>
+<td>Version confusion</td>
+<td>Only <code>A2A-Version</code> 1.0 / 1.0.x; a missing header (= 0.3) is refused</td>
+<td>CWE-1287</td>
+</tr>
+<tr>
+<td>Flooding</td>
+<td>The run rate limits, stream caps, keep-alives and maximum stream time of agent runs apply; blocking waits are bounded</td>
+<td>CWE-400, CWE-770</td>
+</tr>
+<tr>
+<td>Strangers' nodes seeing A2A prompts</td>
+<td>The gateway refuses to start with A2A on <code>GATEWAY_NODE_TRUST=public</code> (owner decision D6)</td>
+<td>NIST AC-4</td>
+</tr>
+<tr>
+<td>Information leaks</td>
+<td>Fixed error texts; logs carry key and task ids, never prompts or answers</td>
+<td>CWE-209, CWE-532, NIST AU-3</td>
+</tr>
+<tr>
+<td>Insecure transport</td>
+<td><code>GATEWAY_A2A_PUBLIC_URL</code> must be https</td>
+<td>CWE-319</td>
+</tr>
+</tbody>
+</table></div>
+<p>Following these controls does not by itself make a deployment compliant with any standard; that needs an assessment.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<ol>
+<li>
+<p>Turn on agent runs and workspace tools as in <a href="agent-runs.html">agent-runs.md</a>.</p>
+</li>
+<li>
+<p>Add the A2A settings (all names in <a href="../configuration/gateway-compose.html">gateway-compose.md</a>):</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">GATEWAY_A2A=<span class="hljs-literal">true</span>
+GATEWAY_A2A_PUBLIC_URL=https://gateway.example.org
+GATEWAY_A2A_KEY_FILE=/var/lib/p2p-gateway/a2a-card.key   <span class="hljs-comment"># created 0600 if missing</span>
+GATEWAY_A2A_DEFAULT_MODEL=qwen2.5-coder:7b               <span class="hljs-comment"># optional</span></code></pre></div>
+<p>Start-up logs <code>a2a on (card_key_id=a2a-… card_public_key_hex=…)</code>. Give that key to the clients that should pin it.</p>
+</li>
+<li>
+<p>Fetch and check the card:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s https://gateway.example.org/.well-known/agent-card.json
+curl -s https://gateway.example.org/a2a/jwks.json</code></pre></div>
+</li>
+<li>
+<p>Start a task (JSON-RPC):</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s https://gateway.example.org/a2a/v1 \
+  -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$P2P_KEY</span>&quot;</span> -H <span class="hljs-string">&quot;A2A-Version: 1.0&quot;</span> -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> \
+  -d <span class="hljs-string">&#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;SendMessage&quot;,&quot;params&quot;:{&quot;message&quot;:{&quot;messageId&quot;:&quot;m1&quot;,&quot;role&quot;:&quot;ROLE_USER&quot;,
+       &quot;parts&quot;:[{&quot;text&quot;:&quot;List the files in the project&quot;}],
+       &quot;metadata&quot;:{&quot;nexus&quot;:{&quot;projectId&quot;:&quot;prj-…&quot;,&quot;tools&quot;:[&quot;list_files&quot;]}}}}}&#x27;</span></code></pre></div>
+</li>
+<li>
+<p>The same through HTTP+JSON: <code>POST /a2a/rest/message:send</code> with the <code>params</code> object as the body;
+<code>GET /a2a/rest/tasks/{id}</code>; <code>POST /a2a/rest/tasks/{id}:cancel</code>.</p>
+</li>
+<li>
+<p>When the task is <code>TASK_STATE_INPUT_REQUIRED</code>, read <code>status.message.parts[1].data</code> and answer:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;messageId&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;m2&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;role&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;ROLE_USER&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;taskId&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;run_…&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;parts&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;data&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;decision&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;approve&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;approvalId&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;…&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;argumentsSha256&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;…&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre></div>
+</li>
+</ol>
+<h3 id="federation-agent-directory-a2a-4a">Federation agent directory (A2A-4a)</h3>
+<p>With <code>GATEWAY_A2A_DIRECTORY=true</code> (default off, needs <code>GATEWAY_A2A</code>) on a federation hub and its members, a person
+who pinned the <strong>hub's</strong> card key can discover the A2A agents of the hub's trusted members (<code>a2a_directory.go</code>).</p>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/8c7256401a964468-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/8c7256401a964468-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/8c7256401a964468-light.svg" title="Open the diagram at full size"><img src="../../diagrams/8c7256401a964468-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li>A member publishes on every join and again on heartbeats until the hub accepts (members are usually approved
+after their first join). A refusal is logged once per join; it never breaks the member link.</li>
+<li>The hub lists a member only while it is approved at trust <code>trusted</code>; revoking it or moving it to <code>public</code> drops it
+from the next directory (NIST AC-2, owner decision D6). Entries live in memory; members publish again after a hub
+restart. <code>{op: withdraw}</code> removes an entry.</li>
+<li>Publish is refused (400) when the card does not verify with the sent key, the card address is not https ending in
+<code>/.well-known/agent-card.json</code>, the card's JSON-RPC address is on another host, the name is not printable or the
+body has an unknown field; at most 512 entries (429 when full).</li>
+<li>The directory is signed like the card and valid for one hour; the hub vouches only that an approved member sent
+that card and key, not for the member's behaviour, so clients present entries as suggestions.</li>
+</ul>
+<h3 id="push-notifications-a2a-4b">Push notifications (A2A-4b)</h3>
+<p>With <code>GATEWAY_A2A_PUSH=true</code> (default off, needs <code>GATEWAY_A2A</code> and <code>GATEWAY_A2A_PUSH_HOSTS</code>) a client can register
+a webhook for its own task (<code>a2a_push.go</code>). The gateway then POSTs every state change to it as the same
+<code>StreamResponse</code> objects <code>SubscribeToTask</code> streams (<code>statusUpdate</code>, and <code>artifactUpdate</code> before the final
+<code>COMPLETED</code>), with <code>Content-Type: application/json</code>, <code>A2A-Version: 1.0</code>, <code>X-A2A-Notification-Token: &lt;token&gt;</code> when
+the config has a token, and <code>Authorization: Bearer &lt;credentials&gt;</code> when it has <code>authentication</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Binding</th>
+<th>Create</th>
+<th>List</th>
+<th>Get</th>
+<th>Delete</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON-RPC</td>
+<td><code>CreateTaskPushNotificationConfig {taskId, url, token?, authentication?}</code></td>
+<td><code>ListTaskPushNotificationConfigs {taskId}</code></td>
+<td><code>GetTaskPushNotificationConfig {taskId, id}</code></td>
+<td><code>DeleteTaskPushNotificationConfig {taskId, id}</code></td>
+</tr>
+<tr>
+<td>HTTP+JSON</td>
+<td><code>POST /a2a/rest/tasks/{id}/pushNotificationConfigs</code></td>
+<td><code>GET</code> same path</td>
+<td><code>GET .../{configId}</code></td>
+<td><code>DELETE .../{configId}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A config can also come with a new task in <code>SendMessage</code>'s <code>configuration.taskPushNotificationConfig</code> (without
+<code>taskId</code>). Rules: <code>url</code> is https, port 443, no user info, at most 2048 bytes, a host name (no IP literal, no local
+name) on <code>GATEWAY_A2A_PUSH_HOSTS</code> (<code>example.com</code> exact, <code>.example.com</code> the domain and its subdomains);
+<code>token</code> at most 256 printable ASCII characters; <code>authentication.scheme</code> must be <code>Bearer</code> with 1-4096 printable
+ASCII <code>credentials</code>. Only the task's own key may add, read or delete its configs; admins cannot. At most 4 configs
+per task and 256 in all; configs answer without token and credentials.</p>
+<p>Delivery: one watcher per task, ending with the task or after 24 hours; 3 attempts per event (waits 1 s, 4 s),
+10 s each, 8 deliveries at a time; a webhook answering non-2xx or unreachable for 5 events in a row is dropped.
+The connection never uses an environment proxy, follows no redirect and refuses any non-public address the name
+resolves to (checked on the socket's actual address, so DNS rebinding fails). Configs live in memory; a restart
+forgets them.</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>Go standard library only (<code>crypto/ed25519</code>, <code>crypto/sha256</code>, <code>encoding/json</code>, <code>net/http</code>). No A2A SDK: the official
+<code>a2a-go</code> v2 pulls in gRPC, which the gateway does not use (owner decision D3). No new module, so no new CVE surface;
+<code>govulncheck</code> v1.9.0 on the module found no vulnerabilities on 2026-12-21.</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li>One skill (<code>agent-run</code>); no per-project or per-bundle skills on the card yet.</li>
+<li>The agent directory (A2A-4a) is in memory on the hub and only covers trusted members of one hub.</li>
+<li>Push deliveries need direct outbound https from the gateway (no proxy); configs are in memory and are lost on a
+restart. Only <code>Bearer</code> authentication for webhooks. No extended card, no gRPC binding, no
+0.3 compatibility (a 0.3 client is refused rather than half served).</li>
+<li>Text and data parts only; files go through the native upload routes.</li>
+<li><code>ListTasks</code> pages by offset (<code>pageToken</code> is a decimal offset); tasks are the in-memory run records, so they follow
+the run retention of agent runs.</li>
+<li>Clients that do not verify the card signature can still be fooled by a spoofed card at a look-alike address; the
+NEXUS client (A2A-2) always pins the key.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>404 on <code>/.well-known/agent-card.json</code></td>
+<td><code>GATEWAY_A2A</code> is off.</td>
+</tr>
+<tr>
+<td>Start fails <code>GATEWAY_A2A needs GATEWAY_AGENT_RUNS</code></td>
+<td>Turn on agent runs.</td>
+</tr>
+<tr>
+<td>Start fails <code>not offered when GATEWAY_NODE_TRUST=public</code></td>
+<td>By design (D6); use a private or trusted node pool.</td>
+</tr>
+<tr>
+<td>Start fails on <code>GATEWAY_A2A_PUBLIC_URL</code></td>
+<td>It must be <code>https://host[/path]</code> with no user info, query or fragment.</td>
+</tr>
+<tr>
+<td>Start fails <code>must be its own file</code></td>
+<td>Point <code>GATEWAY_A2A_KEY_FILE</code> at a new file, not another gateway key.</td>
+</tr>
+<tr>
+<td>Error -32009 / 400 <code>VERSION_NOT_SUPPORTED</code></td>
+<td>Send <code>A2A-Version: 1.0</code>.</td>
+</tr>
+<tr>
+<td>Error -32005 / 415</td>
+<td>The client asked only for output modes the gateway does not produce, or sent a file part.</td>
+</tr>
+<tr>
+<td>Error -32602 on an approval answer</td>
+<td>Wrong <code>approvalId</code> or <code>argumentsSha256</code>, or the run is no longer waiting.</td>
+</tr>
+<tr>
+<td><code>TaskNotFound</code> for a task you started</td>
+<td>It was started with a different key, or the run has expired.</td>
+</tr>
+<tr>
+<td>Start fails <code>GATEWAY_A2A_DIRECTORY needs GATEWAY_A2A</code></td>
+<td>Turn on the A2A facade (the directory is signed with its key).</td>
+</tr>
+<tr>
+<td>404 on <code>/a2a/directory</code></td>
+<td>The gateway is not a federation hub, or <code>GATEWAY_A2A_DIRECTORY</code> is off.</td>
+</tr>
+<tr>
+<td>Start fails <code>GATEWAY_A2A_PUSH needs GATEWAY_A2A_PUSH_HOSTS</code></td>
+<td>List the webhook hosts clients may use.</td>
+</tr>
+<tr>
+<td>Push create answers -32602 <code>not on this gateway's list</code></td>
+<td>Add the host to <code>GATEWAY_A2A_PUSH_HOSTS</code>, or use a listed one.</td>
+</tr>
+<tr>
+<td>Webhook never called</td>
+<td>Log line <code>a2a: push ... failed</code>: the host resolves to a non-public address, is unreachable on 443, has an untrusted certificate, or answers non-2xx/redirects.</td>
+</tr>
+<tr>
+<td>A member is missing from the directory</td>
+<td>It is not approved at trust <code>trusted</code>, its own <code>GATEWAY_A2A_DIRECTORY</code> is off, or its card failed the checks (member log: <code>a2a directory publish refused</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-21_034330Z_gateway_8be47e1/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-21_034330Z_gateway_8be47e1</a>:
+the 9 <code>TestA2A*</code> tests with <code>-race</code>, all pass (off by default, config checks, RFC 8785 vectors from spec 8.4.1,
+signed and pinned card with tamper and other-key checks, JSON-RPC end to end, hostile requests, approval round trip,
+streaming, HTTP+JSON binding).</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-21_034417Z_gateway_8be47e1/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-21_034417Z_gateway_8be47e1</a>:
+local replay of the CI <code>go</code> job for the gateway module (gofmt, vet, <code>go test -race ./...</code>, build) and
+govulncheck, all pass.</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/a2a-server.md"><code>docs/features/a2a-server.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/a2a-protocol-support.html"><span>Previous</span>A2A protocol support</a><a class="pager-next" href="../../reference/features/account-service.html"><span>Next</span>Account service</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l3"><a href="#federation-agent-directory-a2a-4a">Federation agent directory (A2A-4a)</a></li><li class="toc-l3"><a href="#push-notifications-a2a-4b">Push notifications (A2A-4b)</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

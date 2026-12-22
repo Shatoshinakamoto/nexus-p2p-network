@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay dial allow-list (SHP-N2) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Relay dial allow-list (SHP-N2)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">247</span></summary><ul><li><a href="../../reference/features/index.html">Features: overview</a></li><li><a href="../../reference/features/failsafe-discovery-escalation.html">5-tier failsafe discovery: real probe + escalation engine</a></li><li><a href="../../reference/features/gateway-tool-executor-design.html">A separately sandboxed gateway tool executor: design</a></li><li><a href="../../reference/features/a2a-protocol-support.html">A2A protocol support</a></li><li><a href="../../reference/features/a2a-server.html">A2A server (Go gateway, GATEWAYA2A)</a></li><li><a href="../../reference/features/account-service.html">Account service</a></li><li><a href="../../reference/features/decentralized-accounts.html">Accounts on the decentralized gateway (DGWACCOUNTS)</a></li><li><a href="../../reference/features/agent-guardrail.html">Agent guardrail for agent runs and foreman loops (opt-in)</a></li><li><a href="../../reference/features/agent-runs.html">Agent runs (Go gateway)</a></li><li><a href="../../reference/features/volunteer-all-in-one.html">All-in-one volunteer stack (deploy/volunteer/)</a></li><li><a href="../../reference/features/approval-window-run-trees.html">Approval window, run trees and helper agents (ADR-060)</a></li><li><a href="../../reference/features/artifacts-and-exports.html">Artifacts and ZIP exports (Go gateway)</a></li><li><a href="../../reference/features/benchmark-queue.html">Benchmark queue</a></li><li><a href="../../reference/features/bounded-security-state.html">Bounded security state</a></li><li><a href="../../reference/features/branding.html">Branding: one logo, one badge per app</a></li><li><a href="../../reference/features/native-sandbox.html">Built-in native sandbox (p2p-nativebox, no Docker, no VM)</a></li><li><a href="../../reference/features/bundled-setup.html">Bundled setup: the desktop app carries its own setup files</a></li><li><a href="../../reference/features/chat-answer-options.html">Chat answer options</a></li><li><a href="../../reference/features/chat-channels.html">Chat channels: Telegram, Slack and Discord (PRV-23m H3)</a></li><li><a href="../../reference/features/ci-security-scanning.html">CI security scanning and pinned build inputs</a></li><li><a href="../../reference/features/cluster-architecture.html">Cluster Architecture — 3-Way Tiers + 4th Apex Cluster</a></li><li><a href="../../reference/features/codex-linux-sandbox.html">Codex Linux sandbox backend (codex-linux, ADR-039 M11)</a></li><li><a href="../../reference/features/codex-windows-sandbox.html">Codex Windows sandbox backend (p2p-winbox-codex)</a></li><li><a href="../../reference/features/coding-agents.html">Coding agents page (B4 agents matrix)</a></li><li><a href="../../reference/features/community-hub.html">Community sharing hub on the gateway (CSH-14)</a></li><li><a href="../../reference/features/compression.html">Compression — Eco-Friendly Bandwidth Reduction</a></li><li><a href="../../reference/features/container-engines.html">Container engines: Docker or Podman</a></li><li><a href="../../reference/features/context-pool.html">Context pool</a></li><li><a href="../../reference/features/contributor-accounts.html">Contributor accounts with MFA bound to node keys, combined scor…</a></li><li><a href="../../reference/features/contributor-credits.html">Contributor credits (no money) and the contributor terms version</a></li><li><a href="../../reference/features/coordinator-queues.html">Coordinator queues</a></li><li><a href="../../reference/features/cpu-speedups.html">CPU speed-ups for Autopilot eval rounds (measurements and plan)</a></li><li><a href="../../reference/features/decentralized-network-design.html">decentralized discovery, public network access and the decentra…</a></li><li><a href="../../reference/features/decentralized-gateway.html">Decentralized main gateway (decentralized/gateway)</a></li><li><a href="../../reference/features/decentralized-protocol.html">Decentralized protocol library (decentralized/protocol)</a></li><li><a href="../../reference/features/files-workspaces-agents-mcp-design.html">Design record</a></li><li><a href="../../reference/features/desktop-account-sign-in.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app.html">Desktop app</a></li><li><a href="../../reference/features/desktop-app-core.html">Desktop app core: options list to setup command</a></li><li><a href="../../reference/features/desktop-config-gateway-sandbox.html">Desktop app setup</a></li><li><a href="../../reference/features/desktop-commander-upstream.html">Desktop Commander upstream, opt-in</a></li><li><a href="../../reference/features/desktop-installers.html">Desktop installers</a></li><li><a href="../../reference/features/desktop-local-boards.html">Desktop: editable "My boards" (PRC-G-28 / G-17)</a></li><li><a href="../../reference/features/desktop-boards-page.html">Desktop: task boards panel (NR-11)</a></li><li><a href="../../reference/features/dev-orchestrator.html">Dev-Orchestrator mode of the Go gateway</a></li><li><a href="../../reference/features/dev-images.html">Developer sandbox images (dev-core)</a></li><li><a href="../../reference/features/discovery-advertise.html">Discovery advertising in the Go gateway — phase 1c</a></li><li><a href="../../reference/features/decentralized-directory.html">Discovery directory (decentralized/directory) — phase 1b</a></li><li><a href="../../reference/features/distil-ledger-reader.html">Distillation ledger reader (DST-10a)</a></li><li><a href="../../reference/features/dual-engine-slot-split.html">Dual-engine memory ledger and slot split (NR-7)</a></li><li><a href="../../reference/features/embedding-retrieval.html">Embedding retrieval for Autopilot and large codebases</a></li><li><a href="../../reference/features/embodied-commons.html">Embodied skill and atlas commons (EMB-40, EMB-41, EMB-42)</a></li><li><a href="../../reference/features/backup-encryption.html">Encrypted backups (p2p-backupcrypt)</a></li><li><a href="../../reference/features/engine-routing-and-auto-clusters.html">Engine lanes, engine routing, routing modes and automatic clusters</a></li><li><a href="../../reference/features/engine-routing-shadow-and-replay.html">Engine routing shadow mode and offline replay (NR-14)</a></li><li><a href="../../reference/features/autopilot-and-auto-improve.html">Experimental</a></li><li><a href="../../reference/features/job-failover.html">Failover of a running job to another node (GATEWAYJOBFAILOVER)</a></li><li><a href="../../reference/features/federation-hub.html">Federation hub (Go gateway)</a></li><li><a href="../../reference/features/federation-member.html">Federation member (Go gateway)</a></li><li><a href="../../reference/features/federation-design.html">federation v1 (gateway of gateways)</a></li><li><a href="../../reference/features/file-attachments-and-agentic-workspaces.html">File Input / Output and Agentic Workspace System (Go Gateway + …</a></li><li><a href="../../reference/features/fit-card-routing.html">Fit-card routing (NR-15)</a></li><li><a href="../../reference/features/foreman-run-grants.html">Foreman run grants for tools nodes (NR-10)</a></li><li><a href="../../reference/features/reach-port-forward.html">Forward a port of a remote dev server to my machine (SHP-N15)</a></li><li><a href="../../reference/features/fuzz-testing.html">Fuzz testing</a></li><li><a href="../../reference/features/gateway-admin-gui.html">Gateway admin GUI (Go gateway)</a></li><li><a href="../../reference/features/gateway-conformance.html">Gateway API conformance suite</a></li><li><a href="../../reference/features/gateway-api-dialects.html">Gateway API dialects</a></li><li><a href="../../reference/features/benchmark-swarm-relay.html">Gateway as an optional relay to the benchmark peer network (NBS…</a></li><li><a href="../../reference/features/gateway-extensions.html">Gateway extensions (ADR-051 RS-1) and the registry restructure …</a></li><li><a href="../../reference/features/gateway-metrics.html">Gateway metrics (GET /metrics)</a></li><li><a href="../../reference/features/nxm-auto-plans.html">Gateway plans that dispatch .nxm slices (NR-21, opt-in)</a></li><li><a href="../../reference/features/gateway-presets.html">Gateway presets and language gateway images</a></li><li><a href="../../reference/features/gateway-routing-setup.html">Gateway routing setup</a></li><li><a href="../../reference/features/gateway-scheduler.html">Gateway scheduler</a></li><li><a href="../../reference/features/gateway-shared-state.html">Gateway shared state (Redis)</a></li><li><a href="../../reference/features/gateway-structured-logs.html">Gateway structured logs and request ids (all four gateways)</a></li><li><a href="../../reference/features/nexus-tool-loop.html">Gateway Tool Loops on NEXUS Nodes (ADR-038 Phase E2)</a></li><li><a href="../../reference/features/gateway-trust-levels.html">Gateway trust levels (private, trusted, public)</a></li><li><a href="../../reference/features/gateway-plan-signing.html">Gateway-signed execution plans (Go gateway)</a></li><li><a href="../../reference/features/gateway-head-driver.html">Gateway-supervised head driver (PRC-B-21, PRC-C-07; live-route …</a></li><li><a href="../../reference/features/git-commit-tool.html">gitcommit: save an agent's work as a checkpoint, a patch or a c…</a></li><li><a href="../../reference/features/client-sdk-go.html">Go client library and CLI (p2pai)</a></li><li><a href="../../reference/features/nexus-model-engine.html">Go node model engine</a></li><li><a href="../../reference/features/multi-upstream-nodes.html">Go node serving several gateways or Dev-Orchestrators</a></li><li><a href="../../reference/features/gpu-speedups.html">GPU speed-ups for Autopilot eval rounds and hardware profiles</a></li><li><a href="../../reference/features/host-ollama.html">Host Ollama behind the ollama-guard proxy (AMD GPU on Windows a…</a></li><li><a href="../../reference/features/benchmark-hf-provider.html">Hugging Face models on a benchmark provider (NBS-41)</a></li><li><a href="../../reference/features/network-self-training.html">idle-time network self-training (opt-in)</a></li><li><a href="../../reference/features/desktop-ollama-install.html">Installing Ollama on this computer from the desktop app</a></li><li><a href="../../reference/features/node-net-compose-desktop-design.html">Internet tools, compose testing and desktop-style toolkits on v…</a></li><li><a href="../../reference/features/job-artifacts.html">Job outputs as artifacts (slice D)</a></li><li><a href="../../reference/features/lan-discovery.html">LAN discovery</a></li><li><a href="../../reference/features/latency-optimization.html">Latency Optimization — Simple Improvements</a></li><li><a href="../../reference/features/licence-routing.html">Licence selection, detection and routing</a></li><li><a href="../../reference/features/node-linux-package.html">Linux package for the P2P-AI Node</a></li><li><a href="../../reference/features/discovery-client-access.html">Listing a gateway for users (clientaccess)</a></li><li><a href="../../reference/features/local-ci.html">Local checks without GitHub Actions (local-ci)</a></li><li><a href="../../reference/features/node-macos-package.html">macOS app for the P2P-AI Node</a></li><li><a href="../../reference/features/dht-bep5-codec.html">Mainline DHT (BEP-5) codec and routing table</a></li><li><a href="../../reference/features/dht-transport.html">Mainline DHT (BEP-5) UDP transport, bootstrap and iterative lookup</a></li><li><a href="../../reference/features/master-gateway-design.html">Master gateway, P2P-AI-Stuns and the opt-out (design)</a></li><li><a href="../../reference/features/master-scope-grants.html">Master scope grants (NR-13, RS-2b)</a></li><li><a href="../../reference/features/diagnostics-measured-benchmark.html">Measured diagnostics benchmark (P09 truth fix)</a></li><li><a href="../../reference/features/chat-media-jobs-design.html">Media generation jobs and safeguards for the chat app (design, …</a></li><li><a href="../../reference/features/media-jobs.html">Media jobs</a></li><li><a href="../../reference/features/minimum-score-routing.html">Minimum-score routing and own-model scoring (NBS-45, NBS-46)</a></li><li><a href="../../reference/features/model-catalog.html">Model catalog</a></li><li><a href="../../reference/features/gateway-api-routes.html">Model catalog, completions, embeddings, show, ps and pull (all …</a></li><li><a href="../../reference/features/request-and-project-caps.html">Monthly request caps, per-project caps and the pre-dispatch cap…</a></li><li><a href="../../reference/features/mutual-optin-handshake.html">Mutual opt-in handshake (decentralized ↔ centralized discovery)</a></li><li><a href="../../reference/features/fleet-membership-log.html">My fleet: a signed membership log (SHP-N1)</a></li><li><a href="../../reference/features/nat-traversal-design.html">NAT traversal</a></li><li><a href="../../reference/features/nexus-native-lane.html">Native NEXUS lane in the Go node (NR-8)</a></li><li><a href="../../reference/features/native-reach.html">Native reach</a></li><li><a href="../../reference/features/nexus-councils.html">Network councils (ADR-038 E9c)</a></li><li><a href="../../reference/features/network-map.html">Network map</a></li><li><a href="../../reference/features/network-selection-and-9router-plan.html">Network selection, 9Router support and pooled tiers</a></li><li><a href="../../reference/features/nexus-sweep-jobs.html">Network sweep jobs (ADR-038 E9a)</a></li><li><a href="../../reference/features/nexus-receipts-chat-memory.html">NEXUS answer receipts, token savings and the chat memory store …</a></li><li><a href="../../reference/features/nexus-network-runtime-plan.html">Nexus Engine as the network's runtime (plan)</a></li><li><a href="../../reference/features/nexus-engine-integration-design.html">Nexus Engine models in P2P-AI (design)</a></li><li><a href="../../reference/features/nexus-parity-gate.html">NEXUS Engine parity gate and pass list (ADR-038 E3)</a></li><li><a href="../../reference/features/nexus-swarm-grants.html">NEXUS swarm grants (ADR-038 E10, with E9d) — specification</a></li><li><a href="../../reference/features/node-approval.html">Node approval and approved hardware limits (Go gateway)</a></li><li><a href="../../reference/features/node-discovery.html">Node discovery (suggest mode) and servepublicnetwork</a></li><li><a href="../../reference/features/node-hardware-claims.html">Node hardware claims</a></li><li><a href="../../reference/features/node-manager.html">Node Manager</a></li><li><a href="../../reference/features/node-model-disk-quota.html">Node model disk quota (maxmodeldiskgb)</a></li><li><a href="../../reference/features/node-ollama-url-policy.html">Node ollamaurl policy (SSRF defence)</a></li><li><a href="../../reference/features/node-reputation.html">Node reputation, slow start and quarantine (public nodes)</a></li><li><a href="../../reference/features/node-gateway-tls.html">Node to gateway TLS (C++ and Rust nodes)</a></li><li><a href="../../reference/features/node-workspace-sync.html">Node workspace sync (Go gateway; Go and Python nodes)</a></li><li><a href="../../reference/features/node-workspace-tools.html">Node workspace tools (Go and Python nodes, MCP host)</a></li><li><a href="../../reference/features/node-windows-hardening.html">Nodes on Windows</a></li><li><a href="../../reference/features/multi-upstream-dev-orchestrators-plan.html">Nodes serving several gateways, and Dev-Orchestrators (plan)</a></li><li><a href="../../reference/features/node-output-token-cap.html">Nodes: output-token cap (maxoutputtokens)</a></li><li><a href="../../reference/features/node-key-file.html">Nodes: owner-only identity key file (NODE-SPEC 2.1)</a></li><li><a href="../../reference/features/node-resource-admission.html">Nodes: resource admission (refuse gateway overcommit)</a></li><li><a href="../../reference/features/node-lifecycle.html">Nodes: shutdown, cancellation, retry and reconnect (NODE-SPEC 11)</a></li><li><a href="../../reference/features/node-command-envelopes.html">Nodes: signed command envelopes, parsed the same way in every n…</a></li><li><a href="../../reference/features/node-job-log.html">Nodes: structured JSON job-log fields</a></li><li><a href="../../reference/features/offline-security-lab-design.html">Offline security lab</a></li><li><a href="../../reference/features/offline-security-lab.html">Offline security lab</a></li><li><a href="../../reference/features/embodied-body.html">One owner, one body (ENW-9)</a></li><li><a href="../../reference/features/open-enrollment.html">Open enrollment (gateway side)</a></li><li><a href="../../reference/features/operator-identity-and-limits.html">Operator identity on gateway adverts, per-person caps and the r…</a></li><li><a href="../../reference/features/turn-relay.html">Operator-run TURN for UDP-blocked networks (ADR-026 phase 7)</a></li><li><a href="../../reference/features/docker-gpu-backend.html">Opt-in GPU backend for docker-p2p (--backend gpu)</a></li><li><a href="../../reference/features/runtime-routing.html">Opt-in runtime routing</a></li><li><a href="../../reference/features/node-output-checks.html">Output checks of public nodes</a></li><li><a href="../../reference/features/p2p-ai-stuns.html">P2P-AI-Stuns: the project's own public STUN servers</a></li><li><a href="../../reference/features/p2p-web-decentralized-network.html">P2P-Web: Decentralized network admin page</a></li><li><a href="../../reference/features/paid-jobs.html">Paid chat jobs (x402 settlement, NSR-33)</a></li><li><a href="../../reference/features/pay-quotes.html">Paid network quotes (x402, NSR-31)</a></li><li><a href="../../reference/features/peer-capabilities.html">Peer capability records and requirements routing</a></li><li><a href="../../reference/features/phase-routing.html">Phase routing</a></li><li><a href="../../reference/features/sandbox-sessions.html">Process sessions in the sandbox runner (shell-session, runner h…</a></li><li><a href="../../reference/features/project-drafts.html">Project drafts</a></li><li><a href="../../reference/features/project-memory-snapshot.html">Project memory snapshot</a></li><li><a href="../../reference/features/projects-and-workspaces.html">Projects and workspaces (Go gateway)</a></li><li><a href="../../reference/features/tool-capability-plan.html">Proposal: more public MCP tools, and getting more out of small …</a></li><li><a href="../../reference/features/public-consume.html">Public network, consume side</a></li><li><a href="../../reference/features/public-offer-auto.html">Public network, offer side</a></li><li><a href="../../reference/features/public-offer.html">Public network, offer side: joining an open hub</a></li><li><a href="../../reference/features/client-sdk-python.html">Python client library (p2pai)</a></li><li><a href="../../reference/features/python-node-reach.html">Python node</a></li><li><a href="../../reference/features/reach-mode.html">Reach mode switch and LAN paths in link statistics (ADR-026 sec…</a></li><li><a href="../../reference/features/reach-rendezvous.html">Reach rendezvous</a></li><li><a href="../../reference/features/receipt-log-verifier.html">Receipt transparency log verifier (EMB-46)</a></li><li><a href="../../reference/features/recorded-capture-replica.html">Recorded-capture replica and passive web checks (offline lab, B5)</a></li><li><a href="../../reference/features/relay-dial-allow-list.html" aria-current="page">Relay dial allow-list (SHP-N2)</a></li><li><a href="../../reference/features/release-process.html">Release process: manual test gates and signed releases</a></li><li><a href="../../reference/features/release-products.html">Release products: the peer-node and peer-gateway archives</a></li><li><a href="../../reference/features/chat-connectors.html">Remote connectors</a></li><li><a href="../../reference/features/chat-connectors-design.html">Remote connectors and GitHub for chats and agent runs (design, …</a></li><li><a href="../../reference/features/embodied-hands.html">Remote hands and the body directory (EMB-43, ENW-2, ENW-6)</a></li><li><a href="../../reference/features/embodied-remote-hands-scope.html">Remote hands scope grammar (EMB-43, EMB-47, ENW-6, ENW-12)</a></li><li><a href="../../reference/features/remote-mcp-endpoint.html">Remote MCP endpoint (Go gateway)</a></li><li><a href="../../reference/features/embodied-trust.html">Remote-hands trust</a></li><li><a href="../../reference/features/request-tracing.html">Request tracing (OpenTelemetry, opt-in)</a></li><li><a href="../../reference/features/web-results.html">Results page</a></li><li><a href="../../reference/features/upload-sessions.html">Resumable upload sessions, quarantine and downloads (Go gateway)</a></li><li><a href="../../reference/features/retention-and-data-deletion.html">Retention and data deletion (Go gateway)</a></li><li><a href="../../reference/features/reach-portmap.html">Router port mapping with PCP and NAT-PMP (ADR-026 phase 4, and …</a></li><li><a href="../../reference/features/routing-presets-endpoint.html">Routing presets on the gateway (NR-13, RS-2d)</a></li><li><a href="../../reference/features/sandbox-runner.html">Sandbox runner and POST /v1/runs</a></li><li><a href="../../reference/features/sandbox-workspace-tools.html">Sandbox workspace tools (exec-sandbox and git)</a></li><li><a href="../../reference/features/chat-schedules-feedback.html">Scheduled prompts and shared ratings (gateway, ADR-059 SF1 + SF2)</a></li><li><a href="../../reference/features/chat-schedules-feedback-design.html">Scheduled prompts and shared ratings for the chat app (design, …</a></li><li><a href="../../reference/features/sched-replay.html">Scheduler weight replay harness (EV-1, PRC-G-29)</a></li><li><a href="../../reference/features/admin-scopes.html">Scoped admin keys: observe and propose (NR-13, RS-2a)</a></li><li><a href="../../reference/features/settings-shares-relay.html">Settings-share relay (/v1/settings-shares)</a></li><li><a href="../../reference/features/hardware-gating.html">Setup options gated by hardware (desktop app)</a></li><li><a href="../../reference/features/gateway-replicas.html">several Go gateway replicas with attached nodes</a></li><li><a href="../../reference/features/shell-session-tools.html">Shell-session toolkit (process, sessionclose)</a></li><li><a href="../../reference/features/relay-directory.html">Signed relay directory with pinned certificates (SHP-N4)</a></li><li><a href="../../reference/features/toolchain-manifests.html">Signed toolchain manifests</a></li><li><a href="../../reference/features/split-sessions.html">Split sessions started by the gateway</a></li><li><a href="../../reference/features/split-brain-reconcile.html">Split-brain reconcile (decentralized ↔ centralized discovery re…</a></li><li><a href="../../reference/features/sync-fabric.html">Sync fabric building blocks (internal/syncfabric)</a></li><li><a href="../../reference/features/tandemforge-interop.html">TandemForge as a P2P-AI node (design, phase 0)</a></li><li><a href="../../reference/features/task-board.html">Task board toolkit (task-board)</a></li><li><a href="../../reference/features/test-matrix.html">testmatrix: the project's tests on every Linux environment</a></li><li><a href="../../reference/features/text-extraction-and-search.html">Text extraction and search (fs-workspace 1.1.0)</a></li><li><a href="../../reference/features/everything-bundle.html">The "everything" bundle</a></li><li><a href="../../reference/features/code-nav.html">The code-nav toolkit: finddefinition for small models</a></li><li><a href="../../reference/features/compose-broker.html">The compose broker</a></li><li><a href="../../reference/features/compose-lab.html">The compose-lab toolkit</a></li><li><a href="../../reference/features/edit-toolkit.html">The edit toolkit</a></li><li><a href="../../reference/features/egress-proxy.html">The egress proxy</a></li><li><a href="../../reference/features/offline-docs.html">The offline-docs toolkit: lookupdocs for small models</a></li><li><a href="../../reference/features/quality-toolkit.html">The quality toolkit</a></li><li><a href="../../reference/features/tier-prompt-check.html">Tier prompt check (Jidoka) in the Go gateway (PRC-G-08, PRC-H-05)</a></li><li><a href="../../reference/features/chat-bypass-subagents-design.html">Time-boxed approval window and run trees for the chat app (desi…</a></li><li><a href="../../reference/features/tool-bundles.html">Tool bundles for agent runs (bundle)</a></li><li><a href="../../reference/features/tool-shares.html">Tool shares</a></li><li><a href="../../reference/features/tool-score-gate.html">Tool-call scorecard as an admission gate (tool-capability item 12)</a></li><li><a href="../../reference/features/tool-output-reducers.html">Tool-output reducers for agent runs (opt-in)</a></li><li><a href="../../reference/features/toolchain-packs.html">Toolchain packs for the built-in native sandbox (ADR-057 NB5)</a></li><li><a href="../../reference/features/probe-jobs.html">Toolchain probe jobs</a></li><li><a href="../../reference/features/toolkit-orchestration.html">Toolkit orchestration (experimental additions to the toolkit re…</a></li><li><a href="../../reference/features/chat-nexus-inspector-design.html">Turn inspector, token savings, memory and add-to-answer for the…</a></li><li><a href="../../reference/features/client-sdk-typescript.html">TypeScript client library (p2pai-client)</a></li><li><a href="../../reference/features/gateway-universal-accounts.html">Universal account sign-in at the Go gateway (ADR-030 phase A2a)</a></li><li><a href="../../reference/features/universal-accounts-design.html">Universal accounts on the gateway of gateways (design, ADR-030)</a></li><li><a href="../../reference/features/universal-sandbox-and-flows-design.html">Universal sandbox, per-OS copies and the project flow file (des…</a></li><li><a href="../../reference/features/usage-page.html">Usage page and tokens-saved ledger (B4)</a></li><li><a href="../../reference/features/volunteer-relay.html">Volunteer relays</a></li><li><a href="../../reference/features/decentralized-web.html">Web app (decentralized/web)</a></li><li><a href="../../reference/features/content-security-policy.html">Web app: Content-Security-Policy with per-request nonces</a></li><li><a href="../../reference/features/onboarding.html">Web app: Getting started page (guided onboarding)</a></li><li><a href="../../reference/features/health-endpoints.html">Web app: liveness and inference readiness</a></li><li><a href="../../reference/features/password-hashing.html">Web app: password hashing (Argon2id evaluation and migration)</a></li><li><a href="../../reference/features/per-user-gateway-keys.html">Web app: per-user gateway keys</a></li><li><a href="../../reference/features/project-instructions.html">Web app: project instructions on the OpenAI- and Ollama-compati…</a></li><li><a href="../../reference/features/support-page.html">Web app: public "Support the network" page</a></li><li><a href="../../reference/features/mfa.html">Web app: two-factor authentication (authenticator app, passkeys…</a></li><li><a href="../../reference/features/web-browse.html">Web browse on a volunteer node</a></li><li><a href="../../reference/features/web-fetch.html">Web fetch on a volunteer node</a></li><li><a href="../../reference/features/web-search.html">Web search and documentation lookup (websearch, docslookup)</a></li><li><a href="../../reference/features/native-web-tools.html">Web tools on native nodes (ADR-057 NB7)</a></li><li><a href="../../reference/features/web-account-sign-in.html">Website: sign in with a P2P-AI account (ADR-030 phase A3, web)</a></li><li><a href="../../reference/features/network-capabilities-brainstorm.html">What else the P2P-AI network could do (brainstorm)</a></li><li><a href="../../reference/features/node-windows-installer.html">Windows installer for the P2P-AI Node</a></li><li><a href="../../reference/features/volunteer-windows-vm.html">Windows VM for the all-in-one volunteer stack (setup.sh --windows)</a></li><li><a href="../../reference/features/workspace-snapshots.html">Workspace snapshots</a></li></ul></details>
+<a class="side-link" href="../../reference/commands/index.html">Commands (137)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/features/index.html">Features</a><span class="sep">/</span><span>Relay dial allow-list (SHP-N2)</span></p>
+<article class="content prose">
+<h1 id="relay-dial-allow-list-shp-n2">Relay dial allow-list (SHP-N2)</h1>
+<p>Status: <strong>built 2026-12-22</strong> in the Go relay (<code>P2P-AI-Nodes/Go/internal/reach</code>, <code>p2preach relay|serve|dial|keygen</code>)
+and in the Go gateway (volunteer relay and in-process agent, section 4.1).
+Plan row SHP-N2 of <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/roadmap/SHEPRD-CONCEPTS-PLAN.md" rel="noopener noreferrer" class="src-link">roadmap/SHEPRD-CONCEPTS-PLAN.md</a> section 4.7. Concept from
+Sheprd's blind relay (Apache-2.0), ideas only, no code copied (credited in <code>CREDITS.md</code>). <strong>Off by default.</strong></p>
+<p>Related: <a href="nat-traversal-design.html">nat-traversal-design.md</a> (the relay protocol, ADR-026),
+<a href="volunteer-relay.html">volunteer-relay.md</a>, <a href="turn-relay.html">turn-relay.md</a>, <a href="reach-rendezvous.html">reach-rendezvous.md</a>,
+<a href="../commands/p2preach.html">commands/p2preach.md</a>.</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>The relay lets a gateway or node behind NAT be reached without an open port. Until now any dialer that knew a
+gateway's id could ask the relay for a stream to it; the gateway's own TLS and approval rules then decided. For a
+personal fleet (&quot;my machines&quot;) that is too much: a stranger can learn that the machine is online and can load it with
+connection attempts.</p>
+<p>With the dial allow-list mode a relay becomes a <strong>blind, closed door</strong>:</p>
+<ul>
+<li>A node registers under the <strong>SHA-256 of its Ed25519 public key</strong> (its <em>route</em>) and gives the relay the public keys
+of the devices allowed to dial it (at most 64).</li>
+<li>A dialer proves it holds its key by signing a relay-issued nonce. A key that is not on the list hears <strong>&quot;offline&quot;</strong>,
+exactly as if the node were not registered at all.</li>
+<li>Removing a device from the list <strong>ends its live sessions at once</strong>.</li>
+<li>The relay keeps <strong>no accounts and no files</strong>: every list lives in memory and goes away with the node's control channel.</li>
+<li>Caps per source address, per route, on bandwidth and on idle time; counters with <strong>no address, key, route or payload</strong>.</li>
+</ul>
+<h2 id="2-how-it-works">2. How it works</h2>
+<div class="code" data-lang="mermaid" data-title="diagram source"><pre><code class="hljs">sequenceDiagram
+  participant G as Node / gateway agent (serve --dial-allow)
+  participant R as Relay (--dial-allow-list on)
+  participant D as Listed device (dial --dialer-key-file)
+  participant X as Unlisted dialer
+  G-&gt;&gt;R: TUNNEL; R: challenge {nonce, relay, dial_allow: true}
+  G-&gt;&gt;R: register {gateway_id, public_key, sig(nonce, relay, id)}
+  R--&gt;&gt;G: ok   (route = SHA-256(public_key), allow-list empty = nobody)
+  G-&gt;&gt;R: allow {keys: [device keys, at most 64]}
+  D-&gt;&gt;R: DIALK &lt;route&gt; &lt;port&gt;; R: challenge {nonce, relay}
+  D-&gt;&gt;R: dial {public_key, sig(nonce, relay, route, port)}
+  R-&gt;&gt;G: connect {id, port}   (only for a listed key)
+  G-&gt;&gt;R: DATA &lt;id&gt;
+  R--&gt;&gt;D: OK, then the device's own TLS end to end to the node
+  X-&gt;&gt;R: DIALK &lt;route&gt; &lt;port&gt;, dial {its key, valid sig}
+  R--&gt;&gt;X: ERR offline   (same answer as for an absent route; the node never hears of it)
+  G-&gt;&gt;R: allow {keys without D}
+  R--xD: live stream closed at once
+</code></pre></div>
+<ol>
+<li><strong>Mode.</strong> <code>p2preach relay --dial-allow-list on</code> (or <code>P2P_REACH_RELAY_DIAL_ALLOWLIST=on</code>). The relay's registration
+challenge then carries <code>&quot;dial_allow&quot;: true</code>.</li>
+<li><strong>Registration.</strong> Unchanged (Ed25519 signature over the relay's nonce and name, <code>relayproto.go</code>). The relay derives
+the route <code>hex(SHA-256(public key))</code> (64 hex) and starts with an <strong>empty list</strong> (deny by default).</li>
+<li><strong>List.</strong> The agent sends <code>{&quot;t&quot;:&quot;allow&quot;,&quot;keys&quot;:[...]}</code> on its control channel right after registering and again on
+every change (<code>serve --dial-allow FILE</code>, re-read on <code>SIGHUP</code>; library: <code>DialAllowList.Set</code>). Keys are canonical
+base64 of 32 bytes; at most 64; a bad list ends the registration (fail closed).</li>
+<li><strong>Dial.</strong> <code>DIALK &lt;route&gt; &lt;port&gt;</code>; the relay answers with a fresh 256-bit nonce challenge; the dialer signs
+<code>P2PREACH-DIAL-V1\n&lt;nonce&gt;\n&lt;relay name&gt;\n&lt;route&gt;\n&lt;port&gt;</code>. The relay checks the proof first, then makes <strong>one
+lookup</strong> under one lock: route present <strong>and</strong> key listed. Anything else is <code>ERR offline</code>.</li>
+<li><strong>Splice.</strong> For a listed key the relay sends <code>connect</code> to the node, waits for its <code>DATA</code> connection and splices the
+two streams through the route's bandwidth budget. The relay sees ciphertext only.</li>
+<li><strong>Revocation.</strong> A new list is compared with the live sessions of the route; sessions of removed keys are closed
+(both sides) before the relay reads the next control message. A route whose control channel ends (and is not
+replaced by the same key registering again) drops its list and closes every live session.</li>
+<li><strong>Anonymous verbs.</strong> In this mode <code>DIAL</code> answers <code>ERR no_gateway</code> and <code>PUNCH</code> answers <code>no_gateway</code> for every id,
+registered or not, so neither can be used to get around the list or to learn whether a node is online.</li>
+</ol>
+<p>Code: <code>internal/reach/relayallow.go</code> (mode, proof, list, caps, metrics, <code>Dialer.DialDevice</code>),
+<code>relayserver.go</code> (registration, routing, refusals), <code>relayproto.go</code> (messages), <code>tunnel.go</code> (<code>TunnelConfig.DialAllow</code>),
+<code>cmd/p2preach/relaycmds.go</code> (flags).</p>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<p>Threat model (STRIDE): an internet attacker who knows or guesses a node's route or id (information disclosure:
+&quot;is it online?&quot;; denial of service: load the node with dials), a dialer replaying another device's proof
+(spoofing), a device that was removed (elevation: keeps access), a semi-trusted relay operator (information
+disclosure from logs and counters), a gateway agent talking to an older or misconfigured relay (tampering by
+downgrade).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stranger learns whether the node is online</td>
+<td>Absent route and unlisted key both answer <code>ERR offline</code> after the same steps (rate check, nonce, proof check, one map lookup under the same lock); <code>busy</code>/<code>timeout</code> exist only for listed keys; the node never hears of unlisted dials; anonymous <code>DIAL</code>/<code>PUNCH</code> answer as for an absent gateway</td>
+<td>CWE-203, CWE-204, CWE-208, CWE-200</td>
+</tr>
+<tr>
+<td>Forged or replayed dial proof</td>
+<td>Ed25519 (stdlib) signature over a fresh 256-bit <code>crypto/rand</code> nonce, the relay's own name, the route and the port; strict message shape</td>
+<td>CWE-287, CWE-290, CWE-294, CWE-347, CWE-330</td>
+</tr>
+<tr>
+<td>Removed device keeps its session</td>
+<td>List change closes that key's live streams at once; a route that leaves closes all of its streams</td>
+<td>CWE-613, NIST AC-2(3), AC-12</td>
+</tr>
+<tr>
+<td>Gateway registers at a relay that would let anyone dial</td>
+<td>Agent with a list requires <code>dial_allow: true</code> in the challenge, else refuses to register (<code>dial_allow_unsupported</code>); library and CLI refuse a list together with punch, rendezvous, TURN or port mapping (paths that bypass the relay's check)</td>
+<td>NIST AC-3, CWE-636 (fail closed)</td>
+</tr>
+<tr>
+<td>Flooding / resource exhaustion</td>
+<td>Dials per minute per source /24 or /56 (default 120), live sessions per source (16), sessions per route (32), bytes per second per route (8 MiB/s token bucket), idle timeout (5 min), handshake deadline, list size 64, allow message 4 KiB</td>
+<td>CWE-400, CWE-770, NIST SC-5</td>
+</tr>
+<tr>
+<td>Malformed input</td>
+<td>64-hex routes, canonical ports, canonical base64 keys of exactly 32 bytes, strict JSON (unknown fields refused), bounded lines</td>
+<td>CWE-20, CWE-180</td>
+</tr>
+<tr>
+<td>Relay logs or counters leak who talks to whom</td>
+<td><code>dialk</code> log lines carry outcome and byte counts only; counters (<code>DialAllowMetrics</code>) are counts only and do not separate &quot;absent&quot; from &quot;not listed&quot;</td>
+<td>CWE-532, CWE-200, NIST AU-3</td>
+</tr>
+<tr>
+<td>Lists persisted or stolen at rest</td>
+<td>Memory only: no field of this mode is written to disk; a restarted relay knows nothing</td>
+<td>CWE-312, NIST SC-28 (no data at rest)</td>
+</tr>
+<tr>
+<td>Relay reads traffic</td>
+<td>Unchanged: the dialer's TLS runs end to end to the node inside the stream; TLS 1.2+ to the relay</td>
+<td>NIST SC-8, CWE-319</td>
+</tr>
+</tbody>
+</table></div>
+<p>Notes:</p>
+<ul>
+<li>Allow-list lookups compare <strong>public</strong> keys, so a hash-map lookup is fine; there is no secret to compare in constant
+time here. The relay nonce, connection ids and the node's own key material are unchanged from the base protocol.</li>
+<li>Writing code that follows these standards does not by itself make a deployment compliant; formal compliance needs
+an assessment.</li>
+</ul>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<ol>
+<li>
+<p><strong>Each device makes its key once</strong> and prints its public key (third line):</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2preach keygen --out ~/.p2p/device-key --public-key</code></pre></div>
+</li>
+<li>
+<p><strong>The node lists its devices</strong> in a file (one base64 key per line, <code>#</code> comments; public values, mode 0644 is fine):</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"># my devices (SHP-N2 dial allow-list)
+&lt;44-character base64 public key from keygen&gt;   # laptop</code></pre></div>
+</li>
+<li>
+<p><strong>The relay operator turns the mode on</strong> (environment or flag):</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">P2P_REACH_RELAY_DIAL_ALLOWLIST=on p2preach relay --name relay.example.org --cert fullchain.pem --key key.pem \
+    --max-per-source 16 --route-bytes-per-sec 8388608</code></pre></div>
+</li>
+<li>
+<p><strong>The node holds its tunnel with the list</strong> (punch, rendezvous, TURN and port mapping are refused with it):</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2preach serve --relay https://relay.example.org/ --key-file /data/node-key --forward 8090=127.0.0.1:8090 \
+    --dial-allow /data/dial-allow</code></pre></div>
+<p>It logs its route (<code>route &lt;64 hex&gt;</code>) and the number of keys. Edit the file and send <code>kill -HUP &lt;pid&gt;</code> to apply a
+change; a file that does not parse leaves the current list in place.</p>
+</li>
+<li>
+<p><strong>A device dials</strong> with its key and the node's public key (<code>--to-key</code> must match the id in <code>--to</code>):</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2preach dial --relay https://relay.example.org/ --to &lt;node id&gt;.reach.p2p-ai.invalid:8090 \
+    --dialer-key-file ~/.p2p/device-key --to-key &lt;node public key, base64&gt;</code></pre></div>
+</li>
+</ol>
+<h3 id="41-in-the-go-gateway">4.1 In the Go gateway</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed</th>
+<th>Description and security</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GATEWAY_REACH_RELAY_DIAL_ALLOWLIST</code></td>
+<td>enum</td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>on</code></td>
+<td>The volunteer relay (<code>GATEWAY_REACH_RELAY_OFFER=on</code>) runs in dial allow-list mode. Any other value stops the start (NIST CM-6). <strong><code>on</code> cuts off nodes that dial through this relay without a device key</strong></td>
+</tr>
+<tr>
+<td><code>GATEWAY_REACH_RELAY_MAX_PER_SOURCE</code></td>
+<td>int</td>
+<td><code>16</code></td>
+<td>1-1000</td>
+<td>Live allow-listed sessions per source /24 or /56 (CWE-770). Used only in this mode</td>
+</tr>
+<tr>
+<td><code>GATEWAY_REACH_RELAY_ROUTE_BYTES_PER_SEC</code></td>
+<td>int</td>
+<td><code>8388608</code></td>
+<td>65536-1073741824</td>
+<td>Bytes per second of all sessions of one node (NIST SC-5). Used only in this mode</td>
+</tr>
+<tr>
+<td><code>GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE</code></td>
+<td>path</td>
+<td>empty (off)</td>
+<td>list file as in step 2</td>
+<td>The in-process agent (<code>GATEWAY_REACH_SERVE=on</code>) gives its relay this list. It registers only at a relay that enforces lists, turns punching off, and refuses to start with <code>_PUNCH=on</code>, <code>_PUNCH_TCP</code>, <code>_RENDEZVOUS</code>, <code>_TURN</code>, <code>_TURN_PEERS</code>, <code>_PORTMAP</code> or no relay (NIST AC-3, CWE-636). The file is looked at every 5 s: a removed key loses its sessions; a file that does not parse changes nothing</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># A gateway that offers the closed door to others:</span>
+GATEWAY_REACH_RELAY_OFFER=on GATEWAY_REACH_RELAY_NAME=relay.example.org \
+GATEWAY_REACH_RELAY_STATE_DIR=/var/lib/p2p-gateway/relay GATEWAY_REACH_RELAY_DIAL_ALLOWLIST=on ./gateway
+<span class="hljs-comment"># A gateway behind NAT that only its owner&#x27;s devices can reach through it (plus its TLS, key and node port settings):</span>
+GATEWAY_REACH_SERVE=on GATEWAY_REACH_SERVE_RELAY=https://relay.example.org:8444/pin/&lt;64 hex&gt; \
+GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE=/etc/p2p/dial-allow ./gateway</code></pre></div>
+<h3 id="42-the-list-from-your-fleet-log-shp-n1">4.2 The list from your fleet log (SHP-N1)</h3>
+<p>Instead of a hand-kept file, <code>serve</code> can allow the live members of your signed
+<a href="fleet-membership-log.html">fleet log</a>:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2pnode --config node.json --fleet-op sync --fleet-log /data/fleet.json --fleet-gateway https://gw.example.org
+p2preach serve --relay https://relay.example.org/ --key-file /data/node-key --forward 8090=127.0.0.1:8090 \
+    --dial-allow-fleet /data/fleet.json --dial-allow-fleet-id &lt;fleet id&gt;</code></pre></div>
+<p>Every op is verified again, and the log must be the pinned fleet (CWE-345, CWE-347). After a new <code>sync</code>, send
+<code>kill -HUP &lt;pid&gt;</code>: a removed device's sessions end. While the agent runs, ops are only ever added, so an older file
+cannot bring a removed device back; a restart starts from the file alone. A fleet of more than 64 members is refused,
+not cut short. Devices dial with their node identity key as <code>--dialer-key-file</code> (the same 64-hex format).</p>
+<h3 id="43-several-relays-and-nodes-as-dialers-shp-n4-2026-12-22">4.3 Several relays, and nodes as dialers (SHP-N4, 2026-12-22)</h3>
+<ul>
+<li>
+<p><strong>Several relays:</strong> with <code>--relays-file</code> (<a href="relay-directory.html">relay-directory.md</a>) the list goes to every relay, and a
+removal ends that device's sessions on each of them.</p>
+</li>
+<li>
+<p><strong>Go node:</strong> the node's own dialer can prove a device key, so a node can attach to a gateway behind a closed relay.
+In node.json, with <code>gateway_url</code> <code>https://&lt;gateway id&gt;.reach.p2p-ai.invalid:PORT</code>:</p>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-attr">&quot;reach&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;relays&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;https://relay.example.org:8443/pin/&lt;64 hex&gt;&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+          <span class="hljs-attr">&quot;dialer_key_file&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;node.key&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;gateway_public_key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&lt;gateway public key, base64&gt;&quot;</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p><code>dialer_key_file</code> may be the node's own <code>identity_key_file</code>; that is the key a fleet log lists.</p>
+</li>
+<li>
+<p><strong>p2pegress:</strong> <code>P2P_EGRESS_REACH_DIALER_KEY_FILE</code> and <code>P2P_EGRESS_REACH_GATEWAY_KEY</code>
+(<a href="../commands/p2pegress.html">commands/p2pegress.md</a>).</p>
+</li>
+</ul>
+<p>Both use the relays only: hole punching is off, and rendezvous, STUN and TURN are refused with a device key. There is no
+fallback to an anonymous dial.</p>
+<p>Library use (Go): <code>reach.RelayConfig{DialAllowList: true, MaxPerSource: …, RouteBytesPerSec: …}</code>,
+<code>reach.NewDialAllowList(keys)</code> in <code>TunnelConfig.DialAllow</code> (call <code>Set</code> to change it), and
+<code>(&amp;reach.Dialer{Relays: …, DialerKey: key}).DialDevice(ctx, nodePub, port)</code>, which returns <code>reach.ErrOffline</code> for an
+absent or refusing node. <code>(*Relay).DialAllowMetrics()</code> returns the counters.</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Version</th>
+<th>Purpose</th>
+<th>CVE check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go standard library (<code>crypto/ed25519</code>, <code>crypto/sha256</code>, <code>crypto/rand</code>, <code>crypto/tls</code>)</td>
+<td>Go 1.27.5</td>
+<td>Proofs, route ids, nonces, TLS</td>
+<td>No new module added; the module's existing <code>govulncheck</code> CI job covers the toolchain. No live lookup was needed for this change (2026-12-22)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li><strong>Relay path only.</strong> In this mode there is no hole punching, rendezvous or TURN for the listed devices: those paths
+do not check the list, so they are refused (fail closed). A direct path that checks the same list is a follow-up
+(with SHP-N3, the end-to-end tunnel).</li>
+<li><strong>Old agents.</strong> A gateway agent from before this change rejects the challenge's new <code>dial_allow</code> field and cannot
+register at a relay in this mode; agents without a list register but nobody can dial them (deny by default).
+The anonymous <code>DIAL</code> used by p2pegress and the Python node is refused in this mode.</li>
+<li><strong>Who can dial with a device key:</strong> <code>p2preach dial</code>, the Go node and p2pegress (section 4.3, since SHP-N4). The Python
+node, p2pegress's <code>P2P_EGRESS_REACH_EXTRA</code> gateways, discovery probes and the volunteer Compose files still dial
+anonymously, so they cannot get through a relay in this mode. The gateway itself dials nothing through relays.</li>
+<li><strong>The gateway's in-process agent reads a key file, not a fleet log</strong>; only <code>p2preach serve</code> takes the log. Neither
+fetches the log by itself: a removal reaches the relay after <code>sync</code> and <code>SIGHUP</code> (which Windows does not have; restart
+the agent there).</li>
+<li><strong>The gateway relay's counters</strong> (<code>GET /v1/admin/reach/stats</code>) show <code>dialk</code> outcomes as counts, without node ids.</li>
+<li><strong>Timing.</strong> Absent and unlisted dials take the same steps; tiny differences in one map lookup remain, far below
+network jitter. Rate limits apply equally to both.</li>
+<li><strong>A relay restart</strong> drops all lists; agents send theirs again when they re-register (seconds).</li>
+<li><strong>The relay still sees</strong> that a source talks to some route and how many bytes flow (not what). SHP-N3 (end-to-end
+tunnel) and SHP-N4 (pinned relay directory) narrow what a relay can do.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>serve</code> logs <code>relay refused registration: dial_allow_unsupported</code> and retries every minute</td>
+<td>The relay does not run with <code>--dial-allow-list on</code>; turn it on, or drop <code>--dial-allow</code></td>
+</tr>
+<tr>
+<td>Listed device gets <code>reach: target offline</code></td>
+<td>The node is not registered at this relay, its list does not hold this device's key (check <code>keygen --public-key</code> output), or <code>--to-key</code> names another node</td>
+</tr>
+<tr>
+<td><code>p2preach: --to-key does not match the gateway id in --to</code></td>
+<td><code>--to</code> and <code>--to-key</code> name different nodes</td>
+</tr>
+<tr>
+<td><code>ERR rate_limited</code></td>
+<td>Too many dials per minute or live sessions from your /24 or /56; wait or raise <code>--dials-per-min</code> / <code>--max-per-source</code></td>
+</tr>
+<tr>
+<td><code>ERR busy</code></td>
+<td>The node already has 32 live sessions through this relay</td>
+</tr>
+<tr>
+<td>Streams are slow</td>
+<td>The route's bandwidth cap (<code>--route-bytes-per-sec</code>, default 8 MiB/s) is shared by all its streams</td>
+</tr>
+<tr>
+<td><code>dial-allow kind=reload outcome=failed (list unchanged)</code></td>
+<td>The file has a line that is not a base64 Ed25519 key, or more than 64 keys</td>
+</tr>
+<tr>
+<td><code>GATEWAY_REACH_SERVE_DIAL_ALLOW_FILE needs ...</code> at start</td>
+<td>Turn off the listed paths; they reach the gateway around the list</td>
+</tr>
+<tr>
+<td><code>p2preach: --dial-allow: the log is not the fleet of --dial-allow-fleet-id</code></td>
+<td>Wrong file or id; print both with <code>p2pnode --fleet-op show --fleet-log FILE</code></td>
+</tr>
+<tr>
+<td><code>relay_dial_allow_list_empty</code> in an agent's log</td>
+<td>The relay enforces lists and this agent sent none, so nobody can dial it there</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li>Several relays, device keys in the node and p2pegress, and <code>--dial-allow-fleet</code> with the real binaries (SHP-N4):
+<a href="relay-directory.html#8-test-evidence">relay-directory.md section 8</a>.</li>
+<li>Cloud CI replay of <code>P2P-AI-Nodes/Go</code> (gofmt, vet, <code>go test -race ./...</code>, build) with the new tests
+(<code>internal/reach/relayallow_test.go</code>: allow/deny, identical offline answer for absent and unlisted, revocation of a
+live session, per-source / per-route / rate / bandwidth / idle caps, bad and replayed proofs, memory-only state, a
+listed gateway refusing an open relay; <code>cmd/p2preach/relaycmds_allow_test.go</code>: the flags end to end), plus
+<code>check_api_docs.py</code> (0 missing) and <code>check_dco.py</code>: 35 packages ok, 0 failed —
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_073928Z_reach_e2915ab/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_073928Z_reach_e2915ab</a>.</li>
+<li>The Go gateway module (which compiles the changed package): gofmt, vet, build and its relay/reach tests with the race
+detector, 40 passed, 0 failed — <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_074141Z_gateway_e2915ab/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_074141Z_gateway_e2915ab</a>.</li>
+<li>Gateway relay and agent (<code>internal/gateway/reach_dial_allow_test.go</code>) and the fleet log as the list
+(<code>cmd/p2preach/fleetallow_test.go</code>), both modules' full suites, 59 packages ok, 0 failed:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_081849Z_fleet_fa66789/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_081849Z_fleet_fa66789</a>.</li>
+<li>Same replay after rebasing onto <code>origin/main</code> (CSH-14, NBS-39/41):
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_082659Z_fleet_effb09a/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_082659Z_fleet_effb09a</a>.</li>
+</ul>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/relay-dial-allow-list.md"><code>docs/features/relay-dial-allow-list.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/recorded-capture-replica.html"><span>Previous</span>Recorded-capture replica and passive web checks (offline lab, B5)</a><a class="pager-next" href="../../reference/features/release-process.html"><span>Next</span>Release process: manual test gates and signed releases</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l3"><a href="#41-in-the-go-gateway">4.1 In the Go gateway</a></li><li class="toc-l3"><a href="#42-the-list-from-your-fleet-log-shp-n1">4.2 The list from your fleet log (SHP-N1)</a></li><li class="toc-l3"><a href="#43-several-relays-and-nodes-as-dialers-shp-n4-2026-12-22">4.3 Several relays, and nodes as dialers (SHP-N4, 2026-12-22)</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

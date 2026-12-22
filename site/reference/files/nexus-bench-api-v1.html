@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nexus-bench-api-v1: the developer benchmark answer for Hugging Face models (NBS-39) · NEXUS P2P Network</title>
+<meta name="description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="nexus-bench-api-v1: the developer benchmark answer for Hugging Face models (NBS-39)">
+<meta property="og:description" content="NEXUS P2P Network: peer-to-peer AI inference network with federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"><span class="brand-name">NEXUS <span>P2P Network</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../learn/index.html">Learn</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a><a href="../../gallery/index.html">Gallery</a><a href="../../api/index.html">API</a><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
+<a class="side-link" href="../../reference/features/index.html">Features (246)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (137)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
+<details class="side-group" open><summary>Files &amp; Schemas <span class="count">59</span></summary><ul><li><a href="../../reference/files/index.html">Files &amp; Schemas: overview</a></li><li><a href="../../reference/files/gitleaks-config.html">.gitleaks.toml (secret-scanner allowlist)</a></li><li><a href="../../reference/files/project-checks.html">.p2p/checks.json — a project's check commands</a></li><li><a href="../../reference/files/sast-baseline.html">.sast-baseline.json - reviewed SAST findings</a></li><li><a href="../../reference/files/account-service-data.html">Account service data folder (ACCOUNTSDATADIR)</a></li><li><a href="../../reference/files/autopilot-approve-guard.html">Auto-approve guard list (missionsapproveguard.go)</a></li><li><a href="../../reference/files/autopilot-evals.html">Autopilot eval suite (deploy/autopilotevals.py)</a></li><li><a href="../../reference/files/bench-host-bundle.html">Benchmark host bundle and registry copy (NBS-45)</a></li><li><a href="../../reference/files/branding-assets.html">Branding assets</a></li><li><a href="../../reference/files/connectors.html">Connector allow-list (GATEWAYCONNECTORSFILE)</a></li><li><a href="../../reference/files/context-pool-files.html">Context pool files (GATEWAYWORKSPACEDIR/context-pool/)</a></li><li><a href="../../reference/files/ollama-installer-lock.html">core/src/ollama.rs LOCK</a></li><li><a href="../../reference/files/dependency-licences.html">Dependency licences (generated)</a></li><li><a href="../../reference/files/desktop-commander-pin.html">deploy/desktop-commander/</a></li><li><a href="../../reference/files/nexus-parity-pass-list.html">deploy/nexus/parity-pass-list.json</a></li><li><a href="../../reference/files/nexus-profile-contract.html">deploy/nexus/profile-contract.json</a></li><li><a href="../../reference/files/ollama-models.html">deploy/ollama-models.json</a></li><li><a href="../../reference/files/deploy-requirements.html">deploy/requirements/ (hash-pinned Python locks for the images)</a></li><li><a href="../../reference/files/toolcall-tasks.html">deploy/toolcall-tasks.json</a></li><li><a href="../../reference/files/universal-tools-pin.html">deploy/universal-tools/</a></li><li><a href="../../reference/files/images-lock.html">deploy/volunteer/images.lock</a></li><li><a href="../../reference/files/volunteer-options.html">deploy/volunteer/options.json</a></li><li><a href="../../reference/files/windows-toolkits-lock.html">deploy/volunteer/windows/toolkits.lock</a></li><li><a href="../../reference/files/directory-image.html">Discovery directory image (deploy/Dockerfile.directory)</a></li><li><a href="../../reference/files/pay-price-exchanges.html">Exchange ticker hosts for paid-network prices (NSR-37)</a></li><li><a href="../../reference/files/experience-store.html">Experience store files (GATEWAYWORKSPACEDIR/experience/)</a></li><li><a href="../../reference/files/federation-hub-members.html">Federation hub members file (GATEWAYFEDERATIONHUBMEMBERSFILE)</a></li><li><a href="../../reference/files/site-image.html">Federation Hub site image (deploy/Dockerfile.site)</a></li><li><a href="../../reference/files/gpu-overrides.html">GPU and real-Ollama override files</a></li><li><a href="../../reference/files/node-hardware-claims.html">hardware config block and the node hardware wire fields</a></li><li><a href="../../reference/files/hf-provider-lists.html">Hugging Face lists of the benchmark provider</a></li><li><a href="../../reference/files/image-vulnerability-review.html">Image vulnerability review (unfixed and fixable HIGH/CRITICAL f…</a></li><li><a href="../../reference/files/lab-semgrep-rules.html">Lab semgrep rule pack (deploy/lab/semgrep-rules/)</a></li><li><a href="../../reference/files/pentest-tools-catalog.html">Lab tool catalogue (pentest-tools.catalog.json)</a></li><li><a href="../../reference/files/lab-toolbox-requirements.html">Lab toolbox pins (deploy/requirements/sandbox-lab-toolbox., dep…</a></li><li><a href="../../reference/files/licence-policy.html">Licence policy for third-party dependencies</a></li><li><a href="../../reference/files/licence-review.html">Licence review of shipped dependencies</a></li><li><a href="../../reference/files/mcp-toolkits.html">MCP toolkit registry (deploy/toolkits/.json)</a></li><li><a href="../../reference/files/model-catalog.html">Model catalog file (GATEWAYMODELCATALOGFILE)</a></li><li><a href="../../reference/files/nexus-bench-api-v1.html" aria-current="page">nexus-bench-api-v1</a></li><li><a href="../../reference/files/os-package-pinning.html">OS package pinning (deploy/apt-install-pinned.sh, ARG APTSNAPSHOT)</a></li><li><a href="../../reference/files/setup-bundle-list.html">P2P-AI-Desktop/core/setup-bundle.list</a></li><li><a href="../../reference/files/gateway-conformance-cases.html">P2P-AI-Gateways/conformance/cases.json</a></li><li><a href="../../reference/files/requirements-gui.html">P2P-AI-Nodes/Python/requirements-gui.txt</a></li><li><a href="../../reference/files/web-dockerignore.html">P2P-AI-Web/TypeScript/.dockerignore (web image build context)</a></li><li><a href="../../reference/files/lab-rea-lockfile.html">REA lock for the lab toolbox image (deploy/lab/rea/)</a></li><li><a href="../../reference/files/relays-json.html">relays.json: the signed relay list (SHP-N4)</a></li><li><a href="../../reference/files/dco-exemptions.html">scripts/dco-exemptions.txt — DCO sign-off exemptions</a></li><li><a href="../../reference/files/offline-lab-target.html">scripts/testdata/offline-lab-target/app.py</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/stage-worker-files.html">Stage worker files: identity seed, trust file, plan ledger</a></li><li><a href="../../reference/files/egress-docs-allowlist.html">The built-in allow-list of the egress proxy's docs mode</a></li><li><a href="../../reference/files/compose-allowlist.html">The compose allow-list (composepolicy.go)</a></li><li><a href="../../reference/files/flow-file.html">The flow file: P2P-AI.md and its other forms</a></li><li><a href="../../reference/files/port-forward-lists.html">The two allow-lists of port forwarding (SHP-N15)</a></li><li><a href="../../reference/files/toolchain-manifest.html">Toolchain manifest (toolchain-manifest.json) and its bundle</a></li><li><a href="../../reference/files/toolchain-packs-manifest.html">Toolchain packs manifest</a></li><li><a href="../../reference/files/windows-installer-files.html">Windows installer build files</a></li><li><a href="../../reference/files/windows-vm-oem.html">Windows VM image files (deploy/volunteer/windows/)</a></li></ul></details>
+<a class="side-link" href="../../reference/api/index.html">API Guides (6)</a>
+<a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
+<a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
+<a class="side-link" href="../../reference/testing/index.html">Testing Plans (3)</a>
+<a class="side-link" href="../../reference/specs/index.html">Specs &amp; Distributed (9)</a>
+<a class="side-link" href="../../reference/project/index.html">Project &amp; Guides (28)</a></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><a href="../../reference/files/index.html">Files &amp; Schemas</a><span class="sep">/</span><span>nexus-bench-api-v1: the developer benchmark answer for Hugging Face models (NBS-39)</span></p>
+<article class="content prose">
+<h1 id="nexus-bench-api-v1-the-developer-benchmark-answer-for-hugging-face-models-nbs-39"><code>nexus-bench-api-v1</code>: the developer benchmark answer for Hugging Face models (NBS-39)</h1>
+<p><strong>What it is.</strong> The JSON body returned by <code>POST /v1/bench/hf</code> and <code>GET /v1/bench/hf/{job}</code> on a gateway with
+<code>GATEWAY_BENCH=on</code> and <code>GATEWAY_BENCH_HF=on</code> (code: <code>P2P-AI-Gateways/Go/internal/gateway/bench_hf.go</code>; feature page:
+<a href="../features/benchmark-queue.html#developer-api-for-hugging-face-models-nbs-39">benchmark queue, &quot;Developer API for Hugging Face models&quot;</a>).
+Developers and their tools read it; nothing in the gateway reads it back. Plan: nexus-engine
+<code>docs/roadmap/NETWORK-BENCHMARK-SCORING-PLAN.md</code> section 8.8. Added 2026-12-22 (owner request 2026-12-22 07:24Z).</p>
+<p><strong>Versioning.</strong> <code>format</code> is always <code>&quot;nexus-bench-api-v1&quot;</code>. Fields may be added within v1; a field is never renamed,
+removed or given another meaning without a new format string. Clients must ignore fields they do not know.</p>
+<h2 id="request-post-v1benchhf">Request (<code>POST /v1/bench/hf</code>)</h2>
+<p>Strict allow-list; any other key is refused with 400 (CWE-20). Body at most 4 KiB.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Required</th>
+<th>Allowed values</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>repo</code></td>
+<td>string</td>
+<td>yes</td>
+<td><code>^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$</code>, no <code>..</code></td>
+<td>Hugging Face model id <code>owner/name</code></td>
+</tr>
+<tr>
+<td><code>revision</code></td>
+<td>string</td>
+<td>no (default <code>main</code>)</td>
+<td><code>^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$</code>, no <code>..</code> (a branch, a tag or a 40-hex commit)</td>
+<td>What to pin; the gateway resolves it to a full commit</td>
+</tr>
+<tr>
+<td><code>suite</code></td>
+<td>string</td>
+<td>yes</td>
+<td><code>^[a-z0-9][a-z0-9-]{0,63}$</code></td>
+<td>Benchmark suite id, the same ids as <code>POST /v1/bench/jobs</code></td>
+</tr>
+<tr>
+<td><code>tier</code></td>
+<td>string</td>
+<td>no (default <code>quick</code>)</td>
+<td><code>quick</code>, <code>standard</code>, <code>full</code></td>
+<td>Benchmark tier (Quick = 1 shard, Standard 4, Full 16)</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no URL field: the gateway only ever asks the fixed host <code>https://huggingface.co</code> (CWE-918).</p>
+<h2 id="answer">Answer</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>format</code></td>
+<td>string</td>
+<td><code>&quot;nexus-bench-api-v1&quot;</code></td>
+</tr>
+<tr>
+<td><code>repo</code></td>
+<td>string or null</td>
+<td>The repo id as asked. Null only when the stored model details are missing or damaged; the same POST restores them</td>
+</tr>
+<tr>
+<td><code>revision</code></td>
+<td>string or null</td>
+<td>The pinned 40-hex commit (same null rule)</td>
+</tr>
+<tr>
+<td><code>files</code></td>
+<td>array or null</td>
+<td>The pinned weight files <code>{path, sha256, size}</code>, sorted by path; <code>.safetensors</code> and <code>.gguf</code> only, never pickle (same null rule)</td>
+</tr>
+<tr>
+<td><code>model_cid</code></td>
+<td>string</td>
+<td>CIDv1 (raw codec, sha2-256, base32 <code>bafkrei...</code>) of the canonical manifest below: the model's identity in the queue</td>
+</tr>
+<tr>
+<td><code>job</code></td>
+<td>string</td>
+<td>Queue job id <code>bj_&lt;32 hex&gt;</code>; idempotent per API key, repo, commit, suite and tier</td>
+</tr>
+<tr>
+<td><code>suite</code>, <code>tier</code></td>
+<td>string</td>
+<td>As asked (tier defaulted)</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>string</td>
+<td>Queue state: <code>queued</code>, <code>running</code>, <code>verifying</code>, <code>submitted</code> (no verification on this gateway), <code>done</code>, <code>needs_attention</code>, <code>cancelled</code></td>
+</tr>
+<tr>
+<td><code>queue</code></td>
+<td>object</td>
+<td><code>{position, eta_s}</code>: shards ahead of this job and an ETA in seconds; each is null when not known (finished job, or fewer than 3 measured shards for the ETA)</td>
+</tr>
+<tr>
+<td><code>shards</code></td>
+<td>object</td>
+<td><code>{total, finished}</code>: primary shards of the job, and how many have a result</td>
+</tr>
+<tr>
+<td><code>score</code></td>
+<td>object or null</td>
+<td>One score over all shards (below); null until every shard is in and the shards may be combined</td>
+</tr>
+<tr>
+<td><code>refusals</code></td>
+<td>int</td>
+<td>How many providers said they will not run this job (their licence rule, switched off, no runner for it) since the gateway started. A high number with <code>status: queued</code> means the job may never run</td>
+</tr>
+<tr>
+<td><code>results</code></td>
+<td>array</td>
+<td>One entry per finished primary shard (below); empty until a provider submits</td>
+</tr>
+<tr>
+<td><code>imported</code></td>
+<td>array</td>
+<td>Published results imported with citations (NBS-23 / engine plan section 6); always empty in this version</td>
+</tr>
+<tr>
+<td><code>records_url</code></td>
+<td>string</td>
+<td>The queue job view (<code>GET /v1/bench/jobs/{id}</code>) with the signed receipt and verification details</td>
+</tr>
+<tr>
+<td><code>receipt</code></td>
+<td>object</td>
+<td>The gateway's signed submission receipt <code>{gateway_id, key_id, signature, public_key, domain}</code> (verify with <code>VerifyBenchReceipt</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>results[]</code> entries:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>benchmark</code></td>
+<td>string</td>
+<td>Suite id</td>
+</tr>
+<tr>
+<td><code>tier</code></td>
+<td>string</td>
+<td>Tier</td>
+</tr>
+<tr>
+<td><code>shard</code></td>
+<td>int</td>
+<td>Primary shard index</td>
+</tr>
+<tr>
+<td><code>result_sha256</code></td>
+<td>string</td>
+<td>SHA-256 of the signed result record that stands for this shard (after an NBS-18 correction, the agreeing re-run's)</td>
+</tr>
+<tr>
+<td><code>result_bytes</code></td>
+<td>int</td>
+<td>Size of that record</td>
+</tr>
+<tr>
+<td><code>verified</code></td>
+<td>string</td>
+<td><code>unverified</code> (no verification on this job), or the NBS-18 verdict: <code>unsampled</code>, <code>pending</code>, <code>verified</code>, <code>disputed</code>, <code>corrected</code>, <code>needs_attention</code>, <code>calibration_ok</code>, <code>calibration_failed</code></td>
+</tr>
+<tr>
+<td><code>record_url</code></td>
+<td>string</td>
+<td><code>GET /v1/bench/jobs/{id}/shards/{n}/result</code>: the record bytes, when <code>GATEWAY_BENCH_RESULTS_DIR</code> is set (verify and score them offline with <code>nexus-bench verify</code> / <code>nexus-bench score</code>)</td>
+</tr>
+<tr>
+<td><code>signer_key</code></td>
+<td>string</td>
+<td>Ed25519 key (hex) that signed the record; before the record is read, the advertised node key when the lease was bound to one</td>
+</tr>
+<tr>
+<td><code>score_status</code></td>
+<td>string</td>
+<td><code>ok</code>, or why there is no score: <code>no_record</code> (record not on this gateway), <code>invalid_record</code> (signature or form), <code>other_model</code>, <code>other_benchmark</code></td>
+</tr>
+<tr>
+<td><code>score</code></td>
+<td>object or null</td>
+<td>The score inside the signed record, only with <code>score_status: &quot;ok&quot;</code> (next table)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>results[].score</code>. Values are whole numbers in millionths, so <code>510000</code> means 0.51:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>value_micro</code></td>
+<td>int</td>
+<td>The shard's score</td>
+</tr>
+<tr>
+<td><code>ci_low_micro</code>, <code>ci_high_micro</code></td>
+<td>int or null</td>
+<td>95 % interval stated by the producer; both null when the record has none</td>
+</tr>
+<tr>
+<td><code>n_items</code></td>
+<td>int</td>
+<td>Questions or tasks scored</td>
+</tr>
+<tr>
+<td><code>benchmark_version</code>, <code>data_sha256</code></td>
+<td>string</td>
+<td>Which version and which exact item set</td>
+</tr>
+<tr>
+<td><code>hardware</code></td>
+<td>string</td>
+<td>What the provider says it ran on. Provider text: cut to 128 printable characters, escape it before showing it as HTML</td>
+</tr>
+<tr>
+<td><code>created_at</code></td>
+<td>string</td>
+<td>UTC time in the record</td>
+</tr>
+<tr>
+<td><code>post_quantum</code></td>
+<td>bool</td>
+<td>Signed with Ed25519 and ML-DSA-65, not Ed25519 alone</td>
+</tr>
+</tbody>
+</table></div>
+<p>Top-level <code>score</code>: <code>{value_micro, n_items, benchmark, benchmark_version, data_sha256, method}</code>. <code>method</code> is <code>item_mean</code>:
+the mean over every item of every shard. It stays null when a shard is missing, a verdict puts a record in doubt
+(<code>pending</code>, <code>disputed</code>, <code>needs_attention</code>, <code>calibration_failed</code>), the shards used another benchmark version or item set,
+or a record's value is not the mean of its items. It has no interval.</p>
+<p><strong>What a score proves.</strong> The signature proves who made the record and that nobody changed it. It does not prove that the
+run was honest: look at <code>verified</code>, and only <code>verified</code> or <code>corrected</code> mean that a second provider got the same answers.
+Type scores and the universal score over several benchmarks still come from <code>nexus-bench score</code>.</p>
+<h2 id="canonical-manifest-and-model-cid">Canonical manifest and model CID</h2>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;repo&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;HuggingFaceTB/SmolLM2-135M-Instruct&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;revision&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;12fd25f77366fa6b3b4b768ec3050bf629380bac&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;files&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;path&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;model.safetensors&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;sha256&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">269060552</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">}</span></code></pre></div>
+<p>Exactly these bytes (keys in this order, no spaces, files sorted by path, Go <code>encoding/json</code> string escaping) are
+hashed with SHA-256 and written as a CIDv1: bytes <code>0x01 0x55 0x12 0x20</code> + digest, lowercase base32 without padding,
+prefixed <code>b</code>: <code>bafkreif5brd76kx2p5zbqb7gsxz2ljlcl23vzcmwgudjipnvqbopp46cyy</code> for the example above (checked by the gateway's
+and the provider's code). The same commit therefore always gives the same <code>model_cid</code>. The commit also pins every non-weight file
+(config, tokenizer), because a git commit fixes its whole tree; providers fetch by commit and check every weight file's
+SHA-256 before loading (plan 8.8). The CID itself covers only the listed weight files; what pins the others is in
+<a href="hf-provider-lists.html#what-pins-each-file-and-what-does-not">hf-provider-lists</a>.</p>
+<h2 id="the-lease-object-hf-nbs-41">The lease object <code>hf</code> (NBS-41)</h2>
+<p>A claim answer (<code>POST /v1/bench/claim</code>) for a Hugging Face job carries one extra field, <code>hf</code>: the canonical manifest as
+an object. Read by <code>p2pbench</code> (<code>P2P-AI-Nodes/Go/internal/benchprov/hf.go</code>), written by the gateway
+(<code>bench_hf_store.go</code>). <code>upload_required</code> is always true on these leases. A job whose stored manifest is missing or
+changed is not leased.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Rule checked by the provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>repo</code></td>
+<td>string</td>
+<td>the repo pattern above</td>
+</tr>
+<tr>
+<td><code>revision</code></td>
+<td>string</td>
+<td>exactly 40 lowercase hex characters; a branch or tag is refused</td>
+</tr>
+<tr>
+<td><code>files</code></td>
+<td>array, 1-10,000</td>
+<td><code>{path, sha256, size}</code>: strictly sorted by path, no two names that differ only in letter case, <code>.safetensors</code> or <code>.gguf</code>, safe relative path, 64 hex, 1 byte to 2 TiB</td>
+</tr>
+</tbody>
+</table></div>
+<p>The provider encodes these three fields again and refuses the lease unless the CID equals the lease's <code>model_cid</code>. A
+claim answer may be at most 4 MiB. Leases of other jobs have no <code>hf</code>.</p>
+<h2 id="example">Example</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">curl -s -H <span class="hljs-string">&quot;Authorization: Bearer <span class="hljs-variable">$KEY</span>&quot;</span> -d <span class="hljs-string">&#x27;{&quot;repo&quot;:&quot;HuggingFaceTB/SmolLM2-135M-Instruct&quot;,&quot;suite&quot;:&quot;gsm8k&quot;}&#x27;</span> \
+  https://gw.example/v1/bench/hf</code></pre></div>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;format&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;nexus-bench-api-v1&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;repo&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;HuggingFaceTB/SmolLM2-135M-Instruct&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;revision&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;12fd25f77366fa6b3b4b768ec3050bf629380bac&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;files&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;path&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;model.safetensors&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;sha256&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;5af571cb...68ab8c&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;size&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">269060552</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;model_cid&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;bafkrei...&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;job&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;bj_0f3c...&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;suite&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gsm8k&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;tier&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;quick&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;submitted&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;queue&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;position&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;eta_s&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;results&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;benchmark&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gsm8k&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;tier&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;quick&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;shard&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;result_sha256&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;9e1d...&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;result_bytes&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5321</span><span class="hljs-punctuation">,</span>
+               <span class="hljs-attr">&quot;verified&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;unverified&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;signer_key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;5c1a...&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;score_status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ok&quot;</span><span class="hljs-punctuation">,</span>
+               <span class="hljs-attr">&quot;score&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;value_micro&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">510000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;ci_low_micro&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">413478</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;ci_high_micro&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">605782</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;n_items&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">100</span><span class="hljs-punctuation">,</span>
+                         <span class="hljs-attr">&quot;benchmark_version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;data_sha256&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;65ec5cf4...&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;hardware&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;cpu-cloud&quot;</span><span class="hljs-punctuation">,</span>
+                         <span class="hljs-attr">&quot;created_at&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2026-12-22T08:00:00Z&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;post_quantum&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+               <span class="hljs-attr">&quot;record_url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/v1/bench/jobs/bj_0f3c.../shards/0/result&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;shards&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;total&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;finished&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;score&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;value_micro&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">510000</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;n_items&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">100</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;benchmark&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;gsm8k&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;benchmark_version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1&quot;</span><span class="hljs-punctuation">,</span>
+            <span class="hljs-attr">&quot;data_sha256&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;65ec5cf4...&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;method&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;item_mean&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;refusals&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;imported&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;records_url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;/v1/bench/jobs/bj_0f3c...&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;receipt&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;gateway_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;key_id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;k...&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;signature&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;public_key&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;domain&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;NEXUS-BENCH-RECEIPT-v1&quot;</span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<h2 id="errors">Errors</h2>
+<p>Every error is the gateway's usual <code>{&quot;error&quot;: {&quot;message&quot;, &quot;code&quot;}}</code> body.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Code</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400</td>
+<td><code>invalid_request</code></td>
+<td>Unknown field, bad repo, revision, suite or tier</td>
+</tr>
+<tr>
+<td>401 / 403</td>
+<td><code>unauthenticated</code> / <code>forbidden</code></td>
+<td>No key, or a key that is not a user or admin key</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>gated</code></td>
+<td>The repo is gated on Hugging Face (any <code>gated</code> value but <code>false</code>)</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>forbidden</code></td>
+<td>The repo is private or disabled</td>
+</tr>
+<tr>
+<td>404</td>
+<td><code>not_found</code></td>
+<td>API off, no public repo/revision, or a job that is not yours (same answer on purpose, CWE-204)</td>
+</tr>
+<tr>
+<td>405</td>
+<td><code>method_not_allowed</code></td>
+<td>Other methods on <code>/v1/bench/hf[/{job}]</code></td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>licence</code></td>
+<td>The model card names no licence, or one that is unknown or may not be hosted by others (the rule providers apply)</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>pickle_only</code></td>
+<td>Only <code>.bin/.pt/.pth/.ckpt/.pkl/.pickle</code> weights (CWE-502)</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>unsupported_model</code></td>
+<td>No <code>.safetensors</code>/<code>.gguf</code> weights, a weight file without an LFS SHA-256 or with an unusual name, over 10,000 files, or too large for the queue</td>
+</tr>
+<tr>
+<td>429</td>
+<td><code>rate_limited</code></td>
+<td>Your key already has the most unfinished benchmark jobs</td>
+</tr>
+<tr>
+<td>502 / 504</td>
+<td><code>upstream_error</code> / <code>upstream_timeout</code></td>
+<td>Hugging Face could not be reached, redirected, answered too much (&gt; 4 MiB), answered for another repo or commit, or timed out (20 s)</td>
+</tr>
+<tr>
+<td>503</td>
+<td><code>unavailable</code></td>
+<td>Too many lookups at once (4), or the queue could not record the job</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="hugging-face-api-shape-this-relies-on">Hugging Face API shape this relies on</h2>
+<p>Checked live on 2026-12-22 with <code>GET https://huggingface.co/api/models/{owner}/{name}/revision/{rev}?blobs=true</code>:
+top-level <code>id</code>, <code>sha</code> (40 hex), <code>private</code> (bool), <code>disabled</code> (bool), <code>gated</code> (<code>false</code>, <code>&quot;auto&quot;</code> or <code>&quot;manual&quot;</code>), and
+<code>siblings[]</code> with <code>rfilename</code>, <code>size</code>, <code>blobId</code>, and for LFS files <code>lfs {sha256, size, pointerSize}</code>. A private or
+missing repo answers 401. If Hugging Face changes this shape the API fails closed (502 or 403), never open.</p>
+<h2 id="changing-this-format">Changing this format</h2>
+<p>Changes are reviewed like API changes: a new field is fine within v1 (update this page, the feature page and the
+tests in <code>bench_hf_test.go</code>); any rename, removal or change of meaning needs <code>nexus-bench-api-v2</code> and an owner
+decision in the plan (section 8.8).</p>
+
+</article>
+<p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/files/nexus-bench-api-v1.md"><code>docs/files/nexus-bench-api-v1.md</code></a> in the NEXUS P2P Network repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/files/model-catalog.html"><span>Previous</span>Model catalog file (GATEWAYMODELCATALOGFILE)</a><a class="pager-next" href="../../reference/files/os-package-pinning.html"><span>Next</span>OS package pinning (deploy/apt-install-pinned.sh, ARG APTSNAPSHOT)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#request-post-v1benchhf">Request (POST /v1/bench/hf)</a></li><li class="toc-l2"><a href="#answer">Answer</a></li><li class="toc-l2"><a href="#canonical-manifest-and-model-cid">Canonical manifest and model CID</a></li><li class="toc-l2"><a href="#the-lease-object-hf-nbs-41">The lease object hf (NBS-41)</a></li><li class="toc-l2"><a href="#example">Example</a></li><li class="toc-l2"><a href="#errors">Errors</a></li><li class="toc-l2"><a href="#hugging-face-api-shape-this-relies-on">Hugging Face API shape this relies on</a></li><li class="toc-l2"><a href="#changing-this-format">Changing this format</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" width="28" height="28" class="logo-mark"> NEXUS P2P Network</p>
+      <p>Peer-to-peer AI inference, federated Go gateways, multi-language compute nodes, NEXUS Engine routing, universal sandboxes, and C++20 distributed sharded execution. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is completely static: no cookies, no third-party origins, and strict loopback-only live panels. <a href="../../roadmap/index.html">Roadmap &amp; build details</a>.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../learn/index.html">Architecture guides</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../lab/index.html">Visual Lab</a></div>
+    <div class="foot-col"><p class="foot-h">API &amp; Docs</p><a href="../../api/index.html">HTTP API overview</a><a href="../../api/gateway.html">Gateway API</a><a href="../../api/accounts.html">Accounts API</a><a href="../../api/federation.html">Federation Hub API</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../benchmarks/index.html">Benchmarks</a><a href="../../test-history/index.html">TestHistory archive</a><a href="../../reference/index.html">Reference docs</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../gallery/index.html">Screenshots</a><a href="../../learn/credits.html">Credits &amp; licences</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P IDE</b><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/visuals/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, API routes, env vars, ADRs, HistoryTest…" autocomplete="off" spellcheck="false" aria-label="Search query"><button class="btn" value="close">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. Search runs locally in your browser on an index from this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>
