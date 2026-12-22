@@ -72,13 +72,12 @@ volunteers join and merging shards that stay small.</li>
 <code>model_engine</code> field, so every existing node keeps working. A proxy lane always implies the Ollama it fronts.</p>
 <p><strong>Pools.</strong> <code>tools</code> (role tools, no model), <code>mixed</code> (a native/swarm NEXUS residency next to Ollama: one member, one
 memory budget, never counted twice), <code>nexus</code> (any NEXUS lane, including the proxy), <code>ollama</code> (everything else).</p>
-<p><strong>Heaviness.</strong> `h = 0.35·min(1, log2(1+prompt/2048)/4) + 0.25·min(1, tools/8) + 0.20·[agent run] + 0.10·[steering]</p>
-<ul>
-<li>0.10·[context ≥ 32768]<code>, where &quot;context&quot; is the requested </code>num_ctx<code>**or the prompt itself** (since 2026-12-06, P11-1: a 100k-token document sent with the default</code>num_ctx<code>used to score at most 0.35 and could never be heavy).</code>h ≥ 0.45<code>is heavy (compared with a 1e-9 tolerance, so the binary64 sum 0.35 + 0.10 = 0.44999… counts),</code>h ≤ 0.30` light, the band between is neutral (order unchanged, a
+<p><strong>Heaviness.</strong> <code>h = 0.35·min(1, log2(1+prompt/2048)/4) + 0.25·min(1, tools/8) + 0.20·[agent run] + 0.10·[steering] + 0.10·[context ≥ 32768]</code>, where &quot;context&quot; is the requested <code>num_ctx</code> <strong>or the prompt itself</strong> (since 2026-12-06,
+P11-1: a 100k-token document sent with the default <code>num_ctx</code> used to score at most 0.35 and could never be heavy).
+<code>h ≥ 0.45</code> is heavy (compared with a 1e-9 tolerance, so the binary64 sum 0.35 + 0.10 = 0.44999… counts), <code>h ≤ 0.30</code> light, the band between is neutral (order unchanged, a
 hysteresis so runs do not bounce between engines). Heavy: inside each tier, native/swarm first, then proxy, then
 Ollama. Light: plain Ollama first, then mixed hosts, then NEXUS-only nodes. Tier order is never changed by the
-classifier.</li>
-</ul>
+classifier.</p>
 <p><strong>Engine policy</strong> (<code>X-P2P-Engine-Policy</code>): <code>auto</code> (classifier), <code>ollama</code>, <code>nexus</code>, <code>nexus-proxy</code>, <code>nexus-native</code>,
 <code>nexus-slice</code> (narrow to those lanes), <code>mixed</code> (alternate NEXUS and Ollama nodes inside each tier, so failover tries
 the other engine next).</p>

@@ -1,3 +1,21 @@
+## 2026-12-22 - Public site: every diagram draws and says what its document says
+
+### Fixed
+- 41 diagrams in 39 documents were shown as raw source text because of a `;` in a message or brackets without quotes. They
+  draw now, and `site/tools/check.mjs` fails when a diagram could not be drawn.
+- 33 flowcharts had lost signs: Mermaid drops a `>` in a label and takes `<id>` for a tag, so "TLS >= 1.2" was shown as
+  "TLS = 1.2". The build hands both signs over as text now and refuses a drawing that lost one.
+- Long file names in headings, long formulas and the forms of two example apps no longer make a page wider than a phone.
+- Links to archived runs in [content security policy](features/content-security-policy.md),
+  [discovery client access](features/discovery-client-access.md), [request and project caps](features/request-and-project-caps.md),
+  [tier prompt check](features/tier-prompt-check.md), [tier routing test](commands/tier-routing-e2e.md) and
+  [load test](commands/load-test.md); two of them still held a placeholder. `STATUS.md` no longer links to the removed bridge program.
+
+### Added
+- [Site tools](commands/site-tools.md): the first page about `build.mjs`, `check.mjs`, `serve.mjs` and `vendor.mjs`.
+
+Run: @@RUN@@
+
 ## 2026-12-22 — Vite raised to a fixed version; critical faults in development tools now fail CI
 
 ### Security

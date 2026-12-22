@@ -76,6 +76,7 @@ p.lead {
 }
 
 fieldset {
+  min-width: 0; /* a fieldset is as wide as its widest table unless told otherwise */
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--card);
