@@ -1,3 +1,9 @@
+## 2026-12-22 - File id helper checks the read length before converting it (CSH-16)
+
+### Fixed
+- `P2P-AI-Nodes/Go/sharestore/filecid.go`: a read count outside the buffer size is refused before it is converted
+  (gosec G115, CWE-190). Fixed, not added to the SAST baseline. Run: RUNLINK.
+
 ## 2026-12-22 — Gateways witness and queue jobs from the peer network (NBS-35 job side)
 
 ### Added
