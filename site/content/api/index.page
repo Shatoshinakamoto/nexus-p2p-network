@@ -1,69 +1,109 @@
 ---
-title: HTTP API Reference
-description: Complete HTTP API reference extracted directly from the P2P-AI Go source code — Go Gateway (:8080 / :8090), Universal Accounts service (p2p-accounts), and Federation Hub — with auth rules, RBAC roles, streaming formats, and loopback quickstarts.
+title: HTTP API reference
+description: Every HTTP route of the gateway, the account service and the federation hub, read from the Go source, with the key each one needs, the form of errors and a curl command.
 ---
-# HTTP API Reference ({{routes.total}} Go routes)
-
-Every route listed across this section is extracted straight from the canonical Go routers in `P2P-AI-Gateways/Go` at build time: **{{routes.gateway}}** Go Gateway routes, **{{routes.accounts}}** Universal Accounts routes (`p2p-accounts`), and **{{routes.federation}}** Federation Hub routes at commit `{{build.commit}}`.
+# HTTP API reference
 
 :::plain In plain English
-An HTTP API is the contract your apps, browsers, SDKs, and curl scripts use to talk to NEXUS P2P Network. Point any OpenAI library at `http://127.0.0.1:8080/v1` or any Ollama tool at `http://127.0.0.1:8080`, authenticate with a least-privilege Bearer API key (or a 5-minute Universal Accounts JWT), and the Go gateway handles trust checks, quotas, VRAM scheduling, and signed node dispatch automatically.
+The gateway is the one address your programs talk to. It understands the same requests as OpenAI and as Ollama, so most
+tools only need a new base address and a key. The gateway then picks a computer of the network that has the model and
+sends the answer back.
 :::
 
-## Services extracted from the Go source
+The {{routes.total}} routes on these pages are read from the Go source each time the site is built.
 
 ```gen api-summary
 ```
 
 <div class="cards">
 
-<a class="card" href="gateway.html"><span class="card-kicker">:8080 / :8090 · {{routes.gateway}} routes</span><span class="card-title">Go Gateway API</span><span class="card-text">OpenAI and Ollama inference, live model catalog, embeddings, node port attachment, scheduler explain, projects, drafts, uploads, agent runs, sandboxes, and remote MCP.</span></a>
-<a class="card" href="accounts.html"><span class="card-kicker">:8443 · {{routes.accounts}} routes</span><span class="card-title">Universal Accounts API</span><span class="card-text">OAuth 2.0 Authorization Code + PKCE (S256), WebAuthn Passkeys, TOTP MFA, rotating refresh tokens, pairwise EdDSA JWTs, and hub audience sync.</span></a>
-<a class="card" href="federation.html"><span class="card-kicker">Hub Listener · {{routes.federation}} routes</span><span class="card-title">Federation Hub API</span><span class="card-text">Member gateway enrollment, approval, heartbeat capacity, signed fed_infer, named clusters, weighted rendezvous placement, and monitor-role views.</span></a>
+<a class="card" href="gateway.html"><span class="card-kicker">{{routes.gateway}} routes</span><span class="card-title">Gateway</span><span class="card-text">Chat, embeddings, models, files, projects, agent runs, sandboxes, MCP, and the admin routes for nodes, keys and jobs.</span></a>
+<a class="card" href="accounts.html"><span class="card-kicker">{{routes.accounts}} routes</span><span class="card-title">Account service</span><span class="card-text">Sign-in for people: OAuth 2.0, passkeys, one-time codes, sessions and the public keys that check a sign-in.</span></a>
+<a class="card" href="federation.html"><span class="card-kicker">{{routes.federation}} routes</span><span class="card-title">Federation hub</span><span class="card-text">Several gateways that work together: member gateways, join tokens, clusters and where a request is placed.</span></a>
 
 </div>
 
-## Authentication, RBAC &amp; trust conventions
+## A first call
 
-| Credential / Header | Used On | Rules &amp; Security Controls |
-|---|---|---|
-| `Authorization: Bearer <key>` or `x-api-key: <key>` | `/v1/*`, `/api/*` | Stored as SHA-256 digest only, shown once at creation; repeated failures trigger per-IP lockout (`CWE-307`). |
-| Role `admin` | `/v1/admin/*`, `/v1/status`, `/api/pull` | Full operator control (`GATEWAY_ADMIN_KEY`); never embed in browser pages (`CWE-798`). |
-| Role `monitor` | `GET /v1/admin/federation/{hub,members,clusters,placement}` | Read-only federation status; all other routes return `403` before handler execution. |
-| Role `key_issuer` | `POST /v1/admin/keys` (`user` only), `DELETE` own keys | Least-privilege web-app credential (`5 req/s`); cannot elevate role or delete foreign keys (`404`). |
-| Role `user` | Inference, catalog, owned files, projects, drafts, agent runs | Scoped by optional model allow-list (`models[]`), monthly token cap, and `min_trust`. |
-| `X-P2P-Trust: private\|trusted\|public` | Inference, tools, runs, sandboxes | May **only raise** a key's `min_trust`; unknown or repeated headers return `400`; fails closed with `503 no_eligible_node`. |
-| `X-P2P-Mode: climb\|tiered` | Chat &amp; completions | Selects smallest-fitting-tier climb vs. multi-tier ladder synthesis into the apex tier. |
-| `X-P2P-Project: <32 lowercase hex>` | Federation Hub inference | Pseudonymous project ID for weighted rendezvous member placement (`X-P2P-Project-Cluster` optional pin). |
-| `GATEWAY_METRICS_TOKEN` | `GET /metrics` | Dedicated Prometheus scrape bearer token; bounded labels with zero peer names. |
+Start a gateway ([tutorial](../tutorials/index.html)), put a user key into the shell variable `P2P_KEY`, and ask which
+models are online:
 
-## Error envelope &amp; HTTP status semantics
+```sh
+curl -s http://127.0.0.1:8080/health
+curl -s -H "Authorization: Bearer $P2P_KEY" http://127.0.0.1:8080/v1/models
+```
 
-OpenAI-shaped routes (`/v1/*`) return `{"error": {"message": "...", "type": "...", "code": "..."}}`, while Ollama-shaped routes (`/api/*`) return `{"error": "..."}`. Every response includes `X-Request-Id` (`req-` + 16 hex) for log correlation — stack traces and local host paths are never returned (`CWE-209`).
+```json
+{"nodes_online":0,"status":"ok"}
+{"data":[],"object":"list"}
+```
 
-| Status | Meaning |
+This is the answer of a new gateway without a node. With a node attached, `data` lists its models. In a program, set the
+base address of an OpenAI library to `http://127.0.0.1:8080/v1`, or of an Ollama tool to `http://127.0.0.1:8080`.
+
+## Keys
+
+Send a key as `Authorization: Bearer ...` or as `x-api-key: ...`. `GET /health` needs none. The gateway stores only a
+hash of a key, and shows a new key once.
+
+| Role of a key | What it may do |
 |---|---|
-| `400` | Validation error (unknown field, out-of-range generation option, invalid trust/project header, bad path). |
-| `401` | Missing or invalid key/JWT; contributes to IP brute-force lockout. |
-| `403` | Authenticated key lacks required RBAC role, project role, or owner permission (e.g. `flow_change_needs_owner`). |
-| `404` | Missing resource, foreign tenant object (BOLA/IDOR defense), model outside key allow-list, or disabled feature route. |
-| `409` | Optimistic version conflict on draft commit/promote (`version_conflict`), concurrent pull (`Retry-After: 30`), or confirmation required. |
-| `413` | Request body exceeds `GATEWAY_MAX_REQUEST_BYTES` (default `16 MiB`). |
-| `429` | Per-key rate limit, monthly token quota exhausted, or lockout (`Retry-After` header set). |
-| `502` | Upstream node or provider Ollama returned invalid or malformed output. |
-| `503` | No capacity (`no_capacity`), no node meets required trust level (`no_eligible_node`), or feature switched off. |
+| `user` | Chat, models, its own files, projects and runs. A key can be limited to some models, to a number of tokens a month and to a least trust level |
+| `admin` | Everything, including `/v1/admin/...`. The first one is `GATEWAY_ADMIN_KEY`. Never put it into a web page or an app |
+| `monitor` | Reads the status, members, clusters and placement of a federation hub, nothing else |
+| `key_issuer` | Creates user keys and deletes the ones it created: for a website that signs people up |
 
-## Core Gateway inference &amp; scheduler routes at a glance
+Wrong keys are counted for each network address, and an address with too many is locked out for a while. The sources are
+[`server.go`](repo:P2P-AI-Gateways/Go/internal/gateway/server.go) and
+[`key_issuer.go`](repo:P2P-AI-Gateways/Go/internal/gateway/key_issuer.go).
 
-```gen routes service=gateway prefix=/health,/v1/models,/v1/chat,/v1/completions,/v1/embeddings,/v1/status,/v1/admin/scheduler
+## Headers you can send
+
+| Header | Values | Effect |
+|---|---|---|
+| `X-P2P-Trust` | `private`, `trusted`, `public` | The least trust level a computer must have to see this request. It can raise the level of your key, never lower it. Another value is refused with 400. See [trust levels](doc:docs/features/gateway-trust-levels.md) |
+| `X-P2P-Mode` | `climb`, `tiered` | How the gateway plans the request over computers of different size. Another value is ignored and the gateway's own setting applies |
+| `X-P2P-Project` | 32 characters, 0 to 9 and a to f | A pseudonym of your project, for limits per project and, on a federation hub, for keeping a project on the same member |
+
+Every answer carries `X-Request-Id`. Name it when you look for a request in the log of the gateway.
+
+## Errors
+
+The two families of routes answer in the form that their clients expect. These answers are from a real gateway without a
+node:
+
+```json
+{"error":{"code":"no_capacity","message":"no capacity for this model","type":"no_capacity"}}
 ```
 
-## Test live against your local gateway
-
-Serve this site locally (`node site/tools/serve.mjs --port 8099`) and click **Run against my engine** to probe your running Go gateway on `http://127.0.0.1:8080`:
-
-```live GET gateway /health
+```json
+{"error":"no capacity for this model"}
 ```
 
-```live GET gateway /v1/models token
+The first is from `/v1/chat/completions`, the second from `/api/chat`.
+
+| Status | Usual meaning |
+|---|---|
+| 400 | A field or a header has a wrong value; the message names it |
+| 401 | The key is missing or wrong |
+| 403 | The key is right, but its role or a project rule does not allow this |
+| 404 | No such route or object, an object of somebody else, or a feature that is switched off |
+| 409 | Somebody changed the object in the meantime, or the step needs a confirmation |
+| 413 | The request is larger than `GATEWAY_MAX_BODY_BYTES` (4 MiB unless set; the Compose file of the repository sets 16 MiB) |
+| 429 | Too many requests, or the monthly limit of the key is used up. `Retry-After` says how long to wait |
+| 503 | No computer has the model free, none has the trust level the request asks for, or a feature needs something that is not running |
+
+## What a browser page can do
+
+:::note Use the same address
+The gateway sends no permission for pages of other addresses (CORS). A web page can use the API only when it comes from
+the same address as the API, for example through a small server of your own that passes the calls on and keeps the key.
+That is also why this site shows curl commands and has no "try it" button.
+:::
+
+## The routes most programs need
+
+```gen routes service=gateway prefix=/health,/v1/models,/v1/chat,/v1/completions,/v1/embeddings
 ```
+
+The written reference with examples for each group is [docs/api](doc:docs/api/README.md) in the repository.

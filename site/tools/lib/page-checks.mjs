@@ -153,8 +153,11 @@ export function handWritten(siteDir) {
  */
 export function checkPages({ siteDir, repoDir, only = '' }) {
   const list = handWritten(siteDir).filter((p) => !only || p.file === `${only}.page`);
-  const known = readKnown(repoDir); const problems = [];
+  const problems = [];
   if (only && !list.length) problems.push({ file: only, msg: 'no such page' });
+  // Without a page there is nothing to compare, and the repository's sources need not be there (a stand-in site in a test).
+  if (!list.length) return { checked: [], problems };
+  const known = readKnown(repoDir);
   for (const p of list) for (const msg of textProblems(p, known)) problems.push({ file: p.file, msg });
   return { checked: list.map((p) => p.file), problems };
 }

@@ -1,3 +1,19 @@
+## 2026-12-22 — Documentation site: pages may connect to the site only
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-693, CWE-200, CWE-1021, CWE-798
+- **Severity:** not scored, no known way to use it. No new dependency; `npm audit` in `site/tools` on 2026-12-22: no known
+  vulnerability.
+- **Affected:** `site/vercel.json`, `site/tools/check.mjs`, `site/tools/lib/md.mjs`, `lib/apipages.mjs`, `lib/api.mjs`;
+  `site/assets/live.js` removed.
+- **What changed:** the policy of the public site allowed every page to connect to any port of the reader's own computer,
+  and `/examples/apps/` could be framed by the site. Both served buttons that could never show an answer. The policy is now
+  `connect-src 'self'` everywhere, the exception for the example apps is gone, and so is the script that sent the requests.
+- **Why it is secure now:** if a mistake ever let foreign script text onto a page, it could not look for programs on a
+  reader's computer (CWE-200, OWASP ASVS V14.4). Readers no longer type an admin key into a web page; the commands name a
+  shell variable (CWE-798). `check.mjs` fails when `connect-src` is loosened or a sub-folder gets a looser rule.
+- **Verification:** `HistoryTest/runs/SITE-RUN`; `site/tools/api-pages.test.mjs` tests the policy, the addresses against the
+  Go source and the quoting of the commands. The header on the live site is checked after the next publication.
+
 ## 2026-12-22 — Post-quantum key exchange named, reported and optionally required (SHP-N3)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-757, CWE-326, CWE-319, CWE-636, CWE-20, CWE-400, CWE-770, CWE-532; FIPS 203, NIST

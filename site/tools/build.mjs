@@ -218,7 +218,7 @@ for (const svc of api.services) {
     group: 'Services',
     order: apiOrder[svc.id] || 40,
     title: `${svc.title} API`,
-    description: `${svc.routes.length} routes on port ${svc.port}: ${svc.blurb}`,
+    description: `${svc.routes.length} routes: ${svc.blurb}`,
     layout: 'doc',
     meta: {},
   });
@@ -501,7 +501,6 @@ function renderOne(page) {
     for (const [h, c] of env.mermaid) allDiagrams.set(h, c);
     for (const id of env.missingTranscripts) warn(`${page.file}: transcript not recorded: ${id}`);
     const scripts = [...(page.meta.scripts ? page.meta.scripts.split(',').map((s) => s.trim()).filter(Boolean) : [])];
-    if (env.needsLive || html.includes('data-live=')) scripts.push('assets/live.js');
     if (env.needsLab) scripts.push('assets/lab/boot.js');
     if (html.includes('data-api-tools') || html.includes('data-filter-table')) scripts.push('assets/tables.js');
     if (html.includes('data-history-explorer')) scripts.push('assets/history-explorer.js');
@@ -537,7 +536,7 @@ function renderOne(page) {
       if (fam && !learnLinks.has(fam.key)) learnLinks.set(fam.key, { url: p.url, title: p.title });
     }
     const out = apiServicePage(page.svc, { repoUrl: REPO_URL, transcripts: transcriptsFor(page.svc.id), learnLinks, root: rootOf(page.url) });
-    return { html: out.html, toc: out.toc, scripts: ['assets/live.js', 'assets/tables.js'], diagrams: [], extraText: out.text };
+    return { html: out.html, toc: out.toc, scripts: ['assets/tables.js'], diagrams: [], extraText: out.text };
   }
   if (page.kind === 'ref-index') {
     const g = page.refGroup;

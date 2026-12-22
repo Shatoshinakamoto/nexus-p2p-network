@@ -1,3 +1,26 @@
+## 2026-12-22 - Documentation site: pages are compared with the programs, and no page calls your gateway
+
+### Added
+- `site/tools/check-pages.mjs` refuses a page that names a command, an option, a route, a script or an environment variable
+  that does not exist, a guide without a box that says what does not work, and wording that promises too much. It runs in
+  `check.mjs` too. The first run found 95 problems in 40 pages. Page:
+  [commands/site-check-pages.md](commands/site-check-pages.md).
+- `gen flags` puts the options of a Go program on a page, read from its source. `build.mjs --page` renders one page as a
+  trial. Page: [features/site-pages.md](features/site-pages.md).
+- Every route of the API pages has a `curl` command for the reader's own server, or says why there is none.
+
+### Fixed
+- The buttons "Run against local service" and the calls of four example web apps could never work: the gateway and the
+  account service send no permission for pages of other addresses, so a browser hides their answers. The buttons are gone.
+- The API pages gave wrong ports for the account service (8081 and 8443; it is 8095) and for the federation hub (8082; it
+  has no default and speaks HTTPS), and a wrong limit for request bodies.
+- The old address `/architecture` led to a page that does not exist. `check.mjs` now tests where redirects lead.
+- Long titles in the links to the previous and next page made some pages scroll sideways on a phone.
+
+### Security
+- The pages of the site can no longer open connections to the reader's own computer (`connect-src 'self'`). See
+  [SECURITY-LOG.md](SECURITY-LOG.md).
+
 ## 2026-12-22 - A benchmark provider waits when Hugging Face says "too many requests" (NBS-41)
 
 ### Changed

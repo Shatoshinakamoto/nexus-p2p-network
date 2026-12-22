@@ -368,24 +368,11 @@ math { font-size: 1.08em; }
 .progress progress { flex: 1; height: 8px; accent-color: var(--green); }
 .tut-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 1.2em; }
 
-/* ------------------------------------------------------------------ live API panel and transcripts */
+/* ------------------------------------------------------------------ recorded answers (transcripts) */
 .live, .transcript { margin: 0 0 1.3em; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-2); overflow: hidden; }
 .live-head, .transcript-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border); }
-.live-url { display: inline-flex; align-items: center; flex: 1; min-width: 240px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
-.live-base { background: none; color: var(--muted); padding: 5px 0 5px 9px; white-space: nowrap; }
-.live-path { flex: 1; min-width: 80px; font: .875em var(--mono); color: var(--text); background: none; border: 0; padding: 5px 9px 5px 0; }
-.live-tags { display: inline-flex; gap: 6px; }
-.live-label { display: block; padding: 10px 14px 4px; font-size: .78rem; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-.live-body { display: block; width: calc(100% - 28px); margin: 0 14px; font: .84rem/1.5 var(--mono); color: var(--text); background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; resize: vertical; tab-size: 2; }
-.live-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; }
-.live-status { font-size: .86rem; color: var(--text-2); }
-.live-status.is-err { color: var(--red); }
-.live-status.is-ok { color: var(--green); }
 .live-out pre, .transcript pre { margin: 0; padding: 12px 14px; overflow: auto; max-height: 460px; background: var(--code-bg); border-top: 1px solid var(--border); line-height: 1.5; }
 .live-meta { margin: 0; padding: 8px 14px; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--border); }
-.live-help { margin: 0; padding: 10px 14px; font-size: .88rem; color: var(--text-2); border-top: 1px solid var(--border); background: color-mix(in srgb, var(--amber) 7%, transparent); }
-.live-token { display: flex; align-items: center; gap: 8px; padding: 0 14px 12px; font-size: .84rem; color: var(--text-2); }
-.live-token input { flex: 1; max-width: 360px; font: .84rem var(--mono); color: var(--text); background: var(--code-bg); border: 1px solid var(--border); border-radius: 7px; padding: 5px 9px; }
 
 /* ------------------------------------------------------------------ API reference */
 .api-tools { position: sticky; top: var(--top); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; margin: 0 0 1.2em; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-2); }

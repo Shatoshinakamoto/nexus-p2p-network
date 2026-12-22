@@ -161,14 +161,14 @@ export function makeGenerators(ctx) {
         const page = relUrl(env.pageUrl, `api/${svc.id}.html`);
         return `<tr>` +
           `<td><a href="${escAttr(page)}"><strong>${esc(svc.title)}</strong></a></td>` +
-          `<td><code>http://127.0.0.1:${svc.port}</code></td>` +
+          `<td><code>${esc(svc.where)}</code></td>` +
           `<td class="num"><strong>${svc.routes.length}</strong></td>` +
           `<td class="num">${mgmt}</td>` +
           `<td><a class="src-link" rel="noopener noreferrer" href="${escAttr(`${ctx.repoUrl}/blob/main/${svc.file}`)}"><code>${esc(svc.file)}</code></a></td>` +
           `</tr>`;
       }).join('');
       return `<div class="table-wrap"><table class="fields"><thead><tr>` +
-        `<th>Service</th><th>Default Loopback</th><th>Routes</th><th>Admin / Mgmt</th><th>Primary Go Router</th>` +
+        `<th>Service</th><th>Address</th><th>Routes</th><th>Admin / Mgmt</th><th>Primary Go Router</th>` +
         `</tr></thead><tbody>${rows}` +
         `<tr class="total"><td colspan="2"><strong>Total extracted Go HTTP routes</strong></td><td class="num"><strong>${total}</strong></td>` +
         `<td class="num">${ctx.api.services.reduce((n, s) => n + s.routes.filter((r) => r.management).length, 0)}</td><td>Parsed directly at build time</td></tr>` +
@@ -193,7 +193,7 @@ export function makeGenerators(ctx) {
           `<td>${snippet(text)}</td></tr>`;
       }).join('');
       return `<div class="table-wrap"><table class="fields routes-table"><thead><tr>` +
-        `<th>Method</th><th>Path on ${esc(svc.title)} (port ${svc.port})</th><th>Access</th><th>Purpose</th>` +
+        `<th>Method</th><th>Path on ${esc(svc.title)}</th><th>Access</th><th>Purpose</th>` +
         `</tr></thead><tbody>${rows}</tbody></table></div>\n`;
     },
 

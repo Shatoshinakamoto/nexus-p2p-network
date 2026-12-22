@@ -14,12 +14,14 @@
  *                          private network address or credential-shaped string
  *                          appears in any published file
  *            4. structure  every page has a title, one main heading and a language
- *            5. headers    vercel.json still restricts connections to loopback
+ *            5. headers    vercel.json lets pages connect to this site only, and every redirect leads to a page
  *            6. ecosystem  links to the other NEXUS sites follow tools/ecosystem.json
  *            7. labs       every Visual Lab spec is sound, its generated scene and page
  *                          files are current, and the source it cites exists
  *            8. diagrams   every diagram was drawn at build time; one that failed
  *                          would be shown to readers as its raw source text
+ *            9. pages      the hand-written pages name only commands, options, routes, scripts and
+ *                          environment variables that exist (tools/lib/page-checks.mjs)
  *
  * Usage:   node check.mjs [--links-only] [--json]
  * Exit codes: 0 no problem found; 1 at least one problem (each is printed with
@@ -44,6 +46,7 @@ import { checkEcosystem } from './ecosystem.mjs';
 import { checkLabs, loadSpecs } from './labs.mjs';
 import { syncLabPages } from './lab-pages.mjs';
 import { validateSpec } from '../assets/lab/studio-model.js';
+import { checkPages } from './lib/page-checks.mjs';
 
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
@@ -191,10 +194,23 @@ else {
   // SECURITY: these assertions keep a later edit from quietly loosening the policy.
   if (dir('script-src').join(' ') !== "'self'") add('headers', 'vercel.json', `script-src must be 'self' only, found: ${dir('script-src').join(' ')}`);
   if (dir('style-src').join(' ') !== "'self'") add('headers', 'vercel.json', `style-src must be 'self' only, found: ${dir('style-src').join(' ')}`);
-  for (const src of dir('connect-src')) {
-    if (src !== "'self'" && !/^http:\/\/(127\.0\.0\.1|localhost):\*$/.test(src)) add('headers', 'vercel.json', `connect-src allows a non-loopback target: ${src}`);
-  }
+  // No page talks to another address. The servers of this repository send no cross-origin permission, so the loopback
+  // entries that an older version had could not make a page work.
+  if (dir('connect-src').join(' ') !== "'self'") add('headers', 'vercel.json', `connect-src must be 'self' only, found: ${dir('connect-src').join(' ')}`);
   if (!dir('frame-ancestors').includes("'none'")) add('headers', 'vercel.json', "frame-ancestors must be 'none' for pages");
+}
+// SECURITY: a rule for a sub-folder may only be stricter: today the diagram files are the one place with a rule of their
+// own, and it allows no script and no connection at all (CWE-693, CWE-1021).
+for (const h of (vercel.headers || []).filter((x) => x !== base)) {
+  const own = (h.headers.find((x) => x.key === 'Content-Security-Policy') || {}).value;
+  if (own && !own.startsWith("default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")) add('headers', 'vercel.json', `${h.source} loosens the Content-Security-Policy`);
+  if (h.headers.some((x) => x.key === 'X-Frame-Options' && x.value !== 'DENY')) add('headers', 'vercel.json', `${h.source} allows framing`);
+}
+// A redirect to a page of this site has to lead somewhere.
+for (const r of vercel.redirects || []) {
+  const to = r.destination;
+  if (!to.startsWith('/') || /[$:]/.test(to)) continue;
+  if (!existsSync(join(SITE, to.endsWith('/') ? `${to}index.html` : to))) add('links', 'vercel.json', `redirect to a page that does not exist: ${to}`);
 }
 
 /* ---------------------------------------------------------------- 6. links to the other NEXUS sites */
@@ -241,6 +257,10 @@ if (!args.has('--links-only')) {
     }
   }
 }
+
+/* ---------------------------------------------------------------- 9. hand-written pages */
+
+if (!args.has('--links-only')) for (const p of checkPages({ siteDir: SITE, repoDir: resolve(SITE, '..') }).problems) add('pages', `content/${p.file}`, p.msg);
 
 /* ---------------------------------------------------------------- report */
 
