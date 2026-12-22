@@ -8,12 +8,14 @@ package node
 import (
 	"context"
 	"crypto/ecdsa"
+	"crypto/ed25519"
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
@@ -153,6 +155,86 @@ func TestGatewayClientThroughOwnRelayDialer(t *testing.T) {
 	}
 }
 
+// TestGatewayClientDeviceKeyThroughAllowListRelay: with dialer_key_file and gateway_public_key the node's own dialer
+// passes a relay in dial allow-list mode (SHP-N2); without them, or with a key the gateway did not list, the same relay
+// refuses it.
+func TestGatewayClientDeviceKeyThroughAllowListRelay(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	gwPub, gwKey, _ := ed25519.GenerateKey(rand.Reader)
+	name := reach.RelayName(reach.GatewayIDOf(gwPub))
+	gwCert, gwCAPEM, _ := reachTestCA(t, []string{name}, nil)
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(map[string]any{"ok": true})
+	}))
+	srv.TLS = &tls.Config{Certificates: []tls.Certificate{gwCert}}
+	srv.StartTLS()
+	defer srv.Close()
+	dir := t.TempDir()
+	cert, pin, err := reach.LoadOrCreateRelayCert(filepath.Join(dir, "relay"), "127.0.0.1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	quiet := func(string, ...any) {}
+	relay, err := reach.NewRelay(reach.RelayConfig{Name: "127.0.0.1", TLS: &tls.Config{Certificates: []tls.Certificate{cert}}, DialAllowList: true, Logf: quiet})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	go func() { _ = relay.Serve(ctx, ln) }()
+	// The node's identity key file is the device key, as a fleet log would list it.
+	keyFile, otherKey := filepath.Join(dir, "node.key"), filepath.Join(dir, "other.key")
+	id, err := LoadOrCreateIdentity(keyFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadOrCreateIdentity(otherKey); err != nil {
+		t.Fatal(err)
+	}
+	seed, err := reach.LoadSeedKey(keyFile)
+	if err != nil {
+		t.Fatalf("the identity key is not a device key file: %v (%T)", err, id)
+	}
+	allow, _ := reach.NewDialAllowList([]ed25519.PublicKey{seed.Public().(ed25519.PublicKey)})
+	go func() {
+		_ = reach.RunTunnel(ctx, reach.TunnelConfig{RelayAddr: ln.Addr().String(), RelayName: "127.0.0.1", RelayPin: pin, Key: gwKey,
+			Forward: map[int]string{8090: srv.Listener.Addr().String()}, DialAllow: allow, Logf: quiet})
+	}()
+	for end := time.Now().Add(5 * time.Second); relay.DialAllowMetrics().AllowUpdates == 0; time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatal("the gateway did not register")
+		}
+	}
+	gwCA := filepath.Join(dir, "gw-ca.pem")
+	_ = os.WriteFile(gwCA, gwCAPEM, 0o600)
+	off := false
+	r := ReachConfig{Relays: []string{"https://" + ln.Addr().String() + "/pin/" + pin}, AllowPrivateRelay: true, Punch: &off,
+		DialerKeyFile: keyFile, GatewayPublicKey: base64.StdEncoding.EncodeToString(gwPub)}
+	get := func(r ReachConfig) error {
+		c, err := NewGatewayClientReach("https://"+name+":8090", TLSConfig{CAFile: gwCA}, 5*time.Second, "", r)
+		if err != nil {
+			return err
+		}
+		_, err = c.JSON("GET", "/x", nil, nil)
+		return err
+	}
+	if err := get(r); err != nil {
+		t.Fatalf("with the device key: %v", err)
+	}
+	unlisted, anonymous, missing := r, r, r
+	unlisted.DialerKeyFile = otherKey
+	anonymous.DialerKeyFile, anonymous.GatewayPublicKey = "", ""
+	missing.DialerKeyFile = filepath.Join(dir, "none")
+	for what, bad := range map[string]ReachConfig{"unlisted key": unlisted, "no key": anonymous, "missing key file": missing} {
+		if get(bad) == nil {
+			t.Errorf("%s reached the gateway", what)
+		}
+	}
+}
+
 // TestDiscoverProbesAndJoinsRelayedGateway: a gateway behind NAT whose advert names only its relay host is probed
 // through its signed relays (before phase 6 it always failed the probe), and auto mode fills cfg.reach from the advert
 // so the node's own dialer can join it.
@@ -256,6 +338,29 @@ func TestReachConfigValidation(t *testing.T) {
 		{"turn bad url", ReachConfig{Relays: []string{"https://relay.example.org"}, TURN: &ReachTURNConfig{URLs: []string{"stun:turn.example.org"}, SecretFile: secret}}, relayURL, "", false, false},
 		{"turn ttl", ReachConfig{Relays: []string{"https://relay.example.org"}, TURN: &ReachTURNConfig{URLs: []string{"turn:turn.example.org"}, SecretFile: secret, TTLSeconds: 30}}, relayURL, "", false, false},
 		{"turn world-writable secret", ReachConfig{Relays: []string{"https://relay.example.org"}, TURN: &ReachTURNConfig{URLs: []string{"turn:turn.example.org"}, SecretFile: loose}}, relayURL, "", false, runtime.GOOS == "windows"},
+	}
+	// SHP-N2/N4: the device key for allow-list relays.
+	gwPub, _, _ := ed25519.GenerateKey(rand.Reader)
+	pk := base64.StdEncoding.EncodeToString(gwPub)
+	keyURL := "https://" + reach.RelayName(reach.GatewayIDOf(gwPub)) + ":8090"
+	relays, on := []string{"https://relay.example.org"}, true
+	for name, tc := range map[string]struct {
+		r   ReachConfig
+		url string
+		ok  bool
+	}{
+		"device key":                {ReachConfig{Relays: relays, DialerKeyFile: "node.key", GatewayPublicKey: pk}, keyURL, true},
+		"device key, other gateway": {ReachConfig{Relays: relays, DialerKeyFile: "node.key", GatewayPublicKey: pk}, relayURL, false},
+		"device key alone":          {ReachConfig{Relays: relays, DialerKeyFile: "node.key"}, keyURL, false},
+		"gateway key alone":         {ReachConfig{Relays: relays, GatewayPublicKey: pk}, keyURL, false},
+		"bad gateway key":           {ReachConfig{Relays: relays, DialerKeyFile: "node.key", GatewayPublicKey: "x"}, keyURL, false},
+		"device key and punch":      {ReachConfig{Relays: relays, DialerKeyFile: "node.key", GatewayPublicKey: pk, Punch: &on}, keyURL, false},
+		"device key and rendezvous": {ReachConfig{Relays: relays, Rendezvous: []string{"https://rv.example.org"}, DialerKeyFile: "node.key", GatewayPublicKey: pk}, keyURL, false},
+		"device key, no relay":      {ReachConfig{DialerKeyFile: "node.key", GatewayPublicKey: pk}, keyURL, false},
+	} {
+		if err := validateReach(tc.r, "reach", tc.url, "", false); (err == nil) != tc.ok {
+			t.Errorf("%s: err=%v, want ok=%v", name, err, tc.ok)
+		}
 	}
 	for _, tc := range cases {
 		err := validateReach(tc.r, "reach", tc.url, tc.proxy, tc.auto)

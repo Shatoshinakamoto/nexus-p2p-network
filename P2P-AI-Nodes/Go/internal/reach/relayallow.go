@@ -150,13 +150,13 @@ func parseAllowMsg(m controlMsg) (map[dialKey]bool, bool) {
 // It is safe for concurrent use.
 type DialAllowList struct {
 	mu      sync.Mutex
-	keys    []string // canonical base64, deduplicated, in the caller's order
-	changed chan struct{}
+	keys    []string      // canonical base64, deduplicated, in the caller's order
+	changed chan struct{} // closed and replaced by every Set, so the tunnels to all relays see it (SHP-N4)
 }
 
 // NewDialAllowList returns a list holding keys (see Set for the rules).
 func NewDialAllowList(keys []ed25519.PublicKey) (*DialAllowList, error) {
-	a := &DialAllowList{changed: make(chan struct{}, 1)}
+	a := &DialAllowList{changed: make(chan struct{})}
 	if err := a.Set(keys); err != nil {
 		return nil, err
 	}
@@ -184,11 +184,10 @@ func (a *DialAllowList) Set(keys []ed25519.PublicKey) error {
 	}
 	a.mu.Lock()
 	a.keys = out
+	// SECURITY: a broadcast: with several relays each one must hear of a removal (CWE-613, NIST AC-2(3)).
+	close(a.changed)
+	a.changed = make(chan struct{})
 	a.mu.Unlock()
-	select {
-	case a.changed <- struct{}{}:
-	default: // a send is already pending; it will carry the newest list
-	}
 	return nil
 }
 
@@ -199,11 +198,12 @@ func (a *DialAllowList) Len() int {
 	return len(a.keys)
 }
 
-// message is the allow message for the current list.
-func (a *DialAllowList) message() controlMsg {
+// message is the allow message for the current list, and a channel that closes at the next change after it. Both are
+// taken under one lock, so no change falls between them.
+func (a *DialAllowList) message() (controlMsg, <-chan struct{}) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return controlMsg{T: "allow", Keys: append([]string(nil), a.keys...)}
+	return controlMsg{T: "allow", Keys: append([]string(nil), a.keys...)}, a.changed
 }
 
 // DialAllowMetrics are the allow-list mode's counters. They hold counts only: no address, route id, key or payload
@@ -491,26 +491,14 @@ func (d *Dialer) DialDevice(ctx context.Context, target ed25519.PublicKey, port 
 	if len(d.DialerKey) != ed25519.PrivateKeySize || len(target) != ed25519.PublicKeySize || port < 1 || port > 65535 {
 		return nil, errors.New("reach: DialDevice needs the dialer's key, a 32-byte target key and a port")
 	}
-	if len(d.Relays) == 0 {
-		return nil, errors.New("reach: no relay configured")
-	}
 	timeout := d.Timeout
 	if timeout <= 0 {
 		timeout = 15 * time.Second
 	}
 	route := RouteIDOf(target)
-	var last error
-	for _, r := range d.Relays {
-		c, err := dialViaAllow(ctx, r, d.RootCAs, timeout, d.DialerKey, route, port)
-		if err == nil {
-			return c, nil
-		}
-		last = err
-		if ctx.Err() != nil {
-			break
-		}
-	}
-	return nil, last
+	return d.tryRelays(ctx, func(r RelayEndpoint) (net.Conn, error) {
+		return dialViaAllow(ctx, r, d.RootCAs, timeout, d.DialerKey, route, port)
+	})
 }
 
 // dialViaAllow runs one DIALK exchange with one relay.
@@ -519,7 +507,7 @@ func (d *Dialer) DialDevice(ctx context.Context, target ed25519.PublicKey, port 
 // a proof cannot be forwarded to another relay (CWE-294); answers are bounded lines (CWE-400).
 func dialViaAllow(ctx context.Context, r RelayEndpoint, roots *x509.CertPool, timeout time.Duration, key ed25519.PrivateKey,
 	route string, port int) (net.Conn, error) {
-	c, err := dialRelay(ctx, r.Addr, r.Name, r.Pin, roots, timeout)
+	c, err := dialEndpoint(ctx, r, roots, timeout)
 	if err != nil {
 		return nil, err
 	}

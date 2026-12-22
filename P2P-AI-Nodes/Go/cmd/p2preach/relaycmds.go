@@ -16,6 +16,9 @@ package main
 //	P2P_REACH_RELAY_DIAL_ALLOWLIST=on), `serve --dial-allow FILE` (device public keys; re-read on SIGHUP, removals
 //	end those devices' sessions at once; or --dial-allow-fleet LOG --dial-allow-fleet-id ID, the members of a verified
 //	SHP-N1 fleet log, fleetallow.go) and `dial --dialer-key-file FILE --to-key KEY`.
+//	SHP-N4 signed relay list (docs/features/relay-directory.md): `serve --relays-file relays.json --relays-key KEY`
+//	listens on every relay of the list, `dial --relays-file ... [--to-relays NAME,...]` tries the target's relays; both
+//	accept a relay only by its pin (relaylistcmds.go).
 //	serve and dial also take --rendezvous URL[,...] (phase 3b: HTTPS signaling as a fallback, or the only signaling
 //	when no --relay is given) and --stun HOST:PORT[,...] (extra STUN servers; needed without a relay).
 //	serve also takes --portmap off|auto|ROUTER (phase 4: map the punch socket's UDP port on the home router with PCP
@@ -57,22 +60,7 @@ import (
 
 // validHostName checks a lower-case DNS host name for --name (letters, digits, hyphens and dots, 1-253
 // characters, not a relay name), so the signed relay name is unambiguous (CWE-20).
-func validHostName(h string) bool {
-	if h == "" || len(h) > 253 || strings.HasSuffix(h, reach.ReachSuffix) {
-		return false
-	}
-	for _, l := range strings.Split(h, ".") {
-		if l == "" || len(l) > 63 || l[0] == '-' || l[len(l)-1] == '-' {
-			return false
-		}
-		for _, c := range l {
-			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
-				return false
-			}
-		}
-	}
-	return true
-}
+func validHostName(h string) bool { return reach.ValidHostName(h) }
 
 func relayCmd(args []string, stderr io.Writer) int {
 	fs := flag.NewFlagSet("relay", flag.ContinueOnError)
@@ -158,6 +146,10 @@ func relayCmd(args []string, stderr io.Writer) int {
 		go func() { _ = reach.NewResponder(reach.ResponderConfig{}).Serve(ctx, pc) }()
 	}
 	log.Printf("p2preach %s: relay %s on %s (STUN %v, dial allow-list %s)", version, n, ln.Addr(), *stun, *dialAllow)
+	// The value a signed relay list carries for this relay (SHP-N4); public (CWE-532).
+	if leaf, err := x509.ParseCertificate(cert.Certificate[0]); err == nil {
+		log.Printf("p2preach relay spki_sha256=%s", reach.SPKIPin(leaf))
+	}
 	if pin != "" {
 		port := *publicPort
 		if port == 0 {
@@ -306,8 +298,20 @@ func serveCmd(args []string, stderr io.Writer) int {
 	dialAllowFleet := fs.String("dial-allow-fleet", "", "fleet log file (from p2pnode --fleet-op sync): its live members may dial, instead of "+
 		"--dial-allow; verified op by op, re-read on SIGHUP; needs --dial-allow-fleet-id")
 	dialAllowFleetID := fs.String("dial-allow-fleet-id", "", "the fleet id (64 hex) the --dial-allow-fleet log must have")
+	listFlags := addRelayListFlags(fs) // SHP-N4 (relaylistcmds.go)
 	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
 		return 2
+	}
+	listed, bad := listFlags.on()
+	// SECURITY: a list is the only source of relays and pins, and only its relays are used: no direct path, no
+	// rendezvous, no other CA (fail closed, CWE-636).
+	if bad || (listed && (*relayURL != "" || *connect != "" || *caFile != "" || *rvList != "" || *stunList != "" ||
+		*turnURLs != "" || *turnPeers || *portMap != "off" || *punchTCP)) {
+		fmt.Fprintln(stderr, "p2preach: --relays-file and --relays-key go together and cannot be used with --relay, --connect, --ca, --rendezvous, --stun, --turn, --turn-peers, --portmap or --punch-tcp")
+		return 2
+	}
+	if listed {
+		*punch = false
 	}
 	// SECURITY: one source for the list, and a fleet log only with its pinned id (fail closed, CWE-636, CWE-345).
 	if (*dialAllowFleet == "") != (*dialAllowFleetID == "") || (*dialAllowFleet != "" && *dialAllowFile != "") {
@@ -326,8 +330,8 @@ func serveCmd(args []string, stderr io.Writer) int {
 	}
 	if *dialAllowFile != "" || *dialAllowFleet != "" {
 		// SECURITY: only an allow-list relay checks dialers' keys, so every path around it is off (NIST AC-3).
-		if *rvList != "" || *turnURLs != "" || *turnPeers || *portMap != "off" || *punchTCP || *relayURL == "" {
-			fmt.Fprintln(stderr, "p2preach: --dial-allow and --dial-allow-fleet need --relay and cannot be used with --rendezvous, --turn, --turn-peers, --portmap or --punch-tcp")
+		if *rvList != "" || *turnURLs != "" || *turnPeers || *portMap != "off" || *punchTCP || (*relayURL == "" && !listed) {
+			fmt.Fprintln(stderr, "p2preach: --dial-allow and --dial-allow-fleet need --relay or --relays-file and cannot be used with --rendezvous, --turn, --turn-peers, --portmap or --punch-tcp")
 			return 2
 		}
 		keys, err := loadAllow()
@@ -385,7 +389,7 @@ func serveCmd(args []string, stderr io.Writer) int {
 		return 2
 	}
 	var ep reach.RelayEndpoint
-	if *relayURL != "" || len(rvs) == 0 {
+	if *relayURL != "" || (len(rvs) == 0 && !listed) {
 		if ep, err = reach.ParseRelayURL(*relayURL, *allowPrivate); err != nil {
 			fmt.Fprintln(stderr, "p2preach: --relay:", err)
 			return 2
@@ -395,7 +399,7 @@ func serveCmd(args []string, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "p2preach: --rendezvous carries punch signaling only, so it needs --punch")
 		return 2
 	}
-	if *relayURL == "" && len(stun) == 0 {
+	if *relayURL == "" && len(stun) == 0 && !listed {
 		fmt.Fprintln(stderr, "p2preach: without --relay, give at least one --stun server")
 		return 2
 	}
@@ -433,6 +437,13 @@ func serveCmd(args []string, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "p2preach: --ca:", err)
 		return 2
 	}
+	var book *reach.RelayBook
+	if listed {
+		if book, err = listFlags.book("", *allowPrivate, log.Printf); err != nil {
+			fmt.Fprintln(stderr, "p2preach:", err)
+			return 2
+		}
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	log.SetOutput(stderr)
@@ -442,6 +453,15 @@ func serveCmd(args []string, stderr io.Writer) int {
 		// Public values only: the route dialers' relays know this agent by, and the list size (CWE-532).
 		log.Printf("p2preach %s: dial allow-list on: route %s, %d device keys", version,
 			reach.RouteIDOf(key.Public().(ed25519.PublicKey)), dialAllow.Len())
+	}
+	if book != nil {
+		log.Printf("p2preach %s: serving gateway %s through every relay of the signed list (nodes dial %s)", version, id, reach.RelayName(id))
+		if err := reach.RunTunnels(ctx, reach.TunnelConfig{Key: key, Forward: fw, MaxConns: *maxConns, DialAllow: dialAllow,
+			Logf: log.Printf}, book, hupChan(ctx)); err != nil {
+			fmt.Fprintln(stderr, "p2preach:", err)
+			return 2
+		}
+		return 0
 	}
 	if ep.Addr != "" {
 		log.Printf("p2preach %s: serving gateway %s through relay %s (nodes dial %s)", version, id, ep.Name, reach.RelayName(id))
@@ -480,8 +500,20 @@ func dialCmd(args []string, stderr io.Writer) int {
 	// SHP-N2: dial through an allow-list relay, proving this device's key.
 	dialerKeyFile := fs.String("dialer-key-file", "", "this device's key (64 hex seed, mode 0600) for allow-list relays; needs --to-key")
 	toKey := fs.String("to-key", "", "the gateway's public key (base64 Ed25519); must match the id in --to; needs --dialer-key-file")
+	listFlags := addRelayListFlags(fs) // SHP-N4 (relaylistcmds.go)
+	toRelays := fs.String("to-relays", "", "names of the --relays-file relays the target listens on, comma separated; default all of them")
 	if err := fs.Parse(args); err != nil || fs.NArg() != 0 {
 		return 2
+	}
+	listed, bad := listFlags.on()
+	// SECURITY: as for serve: only the list's relays, by their pins (CWE-636).
+	if bad || (!listed && *toRelays != "") || (listed && (*relays != "" || *caFile != "" || *rvList != "" || *stunList != "" ||
+		*turnURLs != "" || *turnBorrow)) {
+		fmt.Fprintln(stderr, "p2preach: --relays-file and --relays-key go together (--to-relays needs them) and cannot be used with --relay, --ca, --rendezvous, --stun, --turn or --turn-borrow")
+		return 2
+	}
+	if listed {
+		*punch = false
 	}
 	d := &reach.Dialer{Punch: *punch, Logf: log.Printf, TURNBorrow: *turnBorrow}
 	var err error
@@ -504,7 +536,7 @@ func dialCmd(args []string, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "p2preach: --to-key:", err)
 			return 2
 		}
-		d.Punch = false
+		d.Punch, d.Target = false, target
 	}
 	if d.TURN, err = (reach.TURNSetup{URLs: *turnURLs, SecretFile: *turnSecret, TTL: *turnTTL, CAFile: *turnCA}).Config(); err != nil {
 		fmt.Fprintln(stderr, "p2preach: --turn:", err)
@@ -529,11 +561,11 @@ func dialCmd(args []string, stderr io.Writer) int {
 		return 2
 	}
 	entries := strings.FieldsFunc(*relays, func(r rune) bool { return r == ',' || r == ' ' })
-	if len(entries) > 4 || len(entries) == 0 && len(d.Rendezvous) == 0 {
+	if len(entries) > 4 || len(entries) == 0 && len(d.Rendezvous) == 0 && !listed {
 		fmt.Fprintln(stderr, "p2preach: --relay needs 1 to 4 URLs (or give --rendezvous for hole punching only)")
 		return 2
 	}
-	if len(entries) == 0 && (!*punch || len(d.STUN) == 0) {
+	if len(entries) == 0 && !listed && (!*punch || len(d.STUN) == 0) {
 		fmt.Fprintln(stderr, "p2preach: without --relay, --punch and at least one --stun server are needed")
 		return 2
 	}
@@ -567,6 +599,14 @@ func dialCmd(args []string, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "p2preach: --ca:", err)
 		return 2
 	}
+	if listed {
+		book, err := listFlags.book(*toRelays, *allowPrivate, log.Printf)
+		if err != nil {
+			fmt.Fprintln(stderr, "p2preach:", err)
+			return 2
+		}
+		d.RelaySource = book.Relays
+	}
 	ln, err := net.Listen("tcp", lap.String())
 	if err != nil {
 		fmt.Fprintln(stderr, "p2preach: cannot listen:", err)
@@ -597,13 +637,7 @@ func dialCmd(args []string, stderr io.Writer) int {
 			defer func() { <-sem }()
 			defer c.Close()
 			start := time.Now()
-			var rc net.Conn
-			var err error
-			if target != nil {
-				rc, err = d.DialDevice(ctx, target, port)
-			} else {
-				rc, err = d.DialContext(ctx, *to)
-			}
+			rc, err := d.DialContext(ctx, *to) // with a device key this proves it for Target only (DialDevice)
 			if err != nil {
 				log.Printf("p2preach dial outcome=failed err=%q gateway=%s", err.Error(), gwID)
 				return

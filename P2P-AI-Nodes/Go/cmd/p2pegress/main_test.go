@@ -7,11 +7,17 @@ package main
 
 import (
 	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/base64"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach"
 )
 
 // TestMaxConnSecondsRange checks the tunnel lifetime setting: default, both ends of the range, and the
@@ -122,6 +128,40 @@ func TestGatewayModeReachRelays(t *testing.T) {
 	t.Setenv("P2P_EGRESS_REACH_RENDEZVOUS", "https://10.0.0.1/")
 	if _, _, err := loadRelayConfig(); err == nil {
 		t.Error("private rendezvous accepted")
+	}
+}
+
+// SHP-N2/N4: the device key for a relay in dial allow-list mode. Both settings or neither, relays only, and the dialer
+// then refuses every other gateway instead of dialling it anonymously (CWE-636, CWE-441).
+func TestGatewayModeDeviceKey(t *testing.T) {
+	pub, _, _ := ed25519.GenerateKey(rand.Reader)
+	other := strings.Repeat("a", 40) + reach.ReachSuffix + ":8090"
+	keyFile := filepath.Join(t.TempDir(), "device-key")
+	if _, _, err := reach.LoadOrCreateSeedKey(keyFile); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("P2P_EGRESS_GATEWAY_TARGETS", reach.RelayName(reach.GatewayIDOf(pub))+":8090")
+	t.Setenv("P2P_EGRESS_REACH_RELAYS", "https://relay.example.org/")
+	t.Setenv("P2P_EGRESS_REACH_DIALER_KEY_FILE", keyFile)
+	if _, _, err := loadRelayConfig(); err == nil {
+		t.Error("a device key without the gateway key was accepted")
+	}
+	t.Setenv("P2P_EGRESS_REACH_GATEWAY_KEY", base64.StdEncoding.EncodeToString(pub))
+	cfg, _, err := loadRelayConfig()
+	if err != nil || cfg.ReachDial == nil {
+		t.Fatalf("device key: %v", err)
+	}
+	if _, err := cfg.ReachDial(context.Background(), other); err == nil || !strings.Contains(err.Error(), "another gateway") {
+		t.Errorf("another gateway: %v", err)
+	}
+	for k, bad := range map[string]string{"P2P_EGRESS_REACH_GATEWAY_KEY": "x", "P2P_EGRESS_REACH_DIALER_KEY_FILE": keyFile + ".none",
+		"P2P_EGRESS_REACH_RELAYS": "", "P2P_EGRESS_REACH_RENDEZVOUS": "https://hub.example.org/"} {
+		prev := os.Getenv(k)
+		t.Setenv(k, bad)
+		if _, _, err := loadRelayConfig(); err == nil {
+			t.Errorf("accepted %s=%q", k, bad)
+		}
+		t.Setenv(k, prev)
 	}
 }
 

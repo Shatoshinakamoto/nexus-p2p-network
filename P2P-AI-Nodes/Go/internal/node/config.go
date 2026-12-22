@@ -769,6 +769,9 @@ func LoadConfig(file string) (Config, error) {
 	resolveTLSPaths(&c.OllamaTLS)
 	resolveTLSPaths(&c.NexusTLS)
 	resolveTLSPaths(&c.NexusRuntimeTLS)
+	if p := &c.Reach.DialerKeyFile; *p != "" && !filepath.IsAbs(*p) {
+		*p = filepath.Join(baseDir, *p) // SHP-N4 reach_client.go
+	}
 	resolveUpstreamPaths(&c, baseDir)
 	if err := loadUpstreamsFile(&c, baseDir); err != nil {
 		return c, err

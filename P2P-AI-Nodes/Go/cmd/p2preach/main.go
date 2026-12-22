@@ -14,6 +14,8 @@
 //	p2preach stuns / stuns-register
 //	    P2P-AI-Stuns (0.4.0, ADR-032 phase 4): the responder plus a signed registration with the master registry
 //	    (stunscmds.go).
+//	p2preach relays keygen|pin|sign|show
+//	    The signed relay directory (SHP-N4, relaylistcmds.go); serve and dial take it with --relays-file.
 //	p2preach version
 //
 // Environment: P2P_REACH_STUN_SERVERS (natcheck, used when --stun is not given); STUNS_* (stuns, stunscmds.go).
@@ -80,6 +82,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return stunsCmd(args[1:], stderr)
 	case "stuns-register":
 		return stunsRegisterCmd(args[1:], stdout, stderr)
+	case "relays":
+		return relaysCmd(args[1:], stdout, stderr)
 	case "keygen":
 		return keygenCmd(args[1:], stdout, stderr)
 	case "version", "--version":
@@ -92,7 +96,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 }
 
 func usage(w io.Writer) {
-	fmt.Fprintln(w, "usage: p2preach natcheck|stun-serve|stuns|stuns-register|relay|serve|dial|rendezvous|keygen|version [flags] (see docs/commands/p2preach.md)")
+	fmt.Fprintln(w, "usage: p2preach natcheck|stun-serve|stuns|stuns-register|relay|serve|dial|rendezvous|keygen|relays|version [flags] (see docs/commands/p2preach.md)")
 }
 
 // natcheck runs the NAT check and prints a short text or JSON report.
