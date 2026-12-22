@@ -35,7 +35,6 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -116,11 +115,8 @@ type benchRec struct {
 
 // readRecord loads the stored record of shard s (by the digest in the signed log) and re-hashes it.
 func (b *benchBook) readRecord(digest string) *benchRec {
-	if b.resultsDir == "" || !benchTokenRe.MatchString(digest) {
-		return nil
-	}
-	raw, err := os.ReadFile(filepath.Join(b.resultsDir, digest+".json")) // SECURITY: name = logged digest (CWE-22)
-	if err != nil || len(raw) > benchMaxResult || sha256Hex(raw) != digest {
+	raw := b.recordBytes(digest) // local copy, else the shared one (bench_queue.go); re-hashed there
+	if raw == nil {
 		return nil
 	}
 	var r benchRec

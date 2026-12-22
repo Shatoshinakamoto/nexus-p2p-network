@@ -1,0 +1,11 @@
+id: 2026-12-22_071812Z_gateway_ee0d000
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 34
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 58.2
+commit: ee0d000e93267ea408571259633fc9847b15b64c
+machine: cloud

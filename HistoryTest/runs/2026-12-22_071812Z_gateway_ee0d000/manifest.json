@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "51f77e5a8114747b39198649cfea7a436f20e7e174d09dd077d124f4f31cc583",
+   "size": 1780
+  },
+  "command.txt": {
+   "sha256": "17f5332dad8f6ddeba54126e815c35c80a3db1377b0c9f6517eb9b751f49d67d",
+   "size": 260
+  },
+  "environment.md": {
+   "sha256": "297aa22c420c234e14504e4aa2f46a181ef218f09a5ccc8a394a9c1097903e68",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "7dd398aea507f5389cf032d695e4496bd6a3f2ef51ee133798285a7c6cdc83d4",
+   "size": 103151
+  },
+  "results/summary.txt": {
+   "sha256": "69073ef6ae24266e9f38e70838ec67dc146c82ffaaa1b31b7fcf49e5b1b0c30f",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "369d0d0c6a743c9baf7430f3e592fb1821899f0088039d64800c50919c01c0d1",
+  "run_id": "2026-12-22_071110Z_gateway_14d11ca"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ee0d000e93267ea408571259633fc9847b15b64c",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T07:18:12Z",
+  "dirty": true,
+  "duration_s": 58.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_071812Z_gateway_ee0d000",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 34,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Shared benchmark queue across replicas over Redis (NBS-15)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

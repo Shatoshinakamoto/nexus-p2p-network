@@ -218,7 +218,9 @@ type benchBook struct {
 	logBase  int64
 	snapOpen bool
 	snapGot  benchSnap
-	snapEnd  int64 // line number of the last checkpoint_end (0 = none): nothing to compact while n == snapEnd
+	// sh is the shared queue (bench_shared.go) when the gateway has Redis; nil keeps the queue local.
+	sh      *SharedState
+	snapEnd int64 // line number of the last checkpoint_end (0 = none): nothing to compact while n == snapEnd
 
 	file     *os.File
 	fileSize int64
@@ -240,6 +242,7 @@ func (g *Gateway) benchBook() *benchBook {
 	}
 	nb := newBenchBook(g.Cfg)
 	g.attachBenchCredits(nb)
+	g.attachBenchShared(nb) // NBS-15: one queue across replicas when GATEWAY_REDIS_URL is set
 	b, _ := benchBooks.LoadOrStore(g, nb)
 	return b.(*benchBook)
 }
@@ -432,6 +435,22 @@ func (b *benchBook) replay(line []byte) error {
 // Caller holds b.mu.
 func (b *benchBook) append(e *benchLogEntry) error {
 	e.At = b.now().UnixMilli()
+	if b.sh != nil {
+		// Shared queue: the line goes to Redis first (the shared chain), then memory, then the local copy.
+		e.N, e.Prev = b.n+1, b.prev
+		line, err := b.signEntry(e)
+		if err != nil {
+			return err
+		}
+		if err := b.sharedAppend(line, e.N); err != nil {
+			return err
+		}
+		if err := b.apply(e); err != nil {
+			return err
+		}
+		b.n, b.prev = e.N, sha256Hex(line)
+		return b.mirror(line)
+	}
 	if b.file == nil {
 		return b.apply(e)
 	}
@@ -589,6 +608,13 @@ func (b *benchBook) sweep(now time.Time) {
 		}
 		for i, s := range j.Shards {
 			if (s.State == "leased" || s.State == "running") && now.After(s.Expires) {
+				if b.sh != nil {
+					// A heartbeat may have reached another replica (bench_shared.go).
+					if t := b.sharedExpiry(j.ID, i); t.After(now) {
+						s.Expires = t
+						continue
+					}
+				}
 				if err := b.append(&benchLogEntry{Op: "expire", Job: j.ID, Shard: i}); err != nil {
 					log.Printf("bench: could not record an expired lease (%v); retried on the next request", err)
 					return
@@ -762,6 +788,20 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
+	if b.sh != nil {
+		// NBS-15 shared queue (bench_shared.go): serialise with the other replicas, then apply what they appended.
+		unlock, err := b.sharedLock()
+		if err != nil {
+			log.Printf("bench: %v", err)
+			return newErr(503, "the shared benchmark queue is busy or unreachable; try again", "unavailable")
+		}
+		defer unlock()
+		if err := b.sharedCatchUp(); err != nil {
+			// SECURITY: fail closed on an unreadable or unverifiable shared line (CWE-636).
+			log.Printf("bench: %v", err)
+			return newErr(503, "the shared benchmark queue could not be read; an operator must check it", "unavailable")
+		}
+	}
 	now := b.now()
 	b.sweep(now)
 	p := strings.TrimSuffix(r.URL.Path, "/")
@@ -935,7 +975,7 @@ func (g *Gateway) benchClaim(w http.ResponseWriter, r *http.Request, b *benchBoo
 		return e
 	}
 	// NBS-16: a signed capability advert bounds what a claim may say (the provider signed it can run this much).
-	p := b.provs[k.ID]
+	p := b.sharedProv(k.ID, now)
 	if p == nil {
 		p = &benchProv{}
 		b.provs[k.ID] = p
@@ -1049,6 +1089,9 @@ func (g *Gateway) benchLease(w http.ResponseWriter, r *http.Request, b *benchBoo
 	case "heartbeat":
 		// Not written to the file: a restart grants every restored lease a fresh period anyway.
 		s.State, s.Expires = "running", now.Add(b.leaseFor)
+		if b.sh != nil {
+			b.sharedHeartbeat(j.ID, int(idx), s.Expires) // other replicas must not expire this lease
+		}
 		return ok(w, Map{"object": "bench.lease", "job": j.ID, "shard": idx, "expires_at": s.Expires.UTC().Format(time.RFC3339)})
 	case "release":
 		if err := b.append(&benchLogEntry{Op: "release", Job: j.ID, Shard: int(idx)}); err != nil {
@@ -1109,7 +1152,26 @@ func (b *benchBook) storeResult(v any, digest string, size int64, j *benchJob, s
 		log.Printf("bench: could not store a result record (%v)", err)
 		return newErr(503, "the result record could not be stored; try again", "unavailable")
 	}
+	if b.sh != nil {
+		b.sharedPutRecord(digest, raw) // any replica can verify or serve it (bench_shared.go)
+	}
 	return nil
+}
+
+// recordBytes reads the stored record with SHA-256 digest (64 hex from the signed log): the local copy, else the
+// shared copy another replica stored. It returns nil unless the bytes hash to digest (CWE-345).
+func (b *benchBook) recordBytes(digest string) []byte {
+	if b.resultsDir == "" || !benchTokenRe.MatchString(digest) {
+		return nil
+	}
+	raw, err := os.ReadFile(filepath.Join(b.resultsDir, digest+".json")) // SECURITY: name = logged digest (CWE-22)
+	if (err != nil || int64(len(raw)) > benchMaxResult) && b.sh != nil {
+		raw, err = b.sharedGetRecord(digest), nil
+	}
+	if err != nil || raw == nil || int64(len(raw)) > benchMaxResult || sha256Hex(raw) != digest {
+		return nil
+	}
+	return raw
 }
 
 // serveResult answers GET /v1/bench/jobs/{id}/shards/{n}/result for the job's owner or an admin (checked by the
@@ -1130,8 +1192,8 @@ func (b *benchBook) serveResult(w http.ResponseWriter, r *http.Request, j *bench
 		return newErr(404, "no result record for this shard", "not_found")
 	}
 	// SECURITY: the name is the digest from the signed log (64 hex), never request text (CWE-22).
-	raw, err := os.ReadFile(filepath.Join(b.resultsDir, s.Result+".json"))
-	if err != nil || sha256Hex(raw) != s.Result {
+	raw := b.recordBytes(s.Result)
+	if raw == nil {
 		return newErr(404, "no result record for this shard", "not_found")
 	}
 	send(w, http.StatusOK, raw, map[string]string{"Content-Disposition": "attachment"})

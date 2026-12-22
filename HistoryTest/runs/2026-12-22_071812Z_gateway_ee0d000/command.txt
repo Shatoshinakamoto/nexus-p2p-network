@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Gateways/Go && P2P_TEST_REDIS_URL=redis://127.0.0.1:6391/0 GOTOOLCHAIN=auto go test -race -count=1 ./internal/gateway -run "TestBench|TestCreditsConfig|TestContributorCredits" -v

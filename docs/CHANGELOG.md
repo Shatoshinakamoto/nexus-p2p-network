@@ -1,3 +1,13 @@
+## 2026-12-22 — One benchmark queue across gateway replicas (NBS-15)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_shared.go`: with `GATEWAY_REDIS_URL` the benchmark queue log lives in
+  Redis (lock + "append if LLEN == N-1" script); every replica verifies and applies the others' lines and mirrors them
+  into its queue file; heartbeats, result records and adverts are shared; an existing local queue seeds an empty log.
+  `GATEWAY_BENCH_KEY_FILE` is now required with Redis. Compaction is refused for a shared queue.
+  Docs: [features/benchmark-queue.md](features/benchmark-queue.md#one-queue-across-replicas-nbs-15), [configuration/nexus-fabric.md](configuration/nexus-fabric.md).
+  Run: [2026-12-22_071812Z_gateway_ee0d000](../HistoryTest/runs/2026-12-22_071812Z_gateway_ee0d000/RUN.md)
+
 ## 2026-12-22 — Benchmark queue log compaction (NBS-15)
 
 ### Added

@@ -200,6 +200,24 @@ sequenceDiagram
 - **Switches.** `GATEWAY_BENCH_FEDERATION` (off|share|accept|both) on members, `GATEWAY_BENCH_FEDERATION_HUB=on` on
   the hub ([nexus-fabric.md](../configuration/nexus-fabric.md)).
 
+### One queue across replicas (NBS-15)
+
+With `GATEWAY_REDIS_URL` set, every replica of a gateway shares one benchmark queue (`bench_shared.go`). The shared
+log is a Redis list of the same signed, chained lines as the queue file. Each bench request takes a short Redis lock
+(`<prefix>:benchq:lock`, 10 s, waits at most 3 s, then 503), reads the lines other replicas appended, verifies each
+one with the queue public key (chain + Ed25519 + field checks, exactly like a file line) and applies it. A change is
+appended with a Lua script that adds line N only when the list holds N-1 lines, so even a replica whose lock ran out
+can never fork the chain. Each replica also appends every line to its own `GATEWAY_BENCH_QUEUE_FILE`, so the file is a
+full verified copy (restarts, `GET /v1/bench/log`). Shared beside the log: heartbeats (`benchq:hb`, lease period),
+uploaded result records (`benchq:rec`, 7 days, re-hashed when read) and signed capability adverts (`benchq:adv`, until
+they expire, signature re-checked when read). A replica that starts with a local queue and an empty Redis list seeds
+the list from its file. Rules: every replica needs the same `GATEWAY_BENCH_KEY_FILE` (refused at start otherwise); a
+line in Redis that does not verify, or a list shorter than a replica's copy, stops the queue with 503 on every
+replica until an operator fixes Redis; compaction is refused (409 `shared_queue`) because the Redis list is not
+trimmed yet; contributor credits are booked only by the replica that appends the verdict. Code `bench_shared.go`,
+tests `bench_shared_test.go` (miniredis, and real Redis with `P2P_TEST_REDIS_URL`), run
+[2026-12-22_071812Z_gateway_ee0d000](../../HistoryTest/runs/2026-12-22_071812Z_gateway_ee0d000/RUN.md).
+
 ### Log compaction (NBS-15)
 
 `POST /v1/bench/compact` (full admin key, no body) starts a new queue file with a signed **checkpoint** of the state

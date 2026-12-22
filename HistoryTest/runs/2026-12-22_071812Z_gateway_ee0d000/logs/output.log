@@ -1,0 +1,711 @@
+=== RUN   TestBenchCompactKeepsStateAndChain
+2026/12/22 07:19:07 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:07 INFO request request_id=req-5f2fe2bf91069519 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:07 INFO request request_id=req-080cf4497269ff5c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-42f2bb8b5e662ccb method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-7c56374da7f401b5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:08 bench: job bj_3bef8e257881aa482edb67799220ce27 queued by key k21d2f411ce (1 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-ecdddcf31b2e4ae6 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=7 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-dd9627436010a24a method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kb8539aac6b
+2026/12/22 07:19:08 bench: job bj_3bef8e257881aa482edb67799220ce27 shard 0 submitted by key kb8539aac6b
+2026/12/22 07:19:08 INFO request request_id=req-24ba13f5edf60e20 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=5 client_ip=127.0.0.1 key_id=kb8539aac6b
+2026/12/22 07:19:08 INFO request request_id=req-049cf2cb304d89f5 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k76ace5b574
+2026/12/22 07:19:08 bench: job bj_3bef8e257881aa482edb67799220ce27 shard 1 submitted by key k76ace5b574
+2026/12/22 07:19:08 INFO request request_id=req-2d5eeeef635f6071 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k76ace5b574
+2026/12/22 07:19:08 bench: job bj_d85ce3fbfaf6345b0e9e3209ec624ea1 queued by key k21d2f411ce (1 shard(s), seq 2)
+2026/12/22 07:19:08 INFO request request_id=req-703db7df9c9c5261 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-f0153313dbe29d80 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kb8539aac6b
+2026/12/22 07:19:08 bench: job bj_d85ce3fbfaf6345b0e9e3209ec624ea1 shard 0 submitted by key kb8539aac6b
+2026/12/22 07:19:08 INFO request request_id=req-6d44f01ab9f7108d method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=kb8539aac6b
+2026/12/22 07:19:08 INFO request request_id=req-f513b2e7157c75b4 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k76ace5b574
+2026/12/22 07:19:08 bench: job bj_d85ce3fbfaf6345b0e9e3209ec624ea1 shard 1 submitted by key k76ace5b574
+2026/12/22 07:19:08 INFO request request_id=req-e4f7bb6f2c5b09ef method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=4 client_ip=127.0.0.1 key_id=k76ace5b574
+2026/12/22 07:19:08 INFO request request_id=req-13d231eae8c25576 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k910273768f
+2026/12/22 07:19:08 bench: job bj_d85ce3fbfaf6345b0e9e3209ec624ea1 shard 2 submitted by key k910273768f
+2026/12/22 07:19:08 bench: strike for provider key k76ace5b574 (job bj_d85ce3fbfaf6345b0e9e3209ec624ea1 shard 0: verified)
+2026/12/22 07:19:08 INFO request request_id=req-7bc88a8f9156b6a8 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k910273768f
+2026/12/22 07:19:08 bench: job bj_692b4cf1d0ca219c8d2220c71a96f96c queued by key k21d2f411ce (2 shard(s), seq 3)
+2026/12/22 07:19:08 INFO request request_id=req-3f4118ce1a66ac0c method=POST route=other path=/v1/bench/jobs status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-d8f169ea6828fdac method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kb8539aac6b
+2026/12/22 07:19:08 bench: job bj_5f0467985625d345540f4ad7cb4fd3f9 queued by key k21d2f411ce (1 shard(s), seq 4)
+2026/12/22 07:19:08 INFO request request_id=req-0be477fba068e369 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 bench: job bj_5f0467985625d345540f4ad7cb4fd3f9 cancelled by key k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-495d1db07de48ef6 method=DELETE route=other path=/v1/bench/jobs/bj_5f0467985625d345540f4ad7cb4fd3f9 status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-98b39ad3c5720c6e method=GET route=other path=/v1/bench/jobs/bj_3bef8e257881aa482edb67799220ce27 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-d9619ef26e5a2fdd method=GET route=other path=/v1/bench/jobs/bj_d85ce3fbfaf6345b0e9e3209ec624ea1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-ef070bd95f448890 method=GET route=other path=/v1/bench/jobs/bj_692b4cf1d0ca219c8d2220c71a96f96c status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-9f0c10cd5d6fd9a3 method=GET route=other path=/v1/bench/jobs/bj_5f0467985625d345540f4ad7cb4fd3f9 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-459b268d224de925 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb8539aac6b
+2026/12/22 07:19:08 INFO request request_id=req-e368fd496578e011 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k76ace5b574
+2026/12/22 07:19:08 INFO request request_id=req-1d8aedb78e48dd28 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k910273768f
+2026/12/22 07:19:08 WARN request request_id=req-ff3fac8654b3806d method=POST route=other path=/v1/bench/compact status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k21d2f411ce error_code=forbidden
+2026/12/22 07:19:08 bench: replayed 41 queue line(s), 4 job(s)
+2026/12/22 07:19:08 bench: queue log compacted by key admin-root at line 24 (10091 -> 8087 bytes; old file kept as bench-queue.jsonl.to-24.archived)
+2026/12/22 07:19:08 INFO request request_id=req-11de63099851349c method=POST route=other path=/v1/bench/compact status=200 duration_ms=33 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: compaction refused or failed: nothing to compact (empty, or nothing new since the last compaction)
+2026/12/22 07:19:08 WARN request request_id=req-ece5cf56097fe01b method=POST route=other path=/v1/bench/compact status=409 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=compaction_failed
+2026/12/22 07:19:08 bench: replayed 41 queue line(s), 4 job(s)
+2026/12/22 07:19:08 INFO request request_id=req-f0d22e105690b5ec method=GET route=other path=/v1/bench/jobs/bj_3bef8e257881aa482edb67799220ce27 status=200 duration_ms=17 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-a7ee2fbd78322b09 method=GET route=other path=/v1/bench/jobs/bj_d85ce3fbfaf6345b0e9e3209ec624ea1 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-fea4f76723d334cf method=GET route=other path=/v1/bench/jobs/bj_692b4cf1d0ca219c8d2220c71a96f96c status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-484515b1dd140367 method=GET route=other path=/v1/bench/jobs/bj_5f0467985625d345540f4ad7cb4fd3f9 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 INFO request request_id=req-61c8c27e6b7be142 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kb8539aac6b
+2026/12/22 07:19:08 INFO request request_id=req-3e0e335648a8db51 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k76ace5b574
+2026/12/22 07:19:08 INFO request request_id=req-433c6b446674298e method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k910273768f
+2026/12/22 07:19:08 bench: job bj_692b4cf1d0ca219c8d2220c71a96f96c shard 0 submitted by key kb8539aac6b
+2026/12/22 07:19:08 INFO request request_id=req-5b0719c45f2f4d9b method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=4 client_ip=127.0.0.1 key_id=kb8539aac6b
+2026/12/22 07:19:08 INFO request request_id=req-f95cf6018367f486 method=GET route=other path=/v1/bench/jobs/bj_692b4cf1d0ca219c8d2220c71a96f96c status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k21d2f411ce
+2026/12/22 07:19:08 WARN request request_id=req-a322229423994da4 method=GET route=other path=/v1/bench/log status=410 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=compacted
+2026/12/22 07:19:08 INFO request request_id=req-51820253cfa11901 method=GET route=other path=/v1/bench/log status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: GATEWAY_BENCH_QUEUE_FILE not loaded (the compaction checkpoint is incomplete (checkpoint_end missing)); benchmark queue routes answer 503
+2026/12/22 07:19:08 ERROR request request_id=req-87771b482f1410a2 method=GET route=other path=/v1/bench/queue status=503 duration_ms=15 client_ip=127.0.0.1 key_id=k21d2f411ce error_code=unavailable
+--- PASS: TestBenchCompactKeepsStateAndChain (0.17s)
+=== RUN   TestBenchCreditsConfirmedShardsEarnAndStrikesVoid
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-a42c9d13e987c1c2 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-ce54cd15a825b37a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-f54db579dc05c268 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-2fbd1370d2b23b52 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:08 bench: job bj_23ff80dc52a149aa5d8f0df2b7c5b600 queued by key k54726fbcd7 (1 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-b077eb22b0e61a8c method=POST route=other path=/v1/bench/jobs status=201 duration_ms=3 client_ip=127.0.0.1 key_id=k54726fbcd7
+2026/12/22 07:19:08 INFO request request_id=req-1929501a9ee87e4d method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kd68004bd9f
+2026/12/22 07:19:08 bench: job bj_23ff80dc52a149aa5d8f0df2b7c5b600 shard 0 submitted by key kd68004bd9f
+2026/12/22 07:19:08 INFO request request_id=req-e4d5bd10ad422e42 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=4 client_ip=127.0.0.1 key_id=kd68004bd9f
+2026/12/22 07:19:08 INFO request request_id=req-4d46915bf162dcab method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd68004bd9f
+2026/12/22 07:19:08 INFO request request_id=req-7faf83a683394953 method=POST route=other path=/v1/bench/claim status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k61c69f83f7
+2026/12/22 07:19:08 bench: job bj_23ff80dc52a149aa5d8f0df2b7c5b600 shard 1 submitted by key k61c69f83f7
+2026/12/22 07:19:08 bench: 500 tokens of pending credit for provider key kd68004bd9f (confirmed shard)
+2026/12/22 07:19:08 bench: 500 tokens of pending credit for provider key k61c69f83f7 (confirmed shard)
+2026/12/22 07:19:08 INFO request request_id=req-fb975e168bc92830 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k61c69f83f7
+2026/12/22 07:19:08 INFO request request_id=req-da496cbe281dafc4 method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd68004bd9f
+2026/12/22 07:19:08 INFO request request_id=req-9aa1115ba0c750b1 method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k61c69f83f7
+2026/12/22 07:19:08 bench: job bj_58087407bd7d019afd854bfb326f5256 queued by key k54726fbcd7 (1 shard(s), seq 2)
+2026/12/22 07:19:08 INFO request request_id=req-00b9691765188530 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k54726fbcd7
+2026/12/22 07:19:08 INFO request request_id=req-a62a761bfc427010 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kd68004bd9f
+2026/12/22 07:19:08 bench: job bj_58087407bd7d019afd854bfb326f5256 shard 0 submitted by key kd68004bd9f
+2026/12/22 07:19:08 INFO request request_id=req-3ec5203f66cd5a7b method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=kd68004bd9f
+2026/12/22 07:19:08 INFO request request_id=req-4f1c5ad7c5c06b3f method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k61c69f83f7
+2026/12/22 07:19:08 bench: job bj_58087407bd7d019afd854bfb326f5256 shard 1 submitted by key k61c69f83f7
+2026/12/22 07:19:08 INFO request request_id=req-5fdffe24e9891876 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k61c69f83f7
+2026/12/22 07:19:08 INFO request request_id=req-365488459eb21da1 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kea970e6f95
+2026/12/22 07:19:08 bench: job bj_58087407bd7d019afd854bfb326f5256 shard 2 submitted by key kea970e6f95
+2026/12/22 07:19:08 bench: strike for provider key k61c69f83f7 (job bj_58087407bd7d019afd854bfb326f5256 shard 0: verified)
+2026/12/22 07:19:08 bench: 500 tokens of pending credit for provider key kd68004bd9f (confirmed shard)
+2026/12/22 07:19:08 bench: 500 tokens of pending credit for provider key kea970e6f95 (confirmed shard)
+2026/12/22 07:19:08 INFO request request_id=req-b3986667aceccd58 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=kea970e6f95
+2026/12/22 07:19:08 INFO request request_id=req-38cb4718c0235f6d method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd68004bd9f
+2026/12/22 07:19:08 INFO request request_id=req-b110616f2100bb6a method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kea970e6f95
+2026/12/22 07:19:08 INFO request request_id=req-885bf687f6f3ccff method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k61c69f83f7
+2026/12/22 07:19:08 bench: replayed 20 queue line(s), 2 job(s)
+2026/12/22 07:19:08 INFO request request_id=req-fe548342218f0442 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=17 client_ip=127.0.0.1 key_id=kd68004bd9f
+2026/12/22 07:19:08 INFO request request_id=req-e68fc7d96b4012ec method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kd68004bd9f
+--- PASS: TestBenchCreditsConfirmedShardsEarnAndStrikesVoid (0.08s)
+=== RUN   TestBenchCreditsOffByDefaultAndConfig
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-be724214a4efb557 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-cca7354799abd4c6 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-e7c413a7d966ccb5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:08 bench: job bj_d6cfabb72c131d69fa28e47a4dbb2543 queued by key kfbfe65d04c (1 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-f15eeec137725d96 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=2 client_ip=127.0.0.1 key_id=kfbfe65d04c
+2026/12/22 07:19:08 INFO request request_id=req-8a860fe1ab0eeb56 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k89e4538148
+2026/12/22 07:19:08 bench: job bj_d6cfabb72c131d69fa28e47a4dbb2543 shard 0 submitted by key k89e4538148
+2026/12/22 07:19:08 INFO request request_id=req-c54f3439aec3132a method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k89e4538148
+2026/12/22 07:19:08 INFO request request_id=req-49650588573f943b method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k83919296d1
+2026/12/22 07:19:08 bench: job bj_d6cfabb72c131d69fa28e47a4dbb2543 shard 1 submitted by key k83919296d1
+2026/12/22 07:19:08 INFO request request_id=req-f532c0c6f6ec8fdb method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k83919296d1
+2026/12/22 07:19:08 INFO request request_id=req-e476dc9d4b86d029 method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k89e4538148
+--- PASS: TestBenchCreditsOffByDefaultAndConfig (0.03s)
+=== RUN   TestBenchFedConfig
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 federation hub on (hub_id=hub-1 hub_public_key_hex=6fe81239cf8ce54a37e1d15dd33d204d86200bc8953230f084951948822c04ea)
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 federation hub on (hub_id=hub-1 hub_public_key_hex=7302ef56573dd54c33f748c957162925ce45cb3c70a0c36db5e16acf071a8097)
+2026/12/22 07:19:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=on)
+--- PASS: TestBenchFedConfig (0.01s)
+=== RUN   TestBenchFedEndToEnd
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 federation hub on (hub_id=hub-1 hub_public_key_hex=3f6c0dd0133193d397011c920050eef5e06a604de321e0915090e643fa1eeb21)
+2026/12/22 07:19:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=on)
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 federation member on (hub https://127.0.0.1:33053, member_id=0c35149d4a50a1ce9425988ceace67617a48112e)
+2026/12/22 07:19:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=share, hub=)
+2026/12/22 07:19:08 INFO request request_id=req-92212dfcc163072b method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 07:19:08 federation hub: member 0c35149d4a50a1ce9425988ceace67617a48112e is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 07:19:08 INFO federation event=joined hub_id=hub-1 member_id=0c35149d4a50a1ce9425988ceace67617a48112e
+2026/12/22 07:19:08 federation hub: member 0c35149d4a50a1ce9425988ceace67617a48112e routed as fed-0c35149d4a50-trusted
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 federation member on (hub https://127.0.0.1:33053, member_id=b852ceb42143f7ce695e4a366b51762bb8e1a08a)
+2026/12/22 07:19:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=both, hub=)
+2026/12/22 07:19:08 INFO request request_id=req-393cce80a0bfc0e4 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 07:19:08 federation hub: member b852ceb42143f7ce695e4a366b51762bb8e1a08a is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 07:19:08 INFO federation event=joined hub_id=hub-1 member_id=b852ceb42143f7ce695e4a366b51762bb8e1a08a
+2026/12/22 07:19:08 federation hub: member b852ceb42143f7ce695e4a366b51762bb8e1a08a routed as fed-b852ceb42143-trusted
+2026/12/22 07:19:08 INFO federation event=bench_records_shared accepted=1 records=1
+2026/12/22 07:19:08 INFO federation event=bench_records_received command_id=66f783facfad023a from=m-0c35149d4a50 invalid=0 refreshed=0 stored=1
+2026/12/22 07:19:08 INFO request request_id=req-d19ddc3039283030 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-462f66aae64e5347 method=GET route=other path=/v1/bench/federated status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k528d624279
+2026/12/22 07:19:08 INFO request request_id=req-78fd49cd255e0b3a method=GET route=other path=/v1/bench/federated/175c9626361036791e29935db9e4df9dd7cb2972a5123474eccea2a5f6127189 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k528d624279
+2026/12/22 07:19:08 INFO request request_id=req-3ceba1590718dc52 method=GET route=other path=/v1/bench/federated status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k528d624279
+2026/12/22 07:19:08 WARN request request_id=req-6ac369a7fdbe4b1a method=GET route=other path=/v1/bench/federated/../../etc/passwd status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k528d624279 error_code=not_found
+2026/12/22 07:19:08 WARN request request_id=req-39126239c7266bc5 method=GET route=other path=/v1/bench/federated/175C9626361036791E29935DB9E4DF9DD7CB2972A5123474ECCEA2A5F6127189 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k528d624279 error_code=not_found
+2026/12/22 07:19:08 WARN request request_id=req-d484a94b92baaeff method=GET route=other path=/v1/bench/federated status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k528d624279 error_code=invalid_request
+2026/12/22 07:19:08 INFO request request_id=req-3d1a3f45e77e5a45 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 WARN request request_id=req-6643bd3f1c1219f4 method=GET route=other path=/v1/bench/federated status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k1d1f54bbf3 error_code=not_found
+--- PASS: TestBenchFedEndToEnd (0.13s)
+=== RUN   TestBenchFedHubRefusals
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 federation hub on (hub_id=hub-1 hub_public_key_hex=d2960bbfcf1feb31f41df663bfd088b82276231af0f6af902f6fed0ea9868b40)
+2026/12/22 07:19:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=on)
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 federation member on (hub https://127.0.0.1:38717, member_id=0a1b3676641f3201c6ed65139226b7c87b85dfe4)
+2026/12/22 07:19:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=share, hub=)
+2026/12/22 07:19:08 INFO request request_id=req-8f40fb5365cf1004 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 07:19:08 federation hub: member 0a1b3676641f3201c6ed65139226b7c87b85dfe4 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 07:19:08 INFO federation event=joined hub_id=hub-1 member_id=0a1b3676641f3201c6ed65139226b7c87b85dfe4
+2026/12/22 07:19:08 federation hub: member 0a1b3676641f3201c6ed65139226b7c87b85dfe4 routed as fed-0a1b3676641f-trusted
+2026/12/22 07:19:08 federation hub: member 0a1b3676641f3201c6ed65139226b7c87b85dfe4 routed as fed-0a1b3676641f-public
+2026/12/22 07:19:08 INFO federation event=bench_records_unavailable code=not_trusted
+2026/12/22 07:19:08 federation hub: member 0a1b3676641f3201c6ed65139226b7c87b85dfe4 routed as fed-0a1b3676641f-trusted
+2026/12/22 07:19:08 INFO federation event=bench_records_shared accepted=1 records=1
+--- PASS: TestBenchFedHubRefusals (0.06s)
+=== RUN   TestBenchFedReceiverBounds
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 federation hub on (hub_id=hub-1 hub_public_key_hex=e2af81187d68cbbb85b54e9fc7f87a56d2a70de8a07492f1fa684d51d4844198)
+2026/12/22 07:19:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=on)
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 federation member on (hub https://127.0.0.1:39711, member_id=1c110df5ba37bd40e3032cdcaffcda005868ae3b)
+2026/12/22 07:19:08 benchmark federation on (GATEWAY_BENCH_FEDERATION=accept, hub=)
+2026/12/22 07:19:08 INFO request request_id=req-ae099aec5906f8e3 method=POST route=nodes path=/v1/nodes/register status=201 duration_ms=0 client_ip=127.0.0.1
+2026/12/22 07:19:08 federation hub: member 1c110df5ba37bd40e3032cdcaffcda005868ae3b is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 07:19:08 INFO federation event=joined hub_id=hub-1 member_id=1c110df5ba37bd40e3032cdcaffcda005868ae3b
+2026/12/22 07:19:08 federation hub: member 1c110df5ba37bd40e3032cdcaffcda005868ae3b routed as fed-1c110df5ba37-trusted
+2026/12/22 07:19:08 INFO federation event=command_refused command_id=c1 code=invalid_request
+2026/12/22 07:19:08 INFO federation event=command_refused command_id=c2 code=invalid_request
+2026/12/22 07:19:08 INFO federation event=bench_records_received command_id=c3 from=m-aaaaaaaaaaaa invalid=0 refreshed=0 stored=1
+2026/12/22 07:19:08 INFO federation event=bench_records_received command_id=c4 from=m-bbbbbbbbbbbb invalid=0 refreshed=1 stored=0
+--- PASS: TestBenchFedReceiverBounds (0.05s)
+=== RUN   TestBenchLogPagesForReplica
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-2d123511f3aefb98 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-ca5ded0770e00e3d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:08 bench: job bj_37dadc9aef787d7ae40ca443800507c0 queued by key k600ec25f4b (2 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-0f995d6760465659 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=3 client_ip=127.0.0.1 key_id=k600ec25f4b
+2026/12/22 07:19:08 bench: job bj_d57d7cb466c5e1039b658bc431ff18c2 queued by key k600ec25f4b (1 shard(s), seq 2)
+2026/12/22 07:19:08 INFO request request_id=req-c3cf025f80b56075 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k600ec25f4b
+2026/12/22 07:19:08 INFO request request_id=req-264a97d4ceaa33ce method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k9dc4538117
+2026/12/22 07:19:08 WARN request request_id=req-fb727d5dfe46acd7 method=GET route=other path=/v1/bench/log status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k600ec25f4b error_code=forbidden
+2026/12/22 07:19:08 WARN request request_id=req-d4725f2f0a4d514c method=GET route=other path=/v1/bench/log status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=bad_request
+2026/12/22 07:19:08 WARN request request_id=req-7697b76873258a71 method=GET route=other path=/v1/bench/log status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=bad_request
+2026/12/22 07:19:08 WARN request request_id=req-8301870af41f05a7 method=GET route=other path=/v1/bench/log status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=bad_request
+2026/12/22 07:19:08 WARN request request_id=req-976e65e5a18cc616 method=GET route=other path=/v1/bench/log status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=bad_request
+2026/12/22 07:19:08 INFO request request_id=req-3b5c34dcb3c6c17d method=GET route=other path=/v1/bench/log status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-95a73b1f2846b29f method=GET route=other path=/v1/bench/log status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-5c3de016125a7bff method=GET route=other path=/v1/bench/log status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestBenchLogPagesForReplica (0.02s)
+=== RUN   TestBenchLogNeedsFile
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 WARN request request_id=req-3efbbdc44606773b method=GET route=other path=/v1/bench/log status=409 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=not_durable
+--- PASS: TestBenchLogNeedsFile (0.00s)
+=== RUN   TestBenchOffByDefaultAndStrictBodies
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-c3e1bf06da6e4733 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 WARN request request_id=req-acc20c3dab393984 method=GET route=other path=/v1/bench/queue status=404 duration_ms=0 client_ip=127.0.0.1 error_code=not_found
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 WARN request request_id=req-df4a533908f99d5a method=GET route=other path=/v1/bench/queue status=401 duration_ms=0 client_ip=127.0.0.1 error_code=unauthenticated
+2026/12/22 07:19:08 INFO request request_id=req-146cc675d08d2ad8 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 WARN request request_id=req-891e74fa17271d41 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-35e80139014a0715 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-ccf0237a62dc29d9 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-f66ffa1342ab1b06 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-1f45114cf0c30021 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-4f25d8342554b467 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-7b10ae282bd4a520 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-c9d76d1397ff7c47 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-cc9aeacad946e973 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-e80b3742f5ed69d9 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-bf5c698c1c98578a method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-7b689235b6d51ea8 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-25785544866baa1a method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-f63495f1db09f145 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-0bb1dacfed3c6471 method=POST route=other path=/v1/bench/jobs status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-a5e23de6e6d9b242 method=POST route=other path=/v1/bench/claim status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1febea698b error_code=invalid_request
+--- PASS: TestBenchOffByDefaultAndStrictBodies (0.03s)
+=== RUN   TestBenchIdempotentSignedReceiptsAndOwnerOnly
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-94b65505b1630714 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-36e9768ff10cc5d5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: job bj_70a314d83873afd64d1374b56e6a2286 queued by key k84bbfd5498 (2 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-20f4752dc7280154 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k84bbfd5498
+2026/12/22 07:19:08 INFO request request_id=req-5fd5f81ae3a90a88 method=POST route=other path=/v1/bench/jobs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k84bbfd5498
+2026/12/22 07:19:08 WARN request request_id=req-6b6f235aed3a6a35 method=GET route=other path=/v1/bench/jobs/bj_70a314d83873afd64d1374b56e6a2286 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kc432bf4135 error_code=not_found
+2026/12/22 07:19:08 WARN request request_id=req-9de546e0d7c43b47 method=DELETE route=other path=/v1/bench/jobs/bj_70a314d83873afd64d1374b56e6a2286 status=404 duration_ms=0 client_ip=127.0.0.1 key_id=kc432bf4135 error_code=not_found
+2026/12/22 07:19:08 INFO request request_id=req-f35fd1c826150187 method=GET route=other path=/v1/bench/jobs/bj_70a314d83873afd64d1374b56e6a2286 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-953b56865881d919 method=GET route=other path=/v1/bench/queue status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc432bf4135
+--- PASS: TestBenchIdempotentSignedReceiptsAndOwnerOnly (0.01s)
+=== RUN   TestBenchFIFOOwnJobsCapsAndOriginalPlace
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-bc0e60b5d29a6f34 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-cd1b78423e91f763 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-5dfe213ec1205630 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: job bj_6e316f25b34df9a3acafb56169683015 queued by key k55a65adbfa (2 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-c67164ba943b0ff8 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k55a65adbfa
+2026/12/22 07:19:08 bench: job bj_dec7f0a2d007cbe92c44377a0cf4beda queued by key k55a65adbfa (1 shard(s), seq 2)
+2026/12/22 07:19:08 INFO request request_id=req-424ad89e215494d7 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k55a65adbfa
+2026/12/22 07:19:08 INFO request request_id=req-5f3f78058a5f7dd9 method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k55a65adbfa
+2026/12/22 07:19:08 INFO request request_id=req-e3f08965423086b7 method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k7452e49abe
+2026/12/22 07:19:08 INFO request request_id=req-2079ef6aa5e6d0fe method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k7452e49abe
+2026/12/22 07:19:08 INFO request request_id=req-d6f679f1f41066bc method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7452e49abe
+2026/12/22 07:19:08 WARN request request_id=req-746b52b8b929643c method=POST route=other path=/v1/bench/leases/heartbeat status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k8ec32ebb32 error_code=lease_lost
+2026/12/22 07:19:08 WARN request request_id=req-99e9d3fb3f1c8e38 method=POST route=other path=/v1/bench/leases/heartbeat status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k7452e49abe error_code=lease_lost
+2026/12/22 07:19:08 INFO request request_id=req-8841a1e1346bc4f4 method=POST route=other path=/v1/bench/leases/heartbeat status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7452e49abe
+2026/12/22 07:19:08 INFO request request_id=req-8cb549b7914bd8b3 method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8ec32ebb32
+2026/12/22 07:19:08 INFO request request_id=req-8000c2f6bcc248c0 method=POST route=other path=/v1/bench/leases/release status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8ec32ebb32
+2026/12/22 07:19:08 INFO request request_id=req-6ba96dba777b39e4 method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8ec32ebb32
+2026/12/22 07:19:08 bench: job bj_6e316f25b34df9a3acafb56169683015 shard 1 submitted by key k8ec32ebb32
+2026/12/22 07:19:08 INFO request request_id=req-83e4ce04f37e4161 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8ec32ebb32
+2026/12/22 07:19:08 INFO request request_id=req-b5a3a2c89e5363f9 method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8ec32ebb32
+2026/12/22 07:19:08 WARN request request_id=req-2c30bf440280975e method=POST route=other path=/v1/bench/leases/submit status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k7452e49abe error_code=lease_lost
+2026/12/22 07:19:08 bench: job bj_6e316f25b34df9a3acafb56169683015 shard 0 submitted by key k8ec32ebb32
+2026/12/22 07:19:08 INFO request request_id=req-e08c93d1166f9880 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8ec32ebb32
+2026/12/22 07:19:08 INFO request request_id=req-53d77aadc82fc8c7 method=GET route=other path=/v1/bench/jobs/bj_6e316f25b34df9a3acafb56169683015 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k55a65adbfa
+2026/12/22 07:19:08 INFO request request_id=req-2e5dbb5dae0509df method=GET route=other path=/v1/bench/jobs/bj_dec7f0a2d007cbe92c44377a0cf4beda status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k55a65adbfa
+2026/12/22 07:19:08 WARN request request_id=req-a4c513332f601393 method=POST route=other path=/v1/bench/jobs status=429 duration_ms=0 client_ip=127.0.0.1 key_id=k55a65adbfa error_code=rate_limited
+2026/12/22 07:19:08 INFO request request_id=req-90b2f15dfd8f8a77 method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7452e49abe
+--- PASS: TestBenchFIFOOwnJobsCapsAndOriginalPlace (0.03s)
+=== RUN   TestBenchCancelEndsLeases
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-654ae17885d0585a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-19f3e2c3f869de6d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: job bj_ee0b7b17acc1278f891f1d5255b9773b queued by key k848d10a378 (1 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-0a1fafcabe50c305 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k848d10a378
+2026/12/22 07:19:08 INFO request request_id=req-537d6e46bf367ff8 method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k5ebc5c666d
+2026/12/22 07:19:08 bench: job bj_ee0b7b17acc1278f891f1d5255b9773b cancelled by key k848d10a378
+2026/12/22 07:19:08 INFO request request_id=req-421b56a5d11fcf83 method=DELETE route=other path=/v1/bench/jobs/bj_ee0b7b17acc1278f891f1d5255b9773b status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k848d10a378
+2026/12/22 07:19:08 WARN request request_id=req-b81cb582cb538247 method=POST route=other path=/v1/bench/leases/heartbeat status=409 duration_ms=0 client_ip=127.0.0.1 key_id=k5ebc5c666d error_code=lease_lost
+2026/12/22 07:19:08 INFO request request_id=req-ea7985e2c2099d9c method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k5ebc5c666d
+--- PASS: TestBenchCancelEndsLeases (0.01s)
+=== RUN   TestBenchQueueSurvivesRestartAndFailsClosed
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-1afd763d46228522 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-b70fb764a68de2fc method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:08 bench: job bj_c02adb1bcc6b9f392a51f1022f757538 queued by key k9a0907692c (2 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-e2bcdbbca75c9089 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k9a0907692c
+2026/12/22 07:19:08 bench: job bj_0c66b2e0ab2412c8d69986ff781b044b queued by key k9a0907692c (1 shard(s), seq 2)
+2026/12/22 07:19:08 INFO request request_id=req-a00ad3bfd71769cf method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k9a0907692c
+2026/12/22 07:19:08 INFO request request_id=req-1464ce97b3e9d420 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ka9bde66c9a
+2026/12/22 07:19:08 bench: replayed 3 queue line(s), 2 job(s)
+2026/12/22 07:19:08 INFO request request_id=req-605768bc06be478a method=GET route=other path=/v1/bench/jobs/bj_0c66b2e0ab2412c8d69986ff781b044b status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k9a0907692c
+2026/12/22 07:19:08 INFO request request_id=req-20cf529b9e1ab3cd method=POST route=other path=/v1/bench/leases/heartbeat status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ka9bde66c9a
+2026/12/22 07:19:08 INFO request request_id=req-36dac2fc03769621 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ka9bde66c9a
+2026/12/22 07:19:08 bench: GATEWAY_BENCH_QUEUE_FILE not loaded (line 1: chain broken (a line was removed, moved or edited)); benchmark queue routes answer 503
+2026/12/22 07:19:08 ERROR request request_id=req-fcc2d1acab086168 method=GET route=other path=/v1/bench/queue status=503 duration_ms=1 client_ip=127.0.0.1 key_id=k9a0907692c error_code=unavailable
+2026/12/22 07:19:08 bench: GATEWAY_BENCH_QUEUE_FILE not loaded (line 2: chain broken (a line was removed, moved or edited)); benchmark queue routes answer 503
+2026/12/22 07:19:08 ERROR request request_id=req-07ac366478621cfc method=GET route=other path=/v1/bench/queue status=503 duration_ms=1 client_ip=127.0.0.1 key_id=k9a0907692c error_code=unavailable
+2026/12/22 07:19:08 bench: GATEWAY_BENCH_QUEUE_FILE not loaded (line 2: signature does not verify with this gateway's queue key); benchmark queue routes answer 503
+2026/12/22 07:19:08 ERROR request request_id=req-6037e12849287953 method=GET route=other path=/v1/bench/queue status=503 duration_ms=2 client_ip=127.0.0.1 key_id=k9a0907692c error_code=unavailable
+2026/12/22 07:19:08 bench: GATEWAY_BENCH_QUEUE_FILE not loaded (line 1: signature does not verify with this gateway's queue key); benchmark queue routes answer 503
+2026/12/22 07:19:08 ERROR request request_id=req-52d520018ec8e2a0 method=GET route=other path=/v1/bench/queue status=503 duration_ms=1 client_ip=127.0.0.1 key_id=k9a0907692c error_code=unavailable
+--- PASS: TestBenchQueueSurvivesRestartAndFailsClosed (0.03s)
+=== RUN   TestBenchConfigChecks
+--- PASS: TestBenchConfigChecks (0.00s)
+=== RUN   TestBenchCatalogPostingTimeSetsOrder
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-0d6ecb3048d4e557 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-b22669c217803c8f method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: job bj_219e4ba137b2ac8ac0233f75142260aa queued by key k585e24ace9 (1 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-38c92d36a5142daf method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k585e24ace9
+2026/12/22 07:19:08 INFO request request_id=req-0355c6f56a6c14b3 method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2740c302b9
+--- PASS: TestBenchCatalogPostingTimeSetsOrder (0.01s)
+=== RUN   TestBenchResultRecordsAreContentAddressedAndOwnerOnly
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-66143b67c5b41aa3 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-3f97a8d20d1acd19 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-c7caf6e8be87a611 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: job bj_f2e7e5fadc4344ee6543611cfa095f55 queued by key k00ea36ca1c (1 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-3f07d3982b3b0283 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k00ea36ca1c
+2026/12/22 07:19:08 INFO request request_id=req-f48e8b01fb2c47ea method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k97f12faf63
+2026/12/22 07:19:08 WARN request request_id=req-b67a01bf5bafa209 method=POST route=other path=/v1/bench/leases/submit status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k97f12faf63 error_code=invalid_request
+2026/12/22 07:19:08 bench: job bj_f2e7e5fadc4344ee6543611cfa095f55 shard 0 submitted by key k97f12faf63
+2026/12/22 07:19:08 INFO request request_id=req-e7f481a2f004d9b1 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k97f12faf63
+2026/12/22 07:19:08 INFO request request_id=req-dd83c86b99ac9670 method=GET route=other path=/v1/bench/jobs/bj_f2e7e5fadc4344ee6543611cfa095f55/shards/0/result status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k00ea36ca1c
+2026/12/22 07:19:08 WARN request request_id=req-71e1ef29db7220bc method=GET route=other path=/v1/bench/jobs/bj_f2e7e5fadc4344ee6543611cfa095f55/shards/0/result status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k99d5befb0e error_code=not_found
+2026/12/22 07:19:08 WARN request request_id=req-9e47cb075ec918e5 method=GET route=other path=/v1/bench/jobs/bj_f2e7e5fadc4344ee6543611cfa095f55/shards/1/result status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k00ea36ca1c error_code=not_found
+2026/12/22 07:19:08 WARN request request_id=req-97c531079a430ac1 method=GET route=other path=/v1/bench/jobs/bj_f2e7e5fadc4344ee6543611cfa095f55/shards/00/result status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k00ea36ca1c error_code=not_found
+2026/12/22 07:19:08 WARN request request_id=req-ea53bceed9985e61 method=GET route=other path=/v1/bench/jobs/bj_f2e7e5fadc4344ee6543611cfa095f55/shards/-1/result status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k00ea36ca1c error_code=not_found
+2026/12/22 07:19:08 WARN request request_id=req-3bb3239309479327 method=GET route=other path=/v1/bench/jobs/bj_f2e7e5fadc4344ee6543611cfa095f55/shards/0/../../x status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k00ea36ca1c error_code=not_found
+2026/12/22 07:19:08 WARN request request_id=req-a568254ded0b7b6f method=GET route=other path=/v1/bench/jobs/bj_f2e7e5fadc4344ee6543611cfa095f55/x status=404 duration_ms=0 client_ip=127.0.0.1 key_id=k00ea36ca1c error_code=not_found
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-83eb03b32df1a12a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-7dfd09781b87b3c5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: job bj_5bbcbde1c3b24db8c516f658209d848d queued by key k5c4ff37b9c (1 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-f42a52e005456bf8 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k5c4ff37b9c
+2026/12/22 07:19:08 INFO request request_id=req-a27c92a300973f9b method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k75b32b81b8
+2026/12/22 07:19:08 WARN request request_id=req-4a0355c473c79602 method=POST route=other path=/v1/bench/leases/submit status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k75b32b81b8 error_code=invalid_request
+--- PASS: TestBenchResultRecordsAreContentAddressedAndOwnerOnly (0.03s)
+=== RUN   TestBenchRandomAssignmentKeepsOrderAndBindsOffers
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-5c457c873be1e84e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-838ac21e9234c3de method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-b79b6d1ac68ee92e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-52b4081a0f217be0 method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k2426f6a10d
+2026/12/22 07:19:08 INFO request request_id=req-cd20d376fde02a7e method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=kecaf1565f5
+2026/12/22 07:19:08 INFO request request_id=req-269140ac10671e9d method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k331fce194e
+2026/12/22 07:19:08 bench: job bj_277d0e74fb3e51b0c326f9ce58a46a8d queued by key k2426f6a10d (1 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-ffa086a68ee3ecd0 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k2426f6a10d
+2026/12/22 07:19:08 bench: job bj_37c48d4f57e443faf87beac4312073aa queued by key k2426f6a10d (1 shard(s), seq 2)
+2026/12/22 07:19:08 INFO request request_id=req-0b0efda7a043e3d0 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k2426f6a10d
+2026/12/22 07:19:08 INFO request request_id=req-ca7bd0d34ff4bb57 method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=kecaf1565f5
+2026/12/22 07:19:08 INFO request request_id=req-b2cb43f756dafefd method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k331fce194e
+2026/12/22 07:19:08 INFO request request_id=req-d04bf66f25f84946 method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=kecaf1565f5
+2026/12/22 07:19:08 INFO request request_id=req-865b1e4d7c4f2e8e method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kecaf1565f5
+--- PASS: TestBenchRandomAssignmentKeepsOrderAndBindsOffers (0.02s)
+=== RUN   TestBenchCryptoDrawSpreads
+--- PASS: TestBenchCryptoDrawSpreads (0.01s)
+=== RUN   TestBenchAdvertsSignedBoundAndChecked
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-bc80197e43912ae5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-5240ff293d0c7daf method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-0b262b07d3538121 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: job bj_739fdfa947c678e8ef22e7bce227f9e7 queued by key k8b50dfde8a (1 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-a56e4bd4bbffb4fe method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k8b50dfde8a
+2026/12/22 07:19:08 WARN request request_id=req-2c0e6aa9121007e4 method=POST route=other path=/v1/bench/claim status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=advert_required
+2026/12/22 07:19:08 bench: advert refused for key k1247438e32
+2026/12/22 07:19:08 WARN request request_id=req-b0ea44a98a187d68 method=POST route=other path=/v1/bench/adverts status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 bench: advert refused for key k1247438e32
+2026/12/22 07:19:08 WARN request request_id=req-a37f87c69f1c5164 method=POST route=other path=/v1/bench/adverts status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 bench: advert refused for key k1247438e32
+2026/12/22 07:19:08 WARN request request_id=req-ff8731b47f92064b method=POST route=other path=/v1/bench/adverts status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 bench: advert refused for key k1247438e32
+2026/12/22 07:19:08 WARN request request_id=req-8da6de8d903de391 method=POST route=other path=/v1/bench/adverts status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 bench: advert refused for key k1247438e32
+2026/12/22 07:19:08 WARN request request_id=req-de1efd113ecf567a method=POST route=other path=/v1/bench/adverts status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 bench: advert refused for key k1247438e32
+2026/12/22 07:19:08 WARN request request_id=req-33049fdccbfcd0c4 method=POST route=other path=/v1/bench/adverts status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 bench: advert refused for key k1247438e32
+2026/12/22 07:19:08 WARN request request_id=req-a364c3601fcf7037 method=POST route=other path=/v1/bench/adverts status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 bench: advert refused for key k1247438e32
+2026/12/22 07:19:08 WARN request request_id=req-19963450cfc384ae method=POST route=other path=/v1/bench/adverts status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 bench: advert refused for key k1247438e32
+2026/12/22 07:19:08 WARN request request_id=req-15a40df9ce7e4959 method=POST route=other path=/v1/bench/adverts status=400 duration_ms=1 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-1d9c4f04cbef40a3 method=POST route=other path=/v1/bench/adverts status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 bench: advert from key k1247438e32 until 2026-12-22T08:19:08Z
+2026/12/22 07:19:08 INFO request request_id=req-6cb8fbbf6012e40f method=POST route=other path=/v1/bench/adverts status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k1247438e32
+2026/12/22 07:19:08 INFO request request_id=req-4416989a73f140d0 method=GET route=other path=/v1/bench/adverts status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32
+2026/12/22 07:19:08 INFO request request_id=req-c560f517e5d2ee6f method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32
+2026/12/22 07:19:08 bench: advert from key k1247438e32 until 2026-12-22T08:19:08Z
+2026/12/22 07:19:08 INFO request request_id=req-3a53cbf9a876e32b method=POST route=other path=/v1/bench/adverts status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k1247438e32
+2026/12/22 07:19:08 INFO request request_id=req-57951a912d5adefa method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32
+2026/12/22 07:19:08 WARN request request_id=req-01cbd04ab42346d0 method=POST route=other path=/v1/bench/claim status=429 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=rate_limited
+2026/12/22 07:19:08 WARN request request_id=req-6c52085798e4f683 method=POST route=other path=/v1/bench/leases/submit status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-4e844a24c47f20d1 method=POST route=other path=/v1/bench/leases/submit status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-5ee37cb0cb85be4a method=POST route=other path=/v1/bench/leases/submit status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k1247438e32 error_code=invalid_request
+2026/12/22 07:19:08 bench: job bj_739fdfa947c678e8ef22e7bce227f9e7 shard 0 submitted by key k1247438e32
+2026/12/22 07:19:08 INFO request request_id=req-9654f5a4313d8fd1 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k1247438e32
+--- PASS: TestBenchAdvertsSignedBoundAndChecked (0.05s)
+=== RUN   TestBenchAdvertVectorMatchesFormat
+--- PASS: TestBenchAdvertVectorMatchesFormat (0.00s)
+=== RUN   TestBenchAutoQuickJobsFollowPostingTime
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-e398eb7d4f38927e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-fe068f78aaabe3ea method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-2f228b17c76dd3c7 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: job bj_d985801c7e7b78949b4f5ecaa2306054 queued by key ked5ba0302f (1 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-cce710342bf52240 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=ked5ba0302f
+2026/12/22 07:19:08 WARN request request_id=req-1b32dbe062d70f1d method=POST route=other path=/v1/bench/auto status=403 duration_ms=0 client_ip=127.0.0.1 key_id=ked5ba0302f error_code=forbidden
+2026/12/22 07:19:08 WARN request request_id=req-72fc9d90b721afb2 method=POST route=other path=/v1/bench/auto status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-555647e045107799 method=POST route=other path=/v1/bench/auto status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-ddcd130a732d20d3 method=POST route=other path=/v1/bench/auto status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-164cb79f2f46c3c2 method=POST route=other path=/v1/bench/auto status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-3c6df119742b543c method=POST route=other path=/v1/bench/auto status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 07:19:08 WARN request request_id=req-863ade29bb65114d method=POST route=other path=/v1/bench/auto status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 07:19:08 bench: automatic Quick jobs for publisher key k2e4074306c: 5 queued, 0 skipped
+2026/12/22 07:19:08 INFO request request_id=req-326a56245c5bb0fa method=POST route=other path=/v1/bench/auto status=200 duration_ms=4 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: automatic Quick jobs for publisher key k2e4074306c: 5 queued, 0 skipped
+2026/12/22 07:19:08 INFO request request_id=req-072aec8034d612cc method=POST route=other path=/v1/bench/auto status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-0421e8066fdf394b method=GET route=other path=/v1/bench/jobs status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2e4074306c
+2026/12/22 07:19:08 INFO request request_id=req-d4fc236a69c79b2a method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k4eff921604
+2026/12/22 07:19:08 INFO request request_id=req-fa04cca565f97433 method=POST route=other path=/v1/bench/claim status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2e4074306c
+2026/12/22 07:19:08 bench: automatic Quick jobs for publisher key k2e4074306c: 0 queued, 1 skipped
+2026/12/22 07:19:08 INFO request request_id=req-b4a24f0898fcb34d method=POST route=other path=/v1/bench/auto status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: automatic Quick jobs for publisher key k2e4074306c: 1 queued, 0 skipped
+2026/12/22 07:19:08 INFO request request_id=req-c319cfaa7c56c502 method=POST route=other path=/v1/bench/auto status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+--- PASS: TestBenchAutoQuickJobsFollowPostingTime (0.04s)
+=== RUN   TestBenchSchedConfigChecks
+--- PASS: TestBenchSchedConfigChecks (0.00s)
+=== RUN   TestBenchAutoShardingSplitsLargeSuites
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-3eef15a3b30f04d7 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: job bj_dbf6b0a6dc07462bbb2a07cb1ab736f2 queued by key kc44b17bcf4 (3 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-c4012db399151797 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kc44b17bcf4
+2026/12/22 07:19:08 bench: job bj_74bdda64d36dbc0d6f8f8154dc4c3a2c queued by key kc44b17bcf4 (121 shard(s), seq 2)
+2026/12/22 07:19:08 INFO request request_id=req-23da32082a0e8d7d method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kc44b17bcf4
+2026/12/22 07:19:08 bench: job bj_463701ff1de6778cb8304e38353d77a7 queued by key kc44b17bcf4 (256 shard(s), seq 3)
+2026/12/22 07:19:08 INFO request request_id=req-7f31ce796a55d311 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kc44b17bcf4
+2026/12/22 07:19:08 bench: job bj_de6bc4668e4994b6a7ecc1a1d9f7e4e9 queued by key kc44b17bcf4 (16 shard(s), seq 4)
+2026/12/22 07:19:08 INFO request request_id=req-b92c590e98720941 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kc44b17bcf4
+2026/12/22 07:19:08 bench: job bj_a50822129b57309a3fd33abbb2069474 queued by key kc44b17bcf4 (4 shard(s), seq 5)
+2026/12/22 07:19:08 INFO request request_id=req-ef6eb44bcaf4df13 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kc44b17bcf4
+2026/12/22 07:19:08 bench: job bj_27b8d76ee5795e1442eaf17711f10f4d queued by key kc44b17bcf4 (1 shard(s), seq 6)
+2026/12/22 07:19:08 INFO request request_id=req-9b5ba40d95f7735f method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kc44b17bcf4
+2026/12/22 07:19:08 bench: job bj_7ea0141abbbdbd247c43148e804cc92f queued by key kc44b17bcf4 (2 shard(s), seq 7)
+2026/12/22 07:19:08 INFO request request_id=req-f644f078c06db577 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=kc44b17bcf4
+--- PASS: TestBenchAutoShardingSplitsLargeSuites (0.02s)
+=== RUN   TestBenchSharedQueueAcrossReplicas
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:08 INFO request request_id=req-7c08a7d7e3f2a4f5 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=4 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-38854035b70bd490 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 INFO request request_id=req-14e7d247e84f6b13 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:08 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:08 bench: job bj_9f591906ae484733845b6b5dbfbcf3a0 queued by key k9fa4872541 (1 shard(s), seq 1)
+2026/12/22 07:19:08 INFO request request_id=req-60dd2d5de8c090a0 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=7 client_ip=127.0.0.1 key_id=k9fa4872541
+2026/12/22 07:19:08 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:08 INFO request request_id=req-448780bf28001855 method=GET route=other path=/v1/bench/jobs/bj_9f591906ae484733845b6b5dbfbcf3a0 status=200 duration_ms=7 client_ip=127.0.0.1 key_id=k9fa4872541
+2026/12/22 07:19:08 INFO request request_id=req-987ae0a18e67f0d1 method=POST route=other path=/v1/bench/claim status=200 duration_ms=5 client_ip=127.0.0.1 key_id=kc16d8b83fb
+2026/12/22 07:19:08 bench: job bj_9f591906ae484733845b6b5dbfbcf3a0 shard 0 submitted by key kc16d8b83fb
+2026/12/22 07:19:08 INFO request request_id=req-d814500189260d92 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=9 client_ip=127.0.0.1 key_id=kc16d8b83fb
+2026/12/22 07:19:08 INFO request request_id=req-10d0df1ee587dbc1 method=POST route=other path=/v1/bench/claim status=204 duration_ms=9 client_ip=127.0.0.1 key_id=kc16d8b83fb
+2026/12/22 07:19:08 INFO request request_id=req-d2d1f39ca617158d method=POST route=other path=/v1/bench/claim status=200 duration_ms=6 client_ip=127.0.0.1 key_id=k34648cbac3
+2026/12/22 07:19:08 bench: job bj_9f591906ae484733845b6b5dbfbcf3a0 shard 1 submitted by key k34648cbac3
+2026/12/22 07:19:08 INFO request request_id=req-95e91ee1cd63a9eb method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=8 client_ip=127.0.0.1 key_id=k34648cbac3
+2026/12/22 07:19:08 INFO request request_id=req-a9d4e8d9e78326b6 method=GET route=other path=/v1/bench/jobs/bj_9f591906ae484733845b6b5dbfbcf3a0 status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k9fa4872541
+2026/12/22 07:19:08 INFO request request_id=req-007580e6c66ba2a4 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kc16d8b83fb
+2026/12/22 07:19:08 INFO request request_id=req-20706249b416aa95 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=5 client_ip=127.0.0.1 key_id=k34648cbac3
+2026/12/22 07:19:08 INFO request request_id=req-283eb8371d0ea5a1 method=GET route=other path=/v1/bench/jobs/bj_9f591906ae484733845b6b5dbfbcf3a0 status=200 duration_ms=12 client_ip=127.0.0.1 key_id=k9fa4872541
+2026/12/22 07:19:08 INFO request request_id=req-d5b98c07809c346c method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kc16d8b83fb
+2026/12/22 07:19:08 INFO request request_id=req-25caaf3e01b0562f method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k34648cbac3
+2026/12/22 07:19:08 INFO request request_id=req-406a02006d406ad9 method=GET route=other path=/v1/bench/jobs/bj_9f591906ae484733845b6b5dbfbcf3a0/shards/0/result status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k9fa4872541
+2026/12/22 07:19:08 INFO request request_id=req-52c95b20a771f9f2 method=GET route=other path=/v1/bench/queue status=200 duration_ms=2 client_ip=127.0.0.1 key_id=k9fa4872541
+2026/12/22 07:19:08 bench: job bj_6ad9461fe2028a5f0bf0bd9982e62d30 queued by key k9fa4872541 (1 shard(s), seq 2)
+2026/12/22 07:19:08 INFO request request_id=req-c8722934512eb6d8 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=7 client_ip=127.0.0.1 key_id=k9fa4872541
+2026/12/22 07:19:08 INFO request request_id=req-77874007e58bb0ef method=POST route=other path=/v1/bench/claim status=200 duration_ms=5 client_ip=127.0.0.1 key_id=kc16d8b83fb
+2026/12/22 07:19:08 INFO request request_id=req-fba04fb66bd689ad method=POST route=other path=/v1/bench/leases/heartbeat status=200 duration_ms=7 client_ip=127.0.0.1 key_id=kc16d8b83fb
+2026/12/22 07:19:08 INFO request request_id=req-42c660e9a7bae790 method=GET route=other path=/v1/bench/jobs/bj_6ad9461fe2028a5f0bf0bd9982e62d30 status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k9fa4872541
+2026/12/22 07:19:08 INFO request request_id=req-2ea23c300ae44d47 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: advert from key kf74700e1e6 until 2026-12-22T08:19:08Z
+2026/12/22 07:19:09 INFO request request_id=req-4d20c6493260730a method=POST route=other path=/v1/bench/adverts status=200 duration_ms=5 client_ip=127.0.0.1 key_id=kf74700e1e6
+2026/12/22 07:19:09 INFO request request_id=req-a2a8d60b8ddc98e3 method=GET route=other path=/v1/bench/adverts status=200 duration_ms=4 client_ip=127.0.0.1 key_id=kf74700e1e6
+2026/12/22 07:19:09 WARN request request_id=req-2987908ba3faf20d method=POST route=other path=/v1/bench/compact status=409 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root error_code=shared_queue
+2026/12/22 07:19:09 bench: shared queue log line 11: bad signature
+2026/12/22 07:19:09 ERROR request request_id=req-eebb456c18e14c79 method=GET route=other path=/v1/bench/queue status=503 duration_ms=3 client_ip=127.0.0.1 key_id=k9fa4872541 error_code=unavailable
+2026/12/22 07:19:09 bench: shared queue log line 11: bad signature
+2026/12/22 07:19:09 ERROR request request_id=req-27589d62a8251134 method=GET route=other path=/v1/bench/queue status=503 duration_ms=3 client_ip=127.0.0.1 key_id=k9fa4872541 error_code=unavailable
+--- PASS: TestBenchSharedQueueAcrossReplicas (0.19s)
+=== RUN   TestBenchSharedRealRedis
+2026/12/22 07:19:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:09 INFO request request_id=req-8c704107a93fe14e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-5f9d4d4f6cd2f43a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-e5caaef2495b0753 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:09 bench: job bj_45a0644bb3a5ee9934767dda8a1cb17f queued by key ke4b222e1f1 (1 shard(s), seq 1)
+2026/12/22 07:19:09 INFO request request_id=req-19cb9e7e26f0239c method=POST route=other path=/v1/bench/jobs status=201 duration_ms=5 client_ip=127.0.0.1 key_id=ke4b222e1f1
+2026/12/22 07:19:09 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:09 INFO request request_id=req-7039020f44651802 method=GET route=other path=/v1/bench/jobs/bj_45a0644bb3a5ee9934767dda8a1cb17f status=200 duration_ms=5 client_ip=127.0.0.1 key_id=ke4b222e1f1
+2026/12/22 07:19:09 INFO request request_id=req-288b6355a6b321c2 method=POST route=other path=/v1/bench/claim status=200 duration_ms=3 client_ip=127.0.0.1 key_id=kd55009cc1e
+2026/12/22 07:19:09 bench: job bj_45a0644bb3a5ee9934767dda8a1cb17f shard 0 submitted by key kd55009cc1e
+2026/12/22 07:19:09 INFO request request_id=req-ff616b39b15bcb7e method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=6 client_ip=127.0.0.1 key_id=kd55009cc1e
+2026/12/22 07:19:09 INFO request request_id=req-81d0f716f45d4fd0 method=POST route=other path=/v1/bench/claim status=204 duration_ms=7 client_ip=127.0.0.1 key_id=kd55009cc1e
+2026/12/22 07:19:09 INFO request request_id=req-5c2f766644507860 method=POST route=other path=/v1/bench/claim status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k5f51966dde
+2026/12/22 07:19:09 bench: job bj_45a0644bb3a5ee9934767dda8a1cb17f shard 1 submitted by key k5f51966dde
+2026/12/22 07:19:09 INFO request request_id=req-0501eb177f6293e0 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=6 client_ip=127.0.0.1 key_id=k5f51966dde
+2026/12/22 07:19:09 INFO request request_id=req-fec751ceda374989 method=GET route=other path=/v1/bench/jobs/bj_45a0644bb3a5ee9934767dda8a1cb17f status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ke4b222e1f1
+2026/12/22 07:19:09 INFO request request_id=req-517d99b924aa2ede method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kd55009cc1e
+2026/12/22 07:19:09 INFO request request_id=req-0b51e2d285f2b2fd method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k5f51966dde
+2026/12/22 07:19:09 INFO request request_id=req-d464aed02b8330d1 method=GET route=other path=/v1/bench/jobs/bj_45a0644bb3a5ee9934767dda8a1cb17f status=200 duration_ms=6 client_ip=127.0.0.1 key_id=ke4b222e1f1
+2026/12/22 07:19:09 INFO request request_id=req-0f8746cb5d598f35 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kd55009cc1e
+2026/12/22 07:19:09 INFO request request_id=req-ddd2fea0dde90416 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k5f51966dde
+2026/12/22 07:19:09 INFO request request_id=req-6eee64ca3c406c5b method=GET route=other path=/v1/bench/jobs/bj_45a0644bb3a5ee9934767dda8a1cb17f/shards/0/result status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ke4b222e1f1
+2026/12/22 07:19:09 INFO request request_id=req-3ad413ef3adc96d4 method=GET route=other path=/v1/bench/queue status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ke4b222e1f1
+2026/12/22 07:19:09 bench: job bj_f9ce10ab0b992240c6d1cefdd9f52eee queued by key ke4b222e1f1 (1 shard(s), seq 2)
+2026/12/22 07:19:09 INFO request request_id=req-0199531ef15f3a40 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=4 client_ip=127.0.0.1 key_id=ke4b222e1f1
+2026/12/22 07:19:09 INFO request request_id=req-a0f6a44d9fa54b1c method=POST route=other path=/v1/bench/claim status=200 duration_ms=3 client_ip=127.0.0.1 key_id=kd55009cc1e
+2026/12/22 07:19:09 INFO request request_id=req-906479feea701b30 method=POST route=other path=/v1/bench/leases/heartbeat status=200 duration_ms=5 client_ip=127.0.0.1 key_id=kd55009cc1e
+2026/12/22 07:19:09 INFO request request_id=req-b0d14e8715c23e7c method=GET route=other path=/v1/bench/jobs/bj_f9ce10ab0b992240c6d1cefdd9f52eee status=200 duration_ms=1 client_ip=127.0.0.1 key_id=ke4b222e1f1
+2026/12/22 07:19:09 INFO request request_id=req-0ea6d9509816bd06 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: advert from key kfe6de2cb1e until 2026-12-22T08:19:09Z
+2026/12/22 07:19:09 INFO request request_id=req-ca4187cf899fab29 method=POST route=other path=/v1/bench/adverts status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kfe6de2cb1e
+2026/12/22 07:19:09 INFO request request_id=req-282ebdd2201aedfc method=GET route=other path=/v1/bench/adverts status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kfe6de2cb1e
+2026/12/22 07:19:09 WARN request request_id=req-0d044a3550d0b59c method=POST route=other path=/v1/bench/compact status=409 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=shared_queue
+2026/12/22 07:19:09 bench: shared queue log line 11: bad signature
+2026/12/22 07:19:09 ERROR request request_id=req-1ce97826e589e335 method=GET route=other path=/v1/bench/queue status=503 duration_ms=1 client_ip=127.0.0.1 key_id=ke4b222e1f1 error_code=unavailable
+2026/12/22 07:19:09 bench: shared queue log line 11: bad signature
+2026/12/22 07:19:09 ERROR request request_id=req-d1ab8fa34afec30f method=GET route=other path=/v1/bench/queue status=503 duration_ms=1 client_ip=127.0.0.1 key_id=ke4b222e1f1 error_code=unavailable
+--- PASS: TestBenchSharedRealRedis (0.12s)
+=== RUN   TestBenchSharedSeedKeyAndConfig
+2026/12/22 07:19:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:09 INFO request request_id=req-51ceb67ef22ee735 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:09 bench: job bj_e76ba1acaff78b0fc01e3d5cebc79933 queued by key k75dfdf0a41 (2 shard(s), seq 1)
+2026/12/22 07:19:09 INFO request request_id=req-c63b6b08b5901773 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=3 client_ip=127.0.0.1 key_id=k75dfdf0a41
+2026/12/22 07:19:09 bench: replayed 1 queue line(s), 1 job(s)
+2026/12/22 07:19:09 bench: seeded the shared queue with 1 line(s) from the local queue file
+2026/12/22 07:19:09 INFO request request_id=req-4bd84a92da056920 method=GET route=other path=/v1/bench/jobs/bj_e76ba1acaff78b0fc01e3d5cebc79933 status=200 duration_ms=7 client_ip=127.0.0.1 key_id=k75dfdf0a41
+2026/12/22 07:19:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:09 INFO request request_id=req-a91f7b06a0c20b68 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=2 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: a shared benchmark queue (GATEWAY_REDIS_URL) needs the same GATEWAY_BENCH_KEY_FILE on every replica
+2026/12/22 07:19:09 ERROR request request_id=req-c5c387411aff7c74 method=GET route=other path=/v1/bench/queue status=503 duration_ms=2 client_ip=127.0.0.1 key_id=k63fa6a3c59 error_code=unavailable
+--- PASS: TestBenchSharedSeedKeyAndConfig (0.04s)
+=== RUN   TestBenchVerifyAgreeingRerunCreditsBoth
+2026/12/22 07:19:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:09 INFO request request_id=req-463d82db3a0321b2 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-bf6fc7ea188ebf02 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-6b6c3e03019e6646 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:09 bench: job bj_363e13ea64bc51fe72c1e50450476779 queued by key k2b681c0a4b (1 shard(s), seq 1)
+2026/12/22 07:19:09 INFO request request_id=req-75800cb9edb6d5a4 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=2 client_ip=127.0.0.1 key_id=k2b681c0a4b
+2026/12/22 07:19:09 INFO request request_id=req-6c6a48af892ea2df method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k2ce187c848
+2026/12/22 07:19:09 WARN request request_id=req-add8af97b5ddc4c2 method=POST route=other path=/v1/bench/leases/submit status=400 duration_ms=0 client_ip=127.0.0.1 key_id=k2ce187c848 error_code=invalid_request
+2026/12/22 07:19:09 bench: job bj_363e13ea64bc51fe72c1e50450476779 shard 0 submitted by key k2ce187c848
+2026/12/22 07:19:09 INFO request request_id=req-37c2223ed3fc2769 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=4 client_ip=127.0.0.1 key_id=k2ce187c848
+2026/12/22 07:19:09 INFO request request_id=req-2ac877a14a81c53a method=GET route=other path=/v1/bench/jobs/bj_363e13ea64bc51fe72c1e50450476779 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2b681c0a4b
+2026/12/22 07:19:09 INFO request request_id=req-23460ec4a4a53d76 method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k2ce187c848
+2026/12/22 07:19:09 INFO request request_id=req-2bcadc88d530ce22 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4ddb119fd0
+2026/12/22 07:19:09 bench: job bj_363e13ea64bc51fe72c1e50450476779 shard 1 submitted by key k4ddb119fd0
+2026/12/22 07:19:09 INFO request request_id=req-1c8e7517ad3e566b method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k4ddb119fd0
+2026/12/22 07:19:09 INFO request request_id=req-f1a1ce54d68d5115 method=GET route=other path=/v1/bench/jobs/bj_363e13ea64bc51fe72c1e50450476779 status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2b681c0a4b
+2026/12/22 07:19:09 INFO request request_id=req-888c844bd4341bbc method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k2ce187c848
+2026/12/22 07:19:09 INFO request request_id=req-5893159ef86f8c4e method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k4ddb119fd0
+--- PASS: TestBenchVerifyAgreeingRerunCreditsBoth (0.03s)
+=== RUN   TestBenchVerifyTiebreakStrikesAndCorrects
+2026/12/22 07:19:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:09 INFO request request_id=req-48be72de3cb68e12 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-fe43cafb02b42829 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-9d6880b15d6fb50d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-cd879196d1e8680c method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:09 bench: job bj_b59c3cbeb2920cc44ce4562d638bfc2e queued by key k61ce31e12e (1 shard(s), seq 1)
+2026/12/22 07:19:09 INFO request request_id=req-358982710fe1fea7 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=3 client_ip=127.0.0.1 key_id=k61ce31e12e
+2026/12/22 07:19:09 INFO request request_id=req-bd95da1d067e8d1f method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k8e06b207b1
+2026/12/22 07:19:09 bench: job bj_b59c3cbeb2920cc44ce4562d638bfc2e shard 0 submitted by key k8e06b207b1
+2026/12/22 07:19:09 INFO request request_id=req-832d0d9d6f996f01 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k8e06b207b1
+2026/12/22 07:19:09 INFO request request_id=req-1a67623a45d1f8de method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kc6022b2543
+2026/12/22 07:19:09 bench: job bj_b59c3cbeb2920cc44ce4562d638bfc2e shard 1 submitted by key kc6022b2543
+2026/12/22 07:19:09 INFO request request_id=req-a8bae532961964ff method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=5 client_ip=127.0.0.1 key_id=kc6022b2543
+2026/12/22 07:19:09 INFO request request_id=req-d3e67f3653bcde5e method=GET route=other path=/v1/bench/jobs/bj_b59c3cbeb2920cc44ce4562d638bfc2e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k61ce31e12e
+2026/12/22 07:19:09 INFO request request_id=req-ddd63d8b4c229ab1 method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=k8e06b207b1
+2026/12/22 07:19:09 INFO request request_id=req-eb00e3eb4a6ca730 method=POST route=other path=/v1/bench/claim status=204 duration_ms=0 client_ip=127.0.0.1 key_id=kc6022b2543
+2026/12/22 07:19:09 INFO request request_id=req-dba394f1a226bc57 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kacd755c02e
+2026/12/22 07:19:09 bench: job bj_b59c3cbeb2920cc44ce4562d638bfc2e shard 2 submitted by key kacd755c02e
+2026/12/22 07:19:09 bench: strike for provider key kc6022b2543 (job bj_b59c3cbeb2920cc44ce4562d638bfc2e shard 0: verified)
+2026/12/22 07:19:09 INFO request request_id=req-82a029cf1eff1b09 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=4 client_ip=127.0.0.1 key_id=kacd755c02e
+2026/12/22 07:19:09 INFO request request_id=req-91cad958fbecd7f8 method=GET route=other path=/v1/bench/jobs/bj_b59c3cbeb2920cc44ce4562d638bfc2e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k61ce31e12e
+2026/12/22 07:19:09 INFO request request_id=req-edaf43f8646a66be method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc6022b2543
+2026/12/22 07:19:09 WARN request request_id=req-f7984481369fb1ea method=POST route=other path=/v1/bench/claim status=403 duration_ms=0 client_ip=127.0.0.1 key_id=kc6022b2543 error_code=quarantined
+2026/12/22 07:19:09 WARN request request_id=req-1bba46228c81d680 method=POST route=other path=/v1/bench/providers/x/reinstate status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k61ce31e12e error_code=forbidden
+2026/12/22 07:19:09 INFO request request_id=req-1d5f470d0da45849 method=GET route=other path=/v1/bench/providers status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: provider key kc6022b2543 reinstated by admin-root
+2026/12/22 07:19:09 INFO request request_id=req-37459d59c9d6f4bd method=POST route=other path=/v1/bench/providers/kc6022b2543/reinstate status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: job bj_3635e07f3529159982ead7824f2eadcd queued by key k61ce31e12e (1 shard(s), seq 2)
+2026/12/22 07:19:09 INFO request request_id=req-e8b698bd79cd7942 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k61ce31e12e
+2026/12/22 07:19:09 INFO request request_id=req-2d023fd871b42fb9 method=POST route=other path=/v1/bench/claim status=200 duration_ms=7 client_ip=127.0.0.1 key_id=kc6022b2543
+2026/12/22 07:19:09 bench: job bj_3635e07f3529159982ead7824f2eadcd shard 0 submitted by key kc6022b2543
+2026/12/22 07:19:09 INFO request request_id=req-e02253bc10456663 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=kc6022b2543
+2026/12/22 07:19:09 INFO request request_id=req-48eec8a069b4806b method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k8e06b207b1
+2026/12/22 07:19:09 bench: job bj_3635e07f3529159982ead7824f2eadcd shard 1 submitted by key k8e06b207b1
+2026/12/22 07:19:09 INFO request request_id=req-30c6dbb86ef1042b method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k8e06b207b1
+2026/12/22 07:19:09 INFO request request_id=req-9c77cf27b26cab3b method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kacd755c02e
+2026/12/22 07:19:09 bench: job bj_3635e07f3529159982ead7824f2eadcd shard 2 submitted by key kacd755c02e
+2026/12/22 07:19:09 bench: strike for provider key kc6022b2543 (job bj_3635e07f3529159982ead7824f2eadcd shard 0: corrected)
+2026/12/22 07:19:09 INFO request request_id=req-7278138acbc6e816 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=kacd755c02e
+2026/12/22 07:19:09 INFO request request_id=req-e6fe0004fe873dd5 method=GET route=other path=/v1/bench/jobs/bj_3635e07f3529159982ead7824f2eadcd status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k61ce31e12e
+2026/12/22 07:19:09 INFO request request_id=req-492622a32a9a3cf2 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=kc6022b2543
+2026/12/22 07:19:09 bench: provider key kc6022b2543 reinstated by admin-root
+2026/12/22 07:19:09 INFO request request_id=req-07fd73fe46743efb method=POST route=other path=/v1/bench/providers/kc6022b2543/reinstate status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: job bj_033fc544e7a8df375ed6b569d3cfb86a queued by key k61ce31e12e (1 shard(s), seq 3)
+2026/12/22 07:19:09 INFO request request_id=req-21124b4768f2c9f9 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=1 client_ip=127.0.0.1 key_id=k61ce31e12e
+2026/12/22 07:19:09 INFO request request_id=req-28b3db6925474832 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k8e06b207b1
+2026/12/22 07:19:09 bench: job bj_033fc544e7a8df375ed6b569d3cfb86a shard 0 submitted by key k8e06b207b1
+2026/12/22 07:19:09 INFO request request_id=req-c393a03b7f782d5b method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=4 client_ip=127.0.0.1 key_id=k8e06b207b1
+2026/12/22 07:19:09 INFO request request_id=req-0d6f35b22958d71b method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kc6022b2543
+2026/12/22 07:19:09 bench: job bj_033fc544e7a8df375ed6b569d3cfb86a shard 1 submitted by key kc6022b2543
+2026/12/22 07:19:09 INFO request request_id=req-e9855ac3104d8fde method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=4 client_ip=127.0.0.1 key_id=kc6022b2543
+2026/12/22 07:19:09 INFO request request_id=req-a1386a0712ef1601 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kacd755c02e
+2026/12/22 07:19:09 bench: job bj_033fc544e7a8df375ed6b569d3cfb86a shard 2 submitted by key kacd755c02e
+2026/12/22 07:19:09 INFO request request_id=req-9225ff8e51a5d5f6 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kacd755c02e
+2026/12/22 07:19:09 INFO request request_id=req-e852b842e8fbd571 method=GET route=other path=/v1/bench/jobs/bj_033fc544e7a8df375ed6b569d3cfb86a status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k61ce31e12e
+2026/12/22 07:19:09 INFO request request_id=req-b95320dc290eeaed method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k8e06b207b1
+2026/12/22 07:19:09 bench: replayed 38 queue line(s), 3 job(s)
+2026/12/22 07:19:09 INFO request request_id=req-16856128fc671889 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=31 client_ip=127.0.0.1 key_id=k8e06b207b1
+2026/12/22 07:19:09 INFO request request_id=req-aeed5be25b0115bf method=GET route=other path=/v1/bench/jobs/bj_3635e07f3529159982ead7824f2eadcd status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k61ce31e12e
+--- PASS: TestBenchVerifyTiebreakStrikesAndCorrects (0.14s)
+=== RUN   TestBenchCalibrationJobs
+2026/12/22 07:19:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:09 INFO request request_id=req-09f9d5175be6c469 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-e141fa8696c1387a method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:09 WARN request request_id=req-a07da0212e894fbc method=POST route=other path=/v1/bench/calibrations status=403 duration_ms=0 client_ip=127.0.0.1 key_id=k4630a43278 error_code=forbidden
+2026/12/22 07:19:09 WARN request request_id=req-34fbe46795dc1556 method=POST route=other path=/v1/bench/calibrations status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 07:19:09 bench: calibration job bj_6764513d6ea7f79f610318152ad87f73 queued by admin-root
+2026/12/22 07:19:09 INFO request request_id=req-1d6263521badc937 method=POST route=other path=/v1/bench/calibrations status=201 duration_ms=3 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-0af1953c55e931f6 method=POST route=other path=/v1/bench/calibrations status=200 duration_ms=1 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-c445bcff35314272 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k7128e8d7b8
+2026/12/22 07:19:09 bench: job bj_6764513d6ea7f79f610318152ad87f73 shard 0 submitted by key k7128e8d7b8
+2026/12/22 07:19:09 bench: strike for provider key k7128e8d7b8 (job bj_6764513d6ea7f79f610318152ad87f73 shard 0: calibration_failed)
+2026/12/22 07:19:09 INFO request request_id=req-659952157c2f8b5a method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k7128e8d7b8
+2026/12/22 07:19:09 INFO request request_id=req-a4d1240929ab0835 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7128e8d7b8
+2026/12/22 07:19:09 bench: calibration job bj_01945cc2e5a13a0f67547001e4fb9923 queued by admin-root
+2026/12/22 07:19:09 INFO request request_id=req-822282d53e85cfe4 method=POST route=other path=/v1/bench/calibrations status=201 duration_ms=3 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-3c521b501fecfa6b method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k7128e8d7b8
+2026/12/22 07:19:09 bench: job bj_01945cc2e5a13a0f67547001e4fb9923 shard 0 submitted by key k7128e8d7b8
+2026/12/22 07:19:09 INFO request request_id=req-2738c41bff207f2b method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=3 client_ip=127.0.0.1 key_id=k7128e8d7b8
+2026/12/22 07:19:09 INFO request request_id=req-123609c98c18c787 method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k7128e8d7b8
+--- PASS: TestBenchCalibrationJobs (0.04s)
+=== RUN   TestBenchVerifyUnsampledAndConfig
+2026/12/22 07:19:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:09 INFO request request_id=req-c0331e023c4ec82d method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-b7116f1430b38805 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:09 bench: job bj_bd5d16a161bbba51d4faf3b9e561d86e queued by key ke53790cfb7 (1 shard(s), seq 1)
+2026/12/22 07:19:09 INFO request request_id=req-ccc75d40efc55ab9 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=2 client_ip=127.0.0.1 key_id=ke53790cfb7
+2026/12/22 07:19:09 INFO request request_id=req-898939219ccec3aa method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4e861e3286
+2026/12/22 07:19:09 bench: job bj_bd5d16a161bbba51d4faf3b9e561d86e shard 0 submitted by key k4e861e3286
+2026/12/22 07:19:09 INFO request request_id=req-a6024eeaa64e3677 method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k4e861e3286
+2026/12/22 07:19:09 INFO request request_id=req-3df621f0046d6f57 method=GET route=other path=/v1/bench/jobs/bj_bd5d16a161bbba51d4faf3b9e561d86e status=200 duration_ms=0 client_ip=127.0.0.1 key_id=ke53790cfb7
+2026/12/22 07:19:09 INFO request request_id=req-2d21888f1a09550a method=GET route=other path=/v1/bench/providers/me status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k4e861e3286
+--- PASS: TestBenchVerifyUnsampledAndConfig (0.02s)
+=== RUN   TestBenchVerifyRandomOfferSkipsPrimaryProvider
+2026/12/22 07:19:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:09 INFO request request_id=req-81d0964e6b191c30 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-01729cab951daa9e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-910214b7911d4ae0 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 bench: replayed 0 queue line(s), 0 job(s)
+2026/12/22 07:19:09 bench: job bj_6cdd88663f14ecde451cb59b901c2cf8 queued by key k6185cedc13 (1 shard(s), seq 1)
+2026/12/22 07:19:09 INFO request request_id=req-210d7f0ac0812b21 method=POST route=other path=/v1/bench/jobs status=201 duration_ms=3 client_ip=127.0.0.1 key_id=k6185cedc13
+2026/12/22 07:19:09 INFO request request_id=req-370915ca0b610655 method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=kadb93d6d20
+2026/12/22 07:19:09 bench: job bj_6cdd88663f14ecde451cb59b901c2cf8 shard 0 submitted by key kadb93d6d20
+2026/12/22 07:19:09 INFO request request_id=req-fd9a551457d2626c method=POST route=other path=/v1/bench/leases/submit status=200 duration_ms=2 client_ip=127.0.0.1 key_id=kadb93d6d20
+2026/12/22 07:19:09 INFO request request_id=req-f662dc91e5a5ebcb method=POST route=other path=/v1/bench/claim status=200 duration_ms=1 client_ip=127.0.0.1 key_id=k1f957b490a
+--- PASS: TestBenchVerifyRandomOfferSkipsPrimaryProvider (0.02s)
+=== RUN   TestContributorCreditsEndToEnd
+2026/12/22 07:19:09 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 07:19:09 INFO request request_id=req-36469552c3c7d16e method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 node attach: peer 124919a8841f47dac606eebae81d2232173c8e81 authenticated from 127.0.0.1
+2026/12/22 07:19:09 node attach: peer 124919a8841f47dac606eebae81d2232173c8e81 (docker-live-node-124919) is awaiting operator approval (POST /v1/admin/nodes/approve)
+2026/12/22 07:19:09 WARN request request_id=req-bd737432ca47ff79 method=POST route=admin path=/v1/admin/nodes/approve status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 07:19:09 WARN request request_id=req-0fdd5148cd53c18f method=POST route=admin path=/v1/admin/nodes/approve status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 07:19:09 WARN request request_id=req-eca624c9a01ad755 method=POST route=admin path=/v1/admin/nodes/approve status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 07:19:09 WARN request request_id=req-cde8f9d5e6a6c105 method=POST route=admin path=/v1/admin/nodes/approve status=400 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root error_code=invalid_request
+2026/12/22 07:19:09 node approval: peer 124919a8841f47dac606eebae81d2232173c8e81 approved by key admin-root (max_vram_gb=0 max_ram_gb=16 max_cpu_cores=4 trust=public contributor=k936d411412 terms=)
+2026/12/22 07:19:09 node attach: peer 124919a8841f47dac606eebae81d2232173c8e81 routed as docker-live-node-124919 (cluster edge)
+2026/12/22 07:19:09 INFO request request_id=req-085bc20632b883e6 method=POST route=admin path=/v1/admin/nodes/approve status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 WARN request request_id=req-52436e4e15389f3e method=POST route=inference path=/api/chat status=429 duration_ms=0 client_ip=127.0.0.1 key_id=k936d411412 error_code=quota_exceeded
+2026/12/22 07:19:09 INFO request request_id=req-a54395fe902e6641 method=POST route=admin path=/v1/admin/keys status=201 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-e8746b5419c2363f method=POST route=inference path=/api/chat status=200 duration_ms=8 client_ip=127.0.0.1 key_id=keb2d2cf169 job_id=job-cdf82730b74f073e model=m node=docker-live-node-124919 tier=edge node_attempts=1
+2026/12/22 07:19:09 INFO request request_id=req-30ddab8ae1618f24 method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=k936d411412
+2026/12/22 07:19:09 INFO request request_id=req-6211611022348734 method=GET route=account path=/v1/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=keb2d2cf169
+2026/12/22 07:19:09 WARN request request_id=req-af084ad452ea7814 method=POST route=inference path=/api/chat status=429 duration_ms=0 client_ip=127.0.0.1 key_id=k936d411412 error_code=quota_exceeded
+2026/12/22 07:19:09 INFO request request_id=req-d32707e7e20e60b4 method=POST route=inference path=/api/chat status=200 duration_ms=12 client_ip=127.0.0.1 key_id=k936d411412 job_id=job-0b3089649d885651 model=m node=docker-live-node-124919 tier=edge node_attempts=1
+2026/12/22 07:19:09 INFO request request_id=req-1a7cb630891d9dd1 method=GET route=admin path=/v1/admin/usage status=200 duration_ms=0 client_ip=127.0.0.1 key_id=admin-root
+2026/12/22 07:19:09 INFO request request_id=req-c663e12510ae5ab0 method=POST route=inference path=/api/chat status=200 duration_ms=13 client_ip=127.0.0.1 key_id=keb2d2cf169 job_id=job-607ac46f725ea91d model=m node=docker-live-node-124919 tier=edge node_attempts=1
+--- PASS: TestContributorCreditsEndToEnd (0.06s)
+=== RUN   TestCreditsConfig
+--- PASS: TestCreditsConfig (0.00s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	2.876s

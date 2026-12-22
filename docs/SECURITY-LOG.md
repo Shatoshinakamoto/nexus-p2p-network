@@ -1,3 +1,12 @@
+## 2026-12-22 — Shared benchmark queue verifies every line from Redis (NBS-15)
+- **Type:** hardening (new behaviour only when GATEWAY_REDIS_URL and GATEWAY_BENCH=on)
+- **CVE / CWE / advisory:** none; CWE-345 and NIST AU-10 (each Redis line re-verified: chain, Ed25519, fields; stored adverts and records re-checked), CWE-362 (lock plus append-if-length script: the chain cannot fork), CWE-636 (unverifiable or shortened shared log -> 503 on every replica), CWE-400/CWE-770 (page, line, record and advert size caps; TTLs), CWE-74 (hashed key names).
+- **Severity:** not scored. Uses the gateway's existing go-redis client; no new modules, so no CVE lookup was needed.
+- **Affected:** `bench_shared.go` (new), `bench_queue.go`, `bench_verify.go`, `bench_sched.go`, `bench_compact.go`, `config.go`.
+- **What changed:** one queue across replicas; `GATEWAY_BENCH_KEY_FILE` required with Redis.
+- **Why it is secure now:** Redis is storage only; a replica applies nothing it cannot verify with the queue key, and a stale or tampered list stops the queue instead of diverging.
+- **Verification:** `go test -race` 34 tests pass on miniredis and a local real redis-server; run 2026-12-22_071812Z_gateway_ee0d000.
+
 ## 2026-12-22 — Benchmark queue compaction keeps the signed chain and the old lines (NBS-15)
 - **Type:** hardening (new admin route; nothing changes unless an admin calls it)
 - **CVE / CWE / advisory:** none; CWE-345 and NIST AU-10 (checkpoint lines signed and chained to the old head; checkpoint ops accepted only as one block at the start of a file), NIST AU-11 (old file kept as an archive), CWE-367 (write, fsync, replay-check, link, atomic rename), CWE-20/CWE-502 (every snapshot value re-checked on replay), CWE-636 (a checkpoint without its end line refuses to load), NIST AC-6 (full admin only).
