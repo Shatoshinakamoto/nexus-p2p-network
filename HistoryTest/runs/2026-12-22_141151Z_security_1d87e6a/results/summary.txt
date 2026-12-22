@@ -1,0 +1,11 @@
+id: 2026-12-22_141151Z_security_1d87e6a
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 61.2
+commit: 1d87e6a27b0673fa6861c39263848b9c6a655feb
+machine: cloud

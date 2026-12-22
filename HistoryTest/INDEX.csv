@@ -2303,3 +2303,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_133536Z_embodied-long-smoke_0ab6358,2026-12-22T13:35:36Z,embodied-long-smoke,0ab6358,,cloud container,pass,,,,"ENW-PC-5 fix with the real programs: 100 s task, 25 s pause, silent requester, gateway restart, 60 s offer"
 2026-12-22_134957Z_ci_ff13c23,2026-12-22T13:49:57Z,ci,ff13c23,claude/ci-main-no-cancel-17979473212724,cloud container,pass,9,0,0,CI cancel rule for main and job time limits: 9 checks
 2026-12-22_140412Z_docs_2f5e46b,2026-12-22T14:04:12Z,docs,2f5e46b,,cloud container,pass,30,0,0,Docs checks after the FocusQueue row correction (FQK-1)
+2026-12-22_141150Z_ci_1d87e6a,2026-12-22T14:11:50Z,ci,1d87e6a,,cloud container,pass,16,0,0,Publish gate in the CI workflow: images wait for the secret scan and the SAST gate
+2026-12-22_141151Z_security_1d87e6a,2026-12-22T14:11:51Z,security,1d87e6a,,cloud container,pass,,,,"Secret scan of the whole history and SAST gate on main, as the two CI jobs run them"

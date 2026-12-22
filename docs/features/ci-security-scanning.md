@@ -141,5 +141,6 @@ Rebuild, let CI run trivy, and note the bump in `docs/CHANGELOG.md`.
 | `toolchain` input missing for rust-toolchain | Keep `with: toolchain: stable`. A SHA pin removes the toolchain name the action would read from `@stable`. |
 
 ## 8. Test evidence
+* 2026-12-22, publish gate: `scripts/test_ci_concurrency.py`, 16 passed ([run](../../HistoryTest/runs/2026-12-22_141150Z_ci_1d87e6a/RUN.md)); the secret scan of the whole history and the SAST gate, run as the two CI jobs run them, are green on `main` ([run](../../HistoryTest/runs/2026-12-22_141151Z_security_1d87e6a/RUN.md)).
 * 2026-12-22, cancel rule and time limits: `scripts/test_ci_concurrency.py`, 9 passed ([run](../../HistoryTest/runs/2026-12-22_134957Z_ci_ff13c23/RUN.md)). Against the workflow file before the change, 2 of its 5 rule tests fail.
 * 2026-11-23, trivy signature check: `ci-install-scanners.sh` in a throwaway `buildpack-deps:trixie-curl` container on the PC (no GitHub Actions run) installed gitleaks 8.30.1 and trivy 0.76.1 with "signature verified ... reusable-release.yaml@refs/tags/v0.76.1", and a copy whose allowed signer named another tag exited 1 ("no matching CertificateIdentity") and installed nothing: [run](../../HistoryTest/runs/2026-11-23_050728Z_security_2f057d8/RUN.md) (the run's overall verdict is fail for unrelated Go and tracing test faults; the scanner step passed).

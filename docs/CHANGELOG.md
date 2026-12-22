@@ -12,6 +12,9 @@
   `fleet_keep_test.go`) that kept the secret scan red on `main` since 12:08 UTC.
 - [SECURITY-LOG.md](SECURITY-LOG.md): review of the ten commits that were published on 2026-12-21 and 2026-12-22 with a
   red secret scan. None holds a real credential. Nothing published was changed.
+
+Runs: [workflow test](../HistoryTest/runs/2026-12-22_141150Z_ci_1d87e6a/RUN.md), [secret scan and SAST gate](../HistoryTest/runs/2026-12-22_141151Z_security_1d87e6a/RUN.md), both pass.
+
 ## 2026-12-22 - FocusQueue planning rows corrected: ideas only, no licence (FQK-1)
 
 ### Fixed

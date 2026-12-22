@@ -1,0 +1,5 @@
+2:12PM INF 2136 commits scanned.
+2:12PM INF scanned ~722100794 bytes (722.10 MB) in 1m0.8s
+2:12PM INF no leaks found
+high-severity findings: 166  in baseline: 166  new: 0  baseline entries no longer found: 0
+SAST gate: PASS
