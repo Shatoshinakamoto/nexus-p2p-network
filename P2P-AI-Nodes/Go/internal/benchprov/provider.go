@@ -38,15 +38,19 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"syscall"
 	"time"
 )
 
 const (
 	workspacePrefix = "nexus-bench-"
 	maxAnswerBytes  = 64 << 10
+	maxLeaseBytes   = 4 << 20 // a claim answer: a Hugging Face lease lists up to 10,000 weight files (NBS-41)
+	claimPath       = "/v1/bench/claim"
 	maxUploadBytes  = 1 << 20
 	maxRunnerLog    = 1 << 20
 	mib             = int64(1) << 20
@@ -85,7 +89,10 @@ type Config struct {
 	// AdvertKey (optional, NBS-16): the provider's result-signing Ed25519 key. When set, a signed capability advert
 	// is posted before claiming and the lease must be bound to this key.
 	AdvertKey ed25519.PrivateKey
+	// NoHF refuses Hugging Face jobs (NBS-41, hf.go): nothing is ever downloaded from huggingface.co.
+	NoHF bool
 
+	hf                    *hfClient // nil = the real huggingface.co; tests swap in a local server
 	keyID                 string    // this provider's API key id, from the gateway (for adverts)
 	advertAt              time.Time // last advert posted
 	advertDisk, advertRAM int64     // caps in the last advert
@@ -113,6 +120,9 @@ type Lease struct {
 	ItemShard      *int `json:"item_shard,omitempty"`
 	ItemShards     int  `json:"item_shards,omitempty"`
 	UploadRequired bool `json:"upload_required,omitempty"`
+	// NBS-41: the pinned Hugging Face model behind ModelCID; nil for other jobs (the runner then finds the model).
+	HF       *HFModel `json:"hf,omitempty"`
+	modelDir string   // verified download inside the workspace, set by RunOnce
 }
 
 // items returns the item slice (shard, shards) the runner should run.
@@ -186,6 +196,12 @@ func (c *Config) logf(f string, a ...any) {
 	}
 }
 
+// SignalContext ends on Ctrl+C, SIGTERM and a closed terminal (SIGHUP), so RunOnce stops its download or runner and
+// deletes the workspace before the program exits (owner rule: keep nothing; CWE-459).
+func SignalContext() (context.Context, context.CancelFunc) {
+	return signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+}
+
 // SweepStale removes workspaces a crashed earlier run left behind. Only folders whose names this package makes are
 // touched, and links are never followed (CWE-59).
 func (c *Config) SweepStale() int {
@@ -253,7 +269,11 @@ func (c *Config) do(ctx context.Context, method, path string, body any) (int, []
 		return 0, nil, errors.New("gateway unreachable") // SECURITY: no URL or key in the message (CWE-532)
 	}
 	defer resp.Body.Close()
-	out, err := io.ReadAll(io.LimitReader(resp.Body, maxAnswerBytes)) // SECURITY: bounded answer (CWE-400)
+	limit := int64(maxAnswerBytes)
+	if path == claimPath {
+		limit = maxLeaseBytes
+	}
+	out, err := io.ReadAll(io.LimitReader(resp.Body, limit)) // SECURITY: bounded answer (CWE-400)
 	return resp.StatusCode, out, err
 }
 
@@ -272,7 +292,7 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 		return Outcome{Err: err}
 	}
 	// slots 1: this client runs one shard at a time, so the scheduler never draws it while it is busy (NBS-16).
-	code, body, err := c.post(ctx, "/v1/bench/claim", map[string]any{"caps": map[string]any{
+	code, body, err := c.post(ctx, claimPath, map[string]any{"caps": map[string]any{
 		"disk_mb": disk, "ram_mb": ram, "vram_mb": c.VRAMMB, "modalities": c.Modalities, "slots": 1}})
 	if err != nil {
 		return Outcome{Err: err}
@@ -306,6 +326,18 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 		out.Err = errors.New("the shard does not fit this host; released")
 		return out
 	}
+	if l.HF != nil {
+		// SECURITY: bind the pinned files to the lease's model CID before any folder or connection is made (NBS-41).
+		err := l.HF.check(l.ModelCID)
+		if c.NoHF {
+			err = errors.New("Hugging Face jobs are off on this provider")
+		}
+		if err != nil {
+			c.release(ref)
+			out.Err = fmt.Errorf("%v; released", err)
+			return out
+		}
+	}
 	ws, err := makeWorkspace(c.ScratchRoot)
 	if err != nil {
 		c.release(ref)
@@ -313,19 +345,34 @@ func (c *Config) RunOnce(ctx context.Context) Outcome {
 		return out
 	}
 	// SECURITY: the workspace is deleted on every path out of this function (owner rule: keep nothing; CWE-459).
-	defer os.RemoveAll(ws)
+	defer func() {
+		if err := os.RemoveAll(ws); err != nil {
+			c.logf("bench: could not remove the workspace of job %s; it is removed at the next start", l.Job)
+		}
+	}()
 	c.logf("bench: running job %s shard %d (%s, %s)", l.Job, l.Shard, l.Suite, l.Tier)
 
 	runCtx, stop := context.WithTimeout(ctx, c.RunTimeout)
 	defer stop()
 	lost := make(chan struct{})
 	go c.heartbeats(runCtx, ref, stop, lost)
-	runErr := c.runRunner(runCtx, ws, &l)
+	var fetchErr, runErr error
+	if l.HF != nil {
+		l.modelDir, fetchErr = c.fetchHF(runCtx, ws, &l)
+	}
+	if fetchErr == nil {
+		runErr = c.runRunner(runCtx, ws, &l)
+	}
 	select {
 	case <-lost:
 		out.Err = errors.New("lease lost while running (expired, cancelled or taken); nothing submitted")
 		return out
 	default:
+	}
+	if fetchErr != nil {
+		c.release(ref)
+		out.Err = fmt.Errorf("model not fetched: %v; shard released", fetchErr)
+		return out
 	}
 	if runErr != nil {
 		c.release(ref)
@@ -411,6 +458,10 @@ func (c *Config) runRunner(ctx context.Context, ws string, l *Lease) error {
 		"NEXUS_BENCH_MODEL_CID=" + l.ModelCID,
 		"NEXUS_BENCH_SUITE=" + l.Suite,
 		"NEXUS_BENCH_TIER=" + l.Tier,
+	}
+	if l.HF != nil { // values checked by pattern in HFModel.check
+		env = append(env, "NEXUS_BENCH_MODEL_DIR="+l.modelDir, "NEXUS_BENCH_HF_REPO="+l.HF.Repo,
+			"NEXUS_BENCH_HF_REVISION="+l.HF.Revision)
 	}
 	for _, n := range c.PassEnv {
 		if v, ok := os.LookupEnv(n); ok {

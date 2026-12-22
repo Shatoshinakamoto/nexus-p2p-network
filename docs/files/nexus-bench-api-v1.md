@@ -64,9 +64,25 @@ version of the answer (engine rows NBS-20/21 add them).
 
 Exactly these bytes (keys in this order, no spaces, files sorted by path, Go `encoding/json` string escaping) are
 hashed with SHA-256 and written as a CIDv1: bytes `0x01 0x55 0x12 0x20` + digest, lowercase base32 without padding,
-prefixed `b`. The same commit therefore always gives the same `model_cid`. The commit also pins every non-weight file
+prefixed `b`: `bafkreif5brd76kx2p5zbqb7gsxz2ljlcl23vzcmwgudjipnvqbopp46cyy` for the example above (checked by the gateway's
+and the provider's code). The same commit therefore always gives the same `model_cid`. The commit also pins every non-weight file
 (config, tokenizer), because a git commit fixes its whole tree; providers fetch by commit and check every weight file's
-SHA-256 before loading (plan 8.8).
+SHA-256 before loading (plan 8.8). The CID itself covers only the listed weight files; what pins the others is in
+[hf-provider-lists](hf-provider-lists.md#what-pins-each-file-and-what-does-not).
+
+## The lease object `hf` (NBS-41)
+
+A claim answer (`POST /v1/bench/claim`) for a Hugging Face job carries one extra field, `hf`: the canonical manifest as
+an object. Read by `p2pbench` (`P2P-AI-Nodes/Go/internal/benchprov/hf.go`); written by the gateway half (separate change).
+
+| Key | Type | Rule checked by the provider |
+|---|---|---|
+| `repo` | string | the repo pattern above |
+| `revision` | string | exactly 40 lowercase hex characters; a branch or tag is refused |
+| `files` | array, 1-10,000 | `{path, sha256, size}`: strictly sorted by path, no two names that differ only in letter case, `.safetensors` or `.gguf`, safe relative path, 64 hex, 1 byte to 2 TiB |
+
+The provider encodes these three fields again and refuses the lease unless the CID equals the lease's `model_cid`. A
+claim answer may be at most 4 MiB. Leases of other jobs have no `hf`.
 
 ## Example
 

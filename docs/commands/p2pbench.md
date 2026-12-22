@@ -42,6 +42,8 @@ Privileges: an ordinary user. It refuses to run as root (CWE-250): it needs only
 | `--keep-dir` | path | empty | absolute folder | Opt-in copy of each `result.json` as `<sha256>.json` (0600) | Default keeps nothing |
 | `--advert-key` | path | empty | regular file, mode 0600 on POSIX, Ed25519 PKCS#8 (DER as `nexus-bench` writes `bench-ed25519.pk8`, or PEM) | NBS-16: before claiming, sign and post a capability advert (free disk, RAM, VRAM, modalities, 1 slot; 1 hour, renewed every 10 minutes or when the caps grow); leases bound to another key are given back | Use the same key the runner signs results with, or the gateway refuses the uploaded record; the key stays in memory and never reaches the runner (CWE-522) |
 
+| `--hf` | bool | true | `--hf=false` turns it off | NBS-41: take Hugging Face jobs. The pinned model is downloaded from huggingface.co into the workspace, checked, and deleted with it ([feature page](../features/benchmark-hf-provider.md)) | Off = no connection to Hugging Face, such leases are given back. Hosts, files and licences are fixed lists ([hf-provider-lists](../files/hf-provider-lists.md)) |
+
 Claims always send `slots: 1` (this client runs one shard at a time), so a gateway with random assignment never
 draws it while it is busy.
 
@@ -69,12 +71,17 @@ AES-256-GCM from the Go standard library; tests open a real envelope made by the
 
 The runner starts in the workspace (also `$HOME` and `$TMPDIR`) with only `PATH`, the variables named by `--pass-env`
 and: `NEXUS_BENCH_WORKSPACE`, `NEXUS_BENCH_JOB`, `NEXUS_BENCH_SHARD`, `NEXUS_BENCH_SHARDS`, `NEXUS_BENCH_MODEL_CID`,
-`NEXUS_BENCH_SUITE`, `NEXUS_BENCH_TIER` (all validated by pattern before use). It fetches the model and pack, runs the
+`NEXUS_BENCH_SUITE`, `NEXUS_BENCH_TIER` (all validated by pattern before use). For a Hugging Face job (NBS-41) it also
+gets `NEXUS_BENCH_MODEL_DIR` (the verified download, `<workspace>/model`), `NEXUS_BENCH_HF_REPO` and
+`NEXUS_BENCH_HF_REVISION`; it must benchmark that folder, and must not turn on `trust_remote_code`. For other jobs it
+fetches the model itself. It fetches the pack, runs the
 shard and writes `result.json` (a regular file, not a link) in the workspace: normally the signed
 `nexus-bench-result-v1` record from `nexus-bench sign-result`. Exit 0 = success. Its output goes to `runner.log` in the
 workspace (capped at 1 MiB) and is deleted with it.
 
 ## Exit codes and output
+
+Ctrl+C, SIGTERM and SIGHUP (a closed terminal) stop the job, give the shard back and delete the workspace.
 
 0 success (or idle for `once`); 1 a job failed (`once`); 2 bad arguments, bad config or running as root. Log lines go
 to stderr and name only job ids, shard numbers and byte counts.
@@ -87,6 +94,9 @@ p2pbench check --gateway https://gw.example --scratch /srv/bench --runner /opt/b
 # Common: run forever for text benchmarks, keep 50 GiB free
 p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --scratch /srv/bench \
   --floor-mb 51200 --runner /opt/bench/run-shard.sh --modality text
+# No Hugging Face downloads on this machine
+p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --scratch /srv/bench \
+  --runner /opt/bench/run-shard.sh --hf=false
 # Advanced: a GPU host, result upload, pass the runner its Hugging Face token variable
 p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --scratch /srv/bench \
   --vram-mb 22000 --modality text --modality vision --upload --pass-env HF_TOKEN \
@@ -101,8 +111,12 @@ p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --sc
 - End to end: `scripts/real/nbs_provider_e2e.sh` with a real gateway, `p2pbench` as a non-root user and the NEXUS
   adapters on the native runtime: [`HistoryTest/runs/2026-12-21_113729Z_bench_e074ef1`](../../HistoryTest/runs/2026-12-21_113729Z_bench_e074ef1/RUN.md) (pass).
 
+- Hugging Face jobs: [unit tests](../../HistoryTest/runs/2026-12-22_075440Z_bench_948f2ae/RUN.md) and [one live download](../../HistoryTest/runs/2026-12-22_075451Z_bench_948f2ae/RUN.md).
+
 ## Limitations
 
 - Needs and caps are self-stated; NBS-16 derives needs from model and pack sizes and checks signed adverts.
-- Fetching the model and pack is the runner's job; the provider client does not yet use the community block exchange.
+- A refused Hugging Face job (licence, unknown CDN host, ...) goes back to its place at the head of the queue and may be
+  offered to this provider again ([details](../features/benchmark-hf-provider.md#6-limitations-and-known-risks)).
+- Except for Hugging Face jobs, fetching the model is the runner's job, and so is the pack; the provider client does not yet use the community block exchange.
 - On macOS available RAM is not measured: set `--ram-mb`.

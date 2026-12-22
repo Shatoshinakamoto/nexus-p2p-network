@@ -1,3 +1,20 @@
+## 2026-12-22 — Benchmark providers fetch Hugging Face models safely (NBS-41, provider half)
+
+### Added
+- `P2P-AI-Nodes/Go/internal/benchprov/hf.go`: for a lease with an `hf` object, `p2pbench` checks the manifest against the
+  model CID, downloads the commit-pinned files from huggingface.co (redirects only to `us.aws.cdn.hf.co`), verifies size and
+  SHA-256, and passes the folder to the runner as `NEXUS_BENCH_MODEL_DIR`. New flag `--hf` (default on). Needs the gateway
+  half to send `hf`.
+  Docs: [features/benchmark-hf-provider.md](features/benchmark-hf-provider.md), [files/hf-provider-lists.md](files/hf-provider-lists.md),
+  [commands/p2pbench.md](commands/p2pbench.md), [files/nexus-bench-api-v1.md](files/nexus-bench-api-v1.md).
+  Runs: [2026-12-22_075440Z_bench_948f2ae](../HistoryTest/runs/2026-12-22_075440Z_bench_948f2ae/RUN.md) (87 passed, 0 failed, 1 skipped: the live test),
+  [2026-12-22_075451Z_bench_948f2ae](../HistoryTest/runs/2026-12-22_075451Z_bench_948f2ae/RUN.md) (live download, 1 passed).
+
+### Changed
+- `p2pbench` 0.2.0: SIGHUP (closed terminal) now also stops the job and deletes the workspace; a workspace that cannot be
+  deleted is logged; a claim answer may be up to 4 MiB.
+- `scripts/bench/p2pbench-nexus-runner.sh` refuses Hugging Face jobs, because it benchmarks an already served model.
+
 ## 2026-12-22 — Developer benchmark API for Hugging Face models (NBS-39, gateway half of NBS-40)
 
 ### Added
