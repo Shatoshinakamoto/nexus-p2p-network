@@ -155,6 +155,13 @@ type FabricConfig struct {
 	// (POST /v1/member/hub, hello feature hub_v1). hub_federation.go.
 	HubFederation    string
 	HubFederationHub string
+	// BenchFederation (off|share|accept|both, default off; GATEWAY_BENCH_FEDERATION): NBS-27 member side of benchmark
+	// federation: share sends this gateway's own signed result records (needs GATEWAY_BENCH_RESULTS_DIR), accept keeps
+	// records other trusted members shared (GET /v1/bench/federated). Needs GATEWAY_BENCH=on.
+	// BenchFederationHub (off|on; GATEWAY_BENCH_FEDERATION_HUB): the federation hub relays them between trusted members
+	// (POST /v1/member/bench, hello feature bench_v1). bench_federation.go.
+	BenchFederation    string
+	BenchFederationHub string
 	// HubRevocationsURL (GATEWAY_HUB_REVOCATIONS_URL, https or loopback http, default empty = off) and
 	// HubRevocationsKey (GATEWAY_HUB_REVOCATIONS_KEY, the master's 64-hex hub authority public key): CSH-18 reader;
 	// polls <url>/v1/hub/revocations every HubRevocationsPollSec (GATEWAY_HUB_REVOCATIONS_POLL_SEC, 30-86400,
@@ -278,6 +285,8 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.HubDir = strings.TrimSpace(g("HUB_DIR", ""))
 	f.HubFederation = strings.ToLower(strings.TrimSpace(g("HUB_FEDERATION", "off")))
 	f.HubFederationHub = strings.ToLower(strings.TrimSpace(g("HUB_FEDERATION_HUB", "off")))
+	f.BenchFederation = strings.ToLower(strings.TrimSpace(g("BENCH_FEDERATION", "off")))
+	f.BenchFederationHub = strings.ToLower(strings.TrimSpace(g("BENCH_FEDERATION_HUB", "off")))
 	f.HubRevocationsURL = strings.TrimSpace(g("HUB_REVOCATIONS_URL", ""))
 	f.HubRevocationsKey = strings.ToLower(strings.TrimSpace(g("HUB_REVOCATIONS_KEY", "")))
 	f.HubRevocationsPollSec = intv("HUB_REVOCATIONS_POLL_SEC", 300)
@@ -454,6 +463,9 @@ func (f FabricConfig) validate() error {
 		return err
 	}
 	if err := f.validateHubFed(); err != nil {
+		return err
+	}
+	if err := f.validateBenchFed(); err != nil {
 		return err
 	}
 	if err := f.validateHubRevocations(); err != nil {

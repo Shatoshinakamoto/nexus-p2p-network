@@ -1,3 +1,12 @@
+## 2026-12-22 — Benchmark federation relays only verified, signed records between trusted members (NBS-27)
+- **Type:** hardening (new feature, off by default)
+- **CVE / CWE / advisory:** none; CWE-347 / CWE-345 (records verified at sender, hub and receiver; NIST SI-7), CWE-757 (`NEXUS_REQUIRE_PQ` honoured), CWE-807 (origin label from the authenticated member session), CWE-400 / CWE-770 (8 records of 256 KiB a call, one call a minute, fan-out 64, 2,000 per origin, 10,000 and 128 MiB in total), CWE-22 (records read by 64-hex digest only), NIST AC-3 (trusted members only).
+- **Severity:** not scored.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/bench_federation.go`, `federation_hub.go`, `federation_member.go`, `bench_queue.go`, `nexus_fabric_config.go`, `server.go`; `P2P-AI-Nodes/Go/sharepkg/benchrecord.go`.
+- **What changed:** trusted federation members can exchange signed `nexus-bench-result-v1` records; disputed, pending and calibration results are never sent; learned records stay in memory and are never re-shared.
+- **Why it is secure now:** the hub and the receiver never trust a record's content: each is checked with the same canonical-form and hybrid-signature rules as the Rust verifier, and scoring is still recomputed by readers from the signed text.
+- **Verification:** [2026-12-22_060403Z_gateway_15563c1](../HistoryTest/runs/2026-12-22_060403Z_gateway_15563c1/RUN.md) (`go test -race ./...` on the gateway module plus `sharepkg`, all pass).
+
 ## 2026-12-22 — Benchmark queue auto-sharding is bounded (NBS-16)
 - **Type:** hardening (new behaviour behind `GATEWAY_BENCH=on`)
 - **CVE / CWE / advisory:** none; CWE-20 (`items` is a whole number 1-10,000,000, strict body keys), CWE-400 / CWE-190 (shard count capped at 256; arithmetic on capped values), NIST SC-5.

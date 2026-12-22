@@ -160,6 +160,34 @@ flowchart LR
 - **Job view.** `verification` gives counts by verdict, the number of re-runs, whether it is a calibration, and for
   each primary slice the digest of the record that stands.
 
+### Federation (NBS-27)
+
+Trusted members of a federation exchange their signed result records, so a model benchmarked through one gateway is
+scored on the others without running the suite again (`bench_federation.go`, same shape as the community hub's
+CSH-15 federation):
+
+```mermaid
+sequenceDiagram
+  participant A as Member A (share)
+  participant H as Federation hub (bench_v1)
+  participant B as Member B (accept)
+  A->>H: POST /v1/member/bench {accept, records[]} (every 10 min, 8 records)
+  H->>H: verify each record, from = m-<A's member id>
+  H-->>B: signed command fed_bench_records {from, records[]}
+  B->>B: verify again, keep in memory (never re-shared)
+  Note over B: GET /v1/bench/federated, /v1/bench/federated/{sha256}
+```
+
+- **What is sent.** The stored record of each primary shard of a finished job (not calibrations) whose verdict is not
+  `pending`, `disputed`, `needs_attention` or `calibration_failed`; a `corrected` shard sends the agreeing re-run's
+  record. Records that are not valid signed `nexus-bench-result-v1` records (or are over 256 KiB) are never sent.
+- **Checks.** `sharepkg.VerifyBenchResult` (Go reader of the Rust record: canonical form, exact keys, Ed25519 or
+  Ed25519 + ML-DSA-65 with domain `nexus-bench-result-v1`, `NEXUS_REQUIRE_PQ`) at the sender, the hub and the
+  receiver. The receiver lists who produced a record (`producer_key`) and which member it came from (`from`); scoring
+  still happens in `nexus-bench`, which decides N1/N2 from the producer keys.
+- **Switches.** `GATEWAY_BENCH_FEDERATION` (off|share|accept|both) on members, `GATEWAY_BENCH_FEDERATION_HUB=on` on
+  the hub ([nexus-fabric.md](../configuration/nexus-fabric.md)).
+
 ### Provider client
 
 [`p2pbench`](../commands/p2pbench.md) (NBS-17) is the provider side: it measures free disk above a floor and available
@@ -223,7 +251,10 @@ module; `go.mod` unchanged (checked 2026-12-21).
 
 ## 6. Limitations and known risks
 
-- One gateway only: the shared Redis stream across replicas and federation of queues (NBS-27) are later rows.
+- One gateway only for the queue itself: the shared Redis stream across replicas and sharing queued jobs between
+  gateways are later rows. Finished results are shared between trusted members (NBS-27, "Federation").
+- Federated records are kept in memory only: after a restart they come back as senders rotate (every 10 minutes,
+  8 records a call), so a large backlog takes a while to reach a new member.
 - The file only grows; at 512 MiB new jobs are refused until an operator compacts it (compaction is a later row).
 - Removing lines from the END of the file is not detectable from the file alone (a chain has no end marker); keep
   backups and compare the newest receipts you handed out.
@@ -257,9 +288,17 @@ module; `go.mod` unchanged (checked 2026-12-21).
 | 400 on a digest-only submit | The job is verified or a calibration: upload the record (`p2pbench` does this by itself) |
 | Job stays `verifying` | A re-run or tie-break waits for a provider that has not run that slice |
 | Gateway refuses to start with a verify share | Set `GATEWAY_BENCH_RESULTS_DIR` |
+| `GET /v1/bench/federated` answers 404 | `GATEWAY_BENCH_FEDERATION` is not `accept` or `both` |
+| Nothing arrives from other members | The hub needs `GATEWAY_BENCH_FEDERATION_HUB=on`, both members trust level `trusted`, the sender `share`/`both` with `GATEWAY_BENCH_RESULTS_DIR`; look for `bench_records_*` audit events |
 | Claims return 204 while shards are queued | With random assignment those shards are offered to other providers for 90 s each |
 
 ## 8. Test evidence
+
+NBS-27: `go test ./internal/gateway -run BenchFed` (4 tests: config checks and `bench_v1`; end to end a Rust-signed
+record reaches the accepting member byte-identical with the hub's origin, tampered and disputed records are not sent,
+learned records are not re-shared, unsafe paths and filters refused; public members refused and stop asking, batch
+checks and the one-a-minute gate; receiver body checks, duplicate handling and the per-origin cap) and
+`go test ./sharepkg -run Bench` (Rust vectors, tamper cases, require-PQ): [2026-12-22_060403Z_gateway_15563c1](../../HistoryTest/runs/2026-12-22_060403Z_gateway_15563c1/RUN.md) (pass).
 
 NBS-18: `go test ./internal/gateway -run 'TestBenchVerify|TestBenchCalibration'` (4 tests): an agreeing re-run credits
 both and the first provider never gets its own re-run; a lying re-run is struck and quarantined; a lying primary is

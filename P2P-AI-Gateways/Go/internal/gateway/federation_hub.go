@@ -570,6 +570,8 @@ func (h *fedHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		e = h.embodiedHeads(w, r, ip) // ENW-1 embodied pack heads (embodied_federation.go)
 	case m == "POST" && p == "/v1/member/hub":
 		e = h.hubListings(w, r, ip) // CSH-15 community hub listings, trusted members (hub_federation.go)
+	case m == "POST" && p == "/v1/member/bench":
+		e = h.benchRecords(w, r, ip) // NBS-27 benchmark result records, trusted members (bench_federation.go)
 	case m == "POST" && p == "/v1/member/boards":
 		e = h.boards(w, r, ip) // NR-11 shared boards (federation_boards.go)
 	case m == "POST" && p == "/v1/member/coord":
@@ -697,6 +699,7 @@ func (h *fedHub) hello(w http.ResponseWriter, r *http.Request, ip string) *apiEr
 	features = h.hubCoordFeatures(features)     // CWF-17: coord_v1 when GATEWAY_COORD_QUEUES_FEDERATION=on
 	features = h.hubA2ADirFeatures(features)    // A2A-4a: a2a_dir_v1 when GATEWAY_A2A_DIRECTORY=on
 	features = h.hubFedFeatures(features)       // CSH-15: hub_v1 when GATEWAY_HUB_FEDERATION_HUB=on
+	features = h.benchFedFeatures(features)     // NBS-27: bench_v1 when GATEWAY_BENCH_FEDERATION_HUB=on
 	send(w, 200, Map{"hub_id": h.hubID, "server_nonce_hex": hex.EncodeToString(sn), "features": features}, nil)
 	return nil
 }

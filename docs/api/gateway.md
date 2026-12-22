@@ -121,6 +121,8 @@ repository use the node port instead ([node-port.md](node-port.md)).
 | `GET` | `/v1/bench/providers/me` | user | NBS-18: your verified-shard credits, strikes and quarantine | `GATEWAY_BENCH=on` |
 | `GET` | `/v1/bench/providers` | full admin | NBS-18: every provider key with credits or strikes | `GATEWAY_BENCH=on` |
 | `POST` | `/v1/bench/providers/{key}/reinstate` | full admin | NBS-18: clear a key's strikes (lifts quarantine; signed log line) | `GATEWAY_BENCH=on` |
+| `GET` | `/v1/bench/federated` | user or admin key | NBS-27: signed benchmark result records learned from trusted federation members, newest first (500 at most; `total` counts all). Filters `model` (CID) and `benchmark` (id). Each entry: `sha256`, `from`, `seen_at`, `model_cid`, `benchmark`, `value_micro`, `n_items`, `created_at`, `producer_key`, `hybrid`, `bytes` | `GATEWAY_BENCH_FEDERATION=accept\|both` (404 otherwise) |
+| `GET` | `/v1/bench/federated/{sha256}` | user or admin key | NBS-27: the exact signed record text (verify and score it with `nexus-bench`) | as above; 64 lowercase hex only |
 | `POST` | `/v1/bench/calibrations` | full admin | NBS-18: queue a calibration job `{model_cid, suite, needs, reference_b64}` compared against the reference record | `GATEWAY_BENCH_RESULTS_DIR` set |
 | `GET` | `/v1/artifacts` | key | The key's artifacts (run outputs, exports), `?job_id=` filter | [artifacts-and-exports.md](../features/artifacts-and-exports.md) |
 | `GET` | `/v1/artifacts/{id}` | the artifact's key | Metadata | |

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7802119b501455d6b3d56923477826a328f5f689801bd3bbdc9f819f2d8f66ab",
+   "size": 1602
+  },
+  "command.txt": {
+   "sha256": "ff83468b3ce5f9a67af9336daf79321be48574dac9a648363c82becab00c2a86",
+   "size": 283
+  },
+  "environment.md": {
+   "sha256": "ff63a99cf4f03cba270bd227cb4a6e4e483ef76022bf453abccdf282f8bf5699",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "098d171de6a986a15ee1169ff9e6fe3620c5e6b66d3308945ee186b7ed35f2b6",
+   "size": 2116
+  },
+  "results/summary.txt": {
+   "sha256": "efdbb58c71570d272f162c096a020a33f8f03d6c7925914f5ed3495a28bccfcb",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3547de7ae1810854b55102317a1778ba7bcecd8556658dc485e5f430e1d23305",
+  "run_id": "2026-12-22_055040Z_gateway_b36d731"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "15563c1df18e0066b73b03c85e17bc48a763e021",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T06:04:03Z",
+  "dirty": true,
+  "duration_s": 326.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_060403Z_gateway_15563c1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "NBS-27 benchmark federation: gateway and sharepkg tests with -race",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

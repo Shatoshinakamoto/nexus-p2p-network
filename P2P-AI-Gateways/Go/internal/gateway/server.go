@@ -106,6 +106,7 @@ type Gateway struct {
 	pubs            *hubPublishers   // CSH-17 publisher keys bound to MFA contributor accounts (hub_publishers.go)
 	hubRev          *hubRevocations  // CSH-18 master hub revocation list reader (hub_revocations.go); nil = off
 	hubFed          *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
+	benchFed        *benchFederation // NBS-27 benchmark federation state (bench_federation.go); nil unless a switch is on
 	hands           *embodiedHands   // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
 	gaps            *embodiedGaps    // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
 	embFed          *embodiedFed     // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
@@ -692,6 +693,11 @@ func New(cfg Config) *Gateway {
 		// CSH-15 hub federation between trusted members (hub_federation.go). Memory only.
 		g.hubFed = newHubFederation()
 		log.Printf("community hub federation on (GATEWAY_HUB_FEDERATION=%s, hub=%s)", cfg.Fabric.HubFederation, cfg.Fabric.HubFederationHub)
+	}
+	if cfg.Fabric.benchFedShare() || cfg.Fabric.benchFedAccept() || cfg.Fabric.benchFedHubOn() {
+		// NBS-27 benchmark federation between trusted members (bench_federation.go). Memory only.
+		g.benchFed = newBenchFederation()
+		log.Printf("benchmark federation on (GATEWAY_BENCH_FEDERATION=%s, hub=%s)", cfg.Fabric.BenchFederation, cfg.Fabric.BenchFederationHub)
 	}
 	if cfg.Fabric.embodiedCommonsOn() {
 		// EMB-40..42 skill and atlas commons of the embodied network (embodied_commons.go).
