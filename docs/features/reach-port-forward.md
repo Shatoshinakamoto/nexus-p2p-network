@@ -226,6 +226,14 @@ Cloud container, Linux, Go 1.27.5, 2026-12-22. Windows and macOS were **not** te
 - [2026-12-22_101544Z_reach_164e880](../../HistoryTest/runs/2026-12-22_101544Z_reach_164e880/RUN.md): verdict **pass**. The same replay and
   real-binary check again after rebasing onto newer Go changes on main: 60 packages passed, 0 failed; 14 of 14.
 
+- [2026-12-22_102502Z_reach_5f03266](../../HistoryTest/runs/2026-12-22_102502Z_reach_5f03266/RUN.md): verdict **fail**.
+  The replay after a second rebase. The Nodes module (where this feature lives), gofmt, vet, build, `govulncheck` and
+  the 14 real-binary checks passed. One gateway test failed, `TestInjectRelayRestartNeedsOwnerOptIn`, on a 3 s wait.
+  This feature changes no gateway file, and that test alone failed about 1 time in 8 here, so it is a timing fault
+  that was there before; it is not fixed by this change.
+- [2026-12-22_103549Z_gateway_5f03266](../../HistoryTest/runs/2026-12-22_103549Z_gateway_5f03266/RUN.md): verdict
+  **pass**. The gateway module's tests again on the same commit.
+
 What the Go tests cover (`internal/reach/portforward_test.go`, `cmd/p2preach/forwardcmds_test.go`):
 
 | Test | What it shows |
