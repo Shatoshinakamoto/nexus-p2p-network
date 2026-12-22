@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ad1eab83128ce59792af515a2fb3953b54264da16790c5103a523464e720fb71",
+   "size": 1513
+  },
+  "command.txt": {
+   "sha256": "a821ee7695dcd3ddeaa5a8ce1c2a17a8267d66905420b5ffd407930bd0017273",
+   "size": 298
+  },
+  "environment.md": {
+   "sha256": "eeea0581bbcf8dc3af71df6158a6fdedc64a8966954bcc15c1b6899b25548a2e",
+   "size": 212
+  },
+  "logs/output.log": {
+   "sha256": "45bfeb2a91dca0d640675cd220911967562d378205d43a7176f27e91c744243d",
+   "size": 50418
+  },
+  "results/summary.txt": {
+   "sha256": "90b525d0809b8837ceb9bf4ae1494377f4f781d0d1caa0327a12f7d324e4ddb7",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "28cbc0089000a5d0299ec84e488742bd941c8257ab385c9124ebb394354a65b7",
+  "run_id": "2026-12-22_101005Z_embodied-scored-executors_255b2d4"
+ },
+ "run": {
+  "area": "embodied-presence-poll",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ff23d6f1ad9165b874f4acd61978979f57c3d096",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T10:18:16Z",
+  "dirty": false,
+  "duration_s": 6.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_101816Z_embodied-presence-poll_ff23d6f",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Presence poll capped at 5 s (ENW-PC-4 finding)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

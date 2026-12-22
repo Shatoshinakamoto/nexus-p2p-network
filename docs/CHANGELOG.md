@@ -2,6 +2,7 @@
 ### Changed
 - A hands provider with a presence switch (`--yield-idle-s` / `--presence-file`) now polls every 5 s at most, so the gateway's `person_present` flag is at most about 5 s old. The PC check ENW-PC-4 passed on Windows 11 but measured up to 24 s before a new request got 409 after the person arrived (25 s long poll). Tasks accepted in that gap were already refused by the provider before any step; this makes the answer prompt.
 - Plan: ENW-PC-4 done (passed on 792321b53).
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-22_101816Z_embodied-presence-poll_ff23d6f/RUN.md) (pass); the PC records are held by the PC pass.
 
 ## 2026-12-22 - Embodied network: scored executors for remote hands (ENW-22)
 ### Added
