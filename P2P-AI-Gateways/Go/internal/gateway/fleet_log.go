@@ -13,6 +13,7 @@ package gateway
 //	DELETE /v1/fleet/log                 -> forget this key's copy (the devices still hold the log; a new genesis may
 //	                                        then start a new fleet, for example after a "locked" fleet)
 //	GET    /v1/fleet/devices[?label=L]   -> live members (optionally only label L), removed device keys, locked flag
+//	POST   /v1/fleet/dispatch {ask}      -> SHP-N6: this fleet's machines ranked for a job, read-only (fleet_dispatch.go)
 //
 // Trust boundaries and controls:
 //   - Callers are untrusted. A log belongs to the API key that sent its genesis (a contributor account's gateway key
@@ -81,7 +82,9 @@ func (g *Gateway) fleetMode() string {
 }
 
 // isFleetRoute reports whether p is one of this file's routes.
-func isFleetRoute(p string) bool { return p == fleetLogRoute || p == fleetDevicesRoute }
+func isFleetRoute(p string) bool {
+	return p == fleetLogRoute || p == fleetDevicesRoute || p == fleetDispatchRoute
+}
 
 // fleetShort is a fleet id prefix for logs (an id, never a secret).
 func fleetShort(id string) string {
@@ -140,6 +143,8 @@ func (g *Gateway) handleFleet(w http.ResponseWriter, r *http.Request, ip string)
 		}
 		log.Printf("fleet: key %s dropped its copy of fleet %s (%d ops)", k.ID, fleetShort(l.ID()), l.Len()) // SECURITY: audit (NIST AU-2)
 		return ok(w, Map{"deleted": true, "fleet_id": l.ID()})
+	case p == fleetDispatchRoute && m == http.MethodPost:
+		return g.fleetDispatch(w, r, b, k) // SHP-N6: read-only "where should this run?" (fleet_dispatch.go)
 	case p == fleetDevicesRoute && m == http.MethodGet:
 		label := r.URL.Query().Get("label")
 		// SECURITY: CWE-20; the filter is allow-listed like the labels themselves.

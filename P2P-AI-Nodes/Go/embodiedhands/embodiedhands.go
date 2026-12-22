@@ -74,6 +74,19 @@ type Rehearser interface {
 // ErrOwnerPresent stops or refuses a task because the machine's own person is using it (ENW-20, people first).
 var ErrOwnerPresent = errors.New("owner_present")
 
+// ErrResync is the one gate answer after which an executor may go on (ENW-31, yield and resume). It means: the
+// person used the machine, the task was paused, the person has left again, and the step was NOT admitted. The
+// executor must re-read the screen (the person may have changed anything) and then ask the gate again, for the
+// same step or for another one. It is only ever returned when Provider.YieldWait is set. An executor that treats
+// it like any other error simply stops, which is safe.
+var ErrResync = errors.New("resync")
+
+// MaxYieldWait bounds Provider.YieldWait: a paused task still holds the requester's lease and the body.
+const MaxYieldWait = 10 * time.Minute
+
+// yieldPoll is how often a paused gate looks whether the person has left.
+const yieldPoll = 250 * time.Millisecond
+
 // ErrGateway is returned by the gate when the task status cannot be read: no status, no step (fail closed).
 var ErrGateway = errors.New("gateway_unreachable")
 
@@ -145,6 +158,13 @@ type Provider struct {
 	// SECURITY: the person at the machine always wins over remote hands (safety, NIST AC-3); the check runs
 	// before every step and needs no network, so it also works when the gateway is unreachable.
 	Presence func() bool
+	// YieldWait, when above zero, turns the mid-task stop of Presence into a pause (ENW-31): the gate waits up
+	// to this long, in total per task, for the person to leave, then answers ErrResync so the executor re-reads
+	// the screen before its next step. Zero (the default) keeps the plain stop. Values above MaxYieldWait count
+	// as MaxYieldWait. A task that has not started is still refused while the person is there.
+	// SECURITY: nothing is done while paused, and after the pause every check of the gate runs again (task
+	// status, dead-man lease, revocations, scope), so a pause can never extend what the requester was allowed.
+	YieldWait time.Duration
 
 	id string
 }
@@ -341,6 +361,29 @@ func word(err error) string {
 	return "executor_error"
 }
 
+// waitForPerson pauses a task while the person uses the machine (ENW-31). left is the task's remaining pause
+// budget and is reduced by the time waited. It returns true when the person left within the budget, false when
+// the budget ran out, was zero (YieldWait off) or ctx ended; the caller then stops the task.
+// SECURITY: only the clock and Presence are read while waiting; no step and no network call happens (people
+// first, ENW-20). The wait is bounded by MaxYieldWait (CWE-400).
+func (p *Provider) waitForPerson(ctx context.Context, left *time.Duration) bool {
+	for *left > 0 {
+		d := min(yieldPoll, *left)
+		t := time.NewTimer(d)
+		select {
+		case <-ctx.Done():
+			t.Stop()
+			return false
+		case <-t.C:
+		}
+		*left -= d
+		if !p.Presence() {
+			return true
+		}
+	}
+	return false
+}
+
 // handle admits and runs one task.
 func (p *Provider) handle(ctx context.Context, wt wireTask) {
 	// SECURITY: verify the requester's signature here; the gateway's check is not trusted (CWE-347).
@@ -367,6 +410,7 @@ func (p *Provider) handle(ctx context.Context, wt wireTask) {
 		return
 	}
 	steps, lastBeat := 0, wt.Beat
+	yieldLeft := min(max(p.YieldWait, 0), MaxYieldWait) // pause budget of this task (ENW-31)
 	var stopErr error
 	gate := func(st embodiedscope.Step) error {
 		if stopErr != nil {
@@ -375,8 +419,13 @@ func (p *Provider) handle(ctx context.Context, wt wireTask) {
 		// SECURITY: people first (ENW-20): checked before every step and before any network call, so the
 		// person taking the machine back stops remote hands within one step, gateway reachable or not.
 		if p.Presence != nil && p.Presence() {
-			stopErr = ErrOwnerPresent
-			return stopErr
+			// ENW-31: with YieldWait the task pauses here instead of stopping. The step is not admitted either
+			// way: after a pause the executor has to look at the screen again and come back.
+			if !p.waitForPerson(ctx, &yieldLeft) {
+				stopErr = ErrOwnerPresent
+				return stopErr
+			}
+			return ErrResync
 		}
 		// SECURITY: read the task before every step; no answer = no step (fail closed, CWE-636).
 		var cur wireTask
@@ -436,6 +485,10 @@ func (p *Provider) handle(ctx context.Context, wt wireTask) {
 	switch {
 	case stopErr != nil:
 		p.reportR(ctx, wt.ID, "stopped", word(stopErr), digest, steps, reh)
+	case errors.Is(err, ErrResync):
+		// The executor does not resume after a pause and ended instead: that is the person taking the machine
+		// back, not a failure of the provider (not counted against it, like any owner_present stop).
+		p.reportR(ctx, wt.ID, "stopped", ErrOwnerPresent.Error(), digest, steps, reh)
 	case err != nil:
 		p.reportR(ctx, wt.ID, "failed", word(err), digest, steps, reh)
 	default:
