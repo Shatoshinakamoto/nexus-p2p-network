@@ -208,7 +208,8 @@ func TestTeleportThroughFiles(t *testing.T) {
 	// The other machine: shown first as well, and nothing is made without a yes.
 	receipt := filepath.Join(usb, "receipt.json")
 	open := b.as("unpack", "--teleport-file", packFile, "--teleport-into", into, "--teleport-receipt", receipt)
-	if code, out, text = tele(t, "no\n", open...); code != 1 || len(folderNames(t, into)) != 0 || !strings.Contains(text, "main.txt") || !strings.Contains(text, "work") {
+	if code, out, text = tele(t, "no\n", open...); code != 1 || len(folderNames(t, into)) != 0 || !strings.Contains(text, "main.txt") ||
+		!strings.Contains(text, "comes from:    device "+a.pub[:12]+" (work)") || !strings.Contains(text, "history:       all of it, 1 commit(s)") {
 		t.Fatalf("unpack without a yes: %d %v %s", code, out, text)
 	}
 	code, out, text = tele(t, "yes\n", open...)

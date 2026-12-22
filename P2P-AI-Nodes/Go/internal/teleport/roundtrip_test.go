@@ -151,6 +151,13 @@ func TestNothingToCarryButChanges(t *testing.T) {
 	if m := p.Manifest; m.Commits != 0 || m.Bundle.Size != 0 || len(m.Base) != 1 || m.Base[0] != m.Head {
 		t.Fatalf("manifest: %+v", m)
 	}
+	// Each side reads it from its own place.
+	if text := p.Manifest.Describe("home", false); !strings.Contains(text, "nothing to carry, the other machine has every commit") {
+		t.Error(text)
+	}
+	if text := p.Manifest.Describe("work", true); !strings.Contains(text, "this machine must have "+p.Manifest.Head[:12]+" already") || strings.Contains(text, "the other machine") {
+		t.Error(text)
+	}
 	arr := mustUnpack(t, b.receiver(clone), raw)
 	if got := tgit(t, arr.Folder, "diff", "--stat"); !strings.Contains(got, "README.md | 1 +") {
 		t.Fatalf("diff: %s", got)

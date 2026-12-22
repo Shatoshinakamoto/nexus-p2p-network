@@ -56,6 +56,10 @@ func (m *Manifest) Describe(label string, arriving bool) string {
 		fmt.Fprintf(b, "  goes to:       device %s\n", device(m.To, label))
 	}
 	switch {
+	case m.Commits == 0 && arriving:
+		fmt.Fprintf(b, "  history:       no commits came with it; this machine must have %s already\n", m.Head[:12])
+	case len(m.Base) > 0 && arriving:
+		fmt.Fprintf(b, "  history:       %d commit(s), %s, on top of commits that this machine must have already\n", m.Commits, size(m.Bundle.Size))
 	case m.Commits == 0:
 		fmt.Fprintf(b, "  history:       nothing to carry, the other machine has every commit\n")
 	case len(m.Base) == 0:
