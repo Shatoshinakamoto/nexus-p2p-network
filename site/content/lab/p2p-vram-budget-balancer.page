@@ -1,23 +1,11 @@
 ---
-title: Heterogeneous VRAM & Bandwidth Balancer
-description: Balances layer counts across mixed GPUs (e.g. 24 GB + 8 GB) without OOM.
+title: Sharing one model between two GPUs
+description: A model is a stack of layers. The planner works out how many layers fit in the free memory of each GPU, keeps a small reserve, and shares the layers in proportion. It never adds the memory of two GPUs into one big pool. A link that is too slow is refused.
 group: Inference & Pipelines
 order: 106
 scene: p2p-vram-budget-balancer
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Heterogeneous VRAM & Bandwidth Balancer
+# Sharing one model between two GPUs
 
-```lab p2p-vram-budget-balancer
+```gen lab-spec p2p-vram-budget-balancer
 ```
-
-:::plain In plain English
-Balances layer counts across mixed GPUs (e.g. 24 GB + 8 GB) without OOM.
-:::
-
-:::math Core equations & invariants
-```text
-L_i = floor(L * min(vram_i, cap_i) / sum)
-```
-:::

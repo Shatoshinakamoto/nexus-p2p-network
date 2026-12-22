@@ -31,7 +31,7 @@ The file's default export is one object.
 | `formula` | string | 240 characters | yes | The rule the model follows, as text |
 | `archetype` | string | `tiers` (4 nodes), `tree` (4), `mesh` (6), `matrix` (4), `journal` (5), `shield` (4), `wave` (4), `pipeline` (4) | yes | The shape the steps view draws |
 | `nodes` | list of strings | exactly the node count of the archetype; 22 characters each | yes | Names of the drawn nodes |
-| `controls` | list | 1 to 3 | yes | Sliders: `{ id, label (28), min, max, step, value, unit (12, optional) }` with `min < max`, `step > 0`, at most 4,000 positions |
+| `controls` | list | 1 to 3 | yes | Sliders: `{ id, label (28), min, max, step, value, unit (12, optional) }`; write a unit in the plural (`slots`), the lab shows the singular for exactly 1. With `min < max`, `step > 0`, at most 4,000 positions |
 | `modes` | list | 1 to 3 | yes | Cases the reader can pick: `{ id, label (28) }` |
 | `model` | function `(p, mode)` | see below | yes | Works the result out from the clean slider values `p` and the case id `mode` |
 | `checks` | list | at least 2 different ones | yes | Hand-worked examples: `{ params, mode, metric, states (optional) }` |
@@ -83,13 +83,38 @@ export default {
 
 ## Every lab that has a spec
 
-1 lab(s). Each was written for the owner's request of 2026-12-22 to go through every visual lab and
+26 lab(s). Each was written for the owner's request of 2026-12-22 to go through every visual lab and
 replace made-up numbers with models taken from the code (project thread "Update all project sites and visual
 labs"). The cited files are why each lab exists: the lab explains that code.
 
 | Lab id | Title | Status | Follows | Added |
 |---|---|---|---|---|
+| `p2p-airgapped-bundle-export` | Bringing in a signed package from files, without a network | experimental | `P2P-AI-Nodes/Go/sharestore/sharestore.go`, `P2P-AI-Nodes/Go/cmd/p2pshare/main.go`, `P2P-AI-Nodes/Go/sharestore/filecid.go`, `P2P-AI-Nodes/Go/sharepkg/sharepkg.go` | 2026-12-22 |
+| `p2p-artifact-merkle-store` | A block store that checks every block | opt-in | `P2P-AI-Nodes/Go/sharestore/filecid.go`, `P2P-AI-Nodes/Go/sharestore/sharestore.go`, `P2P-AI-Nodes/Go/cmd/p2pshare/main.go` | 2026-12-22 |
+| `p2p-backpressure-queue` | How many requests may be open at once | on | `P2P-AI-Gateways/Go/internal/gateway/server.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-22 |
+| `p2p-bandwidth-fair-share` | Sharing one node's job slots between gateways | opt-in | `P2P-AI-Nodes/Go/internal/node/scheduler.go`, `P2P-AI-Nodes/Go/internal/node/config.go`, `P2P-AI-Nodes/Go/internal/node/upstreams.go` | 2026-12-22 |
+| `p2p-batch-coalescer` | Sharing one computer between two model engines | opt-in | `P2P-AI-Nodes/Go/internal/node/slot_split.go`, `P2P-AI-Nodes/Go/internal/node/config.go`, `P2P-AI-Nodes/Go/internal/node/model_class.go` | 2026-12-22 |
+| `p2p-capability-token-scope` | A signed permission for one task on another computer | opt-in | `P2P-AI-Nodes/Go/embodiedscope/embodiedscope.go`, `P2P-AI-Nodes/Go/embodiedhands/watch.go`, `P2P-AI-Nodes/Go/cmd/p2phands/main.go`, `P2P-AI-Gateways/Go/internal/gateway/embodied_hands.go` | 2026-12-22 |
+| `p2p-cgroup-cpu-quota` | CPU and time limits for a container test | opt-in | `P2P-AI-Nodes/Go/internal/composebroker/plan.go`, `P2P-AI-Nodes/Go/internal/composebroker/policy.go`, `P2P-AI-Nodes/Go/internal/composebroker/server.go`, `P2P-AI-Nodes/Go/internal/composebroker/run.go`, `P2P-AI-Nodes/Go/cmd/p2pcompose/main.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-22 |
+| `p2p-checkpoint-failover` | When the node running a job is lost | opt-in | `P2P-AI-Gateways/Go/internal/gateway/job_failover.go`, `P2P-AI-Gateways/Go/internal/gateway/server.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-22 |
+| `p2p-container-token-gate` | Keys the gateway needs before it starts | on | `P2P-AI-Gateways/Go/internal/gateway/config.go`, `P2P-AI-Gateways/Go/gatewayrun/run.go`, `deploy/volunteer/setup.sh`, `deploy/volunteer/compose.yml` | 2026-12-22 |
+| `p2p-cow-draft-branch` | Project drafts: change files without touching main | on | `P2P-AI-Gateways/Go/internal/gateway/drafts.go`, `P2P-AI-Gateways/Go/internal/gateway/projects.go`, `P2P-AI-Gateways/Go/internal/gateway/projects_api.go` | 2026-12-22 |
+| `p2p-dev-orchestrator-dag` | Places for helper nodes on a Dev-Orchestrator | experimental | `P2P-AI-Gateways/Go/internal/gateway/orchestrator_slots.go`, `P2P-AI-Gateways/Go/internal/gateway/orchestrator.go`, `docs/features/dev-orchestrator.md` | 2026-12-22 |
+| `p2p-diag-collector-caps` | What a gateway shares in its public diagnostics | opt-in | `P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go`, `P2P-AI-Gateways/Go/internal/gateway/uacl_opt_in.go`, `P2P-AI-Gateways/Go/internal/gateway/diag_benchmark.go` | 2026-12-22 |
+| `p2p-fit-card-preflight` | Speed cards decide which node goes first | opt-in | `P2P-AI-Gateways/Go/internal/gateway/fit_routing.go`, `P2P-AI-Gateways/Go/internal/gateway/fit_host.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go`, `P2P-AI-Nodes/Go/internal/node/fit_card.go` | 2026-12-22 |
+| `p2p-hub-spoke-federation` | Hubs under hubs: how far one request can travel | opt-in | `P2P-AI-Gateways/Go/internal/federation/nested.go`, `P2P-AI-Gateways/Go/internal/gateway/federation_nested.go`, `P2P-AI-Gateways/Go/internal/gateway/federation_hub.go`, `P2P-AI-Gateways/Go/internal/gateway/federation_member.go` | 2026-12-22 |
+| `p2p-kv-activation-frame` | The frame that carries results between two model halves | opt-in | `P2P-AI-Distributed/CPP/runtime/src/stage_protocol.cpp`, `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/stage_protocol.hpp`, `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/framing.hpp`, `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/stage_worker.hpp`, `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/stage_head.hpp` | 2026-12-22 |
+| `p2p-lesson-bundle-federation` | Sharing lessons between gateways through a hub | experimental | `P2P-AI-Gateways/Go/internal/gateway/experience_share.go`, `P2P-AI-Gateways/Go/internal/gateway/experience.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-22 |
+| `p2p-moe-expert-offload` | Speed estimate for a mixture-of-experts model | opt-in | `P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker.go`, `P2P-AI-Gateways/Go/internal/gateway/diag_benchmark.go`, `P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go`, `P2P-AI-Gateways/Go/internal/gateway/uacl_opt_in.go` | 2026-12-22 |
+| `p2p-pipeline-stage-split` | Splitting the layers of one model across machines | opt-in | `P2P-AI-Gateways/Go/internal/gateway/nxm_plans.go`, `P2P-AI-Gateways/Go/internal/gateway/plan_sign.go`, `P2P-AI-Nodes/Go/internal/node/nxm_slices.go`, `P2P-AI-Distributed/CPP/runtime/src/stage_protocol.cpp` | 2026-12-22 |
+| `p2p-quant-transcode-gate` | Checking packed weights before a model loads | opt-in | `P2P-AI-Distributed/CPP/runtime/src/gguf.cpp`, `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/gguf.hpp`, `P2P-AI-Distributed/CPP/runtime/src/gguf_inference.cpp`, `P2P-AI-Distributed/CPP/runtime/src/ggml_stage.cpp` | 2026-12-22 |
+| `p2p-quorum-attestation` | How many publishers must agree on a shared skill | opt-in | `P2P-AI-Gateways/Go/internal/gateway/embodied_consensus.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go` | 2026-12-22 |
 | `p2p-rate-limit-token-bucket` | Rate limit for one caller | on | `P2P-AI-Gateways/Go/internal/api/ratelimit.go`, `P2P-AI-Gateways/Go/internal/gateway/config.go` | 2026-12-22 |
+| `p2p-revocation-crl-sync` | How fast a revoked item leaves the sharing hub | opt-in | `P2P-AI-Gateways/Go/internal/gateway/hub_revocations.go`, `P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go`, `P2P-AI-Gateways/Go/internal/gateway/community_hub.go` | 2026-12-22 |
+| `p2p-speculative-peer-draft` | Which node goes first: drafting and low-power hints | opt-in | `P2P-AI-Gateways/Go/internal/gateway/phase_routing.go`, `P2P-AI-Gateways/Go/internal/gateway/engine_routing.go`, `P2P-AI-Gateways/Go/internal/gateway/run_affinity.go`, `P2P-AI-Nodes/Go/internal/node/phase_hints.go` | 2026-12-22 |
+| `p2p-streaming-sse-relay` | Streaming an answer from a node to the caller | on | `P2P-AI-Nodes/Go/internal/node/executor_sender.go`, `P2P-AI-Gateways/Go/internal/gateway/node_attach.go`, `P2P-AI-Gateways/Go/internal/gateway/server.go` | 2026-12-22 |
+| `p2p-universal-account-id` | One account for many gateways | opt-in | `P2P-AI-Gateways/Go/internal/accounts/tokens.go`, `P2P-AI-Gateways/Go/internal/accounts/config.go`, `P2P-AI-Gateways/Go/internal/accounts/service.go`, `P2P-AI-Gateways/Go/internal/gateway/accounts_accept.go` | 2026-12-22 |
+| `p2p-vram-budget-balancer` | Sharing one model between two GPUs | experimental | `P2P-AI-Distributed/CPP/runtime/include/p2pgpu/pipeline_planner.hpp`, `P2P-AI-Distributed/CPP/runtime/src/smoke_main.cpp`, `P2P-AI-Distributed/CPP/runtime/tests/test_runtime.cpp` | 2026-12-22 |
 
 `site/tools/fixtures/example-lab.js` is a copy of one spec used only by the tests. It is not a lab of this site.
 

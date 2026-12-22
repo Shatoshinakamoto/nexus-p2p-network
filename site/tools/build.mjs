@@ -39,7 +39,7 @@ import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeRenderer, esc, escAttr } from './lib/md.mjs';
 import { renderPage, rootOf } from './lib/shell.mjs';
-import { loadEcosystem, ecoHome, ecoCredits, ecoLabs } from './ecosystem.mjs';
+import { loadEcosystem, ecoHome, ecoCredits, ecoLabs, hidePrivate } from './ecosystem.mjs';
 import { extractApi, loadSources } from './lib/api.mjs';
 import { collectDocs, deniedList, docResolvers, relUrl, REFERENCE_GROUPS } from './lib/docs.mjs';
 import { loadRoadmap, roadmapGenerators } from './lib/roadmap.mjs';
@@ -583,8 +583,10 @@ if (!args.has('--no-diagrams')) {
 /* ------------------------------------------------------------------ write */
 
 const written = [];
-function emit(rel, content) {
+function emit(rel, raw) {
   const out = resolve(SITE, rel);
+  // SECURITY: the name of a private repository never leaves the repository through a page or a data file (CWE-200).
+  const content = hidePrivate(raw);
   // SECURITY: output path must stay strictly inside site/ (CWE-22).
   if (!out.startsWith(SITE + sep)) throw new Error(`build.mjs: output path escapes site/: ${rel}`);
   mkdirSync(dirname(out), { recursive: true });

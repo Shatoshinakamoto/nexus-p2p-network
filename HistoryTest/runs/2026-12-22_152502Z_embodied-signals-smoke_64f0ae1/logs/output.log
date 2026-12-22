@@ -1,0 +1,25 @@
+== 1. one device list for three machines, made with p2pnode
+ok: laptop synced: '3'
+ok: phone synced: '3'
+== 2. the phone listens, the laptop looks once, the PC signals
+build.finished sent to 2 machine(s); the gateway keeps it for 10 minutes
+ok: the laptop heard: 'build.finished/home'
+ok: the laptop heard again: ''
+ok: the phone heard: 'build.finished/home'
+== 3. a stranger with a list of its own that names the phone
+door.unlocked sent to 1 machine(s); the gateway keeps it for 10 minutes
+== 4. the laptop is removed; the phone syncs, the thief does not
+ok: the phone knows of removed machines: '1'
+all.quiet sent to 2 machine(s); the gateway keeps it for 10 minutes
+alarm.armed sent to 1 machine(s); the gateway keeps it for 10 minutes
+ok: the laptop heard after its removal: ''
+ok: the phone heard in all: 'build.finished/home alarm.armed/home'
+ok: listen ended by Ctrl-C with exit code 0
+ok: listen reported trouble: ''
+a line of listen, without the id: {"event": "build.finished", "from": "073e9a8cfb45f9fff56cc2ebe57c4311aed961a8", "label": "home", "sent": "2026-12-22T15:25:06Z", "age_s": 3}
+what the gateway wrote about signals:
+  embodied body: key ... sent a signal to 2 nodes, 2 kept
+  embodied body: key ... sent a signal to 1 nodes, 0 kept
+  embodied body: key ... sent a signal to 2 nodes, 2 kept
+  embodied body: key ... sent a signal to 1 nodes, 1 kept
+== smoke passed

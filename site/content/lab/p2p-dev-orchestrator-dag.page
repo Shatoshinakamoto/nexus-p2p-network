@@ -1,23 +1,11 @@
 ---
-title: Multi-Upstream Dev-Orchestrator DAG
-description: Routes plan/code/test subtasks to specialized upstream engines by capability.
+title: Places for helper nodes on a Dev-Orchestrator
+description: A Dev-Orchestrator is a gateway that lets computers join without the owner's token. It has a fixed number of places for each model size. A node gets a free place, or waits on a standby list, or is refused. Its model is measured before the place is used.
 group: Isolation & Scheduling
 order: 127
 scene: p2p-dev-orchestrator-dag
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Multi-Upstream Dev-Orchestrator DAG
+# Places for helper nodes on a Dev-Orchestrator
 
-```lab p2p-dev-orchestrator-dag
+```gen lab-spec p2p-dev-orchestrator-dag
 ```
-
-:::plain In plain English
-Routes plan/code/test subtasks to specialized upstream engines by capability.
-:::
-
-:::math Core equations & invariants
-```text
-makespan = critical_path(DAG)
-```
-:::

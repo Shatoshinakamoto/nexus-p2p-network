@@ -1,9 +1,12 @@
-// Command p2phands runs remote hands of the embodied P2P-AI network from a terminal (rows EMB-43 and ENW-6 of
-// docs/roadmap/EMBODIED-NETWORK-PLAN.md; docs/commands/p2phands.md). Three subcommands:
+// Command p2phands runs remote hands of the embodied P2P-AI network from a terminal (rows EMB-43, ENW-6 and ENW-26 of
+// docs/roadmap/EMBODIED-NETWORK-PLAN.md; docs/commands/p2phands.md). Subcommands:
 //
 //	p2phands keygen  --out FILE                     new Ed25519 seed (64 hex, mode 0600); prints the public key
+//	p2phands node-id --node-key FILE                the id a benchmark bundle must name for this node
 //	p2phands serve   [flags]                        provider: advertise a body, run admitted tasks through an executor
 //	p2phands request [flags]                        requester: sign a scope, submit it, send heartbeats, print the result
+//	p2phands signal  [flags]                        send an event word to your other machines (signals.go)
+//	p2phands listen  [flags]                        print the events your other machines send (signals.go)
 //
 // serve executors:
 //
@@ -36,7 +39,7 @@
 // readable by others (CWE-732); key text is never printed (CWE-532); answers from the executor are bounded lines
 // (CWE-400).
 //
-// Dependencies: Go standard library, embodiedscope and embodiedhands (this module).
+// Dependencies: Go standard library, embodiedscope, embodiedhands and internal/fleet (this module).
 package main
 
 import (
@@ -82,6 +85,10 @@ func main() {
 		err = serve(os.Args[2:])
 	case "request":
 		err = request(os.Args[2:])
+	case "signal":
+		err = signalCmd(os.Args[2:])
+	case "listen":
+		err = listenCmd(os.Args[2:])
 	default:
 		usage()
 	}
@@ -100,7 +107,7 @@ type usageErr struct{ msg string }
 func (u usageErr) Error() string { return u.msg }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: p2phands keygen --out FILE | node-id --node-key FILE | serve [flags] | request [flags]  (see docs/commands/p2phands.md)")
+	fmt.Fprintln(os.Stderr, "usage: p2phands keygen --out FILE | node-id --node-key FILE | serve [flags] | request [flags] | signal [flags] | listen [flags]  (see docs/commands/p2phands.md)")
 	os.Exit(2)
 }
 

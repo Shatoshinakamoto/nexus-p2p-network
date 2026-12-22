@@ -1,0 +1,13 @@
+part 1: ok   434 tests, done after 50 s
+part 2: ok   434 tests, done after 50 s
+part 3: ok   433 tests, done after 52 s
+part 4: ok   433 tests, done after 53 s
+ok: ./internal/gateway: 1734 tests, passed 1716, failed 0, skipped 18, 4 parts
+part 1: ok   25 tests, done after 11 s
+part 2: ok   25 tests, done after 11 s
+ok: ./internal/gateway: 50 tests, passed 50, failed 0, skipped 0, 2 parts, race detector
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	1.322s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	5.878s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.054s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	5.260s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	2.891s

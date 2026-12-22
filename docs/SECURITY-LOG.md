@@ -1,3 +1,136 @@
+## 2026-12-22 — Body signals: strangers could block a machine, late signals were lost (ENW-9, found with ENW-26)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-459 (incomplete cleanup), CWE-770, CWE-400, CWE-203
+- **Severity:** not scored. No CVE; faults of our own code since 2026-12-12, found while building ENW-26. They could stop
+  signals from arriving. They could not forge, change or reveal one. Go standard library only, no dependency lookup needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_body.go`, `P2P-AI-Nodes/Go/embodiedhands/body.go`,
+  `P2P-AI-Nodes/Go/embodiedbody`. Only gateways with `GATEWAY_EMBODIED_HANDS=on`.
+- **What was wrong:** (1) the ten-minute life of a queued signal was applied only when its receiver fetched it. Queues for
+  nodes that never fetch stayed until a restart. Anyone with an API key can sign a cert that names somebody else's node,
+  so 16 made-up owners took all places of that node for good, and 4,096 such queues ended the relay for everyone.
+  (2) The receiver refused signals older than 60 s, so a machine that looked less often lost them without a word.
+  (3) `queued_for` told a sender whether a node had room.
+- **What changed:** everything in the relay runs out after ten minutes, whether or not anybody fetches it. A node that
+  pulls names the bodies it wants; for the next ten minutes only those get a place in its queues. One API key reaches at
+  most 512 receivers in ten minutes and holds at most 512 of these reservations. An answer has at most 128 signals.
+  The receiver takes a signal for as long as a gateway may keep it (12 minutes with clocks that differ) and remembers it
+  for 14, so a repeat is still refused. `queued_for` counts the nodes the cert names.
+- **Why it is secure now:** cleanup no longer depends on the victim (CWE-459); expiry alone would not have been enough,
+  because a stranger can repeat, so the places belong to the bodies the listening node asked for with a proof of its key
+  (NIST AC-3, SC-5); every table is bounded per key and in all (CWE-770).
+- **Accepted risk:** a node that has not pulled for ten minutes has 16 places that strangers can take, because only the
+  node can say which body is its own. 16 API keys together can fill the 8,192 queues for ten minutes at a time.
+- **Verification:** `TestBodySignalOutlivesAMinute` and `TestBodyQueuesOfStrangersGoAway` fail on the code before the fix
+  and pass now; `TestSignalAges`, `TestBodyStrangersCannotBlockAListeningNode`, `TestBodyKeyLimits`,
+  `TestBodyRelayBounds`. Run: `HistoryTest/runs/2026-12-22_152241Z_embodied-signals_64f0ae1`.
+
+## 2026-12-22 — Signals between the machines on one device list (ENW-26)
+- **Type:** hardening (security review of a new opt-in feature)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-346, CWE-347, CWE-294, CWE-636, CWE-367, CWE-117, CWE-150, CWE-400
+- **Severity:** not scored, no vulnerability. Go standard library only, so no dependency lookup was needed.
+- **Affected:** `P2P-AI-Nodes/Go/embodiedhands/signals.go`, `cmd/p2phands/signals.go` (new), `embodiedbody`
+  (`MemberCerts`, `NodePullProof`), gateway route `POST /v1/embodied/body/pull`.
+- **What changed:** a machine signs a 15-minute cert itself that names the other machines of the person's signed device
+  list, and any machine can fetch its signals without being a hands provider.
+- **Why it is secure now:** the cert gives no right. The receiver takes a signal only from a machine on its own verified
+  copy of the list (CWE-345, NIST AC-3), and only when the sender signed the cert itself, so a member cannot bring in a
+  removed machine. The list is read again for every use and once more after the gateway's answer (CWE-367). No list, a
+  damaged one, another fleet's, or one without this machine: nothing is sent or taken (CWE-636). The pull proof contains a
+  hash of the API key of the call, so a gateway cannot use it at another gateway (CWE-346). `listen` prints words, hex,
+  labels and times from fixed lists only and starts no program (CWE-117, CWE-150). A gateway that always says "more" is
+  asked eight times (CWE-400).
+- **Accepted risk:** a removed machine is heard by a machine whose own copy lacks the removal
+  (`p2pnode --fleet-op keep` brings it). The memory against repeats ends with the program, so after a restart a dishonest
+  gateway can repeat a signal for about 12 minutes; `listen` prints an id for rules that must not run twice. The gateway
+  sees who signals whom, and the event words.
+- **Verification:** `TestFleetSignalsE2E` (real device lists), `TestPullTakesOnlyTheListsOwnSignals`,
+  `TestPullUsesTheListOfTheMoment`, `TestSignalsNeedAGoodList`, `TestNodePullProof` and others; 33 deliberate faults in the
+  new code, each noticed by a test; the real programs with `scripts/embodied_signals_smoke.sh`. Runs:
+  `HistoryTest/runs/2026-12-22_152241Z_embodied-signals_64f0ae1` and `HistoryTest/runs/2026-12-22_152502Z_embodied-signals-smoke_64f0ae1`.
+
+## 2026-12-22 — Vite 8.3.5 in the web app's test tools (CISA KEV), and a check for development tools
+- **Type:** CVE remediation and hardening
+- **CVE / CWE / advisory:** CVE-2026-140097 / GHSA-p4f5-76q4-ffq7, CWE-116 (Vite). Raised in the same lock file: CVE-2026-137199, CVE-2026-137198, CVE-2026-137197 (cross-spawn, Windows only), CVE-2026-137201 (semver), CVE-2026-118764 and CVE-2026-140006 (minimatch). For the new check: CWE-1395, NIST RA-5, SI-2, SSDF RV.1.1. For the development server's address: CWE-668, NIST CM-7
+- **Severity:** Vite: critical, CVSS 4.0 9.1 `CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N`, EPSS 0.595 (2026-12-21), **KEV listed yes** (added 2026-12-11, due 2026-12-14). cross-spawn: 9.2, 8.3 and 8.1, EPSS about 0.01, KEV no. Checked 2026-12-22 against OSV, the CISA catalog of 2026-12-18 and the EPSS service
+- **Affected:** `P2P-AI-Web/TypeScript/package-lock.json` (development dependencies only). Not affected: `P2P-AI-Desktop/app` (8.3.8) and `decentralized/web` (8.3.7)
+- **What changed:** vite 8.3.8 with rolldown 1.2.19 (the fix needs rolldown 1.2.17 or newer), cross-spawn 7.1.2, semver 6.3.2 and 7.8.6, typescript-eslint 8.74.0, minimatch 11.0.12. The newest package in the change was two weeks old. Every entry has a sha512 hash and comes from registry.npmjs.org; no new package has an install script. `npm run dev` now starts `next dev --hostname 127.0.0.1`. The CI job `security-scans` audits every lock file, development tools included, and fails on critical.
+- **Was it reachable here?** Only a Vite development server that is open to the network can be attacked. No script, compose file or page in this repository starts one: `decentralized/web` and `P2P-AI-Desktop/app` set `127.0.0.1`, and the web app uses Vite only inside `vitest run`, which opened loopback ports only when watched here. No image contains Vite. So no sign of exposure was found; a person who ran `vitest --ui` or a Vite server with `--host` by hand between 2026-11-08 and 2026-12-22 should treat that computer as possibly reached (CISA asks for a triage).
+- **Why it is secure now:** the fixed versions are locked by hash (NIST SI-2), and the same kind of fault in any development tool turns the check red as soon as the GitHub Advisory Database rates it critical (RA-5). The check reads the lock files only: nothing is installed and no install script runs (CWE-829). It fails when it finds no lock file at all (CWE-636).
+- **Residual risk:** an exploited fault rated below critical in a development tool still needs a person to compare with the CISA catalog. Of all lock files here, that comparison found only Vite. Other open advisories, none of them in the catalog: `deploy/desktop-commander` (semver moderate, unzipper and zod high), `deploy/lab/rea` (minimatch moderate, not installed), Pillow 13.0.0 (moderate, published today, no fix yet), semgrep's mcp 1.29.0 and wcmatch 8.5.2 in the offline lab toolbox (accepted by the owner on 2026-12-12), and the Codex crates described in [features/codex-linux-sandbox.md](features/codex-linux-sandbox.md).
+- **Verification:** the text of the new CI step on the old lock file: exit 1, names vite and cross-spawn; on the new one: 16 lock files, exit 0. Web app after `npm ci`: lint 0 errors, type check clean, 187 of 187 tests, production build ([`2026-12-22_143842Z_web_a80eedd`](../HistoryTest/runs/2026-12-22_143842Z_web_a80eedd/RUN.md)). Lock files against OSV and the CISA catalog: [`2026-12-22_143942Z_security-scan_a80eedd`](../HistoryTest/runs/2026-12-22_143942Z_security-scan_a80eedd/RUN.md). Development server: before, the computer's own network address answered 200; after, the connection is refused and `http://localhost:3000` still works.
+
+## 2026-12-22 — Accessibility gap reports: the reachability median needs k reporters of its own (ENW-30)
+- **Type:** hardening (security review of a small format change)
+- **CVE / CWE / advisory:** none; CWE-359, CWE-20
+- **Severity:** not scored, no vulnerability. Go standard library only, so no dependency lookup was needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_gaps.go`. Only gateways with
+  `GATEWAY_EMBODIED_COMMONS=on`.
+- **What changed:** an `a11y` gap report may leave `unreachable` out when it was not measured.
+- **Why it is secure now:** a row is listed at k reporters, but now only some of them may have measured reachability. A
+  median over one or two of them would be close to a single node's own number, so it is shown only with k measuring
+  reporters, and below that the row does not say how many there are (k-anonymity, CWE-359). A field that is present
+  must be a whole number within the count of controls; `null` is refused, never read as 0 or as "not measured"
+  (CWE-20). A report that did not measure it is left out of the median instead of counting as 0.
+- **Verification:** `TestA11yReportsWithoutReachability`; six deliberate faults in the new code, each of which makes it
+  fail. Run: `HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874`.
+
+## 2026-12-22 — Embodied commons: one key is one voice in a pack's score (ENW-36)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-294 (weight without identity cost), CWE-770, CWE-807
+- **Severity:** not scored. No CVE; a vote-integrity fault of our own code, found while building ENW-29. It could mislead
+  the order of packs and suppress a warning; it could not make a node import or run anything (a node imports only from
+  publishers its owner listed and checks every step). Go standard library only, no dependency lookup needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go`, `embodied_consensus.go`, since 2026-12-12. Only
+  gateways with `GATEWAY_EMBODIED_COMMONS=on`. NXDB's signed pack votes (nexus-database `serve_votes.rs`) follow the same
+  old rule; its thread is told.
+- **What changed:** the score counts reporting keys instead of (key, version) pairs; a 33rd app version replaces the
+  weakest version instead of being refused; summaries show `reporters`.
+- **Why it is secure now:** a key's weight no longer depends on how many labels it invents: before, 32 labels were 32
+  votes (score 0.893 instead of 0.207). One key can no longer fill the version list: its weight is split over the
+  versions it named, so 30 made-up versions weigh a thirtieth each and give way before a version that a single other
+  key reported on, and the app-update warning for a real new version comes through. The stored votes and the index file
+  keep their shape.
+- **Accepted risk:** many keys of one person still weigh as many (key issuance is the cost), and together they can push
+  out a version that only a single key reported on.
+- **Verification:** `TestCommonsOneKeyOneVoice` fails on the code before the fix (0.893 against 0.207) and passes now.
+  Run: `HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874`.
+
+## 2026-12-22 — Gap board: signed intent tags and reports about one intent (ENW-29)
+- **Type:** hardening (security review of a new opt-in feature)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-294, CWE-359, CWE-20, CWE-436, CWE-770, CWE-833
+- **Severity:** not scored, no vulnerability. Go standard library only, so no dependency lookup was needed.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/embodied_gap_board.go` (new), `embodied_commons.go`,
+  `embodied_gaps.go`, `P2P-AI-Nodes/Go/embodiedpack/skills.go` (new). Only gateways with `GATEWAY_EMBODIED_COMMONS=on`.
+- **What changed:** the commons reads which intents a pack's skills carry, takes replay reports about one intent, and
+  lists which "cannot do yet" gaps are closed by which pack.
+- **Why it is secure now:**
+  - A claim cannot be made up (CWE-345, NIST SI-7): a tag counts only inside the skill's own digest inside the
+    publisher's signature, after the checks an importer makes (exact fields, no repeated keys, digest over the
+    re-written content, a word of the fixed menu, an app of the signed head). A report can name only a pair the pack
+    carries.
+  - Votes (CWE-294): one report per key, pack, app version and pair, the newest replaces the older; one key is one voice
+    in a pack's counts per intent however many version labels it names; keys that upload for the publisher do not
+    count, also when they became uploaders afterwards; closing needs k distinct keys and a majority.
+  - Privacy (CWE-359): only gaps with at least k reporters are listed; answers hold counts, never a key id; reports
+    stay in memory.
+  - Input (CWE-20, OWASP LLM01): app ids, version labels, menu words and whole numbers; no text field.
+  - Limits (CWE-770): the 120 replay reports per key per hour are shared; 1,000 live intent reports per key, where a key
+    over its limit loses its own oldest and cannot push out others; 20,000 per gateway; 90 days; bounded answers.
+  - The gap store's lock is released before the commons lock is taken (CWE-833).
+- **Accepted risk:** k keys held by one person can close a gap with a bad skill until those who asked report the failure.
+  Nothing is paid for closing a gap, nodes still import only from listed publishers and check every step.
+- **Verification:** `embodied_gap_board_test.go` (gateway) and `embodiedpack/skills_test.go` with the race detector, and
+  22 deliberate faults in the new code, each of which makes a test fail. Run: `HistoryTest/runs/2026-12-22_143516Z_embodied-gap-board_90c3874`.
+
+## 2026-12-22 — The name of a private repository no longer reaches the public site
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-200 (exposure of internal information), CWE-1333 (the pattern has no nested repeats), CWE-532 (the check does not print the name); NIST AC-22 (publicly accessible content)
+- **Severity:** not scored. No secret, code or data of the private repository was on the site; reference pages made from public documents showed its name and some paths inside it.
+- **Affected:** `site/tools/ecosystem.mjs`, `site/tools/build.mjs`, the built pages and data files under `site/`
+- **What changed:** `hidePrivate()` replaces the name, and a path written with it, by the words `master-service` in every file the builder writes. The site check has a fourth rule that fails when a published `.html` or `.json` file still holds the name.
+- **Why it is secure now:** the rule sits in the one place where files are written, and a page written another way is caught by the check before it is published.
+- **Residual risk:** the public repositories' own documents still mention the name; that text was already public and is not changed here. A new spelling has to be added to the pattern.
+- **Verification:** `node --test site/tools/ecosystem.test.mjs` 8 passed; `node site/tools/check.mjs` and `node site/tools/check-ecosystem.mjs --site p2p` no problems. Run: `HistoryTest/runs/2026-12-22_141844Z_site_353749b`
 ## 2026-12-22 — Container images are published only after the secret scan and the SAST gate
 - **Type:** hardening (publish gate and a test that keeps it) and one accepted false positive in the secret scan
 - **CVE / CWE / advisory:** none; CWE-798; NIST SP 800-218 PS.3 and RV.1, NIST SP 800-53 SA-11 and CM-3
@@ -23,6 +156,7 @@
 - **Why it is secure now:** GitHub skips a job when a job in its `needs` did not succeed, so a red, cancelled or skipped scan stops the push to the registry (fail closed). Permissions, triggers, secrets and actions are unchanged (checked by loading both versions of the workflow: only `needs` of `build-images` differs, apart from comments and the name of one step).
 - **Residual risk:** `security-scans` (dependency audits) and `test-all` are still not waited for; the images themselves are scanned by trivy just before the push. An ignore entry that hides a real secret would let it through, so each one names one exact finding and its reason.
 - **Verification:** `python3 -I scripts/test_ci_concurrency.py`: 16 passed ([`2026-12-22_141150Z_ci_1d87e6a`](../HistoryTest/runs/2026-12-22_141150Z_ci_1d87e6a/RUN.md)); against the workflow file before the change the publish rule reports "build-images does not wait for sast, secret-scan". gitleaks over the whole history: no leaks; SAST gate: 166 high-severity findings, all in the reviewed baseline, 0 new ([`2026-12-22_141151Z_security_1d87e6a`](../HistoryTest/runs/2026-12-22_141151Z_security_1d87e6a/RUN.md)). The first publish under the new rule on GitHub is still to come; its result belongs in this entry.
+- **Note, 2026-12-22 15:27 UTC: the code-scan part of this entry is being checked again.** The SAST gate has not run all of its checks on the largest gateway package, `P2P-AI-Gateways/Go/internal/gateway`. gosec could not load that package with its types, so it left out the checks that need them. It reports this as a load error, and the gate does not count load errors, so the job stayed green. The thread "Build embodied AI network in P2P-AI" found this; the gosec report behind run `2026-12-22_141151Z_security_1d87e6a` shows the same load errors. A scan that does run these checks reports findings that are not in the reviewed baseline; that thread is reviewing them and repairing the gate, and the result gets its own entry. Until then, "green" in the SAST column above and "0 new" under Verification do not cover those checks. The secret-scan part is not affected.
 
 ## 2026-12-22 — CI results for `main` were lost to cancelled runs; runs on `main` now finish
 - **Type:** patch (one CI setting, one missing time limit) and hardening (a test that keeps both)

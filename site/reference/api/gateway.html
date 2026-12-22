@@ -2242,7 +2242,7 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>GET</code></td>
 <td><code>/v1/embodied/hands/{hp}/tasks</code></td>
 <td>the provider's key</td>
-<td>Long poll for the next task with its exact signed scope, <code>?wait_s=0..30</code>; also the provider's liveness signal (dropped after 90 s without a poll). Optional <code>&amp;present=0|1</code> (ENW-20): 1 = the provider's own person is using the machine, so new submits get 409 <code>person_present</code> until a poll says 0</td>
+<td>Long poll for the next task with its exact signed scope, <code>?wait_s=0..30</code>; also the provider's sign of life (a provider that shows none for 90 s is dropped and its open tasks end as <code>stopped</code> / <code>provider_gone</code>; 404 for a dropped provider, which the provider helper answers by registering again). Optional <code>&amp;present=0|1</code> (ENW-20): 1 = the provider's own person is using the machine, so new submits get 409 <code>person_present</code> until a poll says 0</td>
 <td></td>
 </tr>
 <tr>
@@ -2256,7 +2256,7 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>GET</code></td>
 <td><code>/v1/embodied/hands/tasks/{ht}</code></td>
 <td>the requester or the provider's owner</td>
-<td>Task status, <code>last_beat_ms</code>, <code>receipt_digest</code>, <code>steps</code>; other keys get 404</td>
+<td>Task status, <code>last_beat_ms</code>, <code>receipt_digest</code>, <code>steps</code>; other keys get 404. The task is brought up to date first, so a task whose provider went silent shows <code>stopped</code> / <code>provider_gone</code> at once. Read by the provider's owner while that provider runs the task, it counts as the provider's sign of life (ENW-PC-5: a provider cannot poll while it works); a requester's read and a read of a finished task never count, and no read moves the registration's <code>ttl_s</code></td>
 <td></td>
 </tr>
 <tr>
@@ -2270,7 +2270,7 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>POST</code></td>
 <td><code>/v1/embodied/hands/tasks/{ht}/heartbeat</code></td>
 <td>the requester</td>
-<td>Lease heartbeat (at most one a second); the provider stops when the lease runs out</td>
+<td>Lease heartbeat (at most one a second; send one at least every third of the lease); the provider stops when the lease runs out. 409 <code>task_ended</code> once the task is over, also when its provider was dropped</td>
 <td></td>
 </tr>
 <tr>

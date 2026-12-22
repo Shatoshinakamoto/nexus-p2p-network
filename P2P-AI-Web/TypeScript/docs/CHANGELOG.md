@@ -1,5 +1,11 @@
 # Web changelog
 
+## 2026-12-22 - Development tools raised, development server on this computer only
+
+### Security
+- `package-lock.json`: vite 8.3.5 -> 8.3.8 (GHSA-p4f5-76q4-ffq7, exploited), cross-spawn 7.0.6 -> 7.1.2, semver 6.3.2 and 7.8.6, typescript-eslint 8.74.0 with minimatch 11.0.12. `npm audit`: 0 vulnerabilities, development tools included.
+- `npm run dev` listens on `127.0.0.1` instead of every network address.
+
 ## 2026-11-10 - Phone layout
 
 ### Changed

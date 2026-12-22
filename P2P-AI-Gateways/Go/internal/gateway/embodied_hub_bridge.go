@@ -56,22 +56,6 @@ type hubPackLink struct {
 // packKey is the join key: the pack's signing key and Merkle root. Both are fixed-length lowercase hex.
 func packKey(publisher, merkleRoot string) string { return publisher + "\n" + merkleRoot }
 
-// packMerkleRoot reads the Merkle root from a stored pack (the head is a JSON string inside the pack JSON).
-// The pack was verified when it was stored, so this is a plain read; anything unexpected gives "".
-func packMerkleRoot(raw []byte) string {
-	var outer struct {
-		Head string `json:"head"`
-	}
-	var head struct {
-		MerkleRoot string `json:"merkle_root"`
-	}
-	if json.Unmarshal(raw, &outer) != nil || json.Unmarshal([]byte(outer.Head), &head) != nil ||
-		!commonsHex64Re.MatchString(head.MerkleRoot) {
-		return ""
-	}
-	return head.MerkleRoot
-}
-
 // hubPackLinks returns the hub's pack listings by packKey. Nil when the hub is off. It takes only the hub lock.
 func (g *Gateway) hubPackLinks() map[string][]hubPackLink {
 	h := g.share

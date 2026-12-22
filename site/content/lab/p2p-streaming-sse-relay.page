@@ -1,23 +1,11 @@
 ---
-title: Zero-Copy SSE Token Stream Relay
-description: Forwards SSE delta chunks with strict timeout, UTF-8 check, and cancel propagation.
+title: Streaming an answer from a node to the caller
+description: A node sends its answer while the model is still writing. A token is a small piece of text. Tokens that come out while one message is on its way are sent together in the next one, so a slow link means bigger messages, not a slower answer. The gateway checks that every message arrived.
 group: Inference & Pipelines
 order: 107
 scene: p2p-streaming-sse-relay
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Zero-Copy SSE Token Stream Relay
+# Streaming an answer from a node to the caller
 
-```lab p2p-streaming-sse-relay
+```gen lab-spec p2p-streaming-sse-relay
 ```
-
-:::plain In plain English
-Forwards SSE delta chunks with strict timeout, UTF-8 check, and cancel propagation.
-:::
-
-:::math Core equations & invariants
-```text
-ttft_ms = prefill_ms + relay_us / 1000
-```
-:::

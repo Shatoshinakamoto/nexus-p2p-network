@@ -1,0 +1,6 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -euo pipefail
+python3 scripts/go_test_parts.py
+python3 scripts/go_test_parts.py --race --parts 2 --run "Commons|Gap|A11y|Intent|Consensus|NXDB|Federat|HubBridge|InjectRelay|RelayTrace"
+(cd P2P-AI-Nodes/Go && go test -race -count=1 ./embodiedpack ./embodiedscope ./embodiedhands)
+python3 -I scripts/test_go_test_parts.py

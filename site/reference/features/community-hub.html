@@ -420,7 +420,7 @@ the hub).</p>
 <p>Test evidence: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_052434Z_hub_d7a838b/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_052434Z_hub_d7a838b</a> (pass; full gateway suite passed before the commit).</p>
 <h2 id="12-master-revocation-list-csh-18">12. Master revocation list (CSH-18)</h2>
 <p>The Private master is the revocation authority of the hub: it signs a list of revoked manifest CIDs and publisher keys
-(<code>GET /v1/hub/revocations</code>, nexus-p2p-private <code>master/registry/src/hub_authority.ts</code>). With
+(<code>GET /v1/hub/revocations</code>, master-service). With
 <code>GATEWAY_HUB_REVOCATIONS_URL</code> and the pinned <code>GATEWAY_HUB_REVOCATIONS_KEY</code> set, the gateway fetches the list every
 <code>GATEWAY_HUB_REVOCATIONS_POLL_SEC</code> (default 300) and:</p>
 <ul>

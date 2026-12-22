@@ -1,23 +1,11 @@
 ---
-title: Distributed MoE Expert Routing Mesh
-description: Fetches only top-k sparse expert activations from remote peers.
+title: Speed estimate for a mixture-of-experts model
+description: A mixture-of-experts model has many small parts, called experts, and uses only a few for each token. A token is a short piece of text. The gateway can estimate how fast it would run such a model from how fast each kind of storage can be read.
 group: Inference & Pipelines
 order: 105
 scene: p2p-moe-expert-offload
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Distributed MoE Expert Routing Mesh
+# Speed estimate for a mixture-of-experts model
 
-```lab p2p-moe-expert-offload
+```gen lab-spec p2p-moe-expert-offload
 ```
-
-:::plain In plain English
-Fetches only top-k sparse expert activations from remote peers.
-:::
-
-:::math Core equations & invariants
-```text
-traffic = k / E * hidden_dim * 4
-```
-:::

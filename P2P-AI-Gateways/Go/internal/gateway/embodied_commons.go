@@ -11,11 +11,12 @@ package gateway
 // right after an app update the commons lists an early warning so others switch to fallbacks first.
 //
 //	POST   /v1/embodied/packs                 {pack, app_version}             publish (201; 200 when already held)
-//	GET    /v1/embodied/packs?app=&publisher=&limit=                          list summaries, best score first
+//	GET    /v1/embodied/packs?app=&publisher=&intent=&limit=                  list summaries, best score first
 //	GET    /v1/embodied/packs/{id}                                            one summary
 //	GET    /v1/embodied/packs/{id}/pack[?segments=skills]                     the verified pack (optionally a subset)
 //	DELETE /v1/embodied/packs/{id}                                            uploader or admin
 //	POST   /v1/embodied/packs/{id}/replays    {app_version, ok, fail}         one vote per key and app version
+//	                                          + {app, intent}                 about one intent only (embodied_gap_board.go)
 //	GET    /v1/embodied/warnings?app=                                         app-update early warnings (k reporters)
 //
 // Inputs / trust boundaries: pack bytes and replay counts come from any key holder (untrusted). The pack's
@@ -32,8 +33,9 @@ package gateway
 //     the format); replay reports are counts; reporter key ids are never shown; a warning needs at least k distinct
 //     reporters (GATEWAY_EMBODIED_WARN_K, default 5, minimum 3).
 //   - Vote integrity (CWE-294 replay, Sybil): one vote per key per pack and app version, the latest replaces the
-//     earlier one (resending cannot inflate); a key that uploaded any pack of a publisher key cannot vote on that
-//     publisher's packs; score is the Wilson lower bound, so a handful of votes is worth little.
+//     earlier one (resending cannot inflate); in the score a key is one voice however many versions it reported on
+//     (ENW-36); a key that uploaded any pack of a publisher key cannot vote on that publisher's packs; score is the
+//     Wilson lower bound, so a handful of votes is worth little.
 //   - Resource limits (CWE-400, CWE-770, plan rule ENW-R6): 8 MiB per pack, 32 packs per key, 2,048 packs and
 //     512 MiB per gateway, 32 app versions and 4,096 votes per pack, one publish per key per 5 s, 120 votes per key
 //     per hour; body read with a hard cap before parsing.
@@ -64,6 +66,7 @@ import (
 
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack"
+	"github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope"
 )
 
 const (
@@ -95,7 +98,7 @@ func (f FabricConfig) embodiedCommonsOn() bool { return f.EmbodiedCommons == "on
 // isEmbodiedRoute reports whether p is a commons route.
 func isEmbodiedRoute(p string) bool {
 	return p == "/v1/embodied/packs" || p == "/v1/embodied/warnings" || p == "/v1/embodied/gaps" || p == "/v1/embodied/consensus" ||
-		p == "/v1/embodied/hub" || strings.HasPrefix(p, "/v1/embodied/packs/")
+		p == "/v1/embodied/hub" || p == "/v1/embodied/gaps/board" || strings.HasPrefix(p, "/v1/embodied/packs/")
 }
 
 // commonsPack is one stored pack. Uploader is a key id: shown only to that key and to admins.
@@ -114,8 +117,13 @@ type commonsPack struct {
 	raw    []byte
 	// cons are the pack's skills and recipes reduced to comparable step lists (ENW-3/EMB-45, embodied_consensus.go).
 	cons []consItem
-	// merkle is the head's Merkle root, read once when the pack is added (join key of embodied_hub_bridge.go).
+	// merkle is the head's Merkle root (join key of embodied_hub_bridge.go).
 	merkle string
+	// pairs counts the pack's skills per app and signed intent tag; badTags counts tagged skills that failed a check
+	// (ENW-29, embodied_gap_board.go). Both come from derive and are never stored: the index on disk keeps its shape,
+	// so an older gateway can still read it.
+	pairs   map[skillPair]int
+	badTags int
 }
 
 // commonsVote is one key's latest report for one pack and app version. ok is the vote: more successes than
@@ -141,12 +149,17 @@ type embodiedCommons struct {
 	uploadersOf map[string]map[string]bool
 	lastPublish map[string]time.Time
 	voteWindow  map[string][]time.Time
+	// intentVotes are the replay reports that name an intent, per pack id (ENW-29, embodied_gap_board.go). Memory
+	// only, like the gap reports they answer.
+	intentVotes map[string]map[intentVoteKey]intentVote
+	now         func() time.Time // clock; tests replace it
 }
 
 // newEmbodiedCommons opens the commons. dir "" keeps it in memory. Errors stop start-up (CWE-636).
 func newEmbodiedCommons(dir string, warnK int) (*embodiedCommons, error) {
 	c := &embodiedCommons{dir: dir, warnK: warnK, packs: map[string]*commonsPack{}, votes: map[string]map[voteKey]bool{},
-		uploadersOf: map[string]map[string]bool{}, lastPublish: map[string]time.Time{}, voteWindow: map[string][]time.Time{}}
+		uploadersOf: map[string]map[string]bool{}, lastPublish: map[string]time.Time{}, voteWindow: map[string][]time.Time{},
+		intentVotes: map[string]map[intentVoteKey]intentVote{}, now: time.Now}
 	if dir == "" {
 		return c, nil
 	}
@@ -203,6 +216,7 @@ func (c *embodiedCommons) load() error {
 			return fmt.Errorf("embodied commons pack %s failed verification", p.ID)
 		}
 		p.raw = raw
+		p.derive(v)
 		c.addLocked(p)
 	}
 	for _, v := range ix.Votes {
@@ -235,11 +249,18 @@ func (c *embodiedCommons) votesOf(id string) map[voteKey]bool {
 	return m
 }
 
+// derive fills the views of the pack's content that listings need from v, the same pack as just verified: consensus
+// items (embodied_consensus.go), skills per app and intent (embodied_gap_board.go) and the head's Merkle root. It
+// reads every skill, so a publish does it before taking the store's lock (CWE-400).
+func (p *commonsPack) derive(v *embodiedpack.Verified) {
+	p.cons = consensusItems(p, v)
+	p.pairs, p.badTags = packSkillPairs(v)
+	p.merkle = v.Head.MerkleRoot
+}
+
 func (c *embodiedCommons) addLocked(p *commonsPack) {
 	c.packs[p.ID] = p
 	c.totalBytes += len(p.raw)
-	p.cons = consensusItems(p)
-	p.merkle = packMerkleRoot(p.raw)
 	u := c.uploadersOf[p.Publisher]
 	if u == nil {
 		u = map[string]bool{}
@@ -283,21 +304,76 @@ func (c *embodiedCommons) saveLocked() error {
 }
 
 // wilson is the lower bound of the Wilson score interval for s successes out of n (0 when n is 0).
-func wilson(s, n int) float64 {
+func wilson(s, n int) float64 { return wilsonShare(float64(s), n) }
+
+// wilsonShare is wilson for a sum of voices that need not be whole numbers.
+func wilsonShare(s float64, n int) float64 {
 	if n == 0 {
 		return 0
 	}
 	z := commonsWilsonZ
-	p := float64(s) / float64(n)
+	p := s / float64(n)
 	fn := float64(n)
 	lb := (p + z*z/(2*fn) - z*math.Sqrt(p*(1-p)/fn+z*z/(4*fn*fn))) / (1 + z*z/fn)
 	return math.Round(math.Max(0, lb)*1000) / 1000
+}
+
+// scoreLocked returns pack p's score and how many keys reported on it. The score is the Wilson lower bound over the
+// keys: each key is one voice, the share of the app versions it reported on where the pack worked.
+//
+// SECURITY: version labels are free text to a reporter. Until 2026-12-22 every label counted as a vote, so one key could
+// name 32 versions and lift a pack from 0.21 to 0.89 alone (ENW-36, CWE-294).
+func (c *embodiedCommons) scoreLocked(p *commonsPack) (score float64, reporters int) {
+	type tally struct{ ok, all int }
+	per := map[string]tally{}
+	for vk, good := range c.votes[p.ID] {
+		t := per[vk.key]
+		t.all++
+		if good {
+			t.ok++
+		}
+		per[vk.key] = t
+	}
+	voices := 0.0
+	for _, t := range per {
+		voices += float64(t.ok) / float64(t.all)
+	}
+	return wilsonShare(voices, len(per)), len(per)
+}
+
+// weakestVersion returns the app version that gives way when a report on ver would make a pack's votes cover more than
+// commonsMaxVersions versions, or "" when there is room. A key's weight is split evenly over the versions it reported
+// on; the version with the least weight goes, then the lowest label.
+//
+// SECURITY: until 2026-12-22 the 33rd version was refused, so one key could fill the list with made-up labels and shut
+// out every real version, and with it the app-update warning (ENW-36, CWE-770). Thirty made-up versions of one key
+// weigh a thirtieth each and go before a version that a single other key reported on.
+func weakestVersion(votes map[voteKey]bool, ver string) string {
+	of := map[string]int{} // versions per key
+	for vk := range votes {
+		of[vk.key]++
+	}
+	weight := map[string]float64{}
+	for vk := range votes {
+		weight[vk.version] += 1 / float64(of[vk.key])
+	}
+	if _, known := weight[ver]; known || len(weight) < commonsMaxVersions {
+		return ""
+	}
+	weakest := ""
+	for v, w := range weight {
+		if weakest == "" || w < weight[weakest] || (w == weight[weakest] && v < weakest) {
+			weakest = v
+		}
+	}
+	return weakest
 }
 
 // summaryLocked is the public view of a pack: counts only, never reporter ids; the uploader id only to that key
 // or an admin (CWE-359).
 func (c *embodiedCommons) summaryLocked(p *commonsPack, k *APIKey) Map {
 	ok, fail := 0, 0
+	score, reporters := c.scoreLocked(p)
 	versions := map[string][2]int{}
 	for vk, good := range c.votes[p.ID] {
 		x := versions[vk.version]
@@ -322,14 +398,20 @@ func (c *embodiedCommons) summaryLocked(p *commonsPack, k *APIKey) Map {
 	m := Map{
 		"id": p.ID, "publisher": p.Publisher, "apps": p.Apps, "app_version": p.AppVersion, "created_at": p.CreatedAt,
 		"bytes": p.Bytes, "segments": p.Segments, "added_at": p.AddedAt,
-		"score": wilson(ok, ok+fail), "ok_votes": ok, "fail_votes": fail, "versions": vs,
+		"score": score, "reporters": reporters, "ok_votes": ok, "fail_votes": fail, "versions": vs,
 		"warning": c.warningLocked(p) != nil,
 	}
 	if len(p.AppFPs) > 0 {
 		m["app_fps"] = p.AppFPs
 	}
+	if rows := c.intentRowsLocked(p); len(rows) > 0 {
+		m["intents"] = rows
+	}
 	if k != nil && (k.Role == "admin" || k.ID == p.Uploader) {
 		m["mine"] = k.ID == p.Uploader
+		if p.badTags > 0 {
+			m["intents_refused"] = p.badTags // tells the publisher why a tagged skill does not count
+		}
 	}
 	return m
 }
@@ -424,6 +506,8 @@ func (g *Gateway) handleEmbodied(w http.ResponseWriter, r *http.Request, ip stri
 		return g.gapsReport(w, r, k) // ENW-7/ENW-8 (embodied_gaps.go)
 	case p == "/v1/embodied/gaps" && m == http.MethodGet && g.gaps != nil:
 		return g.gapsList(w, r)
+	case p == "/v1/embodied/gaps/board" && m == http.MethodGet && g.gaps != nil:
+		return g.commonsGapBoard(w, r) // ENW-29 (embodied_gap_board.go)
 	}
 	sm := commonsPathRe.FindStringSubmatch(p)
 	if sm == nil {
@@ -464,7 +548,7 @@ func (g *Gateway) commonsPublish(w http.ResponseWriter, r *http.Request, k *APIK
 	if !commonsVersionRe.MatchString(in.AppVersion) {
 		return newErr(400, "app_version must be 1-40 letters, digits or ._+- starting with a letter or digit", "invalid_request")
 	}
-	now := time.Now()
+	now := g.commons.now()
 	// SECURITY: full signature + Merkle verification before anything is stored (CWE-345, CWE-347, NIST SI-7).
 	v, err := embodiedpack.Parse(in.Pack, commonsMaxPackBytes, now)
 	if err != nil {
@@ -504,19 +588,23 @@ func (g *Gateway) commonsPublish(w http.ResponseWriter, r *http.Request, k *APIK
 		return newErr(400, "the pack is malformed", "bad_pack")
 	}
 	id := "pk_" + v.ID
+	p := &commonsPack{ID: id, Publisher: v.Publisher, Apps: v.Head.Apps, AppVersion: in.AppVersion,
+		CreatedAt: v.Head.CreatedAt, Bytes: len(raw), Segments: names, Uploader: k.ID, AddedAt: now.UnixMilli(), raw: raw,
+		AppFPs: v.Head.AppFPs}
+	p.derive(v)
 	c := g.commons
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if p, ok := c.packs[id]; ok {
-		return ok200(w, c.summaryLocked(p, k))
+	if held, ok := c.packs[id]; ok {
+		return ok200(w, c.summaryLocked(held, k))
 	}
 	// SECURITY: per-key rate and caps, per-gateway caps (CWE-400, CWE-770).
 	if t, ok := c.lastPublish[k.ID]; ok && now.Sub(t) < commonsPublishGap {
 		return newErr(429, "one publish per 5 seconds per key", "rate_limit_exceeded")
 	}
 	mine := 0
-	for _, p := range c.packs {
-		if p.Uploader == k.ID {
+	for _, q := range c.packs {
+		if q.Uploader == k.ID {
 			mine++
 		}
 	}
@@ -526,9 +614,6 @@ func (g *Gateway) commonsPublish(w http.ResponseWriter, r *http.Request, k *APIK
 	if len(c.packs) >= commonsMaxPacks || c.totalBytes+len(raw) > commonsMaxTotalBytes {
 		return newErr(507, "the commons on this gateway is full", "storage_full")
 	}
-	p := &commonsPack{ID: id, Publisher: v.Publisher, Apps: v.Head.Apps, AppVersion: in.AppVersion,
-		CreatedAt: v.Head.CreatedAt, Bytes: len(raw), Segments: names, Uploader: k.ID, AddedAt: now.UnixMilli(), raw: raw,
-		AppFPs: v.Head.AppFPs}
 	if c.dir != "" {
 		if err := writeFileAtomic(filepath.Join(c.dir, "packs", id+".json"), raw); err != nil {
 			return newErr(500, "could not store the pack", "internal_error")
@@ -547,7 +632,8 @@ func (g *Gateway) commonsPublish(w http.ResponseWriter, r *http.Request, k *APIK
 
 func ok200(w http.ResponseWriter, body any) *apiErr { send(w, 200, body, nil); return nil }
 
-// commonsList handles GET /v1/embodied/packs?app=&publisher=&limit=.
+// commonsList handles GET /v1/embodied/packs?app=&publisher=&fp=&intent=&limit=. Best score first; with intent= the
+// packs whose skills for that intent are best reported on come first (ENW-29).
 func (g *Gateway) commonsList(w http.ResponseWriter, r *http.Request, k *APIKey) *apiErr {
 	q := r.URL.Query()
 	app, pub, fp := q.Get("app"), strings.ToLower(q.Get("publisher")), q.Get("fp")
@@ -561,6 +647,10 @@ func (g *Gateway) commonsList(w http.ResponseWriter, r *http.Request, k *APIKey)
 	if pub != "" && !commonsHex64Re.MatchString(pub) {
 		return newErr(400, "publisher must be 64 hex characters", "invalid_request")
 	}
+	intent := q.Get("intent") // ENW-29: packs with a verified skill for this intent (in ?app=, when given)
+	if intent != "" && !containsString(embodiedscope.Intents, intent) {
+		return newErr(400, errBadIntentFilter, "invalid_request")
+	}
 	limit := commonsListMax
 	if s := q.Get("limit"); s != "" {
 		n, err := strconv.Atoi(s)
@@ -573,7 +663,11 @@ func (g *Gateway) commonsList(w http.ResponseWriter, r *http.Request, k *APIKey)
 	c := g.commons
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	out := []Map{}
+	type listed struct {
+		row  Map
+		said float64 // score of the asked intent, 0 without one
+	}
+	out := []listed{}
 	for _, p := range c.packs {
 		if pub != "" && p.Publisher != pub {
 			continue
@@ -584,6 +678,9 @@ func (g *Gateway) commonsList(w http.ResponseWriter, r *http.Request, k *APIKey)
 		if fp != "" && !packHasFP(p, fp) {
 			continue
 		}
+		if intent != "" && !p.hasIntent(app, intent) {
+			continue
+		}
 		row := c.summaryLocked(p, k)
 		if ls := links[packKey(p.Publisher, p.merkle)]; len(ls) > 0 {
 			hub := []Map{}
@@ -592,19 +689,27 @@ func (g *Gateway) commonsList(w http.ResponseWriter, r *http.Request, k *APIKey)
 			}
 			row["hub"] = hub // the community hub listings that carry this pack
 		}
-		out = append(out, row)
+		l := listed{row: row}
+		if intent != "" {
+			l.said = c.intentScoreLocked(p, app, intent)
+		}
+		out = append(out, l)
 	}
 	sort.Slice(out, func(i, j int) bool {
-		si, sj := out[i]["score"].(float64), out[j]["score"].(float64)
+		if out[i].said != out[j].said {
+			return out[i].said > out[j].said
+		}
+		si, sj := out[i].row["score"].(float64), out[j].row["score"].(float64)
 		if si != sj {
 			return si > sj
 		}
-		return out[i]["id"].(string) < out[j]["id"].(string)
+		return out[i].row["id"].(string) < out[j].row["id"].(string)
 	})
-	if len(out) > limit {
-		out = out[:limit]
+	data := make([]Map, 0, min(len(out), limit))
+	for _, l := range out[:min(len(out), limit)] {
+		data = append(data, l.row)
 	}
-	return ok200(w, Map{"object": "list", "data": out})
+	return ok200(w, Map{"object": "list", "data": data})
 }
 
 func containsString(l []string, s string) bool {
@@ -692,6 +797,7 @@ func (g *Gateway) commonsDelete(w http.ResponseWriter, k *APIKey, id string) *ap
 	}
 	delete(c.packs, id)
 	delete(c.votes, id)
+	delete(c.intentVotes, id)
 	c.totalBytes -= len(p.raw)
 	// Rebuild the uploader set of this publisher from what remains.
 	u := map[string]bool{}
@@ -712,14 +818,15 @@ func (g *Gateway) commonsDelete(w http.ResponseWriter, k *APIKey, id string) *ap
 	return ok200(w, Map{"id": id, "deleted": true})
 }
 
-// commonsReplay handles POST /v1/embodied/packs/{id}/replays {app_version, ok, fail}.
+// commonsReplay handles POST /v1/embodied/packs/{id}/replays {app_version, ok, fail}. With {app, intent} beside them
+// the report is about the pack's skills for that intent only (commonsIntentReplay) and leaves the pack's vote alone.
 func (g *Gateway) commonsReplay(w http.ResponseWriter, r *http.Request, k *APIKey, id string) *apiErr {
 	body, e := g.readBodyLimit(w, r, 4<<10)
 	if e != nil {
 		return e
 	}
 	for key := range body {
-		if key != "app_version" && key != "ok" && key != "fail" {
+		if key != "app_version" && key != "ok" && key != "fail" && key != "app" && key != "intent" {
 			return newErr(400, "unknown field "+strconv.Quote(key), "invalid_request")
 		}
 	}
@@ -733,41 +840,37 @@ func (g *Gateway) commonsReplay(w http.ResponseWriter, r *http.Request, k *APIKe
 	if !ok1 || !ok2 || okN+failN == 0 {
 		return newErr(400, "ok and fail must be whole numbers 0-1000, not both 0", "invalid_request")
 	}
-	now := time.Now()
+	_, hasApp := body["app"]
+	_, hasIntent := body["intent"]
+	if hasApp || hasIntent {
+		app, _ := body["app"].(string)
+		intent, _ := body["intent"].(string)
+		return g.commonsIntentReplay(w, k, id, ver, skillPair{app, intent}, okN > failN)
+	}
 	c := g.commons
+	now := c.now()
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	p, found := c.packs[id]
-	if !found {
-		return newErr(404, "no such pack", "not_found")
+	p, e := c.votableLocked(id, k)
+	if e != nil {
+		return e
 	}
-	// SECURITY: no votes on a publisher's packs from any key that uploaded that publisher's packs (Sybil/self-promotion).
-	if c.uploadersOf[p.Publisher][k.ID] {
-		return newErr(403, "a key cannot vote on packs of a publisher it uploads for", "forbidden")
-	}
-	// SECURITY: per-key hourly vote budget (CWE-770).
-	win := c.voteWindow[k.ID][:0]
-	for _, t := range c.voteWindow[k.ID] {
-		if now.Sub(t) < time.Hour {
-			win = append(win, t)
-		}
-	}
-	if len(win) >= commonsVotesPerHour {
-		c.voteWindow[k.ID] = win
-		return newErr(429, "at most 120 replay reports per key per hour", "rate_limit_exceeded")
+	win, e := c.voteBudgetLocked(k.ID, now)
+	if e != nil {
+		return e
 	}
 	votes := c.votesOf(id)
 	vk := voteKey{k.ID, ver}
 	if _, had := votes[vk]; !had {
+		if weak := weakestVersion(votes, ver); weak != "" {
+			for x := range votes {
+				if x.version == weak {
+					delete(votes, x)
+				}
+			}
+		}
 		if len(votes) >= commonsMaxVotesPack {
 			return newErr(507, "this pack holds the most votes allowed", "storage_full")
-		}
-		seen := map[string]bool{ver: true}
-		for x := range votes {
-			seen[x.version] = true
-		}
-		if len(seen) > commonsMaxVersions {
-			return newErr(409, "this pack already has votes for 32 app versions", "limit_reached")
 		}
 	}
 	// SECURITY: the latest report REPLACES this key's earlier one for this version (replay cannot inflate, CWE-294).
@@ -777,6 +880,38 @@ func (g *Gateway) commonsReplay(w http.ResponseWriter, r *http.Request, k *APIKe
 		log.Printf("embodied commons: index write failed")
 	}
 	return ok200(w, c.summaryLocked(p, k))
+}
+
+// votableLocked returns the pack when key k may report replays of it.
+//
+// SECURITY: no votes on a publisher's packs from any key that uploaded that publisher's packs (Sybil/self-promotion).
+func (c *embodiedCommons) votableLocked(id string, k *APIKey) (*commonsPack, *apiErr) {
+	p, found := c.packs[id]
+	if !found {
+		return nil, newErr(404, "no such pack", "not_found")
+	}
+	if c.uploadersOf[p.Publisher][k.ID] {
+		return nil, newErr(403, "a key cannot vote on packs of a publisher it uploads for", "forbidden")
+	}
+	return p, nil
+}
+
+// voteBudgetLocked returns the key's replay reports of the last hour, or 429 when its budget is used up. The caller
+// stores the slice back with the new report's time once the report is accepted.
+//
+// SECURITY: per-key hourly vote budget, shared by pack reports and intent reports (CWE-770).
+func (c *embodiedCommons) voteBudgetLocked(key string, now time.Time) ([]time.Time, *apiErr) {
+	win := c.voteWindow[key][:0]
+	for _, t := range c.voteWindow[key] {
+		if now.Sub(t) < time.Hour {
+			win = append(win, t)
+		}
+	}
+	c.voteWindow[key] = win
+	if len(win) >= commonsVotesPerHour {
+		return nil, newErr(429, "at most 120 replay reports per key per hour", "rate_limit_exceeded")
+	}
+	return win, nil
 }
 
 func wholeCount(v any) (int, bool) {

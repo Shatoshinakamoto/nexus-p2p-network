@@ -1,0 +1,11 @@
+id: 2026-12-22_143422Z_enw29-gap-board-sim_90c3874
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 44.9
+commit: 90c3874cd1e29693aa5983bcbf59f8143e3c47d4
+machine: cloud

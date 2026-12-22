@@ -231,19 +231,24 @@ func (p *Provider) now() time.Time {
 	return time.Now()
 }
 
-func (p *Provider) client() *http.Client {
-	if p.HTTP != nil {
-		return p.HTTP
-	}
-	return &http.Client{Timeout: 40 * time.Second}
+// call does one JSON request to the provider's gateway; see gateway.call.
+func (p *Provider) call(ctx context.Context, method, path string, body, out any) (int, error) {
+	return gateway{p.Gateway, p.Key, p.AllowHTTP, p.HTTP}.call(ctx, method, path, body, out)
+}
+
+// gateway is where a Provider or Signals sends its requests, with the caller's settings.
+type gateway struct {
+	base, key string
+	allowHTTP bool
+	http      *http.Client // nil = a client with a 40 s timeout
 }
 
 // call does one JSON request and decodes a JSON answer into out (may be nil). Non-2xx answers return an error that
 // carries only the status code (CWE-209).
-func (p *Provider) call(ctx context.Context, method, path string, body, out any) (int, error) {
-	u, err := url.Parse(p.Gateway)
+func (g gateway) call(ctx context.Context, method, path string, body, out any) (int, error) {
+	u, err := url.Parse(g.base)
 	// SECURITY: TLS to the gateway unless the owner explicitly allows http for a local test (NIST SC-8).
-	if err != nil || u.Host == "" || (u.Scheme != "https" && !(u.Scheme == "http" && p.AllowHTTP)) {
+	if err != nil || u.Host == "" || (u.Scheme != "https" && !(u.Scheme == "http" && g.allowHTTP)) {
 		return 0, errors.New("gateway must be an https URL")
 	}
 	var rd io.Reader
@@ -254,15 +259,19 @@ func (p *Provider) call(ctx context.Context, method, path string, body, out any)
 		}
 		rd = bytes.NewReader(b)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, strings.TrimRight(p.Gateway, "/")+path, rd)
+	req, err := http.NewRequestWithContext(ctx, method, strings.TrimRight(g.base, "/")+path, rd)
 	if err != nil {
 		return 0, err
 	}
-	req.Header.Set("Authorization", "Bearer "+p.Key)
+	req.Header.Set("Authorization", "Bearer "+g.key)
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	resp, err := p.client().Do(req)
+	client := g.http
+	if client == nil {
+		client = &http.Client{Timeout: 40 * time.Second}
+	}
+	resp, err := client.Do(req)
 	if err != nil {
 		return 0, err
 	}

@@ -2305,3 +2305,11 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_140412Z_docs_2f5e46b,2026-12-22T14:04:12Z,docs,2f5e46b,,cloud container,pass,30,0,0,Docs checks after the FocusQueue row correction (FQK-1)
 2026-12-22_141150Z_ci_1d87e6a,2026-12-22T14:11:50Z,ci,1d87e6a,,cloud container,pass,16,0,0,Publish gate in the CI workflow: images wait for the secret scan and the SAST gate
 2026-12-22_141151Z_security_1d87e6a,2026-12-22T14:11:51Z,security,1d87e6a,,cloud container,pass,,,,"Secret scan of the whole history and SAST gate on main, as the two CI jobs run them"
+2026-12-22_141844Z_site_353749b,2026-12-22T14:18:44Z,site,353749b,claude/project-thread-y2fgpw,cloud container,pass,11,0,0,"Visual Lab batch 1: 26 specs, shared site rules and site checks"
+2026-12-22_141902Z_embodied-gap-board_822e195,2026-12-22T14:19:02Z,embodied-gap-board,822e195,,cloud container,fail,0,1,0,"ENW-29 gap board with reports about one intent, ENW-36 one key is one voice"
+2026-12-22_143422Z_enw29-gap-board-sim_90c3874,2026-12-22T14:34:22Z,enw29-gap-board-sim,90c3874,,cloud container,pass,,,,"ENW-29 gap board simulation, three settings"
+2026-12-22_143516Z_embodied-gap-board_90c3874,2026-12-22T14:35:16Z,embodied-gap-board,90c3874,,cloud container,pass,8,0,0,"ENW-29 gap board, ENW-36 one key is one voice, ENW-30 accessibility reports without reachability"
+2026-12-22_143842Z_web_a80eedd,2026-12-22T14:38:42Z,web,a80eedd,claude/net-vite-kev-1797949687,cloud container,pass,187,0,0,"Web app after raising Vite to 8.3.8 and the other build tools: install, lint, types, unit tests, build"
+2026-12-22_143942Z_security-scan_a80eedd,2026-12-22T14:39:42Z,security-scan,a80eedd,claude/net-vite-kev-1797949687,cloud container,pass,16,0,,"All dependency lock files against npm audit, OSV and the CISA catalog of exploited faults"
+2026-12-22_152241Z_embodied-signals_64f0ae1,2026-12-22T15:22:41Z,embodied-signals,64f0ae1,,cloud container,pass,5,0,0,"ENW-26 signals between the machines on one device list, and two relay faults fixed"
+2026-12-22_152502Z_embodied-signals-smoke_64f0ae1,2026-12-22T15:25:02Z,embodied-signals-smoke,64f0ae1,,cloud container,pass,,,,"ENW-26 signals between three machines with the real gateway, p2pnode and p2phands"

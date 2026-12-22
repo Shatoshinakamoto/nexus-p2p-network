@@ -1,23 +1,11 @@
 ---
-title: Nested Hub-and-Spoke Federation Mesh
-description: Connects regional hub gateways while keeping leaf nodes behind local trust.
+title: Hubs under hubs: how far one request can travel
+description: A hub is a gateway that passes requests on to member gateways. A member can be a hub too, so hubs can form a tree. Fixed limits stop a request from going too deep or running in a circle. Trust can only go down on the way, never up.
 group: Federation & Universal Accounts
 order: 145
 scene: p2p-hub-spoke-federation
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Nested Hub-and-Spoke Federation Mesh
+# Hubs under hubs: how far one request can travel
 
-```lab p2p-hub-spoke-federation
+```gen lab-spec p2p-hub-spoke-federation
 ```
-
-:::plain In plain English
-Connects regional hub gateways while keeping leaf nodes behind local trust.
-:::
-
-:::math Core equations & invariants
-```text
-hops <= max_ttl && loop_free
-```
-:::

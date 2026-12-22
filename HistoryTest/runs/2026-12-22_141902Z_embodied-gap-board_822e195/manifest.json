@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ffe761e0566c5d8c7c680d3fa85ce818b0fd1d4a1d0f08340364b608296620ef",
+   "size": 2458
+  },
+  "command.txt": {
+   "sha256": "210f979f909bd85d1711bb99c3c32b2053f1e2ed1ec6dd4ea4d2c95dca38e0e4",
+   "size": 442
+  },
+  "environment.md": {
+   "sha256": "4b68cfa74ad95e91b1ee43186708a8cdaf1269651a1b17152715b0cd59df9116",
+   "size": 208
+  },
+  "logs/output.log": {
+   "sha256": "2a43b0202a6b57613a161b0da45084aa44d462c5d55e518ccb880b23a32c71e1",
+   "size": 4951
+  },
+  "results/summary.txt": {
+   "sha256": "1d7088dba7a11a2aab22b03f59dc9ad11a64f69429c1616fdc978ed9d2989b9a",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b1a160003ec727dfc76fe985116e89e2c2f36073c04085f8544907ce70e1d099",
+  "run_id": "2026-12-22_141151Z_security_1d87e6a"
+ },
+ "run": {
+  "area": "embodied-gap-board",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "822e195e5a72d4fa27f75ff6227a8c4b97b981bc",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T14:19:02Z",
+  "dirty": false,
+  "duration_s": 218.5,
+  "exit_code": 1,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_141902Z_embodied-gap-board_822e195",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "embodied network thread (ENW-29, ENW-36)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-29 gap board with reports about one intent, ENW-36 one key is one voice",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

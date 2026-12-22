@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "bab87ba03f55704ceff3f2ed39c31a77923316688cc96d808d4b44c832bec954",
+   "size": 2381
+  },
+  "command.txt": {
+   "sha256": "cfe2ceec2f26bfb7ea7b0168bd51284d8483577a44231d69ab4ace140505975e",
+   "size": 131
+  },
+  "environment.md": {
+   "sha256": "0074aaf330eb55cccf24ef3c60c63f81cef8e720e75ca0aec7106fa10945e676",
+   "size": 277
+  },
+  "logs/output.log": {
+   "sha256": "669827a677e251dc8a6807e96c6c9b49b8de18a689e4d2aaea68cc1bfbc4fba9",
+   "size": 6867
+  },
+  "projects/input/ci_step.py": {
+   "sha256": "3cd17bea212894842298b0e45d7525368b9b71ce7ac686f0beae24342aa98647",
+   "size": 457
+  },
+  "projects/input/findings.py": {
+   "sha256": "9e77808a74c2e7680fbbdd9358d8c544463e33a5df4e993d378d49667da70dc9",
+   "size": 1429
+  },
+  "projects/input/lock_scan.sh": {
+   "sha256": "dde5ef7e1cf8fb1001e27aab96e0df8fa89194d67e24e9d5ccc6b067ee9a7adb",
+   "size": 1980
+  },
+  "results/summary.txt": {
+   "sha256": "7edd141eddc96c961ce89fbb67d2a2f68a3bce99a328cd3a0cc8c11592490bde",
+   "size": 273
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c2991dd213eb6fb248c00180c1470d4471672acc6fe050bb953b0b206bf18781",
+  "run_id": "2026-12-22_143842Z_web_a80eedd"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "claude/net-vite-kev-1797949687",
+  "collected_utc": "",
+  "commit": "a80eedd107b5a5d0560981c377f0895fa3f32fca",
+  "count_unit": "",
+  "date_utc": "2026-12-22T14:39:42Z",
+  "dirty": false,
+  "duration_s": 20.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_143942Z_security-scan_a80eedd",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 16,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps: Vite security update",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "All dependency lock files against npm audit, OSV and the CISA catalog of exploited faults",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

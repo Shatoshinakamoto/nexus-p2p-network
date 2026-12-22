@@ -137,7 +137,7 @@ carry UDP.</p>
 docker compose -f deploy/stuns/compose.yml up -d --build
 docker compose -f deploy/stuns/compose.yml logs stuns     <span class="hljs-comment"># &quot;stuns-register: listed&quot;, or the refusal code</span></code></pre></div>
 <p>The first start creates the key and logs its public key. A project-run server's public key goes into the registry's
-<code>REGISTRY_STUNS_KEYS</code> (P2P-AI-Private). A volunteer server is listed as <code>volunteer</code> only when the registry runs with
+<code>REGISTRY_STUNS_KEYS</code> (master-service). A volunteer server is listed as <code>volunteer</code> only when the registry runs with
 open sign-up.</p>
 <p>Without Docker, with the release binary:</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">p2preach keygen --out ~/.p2p-stuns.seed            <span class="hljs-comment"># or let --create-key make it</span>
@@ -207,7 +207,7 @@ listed.</li>
 <p>2026-11-21, cloud: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-11-21_182017Z_stuns_e365c82/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-11-21_182017Z_stuns_e365c82</a>:
 Go node module tests (the new <code>stunscmds_test.go</code>: format, refusals, verified TLS, no redirect, safe answer
 codes, retry loop), cross builds for Windows, macOS and Linux arm64, <code>release.py</code> tests, Dockerfile pin and
-Compose hardening checks, a dormant container answering STUN, and the P2P-AI-Private master runs (native 18/18
+Compose hardening checks, a dormant container answering STUN, and the master-service master runs (native 18/18
 with <code>p2preach stuns</code>, Compose 17/17 with this image).</p>
 </li>
 </ul>

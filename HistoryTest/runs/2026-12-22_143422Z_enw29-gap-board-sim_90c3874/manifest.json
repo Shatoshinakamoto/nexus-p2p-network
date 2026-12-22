@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "9b0d57ce58f52ea605f501823d2f6b27171892e506fc0f7b47bd3a9001afd075",
+   "size": 1881
+  },
+  "command.txt": {
+   "sha256": "fd86aff1223d606862b59b04273b330b9e070fe703f8911815e194d5c52e1bec",
+   "size": 605
+  },
+  "environment.md": {
+   "sha256": "042e513e39147bb255d8c839ded1561d189d2bceea0a567a7055490db17a90a7",
+   "size": 209
+  },
+  "logs/output.log": {
+   "sha256": "f487a0fe7d691dba6ff5efe96dad899e91b7267726de1a45fa135f9c874a5895",
+   "size": 1452
+  },
+  "results/summary.txt": {
+   "sha256": "b4ec42488c925df29f0c87c2204f5ebf3a7d81dcd9d8e6a0f3e40e279fd1e0a4",
+   "size": 300
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d639371e388824e200327a329c4c6c7ea38e96e7a3e6ad049d14ad2e473e1ca5",
+  "run_id": "2026-12-22_141902Z_embodied-gap-board_822e195"
+ },
+ "run": {
+  "area": "enw29-gap-board-sim",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "90c3874cd1e29693aa5983bcbf59f8143e3c47d4",
+  "count_unit": "",
+  "date_utc": "2026-12-22T14:34:22Z",
+  "dirty": false,
+  "duration_s": 44.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_143422Z_enw29-gap-board-sim_90c3874",
+  "kind": "eval",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "embodied network thread (ENW-29)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-29 gap board simulation, three settings",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

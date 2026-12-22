@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "61c1dbe05401f26ea53a76bdc13a313dc63fa4f2495b46e58d16d42b216bf74e",
+   "size": 1909
+  },
+  "command.txt": {
+   "sha256": "92e106757e996238db3f46473b2d815c8e43d9e79dd03e2e288b9dbd6ede8807",
+   "size": 102
+  },
+  "environment.md": {
+   "sha256": "d949dec23ca956047494490ff59f78d24d45051ec35dbc15d109136b1b2390df",
+   "size": 212
+  },
+  "logs/output.log": {
+   "sha256": "c24ecac52571c38c9b66885caa5cb2f7bee26a9e4fbe7950ffec86eb70757cd0",
+   "size": 1387
+  },
+  "results/summary.txt": {
+   "sha256": "d9fd8c95919a2844d8200e45068bae0737d8c8b99fe3120a8644bc9e2e5a785d",
+   "size": 303
+  }
+ },
+ "previous": {
+  "manifest_sha256": "0b01858f9c2e7d000119f8dd9f2af5bd8a1a1fa6b85538773256f316da9a46b1",
+  "run_id": "2026-12-22_152241Z_embodied-signals_64f0ae1"
+ },
+ "run": {
+  "area": "embodied-signals-smoke",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "64f0ae1db2ac1b09615733ccb7df5003f90c3f33",
+  "count_unit": "",
+  "date_utc": "2026-12-22T15:25:02Z",
+  "dirty": false,
+  "duration_s": 13.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_152502Z_embodied-signals-smoke_64f0ae1",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "embodied network thread (ENW-26)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-26 signals between three machines with the real gateway, p2pnode and p2phands",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -49,7 +49,7 @@
 <h1 id="media-generation-jobs-and-safeguards-for-the-chat-app-design-adr-062">Media generation jobs and safeguards for the chat app (design, ADR-062)</h1>
 <p>Status: <strong>accepted</strong> (2026-12-07; D1-D4 answered by the maintainer, section 9). MJ1 + MJ2 <strong>built</strong> 2026-12-07:
 see <a href="media-jobs.html">media-jobs.md</a> for what was built and where it differs from this design. It is the gateway and node part of the
-P2P-AI-Private chat frontend phase PRV-23k (plan items V4 &quot;image, audio and video generation as jobs with progress,
+master-service chat frontend phase PRV-23k (plan items V4 &quot;image, audio and video generation as jobs with progress,
 cancel and a gallery&quot; and V5 &quot;media safeguards and consent records shown before generation&quot;). The maintainer asked
 on 2026-12-07 to work on it after scheduled prompts (ADR-059). Building starts after the maintainer answers the
 choices in section 9.</p>
@@ -127,7 +127,7 @@ design; they stay on a person's own NEXUS install, where consent records live.</
 </tr>
 </tbody>
 </table></div>
-<h3 id="22-chat-app-p2p-ai-private-after-the-gateway">2.2 Chat app (P2P-AI-Private, after the gateway)</h3>
+<h3 id="22-chat-app-master-service-after-the-gateway">2.2 Chat app (master-service, after the gateway)</h3>
 <ul>
 <li><strong>Create</strong> mode (mode bar): kind picker, prompt, options, a safeguards card shown before the first generation
 (what is refused, that outputs are marked as AI-made, that they are stored 30 days), progress, cancel, and a
@@ -219,7 +219,7 @@ dependencies are installed by the node's owner and documented in nexus-engine <c
 <tr>
 <td>MJ3</td>
 <td>Chat app Create mode, safeguards card, gallery, Verify mark (PRV-23k)</td>
-<td>P2P-AI-Private</td>
+<td>master-service</td>
 </tr>
 </tbody>
 </table></div>
@@ -249,7 +249,7 @@ record that the node's NEXUS install holds and confirms.</li>
 <h2 id="10-sources">10. Sources</h2>
 <ul>
 <li>nexus-engine <code>docs/features/real-media-production.md</code> (content gate, provenance, output registry, routes).</li>
-<li>P2P-AI-Private chat plan items V4 and V5.</li>
+<li>master-service chat plan items V4 and V5.</li>
 </ul>
 <h2 id="11-test-evidence">11. Test evidence</h2>
 <p>Built code: gateway <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-07_130720Z_gateway_e71e673/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-07_130720Z_gateway_e71e673/RUN.md</a>, node <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-07_131014Z_node_e71e673/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest/runs/2026-12-07_131014Z_node_e71e673/RUN.md</a> (see <a href="media-jobs.html">media-jobs.md</a>).</p>
@@ -258,7 +258,7 @@ record that the node's NEXUS install holds and confirms.</li>
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/features/chat-media-jobs-design.md"><code>docs/features/chat-media-jobs-design.md</code></a> in the NEXUS P2P Network repository.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/diagnostics-measured-benchmark.html"><span>Previous</span>Measured diagnostics benchmark (P09 truth fix)</a><a class="pager-next" href="../../reference/features/media-jobs.html"><span>Next</span>Media jobs</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#21-routes">2.1 Routes</a></li><li class="toc-l3"><a href="#22-chat-app-p2p-ai-private-after-the-gateway">2.2 Chat app (P2P-AI-Private, after the gateway)</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it-when-built">4. How to use it (when built)</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-phases">7. Phases</a></li><li class="toc-l2"><a href="#8-troubleshooting-planned-messages">8. Troubleshooting (planned messages)</a></li><li class="toc-l2"><a href="#9-choices-all-answered-2026-12-07">9. Choices (all answered 2026-12-07)</a></li><li class="toc-l2"><a href="#10-sources">10. Sources</a></li><li class="toc-l2"><a href="#11-test-evidence">11. Test evidence</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#21-routes">2.1 Routes</a></li><li class="toc-l3"><a href="#22-chat-app-master-service-after-the-gateway">2.2 Chat app (master-service, after the gateway)</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it-when-built">4. How to use it (when built)</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-phases">7. Phases</a></li><li class="toc-l2"><a href="#8-troubleshooting-planned-messages">8. Troubleshooting (planned messages)</a></li><li class="toc-l2"><a href="#9-choices-all-answered-2026-12-07">9. Choices (all answered 2026-12-07)</a></li><li class="toc-l2"><a href="#10-sources">10. Sources</a></li><li class="toc-l2"><a href="#11-test-evidence">11. Test evidence</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">

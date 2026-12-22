@@ -1,23 +1,11 @@
 ---
-title: Capped Public Diagnostics Collector
-description: Collects peer diagnostic summaries with strict per-node file and byte limits.
+title: What a gateway shares in its public diagnostics
+description: A gateway can publish a few values about itself, such as how many nodes are online. Nothing is shared at first. The owner allows whole groups of values, or only the values they name. The memory test behind some of the benchmark values has strict limits.
 group: Federation & Universal Accounts
 order: 150
 scene: p2p-diag-collector-caps
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Capped Public Diagnostics Collector
+# What a gateway shares in its public diagnostics
 
-```lab p2p-diag-collector-caps
+```gen lab-spec p2p-diag-collector-caps
 ```
-
-:::plain In plain English
-Collects peer diagnostic summaries with strict per-node file and byte limits.
-:::
-
-:::math Core equations & invariants
-```text
-files_per_node <= cap && total_mb <= max_mb
-```
-:::

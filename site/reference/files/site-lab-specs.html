@@ -160,7 +160,7 @@ the model is code.</p>
 <td>list</td>
 <td>1 to 3</td>
 <td>yes</td>
-<td>Sliders: <code>{ id, label (28), min, max, step, value, unit (12, optional) }</code> with <code>min &lt; max</code>, <code>step &gt; 0</code>, at most 4,000 positions</td>
+<td>Sliders: <code>{ id, label (28), min, max, step, value, unit (12, optional) }</code>; write a unit in the plural (<code>slots</code>), the lab shows the singular for exactly 1. With <code>min &lt; max</code>, <code>step &gt; 0</code>, at most 4,000 positions</td>
 </tr>
 <tr>
 <td><code>modes</code></td>
@@ -226,7 +226,7 @@ given, each step has exactly that state.</p>
   ],
 };</code></pre></div>
 <h2 id="every-lab-that-has-a-spec">Every lab that has a spec</h2>
-<p>1 lab(s). Each was written for the owner's request of 2026-12-22 to go through every visual lab and
+<p>26 lab(s). Each was written for the owner's request of 2026-12-22 to go through every visual lab and
 replace made-up numbers with models taken from the code (project thread &quot;Update all project sites and visual
 labs&quot;). The cited files are why each lab exists: the lab explains that code.</p>
 <div class="table-wrap"><table>
@@ -241,10 +241,185 @@ labs&quot;). The cited files are why each lab exists: the lab explains that code
 </thead>
 <tbody>
 <tr>
+<td><code>p2p-airgapped-bundle-export</code></td>
+<td>Bringing in a signed package from files, without a network</td>
+<td>experimental</td>
+<td><code>P2P-AI-Nodes/Go/sharestore/sharestore.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2pshare/main.go</code>, <code>P2P-AI-Nodes/Go/sharestore/filecid.go</code>, <code>P2P-AI-Nodes/Go/sharepkg/sharepkg.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-artifact-merkle-store</code></td>
+<td>A block store that checks every block</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Go/sharestore/filecid.go</code>, <code>P2P-AI-Nodes/Go/sharestore/sharestore.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2pshare/main.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-backpressure-queue</code></td>
+<td>How many requests may be open at once</td>
+<td>on</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/server.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-bandwidth-fair-share</code></td>
+<td>Sharing one node's job slots between gateways</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Go/internal/node/scheduler.go</code>, <code>P2P-AI-Nodes/Go/internal/node/config.go</code>, <code>P2P-AI-Nodes/Go/internal/node/upstreams.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-batch-coalescer</code></td>
+<td>Sharing one computer between two model engines</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Go/internal/node/slot_split.go</code>, <code>P2P-AI-Nodes/Go/internal/node/config.go</code>, <code>P2P-AI-Nodes/Go/internal/node/model_class.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-capability-token-scope</code></td>
+<td>A signed permission for one task on another computer</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Go/embodiedscope/embodiedscope.go</code>, <code>P2P-AI-Nodes/Go/embodiedhands/watch.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2phands/main.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/embodied_hands.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-cgroup-cpu-quota</code></td>
+<td>CPU and time limits for a container test</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Nodes/Go/internal/composebroker/plan.go</code>, <code>P2P-AI-Nodes/Go/internal/composebroker/policy.go</code>, <code>P2P-AI-Nodes/Go/internal/composebroker/server.go</code>, <code>P2P-AI-Nodes/Go/internal/composebroker/run.go</code>, <code>P2P-AI-Nodes/Go/cmd/p2pcompose/main.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-checkpoint-failover</code></td>
+<td>When the node running a job is lost</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/job_failover.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/server.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-container-token-gate</code></td>
+<td>Keys the gateway needs before it starts</td>
+<td>on</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/config.go</code>, <code>P2P-AI-Gateways/Go/gatewayrun/run.go</code>, <code>deploy/volunteer/setup.sh</code>, <code>deploy/volunteer/compose.yml</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-cow-draft-branch</code></td>
+<td>Project drafts: change files without touching main</td>
+<td>on</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/drafts.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/projects.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/projects_api.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-dev-orchestrator-dag</code></td>
+<td>Places for helper nodes on a Dev-Orchestrator</td>
+<td>experimental</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/orchestrator_slots.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/orchestrator.go</code>, <code>docs/features/dev-orchestrator.md</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-diag-collector-caps</code></td>
+<td>What a gateway shares in its public diagnostics</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/uacl_opt_in.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/diag_benchmark.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-fit-card-preflight</code></td>
+<td>Speed cards decide which node goes first</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/fit_routing.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/fit_host.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go</code>, <code>P2P-AI-Nodes/Go/internal/node/fit_card.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-hub-spoke-federation</code></td>
+<td>Hubs under hubs: how far one request can travel</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/federation/nested.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/federation_nested.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/federation_hub.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/federation_member.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-kv-activation-frame</code></td>
+<td>The frame that carries results between two model halves</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Distributed/CPP/runtime/src/stage_protocol.cpp</code>, <code>P2P-AI-Distributed/CPP/runtime/include/p2pgpu/stage_protocol.hpp</code>, <code>P2P-AI-Distributed/CPP/runtime/include/p2pgpu/framing.hpp</code>, <code>P2P-AI-Distributed/CPP/runtime/include/p2pgpu/stage_worker.hpp</code>, <code>P2P-AI-Distributed/CPP/runtime/include/p2pgpu/stage_head.hpp</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-lesson-bundle-federation</code></td>
+<td>Sharing lessons between gateways through a hub</td>
+<td>experimental</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/experience_share.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/experience.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-moe-expert-offload</code></td>
+<td>Speed estimate for a mixture-of-experts model</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/bandwidth_peer_ranker.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/diag_benchmark.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/uacl_opt_in.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-pipeline-stage-split</code></td>
+<td>Splitting the layers of one model across machines</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/nxm_plans.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/plan_sign.go</code>, <code>P2P-AI-Nodes/Go/internal/node/nxm_slices.go</code>, <code>P2P-AI-Distributed/CPP/runtime/src/stage_protocol.cpp</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-quant-transcode-gate</code></td>
+<td>Checking packed weights before a model loads</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Distributed/CPP/runtime/src/gguf.cpp</code>, <code>P2P-AI-Distributed/CPP/runtime/include/p2pgpu/gguf.hpp</code>, <code>P2P-AI-Distributed/CPP/runtime/src/gguf_inference.cpp</code>, <code>P2P-AI-Distributed/CPP/runtime/src/ggml_stage.cpp</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-quorum-attestation</code></td>
+<td>How many publishers must agree on a shared skill</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/embodied_consensus.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
 <td><code>p2p-rate-limit-token-bucket</code></td>
 <td>Rate limit for one caller</td>
 <td>on</td>
 <td><code>P2P-AI-Gateways/Go/internal/api/ratelimit.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/config.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-revocation-crl-sync</code></td>
+<td>How fast a revoked item leaves the sharing hub</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/hub_revocations.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/nexus_fabric_config.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/community_hub.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-speculative-peer-draft</code></td>
+<td>Which node goes first: drafting and low-power hints</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/gateway/phase_routing.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/engine_routing.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/run_affinity.go</code>, <code>P2P-AI-Nodes/Go/internal/node/phase_hints.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-streaming-sse-relay</code></td>
+<td>Streaming an answer from a node to the caller</td>
+<td>on</td>
+<td><code>P2P-AI-Nodes/Go/internal/node/executor_sender.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/node_attach.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/server.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-universal-account-id</code></td>
+<td>One account for many gateways</td>
+<td>opt-in</td>
+<td><code>P2P-AI-Gateways/Go/internal/accounts/tokens.go</code>, <code>P2P-AI-Gateways/Go/internal/accounts/config.go</code>, <code>P2P-AI-Gateways/Go/internal/accounts/service.go</code>, <code>P2P-AI-Gateways/Go/internal/gateway/accounts_accept.go</code></td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>p2p-vram-budget-balancer</code></td>
+<td>Sharing one model between two GPUs</td>
+<td>experimental</td>
+<td><code>P2P-AI-Distributed/CPP/runtime/include/p2pgpu/pipeline_planner.hpp</code>, <code>P2P-AI-Distributed/CPP/runtime/src/smoke_main.cpp</code>, <code>P2P-AI-Distributed/CPP/runtime/tests/test_runtime.cpp</code></td>
 <td>2026-12-22</td>
 </tr>
 </tbody>

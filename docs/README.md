@@ -32,6 +32,7 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [api/web.md](api/web.md) | The web app's routes: sign-in and MFA, chat and models, conversations and projects, the legacy peer registry, administration and health |
 | [api/decentralized.md](api/decentralized.md) | The decentralized gateway's added routes (projects, accounts, operator, federation) and the discovery directory |
 | [api/node-local.md](api/node-local.md) | Services on a volunteer's machine: node status port, Node Manager, sandbox runner, web runner, egress proxy, the node's Ollama calls, the Ollama guard, ingress, mock Ollama |
+| [commands/go-test-parts.md](commands/go-test-parts.md) | `scripts/go_test_parts.py`: the tests of one slow Go package in several processes; the gateway package in about 55 s instead of 190 s |
 | [commands/check-api-docs.md](commands/check-api-docs.md) | `scripts/check_api_docs.py`: fails when a route in the source is missing from `docs/api/` |
 
 ## Universal docs (apply to every language)
@@ -192,11 +193,12 @@ Project names: **P2P-AI-Nodes** (was Project A), **P2P-AI-Gateways** (was Projec
 | [features/embodied-commons.md](features/embodied-commons.md) | Go gateway: embodied skill and atlas commons (EMB-40..42): signed NEXUS packs, replay votes, app-update warnings (`GATEWAY_EMBODIED_COMMONS`) |
 | [commands/p2pnode-fleet.md](commands/p2pnode-fleet.md) | `p2pnode --fleet-op` (SHP-N1, 2026-12-22): sign your fleet's membership log with the node identity key (genesis, add, remove, label), keep this machine's own verified copy (`devices`, `sync`, `keep`), exchange it with another machine with no gateway (`serve`), offline use |
 | [commands/p2pshare.md](commands/p2pshare.md) | `p2pshare`: Go node seeding of community sharing packages, block exchange answers and provider leases within operator caps (CSH-16) |
-| [commands/p2phands.md](commands/p2phands.md) | `p2phands`: remote-hands keys, provider (dry or exec executor) and requester from a terminal (EMB-43, ENW-6) |
+| [commands/p2phands.md](commands/p2phands.md) | `p2phands`: remote-hands keys, provider (dry or exec executor) and requester from a terminal (EMB-43, ENW-6); `signal` and `listen` between your own machines (ENW-26) |
 | [features/embodied-hands.md](features/embodied-hands.md) | Go gateway + provider helper: remote hands relay, body directory, lease heartbeats and dead-man stop (EMB-43, ENW-2, ENW-6; `GATEWAY_EMBODIED_HANDS`) |
 | [features/embodied-trust.md](features/embodied-trust.md) | Remote-hands trust: receipt-backed reputation, independent signed witnesses, physical rehearsal (ENW-13, ENW-5, ENW-15) |
-| [features/embodied-body.md](features/embodied-body.md) | One owner, one body: signed body cert and event signals between a person's own nodes (ENW-9) |
+| [features/embodied-body.md](features/embodied-body.md) | One owner, one body: event signals between a person's own machines, by their signed device list (ENW-26) or an owner cert (ENW-9) |
 | [research/enw10-small-model-study.md](research/enw10-small-model-study.md) | ENW-10 measurement: small local models with and without commons skills; replay plus model-on-drift wins (88 % vs 58 % at 3B) |
+| [research/enw29-gap-board-simulation.md](research/enw29-gap-board-simulation.md) | ENW-29 simulation: what a gap board is worth; naming a pack's intents gives most of the gain, closing gaps on overall pack votes closes 13 to 23 % of them wrongly, reports that name the intent none |
 | [research/enw23-hands-benchmark-measurement.md](research/enw23-hands-benchmark-measurement.md) | ENW-23 measurement: a hands benchmark built from renamed controls does not need a model (name comparison 88 %, 3B model 42 %); not added to the registry |
 | [features/embodied-remote-hands-scope.md](features/embodied-remote-hands-scope.md) | Go library `embodiedscope`: deny-by-default remote-hands scopes, owner offers, leases, no irreversible intents, master revocation list (EMB-43/47) |
 | [features/receipt-log-verifier.md](features/receipt-log-verifier.md) | Go library `receiptlog`: verifies the Private master's receipt transparency log (signed tree heads, RFC 9162 proofs; EMB-46) |

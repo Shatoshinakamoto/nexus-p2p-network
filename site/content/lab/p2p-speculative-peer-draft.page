@@ -1,23 +1,11 @@
 ---
-title: Cross-Node Speculative Draft Verification
-description: Fast edge peer drafts k tokens while large hub verifies exact logits in one pass.
+title: Which node goes first: drafting and low-power hints
+description: Some nodes can draft. They guess the next words from text they already have, and check the guess themselves. Other nodes run with capped power. Owners declare this, and the gateway uses it to sort nodes of the same tier. One node never drafts for another.
 group: Inference & Pipelines
 order: 104
 scene: p2p-speculative-peer-draft
-ref: docs/README.md
-lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---
-# Cross-Node Speculative Draft Verification
+# Which node goes first: drafting and low-power hints
 
-```lab p2p-speculative-peer-draft
+```gen lab-spec p2p-speculative-peer-draft
 ```
-
-:::plain In plain English
-Fast edge peer drafts k tokens while large hub verifies exact logits in one pass.
-:::
-
-:::math Core equations & invariants
-```text
-speedup = (1 + E[accept]) / (1 + c_comm)
-```
-:::

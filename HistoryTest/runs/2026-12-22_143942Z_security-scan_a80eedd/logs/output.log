@@ -1,0 +1,109 @@
+### 1. npm audit, the text of the CI step
+== P2P-AI-Clients/TypeScript/package-lock.json
+found 0 vulnerabilities
+== P2P-AI-Desktop/app/package-lock.json
+found 0 vulnerabilities
+== P2P-AI-Nodes/Go/internal/node/toolkits/fs-workspace/package-lock.json
+found 0 vulnerabilities
+== P2P-AI-Nodes/TypeScript/package-lock.json
+found 0 vulnerabilities
+== P2P-AI-Web/TypeScript/package-lock.json
+found 0 vulnerabilities
+== decentralized/directory/package-lock.json
+found 0 vulnerabilities
+== decentralized/gateway-core/package-lock.json
+found 0 vulnerabilities
+== decentralized/gateway/package-lock.json
+found 0 vulnerabilities
+== decentralized/protocol/package-lock.json
+found 0 vulnerabilities
+== decentralized/web/package-lock.json
+found 0 vulnerabilities
+== deploy/desktop-commander/package-lock.json
+5 vulnerabilities (1 moderate, 4 high)
+== deploy/lab/rea/package-lock.json
+3 moderate severity vulnerabilities
+== deploy/universal-tools/package-lock.json
+found 0 vulnerabilities
+== fuzz/toolkit-js/package-lock.json
+found 0 vulnerabilities
+== protocol/control/package-lock.json
+found 0 vulnerabilities
+== site/tools/package-lock.json
+found 0 vulnerabilities
+16 lock files checked
+step exit 0
+### 2. osv-scanner
+### 3. findings and the CISA catalog
+CISA catalog 2026.12.18 with 1861 entries; 33 lock files with packages read
+P2P-AI-Clients/TypeScript/package-lock.json: 3 packages, 0 advisories
+P2P-AI-Desktop/app/package-lock.json: 147 packages, 0 advisories
+P2P-AI-Desktop/app/src-tauri/Cargo.lock: 512 packages, 7 advisories
+    chrono 0.4.45 - RUSTSEC-2026-0543 unmaintained
+    glib 0.18.5 - GHSA-wrw7-89jp-8q8g (6.9); RUSTSEC-2024-0429 (6.9) unsound
+    proc-macro-error 1.0.4 - RUSTSEC-2024-0370 unmaintained
+    zbus_names 4.3.5 - RUSTSEC-2026-0371 unmaintained
+    zvariant 5.15.1 - RUSTSEC-2026-0370 unmaintained
+    zvariant_derive 5.15.1 - RUSTSEC-2026-0372 unmaintained
+P2P-AI-Desktop/core/Cargo.lock: 58 packages, 0 advisories
+P2P-AI-Gateways/Go/go.mod: 21 packages, 0 advisories
+P2P-AI-Nodes/Go/go.mod: 13 packages, 0 advisories
+P2P-AI-Nodes/Python/packaging/windows/requirements-build.txt: 23 packages, 1 advisories
+    pillow 13.0.0 - GHSA-rr9w-vmjp-9cg9 (5.7)
+P2P-AI-Nodes/Python/requirements-gui.txt: 4 packages, 1 advisories
+    pillow 13.0.0 - GHSA-rr9w-vmjp-9cg9 (5.7)
+P2P-AI-Nodes/Python/requirements-punch.txt: 1 packages, 0 advisories
+P2P-AI-Nodes/Python/requirements.txt: 2 packages, 0 advisories
+P2P-AI-Nodes/Rust/Cargo.lock: 139 packages, 0 advisories
+P2P-AI-Nodes/TypeScript/package-lock.json: 3 packages, 0 advisories
+P2P-AI-Nodes/codexbox-linux/Cargo.lock: 747 packages, 38 advisories
+    atomic-polyfill 1.0.3 - RUSTSEC-2023-0089 unmaintained
+    chrono 0.4.45 - RUSTSEC-2026-0543 unmaintained
+    derivative 2.2.0 - RUSTSEC-2024-0388 unmaintained
+    etherparse 0.21.0 - RUSTSEC-2026-0596 (6.5)
+    fxhash 0.2.1 - RUSTSEC-2025-0057 unmaintained
+    heapless 0.7.17 - RUSTSEC-2026-0574 unsound; RUSTSEC-2026-0575 unsound; RUSTSEC-2026-0576 unsound; RUSTSEC-2026-0577 unsound; RUSTSEC-2026-0578 unsound; RUSTSEC-2026-0579 unsound; RUSTSEC-2026-0580 unsound; RUSTSEC-2026-0581 unsound; RUSTSEC-2026-0582 unsound
+    hickory-proto 0.25.2 - GHSA-3v94-mw7p-v465 (8.7); GHSA-q2qq-hmj6-3wpp (6.9); RUSTSEC-2026-0118 (8.7); RUSTSEC-2026-0119 (6.9); RUSTSEC-2026-0487; RUSTSEC-2026-0489; RUSTSEC-2026-0490; RUSTSEC-2026-0491; RUSTSEC-2026-0504; RUSTSEC-2026-0505 (7.5); RUSTSEC-2026-0511; RUSTSEC-2026-0512 (5.3); RUSTSEC-2026-0530; RUSTSEC-2026-0531 (5.9); RUSTSEC-2026-0532; RUSTSEC-2026-0549; RUSTSEC-2026-0550; RUSTSEC-2026-0551
+    hickory-resolver 0.25.2 - GHSA-5j98-2g5x-46v6 (7.5); GHSA-6f2x-v7q7-m7m5 (6.9); RUSTSEC-2026-0514 (7.5)
+    opentelemetry_sdk 0.31.0 - GHSA-w9wp-h8wv-79jx (5.3)
+    paste 1.0.15 - RUSTSEC-2024-0436 unmaintained
+    pin-utils 0.1.0 - RUSTSEC-2026-0441 unmaintained
+P2P-AI-Nodes/nativebox/Cargo.lock: 170 packages, 1 advisories
+    chrono 0.4.45 - RUSTSEC-2026-0543 unmaintained
+P2P-AI-Nodes/winbox-codex/Cargo.lock: 686 packages, 38 advisories
+    atomic-polyfill 1.0.3 - RUSTSEC-2023-0089 unmaintained
+    chrono 0.4.43 - RUSTSEC-2026-0543 unmaintained
+    derivative 2.2.0 - RUSTSEC-2024-0388 unmaintained
+    fxhash 0.2.1 - RUSTSEC-2025-0057 unmaintained
+    heapless 0.7.17 - RUSTSEC-2026-0574 unsound; RUSTSEC-2026-0575 unsound; RUSTSEC-2026-0576 unsound; RUSTSEC-2026-0577 unsound; RUSTSEC-2026-0578 unsound; RUSTSEC-2026-0579 unsound; RUSTSEC-2026-0580 unsound; RUSTSEC-2026-0581 unsound; RUSTSEC-2026-0582 unsound
+    hickory-proto 0.25.2 - GHSA-3v94-mw7p-v465 (8.7); GHSA-q2qq-hmj6-3wpp (6.9); RUSTSEC-2026-0118 (8.7); RUSTSEC-2026-0119 (6.9); RUSTSEC-2026-0487; RUSTSEC-2026-0489; RUSTSEC-2026-0490; RUSTSEC-2026-0491; RUSTSEC-2026-0504; RUSTSEC-2026-0505 (7.5); RUSTSEC-2026-0511; RUSTSEC-2026-0512 (5.3); RUSTSEC-2026-0530; RUSTSEC-2026-0531 (5.9); RUSTSEC-2026-0532; RUSTSEC-2026-0549; RUSTSEC-2026-0550; RUSTSEC-2026-0551
+    hickory-resolver 0.25.2 - GHSA-5j98-2g5x-46v6 (7.5); GHSA-6f2x-v7q7-m7m5 (6.9); RUSTSEC-2026-0514 (7.5)
+    opentelemetry_sdk 0.31.0 - GHSA-w9wp-h8wv-79jx (5.3)
+    paste 1.0.15 - RUSTSEC-2024-0436 unmaintained
+    pin-utils 0.1.0 - RUSTSEC-2026-0441 unmaintained
+    rustix 1.1.4 - RUSTSEC-2026-0486 unsound
+P2P-AI-Web/TypeScript/package-lock.json: 490 packages, 0 advisories
+decentralized/directory/package-lock.json: 3 packages, 0 advisories
+decentralized/gateway-core/package-lock.json: 3 packages, 0 advisories
+decentralized/gateway/package-lock.json: 5 packages, 0 advisories
+decentralized/protocol/package-lock.json: 3 packages, 0 advisories
+decentralized/web/package-lock.json: 111 packages, 0 advisories
+deploy/desktop-commander/package-lock.json: 513 packages, 3 advisories
+    semver 7.8.5 - GHSA-rfgr-cjwv-66j6 (6.2)
+    unzipper 0.11.6 - GHSA-2756-j7rr-9464 (8.1)
+    zod 3.25.76 - GHSA-mrhx-c7xc-m3w5 (8.2)
+deploy/lab/gotools/go.mod: 112 packages, 0 advisories
+deploy/lab/rea/package-lock.json: 192 packages, 2 advisories
+    minimatch 10.2.5 - GHSA-c859-jr93-m5j4 (5.4); GHSA-g3hv-75wg-m249 (6.9)
+deploy/requirements/node-punch/requirements.txt: 9 packages, 0 advisories
+deploy/requirements/node/requirements.txt: 3 packages, 0 advisories
+deploy/requirements/sandbox-dev-core/requirements.txt: 5 packages, 0 advisories
+deploy/requirements/sandbox-dev-data/requirements.txt: 5 packages, 0 advisories
+deploy/requirements/sandbox-lab-toolbox/requirements.txt: 70 packages, 6 advisories
+    mcp 1.29.0 - GHSA-5h93-6whr-6q8j (5.9); GHSA-84m7-p3x7-pcfv (7.5); GHSA-qx49-fqc8-xw99 (7.5); GHSA-rwrf-2pqf-9j8j (6.5); GHSA-w4fh-qvv9-3v23 (6.8)
+    wcmatch 8.5.2 - GHSA-53pm-wgxf-c6qf (5.9)
+deploy/universal-tools/package-lock.json: 4 packages, 0 advisories
+fuzz/toolkit-js/package-lock.json: 98 packages, 0 advisories
+protocol/control/package-lock.json: 8 packages, 0 advisories
+site/tools/package-lock.json: 127 packages, 0 advisories
+matches with the CISA catalog: 0

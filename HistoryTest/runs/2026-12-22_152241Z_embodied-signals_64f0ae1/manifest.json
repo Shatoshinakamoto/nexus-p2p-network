@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c3edd3ebd8ea96c2d9ffd942be036c38ddc81ed0a2786aff4d5ad06ff1430a40",
+   "size": 2429
+  },
+  "command.txt": {
+   "sha256": "e7b8fa1cacd77d623f55b0b5f57db37500fc7545d7f97f90fc0baa3e040e5910",
+   "size": 348
+  },
+  "environment.md": {
+   "sha256": "f31b42fa00cfa023754369952d28c8ac24d87d5b5d9b4a7470590107bc20c8ae",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "5ac0d66dc8b00b823eeaa7fbf82f34e7f1e6dbed1451c75aa5dbd8a442508d19",
+   "size": 755
+  },
+  "results/summary.txt": {
+   "sha256": "6c6eb4bb60c229bbf3e93d5a121a69fdaa33f5777eb302d702a7781c52ccfb80",
+   "size": 261
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9dda2272d6459fa75572a8d80a4fcd5923544d205c7b83933271753d944e9180",
+  "run_id": "2026-12-22_143942Z_security-scan_a80eedd"
+ },
+ "run": {
+  "area": "embodied-signals",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "64f0ae1db2ac1b09615733ccb7df5003f90c3f33",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T15:22:41Z",
+  "dirty": false,
+  "duration_s": 141.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_152241Z_embodied-signals_64f0ae1",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 5,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "embodied network thread (ENW-26)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "ENW-26 signals between the machines on one device list, and two relay faults fixed",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

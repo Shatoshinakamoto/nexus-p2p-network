@@ -96,7 +96,13 @@ not stored twice.</p>
 <p>Privileges: an ordinary user. Network: loopback only. The runtime gets its own <code>HOME</code> and settings file in an
 owner-only temporary folder that is removed on exit; the random token is never printed. Exit code 0: pass; otherwise
 the last line names what failed. It takes a few seconds after the Go build.</p>
+<p>The script stops the runtime it started when it ends, also after a failure (CWE-404). Until 2026-12-22 it did not:
+it remembered the process id of a subshell, so each run left one runtime running. To find runtimes left by older
+runs, <code>pgrep -af &quot;nexus-runtime serve&quot;</code> shows them with a <code>--models-dir</code> under the temporary folder; stop those by
+their process id.</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">NEXUS_RUNTIME_BIN=/path/to/nexus-engine/target/debug/nexus-runtime bash scripts/real/nbs_swarm_relay_e2e.sh</code></pre></div>
+<p>Test evidence: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/HistoryTest/runs/2026-12-22_133119Z_bench_db2b6cc/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_133119Z_bench_db2b6cc</a>
+(pass; the list of <code>nexus-runtime serve</code> processes is the same before and after the check).</p>
 
 </article>
 <p class="page-source">Rendered from <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network/blob/main/docs/commands/nbs-swarm-relay-e2e.md"><code>docs/commands/nbs-swarm-relay-e2e.md</code></a> in the NEXUS P2P Network repository.</p>

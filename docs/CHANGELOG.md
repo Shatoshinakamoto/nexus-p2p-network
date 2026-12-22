@@ -1,3 +1,134 @@
+## 2026-12-22 - Signals between your own machines, without a second enrolment (ENW-26)
+
+### Added
+- `p2phands signal --event build.finished` and `p2phands listen`: an event on one of your machines reaches the others on
+  your signed device list (`p2pnode --fleet-op`). No owner cert, no provider and no second enrolment; a machine that is
+  removed from the list is cut off as soon as the others' copies hold the removal. `listen` prints one line of JSON per
+  event and starts nothing by itself. Pages: [commands/p2phands.md](commands/p2phands.md#signal-and-listen),
+  [features/embodied-body.md](features/embodied-body.md).
+- Gateway: `POST /v1/embodied/body/pull` hands out the waiting signals of a machine that is no hands provider. The pull
+  proof is tied to the API key of the call. Go: `embodiedhands.Signals`, `embodiedbody.MemberCerts`, `NodePullProof`.
+- `scripts/embodied_signals_smoke.sh`: the whole way with the real programs in about 15 s.
+
+### Fixed
+- A signal that was fetched more than a minute after it was sent was thrown away by the receiver, although the gateway
+  keeps it for ten minutes. The receiver now takes it for as long as a gateway may keep it, and remembers it longer than
+  that, so that it still counts once.
+- Signals nobody fetched never ran out in the gateway: they kept their places until a restart. Sixteen made-up bodies
+  could block a machine for good, and a few thousand ended the relay for everyone. Everything in the relay now ends
+  after ten minutes, and a machine that listens keeps its places for the bodies it asked for.
+
+### Changed
+- `POST /v1/embodied/body/signals`: `queued_for` counts the machines the cert names, no longer the ones that had room.
+  New limit: 512 different receivers per key within ten minutes (429).
+- The answer of both pull routes has at most 128 signals and says with `more` whether others wait.
+- `docs/features/embodied-remote-hands-scope.md` said that the scope library was not used yet. It has been since
+  2026-12-12; the page now says who checks what.
+
+## 2026-12-22 — Vite raised to a fixed version; critical faults in development tools now fail CI
+
+### Security
+- `P2P-AI-Web/TypeScript/package-lock.json`: vite 8.3.5 -> 8.3.8. Versions 8.3.0 to 8.3.6 let anyone who can reach the
+  development server run code on that computer (GHSA-p4f5-76q4-ffq7, CVE-2026-140097), and CISA lists the fault as
+  exploited. Vite comes in through vitest, so it is a test tool and is in no image. The same lock file also gets
+  cross-spawn 7.1.2, semver 6.3.2 and 7.8.6, and typescript-eslint 8.74.0 with minimatch 11.0.12.
+- `npm run dev` of the web app listens on `127.0.0.1` only. Next.js uses every network address by default.
+
+### Added
+- CI job `security-scans`: `npm audit` over every `package-lock.json` in the repository, development tools included,
+  fails on critical ([features/ci-security-scanning.md](features/ci-security-scanning.md)). Until now only the production
+  dependencies of four packages were checked, so the Vite fault stayed unseen.
+
+Runs: [`2026-12-22_143842Z_web_a80eedd`](../HistoryTest/runs/2026-12-22_143842Z_web_a80eedd/RUN.md), [`2026-12-22_143942Z_security-scan_a80eedd`](../HistoryTest/runs/2026-12-22_143942Z_security-scan_a80eedd/RUN.md)
+
+## 2026-12-22 - Gateway tests: three times faster, and two that no longer fail on a busy machine
+
+### Added
+- `scripts/go_test_parts.py` runs the tests of one Go package in several processes: the 1,726 tests of the gateway
+  package take about 55 s instead of 190 s. A listed test without a result makes the run fail. Page:
+  [commands/go-test-parts.md](commands/go-test-parts.md). CI is unchanged.
+
+### Fixed
+- `TestInjectRelayRestartNeedsOwnerOptIn` waited 3 s for the end of a stream that a fake node holds open for 3 s, so the
+  busier side lost. It now waits up to 20 s.
+- `TestRelayTraceJoin` sent the trace spans once, right after the answer; the gateway that holds the node ends two of
+  them a moment later. The test now sends until they are there and fails if they do not come. With a span held back by
+  60 ms the old test fails every time and the new one passes. Tests only, the gateway is unchanged.
+
+## 2026-12-22 - Accessibility gap reports without a reachability count (ENW-30)
+
+### Changed
+- `POST /v1/embodied/gaps` with `kind: a11y` accepts a report without `unreachable`, for nodes whose screen reader does
+  not tell which controls the keyboard cannot reach. Until now such a node could send nothing, or a 0 that is not true.
+  A `null`, text or a fraction in the field is refused as before.
+- `GET /v1/embodied/gaps`: `median_unreachable_share` covers only the reporters that measured it. It is left out of a row
+  until k reporters did; from then on `reach_reporters` says how many. Rows whose reporters all send the field keep
+  the same numbers.
+
+## 2026-12-22 - Embodied commons: one key is one voice (ENW-36)
+
+### Fixed
+- A pack's `score` counted every (key, app version) report as a vote, and version labels are free text. One key that
+  named 32 versions lifted a pack from 0.21 to 0.89 alone. The score now counts keys: each is one voice, the share of
+  the versions it reported on where the pack worked. The score of a pack whose reporters each named one version is
+  unchanged. The mean score of consensus skills follows.
+- The list of 32 app versions per pack could be filled by one key with made-up labels; reports about a real new version
+  then got 409 and the app-update warning could not come. A 33rd version now replaces the weakest one, where
+  a key's weight is split over the versions it named, so that 409 is gone.
+
+### Added
+- Pack summaries show `reporters`, the number of distinct keys behind the score. `ok_votes` and `fail_votes` still
+  count reports.
+
+## 2026-12-22 - Gap board: the commons says which "cannot do yet" gaps have an answer (ENW-29)
+
+### Added
+- `GET /v1/embodied/gaps/board?app=&intent=&status=open|closed` (Go gateway, part of `GATEWAY_EMBODIED_COMMONS=on`): the
+  `cannot_do` gaps with at least k reporters. An open gap lists the packs that could answer it and how many good
+  reports each still needs; a closed one names the pack that was proven first. Code `embodied_gap_board.go`.
+- Intent tags: a skill export may carry `intent` (one word of the remote-hands menu) inside its own digest.
+  `P2P-AI-Nodes/Go/embodiedpack/skills.go` (`VerifySkillExport`, `TaggedSkills`) checks a tag the way NXDB's importer
+  does; the vector `testdata/nxdb-intent-pack-vectors.json` was written by nexus-database.
+- Pack summaries list `intents` (app, intent, number of skills, reports, score) for packs with tags, and
+  `GET /v1/embodied/packs?intent=` finds the packs with a skill for an intent, best reported on first.
+- `POST /v1/embodied/packs/{id}/replays` takes `app` and `intent`: the report is then about that intent only.
+- `scripts/research/enw29_gap_board_sim.py` and [research/enw29-gap-board-simulation.md](research/enw29-gap-board-simulation.md): the simulation behind the design.
+
+### Changed
+- A gap report keeps the time of the reporter's first report when it is repeated (memory only, not shown per key).
+
+Nothing changes for packs without tags, for replay reports without `intent`, or for the commons folder on disk. No
+credits are paid for an answer (row ENW-35, the project owner's decision). Feature page:
+[embodied-commons.md](features/embodied-commons.md) section 14.
+
+## 2026-12-22 - Public site: no more totals of generated idea lists, and no private repository names
+
+### Changed
+- 25 more Visual Labs of the public site are rewritten from the code. Each one names its source files, works out its
+  numbers from a rule taken from them, says whether the feature is on by default, and has hand-worked checks that run
+  on every build ([features/site-visual-lab.md](features/site-visual-lab.md),
+  [files/site-lab-specs.md](files/site-lab-specs.md)). 26 labs now use the format; 29 are still on an old engine and
+  carry no `verified` mark.
+- The labs show a unit in the singular for exactly 1 ("1 slot"), and slider values with thousands separators.
+- The home and roadmap pages no longer show totals of the generated idea lists ("goals verified and released"). The
+  audit note of 2026-12-19 at the top of those lists says that "verified" there only means that the rows were counted.
+  The lists are still linked, now as "Generated idea lists".
+
+### Removed
+- Three Visual Labs whose feature has no code in this repository: `p2p-nxdb-remote-snapshot`,
+  `p2p-site-bundle-federation` and `p2p-cold-slice-prefetch`. Their addresses redirect to the closest lab that has
+  code ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+### Security
+- Pages and data files of the public site no longer name a private NEXUS repository. The shared file
+  `site/tools/ecosystem.mjs` has a new function `hidePrivate()`; the builder writes every page through it, and the
+  site check fails when such a name is left ([files/site-ecosystem.md](files/site-ecosystem.md)). The documents in
+  the repository are unchanged.
+
+### Added
+- `site/tools/ecosystem.test.mjs`: 8 tests of the shared cross-site rules (all spellings, paths, anchors, a long
+  hostile text, and a stand-in site that breaks each rule).
+  Run: [2026-12-22_141844Z_site_353749b](../HistoryTest/runs/2026-12-22_141844Z_site_353749b/RUN.md)
 ## 2026-12-22 — Container images are published only after the secret scan and the SAST gate
 
 ### Changed
@@ -14,6 +145,9 @@
   red secret scan. None holds a real credential. Nothing published was changed.
 
 Runs: [workflow test](../HistoryTest/runs/2026-12-22_141150Z_ci_1d87e6a/RUN.md), [secret scan and SAST gate](../HistoryTest/runs/2026-12-22_141151Z_security_1d87e6a/RUN.md), both pass.
+
+Note, 2026-12-22 15:27 UTC: that gate run left out some checks on the largest gateway package. They are being made up
+for; see the note in the entry of the same name in `SECURITY-LOG.md`.
 
 ## 2026-12-22 - FocusQueue planning rows corrected: ideas only, no licence (FQK-1)
 
