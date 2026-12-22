@@ -1,0 +1,11 @@
+id: 2026-12-22_091515Z_reach_548337d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 18.5
+commit: 548337d1efbb078de9865a3ae81e234aec5ba94b
+machine: cloud
