@@ -329,6 +329,9 @@ func (g *Gateway) benchCompact(w http.ResponseWriter, b *benchBook, k *APIKey) *
 	if b.file == nil {
 		return newErr(409, "the queue has no log file (GATEWAY_BENCH_QUEUE_FILE is not set)", "not_durable")
 	}
+	if b.sh != nil {
+		return newErr(409, "compaction is not available for a shared queue (GATEWAY_REDIS_URL)", "shared_queue")
+	}
 	before, base := b.fileSize, b.n
 	archive, size, err := b.compact()
 	if err != nil {

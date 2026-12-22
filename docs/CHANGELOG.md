@@ -5,10 +5,28 @@
   package's CAR (`PUT /v1/hub/listings/{cid}/car`); the gateway checks every block, the signed root and completeness
   in a temporary store, then keeps it under `GATEWAY_HUB_DIR/mirror` (cap `GATEWAY_HUB_MIRROR_MAX_GB`, default 20)
   and serves it (`GET .../car`, DFS CAR); `DELETE .../car` and listing removal drop it. Listings show `mirrored`.
+  Uploads may outlast the server's 30 s read timeout (limit grows with the signed size).
 - `P2P-AI-Nodes/Go/sharestore`: `WriteCAR` (CAR v1, root first, each block once, refuses incomplete DAGs).
   Docs: [features/community-hub.md](features/community-hub.md) section 14, [api/gateway.md](api/gateway.md),
   [configuration/nexus-fabric.md](configuration/nexus-fabric.md).
   Run: [2026-12-22_073031Z_hub_b8d349b](../HistoryTest/runs/2026-12-22_073031Z_hub_b8d349b/RUN.md)
+
+## 2026-12-22 — Benchmarking made decentralized (roadmap)
+
+### Changed
+- Owner rule 2026-12-22: network benchmarking follows the decentralized design of the community sharing hub. Pointer
+  page [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md) gains this repo's new rows
+  (engine plan section 8.7, decision NBS-D11). Docs only.
+
+## 2026-12-22 — One benchmark queue across gateway replicas (NBS-15)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_shared.go`: with `GATEWAY_REDIS_URL` the benchmark queue log lives in
+  Redis (lock + "append if LLEN == N-1" script); every replica verifies and applies the others' lines and mirrors them
+  into its queue file; heartbeats, result records and adverts are shared; an existing local queue seeds an empty log.
+  `GATEWAY_BENCH_KEY_FILE` is now required with Redis. Compaction is refused for a shared queue.
+  Docs: [features/benchmark-queue.md](features/benchmark-queue.md#one-queue-across-replicas-nbs-15), [configuration/nexus-fabric.md](configuration/nexus-fabric.md).
+  Run: [2026-12-22_071812Z_gateway_ee0d000](../HistoryTest/runs/2026-12-22_071812Z_gateway_ee0d000/RUN.md)
 
 ## 2026-12-22 — Benchmark queue log compaction (NBS-15)
 

@@ -279,7 +279,7 @@ func checkAdvert(a *BenchAdvert, sigHex, key string, now time.Time) string {
 }
 
 func (g *Gateway) benchAdvert(w http.ResponseWriter, r *http.Request, b *benchBook, k *APIKey, now time.Time) *apiErr {
-	p := b.provs[k.ID]
+	p := b.sharedProv(k.ID, now)
 	switch r.Method {
 	case http.MethodGet:
 		// key_id is the caller's own key id (not a secret): a provider needs it to sign an advert bound to its key.
@@ -322,6 +322,9 @@ func (g *Gateway) benchAdvert(w http.ResponseWriter, r *http.Request, b *benchBo
 		b.provs[k.ID] = p
 	}
 	p.advert = &a
+	if b.sh != nil {
+		b.sharedPutAdvert(k.ID, &a, sigHex) // NBS-15: the advert counts on every replica (bench_shared.go)
+	}
 	log.Printf("bench: advert from key %s until %s", k.ID, time.Unix(a.ExpiresAt, 0).UTC().Format(time.RFC3339))
 	return ok(w, Map{"object": "bench.advert", "live": true, "expires_at": a.ExpiresAt})
 }

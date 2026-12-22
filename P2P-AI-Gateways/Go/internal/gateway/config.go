@@ -1901,6 +1901,9 @@ func (c *Config) validateRules() error {
 		return errors.New("GATEWAY_CREDITS_SOLVED_BONUS_PCT needs GATEWAY_CREDITS=on")
 	case c.CreditsNexusSaved && !c.Credits:
 		return errors.New("GATEWAY_CREDITS_NEXUS_SAVED needs GATEWAY_CREDITS=on")
+	// SECURITY: replicas of a shared benchmark queue verify each other's lines, so they need one queue key (NBS-15).
+	case c.RedisURL != "" && c.Fabric.Bench == "on" && c.Fabric.BenchKeyFile == "":
+		return errors.New("GATEWAY_BENCH=on with GATEWAY_REDIS_URL needs GATEWAY_BENCH_KEY_FILE (the same key on every replica)")
 	// SECURITY: benchmark credits are for checked work only (NBS-18, bench_credits.go; CWE-20 range check).
 	case c.Fabric.BenchCreditTokens < 0 || c.Fabric.BenchCreditTokens > maxBenchCreditTokens:
 		return errors.New("GATEWAY_BENCH_CREDIT_TOKENS must be 0..1000000")

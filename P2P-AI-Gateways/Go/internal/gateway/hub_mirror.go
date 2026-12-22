@@ -69,6 +69,12 @@ func newHubMirror(hubDir string, maxGB int) (*hubMirror, error) {
 		return nil, err
 	}
 	m := &hubMirror{dir: dir, store: st, roots: map[string]string{}}
+	// An upload cut off by a crash leaves its temporary store; nothing in it was accepted (CWE-459).
+	if left, err := filepath.Glob(filepath.Join(dir, "upload-*")); err == nil {
+		for _, d := range left {
+			_ = os.RemoveAll(d)
+		}
+	}
 	b, err := commonsReadCapped(filepath.Join(dir, hubMirrorsFile), 16<<20)
 	if err != nil && !os.IsNotExist(err) {
 		return nil, err
@@ -233,6 +239,11 @@ func (m *hubMirror) importCAR(r io.Reader, mc, rootText string, maxBytes int64) 
 	}
 	m.roots[mc] = rootText
 	if err := m.saveLocked(); err != nil {
+		// Not recorded on disk means not mirrored: undo, so the answer and the state agree.
+		delete(m.roots, mc)
+		for _, x := range added {
+			m.store.Remove(x)
+		}
 		return 0, errors.New("write_failed")
 	}
 	return n, nil
@@ -270,6 +281,8 @@ func (g *Gateway) handleHubMirror(w http.ResponseWriter, r *http.Request, k *API
 		if err != nil {
 			return newErr(500, "mirror index damaged", "internal_error")
 		}
+		// SECURITY: a stalled reader cannot hold the connection forever; the time grows with the size (CWE-400).
+		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(mirrorTransferTime(size)))
 		w.Header().Set("Content-Type", "application/vnd.ipld.car;version=1;order=dfs;dups=n")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.WriteHeader(http.StatusOK)
@@ -308,6 +321,9 @@ func (g *Gateway) handleHubMirror(w http.ResponseWriter, r *http.Request, k *API
 	// SECURITY: the body cannot exceed the signed size plus CAR framing (CWE-400, CWE-409).
 	maxBytes := size + size/50 + (64 << 20)
 	r.Body = http.MaxBytesReader(w, r.Body, maxBytes+(16<<20))
+	// The server's 30 s read timeout suits API calls, not packages of many GB; the longer limit is still bounded by
+	// the signed size, and only an admin reaches this line (CWE-400).
+	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(mirrorTransferTime(maxBytes)))
 	start := time.Now()
 	n, err := m.importCAR(r.Body, cid, rootText, maxBytes)
 	if err != nil {
@@ -318,8 +334,21 @@ func (g *Gateway) handleHubMirror(w http.ResponseWriter, r *http.Request, k *API
 		}
 		return newErr(code, "the CAR was refused ("+sanitizeWord(err.Error())+")", "bad_car")
 	}
+	// SECURITY: the listing may have been deleted or revoked while the upload ran; its bytes must not stay (CWE-367).
+	h.mu.Lock()
+	still := h.listings[cid] != nil
+	h.mu.Unlock()
+	if !still || g.hubRev.revoked(cid, publisher) {
+		m.drop(cid)
+		return newErr(409, "the listing was removed during the upload", "conflict")
+	}
 	log.Printf("community hub mirror: added key=%s cid=%s blocks=%d", k.ID, cid, n)
 	return ok(w, Map{"mirrored": true, "root_cid": rootText, "blocks": n, "took_ms": time.Since(start).Milliseconds()})
+}
+
+// mirrorTransferTime is the longest one package transfer of n bytes may take: a minute plus n at minFetchRate.
+func mirrorTransferTime(n int64) time.Duration {
+	return 60*time.Second + time.Duration(n/minFetchRate)*time.Second
 }
 
 // sanitizeWord keeps an error code to [a-z0-9_:] for logs and answers (CWE-117).

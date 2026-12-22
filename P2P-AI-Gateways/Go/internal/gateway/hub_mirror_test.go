@@ -12,8 +12,11 @@ import (
 	"crypto/rand"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg"
 	"github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore"
@@ -161,5 +164,63 @@ func TestHubMirrorRefusals(t *testing.T) {
 	off := shareHubEnv(t, t.TempDir(), false)
 	if r := putCAR(t, off, sharepkg.CIDOf([]byte(po)), adminKey, []byte("x")); r.status != 404 {
 		t.Fatalf("mirrors off: %d", r.status)
+	}
+}
+
+// slowBody hands out its bytes in two halves with a pause, like a large upload on a slow line.
+type slowBody struct {
+	b     []byte
+	half  int
+	pause time.Duration
+}
+
+func (s *slowBody) Read(p []byte) (int, error) {
+	if len(s.b) == 0 {
+		return 0, io.EOF
+	}
+	if len(s.b) <= s.half && s.pause > 0 {
+		time.Sleep(s.pause)
+		s.pause = 0
+	}
+	n := len(s.b)
+	if n > s.half {
+		n = s.half
+	}
+	n = copy(p, s.b[:n])
+	s.b = s.b[n:]
+	return n, nil
+}
+
+// An upload that takes longer than the server's read timeout must still arrive (ReadTimeout is 30 s in production).
+func TestHubMirrorSlowUpload(t *testing.T) {
+	dir := t.TempDir()
+	// A left-over temporary store of a crashed upload is cleaned at start.
+	stale := filepath.Join(dir, "mirror", "upload-stale")
+	if err := os.MkdirAll(stale, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	e := mirrorEnv(t, dir)
+	if _, err := os.Stat(stale); !os.IsNotExist(err) {
+		t.Fatalf("stale upload kept: %v", err)
+	}
+	m := string(storeVector(t, "manifest.json"))
+	if r := e.call("POST", "/v1/hub/listings", e.userKey(-1), Map{"manifest": m}); r.status != 201 {
+		t.Fatalf("list: %d %s", r.status, r.text)
+	}
+	srv := httptest.NewUnstartedServer(e.gw.handler)
+	srv.Config.ReadTimeout = 300 * time.Millisecond
+	srv.Start()
+	defer srv.Close()
+	car := storeVector(t, "content.car")
+	req, _ := http.NewRequest("PUT", srv.URL+"/v1/hub/listings/"+sharepkg.CIDOf([]byte(m))+"/car",
+		&slowBody{b: car, half: (len(car) + 1) / 2, pause: 900 * time.Millisecond})
+	req.Header.Set("Authorization", "Bearer "+adminKey)
+	r, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Body.Close()
+	if b, _ := io.ReadAll(r.Body); r.StatusCode != 200 {
+		t.Fatalf("slow upload: %d %s", r.StatusCode, b)
 	}
 }

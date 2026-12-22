@@ -364,7 +364,8 @@ How it works: the upload goes to a temporary block store under `<GATEWAY_HUB_DIR
 hashes each block against its CID; the CAR root must equal the listing's signed `root_cid` and the DAG must be
 complete (`sharestore.Missing`); only then are the blocks copied into `mirror/blocks` (blocks shared with another
 mirror are stored once) and `mirror/mirrors.json` records manifest CID -> root. On start every mirror is checked for
-completeness again and dropped if a block is missing or changed. Deleting or revoking the listing drops its mirror
+completeness again and dropped if a block is missing or changed. Left-over temporary stores of a
+crashed upload are removed on start. Deleting or revoking the listing drops its mirror
 and removes blocks no other mirror uses.
 
 How it is secure:
@@ -375,6 +376,7 @@ How it is secure:
   the gateway licence registry without the unknown or no-host flags; revoked items and publishers (section 12) are
   refused (409 `not_allowed`, 403 `revoked`).
 - Resource limits (CWE-400, CWE-409, CWE-770): the body is capped at the signed size + 2 % + 64 MiB (+16 MiB framing);
+  a transfer may take one minute plus its size at 64 KiB/s (longer than the server's 30 s read timeout, still bounded);
   the store has a byte cap (`GATEWAY_HUB_MIRROR_MAX_GB`, 507 when full, the upload's blocks are removed again); one
   upload at a time (429).
 - Storage (CWE-22, CWE-732): blocks are files named by CID text in the owner-only hub folder; `mirrors.json` is
