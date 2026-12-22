@@ -9,7 +9,8 @@ package reach
 // The tests send a known text through real sessions (the plain relay, the allow-list relay, a port forward) and look
 // for it in the notes, and check that each session's hellos, which the relay does see, offered and picked the hybrid
 // key exchange. Two controls keep the result honest: the same notes do hold the text when a program without TLS uses
-// the path, and TestWhatARelayStillLearns lists what a relay learns all the same.
+// the path, and TestWhatARelayStillLearns lists what a relay learns all the same. TestRelayCannotWeakenTheKeyExchange
+// is about a relay that does more than listen.
 
 import (
 	"bytes"
@@ -18,6 +19,7 @@ import (
 	"crypto/rand"
 	"crypto/tls"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -34,9 +36,10 @@ import (
 
 // relayEyes records everything that passes the relay's place.
 type relayEyes struct {
-	addr string
-	mu   sync.Mutex
-	cons []*seenConn
+	addr   string
+	change func(hello []byte) // not nil: also rewrites the hello of every dialed connection in place, after it was noted down
+	mu     sync.Mutex
+	cons   []*seenConn
 }
 
 // seenConn is one connection to the relay: what the peer sent (up) and what it got (down), after the outer TLS.
@@ -94,7 +97,7 @@ func openEyes(t *testing.T, h *harness, cert tls.Certificate) *relayEyes {
 				stop := context.AfterFunc(ctx, func() { _ = in.Close(); _ = out.Close() })
 				defer stop()
 				go func() {
-					_, _ = io.Copy(out, io.TeeReader(in, &s.up))
+					_, _ = io.Copy(out, &changedHello{r: io.TeeReader(in, &s.up), change: e.change})
 					_ = out.Close()
 					_ = in.Close()
 				}()
@@ -104,6 +107,48 @@ func openEyes(t *testing.T, h *harness, cert tls.Certificate) *relayEyes {
 	}()
 	h.relayAddr = e.addr
 	return e
+}
+
+// changedHello passes r on and lets change rewrite the first TLS hello in it when r is a dialed connection (the others
+// carry the agent's side). The lines before the hello are text, so the first byte of a handshake record is its start.
+type changedHello struct {
+	r      io.Reader
+	change func([]byte)
+	begun  bool
+	held   []byte // the hello so far
+	ready  []byte // to be read
+}
+
+func (c *changedHello) Read(p []byte) (int, error) {
+	for c.change != nil && len(c.ready) == 0 {
+		n, err := c.r.Read(p)
+		if err != nil {
+			return 0, err
+		}
+		got := p[:n]
+		if !c.begun && !bytes.HasPrefix(got, []byte("DIAL")) {
+			c.change = nil
+			return n, nil
+		}
+		c.begun = true
+		if i := bytes.IndexByte(got, recordHandshake); len(c.held) == 0 && i != 0 {
+			if i < 0 {
+				return n, nil
+			}
+			c.ready, got = bytes.Clone(got[:i]), got[i:] // the relay's own line, then the start of the hello
+		}
+		c.held = append(c.held, got...)
+		if s, _ := scanOf(c.held, false, whole); s.state == scanHello {
+			c.change(c.held)
+			c.ready, c.held, c.change = append(c.ready, c.held...), nil, nil
+		}
+	}
+	if len(c.ready) > 0 {
+		n := copy(p, c.ready)
+		c.ready = c.ready[n:]
+		return n, nil
+	}
+	return c.r.Read(p)
 }
 
 func (e *relayEyes) seen() []*seenConn {
@@ -505,6 +550,60 @@ func TestRelayedPeerWithoutHybrid(t *testing.T) {
 			waitLog(t, h.logs, wantLog)
 			if strings.Contains(h.logs.all(), "127.0.0.1") {
 				t.Errorf("an address was logged:\n%s", h.logs.all())
+			}
+		})
+	}
+}
+
+// TestRelayCannotWeakenTheKeyExchange: a relay that strikes the hybrid out of the program's hello, so that the gateway
+// picks X25519 alone. Both TLS ends sign over the hellos as each of them saw them, so no session comes about, with the
+// switch off as well. With the switch on it is refused before that.
+func TestRelayCannotWeakenTheKeyExchange(t *testing.T) {
+	for _, tc := range []struct{ dial, serve bool }{{false, false}, {true, false}, {false, true}} {
+		t.Run(fmt.Sprintf("dial=%v,serve=%v", tc.dial, tc.serve), func(t *testing.T) {
+			h, eyes := eyesHarness(t, nil)
+			changed := make(chan helloInfo, 1)
+			eyes.change = func(hello []byte) {
+				const unknownGroup = 0x4A4A // a GREASE value (RFC 8701): every server ignores it
+				for i := 0; i+2 <= len(hello); i++ {
+					if binary.BigEndian.Uint16(hello[i:]) == uint16(tls.X25519MLKEM768) {
+						binary.BigEndian.PutUint16(hello[i:], unknownGroup)
+					}
+				}
+				s, _ := scanOf(hello, false, whole)
+				changed <- s.info
+			}
+			client, server := nodeTLS(t, RelayName(h.id))
+			sent, answered := marker(t), marker(t)
+			gw := answerServer(t, server, len(sent), answered)
+			serveTunnel(t, h, func(c *TunnelConfig) { c.Forward[7443], c.RequirePostQuantum = gw, tc.serve })
+			d := h.dialer()
+			d.RequirePostQuantum = tc.dial
+			rc, err := d.DialGateway(context.Background(), h.id, 7443)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c := tls.Client(rc, client)
+			err = sendAndAnswer(c, sent, answered)
+			done := c.ConnectionState().HandshakeComplete
+			_ = c.Close()
+			if err == nil || done {
+				t.Fatalf("SECURITY: the relay changed the key exchange and the session went on (%v)", err)
+			}
+			if got := <-changed; got.offersHybrid() || !slices.Contains(got.groups, tls.X25519) {
+				t.Fatalf("the test changed nothing: %v", got.groups)
+			}
+			eyes.checkBlind(t, sent, answered)
+			switch {
+			case tc.dial && !errors.Is(ConnRefusal(rc), ErrPostQuantumRequired):
+				t.Errorf("dial side: %v", ConnRefusal(rc))
+			case tc.serve && !errors.Is(ConnRefusal(rc), ErrPeerRequiresPostQuantum):
+				t.Errorf("serving side: %v", ConnRefusal(rc))
+			case !tc.serve:
+				// The gateway fell for it, so it was the program's own check that ended the session.
+				if got := eyes.sessions(); len(got) != 1 || !slices.Equal(got[0].server.groups, []tls.CurveID{tls.X25519}) {
+					t.Errorf("the gateway's answer: %+v", got)
+				}
 			}
 		})
 	}
