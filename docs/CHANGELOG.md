@@ -1,3 +1,13 @@
+## 2026-12-22 - Distillation records: answers compared one by one (DST-14, Go reader)
+
+### Changed
+- `P2P-AI-Nodes/Go/sharepkg/distilrecord.go`: a result or check record may now hold `wins` and `losses` beside the two
+  answer totals. With them the training gate fails only when the lost answers are more than chance explains (Wilson 95 %
+  bound, computed in whole numbers exactly as nexus-engine's `crates/nexus-distil/src/answers.rs`); the two counts must
+  add up to the totals. Records without them are read as before, and the earlier test records are unchanged byte for
+  byte. New vector `testdata/distil-result-paired.json`, signed by the Rust writer. Docs:
+  [reader](features/distil-ledger-reader.md).
+
 ## 2026-12-22 — Port forward client uses the shared pinned-TLS configuration (SHP-N15 follow-up)
 
 ### Fixed

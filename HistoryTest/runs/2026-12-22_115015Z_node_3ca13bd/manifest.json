@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0e164bbad53ce20b12781de59c6bc9a20200d3ba27d2cac888768c969bdb9f7b",
+   "size": 1381
+  },
+  "command.txt": {
+   "sha256": "e339fc298656b8bb2ae6d41d1f2540118fbfea2297d63b5282e96f4330c3ccf6",
+   "size": 106
+  },
+  "environment.md": {
+   "sha256": "582a0d9984ad48328d1d90a4401c37cb03ff52f9d79e23f7ae3dc98602e4f874",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "28311e952226ec9f299625dc3708fad5404af9bcbba75cb675ceeef12bf5d4d3",
+   "size": 3254
+  },
+  "results/summary.txt": {
+   "sha256": "6ccb78bcc4c530055c97edeffbfceb2c3edc9d16555c6f3c3d8289819f77848a",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9d687de60231c53655efca740e8de13692ec111a96619ffc036f002a8caeb7b1",
+  "run_id": "2026-12-22_114738Z_node_a1d873f"
+ },
+ "run": {
+  "area": "node",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3ca13bde604ab702cdd78c99a7ca28f235bec665",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T11:50:15Z",
+  "dirty": false,
+  "duration_s": 80.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_115015Z_node_3ca13bd",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 37,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Whole node module after the third merge of main, before landing the row-by-row answer gate (DST-14)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
