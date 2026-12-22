@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f03658313b502ccae4dd37f2a12a4d6c5e7b216bef26b49131c0c03a53d46573",
+   "size": 1630
+  },
+  "command.txt": {
+   "sha256": "e1c8667cbfbe3e160e87a346da05c3fe3e9e5da40c384f9ad4fa7c5497110fad",
+   "size": 265
+  },
+  "environment.md": {
+   "sha256": "056d41125f5bd3ee7c70ddc05cd70ed2e31919b0410acc0ec09e0252dc98ff77",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "f680121cf593ad7a0a2bf322c0844bd122ab1a46bdc1bd9c0674b33371ebc9a5",
+   "size": 627
+  },
+  "results/summary.txt": {
+   "sha256": "a7fac387d66d1e0c2fd8c4840e27311996bfffd0fc9d2bd7a0ba727ac06daa72",
+   "size": 287
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e69f3164058bd57f7dc96052d86967c7c4bc120e573c015c95caf2e10faa6d9b",
+  "run_id": "2026-12-22_081843Z_bench_f769321"
+ },
+ "run": {
+  "area": "bench",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "421d2218cd7a69f47756ad86d2682448ddfe12cc",
+  "count_unit": "",
+  "date_utc": "2026-12-22T08:26:24Z",
+  "dirty": true,
+  "duration_s": 253.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_082624Z_bench_421d221",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Hugging Face benchmark API with a real provider",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

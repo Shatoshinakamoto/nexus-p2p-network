@@ -1,0 +1,11 @@
+asked for Qwen/Qwen2.5-0.5B-Instruct at 7ae557604adf
+provider without a pack declined, refusals: 1
+shard run 1 finished, nothing kept
+shard run 2 finished, nothing kept
+shard run 3 finished, nothing kept
+shard run 4 finished, nothing kept
+model as recorded: Qwen/Qwen2.5-0.5B-Instruct (safetensors)
+score per shard: [333333, 0, 333333, 666667]
+combined score: {"benchmark": "gsm8k", "benchmark_version": "1", "data_sha256": "65ec5cf44b3b1752e385f1dcd2556a70bc8ed79a93e589393a65bb82cfd42802", "method": "item_mean", "n_items": 12, "value_micro": 333333}
+same answer after a gateway restart
+Hugging Face benchmark end-to-end: PASS

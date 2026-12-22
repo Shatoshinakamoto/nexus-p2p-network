@@ -1,3 +1,17 @@
+## 2026-12-22 — Hugging Face benchmarks run end to end (NBS-41)
+
+### Added
+- `scripts/bench/p2pbench-nexus-hf-runner.sh`: serves the model `p2pbench` downloaded with nexus-engine's native runtime
+  (CPU, 127.0.0.1), runs one shard and signs the record. Docs:
+  [commands/p2pbench-nexus-hf-runner.md](commands/p2pbench-nexus-hf-runner.md).
+- `scripts/real/nbs_hf_runner_e2e.sh`: real gateway, real model, two providers. Runs:
+  [2026-12-22_082624Z_bench_421d221](../HistoryTest/runs/2026-12-22_082624Z_bench_421d221/RUN.md),
+  [2026-12-22_083049Z_bench_421d221](../HistoryTest/runs/2026-12-22_083049Z_bench_421d221/RUN.md).
+
+### Fixed
+- `scripts/bench/p2pbench-nexus-runner.sh` ran the same questions for every shard of a split job. It now passes the shard to
+  the adapters (needs nexus-engine from 2026-12-22 or later).
+
 ## 2026-12-22 — Developer benchmark API answers with scores (NBS-39/41, gateway half)
 
 ### Added

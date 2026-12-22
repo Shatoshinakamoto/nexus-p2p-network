@@ -1,6 +1,6 @@
 # Hugging Face models on a benchmark provider (NBS-41)
 
-Status: **built 2026-12-22, provider half** (owner request 2026-12-22 07:24Z; nexus-engine plan section 8.8). Code:
+Status: **built 2026-12-22** (owner request 2026-12-22 07:24Z; nexus-engine plan section 8.8). Code:
 `P2P-AI-Nodes/Go/internal/benchprov/hf.go`, tests `hf_test.go`. Command: [p2pbench](../commands/p2pbench.md). Lists:
 [hf-provider-lists](../files/hf-provider-lists.md). Lease object: [nexus-bench-api-v1](../files/nexus-bench-api-v1.md#the-lease-object-hf-nbs-41).
 
@@ -69,8 +69,10 @@ set -eu
 my-benchmark --model "$NEXUS_BENCH_MODEL_DIR" --suite "$NEXUS_BENCH_SUITE" --out "$NEXUS_BENCH_WORKSPACE/result.json"
 ```
 
-The example runner `scripts/bench/p2pbench-nexus-runner.sh` benchmarks a model that is already being served, so it
-refuses Hugging Face jobs instead of signing a result for the wrong model.
+Ready-made: [`scripts/bench/p2pbench-nexus-hf-runner.sh`](../commands/p2pbench-nexus-hf-runner.md) serves the downloaded
+folder with nexus-engine's native runtime, runs the shard and signs the record. The other example,
+`scripts/bench/p2pbench-nexus-runner.sh`, benchmarks a model that is already being served, so it refuses these jobs
+instead of signing a result for the wrong model.
 
 ## 5. Dependencies
 
@@ -106,4 +108,7 @@ look up for CVEs (2026-12-22).
   (87 passed, 0 failed, 1 skipped: the live test).
 - One live download from huggingface.co: [2026-12-22_075451Z_bench_948f2ae](../../HistoryTest/runs/2026-12-22_075451Z_bench_948f2ae/RUN.md)
   (1 passed). Repeat with `NEXUS_BENCH_HF_LIVE=1 go test -count=1 -v -run '^TestHFLive$' ./internal/benchprov`.
-- Not tested: a lease from a real gateway with `hf`, a real benchmark run on the fetched model, Windows, macOS.
+- Whole path with a real gateway, two providers and the native runtime (`scripts/real/nbs_hf_runner_e2e.sh`):
+  [SmolLM2-135M, 40 questions](../../HistoryTest/runs/2026-12-22_082624Z_bench_421d221/RUN.md) and
+  [Qwen2.5-0.5B, 12 questions](../../HistoryTest/runs/2026-12-22_083049Z_bench_421d221/RUN.md), both passed.
+- Not tested: Windows, macOS, a GGUF repo through the whole path, a second provider re-running a shard of these jobs.

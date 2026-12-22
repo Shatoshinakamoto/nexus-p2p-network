@@ -99,6 +99,7 @@ p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --sc
 # No Hugging Face downloads on this machine
 p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --scratch /srv/bench \
   --runner /opt/bench/run-shard.sh --hf=false
+# Hugging Face jobs with the ready-made runner: docs/commands/p2pbench-nexus-hf-runner.md
 # Advanced: a GPU host, result upload, pass the runner its Hugging Face token variable
 p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --scratch /srv/bench \
   --vram-mb 22000 --modality text --modality vision --upload --pass-env HF_TOKEN \
@@ -118,7 +119,7 @@ p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --sc
 ## Limitations
 
 - Needs and caps are self-stated; NBS-16 derives needs from model and pack sizes and checks signed adverts.
-- A refused Hugging Face job (licence, unknown CDN host, ...) goes back to its place at the head of the queue and may be
-  offered to this provider again ([details](../features/benchmark-hf-provider.md#6-limitations-and-known-risks)).
+- A Hugging Face job that failed for a passing reason (network, unknown CDN host, full disk) goes back to the head of the
+  queue and may be offered to this provider again; a declined one (licence, exit code 3) is not ([details](../features/benchmark-hf-provider.md#6-limitations-and-known-risks)).
 - Except for Hugging Face jobs, fetching the model is the runner's job, and so is the pack; the provider client does not yet use the community block exchange.
 - On macOS available RAM is not measured: set `--ram-mb`.

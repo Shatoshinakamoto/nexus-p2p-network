@@ -10,6 +10,18 @@
   [2026-12-22_081751Z_gateway_f769321](../HistoryTest/runs/2026-12-22_081751Z_gateway_f769321/RUN.md),
   [2026-12-22_081843Z_bench_f769321](../HistoryTest/runs/2026-12-22_081843Z_bench_f769321/RUN.md)
 
+## 2026-12-22 — Serving downloaded models for benchmarks
+
+- **Type:** hardening (new feature)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-22, CWE-290, CWE-459
+- **Severity:** not applicable (no vulnerability)
+- **Affected:** `scripts/bench/p2pbench-nexus-hf-runner.sh`, `scripts/bench/p2pbench-nexus-runner.sh`
+- **What changed:** a runner serves exactly the verified folder on 127.0.0.1, takes the model name from a fixed pair, checks
+  that its own server process is alive, uses no GPU, and stops that process by id. Both runners pass the shard number.
+- **Why it is secure now:** the signed record is for the model behind the lease's CID (CWE-345); nothing outside the
+  workspace is written (CWE-459). Remaining risk: the runtime parses a stranger's weights, so use a separate account.
+- **Verification:** `scripts/real/nbs_hf_runner_e2e.sh`, passed twice, HistoryTest runs `2026-12-22_082624Z_bench_421d221` and `2026-12-22_083049Z_bench_421d221`.
+
 ## 2026-12-22 — Benchmark providers download only pinned, verified Hugging Face files (NBS-41)
 - **Type:** hardening (new outbound download in `p2pbench`; happens only for leases with an `hf` object, off with `--hf=false`)
 - **CVE / CWE / advisory:** none; CWE-345/CWE-494 (CID recomputed, weight list compared with Hugging Face, SHA-256 while streaming), CWE-918/CWE-601/CWE-319 (fixed base, https only, two exact hosts), CWE-502/CWE-829 (no pickle, no repo code), CWE-22/CWE-59 (path pattern, `os.Root`, new files only), CWE-400 (size caps, disk floor, stall limit, run timeout), CWE-459 (workspace deleted on every path), CWE-522/CWE-532 (no token sent, no URL logged), CWE-636 (unknown licence refused)
