@@ -69,6 +69,7 @@ const (
 	benchMaxFileBytes  = 512 << 20 // refuse new jobs past 512 MiB of log (compaction is a later row)
 	benchMaxLiveJobs   = 100_000
 	benchMaxShards     = 256
+	benchMaxSuiteItems = 10_000_000 // NBS-16: largest suite item count a submitter may state
 	benchMaxProvLeases = 4
 	benchDoneKept      = 10_000 // finished jobs kept in memory for views (all stay in the file)
 	benchETASamples    = 50
@@ -185,8 +186,10 @@ type benchBook struct {
 	seq       int64
 	leaseFor  time.Duration
 	perKey    int
-	durations []float64 // seconds of the last benchETASamples submitted shards
-	seen      map[string]time.Time
+	// NBS-16 auto-sharding: items per shard for Standard/Full jobs that state "items" but no "shards".
+	shardItems int
+	durations  []float64 // seconds of the last benchETASamples submitted shards
+	seen       map[string]time.Time
 
 	resultsDir string // GATEWAY_BENCH_RESULTS_DIR: content-addressed result records (<sha256>.json), or empty
 
@@ -233,7 +236,10 @@ func newBenchBook(cfg Config) *benchBook {
 		prev: strings.Repeat("0", 64), resultsDir: f.BenchResultsDir, assign: f.BenchAssign, adverts: f.BenchAdverts,
 		provs: map[string]*benchProv{}, randIntn: benchCryptoIntn, verifyPermille: f.BenchVerifyPermille,
 		tolerance: f.BenchVerifyTolerance, maxStrikes: f.BenchMaxStrikes, strikes: map[string]int{},
-		credits: map[string]int{}}
+		credits: map[string]int{}, shardItems: f.BenchShardItems}
+	if b.shardItems <= 0 {
+		b.shardItems = 100
+	}
 	if b.tolerance <= 0 {
 		b.tolerance = 950
 	}
@@ -828,7 +834,7 @@ func (g *Gateway) benchSubmit(w http.ResponseWriter, r *http.Request, b *benchBo
 	}
 	for key := range body {
 		switch key {
-		case "model_cid", "suite", "tier", "shards", "needs", "request_id":
+		case "model_cid", "suite", "tier", "shards", "items", "needs", "request_id":
 		default:
 			return newErr(400, "unknown field", "invalid_request") // SECURITY: strict allow-list (CWE-20)
 		}
@@ -847,13 +853,19 @@ func (g *Gateway) benchSubmit(w http.ResponseWriter, r *http.Request, b *benchBo
 		}
 	}
 	shards, okS := benchWhole(body, "shards", 1, benchMaxShards)
+	// SECURITY: bounded item count (CWE-20, CWE-400); it only sets how many shards, never what runs.
+	items, okI := int64(0), true
+	if _, has := body["items"]; has {
+		items, okI = benchWhole(body, "items", 1, benchMaxSuiteItems)
+	}
 	if _, has := body["shards"]; !has {
-		shards, okS = 1, true
+		// NBS-16 auto-sharding: the gateway decides the split when the submitter does not.
+		shards, okS = int64(benchAutoShards(tier, items, b.shardItems)), true
 	}
 	needs, okN := benchReadNeeds(body["needs"])
-	if !benchCIDRe.MatchString(model) || !benchSuiteRe.MatchString(suite) || !benchTiers[tier] || !okS || !okN {
-		return newErr(400, "need model_cid (a CID), suite ([a-z0-9-]), tier quick|standard|full, shards 1-256 and "+
-			"needs {disk_mb, ram_mb, vram_mb, modality}", "invalid_request")
+	if !benchCIDRe.MatchString(model) || !benchSuiteRe.MatchString(suite) || !benchTiers[tier] || !okS || !okI || !okN {
+		return newErr(400, "need model_cid (a CID), suite ([a-z0-9-]), tier quick|standard|full, shards 1-256 or "+
+			"items 1-10000000, and needs {disk_mb, ram_mb, vram_mb, modality}", "invalid_request")
 	}
 	j, created, e := b.enqueueLocked(k.ID, model, suite, tier, reqID, int(shards), needs, now)
 	if e != nil {

@@ -19,6 +19,8 @@ package gateway
 //     result-signing node key (the same Ed25519 key nexus-bench sign-result uses). Claims are bounded by the advert,
 //     the lease records the node key, and an uploaded result record must be signed with that key and name the job's
 //     model. GATEWAY_BENCH_ADVERTS=required makes the advert mandatory.
+//   - Auto-sharding: a Standard or Full job submitted with an item count and no shard count is split into
+//     ceil(items / GATEWAY_BENCH_SHARD_ITEMS) shards (benchAutoShards), so big suites spread over many providers.
 //   - Automatic Quick jobs: one job per Quick suite of the model's modality, ordered by the catalog posting time
 //     (owner rule 2026-12-21 08:33Z: posting time is the queue position), with needs derived from the model size,
 //     pack size and the modality's scratch space (owner rule 08:34Z: only peers with enough room take a job).
@@ -416,4 +418,38 @@ func (g *Gateway) benchAuto(w http.ResponseWriter, r *http.Request, b *benchBook
 	}
 	log.Printf("bench: automatic Quick jobs for publisher key %s: %d queued, %d skipped", pub, len(queued), len(skipped))
 	return ok(w, Map{"object": "bench.auto", "needs": needs, "queued": queued, "skipped": skipped})
+}
+
+// benchAutoShards is NBS-16 auto-sharding: how many shards a job gets when the submitter does not say.
+//
+//   - Quick jobs are one shard (they are small by design and run on one provider).
+//   - Standard and Full jobs with a stated item count get ceil(items / per) shards, so each provider runs about
+//     `per` items (GATEWAY_BENCH_SHARD_ITEMS) and a large suite is spread over several providers.
+//   - Standard and Full jobs without an item count get a fixed split (Standard 4, Full 16).
+//
+// The result is always 1..benchMaxShards. Security: pure arithmetic on range-checked input (CWE-190 avoided by
+// the caps: items <= 10 million, per >= 1).
+func benchAutoShards(tier string, items int64, per int) int {
+	if tier == "quick" {
+		return 1
+	}
+	if per < 1 {
+		per = 1
+	}
+	n := int64(0)
+	switch {
+	case items > 0:
+		n = (items + int64(per) - 1) / int64(per)
+	case tier == "full":
+		n = 16
+	default:
+		n = 4
+	}
+	if n < 1 {
+		n = 1
+	}
+	if n > benchMaxShards {
+		n = benchMaxShards
+	}
+	return int(n)
 }

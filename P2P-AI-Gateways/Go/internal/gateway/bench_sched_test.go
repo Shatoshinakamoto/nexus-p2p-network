@@ -333,3 +333,34 @@ func TestBenchSchedConfigChecks(t *testing.T) {
 		t.Fatalf("defaults: %q %q", f.BenchAssign, f.BenchAdverts)
 	}
 }
+
+// NBS-16 auto-sharding: Standard and Full jobs are split by item count when the submitter does not say.
+func TestBenchAutoShardingSplitsLargeSuites(t *testing.T) {
+	e := setup(t, benchOnCfg)
+	u := e.userKey(-1)
+	needs := Map{"disk_mb": 1, "ram_mb": 1, "modality": "text"}
+	for i, c := range []struct {
+		body Map
+		want int
+	}{
+		{Map{"tier": "standard", "items": 250}, 3},   // ceil(250 / 100)
+		{Map{"tier": "full", "items": 12032}, 121},   // MMLU-Pro test set
+		{Map{"tier": "full", "items": 9000000}, 256}, // capped
+		{Map{"tier": "full"}, 16},
+		{Map{"tier": "standard"}, 4},
+		{Map{"tier": "quick", "items": 5000}, 1},
+		{Map{"tier": "full", "items": 5000, "shards": 2}, 2}, // the submitter's explicit split wins
+	} {
+		m := Map{"model_cid": benchCID, "suite": "s" + fmt.Sprint(i), "needs": needs}
+		for k, v := range c.body {
+			m[k] = v
+		}
+		r := e.call("POST", "/v1/bench/jobs", u, m)
+		if r.status != 201 || fmt.Sprint(r.json["shards"]) != fmt.Sprint(c.want) {
+			t.Fatalf("case %d: %d shards=%v want %d (%s)", i, r.status, r.json["shards"], c.want, r.text)
+		}
+	}
+	if benchAutoShards("standard", 7, 0) != 7 || benchAutoShards("full", 1, 100) != 1 {
+		t.Fatal("auto shards arithmetic")
+	}
+}

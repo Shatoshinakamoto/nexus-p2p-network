@@ -58,7 +58,7 @@ sequenceDiagram
 
 | Method and path | Who | What |
 |---|---|---|
-| `POST /v1/bench/jobs` | any key | Queue a job. Body: `model_cid` (CIDv1 base32 or CIDv0), `suite` (`[a-z0-9-]`, 1-64), `tier` (`quick`\|`standard`\|`full`, default quick), `shards` (1-256, default 1), `needs` {`disk_mb`, `ram_mb`, `vram_mb`, `modality`}, optional `request_id`. 201 new, 200 existing |
+| `POST /v1/bench/jobs` | any key | Queue a job. Body: `model_cid` (CIDv1 base32 or CIDv0), `suite` (`[a-z0-9-]`, 1-64), `tier` (`quick`\|`standard`\|`full`, default quick), `shards` (1-256; when absent: Quick 1, Standard/Full with `items` ceil(items / `GATEWAY_BENCH_SHARD_ITEMS`), else Standard 4 and Full 16 — NBS-16 auto-sharding), `items` (optional suite item count, 1-10,000,000), `needs` {`disk_mb`, `ram_mb`, `vram_mb`, `modality`}, optional `request_id`. 201 new, 200 existing |
 | `GET /v1/bench/jobs` | owner | Your newest 100 jobs |
 | `GET /v1/bench/jobs/{id}` | owner or full admin | State, shard states, position, ETA, receipt |
 | `DELETE /v1/bench/jobs/{id}` | owner or full admin | Cancel; running leases end (409 `lease_lost`) |

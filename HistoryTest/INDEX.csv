@@ -2210,3 +2210,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_051341Z_node-share_99ceb29,2026-12-22T05:13:41Z,node-share,99ceb29,,cloud container,pass,14,0,0,"CSH-16 Go node seeding and leases, cross-language with nexus-share"
 2026-12-22_052434Z_hub_d7a838b,2026-12-22T05:24:34Z,hub,d7a838b,,cloud container,pass,52,0,0,CSH-17 verified publisher badge
 2026-12-22_054241Z_hub_6be36ac,2026-12-22T05:42:41Z,hub,6be36ac,,cloud container,pass,42,0,0,CSH-18 reader: hub revocation list (gateway hub tests)
+2026-12-22_055040Z_gateway_b36d731,2026-12-22T05:50:40Z,gateway,b36d731,,cloud container,pass,22,0,6,NBS-16 auto-sharding: gateway go test -race

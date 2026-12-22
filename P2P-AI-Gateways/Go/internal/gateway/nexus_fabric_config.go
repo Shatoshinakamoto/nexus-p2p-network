@@ -81,6 +81,10 @@ type FabricConfig struct {
 	// BenchMaxStrikes (1..100, default 3; GATEWAY_BENCH_MAX_STRIKES): failed verifications or calibrations that
 	// quarantine a provider key until an admin reinstates it.
 	BenchMaxStrikes int
+	// BenchShardItems (1..100000, default 100; GATEWAY_BENCH_SHARD_ITEMS): NBS-16 auto-sharding. A Standard or Full
+	// job submitted with "items" and no "shards" is split into ceil(items / this) shards (at most 256), so a large
+	// suite is spread over several providers and no single lease runs for hours.
+	BenchShardItems int
 	// CoordQueuesFederation (off|on, default off; GATEWAY_COORD_QUEUES_FEDERATION): CWF-17. On a hub: trusted members
 	// may join resources created with "shared": true. On a member: /v1/coord/hub/... reaches the hub's queues.
 	CoordQueuesFederation string
@@ -199,7 +203,7 @@ func defaultFabric() FabricConfig {
 	return FabricConfig{EngineRouting: "off", AutoClusters: "off", SizeOllama: 8, SizeNexus: 8, SizeMixed: 8, SizeTools: 8,
 		SizeTotal: 8, MergeBelow: 0.5, MergeAfterSec: 900, MaxShards: 64, RebalanceSec: 900,
 		Bench: "off", BenchMaxJobsPerKey: 50, BenchLeaseSec: 600, BenchAssign: "random", BenchAdverts: "optional",
-		BenchVerifyPermille: 0, BenchVerifyTolerance: 950, BenchMaxStrikes: 3, HubRevocationsPollSec: 300}
+		BenchVerifyPermille: 0, BenchVerifyTolerance: 950, BenchMaxStrikes: 3, BenchShardItems: 100, HubRevocationsPollSec: 300}
 }
 
 // fabricConfigFromEnv reads the settings with g (the GATEWAY_-prefixed getter of parseEnv). It returns the first
@@ -250,6 +254,7 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.BenchVerifyPermille = intv("BENCH_VERIFY_PERMILLE", f.BenchVerifyPermille)
 	f.BenchVerifyTolerance = intv("BENCH_VERIFY_TOLERANCE", f.BenchVerifyTolerance)
 	f.BenchMaxStrikes = intv("BENCH_MAX_STRIKES", f.BenchMaxStrikes)
+	f.BenchShardItems = intv("BENCH_SHARD_ITEMS", f.BenchShardItems)
 	f.Boards = strings.ToLower(strings.TrimSpace(g("FABRIC_BOARDS", "off")))
 	f.BoardsFile = strings.TrimSpace(g("FABRIC_BOARDS_FILE", ""))
 	f.ShadowFile = strings.TrimSpace(g("ENGINE_SHADOW_FILE", ""))
@@ -354,6 +359,9 @@ func (f FabricConfig) validate() error {
 	}
 	if f.Bench == "on" && (f.BenchMaxJobsPerKey < 1 || f.BenchMaxJobsPerKey > 10000 || f.BenchLeaseSec < 60 || f.BenchLeaseSec > 86400) {
 		return errors.New("GATEWAY_BENCH_MAX_JOBS_PER_KEY must be 1-10000 and GATEWAY_BENCH_LEASE_SEC 60-86400")
+	}
+	if f.Bench == "on" && (f.BenchShardItems < 1 || f.BenchShardItems > 100000) {
+		return errors.New("GATEWAY_BENCH_SHARD_ITEMS must be 1-100000")
 	}
 	if f.CoordQueuesFile != "" && !filepath.IsAbs(f.CoordQueuesFile) {
 		return errors.New("GATEWAY_COORD_QUEUES_FILE must be an absolute path")

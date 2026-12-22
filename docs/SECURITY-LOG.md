@@ -1,3 +1,12 @@
+## 2026-12-22 — Benchmark queue auto-sharding is bounded (NBS-16)
+- **Type:** hardening (new behaviour behind `GATEWAY_BENCH=on`)
+- **CVE / CWE / advisory:** none; CWE-20 (`items` is a whole number 1-10,000,000, strict body keys), CWE-400 / CWE-190 (shard count capped at 256; arithmetic on capped values), NIST SC-5.
+- **Severity:** not scored.
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/bench_queue.go`, `bench_sched.go`, `nexus_fabric_config.go`.
+- **What changed:** Standard/Full jobs without `shards` are split by stated `items` and `GATEWAY_BENCH_SHARD_ITEMS` (1-100000, checked at start).
+- **Why it is secure now:** a submitter can only change how many shards its own job has, within the existing 256 cap and per-key job cap; what runs and who runs it are unchanged (random assignment, signed adverts, verification).
+- **Verification:** [2026-12-22_055040Z_gateway_b36d731](../HistoryTest/runs/2026-12-22_055040Z_gateway_b36d731/RUN.md) (`go test -race ./...` pass).
+
 ## 2026-12-22 — Community hub obeys a pinned-key, newer-only master revocation list (CSH-18 reader)
 - **Type:** hardening (new opt-in feature, off by default)
 - **CVE / CWE / advisory:** none; CWE-20, CWE-294, CWE-345, CWE-347, CWE-400, CWE-532, CWE-601, CWE-636, CWE-732, CWE-779, CWE-918; NIST SC-8, SC-13.

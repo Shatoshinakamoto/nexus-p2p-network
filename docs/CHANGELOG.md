@@ -1,3 +1,11 @@
+## 2026-12-22 — Benchmark queue auto-sharding (NBS-16)
+
+### Added
+- `POST /v1/bench/jobs` accepts `items` (suite item count). Standard and Full jobs without `shards` are split into
+  ceil(items / `GATEWAY_BENCH_SHARD_ITEMS`) shards (default 100 items, at most 256 shards; without `items`
+  Standard 4, Full 16; Quick stays 1). `benchAutoShards` in `bench_sched.go`.
+- Config `GATEWAY_BENCH_SHARD_ITEMS` (1-100000). Test `TestBenchAutoShardingSplitsLargeSuites`. Run: [2026-12-22_055040Z_gateway_b36d731](../HistoryTest/runs/2026-12-22_055040Z_gateway_b36d731/RUN.md).
+
 ## 2026-12-22 — Community hub obeys the master revocation list (CSH-18 reader)
 
 ### Added

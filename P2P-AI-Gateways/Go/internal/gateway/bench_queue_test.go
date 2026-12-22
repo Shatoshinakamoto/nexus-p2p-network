@@ -94,6 +94,9 @@ func TestBenchOffByDefaultAndStrictBodies(t *testing.T) {
 		"shards 0":       func(m Map) { m["shards"] = 0 },
 		"shards 257":     func(m Map) { m["shards"] = 257 },
 		"shards frac":    func(m Map) { m["shards"] = 1.5 },
+		"items 0":        func(m Map) { m["items"] = 0 },
+		"items huge":     func(m Map) { m["items"] = 1e12 },
+		"items text":     func(m Map) { m["items"] = "500" },
 		"no needs":       func(m Map) { delete(m, "needs") },
 		"needs extra":    func(m Map) { m["needs"] = Map{"modality": "text", "gpu_vendor": "x"} },
 		"bad modality":   func(m Map) { m["needs"] = Map{"modality": "smell"} },
@@ -338,6 +341,7 @@ func TestBenchConfigChecks(t *testing.T) {
 		"file no key":   func(f *FabricConfig) { f.BenchQueueFile = "/q.jsonl" },
 		"lease short":   func(f *FabricConfig) { f.Bench = "on"; f.BenchLeaseSec = 5 },
 		"cap zero":      func(f *FabricConfig) { f.Bench = "on"; f.BenchMaxJobsPerKey = 0 },
+		"shard items 0": func(f *FabricConfig) { f.Bench = "on"; f.BenchShardItems = 0 },
 	} {
 		f := defaultFabric()
 		mod(&f)
