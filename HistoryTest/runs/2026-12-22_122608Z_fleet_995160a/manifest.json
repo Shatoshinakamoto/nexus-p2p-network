@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e9c4a118450db33f6fc1e5c55bc25586e6812096025eff6d5a4c675ab510e565",
+   "size": 1878
+  },
+  "artifacts/rerun.sh": {
+   "sha256": "d9a91081f907bba66a07c32aee29cbf9517ac2dd2414efd0f372ec6a7e920307",
+   "size": 610
+  },
+  "command.txt": {
+   "sha256": "69f2e64cd7bf893cfa9ceab7b524ce9a58e93b856b696f8790bdd84d347c7ccf",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "dd7eba32cd6c042898f49a05370adee8c9945e220f84bcb967c5571e3c6a5290",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "252b8bf083112eb0c31e92917d8c065da092790b4112d4b818b2a298e79dd6d2",
+   "size": 3422
+  },
+  "results/summary.txt": {
+   "sha256": "815fe8c19bf1d366e4362e2dbf96e2f3949baf8682fc329e87b5456ff6a6e290",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4cbaa25ce300bc843afce0625525f9179fb35977ede6ed7132e919733be8b7ef",
+  "run_id": "2026-12-22_120832Z_fleet_995160a"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "995160a97a1db2ee494c2c64cf59daec3da07454",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T12:26:08Z",
+  "dirty": false,
+  "duration_s": 232.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_122608Z_fleet_995160a",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 38,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "net-fleet-log worker (SHP-N1 node keeper)",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N1 node keeper: node module tests again after a port clash in an untouched reach test",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

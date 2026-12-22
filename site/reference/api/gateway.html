@@ -32,10 +32,10 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (248)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (138)</a>
-<a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
-<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (249)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (139)</a>
+<a class="side-link" href="../../reference/configuration/index.html">Configuration (36)</a>
+<a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (59)</a>
 <details class="side-group" open><summary>API Guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API Guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html" aria-current="page">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
 <a class="side-link" href="../../reference/tutorials/index.html">Repo Tutorials (8)</a>
 <a class="side-link" href="../../reference/policies/index.html">Policies (4)</a>
@@ -549,7 +549,7 @@ repository use the node port instead (<a href="node-port.html">node-port.md</a>)
 <td><code>GET</code></td>
 <td><code>/v1/fleet/log</code></td>
 <td>user (own log only)</td>
-<td>SHP-N1: the caller's copy of its signed fleet membership log: <code>{fleet_id, head, ops[], state}</code>, ops parents first</td>
+<td>SHP-N1: the caller's copy of its signed fleet membership log: <code>{fleet_id, head, ops[], state}</code>, ops parents first. <code>?removes=1</code> (the only query; anything else is 400): <code>ops[]</code> holds only the remove ops and their ancestors, which a device fetches and applies first</td>
 <td><code>FLEET_LOG</code> on|bound (off by default); <a href="../features/fleet-membership-log.html">fleet-membership-log.md</a>; client: <a href="../commands/p2pnode-fleet.html"><code>p2pnode --fleet-op</code></a>. API port only, not the node port</td>
 </tr>
 <tr>
@@ -2249,8 +2249,8 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>POST</code></td>
 <td><code>/v1/embodied/hands/{hp}/tasks/{ht}</code></td>
 <td>the provider's key</td>
-<td>Final report, once: <code>{status: done|refused|failed|stopped, receipt_digest?, steps?, error?, rehearsal?}</code></td>
-<td></td>
+<td>Final report, once: <code>{status: done|refused|failed|stopped, receipt_digest?, steps?, error?, rehearsal?}</code>. 409 <code>receipt_reused</code> when a done report names a receipt digest that already counts for another task; the task stays running (ENW-27)</td>
+<td><a href="../features/embodied-trust.html">embodied-trust.md</a></td>
 </tr>
 <tr>
 <td><code>GET</code></td>
@@ -2277,7 +2277,7 @@ restart ends every task (fail safe). Ids: provider <code>hp_</code> + 16 hex, ta
 <td><code>POST</code></td>
 <td><code>/v1/embodied/hands/tasks/{ht}/logged</code></td>
 <td>the requester or the provider's owner</td>
-<td><code>{sth, index, proof}</code>: proves the task's receipt digest is in a signed transparency log (pinned <code>GATEWAY_EMBODIED_RECEIPT_LOG_KEYS</code>, RFC 9162 inclusion); 409 <code>receipt_reused</code> when the receipt already counts for another task</td>
+<td><code>{sth, index, proof}</code>: proves the task's receipt digest is in a signed transparency log (pinned <code>GATEWAY_EMBODIED_RECEIPT_LOG_KEYS</code>, RFC 9162 inclusion); 409 <code>receipt_reused</code> when the receipt counts for another task (it is taken at the report)</td>
 <td><a href="../features/embodied-trust.html">embodied-trust.md</a></td>
 </tr>
 <tr>

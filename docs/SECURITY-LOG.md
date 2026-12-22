@@ -48,6 +48,64 @@
   Runs: [2026-12-22_133139Z_embodied-long-tasks_0ab6358](../HistoryTest/runs/2026-12-22_133139Z_embodied-long-tasks_0ab6358/RUN.md) and
   [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md), both pass. The PC recheck (ENW-PC-5) is still to come.
 
+## 2026-12-22 — Benchmark swarm checks stop the runtime they start (NBS-35, NBS-36)
+- **Type:** patch (two test scripts; no product code)
+- **CVE / CWE / advisory:** none; CWE-404 (improper resource shutdown)
+- **Severity:** low, not scored. Loopback only: the left-over runtime listened on 127.0.0.1 with a random management token that was deleted with its scratch folder, had no STUN or rendezvous server and LAN listening off
+- **Affected:** `scripts/real/nbs_swarm_relay_e2e.sh`, `scripts/real/nbs_swarm_work_e2e.sh`
+- **What changed:** the runtime is started as a plain background command with its settings in front, not through the helper function `run_rt`. A function sent to the background runs in a subshell, so `$!` was the subshell and `kill` never reached the runtime
+- **Why it is secure now:** a check leaves no server behind, so nothing with sharing switched on keeps running on a developer's or the owner's computer after a test (CWE-404; NIST CM-7 least functionality). The scripts still give the runtime its own `HOME` and settings file
+- **Residual risk:** runtimes left by earlier runs of these two scripts must be stopped by hand once (`pgrep -af "nexus-runtime serve"` shows them with a `--models-dir` under the temporary folder); a script killed with SIGKILL can't clean up
+- **Verification:** both checks pass and the list of `nexus-runtime serve` processes is the same before and after: [2026-12-22_133119Z_bench_db2b6cc](../HistoryTest/runs/2026-12-22_133119Z_bench_db2b6cc/RUN.md) (relay) and [2026-12-22_133134Z_bench_db2b6cc](../HistoryTest/runs/2026-12-22_133134Z_bench_db2b6cc/RUN.md) (swarm-work, real model)
+
+## 2026-12-22 — Visual Lab: numbers come from a checked model, reader input is cleaned, bad models fail closed
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (no CVE). CWE-20, CWE-22, CWE-79, CWE-116, CWE-209, CWE-400, CWE-754, CWE-829
+- **Severity:** not scored. No exploitable flaw was found. 54 lab pages carried a `verified` badge with no test evidence behind it, and the generic lab engines showed numbers that came from no measurement and no code, which misled readers
+- **Affected:** `site/assets/lab/studio-model.js`, `site/assets/lab/scenes/_structure_studio.js`, `site/assets/lab/scenes-gemini/_chart_studio.js`, `site/assets/lab/specs/`, `site/tools/labs.mjs`, `site/tools/lab-pages.mjs`, `site/tools/check-labs.mjs`, `site/tools/check.mjs`, `site/tools/build.mjs`, `site/assets/lab/boot.js`, 54 pages under `site/content/lab/`. No package was added or changed, so no CVE lookup was needed
+- **What changed:** a lab can now be one spec file with a model taken from the cited source code. Slider values are clamped to the slider's range and snapped to its step before the model sees them. Model output is type checked and cut to fixed limits. A model that throws or returns a wrong shape gives one fixed message with no error text. The checker refuses a spec that cites a path outside the repository, a file or name that does not exist, a wrong hand-worked example, a slider or case that changes nothing, or a spec that imports anything or names page, network, clock or random-number APIs. The command's `--only` value must be a plain lab id. The page file of such a lab is generated: a line break or control character in a title or summary is refused, the heading is escaped for Markdown, HTML and TeX, and the page body is built as escaped HTML. The unsupported `verified` badges were removed
+- **Why it is secure now:** input validation at the one place reader input enters a model (CWE-20, NIST SI-10, ASVS V5.1); text-only output in the lab and escaped output on the page, under the site's same-origin script policy (CWE-79, CWE-116); confined, size-limited reads of cited files (CWE-22, CWE-400); fail closed without error detail (CWE-754, CWE-209); allow-listed lab ids and generated scene and page files compared byte for byte (CWE-829, SSDF PW.7). The purity check on specs is a lint, not a sandbox: specs stay reviewed repository code
+- **Accepted risk:** 57 labs still run on the old engines until they are converted or removed; their pages no longer claim to be verified. A model is translated by hand, so a changed constant in the source is not detected automatically
+- **Verification:** `node --test site/tools/labs.test.mjs site/tools/lab-pages.test.mjs site/tools/site-live.test.mjs` (29 pass, 0 fail), `node site/tools/check-labs.mjs` (1 lab with a spec, 57 on an old engine, 0 problems), `node site/tools/check.mjs` (no problems), `node site/tools/check-ecosystem.mjs --site p2p` (0 problems), `scripts/test_build_docs_bundle.py` (11 pass), gitleaks on the staged change and on the run folder (no leaks). Both views of the lab were opened in a headless browser at 1440 and 390 pixels wide: 4 steps each, no console errors, no overlapping labels, no sideways scrolling. Run folder: `HistoryTest/runs/2026-12-22_130850Z_site_13be9d2`
+## 2026-12-22 — Fleet log keeper on the node: verify before store, no rollback, removals first (SHP-N1)
+- **Type:** hardening (new commands `p2pnode --fleet-op devices|keep|serve`; `sync` changed) and patch (lost update in the log file)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-347, CWE-294, CWE-362, CWE-367, CWE-732, CWE-59, CWE-636, CWE-668, CWE-350, CWE-306, CWE-208, CWE-20, CWE-400, CWE-770, CWE-117, CWE-532
+- **Severity:** not scored. No new modules and both `go.mod` files unchanged (`golang.org/x/sys` was already a
+  dependency of the node module), so no CVE lookup of new packages was needed; `govulncheck` v1.9.0 result is in the run below.
+- **Affected:** `P2P-AI-Nodes/Go/internal/fleet/keeper.go`, `keeper_unix.go`, `keeper_windows.go`, `file.go`,
+  `internal/node/fleet_keep.go`, `fleet_peer.go`, `fleet_sign.go`, `cmd/p2pnode/fleet.go`;
+  `P2P-AI-Gateways/Go/internal/gateway/fleet_log.go`; `internal/fleet/fleet.go` in both modules (`RemovalOps`).
+- **What changed:** a node now keeps its fleet's log itself. Every op a carrier offers is verified with the existing
+  rules before it is stored; the file only gains ops, so an older, shorter, empty or swapped answer cannot roll it
+  back; removals are fetched and stored first and are kept even when the rest of the same answer is refused; a
+  forged, renumbered, cut, oversized or foreign answer is refused with one fixed word and an audit line; a refused
+  carrier is sent removals only. The log file must be this user's own regular 0600 file and is changed only under an
+  OS file lock (before this, two commands writing it at once could lose one command's ops, including a removal). A
+  machine can carry its own copy for another machine on a loopback listener behind a shared token; a `POST` there
+  passes the same verification, so the token gives no power over the log. The gateway's `GET /v1/fleet/log` now
+  refuses unknown queries and answers `?removes=1`.
+- **Why it is secure now:** a carrier (gateway, relay, another machine) can only delay: it holds no member key, so it
+  cannot make an op that verifies (CWE-347), cannot reorder or splice (signed `seq` and `prev`, CWE-345), cannot make
+  the device forget (add-only file, CWE-294) and cannot hide a removal it delivers behind forged data (removals
+  first, NIST AC-2(3)). Unattended keepers never take a first fleet on trust (CWE-636). Audit lines are built from
+  fixed words, ids and counts (NIST AU-2, AU-3, CWE-117).
+- **Residual risk:** a carrier that withholds a removal cannot be told from one that has not heard of it (use more
+  than one carrier); trust on first use remains for a `sync` by hand with no copy and no `--fleet-id` (it says so);
+  whoever can delete the log file makes the machine forget until the next sync (keep `--fleet-id` in the service's
+  command line); any member key can still remove any member and decide `add`/`label` with a longer branch (the
+  library's rules, unchanged); the Windows file lock and file checks compile but were not run on Windows; `serve`
+  through a real relay port forward was not run end to end.
+- **Verification:** `HistoryTest/runs/2026-12-22_120832Z_fleet_995160a` (full replay: fail, one `internal/reach` test this change does not touch hit a port clash; node module 36 of 37 packages, gateway 23 of 23, `govulncheck` clean, SAST gate 0 new, real-binary check ok) and `HistoryTest/runs/2026-12-22_122608Z_fleet_995160a` (that test 20 times and the whole node module again: pass, 37 of 37); after the rebase onto main `HistoryTest/runs/2026-12-22_123639Z_fleet_60d51cc` (full replay: fail, one `internal/lab` test this change does not touch found a `gitleaks` binary on `PATH`; everything else passed) and `HistoryTest/runs/2026-12-22_125058Z_fleet_60d51cc` (node module again: pass, 37 of 37). No single full replay ended green. Windows not tested. Formal compliance needs an assessment.
+## 2026-12-22 — Public site: deployments only for site changes (branch `site-live`), new workflow with a write token
+- **Type:** hardening
+- **CVE / CWE / advisory:** none. CWE-400 (deployment allowance used up by unrelated pushes), CWE-829 and CWE-78 (what may run with a write token), CWE-20 and CWE-22 (shape of the two inputs), CWE-345 (no rewrite of the published branch).
+- **Severity:** not scored. Availability only: on 2026-12-22 Vercel refused new deployments of the site ("Deployment rate limited"), so a fix could not have been published. Nothing was exposed.
+- **Affected:** `site/vercel.json`, `.github/workflows/site-live.yml` (new), `site/tools/site-live.test.mjs` (new), `docs/configuration/site-vercel.md`, `docs/configuration/site-live-workflow.md` (new). No new third-party dependency and no action is used, so no CVE lookup was needed; the `gh` command comes with GitHub's runner image.
+- **What changed:** Vercel no longer deploys `main`. A workflow moves the branch `site-live` forward to a commit of `main` only when that push changed a file under `site/`, and Vercel deploys that branch. `ignoreCommand` is removed.
+- **Why it is secure now:** a deployment is created only for a site change, so other work cannot use up the allowance (NIST SC-5). The workflow grants nothing at the top level and `contents: write` to one job (NIST AC-6); it has no checkout and no third-party action, so no repository or outside code runs with the token (SLSA, NIST SP 800-161); its two inputs come from GitHub, are passed through `env` and are pattern-checked; the branch update is refused unless it is a fast-forward (NIST CM-3).
+- **Correction:** the entry of the same day ("fewer deployments") listed as an accepted risk that it was not documented whether a skipped deployment counts toward the limit. It is documented by Vercel and it counts. That is why the first rule was not enough.
+- **Accepted risk:** the workflow token can write repository contents for the length of one short job. The Vercel project's Production Branch is a dashboard setting outside the repository; until it is `site-live`, new deployments are previews.
+- **Verification:** `node --test site/tools/site-live.test.mjs` (8 pass, 0 fail), `node site/tools/check.mjs` (no problems), `node site/tools/check-ecosystem.mjs --site p2p` (0 problems). The workflow itself first runs when this change reaches `main`. Run folder: `HistoryTest/runs/2026-12-22_121940Z_site_c0c3180`.
 ## 2026-12-22 — Remote hands: a receipt is taken at the report, not at the proof (ENW-27)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-294, CWE-345, CWE-770

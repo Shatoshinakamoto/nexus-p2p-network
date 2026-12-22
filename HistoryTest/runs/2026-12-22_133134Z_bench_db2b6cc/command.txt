@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash /tmp/own/leak_check.sh runuser -u nbsprov -- env GOTOOLCHAIN=auto NEXUS_RUNTIME_BIN=/home/user/nexus-engine/target/debug/nexus-runtime NBS_ENGINE=/home/user/nexus-engine NBS_PACK=/tmp/nbs4/pack/gsm8k NBS_MODEL_FILE=/tmp/nbs4/models/qwen2.5-0.5b-instruct-q4_k_m.gguf NBS_MODEL=qwen2.5-0.5b-instruct-q4_k_m NBS_ENDPOINT=http://127.0.0.1:11520 P2PBENCH_BIN=/tmp/own/p2pbench-main2 bash scripts/real/nbs_swarm_work_e2e.sh

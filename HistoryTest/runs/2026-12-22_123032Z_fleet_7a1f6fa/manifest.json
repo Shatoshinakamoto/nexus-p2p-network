@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5fef8311f985d91e94e87063bf65135f394a0c08e577809ca4e0b0f96519334e",
+   "size": 2270
+  },
+  "command.txt": {
+   "sha256": "837a3481ac7945d6aa3e0ce2c1586b4c6a4aa59209407c96d66c73019ab79e16",
+   "size": 27
+  },
+  "environment.md": {
+   "sha256": "7caf6f8cb44a5bf21f1b192207c53c6ea965b0d294fa83e94091ba1d0025d573",
+   "size": 124
+  },
+  "logs/trial-failed.log": {
+   "sha256": "8a4ee6eb0f7e3d848e2b33f7fe7c8fb483b1d1f86005a42531253f3c67926feb",
+   "size": 9832
+  },
+  "results/summary.txt": {
+   "sha256": "6b5b9bfcda35f35e618902c10fa9b9844fb55b6e7a053ad92943fb30a9746c67",
+   "size": 240
+  }
+ },
+ "previous": {
+  "manifest_sha256": "41163e9729c8840afea6132aae301d60dc1717dfccdf712bf7316db2d9770b25",
+  "run_id": "2026-12-22_122608Z_fleet_995160a"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-22T12:30:32Z",
+  "commit": "7a1f6fa22",
+  "count_unit": "",
+  "date_utc": "2026-12-22T12:30:32Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_123032Z_fleet_7a1f6fa",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "net-fleet-log worker (SHP-N1 node keeper)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N1 node keeper: first full replay on the uncommitted tree, one new test wrong",
+  "verdict": "fail",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

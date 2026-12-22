@@ -1,0 +1,26 @@
+--- this wrapper ---
+#!/usr/bin/env bash
+# Scratch wrapper (not part of the repository): runs a check and proves it left no nexus-runtime behind.
+# Prints its own text, the list of running "nexus-runtime serve" processes before and after, and fails when the
+# two lists differ.
+set -euo pipefail
+echo "--- this wrapper ---"; cat "$0"; echo "--- run ---"
+list() { pgrep -f "nexus-runtime serve" | sort -n | tr '\n' ' ' || true; }
+before="$(list)"
+echo "nexus-runtime serve processes before: [${before}]"
+"$@"
+sleep 1
+after="$(list)"
+echo "nexus-runtime serve processes after:  [${after}]"
+[[ "$before" == "$after" ]] || { echo "FAILED: the check left a runtime running"; exit 1; }
+echo "PASS: no runtime left behind"
+--- run ---
+nexus-runtime serve processes before: [1998 31935 ]
+job 1: a rival ranked ahead by the Rust rule had claimed it; we witnessed it, saw we could not win, signed no claim and ran nothing
+job 2: witnessed, claimed, won against an earlier rival claim, ran 4 real questions, published
+nexus-bench agrees: both jobs ordered by our witnesses, the winners are the rival (job 1) and our key (job 2), result 0.75 on 4 questions for the model file
+third pass: both jobs already done, nothing run, scratch folder empty
+job 3 (another model): skipped; still one result
+p2pbench swarm-work against the real runtime: PASS
+nexus-runtime serve processes after:  [1998 31935 ]
+PASS: no runtime left behind

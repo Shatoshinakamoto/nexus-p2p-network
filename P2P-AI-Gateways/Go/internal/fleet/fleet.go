@@ -486,6 +486,37 @@ func (l *Log) Ops() []Op {
 	return out
 }
 
+// RemovalOps returns every remove op together with all of its ancestors, in Ops() order (parents first): the smallest
+// part of the log that carries every removal and still verifies on its own, from the genesis up. Carriers offer it and
+// devices fetch and apply it before the rest (rule 4: removals travel first). It is empty when nothing was removed.
+//
+// Security: it only selects ops; the receiver verifies each one like any other (CWE-345, CWE-347).
+func (l *Log) RemovalOps() []Op {
+	keep := map[string]bool{}
+	if l.removes > 0 {
+		for h, o := range l.ops {
+			if o.Kind != KindRemove {
+				continue
+			}
+			for h != zeroHash && !keep[h] {
+				p, ok := l.ops[h]
+				if !ok {
+					break
+				}
+				keep[h] = true
+				h = p.Prev
+			}
+		}
+	}
+	out := make([]Op, 0, len(keep))
+	for _, o := range l.Ops() {
+		if keep[o.Hash()] {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
 // Member is one live device of a fleet view.
 type Member struct {
 	Device string `json:"device"`          // public key (64 hex)

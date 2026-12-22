@@ -4,8 +4,6 @@ description: Prevents one peer from starving other federated tenants of gateway 
 group: Federation & Universal Accounts
 order: 153
 scene: p2p-bandwidth-fair-share
-status: verified
-status_note: Deterministic 3D simulation of Weighted Fair Queuing Across Tenants.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

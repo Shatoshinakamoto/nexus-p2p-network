@@ -4,8 +4,6 @@ description: Drops or queues excess /v1/chat/completions requests before VRAM ex
 group: Inference & Pipelines
 order: 103
 scene: p2p-backpressure-queue
-status: verified
-status_note: Deterministic 3D simulation of Gateway Inference Admission & Backpressure.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

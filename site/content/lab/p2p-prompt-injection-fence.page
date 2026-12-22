@@ -4,8 +4,6 @@ description: Isolates untrusted peer/web passages in dedicated system/reference 
 group: NEXUS Engine & Security
 order: 141
 scene: p2p-prompt-injection-fence
-status: verified
-status_note: Deterministic 3D simulation of OWASP LLM01 Context Delimiter Fence.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

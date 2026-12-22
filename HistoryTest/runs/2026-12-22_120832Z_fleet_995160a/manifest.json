@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ad5a7b0fa766a151a2cab65bce9fe11be26f9b726a989a336a973ea0037065bf",
+   "size": 2673
+  },
+  "artifacts/e2e.sh": {
+   "sha256": "9291fca2c4539ff737e3ba00f4b9d4bea57e2a184594ea48f67eb3f49791ee62",
+   "size": 3643
+  },
+  "artifacts/replay.sh": {
+   "sha256": "a782fb2a0153d5ad5fea49d7982c2dd30cc9d82b698ef7e6d1bbd929470d2324",
+   "size": 2696
+  },
+  "command.txt": {
+   "sha256": "1718fea2405b70a25f50329bb35558e73697cc0b07638f5267cc5fec1ae05648",
+   "size": 90
+  },
+  "environment.md": {
+   "sha256": "d8c75033812ced1a3dc4cd8af11034b54f738a16408367ddf897585573aec4c6",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "614eed4a059f3dc25b321c4a9f131f240f874c19be9a61e1416448a0f3ef7fc5",
+   "size": 10122
+  },
+  "results/summary.txt": {
+   "sha256": "0f31c0b83f29502a2e4ad556dbdae599c858c2e42245f1e4f8a1de73c8b01441",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "aa656805458a7fbe2b1809d176c29ee6fcfc80067a546522f3e602c069be6642",
+  "run_id": "2026-12-22_115015Z_node_3ca13bd"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "995160a97a1db2ee494c2c64cf59daec3da07454",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T12:08:32Z",
+  "dirty": false,
+  "duration_s": 756.3,
+  "exit_code": 1,
+  "failed": 2,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_120832Z_fleet_995160a",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {
+   "artifacts/replay.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "net-fleet-log worker (SHP-N1 node keeper)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N1 node keeper: CI go job for both Go modules, SAST job, Windows cross-build, real-binary two-machine check",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

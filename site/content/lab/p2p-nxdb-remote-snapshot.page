@@ -4,8 +4,6 @@ description: Fetches NXDB partition ranges remotely and verifies Merkle root bef
 group: Federation & Universal Accounts
 order: 155
 scene: p2p-nxdb-remote-snapshot
-status: verified
-status_note: Deterministic 3D simulation of Remote NXDB Read-Only Snapshot Client.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

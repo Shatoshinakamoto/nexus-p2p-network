@@ -212,6 +212,19 @@ from other machines. Page: [p2pshare.md](../commands/p2pshare.md).
 |---|---|---|---|
 | `POST` | `/v1/share/exchange` | one exchange request (binary, at most 16.7 KB: HAVE of up to 256 CIDs or GET of one block) | Answers `application/octet-stream`: status byte, then the HAVE bitmap or the block (re-hashed before it is sent). GET answers `busy` when `--max-inflight` uploads are running; other methods 405, larger bodies 413 |
 
+## Fleet log carrier (p2pnode --fleet-op serve)
+
+`P2P-AI-Nodes/Go/internal/node/fleet_peer.go`, started only by `p2pnode --fleet-op serve --fleet-listen 127.0.0.1:PORT`
+([p2pnode-fleet.md](../commands/p2pnode-fleet.md), SHP-N1). Loopback only; another of the person's machines reaches it
+through a reach port forward. Every request needs `Authorization: Bearer <shared token>` and a loopback `Host`.
+
+| Method | Path | What | Refusals |
+|---|---|---|---|
+| `GET` | `/v1/fleet/log` | This machine's verified copy: `{object:"fleet.log", fleet_id, ops[]}`, parents first. `?removes=1`: only the remove ops and their ancestors | 401 `unauthorized`, 403 `forbidden` (Host), 400 `invalid_request` (any other query), 503 `unavailable` (the file does not verify), 503 `busy` |
+| `POST` | `/v1/fleet/log` | `{ops:[...]}` (1..256, 256 KiB): each op verified, removals first, the rest all or nothing -> `{object:"fleet.result", results:[{index, hash, status, reason}], added}`; `reason` is a fixed word (`forged`, `truncated`, `other_fleet`, ...) | as above, 413 `too_large` |
+
+Anything else is 404 `not_found` or 405 `method_not_allowed`. There is no `DELETE` and no `/v1/fleet/devices` here.
+
 ## Gateway routes that node tools call
 
 Three node-side tools call gateway routes on their own. They serve nothing: each is a client of the gateway, listed here
@@ -221,7 +234,7 @@ so every route literal in the node source is accounted for. The routes themselve
 | Tool | Calls | Why | Secrets |
 |---|---|---|---|
 | `p2pnode --contributor` (`P2P-AI-Nodes/Go/internal/node/contributor_bind.go`) | `POST /v1/contributor/challenge`, `POST /v1/contributor/nodes`, `GET /v1/contributor/score`, `DELETE /v1/contributor/nodes/{peer_id}` | Bind or unbind this node's existing key to a contributor account and print the combined score ([contributor-accounts.md](../features/contributor-accounts.md) section 4.1). Signs the challenge with the node's own identity key, which never leaves the machine | The 5-minute account token with scope `contribute`; never printed |
-| `p2pnode --fleet-op` (`P2P-AI-Nodes/Go/internal/node/fleet_sign.go`) | `GET /v1/fleet/log`, `POST /v1/fleet/log` (the gateway's API port, `--fleet-gateway`) | Fetch, verify and extend the owner's signed fleet log with this node's identity key ([p2pnode-fleet.md](../commands/p2pnode-fleet.md)). The key never leaves the machine | The owner's gateway API key, from `P2P_FLEET_API_KEY` or an owner-only file; never printed |
+| `p2pnode --fleet-op` (`P2P-AI-Nodes/Go/internal/node/fleet_sign.go`) | `GET /v1/fleet/log` (also with `?removes=1`), `POST /v1/fleet/log` (the gateway's API port, or another machine's `serve`, `--fleet-gateway`) | Fetch, verify, keep and extend the owner's signed fleet log with this node's identity key ([p2pnode-fleet.md](../commands/p2pnode-fleet.md)). The key never leaves the machine | The owner's gateway API key, from `P2P_FLEET_API_KEY` or an owner-only file; never printed |
 | `p2pshare lease --gateway URL` (`P2P-AI-Nodes/Go/cmd/p2pshare/main.go`) | `POST /v1/hub/leases` | Post each newly signed provider lease to a gateway's community hub ([p2pshare.md](../commands/p2pshare.md), [community-hub.md](../features/community-hub.md) section 10). Redirects are never followed | Gateway key from `P2PSHARE_API_KEY_FILE` (mode 0600); https only unless `--allow-http` (**INSECURE — DEV ONLY**) |
 | `p2phands serve` and `p2phands request` (`P2P-AI-Nodes/Go/cmd/p2phands/main.go`; the provider side goes through the `P2P-AI-Nodes/Go/embodiedhands` package) | Provider: `POST /v1/embodied/hands`, `DELETE /v1/embodied/hands/{hp}`, `GET /v1/embodied/hands/{hp}/tasks`, `POST /v1/embodied/hands/{hp}/tasks/{ht}`, `GET /v1/embodied/hands/tasks/{ht}`, and when enabled `GET /v1/embodied/hands/{hp}/witness`, `POST /v1/embodied/hands/{hp}/witness/{ht}`, `POST /v1/embodied/body/signals`, `POST /v1/embodied/hands/{hp}/signals`. Requester: `POST /v1/embodied/hands/{hp}/tasks`, `GET /v1/embodied/hands/tasks/{ht}`, `POST /v1/embodied/hands/tasks/{ht}/heartbeat` | Provider and requester sides of remote hands ([p2phands.md](../commands/p2phands.md), [embodied-hands.md](../features/embodied-hands.md)) | Gateway key from `P2P_HANDS_KEY_FILE` (mode 0600); https only unless `--allow-http` (**INSECURE — DEV ONLY**) |
 

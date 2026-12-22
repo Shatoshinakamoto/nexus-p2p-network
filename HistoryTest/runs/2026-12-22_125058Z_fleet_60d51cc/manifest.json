@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b7225dc0b895b7bef70063c2bd3cdec19531ac60f36421c39657fe06564b538c",
+   "size": 1779
+  },
+  "artifacts/rerun2.sh": {
+   "sha256": "8c7354ed898a88bbf74a171e1822241599f7085a720c098d4b2c5617f63caec8",
+   "size": 478
+  },
+  "command.txt": {
+   "sha256": "0a77a5d9f0e5ff02eed6b0ec2c6e8209552d0612ebf947da2cd7b218aeddf902",
+   "size": 90
+  },
+  "environment.md": {
+   "sha256": "8fe1125d26aa045bce75e2d7e9190e8c3433137e4a678f06c923f770a5993278",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "7d6ab7f54ebadfbf93e5ca4772157a4d48844ec93109bf2916e92e3ed7e55233",
+   "size": 3269
+  },
+  "results/summary.txt": {
+   "sha256": "d4129e797f79ef0d042d02fbd4a7395e9ddd34742923bd46379a235d35e690ea",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2186761e184b1f170c718e7b6047fc4236c0bae70e08299a4fc9a8f139c70747",
+  "run_id": "2026-12-22_123639Z_fleet_60d51cc"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "60d51cc02bd8a87dba3b1b7c17eb44053125b586",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T12:50:58Z",
+  "dirty": false,
+  "duration_s": 126.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_125058Z_fleet_60d51cc",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 37,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "net-fleet-log worker (SHP-N1 node keeper)",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N1 node keeper after the rebase: node module tests again without gitleaks on PATH",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

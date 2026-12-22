@@ -9,6 +9,8 @@ package gateway
 // Routes (user or admin key; the log is always the CALLER's own, there is no account id in any route):
 //
 //	GET    /v1/fleet/log                 -> {fleet_id, head, ops[], state}: every op, parents first, for a device to sync
+//	GET    /v1/fleet/log?removes=1       -> the same, but ops[] holds only the remove ops and the ops they stand on
+//	                                        (fleet.RemovalOps): what a device fetches and applies first (rule 4)
 //	POST   /v1/fleet/log {ops:[...]}     -> per-op outcome (accepted | duplicate | rejected + reason) and the new state
 //	DELETE /v1/fleet/log                 -> forget this key's copy (the devices still hold the log; a new genesis may
 //	                                        then start a new fleet, for example after a "locked" fleet)
@@ -114,6 +116,13 @@ func (g *Gateway) handleFleet(w http.ResponseWriter, r *http.Request, ip string)
 	p, m := r.URL.Path, r.Method
 	switch {
 	case p == fleetLogRoute && m == http.MethodGet:
+		// SECURITY: CWE-20; the only query is removes=1 (rule 4: a device fetches the removals, with the ops they
+		// stand on, before the rest). Anything else is refused, not ignored.
+		q := r.URL.Query()
+		removes := q.Get("removes")
+		if len(q) > 1 || (len(q) == 1 && !q.Has("removes")) || len(q["removes"]) > 1 || (q.Has("removes") && removes != "1") {
+			return newErr(400, "the only query is removes=1", "invalid_request")
+		}
 		b.mu.Lock()
 		defer b.mu.Unlock()
 		l := b.logs[k.ID]
@@ -121,7 +130,11 @@ func (g *Gateway) handleFleet(w http.ResponseWriter, r *http.Request, ip string)
 			return ok(w, Map{"object": "fleet.log", "fleet_id": "", "ops": []fleet.Op{}, "state": fleet.New().State()})
 		}
 		st := l.State()
-		return ok(w, Map{"object": "fleet.log", "fleet_id": st.FleetID, "head": st.Head, "ops": l.Ops(), "state": st})
+		ops := l.Ops()
+		if removes == "1" {
+			ops = l.RemovalOps()
+		}
+		return ok(w, Map{"object": "fleet.log", "fleet_id": st.FleetID, "head": st.Head, "ops": ops, "state": st})
 	case p == fleetLogRoute && m == http.MethodPost:
 		if e := g.enforce(k); e != nil {
 			return e

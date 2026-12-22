@@ -4,8 +4,6 @@ description: Verifies publisher Ed25519 signature and SHA-256 checksums before a
 group: NEXUS Engine & Security
 order: 142
 scene: p2p-signed-update-verify
-status: verified
-status_note: Deterministic 3D simulation of Signed Binary & Manifest Verifier.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

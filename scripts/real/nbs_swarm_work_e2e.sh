@@ -50,7 +50,11 @@ json.dump(s, open(sys.argv[1], "w"))
 PY
 PORT=$((20000 + RANDOM % 20000)); URL="http://127.0.0.1:$PORT"
 openssl rand -hex 24 >"$W/token"
-NEXUS_MANAGEMENT_TOKEN="$(cat "$W/token")" run_rt "$NEXUS_RUNTIME_BIN" serve --models-dir "$W/models" --port "$PORT" >"$W/rt.log" 2>&1 & PID=$!
+# Started directly, not through run_rt: a function sent to the background runs in a subshell, $! would be that
+# subshell, and the runtime itself would outlive this script (cleanup killed only the subshell).
+# SECURITY: no server with sharing switched on is left listening after the check (CWE-404).
+HOME="$W/home" NEXUS_SWARM_SETTINGS="$W/state/swarm.json" NEXUS_MANAGEMENT_TOKEN="$(cat "$W/token")" \
+  "$NEXUS_RUNTIME_BIN" serve --models-dir "$W/models" --port "$PORT" >"$W/rt.log" 2>&1 & PID=$!
 auth() { curl -sS --noproxy '*' -m 20 -H "Authorization: Bearer $(cat "$W/token")" "$@"; }
 for _ in $(seq 100); do curl -sf --noproxy '*' -m 5 "$URL/health" >/dev/null 2>&1 && break; sleep 0.3; done
 for _ in $(seq 60); do auth "$URL/v1/nexus/swarm/bench/status" | grep -q '"running":true' && break; sleep 0.5; done

@@ -4,8 +4,6 @@ description: Propagates signed key revocations across the mesh within one gossip
 group: Networking & Consensus
 order: 116
 scene: p2p-ed25519-trust-ring
-status: verified
-status_note: Deterministic 3D simulation of Ed25519 Key Rotation & Revocation Ring.
 ref: docs/README.md
 lab: mandatory-p2p-inference, ed25519-federation-hub-mesh
 ---

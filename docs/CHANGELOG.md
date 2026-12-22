@@ -53,6 +53,109 @@ Runs: [2026-12-22_133139Z_embodied-long-tasks_0ab6358](../HistoryTest/runs/2026-
 detector, pass) and [2026-12-22_133536Z_embodied-long-smoke_0ab6358](../HistoryTest/runs/2026-12-22_133536Z_embodied-long-smoke_0ab6358/RUN.md) (the real programs, pass). Feature page:
 [embodied-hands.md](features/embodied-hands.md), "Long tasks and long pauses" and "Coming back after a drop".
 
+## 2026-12-22 — Benchmark swarm checks no longer leave a runtime running
+
+### Fixed
+- `scripts/real/nbs_swarm_relay_e2e.sh` and `scripts/real/nbs_swarm_work_e2e.sh` started the real `nexus-runtime`
+  through a shell function sent to the background. The remembered process id was the subshell's, so the cleanup
+  stopped the subshell and the runtime kept running after the check, with benchmark sharing on, on a random
+  loopback port and with its scratch folder already removed. Both scripts now start the runtime directly, so the
+  cleanup stops the runtime itself. Found on 2026-12-22 as twelve left-over processes in the cloud container; the
+  checks themselves were not affected (NBS-35, NBS-36). Test history:
+  [relay](../HistoryTest/runs/2026-12-22_133119Z_bench_db2b6cc/RUN.md),
+  [swarm-work](../HistoryTest/runs/2026-12-22_133134Z_bench_db2b6cc/RUN.md).
+
+## 2026-12-22 — Visual Lab: labs run a model taken from the code
+
+### Added
+- A lab format with one file per lab (`site/assets/lab/specs/<id>.js`): title, summary, honest status, cited
+  source files, formula, sliders, cases, a `model` function and hand-worked examples. Docs:
+  [features/site-visual-lab.md](features/site-visual-lab.md), [files/site-lab-specs.md](files/site-lab-specs.md).
+- `site/assets/lab/studio-model.js` (shared rules), `scenes/_structure_studio.js` (steps view) and
+  `scenes-gemini/_chart_studio.js` (chart view). Both views of a lab show the same numbers. These files are the
+  same as on the NEXUS Database site.
+- `site/tools/labs.mjs` and the command `site/tools/check-labs.mjs` (`--strict`, `--write`, `--json`, `--only`).
+  Docs: [commands/site-check-labs.md](commands/site-check-labs.md). `site/tools/check.mjs` runs the same checks.
+- `site/tools/lab-pages.mjs`: the site build writes `site/content/lab/<id>.page` for every lab that has a spec,
+  and a new `gen lab-spec <id>` block renders the page body from the spec.
+- Tests: `site/tools/labs.test.mjs` (13), `site/tools/lab-pages.test.mjs` (8), `site/tools/fixtures/example-lab.js`.
+- First lab on the new format: `p2p-rate-limit-token-bucket`, following `TokenBucket.Allow` in
+  `P2P-AI-Gateways/Go/internal/api/ratelimit.go` and the default limits in `DefaultConfig`.
+
+### Changed
+- A lab page with a spec shows whether the feature is on by default, its formula and links to the source files
+  it follows.
+- The view switcher says "Claude view: the steps" and "Gemini view: the numbers" on every lab.
+- `site/assets/site.css`: long file paths and formulas in the lab side panel wrap on a phone.
+- `site/content/lab/index.page`: the note at the end says which labs follow the code and which are older
+  illustrations, and that no lab shows a measurement.
+
+### Removed
+- The `verified` badge and the line "Deterministic 3D simulation of ..." on 54 lab pages. `verified` means
+  "checked in the plan with recorded test evidence", and those pages had no such evidence: their numbers came
+  from a generic engine, not from the code.
+
+### Known limits
+- 57 labs still use the two old generic engines. They are converted or removed next. `check-labs.mjs` prints
+  the count.
+
+## 2026-12-22 — Every Go node keeps its fleet's signed log (SHP-N1: keeper, sync, machine-to-machine)
+
+### Added
+- **Node keeper** (`P2P-AI-Nodes/Go/internal/fleet/keeper.go`, `keeper_unix.go`, `keeper_windows.go`): this machine's
+  own copy of the fleet log in one owner-only file. Every op is verified by the existing rules before it is stored;
+  the file only ever gains ops (no rollback); removals are stored first and kept even when the rest of an offer is
+  refused; one fleet per file; an OS file lock around load-change-save. Refusals carry one fixed word (`forged`,
+  `reordered`, `truncated`, `other_fleet`, `not_pinned`, `rule_broken`, `bad_time`, `oversized`, `malformed`).
+- **Sync round** (`internal/node/fleet_keep.go`, `node.FleetSync`): fetch the carrier's removals, then its whole log,
+  then send it the removals and the other ops it lacks. Audit lines of fixed words on stderr.
+- `p2pnode --fleet-op devices` (read the verified devices and labels, no network), `--fleet-op keep` (a sync round
+  every `--fleet-interval`, unattended, pinned fleets only) and `--fleet-op serve --fleet-listen 127.0.0.1:PORT` (a
+  machine carries its own copy on loopback, so another of your machines syncs with it through a reach port forward
+  and no gateway; `internal/node/fleet_peer.go`).
+- Gateway: `GET /v1/fleet/log?removes=1` answers only the remove ops and the ops they stand on
+  (`fleet.RemovalOps`, in both copies of the rules file). Any other query on that route is now refused with 400.
+- Docs: [features/fleet-membership-log.md](features/fleet-membership-log.md) sections 2.3 to 2.6,
+  [commands/p2pnode-fleet.md](commands/p2pnode-fleet.md), [api/gateway.md](api/gateway.md),
+  [api/node-local.md](api/node-local.md).
+- Runs: [full replay, fail on a port clash in an untouched reach test](../HistoryTest/runs/2026-12-22_120832Z_fleet_995160a/RUN.md),
+  [node module again, pass](../HistoryTest/runs/2026-12-22_122608Z_fleet_995160a/RUN.md),
+  [first trial, fail on a wrong new test](../HistoryTest/runs/2026-12-22_123032Z_fleet_7a1f6fa/RUN.md);
+  after the rebase: [full replay, fail on an untouched lab test that found gitleaks on PATH](../HistoryTest/runs/2026-12-22_123639Z_fleet_60d51cc/RUN.md),
+  [node module again, pass](../HistoryTest/runs/2026-12-22_125058Z_fleet_60d51cc/RUN.md).
+
+### Changed
+- `p2pnode --fleet-op sync` now runs the keeper's round (removals first; the JSON output has `pulled`, `pushed`,
+  `carrier_behind`, `refused`, `removed_now` in place of `accepted`, `duplicate`, `rejected`). With an empty file and
+  no `--fleet-id` it still takes the carrier's fleet on trust, and now says `NOT PINNED`.
+- Every `--fleet-op` action that may write `--fleet-log` requires it to be this user's own regular 0600 file (not a
+  link) and merges into it under a lock instead of writing over it. `show` still reads any readable file.
+
+### Fixed
+- Two `p2pnode --fleet-op` commands writing the same `--fleet-log` at once could lose one command's ops (the second
+  writer saved over the first). Writes are now merged under a file lock.
+
+### Not built
+- Automatic LAN gossip, a keeper inside the node's main loop (`node.json`), the Python node, desktop and phone
+  signers, a run on Windows (plan check SHP-PC-N1). See the feature page, section 6.
+## 2026-12-22 — Public site: only real site changes are deployed
+
+### Added
+- `.github/workflows/site-live.yml`: when a push to `main` changed a file under `site/`, the branch `site-live` is
+  moved forward to that commit. Docs: [configuration/site-live-workflow.md](configuration/site-live-workflow.md).
+- `site/tools/site-live.test.mjs`: 8 tests that run the workflow's script against a stand-in for the GitHub command.
+
+### Changed
+- `site/vercel.json`: Vercel deploys `site-live` and `site-preview/...` branches, and no longer `main`. The Vercel
+  project's Production Branch has to be set to `site-live` in the dashboard.
+
+### Removed
+- `ignoreCommand` in `site/vercel.json`. A deployment it skips still counts toward Vercel's limit of 100 a day.
+
+### Fixed
+- [configuration/site-vercel.md](configuration/site-vercel.md) said it was not documented whether a skipped
+  deployment counts. Vercel documents it: it counts. On 2026-12-22 the allowance ran out and new deployments were
+  refused; of 134 first-parent commits on the four `main` branches in 24 hours, 3 changed a site.
 ## 2026-12-22 - Remote hands: reputation gives the same answers as NXDB (ENW-27)
 
 ### Added

@@ -1,0 +1,11 @@
+id: 2026-12-22_133134Z_bench_db2b6cc
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 42.5
+commit: db2b6cc0d289620b1126a3c7f499eb05fcad1ad7
+machine: cloud
