@@ -12,7 +12,7 @@ p2phands keygen  --out FILE
 p2phands node-id --node-key FILE
 p2phands serve   --node-key FILE --apps LIST [--capability C] [--sandboxes LIST] [--os LABEL] [--requesters LIST]
                  [--executor dry --steps FILE | --executor exec --exec PROGRAM [--exec-arg A]...] [--once] [--allow-http]
-                 [--yield-idle-s N] [--presence-file PATH] [--executor-score FILE]
+                 [--yield-idle-s N] [--presence-file PATH] [--yield-wait-s N] [--executor-score FILE]
 p2phands request --requester-key FILE --provider hp_... --node HEX --apps LIST [--capability C] [--intents LIST]
                  [--max-reversibility undoable|compensable] [--sandbox S] [--max-steps N] [--lease S] [--valid MIN]
                  [--pack pk_... --skill NAME] [--beat S] [--stop-beats-after S] [--allow-http]
@@ -50,6 +50,7 @@ Privileges: an ordinary user. Never run it as root or Administrator: the executo
 | `--exec-arg` | string | none | exec: one argument (repeat the flag for more) |
 | `--once` | bool | false | handle the tasks of one poll (25 s), stop the registration and exit |
 | `--yield-idle-s` | whole number | 0 (off) | people first (ENW-20): 5 to 3600. While the last keyboard or mouse input is newer than this many seconds, refuse and stop remote tasks with `owner_present`. Windows only (refused at start elsewhere). Reads a tick count, never what was typed. If the reading fails mid-run the person counts as present |
+| `--yield-wait-s` | whole number | 0 (off) | yield and resume (ENW-31): 5 to 600. A running task pauses up to this many seconds in total while the person is there, then resumes after the executor re-reads the screen; 0 stops at once. Needs `--yield-idle-s` or `--presence-file`. Security: after a pause every gate check runs again, so a pause never extends the requester's lease or scope |
 | `--executor-score` | path | empty (off) | ENW-22: a benchmark host bundle (`p2pbench host-card --node-id $(p2phands node-id ...)`) for the model the executor falls back to. Verified for this node before it is sent; refused at start if it was made for another node id. Holds signed public records only. The gateway needs `GATEWAY_BENCH_HOSTS=on` |
 | `--presence-file` | absolute path | empty (off) | people first: while this file exists, refuse and stop remote tasks. Only its existence is tested; it is never read. Any OS. Either switch being true is enough |
 | `--allow-http` | bool | false | **INSECURE, DEV ONLY**: allow a plain-http gateway (loopback tests) |
@@ -57,7 +58,10 @@ Privileges: an ordinary user. Never run it as root or Administrator: the executo
 Executor line protocol (`--executor exec`): the program reads one line `{"task_id", "pack", "skill", "scope"}`; for
 each step it is about to take it writes `{"step": {"intent": ..., "app": ..., "reversibility": "undoable|compensable",
 "handles": [...]}}` and waits for `{"ok": true}` or `{"ok": false, "error": "<word>"}`; it ends with
-`{"done": true, "receipt_digest": "<64 hex>"}`. It must act only after `{"ok": true}` and stop on any refusal.
+`{"done": true, "receipt_digest": "<64 hex>"}`. It must act only after `{"ok": true}` and stop on any refusal, with one exception when
+`--yield-wait-s` is set: `{"ok": false, "error": "resync", "resync": true}` means the task was paused while the
+person used the machine and the step was not admitted. The program re-reads the screen and sends its next step
+line (the same step or another), or exits; exiting is reported as `stopped` / `owner_present`.
 
 ## request (requester)
 

@@ -127,8 +127,30 @@ desktop switch can say "I'm here". While the person is present:
 - a task that was already queued is refused with `owner_present` before any step;
 - a running task stops before its next step with `owner_present`.
 
-Refusals and stops are not counted in the provider's reputation. A stopped task is not resumed; the requester
-submits again later or picks another body (resume is plan row ENW-31).
+Refusals and stops are not counted in the provider's reputation. Without the switch below a stopped task is not
+resumed; the requester submits again later or picks another body.
+
+### Yield and resume (ENW-31)
+
+Off unless the owner asks for it: `p2phands serve --yield-wait-s 120` (5 to 600, with one of the two presence
+switches). A running task then **pauses** instead of stopping when the person steps in:
+
+1. Before a step the gate sees the person. Nothing is done; the gate waits and looks again every 250 ms.
+2. The person leaves within the budget (120 s here, counted in total over the whole task): the gate answers
+   `resync`. That step was **not** admitted. The executor re-reads the screen, because the person may have changed
+   anything, and asks the gate again, for the same step or another one.
+3. The gate then runs every check again: task status at the gateway, the requester's lease, revocations, scope
+   and step budget. A task the requester cancelled, or whose lease ran out during the pause, stops here.
+4. The person stays longer than the budget: the task stops with `owner_present`, as without the switch.
+
+The requester keeps sending heartbeats during a pause; if it stops, the lease lapses and the task ends when it
+would resume. An executor that does not know `resync` stops on it, and the task is reported as `stopped` /
+`owner_present`, not as a failure. A task that has not started is still refused while the person is there.
+
+Security: a pause extends nothing the requester was allowed (all checks run again after it, CWE-636 fail
+closed); no step and no network call happens while paused (people first); the pause is bounded at 10 minutes
+in the library and 600 s in the command (CWE-400); the value is range-checked (CWE-20). Tests:
+`TestHandsE2EYieldResume` (gateway package) and `TestProgExecResync` (`cmd/p2phands`).
 
 ### Scored executors (ENW-22)
 
@@ -163,6 +185,9 @@ or benchmark queue. The score says what the model can do; it does not prove the 
 - The gateway is a relay: it cannot prove a provider did what it reports. Receipts go to the transparency log
   (EMB-46) and witnesses (ENW-5, design) add a second opinion.
 - The per-step status read costs one request per step; executors should batch effects into meaningful steps.
+- Yield and resume (ENW-31): while a task is paused the gateway still shows it as `running`, so the requester
+  cannot tell a pause from a slow step. The executor must really re-read the screen after `resync`; the provider
+  cannot check that it did. Not yet tried on a real Windows desktop (PC check ENW-PC-5).
 - The real desktop executor is NEXUS's UI Automation executor; its end-to-end run is PC check ENW-PC-3.
 
 ## 7. Troubleshooting
@@ -175,6 +200,8 @@ or benchmark queue. The score says what the model can do; it does not prove the 
 | 429 `provider_busy` / `task_limit` / `provider_limit` | caps reached; wait or stop something |
 | 409 `person_present` on submit | the person at that machine is using it; try later or pick another body |
 | task `stopped` or `refused` with `owner_present` | the person took the machine back (people first, ENW-20); nothing is wrong |
+| `--yield-wait-s` refused at start | it needs `--yield-idle-s` or `--presence-file`, and a value of 0 or 5 to 600 |
+| executor gets `{"ok": false, "error": "resync", "resync": true}` | the task was paused for the person and may go on: re-read the screen, send the next step line (ENW-31) |
 | `--yield-idle-s` refused at start | input idle time is read on Windows only; use `--presence-file` |
 | 409 `score_not_met` on submit | the body's executor model does not meet `min_score`; the word in brackets says why (`no_card`, `below_minimum`, `not_confirmed`, `result_too_old`, ...) |
 | 400 `min_score_off` | the gateway runs without `GATEWAY_BENCH_HOSTS=on` |

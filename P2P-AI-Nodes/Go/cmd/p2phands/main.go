@@ -12,7 +12,9 @@
 //	--executor exec  starts --exec PROGRAM (argument list from --exec-arg, no shell) per task. The program reads one
 //	                 JSON line {task_id, pack, skill, scope} on stdin, then for each step it is ABOUT to take writes
 //	                 {"step": {intent, app, reversibility, handles}} and must wait for the answer line {"ok": true} or
-//	                 {"ok": false, "error": "<word>"} before acting; it ends with {"done": true, "receipt_digest": "<hex>"}.
+//	                 {"ok": false, "error": "<word>"} before acting (with --yield-wait-s the answer may be
+//	                 {"ok": false, "error": "resync", "resync": true}: the task was paused for the person; re-read
+//	                 the screen and send the next step line, or exit); it ends with {"done": true, "receipt_digest": "<hex>"}.
 //	                 This is the hook for NEXUS's UI Automation executor.
 //
 // Environment (secrets come from files, never flags):
@@ -254,6 +256,7 @@ func serve(args []string) error {
 	allowHTTP := fs.Bool("allow-http", false, "allow a plain-http gateway (INSECURE, DEV ONLY)")
 	yieldIdle := fs.Int("yield-idle-s", 0, "people first: yield while the keyboard or mouse was used in the last N seconds (5-3600, Windows; 0 = off)")
 	presenceFile := fs.String("presence-file", "", "people first: yield while this file exists (absolute path; any OS)")
+	yieldWait := fs.Int("yield-wait-s", 0, "yield and resume: pause a running task up to N seconds in total while the person is there, then resume (5-600; 0 = stop at once; needs --yield-idle-s or --presence-file)")
 	execScore := fs.String("executor-score", "", "benchmark host bundle of the executor's fallback model (p2pbench host-card; needs GATEWAY_BENCH_HOSTS=on)")
 	if err := fs.Parse(args); err != nil {
 		return usageErr{err.Error()}
@@ -261,6 +264,10 @@ func serve(args []string) error {
 	presence, err := presenceFrom(*yieldIdle, *presenceFile)
 	if err != nil {
 		return err
+	}
+	// SECURITY: allow-list of the pause length (CWE-20); a pause without a presence check could never happen.
+	if *yieldWait != 0 && (*yieldWait < 5 || *yieldWait > 600 || presence == nil) {
+		return usageErr{"--yield-wait-s must be 0 or from 5 to 600, and needs --yield-idle-s or --presence-file"}
 	}
 	gw, key, err := gatewayFromEnv(*allowHTTP)
 	if err != nil {
@@ -303,7 +310,7 @@ func serve(args []string) error {
 			ExecutorScore: score},
 		Policy: embodiedscope.Policy{Node: node, Requesters: split(*requesters),
 			Offers: map[string]embodiedscope.Offer{*capability: {Apps: appList, Sandboxes: sbList}}},
-		Executor: ex, Presence: presence}
+		Executor: ex, Presence: presence, YieldWait: time.Duration(*yieldWait) * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	if err := p.Register(ctx); err != nil {
@@ -372,7 +379,14 @@ type dryExec struct{ steps []embodiedscope.Step }
 
 func (d dryExec) Run(_ context.Context, t embodiedhands.Task, gate embodiedhands.Gate) (string, error) {
 	for i, st := range d.steps {
-		if err := gate(st); err != nil {
+		err := gate(st)
+		// ENW-31: after a pause a real executor re-reads the screen; the dry run only says so and asks again.
+		// Bounded: the gate answers resync only while the task's pause budget lasts.
+		for errors.Is(err, embodiedhands.ErrResync) {
+			fmt.Printf("task %s: paused for the person, resuming at step %d (a real executor re-reads the screen here)\n", t.ID, i+1)
+			err = gate(st)
+		}
+		if err != nil {
 			fmt.Printf("task %s: step %d refused: %v\n", t.ID, i+1, err)
 			return "", err
 		}
@@ -410,6 +424,7 @@ func (p progExec) Run(ctx context.Context, t embodiedhands.Task, gate embodiedha
 	}
 	sc := bufio.NewScanner(io.LimitReader(out, 16<<20))
 	sc.Buffer(make([]byte, 64<<10), 64<<10) // SECURITY: bounded lines (CWE-400)
+	resynced := false                       // the last answer was a resync and the program has not asked again yet
 	for sc.Scan() {
 		var msg struct {
 			Step    *embodiedscope.Step `json:"step"`
@@ -427,16 +442,26 @@ func (p progExec) Run(ctx context.Context, t embodiedhands.Task, gate embodiedha
 		}
 		ans := map[string]any{"ok": true}
 		gerr := gate(*msg.Step)
+		// ENW-31: "resync" is the one refusal the program may continue after: it re-reads the screen and sends
+		// its next step line. A program that does not know the word stops on ok:false, which is safe.
+		resynced = errors.Is(gerr, embodiedhands.ErrResync)
 		if gerr != nil {
 			ans = map[string]any{"ok": false, "error": gerr.Error()}
+		}
+		if resynced {
+			ans["resync"] = true
 		}
 		b, _ := json.Marshal(ans)
 		if _, err := in.Write(append(b, '\n')); err != nil {
 			return "", err
 		}
-		if gerr != nil {
+		if gerr != nil && !resynced {
 			return "", gerr
 		}
+	}
+	if resynced {
+		// The program ended instead of resuming: reported as the person's stop, not as a protocol error.
+		return "", embodiedhands.ErrResync
 	}
 	return "", errors.New("executor_protocol")
 }

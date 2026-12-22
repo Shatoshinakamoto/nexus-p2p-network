@@ -1,3 +1,7 @@
+## 2026-12-22 - Remote hands: yield and resume (ENW-31)
+### Added
+- `embodiedhands.Provider.YieldWait` and the gate answer `ErrResync` ("resync"): with a pause budget a running remote-hands task pauses while the person uses the machine and resumes when they leave; the paused step is not admitted and the executor must re-read the screen before asking again. `p2phands serve --yield-wait-s N` (5 to 600, needs a presence switch); line protocol answer `{"ok": false, "error": "resync", "resync": true}`. Off by default; without it a task stops as before.
+
 ## 2026-12-22 - Hands benchmark measured, not built (ENW-23)
 ### Added
 - `scripts/research/enw23_hands_benchmark.py` and `docs/research/enw23-hands-benchmark-measurement.md`: 217 app-update items from the ENW-10 simulated apps, two models, paired test and a no-model baseline. Result: a name comparison with no model solves 88 %, the 3B model 42 %, the 1.5B model 32 %; the benchmark was not proposed for the registry (plan row ENW-23 deferred). New plan row ENW-34: executors try the closest control name before asking a model.

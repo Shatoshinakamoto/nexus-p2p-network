@@ -1,3 +1,12 @@
+## 2026-12-22 — Remote hands pause keeps every check (ENW-31 yield and resume)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-636 (fail closed), CWE-400, CWE-20
+- **Severity:** not scored (new opt-in feature, no known flaw fixed)
+- **Affected:** `P2P-AI-Nodes/Go/embodiedhands/embodiedhands.go`, `P2P-AI-Nodes/Go/cmd/p2phands/main.go`
+- **What changed:** a running task can pause while the machine's person is there (`YieldWait`, `--yield-wait-s`) and resume afterwards instead of stopping.
+- **Why it is secure now:** nothing is done and no network call is made while paused; the step in hand is not admitted, the executor is told to re-read the screen (`resync`), and the next gate call runs every check again (task status, dead-man lease, revocation list, scope and step budget), so a pause cannot extend what the requester signed (NIST AC-3, AC-12). The pause is bounded (10 min library cap, 600 s flag cap) and the flag is range-checked. An executor that ignores `resync` stops. Residual risk: the provider cannot verify that an executor really re-read the screen.
+- **Verification:** `go test -race ./cmd/p2phands ./embodiedhands` and `go test -run HandsE2E ./internal/gateway` pass, including cancel-during-pause; HistoryTest run RUNFOLDER.
+
 ## 2026-12-22 — Scanner findings on main reviewed: one fixed-argument process call, two test values that are not secrets
 - **Type:** accepted risk (three reviewed scanner entries; no code change)
 - **CVE / CWE / advisory:** none. CWE-78 and CWE-426 (process call), CWE-798 (what the secret scan looks for).
