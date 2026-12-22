@@ -7,6 +7,7 @@
   add up to the totals. Records without them are read as before, and the earlier test records are unchanged byte for
   byte. New vector `testdata/distil-result-paired.json`, signed by the Rust writer. Docs:
   [reader](features/distil-ledger-reader.md).
+
 ## 2026-12-22 — Port forward client uses the shared pinned-TLS configuration (SHP-N15 follow-up)
 
 ### Fixed

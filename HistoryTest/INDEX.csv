@@ -2267,3 +2267,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_110013Z_gateway_8f152d6,2026-12-22T11:00:13Z,gateway,8f152d6,,cloud container,pass,60,0,14,"SHP-N6 fleet dispatch slice and SHP-N15 TLS follow-up: CI go job, SAST job and real-binary port forward check"
 2026-12-22_110920Z_embodied-hands-benchmark_46a42c1,2026-12-22T11:09:20Z,embodied-hands-benchmark,46a42c1,,cloud container,pass,,,,"ENW-23 hands benchmark measurement (217 items, Qwen2.5 1.5B and 3B)"
 2026-12-22_111553Z_embodied-yield-resume_9e09de8,2026-12-22T11:15:53Z,embodied-yield-resume,9e09de8,,cloud container,pass,27,0,0,Remote hands yield and resume (ENW-31)
+2026-12-22_112248Z_node_eb40b4d,2026-12-22T11:22:48Z,node,eb40b4d,,cloud container,pass,1,0,0,sharepkg: distillation record reader with row-by-row answer counts (DST-14)
