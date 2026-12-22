@@ -1,3 +1,15 @@
+## 2026-12-22 - Security checks on main: reviewed entries for three scanner findings
+
+### Fixed
+- `sast` job: the Semgrep finding on `P2P-AI-Nodes/Go/internal/benchprov/stop_windows.go` (a fixed `taskkill.exe` call
+  by full system path with a numeric process id) is reviewed and recorded in `.sast-baseline.json`.
+- `secret-scan` job: two exact fingerprints in `.gitleaksignore` for test values that are not secrets: the public
+  USDC-on-Base contract address in `pay_quotes_test.go` (its line was re-aligned, so the older fingerprint no longer
+  matched) and the made-up `fleetTestKey` in `fleet_test.go`. No code changed.
+- Still open: gosec G115 on `P2P-AI-Nodes/Go/sharestore/filecid.go:53` (two findings) belongs to the community sharing
+  work and is not changed here, so the `sast` job stays red until that lands.
+- Docs: `files/gitleaks-config.md`, `files/sast-baseline.md`, `SECURITY-LOG.md`.
+
 ## 2026-12-22 - Embodied network: scored executors for remote hands (ENW-22)
 ### Added
 - **Scored executors**: a hands advert may carry `executor_score`, a benchmark host bundle for the model its executor falls back to, bound to the hands node id and signed by the node key; the body directory shows `executor` (tag, model CID, benchmark ids). A task may carry `min_score`; the gateway answers 409 `score_not_met` with a fixed word unless the model's score is met and confirmed by an admitted key (`GATEWAY_BENCH_HOST_KEYS`). Needs `GATEWAY_BENCH_HOSTS=on`; refused, never ignored, when off. Files: gateway `embodied_executor.go`, node `embodiedhands/executor.go`; `p2phands node-id`, `serve --executor-score`, `request --min-score`.

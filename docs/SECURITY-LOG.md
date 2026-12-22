@@ -1,3 +1,13 @@
+## 2026-12-22 — Scanner findings on main reviewed: one fixed-argument process call, two test values that are not secrets
+- **Type:** accepted risk (three reviewed scanner entries; no code change)
+- **CVE / CWE / advisory:** none. CWE-78 and CWE-426 (process call), CWE-798 (what the secret scan looks for).
+- **Severity:** not scored. No credential was exposed.
+- **Affected:** `.sast-baseline.json`, `.gitleaksignore`; findings in `P2P-AI-Nodes/Go/internal/benchprov/stop_windows.go:23`, `P2P-AI-Gateways/Go/internal/gateway/pay_quotes_test.go:25`, `P2P-AI-Nodes/Go/cmd/p2pnode/fleet_test.go:24`.
+- **What changed:** one baseline entry for Semgrep `dangerous-exec-command`, and two exact gitleaks fingerprints (commit, file, rule, line). No path or value wildcard was added.
+- **Why it is secure now:** the process call runs `taskkill.exe` by its full path in the Windows system folder with fixed flags and the numeric id of the process the code itself started, so no outside text reaches the command line and `PATH` is not searched. `testEVMToken` is the public USDC contract address on Base, already accepted for an earlier commit. `fleetTestKey` is a made-up literal sent only to the test's own local server. Both were read in the source before being listed; neither is a credential, so nothing needs revoking. An edit of any of the three lines makes the finding new again.
+- **Residual risk:** the Windows process-stop path has not been run on Windows (noted in the file header and `docs/commands/p2pbench.md`).
+- **Verification:** full-history `gitleaks git --config .gitleaks.toml` (2,906+ commits) and `scripts/sast_gate.py check` with Bandit 1.9.4, gosec 2.30.0 and Semgrep 1.184.0; results and the HistoryTest run are in the changelog entry of the same date. Formal compliance needs an assessment.
+
 ## 2026-12-22 — Benchmark swarm relay stays on the machine and stores only verified records (NBS-35/36)
 - **Type:** hardening (new opt-in feature, off by default)
 - **CVE / CWE / advisory:** none; CWE-918, CWE-347, CWE-345, CWE-400, CWE-522, CWE-117, CWE-59, CWE-250
