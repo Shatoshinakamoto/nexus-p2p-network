@@ -12,6 +12,15 @@
   `fleet_keep_test.go`) that kept the secret scan red on `main` since 12:08 UTC.
 - [SECURITY-LOG.md](SECURITY-LOG.md): review of the ten commits that were published on 2026-12-21 and 2026-12-22 with a
   red secret scan. None holds a real credential. Nothing published was changed.
+## 2026-12-22 - FocusQueue planning rows corrected: ideas only, no licence (FQK-1)
+
+### Fixed
+- `docs/roadmap/universal-500k-wave2/E01.tsv`: the 2,500 generated FocusQueue rows said `verified_contract`, 250 of them
+  as `NativePort`. FocusQueue publishes no licence and nothing of it was ported. The rows now say
+  `ideas_only_no_licence`, as in nexus-engine since its pull request 530, and
+  [the index page](roadmap/UNIVERSAL-500K-WAVE2-ECOSYSTEM-INDEX.md) explains it.
+
+Documentation only. No code, `LICENSE` or `NOTICE` file changed.
 
 ## 2026-12-22 — CI runs on `main` finish again instead of being cancelled by the next push
 
