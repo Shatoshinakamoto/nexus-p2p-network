@@ -69,9 +69,9 @@ Develop, `nexus` CLI), **I** nexus-p2p-ide, **T** TandemForge, **N** nexus-p2p-n
 | Id | Rank | Repo | Row | Status |
 |---|---|---|---|---|
 | SHP-1 | A | I, then E, T | **Agent path locks.** Path-scoped advisory leases (a path conflicts with itself and its component-prefix ancestors only: `src/foo` vs `src/foobar` do not conflict), atomic multi-path claim, idle expiry (15 min default), FIFO waiters so a big claim is not starved, **exact wait-for-graph cycle check** that refuses a deadlocking wait at once, turn-scoped locks released at turn end, force-unlock only by the person. Agent tools check the lock before each write | [~] I built incl. UI 2026-12-22 (Path locks panel, person-only force unlock; the chat agent claims before each proposal and on Accept, releases at turn end); E, T open |
-| SHP-2 | A | I, E | **Turn checkpoints as hidden Git refs** (`refs/nexus/checkpoints/<branch>/<n>`): a temporary index captures tracked + untracked non-ignored files without touching the person's index; newest 50 per branch; diff between two; restore saves the current state first and refuses during merge/rebase | [~] I built incl. UI 2026-12-22 (Checkpoints in Source Control; automatic checkpoints around agent turns, opt-in per folder); E open |
-| SHP-3 | B | I, E | **Agent worktrees.** "New worktree for this agent / mission" (git worktree add under the app's data folder, never inside the repo), one branch per agent, cleanup on finish; Develop threads and IDE missions can each own one | [ ] |
-| SHP-4 | B | I, E | **Overlap reports ("pods").** Each agent announces `plan PATH [SYMBOL]`; the store reports other agents (other worktrees, and via swarm other machines) touching the same path or symbol; `staged` check before commit. Hint only, never permission | [ ] |
+| SHP-2 | A | I, E | **Turn checkpoints as hidden Git refs** (`refs/nexus/checkpoints/<branch>/<n>`): a temporary index captures tracked + untracked non-ignored files without touching the person's index; newest 50 per branch; diff between two; restore saves the current state first and refuses during merge/rebase | [~] I built incl. UI 2026-12-22 (Checkpoints in Source Control; automatic checkpoints around agent turns, opt-in per folder; likely secrets left out, restore never touches an unsaved file); E open |
+| SHP-3 | B | I, E | **Agent worktrees.** "New worktree for this agent / mission" (git worktree add under the app's data folder, never inside the repo), one branch per agent, cleanup on finish; Develop threads and IDE missions can each own one | [~] I built incl. UI 2026-12-22 (Source Control > Agent worktrees; removal only after a report and a second click); Missions wiring and E open |
+| SHP-4 | B | I, E | **Overlap reports ("pods").** Each agent announces `plan PATH [SYMBOL]`; the store reports other agents (other worktrees, and via swarm other machines) touching the same path or symbol; `staged` check before commit. Hint only, never permission | [~] I built incl. UI 2026-12-22 (plans shared by a repository's worktrees, staged check, chat agent announces its proposed paths); other machines over swarm, Missions and E open |
 | SHP-5 | B | E, I | **Repository memory shared across worktrees.** Markdown is the source of truth, SQLite FTS index rebuildable; scoped reads (an unscoped query is refused); `MEMORY.md` injected with its own character budget and per-turn recall with a *separate* budget (Sheprd's notes on Moltis's bug: recall pushed out by a long MEMORY.md). Reuse catdb / NXDB as the index | [ ] |
 
 ### 4.2 Review loop
@@ -79,7 +79,7 @@ Develop, `nexus` CLI), **I** nexus-p2p-ide, **T** TandemForge, **N** nexus-p2p-n
 |---|---|---|---|---|
 | SHP-6 | A | I, E, T | **Line-anchored review notes → one prompt.** Notes on diff lines or files, numbered; "Send to agent" builds one prompt (`path:line`, the quoted line, the note); send only new/edited notes; withdraw while the agent is busy; never typed into an agent that is asking the person a question | [~] I built incl. UI 2026-12-22 (notes beside every diff, prompt into the chat box or Copy) |
 | SHP-7 | B | E | **Annotate a page for the agent** in the native browser (NTI-10): pick element / region, selector path + text + short HTML snippet + crop; a local page may queue a result for its agent (one-line summary ≤300 chars, data ≤8 KB), sent only when the person presses Send | [ ] |
-| SHP-8 | B | I, E | **Test rail.** `nexus rail run -- <cmd>` (and the IDE Run panel) streams per-test pass/fail into a side panel using the existing `testparse.rs` parsers; exit status is the command's | [ ] |
+| SHP-8 | B | I, E | **Test rail.** `nexus rail run -- <cmd>` (and the IDE Run panel) streams per-test pass/fail into a side panel using the existing `testparse.rs` parsers; exit status is the command's | [~] I built 2026-12-22 (Run and test side panel, `docs/features/test-rail.md` in nexus-p2p-ide); E (`nexus rail`) open |
 | SHP-9 | B | E, I | **Rewind and fork.** Rewind a stopped chat to before a prompt (conversation and, optionally, files via SHP-2 checkpoints, with typed confirmation); fork from a response into a new worktree (SHP-3) with a reviewed excerpt, never replaying tool calls | [ ] |
 | SHP-10 | C | E | **Review service over MCP.** Expose the Quality hub (QAH) as a review service an agent or another app can call, and accept external review findings into the Develop rail | [ ] |
 
@@ -191,6 +191,16 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   opt-in dial allow-list; `p2preach serve --dial-allow-fleet` takes its list from a verified fleet log, removals close
   sessions. Open: desktop/phone signers, gossip, node in-process device-key dialing, direct paths. Runs
   `2026-12-22_081849Z_fleet_fa66789`, `2026-12-22_082516Z_fleet_fa66789`.
+* 2026-12-22: SHP-2 in nexus-p2p-ide leaves untracked likely secrets out of checkpoints (asked by hand, never automatic),
+  records them, and a restore changes only files the safety checkpoint holds. Tests added for the `budget_set` and
+  folder-switch fixes. An engine port should take over the same restore rule. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_085955Z_ide-app_2d05cb1/`.
+* 2026-12-22: SHP-3 agent worktrees and SHP-4 overlap reports built in nexus-p2p-ide (`core/src/agent_worktrees.rs`,
+  `core/src/overlap.rs`, Source Control). `scm::Repo::open` accepts linked worktrees with a two-way link check and now
+  refuses a `.git` folder that sends git to settings elsewhere through `commondir`. Open: engine ports, Missions owning a
+  worktree and announcing, cross-machine reports. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937/`.
+* 2026-12-22: SHP-8 test rail built in nexus-p2p-ide: `core/src/test_rail.rs` reads results from the output of the local
+  runners while a run is going and Run and test lists them in a side panel; the exit status stays the verdict. The
+  gateway sandbox gives its output only at the end. Open: the engine's `nexus rail` command. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_091627Z_ide-app_8badb87/`.
 * 2026-12-22: SHP-N4 signed relay directory built in nexus-p2p-network: one `relays.json` (Ed25519, own signature domain,
   SPKI pins, rising version with the highest one remembered, expiry), `p2preach relays keygen|pin|sign|show`, `serve` on
   every relay of the list with independent reconnect, `dial` through the target's relays, dial allow-list and revocation on
@@ -200,5 +210,10 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
 
 ## 7. PC checks
 
-* SHP-PC-1: IDE checkpoints on a Windows checkout (paths with spaces, CRLF files, long paths).
-* SHP-PC-2: lock files shared by two IDE windows on Windows (file replace semantics).
+* SHP-PC-1: IDE checkpoints on a Windows checkout (paths with spaces, CRLF files, long paths). First PC run
+  2026-12-22 (nexus-p2p-ide 43af463): partial, a restore turned LF into CRLF under `core.autocrlf=true` and a
+  366-character path was left out. Fixed the same day (settings pinned per call); PC recheck pending.
+* SHP-PC-2: lock files shared by two IDE windows on Windows (file replace semantics). First PC run 2026-12-22:
+  fail, two processes wrote the same temporary file and damaged the table. Fixed the same day (unique temporary
+  names, OS file lock around load-change-save, damaged table set aside); PC recheck pending.
+* SHP-PC-3: make, open and finish an agent worktree on Windows (long paths, a file open in another program, CRLF).
