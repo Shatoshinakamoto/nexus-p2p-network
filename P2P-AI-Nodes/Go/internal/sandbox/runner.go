@@ -128,6 +128,11 @@ type Runner struct {
 	// cannot enter it, CreateProcessWithLogonW error 267). Only the helper process sees them.
 	CodexHome    string
 	CodexProfile string
+	// HelperLog is the runner's own log file (P2P_SANDBOX_LOG_FILE), or empty when it logs to stderr. The
+	// step helper of the backends above writes there what the helper program says about a step that failed
+	// (codex.go logHelperDetail), because that text can name local folders and must not reach the job's
+	// result. Empty: the text is dropped and only the stable error code is left.
+	HelperLog string
 	// ShmDir, when set, is emptied after every job and session (clearShm): the one place outside
 	// its workspace a confined job may write (/dev/shm). cmd/p2psandbox sets it when it is PID 1,
 	// so every job process is gone by then.
@@ -426,9 +431,8 @@ func (r *Runner) runStep(ctx context.Context, ws string, env []string, i int, s 
 	sctx, cancel := context.WithTimeout(ctx, time.Duration(s.TimeoutS)*time.Second)
 	defer cancel()
 	// SECURITY: through the confinement helper when on, so the step can write only in ws.
-	cmd := r.jobCommand(ws, bin, s.Argv)
+	cmd := r.jobCommand(ws, bin, s.Argv, env)
 	cmd.Dir = dir
-	cmd.Env = env
 	cmd.Stdin = nil // /dev/null
 	out, errw := &capWriter{max: r.Limits.MaxOutputBytes}, &capWriter{max: r.Limits.MaxOutputBytes}
 	cmd.Stdout, cmd.Stderr = out, errw

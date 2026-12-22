@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1cc85bd61d0bcc7d2ae4efa942efff2bbde98d040135f9a32d8e8bd34338ced1",
+   "size": 1948
+  },
+  "artifacts/sast_like_ci.py": {
+   "sha256": "211983901386cab49f5a6cfff410752a1ad748ff0baf5d0742ea9d6e9af11c8a",
+   "size": 3256
+  },
+  "command.txt": {
+   "sha256": "7a177570cc23025d579bb01cec735eefc3f90bb47dd53fcdeee8091797e437a2",
+   "size": 267
+  },
+  "environment.md": {
+   "sha256": "1d02816481153a64a144bfde4f3b97ace22dcf57c4ad5d4f59baa5d86aecd651",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "6100354a9ac31e3b136c07ee9632f5ce602e5652ef70aa8f19ad5f693502a790",
+   "size": 2550
+  },
+  "results/summary.txt": {
+   "sha256": "0314ec85532ddcf8d8902ec8a06bf7664a9a49fb972e7af68ab855e6bd2a7b2f",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2aa5d9047b59d38707a85f5be1d5b94e9becf7ef04286d29d66679677bd5f153",
+  "run_id": "2026-12-22_184220Z_sandbox-job-env_be37089"
+ },
+ "run": {
+  "area": "sast",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "be370899bd88d5914f1329f7487137eb0ece7c9d",
+  "count_unit": "",
+  "date_utc": "2026-12-22T18:47:31Z",
+  "dirty": false,
+  "duration_s": 250.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_184731Z_sast_be37089",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

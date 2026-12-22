@@ -99,6 +99,9 @@ or output.
   every job process inherits them (CWE-400, CWE-200).
 - One job at a time. After each job, as PID 1, kills and reaps every other process, then checks the socket inode.
 - Never runs a shell for a step; builds the job environment from scratch (CWE-78, CWE-526, CWE-427).
+- A job's variables reach its command only, never the programs that start it: between the runner and its own helper modes
+  they carry the prefix `P2PJOB_` (CWE-15, CWE-454; since 2026-12-22,
+  [features/sandbox-runner.md](../features/sandbox-runner.md#job-environment)).
 
 ## Examples
 
@@ -182,7 +185,7 @@ cannot end it (SYSTEM and Administrators still can).
 | `P2P_SANDBOX_NATIVEBOX` | with `windows-mxc` | absolute drive path named `p2p-nativebox.exe` | none | `windows-mxc` (built-in native sandbox, ADR-057, Windows 11): every step runs through `p2p-nativebox.exe run` in a Microsoft MXC ProcessContainer (deny-all network, file allow-lists). The start-up proof checks `p2p-nativebox check`, that a sibling secret cannot be read or written and that a loopback connection fails; the record reports `isolation: "host-os"`, `backend: "windows-mxc"`, `confinement: "windows-mxc"` ([../features/native-sandbox.md](../features/native-sandbox.md)) |
 | `P2P_SANDBOX_CODEX_HELPER` | with `codex-elevated` | absolute drive-letter path of a file named `p2p-winbox-codex.exe` | none | The helper program; `codex-command-runner.exe` and `codex-windows-sandbox-setup.exe` must sit beside it. Run `p2p-winbox-codex.exe --setup` once first ([commands/p2p-winbox-codex.md](p2p-winbox-codex.md)). Cannot be combined with `P2P_SANDBOX_KILL_ALL=1` (exit 2: on a desktop it would end the user's programs) |
 | `P2P_SANDBOX_PACKS_DIR` | no | absolute, clean path without `;` | empty (no packs) | Desktop backends (`codex-elevated`, `windows-mxc`) only, else exit 2: each installed pack's folder goes in front of the jobs' `PATH`, and the backends make every `PATH` folder a read-only root. `P2P_SANDBOX_PATH` plus the packs may hold at most 15 folders (the helper's read-root limit), else exit 2. With `P2P_SANDBOX_PLATFORM=auto` the record lists the packs as `toolchains`. Same pin and folder checks as on Linux |
-| `P2P_SANDBOX_LOG_FILE` | no | absolute drive-letter path ending in `.log` | empty (stderr) | Where the log and the start-up refusals go, appended; a file over 8 MiB is moved to `<name>.1` at start. A scheduled task has no console, so the VM sets `C:\p2p\log\runner.log`. Lines carry ids and codes, never job content |
+| `P2P_SANDBOX_LOG_FILE` | no | absolute drive-letter path ending in `.log` | empty (stderr) | Where the log and the start-up refusals go, appended; a file over 8 MiB is moved to `<name>.1` at start. A scheduled task has no console, so the VM sets `C:\p2p\log\runner.log`. Lines carry ids and codes, never job content. With `codex-elevated` and `windows-mxc` the helper program's own message about a step is written here too (at most 2 KiB, one quoted line, cut before the step's command); it can name local folders and the account, so treat the file as private. Without this setting that message is dropped |
 
 `P2P_SANDBOX_SOCKET`, `_IMAGE_TAG`, `_IMAGE_DIGEST`, `_MAX_OPEN_FILES`, `_MAX_FILE_BYTES` and `_REQUIRE_PID1` are Linux
 only and are ignored on Windows (the VM's disk size bounds what a job writes).

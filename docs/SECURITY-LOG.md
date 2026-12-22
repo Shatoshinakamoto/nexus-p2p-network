@@ -55,6 +55,63 @@
   lack of something in Wine (`HistoryTest/runs/2026-12-22_165808Z_gateway_7666d32`). `go vet` for Linux and Windows is clean. No new
   dependency, so no new CVE lookup was needed.
 
+## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
+- **Type:** hardening of the CI gate; review of 20 findings
+- **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2
+- **Severity:** not scored; the gap was in our own checks.
+- **Affected:** `.github/workflows/ci-cd.yml` (job `sast`), `scripts/sast_gate.py`, `.sast-baseline.json`
+- **What was wrong:** gosec loads the files of one target system per run, and CI ran it for Linux only. 21 Go files that
+  are built only for Windows and 3 only for macOS were read by Semgrep alone.
+- **What changed:** one run per module and system (Linux, Windows, macOS), each with its own report. The gate gets every report
+  by name, so a run that wrote none stops it, and so does an empty list of modules or systems. The same rule at the same
+  line counts once.
+- **Review:** Windows: 20 high findings, all false alarms; the baseline has 18 entries with the reason for each. macOS:
+  none. Reading the code around them led to the faults of the next entry, which no scanner had reported.
+- **Dependencies:** none added; gosec v2.31.0 as before.
+- **Residual risk:** gosec reads for the processor type of the CI machine only; the code has no file for another one or for
+  another system (checked 2026-12-22). Test files are not read.
+- **Verification:** the scan step and the gate step of the workflow, run unchanged in a clean checkout: nine gosec reports
+  without a package it could not read, 222 high findings, all in the baseline, PASS; the gate stopped on a missing report, on
+  an empty list of systems and on a report with unread code
+  ([run](../HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md)). The first run on GitHub is still to come.
+
+## 2026-12-22 — Windows job runner with a helper program: a job's variables stay with its command (please update)
+- **Type:** patch
+- **CVE / CWE / advisory:** none assigned. (1) CWE-15, CWE-454. (2) CWE-15, CWE-400, CWE-770. (3) CWE-209, CWE-532
+- **Severity:** our own assessment; no EPSS without a CVE; KEV no.
+  (1) 5.4 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:N/I:L/A:L`.
+  (2) 6.5 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H`.
+  (3) 4.3 medium, `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N`
+- **Affected versions:** `p2psandbox.exe` and `p2p-winbox-codex.exe` built from `main` before this change, and only on a
+  Windows computer that somebody set up to run jobs with a helper program (both choices are opt-in, the default is `vm`):
+  `P2P_SANDBOX_BACKEND=codex-elevated` since 2026-11-30, all three; `windows-mxc` since 2026-12-07, (2) and (3). No
+  release, pre-release or published image contains these programs. The Windows VM and the Linux runner had a weaker form of
+  (2), which stays inside the limits of the job or of the container; it is fixed as well.
+- **What was fixed:** (1) A job could change settings of the sandbox library. The worst result known to us is an
+  administrator prompt on the screen of the computer that runs the job. We found no way to reach the network, to read other
+  files or to leave the sandbox with it. (2) A job could change settings of the runner's own helper process, which then used
+  more memory than the job may. (3) The helper's own error text, which can name folders and the account of the computer,
+  was part of the job's result.
+- **What to do:** build both programs again from this source and replace them together. Each of the two closes (1) by itself, so
+  the order does not matter. Until then use `vm`, or take jobs only from people you trust, and decline an administrator
+  prompt that you did not start.
+- **Why it is secure now:** a job's variables reach its command and nothing else
+  ([features/sandbox-runner.md](features/sandbox-runner.md#job-environment)). The runner's helper process gets them under a
+  prefix; a helper program gets an allow-list of the runner's own variables and the job's only as data in the request
+  (NIST CM-7, AC-6). The sandbox's settings are fixed in the program, and the library is asked before every run whether it
+  would read anything else; if so, nothing is started (fail closed, CWE-636, NIST CM-6). A run starts only when everything
+  that could make the library set itself up again is as the set-up left it (CWE-250). The helper's error text goes to the
+  runner's own log, without the job's command.
+- **Accepted risk:** a prompt can still appear when another program, such as an installed Codex CLI, changed the password of
+  the sandbox accounts; a job cannot bring that about ([features/codex-windows-sandbox.md](features/codex-windows-sandbox.md), section 6).
+- **Found by:** our own review of the scanner findings in files that are built for Windows only. No sign that anybody used
+  this is known.
+- **Dependencies:** none added or updated; one more feature of `windows-sys` 0.61 (names of account flags).
+- **Verification:** 150 tests, 0 failed: Go and Rust, on Linux and as Windows programs under Wine, and both real Windows
+  programs together; 36 deliberate changes in copies of the code, each noticed by a test; the whole Go node module with the
+  race detector, 39 packages ([run](../HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md)). Wine is not Windows: nine
+  tests were left out, and nothing ran with administrator rights. The check on a Windows computer is still to come.
+
 ## 2026-12-22 — Teleport a workspace between my machines (SHP-N7)
 - **Type:** hardening (security review of a new opt-in feature)
 - **CVE / CWE / advisory:** none of our own; CWE-22, CWE-59, CWE-178, CWE-829, CWE-345, CWE-347, CWE-294, CWE-367, CWE-863,
@@ -181,8 +238,9 @@
   first fault of the entry above. Reading a finding of lower severity led to the second one.
 - **Dependencies:** gosec v2.31.0 (released 2026-12-21), built with Go 1.27.5: the difference to v2.30.0 was read, and OSV
   has no entry for it or the 49 modules in the program (checked 2026-12-22). Its hash is checked against sum.golang.org.
-- **Residual risk:** gosec scans what is built for Linux; files only for Windows or macOS are read by Semgrep alone. A
-  scanner that skips code without saying so in its report is still not noticed.
+- **Residual risk:** gosec scans what is built for Linux; files only for Windows or macOS are read by Semgrep alone
+  (closed later the same day, see the entry about Windows and macOS above). A scanner that skips code without saying so in
+  its report is still not noticed.
 - **Verification:** `python3 -I scripts/test_sast_gate.py` (14 tests); the report of v2.30.0 now stops the gate; the new
   reports of all three scanners pass: 212 high-severity findings, all with a review.
   Run: [`2026-12-22_170847Z_sast_6726078`](../HistoryTest/runs/2026-12-22_170847Z_sast_6726078/RUN.md). The

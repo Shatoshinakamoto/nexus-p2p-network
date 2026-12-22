@@ -64,6 +64,10 @@ Prints `p2p-codexbox-linux 0.1.0 (codex rust-v0.172.0)`.
 |---|---|---|
 | `PATH` | `exec`, `probe` | Finds `bwrap` (first match, as Codex does). The runner sets a fixed PATH; jobs cannot change it |
 
+`exec` hands the environment it was started with to the program. The runner builds it and leaves out names that start with
+`GLIBC_`, because they would tune this program and `bwrap` before anything is confined
+([Job environment](../features/sandbox-runner.md#job-environment), since 2026-12-22).
+
 ## Exit codes
 
 | Code | Meaning |

@@ -2328,3 +2328,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_174813Z_gateway_c167669,2026-12-22T17:48:13Z,gateway,c167669,,cloud container,pass,164,0,0,TypeScript gateways: broken requests and all other tests
 2026-12-22_174852Z_gateway_c167669,2026-12-22T17:48:52Z,gateway,c167669,,cloud container,pass,4,0,0,Decentralized gateway: the started program before and after the fix for broken requests
 2026-12-22_175108Z_teleport_cd28461,2026-12-22T17:51:08Z,teleport,cd28461,,cloud container,pass,68,0,14,"Teleport a workspace between two machines (SHP-N7): CI replay (Go, Python, scripts, DCO, SAST) and the row's own checks"
+2026-12-22_184220Z_sandbox-job-env_be37089,2026-12-22T18:42:20Z,sandbox-job-env,be37089,,cloud container,pass,150,0,9,"Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)"
+2026-12-22_184731Z_sast_be37089,2026-12-22T18:47:31Z,sast,be37089,,cloud container,pass,4,0,0,"SAST gate: gosec for Linux, Windows and macOS, with the workflow's own steps"

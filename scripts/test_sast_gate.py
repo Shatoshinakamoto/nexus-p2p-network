@@ -122,6 +122,21 @@ class GateTest(unittest.TestCase):
         self.assertEqual(rc, 1, out)
         self.assertIn("high-severity findings: 2", out)
 
+    def test_a_place_named_by_several_reports_counts_once(self):
+        # gosec runs once per target system; a file that is built for all of them is in every report.
+        def issue(name, line):
+            return {"severity": "HIGH", "confidence": "HIGH", "rule_id": "G115", "file": str(self.root / "pkg" / name),
+                    "line": line}
+        (self.root / "pkg" / "b_windows.go").write_text("a := uint32(n)\n", encoding="utf-8")
+        linux = self.write("linux.json", {"Golang errors": {}, "Stats": {"files": 1}, "Issues": [issue("a.py", "2")]})
+        windows = self.write("windows.json", {"Golang errors": {}, "Stats": {"files": 2}, "Issues": [
+            issue("b_windows.go", "1"), issue("b_windows.go", "1"), issue("a.py", "2"), issue("a.py", "1")]})
+        rc, out = self.gate("check", "--gosec", linux, "--gosec", windows, "--baseline", str(self.root / "none.json"))
+        self.assertEqual(rc, 1, out)
+        self.assertIn("high-severity findings: 3 ", out)
+        self.assertEqual([line.split(" (")[0] for line in out.splitlines() if line.startswith("NEW")],
+                         ["NEW gosec G115 pkg/a.py:1", "NEW gosec G115 pkg/a.py:2", "NEW gosec G115 pkg/b_windows.go:1"])
+
     def test_complete_reports_without_findings_pass(self):
         self.check("--gosec", self.gosec(), 0)
         self.check("--semgrep", self.semgrep(), 0)

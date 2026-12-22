@@ -6,15 +6,20 @@ package sandbox
 // helper mode that runs one job step through p2p-winbox-codex.exe, and the start-up check.
 //
 // How a step runs: runStep starts the runner binary as CodexArgv0 (confineArgv), with the step's
-// environment and folder. That helper builds the request (codex.go), runs p2p-winbox-codex.exe with
-// it on stdin, then writes the command's decoded stdout and stderr to its own and exits with the
-// command's exit code, so runStep's capture, caps and timing work exactly as for the job helper.
+// environment (the job's own variables under a prefix, jobenv.go) and folder. That helper builds the
+// request (codex.go), runs p2p-winbox-codex.exe with it on stdin, then writes the command's decoded
+// stdout and stderr to its own and exits with the command's exit code, so runStep's capture, caps and
+// timing work exactly as for the job helper.
 //
 // Security controls:
 //   - The helper program is the operator's absolute path, checked at start-up (cmd/p2psandbox);
-//     it is started with an argument list, no shell (CWE-78).
+//     it is started with an argument list, no shell (CWE-78), in its own folder and with an
+//     environment that holds nothing of the job (helperEnv; CWE-15, CWE-427, CWE-454): it runs as the
+//     desktop user outside the sandbox.
 //   - Its answer is read with a size bound (CWE-400) and only the documented fields are used.
-//   - A refusal or failure of the helper is exit 126 ("the command did not run"), never a pass.
+//   - A refusal or failure of the helper is exit 126 ("the command did not run"), never a pass. The step's
+//     output gets a fixed text and the stable code; the helper's own words go to the runner's log
+//     (CWE-209).
 //   - The start-up check proves the backend works end to end before any job: setup is complete,
 //     and a probe command really runs as a different account than the runner's (fail closed).
 //
@@ -42,16 +47,17 @@ import (
 func codexResponseMax(maxOut int64) int64 { return maxOut*3 + (64 << 10) }
 
 // CodexExec is the helper mode: args are the helper path, the per-stream cap, the wall time in
-// seconds, the runner's own %LOCALAPPDATA% and %USERPROFILE% (Runner.CodexHome, CodexProfile), the workspace,
-// the resolved command and the command's argv (argv[0] included, as confineArgv passes it).
+// seconds, the runner's own %LOCALAPPDATA% and %USERPROFILE% (Runner.CodexHome, CodexProfile), the runner's log
+// file or "" (Runner.HelperLog), the workspace, the resolved command and the command's argv (argv[0] included, as
+// confineArgv passes it).
 // Exit codes: the command's own, 126 when the helper refused or failed (the reason code goes to
 // stderr), 127 when the program is not an .exe or the helper could not be started.
 func CodexExec(args []string) int {
-	if len(args) < 8 {
+	if len(args) < 9 {
 		fmt.Fprintln(os.Stderr, "p2psandbox: codex helper: bad arguments")
 		return 126
 	}
-	helper, home, profile, ws, bin := args[0], args[3], args[4], args[5], args[6]
+	helper, home, profile, logFile, ws, bin := args[0], args[3], args[4], args[5], args[6], args[7]
 	// SECURITY: both folders come from the runner (confineArgv), not from the job; still only plain
 	// absolute paths are accepted, so a bad value fails closed instead of pointing elsewhere.
 	if !plainAbs(home) || !plainAbs(profile) {
@@ -74,9 +80,9 @@ func CodexExec(args []string) int {
 		fmt.Fprintln(os.Stderr, "p2psandbox: codex helper: no working folder")
 		return 126
 	}
-	// args[7:] is the step's argv with its own argv[0]; buildCodexRequest drops argv[0] (bin
+	// args[8:] is the step's argv with its own argv[0]; buildCodexRequest drops argv[0] (bin
 	// replaces it), so the program never sees its name twice.
-	req, err := buildCodexRequest(HelperBackend(helper), ws, cwd, bin, args[7:], os.Environ(), wallS, maxOut)
+	req, err := buildCodexRequest(HelperBackend(helper), ws, cwd, bin, args[8:], unpackJobEnv(os.Environ()), wallS, maxOut)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "p2psandbox: codex helper: request could not be built")
 		return 126
@@ -86,7 +92,11 @@ func CodexExec(args []string) int {
 	defer cancel()
 	// The helper process (not the job) gets the runner's LOCALAPPDATA and USERPROFILE (Runner.CodexHome);
 	// the job's own environment is the one inside req.
-	resp, code := callCodexHelperEnv(ctx, helper, req, maxOut, helperEnv(os.Environ(), home, profile))
+	detail := &capWriter{max: helperDetailMax}
+	resp, code := callCodexHelper(ctx, helper, req, maxOut, helperEnv(os.Environ(), home, profile), detail)
+	// SECURITY: this process's stderr is the step's output, so the helper's own words go to the runner's log instead
+	// (CWE-209, CWE-532).
+	logHelperDetail(logFile, helper, bin, args[8:], detail.buf.Bytes())
 	if code != 0 {
 		return code
 	}
@@ -105,35 +115,35 @@ func CodexExec(args []string) int {
 	return *resp.ExitCode
 }
 
-// callCodexHelper runs the helper once with req on stdin. code is 0 with a usable response, or the
-// exit code CodexExec should return.
-func callCodexHelper(ctx context.Context, helper string, req []byte, maxOut int64) (codexResponse, int) {
-	return callCodexHelperEnv(ctx, helper, req, maxOut, nil)
-}
-
 // plainAbs reports whether p is an absolute path without list separators or NUL.
 func plainAbs(p string) bool { return filepath.IsAbs(p) && !strings.ContainsAny(p, ";\x00") }
 
-// helperEnv is environ with LOCALAPPDATA and USERPROFILE (any case) replaced by home and profile.
-func helperEnv(environ []string, home, profile string) []string {
-	out := make([]string, 0, len(environ)+2)
-	for _, kv := range environ {
-		if k, _, ok := strings.Cut(kv, "="); ok && (strings.EqualFold(k, "LOCALAPPDATA") || strings.EqualFold(k, "USERPROFILE")) {
-			continue
-		}
-		out = append(out, kv)
-	}
-	return append(out, "LOCALAPPDATA="+home, "USERPROFILE="+profile)
+// ownHelperEnv is the helper's environment for the start-up check, which runs in the runner process itself: the same
+// allow-list as for a step (helperEnv), so that the check proves what the steps will use.
+func ownHelperEnv() []string {
+	return helperEnv(os.Environ(), os.Getenv("LOCALAPPDATA"), os.Getenv("USERPROFILE"))
 }
 
-// callCodexHelperEnv is callCodexHelper with the helper's environment (nil: this process's own).
-func callCodexHelperEnv(ctx context.Context, helper string, req []byte, maxOut int64, env []string) (codexResponse, int) {
+// probeHelper runs one request of the start-up check. The runner's stderr is its log, so the helper's own words may
+// go there unchanged.
+func probeHelper(ctx context.Context, helper string, req []byte, maxOut int64) (codexResponse, int) {
+	return callCodexHelper(ctx, helper, req, maxOut, ownHelperEnv(), os.Stderr)
+}
+
+// callCodexHelper runs the helper once with req on stdin and env as its whole environment (helperEnv); its own
+// messages (which can name local paths) go to detail. code is 0 with a usable response, or the exit code CodexExec
+// should return.
+//
+// SECURITY: the helper starts in its own folder. The request names the command's folder, which a job can write and
+// from which an unconfined program must not load anything (CWE-427).
+func callCodexHelper(ctx context.Context, helper string, req []byte, maxOut int64, env []string, detail io.Writer) (codexResponse, int) {
 	var resp codexResponse
 	cmd := exec.CommandContext(ctx, helper, helperArgs(helper)...)
-	cmd.Env = env
+	cmd.Env, cmd.Dir = env, filepath.Dir(helper)
 	cmd.Stdin = bytes.NewReader(req)
-	// The helper's own diagnostics (paths, library errors) go to the runner's log through stderr.
-	cmd.Stderr = os.Stderr
+	cmd.Stderr = detail
+	// A leftover child that keeps the helper's stderr open must not hold Wait forever (CWE-400).
+	cmd.WaitDelay = 2 * time.Second
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: createNoWindow}
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -196,6 +206,7 @@ func CodexCheck(helper, workRoot string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, helper, checkArg)
+	cmd.Env, cmd.Dir = ownHelperEnv(), filepath.Dir(helper) // exactly as a step starts it (callCodexHelper)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: createNoWindow}
 	out, err := cmd.Output()
 	if err != nil && len(out) == 0 {
@@ -218,10 +229,7 @@ func CodexCheck(helper, workRoot string) error {
 		}
 		return errors.New("codex-elevated is not set up on this computer: run p2p-winbox-codex.exe --setup once")
 	}
-	sysroot := os.Getenv("SystemRoot")
-	if sysroot == "" {
-		sysroot = `C:\Windows`
-	}
+	sysroot := systemRoot()
 	if backend == BackendWindowsMXC {
 		if err := mxcReadProbe(helper, workRoot, sysroot); err != nil {
 			return err
@@ -252,7 +260,7 @@ func codexAccountProbe(helper, workRoot, sysroot string) error {
 	}
 	pctx, pcancel := context.WithTimeout(context.Background(), 120*time.Second)
 	defer pcancel()
-	resp, code := callCodexHelper(pctx, helper, req, 4096)
+	resp, code := probeHelper(pctx, helper, req, 4096)
 	if code != 0 || *resp.ExitCode != 0 {
 		return errors.New("the codex-elevated probe command did not run")
 	}
@@ -294,7 +302,7 @@ func mxcReadProbe(helper, workRoot, sysroot string) error {
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
 		defer cancel()
-		resp, code := callCodexHelper(ctx, helper, req, 4096)
+		resp, code := probeHelper(ctx, helper, req, 4096)
 		if code != 0 {
 			return resp, errors.New("the windows-mxc probe command did not run")
 		}
@@ -346,7 +354,7 @@ func codexSiblingWriteProbe(helper, workRoot, sysroot string) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
 	defer cancel()
-	if _, code := callCodexHelper(ctx, helper, req, 4096); code != 0 {
+	if _, code := probeHelper(ctx, helper, req, 4096); code != 0 {
 		return errors.New("the " + HelperBackend(helper) + " write probe did not run")
 	}
 	if _, err := os.Stat(target); err == nil {
@@ -392,7 +400,7 @@ func codexNetworkProbe(helper, workRoot, sysroot string) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
-	resp, code := callCodexHelper(ctx, helper, req, 4096)
+	resp, code := probeHelper(ctx, helper, req, 4096)
 	if code != 0 {
 		return errors.New("the " + HelperBackend(helper) + " network probe did not run")
 	}
