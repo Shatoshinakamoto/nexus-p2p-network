@@ -1,0 +1,11 @@
+id: 2026-12-22_100151Z_reach_11c69fb
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 60
+failed: 0
+skipped: 14
+count_unit: packages
+exit_code: 0
+duration_s: 591.1
+commit: 11c69fbe3769eabc4f4eb527c0cb67ebb6cd5b2b
+machine: cloud

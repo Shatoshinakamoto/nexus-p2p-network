@@ -7,10 +7,28 @@
   USDC-on-Base contract address in `pay_quotes_test.go` (its line was re-aligned, so the older fingerprint no longer
   matched) and the made-up `fleetTestKey` in `fleet_test.go`; and two for the public signer key in
   `sharepkg/testdata/bench-queue-vectors.json`, which landed while this was being checked. No code changed.
-- Still open: gosec G115 on `P2P-AI-Nodes/Go/sharestore/filecid.go:53` (two findings) belongs to the community sharing
-  work and is not changed here, so the `sast` job stays red until that lands.
+- The third `sast` finding (gosec G115 on `P2P-AI-Nodes/Go/sharestore/filecid.go:53`) was fixed in code by the community
+  sharing work and is not part of this change; with it on main the gate reports no new finding.
 - Docs: `files/gitleaks-config.md`, `files/sast-baseline.md`, `SECURITY-LOG.md`.
-- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-22_102856Z_security-scan_8a2c70a/RUN.md) (verdict fail: secret scan clean over 2,910 commits; SAST gate has only the two `filecid.go` findings left).
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-22_102856Z_security-scan_8a2c70a/RUN.md) (verdict fail, recorded before the `filecid.go` fix was on main: secret scan clean over 2,910 commits; SAST gate with only those two findings).
+## 2026-12-22 — Forward a port of a remote dev server to your machine (SHP-N15)
+
+### Added
+- `p2preach serve --port-forward-ports` with `--port-forward-keys`, `--port-forward-service`, `--port-forward-max`,
+  `--port-forward-max-conns`, `--port-forward-idle` and `--port-forward-admin`: the serving machine lists the loopback
+  ports and the device keys that may forward them. Off unless a port is listed.
+- `p2preach forward`: a loopback listener on your machine that reaches one listed loopback port of the serving
+  machine through the existing reach paths, with TLS 1.3 between the two agents inside the tunnel.
+- `p2preach forwards list` and `forwards close`: every open forward with the key id that opened it and the time; close
+  one from the serving side.
+- Docs: [features/reach-port-forward.md](features/reach-port-forward.md),
+  [files/port-forward-lists.md](files/port-forward-lists.md),
+  [commands/p2preach.md](commands/p2preach.md#port-forwarding-forward-forwards-and-serve---port-forward--shp-n15-2026-12-22).
+  Run: [2026-12-22_100151Z_reach_11c69fb](../HistoryTest/runs/2026-12-22_100151Z_reach_11c69fb/RUN.md).
+
+### Changed
+- `p2preach serve`: `--forward` may be left out when `--port-forward-ports` is given.
+- `p2preach dial` and `forward` read their relay flags through one shared function; `dial` behaves as before.
 ## 2026-12-22 - Embodied packs joined to the community hub (ENW-21)
 ### Added
 - `GET /v1/embodied/hub[?cid=]` (`embodied_hub_bridge.go`): community hub listings of kind `embodied-pack` / `nxdb-pack` whose pack the commons holds, each with the commons score, votes and warning state; `GET /v1/embodied/packs` rows gain `hub` (the listings that carry the pack). The join uses the listing's signed `pack_key` + `merkle_root` against the pack's own key and head; read-only, no change to hub or commons state. Plan row ENW-21 partial (community pages do not read it yet).

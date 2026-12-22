@@ -1,0 +1,73 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "842b135622ade3e8a3be4a43e755dcbdec2712530d2ed510826a47dcca15cf61",
+   "size": 2033
+  },
+  "artifacts/portfwd_e2e.sh": {
+   "sha256": "f549491c8446978dcb51656bd12cdc6a600effd6f09053d589732c289cd38aab",
+   "size": 6421
+  },
+  "artifacts/replay.sh": {
+   "sha256": "06b6f03cd94e94d9ecd86b4719c8a914b4c01d79ce4f5454ecab3a289b6720d7",
+   "size": 1346
+  },
+  "command.txt": {
+   "sha256": "9410b856d66d23e24d7305dfd47bfe18aa0528568975fdd4e6b7eeaea39a64d3",
+   "size": 90
+  },
+  "environment.md": {
+   "sha256": "86a4c9ed812af4848ea3151e8dd9b39edeb0495618f5ccb75e2dd5f2d4e60e95",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "b8fa9ea496c4cedeb521b9622951f493b7ce7e099cb0cf607ba05348d8a39689",
+   "size": 7395
+  },
+  "results/summary.txt": {
+   "sha256": "3f6f25b47355ef855be6bc1e7ff6bfdeb76fb02098f8f86809b6bab2b6fdfccc",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c211b3a9e0024baa46e299d4df6bac0bb3ad8938545ccef2750f63dafca510bf",
+  "run_id": "2026-12-22_100151Z_reach_11c69fb"
+ },
+ "run": {
+  "area": "reach",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "164e880f94c6cfddd43d8190c48458ec9d66866d",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T10:15:44Z",
+  "dirty": false,
+  "duration_s": 514.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_101544Z_reach_164e880",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 60,
+  "record": "captured",
+  "redactions": {
+   "artifacts/portfwd_e2e.sh": {
+    "private-ip": 1
+   },
+   "artifacts/replay.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N15 port forwarding: CI replay and real-binary check again on newest main",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

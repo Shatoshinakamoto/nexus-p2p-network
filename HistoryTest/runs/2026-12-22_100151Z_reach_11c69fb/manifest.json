@@ -1,0 +1,73 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "178a9ac3b64c7109a01c89a07748b2f35058c9cd5d6d12c612bdecb3aa87f5b0",
+   "size": 2220
+  },
+  "artifacts/portfwd_e2e.sh": {
+   "sha256": "f549491c8446978dcb51656bd12cdc6a600effd6f09053d589732c289cd38aab",
+   "size": 6421
+  },
+  "artifacts/replay.sh": {
+   "sha256": "06b6f03cd94e94d9ecd86b4719c8a914b4c01d79ce4f5454ecab3a289b6720d7",
+   "size": 1346
+  },
+  "command.txt": {
+   "sha256": "9410b856d66d23e24d7305dfd47bfe18aa0528568975fdd4e6b7eeaea39a64d3",
+   "size": 90
+  },
+  "environment.md": {
+   "sha256": "d9dc718153183a6d437dd6adcdaf50606bab8dbd21221ed2d8a097bc2c8be5f7",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "a28fcc73cd39e6ba600f82c6a28a546854dcd4146dd0e4fb331c28a6517f8ba6",
+   "size": 7395
+  },
+  "results/summary.txt": {
+   "sha256": "7a81a89d6f8840e7d46c1925e41148d73ec96aab519d87e8c03892c5ebd99e8b",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "28c915a2d4e438f0ccf861cf00bf2132325d8a8f09170b7aec56fffdd3785566",
+  "run_id": "2026-12-22_095137Z_embodied-people-first_3bbcfc4"
+ },
+ "run": {
+  "area": "reach",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "11c69fbe3769eabc4f4eb527c0cb67ebb6cd5b2b",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T10:01:51Z",
+  "dirty": true,
+  "duration_s": 591.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_100151Z_reach_11c69fb",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 60,
+  "record": "captured",
+  "redactions": {
+   "artifacts/portfwd_e2e.sh": {
+    "private-ip": 1
+   },
+   "artifacts/replay.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N15 port forwarding: CI replay of both Go modules and the real-binary forward check",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

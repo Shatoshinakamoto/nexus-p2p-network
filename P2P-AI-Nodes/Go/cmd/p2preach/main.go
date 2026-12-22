@@ -16,6 +16,9 @@
 //	    (stunscmds.go).
 //	p2preach relays keygen|pin|sign|show
 //	    The signed relay directory (SHP-N4, relaylistcmds.go); serve and dial take it with --relays-file.
+//	p2preach forward / forwards list|close
+//	    Forward a loopback port of a serving agent's machine to this one (SHP-N15, forwardcmds.go); serve exposes
+//	    ports with --port-forward-ports.
 //	p2preach version
 //
 // Environment: P2P_REACH_STUN_SERVERS (natcheck, used when --stun is not given); STUNS_* (stuns, stunscmds.go).
@@ -84,6 +87,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return stunsRegisterCmd(args[1:], stdout, stderr)
 	case "relays":
 		return relaysCmd(args[1:], stdout, stderr)
+	case "forward":
+		return forwardCmd(args[1:], stderr)
+	case "forwards":
+		return forwardsCmd(args[1:], stdout, stderr)
 	case "keygen":
 		return keygenCmd(args[1:], stdout, stderr)
 	case "version", "--version":
@@ -96,7 +103,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 }
 
 func usage(w io.Writer) {
-	fmt.Fprintln(w, "usage: p2preach natcheck|stun-serve|stuns|stuns-register|relay|serve|dial|rendezvous|keygen|relays|version [flags] (see docs/commands/p2preach.md)")
+	fmt.Fprintln(w, "usage: p2preach natcheck|stun-serve|stuns|stuns-register|relay|serve|dial|forward|forwards|rendezvous|keygen|relays|version [flags] (see docs/commands/p2preach.md)")
 }
 
 // natcheck runs the NAT check and prints a short text or JSON report.
