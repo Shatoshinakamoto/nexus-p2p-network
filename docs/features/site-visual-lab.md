@@ -155,3 +155,9 @@ kept as a picture.
 | `lab page: the title holds a line break or control character` | A spec's title or summary is not one line of plain text | Fix the text in the spec |
 | `is not on the allow-lists in assets/lab/boot.js` | A new lab id was not added | Add it to both sets in `boot.js` |
 | The lab shows "This lab could not run" | The model threw or returned a wrong shape for that setting | Run the checker. It names the setting that fails |
+
+## 8. Test evidence
+
+Each run below is archived with its full output. The verdict and the counts are in its `RUN.md`.
+
+- [`HistoryTest/runs/2026-12-22_130850Z_site_13be9d2`](../../HistoryTest/runs/2026-12-22_130850Z_site_13be9d2/RUN.md)

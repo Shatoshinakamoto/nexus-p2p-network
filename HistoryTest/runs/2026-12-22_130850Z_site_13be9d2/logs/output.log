@@ -1,0 +1,203 @@
+TAP version 13
+# Subtest: a lab page holds the spec's title and summary, the kept group and order, and one lab-spec block
+ok 1 - a lab page holds the spec's title and summary, the kept group and order, and one lab-spec block
+  ---
+  duration_ms: 1.684359
+  type: 'test'
+  ...
+# Subtest: a title or summary with a line break or control character is refused, so it cannot add front matter keys (CWE-116)
+ok 2 - a title or summary with a line break or control character is refused, so it cannot add front matter keys (CWE-116)
+  ---
+  duration_ms: 0.545281
+  type: 'test'
+  ...
+# Subtest: markup characters in a title are escaped in the heading and reach the page as plain text (CWE-79, CWE-116)
+ok 3 - markup characters in a title are escaped in the heading and reach the page as plain text (CWE-79, CWE-116)
+  ---
+  duration_ms: 5.362493
+  type: 'test'
+  ...
+# Subtest: only a group and a plain whole-number order are kept from an old page (CWE-20)
+ok 4 - only a group and a plain whole-number order are kept from an old page (CWE-20)
+  ---
+  duration_ms: 3.265112
+  type: 'test'
+  ...
+# Subtest: syncLabPages reports an old page, rewrites it when asked, keeps its group and order, and drops old claims
+ok 5 - syncLabPages reports an old page, rewrites it when asked, keeps its group and order, and drops old claims
+  ---
+  duration_ms: 1.543893
+  type: 'test'
+  ...
+# Subtest: a spec that failed to load, has another id, or fails its shape check gets no page (fail closed)
+ok 6 - a spec that failed to load, has another id, or fails its shape check gets no page (fail closed)
+  ---
+  duration_ms: 1.800816
+  type: 'test'
+  ...
+# Subtest: the page body escapes every value from a spec and links only into the repository (CWE-79)
+ok 7 - the page body escapes every value from a spec and links only into the repository (CWE-79)
+  ---
+  duration_ms: 0.490913
+  type: 'test'
+  ...
+# Subtest: every lab page of this site matches its spec
+ok 8 - every lab page of this site matches its spec
+  ---
+  duration_ms: 1.195674
+  type: 'test'
+  ...
+# Subtest: every lab of this site passes the checker
+ok 9 - every lab of this site passes the checker
+  ---
+  duration_ms: 35.946834
+  type: 'test'
+  ...
+# Subtest: the command refuses unknown flags and any --only value that is not a plain lab id (CWE-20, CWE-22)
+ok 10 - the command refuses unknown flags and any --only value that is not a plain lab id (CWE-20, CWE-22)
+  ---
+  duration_ms: 395.468655
+  type: 'test'
+  ...
+# Subtest: the example spec is valid and passes on its own
+ok 11 - the example spec is valid and passes on its own
+  ---
+  duration_ms: 13.357559
+  type: 'test'
+  ...
+# Subtest: a cited path that climbs out of the repository is refused (CWE-22)
+ok 12 - a cited path that climbs out of the repository is refused (CWE-22)
+  ---
+  duration_ms: 8.979473
+  type: 'test'
+  ...
+# Subtest: a cited file or name that does not exist is reported
+ok 13 - a cited file or name that does not exist is reported
+  ---
+  duration_ms: 15.460572
+  type: 'test'
+  ...
+# Subtest: a spec that reaches for the page, the network, the clock or random numbers is refused
+ok 14 - a spec that reaches for the page, the network, the clock or random numbers is refused
+  ---
+  duration_ms: 60.488775
+  type: 'test'
+  ...
+# Subtest: a slider the model ignores is reported
+ok 15 - a slider the model ignores is reported
+  ---
+  duration_ms: 10.502261
+  type: 'test'
+  ...
+# Subtest: two cases that always show the same thing are reported
+ok 16 - two cases that always show the same thing are reported
+  ---
+  duration_ms: 5.073304
+  type: 'test'
+  ...
+# Subtest: a wrong worked example is reported, and fewer than two are refused
+ok 17 - a wrong worked example is reported, and fewer than two are refused
+  ---
+  duration_ms: 27.33963
+  type: 'test'
+  ...
+# Subtest: a model that throws or returns a wrong shape fails closed (CWE-754)
+ok 18 - a model that throws or returns a wrong shape fails closed (CWE-754)
+  ---
+  duration_ms: 9.536979
+  type: 'test'
+  ...
+# Subtest: slider values from the reader are forced into range and onto the step (CWE-20)
+ok 19 - slider values from the reader are forced into range and onto the step (CWE-20)
+  ---
+  duration_ms: 0.714826
+  type: 'test'
+  ...
+# Subtest: text that is too long for the page is reported instead of being cut silently (CWE-400)
+ok 20 - text that is too long for the page is reported instead of being cut silently (CWE-400)
+  ---
+  duration_ms: 2.245775
+  type: 'test'
+  ...
+# Subtest: the chart samples, the panel and the page data come from the spec only
+ok 21 - the chart samples, the panel and the page data come from the spec only
+  ---
+  duration_ms: 22.484959
+  type: 'test'
+  ...
+# Subtest: the workflow grants write access in one job only and uses no action
+ok 22 - the workflow grants write access in one job only and uses no action
+  ---
+  duration_ms: 3.655694
+  type: 'test'
+  ...
+# Subtest: a missing branch is created at the pushed commit
+ok 23 - a missing branch is created at the pushed commit
+  ---
+  duration_ms: 19.057071
+  type: 'test'
+  ...
+# Subtest: a branch that is behind the pushed commit moves forward without force
+ok 24 - a branch that is behind the pushed commit moves forward without force
+  ---
+  duration_ms: 21.147733
+  type: 'test'
+  ...
+# Subtest: nothing is written when the branch already holds the commit
+ok 25 - nothing is written when the branch already holds the commit
+  ---
+  duration_ms: 27.399162
+  type: 'test'
+  ...
+# Subtest: a diverged branch is refused and nothing is written
+ok 26 - a diverged branch is refused and nothing is written
+  ---
+  duration_ms: 41.066919
+  type: 'test'
+  ...
+# Subtest: a failure other than "not found" never creates the branch
+ok 27 - a failure other than "not found" never creates the branch
+  ---
+  duration_ms: 11.774645
+  type: 'test'
+  ...
+# Subtest: an unexpected answer for the branch is refused
+ok 28 - an unexpected answer for the branch is refused
+  ---
+  duration_ms: 9.16719
+  type: 'test'
+  ...
+# Subtest: a commit id or repository name of the wrong shape is refused before any call
+ok 29 - a commit id or repository name of the wrong shape is refused before any call
+  ---
+  duration_ms: 24.933094
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 701.585801
+check-labs: 1 lab(s) with a spec, 57 still on an old engine, 0 problem(s)
+checked 1433 files, 667 pages, 138069 internal links: no problems
+check-ecosystem: site "p2p", 667 pages, 5996 links to other NEXUS sites (15 different pages), 0 problems
+test_build_is_deterministic_and_rebased (__main__.FakeRepoTest.test_build_is_deterministic_and_rebased) ... ok
+test_cli_write_check_and_out_path (__main__.FakeRepoTest.test_cli_write_check_and_out_path) ... ok
+test_order_once_and_skips (__main__.FakeRepoTest.test_order_once_and_skips) ... ok
+test_oversized_page_is_an_error (__main__.FakeRepoTest.test_oversized_page_is_an_error) ... ok
+test_symlink_outside_root_is_skipped (__main__.FakeRepoTest.test_symlink_outside_root_is_skipped) ... ok
+test_with_history (__main__.FakeRepoTest.test_with_history) ... ok
+test_glob (__main__.PureTest.test_glob) ... ok
+test_rebase_link (__main__.PureTest.test_rebase_link) ... ok
+test_transform_headings_and_fences (__main__.PureTest.test_transform_headings_and_fences) ... ok
+test_transform_links (__main__.PureTest.test_transform_links) ... ok
+test_unclosed_fence_is_closed (__main__.PureTest.test_unclosed_fence_is_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.407s
+
+OK

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "72939123226e44542b862e33dce84006892f85c66d12ded08027680ce3e71ad6",
+   "size": 1890
+  },
+  "command.txt": {
+   "sha256": "5e682c99e495222eb01e8e82c12e6873c47e9e765ef5ba76d8b884670784732e",
+   "size": 399
+  },
+  "environment.md": {
+   "sha256": "4cb96cd810c3eaa69d969946a60f52df6012f15e1738d9523eea5f834c9f37ae",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "4fdd5bd5b9907a2beafa565d8999b8aea292350abc130f2b7f7c58639a34b039",
+   "size": 7573
+  },
+  "results/summary.txt": {
+   "sha256": "a9f28364b476355e152dfd7e62934a08364c06e192f8e3a651ee96283558d324",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5ee1fd3235953b46c46e1e014e59a1a7fa6ae04a13e80f222110d9883f0dc05b",
+  "run_id": "2026-12-22_124240Z_node_d8df32e"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "claude/project-thread-y2fgpw",
+  "collected_utc": "",
+  "commit": "13be9d2afa84fc7a605729eaa7e54539917a79cb",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T13:08:50Z",
+  "dirty": false,
+  "duration_s": 22.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_130850Z_site_13be9d2",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 11,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "project thread: Update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Visual Lab spec engine: rule tests, page-file tests and site checks",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -2289,3 +2289,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_121940Z_site_c0c3180,2026-12-22T12:19:40Z,site,c0c3180,claude/project-thread-y2fgpw,cloud container,pass,11,0,0,site-live workflow script tests and site checks
 2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7,2026-12-22T12:26:54Z,embodied-nxdb-reputation,ed420c7,,cloud container,pass,4,0,0,ENW-27: gateway reputation replayed against NXDB's shared vector; receipt taken at the report
 2026-12-22_124240Z_node_d8df32e,2026-12-22T12:42:40Z,node,d8df32e,main,cloud container,pass,37,0,8,"Whole node module at main d8df32e3, with the restored benchmark work (NBS-36) and the row-by-row answer gate (DST-14)"
+2026-12-22_130850Z_site_13be9d2,2026-12-22T13:08:50Z,site,13be9d2,claude/project-thread-y2fgpw,cloud container,pass,11,0,0,"Visual Lab spec engine: rule tests, page-file tests and site checks"
