@@ -443,7 +443,10 @@ module; `go.mod` unchanged (checked 2026-12-21).
 
 ## 8. Test evidence
 
-Stop, compaction and Windows (2026-12-22, `bench_queue_close_test.go`, `line_log_test.go`): @@BENCHRUN@@
+Stop, compaction and Windows (2026-12-22, `bench_queue_close_test.go`, `line_log_test.go`): every gateway test on Linux with
+`-race`, [2026-12-22_165630Z_gateway_7666d32](../../HistoryTest/runs/2026-12-22_165630Z_gateway_7666d32/RUN.md) (1,985 passed, 0 failed, 20 skipped, no data
+race), and the Windows build under Wine, [2026-12-22_165808Z_gateway_7666d32](../../HistoryTest/runs/2026-12-22_165808Z_gateway_7666d32/RUN.md): the 35 tests that
+were red on `windows-latest` pass; six others need things that Wine does not have.
 
 NBS-39/41 (scores in the answer, model details on disk and on the lease, refusals, licence rule):
 `go test -race ./internal/gateway -run "TestBench"` and `go test -race ./internal/benchprov ./sharepkg`: 

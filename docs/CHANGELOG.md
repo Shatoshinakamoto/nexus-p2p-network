@@ -1,3 +1,41 @@
+## 2026-12-22 - The gateway saves its last answers when it stops, and works on Windows with its queue and payment files
+
+### Fixed
+- **A gateway that was stopped lost the end of its work.** The program ended as soon as the stop began, so requests in
+  flight were cut off, and the use, credits and strikes of the last seconds were never saved. `gateway` and
+  `federation-hub` now wait until the stop is complete: requests get up to five seconds, then state is saved and the
+  signed files are closed. A second Ctrl+C ends the program at once.
+- **Windows: the benchmark queue could not be compacted, moved or deleted.** The gateway kept
+  `GATEWAY_BENCH_QUEUE_FILE` and `GATEWAY_PAY_LEDGER_FILE` open after it had stopped, and it tried to replace the queue
+  file while it had it open itself, which Windows refuses. It closes both files when it stops, and the queue file before a
+  compaction replaces it. When the replacement fails, the queue goes on with the old file.
+- **Windows: a file could not be replaced while somebody read it.** An index build of the context pool ended as `failed`
+  when its state was asked for at the same moment, and a virus scanner could stop a save of the gateway's state. Every
+  place that replaces a file now tries again for up to two seconds (new package `internal/replacefile`).
+- After a stop, a benchmark job, a result or a payment record is refused with a clear error. Before, a job could be
+  accepted and then lost.
+- `GET /v1/bench/log` could give lines a wrong number when a compaction ran at the same moment.
+- A disk that takes only a part of a line no longer leaves a broken line in the queue file or the payment ledger. The
+  gateway takes that part back; if it cannot, it stops using the file.
+- The gateway loads the benchmark queue once, also when several first requests arrive together.
+
+### Added
+- 503 `pay_ledger_unavailable`: a payment that could not be recorded is refused before anything is charged
+  ([features/paid-jobs.md](features/paid-jobs.md)).
+- `gatewayrun.Serve(gw)` for programs that build the gateway themselves ([features/gateway-extensions.md](features/gateway-extensions.md)).
+
+### Tests
+- All 35 gateway tests that failed on Windows in GitHub Actions (CI run 51073537715) pass in a Windows build under Wine:
+  `HistoryTest/runs/2026-12-22_165808Z_gateway_7666d32`. Wine is not Windows; the `windows-latest` job after the merge is the real
+  check. Five of the 35 asked for things that Windows does not have (Unix file modes, a clock with fine steps) and now ask
+  for them on Unix only or in another way; the others found the faults above.
+- On Linux, every gateway test now also checks that no file stays open after the gateway has stopped. The whole module with
+  the race detector: `HistoryTest/runs/2026-12-22_165630Z_gateway_7666d32` (1,985 passed, 0 failed).
+- `TestNexusSweepRoute` no longer depends on how fast the test computer is.
+- `scripts/test-all.ps1` stopped at the gateway until now, so the Go tests after it had not run on Windows. The configuration
+  test of the benchmark provider (`P2P-AI-Nodes/Go/internal/benchprov`) used `/bin/true`, which is not an absolute path
+  there; it uses its own program now.
+
 ## 2026-12-22 - A benchmark provider waits when Hugging Face says "too many requests" (NBS-41)
 
 ### Changed
