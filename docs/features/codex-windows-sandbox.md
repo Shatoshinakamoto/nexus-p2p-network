@@ -261,3 +261,7 @@ CDLA-Permissive-2.0 (webpki-roots) and one MPL-2.0 (option-ext, used unmodified)
   `host.docker.internal`, a no-network client in the node's group reads the runner through the socket, another group
   is refused)
   ([HistoryTest/runs/2026-11-30_111853Z_winbox-codex_de98a60](../../HistoryTest/runs/2026-11-30_111853Z_winbox-codex_de98a60/RUN.md)).
+- Cloud, 2026-12-22: a job's variables stay with its command. 22 tests on Linux; 27 in the Windows program under Wine;
+  the real runner and the real helper together under Wine; 16 deliberate changes in the crate, each noticed by a test
+  ([HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089](../../HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md)).
+  Wine is not Windows and nothing ran after an elevated set-up: the check on a PC is still to come.

@@ -1,0 +1,11 @@
+id: 2026-12-22_184220Z_sandbox-job-env_be37089
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 150
+failed: 0
+skipped: 9
+count_unit: not recorded
+exit_code: 0
+duration_s: 310.8
+commit: be370899bd88d5914f1329f7487137eb0ece7c9d
+machine: cloud
