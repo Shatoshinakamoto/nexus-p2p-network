@@ -34,6 +34,7 @@ func teleportFleet(t *testing.T) (a, b device, into string) {
 	}
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(os.Getenv("HOME"), ".config"))
+	write(t, os.Getenv("HOME"), ".gitconfig", "[core]\n\tautocrlf = false\n") // Git for Windows turns it on for everybody
 	tmp := t.TempDir()
 	a, b = newDevice(t, "https://unused.example.org"), newDevice(t, "https://unused.example.org")
 	offline(t, a, fleetFlags{op: "genesis", label: "work"})
@@ -77,7 +78,7 @@ func folderNames(t *testing.T, dir string) (names []string) {
 func testGit(t *testing.T, dir string, args ...string) string {
 	t.Helper()
 	cmd := exec.Command("git", append([]string{"-c", "init.defaultBranch=main", "-c", "commit.gpgsign=false", "-c", "user.name=Test", "-c", "user.email=test@example.invalid"}, args...)...)
-	cmd.Dir = dir
+	cmd.Dir, cmd.Env = dir, append(os.Environ(), "GIT_DEFAULT_HASH=sha1")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("git %q: %v: %s", args, err, out)

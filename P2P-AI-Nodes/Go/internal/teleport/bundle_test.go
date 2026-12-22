@@ -89,6 +89,7 @@ func TestHostileBundle(t *testing.T) {
 	_, body, _ := bytes.Cut(good, []byte("\n\n"))
 	blobID := tgit(t, repo, "rev-parse", "HEAD:second.txt")
 	treeID := tgit(t, repo, "rev-parse", "HEAD^{tree}")
+	honest := newDraft(t, a, b, repo)
 	clean := untouched(t, b)
 
 	h := "# v2 git bundle\n"
@@ -120,8 +121,7 @@ func TestHostileBundle(t *testing.T) {
 		"one commit, two described":    {second, []string{}, 3, good},
 	} {
 		t.Run(name, func(t *testing.T) {
-			x := newDraft(t, a, b, repo)
-			x.m.PackID = newID(t)
+			x := honest.again(t)
 			x.history(d.head, d.base, d.commits, d.raw)
 			_, err := unpack(b.receiver(), x.bytes(t, a.key))
 			refusedAs(t, err, RefusedBundle)
@@ -151,6 +151,7 @@ func TestHostileTree(t *testing.T) {
 	target := tgitIn(t, repo, "/etc/passwd", "hash-object", "-w", "--stdin")
 	sub := rawTree(t, repo, treeEntry("100644", "x", text))
 	commitID := tgit(t, repo, "rev-parse", "HEAD")
+	honest := newDraft(t, a, b, repo)
 	clean := untouched(t, b)
 	cases := map[string]struct {
 		word    string
@@ -192,7 +193,7 @@ func TestHostileTree(t *testing.T) {
 				refusedAs(t, err, tc.word)
 			}
 
-			d := newDraft(t, a, b, repo)
+			d := honest.again(t)
 			objects := []string{head, tree, text}
 			if strings.Contains(strings.Join(tc.entries, ""), "40000 ") {
 				objects = append(objects, sub)
@@ -230,18 +231,25 @@ func TestMemoryBombs(t *testing.T) {
 		sum := sha1.Sum(raw) // #nosec G401 -- the checksum at the end of git's pack format
 		return append(raw, sum[:]...)
 	}
+	honest := newDraft(t, a, b, repo)
 	clean := untouched(t, b)
-	for name, raw := range map[string][]byte{
-		"a commit of 300 MiB":     objects(1, entry(1, 300<<20)),
-		"a folder of 1 TiB":       objects(1, entry(2, 1<<40)),
-		"a tag of 8 EiB":          objects(1, entry(4, 1<<63)),
-		"a hundred million files": objects(100_000_000, entry(3, 0)),
+	for name, bomb := range map[string]struct {
+		raw  []byte
+		long bool // a size of more than 32 bits
+	}{
+		"a commit of 300 MiB":     {objects(1, entry(1, 300<<20)), false},
+		"a folder of 1 TiB":       {objects(1, entry(2, 1<<40)), true},
+		"a tag of 8 EiB":          {objects(1, entry(4, 1<<63)), true},
+		"a hundred million files": {objects(100_000_000, entry(3, 0)), false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			d := newDraft(t, a, b, repo)
-			d.m.PackID = newID(t)
-			d.history(head, []string{}, 1, append([]byte("# v2 git bundle\n"+head+" HEAD\n\n"), raw...))
+			d := honest.again(t)
+			d.history(head, []string{}, 1, append([]byte("# v2 git bundle\n"+head+" HEAD\n\n"), bomb.raw...))
 			_, err := unpack(b.receiver(), d.bytes(t, a.key))
+			if bomb.long && runtime.GOOS == "windows" && Word(err) == RefusedBundle {
+				clean(t)
+				return // an older git counts in 32 bits there: it takes the size for a small one and finds the object damaged
+			}
 			refusedAs(t, err, RefusedTooLarge)
 			clean(t)
 		})

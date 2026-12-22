@@ -66,14 +66,17 @@ func TestSettle(t *testing.T) {
 	}
 
 	// Changed after it was packed: not moved, no note.
-	for name, change := range map[string]func(){
-		"a changed file":    func() { put(t, repo, "README.md", "one\ntwo\nthree\n") },
-		"a new file":        func() { put(t, repo, "later.txt", "1\n") },
-		"a commit":          func() { commit(t, repo, "later") },
-		"another branch":    func() { tgit(t, repo, "switch", "-q", "-c", "later") },
-		"the file is back":  func() { tgit(t, repo, "checkout", "-q", "--", ".") },
-		"a link was put in": func() { _ = os.Symlink("README.md", filepath.Join(repo, "l")) },
-	} {
+	changes := map[string]func(){
+		"a changed file":   func() { put(t, repo, "README.md", "one\ntwo\nthree\n") },
+		"a new file":       func() { put(t, repo, "later.txt", "1\n") },
+		"a commit":         func() { commit(t, repo, "later") },
+		"another branch":   func() { tgit(t, repo, "switch", "-q", "-c", "later") },
+		"the file is back": func() { tgit(t, repo, "checkout", "-q", "--", ".") },
+	}
+	if canLink(t) {
+		changes["a link was put in"] = func() { _ = os.Symlink("README.md", filepath.Join(repo, "l")) }
+	}
+	for name, change := range changes {
 		tgit(t, repo, "switch", "-q", "-C", "main")
 		_ = os.Remove(filepath.Join(repo, "l"))
 		put(t, repo, "README.md", name+"\n")
