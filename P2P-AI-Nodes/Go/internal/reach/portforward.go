@@ -38,6 +38,8 @@ package reach
 //   - CWE-400, CWE-770: caps on forwards, connections per forward, pending handshakes, message size, handshake time
 //     and idle time.
 //   - CWE-20: strict JSON (unknown fields refused), canonical ids, fixed refusal words.
+//   - CWE-757, NIST SC-8 (SHP-N3, keyexchange.go): the session prefers the post-quantum hybrid key exchange, says which
+//     one it got (list, audit lines), and with RequirePostQuantum either side refuses a classical one with a word.
 //
 // Dependencies: Go standard library only (crypto/tls, crypto/ed25519).
 
@@ -88,10 +90,13 @@ const (
 	FwdUnknownForward  = "unknown_forward"   // no such forward for this key (closed, idle, or never opened)
 	FwdTargetDown      = "target_down"       // nothing listens on the loopback port right now
 	FwdBadRequest      = "bad_request"       // a message of the wrong shape
+	// FwdPostQuantum: one side requires a post-quantum key exchange and the session has none (SHP-N3). It is the only
+	// word the device may send too, before it closes, so that the serving side's audit line says why.
+	FwdPostQuantum = "post_quantum_required"
 )
 
 var fwdWords = map[string]bool{FwdUnknownKey: true, FwdPortNotAllowed: true, FwdTooManyForwards: true,
-	FwdTooManyConns: true, FwdUnknownForward: true, FwdTargetDown: true, FwdBadRequest: true}
+	FwdTooManyConns: true, FwdUnknownForward: true, FwdTargetDown: true, FwdBadRequest: true, FwdPostQuantum: true}
 
 // fwdMsg is every port-forward message; unused fields stay empty.
 type fwdMsg struct {
@@ -196,7 +201,9 @@ type PortForwardConfig struct {
 	IdleTimeout time.Duration
 	// DialTimeout is the limit for connecting to the loopback target (default 5 s).
 	DialTimeout time.Duration
-	Logf        func(format string, args ...any)
+	// RequirePostQuantum refuses a device whose session has no post-quantum key exchange (SHP-N3). Off by default.
+	RequirePostQuantum bool
+	Logf               func(format string, args ...any)
 }
 
 // PortForwardInfo is one open forward as the operator sees it.
@@ -209,6 +216,8 @@ type PortForwardInfo struct {
 	ConnsAll uint64    `json:"conns_all"` // TCP connections carried since it was opened
 	BytesIn  uint64    `json:"bytes_in"`  // device -> dev server
 	BytesOut uint64    `json:"bytes_out"` // dev server -> device
+	// KeyExchange is "post-quantum hybrid" or "classical" (keyexchange.go): the weakest of this forward's sessions.
+	KeyExchange string `json:"key_exchange"`
 }
 
 // pfForward is one open forward.
@@ -222,6 +231,7 @@ type pfForward struct {
 	conns     map[net.Conn]struct{}
 	lastUsed  time.Time
 	closed    bool
+	kex       string // key exchange word: of the control stream, or of a weaker data stream (under mu)
 	connsAll  atomic.Uint64
 	in, out   atomic.Uint64
 }
@@ -286,7 +296,7 @@ func NewPortForwardServer(cfg PortForwardConfig) (*PortForwardServer, error) {
 	s := &PortForwardServer{cfg: cfg, ports: ports, forwards: map[string]*pfForward{},
 		// Every forward's control stream and connections, plus room for handshakes that will be refused.
 		pending: make(chan struct{}, cfg.MaxForwards*(cfg.MaxConns+1)+16)}
-	s.tls = &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS13,
+	s.tls = SessionTLS(&tls.Config{Certificates: []tls.Certificate{cert},
 		NextProtos: []string{PortForwardALPN}, SessionTicketsDisabled: true,
 		// SECURITY: a client certificate is required. There is no CA: the certificate only carries the device's
 		// Ed25519 key, whose private half the TLS 1.3 handshake proves (CertificateVerify); the key itself is then
@@ -300,7 +310,7 @@ func NewPortForwardServer(cfg PortForwardConfig) (*PortForwardServer, error) {
 				return errors.New("reach: the device certificate must carry an Ed25519 key")
 			}
 			return nil
-		}}
+		}})
 	return s, nil
 }
 
@@ -405,10 +415,10 @@ func (s *PortForwardServer) List() []PortForwardInfo {
 	out := make([]PortForwardInfo, 0, len(fs))
 	for _, f := range fs {
 		f.mu.Lock()
-		n := len(f.conns)
+		n, kex := len(f.conns), f.kex
 		f.mu.Unlock()
 		out = append(out, PortForwardInfo{ID: f.id, KeyID: f.keyID, Port: f.port, Opened: f.opened.UTC(), Conns: n,
-			ConnsAll: f.connsAll.Load(), BytesIn: f.in.Load(), BytesOut: f.out.Load()})
+			ConnsAll: f.connsAll.Load(), BytesIn: f.in.Load(), BytesOut: f.out.Load(), KeyExchange: kex})
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if !out[i].Opened.Equal(out[j].Opened) {
@@ -485,10 +495,12 @@ func (s *PortForwardServer) handle(ctx context.Context, raw net.Conn) {
 		s.cfg.Logf("reach portfwd kind=stream outcome=refused reason=handshake")
 		return
 	}
-	pub, ok := peerEd25519(c.ConnectionState())
+	cs := c.ConnectionState()
+	pub, ok := peerEd25519(cs)
 	if !ok {
 		return // VerifyConnection already refused this
 	}
+	kex := KeyExchange(cs)
 	keyID := GatewayIDOf(pub) // a hash of a public key: safe to log and to show (CWE-532 does not apply)
 	br := bufio.NewReaderSize(c, 512)
 	m, err := readFwdMsg(br)
@@ -501,18 +513,29 @@ func (s *PortForwardServer) handle(ctx context.Context, raw net.Conn) {
 		s.refuse(c, "open", FwdUnknownKey, keyID, 0)
 		return
 	}
+	if m == (fwdMsg{T: "error", Code: FwdPostQuantum}) {
+		// The device refused this session itself; its word is one of ours, so it can go into the audit line (CWE-117).
+		s.cfg.Logf("reach portfwd kind=stream outcome=refused reason=%s by=device key=%s port=0 key_exchange=%q", FwdPostQuantum, keyID, kex)
+		return
+	}
+	// SECURITY: SHP-N3: every stream is a TLS session of its own, so each one is checked (CWE-757).
+	if checkKeyExchange(s.cfg.RequirePostQuantum, kex) != nil {
+		s.refuse(c, "stream", FwdPostQuantum, keyID, 0)
+		return
+	}
 	switch {
 	case m == fwdMsg{T: "open", Port: m.Port}:
-		s.open(ctx, c, br, pub, keyID, m.Port)
+		s.open(ctx, c, br, pub, keyID, m.Port, kex)
 	case m == fwdMsg{T: "conn", Forward: m.Forward}:
-		s.conn(ctx, c, br, pub, keyID, m.Forward)
+		s.conn(ctx, c, br, pub, keyID, m.Forward, kex)
 	default:
 		s.refuse(c, "stream", FwdBadRequest, keyID, 0)
 	}
 }
 
 // open registers a forward and serves its control stream until the device, the operator or a cap ends it.
-func (s *PortForwardServer) open(ctx context.Context, c net.Conn, br *bufio.Reader, pub ed25519.PublicKey, keyID string, port int) {
+// kex is the key exchange word of its session.
+func (s *PortForwardServer) open(ctx context.Context, c net.Conn, br *bufio.Reader, pub ed25519.PublicKey, keyID string, port int, kex string) {
 	if port < 1 || port > 65535 {
 		s.refuse(c, "open", FwdBadRequest, keyID, 0)
 		return
@@ -528,7 +551,7 @@ func (s *PortForwardServer) open(ctx context.Context, c net.Conn, br *bufio.Read
 	}
 	now := time.Now()
 	f := &pfForward{id: hex.EncodeToString(b), keyID: keyID, pub: pub, port: port, opened: now, ctl: c,
-		conns: map[net.Conn]struct{}{}, lastUsed: now}
+		conns: map[net.Conn]struct{}{}, lastUsed: now, kex: kex}
 	s.mu.Lock()
 	if len(s.forwards) >= s.cfg.MaxForwards { // SECURITY: cap on open forwards (CWE-770)
 		s.mu.Unlock()
@@ -543,7 +566,7 @@ func (s *PortForwardServer) open(ctx context.Context, c net.Conn, br *bufio.Read
 		s.closeForward(f, "revoked")
 		return
 	}
-	s.cfg.Logf("reach portfwd kind=open outcome=ok forward=%s key=%s port=%d", f.id, keyID, port)
+	s.cfg.Logf("reach portfwd kind=open outcome=ok forward=%s key=%s port=%d key_exchange=%q", f.id, keyID, port, kex)
 	_ = c.SetWriteDeadline(time.Now().Add(5 * time.Second))
 	if err := writeFwdMsg(c, fwdMsg{T: "ok", Forward: f.id}); err != nil {
 		s.closeForward(f, "client")
@@ -568,8 +591,8 @@ func (s *PortForwardServer) open(ctx context.Context, c net.Conn, br *bufio.Read
 	s.closeForward(f, "client") // no-op when the operator, the idle timer or a revocation closed it first
 }
 
-// conn carries one TCP connection of an open forward to the loopback port.
-func (s *PortForwardServer) conn(ctx context.Context, c net.Conn, br *bufio.Reader, pub ed25519.PublicKey, keyID, id string) {
+// conn carries one TCP connection of an open forward to the loopback port. kex is the key exchange word of its session.
+func (s *PortForwardServer) conn(ctx context.Context, c net.Conn, br *bufio.Reader, pub ed25519.PublicKey, keyID, id, kex string) {
 	if !connIDRe.MatchString(id) {
 		s.refuse(c, "conn", FwdBadRequest, keyID, 0)
 		return
@@ -596,6 +619,9 @@ func (s *PortForwardServer) conn(ctx context.Context, c net.Conn, br *bufio.Read
 	}
 	f.conns[c] = struct{}{}
 	f.lastUsed = time.Now()
+	if kex != KeyExchangeHybrid {
+		f.kex = kex // one classical stream is enough to call the forward classical: the list must not promise more
+	}
 	f.mu.Unlock()
 	defer func() {
 		f.mu.Lock()
@@ -679,6 +705,8 @@ func ForwardRefusalText(code string) string {
 		return "nothing is listening on that port of the serving machine right now"
 	case FwdBadRequest:
 		return "the serving machine did not understand the request (version mismatch?)"
+	case FwdPostQuantum:
+		return "the serving machine requires a post-quantum key exchange and this session has none; update p2preach on this device"
 	default:
 		return "the serving machine refused for a reason this version does not know"
 	}
@@ -701,9 +729,13 @@ type PortForwardClient struct {
 	IdleTimeout time.Duration
 	// Timeout covers each stream's dial, handshake and answer (default 20 s).
 	Timeout time.Duration
-	Logf    func(format string, args ...any)
-	// OnOpen, when set, is called once with the forward id after the serving side accepted the forward.
-	OnOpen func(forwardID string)
+	// RequirePostQuantum refuses a serving side whose session has no post-quantum key exchange, before anything is asked
+	// of it (SHP-N3); Run then returns ErrPostQuantumRequired. Off by default.
+	RequirePostQuantum bool
+	Logf               func(format string, args ...any)
+	// OnOpen, when set, is called once after the serving side accepted the forward, with the forward id and the key
+	// exchange word of the session (keyexchange.go).
+	OnOpen func(forwardID, keyExchange string)
 }
 
 // ListenLoopback opens the device-side listener.
@@ -736,7 +768,8 @@ func (p *PortForwardClient) clientTLS() (*tls.Config, error) {
 	sum := sha256.Sum256(spki)
 	cfg := relayTLS(RelayName(GatewayIDOf(want)), spkiPinPrefix+hex.EncodeToString(sum[:]), nil)
 	pinned := cfg.VerifyConnection
-	cfg.Certificates, cfg.MinVersion, cfg.NextProtos = []tls.Certificate{cert}, tls.VersionTLS13, []string{PortForwardALPN}
+	cfg.Certificates, cfg.NextProtos = []tls.Certificate{cert}, []string{PortForwardALPN}
+	SessionTLS(cfg)
 	// SECURITY: after the pin, compare the raw key once more and require this protocol's ALPN, so a stream to
 	// another TLS service of the same key is not taken for a forward (CWE-295, CWE-441).
 	cfg.VerifyConnection = func(cs tls.ConnectionState) error {
@@ -767,6 +800,12 @@ func (p *PortForwardClient) stream(ctx context.Context, cfg *tls.Config, req fwd
 		return nil, nil, fwdMsg{}, err
 	}
 	if err := c.HandshakeContext(ctx); err != nil {
+		return fail(err)
+	}
+	// SECURITY: SHP-N3: refuse before the first request is sent; the serving side hears the reason as a fixed word, over
+	// the session both ends have just authenticated (CWE-757).
+	if err := checkKeyExchange(p.RequirePostQuantum, KeyExchange(c.ConnectionState())); err != nil {
+		_ = writeFwdMsg(c, fwdMsg{T: "error", Code: FwdPostQuantum})
 		return fail(err)
 	}
 	if err := writeFwdMsg(c, req); err != nil {
@@ -829,10 +868,10 @@ func (p *PortForwardClient) Run(ctx context.Context, ln net.Listener) error {
 	if !connIDRe.MatchString(ok.Forward) {
 		return errors.New("reach: unexpected port-forward answer")
 	}
-	id := ok.Forward
-	logf("reach portfwd kind=open outcome=ok forward=%s port=%d", id, p.RemotePort)
+	id, kex := ok.Forward, KeyExchange(ctl.ConnectionState())
+	logf("reach portfwd kind=open outcome=ok forward=%s port=%d key_exchange=%q", id, p.RemotePort, kex)
 	if p.OnOpen != nil {
-		p.OnOpen(id)
+		p.OnOpen(id, kex)
 	}
 	parent := ctx
 	ctx, cancel := context.WithCancel(ctx)
@@ -890,6 +929,8 @@ func (p *PortForwardClient) Run(ctx context.Context, ln net.Listener) error {
 				code := "path"
 				if errors.As(err, &ref) {
 					code = ref.Code
+				} else if errors.Is(err, ErrPostQuantumRequired) {
+					code = FwdPostQuantum
 				}
 				logf("reach portfwd kind=conn outcome=failed reason=%s forward=%s", code, id)
 				return

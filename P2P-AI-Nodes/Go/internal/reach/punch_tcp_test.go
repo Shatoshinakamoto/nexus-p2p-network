@@ -373,7 +373,7 @@ func TestTCPFirstErrorNamesNoAddress(t *testing.T) {
 	}
 	ap := l.Addr().(*net.TCPAddr).AddrPort()
 	l.Close() // nothing listens there now
-	_, err = tcpFirst(context.Background(), []netip.AddrPort{ap}, &tls.Config{MinVersion: tls.VersionTLS13})
+	_, _, err = tcpFirst(context.Background(), []netip.AddrPort{ap}, &tls.Config{MinVersion: tls.VersionTLS13})
 	if err == nil || strings.Contains(err.Error(), "127.0.0.1") {
 		t.Fatalf("error %v", err)
 	}

@@ -90,7 +90,12 @@ func runForward(t *testing.T, ctx context.Context, c *PortForwardClient) (string
 		t.Fatal(err)
 	}
 	opened := make(chan string, 1)
-	c.OnOpen = func(id string) { opened <- id }
+	c.OnOpen = func(id, kex string) {
+		if kex != KeyExchangeHybrid && kex != KeyExchangeClassical { // SHP-N3: one of the two words, always
+			t.Errorf("key exchange of an open forward: %q", kex)
+		}
+		opened <- id
+	}
 	done := make(chan error, 1)
 	go func() { done <- c.Run(ctx, ln) }()
 	select {
@@ -130,7 +135,8 @@ func wantRefused(t *testing.T, err error, code string) {
 
 // auditLine is the shape of every audit line: fixed words, hex ids, numbers. No address can match it.
 var auditLine = regexp.MustCompile(`^reach portfwd kind=(open|conn|close|stream)( (outcome|reason)=[a-z_]+)+` +
-	`( (forward|key)=[0-9a-f]+| (port|conns|bytes_in|bytes_out|bytes_up|bytes_down|s)=[0-9]+)*$`)
+	`( (forward|key)=[0-9a-f]+| (port|conns|bytes_in|bytes_out|bytes_up|bytes_down|s)=[0-9]+| by=device)*` +
+	`( key_exchange="(post-quantum hybrid|classical)")?$`)
 
 // waitAudit waits for an audit line containing want (a line is written just after the streams it reports are closed).
 func waitAudit(t *testing.T, logs *logSink, want string) {
