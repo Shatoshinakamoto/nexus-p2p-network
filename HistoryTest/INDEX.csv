@@ -2291,4 +2291,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_122608Z_fleet_995160a,2026-12-22T12:26:08Z,fleet,995160a,,cloud container,pass,38,0,8,SHP-N1 node keeper: node module tests again after a port clash in an untouched reach test
 2026-12-22_122654Z_embodied-nxdb-reputation_ed420c7,2026-12-22T12:26:54Z,embodied-nxdb-reputation,ed420c7,,cloud container,pass,4,0,0,ENW-27: gateway reputation replayed against NXDB's shared vector; receipt taken at the report
 2026-12-22_123032Z_fleet_7a1f6fa,2026-12-22T12:30:32Z,fleet,7a1f6fa,,cloud container,fail,,1,,"SHP-N1 node keeper: first full replay on the uncommitted tree, one new test wrong"
+2026-12-22_123639Z_fleet_60d51cc,2026-12-22T12:36:39Z,fleet,60d51cc,,cloud container,fail,0,2,0,"SHP-N1 node keeper after rebasing onto main (ENW-27, NBS-36 restore): CI go job, SAST job, Windows cross-build, real-bin"
 2026-12-22_124240Z_node_d8df32e,2026-12-22T12:42:40Z,node,d8df32e,main,cloud container,pass,37,0,8,"Whole node module at main d8df32e3, with the restored benchmark work (NBS-36) and the row-by-row answer gate (DST-14)"
+2026-12-22_125058Z_fleet_60d51cc,2026-12-22T12:50:58Z,fleet,60d51cc,,cloud container,pass,37,0,8,SHP-N1 node keeper after the rebase: node module tests again without gitleaks on PATH

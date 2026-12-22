@@ -19,7 +19,9 @@
   [api/node-local.md](api/node-local.md).
 - Runs: [full replay, fail on a port clash in an untouched reach test](../HistoryTest/runs/2026-12-22_120832Z_fleet_995160a/RUN.md),
   [node module again, pass](../HistoryTest/runs/2026-12-22_122608Z_fleet_995160a/RUN.md),
-  [first trial, fail on a wrong new test](../HistoryTest/runs/2026-12-22_123032Z_fleet_7a1f6fa/RUN.md).
+  [first trial, fail on a wrong new test](../HistoryTest/runs/2026-12-22_123032Z_fleet_7a1f6fa/RUN.md);
+  after the rebase: [full replay, fail on an untouched lab test that found gitleaks on PATH](../HistoryTest/runs/2026-12-22_123639Z_fleet_60d51cc/RUN.md),
+  [node module again, pass](../HistoryTest/runs/2026-12-22_125058Z_fleet_60d51cc/RUN.md).
 
 ### Changed
 - `p2pnode --fleet-op sync` now runs the keeper's round (removals first; the JSON output has `pulled`, `pushed`,

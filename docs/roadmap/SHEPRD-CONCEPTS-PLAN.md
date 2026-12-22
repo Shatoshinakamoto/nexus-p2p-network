@@ -223,7 +223,8 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   keeps it unattended (`--fleet-op keep`) and exchanges it with another machine with no gateway (`--fleet-op serve`
   behind a reach port forward). Row stays `[~]`: desktop and phone signers, Python node, automatic LAN gossip, the
   keeper inside the node's main loop, Windows (SHP-PC-N1). Runs `2026-12-22_120832Z_fleet_995160a` (full replay; fail on a port clash in an untouched reach
-  test) and `2026-12-22_122608Z_fleet_995160a` (node module again, 37 of 37 packages).
+  test) and `2026-12-22_122608Z_fleet_995160a` (node module again, 37 of 37 packages); after the rebase
+  `2026-12-22_123639Z_fleet_60d51cc` (fail on an untouched lab test) and `2026-12-22_125058Z_fleet_60d51cc` (37 of 37).
 * 2026-12-22: SHP-N15 port forwarding built in nexus-p2p-network (Go agent): `p2preach serve --port-forward-ports` exposes
   listed loopback ports to listed device keys, `p2preach forward` opens a loopback listener on the device, and
   `p2preach forwards list|close` shows each forward with the key id that opened it and closes it. It is one more entry in

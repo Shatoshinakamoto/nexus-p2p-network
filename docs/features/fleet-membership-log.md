@@ -341,7 +341,7 @@ are the whole library.
   [2026-12-22_082516Z_fleet_fa66789](../../HistoryTest/runs/2026-12-22_082516Z_fleet_fa66789/RUN.md).
 * Same replay after rebasing onto `origin/main` (CSH-14, NBS-39/41):
   [2026-12-22_082659Z_fleet_effb09a](../../HistoryTest/runs/2026-12-22_082659Z_fleet_effb09a/RUN.md).
-* **Node keeper** (2026-12-22, commit `995160a`; `internal/fleet/keeper_test.go`, `internal/node/fleet_keep_test.go`,
+* **Node keeper** (2026-12-22, tested as commit `995160a`, on main after the rebase as `ddf22c7`; `internal/fleet/keeper_test.go`, `internal/node/fleet_keep_test.go`,
   `cmd/p2pnode/fleet_keep_test.go`, gateway `fleet_log_test.go` and `fleet_test.go`; keys are made in the tests):
   catch-up after offline; a removed device cut off while the remover's later ops are withheld and while the thief's
   branch is longer; removals kept from an answer whose rest is forged; forged, renumbered, re-parented, cut, oversized,
@@ -358,5 +358,14 @@ are the whole library.
   * An earlier replay on the uncommitted tree: **fail**, one new test was wrong (two branches of equal depth); the
     test was corrected before the commit:
     [2026-12-22_123032Z_fleet_7a1f6fa](../../HistoryTest/runs/2026-12-22_123032Z_fleet_7a1f6fa/RUN.md).
+  * After rebasing onto main (ENW-27, NBS-36 restore), full replay again: **fail**, because one test of
+    `internal/lab`, which this change does not touch, picked up a `gitleaks` binary that was on `PATH` for that run
+    only. Node module 36 packages ok, 1 failed; gateway module 23 ok, 0 failed; `govulncheck` no vulnerabilities;
+    API docs 548 routes, 0 missing; DCO 2 commits, 0 unsigned; SAST gate 0 new findings; real-binary check ok:
+    [2026-12-22_123639Z_fleet_60d51cc](../../HistoryTest/runs/2026-12-22_123639Z_fleet_60d51cc/RUN.md).
+  * The whole node module again on that commit without `gitleaks` on `PATH`: **pass**, 37 packages ok, 0 failed
+    (8 without tests): [2026-12-22_125058Z_fleet_60d51cc](../../HistoryTest/runs/2026-12-22_125058Z_fleet_60d51cc/RUN.md).
+  * No single run of the whole replay ended green: each of the two full replays had one failing test outside this
+    change, and each was followed by a green run of the whole node module on the same commit.
   * Not run: anything on Windows or macOS; `serve` through a real relay port forward; a real gateway process with the
     real `p2pnode` for `?removes=1` (the gateway route and the node client are each tested in their own module).

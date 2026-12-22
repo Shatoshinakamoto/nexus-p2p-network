@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "93ab108de1f61c53b4f9ea64c92af17c23ad3fab6759c5a3e2911835a5706851",
+   "size": 2364
+  },
+  "artifacts/e2e.sh": {
+   "sha256": "9291fca2c4539ff737e3ba00f4b9d4bea57e2a184594ea48f67eb3f49791ee62",
+   "size": 3643
+  },
+  "artifacts/replay.sh": {
+   "sha256": "a782fb2a0153d5ad5fea49d7982c2dd30cc9d82b698ef7e6d1bbd929470d2324",
+   "size": 2696
+  },
+  "command.txt": {
+   "sha256": "1718fea2405b70a25f50329bb35558e73697cc0b07638f5267cc5fec1ae05648",
+   "size": 90
+  },
+  "environment.md": {
+   "sha256": "4428230e981d20b2f4a6b7fc5104ce8be53b5d3f6e817f7f8120848c3c6ad8bf",
+   "size": 195
+  },
+  "logs/output.log": {
+   "sha256": "d741bcc61e12f79d08735da1877917924e1c55261d26407b6e2cc135e19f2341",
+   "size": 10043
+  },
+  "results/summary.txt": {
+   "sha256": "11b02624ed3bb7d73c5630c0349296eff806f7c92855f07ee6ddf55e074fc982",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "357657d2076fba5691c56d05154995cec7b858add8dff006f409be36f1512fd0",
+  "run_id": "2026-12-22_123032Z_fleet_7a1f6fa"
+ },
+ "run": {
+  "area": "fleet",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "60d51cc02bd8a87dba3b1b7c17eb44053125b586",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T12:36:39Z",
+  "dirty": false,
+  "duration_s": 715.6,
+  "exit_code": 1,
+  "failed": 2,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_123639Z_fleet_60d51cc",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 0,
+  "record": "captured",
+  "redactions": {
+   "artifacts/replay.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "net-fleet-log worker (SHP-N1 node keeper)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N1 node keeper after rebasing onto main (ENW-27, NBS-36 restore): CI go job, SAST job, Windows cross-build, real-bin",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}
