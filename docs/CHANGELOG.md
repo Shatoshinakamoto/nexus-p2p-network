@@ -1,3 +1,13 @@
+## 2026-12-22 — Go reader for signed distillation and LoRA job records (DST-10a)
+
+### Added
+- `P2P-AI-Nodes/Go/sharepkg/distilrecord.go`: `VerifyDistilRecord` checks the four record kinds of nexus-engine's
+  decentralized distillation ledger (plan, result, check, LoRA job) and refuses jobs whose training data may not leave the
+  requester's machine. Vectors signed by the Rust writer in `testdata/distil-*.json`. Library only; nothing calls it yet.
+  Docs: [features/distil-ledger-reader.md](features/distil-ledger-reader.md), this repository's rows in
+  [roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md](roadmap/AUTONOMOUS-DISTILLATION-AND-LORA-SERVICE.md).
+  Run: [2026-12-22_084418Z_node_1a7a5fb](../HistoryTest/runs/2026-12-22_084418Z_node_1a7a5fb/RUN.md), [2026-12-22_085245Z_node_a222748](../HistoryTest/runs/2026-12-22_085245Z_node_a222748/RUN.md)
+
 ## 2026-12-22 — Choose a peer by its benchmark score, and score your own models (NBS-45, NBS-46)
 
 ### Added
