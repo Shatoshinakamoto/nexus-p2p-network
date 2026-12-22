@@ -171,6 +171,37 @@ func TestPipeInPlaceOfFile(t *testing.T) {
 	refusedAs(t, err, RefusedLink)
 }
 
+// A git that is missing or too old is named before anything is looked at.
+func TestGitVersion(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in for git is a shell script")
+	}
+	isolate(t)
+	try := func(dir, want string) {
+		t.Helper()
+		t.Setenv("PATH", dir)
+		_, err := newGit(context.Background(), t.TempDir(), t.TempDir())
+		if (err == nil) != (want == "") || (err != nil && (!strings.Contains(err.Error(), want) || Word(err) != RefusedFailed)) {
+			t.Errorf("got %v, want %q", err, want)
+		}
+	}
+	for _, tc := range []struct{ says, want string }{
+		{"git version 1.99.0", "git 1.99 is too old: 2.32 or newer is needed"},
+		{"git version 2.25.1", "git 2.25 is too old: 2.32 or newer is needed"},
+		{"git version 2.31.9", "git 2.31 is too old: 2.32 or newer is needed"},
+		{"git version 2.32.0", ""},
+		{"git version 2.50.1 (Apple Git-155)", ""},
+		{"git version 3.0.0.windows.1", ""},
+		{"hello", "the version of git cannot be read"},
+	} {
+		dir := t.TempDir()
+		put(t, dir, "git", "#!/bin/sh\necho '"+tc.says+"'\n")
+		setExec(t, dir, "git", true)
+		try(dir, tc.want)
+	}
+	try(t.TempDir(), "git was not found")
+}
+
 // A second working folder of the same repository (git worktree) can be packed as well.
 func TestLinkedWorktree(t *testing.T) {
 	ms := newFleet(t, 2)
@@ -397,5 +428,33 @@ func TestNames(t *testing.T) {
 	}
 	if short("") != "unknown" || short("abc") != "abc" || device(strings.Repeat("a", 64), "work") != "aaaaaaaaaaaa (work)" {
 		t.Error("short")
+	}
+}
+
+// BenchmarkScan measures the secret scan, file by file as in a pack: on this module's own sources, where words such as
+// "token" and "secret" are common, and on a megabyte of bytes without any pattern.
+func BenchmarkScan(b *testing.B) {
+	names, _ := filepath.Glob("../*/*.go")
+	sources := map[string][]byte{}
+	for _, n := range names {
+		c, err := os.ReadFile(n)
+		if err != nil {
+			b.Fatal(err)
+		}
+		sources[n] = c
+	}
+	for name, files := range map[string]map[string][]byte{"sources": sources, "random": {"x": noise(1 << 20)}} {
+		b.Run(name, func(b *testing.B) {
+			total := 0
+			for _, c := range files {
+				total += len(c)
+			}
+			b.SetBytes(int64(total))
+			for b.Loop() {
+				for n, c := range files {
+					scanContent(n, c)
+				}
+			}
+		})
 	}
 }

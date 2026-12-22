@@ -207,6 +207,40 @@ func TestHostileTree(t *testing.T) {
 	}
 }
 
+// An old history with objects that "git fsck --strict" objects to does not travel as a whole. The work on top of it does,
+// when the other machine has a clone (section 6 of the feature page).
+func TestOldHistory(t *testing.T) {
+	ms := newFleet(t, 2)
+	a, b := ms[0], ms[1]
+	repo := small(t, a.dir)
+	text := tgitIn(t, repo, "old\n", "hash-object", "-w", "--stdin")
+	sub := rawTree(t, repo, treeEntry("100644", "x.txt", text))
+	old := rawCommit(t, repo, rawTree(t, repo, treeEntry("040000", "dir", sub))) // the zero in front is what some old tools wrote
+	tgit(t, repo, "reset", "-q", "--hard", old)
+	clone := filepath.Join(b.dir, "clone")
+	tgit(t, b.dir, "clone", "-q", repo, clone)
+	put(t, repo, "new.txt", "1\n")
+	commit(t, repo, "on top")
+	put(t, repo, "dir/x.txt", "changed\n")
+
+	clean := untouched(t, b)
+	_, raw := pack(t, a, options(a, b, repo))
+	_, err := unpack(b.receiver(clone), raw)
+	refusedAs(t, err, RefusedBundle)
+	clean(t)
+
+	o := options(a, b, repo)
+	o.Base = []string{old}
+	_, raw = pack(t, a, o)
+	arr := mustUnpack(t, b.receiver(clone), raw)
+	if x, y := snapshot(t, repo, false), snapshot(t, arr.Folder, false); x != y {
+		t.Fatalf("the files differ:\n%s\n--- got\n%s", x, y)
+	}
+	if x, y := tgit(t, repo, "log", "--format=%H"), tgit(t, arr.Folder, "log", "--format=%H"); x != y {
+		t.Fatalf("the history differs:\n%s\n--- got\n%s", x, y)
+	}
+}
+
 // Small in the pack, huge on the disk: the size is known before anything is written out.
 func TestCompressedGiants(t *testing.T) {
 	ms := newFleet(t, 2)
