@@ -994,8 +994,13 @@ func (g *Gateway) Serve(ln net.Listener) error {
 	if g.Cfg.TLSCert == "" && !g.Cfg.AllowInsecureHTTP && !isLoopbackListen(ln.Addr().String()) {
 		return refuse(errors.New("refusing public non-loopback HTTP listener without GATEWAY_ALLOW_INSECURE_HTTP"))
 	}
-	g.srv = &http.Server{Handler: g.handler, ReadTimeout: 30 * time.Second, ReadHeaderTimeout: 10 * time.Second,
+	srv := &http.Server{Handler: g.handler, ReadTimeout: 30 * time.Second, ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout: 60 * time.Second, MaxHeaderBytes: 64 << 10}
+	// SECURITY: stored under the lock, like the gateway's two other servers: Close runs in another goroutine, and a server
+	// that it does not see would go on answering (CWE-362).
+	g.mu.Lock()
+	g.srv = srv
+	g.mu.Unlock()
 	go g.maintainLoop()
 	go g.cleanOldUploadCopies(os.TempDir()) // what earlier versions left there (file_upload.go); ends by itself
 	if g.benchSwarm != nil {
@@ -1039,10 +1044,10 @@ func (g *Gateway) Serve(ln net.Listener) error {
 		if err != nil {
 			return refuse(err)
 		}
-		g.srv.TLSConfig = tc
-		return g.srv.ServeTLS(ln, "", "")
+		srv.TLSConfig = tc
+		return srv.ServeTLS(ln, "", "")
 	}
-	return g.srv.Serve(ln)
+	return srv.Serve(ln)
 }
 
 func (g *Gateway) Close() {
@@ -1100,6 +1105,7 @@ func (g *Gateway) Close() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	g.mu.Lock()
+	srv := g.srv
 	var asrv, hsrv *http.Server
 	if g.attach != nil {
 		asrv = g.attach.srv
@@ -1117,8 +1123,8 @@ func (g *Gateway) Close() {
 	if hsrv != nil {
 		_ = hsrv.Shutdown(ctx)
 	}
-	if g.srv != nil {
-		_ = g.srv.Shutdown(ctx)
+	if srv != nil {
+		_ = srv.Shutdown(ctx)
 	}
 	// Wait (bounded by ctx) for the upload sweep and scan workers, so nothing writes to the
 	// data directories after Close returns.

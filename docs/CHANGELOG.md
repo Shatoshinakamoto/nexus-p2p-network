@@ -15,6 +15,14 @@
   everything behind it was ignored. A word that belongs to no argument now ends the command before anything is signed or sent
   (exit code 2).
 
+## 2026-12-22 - Gateway: starting and stopping no longer use one field at the same time without a lock
+
+### Fixed
+- The gateway stored its main HTTP server without the lock that its two other servers use, so a stop in the moment of the start
+  was a data race (CWE-362). The race detector ended `TestOldUploadCopiesAreRemovedAtStart` with an error in about one of 30
+  runs; after the change it passed 400 times in a row. Found by the replay for SHP-N7, see
+  [the failed run](../HistoryTest/runs/2026-12-22_172022Z_teleport_6f0a523/RUN.md) and its note.
+
 ## 2026-12-22 - Decentralized gateway: one broken request no longer stops it (please update)
 
 ### Security
