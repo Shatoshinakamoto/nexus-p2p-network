@@ -128,6 +128,14 @@ Background:
 python3 -I scripts/test_ci_concurrency.py     # exit 1 names the rule that no longer holds
 ```
 
+`scripts/test_release_workflow.py` does the same for the release workflow, which only a version tag starts: pinned actions, no
+hidden failures, time limits, least rights per job, and the Go line that CI tests with. How a pre-release is made:
+[docs/features/release-process.md](../docs/features/release-process.md), section 4.5d.
+
+```bash
+python3 -I scripts/test_release_workflow.py   # exit 1 names the rule that no longer holds
+```
+
 `scripts/check_api_docs.py` checks that every HTTP route the source serves is named in the developer API
 reference ([docs/api/](../docs/api/README.md)). It reads files as text only and needs no services. Its tests are in
 `scripts/test_check_api_docs.py`. Every option: [docs/commands/check-api-docs.md](../docs/commands/check-api-docs.md).

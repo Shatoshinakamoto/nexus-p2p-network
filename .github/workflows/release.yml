@@ -1,16 +1,24 @@
-# release.yml: multi-arch (linux/amd64 + linux/arm64) release images with SLSA provenance (PRC-E-19).
+# release.yml: multi-arch (linux/amd64 + linux/arm64) release images with SLSA provenance (PRC-E-19), and the gateway as
+# one program file per system.
 #
 # Purpose: on a version tag, build the four release images named in docs/features/release-process.md section 4.5b
 # (gateway, node-go, egress, web), push them to GHCR as multi-arch manifests, attach BuildKit's SBOM and max-detail
-# provenance, then have the SLSA container generator sign a SLSA Build L3 provenance for each pushed digest.
-# This file only DEFINES the pipeline. It has NOT been run (Actions minutes and the live GHCR publish are PRC-A-25
-# and PRC-E-18). The offline path (scripts/release.py, cosign-signed SHA256SUMS) stays the primary, tested release.
+# provenance, then have the SLSA container generator sign a SLSA Build L3 provenance for each pushed digest. Beside that,
+# build the gateway for Linux, macOS and Windows and attach the five files with their SHA-256 sums to the GitHub Release.
+# How to make a pre-release with it, step by step: docs/features/release-process.md section 4.5d.
+#
+# It made the pre-releases v0.1.0-alpha.1, .2, .3 and .5 (2026-12-17). The offline path (scripts/release.py, cosign-signed
+# SHA256SUMS, trivy gate) stays the way to make a release that is not a pre-release.
 #
 # Trust boundaries: the tag (a maintainer pushes it), the repository source at that tag, GITHUB_TOKEN (short-lived,
 # scoped per job below), the registry. No long-lived secret is used or stored.
 # Controls: SLSA build provenance (SLSA v1.0 L3 via the generator), NIST SP 800-218 PS.2 / PS.3, NIST SA-10, SI-7,
 # CM-2; every third-party action pinned by commit SHA (CWE-1357, SLSA); least-privilege `permissions` per job
-# (NIST AC-6); persist-credentials false; timeouts (NIST SC-5, CWE-400).
+# (NIST AC-6); persist-credentials false; timeouts (NIST SC-5, CWE-400); a step that fails stops its job (CWE-754).
+# scripts/test_release_workflow.py checks these rules and the Go version; it runs in the job `scripts` of ci-cd.yml.
+#
+# TODO(security): this workflow does not look whether the tagged commit passed CI, and it does not scan the images for known
+# vulnerabilities (CI and scripts/release.py do both). Until it does, section 4.5d asks the person who makes the tag to check.
 #
 # SECURITY-WARNING: the SLSA generator is referenced by TAG (@v2.1.0), not by SHA. That is required by the generator:
 # its builder identity is verified from the tag ref, and a SHA ref makes `slsa-verifier` refuse the provenance. The tag
@@ -143,16 +151,15 @@ jobs:
     secrets:
       registry-password: ${{ secrets.GITHUB_TOKEN }}
 
-# Verify a published image (consumer side), after the first real run:
-#   slsa-verifier verify-image <image>@<digest> --source-uri github.com/<owner>/<repo> --source-tag <tag>
-# TODO(security): the first run is PRC-E-18 / PRC-A-25; until then this pipeline is unproven.
-
+  # Verify a published image (consumer side):
+  #   slsa-verifier verify-image <image>@<digest> --source-uri github.com/<owner>/<repo> --source-tag <tag>
 
   signpath-optional:
     name: Optional SignPath Foundation Code Signing (Windows Installers)
     needs: digests
     if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
     runs-on: windows-latest
+    timeout-minutes: 10
     environment: signpath
     permissions:
       contents: read
@@ -161,37 +168,83 @@ jobs:
         run: Write-Output "Ready for signpath/github-action-submit-signing-request@v1 with SIGNPATH_API_TOKEN"
 
 
+  # The gateway as one file per system, for people who do not use containers. The files are not code-signed, so Windows and
+  # macOS warn before the first start. Two jobs, so that the one that builds the code cannot change the release.
   binaries-multi-os:
-    name: Build Multi-OS Unsigned Gateway Binaries (Linux, macOS arm64/amd64, Windows)
+    name: Build the gateway for Linux, macOS and Windows
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: write
+      contents: read # SECURITY: this job works on the repository's code; it may read and nothing else (NIST AC-6)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
-      - uses: actions/setup-go@v5
+          persist-credentials: false # SECURITY: the build needs no git credentials
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0 (same pin as ci-cd.yml)
         with:
-          go-version: "1.24"
-      - name: Cross-compile Go gateway for Linux, macOS (Apple Silicon + Intel), Windows
+          # The Go line that CI tests with. Until 2026-12-22 this said 1.24, and that Go then fetched the version named in
+          # go.mod by itself.
+          go-version: "1.27.x"
+          cache: false # SECURITY: a release takes nothing from the cache of another run (SLSA, NIST SI-7)
+      - name: Cross-compile the gateway
         working-directory: P2P-AI-Gateways/Go
         run: |
-          mkdir -p ../../release-bins
+          # A build that fails stops the job here: a release with a file missing must not look complete (CWE-754).
+          set -euo pipefail
+          # Outside the checkout: a file inside it would make Go record the next build as changed source.
+          out="${RUNNER_TEMP}/release-bins"
+          mkdir -p "$out"
+          commit="$(git rev-parse HEAD)"
           for spec in "linux amd64" "linux arm64" "darwin arm64" "darwin amd64" "windows amd64"; do
             read -r goos goarch <<< "$spec"
-            ext=""
-            [ "$goos" = "windows" ] && ext=".exe"
-            CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" go build -trimpath -o "../../release-bins/p2p-ai-gateway-${goos}-${goarch}${ext}" ./cmd/gateway || true
+            file="$out/p2p-ai-gateway-${goos}-${goarch}"
+            if [ "$goos" = windows ]; then file="$file.exe"; fi
+            CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" go build -trimpath -buildvcs=true -o "$file" ./cmd/gateway
+            # SECURITY: the build record inside the file must name this system and this commit, unchanged (NIST SI-7, SA-10).
+            record="$(go version -m "$file")"
+            for want in "GOOS=$goos" "GOARCH=$goarch" "vcs.revision=$commit" "vcs.modified=false"; do
+              if ! grep -qF "$want" <<< "$record"; then
+                echo "::error::$(basename "$file"): the build record does not say $want" >&2
+                exit 1
+              fi
+            done
           done
-          ls -la ../../release-bins
-      - name: Attach Multi-OS binaries & SHA256SUMS to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+          cd "$out"
+          sha256sum p2p-ai-gateway-* > SHA256SUMS-binaries.txt
+          ls -l
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (same pin as ci-cd.yml)
+        with:
+          name: gateway-binaries
+          path: ${{ runner.temp }}/release-bins/
+          if-no-files-found: error
+          retention-days: 7
+
+  binaries-upload:
+    name: Attach the gateway files to the GitHub Release
+    needs: binaries-multi-os
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # SECURITY: may add files to the release. No checkout: nothing of the repository runs here (NIST AC-6)
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gateway-binaries
+          path: release-bins
+      - name: Check the files and attach them
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} # SECURITY: short-lived token, not a stored secret
         run: |
+          set -euo pipefail
           cd release-bins
-          if [ "$(ls -A .)" ]; then
-            sha256sum * > SHA256SUMS-binaries.txt
-            gh release upload "${GITHUB_REF_NAME}" * --clobber --repo "${GITHUB_REPOSITORY}"
+          # SECURITY: the five programs as the build job left them, their checksums, and nothing else (NIST SI-7).
+          sha256sum --check --strict SHA256SUMS-binaries.txt
+          if [ "$(wc -l < SHA256SUMS-binaries.txt)" -ne 5 ] || [ "$(find . -mindepth 1 | wc -l)" -ne 6 ]; then
+            echo "::error::expected five programs and their checksums" >&2
+            exit 1
+          fi
+          # --clobber: when this job is run again, it replaces its own files.
+          if ! gh release upload "$GITHUB_REF_NAME" ./* --clobber --repo "$GITHUB_REPOSITORY"; then
+            echo "::error::Upload failed. Is there a GitHub Release for this tag? docs/features/release-process.md, section 4.5d" >&2
+            exit 1
           fi

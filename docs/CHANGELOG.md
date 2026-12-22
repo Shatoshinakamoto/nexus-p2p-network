@@ -1,3 +1,20 @@
+## 2026-12-22 - The release workflow stops when a program does not build
+
+### Fixed
+- `.github/workflows/release.yml`: the job that builds the gateway for Linux, macOS and Windows went on when a build failed, and
+  the release then lacked that file without a word. A failed build now stops the job, and nothing is attached. The four pre-releases
+  so far are not affected: `v0.1.0-alpha.3` and `.5` have all five programs, `.1` and `.2` were made before the job existed.
+- Each program must name its system and the released commit, unchanged, in its own build record before it is attached.
+
+### Changed
+- The job names the Go line that CI tests with (1.27) instead of 1.24, and every action is pinned by commit. The job that builds
+  may only read; a second one, which never sees the source, attaches the files.
+- [features/release-process.md](features/release-process.md) section 4.5d says how a pre-release is made and checked.
+  [production-readiness.md](production-readiness.md): GitHub runs CI again since 2026-12-17.
+
+### Added
+- `scripts/test_release_workflow.py`, run by CI: the rules above, because only a version tag starts that workflow.
+
 ## 2026-12-22 - The code scan in CI reads the Go files for Windows and macOS too
 
 ### Security

@@ -1,3 +1,21 @@
+## 2026-12-22 — Release workflow: least rights, pinned actions, no hidden build error
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-754, CWE-1357; NIST AC-6, SA-10, SI-7, SSDF PS.2, PS.3, PO.5
+- **Severity:** not scored; nothing wrong was published.
+- **Affected:** `.github/workflows/release.yml`, job `binaries-multi-os` (the gateway as a program file)
+- **What was wrong:** the job went on when a build failed, took `actions/setup-go` by a tag that can move, and compiled with a
+  token that may change the release.
+- **What changed:** a failed build stops the job. All actions are pinned by commit. Building and attaching are two jobs: the
+  first may only read, the second does not check out the repository. Each program's build record must name its system and the
+  released commit without changes, and the checksums are checked again before the upload.
+- **Why it is secure now:** no job holds more than it needs (NIST AC-6), and what is attached is what was built from the tag
+  (NIST SI-7, SA-10). `scripts/test_release_workflow.py` checks the rules in CI.
+- **Dependencies:** none added. `actions/setup-go` v7.1.0 instead of v5, `actions/upload-artifact` v7.0.2 and
+  `actions/download-artifact` v8.0.2, all with the pins that the workflows had already.
+- **Accepted risk:** the workflow does not look whether the tagged commit passed CI, and it does not scan the images. The person who
+  makes the tag checks that ([features/release-process.md](features/release-process.md), section 4.5d). The program files are
+  not code-signed.
+
 ## 2026-12-22 — SAST gate: gosec reads the Go files for Windows and macOS as well
 - **Type:** hardening of the CI gate; review of 20 findings
 - **CVE / CWE / advisory:** none; CWE-754, CWE-636; NIST SA-11(1), RA-5, SSDF PW.7.2

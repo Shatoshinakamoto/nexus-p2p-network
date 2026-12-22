@@ -2,7 +2,7 @@
 
 Passing tests is not the same as a deployable public service. Current state: **not production ready**. The gaps that block a public launch are listed under [Known blockers](#known-blockers).
 
-Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the maintainer (2026-11-21) until every feature is finished and tested. Since 2026-11-02 **GitHub Actions has been off** (minutes used up): every test listed here ran by hand in a cloud container or on the maintainer's Windows PC, and each run is archived in [HistoryTest](../HistoryTest/README.md).
+Last reviewed 2026-11-21, against `main` at 29eced74. Releases are paused by the maintainer (2026-11-21) until every feature is finished and tested; the pre-releases `v0.1.0-alpha.N` (since 2026-12-17) are for testing and change nothing in this list. From 2026-11-02 to 2026-12-16 **GitHub Actions was off** (minutes used up): every test listed here ran by hand in a cloud container or on the maintainer's Windows PC, and each run is archived in [HistoryTest](../HistoryTest/README.md). Since 2026-12-17 CI runs on GitHub again.
 
 ## Evidence
 

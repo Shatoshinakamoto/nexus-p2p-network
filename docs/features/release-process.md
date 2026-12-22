@@ -2,8 +2,9 @@
 
 ## 1. Overview
 
-How to test and release P2P-AI by hand, on the maintainer's own machine, while GitHub Actions
-minutes are used up (since 2026-11-02). It replaces the CI pipeline step for step, so a release
+How to test and release P2P-AI by hand, on the maintainer's own machine. It was written while GitHub
+Actions did not run (2026-11-02 to 2026-12-16); since 2026-12-17 a **pre-release** is built by GitHub from its
+tag, see [section 4.5d](#45d-a-pre-release-that-github-builds-from-its-tag-since-2026-12-17). The way by hand replaces the CI pipeline step for step, so a release
 made this way has the same gates as one made by CI, plus signatures: every image, SBOM and the
 source archive are covered by a cosign-signed `SHA256SUMS`, and published images are signed in
 the registry with their SBOM attached.
@@ -233,6 +234,45 @@ checks them. See [commands/release.md](../commands/release.md) for the limits (Q
 The Tauri apps have their own release folders and tags; see [desktop-installers.md](desktop-installers.md) and
 [commands/release-app.md](../commands/release-app.md). Pheonix's choice of 2026-11-17: no Authenticode yet,
 cosign-signed `SHA256SUMS` only.
+
+### 4.5d A pre-release that GitHub builds from its tag (since 2026-12-17)
+
+`.github/workflows/release.yml` starts when a version tag appears. It made the pre-releases `v0.1.0-alpha.1`, `.2`, `.3`
+and `.5`, each in 8 to 16 minutes. It publishes:
+
+| What | Where |
+|---|---|
+| Images `gateway`, `node-go`, `egress` and `web`, for amd64 and arm64, each with an SBOM and signed SLSA provenance | `ghcr.io/shatoshinakamoto/p2p-ai-<image>:<tag>` |
+| The gateway as one program for Linux (amd64, arm64), macOS (amd64, arm64) and Windows (amd64), and `SHA256SUMS-binaries.txt` | files of the GitHub Release |
+
+1. Choose a commit of `main` with a complete, passed CI run. The workflow does not look at that, so look yourself; the answer
+   must be 1 or more:
+
+   ```bash
+   gh api "repos/Shatoshinakamoto/P2P-AI/actions/workflows/ci-cd.yml/runs?head_sha=<full commit>&status=success" --jq .total_count
+   ```
+
+2. Write the notes: what is new, which versions have a fault that this one fixes, and the advice to update.
+3. Create the GitHub Release as a pre-release on that commit. This makes the tag, and the tag starts the workflow. In this order,
+   because the program files are attached to the Release:
+
+   ```bash
+   gh api repos/Shatoshinakamoto/P2P-AI/releases -f tag_name=v0.1.0-alpha.N -f target_commitish=<full commit> \
+     -f name=v0.1.0-alpha.N -F prerelease=true -F body=@notes.md
+   ```
+
+4. When the run has finished, check what was published: six files on the Release, `sha256sum --check SHA256SUMS-binaries.txt` in
+   the folder with the downloads, `go version -m <file>` (it names the commit), and for each image
+   `slsa-verifier verify-image <image>@<digest> --source-uri github.com/Shatoshinakamoto/P2P-AI --source-tag <tag>`.
+
+Limits: the program files are not code-signed, so Windows and macOS warn before the first start, and they have checksums but no
+signature. The images are not scanned at the tag; CI scanned the ones it built from the same commit. For a release that is not a
+pre-release use 4.5. Never move a tag that was published, and never replace its images: make the next number.
+
+If a job fails, repair the cause on `main` and make the next number. Only when nothing in the source is wrong (a time limit, a
+registry that did not answer, a tag without a Release) run the failed jobs again. A program that does not build stops the job, and
+then none of the program files is attached (since 2026-12-22; before that, the others were attached without a word).
+`scripts/test_release_workflow.py` checks the rules of the workflow in CI, because a tag is the only thing that starts it.
 
 ### 4.6 After the release
 

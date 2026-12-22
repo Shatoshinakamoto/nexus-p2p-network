@@ -531,6 +531,10 @@ jobs:
       # (docs/features/ci-security-scanning.md, section 2). Added 2026-12-22.
       - name: Check the cancel rule, time limits and publish gates of this workflow
         run: python3 -I scripts/test_ci_concurrency.py
+      # Only a version tag starts release.yml, so a mistake in it would show up in the middle of a release. Reads both
+      # workflow files as text, standard library only (docs/features/release-process.md, section 4.5d). Added 2026-12-22.
+      - name: Check the rules of the release workflow
+        run: python3 -I scripts/test_release_workflow.py
       # Every HTTP route the source serves must be named in the developer API reference (docs/api/).
       # Lexical scan, files read as text and never executed (docs/commands/check-api-docs.md). Added 2026-11-12;
       # it replaced the syntax check of the root test_integration.py harness, removed the same day.
