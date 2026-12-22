@@ -159,8 +159,11 @@ func (l *payLedger) addPaid(p PayPaid) error {
 // appendPaid checks p against the totals, signs it with sign, writes and syncs it, and counts it, all under the
 // ledger lock so concurrent payments cannot overspend.
 func (l *payLedger) appendPaid(p PayPaid, sign func(PayPaid) string) (PayPaid, error) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	end, err := l.begin()
+	defer end()
+	if err != nil {
+		return p, err
+	}
 	t := l.payouts[p.PayoutKey]
 	if t == nil {
 		return p, errPaidUnknownKey
@@ -176,10 +179,7 @@ func (l *payLedger) appendPaid(p PayPaid, sign func(PayPaid) string) (PayPaid, e
 	if err != nil {
 		return p, err
 	}
-	if err := l.write(line); err != nil {
-		return p, err
-	}
-	return p, l.addPaid(p)
+	return p, l.write(line) // which counts it, through addPaid
 }
 
 // listPaid returns up to limit newest payment records, only payoutKey's unless all is set.

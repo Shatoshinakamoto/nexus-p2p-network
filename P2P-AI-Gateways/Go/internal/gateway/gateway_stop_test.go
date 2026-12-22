@@ -120,7 +120,7 @@ func TestSlowClientsHoldNeitherTheQueueNorTheStop(t *testing.T) {
 	for name, request := range map[string]string{
 		"reads nothing":    "GET /v1/bench/jobs HTTP/1.1\r\nHost: gw\r\nAuthorization: Bearer %s\r\n\r\n",
 		"claims for ever":  "POST /v1/bench/claim HTTP/1.1\r\nHost: gw\r\nAuthorization: Bearer %s\r\nContent-Length: 100\r\n\r\n{",
-		"uploads for ever": "POST /v1/bench/leases/result HTTP/1.1\r\nHost: gw\r\nAuthorization: Bearer %s\r\nContent-Length: 100\r\n\r\n{",
+		"uploads for ever": "POST /v1/bench/leases/submit HTTP/1.1\r\nHost: gw\r\nAuthorization: Bearer %s\r\nContent-Length: 100\r\n\r\n{",
 	} {
 		t.Run(name, func(t *testing.T) {
 			e := setup(t, func(c *Config) {
@@ -147,7 +147,7 @@ func TestSlowClientsHoldNeitherTheQueueNorTheStop(t *testing.T) {
 			if _, err := fmt.Fprintf(slow, request, key); err != nil {
 				t.Fatal(err)
 			}
-			waitFor(t, func() bool { return e.gw.requests.wait(0) > 0 }, "the slow request has begun")
+			waitFor(t, func() bool { return e.gw.requests.running() > 0 }, "the slow request has begun")
 			if e.gw.requests.wait(100*time.Millisecond) == 0 {
 				t.Fatal("the slow request has ended, so this test shows nothing")
 			}
@@ -174,7 +174,7 @@ func TestSlowClientsHoldNeitherTheQueueNorTheStop(t *testing.T) {
 			go func() { e.gw.Close(); close(closed) }()
 			select {
 			case <-closed:
-			case <-time.After(3 * time.Second):
+			case <-time.After(15 * time.Second): // more than all limits of the stop together, without a payment
 				slow.Close()
 				t.Fatal("the stop waits for a client that does nothing")
 			}
@@ -213,7 +213,8 @@ func TestServeAfterTheStop(t *testing.T) {
 	}
 }
 
-// serveLocal serves gw on a free loopback port; the channel gets the error that Serve returns.
+// serveLocal serves gw on a free loopback port; the channel gets the error that Serve returns. The start has ended when it
+// returns: Serve still completes the settings, so no request may arrive in another way before that.
 func serveLocal(t *testing.T, gw *Gateway) (net.Listener, <-chan error) {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -222,5 +223,10 @@ func serveLocal(t *testing.T, gw *Gateway) (net.Listener, <-chan error) {
 	}
 	served := make(chan error, 1)
 	go func() { served <- gw.Serve(ln) }()
+	waitFor(t, func() bool {
+		gw.mu.Lock()
+		defer gw.mu.Unlock()
+		return gw.srv != nil || len(served) > 0
+	}, "the start of the gateway")
 	return ln, served
 }

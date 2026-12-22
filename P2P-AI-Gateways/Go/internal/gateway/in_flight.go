@@ -54,6 +54,13 @@ func (f *inFlight) refuse() {
 	f.closed = true
 }
 
+// running returns the number of pieces that have begun and not ended.
+func (f *inFlight) running() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.n
+}
+
 // wait returns the number of pieces that have not ended: 0 as soon as there are none, or what is left after limit.
 func (f *inFlight) wait(limit time.Duration) int {
 	f.mu.Lock()
@@ -72,8 +79,6 @@ func (f *inFlight) wait(limit time.Duration) int {
 	case <-idle:
 		return 0
 	case <-t.C:
-		f.mu.Lock()
-		defer f.mu.Unlock()
-		return f.n
+		return f.running()
 	}
 }

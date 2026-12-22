@@ -61,6 +61,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/filelock"
 	"github.com/p2p-network-gpu/p2p-ai-gateway/internal/replacefile"
 )
 
@@ -76,8 +77,9 @@ const (
 	benchMaxProvLeases = 4
 	benchDoneKept      = 10_000 // finished jobs kept in memory for views (all stay in the file)
 	benchETASamples    = 50
-	benchMaxMB         = 64 << 20 // 64 TiB in MiB: bound for disk/RAM/VRAM needs and caps
-	benchMaxResult     = 1 << 20  // a signed result record (or small bundle) kept by the gateway: at most 1 MiB
+	benchMaxMB         = 64 << 20        // 64 TiB in MiB: bound for disk/RAM/VRAM needs and caps
+	benchMaxResult     = 1 << 20         // a signed result record (or small bundle) kept by the gateway: at most 1 MiB
+	benchLockWait      = 5 * time.Second // for another program that has locked the queue file
 )
 
 var (
@@ -271,7 +273,8 @@ func (g *Gateway) benchBook() *benchBook {
 	return nb
 }
 
-// closeBenchBook ends the queue when the gateway stops (Gateway.Close). A queue that was never used is not loaded.
+// closeBenchBook ends the queue when the gateway stops (Gateway.Close). A queue that was never used is not loaded. When a
+// first request is reading the file just now, this waits for the end of the file, which no client can delay.
 func (g *Gateway) closeBenchBook() {
 	g.benchMu.Lock()
 	defer g.benchMu.Unlock()
@@ -503,6 +506,11 @@ func (b *benchBook) replay(line []byte) error {
 // refuse (CWE-636).
 func (b *benchBook) writeLine(line []byte) error {
 	buf := append(append(make([]byte, 0, len(line)+1), line...), '\n')
+	unlock, ok := filelock.Lock(b.file, benchLockWait)
+	defer unlock()
+	if !ok {
+		return errors.New("another program has locked the queue file")
+	}
 	if err := appendLine(b.file, b.fileSize, buf); err != nil {
 		if errors.Is(err, errTornLine) {
 			b.loadErr = err
@@ -879,7 +887,11 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 	}
 	// SECURITY: a client decides how fast it sends and reads. Nothing here waits for one while the queue is locked:
 	// a single slow client used to stop the queue for everybody else, and the gateway's stop with it (CWE-400, CWE-667).
-	body, e := readRawBody(w, r, benchBodyMax)
+	limit := g.Cfg.MaxBodyBytes
+	if p := strings.TrimSuffix(r.URL.Path, "/"); strings.HasPrefix(p, "/v1/bench/leases/") || p == "/v1/bench/calibrations" {
+		limit = benchBodyMax // a result record may be larger than what the operator allows for other requests
+	}
+	body, e := readRawBody(w, r, limit)
 	if e != nil {
 		return e
 	}
@@ -892,7 +904,7 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 	return nil
 }
 
-// benchBodyMax is the largest body of a queue route: an uploaded result record. Most routes allow far less.
+// benchBodyMax is the largest body of the routes that take a result record: the leases and the calibrations.
 const benchBodyMax = 2 << 20
 
 // heldAnswer keeps the answer of a queue route in memory until send. Headers go straight to the client's writer,

@@ -570,6 +570,14 @@ func (pq *payQuoter) takeQuote(id string, now time.Time) bool {
 	return now.Unix() < exp
 }
 
+// giveBack makes a quote that takeQuote has taken usable again until it expires. Only for a payment that ended before
+// the charge was asked for: then the same signed payment may be sent once more.
+func (pq *payQuoter) giveBack(q PayQuote) {
+	pq.mu.Lock()
+	defer pq.mu.Unlock()
+	pq.open[q.QuoteID] = q.ExpiresAt
+}
+
 // paymentRequired wraps a quote in the x402 v2 PaymentRequired object; the signed quote travels in the
 // "nexus-quote" extension so x402 clients that ignore it still see standard "accepts".
 func paymentRequired(q *PayQuote, resourcePath, reason string) map[string]any {

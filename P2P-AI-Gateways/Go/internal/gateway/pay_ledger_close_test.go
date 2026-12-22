@@ -22,8 +22,8 @@ func TestPayLedgerEndsWithTheGateway(t *testing.T) {
 	}
 	e.gw.Close()
 	l.close() // again: nothing happens
-	if err := l.append(PayReceipt{ReceiptID: "r_late"}); !errors.Is(err, errPayLedgerClosed) || !errors.Is(l.ready(), errPayLedgerClosed) {
-		t.Fatalf("a record after the stop: %v, ready: %v", err, l.ready())
+	if err := l.append(PayReceipt{ReceiptID: "r_late"}); !errors.Is(err, errPayLedgerClosed) || !errors.Is(l.ready(0), errPayLedgerClosed) {
+		t.Fatalf("a record after the stop: %v, ready: %v", err, l.ready(0))
 	}
 	if got := l.list("", true, 10); len(got) != 0 {
 		t.Fatalf("a refused record is listed: %+v", got)
@@ -83,8 +83,8 @@ func TestPaymentThatCannotBeRecordedIsNotCharged(t *testing.T) {
 	l.mu.Lock()
 	l.f = own
 	l.mu.Unlock()
-	if !errors.Is(err, errTornLine) || !errors.Is(l.ready(), errTornLine) {
-		t.Fatalf("torn write: %v, ready: %v", err, l.ready())
+	if !errors.Is(err, errTornLine) || !errors.Is(l.ready(0), errTornLine) {
+		t.Fatalf("torn write: %v, ready: %v", err, l.ready(0))
 	}
 	q = challenge(t, e.call("POST", "/v1/chat/completions", k, body, "X-P2P-Pay", "paid"))
 	if r := pay(q); r.status != 503 || calls() != 2 {

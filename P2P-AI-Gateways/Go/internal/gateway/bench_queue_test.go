@@ -113,6 +113,29 @@ func TestBenchOffByDefaultAndStrictBodies(t *testing.T) {
 	}
 }
 
+// The operator's limit counts for all queue routes except those that take a result record: those have a limit of their own.
+func TestBenchBodyLimits(t *testing.T) {
+	e := setup(t, func(c *Config) { benchOnCfg(c); c.MaxBodyBytes = 4096 })
+	u := e.userKey(-1)
+	for _, c := range []struct {
+		path, key string
+		size      int
+		tooLarge  bool
+	}{
+		{"/v1/bench/jobs", u, 4000, false},
+		{"/v1/bench/jobs", u, 5000, true},
+		{"/v1/bench/claim", u, 5000, true},
+		{"/v1/bench/leases/submit", u, benchBodyMax - 100, false},
+		{"/v1/bench/leases/submit", u, benchBodyMax, true},
+		{"/v1/bench/calibrations", adminKey, benchBodyMax - 100, false},
+		{"/v1/bench/calibrations", adminKey, benchBodyMax, true},
+	} {
+		if r := e.call("POST", c.path, c.key, Map{"result_b64": strings.Repeat("A", c.size)}); r.status < 400 || (r.status == 413) != c.tooLarge {
+			t.Errorf("%s with %d bytes: %d %s", c.path, c.size, r.status, r.text)
+		}
+	}
+}
+
 func TestBenchIdempotentSignedReceiptsAndOwnerOnly(t *testing.T) {
 	e := setup(t, benchOnCfg)
 	a, other := e.userKey(-1), e.userKey(-1)

@@ -1173,12 +1173,17 @@ func endServer(ctx context.Context, srv *http.Server) {
 }
 
 // endRequests is endServer for the listener of the API, whose requests charge people and write the signed files. It
-// returns when the last request has ended, or after the time limits above.
+// returns when the last request has ended, or after the time limits above. srv is nil when another program serves
+// Handler.
+//
+// SECURITY: a Shutdown without an error does not mean that nothing runs any more. A request over HTTP/2 stops counting
+// there as soon as its client has left. So the gateway's own counters decide (CWE-404).
 func (g *Gateway) endRequests(ctx context.Context, srv *http.Server) {
-	if srv == nil || srv.Shutdown(ctx) == nil {
-		return
+	if srv == nil {
+		srv = &http.Server{}
 	}
-	if g.paying.wait(0) > 0 {
+	_ = srv.Shutdown(ctx)
+	if g.paying.running() > 0 {
 		// SECURITY: a payment service that is slow to answer must not leave a charge without a receipt (CWE-636,
 		// NIST AU-10).
 		if n := g.paying.wait(stopPaying); n > 0 {
@@ -1224,7 +1229,12 @@ func (g *Gateway) maintainLoop() {
 			g.trainingGrantTick(time.Now())          // ADR-038 E9d training groups (nexus_swarm.go); no-op unless switched on
 			g.replaceExpiredPlans(time.Now().Unix()) // PRC-A-22: re-place auto plans whose lease expired (plan_place.go); no-op without a journal
 			g.saveState()
-			g.paySessionSweep(time.Now()) // NSR-33d: close expired pay sessions, refund_due the rest (pay_session.go)
+			// NSR-33d: close expired pay sessions, refund_due the rest (pay_session.go). SECURITY: these are two records per
+			// session, so the stop waits for this like for a payment before it closes the ledger (NIST AU-10).
+			if g.paying.enter() {
+				g.paySessionSweep(time.Now())
+				g.paying.leave()
+			}
 		}
 	}
 }
@@ -2467,10 +2477,13 @@ func (g *Gateway) route(w http.ResponseWriter, r *http.Request, ip string) *apiE
 		if handled {
 			return pe
 		}
-		jobErr := g.infer(w, r, k, c)
+		jobErr := newErr(500, "internal error", "internal") // what a panic leaves behind
 		if afterPay != nil {
-			afterPay(jobErr)
+			// SECURITY: deferred, so that a paid job that panics is recorded as failed as well: without this it had no refund,
+			// and its session stayed busy until a restart (CWE-755, NIST AU-10).
+			defer func() { afterPay(jobErr) }()
 		}
+		jobErr = g.infer(w, r, k, c)
 		return jobErr
 	}
 	return newErr(404, "not found", "not_found")

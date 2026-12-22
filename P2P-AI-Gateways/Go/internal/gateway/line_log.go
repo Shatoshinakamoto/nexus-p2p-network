@@ -32,6 +32,7 @@ var errTornLine = errors.New("the file does not end with the last line that this
 type lineFile interface {
 	Name() string
 	Write(p []byte) (int, error)
+	ReadAt(p []byte, off int64) (int, error)
 	Sync() error
 	Stat() (os.FileInfo, error)
 	Truncate(size int64) error
@@ -41,6 +42,8 @@ type lineFile interface {
 //
 // After an error the file has size bytes again, so the next line can follow. Only errTornLine means that this did not
 // work, or that the file had another length to begin with. A closed file gives os.ErrClosed and is left alone.
+//
+// The caller holds the lock of the file (filelock), so that no other gateway writes between the look and the write.
 func appendLine(f lineFile, size int64, line []byte) error {
 	// SECURITY: a second gateway that was started on the same files too early would put its lines between ours, and
 	// each of the two would break the chain of the other (CWE-362, NIST AU-9). The one that writes second stops here,
@@ -55,22 +58,26 @@ func appendLine(f lineFile, size int64, line []byte) error {
 	if err == nil || errors.Is(err, os.ErrClosed) {
 		return err
 	}
-	if !cutBack(f, size, len(line)) {
+	if !cutBack(f, size, line) {
 		return fmt.Errorf("%w: %v", errTornLine, err)
 	}
 	return err
 }
 
-// cutBack removes what a write of n bytes has put behind the first size bytes of f, and reports whether f ends there
-// again.
-func cutBack(f lineFile, size int64, n int) bool {
+// cutBack removes what a write of line has put behind the first size bytes of f, all of it or its beginning, and reports
+// whether f ends there again.
+func cutBack(f lineFile, size int64, line []byte) bool {
 	st, err := f.Stat()
 	if err != nil || st.Size() == size {
 		return err == nil // nothing arrived
 	}
-	// SECURITY: cut off this call's own bytes and never more. A file of any other length holds something that this
-	// gateway did not write, and that is not ours to remove.
-	if st.Size() < size || st.Size() > size+int64(n) {
+	if st.Size() < size || st.Size() > size+int64(len(line)) {
+		return false
+	}
+	// SECURITY: only what this call wrote is ours to remove. On a file system without locks another gateway may have added
+	// its record in the same moment, and on a full disk that one can be all that is there (CWE-362, NIST AU-9).
+	tail := make([]byte, st.Size()-size)
+	if _, err := f.ReadAt(tail, size); err != nil || !bytes.HasPrefix(line, tail) {
 		return false
 	}
 	// On Windows a file opened for appending cannot be shortened through its own handle, so the name is tried next.
@@ -81,16 +88,16 @@ func cutBack(f lineFile, size int64, n int) bool {
 	return true
 }
 
-// roomFor finds out whether n more bytes fit into f, which holds size bytes: it writes them as one blank line, syncs it
-// and cuts it off again. Only a real write knows about quotas and reserved blocks. Use it only for a file whose reader
-// skips blank lines, because the line stays when the program ends at that moment. The errors are those of appendLine.
-func roomFor(f lineFile, size int64, n int) error {
-	if err := appendLine(f, size, append(bytes.Repeat([]byte{' '}, n-1), '\n')); err != nil {
+// roomFor finds out whether n lines of length bytes fit into f behind the first size bytes: it writes them as blank lines,
+// syncs them and cuts them off again. Only a real write knows about quotas and reserved blocks. Use it only for a file
+// whose reader skips blank lines, because they stay when the program ends at that moment. The errors are those of
+// appendLine.
+func roomFor(f lineFile, size int64, n, length int) error {
+	blank := bytes.Repeat(append(bytes.Repeat([]byte{' '}, length-1), '\n'), n)
+	if err := appendLine(f, size, blank); err != nil {
 		return err
 	}
-	if !cutBack(f, size, n) {
-		return errTornLine
-	}
+	cutBack(f, size, blank) // when this does not work the blank lines stay, and nothing is wrong with the file
 	return nil
 }
 

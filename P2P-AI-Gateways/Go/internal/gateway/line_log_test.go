@@ -101,6 +101,8 @@ func TestAppendLineAllOrNothing(t *testing.T) {
 		"cannot be cut off":           {disk: fullDisk{room: 3, noTrunc: true, name: "no-such-folder/no-such-file"}, torn: true, want: old + line[:3]},
 		"bytes of somebody else": {disk: fullDisk{room: 3, otherTxt: "{\"from\":\"another program\"}\n"}, torn: true,
 			want: old + "{\"from\":\"another program\"}\n" + line[:3]},
+		// Not one byte of this call has arrived, and what is there is as long as its line.
+		"a record of somebody else": {disk: fullDisk{room: 0, otherTxt: "{\"m\":2}\n"}, torn: true, want: old + "{\"m\":2}\n"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f, path := openLines(t, old)
@@ -141,7 +143,7 @@ func TestAppendLineStopsWhenTheFileIsNotItsOwn(t *testing.T) {
 			const own = int64(len("{\"n\":1}\n"))
 			for what, err := range map[string]error{
 				"line": appendLine(f, own, []byte(line)),
-				"room": roomFor(f, own, 100),
+				"room": roomFor(f, own, 2, 50),
 			} {
 				if !errors.Is(err, errTornLine) {
 					t.Errorf("%s: %v", what, err)
@@ -156,24 +158,28 @@ func TestAppendLineStopsWhenTheFileIsNotItsOwn(t *testing.T) {
 
 // TestRoomForLeavesNothingBehind: the look for free space writes a line and removes it, whatever the answer is.
 func TestRoomForLeavesNothingBehind(t *testing.T) {
-	const old = "{\"n\":1}\n"
+	const old, other = "{\"n\":1}\n", "{\"n\":\"of another gateway\"}\n"
+	blank := strings.Repeat(" ", 49) + "\n"
 	for name, tc := range map[string]struct {
 		disk       fullDisk
 		room, torn bool
 		want       string // behind the old text
 	}{
-		"room":                     {disk: fullDisk{room: -1}, room: true},
-		"room, Windows handle":     {disk: fullDisk{room: -1, noTrunc: true}, room: true},
-		"some room":                {disk: fullDisk{room: 99}},
-		"no room":                  {disk: fullDisk{room: 0}},
-		"not synced":               {disk: fullDisk{room: -1, syncErr: errors.New("input/output error")}},
-		"room, cannot be cut back": {disk: fullDisk{room: -1, noTrunc: true, name: "no-such-folder/no-such-file"}, torn: true, want: strings.Repeat(" ", 99) + "\n"},
+		"room":                 {disk: fullDisk{room: -1}, room: true},
+		"room, Windows handle": {disk: fullDisk{room: -1, noTrunc: true}, room: true},
+		"some room":            {disk: fullDisk{room: 99}},
+		"no room":              {disk: fullDisk{room: 0}},
+		"not synced":           {disk: fullDisk{room: -1, syncErr: errors.New("input/output error")}},
+		// Blank lines that cannot be removed again do no harm: whoever reads the file skips them.
+		"room, cannot be cut back":           {disk: fullDisk{room: -1, noTrunc: true, name: "no-such-folder/no-such-file"}, room: true, want: strings.Repeat(blank, 2)},
+		"some room, cannot be cut back":      {disk: fullDisk{room: 60, noTrunc: true, name: "no-such-folder/no-such-file"}, torn: true, want: blank + blank[:10]},
+		"no room, a record of somebody else": {disk: fullDisk{room: 0, otherTxt: other}, torn: true, want: other},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f, path := openLines(t, old)
 			d := tc.disk
 			d.File = f
-			if err := roomFor(&d, int64(len(old)), 100); (err == nil) != tc.room || errors.Is(err, errTornLine) != tc.torn {
+			if err := roomFor(&d, int64(len(old)), 2, 50); (err == nil) != tc.room || errors.Is(err, errTornLine) != tc.torn {
 				t.Fatalf("error %v, room wanted: %v, torn wanted: %v", err, tc.room, tc.torn)
 			}
 			if got := readText(t, path); got != old+tc.want {
