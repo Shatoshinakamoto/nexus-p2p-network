@@ -13,6 +13,10 @@
 - **Dependencies:** none added; gosec v2.31.0 as before.
 - **Residual risk:** gosec reads for the processor type of the CI machine only; the code has no file for another one or for
   another system (checked 2026-12-22). Test files are not read.
+- **Verification:** the scan step and the gate step of the workflow, run unchanged in a clean checkout: nine gosec reports
+  without a package it could not read, 222 high findings, all in the baseline, PASS; the gate stopped on a missing report, on
+  an empty list of systems and on a report with unread code
+  ([run](../HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md)). The first run on GitHub is still to come.
 
 ## 2026-12-22 — Windows job runner with a helper program: a job's variables stay with its command (please update)
 - **Type:** patch
@@ -46,6 +50,10 @@
 - **Found by:** our own review of the scanner findings in files that are built for Windows only. No sign that anybody used
   this is known.
 - **Dependencies:** none added or updated; one more feature of `windows-sys` 0.61 (names of account flags).
+- **Verification:** 150 tests, 0 failed: Go and Rust, on Linux and as Windows programs under Wine, and both real Windows
+  programs together; 36 deliberate changes in copies of the code, each noticed by a test; the whole Go node module with the
+  race detector, 39 packages ([run](../HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md)). Wine is not Windows: nine
+  tests were left out, and nothing ran with administrator rights. The check on a Windows computer is still to come.
 
 ## 2026-12-22 — Teleport a workspace between my machines (SHP-N7)
 - **Type:** hardening (security review of a new opt-in feature)

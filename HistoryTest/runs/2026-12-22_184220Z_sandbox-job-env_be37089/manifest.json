@@ -1,0 +1,74 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2bc8cba6fa2fd070e337f05595d36d5ac23e745902880f2620bb43718db42131",
+   "size": 2509
+  },
+  "artifacts/job_env_check.sh": {
+   "sha256": "dc5a6c6bc59fb62af1cd1dcd551aa540495db90f8df9bd11e2169f28b9d6b16f",
+   "size": 6619
+  },
+  "artifacts/job_env_faults_go.py": {
+   "sha256": "4494e0a92ea98e17ffac3e78f758718f063bcaa6f7b19fb0ea05006091c7effc",
+   "size": 5096
+  },
+  "artifacts/job_env_faults_rust.py": {
+   "sha256": "79921bdf9fa964fe26671b18270b3818c78bef709123b8f80bebb63953086cc9",
+   "size": 4396
+  },
+  "artifacts/main.go": {
+   "sha256": "f7e972bafcfa38f354059e4ff0684299c3d51cebf1024ff4f40767dad9a43143",
+   "size": 327
+  },
+  "command.txt": {
+   "sha256": "9458c94e5b8cc11cba965f34c33f331baa0d16f48f93ffa3f3f41b6570fb1e71",
+   "size": 121
+  },
+  "environment.md": {
+   "sha256": "a32acfac2522658c9a8b4e6fcd4ddc6be86e1f6e33a03ff1f38041ba749b7140",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "d3ded601b0108e91b574c77fcafdfd9c5f4b584513f726646a70c4a199d1db78",
+   "size": 26475
+  },
+  "results/summary.txt": {
+   "sha256": "51333d9e47439de939aab8f7e28e487db3d816b8a337f50ae4debf10b2fa8fe1",
+   "size": 266
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ae764470cfb33454a85f4d347acd9fe088f5c91ffa85ed3f32e2e162cf6b95fd",
+  "run_id": "2026-12-22_175108Z_teleport_cd28461"
+ },
+ "run": {
+  "area": "sandbox-job-env",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "be370899bd88d5914f1329f7487137eb0ece7c9d",
+  "count_unit": "",
+  "date_utc": "2026-12-22T18:42:20Z",
+  "dirty": false,
+  "duration_s": 310.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_184220Z_sandbox-job-env_be37089",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 150,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 9,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Sandbox runner: a job's variables stay with its command (Go and Rust, Linux and Windows programs under Wine)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

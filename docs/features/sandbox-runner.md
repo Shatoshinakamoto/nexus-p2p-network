@@ -591,6 +591,10 @@ docker build -f deploy/Dockerfile.sandbox -t p2p-ai/sandbox:dev . && trivy image
   Windows and Linux tests, no DefaultGODEBUG overrides left in `p2psandbox.exe`:
   [2026-11-12_183033Z_sandbox-windows_310b9f0](../../HistoryTest/runs/2026-11-12_183033Z_sandbox-windows_310b9f0/RUN.md)
   (pass, 14 checks).
+- A job's variables stay with its command (2026-12-22): Go tests on Linux with the race detector and as a Windows program
+  under Wine, both Windows programs together, and 20 deliberate changes in the Go code that a test noticed:
+  [2026-12-22_184220Z_sandbox-job-env_be37089](../../HistoryTest/runs/2026-12-22_184220Z_sandbox-job-env_be37089/RUN.md)
+  (pass; Wine is not Windows, nine tests are left for a Windows computer).
 - Earlier runs of the Linux runner are in [HistoryTest/README.md](../../HistoryTest/README.md) (areas `sandbox`,
   `sandbox-confine` and `sandbox-sessions`).
 

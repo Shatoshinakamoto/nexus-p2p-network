@@ -115,6 +115,7 @@ python3 scripts/sast_gate.py baseline --gosec g1.json --reason "fixed argv, no s
 |---|---|---|
 | 2026-11-12 | [2026-11-12_071540Z_security-scan_8a51738](../../HistoryTest/runs/2026-11-12_071540Z_security-scan_8a51738/RUN.md) | First scan. 2 real findings fixed (workspace search followed symlinks, gosec G122; npm through cmd.exe, Bandit B602). The other 58 distinct high findings reviewed and baselined; gate PASS. Self-tests: [2026-11-12_071542Z_security-scan_8a51738](../../HistoryTest/runs/2026-11-12_071542Z_security-scan_8a51738/RUN.md) (7/7). |
 | 2026-12-22 | [2026-12-22_170847Z_sast_6726078](../../HistoryTest/runs/2026-12-22_170847Z_sast_6726078/RUN.md) | gosec v2.31.0 on all three Go modules, complete: 143 high findings, 47 of them new to the gate. With Semgrep and Bandit 212 high findings, all reviewed; gate PASS. The report of v2.30.0 for the gateway module is refused with exit code 2. Self-tests 14/14. |
+| 2026-12-22 | [2026-12-22_184731Z_sast_be37089](../../HistoryTest/runs/2026-12-22_184731Z_sast_be37089/RUN.md) | gosec for Linux, Windows and macOS on all three Go modules: nine reports, complete. With Semgrep and Bandit 222 high findings, all in the baseline; gate PASS. A missing report, an empty list of systems and a report with unread code each stop the gate. Self-tests 15/15. |
 
 ## Limitations
 

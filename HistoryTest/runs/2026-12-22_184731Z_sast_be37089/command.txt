@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c python3 -I scripts/test_sast_gate.py 2>&1 && python3 -I scripts/test_ci_concurrency.py 2>&1 && python3 /tmp/rec/sast_like_ci.py /tmp/wt-sast /tmp/rec/gopath /tmp/banditenv/bin /tmp/semgrepenv/bin
