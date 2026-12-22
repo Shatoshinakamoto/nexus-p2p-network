@@ -49,8 +49,14 @@ func FileCID(ctx context.Context, r io.Reader) (CID, int64, error) {
 		if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
 			return CID{}, 0, errors.New("read_failed")
 		}
+		// SECURITY: a reader must not report more than the buffer or a negative count; checked before the
+		// conversions below so a length can never wrap (CWE-190, CWE-681).
+		if n < 0 || n > fileChunk {
+			return CID{}, 0, errors.New("read_failed")
+		}
 		if n > 0 || len(level) == 0 { // an empty file is one empty block
-			level = append(level, fileNode{CIDOf(CodecRaw, buf[:n]), uint64(n), uint64(n)})
+			size := uint64(n)
+			level = append(level, fileNode{CIDOf(CodecRaw, buf[:n]), size, size})
 			total += int64(n)
 		}
 		if n < fileChunk {

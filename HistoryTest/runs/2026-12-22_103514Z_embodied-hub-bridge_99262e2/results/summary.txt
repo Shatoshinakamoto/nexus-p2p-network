@@ -1,0 +1,11 @@
+id: 2026-12-22_103514Z_embodied-hub-bridge_99262e2
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 92
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 207.4
+commit: 99262e26a62f43131b157076f34a2bcdb65dbb44
+machine: cloud

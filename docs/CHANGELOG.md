@@ -11,6 +11,16 @@
   work and is not changed here, so the `sast` job stays red until that lands.
 - Docs: `files/gitleaks-config.md`, `files/sast-baseline.md`, `SECURITY-LOG.md`.
 - Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-22_102856Z_security-scan_8a2c70a/RUN.md) (verdict fail: secret scan clean over 2,910 commits; SAST gate has only the two `filecid.go` findings left).
+## 2026-12-22 - Embodied packs joined to the community hub (ENW-21)
+### Added
+- `GET /v1/embodied/hub[?cid=]` (`embodied_hub_bridge.go`): community hub listings of kind `embodied-pack` / `nxdb-pack` whose pack the commons holds, each with the commons score, votes and warning state; `GET /v1/embodied/packs` rows gain `hub` (the listings that carry the pack). The join uses the listing's signed `pack_key` + `merkle_root` against the pack's own key and head; read-only, no change to hub or commons state. Plan row ENW-21 partial (community pages do not read it yet).
+
+## 2026-12-22 - File id helper checks the read length before converting it (CSH-16)
+
+### Fixed
+- `P2P-AI-Nodes/Go/sharestore/filecid.go`: a read count outside the buffer size is refused before it is converted
+  (gosec G115, CWE-190). Fixed, not added to the SAST baseline. Run: [2026-12-22_102941Z_sharestore_510eea7](../HistoryTest/runs/2026-12-22_102941Z_sharestore_510eea7/RUN.md).
+
 ## 2026-12-22 — Gateways witness and queue jobs from the peer network (NBS-35 job side)
 
 ### Added

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -e; cd P2P-AI-Gateways/Go; go vet ./internal/gateway; GOOS=windows go vet ./internal/gateway; go test -count=1 -v -run "CommonsHubBridge|Commons|Hub" ./internal/gateway 2>&1 | grep -v " INFO \| WARN "; go test -count=1 ./internal/gateway

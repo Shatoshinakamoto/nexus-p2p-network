@@ -1,0 +1,11 @@
+id: 2026-12-22_102941Z_sharestore_510eea7
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 2
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 1.1
+commit: 510eea7d2c532f2c43dbd25fdd8a70878a7acf71
+machine: cloud

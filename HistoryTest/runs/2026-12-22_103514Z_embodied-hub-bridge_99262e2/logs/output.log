@@ -1,0 +1,799 @@
+=== RUN   TestHubAccountsSessionRevocation
+2026/12/22 10:35:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:25 federation hub on (hub_id=hub-1 hub_public_key_hex=fcf94268c5046d30c5a98b6c073567e892d234a7af217d685ee2fec0d42f7d05)
+2026/12/22 10:35:25 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:25 federation member on (hub https://127.0.0.1:37053, member_id=b059539266239e08d80b84c58e02f635f8966b10)
+2026/12/22 10:35:25 federation hub: member b059539266239e08d80b84c58e02f635f8966b10 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:25 federation hub: member b059539266239e08d80b84c58e02f635f8966b10 routed as fed-b05953926623-trusted
+2026/12/22 10:35:25 gateway: account service http://127.0.0.1:35469 announced by the federation hub
+--- PASS: TestHubAccountsSessionRevocation (1.24s)
+=== RUN   TestBenchFedHubRefusals
+2026/12/22 10:35:26 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:26 federation hub on (hub_id=hub-1 hub_public_key_hex=16ffad0a00a32e3d4708f19c9e64ddb0fce5a1bee944dd2e6b2544964a15855a)
+2026/12/22 10:35:26 benchmark federation on (GATEWAY_BENCH_FEDERATION=, hub=on)
+2026/12/22 10:35:26 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:26 federation member on (hub https://127.0.0.1:35793, member_id=b16cc66424d96593ab8f0d06d334b393c7c7fa9b)
+2026/12/22 10:35:26 benchmark federation on (GATEWAY_BENCH_FEDERATION=share, hub=)
+2026/12/22 10:35:26 federation hub: member b16cc66424d96593ab8f0d06d334b393c7c7fa9b is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:26 federation hub: member b16cc66424d96593ab8f0d06d334b393c7c7fa9b routed as fed-b16cc66424d9-trusted
+2026/12/22 10:35:26 federation hub: member b16cc66424d96593ab8f0d06d334b393c7c7fa9b routed as fed-b16cc66424d9-public
+2026/12/22 10:35:27 federation hub: member b16cc66424d96593ab8f0d06d334b393c7c7fa9b routed as fed-b16cc66424d9-trusted
+--- PASS: TestBenchFedHubRefusals (0.02s)
+=== RUN   TestHubOffAndConfig
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestHubOffAndConfig (0.00s)
+=== RUN   TestHubListSearchAndServeRustManifest
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:27 community hub: list key=k82e218bf85 cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq kind=prompt bytes=1130
+2026/12/22 10:35:27 community hub: list key=k28ab29dcf8 cid=bafkreiawrkstnw4sb36yyj2mmzjkm7pxu3sus65plxvknohqhzyoj7h57m kind=prompt bytes=11713
+--- PASS: TestHubListSearchAndServeRustManifest (0.01s)
+=== RUN   TestHubRefusalsLeasesAndDelete
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:27 community hub: list key=k4307b30506 cid=bafkreifmpnsq4ixkmd6mm6ymkamx4k7jdufrslc2dh3zjpkeoez6ekqbce kind=prompt bytes=764
+2026/12/22 10:35:27 community hub: lease key=kd6da7fcfee cid=bafkreifmpnsq4ixkmd6mm6ymkamx4k7jdufrslc2dh3zjpkeoez6ekqbce
+2026/12/22 10:35:27 community hub: lease key=kd6da7fcfee cid=bafkreifmpnsq4ixkmd6mm6ymkamx4k7jdufrslc2dh3zjpkeoez6ekqbce
+2026/12/22 10:35:27 community hub: delete key=k4307b30506 cid=bafkreifmpnsq4ixkmd6mm6ymkamx4k7jdufrslc2dh3zjpkeoez6ekqbce
+--- PASS: TestHubRefusalsLeasesAndDelete (0.01s)
+=== RUN   TestHubMatureHiddenAndDiskReload
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:27 community hub: list key=k19f2ae6654 cid=bafkreicfflytg7umclkxwaegvww2n6n3a6axzhsgpthsfgrs2s52m4evru kind=prompt bytes=769
+--- PASS: TestHubMatureHiddenAndDiskReload (0.01s)
+=== RUN   TestHubModelQueuesBenchmark
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:27 community hub: list key=kdff4fcb659 cid=bafkreihcbb6rcfzn6vgoakui452bjxuf6orwobaqi5pm23tb4lt5ho36ye kind=model bytes=797
+2026/12/22 10:35:27 community hub: bench auto cid=bafkreihcbb6rcfzn6vgoakui452bjxuf6orwobaqi5pm23tb4lt5ho36ye modality=text queued=5
+--- PASS: TestHubModelQueuesBenchmark (0.00s)
+=== RUN   TestGitHubCatalogExample
+--- PASS: TestGitHubCatalogExample (0.00s)
+=== RUN   TestCoordHubQueueSharedAcrossMembers
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 federation hub on (hub_id=hub-1 hub_public_key_hex=5c1e86ade306799a36be69010e31a9dbbca6901f74c27f96d5406b44bab029c5)
+2026/12/22 10:35:27 coord: resource cr_edc3f3cf45f9 created (capacity 1)
+2026/12/22 10:35:27 coord: resource cr_dc0d92d2aa42 created (capacity 1)
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 federation member on (hub https://127.0.0.1:45467, member_id=444f2ed4134bce4690f5b9e52478839c0f163ec7)
+2026/12/22 10:35:27 federation hub: member 444f2ed4134bce4690f5b9e52478839c0f163ec7 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:27 federation hub: member 444f2ed4134bce4690f5b9e52478839c0f163ec7 routed as fed-444f2ed4134b-trusted
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 federation member on (hub https://127.0.0.1:45467, member_id=0de5f803971a6add55ed9efd72161c200f19cc47)
+2026/12/22 10:35:27 federation hub: member 0de5f803971a6add55ed9efd72161c200f19cc47 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:27 federation hub: member 0de5f803971a6add55ed9efd72161c200f19cc47 routed as fed-0de5f803971a-trusted
+2026/12/22 10:35:27 coord: ticket ct_7cb083e44d720e4666fdb893 granted 1 unit(s) of cr_edc3f3cf45f9
+2026/12/22 10:35:27 coord: ticket ct_7cb083e44d720e4666fdb893 joined cr_edc3f3cf45f9 (1 unit(s))
+2026/12/22 10:35:27 coord: ticket ct_bbd70cb8a93342976b16e1be joined cr_edc3f3cf45f9 (1 unit(s))
+2026/12/22 10:35:27 coord: ticket ct_c25817fac3d0260fbff0c8b4 joined cr_edc3f3cf45f9 (1 unit(s))
+2026/12/22 10:35:27 coord: ticket ct_bbd70cb8a93342976b16e1be granted 1 unit(s) of cr_edc3f3cf45f9
+2026/12/22 10:35:27 coord: ticket ct_7cb083e44d720e4666fdb893 released
+--- PASS: TestCoordHubQueueSharedAcrossMembers (0.23s)
+=== RUN   TestCoordHubQueueRefusals
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 federation hub on (hub_id=hub-1 hub_public_key_hex=8550bf63f2403929d8e2980b483ef813e02f7cb091067a16716d7bcd11db80c5)
+2026/12/22 10:35:27 coord: resource cr_5a18031df7be created (capacity 1)
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 federation member on (hub https://127.0.0.1:37085, member_id=4d68c1634e438a8c1b5b29af18412ae434d62f50)
+2026/12/22 10:35:27 federation hub: member 4d68c1634e438a8c1b5b29af18412ae434d62f50 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:27 federation hub: member 4d68c1634e438a8c1b5b29af18412ae434d62f50 routed as fed-4d68c1634e43-public
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 federation member on (hub https://127.0.0.1:37085, member_id=43bc020a911e438b61c5b1d29ce5fd5f69432a01)
+2026/12/22 10:35:27 federation hub: member 43bc020a911e438b61c5b1d29ce5fd5f69432a01 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:27 federation hub: member 43bc020a911e438b61c5b1d29ce5fd5f69432a01 routed as fed-43bc020a911e-trusted
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 federation member on (hub https://127.0.0.1:37085, member_id=b6bb2253e85f627b3f8fcbd20c6758449e324efc)
+2026/12/22 10:35:27 federation hub: member b6bb2253e85f627b3f8fcbd20c6758449e324efc is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:27 federation hub: member b6bb2253e85f627b3f8fcbd20c6758449e324efc routed as fed-b6bb2253e85f-trusted
+2026/12/22 10:35:27 coord: ticket ct_45d106501f14b11cd35504c0 granted 1 unit(s) of cr_5a18031df7be
+2026/12/22 10:35:27 coord: ticket ct_45d106501f14b11cd35504c0 joined cr_5a18031df7be (1 unit(s))
+2026/12/22 10:35:27 coord: ticket ct_54d9d59c592d3880f1530eaa joined cr_5a18031df7be (1 unit(s))
+2026/12/22 10:35:27 coord: member ticket ct_54d9d59c592d3880f1530eaa on cr_5a18031df7be idle, ended
+--- PASS: TestCoordHubQueueRefusals (0.02s)
+=== RUN   TestCoordHubQueueOffOnTheHub
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 federation hub on (hub_id=hub-1 hub_public_key_hex=d8c433f8eda7f5d8bd4be9e6d6260c174604b4370bc0a98a7e9455c6fe19f148)
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 federation member on (hub https://127.0.0.1:39187, member_id=ce99385d4227ee3e7443070842f9feb7b98c8af7)
+2026/12/22 10:35:27 federation hub: member ce99385d4227ee3e7443070842f9feb7b98c8af7 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:27 federation hub: member ce99385d4227ee3e7443070842f9feb7b98c8af7 routed as fed-ce99385d4227-trusted
+--- PASS: TestCoordHubQueueOffOnTheHub (0.01s)
+=== RUN   TestCommonsOffAndConfig
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestCommonsOffAndConfig (0.00s)
+=== RUN   TestCommonsPublishFetchVector
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:27 embodied commons: publish key=kd62f7d34d7 pack=pk_46e7919974e6dbd990c139f82cbba897 bytes=2527
+--- PASS: TestCommonsPublishFetchVector (0.00s)
+=== RUN   TestCommonsRefusals
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:27 embodied commons: publish key=k244ab14c2d pack=pk_c642c21c52901c64f29ea297d9b19ad8 bytes=752
+--- PASS: TestCommonsRefusals (0.00s)
+=== RUN   TestCommonsVotesAndWarnings
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:27 embodied commons: publish key=k04741e1b14 pack=pk_b90cd2d33c6a9b1940489110af8d51b1 bytes=756
+--- PASS: TestCommonsVotesAndWarnings (0.01s)
+=== RUN   TestCommonsDeleteAndPersistence
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:27 embodied commons: publish key=k85837e2084 pack=pk_46e7919974e6dbd990c139f82cbba897 bytes=2527
+2026/12/22 10:35:27 embodied commons: delete key=k85837e2084 pack=pk_46e7919974e6dbd990c139f82cbba897
+--- PASS: TestCommonsDeleteAndPersistence (0.01s)
+=== RUN   TestCommonsRepairsLooseFolder
+--- PASS: TestCommonsRepairsLooseFolder (0.00s)
+=== RUN   TestCommonsRefusesIrreversibleSkill
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:27 embodied commons: publish key=k6c5ed09916 pack=pk_0ce95bfd567f1e094c70e6a325e3e70a bytes=754
+--- PASS: TestCommonsRefusesIrreversibleSkill (0.00s)
+=== RUN   TestCommonsV2VectorAndFP
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:27 embodied commons: publish key=k39582294ac pack=pk_309ff4560bb32c825ba4ac93a63880b5 bytes=2422
+--- PASS: TestCommonsV2VectorAndFP (0.00s)
+=== RUN   TestCommonsV2ContentRefusals
+2026/12/22 10:35:27 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:27 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:27 embodied commons: publish key=k7efb9a42d1 pack=pk_75d023050f6f63360a5d10e3bb8b3ce7 bytes=1539
+--- PASS: TestCommonsV2ContentRefusals (1.61s)
+=== RUN   TestCommonsConsensus
+2026/12/22 10:35:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:28 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:28 embodied commons: publish key=k4f91c990ec pack=pk_3dc29a03ec385ff4356dafa52afb33d9 bytes=1094
+2026/12/22 10:35:28 embodied commons: publish key=kd64606e2c2 pack=pk_441fd3d3fa7c3834cdd63c3a24a2f5e8 bytes=1094
+2026/12/22 10:35:28 embodied commons: publish key=k6b76dbdaba pack=pk_ad995e9a7d147725f2b0f40553a78126 bytes=1094
+2026/12/22 10:35:28 embodied commons: publish key=kcfa4f68228 pack=pk_b9ca5feab4f0c93bb9e8c22e7208f700 bytes=1094
+2026/12/22 10:35:28 embodied commons: publish key=kb07f20389b pack=pk_131b94f0e419734984aa6c83cd6525a3 bytes=1094
+2026/12/22 10:35:28 embodied commons: publish key=kd810c64b20 pack=pk_7c43b99d2aec1df51094397e0a4626a6 bytes=1094
+2026/12/22 10:35:28 embodied commons: publish key=k61cf2cea6a pack=pk_e8fff96fb0881a65997cb142e903a8eb bytes=1096
+2026/12/22 10:35:28 embodied commons: publish key=k7339830c7a pack=pk_df64e382440f19ffcde43378c725efdf bytes=1096
+2026/12/22 10:35:28 embodied commons: publish key=k2688150669 pack=pk_5045535007d2a3f113c310bacbcab57f bytes=1096
+2026/12/22 10:35:28 embodied commons: publish key=k7773aacb0d pack=pk_ce34f9db20f4773a7d6f24012f8e97d9 bytes=1096
+2026/12/22 10:35:28 embodied commons: publish key=k30b4ac0b87 pack=pk_7d5b99fa1cf2010575e94aaa5d78a37f bytes=891
+2026/12/22 10:35:28 embodied commons: publish key=k6728fd7484 pack=pk_a7880f3dee8b42ffe14918d6042bacce bytes=891
+2026/12/22 10:35:28 embodied commons: publish key=kb5257610cc pack=pk_f83fc049f6c9250898a95b453d3cfa53 bytes=891
+2026/12/22 10:35:28 embodied commons: publish key=k62c2c5ab85 pack=pk_57aba363baa9168604e5a1ab42700bed bytes=876
+2026/12/22 10:35:28 embodied commons: publish key=kc886d77c73 pack=pk_f5ad0b3e9aa5061410e108e5e42e292c bytes=876
+--- PASS: TestCommonsConsensus (0.02s)
+=== RUN   TestEmbodiedFedHubRefusals
+2026/12/22 10:35:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:28 federation hub on (hub_id=hub-1 hub_public_key_hex=b04c762518bd7ae490f73e8b1dd797987202ea0b38ed4af230d3edea4ff5c7db)
+2026/12/22 10:35:28 embodied commons federation on (GATEWAY_EMBODIED_FEDERATION=, hub=on)
+2026/12/22 10:35:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:28 federation member on (hub https://127.0.0.1:43383, member_id=ed11c4ff9774472cb78944ed5507a425f4abacb9)
+2026/12/22 10:35:28 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:28 embodied commons federation on (GATEWAY_EMBODIED_FEDERATION=share, hub=)
+2026/12/22 10:35:28 federation hub: member ed11c4ff9774472cb78944ed5507a425f4abacb9 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:28 federation hub: member ed11c4ff9774472cb78944ed5507a425f4abacb9 routed as fed-ed11c4ff9774-trusted
+2026/12/22 10:35:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:28 federation member on (hub https://127.0.0.1:43383, member_id=7cdf405cabac1b6fc256b2b101c386bdf39d5287)
+2026/12/22 10:35:28 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:28 embodied commons federation on (GATEWAY_EMBODIED_FEDERATION=accept, hub=)
+2026/12/22 10:35:28 federation hub: member 7cdf405cabac1b6fc256b2b101c386bdf39d5287 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:28 federation hub: member 7cdf405cabac1b6fc256b2b101c386bdf39d5287 routed as fed-7cdf405cabac-trusted
+--- PASS: TestEmbodiedFedHubRefusals (0.02s)
+=== RUN   TestCommonsHubBridge
+2026/12/22 10:35:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:28 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:28 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:28 embodied commons: publish key=k8bb1e32c8b pack=pk_46e7919974e6dbd990c139f82cbba897 bytes=2527
+2026/12/22 10:35:28 community hub: list key=k1f784580de cid=bafkreie6uizmhaf4xljt5gizf5wpzitugh7fglhpdh5kdleksauapbd7em kind=embodied-pack bytes=1080
+2026/12/22 10:35:28 community hub: list key=kaa6079b8fd cid=bafkreicjzcduakwayabka53qhav5igpamj3hafw3lqpvdn5cysmcdrjcsm kind=embodied-pack bytes=1071
+2026/12/22 10:35:28 community hub: list key=k9ac30c8dd1 cid=bafkreibhnnfj7c5gldzj23wgv43xjhqe6nadvlgeu6vwezz5tdfcwdjuqi kind=skill bytes=775
+2026/12/22 10:35:28 community hub: list key=k0a3234318d cid=bafkreif4vzlmushbr5dzkkjrlwsb335md7mcgktqafyvnqlt7kfd4x5yae kind=embodied-pack bytes=1076
+--- PASS: TestCommonsHubBridge (0.01s)
+=== RUN   TestCommonsHubBridgeHubOff
+2026/12/22 10:35:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:28 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:28 embodied commons: publish key=k40753378a4 pack=pk_46e7919974e6dbd990c139f82cbba897 bytes=2527
+--- PASS: TestCommonsHubBridgeHubOff (0.00s)
+=== RUN   TestCommonsServesNXDBPacks
+2026/12/22 10:35:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:28 embodied commons on (GATEWAY_EMBODIED_COMMONS=on)
+2026/12/22 10:35:28 embodied commons: publish key=k8152271604 pack=pk_ce46f58d2b2d04714821207d3e52d376 bytes=2977
+2026/12/22 10:35:28 embodied commons: publish key=k677a2e9aa5 pack=pk_8c373186ca27c58310c3718677717cbb bytes=13557
+--- PASS: TestCommonsServesNXDBPacks (0.01s)
+=== RUN   TestExperienceHubRefusals
+2026/12/22 10:35:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:28 federation hub on (hub_id=hub-1 hub_public_key_hex=f4359e93614ba2c8ee1e1709802f6fe9b826ca935970c480a7d23512aa9ba6f1)
+2026/12/22 10:35:28 federation hub: member 5778ddedf2042819a72be42fa22ea5ff6eeb23fb is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:28 federation hub: member 5778ddedf2042819a72be42fa22ea5ff6eeb23fb routed as fed-5778ddedf204-trusted
+2026/12/22 10:35:28 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:28 federation hub on (hub_id=hub-1 hub_public_key_hex=9a35fbab0f18b150c4d9abe9cc0fd8784187d60055d6a7b378ccdac32559eabe)
+2026/12/22 10:35:28 federation hub: member ce7cc35c950c1f71aa979fa40de5df195cb8d899 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:28 federation hub: member ce7cc35c950c1f71aa979fa40de5df195cb8d899 routed as fed-ce7cc35c950c-trusted
+2026/12/22 10:35:28 federation hub: member 08354c855fd200b18ed4a2cf605e0f688cfdade5 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:28 federation hub: member 08354c855fd200b18ed4a2cf605e0f688cfdade5 routed as fed-08354c855fd2-public
+2026/12/22 10:35:28 federation hub: member f03b87dfbaf0ed6cec406e60dbaa33113856dc0e is awaiting approval (POST /v1/admin/federation/members/approve)
+--- PASS: TestExperienceHubRefusals (0.02s)
+=== RUN   TestExperienceHubQueueRoom
+2026/12/22 10:35:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:29 federation hub on (hub_id=hub-1 hub_public_key_hex=070948981206e7b63e1319da6ccbbe5afb716267cc3f58fe81a1afa7edb1aa24)
+2026/12/22 10:35:29 federation hub: member 987a6f4152b34bb9703768f4475fe96a67134038 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:29 federation hub: member 987a6f4152b34bb9703768f4475fe96a67134038 routed as fed-987a6f4152b3-trusted
+2026/12/22 10:35:29 federation hub: member 3da12742dffc4fbec48d88aa37ba8768f3d71acf is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:29 federation hub: member 3da12742dffc4fbec48d88aa37ba8768f3d71acf routed as fed-3da12742dffc-trusted
+--- PASS: TestExperienceHubQueueRoom (0.01s)
+=== RUN   TestExperienceOldHubAskedOncePerSession
+2026/12/22 10:35:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:29 federation member on (hub https://127.0.0.1:37339, member_id=eb281c51d87f13d5692d648471cca623dfa74c35)
+--- PASS: TestExperienceOldHubAskedOncePerSession (0.01s)
+=== RUN   TestSharedBoardsConvergeThroughTheHub
+2026/12/22 10:35:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:29 federation hub on (hub_id=hub-1 hub_public_key_hex=cf8255301687bbf17f4b03d0ce3e122a57935b45455b4a1a5153cdd1a40dfe39)
+2026/12/22 10:35:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:29 federation member on (hub https://127.0.0.1:33011, member_id=41b73984c3c1976bb7b0b435e314beab7dfa2b3b)
+2026/12/22 10:35:29 federation hub: member 41b73984c3c1976bb7b0b435e314beab7dfa2b3b is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:29 federation hub: member 41b73984c3c1976bb7b0b435e314beab7dfa2b3b routed as fed-41b73984c3c1-trusted
+2026/12/22 10:35:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:29 federation member on (hub https://127.0.0.1:33011, member_id=d54560731778ba832c1fe365aad8fda8469e66ac)
+2026/12/22 10:35:29 federation hub: member d54560731778ba832c1fe365aad8fda8469e66ac is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:29 federation hub: member d54560731778ba832c1fe365aad8fda8469e66ac routed as fed-d54560731778-trusted
+--- PASS: TestSharedBoardsConvergeThroughTheHub (0.02s)
+=== RUN   TestHubAccountsEndToEnd
+2026/12/22 10:35:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:29 federation hub on (hub_id=hub-1 hub_public_key_hex=0a2d02f064e767d371e54e146dab13ce34326c1cd3762903b87e22e62c7712ca)
+2026/12/22 10:35:29 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:29 federation member on (hub https://127.0.0.1:41305, member_id=a78177129ce4b355a847c1fad0467c2d9bfce297)
+2026/12/22 10:35:29 federation hub: member a78177129ce4b355a847c1fad0467c2d9bfce297 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:29 federation hub: member a78177129ce4b355a847c1fad0467c2d9bfce297 routed as fed-a78177129ce4-trusted
+2026/12/22 10:35:29 gateway: account service http://127.0.0.1:33953 announced by the federation hub
+--- PASS: TestHubAccountsEndToEnd (2.33s)
+=== RUN   TestHubAccountsAudienceBinding
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=ae90e8eb748c787402760122514b9f5195544fffbfd7c3b9d67f0b47260726b7)
+2026/12/22 10:35:31 federation hub: member d45efd2a5de27a5584478a36f91292882b727e7b is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:31 federation hub: member d45efd2a5de27a5584478a36f91292882b727e7b routed as fed-d45efd2a5de2-trusted
+2026/12/22 10:35:31 federation hub: member 505f928fad4ca6da1ddb8846e9f40f6b33d4eae4 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:31 federation hub: member 505f928fad4ca6da1ddb8846e9f40f6b33d4eae4 routed as fed-505f928fad4c-trusted
+2026/12/22 10:35:31 federation hub: member d45efd2a5de27a5584478a36f91292882b727e7b routed as fed-d45efd2a5de2-public
+--- PASS: TestHubAccountsAudienceBinding (0.13s)
+=== RUN   TestHubAccountsSyncFailures
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=3627b47be5e3edc9d58ac471b95216b255041aefc55affbd6d00bbcf43c4113e)
+2026/12/22 10:35:31 federation hub: account service sync failed: account service answered 401
+2026/12/22 10:35:31 federation hub: account service sync failed: account service unreachable
+--- PASS: TestHubAccountsSyncFailures (0.00s)
+=== RUN   TestHubAccountsConfig
+--- PASS: TestHubAccountsConfig (0.00s)
+=== RUN   TestHubMonitorKeyReadsOnlyFourRoutes
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=6de140866b5b5cd34ca210c0cae6d05fe1819c69a43ee59ad896d2a771be8a2a)
+2026/12/22 10:35:31 federation hub: member 01c24f62b18549d58867a80183b9bf7998825002 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:31 federation hub: member 01c24f62b18549d58867a80183b9bf7998825002 routed as fed-01c24f62b185-public
+--- PASS: TestHubMonitorKeyReadsOnlyFourRoutes (0.02s)
+=== RUN   TestHubClusters
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=1dba14cebea3c9945b3b20e3a82f1839481dd51c37b0058895cf4f82cf65ab32)
+2026/12/22 10:35:31 federation hub: member c24e1cfb8c9f54c18774e5ca182fe5cead0786f8 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:31 federation hub: member c24e1cfb8c9f54c18774e5ca182fe5cead0786f8 routed as fed-c24e1cfb8c9f-trusted
+--- PASS: TestHubClusters (0.07s)
+=== RUN   TestHubClustersFile
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=8f0635027eb5847e8a287bca2d81004f47e30d525f5bad1de8ddb7f40308e7a6)
+2026/12/22 10:35:31 federation hub: member d82cab59d4899b345eec5e687eb17ede2182353a is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:31 federation hub: member d82cab59d4899b345eec5e687eb17ede2182353a routed as fed-d82cab59d489-public
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=8f0635027eb5847e8a287bca2d81004f47e30d525f5bad1de8ddb7f40308e7a6)
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestHubClustersFile (0.01s)
+=== RUN   TestHubOpenJoinCluster
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=d5bfdf4ef9513622e8e34d522ae6073b29453400c9e2b565298e512496ffeeed)
+2026/12/22 10:35:31 federation hub: member 3e26e7e8f66a50285736e0c49c7809a69124d896 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=192d9b23a08d34382c8c6cd8427a1bad944261feec6210507bb1f3af6019bd13)
+--- PASS: TestHubOpenJoinCluster (0.02s)
+=== RUN   TestHubOpenClusterConfig
+--- PASS: TestHubOpenClusterConfig (0.00s)
+=== RUN   TestHubMemberFacts
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=9002f2cd99ac7469263e2d34bee579bf9451730c8486fb4acef5bf32fa2c880f)
+2026/12/22 10:35:31 federation hub: member e86973140dd85bde105bbc5bc5f2ac106f9c804c is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:31 federation hub: member e86973140dd85bde105bbc5bc5f2ac106f9c804c routed as fed-e86973140dd8-public
+--- PASS: TestHubMemberFacts (0.01s)
+=== RUN   TestHubReliabilityWindow
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=8c8b1f892b2fbc23f0ec3065e4b8a6286b218bcc521717df2b7a96d77153d8bd)
+2026/12/22 10:35:31 federation hub: member 347aea7c9f19bed7e6df1b00e5418dfce9cd4835 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:31 federation hub: member 347aea7c9f19bed7e6df1b00e5418dfce9cd4835 routed as fed-347aea7c9f19-public
+--- PASS: TestHubReliabilityWindow (0.02s)
+=== RUN   TestHubOperatorSettings
+--- PASS: TestHubOperatorSettings (0.00s)
+=== RUN   TestHubOperatorOpenJoins
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=8b4aaf37c6e751effbdbb6b09f2d9b4a9226e9c347b1cdb62f18fb1482a36ba4)
+2026/12/22 10:35:31 federation hub: open hello refused from 127.0.0.1 (operator_required)
+2026/12/22 10:35:31 federation hub: open hello refused from 127.0.0.1 (unauthenticated)
+2026/12/22 10:35:31 federation hub: open hello refused from 127.0.0.1 (unauthenticated)
+2026/12/22 10:35:31 federation hub: open hello refused from 127.0.0.1 (unauthenticated)
+2026/12/22 10:35:31 federation hub: open hello refused from 127.0.0.1 (unauthenticated)
+2026/12/22 10:35:31 federation hub: open hello refused from 127.0.0.1 (unauthenticated)
+2026/12/22 10:35:31 federation hub: open hello for member b221779ae9456926c7d71a79021e0a2180304b1c refused (operator_limit)
+2026/12/22 10:35:31 federation hub: open hello for member 82494e9df63e05cf69011d5ab390044bae1e813a refused (permission_denied)
+2026/12/22 10:35:31 federation hub: member 84abfdea4143dac8def4a87db0cbdd5bdef9c0c9 is awaiting approval (POST /v1/admin/federation/members/approve)
+--- PASS: TestHubOperatorOpenJoins (0.02s)
+=== RUN   TestHubOperatorSeenListRefusesWhenFull
+--- PASS: TestHubOperatorSeenListRefusesWhenFull (0.00s)
+=== RUN   TestHubOperatorMemberEndToEnd
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=29d6820271607bfc0e97e799c98298a2674e3aac13d172693e4547c85f84e6e9)
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation member on (hub https://127.0.0.1:41425, member_id=fe96470ca16a653dc047d1666fc97f7c45b59c07)
+--- PASS: TestHubOperatorMemberEndToEnd (0.01s)
+=== RUN   TestHubProjectsSet
+--- PASS: TestHubProjectsSet (0.05s)
+=== RUN   TestHubProjectHeader
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=50dbe6ce5ac749d161dd4bb5803a8f64298326f7bb98fe595fd1d950465de0ec)
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestHubProjectHeader (0.01s)
+=== RUN   TestHubPlacementRouting
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=74802840e884381143af18e1377b30781030bc1afd2cff013398ea5523bfaa50)
+2026/12/22 10:35:31 federation hub: member dbbad03ef281d4cc4faf9b30d0a2c17bcaea6196 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:31 federation hub: member dbbad03ef281d4cc4faf9b30d0a2c17bcaea6196 routed as fed-dbbad03ef281-trusted
+2026/12/22 10:35:31 federation hub: member 2ed2948b54247178ee3a7ba8a259095443542a2a is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:31 federation hub: member 2ed2948b54247178ee3a7ba8a259095443542a2a routed as fed-2ed2948b5424-trusted
+2026/12/22 10:35:31 federation hub: member 42dd8c0d1caa19049850a815d5a7b0f8c5942cc8 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:31 federation hub: member 42dd8c0d1caa19049850a815d5a7b0f8c5942cc8 routed as fed-42dd8c0d1caa-trusted
+--- PASS: TestHubPlacementRouting (0.03s)
+=== RUN   TestHubPlacementViewBound
+2026/12/22 10:35:31 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:31 federation hub on (hub_id=hub-1 hub_public_key_hex=1ece4fa4220dbbcacddb88e3d148c347077466448e3f9a47286eef551cafd459)
+    federation_hub_place_test.go:314: view over 100000 projects x 30 members took 832.817257ms
+--- PASS: TestHubPlacementViewBound (0.89s)
+=== RUN   TestHubPlacementTrust
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation hub on (hub_id=hub-1 hub_public_key_hex=6b9ab21fd56b38badd57e3f14ae35042a15ba3fb3d7e27ae0ee6fc5107a0f51d)
+--- PASS: TestHubPlacementTrust (0.00s)
+=== RUN   TestHubPlacementPin
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation hub on (hub_id=hub-1 hub_public_key_hex=60e7e3931d5a6460f53c1291cd52ccfa822fec69d3972601e08ca499a644f3d3)
+2026/12/22 10:35:32 federation hub: member fa83b647261b0b9eccf2cd65e8bac74b959e9c8d is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: member fa83b647261b0b9eccf2cd65e8bac74b959e9c8d routed as fed-fa83b647261b-trusted
+2026/12/22 10:35:32 federation hub: member 9e7a0f97db7940fd77158d5e794263fd349ff602 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: member 9e7a0f97db7940fd77158d5e794263fd349ff602 routed as fed-9e7a0f97db79-trusted
+2026/12/22 10:35:32 federation hub: member 79226254de871b582b6b0d891bd8c2fa0ad2ef94 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: member 79226254de871b582b6b0d891bd8c2fa0ad2ef94 routed as fed-79226254de87-trusted
+--- PASS: TestHubPlacementPin (0.02s)
+=== RUN   TestHubShardRank
+--- PASS: TestHubShardRank (0.00s)
+=== RUN   TestFederationHubConfigValidation
+--- PASS: TestFederationHubConfigValidation (0.00s)
+=== RUN   TestFederationHubEndToEnd
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation hub on (hub_id=hub-1 hub_public_key_hex=d9f8debcf65e33e6b4d9e025d8331903ad6d80bc09d55e09b3aa42593404a482)
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation member on (hub https://127.0.0.1:38455, member_id=ab6b9f9d4bf35f76f98d6b881b0ab280ffa15529)
+2026/12/22 10:35:32 federation hub: member ab6b9f9d4bf35f76f98d6b881b0ab280ffa15529 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: member ab6b9f9d4bf35f76f98d6b881b0ab280ffa15529 routed as fed-ab6b9f9d4bf3-trusted
+--- PASS: TestFederationHubEndToEnd (0.06s)
+=== RUN   TestFederationHubCommandShape
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation hub on (hub_id=hub-1 hub_public_key_hex=a45d9279986d789c96aa270ec723e5f8d75422f28d5cee62def7d8c19ff34619)
+2026/12/22 10:35:32 federation hub: member c9338cdd92982485099f3c2347559d94f3cc864f is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: member c9338cdd92982485099f3c2347559d94f3cc864f routed as fed-c9338cdd9298-trusted
+--- PASS: TestFederationHubCommandShape (0.02s)
+=== RUN   TestFederationHubEffectiveTrust
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation hub on (hub_id=hub-1 hub_public_key_hex=6ab84f886c1434f61f695dbfd9d9b77fcf3ff2359d4b75c2fd01b6c3ea589ee5)
+2026/12/22 10:35:32 federation hub: member 7404101297aeacd5da58700c1bc9a8fcfce17a76 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: member 7404101297aeacd5da58700c1bc9a8fcfce17a76 routed as fed-7404101297ae-public
+2026/12/22 10:35:32 federation hub: member 7404101297aeacd5da58700c1bc9a8fcfce17a76 routed as fed-7404101297ae-trusted
+--- PASS: TestFederationHubEffectiveTrust (0.02s)
+=== RUN   TestFederationHubHostileJoin
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation hub on (hub_id=hub-1 hub_public_key_hex=d6af55be704b0c71fe0a553982d856904b10677a4da7280ed7f640ae9d3d87a1)
+2026/12/22 10:35:32 federation hub: hello refused (unknown or revoked enrollment token) from 127.0.0.1
+2026/12/22 10:35:32 federation hub: bad auth signature for member c2b3fcaec6e83f425288b67829784289ad5ca40b from 127.0.0.1
+2026/12/22 10:35:32 federation hub: member c2b3fcaec6e83f425288b67829784289ad5ca40b is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: hello refused: token t96572051d2c6 belongs to member c2b3fcaec6e83f425288b67829784289ad5ca40b, not f35e35ea31c6bad41ac8975f8be3e3d155053aed
+--- PASS: TestFederationHubHostileJoin (0.01s)
+=== RUN   TestFederationHubHostileRecords
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation hub on (hub_id=hub-1 hub_public_key_hex=cbda3116f2200ff1f956ea20855beb695ddcc7b6e81fce7e8f63cb4f6a0ed320)
+2026/12/22 10:35:32 federation hub: member fdfc4318e22b13eb64816bc28224ec61c4150e1d is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: member fdfc4318e22b13eb64816bc28224ec61c4150e1d routed as fed-fdfc4318e22b-trusted
+--- PASS: TestFederationHubHostileRecords (0.01s)
+=== RUN   TestFederationHubHostileResults
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation hub on (hub_id=hub-1 hub_public_key_hex=9282bb6a2c1b9862dce88a9f6021fa0a1443db2b9b700e86a128d92a6e62c404)
+2026/12/22 10:35:32 federation hub: member 20880e1a597291eb564c27049c580465d3bbcd40 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: member 20880e1a597291eb564c27049c580465d3bbcd40 routed as fed-20880e1a5972-trusted
+--- PASS: TestFederationHubHostileResults (0.13s)
+=== RUN   TestFederationHubPlainChatOnly
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation hub on (hub_id=hub-1 hub_public_key_hex=76299afb25fe64638211225996ace345df1d7f51bb274eecf686dc21b2f1f8dd)
+2026/12/22 10:35:32 federation hub: member 4dfc94d948a18a7e66433e99ec06a3f8e1317316 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: member 4dfc94d948a18a7e66433e99ec06a3f8e1317316 routed as fed-4dfc94d948a1-trusted
+--- PASS: TestFederationHubPlainChatOnly (0.01s)
+=== RUN   TestFederationHubCancelBusyAndQuarantine
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation hub on (hub_id=hub-1 hub_public_key_hex=c627e4f0b7fbd3d61eb0603e28594f20e88d3f1d487d0cf72ad5e8d7d147a415)
+2026/12/22 10:35:32 federation hub: member eeabc3889b54a721ecb0d766ff89ee3134b3612e is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: member eeabc3889b54a721ecb0d766ff89ee3134b3612e routed as fed-eeabc3889b54-trusted
+--- PASS: TestFederationHubCancelBusyAndQuarantine (0.02s)
+=== RUN   TestFederationHubRevoke
+2026/12/22 10:35:32 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:32 federation hub on (hub_id=hub-1 hub_public_key_hex=2e0c22ebad7793a2ae539b219c578e811c1e58953daeeb83f409b5097fbba453)
+2026/12/22 10:35:32 federation hub: member 1b957d34acc5efa112ad01d35746e5d5473a60a5 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:32 federation hub: member 1b957d34acc5efa112ad01d35746e5d5473a60a5 routed as fed-1b957d34acc5-trusted
+2026/12/22 10:35:32 federation hub: hello refused (unknown or revoked enrollment token) from 127.0.0.1
+2026/12/22 10:35:33 federation hub: hello refused (unknown or revoked enrollment token) from 127.0.0.1
+--- PASS: TestFederationHubRevoke (0.03s)
+=== RUN   TestFederationHubMembersFile
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation hub on (hub_id=hub-1 hub_public_key_hex=c549a13cb54ed387959a66f96845b6d56ba2a38529456c50f54fceacd8bfa412)
+2026/12/22 10:35:33 federation hub: member d68a77227cd33b6118bbbf3995fe7b28d03392a8 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation hub on (hub_id=hub-1 hub_public_key_hex=c549a13cb54ed387959a66f96845b6d56ba2a38529456c50f54fceacd8bfa412)
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestFederationHubMembersFile (0.01s)
+=== RUN   TestFederationHubListenerRules
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation hub on (hub_id=hub-1 hub_public_key_hex=c92798636e6c3984d587218b656315d38ba93fdcd2d72508d5f97aa5503e2d6a)
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation hub on (hub_id=hub-1 hub_public_key_hex=b8325a8acd9ac38c651aeaa6b088496e316adfd4c0a24d42450f2ea2f3d90b48)
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation hub on (hub_id=hub-1 hub_public_key_hex=c92798636e6c3984d587218b656315d38ba93fdcd2d72508d5f97aa5503e2d6a)
+2026/12/22 10:35:33 tls certificate loaded (subject="localhost" not_after=2036-11-01T14:25:12Z)
+2026/12/22 10:35:33 federation hub listening on 127.0.0.1:36979 (hub_id=hub-1 hub_public_key_hex=c92798636e6c3984d587218b656315d38ba93fdcd2d72508d5f97aa5503e2d6a)
+2026/12/22 10:35:33 http: TLS handshake error from 127.0.0.1:56558: client sent an HTTP request to an HTTPS server
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+--- PASS: TestFederationHubListenerRules (0.01s)
+=== RUN   TestNestedHubsThreeLevels
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation hub on (hub_id=hub-1 hub_public_key_hex=94d55e26feed96afda54578477444ffc39efb09456b849c777e5d1027c3da681)
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation member on (hub https://127.0.0.1:36779, member_id=79dd98990d8ed222f5a6fb21672ef6c5fe2435cb)
+2026/12/22 10:35:33 federation hub on (hub_id=hub-2 hub_public_key_hex=05d06393ae903fc16ee7674741c3d28e84b833ed3deceb81db56fd43cc546fe4)
+2026/12/22 10:35:33 federation hub: member 69bbd09133c4d5244e6d888a53582e32416f0556 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:33 federation hub: member 69bbd09133c4d5244e6d888a53582e32416f0556 routed as fed-69bbd09133c4-trusted
+2026/12/22 10:35:33 federation hub: member 79dd98990d8ed222f5a6fb21672ef6c5fe2435cb is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:33 federation hub: member 79dd98990d8ed222f5a6fb21672ef6c5fe2435cb routed as fed-79dd98990d8e-trusted
+2026/12/22 10:35:33 http: TLS handshake error from 127.0.0.1:59542: write tcp 127.0.0.1:33793->127.0.0.1:59542: use of closed network connection
+2026/12/22 10:35:33 http: TLS handshake error from 127.0.0.1:59554: write tcp 127.0.0.1:33793->127.0.0.1:59554: use of closed network connection
+--- PASS: TestNestedHubsThreeLevels (0.06s)
+=== RUN   TestNestedHubDepthAndRecords
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation hub on (hub_id=hub-1 hub_public_key_hex=fd800a8ba68e619418876ab44efb687a4a8282f1bb58bd9218995f20d836c874)
+2026/12/22 10:35:33 federation hub: member f07cfdc9b988f15784d3f0c9b402ad499f7b437f is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:33 federation hub: member f07cfdc9b988f15784d3f0c9b402ad499f7b437f routed as fed-f07cfdc9b988-trusted
+2026/12/22 10:35:33 federation hub: member f07cfdc9b988f15784d3f0c9b402ad499f7b437f routed as fed-f07cfdc9b988-trusted
+--- PASS: TestNestedHubDepthAndRecords (0.04s)
+=== RUN   TestParseHubPath
+--- PASS: TestParseHubPath (0.00s)
+=== RUN   TestFederationHubQuotaExhaustion
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation hub on (hub_id=hub-1 hub_public_key_hex=36dbfcd467ea05190a657efc113302b44cefcf61d6a6aa82757f3726fb0f6f6f)
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation member on (hub https://127.0.0.1:35285, member_id=b616de3674497a3aefbce605b2233bec28a4b455)
+2026/12/22 10:35:33 federation hub: member b616de3674497a3aefbce605b2233bec28a4b455 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:33 federation hub: member b616de3674497a3aefbce605b2233bec28a4b455 routed as fed-b616de367449-trusted
+--- PASS: TestFederationHubQuotaExhaustion (0.04s)
+=== RUN   TestFederationHubKeyRotation
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation hub on (hub_id=hub-1 hub_public_key_hex=e91869e9b65362bf3f5950868feeb87885b4f8ade477f9ae4f646908bce9a536)
+2026/12/22 10:35:33 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:33 federation member on (hub https://127.0.0.1:34023, member_id=2fb7655e421aad7981075fa65a09abb929252b77)
+2026/12/22 10:35:33 federation hub: member 2fb7655e421aad7981075fa65a09abb929252b77 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:33 federation hub: member 2fb7655e421aad7981075fa65a09abb929252b77 routed as fed-2fb7655e421a-trusted
+--- PASS: TestFederationHubKeyRotation (5.14s)
+=== RUN   TestFederationTraceLinksHubAndMember
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation hub on (hub_id=hub-1 hub_public_key_hex=a742a1dd740fd821a669ba19d1bf80b9f6183a2a6e05862c5c6db8c934711d38)
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation member on (hub https://127.0.0.1:46507, member_id=48a739661a3de8579013662bb25afa3c2fa14216)
+2026/12/22 10:35:38 federation hub: member 48a739661a3de8579013662bb25afa3c2fa14216 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:38 federation hub: member 48a739661a3de8579013662bb25afa3c2fa14216 routed as fed-48a739661a3d-trusted
+--- PASS: TestFederationTraceLinksHubAndMember (0.03s)
+=== RUN   TestHubFedConfig
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation hub on (hub_id=hub-1 hub_public_key_hex=12f578dd5a08389d76e6135303e5fd8d0f90f2e143cd6de4521a755010727f17)
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation hub on (hub_id=hub-1 hub_public_key_hex=562ce3dcffe777d79cf52859b4ba1865c2e7038d3ec40143cabee135e457e1bd)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+--- PASS: TestHubFedConfig (0.00s)
+=== RUN   TestHubFedEndToEnd
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation hub on (hub_id=hub-1 hub_public_key_hex=87f87124360d71bef46852fda7903216524cbba26796d6c0034c1e708b885fd5)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation member on (hub https://127.0.0.1:40643, member_id=9f777410af0122a34bfa1cc9d5c2450d83ce8973)
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=share, hub=)
+2026/12/22 10:35:38 federation hub: member 9f777410af0122a34bfa1cc9d5c2450d83ce8973 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:38 federation hub: member 9f777410af0122a34bfa1cc9d5c2450d83ce8973 routed as fed-9f777410af01-trusted
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation member on (hub https://127.0.0.1:40643, member_id=dfd9e5af8ec4cc8e8a8b1014f2d8c5379849b9cb)
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=both, hub=)
+2026/12/22 10:35:38 federation hub: member dfd9e5af8ec4cc8e8a8b1014f2d8c5379849b9cb is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:38 federation hub: member dfd9e5af8ec4cc8e8a8b1014f2d8c5379849b9cb routed as fed-dfd9e5af8ec4-trusted
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation member on (hub https://127.0.0.1:40643, member_id=c830bb3229e6a9608ff1d8e80160bc73ceb531c7)
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=accept, hub=)
+2026/12/22 10:35:38 federation hub: member c830bb3229e6a9608ff1d8e80160bc73ceb531c7 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:38 federation hub: member c830bb3229e6a9608ff1d8e80160bc73ceb531c7 routed as fed-c830bb3229e6-trusted
+2026/12/22 10:35:38 community hub: list key=k6b1de32f1d cid=bafkreicao4rgndqobjc5dstnnpb4i6ftt5nqfhadseuq4ijrryj4llh24a kind=prompt bytes=776
+2026/12/22 10:35:38 community hub: lease key=k6b1de32f1d cid=bafkreicao4rgndqobjc5dstnnpb4i6ftt5nqfhadseuq4ijrryj4llh24a
+2026/12/22 10:35:38 community hub: list key=ka7737c8c24 cid=bafkreicao4rgndqobjc5dstnnpb4i6ftt5nqfhadseuq4ijrryj4llh24a kind=prompt bytes=776
+--- PASS: TestHubFedEndToEnd (0.03s)
+=== RUN   TestHubFedTrustedOnly
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation hub on (hub_id=hub-1 hub_public_key_hex=8b60a157ae23bcd170a257a0dedae94cfcf6cd0d7248e52b2da6baf6e0866478)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation member on (hub https://127.0.0.1:34315, member_id=93a2c23a5b435671edf1e735bcfb526908c30cf3)
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=share, hub=)
+2026/12/22 10:35:38 federation hub: member 93a2c23a5b435671edf1e735bcfb526908c30cf3 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:38 federation hub: member 93a2c23a5b435671edf1e735bcfb526908c30cf3 routed as fed-93a2c23a5b43-trusted
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation member on (hub https://127.0.0.1:34315, member_id=bd862afe1f0a9eb263e472f962f10c89a5117b22)
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=accept, hub=)
+2026/12/22 10:35:38 federation hub: member bd862afe1f0a9eb263e472f962f10c89a5117b22 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:38 federation hub: member bd862afe1f0a9eb263e472f962f10c89a5117b22 routed as fed-bd862afe1f0a-trusted
+2026/12/22 10:35:38 federation hub: member 93a2c23a5b435671edf1e735bcfb526908c30cf3 routed as fed-93a2c23a5b43-public
+2026/12/22 10:35:38 federation hub: member bd862afe1f0a9eb263e472f962f10c89a5117b22 routed as fed-bd862afe1f0a-public
+2026/12/22 10:35:38 federation hub: member 93a2c23a5b435671edf1e735bcfb526908c30cf3 routed as fed-93a2c23a5b43-trusted
+--- PASS: TestHubFedTrustedOnly (0.02s)
+=== RUN   TestHubFedHubRefusals
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation hub on (hub_id=hub-1 hub_public_key_hex=292aa58281aff94ed09bee0e94df764e216662684c5075eb8bdea112d3a7562b)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation member on (hub https://127.0.0.1:45171, member_id=f2d7ed80607d22c1dd2137b684be066758920351)
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=share, hub=)
+2026/12/22 10:35:38 federation hub: member f2d7ed80607d22c1dd2137b684be066758920351 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:38 federation hub: member f2d7ed80607d22c1dd2137b684be066758920351 routed as fed-f2d7ed80607d-trusted
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation member on (hub https://127.0.0.1:45171, member_id=6b74721a834cdd16eed5e9569745164229c3411c)
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=accept, hub=)
+2026/12/22 10:35:38 federation hub: member 6b74721a834cdd16eed5e9569745164229c3411c is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:38 federation hub: member 6b74721a834cdd16eed5e9569745164229c3411c routed as fed-6b74721a834c-trusted
+--- PASS: TestHubFedHubRefusals (0.02s)
+=== RUN   TestHubFedReceiverRefusalsAndCaps
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation hub on (hub_id=hub-1 hub_public_key_hex=ecb2ba7df6e003b70e3f578d12acf11a17dcfaf245ef97bbd1e050f3fe6c482a)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=, hub=on)
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 federation member on (hub https://127.0.0.1:44421, member_id=6d24a05c33709ceec2fe797dcb8cd256cd99da49)
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub federation on (GATEWAY_HUB_FEDERATION=accept, hub=)
+2026/12/22 10:35:38 federation hub: member 6d24a05c33709ceec2fe797dcb8cd256cd99da49 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:38 federation hub: member 6d24a05c33709ceec2fe797dcb8cd256cd99da49 routed as fed-6d24a05c3370-trusted
+2026/12/22 10:35:38 community hub: list key=k51cd21c4ea cid=bafkreie2f57zafx6ybzjfgr5bpjacx4orutku2zkfra7niuev27kwoakzu kind=prompt bytes=761
+--- PASS: TestHubFedReceiverRefusalsAndCaps (0.02s)
+=== RUN   TestHubMirror
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub: list key=ka11e7798a4 cid=bafkreiev5w3kvxo2pfd56u5nlzarkxke552yax3tx6hp5tqhhszld2oz3i kind=prompt bytes=1137
+2026/12/22 10:35:38 community hub mirror: refused key=admin-root cid=bafkreiev5w3kvxo2pfd56u5nlzarkxke552yax3tx6hp5tqhhszld2oz3i why=truncated
+2026/12/22 10:35:38 community hub mirror: refused key=admin-root cid=bafkreiev5w3kvxo2pfd56u5nlzarkxke552yax3tx6hp5tqhhszld2oz3i why=bad_block
+2026/12/22 10:35:38 community hub mirror: added key=admin-root cid=bafkreiev5w3kvxo2pfd56u5nlzarkxke552yax3tx6hp5tqhhszld2oz3i blocks=3
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub: delete key=admin-root cid=bafkreiev5w3kvxo2pfd56u5nlzarkxke552yax3tx6hp5tqhhszld2oz3i
+--- PASS: TestHubMirror (0.01s)
+=== RUN   TestHubMirrorRefusals
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub: list key=k450723963a cid=bafkreibj6vy7nrlou6ilzp7unq26ur5z5inrakdc7rmyjgqxxsjhzmncce kind=prompt bytes=775
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+--- PASS: TestHubMirrorRefusals (0.00s)
+=== RUN   TestHubMirrorSlowUpload
+2026/12/22 10:35:38 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:38 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:38 community hub: list key=k6995e4a1a2 cid=bafkreiev5w3kvxo2pfd56u5nlzarkxke552yax3tx6hp5tqhhszld2oz3i kind=prompt bytes=1137
+2026/12/22 10:35:39 community hub mirror: added key=admin-root cid=bafkreiev5w3kvxo2pfd56u5nlzarkxke552yax3tx6hp5tqhhszld2oz3i blocks=3
+--- PASS: TestHubMirrorSlowUpload (0.91s)
+=== RUN   TestHubPublisherBadge
+2026/12/22 10:35:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:39 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:39 community hub: list key=k654134dbb1 cid=bafkreigdyqkhgm3gzu3cfsu4bzkrj42dtm5czcmz3wclppnka2b2dpuvzy kind=prompt bytes=770
+2026/12/22 10:35:39 community hub: publisher 722cd69c8155307e9e58b80cbc685f51a1b08df9607e63468a807aa398e220dc bound to account key k8e0ad24726
+2026/12/22 10:35:39 community hub: publisher 722cd69c8155307e9e58b80cbc685f51a1b08df9607e63468a807aa398e220dc unbound by account key k8e0ad24726
+--- PASS: TestHubPublisherBadge (0.28s)
+=== RUN   TestHubPublisherBadgeOffWithoutAccounts
+2026/12/22 10:35:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:39 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:39 community hub: list key=kaf7366f844 cid=bafkreigz2m2g6cw2mo7xejt5tv6m7727g5lleshxvswmhc43gfbc23xy4e kind=prompt bytes=758
+--- PASS: TestHubPublisherBadgeOffWithoutAccounts (0.00s)
+=== RUN   TestHubRevocationsMasterVector
+--- PASS: TestHubRevocationsMasterVector (0.00s)
+=== RUN   TestHubRevocationsApply
+2026/12/22 10:35:39 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:39 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:39 community hub: list key=k0f1569025c cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq kind=prompt bytes=1130
+2026/12/22 10:35:41 community hub: list key=k0f1569025c cid=bafkreiguvunzne5dgznyu7ozlv24fs2emrtdi346ikjf64uddgtbevjg7i kind=skill bytes=781
+2026/12/22 10:35:41 community hub: revocation list applied, 1 listing(s) removed
+2026/12/22 10:35:41 community hub: refused revoked listing key=k0f1569025c cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq
+2026/12/22 10:35:41 community hub: revocation list applied, 1 listing(s) removed
+--- PASS: TestHubRevocationsApply (2.11s)
+=== RUN   TestHubRevocationsConfig
+--- PASS: TestHubRevocationsConfig (0.00s)
+=== RUN   TestHubVotes
+2026/12/22 10:35:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:41 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:41 community hub: list key=k3a149b9dc9 cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq kind=prompt bytes=1130
+2026/12/22 10:35:41 community hub: vote key=k3a149b9dc9 cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq
+2026/12/22 10:35:41 community hub: vote key=k3a149b9dc9 cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq
+2026/12/22 10:35:41 community hub: vote key=k3a149b9dc9 cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq
+2026/12/22 10:35:41 community hub: vote key=k3a149b9dc9 cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq
+2026/12/22 10:35:41 community hub: vote key=k3a149b9dc9 cid=bafkreie6fxurk4vgiguq5j5a73qkb4axpzc3xfm5phvsghipueoc77ixdq
+2026/12/22 10:35:41 community hub: list key=k5715fe9dc6 cid=bafkreifpdxmoedtmbgkk26unuftt7kiz5pibvhqcuebpnv4abdeb4ne5qy kind=prompt bytes=779
+2026/12/22 10:35:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:41 community hub on (GATEWAY_HUB=on)
+--- PASS: TestHubVotes (0.01s)
+=== RUN   TestHubVoteRateLimit
+2026/12/22 10:35:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:41 community hub on (GATEWAY_HUB=on)
+2026/12/22 10:35:41 community hub: list key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y kind=prompt bytes=770
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+2026/12/22 10:35:41 community hub: vote key=k4f48620b80 cid=bafkreigfgz2m2hjczth3plbwm4sshgjdohwttyh32fuc2a3yb7kxofl35y
+--- PASS: TestHubVoteRateLimit (0.06s)
+=== RUN   TestHubOpenOffByDefault
+2026/12/22 10:35:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:41 federation hub on (hub_id=hub-1 hub_public_key_hex=7da2d9c25506e9a5d9c9c9f7ce151712fb74f71d704471d99748d84f25f503a8)
+2026/12/22 10:35:41 federation hub: hello refused (unknown or revoked enrollment token) from 127.0.0.1
+--- PASS: TestHubOpenOffByDefault (0.01s)
+=== RUN   TestHubOpenJoinAutoApprovedPublicOnly
+2026/12/22 10:35:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:41 federation hub on (hub_id=hub-1 hub_public_key_hex=4a9e23a8546a268c424473ab287005e7dfa4b941eaf1bdd12884bcaf8dc0dc7d)
+2026/12/22 10:35:41 federation hub: member fc39b3cf06cc43de183c781489a7fddc397e05ca routed as fed-fc39b3cf06cc-public
+--- PASS: TestHubOpenJoinAutoApprovedPublicOnly (0.01s)
+=== RUN   TestHubOpenCapAndNoDowngrade
+2026/12/22 10:35:41 master gateway sharing on but dormant: no master address is published yet
+2026/12/22 10:35:41 federation hub on (hub_id=hub-1 hub_public_key_hex=def54355751e077256c61049aea4ab398d002286f7e89e2de41de875c6e575b0)
+2026/12/22 10:35:41 federation hub: member 9f2dfb5de15f611392c6bc45946c435d7d1a8429 is awaiting approval (POST /v1/admin/federation/members/approve)
+2026/12/22 10:35:41 federation hub: hello refused: member 9f2dfb5de15f611392c6bc45946c435d7d1a8429 is revoked or joined with another token
+2026/12/22 10:35:41 federation hub: hello refused: member 9cfd2e2f0b5e23877d1773eeeff82f21c7adaf7b is revoked or joined with another token
+--- PASS: TestHubOpenCapAndNoDowngrade (0.01s)
+=== RUN   TestHubOpenConfig
+--- PASS: TestHubOpenConfig (0.00s)
+=== RUN   TestAdvertCarriesHubOnlyWhenOpen
+--- PASS: TestAdvertCarriesHubOnlyWhenOpen (0.00s)
+=== RUN   TestRankOfferHubsByMeasuredLatencyAndFilters
+--- PASS: TestRankOfferHubsByMeasuredLatencyAndFilters (0.10s)
+=== RUN   TestPickOfferHubStaysInTheBestFew
+--- PASS: TestPickOfferHubStaysInTheBestFew (0.00s)
+=== RUN   TestBindHubAndDropAfterFailures
+--- PASS: TestBindHubAndDropAfterFailures (0.04s)
+PASS
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	16.314s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	178.807s

@@ -204,3 +204,30 @@ of faking agreement but do not remove it. Consensus is a signal: nodes still imp
 trusts (ENW-R4).
 
 Evidence: [HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1](../../HistoryTest/runs/2026-12-12_192753Z_embodied-v2-consensus-body_213e3e1/RUN.md) (pass).
+
+## 13. Packs in the community hub (ENW-21)
+
+The community hub ([community-hub.md](community-hub.md)) lists packages of kind `embodied-pack`
+and `nxdb-pack`, which gives packs search, summaries, verified publishers, federation and leases (a popular pack
+stays available while its uploader is offline). The commons stays the place that checks pack content and counts
+replay votes. `embodied_hub_bridge.go` joins the two without changing either side:
+
+- A hub listing and a commons pack are the same pack when the listing's signed compat block (`pack_key`,
+  `merkle_root`) equals the pack's own signing key and head Merkle root.
+- `GET /v1/embodied/hub` returns every hub listing whose pack this commons holds, each with the commons summary
+  (`pack`: score, votes, warning state). `?cid=<manifest cid>` asks for one listing. A hub page shows this
+  score for pack kinds instead of collecting a second vote.
+- `GET /v1/embodied/packs` rows gain `hub: [{cid, name, version, verified}]` (at most 8).
+
+To list a pack: `nexus-share pack --kind embodied-pack ...` on the pack file, then `POST /v1/hub/listings`
+(the listing is signed with the share key, which is not the pack key), and publish the pack itself to the
+commons as before. Needs `GATEWAY_HUB=on` and `GATEWAY_EMBODIED_COMMONS=on`; with the hub off the route is 404
+and the pack list is unchanged.
+
+Security: both join values are signed on both sides, so a listing that names a pack it does not carry can only
+link to that pack's real score and cannot change it (CWE-345); the share install still re-verifies the pack
+against the block. Mature listings are left out, uploader key ids are never shown (CWE-200), the `cid` value is
+checked against the CID grammar (CWE-20), at most 200 rows are returned (CWE-400), and the route is read-only.
+Limit: the hub's own works/broken votes are still accepted for these kinds and are not merged with replay votes.
+Tests: `embodied_hub_bridge_test.go`. Evidence: `HistoryTest/runs/2026-12-22_103514Z_embodied-hub-bridge_99262e2`.
+

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ad529ff1ded5468eed976327e58804fe0ac21cbdcd2972a6118cab42a81229af",
+   "size": 1471
+  },
+  "command.txt": {
+   "sha256": "15d3b7ed66e8c2b37de01142724e3c6dee38d8afc2c53e7656255d04dbe672f0",
+   "size": 313
+  },
+  "environment.md": {
+   "sha256": "f0d6bc39d558d8b3b5e08c7b11333964c9958b0dea0121b2fef0df87734b7235",
+   "size": 209
+  },
+  "logs/output.log": {
+   "sha256": "66cb9bef89ca29245662d8cf28aef8198007a6be7c057903d2cdc9d25ede20fd",
+   "size": 77649
+  },
+  "results/summary.txt": {
+   "sha256": "f466a46634c7fcee80ea54537e18614dc130435223bf7cae86d112b123507c93",
+   "size": 262
+  }
+ },
+ "previous": {
+  "manifest_sha256": "91b76c0c89e2c922b6bf1b8295b3b60bd7e39cec6061d098536663eacdb15916",
+  "run_id": "2026-12-22_102941Z_sharestore_510eea7"
+ },
+ "run": {
+  "area": "embodied-hub-bridge",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "99262e26a62f43131b157076f34a2bcdb65dbb44",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T10:35:14Z",
+  "dirty": false,
+  "duration_s": 207.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_103514Z_embodied-hub-bridge_99262e2",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 92,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Embodied packs joined to the community hub (ENW-21)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

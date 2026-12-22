@@ -95,7 +95,7 @@ func (f FabricConfig) embodiedCommonsOn() bool { return f.EmbodiedCommons == "on
 // isEmbodiedRoute reports whether p is a commons route.
 func isEmbodiedRoute(p string) bool {
 	return p == "/v1/embodied/packs" || p == "/v1/embodied/warnings" || p == "/v1/embodied/gaps" || p == "/v1/embodied/consensus" ||
-		strings.HasPrefix(p, "/v1/embodied/packs/")
+		p == "/v1/embodied/hub" || strings.HasPrefix(p, "/v1/embodied/packs/")
 }
 
 // commonsPack is one stored pack. Uploader is a key id: shown only to that key and to admins.
@@ -114,6 +114,8 @@ type commonsPack struct {
 	raw    []byte
 	// cons are the pack's skills and recipes reduced to comparable step lists (ENW-3/EMB-45, embodied_consensus.go).
 	cons []consItem
+	// merkle is the head's Merkle root, read once when the pack is added (join key of embodied_hub_bridge.go).
+	merkle string
 }
 
 // commonsVote is one key's latest report for one pack and app version. ok is the vote: more successes than
@@ -237,6 +239,7 @@ func (c *embodiedCommons) addLocked(p *commonsPack) {
 	c.packs[p.ID] = p
 	c.totalBytes += len(p.raw)
 	p.cons = consensusItems(p)
+	p.merkle = packMerkleRoot(p.raw)
 	u := c.uploadersOf[p.Publisher]
 	if u == nil {
 		u = map[string]bool{}
@@ -415,6 +418,8 @@ func (g *Gateway) handleEmbodied(w http.ResponseWriter, r *http.Request, ip stri
 		return g.commonsWarnings(w, r)
 	case p == "/v1/embodied/consensus" && m == http.MethodGet:
 		return g.commonsConsensus(w, r) // ENW-3, EMB-45 (embodied_consensus.go)
+	case p == "/v1/embodied/hub" && m == http.MethodGet:
+		return g.commonsHub(w, r, k) // ENW-21 (embodied_hub_bridge.go)
 	case p == "/v1/embodied/gaps" && m == http.MethodPost && g.gaps != nil:
 		return g.gapsReport(w, r, k) // ENW-7/ENW-8 (embodied_gaps.go)
 	case p == "/v1/embodied/gaps" && m == http.MethodGet && g.gaps != nil:
@@ -564,6 +569,7 @@ func (g *Gateway) commonsList(w http.ResponseWriter, r *http.Request, k *APIKey)
 		}
 		limit = n
 	}
+	links := g.hubPackLinks() // ENW-21: hub lock taken and released before the commons lock
 	c := g.commons
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -578,7 +584,15 @@ func (g *Gateway) commonsList(w http.ResponseWriter, r *http.Request, k *APIKey)
 		if fp != "" && !packHasFP(p, fp) {
 			continue
 		}
-		out = append(out, c.summaryLocked(p, k))
+		row := c.summaryLocked(p, k)
+		if ls := links[packKey(p.Publisher, p.merkle)]; len(ls) > 0 {
+			hub := []Map{}
+			for _, l := range ls[:min(len(ls), 8)] {
+				hub = append(hub, l.view())
+			}
+			row["hub"] = hub // the community hub listings that carry this pack
+		}
+		out = append(out, row)
 	}
 	sort.Slice(out, func(i, j int) bool {
 		si, sj := out[i]["score"].(float64), out[j]["score"].(float64)
