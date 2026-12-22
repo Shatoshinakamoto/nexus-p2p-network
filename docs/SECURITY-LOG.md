@@ -26,7 +26,7 @@
   command line); any member key can still remove any member and decide `add`/`label` with a longer branch (the
   library's rules, unchanged); the Windows file lock and file checks compile but were not run on Windows; `serve`
   through a real relay port forward was not run end to end.
-- **Verification:** the runs listed in [features/fleet-membership-log.md](features/fleet-membership-log.md#8-test-evidence) under "Node keeper". Formal compliance needs an assessment.
+- **Verification:** `HistoryTest/runs/2026-12-22_120832Z_fleet_995160a` (full replay: fail, one `internal/reach` test this change does not touch hit a port clash; node module 36 of 37 packages, gateway 23 of 23, `govulncheck` clean, SAST gate 0 new, real-binary check ok) and `HistoryTest/runs/2026-12-22_122608Z_fleet_995160a` (that test 20 times and the whole node module again: pass, 37 of 37). Windows not tested. Formal compliance needs an assessment.
 ## 2026-12-22 — Public site: deployments only for site changes (branch `site-live`), new workflow with a write token
 - **Type:** hardening
 - **CVE / CWE / advisory:** none. CWE-400 (deployment allowance used up by unrelated pushes), CWE-829 and CWE-78 (what may run with a write token), CWE-20 and CWE-22 (shape of the two inputs), CWE-345 (no rewrite of the published branch).

@@ -1,0 +1,155 @@
+== P2P-AI-Nodes/Go gofmt, vet
+
+== P2P-AI-Nodes/Go go test -race
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.082s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.105s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.029s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	2.113s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.033s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	1.620s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	13.072s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.077s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	1.033s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.082s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	1.031s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	1.086s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.347s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.054s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	1.031s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	5.054s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	1.171s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	1.859s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	5.512s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	1.016s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	6.034s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab/testhelpers	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	2.471s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	1.069s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	73.937s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	1.089s
+--- FAIL: TestPunchTCPRefusesWrongKeyAndALPN (0.00s)
+FAIL
+FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	23.839s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	20.379s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	17.745s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	1.257s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	1.038s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	7.249s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	1.013s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	1.926s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	1.035s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	6.218s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	3.128s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	7.026s
+FAIL
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/builtin	1.082s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pbench	1.105s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pcompose	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress	1.029s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pegress-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2phands	2.113s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab	3.033s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2plab-artex	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pnode	1.620s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2preach	13.072s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psandbox	1.077s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshard	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pshare	1.033s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2psplit	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb	1.082s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/cmd/p2pweb-probe	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedbody	1.031s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedhands	1.086s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedpack	1.347s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedscope	1.054s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/embodiedwitness	1.031s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/benchprov	5.054s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/composebroker	1.171s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/egress	1.859s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/fleet	5.512s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/guardrail	1.016s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab	6.034s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/lab/testhelpers	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labartex	2.471s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/labreplica	1.069s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/node	73.937s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/packs	1.089s
+--- FAIL: TestPunchTCPRefusesWrongKeyAndALPN (0.00s)
+    punch_tcp_test.go:167: no TCP listener after 1 tries: reach tcp kind=listen outcome=failed err="listen tcp 127.0.0.1:48240: bind: address already in use" (QUIC and relay only)
+2026/12/22 12:09:53 connection doesn't allow setting of receive buffer size. Not a *net.UDPConn?. See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details.
+FAIL
+FAIL	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/reach	23.839s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/sandbox	20.379s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/shard	17.745s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/splitlocal	1.257s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webbroker	1.038s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/internal/webrunner	7.249s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/labattest	1.013s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/lanfind	1.926s
+?   	github.com/shatoshinakamoto/p2p-ai-nodes/go/reachagent	[no test files]
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/receiptlog	1.035s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharepkg	6.218s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/sharestore	3.128s
+ok  	github.com/shatoshinakamoto/p2p-ai-nodes/go/zcodec	7.026s
+FAIL
+== P2P-AI-Nodes/Go build
+== P2P-AI-Nodes/Go govulncheck v1.9.0
+No vulnerabilities found.
+== P2P-AI-Gateways/Go gofmt, vet
+
+== P2P-AI-Gateways/Go go test -race
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/engine-replay	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/federation-hub	1.208s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/gateway	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-accounts	[no test files]
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/p2p-backupcrypt	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/cmd/sched-replay	1.094s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/ext	1.020s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/gatewayrun	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/accounts	3.733s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/agent	1.022s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/api	1.014s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/backupcrypt	1.506s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/contextpool	1.926s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/dht	3.075s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/federation	1.021s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/fleet	2.997s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/flow	1.134s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/gateway	283.808s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/guardrail	1.020s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/licence	1.039s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/master	1.036s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/registry	1.051s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched	1.015s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/costmodel	1.019s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/evict	1.039s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sched/replay	14.664s
+?   	github.com/p2p-network-gpu/p2p-ai-gateway/internal/sharedindex	[no test files]
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/syncfabric	11.287s
+ok  	github.com/p2p-network-gpu/p2p-ai-gateway/internal/uploads	1.786s
+== P2P-AI-Gateways/Go build
+== P2P-AI-Gateways/Go govulncheck v1.9.0
+No vulnerabilities found.
+== node module, Windows cross-build and vet of the keeper (compile check only, nothing runs)
+== api docs, dco
+total: 548 routes, 0 missing
+check_dco: 1 commit(s) checked, 0 unsigned
+== sast job: bandit 1.9.4, gosec v2.30.0, semgrep 1.184.0, then the gate
+
+OK
+high-severity findings: 166  in baseline: 166  new: 0  baseline entries no longer found: 0
+SAST gate: PASS
+== real binaries: two machines keep and exchange the log with no gateway (serve + sync), a removal, devices
+B caught up from A: 3 ops, 3 members
+B keep round: removal applied, 2 members; keep stopped on SIGTERM
+B devices --fleet-label work: 1 device, 1 removed key listed
+B log file mode 600
+serve stopped on SIGTERM, exit 0
+E2E-OK

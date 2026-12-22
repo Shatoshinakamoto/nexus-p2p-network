@@ -341,3 +341,22 @@ are the whole library.
   [2026-12-22_082516Z_fleet_fa66789](../../HistoryTest/runs/2026-12-22_082516Z_fleet_fa66789/RUN.md).
 * Same replay after rebasing onto `origin/main` (CSH-14, NBS-39/41):
   [2026-12-22_082659Z_fleet_effb09a](../../HistoryTest/runs/2026-12-22_082659Z_fleet_effb09a/RUN.md).
+* **Node keeper** (2026-12-22, commit `995160a`; `internal/fleet/keeper_test.go`, `internal/node/fleet_keep_test.go`,
+  `cmd/p2pnode/fleet_keep_test.go`, gateway `fleet_log_test.go` and `fleet_test.go`; keys are made in the tests):
+  catch-up after offline; a removed device cut off while the remover's later ops are withheld and while the thief's
+  branch is longer; removals kept from an answer whose rest is forged; forged, renumbered, re-parented, cut, oversized,
+  malformed and foreign answers refused with their fixed word; rollback (shorter, empty, restarted carrier; a write
+  that would lose an op; an edited file); the fork rule; two fleets never mixing; 24 concurrent writers of one file;
+  file mode, link and size rules; the loopback carrier's refusals; `devices`, `sync`, `keep`, `serve`.
+  * Full replay (CI go job for both modules, `govulncheck`, API docs, DCO, SAST gate, Windows cross-build, built
+    `p2pnode` two-machine check): **fail**, because one test of `internal/reach`, which this change does not touch,
+    hit `bind: address already in use`. Node module 36 packages ok, 1 failed; gateway module 23 ok, 0 failed;
+    `govulncheck` no vulnerabilities; API docs 548 routes, 0 missing; SAST gate 0 new findings; real-binary check ok:
+    [2026-12-22_120832Z_fleet_995160a](../../HistoryTest/runs/2026-12-22_120832Z_fleet_995160a/RUN.md).
+  * That test 20 times alone and the whole node module again on the same commit: **pass**, 37 packages ok, 0 failed
+    (8 without tests): [2026-12-22_122608Z_fleet_995160a](../../HistoryTest/runs/2026-12-22_122608Z_fleet_995160a/RUN.md).
+  * An earlier replay on the uncommitted tree: **fail**, one new test was wrong (two branches of equal depth); the
+    test was corrected before the commit:
+    [2026-12-22_123032Z_fleet_7a1f6fa](../../HistoryTest/runs/2026-12-22_123032Z_fleet_7a1f6fa/RUN.md).
+  * Not run: anything on Windows or macOS; `serve` through a real relay port forward; a real gateway process with the
+    real `p2pnode` for `?removes=1` (the gateway route and the node client are each tested in their own module).
