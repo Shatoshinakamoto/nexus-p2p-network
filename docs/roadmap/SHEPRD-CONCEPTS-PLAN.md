@@ -72,7 +72,7 @@ Develop, `nexus` CLI), **I** nexus-p2p-ide, **T** TandemForge, **N** nexus-p2p-n
 | SHP-2 | A | I, E | **Turn checkpoints as hidden Git refs** (`refs/nexus/checkpoints/<branch>/<n>`): a temporary index captures tracked + untracked non-ignored files without touching the person's index; newest 50 per branch; diff between two; restore saves the current state first and refuses during merge/rebase | [~] I built incl. UI 2026-12-22 (Checkpoints in Source Control; automatic checkpoints around agent turns, opt-in per folder; likely secrets left out, restore never touches an unsaved file); E open |
 | SHP-3 | B | I, E | **Agent worktrees.** "New worktree for this agent / mission" (git worktree add under the app's data folder, never inside the repo), one branch per agent, cleanup on finish; Develop threads and IDE missions can each own one | [~] I built incl. UI 2026-12-22 (Source Control > Agent worktrees; removal only after a report and a second click); Missions wiring and E open |
 | SHP-4 | B | I, E | **Overlap reports ("pods").** Each agent announces `plan PATH [SYMBOL]`; the store reports other agents (other worktrees, and via swarm other machines) touching the same path or symbol; `staged` check before commit. Hint only, never permission | [~] I built incl. UI 2026-12-22 (plans shared by a repository's worktrees, staged check, chat agent announces its proposed paths); other machines over swarm, Missions and E open |
-| SHP-5 | B | E, I | **Repository memory shared across worktrees.** Markdown is the source of truth, SQLite FTS index rebuildable; scoped reads (an unscoped query is refused); `MEMORY.md` injected with its own character budget and per-turn recall with a *separate* budget (Sheprd's notes on Moltis's bug: recall pushed out by a long MEMORY.md). Reuse catdb / NXDB as the index | [ ] |
+| SHP-5 | B | E, I | **Repository memory shared across worktrees.** Markdown is the source of truth, SQLite FTS index rebuildable; scoped reads (an unscoped query is refused); `MEMORY.md` injected with its own character budget and per-turn recall with a *separate* budget (Sheprd's notes on Moltis's bug: recall pushed out by a long MEMORY.md). Reuse catdb / NXDB as the index | [~] I built incl. UI 2026-12-22 (Agent workspace > Repository memory; notes shared by all worktrees; assistant use off by default, two separate budgets, propose-then-accept; keyword index rebuilt in memory from the Markdown, no SQLite); E half, plain chat and Missions open |
 
 ### 4.2 Review loop
 | Id | Rank | Repo | Row | Status |
@@ -80,7 +80,7 @@ Develop, `nexus` CLI), **I** nexus-p2p-ide, **T** TandemForge, **N** nexus-p2p-n
 | SHP-6 | A | I, E, T | **Line-anchored review notes → one prompt.** Notes on diff lines or files, numbered; "Send to agent" builds one prompt (`path:line`, the quoted line, the note); send only new/edited notes; withdraw while the agent is busy; never typed into an agent that is asking the person a question | [~] I built incl. UI 2026-12-22 (notes beside every diff, prompt into the chat box or Copy) |
 | SHP-7 | B | E | **Annotate a page for the agent** in the native browser (NTI-10): pick element / region, selector path + text + short HTML snippet + crop; a local page may queue a result for its agent (one-line summary ≤300 chars, data ≤8 KB), sent only when the person presses Send | [ ] |
 | SHP-8 | B | I, E | **Test rail.** `nexus rail run -- <cmd>` (and the IDE Run panel) streams per-test pass/fail into a side panel using the existing `testparse.rs` parsers; exit status is the command's | [~] I built 2026-12-22 (Run and test side panel, `docs/features/test-rail.md` in nexus-p2p-ide); E (`nexus rail`) open |
-| SHP-9 | B | E, I | **Rewind and fork.** Rewind a stopped chat to before a prompt (conversation and, optionally, files via SHP-2 checkpoints, with typed confirmation); fork from a response into a new worktree (SHP-3) with a reviewed excerpt, never replaying tool calls | [ ] |
+| SHP-9 | B | E, I | **Rewind and fork.** Rewind a stopped chat to before a prompt (conversation and, optionally, files via SHP-2 checkpoints, with typed confirmation); fork from a response into a new worktree (SHP-3) with a reviewed excerpt, never replaying tool calls | [~] I built incl. UI 2026-12-22 (Rewind and Fork in Agent chat; files only through the turn's start checkpoint with typed `rewind files`; fork excerpt is reviewed text, 32 KiB cap, no tool replay; removed messages kept for the session); E open |
 | SHP-10 | C | E | **Review service over MCP.** Expose the Quality hub (QAH) as a review service an agent or another app can call, and accept external review findings into the Develop rail | [ ] |
 
 ### 4.3 Sessions that survive
@@ -131,7 +131,7 @@ What Sheprd adds is a **personal fleet** layer on top: "my machines" as one work
 | SHP-N3 | B | **End-to-end tunnel inside relayed streams with a post-quantum hybrid handshake** (X25519 + ML-KEM-768, FIPS 203) so the relay only ever sees ciphertext; TLS to the relay protects metadata only. Use a vetted library (rustls/aws-lc-rs hybrid groups already chosen in NTI-92), never our own Noise implementation | NTI-92 nexus-tls, post-quantum .nxu v2 | [ ] |
 | SHP-N4 | B | **Signed relay directory with pinned certificates.** One signed `relays.json`; a node listens on every relay it knows, a dialer dials the *target's* relays (relays never forward to each other); a relay whose certificate does not match its pin is refused; people can replace the public list with their own relays | decentralized directory, signed gateway adverts | [x] built 2026-12-22 in `p2preach` (`internal/reach/relaylist.go`, `relaymulti.go`; `relays keygen/pin/sign/show`, `serve`/`dial --relays-file`); see `docs/features/relay-directory.md`. The Go node and p2pegress can dial with a device key. Open: the list in the gateway agent, node.json and p2pegress; fetching it over HTTPS |
 | SHP-N5 | A | **Person-first machine leases.** Extend shared leases with priority classes Human > Agent > Automation, immediate human take-over, emergency disconnect, read-only watchers and a visible wait queue. Applies to remote hands, sandbox sessions, borrowed GPUs and the owner's PC test queue (SHP-17) | `shared_leases.go`, embodied remote-hands scopes, coordinator queues | [x] built 2026-12-22 on coordinator queues (`coord_priority.go`) |
-| SHP-N6 | B | **Smart dispatch across my fleet.** "Where should this run?" ranks my machines by free slots, hardware claims, fit card and network path, then starts the job or agent there | dev-orchestrator slots, node hardware claims, fit-card routing | [ ] |
+| SHP-N6 | B | **Smart dispatch across my fleet.** "Where should this run?" ranks my machines by free slots, hardware claims, fit card and network path, then starts the job or agent there | dev-orchestrator slots, node hardware claims, fit-card routing | [~] read-only slice built 2026-12-22 in the Go gateway: `POST /v1/fleet/dispatch` answers a live member's signed ask with its fleet's machines ranked by free slots, fit rate, session path, jobs in flight and hardware claims, plus a reason for each machine that can't take the job ([fleet-dispatch.md](../features/fleet-dispatch.md)). **Open:** (1) starting the job or agent on the chosen machine; (2) a client that signs the ask (`p2pnode`, phone, desktop); (3) network path in the ranking: the gateway holds no round-trip time, relay-or-direct or LAN-or-internet fact per node (only "session on this replica or another"), so a node or reach agent would first have to report it; (4) free GPU memory right now (only the total claim is held); (5) fleet machines that are not attached to this gateway as nodes can't be ranked; (6) one nonce table per replica. Windows untested. |
 | SHP-N7 | B | **Teleport a workspace between my machines.** Move a checkout with unpushed commits and uncommitted changes, secret-scanned, refusing symlinks and submodules, re-checking the source right before retiring it | node workspace sync, sync fabric | [ ] |
 | SHP-N8 | B | **Borrow a sandbox or VM on another of my machines** with the same claim commands as a local one, when the local slots are full | sandbox sessions, native sandbox, container engines | [ ] |
 | SHP-N9 | B | **Phone and browser remote control.** Pair with a code both sides confirm (dual approval); follow agents, answer their questions and approvals from the phone; push notifications sealed end to end through a push relay that sees nothing, "generic" (no text on the lock screen) by default; pushing code or opening PRs needs the host's opt-in | P2P-AI-Web, mutual opt-in handshake, held tool calls | [ ] |
@@ -207,6 +207,16 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   all of them. Also a device key for the Go node's own dialer and p2pegress (open under SHP-N2), and the first run of
   `serve --dial-allow-fleet` with the real binaries. Runs `2026-12-22_085331Z_reach_ba5f99f` (58 of 59 packages; the failure
   was an older race in the gateway, fixed), `2026-12-22_091734Z_reach_dea5875` (59 of 59 on newest main), `2026-12-22_091010Z_gateway_548337d`, `2026-12-22_091515Z_reach_548337d`.
+* 2026-12-22: SHP-5 repository memory built in nexus-p2p-ide (`core/src/repo_memory.rs`, Agent workspace > Repository
+  memory): Markdown notes per repository in the app's data folder, shared by all worktrees; a read without a repository is
+  refused; `MEMORY.md` and per-message recall go to the Agent chat as labelled data within two separate budgets (off until
+  the person turns it on); the assistant can only propose a note. The index is rebuilt in memory from the files (the core
+  has no SQLite crate). Open: the engine half, plain chat, Missions, sync between machines. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_095936Z_ide-app_d59a3d8/`.
+* 2026-12-22: SHP-9 rewind and fork built in nexus-p2p-ide (`core/src/rewind_fork.rs`, `app/src-tauri/src/rewind.rs`,
+  `RewindFork.tsx` in Agent chat). An Agent turn's start checkpoint is linked to its prompt; a rewind restores files only
+  through `Checkpoints::restore` after the typed words, else it cuts the conversation only and says why files are not
+  offered. A fork makes an agent worktree and a chat with a reviewed text excerpt. Open: the engine half, forking from the
+  files as they were at an answer, reloading editor tabs after a restore. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_100426Z_ide-app_c3bb91d/`.
 * 2026-12-22: SHP-N15 port forwarding built in nexus-p2p-network (Go agent): `p2preach serve --port-forward-ports` exposes
   listed loopback ports to listed device keys, `p2preach forward` opens a loopback listener on the device, and
   `p2preach forwards list|close` shows each forward with the key id that opened it and closes it. It is one more entry in
@@ -215,16 +225,35 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   UI, the gateway's in-process agent, the Python node, p2pegress, per-device caps, UDP, Windows. Run
   `2026-12-22_100151Z_reach_11c69fb` (60 of 60 Go packages, 14 of 14 real-binary checks) and
   `2026-12-22_101544Z_reach_164e880` (the same on newest main).
+* 2026-12-22: SHP-N6 read-only slice built in nexus-p2p-network (Go gateway): `POST /v1/fleet/dispatch` ranks the
+  caller's fleet machines for a job from data the gateway already holds and starts nothing. Only a signed ask from a
+  live member of the API key's own fleet is answered; other fleets' machines never appear. The answer lists what the
+  gateway does not know (network path quality, free GPU memory now). Open items are in the row. No new PC check: the
+  route has no Windows-specific code. Run `2026-12-22_110013Z_gateway_8f152d6` (60 of 60 Go packages, SAST
+  gate 0 new).
 
 ## 7. PC checks
 
 * SHP-PC-1: IDE checkpoints on a Windows checkout (paths with spaces, CRLF files, long paths). First PC run
   2026-12-22 (nexus-p2p-ide 43af463): partial, a restore turned LF into CRLF under `core.autocrlf=true` and a
-  366-character path was left out. Fixed the same day (settings pinned per call); PC recheck pending.
+  366-character path was left out. Fixed the same day (settings pinned per call). PC recheck at 0ee6c16: both
+  fixed; it found that `git add -u -- .` fails on an empty commit with git 2.56 (fixed, pathspec dropped) and that a
+  `\\?\` data folder breaks the private index (fixed, prefix dropped); second recheck pending.
 * SHP-PC-2: lock files shared by two IDE windows on Windows (file replace semantics). First PC run 2026-12-22:
   fail, two processes wrote the same temporary file and damaged the table. Fixed the same day (unique temporary
-  names, OS file lock around load-change-save, damaged table set aside); PC recheck pending.
+  names, OS file lock around load-change-save, damaged table set aside). PC recheck at 0ee6c16: fixed (two and
+  four processes, no lost claim); one lock wait timed out once under a heavy build, the wait is now 15 s.
 * SHP-PC-3: make, open and finish an agent worktree on Windows (long paths, a file open in another program, CRLF).
+  First PC run 2026-12-22 (0ee6c16): fail. Long paths were refused, and finishing while a file was open left a
+  half-deleted folder the app would not touch. Fixed the same day (`core.longpaths=true` pinned, the folder is moved
+  aside and back before git removes anything, a half-removed folder can be finished); PC recheck pending.
+* SHP-PC-4: repository memory on Windows (nexus-p2p-ide, SHP-5). Open a repository and one agent worktree of it in two
+  IDE windows; both must show the same notes. Save the same note from both windows at once (one must be refused with
+  "the note changed in another window", the file must never be damaged); try the names `CON.md`, `a:b.md` and
+  `Build.md` (all refused); place a shortcut or symbolic link named `x.md` in the `notes` folder (not listed). Not yet run.
+* SHP-PC-5: rewind and fork on Windows (nexus-p2p-ide): rewind a chat with files in a checkout with CRLF files and a
+  path with spaces, with a second IDE window open on the same folder (the chat's `.json.lock` file); fork from an answer
+  and open the fork (worktree under the app's data folder, long path). Not run yet.
 * SHP-PC-N15: port forwarding on Windows (nexus-p2p-network, `p2preach`). Not run yet. Check: `go test ./internal/reach
   ./cmd/p2preach` (the admin-socket tests skip themselves there); then by hand `serve --port-forward-ports` with
   `--port-forward-admin` in the user profile, `forward`, a fetch through it, `forwards list` and `forwards close`;

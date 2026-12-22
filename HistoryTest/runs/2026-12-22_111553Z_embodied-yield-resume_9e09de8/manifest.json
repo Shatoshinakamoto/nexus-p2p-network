@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ae8cf7d80a54d6c1507446aeaec3fa2efafd328e8dd23f66a50b49795cd6c4a5",
+   "size": 1688
+  },
+  "command.txt": {
+   "sha256": "7b001f418712c02e6aa904375c582bd146acc0788e44d6cfcfe469a1d6670e03",
+   "size": 491
+  },
+  "environment.md": {
+   "sha256": "4a984a49a50985c4a7f95f6ba4bfac391e8f4e83729e4a6f4ce22acc89e14fb1",
+   "size": 211
+  },
+  "logs/output.log": {
+   "sha256": "2e9f184e56f69cb03cc4a6809047ed57740108e12eb3319d840a1eb92a72f396",
+   "size": 2477
+  },
+  "results/summary.txt": {
+   "sha256": "2138599a0ba629410fb0d2d063e77afa2185c143c5742c43137a05ec829bd241",
+   "size": 264
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6fd501e45b79ccc1cdad8ad4d1413f3b942b20f7892ca0a0e56ac5c5c6aee2c1",
+  "run_id": "2026-12-22_110920Z_embodied-hands-benchmark_46a42c1"
+ },
+ "run": {
+  "area": "embodied-yield-resume",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9e09de8e6fba7766e77132e5a5c47ba7fd565a96",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T11:15:53Z",
+  "dirty": false,
+  "duration_s": 211.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_111553Z_embodied-yield-resume_9e09de8",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 27,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Remote hands yield and resume (ENW-31)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

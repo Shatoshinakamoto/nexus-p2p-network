@@ -1,0 +1,73 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a2fb1508d496b9e4fdfa7c0c408be23439f8ca519f31b5888aca491d2570b767",
+   "size": 2312
+  },
+  "artifacts/portfwd_e2e.sh": {
+   "sha256": "f549491c8446978dcb51656bd12cdc6a600effd6f09053d589732c289cd38aab",
+   "size": 6421
+  },
+  "artifacts/replay.sh": {
+   "sha256": "abd94452b1f3d8e7bb7cfd3d632409ab2902169de302eb2101a63ec537920c55",
+   "size": 2450
+  },
+  "command.txt": {
+   "sha256": "18fc14b1b54613a7bd74789d8d922d03dd264ebe02d4818228b5b66af98c486e",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "c79a3c47fe2c13c37a535caca96ebe897f685d3ba522e37b903618c1db5e95f0",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "e9a211ad41bbd8f0a65937a731e2e3c37c5bd9d4e33969bbb7291e2a50a58c04",
+   "size": 7597
+  },
+  "results/summary.txt": {
+   "sha256": "010bb2aea22dd7c2c35d823eae0f058420754cec7ecbfdd93bea153b92a2c942",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d25f77b513ea2684985652081e6eac52fc9b5c38812bdc2ffc761ee4390bc3ad",
+  "run_id": "2026-12-22_103549Z_gateway_5f03266"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8f152d6e1ff1fe593d4b867e1336f2700d5efd72",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T11:00:13Z",
+  "dirty": false,
+  "duration_s": 719.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_110013Z_gateway_8f152d6",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 60,
+  "record": "captured",
+  "redactions": {
+   "artifacts/portfwd_e2e.sh": {
+    "private-ip": 1
+   },
+   "artifacts/replay.sh": {
+    "email": 1
+   }
+  },
+  "requested_by": "net-port-forward worker (SHP-N6, SHP-N15 follow-up)",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SHP-N6 fleet dispatch slice and SHP-N15 TLS follow-up: CI go job, SAST job and real-binary port forward check",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -19,6 +19,7 @@ p2pbench once  ...same flags...   # at most one shard, then exit
 p2pbench check ...same flags...   # validate settings, no network (key file optional)
 p2pbench host-card --model TAG --node-id ID --key FILE --result FILE... --out FILE [--valid-days N]
 p2pbench swarm-publish --token-file FILE [--runtime URL] RECORD.json|FOLDER ...
+p2pbench swarm-work --token-file FILE --model-file FILE --suite ID... --key FILE --runner /abs/prog --scratch DIR [flags]
 p2pbench own   --model TAG --model-file FILE --suite ID... --key FILE --runner /abs/prog --scratch DIR --records DIR --out FILE [flags]
 p2pbench version
 ```
@@ -139,6 +140,56 @@ refused, sharing off), 2 bad flags. Everything sent is public to every peer that
 p2pbench swarm-publish --token-file ~/.config/nexus/runtime-token ~/bench/records
 ```
 
+## swarm-work (NBS-36)
+
+Takes benchmark jobs straight from the benchmark peer network, through the `nexus-runtime` on this machine, with no
+gateway: witnesses new jobs, claims the ones for `--model-file`, runs a job only when the shared rule names this
+provider the winner, and publishes the signed result
+([providers take jobs from the peer network](../features/benchmark-swarm-work.md)).
+
+| Flag | Type | Default | Allowed | Meaning | Security |
+|---|---|---|---|---|---|
+| `--runtime` | URL | `http://127.0.0.1:11436` | loopback | The runtime on this machine | Literal loopback address only, no proxy, no redirects (CWE-918) |
+| `--token-file` | path | required | absolute | Owner-only file with the runtime's management token | Refused when group or others can read it; never printed (CWE-522) |
+| `--model-file` | path | required | absolute, regular file | The weights file this provider benchmarks | Hashed before and after every run; only jobs for its content id are taken (CWE-367) |
+| `--suite` | text, repeatable | required | registered benchmarks, at most 32 | Benchmarks this provider runs | Unknown names stop the command |
+| `--key` | path | required | owner-only Ed25519 PKCS#8 | Signs witnesses and claims; the runner must sign results with the same key | A result signed with another key is not published (CWE-345) |
+| `--admitted` | 64 lowercase hex, repeatable | none | at most 1,024 with the file | Public key of a provider that may win a job | Without the list anyone could win; own key is always added (CWE-345) |
+| `--admitted-file` | path | none | at most 128 KiB | One admitted key per line, `#` starts a comment | A damaged line stops the command instead of changing the list silently (CWE-20) |
+| `--witnesses` | number | 1 | 1 to 64 | Witnesses a job needs before it counts as queued | The submitter's witness never counts; use 2 or more outside a small trusted group |
+| `--runner`, `--runner-arg`, `--pass-env` | as for `run` | | | The benchmark runner | Absolute path, no shell, clean environment (CWE-78, CWE-526) |
+| `--scratch` | path | required | absolute, existing folder | Workspaces, deleted after each run | Owner rule: providers keep nothing (CWE-459) |
+| `--floor-mb` | MiB | 20480 | 0 or more | Free disk that must stay for the system | |
+| `--ram-mb` | MiB | 0 | 0 or more | Memory offered; jobs that need more are skipped (0: no limit) | |
+| `--run-timeout` | duration | 50m | 1m or more | Longest time one job may run | With `--settle` it must fit inside `--claim-for` (CWE-362) |
+| `--claim-for` | duration | 1h | 1m to 1h | Life of a claim | |
+| `--settle` | duration | 2m | 0 or more | Wait after claiming, so other providers' claims can arrive | Too short on a slow network risks two providers running one job |
+| `--max-jobs` | number | 1 | 1 to 16 | Jobs run per pass | |
+| `--every` | duration | 1m | 10s to 1h | Pause between passes | |
+| `--once` | switch | off | | One pass, then exit | |
+
+Output: one JSON line per pass that saw jobs:
+`{"jobs":N,"witnessed":N,"ran":[job ids],"lost":[job ids],"skipped":{job id: reason},"refused":N}`. Reasons:
+`own_job`, `other_model`, `suite_not_offered`, `sharded`, `bad_age`, `needs_gpu_or_other_modality`,
+`needs_more_memory`, `needs_more_disk`, `waiting_for_witnesses`, `already_done`, `claim_failed`, `run_failed`.
+Log lines go to standard error. Environment variables: none of its own; the runner gets the `NEXUS_BENCH_*` variables
+and what `--pass-env` names. Exit codes: 0 done or stopped by a signal, 1 `--once` could not use the runtime, 2 bad
+flags or run as root. Never run on Windows or macOS (built and checked with `go vet` for Windows).
+
+```bash
+# basic: one pass, to see what the network holds for this model
+p2pbench swarm-work --once --token-file ~/.config/nexus/runtime-token --model-file /models/m.gguf --suite gsm8k \
+  --key ~/bench/key/bench-ed25519.pk8 --runner /opt/nexus/p2pbench-nexus-runner.sh --scratch /var/tmp/p2pbench
+# common: keep working, two providers in the group
+p2pbench swarm-work --token-file ~/.config/nexus/runtime-token --model-file /models/m.gguf --suite gsm8k --suite bbh \
+  --key ~/bench/key/bench-ed25519.pk8 --admitted-file ~/bench/admitted.txt --witnesses 2 \
+  --runner /opt/nexus/p2pbench-nexus-runner.sh --scratch /var/tmp/p2pbench --pass-env NBS_ENGINE --pass-env NBS_KEY_DIR
+# advanced: short jobs on a small machine
+p2pbench swarm-work --token-file ~/.config/nexus/runtime-token --model-file /models/m.gguf --suite gsm8k \
+  --key ~/bench/key/bench-ed25519.pk8 --admitted-file ~/bench/admitted.txt --ram-mb 4096 --floor-mb 10240 \
+  --run-timeout 20m --claim-for 30m --settle 1m --every 5m --runner /opt/nexus/p2pbench-nexus-runner.sh --scratch /var/tmp/p2pbench
+```
+
 ## Vault commands (NBS-19)
 
 `p2pbench vault-key --out FILE` writes a new X25519 vault key (64 hex, created new, mode 0600) and prints
@@ -209,6 +260,9 @@ p2pbench run --gateway https://gw.example --key-file ~/.config/p2pbench/key --sc
 - Hugging Face jobs: [unit tests](../../HistoryTest/runs/2026-12-22_075440Z_bench_948f2ae/RUN.md) and [one live download](../../HistoryTest/runs/2026-12-22_075451Z_bench_948f2ae/RUN.md).
 
 - `swarm-publish` against a real nexus-runtime: [2026-12-22_095813Z_bench_1290ad8](../../HistoryTest/runs/2026-12-22_095813Z_bench_1290ad8/RUN.md); unit tests: [2026-12-22_095819Z_bench_1290ad8](../../HistoryTest/runs/2026-12-22_095819Z_bench_1290ad8/RUN.md).
+
+- `swarm-work`: [unit tests](../../HistoryTest/runs/2026-12-22_112518Z_bench_34acd94/RUN.md) and
+  [a real runtime with a real model](../../HistoryTest/runs/2026-12-22_112642Z_bench_34acd94/RUN.md).
 
 ## Limitations
 

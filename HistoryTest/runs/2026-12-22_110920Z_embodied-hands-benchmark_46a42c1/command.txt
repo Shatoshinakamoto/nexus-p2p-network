@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -e; python3 scripts/research/enw23_hands_benchmark.py --selfcheck; python3 scripts/research/enw23_hands_benchmark.py --compare /tmp/enw23/qwen1.5b.json /tmp/enw23/qwen3b.json

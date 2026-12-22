@@ -1,6 +1,6 @@
 // =============================================================================
 // File: sharepkg/benchqueue.go
-// Purpose: Go reader for the job and witness records of the decentralized benchmark queue (nexus-engine
+// Purpose: Go reader for the job, witness and claim records of the decentralized benchmark queue (nexus-engine
 //
 //	crates/nexus-bench/src/decentral.rs, plan section 8.7), and a signer for witness records. A gateway uses it
 //	to accept jobs that travel between peers (NBS-35) and to say, with its own key, when it first saw a job,
@@ -17,12 +17,18 @@
 //
 // Dependencies: this package only. The rules are pinned to the Rust writer by testdata/bench-queue-vectors.json,
 //
-//	written by the real `nexus-bench queue sign-job|sign-witness`.
+//	written by the real `nexus-bench queue sign-job|sign-witness`, and the claim rules (rank, winner) by
+//	testdata/bench-claim-vectors.json, written by `nexus-bench queue sign-claim` and `queue winner`.
 //
 // =============================================================================
 package sharepkg
 
-import "errors"
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"strconv"
+)
 
 const (
 	// BenchJobFormat and BenchWitnessFormat name the two record formats (decentral.rs).
@@ -160,4 +166,148 @@ func VerifyBenchWitness(b []byte, pol Policy) (*BenchWitness, error) {
 	}
 	w.CID = CIDOf(b)
 	return w, nil
+}
+
+// ---- claims (NBS-36): which provider runs a shard, decided without a server ----
+
+const (
+	// BenchClaimFormat names a provider's short lease on one shard of a job (decentral.rs ClaimRecord).
+	BenchClaimFormat = "nexus-bench-claim-v1"
+	// BenchMaxClaimSecs is the longest life of one claim; a longer lease is a newer claim.
+	BenchMaxClaimSecs = 3600
+)
+
+var benchRoles = []string{"primary", "verify", "tiebreak"}
+
+// BenchClaim is a verified claim record: NodeKey wants to run Shard of JobCID from ClaimedAt until ExpiresAt.
+type BenchClaim struct {
+	CID       string
+	Key       string // signer; a claim only counts when it equals NodeKey
+	Hybrid    bool
+	JobCID    string
+	Shard     int64
+	Role      string
+	NodeKey   string
+	ClaimedAt int64
+	ExpiresAt int64
+	ResultCID string // re-run roles only
+	Ticket    string // verify only
+}
+
+func benchHex(s string, n int) bool {
+	if len(s) != n {
+		return false
+	}
+	for _, c := range []byte(s) {
+		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
+			return false
+		}
+	}
+	return true
+}
+
+// VerifyBenchClaim checks claim record bytes with every field rule of the Rust writer. Refusal codes as
+// VerifyBenchJob, plus `bad_shard`, `bad_role`, `bad_node_key`, `bad_time`, `bad_result_cid`, `bad_ticket`,
+// `bad_expiry`.
+//
+// Security: a claim is short-lived (CWE-400: no lease held forever) and proves only that its signer wants the
+// shard. BenchClaimWinner decides who may run it.
+func VerifyBenchClaim(b []byte, pol Policy) (*BenchClaim, error) {
+	if len(b) > MaxBenchQueueRecord {
+		return nil, errors.New("too_big")
+	}
+	obj, err := canonicalObject(b)
+	if err != nil {
+		return nil, err
+	}
+	if e := keys(obj, []string{"format", "job_cid", "shard", "role", "node_key", "claimed_at", "expires_at", "sig"},
+		[]string{"result_cid", "ticket"}); e != nil {
+		return nil, e
+	}
+	str := func(k string) string { s, _ := obj[k].(string); return s }
+	if str("format") != BenchClaimFormat {
+		return nil, errors.New("bad_format")
+	}
+	c := &BenchClaim{JobCID: str("job_cid"), Role: str("role"), NodeKey: str("node_key")}
+	if !ValidCID(c.JobCID) {
+		return nil, errors.New("bad_job_cid")
+	}
+	var ok bool
+	if c.Shard, ok = obj["shard"].(int64); !ok || c.Shard < 0 || c.Shard >= benchMaxShards {
+		return nil, errors.New("bad_shard")
+	}
+	if !contains(benchRoles, c.Role) {
+		return nil, errors.New("bad_role")
+	}
+	if !benchHex(c.NodeKey, 64) {
+		return nil, errors.New("bad_node_key")
+	}
+	var okA, okX bool
+	c.ClaimedAt, okA = benchUnix(str("claimed_at"))
+	c.ExpiresAt, okX = benchUnix(str("expires_at"))
+	if !okA || !okX {
+		return nil, errors.New("bad_time")
+	}
+	// SECURITY: a re-run names the result it checks; only `verify` carries a draw (CWE-20).
+	res, hasRes := obj["result_cid"]
+	if c.ResultCID, _ = res.(string); hasRes != (c.Role != "primary") || (hasRes && !ValidCID(c.ResultCID)) {
+		return nil, errors.New("bad_result_cid")
+	}
+	tic, hasTic := obj["ticket"]
+	if c.Ticket, _ = tic.(string); hasTic != (c.Role == "verify") || (hasTic && !benchHex(c.Ticket, 128)) {
+		return nil, errors.New("bad_ticket")
+	}
+	if c.ExpiresAt <= c.ClaimedAt || c.ExpiresAt-c.ClaimedAt > BenchMaxClaimSecs {
+		return nil, errors.New("bad_expiry")
+	}
+	if c.Key, c.Hybrid, err = verifySig(obj, BenchClaimFormat, pol); err != nil {
+		return nil, err
+	}
+	c.CID = CIDOf(b)
+	return c, nil
+}
+
+// BenchClaimRank is the rendezvous rank of a provider key for one shard: lower wins. 64 hex. Byte for byte the
+// Rust `claim_rank`.
+func BenchClaimRank(jobCID string, shard int64, role, nodeKey string) string {
+	h := sha256.New()
+	h.Write([]byte("NEXUS-BENCH-RANK-V1\n" + jobCID + "\n" + strconv.FormatInt(shard, 10) + "\n" + role + "\n" + nodeKey))
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// BenchClaimQuery says which claims compete for a shard.
+type BenchClaimQuery struct {
+	JobCID    string
+	Shard     int64
+	Role      string   // "primary" or "tiebreak"; "verify" needs a draw this reader does not check and never wins here
+	Now       int64    // seconds since 1970
+	Exclude   []string // node keys that may not take the role (already ran the shard, the job's submitter)
+	Admitted  []string // node keys this peer admits; nil admits every key (see Security)
+	ResultCID string   // re-run roles: the result being checked
+}
+
+// BenchClaimWinner returns the winning claim, or nil: the lowest rank among live claims that are signed by their own
+// node key and pass the query. A provider runs a shard only while it is the winner.
+//
+// Security: the winner is a pure function of public records, so peers holding the same records and admission list
+// agree without a lock (CWE-362). A rank alone does NOT stop a Sybil: fresh keys can be made until one ranks low, so
+// pass Admitted (CWE-345). A claim signed by another key than the one it names never counts (CWE-347). `verify`
+// claims are refused here because their draw is not checked by this reader (fail closed, CWE-636).
+func BenchClaimWinner(claims []*BenchClaim, q BenchClaimQuery) *BenchClaim {
+	if q.Role == "verify" {
+		return nil
+	}
+	var best *BenchClaim
+	var bestRank string
+	for _, c := range claims {
+		if c == nil || c.JobCID != q.JobCID || c.Shard != q.Shard || c.Role != q.Role || c.ResultCID != q.ResultCID ||
+			c.Key != c.NodeKey || c.ClaimedAt > q.Now+benchSkewSecs || q.Now >= c.ExpiresAt ||
+			contains(q.Exclude, c.NodeKey) || (q.Admitted != nil && !contains(q.Admitted, c.NodeKey)) {
+			continue
+		}
+		if r := BenchClaimRank(q.JobCID, q.Shard, q.Role, c.NodeKey); best == nil || r < bestRank {
+			best, bestRank = c, r
+		}
+	}
+	return best
 }

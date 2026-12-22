@@ -7,6 +7,60 @@
 - **Why it is secure now:** repository links are denied by default (NIST AC-3); the manifest is the single checked input for cross-site links (NIST SI-10); unfinished work branches no longer get a public preview copy and cannot use up the deployment allowance that a security fix would need (NIST SC-5). No control was removed: the Content-Security-Policy and the other headers are unchanged.
 - **Accepted risk:** the three shared files are copies in four repositories and can drift; the command page gives the checksum comparison. Whether a deployment skipped by `ignoreCommand` counts toward Vercel's daily limit is not documented; the branch rule does not depend on it.
 - **Verification:** `node site/tools/build.mjs` (656 pages), `node site/tools/check.mjs` (no problems), `node site/tools/check-ecosystem.mjs --site p2p` (0 problems); labs opened in headless Chromium at 1366 and 390 pixels wide.
+## 2026-12-22 — Benchmark jobs taken from the peer network: only an admitted, deterministic winner runs (NBS-36)
+- **Type:** hardening (new opt-in command `p2pbench swarm-work`; nothing changes unless it is started)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-347, CWE-290, CWE-362, CWE-367, CWE-459, CWE-78, CWE-522, CWE-532, CWE-918, CWE-770, CWE-250
+- **Severity:** not scored. No new modules and `go.mod` unchanged, so no CVE lookup of new packages was needed.
+- **Affected:** `P2P-AI-Nodes/Go/internal/benchprov/swarmwork.go`, `cmd/p2pbench/swarm.go`, `sharepkg/benchqueue.go`, `sharepkg/sharepkg.go`, `sharepkg/benchhost.go`
+- **What changed:** a provider can take benchmark jobs from the peer network without a gateway. Every job, witness, claim and result is verified again at the provider. A job is run only by the admitted provider with the lowest claim rank (SHA-256 over a fixed label, job, shard, role and key), decided after a settle time; the submitter's key can neither win nor witness its own job; a claim counts only when its signer is the provider it names. The result must carry the provider's key, the job's model content id and benchmark, and the model file is hashed before and after the run. The workspace is deleted on every path. The command refuses root, reads the token from an owner-only file and talks only to a literal loopback address.
+- **Why it is secure now:** without a gateway there is no central party to assign work, so the rule itself must stop key minting (required admitted list, CWE-345), forged records (signature checks, CWE-347, NIST SC-13), double runs (one deterministic winner, run inside the claim, CWE-362) and a score for the wrong model (CWE-367). The Go rule and the Rust rule read the same 14 winner cases.
+- **Residual risk:** results are only as trustworthy as their signers, so readers must choose whose keys they trust; the verification re-run role is not taken by this command yet; clocks more than 5 minutes apart make records unusable; not run on Windows, macOS or across two networks.
+- **Verification:** `go test ./...` in the node module and `-race` on `sharepkg`, `internal/benchprov`, `cmd/p2pbench` (pass), `HistoryTest/runs/2026-12-22_112518Z_bench_34acd94`; `scripts/real/nbs_swarm_work_e2e.sh` with a real nexus-runtime, a real model and the real `nexus-bench` as the checker (pass), `HistoryTest/runs/2026-12-22_112642Z_bench_34acd94`. Formal compliance needs an assessment.
+## 2026-12-22 — Port forward client: one pinned-TLS configuration, checked byte counters (SHP-N15 follow-up)
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-295, CWE-190 (gosec G402 x1, G115 x2)
+- **Severity:** not scored. The earlier code did verify the serving agent's key on every handshake, so no known
+  exploitable flaw; the findings were new high-severity scanner findings that fail the `sast` gate.
+- **Affected:** `P2P-AI-Nodes/Go/internal/reach/portforward.go` as pushed with SHP-N15 earlier the same day.
+- **What changed:** the forward client no longer has its own `InsecureSkipVerify` block. It uses `relayTLS` with a
+  public-key pin computed from the serving agent's Ed25519 key (the package's existing, reviewed pinning code), raises
+  the minimum to TLS 1.3, and then compares the raw key and the protocol name again. Byte counts from the copy loop go
+  through `byteCount`, which turns a negative value into 0 instead of a huge number.
+- **Why it is secure now:** one pinning implementation in the package instead of two (NIST SC-8, SC-23, CWE-295);
+  integer conversion is range-checked (CWE-190). Nothing was added to `.sast-baseline.json`.
+- **Process note:** the SHP-N15 replays did not include the `sast` job. The replay for this change does (Bandit 1.9.4,
+  gosec v2.30.0, Semgrep 1.184.0, then `scripts/sast_gate.py`).
+- **Verification:** [2026-12-22_110013Z_gateway_8f152d6](../HistoryTest/runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md) (60 Go packages passed, 0 failed, 14 without tests; `govulncheck`: no vulnerabilities found; SAST gate: 0 new findings; 14 of 14 real-binary port forward checks). Windows not tested.
+
+## 2026-12-22 — Fleet dispatch answers only a live member's signed ask (SHP-N6 slice)
+- **Type:** hardening (new read-only route, off unless `GATEWAY_FLEET_LOG` is on)
+- **CVE / CWE / advisory:** none; CWE-285, CWE-639, CWE-200, CWE-203, CWE-294, CWE-347, CWE-613, CWE-20, CWE-770,
+  CWE-400, CWE-117
+- **Severity:** not scored. No new modules and `go.mod` unchanged, so no CVE lookup of new packages was needed;
+  `govulncheck` ran over the gateway module (see the run).
+- **Affected:** `P2P-AI-Gateways/Go/internal/fleet/ask.go`, `internal/gateway/fleet_dispatch.go` (new);
+  `internal/gateway/fleet_log.go` (route added).
+- **What changed:** `POST /v1/fleet/dispatch` ranks the machines of the caller's fleet for a job. The API key selects
+  the fleet log, and the ask must also be signed by a device that is a live member of that log and name its fleet id.
+  Asks are valid for 2 minutes and once per nonce. Candidates are taken from the caller's member list only.
+- **Why it is secure now:** a key alone or a device key alone gets nothing (NIST AC-3); removed devices and locked
+  fleets are refused with the same answer as strangers (NIST AC-2(3), CWE-203); machines of other fleets and other
+  nodes of the gateway are never read into the answer (NIST AC-4); input is allow-listed and size-capped and errors
+  carry fixed codes (NIST SI-10); the route is rate limited and its nonce table is bounded and fails closed (NIST SC-5).
+- **Not covered:** the nonce table is per process, so with several replicas one ask could be answered once per replica
+  within its window (read-only data of the member's own fleet); hardware and fit values are the nodes' own claims;
+  Ed25519 here is not a FIPS-validated module and not post-quantum; Windows is not tested. See
+  [features/fleet-dispatch.md section 6](features/fleet-dispatch.md#6-limitations-and-known-risks).
+- **Verification:** [2026-12-22_110013Z_gateway_8f152d6](../HistoryTest/runs/2026-12-22_110013Z_gateway_8f152d6/RUN.md) (60 Go packages passed, 0 failed, 14 without tests; `govulncheck`: no vulnerabilities found; SAST gate: 0 new findings; 14 of 14 real-binary port forward checks). Windows not tested.
+- **Verification:** run linked in the following commit.
+## 2026-12-22 — Remote hands pause keeps every check (ENW-31 yield and resume)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-636 (fail closed), CWE-400, CWE-20
+- **Severity:** not scored (new opt-in feature, no known flaw fixed)
+- **Affected:** `P2P-AI-Nodes/Go/embodiedhands/embodiedhands.go`, `P2P-AI-Nodes/Go/cmd/p2phands/main.go`
+- **What changed:** a running task can pause while the machine's person is there (`YieldWait`, `--yield-wait-s`) and resume afterwards instead of stopping.
+- **Why it is secure now:** nothing is done and no network call is made while paused; the step in hand is not admitted, the executor is told to re-read the screen (`resync`), and the next gate call runs every check again (task status, dead-man lease, revocation list, scope and step budget), so a pause cannot extend what the requester signed (NIST AC-3, AC-12). The pause is bounded (10 min library cap, 600 s flag cap) and the flag is range-checked. An executor that ignores `resync` stops. Residual risk: the provider cannot verify that an executor really re-read the screen.
+- **Verification:** `go test -race ./cmd/p2phands ./embodiedhands` and `go test -run HandsE2E ./internal/gateway` pass, including cancel-during-pause; HistoryTest run `HistoryTest/runs/2026-12-22_111553Z_embodied-yield-resume_9e09de8`.
 
 ## 2026-12-22 — Scanner findings on main reviewed: one fixed-argument process call, two test values that are not secrets
 - **Type:** accepted risk (three reviewed scanner entries; no code change)

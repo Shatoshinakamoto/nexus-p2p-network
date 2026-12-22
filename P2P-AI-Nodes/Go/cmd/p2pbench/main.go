@@ -102,7 +102,7 @@ func readAdvertKey(path string) (ed25519.PrivateKey, error) {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: p2pbench run|once|check|own|host-card|swarm-publish|vault-key|vault-open|version [flags]")
+		fmt.Fprintln(stderr, "usage: p2pbench run|once|check|own|host-card|swarm-publish|swarm-work|vault-key|vault-open|version [flags]")
 		return 2
 	}
 	cmd := args[0]
@@ -110,7 +110,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "p2pbench", version)
 		return 0
 	}
-	if cmd == "vault-key" || cmd == "vault-open" || cmd == "host-card" || cmd == "own" || cmd == "swarm-publish" {
+	if cmd == "vault-key" || cmd == "vault-open" || cmd == "host-card" || cmd == "own" || cmd == "swarm-publish" || cmd == "swarm-work" {
 		if os.Geteuid() == 0 {
 			fmt.Fprintln(stderr, "p2pbench: refusing to run as root") // SECURITY: CWE-250
 			return 2
@@ -123,6 +123,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		if cmd == "swarm-publish" {
 			return swarmPublishCmd(args[1:], stdout, stderr)
+		}
+		if cmd == "swarm-work" {
+			return swarmWorkCmd(args[1:], stdout, stderr)
 		}
 		return vaultCmd(cmd, args[1:], stdout, stderr)
 	}

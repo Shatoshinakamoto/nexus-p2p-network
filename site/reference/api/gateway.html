@@ -32,8 +32,8 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link is-here" aria-current="true" href="../../index.html">P2P Network</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-p2p-ide-docs.vercel.app/">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><details class="side-group" open><summary>Reference <span class="count">1</span></summary><ul><li><a href="../../reference/index.html">All groups</a></li></ul></details>
-<a class="side-link" href="../../reference/features/index.html">Features (246)</a>
-<a class="side-link" href="../../reference/commands/index.html">Commands (137)</a>
+<a class="side-link" href="../../reference/features/index.html">Features (248)</a>
+<a class="side-link" href="../../reference/commands/index.html">Commands (138)</a>
 <a class="side-link" href="../../reference/configuration/index.html">Configuration (35)</a>
 <a class="side-link" href="../../reference/files/index.html">Files &amp; Schemas (58)</a>
 <details class="side-group" open><summary>API Guides <span class="count">7</span></summary><ul><li><a href="../../reference/api/index.html">API Guides: overview</a></li><li><a href="../../reference/api/decentralized.html">Decentralized gateway and discovery directory API</a></li><li><a href="../../reference/api/readme.html">Developer API reference</a></li><li><a href="../../reference/api/gateway.html" aria-current="page">Gateway API (Go reference gateway, plus the Python, TypeScript …</a></li><li><a href="../../reference/api/node-port.html">Node port and federation hub port</a></li><li><a href="../../reference/api/node-local.html">Node-side and helper APIs</a></li><li><a href="../../reference/api/web.html">Web app API</a></li></ul></details>
@@ -572,6 +572,13 @@ repository use the node port instead (<a href="node-port.html">node-port.md</a>)
 <td>user (own log only)</td>
 <td>Live members <code>?label=work|personal|home|lab|server|mobile|shared</code> (optional filter), removed device keys, <code>locked</code></td>
 <td></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/fleet/dispatch</code></td>
+<td>user (own fleet only) + signed ask</td>
+<td>SHP-N6: read-only &quot;where should this run?&quot;. Body <code>{ask:{v,what:&quot;dispatch&quot;,fleet,signer,model?,label?,min_vram_gb?,issued_at,nonce,sig}}</code> signed by a live member device (Ed25519, 2-minute window, nonce once) -&gt; <code>{ranked[], unavailable[], not_known[], read_only:true}</code> over the caller's fleet machines only; <code>403</code> for anyone who is not a live member of this key's fleet, <code>409 ask_replayed</code></td>
+<td><a href="../features/fleet-dispatch.html">fleet-dispatch.md</a>; starts nothing</td>
 </tr>
 <tr>
 <td><code>POST</code></td>

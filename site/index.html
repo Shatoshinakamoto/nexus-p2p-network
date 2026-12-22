@@ -52,8 +52,8 @@
 <span class="stat"><b>68</b> interactive 3D architecture scenes</span>
 <span class="stat"><b>10</b> hands-on follow-along tutorials</span>
 <span class="stat"><b>4</b> zero-mock runnable web apps</span>
-<span class="stat"><b>2266</b> archived HistoryTest evidence runs</span>
-<span class="stat"><b>534</b> repository documents published</span>
+<span class="stat"><b>2272</b> archived HistoryTest evidence runs</span>
+<span class="stat"><b>537</b> repository documents published</span>
 <span class="stat"><b>1,652,200</b> Universal Expansion goals (<code>8,261,000</code> across 5 repos)</span></p>
 </div>
 <aside class="callout plain"><p class="callout-title">What NEXUS P2P Network is, in plain English</p><div class="callout-body">
@@ -68,9 +68,9 @@
 <a class="card" href="lab/index.html"><span class="card-kicker">Interactive 3D</span><span class="card-title">Visual Lab (68 Three.js scenes)</span><span class="card-text">Step visually through mandatory P2P inference routing, NEXUS Engine lanes, SyncFabric boards, licence routing, C++20 pipelines, STUN/ICE NAT punching, segmented sandboxes, and quorum scheduling.</span></a>
 <a class="card" href="gallery/index.html"><span class="card-kicker">Screenshots</span><span class="card-title">Desktop, Web &amp; IDE gallery (14 captures)</span><span class="card-text">Real captures from live runs of the NEXUS P2P Web Console, NEXUS P2P Desktop setup app, and NEXUS P2P IDE workspace.</span></a>
 <a class="card" href="api/index.html"><span class="card-kicker">Integrator</span><span class="card-title">HTTP API reference (298 routes)</span><span class="card-text">Every route served by the Go Gateway (234), Universal Accounts service (37), and Federation Hub (27), extracted from the source.</span></a>
-<a class="card" href="benchmarks/index.html"><span class="card-kicker">Measured</span><span class="card-title">Benchmarks (28 runs)</span><span class="card-text">Real CPU vs GPU decode speed (RX 7900 XT vs Ryzen 9 5900X), Vulkan multi-GPU layer splits, and load-test evidence from archived runs.</span></a>
-<a class="card" href="test-history/index.html"><span class="card-kicker">Audit trail</span><span class="card-title">TestHistory archive (2266 runs)</span><span class="card-text">Search and filter all 2266 SHA-256-chained test snapshots across 350 subsystems — including passes, failures, partial runs, and invalidations.</span></a>
-<a class="card" href="reference/index.html"><span class="card-kicker">Canonical docs</span><span class="card-title">Repository Reference (534 docs)</span><span class="card-text">Full rendered repository specifications, feature guides, CLI command manuals, Compose configurations, and the 1119-variable environment index.</span></a>
+<a class="card" href="benchmarks/index.html"><span class="card-kicker">Measured</span><span class="card-title">Benchmarks (31 runs)</span><span class="card-text">Real CPU vs GPU decode speed (RX 7900 XT vs Ryzen 9 5900X), Vulkan multi-GPU layer splits, and load-test evidence from archived runs.</span></a>
+<a class="card" href="test-history/index.html"><span class="card-kicker">Audit trail</span><span class="card-title">TestHistory archive (2272 runs)</span><span class="card-text">Search and filter all 2272 SHA-256-chained test snapshots across 352 subsystems — including passes, failures, partial runs, and invalidations.</span></a>
+<a class="card" href="reference/index.html"><span class="card-kicker">Canonical docs</span><span class="card-title">Repository Reference (537 docs)</span><span class="card-text">Full rendered repository specifications, feature guides, CLI command manuals, Compose configurations, and the 1119-variable environment index.</span></a>
 <a class="card" href="roadmap/index.html"><span class="card-kicker">Honest status</span><span class="card-title">Roadmap &amp; 1,652,200 Universal goals</span><span class="card-text">Exact phase-by-phase breakdown of what passes in Docker today, what is partial, Universal Waves 1–5, and what remains open before public production release.</span></a></p>
 </div>
 <h2 id="core-architectural-invariants">Core architectural invariants</h2>
@@ -163,10 +163,10 @@ curl -s http://127.0.0.1:8080/api/chat \
 <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(data.<span class="hljs-property">choices</span>[<span class="hljs-number">0</span>].<span class="hljs-property">message</span>.<span class="hljs-property">content</span>);</code></pre></div>
 </div>
 <aside class="callout honest"><p class="callout-title">Pre-release status and verification honesty</p><div class="callout-body">
-<p>P2P-AI is <strong>in active development and not production-ready</strong>. Built at commit <code>25f3845f1</code> (2026-12-22):</p>
+<p>P2P-AI is <strong>in active development and not production-ready</strong>. Built at commit <code>fadab85f0</code> (2026-12-22):</p>
 <ul>
 <li><strong>Verified in Docker today</strong>: Go gateway (<code>:8080</code> API / <code>:8090</code> node port) + outbound P2P nodes in all five languages (<code>python</code>, <code>go</code>, <code>rust</code>, <code>typescript</code>, <code>cpp</code>) + provider-local Ollama + Next.js web app + segmented Docker network probes (<code>189 PASS / 0 FAIL</code> per node language on Windows 11 Docker Desktop), plus <code>p2preach</code> NAT hole punching, universal accounts (<code>p2p-accounts</code> with OAuth PKCE/TOTP/Passkeys), Federation Hub, Project Drafts, <code>p2p-winbox-codex</code> Windows WFP netblock sandbox, and Vulkan two-GPU sharding tests on a single PC (<code>Qwen2.5-32B</code> 46:18 split and <code>qwen2.5:3b</code> 2-slot tail worker).</li>
-<li><strong>Still open before public production</strong>: multi-host WAN sharded inference with a live gateway head driver, public master registry launch, full Windows/Linux multi-host TLS acceptance, and formal third-party security compliance assessment. See <a href="roadmap/index.html">Roadmap &amp; readiness</a> and <a href="test-history/index.html">TestHistory</a> (<code>1867</code> pass / <code>92</code> partial / <code>231</code> fail / <code>76</code> invalid archived runs).</li>
+<li><strong>Still open before public production</strong>: multi-host WAN sharded inference with a live gateway head driver, public master registry launch, full Windows/Linux multi-host TLS acceptance, and formal third-party security compliance assessment. See <a href="roadmap/index.html">Roadmap &amp; readiness</a> and <a href="test-history/index.html">TestHistory</a> (<code>1873</code> pass / <code>92</code> partial / <code>231</code> fail / <code>76</code> invalid archived runs).</li>
 </ul>
 </div></aside>
 <h2 id="the-nexus-ecosystem">The NEXUS Ecosystem</h2>

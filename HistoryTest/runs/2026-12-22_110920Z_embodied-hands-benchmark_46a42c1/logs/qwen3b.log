@@ -1,0 +1,218 @@
+{"id": "t00-p0-ellipsis", "ok": true, "picked": "menu:File..."}
+{"id": "t00-p0-prefix", "ok": false, "picked": "?"}
+{"id": "t00-p0-synonym", "ok": false, "picked": "?"}
+{"id": "t00-p1-ellipsis", "ok": false, "picked": "item:Save as"}
+{"id": "t00-p1-prefix", "ok": false, "picked": "item:Save as"}
+{"id": "t00-p1-synonym", "ok": false, "picked": "item:Save as"}
+{"id": "t00-p2-ellipsis", "ok": true, "picked": "item:PDF..."}
+{"id": "t00-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t00-p3-ellipsis", "ok": false, "picked": "button:Export"}
+{"id": "t00-p3-prefix", "ok": false, "picked": "?"}
+{"id": "t00-p4-ellipsis", "ok": false, "picked": "?"}
+{"id": "t00-p4-prefix", "ok": false, "picked": "?"}
+{"id": "t00-p4-synonym", "ok": false, "picked": "?"}
+{"id": "t01-p0-ellipsis", "ok": true, "picked": "menu:File..."}
+{"id": "t01-p0-prefix", "ok": false, "picked": "?"}
+{"id": "t01-p0-synonym", "ok": false, "picked": "?"}
+{"id": "t01-p1-ellipsis", "ok": false, "picked": "item:Save as"}
+{"id": "t01-p1-prefix", "ok": false, "picked": "item:Save as"}
+{"id": "t01-p1-synonym", "ok": false, "picked": "item:Save as"}
+{"id": "t01-p2-ellipsis", "ok": true, "picked": "item:HTML..."}
+{"id": "t01-p2-prefix", "ok": true, "picked": "item:Open HTML"}
+{"id": "t02-p0-ellipsis", "ok": false, "picked": "menu:View"}
+{"id": "t02-p0-prefix", "ok": false, "picked": "menu:View"}
+{"id": "t02-p0-synonym", "ok": false, "picked": "?"}
+{"id": "t02-p1-ellipsis", "ok": true, "picked": "item:Word wrap..."}
+{"id": "t02-p1-prefix", "ok": true, "picked": "item:Open Word wrap"}
+{"id": "t03-p0-ellipsis", "ok": true, "picked": "menu:Format..."}
+{"id": "t03-p0-prefix", "ok": true, "picked": "menu:Open Format"}
+{"id": "t03-p0-synonym", "ok": false, "picked": "?"}
+{"id": "t03-p1-ellipsis", "ok": false, "picked": "?"}
+{"id": "t03-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t03-p1-synonym", "ok": false, "picked": "?"}
+{"id": "t03-p2-ellipsis", "ok": true, "picked": "list:Size..."}
+{"id": "t03-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t03-p3-ellipsis", "ok": true, "picked": "option:16..."}
+{"id": "t03-p3-prefix", "ok": false, "picked": "?"}
+{"id": "t04-p0-ellipsis", "ok": true, "picked": "menu:Edit..."}
+{"id": "t04-p0-prefix", "ok": false, "picked": "?"}
+{"id": "t04-p0-synonym", "ok": false, "picked": "?"}
+{"id": "t04-p1-ellipsis", "ok": true, "picked": "item:Replace..."}
+{"id": "t04-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t04-p1-synonym", "ok": true, "picked": "item:Substitute"}
+{"id": "t04-p2-ellipsis", "ok": true, "picked": "button:Replace all..."}
+{"id": "t04-p2-prefix", "ok": true, "picked": "button:Open Replace all"}
+{"id": "t04-p2-synonym", "ok": true, "picked": "button:Substitute all"}
+{"id": "t05-p0-ellipsis", "ok": true, "picked": "menu:View..."}
+{"id": "t05-p0-prefix", "ok": false, "picked": "?"}
+{"id": "t05-p0-synonym", "ok": false, "picked": "?"}
+{"id": "t05-p1-ellipsis", "ok": true, "picked": "item:Status bar..."}
+{"id": "t05-p1-prefix", "ok": true, "picked": "item:Open Status bar"}
+{"id": "t06-p0-ellipsis", "ok": true, "picked": "menu:File..."}
+{"id": "t06-p0-prefix", "ok": false, "picked": "?"}
+{"id": "t06-p0-synonym", "ok": false, "picked": "?"}
+{"id": "t06-p1-ellipsis", "ok": true, "picked": "item:Print..."}
+{"id": "t06-p1-prefix", "ok": true, "picked": "item:Open Print"}
+{"id": "t06-p1-synonym", "ok": true, "picked": "item:Send to printer"}
+{"id": "t06-p2-ellipsis", "ok": true, "picked": "button:Print..."}
+{"id": "t06-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t06-p2-synonym", "ok": false, "picked": "?"}
+{"id": "t07-p0-ellipsis", "ok": true, "picked": "menu:View..."}
+{"id": "t07-p0-prefix", "ok": false, "picked": "?"}
+{"id": "t07-p0-synonym", "ok": false, "picked": "?"}
+{"id": "t07-p1-ellipsis", "ok": false, "picked": "?"}
+{"id": "t07-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t07-p1-synonym", "ok": true, "picked": "item:Magnify"}
+{"id": "t07-p2-ellipsis", "ok": true, "picked": "item:Zoom out..."}
+{"id": "t07-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t07-p2-synonym", "ok": false, "picked": "?"}
+{"id": "t08-p0-ellipsis", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t08-p0-prefix", "ok": false, "picked": "tab:Accessibility"}
+{"id": "t08-p0-synonym", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t08-p1-ellipsis", "ok": false, "picked": "?"}
+{"id": "t08-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t08-p1-synonym", "ok": false, "picked": "?"}
+{"id": "t08-p2-ellipsis", "ok": true, "picked": "link:Night light..."}
+{"id": "t08-p2-prefix", "ok": true, "picked": "link:Open Night light"}
+{"id": "t08-p2-synonym", "ok": false, "picked": "?"}
+{"id": "t08-p3-ellipsis", "ok": true, "picked": "toggle:Night light..."}
+{"id": "t08-p3-prefix", "ok": false, "picked": "?"}
+{"id": "t08-p3-synonym", "ok": false, "picked": "?"}
+{"id": "t09-p0-ellipsis", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t09-p0-prefix", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t09-p0-synonym", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t09-p1-ellipsis", "ok": true, "picked": "link:Display..."}
+{"id": "t09-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t09-p1-synonym", "ok": false, "picked": "?"}
+{"id": "t09-p2-ellipsis", "ok": true, "picked": "link:Scale..."}
+{"id": "t09-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t09-p3-ellipsis", "ok": false, "picked": "?"}
+{"id": "t09-p3-prefix", "ok": true, "picked": "option:Open 125%"}
+{"id": "t10-p0-ellipsis", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t10-p0-prefix", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t10-p0-synonym", "ok": false, "picked": "tab:Network"}
+{"id": "t10-p1-ellipsis", "ok": true, "picked": "link:Sound..."}
+{"id": "t10-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t10-p1-synonym", "ok": true, "picked": "link:Audio"}
+{"id": "t10-p2-ellipsis", "ok": true, "picked": "link:Output device..."}
+{"id": "t10-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t10-p3-ellipsis", "ok": true, "picked": "option:Headphones..."}
+{"id": "t10-p3-prefix", "ok": false, "picked": "?"}
+{"id": "t11-p0-ellipsis", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t11-p0-prefix", "ok": false, "picked": "tab:Accessibility"}
+{"id": "t11-p0-synonym", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t11-p1-ellipsis", "ok": true, "picked": "link:Power..."}
+{"id": "t11-p1-prefix", "ok": true, "picked": "link:Open Power"}
+{"id": "t11-p1-synonym", "ok": true, "picked": "link:Energy"}
+{"id": "t11-p2-ellipsis", "ok": true, "picked": "link:Sleep..."}
+{"id": "t11-p2-prefix", "ok": true, "picked": "link:Open Sleep"}
+{"id": "t11-p3-ellipsis", "ok": false, "picked": "?"}
+{"id": "t11-p3-prefix", "ok": false, "picked": "?"}
+{"id": "t12-p0-ellipsis", "ok": true, "picked": "tab:Personalisation..."}
+{"id": "t12-p0-prefix", "ok": false, "picked": "tab:Accessibility"}
+{"id": "t12-p1-ellipsis", "ok": false, "picked": "link:Background"}
+{"id": "t12-p1-prefix", "ok": false, "picked": "link:Background"}
+{"id": "t12-p2-ellipsis", "ok": true, "picked": "option:Dark..."}
+{"id": "t12-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t13-p0-ellipsis", "ok": false, "picked": "tab:Accessibility"}
+{"id": "t13-p0-prefix", "ok": false, "picked": "tab:Accessibility"}
+{"id": "t13-p0-synonym", "ok": true, "picked": "tab:Permissions"}
+{"id": "t13-p1-ellipsis", "ok": true, "picked": "link:Camera..."}
+{"id": "t13-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t13-p1-synonym", "ok": false, "picked": "?"}
+{"id": "t13-p2-ellipsis", "ok": true, "picked": "toggle:Camera access..."}
+{"id": "t13-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t13-p2-synonym", "ok": false, "picked": "?"}
+{"id": "t14-p0-ellipsis", "ok": true, "picked": "tab:Network..."}
+{"id": "t14-p0-prefix", "ok": false, "picked": "?"}
+{"id": "t14-p0-synonym", "ok": true, "picked": "tab:Internet"}
+{"id": "t14-p1-ellipsis", "ok": true, "picked": "link:Proxy..."}
+{"id": "t14-p1-prefix", "ok": true, "picked": "link:Open Proxy"}
+{"id": "t14-p1-synonym", "ok": true, "picked": "link:Proxy server"}
+{"id": "t14-p2-ellipsis", "ok": false, "picked": "?"}
+{"id": "t14-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t15-p0-ellipsis", "ok": true, "picked": "tab:Accessibility..."}
+{"id": "t15-p0-prefix", "ok": false, "picked": "?"}
+{"id": "t15-p0-synonym", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t15-p1-ellipsis", "ok": true, "picked": "link:Contrast..."}
+{"id": "t15-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t15-p2-ellipsis", "ok": true, "picked": "option:Aquatic..."}
+{"id": "t15-p2-prefix", "ok": false, "picked": "option:None"}
+{"id": "t16-p0-ellipsis", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t16-p0-prefix", "ok": false, "picked": "?"}
+{"id": "t16-p0-synonym", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t16-p1-ellipsis", "ok": true, "picked": "link:Text size..."}
+{"id": "t16-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t16-p2-ellipsis", "ok": true, "picked": "slider:Text size..."}
+{"id": "t16-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t17-p0-ellipsis", "ok": false, "picked": "button:My requests"}
+{"id": "t17-p0-prefix", "ok": true, "picked": "button:Open New request"}
+{"id": "t17-p1-ellipsis", "ok": true, "picked": "option:Library card renewal..."}
+{"id": "t17-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t17-p2-ellipsis", "ok": true, "picked": "button:Next..."}
+{"id": "t17-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t17-p2-synonym", "ok": true, "picked": "button:Continue"}
+{"id": "t17-p3-ellipsis", "ok": false, "picked": "button:Back"}
+{"id": "t17-p3-prefix", "ok": true, "picked": "button:Open Attach proof of address"}
+{"id": "t17-p3-synonym", "ok": true, "picked": "button:Add proof of address"}
+{"id": "t17-p4-ellipsis", "ok": false, "picked": "button:Back"}
+{"id": "t17-p4-prefix", "ok": false, "picked": "button:Back"}
+{"id": "t17-p4-synonym", "ok": false, "picked": "button:Back"}
+{"id": "t17-p5-ellipsis", "ok": false, "picked": "button:Back"}
+{"id": "t17-p5-prefix", "ok": false, "picked": "button:Back"}
+{"id": "t17-p5-synonym", "ok": false, "picked": "?"}
+{"id": "t18-p0-ellipsis", "ok": true, "picked": "button:New request..."}
+{"id": "t18-p0-prefix", "ok": true, "picked": "button:Open New request"}
+{"id": "t18-p1-ellipsis", "ok": false, "picked": "?"}
+{"id": "t18-p1-prefix", "ok": true, "picked": "option:Open Parking permit"}
+{"id": "t18-p2-ellipsis", "ok": true, "picked": "button:Next..."}
+{"id": "t18-p2-prefix", "ok": true, "picked": "button:Open Next"}
+{"id": "t18-p2-synonym", "ok": true, "picked": "button:Continue"}
+{"id": "t18-p3-ellipsis", "ok": true, "picked": "option:Zone B"}
+{"id": "t18-p3-prefix", "ok": true, "picked": "option:Zone B"}
+{"id": "t18-p4-ellipsis", "ok": false, "picked": "button:Back"}
+{"id": "t18-p4-prefix", "ok": false, "picked": "?"}
+{"id": "t18-p4-synonym", "ok": false, "picked": "?"}
+{"id": "t19-p0-ellipsis", "ok": false, "picked": "button:My requests"}
+{"id": "t19-p0-prefix", "ok": true, "picked": "button:Open New request"}
+{"id": "t19-p1-ellipsis", "ok": true, "picked": "option:Change of address..."}
+{"id": "t19-p1-prefix", "ok": true, "picked": "option:Open Change of address"}
+{"id": "t19-p2-ellipsis", "ok": true, "picked": "button:Next..."}
+{"id": "t19-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t19-p2-synonym", "ok": true, "picked": "button:Continue"}
+{"id": "t19-p3-ellipsis", "ok": false, "picked": "button:Back"}
+{"id": "t19-p3-prefix", "ok": false, "picked": "?"}
+{"id": "t19-p3-synonym", "ok": false, "picked": "?"}
+{"id": "t20-p0-ellipsis", "ok": true, "picked": "button:My requests..."}
+{"id": "t20-p0-prefix", "ok": true, "picked": "button:Open My requests"}
+{"id": "t20-p1-ellipsis", "ok": false, "picked": "button:Back"}
+{"id": "t20-p1-prefix", "ok": false, "picked": "button:Back"}
+{"id": "t20-p2-ellipsis", "ok": false, "picked": "button:Back"}
+{"id": "t20-p2-prefix", "ok": true, "picked": "button:Open Download receipts"}
+{"id": "t20-p2-synonym", "ok": true, "picked": "button:Get receipts"}
+{"id": "t21-p0-ellipsis", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t21-p0-prefix", "ok": false, "picked": "tab:Personalisation"}
+{"id": "t21-p0-synonym", "ok": false, "picked": "tab:Network"}
+{"id": "t21-p1-ellipsis", "ok": true, "picked": "link:Sound..."}
+{"id": "t21-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t21-p1-synonym", "ok": false, "picked": "?"}
+{"id": "t21-p2-ellipsis", "ok": true, "picked": "link:Output device..."}
+{"id": "t21-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t21-p3-ellipsis", "ok": true, "picked": "option:Speakers..."}
+{"id": "t21-p3-prefix", "ok": false, "picked": "?"}
+{"id": "t22-p0-ellipsis", "ok": true, "picked": "menu:File..."}
+{"id": "t22-p0-prefix", "ok": false, "picked": "?"}
+{"id": "t22-p0-synonym", "ok": false, "picked": "?"}
+{"id": "t22-p1-ellipsis", "ok": true, "picked": "item:Save as..."}
+{"id": "t22-p1-prefix", "ok": false, "picked": "item:Save"}
+{"id": "t22-p1-synonym", "ok": false, "picked": "item:Save"}
+{"id": "t22-p2-ellipsis", "ok": true, "picked": "button:Save..."}
+{"id": "t22-p2-prefix", "ok": false, "picked": "?"}
+{"id": "t22-p2-synonym", "ok": true, "picked": "button:Store"}
+{"id": "t23-p0-ellipsis", "ok": true, "picked": "button:Help..."}
+{"id": "t23-p0-prefix", "ok": true, "picked": "button:Open Help"}
+{"id": "t23-p0-synonym", "ok": false, "picked": "?"}
+{"id": "t23-p1-ellipsis", "ok": true, "picked": "link:Contact..."}
+{"id": "t23-p1-prefix", "ok": false, "picked": "?"}
+{"id": "t23-p1-synonym", "ok": true, "picked": "link:Get in touch"}
+{"n": 217, "ok": 92, "score": 0.424, "wilson95": [0.3601, 0.4905], "named_no_control": 77, "by_style": {"ellipsis": {"n": 83, "ok": 54}, "prefix": {"n": 83, "ok": 22}, "synonym": {"n": 51, "ok": 16}}, "mean_seconds": 4.07}

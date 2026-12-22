@@ -125,6 +125,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/benchmark-hf-provider</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/benchmark-queue</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/benchmark-swarm-relay</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/benchmark-swarm-work</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/bounded-security-state</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/branding</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/bundled-setup</loc></url>
@@ -200,6 +201,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/file-attachments-and-agentic-workspaces</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/files-workspaces-agents-mcp-design</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fit-card-routing</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fleet-dispatch</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fleet-membership-log</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/foreman-run-grants</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/features/fuzz-testing</loc></url>
@@ -410,6 +412,7 @@
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/nbs-min-score-tests</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/nbs-own-score-e2e</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/nbs-swarm-relay-e2e</loc></url>
+  <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/nbs-swarm-work-e2e</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/nexus-parity-gate</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/nexus-profile-contract</loc></url>
   <url><loc>https://p2p-ai-docs.vercel.app/reference/commands/node-entrypoint</loc></url>
