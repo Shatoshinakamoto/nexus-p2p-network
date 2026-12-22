@@ -1,3 +1,17 @@
+## 2026-12-22 — Distillation gate: row-by-row answer counts are checked in whole numbers (DST-14, Go reader)
+- **Type:** hardening (rule change in a library function that no shipped program calls yet)
+- **CVE / CWE / advisory:** none; CWE-345, CWE-190, CWE-20
+- **Severity:** n/a. Go standard library only (`math/big`), so no CVE lookup was needed.
+- **Affected:** `P2P-AI-Nodes/Go/sharepkg/distilrecord.go`, `testdata/distil-result-paired.json`
+- **What changed:** a result or check may carry `wins` and `losses`, the same held-out questions compared before and after a
+  lesson. The gate then fails when the lost answers are more than chance explains, instead of on any lower total.
+- **Why it is secure now:** the rule uses whole numbers only, so this reader and the Rust reader decide alike on every
+  record; counts that do not add up to the totals, only one of the two counts, unknown fields and counts beyond 32 bits are
+  refused (`bad_answers`); nobody can sign "kept" over clearly worse answers (`gate_not_passed`).
+- **Not covered:** a small loss of accuracy that chance could explain passes the gate by design. With few checked answers
+  that is a wide margin; the record shows the counts, so a reader can ask for more.
+- **Verification:** RUNS_PLACEHOLDER
+
 ## 2026-12-22 — Scanner findings on main reviewed: one fixed-argument process call, two test values that are not secrets
 - **Type:** accepted risk (three reviewed scanner entries; no code change)
 - **CVE / CWE / advisory:** none. CWE-78 and CWE-426 (process call), CWE-798 (what the secret scan looks for).

@@ -20,6 +20,14 @@ DST-10b.
 | `nexus-distil-check-v1` | another peer measured the result again |
 | `nexus-lora-job-v1` | a LoRA training job: base, data class, where it may run, needs, price cap |
 
+A result or check may hold checked answers: `n` held-out questions, `before` and `after` right. Since plan row DST-14
+it can also hold `wins` (wrong before, right after) and `losses` (right before, wrong after), the same questions
+compared one by one. With those two counts the gate fails when the lost answers are more than chance explains: in whole
+numbers, `(losses - wins)^2 * 10000 > 38416 * (wins + losses)` with more losses than wins, which is the Wilson 95 %
+bound above one half. One answer fewer of twenty passes; four lost and none won fails. Without the two counts, as in
+older records, `after` may not be below `before`. The Rust reader (`crates/nexus-distil/src/answers.rs` in nexus-engine)
+uses the same whole-number rule.
+
 Each record holds its number in the signer's chain (`Seq`) and the CID of the record before it (`Prev`). A relay that keeps
 the summaries can see a gap or a rewritten past: two records with one signer and one `Seq`.
 
@@ -33,6 +41,7 @@ the summaries can see a gap or a rewritten past: two records with one signer and
 | Private training data sent out | A job marked local, or whose data class forbids its placement, is refused even when its signature is valid (CWE-200, NIST AC-4) |
 | Licence that allows local use only | A network plan with that scope is refused |
 | "Kept" claimed over bad numbers | The gate is computed again: held-out loss at least 1 % lower and answers not worse (CWE-345) |
+| Row-by-row counts that hide a loss | `wins` and `losses` must add up to the two totals and fit inside them, both or neither must be present, and every count fits in 32 bits (CWE-345, CWE-190) |
 | Oversized or odd input | 64 KiB cap before parsing, whole numbers only, exact field names (CWE-20, CWE-400) |
 
 ## 4. How to use it
@@ -64,6 +73,7 @@ Go standard library only, so there was no CVE lookup.
 | `pq_required` | the policy wants a post-quantum signature and the record has none |
 | `data_may_not_leave` | the job is local, or its data class forbids where it wants to run |
 | `gate_not_passed` | the result says "kept" but its own numbers fail the gate |
+| `bad_answers` | the answer counts do not fit together: a total above `n`, `wins` and `losses` that do not add up to the totals, or only one of the two |
 | `licence_local_only` | the licence does not allow a plan for other peers |
 
 ## 8. Test evidence

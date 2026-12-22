@@ -40,6 +40,28 @@ func TestRustDistilVectorsVerify(t *testing.T) {
 	if _, err := VerifyDistilRecord(vec(t, "distil-plan.json"), Policy{RequirePQ: true}); err != ErrPQRequired {
 		t.Fatalf("require-pq must refuse an Ed25519-only record: %v", err)
 	}
+	// Row-by-row answers (DST-14): two answers fewer of 300 in total, 20 won and 22 lost, is chance, so "kept" stands.
+	paired, err := VerifyDistilRecord(vec(t, "distil-result-paired.json"), Policy{})
+	if err != nil || !paired.Kept || paired.PlanCID != plan.CID || paired.Signer == res.Signer {
+		t.Fatalf("paired result: %v %+v", err, paired)
+	}
+}
+
+// TestDistilClearlyMoreIsTheWilsonBound pins the integer rule to the values the Rust tests pin (answers.rs).
+func TestDistilClearlyMoreIsTheWilsonBound(t *testing.T) {
+	for _, c := range []struct {
+		a, b int64
+		want bool
+	}{
+		{4, 0, true}, {3, 0, false}, {7, 1, true}, {6, 1, false}, {38, 22, true}, {37, 23, false}, {22, 38, false},
+		{0, 0, false}, {5, 5, false}, {maxAnswerCount, 0, true}, {maxAnswerCount - 1, maxAnswerCount, false},
+		// 337 against 288 lies exactly on the bound: (49*100)^2 == 38416*625. Not above it, so not clear.
+		{337, 288, false}, {338, 287, true},
+	} {
+		if got := clearlyMore(c.a, c.b); got != c.want {
+			t.Errorf("clearlyMore(%d, %d) = %v, want %v", c.a, c.b, got, c.want)
+		}
+	}
 }
 
 func TestDistilLocalJobIsNotRelayed(t *testing.T) {
@@ -52,7 +74,7 @@ func TestDistilLocalJobIsNotRelayed(t *testing.T) {
 
 func TestDistilEditedRecordsRefused(t *testing.T) {
 	for _, name := range []string{"distil-plan.json", "distil-result.json", "distil-check.json", "distil-job-open.json",
-		"distil-plan-hybrid.json"} {
+		"distil-plan-hybrid.json", "distil-result-paired.json"} {
 		good := vec(t, name)
 		step := 1
 		if name == "distil-plan-hybrid.json" {
@@ -95,6 +117,32 @@ func TestDistilRulesHoldForSignedRecords(t *testing.T) {
 			func(r m) { at(r["body"], "run")["loss_after_micro"] = int64(1_990_000) }},
 		{"kept with worse answers", "distil-result.json", "gate_not_passed",
 			func(r m) { at(at(r["body"], "run"), "answers")["after"] = int64(4) }},
+		{"unchanged paired result", "distil-result-paired.json", "", func(m) {}},
+		{"kept with more lost answers than chance explains", "distil-result-paired.json", "gate_not_passed",
+			func(r m) {
+				a := at(at(r["body"], "run"), "answers")
+				a["after"], a["wins"], a["losses"] = int64(134), int64(22), int64(38)
+			}},
+		{"one answer short of that is still chance", "distil-result-paired.json", "",
+			func(r m) {
+				a := at(at(r["body"], "run"), "answers")
+				a["after"], a["wins"], a["losses"] = int64(136), int64(23), int64(37)
+			}},
+		{"row-by-row counts that do not add up", "distil-result-paired.json", "bad_answers",
+			func(r m) { at(at(r["body"], "run"), "answers")["after"] = int64(149) }},
+		{"more lost answers than were right", "distil-result-paired.json", "bad_answers",
+			func(r m) {
+				a := at(at(r["body"], "run"), "answers")
+				a["before"], a["after"], a["wins"], a["losses"] = int64(10), int64(8), int64(20), int64(22)
+			}},
+		{"only one of the two counts", "distil-result-paired.json", "bad_answers",
+			func(r m) { delete(at(at(r["body"], "run"), "answers"), "wins") }},
+		{"a count that is not a whole number", "distil-result-paired.json", "bad_answers",
+			func(r m) { at(at(r["body"], "run"), "answers")["losses"] = "22" }},
+		{"an unknown field among the answers", "distil-result-paired.json", "bad_answers",
+			func(r m) { at(at(r["body"], "run"), "answers")["ties"] = int64(1) }},
+		{"a count beyond 32 bits", "distil-result.json", "bad_answers",
+			func(r m) { at(at(r["body"], "run"), "answers")["n"] = int64(1) << 32 }},
 		{"kept without an adapter", "distil-result.json", "bad_kept",
 			func(r m) { delete(at(r["body"], "run"), "adapter_cid") }},
 		{"judged on the training rows", "distil-result.json", "same_rows",
