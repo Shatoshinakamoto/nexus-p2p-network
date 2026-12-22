@@ -769,6 +769,8 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 		return g.benchAdvert(w, r, b, k, now)
 	case p == "/v1/bench/auto" && r.Method == http.MethodPost:
 		return g.benchAuto(w, r, b, k, now)
+	case p == "/v1/bench/federated" || strings.HasPrefix(p, "/v1/bench/federated/"):
+		return g.benchFederated(w, r, p) // NBS-27 records learned from trusted federation members
 	case strings.HasPrefix(p, "/v1/bench/providers") || p == "/v1/bench/calibrations":
 		return g.benchVerifyRoutes(w, r, b, k, p, now) // NBS-18
 	case strings.HasPrefix(p, "/v1/bench/leases/") && r.Method == http.MethodPost:

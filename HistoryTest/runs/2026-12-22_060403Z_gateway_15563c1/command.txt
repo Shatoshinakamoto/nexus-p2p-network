@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd P2P-AI-Gateways/Go && GOTOOLCHAIN=auto go test -race -count=1 ./... 2>&1 | grep -v "^20[0-9][0-9]/" | tail -40 && cd ../../P2P-AI-Nodes/Go && GOTOOLCHAIN=auto go test -race -count=1 ./sharepkg/ 2>&1 | tail -5

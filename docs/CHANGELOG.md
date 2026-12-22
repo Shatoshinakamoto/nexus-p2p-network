@@ -7,6 +7,20 @@
 - `P2P-AI-Gateways/Go/internal/gateway/hub_votes.go`: `POST /v1/hub/votes` and `GET /v1/hub/listings/{cid}/votes`
   (tally per target, Wilson lower bound, newest 500 signed texts); stored in `GATEWAY_HUB_DIR/votes.json`.
   See `docs/features/community-hub.md` section 13.
+## 2026-12-22 — Benchmark federation between trusted members (NBS-27)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_federation.go`: members with `GATEWAY_BENCH_FEDERATION=share|both` send
+  their own signed benchmark result records (finished, non-disputed shards) to the federation hub
+  (`POST /v1/member/bench`, every 10 minutes, 8 records); a hub with `GATEWAY_BENCH_FEDERATION_HUB=on` (hello
+  feature `bench_v1`) verifies them and relays `fed_bench_records` to accepting trusted members, which verify again,
+  keep them in memory and serve them at `GET /v1/bench/federated` and `/v1/bench/federated/{sha256}`.
+- `P2P-AI-Nodes/Go/sharepkg/benchrecord.go`: `VerifyBenchResult`, the Go reader of `nexus-bench-result-v1` (canonical
+  form, exact keys, Ed25519 or hybrid signature). Vectors signed by the Rust `nexus-bench` (the real 2026-12-21
+  Qwen2.5-0.5B GSM8K record and an Ed25519 re-signing).
+- Docs: benchmark-queue.md "Federation", api/gateway.md, api/node-port.md, nexus-fabric.md rows, roadmap NBS-27
+  (partial: sharing queued jobs between gateways is open). Run: [2026-12-22_060403Z_gateway_15563c1](../HistoryTest/runs/2026-12-22_060403Z_gateway_15563c1/RUN.md)
+
 ## 2026-12-22 — Benchmark queue auto-sharding (NBS-16)
 
 ### Added

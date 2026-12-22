@@ -758,9 +758,10 @@ func (m *fedMember) connect(ctx context.Context) error {
 	m.noteInventoryHello(hello.Features) // NR-11 (federation_inventory.go)
 	// NR-11 shared boards (federation_boards.go)
 	m.hubBoards = slices.Contains(hello.Features, fedBoardsFeature)
-	m.noteCoordHello(hello.Features)  // CWF-17 hub queues (coord_federation.go)
-	m.noteA2ADirHello(hello.Features) // A2A-4a card directory (a2a_directory.go)
-	m.noteHubFedHello(hello.Features) // CSH-15 hub listings (hub_federation.go)
+	m.noteCoordHello(hello.Features)    // CWF-17 hub queues (coord_federation.go)
+	m.noteA2ADirHello(hello.Features)   // A2A-4a card directory (a2a_directory.go)
+	m.noteHubFedHello(hello.Features)   // CSH-15 hub listings (hub_federation.go)
+	m.noteBenchFedHello(hello.Features) // NBS-27 benchmark records (bench_federation.go)
 	m.hubAccounts = slices.Contains(hello.Features, fedAccountsFeature)
 	m.mu.Unlock()
 	m.audit("joined", "", "", Map{"hub_id": hello.HubID, "member_id": m.memberID})
@@ -808,6 +809,7 @@ func (m *fedMember) heartbeat(ctx context.Context) error {
 	m.shareExperience(ctx, tok)    // opt-in; at most one small call every ten minutes (experience_share.go)
 	m.shareEmbodiedHeads(ctx, tok) // ENW-1 pack heads, opt-in, at most every 10 min (embodied_federation.go)
 	m.shareHubListings(ctx, tok)   // CSH-15 hub listings, opt-in, trusted members, every 10 min (hub_federation.go)
+	m.shareBenchRecords(ctx, tok)  // NBS-27 benchmark records, opt-in, trusted members, every 10 min (bench_federation.go)
 	m.syncBoards(ctx, tok)         // NR-11 shared boards, opt-in, at most every 15 s (federation_boards.go)
 	for i, raw := range hb.Commands {
 		if i >= fedCommandsPerHeartbeat {
@@ -875,8 +877,10 @@ func (m *fedMember) handle(raw []byte, hubID string) {
 		m.acceptEmbodiedHeads(cid, body) // ENW-1, stores checked heads apart (embodied_federation.go)
 	case "fed_hub_listings":
 		m.acceptHubListings(cid, body) // CSH-15, re-verifies and stores learned listings (hub_federation.go)
+	case "fed_bench_records":
+		m.acceptBenchRecords(cid, body) // NBS-27, re-verifies and keeps learned records apart (bench_federation.go)
 	default:
-		m.refuse(cid, "", "unsupported_command", "this member runs only fed_infer, fed_cancel, fed_experience, fed_accounts, fed_acct_sessions, fed_embodied_heads and fed_hub_listings")
+		m.refuse(cid, "", "unsupported_command", "this member runs only fed_infer, fed_cancel, fed_experience, fed_accounts, fed_acct_sessions, fed_embodied_heads, fed_hub_listings and fed_bench_records")
 	}
 }
 
