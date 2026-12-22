@@ -1,3 +1,16 @@
+## 2026-12-22 — Community hub federation between trusted members (CSH-15)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/hub_federation.go`: `GATEWAY_HUB_FEDERATION=off|share|accept|both` (member,
+  needs `GATEWAY_HUB=on`) and `GATEWAY_HUB_FEDERATION_HUB=off|on` (hub, hello feature `hub_v1`). Members send their
+  own hub listings and active leases (`POST /v1/member/hub`), the hub verifies them and relays them as
+  `fed_hub_listings` to accepting trusted members, which verify again and show them in `GET /v1/hub/listings` with
+  `from`. Docs: feature page section 9, `docs/api/node-port.md`, `docs/configuration/nexus-fabric.md`.
+
+### Changed
+- `community_hub.go`: listings carry an origin; learned listings are memory only, never re-shared, and a local
+  listing of the same manifest replaces a learned one.
+
 ## 2026-12-22 — Community sharing hub on the gateway (CSH-14) and Go reader of nexus-share records
 
 ### Added

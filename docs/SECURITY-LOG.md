@@ -1,3 +1,18 @@
+## 2026-12-22 — Community hub federation limited to trusted members, verified twice (CSH-15)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-345, CWE-347, CWE-757, CWE-807, CWE-400, CWE-770, CWE-613
+- **Severity:** n/a (new opt-in feature, off by default)
+- **Affected:** `P2P-AI-Gateways/Go/internal/gateway/hub_federation.go`, `community_hub.go`, `federation_hub.go`,
+  `federation_member.go`, `nexus_fabric_config.go`, `server.go`
+- **What changed:** listings travel between federation members only when all three sides opt in; the hub takes and
+  relays them only for members approved as `trusted`, verifies every manifest and lease, and stamps the origin from
+  the session; receivers verify again, refuse equivocation, never pass learned listings on, and cap them per origin
+  (2,000) and in total (10,000), memory only.
+- **Why it is secure now:** least privilege and deny by default (NIST AC-3, CM-7); integrity of relayed records
+  (NIST SI-7); bounded resources (CWE-400, CWE-770).
+- **Verification:** `go test -race ./internal/gateway/ -run TestHubFed` (5 tests) and the full `go test -race ./...`
+  of P2P-AI-Gateways/Go; HistoryTest run recorded with this change.
+
 ## 2026-12-22 — Community hub routes and nexus-share reader (CSH-14)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-347, CWE-345, CWE-757, CWE-636, CWE-613, CWE-294, CWE-20, CWE-22, CWE-400, CWE-770, CWE-200, CWE-117

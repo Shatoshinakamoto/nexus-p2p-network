@@ -99,7 +99,11 @@ type hubListing struct {
 	sharepkg.Listing
 	Uploader string `json:"uploader"`
 	AddedAt  int64  `json:"added_at"`
-	raw      []byte
+	// Origin is "" for a listing uploaded here, else the federation member it was learned from (CSH-15,
+	// hub_federation.go). Learned listings stay in memory and are never re-shared.
+	Origin string `json:"-"`
+	seen   time.Time
+	raw    []byte
 }
 
 // hubLease is one verified provider lease.
@@ -249,6 +253,9 @@ func (h *communityHub) saveLocked(now time.Time) error {
 	}
 	ix := hubIndex{Listings: []hubIndexEntry{}, Leases: []string{}}
 	for _, l := range h.order {
+		if l.Origin != "" {
+			continue // CSH-15: learned listings are memory only
+		}
 		ix.Listings = append(ix.Listings, hubIndexEntry{CID: l.CID, Uploader: l.Uploader, AddedAt: l.AddedAt})
 	}
 	for _, m := range h.leases {
@@ -287,6 +294,9 @@ func (h *communityHub) viewLocked(l *hubListing, k *APIKey, now int64) Map {
 		"mature": l.Mature, "contains_scripts": l.ContainsScripts, "pointer_only": l.PointerOnly,
 		"root_cid": l.RootCID, "created_at": l.CreatedAt, "categories": l.Categories, "tags": l.Tags,
 		"listed_at": l.AddedAt, "availability": h.availabilityLocked(l.CID, now)}
+	if l.Origin != "" {
+		v["from"] = l.Origin // CSH-15: learned from this federation member (hub-stamped, CWE-807)
+	}
 	// SECURITY: the uploader key id is never shown to others (CWE-200).
 	if k != nil && (k.ID == l.Uploader || k.Role == "admin") {
 		v["mine"] = k.ID == l.Uploader
@@ -398,7 +408,12 @@ func (g *Gateway) hubPublish(w http.ResponseWriter, r *http.Request, k *APIKey) 
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if x := h.listings[l.CID]; x != nil {
-		return ok(w, h.viewLocked(x, k, now.Unix()))
+		if x.Origin == "" {
+			return ok(w, h.viewLocked(x, k, now.Unix()))
+		}
+		// CSH-15: the same manifest was learned from another member; listing it here makes it local (stored, and
+		// shared on by this gateway), the uploader caps still apply.
+		h.removeLocked(l.CID)
 	}
 	// SECURITY: one manifest per publisher, name and version; a second, different one is equivocation.
 	if other, has := h.byNameVer[nameVerKey(l)]; has {

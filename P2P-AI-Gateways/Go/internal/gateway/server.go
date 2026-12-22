@@ -103,6 +103,7 @@ type Gateway struct {
 	rv              *reachRendezvous // /v1/reach/* (reach_rendezvous.go); nil unless GATEWAY_REACH_RENDEZVOUS=on
 	commons         *embodiedCommons // /v1/embodied/* (embodied_commons.go); nil unless GATEWAY_EMBODIED_COMMONS=on
 	share           *communityHub    // /v1/hub/* (community_hub.go, CSH-14); nil unless GATEWAY_HUB=on
+	hubFed          *hubFederation   // CSH-15 hub federation state (hub_federation.go); nil unless a switch is on
 	hands           *embodiedHands   // /v1/embodied/hands*, /bodies (embodied_hands.go); nil unless GATEWAY_EMBODIED_HANDS=on
 	gaps            *embodiedGaps    // ENW-7/ENW-8 gap reports (embodied_gaps.go); with the commons
 	embFed          *embodiedFed     // ENW-1 commons federation state (embodied_federation.go); nil unless a switch is on
@@ -665,6 +666,11 @@ func New(cfg Config) *Gateway {
 			g.share = h
 			log.Printf("community hub on (GATEWAY_HUB=on)")
 		}
+	}
+	if cfg.Fabric.hubFedShare() || cfg.Fabric.hubFedAccept() || cfg.Fabric.hubFedHubOn() {
+		// CSH-15 hub federation between trusted members (hub_federation.go). Memory only.
+		g.hubFed = newHubFederation()
+		log.Printf("community hub federation on (GATEWAY_HUB_FEDERATION=%s, hub=%s)", cfg.Fabric.HubFederation, cfg.Fabric.HubFederationHub)
 	}
 	if cfg.Fabric.embodiedCommonsOn() {
 		// EMB-40..42 skill and atlas commons of the embodied network (embodied_commons.go).

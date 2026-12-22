@@ -1,7 +1,7 @@
 # Community sharing hub: P2P-AI side (CSH rows)
 
 Status: **CSH-14 partly built 2026-12-22** ([features/community-hub.md](../features/community-hub.md): listings,
-search, node sync, provider leases, benchmark hook, Go reader `P2P-AI-Nodes/Go/sharepkg`); CSH-15..17 not built yet. The full plan, format and owner decisions live in nexus-engine
+search, node sync, provider leases, benchmark hook, Go reader `P2P-AI-Nodes/Go/sharepkg`); CSH-15 built 2026-12-22 (federation between trusted members, section 9 of the feature page); CSH-16..17 not built yet. The full plan, format and owner decisions live in nexus-engine
 [`docs/roadmap/COMMUNITY-SHARING-HUB-PLAN.md`](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/roadmap/COMMUNITY-SHARING-HUB-PLAN.md).
 This page lists only the rows this repository owns.
 
@@ -19,7 +19,7 @@ Nobody has to be trusted for the bytes: every block is hashed by the reader.
 | Id | Task | Builds on |
 |---|---|---|
 | CSH-14 | **Partial 2026-12-22:** listings, search, signed-manifest download, node sync, provider leases, uploader delete, NBS-16 benchmark hook. Open: votes and "works with" reports, abuse reports, mirroring. Gateway hub routes `/v1/hub/*`: listings, signed index snapshots, leases, votes and "works with" reports, abuse reports, optional mirroring. Off by default (`GATEWAY_HUB`). Same storage, caps, owner-only file and vote rules as `embodied_commons.go` | [features/embodied-commons.md](../features/embodied-commons.md) |
-| CSH-15 | Federation exchange of index snapshots and leases (hello feature `hub_v1`, trusted members only) | federation hub, `federation_inventory.go` |
+| CSH-15 | **Done 2026-12-22** (`hub_federation.go`, `GATEWAY_HUB_FEDERATION`, `GATEWAY_HUB_FEDERATION_HUB`): listings and their leases, verified twice, trusted members only, never re-shared. Federation exchange of index snapshots and leases (hello feature `hub_v1`, trusted members only) | federation hub, `federation_inventory.go` |
 | CSH-16 | Go node: seed blocks and hold leases within operator caps | node packages |
 | CSH-17 | Verified publisher badge for keys bound to MFA contributor accounts | contributor accounts |
 

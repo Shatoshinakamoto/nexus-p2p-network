@@ -103,8 +103,11 @@ dependency, so `go.sum` is unchanged; govulncheck is run in CI on both modules (
 ## 6. Limitations & known risks
 
 - Votes and "works with" reports, abuse reports and mirroring of package bytes are not built yet (later CSH-14 work);
-  signed index snapshots and their federation exchange are CSH-15; Go nodes seeding and signing leases are CSH-16;
-  the verified-publisher badge from MFA contributor accounts is CSH-17.
+  Go nodes seeding and signing leases are CSH-16; the verified-publisher badge from MFA contributor accounts is
+  CSH-17.
+- Federation (section 9) sends listings in rotating batches of 8 every 10 minutes, so a gateway with many listings
+  takes a while to reach every member; a listing deleted on its own gateway stays on receivers until they restart or
+  prune it (learned listings are memory only).
 - Search is a word scan over at most 20,000 listings, not a ranked full-text index (nodes keep an FTS5 index).
 - A listing proves who signed a package, not that it is good: readers should prefer publisher keys they trust.
 - Listing times of the same millisecond are kept on one sync page, so a page can be slightly longer than `limit`.
@@ -126,3 +129,57 @@ dependency, so `go.sum` is unchanged; govulncheck is run in CI on both modules (
   `P2P-AI-Nodes/Go/sharepkg` (Rust-signed manifest and lease vectors, Ed25519 and hybrid; tamper, downgrade,
   canonical, field and period refusals) and the 5 `community_hub_test.go` tests under `-race`, plus API docs
   coverage. The full `go test -race ./...` of P2P-AI-Gateways/Go passed before the commit.
+
+## 9. Federation between trusted members (CSH-15)
+
+Trusted members of one federation exchange their community hub listings, so a search on one gateway also finds what
+was listed on the others. Code: `P2P-AI-Gateways/Go/internal/gateway/hub_federation.go`. Three opt-ins, all off by
+default:
+
+| Party | Switch | What it does |
+|---|---|---|
+| sender (member) | `GATEWAY_HUB_FEDERATION=share` or `both` (needs `GATEWAY_HUB=on`) | every 10 min after a heartbeat, and only when the hub announced `hub_v1`, `POST /v1/member/hub {accept, manifests[], leases[]}` with up to 8 of the listings uploaded to this gateway (rotating, at most 64 KiB each) and up to 2 active leases each (16 a call) |
+| hub | `GATEWAY_HUB_FEDERATION_HUB=on` (announces hello feature `hub_v1`) | takes batches only from members approved as `trusted`; verifies each manifest and lease (`sharepkg`), stamps `from` (`m-` + 12 hex of the member id), relays as signed command `fed_hub_listings` to accepting trusted members (fan-out 64, at most 4 queued), stores nothing |
+| receiver (member) | `GATEWAY_HUB_FEDERATION=accept` or `both` | verifies every manifest and lease again and adds them to its hub in memory; they show in `GET /v1/hub/listings` with `"from"` |
+
+```mermaid
+sequenceDiagram
+  participant A as Member A (share)
+  participant H as Federation hub (hub_v1)
+  participant B as Member B (accept)
+  A->>H: POST /v1/member/hub {manifests, leases}
+  H->>H: trusted? verify each record, stamp from
+  H-->>B: signed fed_hub_listings (next heartbeat)
+  B->>B: verify again, refuse equivocation, store in memory
+```
+
+How it is secure:
+
+- Trusted members only (NIST AC-3): a member of `public` trust gets 403 `not_trusted` and stops asking for that
+  session; the hub relays only to trusted members.
+- Records verified at the hub and again at the receiver (CWE-345, CWE-347, NIST SI-7), with `NEXUS_REQUIRE_PQ`
+  honoured on both (CWE-757). A lease must name a manifest of the same batch, carry its root and be active (CWE-613).
+- Provenance comes from the hub's session, not from the sender (CWE-807).
+- Never re-shared: a learned listing keeps its origin and is never sent on, so there are no loops. A local listing
+  always wins: listing the same manifest on the receiver makes it local. A learned manifest whose publisher, name
+  and version already map to another manifest is refused (equivocation).
+- Bounded (CWE-400, CWE-770): one call per member per minute at the hub, 8 manifests and 16 leases a call,
+  2,000 learned listings per origin and 10,000 in total (oldest seen go first), inside the hub's own caps. Learned
+  listings are not written to `GATEWAY_HUB_DIR`. Logs carry counts and the origin label only (CWE-532).
+
+Example (two member gateways and their federation hub):
+
+```bash
+# federation hub
+GATEWAY_FEDERATION_HUB=on GATEWAY_HUB_FEDERATION_HUB=on ./gateway
+# each member (approved by the hub admin with trust "trusted")
+GATEWAY_FEDERATION=on GATEWAY_HUB=on GATEWAY_HUB_FEDERATION=both ./gateway
+# on member B, ten minutes later
+curl -s -H "Authorization: Bearer $KEY" https://gw-b.example.org/v1/hub/listings | jq '.data[] | {name, from}'
+```
+
+| Answer or log | Meaning | Fix |
+|---|---|---|
+| member log `hub_listings_unavailable code=not_trusted` | the hub approved this member as `public` | ask the hub admin to approve it as `trusted` |
+| nothing arrives, no log line | the hub did not announce `hub_v1` | set `GATEWAY_HUB_FEDERATION_HUB=on` on the hub |
+| receiver log `conflicts=1` | a learned manifest equivocates with one already held | nothing to do; the first one seen stays |

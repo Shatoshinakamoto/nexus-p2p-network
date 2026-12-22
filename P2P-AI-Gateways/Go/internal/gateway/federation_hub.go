@@ -568,6 +568,8 @@ func (h *fedHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		e = h.experience(w, r, ip)
 	case m == "POST" && p == "/v1/member/embodied":
 		e = h.embodiedHeads(w, r, ip) // ENW-1 embodied pack heads (embodied_federation.go)
+	case m == "POST" && p == "/v1/member/hub":
+		e = h.hubListings(w, r, ip) // CSH-15 community hub listings, trusted members (hub_federation.go)
 	case m == "POST" && p == "/v1/member/boards":
 		e = h.boards(w, r, ip) // NR-11 shared boards (federation_boards.go)
 	case m == "POST" && p == "/v1/member/coord":
@@ -694,6 +696,7 @@ func (h *fedHub) hello(w http.ResponseWriter, r *http.Request, ip string) *apiEr
 	features = h.hubBoardFeatures(features)     // NR-11: boards_v1 when GATEWAY_FABRIC_BOARDS=shared
 	features = h.hubCoordFeatures(features)     // CWF-17: coord_v1 when GATEWAY_COORD_QUEUES_FEDERATION=on
 	features = h.hubA2ADirFeatures(features)    // A2A-4a: a2a_dir_v1 when GATEWAY_A2A_DIRECTORY=on
+	features = h.hubFedFeatures(features)       // CSH-15: hub_v1 when GATEWAY_HUB_FEDERATION_HUB=on
 	send(w, 200, Map{"hub_id": h.hubID, "server_nonce_hex": hex.EncodeToString(sn), "features": features}, nil)
 	return nil
 }

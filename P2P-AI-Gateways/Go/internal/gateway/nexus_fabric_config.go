@@ -144,6 +144,13 @@ type FabricConfig struct {
 	// keep manifests and leases on disk, owner-only; empty = memory only.
 	Hub    string
 	HubDir string
+	// HubFederation (off|share|accept|both, default off; GATEWAY_HUB_FEDERATION): CSH-15 member side of hub
+	// federation: share sends this gateway's own listings and their leases to the federation hub, accept stores
+	// listings other trusted members shared (shown in GET /v1/hub/listings with "from"). Needs GATEWAY_HUB=on.
+	// HubFederationHub (off|on; GATEWAY_HUB_FEDERATION_HUB): the federation hub relays them between trusted members
+	// (POST /v1/member/hub, hello feature hub_v1). hub_federation.go.
+	HubFederation    string
+	HubFederationHub string
 	// EmbodiedHands (off|on, default off; GATEWAY_EMBODIED_HANDS): EMB-43/ENW-2 remote hands relay and body
 	// directory, /v1/embodied/hands*, /v1/embodied/bodies (embodied_hands.go). Off: the routes answer 404.
 	EmbodiedHands string
@@ -257,6 +264,8 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.EmbodiedCommonsDir = strings.TrimSpace(g("EMBODIED_COMMONS_DIR", ""))
 	f.Hub = strings.ToLower(strings.TrimSpace(g("HUB", "off")))
 	f.HubDir = strings.TrimSpace(g("HUB_DIR", ""))
+	f.HubFederation = strings.ToLower(strings.TrimSpace(g("HUB_FEDERATION", "off")))
+	f.HubFederationHub = strings.ToLower(strings.TrimSpace(g("HUB_FEDERATION_HUB", "off")))
 	f.EmbodiedWarnK = intv("EMBODIED_WARN_K", 5)
 	f.EmbodiedHands = strings.ToLower(strings.TrimSpace(g("EMBODIED_HANDS", "off")))
 	f.EmbodiedReceiptLogKeys = strings.TrimSpace(g("EMBODIED_RECEIPT_LOG_KEYS", ""))
@@ -424,6 +433,9 @@ func (f FabricConfig) validate() error {
 		return errors.New("GATEWAY_NXM_PLANS must be off or on")
 	}
 	if err := f.validateEmbodiedFed(); err != nil {
+		return err
+	}
+	if err := f.validateHubFed(); err != nil {
 		return err
 	}
 	if err := f.validateEmbodiedTrust(); err != nil {
