@@ -1,3 +1,12 @@
+## 2026-12-22 — Benchmark queue log compaction (NBS-15)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_compact.go`: `POST /v1/bench/compact` (full admin) starts a new queue
+  file with a signed checkpoint (jobs, shards, leases, verdicts, strikes, tallies) that continues the hash chain; the
+  old file is kept as `<file>.to-<n>.archived`; `GET /v1/bench/log` answers 410 `compacted` before the new file.
+  Docs: [features/benchmark-queue.md](features/benchmark-queue.md#log-compaction-nbs-15), [api/gateway.md](api/gateway.md).
+  Run: [2026-12-22_071110Z_gateway_14d11ca](../HistoryTest/runs/2026-12-22_071110Z_gateway_14d11ca/RUN.md)
+
 ## 2026-12-22 — Confirmed benchmark shards earn contributor credits (NBS-18 follow-up)
 
 ### Added

@@ -1,3 +1,12 @@
+## 2026-12-22 — Benchmark queue compaction keeps the signed chain and the old lines (NBS-15)
+- **Type:** hardening (new admin route; nothing changes unless an admin calls it)
+- **CVE / CWE / advisory:** none; CWE-345 and NIST AU-10 (checkpoint lines signed and chained to the old head; checkpoint ops accepted only as one block at the start of a file), NIST AU-11 (old file kept as an archive), CWE-367 (write, fsync, replay-check, link, atomic rename), CWE-20/CWE-502 (every snapshot value re-checked on replay), CWE-636 (a checkpoint without its end line refuses to load), NIST AC-6 (full admin only).
+- **Severity:** not scored. Go standard library only; no new modules, so no CVE lookup was needed.
+- **Affected:** `bench_compact.go` (new), `bench_queue.go`, `bench_log.go`.
+- **What changed:** `POST /v1/bench/compact`; log pages before the compacted file answer 410.
+- **Why it is secure now:** a restart replays a short signed checkpoint instead of every line, and the full history stays checkable across archive and new file.
+- **Verification:** `go test -race` 31 bench and credits tests pass; run 2026-12-22_071110Z_gateway_14d11ca.
+
 ## 2026-12-22 — Benchmark credits only for checked work (NBS-18 follow-up)
 - **Type:** hardening (new opt-in option, off by default)
 - **CVE / CWE / advisory:** none; CWE-20 (amount is the operator's bounded setting, 0-1000000, never a provider's number; keys pass the ledger allow-list), CWE-362 (ledger lock or Redis transaction), CWE-636 (refused at start without credits and verification).

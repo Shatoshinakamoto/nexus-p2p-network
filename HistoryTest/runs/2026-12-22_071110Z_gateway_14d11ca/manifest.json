@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "05c46b26ec4466474a243e3fb905ffb6e6763969c58b039c6163f8ac7f36417a",
+   "size": 1711
+  },
+  "command.txt": {
+   "sha256": "78ff6fd6d1dfab81e271fc17bec3a25c2fe099d8df8f2384df61154bd8f83f0d",
+   "size": 216
+  },
+  "environment.md": {
+   "sha256": "d1336afb7db40a25e53de5b5f675bae9c2f02a24bdd4ce051a7088357f5bcef2",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "c3a424095845082e4b6320109f83f7d7c1d713bb5af597d8c31d70f4b5a5ac97",
+   "size": 88954
+  },
+  "results/summary.txt": {
+   "sha256": "798c66a5c2ea7064a8c7dc954e98e0c5b9c1d2a66193e72b0bbfc89edda07f51",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "64eb0121b827dab339059adf8e433a4b7f41e2b59a6225bbae5850399d263be2",
+  "run_id": "2026-12-22_070456Z_gateway_8367098"
+ },
+ "run": {
+  "area": "gateway",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "14d11ca486f0ac9114d7a9e2f5194ec3daaa32c5",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T07:11:10Z",
+  "dirty": true,
+  "duration_s": 59.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_071110Z_gateway_14d11ca",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 31,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Benchmark queue log compaction (NBS-15)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

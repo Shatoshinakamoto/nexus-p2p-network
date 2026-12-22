@@ -14,6 +14,7 @@ package gateway
 import (
 	"bufio"
 	"encoding/hex"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -50,7 +51,7 @@ func (g *Gateway) benchLogPage(w http.ResponseWriter, r *http.Request, b *benchB
 		limit = n
 	}
 	b.mu.Lock()
-	head, size, pub := b.n, b.fileSize, hex.EncodeToString(b.pub)
+	head, size, pub, base := b.n, b.fileSize, hex.EncodeToString(b.pub), b.logBase
 	var name string
 	if b.file != nil {
 		name = b.file.Name()
@@ -58,6 +59,11 @@ func (g *Gateway) benchLogPage(w http.ResponseWriter, r *http.Request, b *benchB
 	b.mu.Unlock()
 	if name == "" {
 		return newErr(409, "the queue has no log file (GATEWAY_BENCH_QUEUE_FILE is not set)", "not_durable")
+	}
+	if from <= base {
+		// The lines before base were compacted away; they are in the archived file the compaction left beside the
+		// queue file (bench_compact.go). A replica that is this far behind fetches that file instead.
+		return newErr(410, fmt.Sprintf("lines before %d were compacted; read the archived queue file", base+1), "compacted")
 	}
 	lines := []string{}
 	if from <= head {
@@ -69,7 +75,7 @@ func (g *Gateway) benchLogPage(w http.ResponseWriter, r *http.Request, b *benchB
 		// SECURITY: only the bytes that were complete when the call started (no torn last line), no lock held.
 		sc := bufio.NewScanner(io.LimitReader(fh, size))
 		sc.Buffer(make([]byte, 0, 4096), benchLineLimit)
-		var n, bytes int64
+		n, bytes := base, int64(0)
 		for sc.Scan() {
 			n++
 			if n < from {

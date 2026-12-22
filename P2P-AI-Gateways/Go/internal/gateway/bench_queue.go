@@ -172,7 +172,10 @@ type benchLogEntry struct {
 	Credit    []string `json:"credit,omitempty"`
 	Verify    bool     `json:"verify,omitempty"`
 	Reference string   `json:"reference,omitempty"`
-	Sig       string   `json:"sig"`
+	// Snap carries the state of a compaction checkpoint (ops checkpoint, snap_job, snap_shard, snap_tally,
+	// checkpoint_end; bench_compact.go).
+	Snap *benchSnap `json:"snap,omitempty"`
+	Sig  string     `json:"sig"`
 }
 
 // benchBook is this gateway's queue.
@@ -209,6 +212,13 @@ type benchBook struct {
 	// They run only for live verdicts, never on replay, so a restart books nothing twice. Nil when off.
 	onCredit func(key string)
 	onStrike func(key string)
+
+	// Log compaction (bench_compact.go): logBase is the line number before the file's first line (0 for a file that
+	// starts the chain); snapOpen/snapGot track a checkpoint being replayed.
+	logBase  int64
+	snapOpen bool
+	snapGot  benchSnap
+	snapEnd  int64 // line number of the last checkpoint_end (0 = none): nothing to compact while n == snapEnd
 
 	file     *os.File
 	fileSize int64
@@ -363,6 +373,10 @@ func (b *benchBook) openFile(path string) error {
 		fh.Close()
 		return errors.New("unreadable (a line is too long or the file is damaged)")
 	}
+	if b.snapOpen {
+		fh.Close()
+		return errors.New("the compaction checkpoint is incomplete (checkpoint_end missing)") // SECURITY: CWE-636
+	}
 	b.file, b.fileSize = fh, size
 	// Restored leases get a fresh period: the gateway's downtime is not the provider's fault.
 	now := b.now()
@@ -388,6 +402,14 @@ func (b *benchBook) replay(line []byte) error {
 	sig, err := hex.DecodeString(e.Sig)
 	if err != nil || len(sig) != ed25519.SignatureSize {
 		return errors.New("bad signature")
+	}
+	if b.n == 0 && b.logBase == 0 && e.Op == "checkpoint" {
+		// A compacted file starts with a checkpoint that continues the chain of the archived file (bench_compact.go).
+		// The signature below binds N and Prev, so they are taken from the line itself.
+		if e.N < 2 || !benchTokenRe.MatchString(e.Prev) {
+			return errors.New("bad checkpoint entry")
+		}
+		b.n, b.prev, b.logBase = e.N-1, e.Prev, e.N-1
 	}
 	if e.N != b.n+1 || e.Prev != b.prev {
 		return errors.New("chain broken (a line was removed, moved or edited)") // SECURITY: NIST AU-10
@@ -436,6 +458,9 @@ func (b *benchBook) append(e *benchLogEntry) error {
 // apply changes memory for one entry (new or replayed). Caller holds b.mu (or is loading).
 func (b *benchBook) apply(e *benchLogEntry) error {
 	at := time.UnixMilli(e.At)
+	if done, err := b.applySnap(e); done || err != nil { // bench_compact.go
+		return err
+	}
 	if e.Op == "submit" {
 		if !benchJobIDRe.MatchString(e.Job) || b.jobs[e.Job] != nil || !benchCIDRe.MatchString(e.Model) ||
 			!benchSuiteRe.MatchString(e.Suite) || !benchTiers[e.Tier] || e.Count < 1 || e.Count > benchMaxShards ||
@@ -786,6 +811,8 @@ func (g *Gateway) handleBench(w http.ResponseWriter, r *http.Request, ip string)
 		return g.benchVerifyRoutes(w, r, b, k, p, now) // NBS-18
 	case strings.HasPrefix(p, "/v1/bench/leases/") && r.Method == http.MethodPost:
 		return g.benchLease(w, r, b, k, strings.TrimPrefix(p, "/v1/bench/leases/"), now)
+	case p == "/v1/bench/compact" && r.Method == http.MethodPost:
+		return g.benchCompact(w, b, k) // bench_compact.go, full admin
 	case p == "/v1/bench/queue" && r.Method == http.MethodGet:
 		counts := map[string]int{}
 		queued := 0

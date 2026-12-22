@@ -200,6 +200,23 @@ sequenceDiagram
 - **Switches.** `GATEWAY_BENCH_FEDERATION` (off|share|accept|both) on members, `GATEWAY_BENCH_FEDERATION_HUB=on` on
   the hub ([nexus-fabric.md](../configuration/nexus-fabric.md)).
 
+### Log compaction (NBS-15)
+
+`POST /v1/bench/compact` (full admin key, no body) starts a new queue file with a signed **checkpoint** of the state
+the gateway holds now: a `checkpoint` line, one `snap_job` per job, one `snap_shard` per shard (state, lease holder,
+lease token hash, result digest, verification fields), one `snap_tally` per provider key with strikes or verified
+shards, and `checkpoint_end` with the same counts. The checkpoint's first line continues the hash chain of the old
+file (`n` = old head + 1, `prev` = old head hash), so the archive and the new file form one unbroken chain and an
+up-to-date replica just reads the checkpoint lines next. Steps: write a temporary file (0600) and fsync it, replay it
+into a scratch queue and compare, hard-link the old file to `<file>.to-<n>.archived` (nothing is deleted), rename the
+new file into place and fsync the folder. Leases stay valid. Answer: `{first_line, head, bytes_before, bytes_after,
+archived, jobs}`; 409 `compaction_failed` when there is nothing new since the last compaction or a step fails (the
+old file stays in use). After compaction `GET /v1/bench/log` answers 410 `compacted` for `from` before `first_line`:
+a replica that far behind reads the archived file. A checkpoint without `checkpoint_end` refuses to load (503).
+Memory-only facts are not kept: shard duration samples for the ETA and finished jobs already pruned from memory
+(those stay in the archive). Code `bench_compact.go`, tests `bench_compact_test.go`, run
+[2026-12-22_071110Z_gateway_14d11ca](../../HistoryTest/runs/2026-12-22_071110Z_gateway_14d11ca/RUN.md).
+
 ### Queue log replica (NBS-19)
 
 `GET /v1/bench/log?from=N&limit=M` (full admin key, `bench_log.go`) hands out the signed queue file page by page:
