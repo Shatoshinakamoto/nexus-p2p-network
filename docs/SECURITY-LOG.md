@@ -17,7 +17,7 @@
   SI-11). A path that begins with two slashes is refused as well: a proxy in front of the gateway that filters by path sees
   another path than the gateway did.
 - **Verification:** `gateway-core/tests/request_target.test.ts`, `gateway/tests/broken_requests.test.ts`; the started
-  programs were stopped by either request before the change and go on serving after it. RUNS_PLACEHOLDER
+  programs were stopped by either request before the change and go on serving after it. Runs: `HistoryTest/runs/2026-12-22_174813Z_gateway_c167669` (both suites, 164 passed) and `HistoryTest/runs/2026-12-22_174852Z_gateway_c167669` (started programs).
 
 ## 2026-12-22 — Gateways: calls to registered nodes and temporary copies of uploads (please update)
 - **Type:** patch

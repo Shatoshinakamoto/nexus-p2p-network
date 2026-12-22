@@ -1,0 +1,450 @@
+=== decentralized/gateway-core
+
+> p2p-gateway@1.0.0 test
+> tsc -p . && node --test dist/tests/gateway.test.js dist/tests/api_routes.test.js dist/tests/model_catalog.test.js dist/tests/secret_files.test.js dist/tests/node_dial.test.js dist/tests/request_target.test.js
+
+TAP version 13
+# Subtest: requirements find no peer here: chat 503, filtered model list empty, null is plain
+ok 1 - requirements find no peer here: chat 503, filtered model list empty, null is plain
+# skipping key kfc77ad0528 in state file: invalid model allow-list
+# Subtest: catalog is filtered by the key's allow-list; refused = unknown
+ok 2 - catalog is filtered by the key's allow-list; refused = unknown
+# Subtest: allow-list helpers and fail-closed state loading
+ok 3 - allow-list helpers and fail-closed state loading
+# Subtest: stale and failing nodes leave the catalog; the local Ollama recovers; ETag
+ok 4 - stale and failing nodes leave the catalog; the local Ollama recovers; ETag
+# Subtest: /api/show filters local metadata and answers for remote models
+ok 5 - /api/show filters local metadata and answers for remote models
+# Subtest: /v1/completions: non-stream, stream and refused fields
+ok 6 - /v1/completions: non-stream, stream and refused fields
+# Subtest: embeddings: formats, metering, signing and validation
+ok 7 - embeddings: formats, metering, signing and validation
+# Subtest: embeddings: failover, skip nodes without embeddings, reject bad vectors
+ok 8 - embeddings: failover, skip nodes without embeddings, reject bad vectors
+# Subtest: trust levels: catalog and embeddings use only nodes at or above the required level
+ok 9 - trust levels: catalog and embeddings use only nodes at or above the required level
+# pull: admin key admin-root requested model new:1b, local=true
+# pull: model new:1b on local ok=true error=
+# pull: admin key admin-root requested model evil:1b, local=true
+# pull: model evil:1b on local ok=false error=digest_mismatch
+# pull: admin key admin-root requested model evil2:1b, local=true
+# pull: SECURITY: model evil2:1b could not be verified or deleted from the local Ollama (digest_mismatch_not_removed); it is not routed, check and remove it by hand
+# pull: model evil2:1b on local ok=false error=digest_mismatch_not_removed
+# pull: admin key admin-root requested model unv, local=true
+# pull: SECURITY: model unv could not be verified or deleted from the local Ollama (digest_unverified); it is not routed, check and remove it by hand
+# pull: model unv on local ok=false error=digest_unverified
+# pull: admin key admin-root requested model evil2:1b, local=true
+# pull: model evil2:1b on local ok=true error=
+# Subtest: /api/pull: admin only, digest checked, rejected model never routed, one at a time
+ok 10 - /api/pull: admin only, digest checked, rejected model never routed, one at a time
+# Subtest: checkOptions and capOutput
+ok 11 - checkOptions and capOutput
+# Subtest: every inference API caps the output and refuses invalid options
+ok 12 - every inference API caps the output and refuses invalid options
+# Subtest: token bucket refills
+ok 13 - token bucket refills
+# Subtest: rate limiter bounded
+ok 14 - rate limiter bounded
+# Subtest: rate limiter: a flood of new keys cannot reset a throttled key (AUD-P2P-13)
+ok 15 - rate limiter: a flood of new keys cannot reset a throttled key (AUD-P2P-13)
+# Subtest: auth lockout
+ok 16 - auth lockout
+# Subtest: config validation
+ok 17 - config validation
+# Subtest: native TLS negotiates HTTPS
+    # Subtest: native TLS rejects invalid certificate paths at startup
+    ok 1 - native TLS rejects invalid certificate paths at startup
+      ---
+      ...
+    1..1
+ok 18 - native TLS negotiates HTTPS
+# Subtest: compression
+ok 19 - compression
+# Subtest: tool validation and filtering
+ok 20 - tool validation and filtering
+# Subtest: model vram
+ok 21 - model vram
+# Subtest: signature format
+ok 22 - signature format
+# Subtest: auth, health, node registration security
+ok 23 - auth, health, node registration security
+# Subtest: openai non-stream, metering, node never sees client credentials
+ok 24 - openai non-stream, metering, node never sees client credentials
+# Subtest: ollama endpoints and streaming
+ok 25 - ollama endpoints and streaming
+# Subtest: SSE stream with status comments and usage
+ok 26 - SSE stream with status comments and usage
+# Subtest: tool call round trip; undeclared calls dropped; client executes
+ok 27 - tool call round trip; undeclared calls dropped; client executes
+# Subtest: quota, admin unrestricted, per-key rate limit
+ok 28 - quota, admin unrestricted, per-key rate limit
+# Subtest: flood lockout and body limit
+ok 29 - flood lockout and body limit
+# Subtest: tier climb by model size, failover and errors
+ok 30 - tier climb by model size, failover and errors
+# Subtest: tiered synthesis with compression
+ok 31 - tiered synthesis with compression
+# Subtest: distributed cluster, status and rebalance
+ok 32 - distributed cluster, status and rebalance
+# Subtest: metrics: fixed route classes, status classes, bounded error codes (CWE-400)
+ok 33 - metrics: fixed route classes, status classes, bounded error codes (CWE-400)
+# Subtest: metrics: config refuses weak or reused tokens
+ok 34 - metrics: config refuses weak or reused tokens
+# Subtest: metrics: off by default, only the metrics token opens it
+ok 35 - metrics: off by default, only the metrics token opens it
+# Subtest: metrics: counts requests, never request data (CWE-200)
+ok 36 - metrics: counts requests, never request data (CWE-200)
+# Subtest: metrics: latency histograms; node-reported values out of range are ignored (CWE-20)
+ok 37 - metrics: latency histograms; node-reported values out of range are ignored (CWE-20)
+# Subtest: metrics: latency samples are bounded (CWE-400)
+ok 38 - metrics: latency samples are bounded (CWE-400)
+# Subtest: trust: level order, allow-list parse, header can only raise
+ok 39 - trust: level order, allow-list parse, header can only raise
+# Subtest: trust: config refuses private enrollment and unknown levels
+ok 40 - trust: config refuses private enrollment and unknown levels
+# Subtest: trust: public nodes never serve trusted keys; fail closed with no_eligible_node
+ok 41 - trust: public nodes never serve trusted keys; fail closed with no_eligible_node
+# node trust changed: node_id=142ea1491f4d4006 name="contrib" from=public to=trusted
+# node trust changed: node_id=142ea1491f4d4006 name="contrib" from=trusted to=public
+# node trust changed: node_id=142ea1491f4d4006 name="contrib" from=public to=trusted
+# Subtest: trust: only an admin raises a node; re-registration resets it
+ok 42 - trust: only an admin raises a node; re-registration resets it
+# Subtest: trust: the static GATEWAY_OLLAMA_URL node is private
+ok 43 - trust: the static GATEWAY_OLLAMA_URL node is private
+# node trust changed: node_id=638bfd2e8db377fe name="mid" from=public to=trusted
+# node trust changed: node_id=ae09b12996cac193 name="top" from=public to=trusted
+# Subtest: trust: tiered drafts and failover stay at the required level
+ok 44 - trust: tiered drafts and failover stay at the required level
+# Subtest: trust: distributed cluster honours the level
+ok 45 - trust: distributed cluster honours the level
+# Subtest: trust: min_trust persists; keys saved before trust levels get the default
+ok 46 - trust: min_trust persists; keys saved before trust levels get the default
+# Subtest: admin audit trail and usage history
+ok 47 - admin audit trail and usage history
+# GATEWAY_ADMIN_HISTORY_FILE is not valid; starting with empty admin history
+# Subtest: admin source allow-list
+ok 48 - admin source allow-list
+# Subtest: admin history persists across restarts
+ok 49 - admin history persists across restarts
+# Subtest: log settings: format and access log must be explicit
+ok 50 - log settings: format and access log must be explicit
+# Subtest: access line format: escaping, levels, probes
+ok 51 - access line format: escaping, levels, probes
+# Subtest: request id on every response and one access line per request, without secrets
+ok 52 - request id on every response and one access line per request, without secrets
+# Subtest: access log can be turned off; text format is one line
+ok 53 - access log can be turned off; text format is one line
+# Subtest: catalog: a valid file
+ok 54 - catalog: a valid file
+# Subtest: catalog: bad files are refused (fail closed)
+ok 55 - catalog: bad files are refused (fail closed)
+# Subtest: catalog: file checks
+ok 56 - catalog: file checks
+# Subtest: catalog: configuration
+ok 57 - catalog: configuration
+# Subtest: catalog routes: a pinned model from the local Ollama; a tag swap gets no work
+ok 58 - catalog routes: a pinned model from the local Ollama; a tag swap gets no work
+# Subtest: catalog routes: an unlisted model is 404 everywhere
+ok 59 - catalog routes: an unlisted model is 404 everywhere
+# Subtest: catalog routes: HTTP and distributed nodes cannot prove a digest
+ok 60 - catalog routes: HTTP and distributed nodes cannot prove a digest
+# pull: admin key admin-root requested model new:1b, local=true
+# pull: model new:1b on local ok=true error=
+# pull: admin key admin-root requested model new:1b, local=true
+# pull: model new:1b on local ok=false error=digest_mismatch
+# Subtest: catalog routes: /api/pull only for catalog models, always the pinned digest
+ok 61 - catalog routes: /api/pull only for catalog models, always the pinned digest
+# Subtest: catalog routes: the admin route; sizes; off without a file
+ok 62 - catalog routes: the admin route; sizes; off without a file
+# Subtest: address classes match the Go rule's test vector, and both TypeScript copies are the same
+ok 63 - address classes match the Go rule's test vector, and both TypeScript copies are the same
+# Subtest: endpoint texts match the test vector shared with the Go gateway
+ok 64 - endpoint texts match the test vector shared with the Go gateway
+# Subtest: GATEWAY_NODE_PRIVATE_HOSTS: empty by default, host:port entries only, never an address that no setting may open
+ok 65 - GATEWAY_NODE_PRIVATE_HOSTS: empty by default, host:port entries only, never an address that no setting may open
+# Subtest: a connection is judged by the address it goes to, on every connection (CWE-918, CWE-367)
+ok 66 - a connection is judged by the address it goes to, on every connection (CWE-918, CWE-367)
+# Subtest: call: answers stream, the signal ends them, a redirect is returned and odd answers fail
+ok 67 - call: answers stream, the signal ends them, a redirect is returned and odd answers fail
+# Subtest: gateway: a node cannot aim it inside; retries, streams and embeddings go through the same rule; the operator gets one log line
+ok 68 - gateway: a node cannot aim it inside; retries, streams and embeddings go through the same rule; the operator gets one log line
+# Subtest: gateway: a node's redirect is an error, not an instruction (CWE-601)
+ok 69 - gateway: a node's redirect is an error, not an instruction (CWE-601)
+# Subtest: a request target is read without a throw, and only a path with one leading slash or a full address counts
+ok 70 - a request target is read without a throw, and only a path with one leading slash or a full address counts
+# Subtest: a broken request target is refused with 400 and the gateway goes on serving
+ok 71 - a broken request target is refused with 400 and the gateway goes on serving
+# Subtest: a handler that throws answers 500, or closes a started answer, and the gateway goes on serving
+ok 72 - a handler that throws answers 500, or closes a started answer, and the gateway goes on serving
+# Subtest: file supplies the value and validates
+ok 73 - file supplies the value and validates
+# Subtest: bad inputs are refused without leaking content
+ok 74 - bad inputs are refused without leaking content
+1..74
+# tests 75
+# suites 0
+# pass 75
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+=== decentralized/gateway
+
+> p2p-decentralized-gateway@0.1.0 test
+> tsc -p . && node --test dist/tests/dgateway.test.js dist/tests/projects.test.js dist/tests/peers.test.js dist/tests/static.test.js dist/tests/allow.test.js dist/tests/coordinator.test.js dist/tests/federation.test.js dist/tests/totp.test.js dist/tests/missions.test.js dist/tests/advice.test.js dist/tests/node_attach.test.js dist/tests/accounts.test.js dist/tests/hub_view.test.js dist/tests/hub_pool.test.js dist/tests/connect_proxy.test.js dist/tests/advert_send.test.js dist/tests/broken_requests.test.js
+
+TAP version 13
+# Subtest: input rules: email, password (SP 800-63B), and DGW_ACCOUNTS_* settings
+ok 1 - input rules: email, password (SP 800-63B), and DGW_ACCOUNTS_* settings
+# {"event":"account","action":"register","account":"acct_a55e0cfa1d80bd38","ip":"ip","at":"2026-12-22T17:48:19.796Z"}
+# {"event":"account","action":"login","account":"acct_a55e0cfa1d80bd38","ip":"ip","at":"2026-12-22T17:48:19.798Z"}
+# {"event":"account","action":"login_failed","account":"acct_a55e0cfa1d80bd38","ip":"ip","at":"2026-12-22T17:48:19.800Z"}
+# {"event":"account","action":"password_rehashed","account":"acct_a55e0cfa1d80bd38","ip":"","at":"2026-12-22T17:48:19.808Z"}
+# {"event":"account","action":"login","account":"acct_a55e0cfa1d80bd38","ip":"ip","at":"2026-12-22T17:48:19.809Z"}
+# {"event":"account","action":"password_rehashed","account":"acct_a55e0cfa1d80bd38","ip":"","at":"2026-12-22T17:48:19.815Z"}
+# {"event":"account","action":"login","account":"acct_a55e0cfa1d80bd38","ip":"ip","at":"2026-12-22T17:48:19.816Z"}
+# Subtest: FIPS option: DGW_ACCOUNTS_HASH=pbkdf2 stores PBKDF2-HMAC-SHA-256; switching either way re-hashes at sign-in, nobody is locked out
+ok 2 - FIPS option: DGW_ACCOUNTS_HASH=pbkdf2 stores PBKDF2-HMAC-SHA-256; switching either way re-hashes at sign-in, nobody is locked out
+# {"event":"account","action":"register","account":"acct_4a856a8879a774fa","ip":"1.1.1.1","at":"2026-12-22T17:48:19.828Z"}
+# {"event":"account","action":"register","account":"acct_dca9ee039b3232d5","ip":"1.1.1.1","at":"2026-12-22T17:48:19.833Z"}
+# {"event":"account","action":"register","account":"acct_59d6c0842d907853","ip":"1.1.1.1","at":"2026-12-22T17:48:19.836Z"}
+# {"event":"account","action":"register","account":"acct_bf679f98811d8fef","ip":"1.1.1.1","at":"2026-12-22T17:48:19.845Z"}
+# {"event":"account","action":"register","account":"acct_1be388f1025bf699","ip":"1.1.1.1","at":"2026-12-22T17:48:19.848Z"}
+# {"event":"account","action":"register","account":"acct_53b364fa70ec8cd4","ip":"2.2.2.2","at":"2026-12-22T17:48:19.852Z"}
+# Subtest: sign-up: closed by default, then open with checks, per-IP limit and total cap; each account gets a capped user key
+ok 3 - sign-up: closed by default, then open with checks, per-IP limit and total cap; each account gets a capped user key
+# {"event":"account","action":"register","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T08:00:00.000Z"}
+# {"event":"account","action":"login_failed","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T08:00:00.000Z"}
+# {"event":"account","action":"login_failed","account":"-","ip":"ip","at":"2027-01-15T08:00:00.000Z"}
+# {"event":"account","action":"login","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T08:00:00.000Z"}
+# {"event":"account","action":"login","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T09:59:59.001Z"}
+# {"event":"account","action":"login","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T12:29:59.001Z"}
+# {"event":"account","action":"login","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T12:29:59.001Z"}
+# {"event":"account","action":"password_changed","account":"acct_6a3fa5174c3cc54f","ip":"","at":"2027-01-15T12:29:59.001Z"}
+# {"event":"account","action":"login_failed","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T12:29:59.001Z"}
+# {"event":"account","action":"disabled","account":"acct_6a3fa5174c3cc54f","ip":"","at":"2027-01-15T12:29:59.001Z"}
+# {"event":"account","action":"login_failed","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T12:29:59.001Z"}
+# {"event":"account","action":"enabled","account":"acct_6a3fa5174c3cc54f","ip":"","at":"2027-01-15T12:29:59.001Z"}
+# {"event":"account","action":"login_failed","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T12:45:00.001Z"}
+# {"event":"account","action":"login_failed","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T12:45:00.001Z"}
+# {"event":"account","action":"login_failed","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T12:45:00.001Z"}
+# {"event":"account","action":"login_failed","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T12:45:00.001Z"}
+# {"event":"account","action":"login_failed","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T12:45:00.001Z"}
+# {"event":"account","action":"login","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T13:00:01.001Z"}
+# {"event":"account","action":"login","account":"acct_6a3fa5174c3cc54f","ip":"ip","at":"2027-01-15T13:00:01.001Z"}
+# {"event":"account","action":"deleted","account":"acct_6a3fa5174c3cc54f","ip":"","at":"2027-01-15T13:00:01.001Z"}
+# Subtest: sign-in: one generic error, lockout after 5 failures, sessions expire when idle or old, revoked on change
+ok 4 - sign-in: one generic error, lockout after 5 failures, sessions expire when idle or old, revoked on change
+# {"event":"account","action":"register","account":"acct_5cb7e00b8cddb8bc","ip":"ip","at":"2027-01-15T08:00:00.000Z"}
+# {"event":"account","action":"totp_enabled","account":"acct_5cb7e00b8cddb8bc","ip":"","at":"2027-01-15T08:00:00.000Z"}
+# {"event":"account","action":"totp_failed","account":"acct_5cb7e00b8cddb8bc","ip":"ip","at":"2027-01-15T08:00:00.000Z"}
+# {"event":"account","action":"login","account":"acct_5cb7e00b8cddb8bc","ip":"ip","at":"2027-01-15T08:00:30.000Z"}
+# {"event":"account","action":"totp_failed","account":"acct_5cb7e00b8cddb8bc","ip":"ip","at":"2027-01-15T08:00:30.000Z"}
+# {"event":"account","action":"totp_disabled","account":"acct_5cb7e00b8cddb8bc","ip":"","at":"2027-01-15T08:01:00.000Z"}
+# {"event":"account","action":"login","account":"acct_5cb7e00b8cddb8bc","ip":"ip","at":"2027-01-15T08:01:00.000Z"}
+# Subtest: TOTP: set-up needs a correct code, sign-in then needs a code, a code works once, turning off needs password and code
+ok 5 - TOTP: set-up needs a correct code, sign-in then needs a code, a code works once, turning off needs password and code
+# Subtest: accounts file: damaged or group-readable files stop start-up (fail closed)
+ok 6 - accounts file: damaged or group-readable files stop start-up (fail closed)
+# {"event":"account","action":"register","account":"acct_1419318b3c37c756","ip":"127.0.0.1","at":"2026-12-22T17:48:20.009Z"}
+# {"event":"account","action":"login_failed","account":"acct_1419318b3c37c756","ip":"127.0.0.1","at":"2026-12-22T17:48:20.015Z"}
+# {"event":"account","action":"login","account":"acct_1419318b3c37c756","ip":"127.0.0.1","at":"2026-12-22T17:48:20.022Z"}
+# {"event":"account","action":"admin_create","account":"acct_42f0caab7a72d242","ip":"","at":"2026-12-22T17:48:20.048Z"}
+# {"event":"account","action":"login","account":"acct_42f0caab7a72d242","ip":"127.0.0.1","at":"2026-12-22T17:48:20.055Z"}
+# {"event":"account","action":"disabled","account":"acct_1419318b3c37c756","ip":"","at":"2026-12-22T17:48:20.057Z"}
+# {"event":"account","action":"deleted","account":"acct_1419318b3c37c756","ip":"","at":"2026-12-22T17:48:20.064Z"}
+# {"event":"account","action":"login","account":"acct_42f0caab7a72d242","ip":"127.0.0.1","at":"2026-12-22T17:48:20.075Z"}
+# Subtest: gateway: a session acts as the account's own user key, never admin; API keys are not accounts; operator routes
+ok 7 - gateway: a session acts as the account's own user key, never admin; API keys are not accounts; operator routes
+# Subtest: gateway: account routes are 404 while DGW_ACCOUNTS is off
+ok 8 - gateway: account routes are 404 while DGW_ACCOUNTS is off
+# Subtest: production lookup refuses private and loopback directory addresses
+ok 9 - production lookup refuses private and loopback directory addresses
+# Subtest: DGW_DISCOVERY_PRIVATE_ALLOW opens only the listed range and never loopback
+ok 10 - DGW_DISCOVERY_PRIVATE_ALLOW opens only the listed range and never loopback
+# Subtest: config: the range list is validated and over-broad ranges are refused
+ok 11 - config: the range list is validated and over-broad ranges are refused
+# Subtest: sendErrorReason maps codes to fixed words and never returns message text
+ok 12 - sendErrorReason maps codes to fixed words and never returns message text
+# Subtest: a refused send is kept as last_error and logged once per reason; success clears it
+ok 13 - a refused send is kept as last_error and logged once per reason; success clears it
+# Subtest: prompt treats recommendations as data and cleaning strips control characters and caps length
+ok 14 - prompt treats recommendations as data and cleaning strips control characters and caps length
+# Subtest: off by default: the advice route does not exist
+ok 15 - off by default: the advice route does not exist
+# Subtest: advice needs the admin key, is cached, runs one call at a time and records no decision
+ok 16 - advice needs the admin key, is cached, runs one call at a time and records no decision
+# Subtest: AllowList: loopback by default, extra CIDRs on request, everything else refused
+ok 17 - AllowList: loopback by default, extra CIDRs on request, everything else refused
+# Subtest: operator gate: a peer outside the list gets 404 even with the right key; an allowed peer still needs the key
+ok 18 - operator gate: a peer outside the list gets 404 even with the right key; an allowed peer still needs the key
+# Subtest: DGW_ADMIN_ALLOW config
+ok 19 - DGW_ADMIN_ALLOW config
+# Subtest: a broken request target is refused and the gateway goes on serving
+ok 20 - a broken request target is refused and the gateway goes on serving
+# Subtest: the node listener and its loopback proxy answer 404 to a broken request target
+ok 21 - the node listener and its loopback proxy answer 404 to a broken request target
+# Subtest: a client that breaks off in the middle of a chat request stops nothing
+ok 22 - a client that breaks off in the middle of a chat request stops nothing
+# Subtest: proxy setting rules
+ok 23 - proxy setting rules
+# Subtest: DGW_FEDERATION_PROXY and DGW_HUB_PROXY are parsed and fail closed
+ok 24 - DGW_FEDERATION_PROXY and DGW_HUB_PROXY are parsed and fail closed
+# Subtest: requests go through the CONNECT proxy with TLS verified for the hub's relay name
+ok 25 - requests go through the CONNECT proxy with TLS verified for the hub's relay name
+# Subtest: rules fire for the situations they describe and stay quiet otherwise
+ok 26 - rules fire for the situations they describe and stay quiet otherwise
+# Subtest: decisions apply by id, persist 0600, and unknown ids are refused
+ok 27 - decisions apply by id, persist 0600, and unknown ids are refused
+# Subtest: operator routes: admin key required; approve and dismiss record the decision and change nothing else
+ok 28 - operator routes: admin key required; approve and dismiss record the decision and change nothing else
+# Subtest: off by default: discovery routes answer 404 and the base gateway still works
+ok 29 - off by default: discovery routes answer 404 and the base gateway still works
+# discovery: advertisement to "http://127.0.0.1:34117" accepted
+# Subtest: probe is signed, verifies under the advertised key, and rejects bad nonces; admin status needs the admin key
+ok 30 - probe is signed, verifies under the advertised key, and rejects bad nonces; admin status needs the admin key
+# discovery: advertisement to "http://127.0.0.1:35295" accepted
+# Subtest: advertisement is published to the directory, verifies, and carries counts and model names only
+ok 31 - advertisement is published to the directory, verifies, and carries counts and model names only
+# discovery: advertisement to "http://127.0.0.1:33261" failed: http_302
+# Subtest: a redirecting or failing directory is recorded by status code only
+ok 32 - a redirecting or failing directory is recorded by status code only
+# Subtest: key file: created owner-only, reused, and unsafe or malformed files are refused
+ok 33 - key file: created owner-only, reused, and unsafe or malformed files are refused
+# Subtest: DGW_* config: off by default, and every bad value stops start-up
+ok 34 - DGW_* config: off by default, and every bad value stops start-up
+# Subtest: envelope verifier: signature, key pinning, lifetime, replay, strict fields
+ok 35 - envelope verifier: signature, key pinning, lifetime, replay, strict fields
+# Subtest: fed_infer parser refuses private, streaming, unknown fields and bad messages
+ok 36 - fed_infer parser refuses private, streaming, unknown fields and bad messages
+# Subtest: config rules for DGW_FEDERATION_*
+ok 37 - config rules for DGW_FEDERATION_*
+# {"log":"federation","event":"joined","hub_id":"test-hub","member_id":"3d0df84ab10607ccf908b5d08ba2ff1780aff956"}
+# {"log":"federation","event":"command_rejected","code":"replay"}
+# {"log":"federation","event":"command_refused","command_id":"c-r2","request_id":"","code":"private_not_federated"}
+# {"log":"federation","event":"command_refused","command_id":"c-x","request_id":"","code":"unsupported_command"}
+# {"log":"federation","event":"command_rejected","code":"bad_signature"}
+# {"log":"federation","event":"command_refused","command_id":"c-r4","request_id":"","code":"unsupported"}
+# {"log":"federation","event":"fed_cancel","command_id":"c-y","request_id":"nope","cancelled":false}
+# {"log":"federation","event":"left"}
+# Subtest: member joins a hub, reports capacity and runs signed commands through the gateway
+ok 38 - member joins a hub, reports capacity and runs signed commands through the gateway
+# Subtest: a federation member refuses to start with GATEWAY_TLS_CERT
+ok 39 - a federation member refuses to start with GATEWAY_TLS_CERT
+# Subtest: pseudonym: HMAC of the project id, 32 hex, stable, differs per secret and project
+ok 40 - pseudonym: HMAC of the project id, 32 hex, stable, differs per secret and project
+# Subtest: secret file: created owner-only on first start, refused when open to others or malformed
+ok 41 - secret file: created owner-only on first start, refused when open to others or malformed
+# Subtest: poolAnswer keeps text, finish reason and whole token counts only
+ok 42 - poolAnswer keeps text, finish reason and whole token counts only
+# Subtest: settings: DGW_HUB_POOL needs a separate user key file and an absolute secret path
+ok 43 - settings: DGW_HUB_POOL needs a separate user key file and an absolute secret path
+# Subtest: always: a project chat goes to the hub pool with the user key, pseudonym and trust, and the caller's key pays
+ok 44 - always: a project chat goes to the hub pool with the user key, pseudonym and trust, and the caller's key pays
+# Subtest: project pin: only the web admin pins a project to a hub cluster, and pool requests carry X-P2P-Project-Cluster
+ok 45 - project pin: only the web admin pins a project to a hub cluster, and pool requests carry X-P2P-Project-Cluster
+# Subtest: fallback: the pool answers only when no local node serves the model
+ok 46 - fallback: the pool answers only when no local node serves the model
+# Subtest: shapePlacement keeps counts and checked ids only; whatIf mirrors placement over the hub's own rows
+ok 47 - shapePlacement keeps counts and checked ids only; whatIf mirrors placement over the hub's own rows
+# Subtest: shapeHub keeps only allow-listed fields and computes reliability
+ok 48 - shapeHub keeps only allow-listed fields and computes reliability
+# Subtest: shapeHub: 7e fields (kind, cluster, hub reliability) and clusters, with bad names dropped
+ok 49 - shapeHub: 7e fields (kind, cluster, hub reliability) and clusters, with bad names dropped
+# Subtest: clusterRequest allows only the four cluster calls with checked names, labels and member ids
+ok 50 - clusterRequest allows only the four cluster calls with checked names, labels and member ids
+# Subtest: settings: DGW_HUB_ADMIN_URL and DGW_HUB_MONITOR_KEY_FILE together, https or loopback http, absolute key path
+ok 51 - settings: DGW_HUB_ADMIN_URL and DGW_HUB_MONITOR_KEY_FILE together, https or loopback http, absolute key path
+# Subtest: key file must be owner-only and hold one key
+ok 52 - key file must be owner-only and hold one key
+# Subtest: client: sends the key, caches 15 s, refuses redirects and huge answers, fixed error texts
+ok 53 - client: sends the key, caches 15 s, refuses redirects and huge answers, fixed error texts
+# Subtest: client: cluster changes go with the admin key only, clear the cache, and pass the hub's 409 on as text
+ok 54 - client: cluster changes go with the admin key only, clear the cache, and pass the hub's 409 on as text
+# Subtest: GET /v1/admin/hub: admin only, shaped members, configured:false when off
+ok 55 - GET /v1/admin/hub: admin only, shaped members, configured:false when off
+# Subtest: cluster routes with DGW_HUB_ADMIN_KEY_FILE: create, move, 409 passed on, bad names refused before the hub, audited
+ok 56 - cluster routes with DGW_HUB_ADMIN_KEY_FILE: create, move, 409 passed on, bad names refused before the hub, audited
+# Subtest: missions are off without DGW_AUTO_IMPROVE
+ok 57 - missions are off without DGW_AUTO_IMPROVE
+# Subtest: config: off by default, needs projects, caps are range checked
+ok 58 - config: off by default, needs projects, caps are range checked
+# Subtest: toggle is owner only; start needs the toggle, an editor and valid input; one per project
+ok 59 - toggle is owner only; start needs the toggle, an editor and valid input; one per project
+# Subtest: a cycle stores proposals, skips duplicates, and the owner triages them
+ok 60 - a cycle stores proposals, skips duplicates, and the owner triages them
+# Subtest: bad answers pause after three failures; resume works; the daily token cap pauses before the next call
+ok 61 - bad answers pause after three failures; resume works; the daily token cap pauses before the next call
+# Subtest: the cycle cap completes a mission
+ok 62 - the cycle cap completes a mission
+# Subtest: the per-key cap refuses a second running mission
+ok 63 - the per-key cap refuses a second running mission
+# Subtest: lost access, removed key and the kill switch stop a mission without a model call
+ok 64 - lost access, removed key and the kill switch stop a mission without a model call
+# Subtest: a running mission comes back paused after a restart, the kill switch survives, deleting a project removes its data
+ok 65 - a running mission comes back paused after a restart, the kill switch survives, deleting a project removes its data
+# Subtest: parseProposals and cleanText bound and clean model text
+ok 66 - parseProposals and cleanText bound and clean model text
+# node attach: listening on port 35039; gateway_id=371d58c78953f0669433c8c865a46ecdadb1e4ea gateway_public_key_hex=[REDACTED:keylike-e191b928]
+# Subtest: hello needs the token; a bad auth signature and a replayed auth are refused
+ok 67 - hello needs the token; a bad auth signature and a replayed auth are refused
+# node attach: listening on port 40369; gateway_id=4d0cee56429a24baccbc4353c912e61b8e14ec33 gateway_public_key_hex=[REDACTED:keylike-4a2e70e5]
+# Subtest: an attached node serves /api/chat through a signed run_inference command (non-streaming and streaming)
+ok 68 - an attached node serves /api/chat through a signed run_inference command (non-streaming and streaming)
+# node attach: listening on port 35129; gateway_id=7f64e7968364bed92f9eefa8f758941fd299491c gateway_public_key_hex=[REDACTED:keylike-0ae82bb4]
+# Subtest: allow-list refuses unknown peers and a non-loopback listener needs TLS
+ok 69 - allow-list refuses unknown peers and a non-loopback listener needs TLS
+# discovery: advertisement to "http://127.0.0.1:36609" accepted
+# Subtest: admin overview lists own nodes and a verified, probed peer; it needs the admin key
+ok 70 - admin overview lists own nodes and a verified, probed peer; it needs the admin key
+# discovery: advertisement to "http://127.0.0.1:41895" accepted
+# discovery: advertisement to "http://127.0.0.1:41895" accepted
+# discovery: advertisement to "http://127.0.0.1:41895" accepted
+# Subtest: forged adverts, a bad probe and the gateway itself are not listed as healthy peers
+ok 71 - forged adverts, a bad probe and the gateway itself are not listed as healthy peers
+# Subtest: blocked addresses and oversized or redirecting answers are refused
+ok 72 - blocked addresses and oversized or redirecting answers are refused
+# Subtest: DGW_PEER_DIRECTORIES rules
+ok 73 - DGW_PEER_DIRECTORIES rules
+# discovery: advertisement to "http://127.0.0.1:33531" accepted
+# Subtest: directory outage keeps the last good peers, flagged stale, until their adverts expire; reputation fields are measured here
+ok 74 - directory outage keeps the last good peers, flagged stale, until their adverts expire; reputation fields are measured here
+# discovery: advertisement to "http://127.0.0.1:39859" accepted
+# Subtest: peer observations survive a restart through the state file; a damaged file is ignored
+ok 75 - peer observations survive a restart through the state file; a damaged file is ignored
+# Subtest: projects are off without DGW_PROJECTS_DIR
+ok 76 - projects are off without DGW_PROJECTS_DIR
+# Subtest: create, files, memory and search work for the owner; everyone else is refused by role
+ok 77 - create, files, memory and search work for the owner; everyone else is refused by role
+# Subtest: hostile paths, ids, sizes and bodies are refused
+ok 78 - hostile paths, ids, sizes and bodies are refused
+# Subtest: state survives a restart; identical content is stored once; erasing the key removes its projects
+ok 79 - state survives a restart; identical content is stored once; erasing the key removes its projects
+# Subtest: a damaged blob is detected, and limits are enforced
+ok 80 - a damaged blob is detected, and limits are enforced
+# Subtest: tokenizer splits identifiers
+ok 81 - tokenizer splits identifiers
+# Subtest: chat with a project adds instructions and untrusted excerpts as one system message and hides the project field
+ok 82 - chat with a project adds instructions and untrusted excerpts as one system message and hides the project field
+# Subtest: serves the app with a strict CSP, falls back to index.html for client routes, and keeps API prefixes
+ok 83 - serves the app with a strict CSP, falls back to index.html for client routes, and keeps API prefixes
+# Subtest: start-up refuses a folder without index.html or with oversized files
+ok 84 - start-up refuses a folder without index.html or with oversized files
+# Subtest: HOTP/TOTP match the RFC 6238 SHA-1 vectors and base32 round-trips
+ok 85 - HOTP/TOTP match the RFC 6238 SHA-1 vectors and base32 round-trips
+# Subtest: a code works once per step, the window is +-1 step, sessions expire and are capped
+ok 86 - a code works once per step, the window is +-1 step, sessions expire and are capped
+# Subtest: secret file: created owner-only and never overwritten; unsafe or malformed files are refused
+ok 87 - secret file: created owner-only and never overwritten; unsafe or malformed files are refused
+# Subtest: DGW_ADMIN_TOTP_FILE is read from the environment
+ok 88 - DGW_ADMIN_TOTP_FILE is read from the environment
+# Subtest: gateway: admin routes need the admin key AND a session from the TOTP login; wrong codes lock out
+ok 89 - gateway: admin routes need the admin key AND a session from the TOTP login; wrong codes lock out
+1..89
+# tests 89
+# suites 0
+# pass 89
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
