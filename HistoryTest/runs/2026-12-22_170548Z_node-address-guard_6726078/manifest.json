@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f14912b44aba0d669067d021b1761c04ac5ff28817b90a4f06bae8f03656a06b",
+   "size": 2087
+  },
+  "command.txt": {
+   "sha256": "4ca7b491bc5505a06560697d668945b2d3517c23ba49d8298d2804650697ba49",
+   "size": 434
+  },
+  "environment.md": {
+   "sha256": "d6ed9476e955d7ffc10fa11ff23f83a09091e2b6aa40545581d19580c80f41df",
+   "size": 208
+  },
+  "logs/output.log": {
+   "sha256": "b7e90a8302ed52f661eb0a0b4676629386be05854cbd51318f6fe292db76f664",
+   "size": 5879
+  },
+  "results/summary.txt": {
+   "sha256": "4819ebb4b924f24ca2e06f4e0681ff9cd9db0fa76349ffef7cbdada7b2f02d41",
+   "size": 265
+  }
+ },
+ "previous": {
+  "manifest_sha256": "36d6f6cfef0e97099b9f7995ff900430ebacbc00df6577af33a071f6a4d4b7ad",
+  "run_id": "2026-12-22_160619Z_bench_aae0403"
+ },
+ "run": {
+  "area": "node-address-guard",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "6726078cc4536035028c840fc646bfdfa863a0ad",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T17:05:48Z",
+  "dirty": false,
+  "duration_s": 163.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_170548Z_node-address-guard_6726078",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 60,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Build embodied AI network in P2P-AI thread",
+  "shortened_logs": [],
+  "skipped": 14,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Gateways and nodes judge the address of every connection; uploads leave no copies",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

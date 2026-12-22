@@ -32,7 +32,12 @@
 - **Found by:** our own review of the scanner findings described in the next entry. No sign that anybody used either fault
   is known; the gateway did not log such calls in a way that would prove it.
 - **Verification:** `node_dial_test.go`, `node_dial.test.ts`, `file_upload_test.go`, `netguard_test.go` and others; 52
-  deliberate faults put into copies of the new code, each noticed by a test. Runs: @@RUNS@@.
+  deliberate faults put into copies of the new code, each noticed by a test.
+  Runs: [`2026-12-22_170548Z_node-address-guard_6726078`](../HistoryTest/runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md)
+  (pass: both Go modules and the four TypeScript packages) and
+  [`2026-12-22_170912Z_gateway-conformance_6726078`](../HistoryTest/runs/2026-12-22_170912Z_gateway-conformance_6726078/RUN.md)
+  (the shared API cases: Go 129 of 129; TypeScript 127 of 129, the two others fail without this change as well). The check
+  of the whole stack in containers runs on GitHub only and is still to come.
 
 ## 2026-12-22 — SAST gate: a scan that skipped code no longer passes as "nothing found"
 - **Type:** hardening of the CI gate; review of 47 findings
@@ -54,7 +59,9 @@
 - **Residual risk:** gosec scans what is built for Linux; files only for Windows or macOS are read by Semgrep alone. A
   scanner that skips code without saying so in its report is still not noticed.
 - **Verification:** `python3 -I scripts/test_sast_gate.py` (14 tests); the report of v2.30.0 now stops the gate; the new
-  reports of all three scanners pass. Runs: @@SCANRUNS@@.
+  reports of all three scanners pass: 212 high-severity findings, all with a review.
+  Run: [`2026-12-22_170847Z_sast_6726078`](../HistoryTest/runs/2026-12-22_170847Z_sast_6726078/RUN.md). The
+  first run on GitHub is still to come.
 
 ## 2026-12-22 — Post-quantum key exchange named, reported and optionally required (SHP-N3)
 - **Type:** hardening

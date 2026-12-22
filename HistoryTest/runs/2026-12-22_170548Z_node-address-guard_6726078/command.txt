@@ -1,0 +1,6 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -euo pipefail
+python3 scripts/go_test_parts.py
+(cd P2P-AI-Gateways/Go && go test -count=1 $(go list ./... | grep -v /internal/gateway$))
+(cd P2P-AI-Nodes/Go && go test -count=1 ./...)
+for p in protocol gateway-core gateway directory; do echo "== decentralized/$p"; (cd decentralized/$p && npm test 2>&1 | grep -E "^# (tests|pass|fail|skipped)|^not ok"); done

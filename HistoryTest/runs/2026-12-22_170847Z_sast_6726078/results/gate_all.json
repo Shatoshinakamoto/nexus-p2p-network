@@ -1,0 +1,1490 @@
+{
+  "found": [
+    {
+      "tool": "bandit",
+      "rule": "B602",
+      "file": "scripts/testdata/offline-lab-target/app.py",
+      "line": 74,
+      "line_sha256": "79a466c8f156eb8c"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G123",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
+      "line": 607,
+      "line_sha256": "67efe542b0460488"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
+      "line": 1399,
+      "line_sha256": "f1d7772274b5b4a0"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/agent_guardrail.go",
+      "line": 207,
+      "line_sha256": "ccd09826956cedcc"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/a2a.go",
+      "line": 433,
+      "line_sha256": "89353893014ae47b"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/a2a.go",
+      "line": 431,
+      "line_sha256": "dabd322477d4bb4b"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/contextpool/vectors.go",
+      "line": 79,
+      "line_sha256": "1ca723f8c8a23370"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/runs.go",
+      "line": 1230,
+      "line_sha256": "bea198e7392b9ffc"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+      "line": 140,
+      "line_sha256": "3065b13f14aaf6b1"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+      "line": 139,
+      "line_sha256": "fc8512a5ab6972de"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
+      "line": 356,
+      "line_sha256": "9ce19fbb797ac992"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/federation_member.go",
+      "line": 356,
+      "line_sha256": "9ce19fbb797ac992"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/clamd.go",
+      "line": 103,
+      "line_sha256": "06ccc7a2f7fc2cad"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+      "line": 159,
+      "line_sha256": "2d83bad121944930"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+      "line": 142,
+      "line_sha256": "aa327acdde3647a6"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/plan_sign.go",
+      "line": 121,
+      "line_sha256": "67eaf2593b14bfc4"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/media_mark.go",
+      "line": 218,
+      "line_sha256": "c2b439e12139a9c3"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+      "line": 211,
+      "line_sha256": "c74a322f7bf19d49"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+      "line": 211,
+      "line_sha256": "c74a322f7bf19d49"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+      "line": 102,
+      "line_sha256": "422d93e0652ab112"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/nxm_plans.go",
+      "line": 156,
+      "line_sha256": "5a153a8b6db7c54c"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
+      "line": 127,
+      "line_sha256": "2fead2d34b88233d"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_attach.go",
+      "line": 123,
+      "line_sha256": "3b2194f2fe96d99d"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/contextpool/index.go",
+      "line": 65,
+      "line_sha256": "d642f13e6c9ecdd4"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/routing_decider.go",
+      "line": 288,
+      "line_sha256": "4a98b35b8608cad0"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/contextpool/index.go",
+      "line": 61,
+      "line_sha256": "c8a1cb50a5e5f036"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/backupcrypt/backupcrypt.go",
+      "line": 72,
+      "line_sha256": "be2aebd79b64d1b9"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Gateways/Go/internal/contextpool/vectors.go",
+      "line": 98,
+      "line_sha256": "4caaa3c0a40c86a2"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G404",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/shared_files.go",
+      "line": 125,
+      "line_sha256": "a981f0b39c0d93fc"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/server.go",
+      "line": 3303,
+      "line_sha256": "bf2576f0d37638a8"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go",
+      "line": 327,
+      "line_sha256": "40ac424c8d2d34b0"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go",
+      "line": 138,
+      "line_sha256": "a40d158cbeb065c0"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/server.go",
+      "line": 3323,
+      "line_sha256": "b3413116987c5cd2"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go",
+      "line": 336,
+      "line_sha256": "ed980244498e5212"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/connector_mcp.go",
+      "line": 152,
+      "line_sha256": "82178620123a1f5b"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go",
+      "line": 170,
+      "line_sha256": "4a83c3dab2eb5159"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+      "line": 29,
+      "line_sha256": "dc871d1f3452589f"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/core.go",
+      "line": 700,
+      "line_sha256": "8bda2aa5b85dd754"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+      "line": 359,
+      "line_sha256": "65c2f34f17699f89"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/projects.go",
+      "line": 400,
+      "line_sha256": "b56efb6d4c12b724"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/settings_shares.go",
+      "line": 214,
+      "line_sha256": "11ae9377fa44f1e7"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/settings_shares.go",
+      "line": 213,
+      "line_sha256": "f902db6b80ec5710"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/settings_shares.go",
+      "line": 202,
+      "line_sha256": "11ae9377fa44f1e7"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/projects.go",
+      "line": 397,
+      "line_sha256": "1b5e4e2701a2640b"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/embodied_commons.go",
+      "line": 794,
+      "line_sha256": "bceb3a9b5dc49933"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/core.go",
+      "line": 703,
+      "line_sha256": "668c189ba4c28c13"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/community_hub.go",
+      "line": 391,
+      "line_sha256": "573cc381e42eea60"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+      "line": 758,
+      "line_sha256": "a1f8d704b8951252"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+      "line": 378,
+      "line_sha256": "435b4c531d0e3311"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+      "line": 101,
+      "line_sha256": "356fb4a2ea2c1268"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/fullstack_uacl_and_mesh_api.go",
+      "line": 177,
+      "line_sha256": "84f8ae84aaaf8d5e"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/commit_patch.go",
+      "line": 61,
+      "line_sha256": "28a388fed7df2610"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+      "line": 37,
+      "line_sha256": "580058bd322ea236"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+      "line": 90,
+      "line_sha256": "7fccc2e2c0d39d3a"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+      "line": 74,
+      "line_sha256": "7fccc2e2c0d39d3a"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line": 1010,
+      "line_sha256": "378b1b60131a95bc"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/flow_api.go",
+      "line": 359,
+      "line_sha256": "331c59fc46aceee2"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/context_pool.go",
+      "line": 505,
+      "line_sha256": "378b1b60131a95bc"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments_api.go",
+      "line": 206,
+      "line_sha256": "378b1b60131a95bc"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+      "line": 482,
+      "line_sha256": "e71744eee13c91f2"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/attachments.go",
+      "line": 362,
+      "line_sha256": "e71744eee13c91f2"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/artifacts_api.go",
+      "line": 427,
+      "line_sha256": "5e9ca10764f0b2bd"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/cmd/p2p-backupcrypt/main.go",
+      "line": 112,
+      "line_sha256": "6c9620968e6b9793"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/projects.go",
+      "line": 528,
+      "line_sha256": "86187e55fa62f72e"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G123",
+      "file": "P2P-AI-Nodes/Go/internal/node/httpc.go",
+      "line": 246,
+      "line_sha256": "b3e51595c0a07a51"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G123",
+      "file": "P2P-AI-Nodes/Go/internal/node/httpc.go",
+      "line": 192,
+      "line_sha256": "784b5a9e091f0550"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/splitlocal/gguf.go",
+      "line": 117,
+      "line_sha256": "8b0d7ce7dc9b4c8c"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 419,
+      "line_sha256": "9b09fd8031e12b77"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 418,
+      "line_sha256": "3a23f0acdba96ebe"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/splitlocal/gguf.go",
+      "line": 111,
+      "line_sha256": "f8cec27242ded2f2"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/relayallow.go",
+      "line": 450,
+      "line_sha256": "046985f9ab5007f3"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
+      "line": 167,
+      "line_sha256": "69c1eeed24364f49"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
+      "line": 167,
+      "line_sha256": "69c1eeed24364f49"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
+      "line": 396,
+      "line_sha256": "7d03874859194c84"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
+      "line": 396,
+      "line_sha256": "7d03874859194c84"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
+      "line": 390,
+      "line_sha256": "2dd91887a97ad6d4"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/portmap.go",
+      "line": 408,
+      "line_sha256": "b868e9127af7e63f"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/portmap.go",
+      "line": 341,
+      "line_sha256": "dea61a429df2e59f"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 415,
+      "line_sha256": "05b773e79d574183"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/media_mark.go",
+      "line": 208,
+      "line_sha256": "c2b439e12139a9c3"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/lanfind/lanfind.go",
+      "line": 195,
+      "line_sha256": "8b397e414081340f"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/turn.go",
+      "line": 386,
+      "line_sha256": "8cce94222c0adaa8"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line": 1425,
+      "line_sha256": "0ba0eca99e180a77"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line": 973,
+      "line_sha256": "0ba0eca99e180a77"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line": 581,
+      "line_sha256": "756f4a598f890eea"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line": 386,
+      "line_sha256": "5dd332f696d3a5d5"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line": 379,
+      "line_sha256": "aebd38eac36e367f"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
+      "line": 65,
+      "line_sha256": "2e4cbd0017e156fc"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/crypto.go",
+      "line": 61,
+      "line_sha256": "a182476980acaab8"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/egress/relay.go",
+      "line": 334,
+      "line_sha256": "b64324eff1eaf428"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/egress/relay.go",
+      "line": 239,
+      "line_sha256": "9b4683392314ad72"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/egress/proxy.go",
+      "line": 246,
+      "line_sha256": "56e9f31d40ee9ff7"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/egress/bridge.go",
+      "line": 201,
+      "line_sha256": "575b349847d3592e"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
+      "line": 137,
+      "line_sha256": "7bd5c17ee210096c"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/internal/node/nexus_backend.go",
+      "line": 392,
+      "line_sha256": "83bdf29eb4bd4168"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 673,
+      "line_sha256": "310a40ee4ce05706"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 665,
+      "line_sha256": "7f04561637bc69ab"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 662,
+      "line_sha256": "bd467d082c612d72"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 662,
+      "line_sha256": "bd467d082c612d72"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G115",
+      "file": "P2P-AI-Nodes/Go/sharestore/sharestore.go",
+      "line": 508,
+      "line_sha256": "04c8c4ab172e997d"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G402",
+      "file": "P2P-AI-Nodes/Go/internal/reach/tunnel.go",
+      "line": 204,
+      "line_sha256": "b78020ce5bfacdcb"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G402",
+      "file": "P2P-AI-Nodes/Go/internal/node/httpc.go",
+      "line": 245,
+      "line_sha256": "6689d01055542713"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G402",
+      "file": "P2P-AI-Nodes/Go/internal/node/discovery_lan.go",
+      "line": 80,
+      "line_sha256": "722a071c332d6712"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G402",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.go",
+      "line": 14,
+      "line_sha256": "b7a4a487df1499bd"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/internal/egress/proxy.go",
+      "line": 478,
+      "line_sha256": "50fe2245dbcc378f"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G704",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go",
+      "line": 127,
+      "line_sha256": "d5baac5a15bc7b0a"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/scan.go",
+      "line": 62,
+      "line_sha256": "efb09cfc45dc2b3a"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/profile.go",
+      "line": 102,
+      "line_sha256": "efb09cfc45dc2b3a"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go",
+      "line": 107,
+      "line_sha256": "7bae4a0352f31dbf"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testhelpers/main.go",
+      "line": 86,
+      "line_sha256": "b495954a6bd72f01"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/report.go",
+      "line": 44,
+      "line_sha256": "47d8c68d66a6e4fb"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/report.go",
+      "line": 36,
+      "line_sha256": "c8fb96c49608e583"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/select.go",
+      "line": 135,
+      "line_sha256": "81bbe0878d56ec0c"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/select.go",
+      "line": 130,
+      "line_sha256": "f8a19c439063a852"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pweb/native.go",
+      "line": 119,
+      "line_sha256": "4c198624b0085bd1"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
+      "line": 120,
+      "line_sha256": "4a83c3dab2eb5159"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pshare/main.go",
+      "line": 303,
+      "line_sha256": "5e3f66145987a557"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
+      "line": 411,
+      "line_sha256": "6a59567c2e74cacd"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/node/config.go",
+      "line": 719,
+      "line_sha256": "f139098636edae21"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pweb/main.go",
+      "line": 205,
+      "line_sha256": "b61f943c45e66be4"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pshare/main.go",
+      "line": 261,
+      "line_sha256": "beda31c6ee4b52ee"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/config.go",
+      "line": 63,
+      "line_sha256": "f59a623cc7d57295"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
+      "line": 130,
+      "line_sha256": "28a388fed7df2610"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pcompose/main.go",
+      "line": 271,
+      "line_sha256": "b99b6af5aa64a79d"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 269,
+      "line_sha256": "067e507e35df7a36"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 279,
+      "line_sha256": "be8f07a0b4149820"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/node/upstreams.go",
+      "line": 240,
+      "line_sha256": "378b1b60131a95bc"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 83,
+      "line_sha256": "378b1b60131a95bc"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 61,
+      "line_sha256": "378b1b60131a95bc"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/internal/lab/lab.go",
+      "line": 167,
+      "line_sha256": "cc3a32228ef49b9f"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pweb/native.go",
+      "line": 212,
+      "line_sha256": "c7865525d62ae525"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pshare/main.go",
+      "line": 124,
+      "line_sha256": "26b986d879b7ad38"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
+      "line": 427,
+      "line_sha256": "f9f36ba56960368f"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
+      "line": 419,
+      "line_sha256": "e483638f15c185df"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2psandbox/main.go",
+      "line": 407,
+      "line_sha256": "8e25c9df4c0314a8"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 264,
+      "line_sha256": "cba3c3cfeae0228b"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 76,
+      "line_sha256": "907ba20475c89b4e"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G703",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pbench/main.go",
+      "line": 54,
+      "line_sha256": "907ba20475c89b4e"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G122",
+      "file": "P2P-AI-Nodes/Go/internal/node/workspace.go",
+      "line": 521,
+      "line_sha256": "a4a54a0b9734cd5a"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G122",
+      "file": "P2P-AI-Nodes/Go/internal/node/workspace.go",
+      "line": 476,
+      "line_sha256": "a703684b8f103222"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G122",
+      "file": "P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go",
+      "line": 624,
+      "line_sha256": "1ec71a024b4e533f"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G702",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
+      "line": 203,
+      "line_sha256": "f1b7b1871c3e3e59"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G702",
+      "file": "P2P-AI-Nodes/Go/internal/lab/external.go",
+      "line": 140,
+      "line_sha256": "7f3232182856ea35"
+    },
+    {
+      "tool": "gosec",
+      "rule": "G702",
+      "file": "P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go",
+      "line": 511,
+      "line_sha256": "d1621da2ab36e52e"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "not-checked:Other syntax error",
+      "file": "deploy/Dockerfile.node.go",
+      "line": 0,
+      "line_sha256": "e3b0c44298fc1c14"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "not-checked:Internal matching error:yaml.github-actions.security.curl-eval.curl-eval",
+      "file": ".github/workflows/ci-cd.yml",
+      "line": 0,
+      "line_sha256": "e3b0c44298fc1c14"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "not-checked:Internal matching error:yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell",
+      "file": ".github/workflows/ci-cd.yml",
+      "line": 0,
+      "line_sha256": "e3b0c44298fc1c14"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/head_driver.go",
+      "line": 569,
+      "line_sha256": "310978642d8adbb6"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/logging.go",
+      "line": 182,
+      "line_sha256": "2a749d9038314f0d"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line": 632,
+      "line_sha256": "92868c054671be08"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line": 632,
+      "line_sha256": "92868c054671be08"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line": 635,
+      "line_sha256": "507fd1896ab68179"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line": 635,
+      "line_sha256": "507fd1896ab68179"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line": 639,
+      "line_sha256": "92868c054671be08"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line": 639,
+      "line_sha256": "92868c054671be08"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line": 642,
+      "line_sha256": "4fa1e983633a828e"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/node_workspace.go",
+      "line": 642,
+      "line_sha256": "4fa1e983633a828e"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "generic.secrets.security.detected-jwt-token.detected-jwt-token",
+      "file": "P2P-AI-Gateways/Go/internal/gateway/testdata/master-grants/vector.json",
+      "line": 11,
+      "line_sha256": "aa76d5570fb93abd"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line": 984,
+      "line_sha256": "79d49f15b98d9de6"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line": 991,
+      "line_sha256": "aefb908ee90abe6b"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line": 994,
+      "line_sha256": "60e124b5eeff2b45"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line": 997,
+      "line_sha256": "4e827c017ca8591d"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line": 1001,
+      "line_sha256": "4e827c017ca8591d"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line": 1005,
+      "line_sha256": "dcde5637431c3f1c"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Gateways/Go/internal/uploads/manager.go",
+      "line": 1015,
+      "line_sha256": "79d49f15b98d9de6"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
+      "line": 457,
+      "line_sha256": "a30295d066429d00"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-command-write.dangerous-command-write",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
+      "line": 472,
+      "line_sha256": "89f9d80c06b92220"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-command-write.dangerous-command-write",
+      "file": "P2P-AI-Nodes/Go/cmd/p2phands/main.go",
+      "line": 505,
+      "line_sha256": "6241f7c836fb05fe"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go",
+      "line": 344,
+      "line_sha256": "71ed6260ff84337f"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go",
+      "line": 511,
+      "line_sha256": "d1621da2ab36e52e"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/cmd/p2plab-artex/main.go",
+      "line": 558,
+      "line_sha256": "671d75f8783485b1"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/cmd/p2pweb/native.go",
+      "line": 176,
+      "line_sha256": "414b351caf583a76"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/benchprov/provider.go",
+      "line": 474,
+      "line_sha256": "534ef65c06045505"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/benchprov/stop_windows.go",
+      "line": 23,
+      "line_sha256": "2a327a75e3334a25"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/lab/external.go",
+      "line": 140,
+      "line_sha256": "7f3232182856ea35"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "generic.secrets.security.detected-github-token.detected-github-token",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/outputs/bandit.json",
+      "line": 217,
+      "line_sha256": "c51e66fc8e5403ee"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.sqli.gosql-sqli.gosql-sqli",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.go",
+      "line": 11,
+      "line_sha256": "192c0b3cf814ef7a"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.sqli.gosql-sqli.gosql-sqli",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.go",
+      "line": 12,
+      "line_sha256": "3b7baff27de5e33c"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.go",
+      "line": 13,
+      "line_sha256": "a4024d2142aff739"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.py",
+      "line": 2,
+      "line_sha256": "853513915f393bd5"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.py",
+      "line": 7,
+      "line_sha256": "4be6bcd0b0b9b403"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.py",
+      "line": 8,
+      "line_sha256": "f14de89dddd70695"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.requests.security.disabled-cert-validation.disabled-cert-validation",
+      "file": "P2P-AI-Nodes/Go/internal/lab/testdata/semgrep/bad.py",
+      "line": 9,
+      "line_sha256": "459b4bc97bb30d2a"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/node/models.go",
+      "line": 126,
+      "line_sha256": "fc84d1da367b0034"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/node/toolhost.go",
+      "line": 257,
+      "line_sha256": "efe40a7b243405d2"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/node/toolhost.go",
+      "line": 396,
+      "line_sha256": "1068224b1060dea4"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line": 1248,
+      "line_sha256": "217891981008ba2d"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "trailofbits.go.missing-unlock-before-return.missing-unlock-before-return",
+      "file": "P2P-AI-Nodes/Go/internal/reach/punch.go",
+      "line": 1250,
+      "line_sha256": "bb02fdb9478a4a3e"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/codex_windows.go",
+      "line": 132,
+      "line_sha256": "f07b21fc670426e7"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/codex_windows.go",
+      "line": 198,
+      "line_sha256": "5424e0f9a55a3ac1"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/codex_windows.go",
+      "line": 260,
+      "line_sha256": "22efdcd74a4a1d2a"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine.go",
+      "line": 54,
+      "line_sha256": "f37f083bd886d1c5"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine.go",
+      "line": 58,
+      "line_sha256": "f6434a74e6922f23"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-syscall-exec.dangerous-syscall-exec",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
+      "line": 203,
+      "line_sha256": "f1b7b1871c3e3e59"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_linux.go",
+      "line": 211,
+      "line_sha256": "8844b537fe52cd8b"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go",
+      "line": 346,
+      "line_sha256": "c277a12565c81578"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/confine_windows.go",
+      "line": 387,
+      "line_sha256": "8844b537fe52cd8b"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/native.go",
+      "line": 151,
+      "line_sha256": "d8062d3cc969da05"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/sandbox/sys_windows.go",
+      "line": 282,
+      "line_sha256": "cae5068ca3a49fea"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/shard/resident.go",
+      "line": 117,
+      "line_sha256": "d6369625a183b9fd"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/shard/runner.go",
+      "line": 188,
+      "line_sha256": "e891c2642fd6672e"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/splitlocal/run.go",
+      "line": 338,
+      "line_sha256": "f6e235929139d6c2"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/splitlocal/run.go",
+      "line": 339,
+      "line_sha256": "d93704126f4fbb4e"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/webrunner/browse.go",
+      "line": 217,
+      "line_sha256": "2f96b95c0818da66"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "typescript.react.security.react-insecure-request.react-insecure-request",
+      "file": "P2P-AI-Web/TypeScript/scripts/docs-shots.mjs",
+      "line": 39,
+      "line_sha256": "9b20733acdd15372"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "typescript.react.security.react-insecure-request.react-insecure-request",
+      "file": "P2P-AI-Web/TypeScript/scripts/docs-shots.mjs",
+      "line": 57,
+      "line_sha256": "b4c2e260650ab2a8"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "javascript.lang.security.audit.spawn-shell-true.spawn-shell-true",
+      "file": "decentralized/run.mjs",
+      "line": 65,
+      "line_sha256": "a47f9751abefd1f8"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.lang.compatibility.python36.python36-compatibility-Popen1",
+      "file": "scripts/p2p.py",
+      "line": 709,
+      "line_sha256": "01b3791f1fda53bf"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.lang.compatibility.python36.python36-compatibility-Popen2",
+      "file": "scripts/p2p.py",
+      "line": 709,
+      "line_sha256": "01b3791f1fda53bf"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+      "file": "scripts/testdata/offline-lab-target/app.py",
+      "line": 62,
+      "line_sha256": "2dca0a569f1cac82"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use",
+      "file": "scripts/testdata/offline-lab-target/app.py",
+      "line": 74,
+      "line_sha256": "79a466c8f156eb8c"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "python.lang.security.audit.subprocess-shell-true.subprocess-shell-true",
+      "file": "scripts/testdata/offline-lab-target/app.py",
+      "line": 74,
+      "line_sha256": "79a466c8f156eb8c"
+    }
+  ],
+  "new": [],
+  "gone": []
+}

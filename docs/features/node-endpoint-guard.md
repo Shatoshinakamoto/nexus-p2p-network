@@ -114,5 +114,5 @@ project pins.
 ## 8. Test evidence
 
 `node_dial_test.go` and `node_dial.test.ts` read the same cases from `P2P-AI-Gateways/conformance/node-endpoints.json`;
-`netguard_test.go` covers the address classes. Recorded runs are linked from the entry of 2026-12-22 in
-[SECURITY-LOG.md](../SECURITY-LOG.md).
+`netguard_test.go` covers the address classes. Run:
+[2026-12-22_170548Z_node-address-guard_6726078](../../HistoryTest/runs/2026-12-22_170548Z_node-address-guard_6726078/RUN.md).
