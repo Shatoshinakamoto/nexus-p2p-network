@@ -86,8 +86,11 @@ type contribRecord struct {
 	Bonus   int64                    `json:"bonus,omitempty"` // all time, P11-8 solved-run bonus granted (pending or not)
 	// NexusSaved is all-time tokens credited for prompt tokens a NEXUS node saved by packing
 	// (GATEWAY_CREDITS_NEXUS_SAVED), pending or not; kept apart so the contributor and admins see what it added.
-	NexusSaved int64            `json:"nexus_saved,omitempty"`
-	Charged    map[string]int64 `json:"charged"` // overage already taken from the balance, by month
+	NexusSaved int64 `json:"nexus_saved,omitempty"`
+	// Bench is all-time tokens credited for benchmark shards the gateway confirmed (GATEWAY_BENCH_CREDIT_TOKENS,
+	// bench_credits.go, NBS-18), pending or not; kept apart from Bonus so each source stays visible.
+	Bench   int64            `json:"bench,omitempty"`
+	Charged map[string]int64 `json:"charged"` // overage already taken from the balance, by month
 }
 
 type contribMonth struct {
@@ -180,6 +183,20 @@ func (l *creditLedger) bonus(key, node string, tokens int64) {
 	l.update(key, true, []string{node}, func(r *contribRecord, now int64) {
 		l.matureLocked(r, now)
 		r.Bonus += tokens
+		l.addPendingLocked(r, node, tokens, now)
+	})
+}
+
+// benchWork adds tokens of pending credit for benchmark work node (a "bench:<key>" pseudo node) did for key: a shard
+// the gateway confirmed (bench_credits.go). Like bonus it is not served work in the monthly record; it waits out the
+// holding period and a strike voids it. Non-positive amounts and keys outside the allow-list do nothing (CWE-20).
+func (l *creditLedger) benchWork(key, node string, tokens int64) {
+	if tokens <= 0 || !contributorKeyRe.MatchString(key) {
+		return
+	}
+	l.update(key, true, []string{node}, func(r *contribRecord, now int64) {
+		l.matureLocked(r, now)
+		r.Bench += tokens
 		l.addPendingLocked(r, node, tokens, now)
 	})
 }
@@ -309,7 +326,7 @@ func (l *creditLedger) view(key string) Map {
 		served = Map{"tokens": m.Tokens, "requests": m.Requests}
 	}
 	return Map{"balance": r.Balance, "pending": pending, "earned": r.Earned, "spent": r.Spent, "voided": r.Voided, "bonus": r.Bonus,
-		"nexus_saved":       r.NexusSaved,
+		"nexus_saved": r.NexusSaved, "bench": r.Bench,
 		"served_this_month": served, "hold_days": round2(float64(l.holdSec) / 86400)}
 }
 

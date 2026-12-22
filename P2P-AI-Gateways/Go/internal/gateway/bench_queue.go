@@ -205,6 +205,10 @@ type benchBook struct {
 	maxStrikes     int            // strikes that quarantine a provider key
 	strikes        map[string]int // provider key -> strikes
 	credits        map[string]int // provider key -> verified shards
+	// onCredit / onStrike (bench_credits.go) book confirmed work into the contributor ledger and void it on a strike.
+	// They run only for live verdicts, never on replay, so a restart books nothing twice. Nil when off.
+	onCredit func(key string)
+	onStrike func(key string)
 
 	file     *os.File
 	fileSize int64
@@ -224,7 +228,9 @@ func (g *Gateway) benchBook() *benchBook {
 	if b, has := benchBooks.Load(g); has {
 		return b.(*benchBook)
 	}
-	b, _ := benchBooks.LoadOrStore(g, newBenchBook(g.Cfg))
+	nb := newBenchBook(g.Cfg)
+	g.attachBenchCredits(nb)
+	b, _ := benchBooks.LoadOrStore(g, nb)
 	return b.(*benchBook)
 }
 

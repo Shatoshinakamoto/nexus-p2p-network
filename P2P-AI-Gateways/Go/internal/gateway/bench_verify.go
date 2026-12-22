@@ -157,6 +157,14 @@ func (b *benchBook) afterResult(j *benchJob, idx int) {
 		}
 		if strike != "" {
 			log.Printf("bench: strike for provider key %s (job %s shard %d: %s)", strike, j.ID, prim, v)
+			if b.onStrike != nil {
+				b.onStrike(strike) // SECURITY: a strike voids the key's pending benchmark credit (design 5)
+			}
+		}
+		if b.onCredit != nil {
+			for _, c := range credit {
+				b.onCredit(c) // live verdict only: replay never calls this, so a restart books nothing twice
+			}
 		}
 	}
 	rerun := func(of int, role string) bool {

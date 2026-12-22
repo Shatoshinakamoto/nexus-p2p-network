@@ -85,6 +85,11 @@ type FabricConfig struct {
 	// job submitted with "items" and no "shards" is split into ceil(items / this) shards (at most 256), so a large
 	// suite is spread over several providers and no single lease runs for hours.
 	BenchShardItems int
+	// BenchCreditTokens (0..1000000, default 0 = off; GATEWAY_BENCH_CREDIT_TOKENS): NBS-18 follow-up
+	// (bench_credits.go). Tokens of pending contributor credit booked to each provider key whose run of a shard was
+	// confirmed (verified, corrected or calibration_ok). Needs GATEWAY_CREDITS=on and GATEWAY_BENCH_VERIFY_PERMILLE > 0
+	// (only checked work earns, design 5); the credit waits out GATEWAY_CREDITS_HOLD_DAYS and a strike voids it.
+	BenchCreditTokens int
 	// CoordQueuesFederation (off|on, default off; GATEWAY_COORD_QUEUES_FEDERATION): CWF-17. On a hub: trusted members
 	// may join resources created with "shared": true. On a member: /v1/coord/hub/... reaches the hub's queues.
 	CoordQueuesFederation string
@@ -262,6 +267,7 @@ func fabricConfigFromEnv(g func(k, d string) string) (FabricConfig, error) {
 	f.BenchVerifyTolerance = intv("BENCH_VERIFY_TOLERANCE", f.BenchVerifyTolerance)
 	f.BenchMaxStrikes = intv("BENCH_MAX_STRIKES", f.BenchMaxStrikes)
 	f.BenchShardItems = intv("BENCH_SHARD_ITEMS", f.BenchShardItems)
+	f.BenchCreditTokens = intv("BENCH_CREDIT_TOKENS", f.BenchCreditTokens)
 	f.Boards = strings.ToLower(strings.TrimSpace(g("FABRIC_BOARDS", "off")))
 	f.BoardsFile = strings.TrimSpace(g("FABRIC_BOARDS_FILE", ""))
 	f.ShadowFile = strings.TrimSpace(g("ENGINE_SHADOW_FILE", ""))

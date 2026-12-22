@@ -161,6 +161,17 @@ flowchart LR
 - **Job view.** `verification` gives counts by verdict, the number of re-runs, whether it is a calibration, and for
   each primary slice the digest of the record that stands.
 
+### Credits for checked work (NBS-18 follow-up)
+
+With `GATEWAY_BENCH_CREDIT_TOKENS` > 0 (and `GATEWAY_CREDITS=on`, verification on), every shard the gateway confirms
+books that many tokens of **pending** credit to each confirming provider key in the contributor ledger
+([contributor-credits.md](contributor-credits.md)): both keys of a `verified` shard, the agreeing keys of a tie-break,
+the agreeing keys of a `corrected` shard, and the provider of a `calibration_ok` job. The entry is pending under the
+pseudo node `bench:<key id>`, so a strike against that key (lost tie-break, failed calibration) voids only its pending
+benchmark credit. Bookings happen only for live verdicts; replaying the queue file at start-up books nothing again.
+The key sees the total under `credits.bench` in `GET /v1/usage`. Code `bench_credits.go`, tests
+`bench_credits_test.go`, run [2026-12-22_070456Z_gateway_8367098](../../HistoryTest/runs/2026-12-22_070456Z_gateway_8367098/RUN.md).
+
 ### Federation (NBS-27)
 
 Trusted members of a federation exchange their signed result records, so a model benchmarked through one gateway is

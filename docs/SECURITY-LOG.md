@@ -1,3 +1,12 @@
+## 2026-12-22 — Benchmark credits only for checked work (NBS-18 follow-up)
+- **Type:** hardening (new opt-in option, off by default)
+- **CVE / CWE / advisory:** none; CWE-20 (amount is the operator's bounded setting, 0-1000000, never a provider's number; keys pass the ledger allow-list), CWE-362 (ledger lock or Redis transaction), CWE-636 (refused at start without credits and verification).
+- **Severity:** not scored. Go standard library only; no new modules, so no CVE lookup was needed.
+- **Affected:** `bench_credits.go` (new), `bench_verify.go`, `bench_queue.go`, `credits.go`, `config.go`, `nexus_fabric_config.go`.
+- **What changed:** confirmed shards book pending credit per confirming provider key; strikes void it; replayed verdicts never book.
+- **Why it is secure now:** follows the "no reward without a record" design rule: credit needs a second provider or reference record to agree, waits out the hold, and is voided by a strike.
+- **Verification:** `go test -race` 12 tests pass; run 2026-12-22_070456Z_gateway_8367098.
+
 ## 2026-12-22 — Sealed benchmark items reach one provider, encrypted to its key (NBS-19)
 - **Type:** hardening (new commands; nothing changes for providers who do not use them)
 - **CVE / CWE / advisory:** none; CWE-200 / CWE-311 (items never in clear outside the job workspace), CWE-345 (pack and job bound into HKDF info and AES-GCM AAD; expected pack and job checked), CWE-330 (OS CSPRNG key), CWE-732 (key and output created new, owner-only), CWE-250 (refuses root), CWE-532 (keys and items never printed); NIST SP 800-56A/56C, SP 800-38D.

@@ -1,3 +1,13 @@
+## 2026-12-22 — Confirmed benchmark shards earn contributor credits (NBS-18 follow-up)
+
+### Added
+- `P2P-AI-Gateways/Go/internal/gateway/bench_credits.go`: with `GATEWAY_BENCH_CREDIT_TOKENS` > 0 each provider key
+  whose shard was confirmed (verified, corrected, calibration_ok) gets that many tokens of pending credit in the
+  contributor ledger; a benchmark strike voids it; replay books nothing twice. `/v1/usage` credits show `bench`.
+  Docs: [features/benchmark-queue.md](features/benchmark-queue.md#credits-for-checked-work-nbs-18-follow-up),
+  [features/contributor-credits.md](features/contributor-credits.md), [configuration/nexus-fabric.md](configuration/nexus-fabric.md).
+  Run: [2026-12-22_070456Z_gateway_8367098](../HistoryTest/runs/2026-12-22_070456Z_gateway_8367098/RUN.md)
+
 ## 2026-12-22 — Provider side of the sealed item vault (NBS-19)
 
 ### Added

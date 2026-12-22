@@ -2215,3 +2215,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_062459Z_hub_af35c00,2026-12-22T06:24:59Z,hub,af35c00,,cloud container,pass,50,0,0,"CSH-14/25 hub votes: sharepkg vote vectors + hub tests under -race, gofmt, API docs"
 2026-12-22_064942Z_gateway_d2a0f90,2026-12-22T06:49:42Z,gateway,d2a0f90,,cloud container,pass,1,0,0,NBS-19 bench log route + bench tests (race)
 2026-12-22_065902Z_bench_ef8b95f,2026-12-22T06:59:02Z,bench,ef8b95f,,cloud container,pass,2,0,0,NBS-19 sealed vault provider side (p2pbench vault-key/vault-open)
+2026-12-22_070456Z_gateway_8367098,2026-12-22T07:04:56Z,gateway,8367098,,cloud container,pass,12,0,0,Benchmark credits into the contributor ledger (NBS-18)

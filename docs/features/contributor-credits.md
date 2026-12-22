@@ -79,6 +79,11 @@ sequenceDiagram
   credited this way; it does not count as served work. Example: a 400-token prompt packed to 120 (saved 280) and a
   100-token answer earns 120 + 100 = 220 with the option off and 220 + 280 = 500 with it on.
 
+* **Benchmark credits (NBS-18 follow-up, opt-in, `GATEWAY_BENCH_CREDIT_TOKENS`, default 0 = off).** A provider key
+  whose benchmark shard the gateway confirmed (another provider's re-run or a reference record agreed) earns that many
+  tokens of pending credit, under the pseudo node `bench:<key id>`; a benchmark strike voids it. Shown as `bench` in
+  `/v1/usage`. See [benchmark-queue.md](benchmark-queue.md#credits-for-checked-work-nbs-18-follow-up).
+
 ## 3. How it is secure
 
 | Threat | Control | Reference |
@@ -131,7 +136,7 @@ Approval body fields (admin only): `contributor_key` (optional, id of an existin
 ### Ledger file (`GATEWAY_CREDITS_FILE`)
 
 JSON, version 1: `{"version": 1, "records": {"<key id>": {"months": {...}, "pending": [{"node", "tokens", "at"}],
-"balance", "earned", "spent", "voided", "bonus", "nexus_saved", "charged": {...}}}}` (`bonus` and `nexus_saved` are
+"balance", "earned", "spent", "voided", "bonus", "nexus_saved", "bench", "charged": {...}}}}` (`bonus` and `nexus_saved` are
 left out while 0). Written by the gateway only; do not edit it by hand
 (an invalid value stops start-up). Back it up with the approvals file. Who may change it: nobody but the gateway.
 

@@ -1901,6 +1901,11 @@ func (c *Config) validateRules() error {
 		return errors.New("GATEWAY_CREDITS_SOLVED_BONUS_PCT needs GATEWAY_CREDITS=on")
 	case c.CreditsNexusSaved && !c.Credits:
 		return errors.New("GATEWAY_CREDITS_NEXUS_SAVED needs GATEWAY_CREDITS=on")
+	// SECURITY: benchmark credits are for checked work only (NBS-18, bench_credits.go; CWE-20 range check).
+	case c.Fabric.BenchCreditTokens < 0 || c.Fabric.BenchCreditTokens > maxBenchCreditTokens:
+		return errors.New("GATEWAY_BENCH_CREDIT_TOKENS must be 0..1000000")
+	case c.Fabric.BenchCreditTokens > 0 && (!c.Credits || c.Fabric.Bench != "on" || c.Fabric.BenchVerifyPermille <= 0):
+		return errors.New("GATEWAY_BENCH_CREDIT_TOKENS needs GATEWAY_CREDITS=on, GATEWAY_BENCH=on and GATEWAY_BENCH_VERIFY_PERMILLE > 0")
 	// SECURITY: credits reward only audited work from nodes an admin approved for a named contributor (design 5).
 	case c.Credits && (!c.Reputation || !c.NodeRequireApproval):
 		return errors.New("GATEWAY_CREDITS needs GATEWAY_REPUTATION=on and GATEWAY_NODE_REQUIRE_APPROVAL=true")
