@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+/tmp/secscan.sh /tmp/secout /tmp/scanners

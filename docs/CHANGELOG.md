@@ -1,3 +1,16 @@
+## 2026-12-22 - Security checks on main: reviewed entries for three scanner findings
+
+### Fixed
+- `sast` job: the Semgrep finding on `P2P-AI-Nodes/Go/internal/benchprov/stop_windows.go` (a fixed `taskkill.exe` call
+  by full system path with a numeric process id) is reviewed and recorded in `.sast-baseline.json`.
+- `secret-scan` job: two exact fingerprints in `.gitleaksignore` for test values that are not secrets: the public
+  USDC-on-Base contract address in `pay_quotes_test.go` (its line was re-aligned, so the older fingerprint no longer
+  matched) and the made-up `fleetTestKey` in `fleet_test.go`; and two for the public signer key in
+  `sharepkg/testdata/bench-queue-vectors.json`, which landed while this was being checked. No code changed.
+- The third `sast` finding (gosec G115 on `P2P-AI-Nodes/Go/sharestore/filecid.go:53`) was fixed in code by the community
+  sharing work and is not part of this change; with it on main the gate reports no new finding.
+- Docs: `files/gitleaks-config.md`, `files/sast-baseline.md`, `SECURITY-LOG.md`.
+- Evidence: [HistoryTest run](../HistoryTest/runs/2026-12-22_102856Z_security-scan_8a2c70a/RUN.md) (verdict fail, recorded before the `filecid.go` fix was on main: secret scan clean over 2,910 commits; SAST gate with only those two findings).
 ## 2026-12-22 — Forward a port of a remote dev server to your machine (SHP-N15)
 
 ### Added

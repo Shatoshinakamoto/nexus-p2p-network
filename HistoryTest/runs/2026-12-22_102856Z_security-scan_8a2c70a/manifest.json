@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "da59bc1d7b95c52650a4e6847c2de0c19a3a1a0240c560a22ed71ea566db7d05",
+   "size": 1785
+  },
+  "command.txt": {
+   "sha256": "a6940f911e6860706e87e3741fa17b0cb5f7b8c4f6983779bf557a06688577cc",
+   "size": 105
+  },
+  "environment.md": {
+   "sha256": "030aeca656bc797252ed3d220f9de7277082046a64b8b5b760c7d41b2a30675f",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "b809a1459728a7c1f56a8e4d808f4192ffb8cf7ab997bbb6819250aa2546e1d9",
+   "size": 1831
+  },
+  "results/summary.txt": {
+   "sha256": "55c1c97a71a35bbd5fbde150196995f5e40cbcbd69bd3faa7566c62dd3bb1fd3",
+   "size": 295
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ea5177dd89b96f1e6296f5cd39e15940317b0c4a5b5995846ceb1265d1ef7de0",
+  "run_id": "2026-12-22_101816Z_embodied-presence-poll_ff23d6f"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8a2c70a95866a92fbaea90e6154fb9fc748b6c84",
+  "count_unit": "",
+  "date_utc": "2026-12-22T10:28:56Z",
+  "dirty": false,
+  "duration_s": 312.6,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_102856Z_security-scan_8a2c70a",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Secret scan and SAST gate replay after reviewed entries",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

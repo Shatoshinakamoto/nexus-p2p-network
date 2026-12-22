@@ -1530,6 +1530,16 @@
       "reason": "CID.Bytes() is a short varint prefix (at most 10 bytes per varint) plus a 32-byte digest, always far below 255 bytes, so length + 1 fits one byte of the CAR header.",
       "reviewed_by": "Build NXDB shared robot body rows thread",
       "date": "2026-12-22"
+    },
+    {
+      "tool": "semgrep",
+      "rule": "go.lang.security.audit.dangerous-exec-command.dangerous-exec-command",
+      "file": "P2P-AI-Nodes/Go/internal/benchprov/stop_windows.go",
+      "line": 23,
+      "line_sha256": "2a327a75e3334a25",
+      "reason": "Ends the benchmark runner and its child processes on Windows. The program is taskkill.exe by its full path in the Windows system folder (GetSystemDirectory), never looked up on PATH; the arguments are fixed flags plus the numeric id of the process this code started (strconv.Itoa). No shell, and no network, lease or operator text reaches the command line (CWE-78, CWE-426).",
+      "reviewed_by": "Audit and finish all roadmaps thread (reviewing code of another thread that was already on main)",
+      "date": "2026-12-22"
     }
   ]
 }
