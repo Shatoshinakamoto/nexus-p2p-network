@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "98bbbfa97d225aaa5296ad8974b477b065207df737c750ef9bf7a20742ac0d31",
+   "size": 1696
+  },
+  "command.txt": {
+   "sha256": "08e4d84342bd811be143c26d49cbeece8a093b122c8e8bd18c83b328aa0e3bdd",
+   "size": 105
+  },
+  "environment.md": {
+   "sha256": "f58932f36c2a7140fa4ea0042e67db6503fcb7d90448d73d6e105d23fe8a4d48",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "55df81c03b1fc09a739803668e8b10b1a1cd87ac7e716666dddb1c968f87bb76",
+   "size": 107
+  },
+  "results/summary.txt": {
+   "sha256": "59405819abcaacdc4679bcfa67980b8ad70da47ec0d37b16c06260d757037b31",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "eb9d556a44f36c289f4acb0c68047a3637f15b6958e2da3e12d1415669fe3573",
+  "run_id": "2026-12-22_133536Z_embodied-long-smoke_0ab6358"
+ },
+ "run": {
+  "area": "ci",
+  "branch_or_pr": "claude/ci-main-no-cancel-17979473212724",
+  "collected_utc": "",
+  "commit": "ff13c236a69356a5b952971184239a435d38a70e",
+  "count_unit": "",
+  "date_utc": "2026-12-22T13:49:57Z",
+  "dirty": false,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_134957Z_ci_ff13c23",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 9,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CI cancel rule for main and job time limits: 9 checks",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

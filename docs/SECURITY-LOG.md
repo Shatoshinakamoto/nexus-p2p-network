@@ -45,6 +45,42 @@
 - **Verification:** `embodied_gap_board_test.go` (gateway) and `embodiedpack/skills_test.go` with the race detector, and
   22 deliberate faults in the new code, each of which makes a test fail.
 
+## 2026-12-22 — Container images are published only after the secret scan and the SAST gate
+- **Type:** hardening (publish gate and a test that keeps it) and one accepted false positive in the secret scan
+- **CVE / CWE / advisory:** none; CWE-798; NIST SP 800-218 PS.3 and RV.1, NIST SP 800-53 SA-11 and CM-3
+- **Severity:** not scored. No credential was published and no product code changed. The fault was in the order of the CI jobs.
+- **Affected:** `.github/workflows/ci-cd.yml` (`needs` of job `build-images`, comment and name of one step in job `scripts`), `scripts/test_ci_concurrency.py`, `.gitleaksignore`
+- **What changed:** `build-images` waits for `secret-scan` and `sast` as well as `component-stack` and `compose-smoke`. The workflow test fails if a job with `packages: write` misses one of the four, if its `if` holds a status function (GitHub then starts the job even after a red gate), or if a gate job has `continue-on-error`. `.gitleaksignore` has one more exact fingerprint: `keepTestKey` in `P2P-AI-Nodes/Go/internal/node/fleet_keep_test.go` (commit `4359934c7`), the words `p2p-keep-test-key-` plus the digits 0 to 9, which the test sends only to its own test server.
+- **Review of what was already published:** 28 of the 57 finished runs on `main` published images; no cancelled run did. 13 had both gates green, 5 are from 2026-11-02, before the gates existed, and 10 had a red secret scan. These are the 10, with everything their scans flagged:
+
+  | Run started (UTC) | Commit | Secret scan | SAST gate |
+  |---|---|---|---|
+  | 2026-12-21 11:44 | `6abb33e5e` | contract address (1) | 4 findings in `p2pbench` and `benchprov` (2) |
+  | 2026-12-21 12:14 | `6722a2ca6` | contract address (1) | green |
+  | 2026-12-21 12:37 | `ba533f173` | contract address (1) | green |
+  | 2026-12-21 12:57 | `29aa53a60` | contract address (1) | green |
+  | 2026-12-21 13:18 | `65b344b23` | contract address (1) | green |
+  | 2026-12-21 19:36 | `b78b37433` | contract address (1) | 2 integer conversions in `internal/dht/server.go` (3) |
+  | 2026-12-21 21:12 | `b52a7859f` | contract address (1) | 2 integer conversions in `internal/dht/server.go` (3) |
+  | 2026-12-22 04:32 | `e19950e4b` | contract address (1) | green |
+  | 2026-12-22 06:29 | `0d3b5305d` | contract address (1) | 10 findings in `p2pshare` and `sharestore` (2) |
+  | 2026-12-22 08:49 | `d265f1ff8` | contract address (1), made-up test key (4) | green |
+
+  (1) `testEVMToken` in `pay_quotes_test.go`: the public USDC contract address on Base, not a credential. (2) Reviewed entries with their reasons in `.sast-baseline.json`, except one conversion in `disk_unix.go` that was fixed. (3) Fixed in `441dd282f` with a bounds check on the port. (4) `fleetTestKey` in `fleet_test.go`: made-up words plus the digits 0 to 9. The four published images (gateway, web, runtime tests, ingress) hold no Go test file, and at these commits the gateway imported none of the flagged packages. A scan of the whole history of `main` with today's reviewed list finds nothing else, which also covers the 5 commits from before the gates. Nothing published was changed or removed.
+- **Why it is secure now:** GitHub skips a job when a job in its `needs` did not succeed, so a red, cancelled or skipped scan stops the push to the registry (fail closed). Permissions, triggers, secrets and actions are unchanged (checked by loading both versions of the workflow: only `needs` of `build-images` differs, apart from comments and the name of one step).
+- **Residual risk:** `security-scans` (dependency audits) and `test-all` are still not waited for; the images themselves are scanned by trivy just before the push. An ignore entry that hides a real secret would let it through, so each one names one exact finding and its reason.
+- **Verification:** `python3 -I scripts/test_ci_concurrency.py`: 16 passed ([`2026-12-22_141150Z_ci_1d87e6a`](../HistoryTest/runs/2026-12-22_141150Z_ci_1d87e6a/RUN.md)); against the workflow file before the change the publish rule reports "build-images does not wait for sast, secret-scan". gitleaks over the whole history: no leaks; SAST gate: 166 high-severity findings, all in the reviewed baseline, 0 new ([`2026-12-22_141151Z_security_1d87e6a`](../HistoryTest/runs/2026-12-22_141151Z_security_1d87e6a/RUN.md)). The first publish under the new rule on GitHub is still to come; its result belongs in this entry.
+
+## 2026-12-22 — CI results for `main` were lost to cancelled runs; runs on `main` now finish
+- **Type:** patch (one CI setting, one missing time limit) and hardening (a test that keeps both)
+- **CVE / CWE / advisory:** none; CWE-400 (the job without a time limit); NIST SP 800-218 PW.8, NIST SP 800-53 SA-11, SI-2, CM-3, SC-5
+- **Severity:** not scored. No product code changed. The effect was a missing test signal: from 2026-12-20 11:09 UTC to 2026-12-22 13:15 UTC, 76 of 98 CI runs on `main` were cancelled and all 21 that finished were red, the last at 09:09 UTC.
+- **Affected:** `.github/workflows/ci-cd.yml` (`concurrency.cancel-in-progress`, job `desktop`, one step in job `scripts`), `docs/features/ci-security-scanning.md`
+- **What changed:** `cancel-in-progress` is `${{ github.ref != 'refs/heads/main' }}` instead of `true`. A run on `main` that has started is left to finish; one newer push waits behind it. Other branches and pull requests keep the old behaviour. `desktop` has `timeout-minutes: 30`. `scripts/test_ci_concurrency.py` fails if either is undone.
+- **Why it is secure now:** a red secret scan, SAST gate or test on `main` is reported by a finished run instead of being hidden by the next push (NIST SA-11, SSDF PW.8), and a push can no longer stop `build-images` between two image pushes. The expression only compares `github.ref`, which GitHub sets, with a fixed text; it never reaches a shell (CWE-78). Permissions, secrets, triggers and actions are unchanged (checked by loading both versions: everything except these three places is equal).
+- **Residual risk:** while a run on `main` is going, only the newest push waits, so one finished run covers several commits. `build-images` still publishes without waiting for `secret-scan`, `sast`, `security-scans` or `test-all`; that was so before this change and is recorded as an open question in the feature page.
+- **Verification:** `python3 -I scripts/test_ci_concurrency.py`: 9 passed; against the old workflow file 2 of the 5 rule tests fail, as they should (cancelled runs on `main`, `desktop` without a limit). Run: [`2026-12-22_134957Z_ci_ff13c23`](../HistoryTest/runs/2026-12-22_134957Z_ci_ff13c23/RUN.md).
+
 ## 2026-12-22 — Remote hands: the lease and the registration follow the work, not the steps (ENW-PC-5)
 - **Type:** patch
 - **CVE / CWE / advisory:** none; CWE-613, CWE-636, CWE-362, CWE-639, CWE-400

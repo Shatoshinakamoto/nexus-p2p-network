@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -eu; gitleaks git --config .gitleaks.toml --redact --no-banner --no-color --exit-code 1 --log-opts=HEAD . ; python3 -I scripts/sast_gate.py check --bandit /tmp/sast/now/bandit.json --gosec /tmp/sast/now/gosec-P2P-AI-Gateways.json --gosec /tmp/sast/now/gosec-P2P-AI-Nodes.json --gosec /tmp/sast/now/gosec-P2P-AI-Clients.json --semgrep /tmp/sast/now/semgrep.json
