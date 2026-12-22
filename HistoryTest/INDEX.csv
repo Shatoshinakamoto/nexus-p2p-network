@@ -2269,6 +2269,8 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_111229Z_site_29a4403,2026-12-22T11:12:29Z,site,29a4403,claude/project-thread-y2fgpw,cloud container,pass,2,0,0,Site checks after linking the NEXUS sites from one list
 2026-12-22_111553Z_embodied-yield-resume_9e09de8,2026-12-22T11:15:53Z,embodied-yield-resume,9e09de8,,cloud container,pass,27,0,0,Remote hands yield and resume (ENW-31)
 2026-12-22_112248Z_node_eb40b4d,2026-12-22T11:22:48Z,node,eb40b4d,,cloud container,pass,1,0,0,sharepkg: distillation record reader with row-by-row answer counts (DST-14)
+2026-12-22_112518Z_bench_34acd94,2026-12-22T11:25:18Z,bench,34acd94,,cloud container,pass,40,0,8,"p2pbench swarm-work: claim rules shared with the engine, work loop, command (NBS-36)"
+2026-12-22_112642Z_bench_34acd94,2026-12-22T11:26:42Z,bench,34acd94,,cloud container,pass,,,,p2pbench swarm-work against a real nexus-runtime and a real model (NBS-36)
 2026-12-22_112812Z_history-test_34acd94,2026-12-22T11:28:12Z,history-test,34acd94,,cloud container,pass,24,0,0,Recorder: key-like redaction and gitleaks gate before a run is recorded
 2026-12-22_112829Z_security-scan_34acd94,2026-12-22T11:28:29Z,security-scan,34acd94,,cloud container,pass,,,,Secret scan over full history after reviewing 12 key-id findings in archived reach runs
 2026-12-22_113747Z_security-scan_3efa68c,2026-12-22T11:37:47Z,security-scan,3efa68c,,cloud container,fail,,,,"Secret scan over full history with all 16 key-id fingerprints, branch as one commit"
@@ -2278,3 +2280,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_114717Z_site_96195fb,2026-12-22T11:47:17Z,site,96195fb,PR-760,cloud container,pass,,,,Site checks after merging main into the site branch (site commands only)
 2026-12-22_114738Z_node_a1d873f,2026-12-22T11:47:38Z,node,a1d873f,,cloud container,pass,37,0,8,"Whole node module after the second merge of main, before landing the row-by-row answer gate (DST-14)"
 2026-12-22_115015Z_node_3ca13bd,2026-12-22T11:50:15Z,node,3ca13bd,,cloud container,pass,37,0,8,"Whole node module after the third merge of main, before landing the row-by-row answer gate (DST-14)"
+2026-12-22_115725Z_node-go_42c5c3b,2026-12-22T11:57:25Z,node-go,42c5c3b,,cloud container,pass,3,0,0,"Restored NBS-36 code: sharepkg, benchprov and p2pbench tests, Windows vet"
+2026-12-22_115858Z_node-go_42c5c3b,2026-12-22T11:58:58Z,node-go,42c5c3b,,cloud container,fail,0,1,0,"Whole node module after restoring NBS-36: gofmt, vet, race tests, build (CI job replay)"
+2026-12-22_120141Z_node-go_42c5c3b,2026-12-22T12:01:41Z,node-go,42c5c3b,,cloud container,pass,1,0,0,Re-run of internal/lab without a gitleaks program on PATH (as in CI)
+2026-12-22_120623Z_security-scan_42c5c3b,2026-12-22T12:06:23Z,security-scan,42c5c3b,,cloud container,pass,,,,Secret scan over full history after restoring NBS-36
